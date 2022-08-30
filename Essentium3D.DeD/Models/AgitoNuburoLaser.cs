@@ -1,0 +1,83 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
+using Essentium3D.DeD.Settings;
+using Essentium3D.Hardware.Models;
+using Essentium3D.Support.Extensions;
+
+namespace Essentium3D.DeD.Models
+{
+    internal class AgitoNuburoLaser : NuburoA0650laser
+    {
+        private IOModule _IOPort;
+        private PortId _port;
+
+        public override bool IsEnabled => _IOPort.GetDigitalOutput(_settings.EnableDOut);
+
+
+        private LaserSettings _settings;
+
+        public AgitoNuburoLaser(LaserSettings settings, Messenger messenger)
+        {
+            _port = settings.Port.ParseEnum<PortId>();
+            _settings = settings;
+            _IOPort = new IOModule(_port, messenger);
+        }
+
+        /// <summary>
+        /// Disable Sequence
+        /// </summary>
+        public override void Disable()
+        {
+            StopLaser();
+            SetPower(0);
+            Task.Delay(_settings.DisableDelay).Wait();
+            _IOPort.SetDigitalOutput(_settings.EnableDOut, false);
+        } 
+
+        /// <summary>
+        /// Enable Sequence includes a 2 second delay;
+        /// </summary>
+        public override void Enable()
+        {
+            StopLaser();
+            _IOPort.SetDigitalOutput(_settings.EnableDOut, true);
+            Task.Delay(_settings.EnableDelay).Wait();
+
+        }
+
+        public override bool GetErrorSignal() => _IOPort.GetDigitalInput(_settings.ErrorSignalDIn);
+
+        public override bool GetLaserStatus() => _IOPort.GetDigitalInput(_settings.LaserStatusDIn);
+
+        public override bool GetWarningSignal() => _IOPort.GetDigitalInput(_settings.WarningSignalDIn);
+
+        public override void SetPower(int power) =>_IOPort.SetAnalogueOutput(_settings.PowerAOut, PowerToMilliVolts(power) );
+
+        private int PowerToMilliVolts(int power)
+        {
+            double alpha = (double)power/100.0;
+            return (int)((alpha * MaxVoltage*1000) + (alpha - 1.0) * MinVoltage*1000);
+        }
+
+        public override void StartAiming() => _IOPort.SetDigitalOutput(_settings.AimingLaserDOut, true);
+        public override void StopAiming() => _IOPort.SetDigitalOutput(_settings.AimingLaserDOut, false);
+
+        public override void StartLaser()
+        {
+            if(IsEnabled)
+            {
+                _IOPort.SetDigitalOutput(_settings.PulseSignalDOut, true);
+            }
+        }
+        
+        public override void StopLaser() => _IOPort.SetDigitalOutput(_settings.PulseSignalDOut, false);
+
+
+
+    }
+}

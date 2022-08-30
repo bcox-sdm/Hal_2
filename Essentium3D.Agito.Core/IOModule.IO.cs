@@ -109,6 +109,14 @@ namespace Essentium3D.Agito.Core
             }
         }
 
+
+        /// <summary>
+        /// Reads specific Output
+        /// </summary>
+        /// <param name="outputNumber"></param>
+        /// <returns></returns>
+        public bool GetDigitalOutput(int outputNumber) => (DOutPort & (1 << outputNumber - 1)) != 0;
+
         /// <summary>
         /// Sets Specific output of the Digital Output Port
         /// </summary>
