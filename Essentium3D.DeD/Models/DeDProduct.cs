@@ -1134,6 +1134,7 @@ namespace Essentium3D.DeD.Models
             Logger.WriteLine("Downloading Parameters..");
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+            Extruders.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
 
             DisableEvents |= Events.SYNC_AXES_ERROR;
             SyncAxes_Abort();

@@ -385,6 +385,8 @@ namespace Essentium3D.Hse240.Models
         {
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
+            SetZLimits();
+
             _toolHeads[ActiveToolHeadId].Extruder.Disable();
 
             Logger.WriteLine($"Starting Touch Routine");
@@ -394,6 +396,7 @@ namespace Essentium3D.Hse240.Models
             Controller101.SetRegister(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
+
 
         public double StartTouchRoutine(double[] startXY, int toolHead = -1)
         {

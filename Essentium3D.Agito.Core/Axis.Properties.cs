@@ -85,6 +85,8 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public bool IsInMotion => MotionStatus != MotionStatType.NotInMotion;
 
+        public bool IsInTarget => InTargetStat == InTargetStatType.TARGET_REACHED;
+
         public bool IsEnabled => Messenger.GetParameter<bool>("MotorOn", this.PortIdChar);
 
 
@@ -316,6 +318,32 @@ namespace Essentium3D.Agito.Core
         /// MotionStat reports the status of the current motion. Each bit in MotionStat represents a motion state. It is possible that more than one bit will be on in certain cases. When the motor is not in motion MotionStat = 0. 
         /// </summary>
         private MotionStatType MotionStatus => (MotionStatType)Messenger.GetParameter<int>("MotionStat", this.PortIdChar);
+
+        /// <summary>
+        /// InTargetStat reports if a motor is in position, defined by two other parameters, InTargetTol and IntargetTime. Also reports if motor is on/off or in motion.
+        /// This should be used to determine if an axis is in position. 
+        /// </summary>
+        private InTargetStatType InTargetStat => (InTargetStatType)Messenger.GetParameter<int>("InTargetStat", this.PortIdChar);
+        /// <summary>
+        /// Used as a parameter to define InTagetStat
+        /// </summary>
+        private int InTargetTol 
+        {
+            set 
+            {
+                Messenger.SetParameter<int>("InTargetTol", value, this.PortIdChar);
+            } 
+        }
+        /// <summary>
+        /// Used as a parameter to define InTagetStat
+        /// </summary>
+        private int InTargetTime
+        {
+            set
+            {
+                Messenger.SetParameter<int>("InTargetTime", value, this.PortIdChar);
+            }
+        }
 
         /// <summary> 
         /// Used to report status of homing

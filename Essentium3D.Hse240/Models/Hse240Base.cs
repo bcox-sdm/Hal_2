@@ -10,7 +10,9 @@ using Essentium3D.Support.Extensions;
 using Essentium3D.Support.Interfaces;
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Text;
 using System.Threading;
 
@@ -349,6 +351,7 @@ namespace Essentium3D.Hse240.Models
             Logger.WriteLine("Downloading Parameters..");
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+            Extruders.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             _toolHeads.ForEach(th => th.ConfigureRTD());
 
             Logger.WriteLine("Resetting Hozzle Safetty Relay...");
@@ -409,6 +412,26 @@ namespace Essentium3D.Hse240.Models
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Set z limits to hozzle with max offset if in print, this way both heads print.
+        /// Set z limits to hozzle with min offset otherwise, this way you can not jog into either hozzle.
+        /// </summary>
+        /// <param name="inPrint"></param>
+        public override void SetZLimits(bool inPrint = false)
+        {
+            double zLimitOffset = 0;
+            List<double> thZOffsets = new List<double>();
+
+            // Get list of toolhead Z offsets. 
+            ToolHeads.ForEach(th => thZOffsets.Add(th.Offsets[2]));
+
+            if (inPrint)
+                zLimitOffset = thZOffsets.Min();
+            else
+                zLimitOffset = _toolHeads[ActiveToolHeadId].Offsets[2];
+
+            Z0.SetPositionLimits(ToolHeads[0].Z.MinPositionLimit + zLimitOffset, ToolHeads[0].Z.MaxPositionLimit);
+        }
         #endregion Public
 
         #region Protected

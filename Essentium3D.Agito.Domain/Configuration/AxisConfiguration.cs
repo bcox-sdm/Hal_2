@@ -59,5 +59,7 @@ namespace Essentium3D.Agito.Domain.Configuration
         public virtual double JumpVelocity {get; set;}
         public virtual int HomeSensorInput {get; set;}
         public virtual string ErrorMapType {get; set;}
+        public virtual int InTargetTol { get; set; }
+        public virtual int InTargetTime { get; set; }
     }
 }

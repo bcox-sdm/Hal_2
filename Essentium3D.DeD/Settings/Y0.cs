@@ -19,5 +19,7 @@ namespace Essentium3D.DeD.Settings
         public override double JumpVelocity { get; set; } = 7.5;
         public override int HomeSensorInput { get; set; } = 5;
         public override string ErrorMapType { get; set; } = "NoMapping";
+        public override int InTargetTol { get; set; } = 10;
+        public override int InTargetTime { get; set; } = 15;
     }
 }
