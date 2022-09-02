@@ -352,6 +352,7 @@ namespace Essentium3D.Hse240.Models
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             Extruders.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+            Extruders.ForEach(a => a.Jerk = JerkType.No_Jerk); // Need this line because E axis can not operate with Jerk. 
             _toolHeads.ForEach(th => th.ConfigureRTD());
 
             Logger.WriteLine("Resetting Hozzle Safetty Relay...");
