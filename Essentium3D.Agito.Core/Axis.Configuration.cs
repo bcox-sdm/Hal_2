@@ -37,7 +37,10 @@ namespace Essentium3D.Agito.Core
             Deceleration = configuration.MaxDeceleration;
             EmergencyDeceleration = configuration.EmergencyDeceleration;
             MaxJerk = configuration.MaxJerk;
-            Jerk = JerkType.us1952;
+            if(PortId.D != (PortId)((int)(configuration.Port[0] - 'A')))
+            {
+                Jerk = JerkType.us1952;
+            }
             InTargetTol = configuration.InTargetTol;
             InTargetTime = configuration.InTargetTime;
         }
