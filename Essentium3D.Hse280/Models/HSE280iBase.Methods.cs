@@ -642,6 +642,7 @@ namespace Essentium3D.Hse280.Models
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             Extruders.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+            Extruders.ForEach(a => a.Jerk = JerkType.No_Jerk); // Need this line because E axis can not operate with Jerk. 
             MainAxes.ForEach(a => a.Acceleration = (a.InitialConfiguration.MaxAcceleration));
             MainAxes.ForEach(a => a.Deceleration = (a.InitialConfiguration.MaxAcceleration));
             DisableEvents |= Events.SYNC_AXES_ERROR;

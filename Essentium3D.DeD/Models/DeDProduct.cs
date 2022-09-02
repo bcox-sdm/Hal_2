@@ -1135,6 +1135,7 @@ namespace Essentium3D.DeD.Models
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             Extruders.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+            Extruders.ForEach(a => a.Jerk = JerkType.No_Jerk); // Need this line because E axis can not operate with Jerk. 
 
             DisableEvents |= Events.SYNC_AXES_ERROR;
             SyncAxes_Abort();
