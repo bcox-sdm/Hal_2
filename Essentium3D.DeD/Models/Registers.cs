@@ -126,22 +126,14 @@ namespace Essentium3D.DeD.Models
             public string PART_FAN_T0_ENABLE { get; } = "FUserParam[20]";   //From file: controller101.fancontrol.pup2
             public string PART_FAN_T0_DUTY { get; } = "FUserParam[21]";     //From file: controller101.fancontrol.pup2
 
-            // GUserParams - H0
-            public string TEMPERATURE_H0 { get; } = "EUserParam[1]";    //From file: controller101.cnc_heater.pup2
-            public string TEMPERATURE_ERROR_H0 { get; } = "EUserParam[2]";   //From file: controller101.cnc_heater.pup2
-            public string CONTROL_INTEGRAL_H0 { get; } = "EUserParam[3]";    //From file: controller101.cnc_heater.pup2
-            public string CONTROL_DIFFERENTIAL_H0 { get; } = "EUserParam[4]";    //From file: controller101.cnc_heater.pup2
-            public string KP_H0 { get; } = "EUserParam[5]";  //From file: controller101.cnc_heater.pup2
-            public string KI_H0 { get; } = "EUserParam[6]";  //From file: controller101.cnc_heater.pup2
-            public string KD_H0 { get; } = "EUserParam[7]";  //From file: controller101.cnc_heater.pup2
-            public string CONTROL_PID_OUT_H0 { get; } = "EUserParam[8]";     //From file: controller101.cnc_heater.pup2
-            public string TEMPERATURE_ERROR_LAST_H0 { get; } = "EUserParam[9]";  //From file: controller101.cnc_heater.pup2
-            public string SENSOR_H0 { get; } = "EUserParam[10]";     //From file: controller101.cnc_heater.pup2
-            public string END_TIME_H0 { get; } = "EUserParam[12]";   //From file: controller101.cnc_heater.pup2
-            public string TEMPERATURE_LAST_H0 { get; } = "EUserParam[13]";   //From file: controller101.cnc_heater.pup2
-            public string FEED_FORWARD_COMPENSATION_H0 { get; } = "EUserParam[14]";  //From file: controller101.cnc_heater.pup2
-            public string SQUARE_TEST_H0 { get; } = "EUserParam[34]";    //From file: controller101.cnc_heater.pup2
-            public string OPEN_LOOP_RATIO_H0 { get; } = "EUserParam[35]";    //From file: controller101.cnc_heater.pup2
+            // GUserParams - Laser
+            public string LASER_ON{ get; } = "FUserParam[1]"; // From file: controller 101.LaserControl.pup2
+            public string LASER_PULSE{ get; } = "FUserParam[2]"; // From file: controller 101.LaserControl.pup2
+            public string LASER_SCALE { get; } = "FUserParam[3]"; // From file: controller 101.LaserControl.pup2
+            public string LASER_MODE { get; } = "FUserParam[4]"; // From file: controller 101.LaserControl.pup2
+            public string LASER_AIM { get; } = "FUserParam[5]"; // From file: controller 101.LaserControl.pup2
+            public string LASER_POWER { get; } = "FUserParam[20]"; // From file: controller 101.LaserControl.pup2
+
             #endregion Properties
         }
 

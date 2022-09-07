@@ -91,12 +91,6 @@ namespace Essentium3D.DeD.Models
                         if (distance == 0)
                             distance = 1;
 
-                        // Change direction of extrusion if its T1 head. 
-                        if (toolHead.ID == Hse.Enumerations.ToolHeadId.T1)
-                        {
-                            distance *= -1;
-                        }
-
                         CNCSegment eOnlyMotion = CNCSegmentTypes.Get_T17_MultipleWriteToArray(
                                     registerExtTarget.ArrayType,
                                     registerExtTarget.Index,
