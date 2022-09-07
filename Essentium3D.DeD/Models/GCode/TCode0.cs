@@ -21,6 +21,7 @@ namespace Essentium3D.DeD.Models
             T9WriteToArray activeHeadtoCNC = new T9WriteToArray(ArrayType.GenData, activeHeadReg, activeHead); // Set flag for Error map swap active.
             result.Add(activeHeadtoCNC.GetSegment());
 
+            /*
             Register registerMotionMode = (toolHeads[activeHead].Extruder as AgitoExtruder).CncMotionMode;
             Register registerExtRatio = (toolHeads[activeHead].Extruder as AgitoExtruder).CncRatio;
 
@@ -39,6 +40,7 @@ namespace Essentium3D.DeD.Models
                             TriggerType.EqualTo,
                             (int)ExtruderMotionModeType.STANDBY,
                             registerMotionMode.PortId));
+            */
 
             return result;
         }

@@ -150,17 +150,6 @@ namespace Essentium3D.DeD.Models
             E0.JamDetectionCounter = new Register(RegistersDeD.Controller101.JAM_DETECTION_COUNTER_E0);
             E0.SetRegisters();
 
-            H0.Reg_AboveTemperature = new Register(RegistersDeD.Controller101.ABOVE_TEMPERATURE_H0);
-            H0.Reg_MaxLimit = new Register(RegistersDeD.Controller101.TEMPERATURE_MAX_LIMIT_H0);
-            H0.Reg_MinLimit = new Register(RegistersDeD.Controller101.TEMPERATURE_MIN_LIMIT_H0);
-            H0.Reg_Temperature = new Register(RegistersDeD.Controller101.TEMPERATURE_H0);
-            H0.Reg_TemperatureReference = new Register(RegistersDeD.Controller101.TEMPERATURE_REFERENCE_H0);
-            H0.Reg_TemperatureSetFlag = new Register(RegistersDeD.Controller101.TEMPERATURE_SET_FLAG_H0);
-            H0.Reg_Kp = new Register(RegistersDeD.Controller101.KP_H0);
-            H0.Reg_Ki = new Register(RegistersDeD.Controller101.KI_H0);
-            H0.Reg_Kd = new Register(RegistersDeD.Controller101.KD_H0);
-            H0.Reg_FFW = new Register(RegistersDeD.Controller101.FEED_FORWARD_COMPENSATION_H0);
-            H0.SetRegisters();
 
             //Initialize CNC Axes
             Controller101.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
@@ -225,6 +214,18 @@ namespace Essentium3D.DeD.Models
             TCode0 T0 = new TCode0();
             // Add machine specific mcodes to dictionary
             Codes.Add("T0", T0);
+
+            // Add Laser specific mcodes to dictionary
+            Codes.Add("M2", new Mcode2());
+            Codes.Add("M3", new Mcode3());
+            Codes.Add("M4", new Mcode4());
+            Codes.Add("M5", new Mcode5());
+            Codes.Add("M6", new Mcode6());
+            Codes.Add("M7", new Mcode7());
+            Codes.Add("M8", new Mcode8());
+            Codes.Add("M9", new Mcode9());
+            Codes.Add("M80", new Mcode80());
+            Codes.Add("M81", new Mcode81());
 
             // ----------- Peripheral Mcode register dictionary -----------// 
             //PeripheralMCode.Add(107, M107);
@@ -338,21 +339,9 @@ namespace Essentium3D.DeD.Models
             //// Group    1 2 3 4 5  8
             //// Axis     X Y Z E H0 Misc
 
-            // H0
-            Register tempRef = new Register(RegistersDeD.Controller101.TEMPERATURE_REFERENCE_H0);
-            Register temp = new Register(RegistersDeD.Controller101.TEMPERATURE_H0);
-            Register partFanDuty = new Register(RegistersDeD.Controller101.PART_FAN_T0_DUTY);
-            Register partFanEnable = new Register(RegistersDeD.Controller101.PART_FAN_T0_ENABLE);
-            Axis fanAxis = new Axis(partFanDuty.PortId, Messenger101);
-            int group = (int)Heaters[0].PortId + 1;
-            controller.DataLogger.ConfigureLogDataEntry(Heaters[0], $"{tempRef.ArrayType}", isArray: true, tempRef.Index, group, 1);
-            controller.DataLogger.ConfigureLogDataEntry(Heaters[0], $"{temp.ArrayType}", isArray: true, temp.Index, group, 2);
-            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanDuty.ArrayType}", isArray: true, partFanDuty.Index, group, 3);
-            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanEnable.ArrayType}", isArray: true, partFanEnable.Index, group, 4);
-            controller.DataLogger.ConfigureLogDataEntry(Heaters[0], $"MotorCurr", isArray: false, 0, group, 5);
 
             // ADD CNC Segment ID
-            group = 8;
+            int group = 8;
             controller.DataLogger.ConfigureLogDataEntry((_toolHeads[0].X as Axis), $"CNCAStatus", isArray: true, index: 9, group: group, 1);
         }
 
@@ -371,7 +360,7 @@ namespace Essentium3D.DeD.Models
             // File Conversion
             Logger.WriteLine("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, Codes);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, LaserSettings, Codes);
 
 
             // Buffer Preparation
