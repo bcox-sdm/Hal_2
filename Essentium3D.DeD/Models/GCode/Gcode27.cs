@@ -113,7 +113,7 @@ namespace Essentium3D.DeD.Models
             ParkOptions prkOptions = ParkOptions_Scode(gnode);
 
             int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
-            if (cs.LastPosition[(int)z.PortId] > verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.Z]))
+            if (cs.LastBedPositionInCounts > verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.Z]))
                 return;
 
             // Add Vertical Vector Params if needed
@@ -179,7 +179,7 @@ namespace Essentium3D.DeD.Models
 
             // Add Z Motion
             int feedRate = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.ZSpeed]);
-            int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.Z]) + cs.LastPosition[(int)z.PortId];
+            int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.Z]) + cs.LastBedPositionInCounts;
             newZPositionCnts = newZPositionCnts > verticalVectorUnitsToCounts(z.MaxPositionLimit) ?
                 verticalVectorUnitsToCounts(z.MaxPositionLimit) : newZPositionCnts;
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },

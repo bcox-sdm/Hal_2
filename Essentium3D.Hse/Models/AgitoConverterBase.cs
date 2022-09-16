@@ -83,6 +83,11 @@ namespace Essentium3D.Hse.Models
             return configuration;
         }
 
+        internal void InitializeBedPosition()
+        {
+            _conversionState.LastBedPositionInCounts = ToolHeads[0].Z.ConvertToCounts(ToolHeads[0].Z.Position);
+        }
+
         public IEnumerable<CNCSegment> GetInitialESync()
         {
 
