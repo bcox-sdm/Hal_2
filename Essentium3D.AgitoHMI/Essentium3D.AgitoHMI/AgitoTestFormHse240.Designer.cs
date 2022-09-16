@@ -787,7 +787,7 @@
             this.jogPointZ.Name = "jogPointZ";
             this.jogPointZ.Size = new System.Drawing.Size(54, 20);
             this.jogPointZ.TabIndex = 28;
-            this.jogPointZ.Text = "0";
+            this.jogPointZ.Text = "200";
             // 
             // jogPointY
             // 
@@ -795,7 +795,7 @@
             this.jogPointY.Name = "jogPointY";
             this.jogPointY.Size = new System.Drawing.Size(54, 20);
             this.jogPointY.TabIndex = 27;
-            this.jogPointY.Text = "0";
+            this.jogPointY.Text = "250";
             // 
             // jogPointX
             // 
@@ -803,7 +803,7 @@
             this.jogPointX.Name = "jogPointX";
             this.jogPointX.Size = new System.Drawing.Size(54, 20);
             this.jogPointX.TabIndex = 26;
-            this.jogPointX.Text = "0";
+            this.jogPointX.Text = "250";
             // 
             // ToolheadXLimit
             // 
