@@ -11,7 +11,7 @@ namespace Essentium3D.Hse.Models
     {
         public PrintModeHse PrintMode { get; set; } = PrintModeHse.SEQUENTIAL_MODE;
         public double[] LastEratio { get; set; } = new double[] { 0, 0 };
-        public int[] LastPosition = new int[(int)PortId.Last];
+        public int LastBedPositionInCounts { get; set; } 
         public bool IsLastMotionBlocking { get; set; } = true;
         public bool IsLastZMotion { get; set; } = false;
         public double BedMaxLimit { get; set; } = 600;
@@ -42,22 +42,19 @@ namespace Essentium3D.Hse.Models
 
             foreach (var segment in segmentList)
             {
-                for (int i = (int)PortId.A; i <= (int)PortId.Last; i++)
+                switch (segment.Type)
                 {
-                    switch (segment.Type)
-                    {
-                        case SegmentType.T1_LinearMotion:
-                        case SegmentType.T2_ArcMotion:
-                        case SegmentType.T3_HelixMotion:
-                        case SegmentType.T13_SetPositions:
-                            if (segment.InvolvedAxes.Contains((PortId)i))
-                            {
-                                LastPosition[i] = segment.TargetPositions[segment.InvolvedAxes.IndexOf((PortId)i)];
-                            }
-                            break;
-                        default:
-                            break;
-                    }
+                    case SegmentType.T1_LinearMotion:
+                    case SegmentType.T2_ArcMotion:
+                    case SegmentType.T3_HelixMotion:
+                    case SegmentType.T13_SetPositions:
+                        if (segment.InvolvedAxes.Contains(PortId.C))
+                        {
+                            LastBedPositionInCounts = segment.TargetPositions[segment.InvolvedAxes.IndexOf(PortId.C)];
+                        }
+                        break;
+                    default:
+                        break;
                 }
             }
         }
