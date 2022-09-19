@@ -65,8 +65,8 @@ namespace Essentium3D.BLTouch
 
                     // PID 0x5740: Firmware Versions 0.0.0.0, 0.0.0.1, 0.0.2, 0.0.3
                     // PID 0x0001: Firmware Versions 0.0.4 and onward
-                    if (vid == 0x2341 && (pid == 0x0043))
-                    {
+                    if ((vid == 0x2341 && (pid == 0x0043) ||(vid == 0x1A86 && (pid == 0x7523))))
+                    { 
                         ports.Add((string)mo["DeviceID"]);
                     }
                 }
