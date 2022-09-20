@@ -35,7 +35,7 @@ namespace Essentium3D.DeD.Models
 
         private ErrorCallbackDelegate _errorCallback; 
             
-        public TouchSensor(ErrorCallbackDelegate callback)
+        public TouchSensor(ErrorCallbackDelegate callback, BLTouchSettings settings) :base(settings.ComPort)
         {
             _errorCallback = callback ?? throw new Exception("Missing callback");
         }
