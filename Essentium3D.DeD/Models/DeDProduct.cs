@@ -1361,7 +1361,10 @@ namespace Essentium3D.DeD.Models
         }
         public override void SetHomePositions()
         {
+
             //Set Limits
+            ToolHeads[0].Z.SetPositionLimits(BedSettings.MinPositionOnNonPrint, Math.Ceiling(ToolHeads[0].Z.HomePosition + BedSettings.MaxLimOffset)); // Set Z max limit to ZHome + 5mm.
+            
             SetDefaultLimits();
 
             foreach (AgitoToolhead th in _toolHeads)
@@ -1382,8 +1385,16 @@ namespace Essentium3D.DeD.Models
             Z2.Disable();
             Z3.Disable();
 
-            Z2.SetPositionLimits(Z2.MinPositionLimit, Z2.MaxPositionLimit);
-            Z3.SetPositionLimits(Z3.MinPositionLimit, Z3.MaxPositionLimit);
+            // On previous step Z0.MaxPositionLimit was set to HomePosition + Max Offset
+            var syncLimits = new double[]
+            {
+               Z0.MinPositionLimit - BedSettings.MaxLimOffset,
+               Z0.MaxPositionLimit
+            };
+
+
+            Z2.SetPositionLimits(syncLimits[0], syncLimits[1]);
+            Z3.SetPositionLimits(syncLimits[0], syncLimits[1]);
 
             // Set home positions
             Z0.SetPosition(ToolHeads[0].Z.HomePosition);
