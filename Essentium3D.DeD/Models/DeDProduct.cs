@@ -1388,8 +1388,8 @@ namespace Essentium3D.DeD.Models
             // On previous step Z0.MaxPositionLimit was set to HomePosition + Max Offset
             var syncLimits = new double[]
             {
-               Z0.MinPositionLimit - BedSettings.MaxLimOffset,
-               Z0.MaxPositionLimit
+               Z0.MinPositionLimit - SyncBedParameters.MaxPhaseLimit,
+               Z0.HomePosition + SyncBedParameters.MaxPhaseLimit
             };
 
 
