@@ -1339,7 +1339,7 @@ namespace Essentium3D.DeD.Models
 
             // This sets the max limit to the home position + offset, no matter the max limit was before. 
             // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
-            //ToolHeads[0].Z.SetPositionLimits(ToolHeads[0].Z.MinPositionLimit, Math.Round(ToolHeads[0].Z.HomePosition + BedSettings.MaxLimOffset, 0)); // Set Z max limit to ZHome + 5mm.
+            ToolHeads[0].Z.SetPositionLimits(ToolHeads[0].Z.MinPositionLimit, Math.Round(ToolHeads[0].Z.HomePosition + BedSettings.MaxLimOffset, 0)); // Set Z max limit to ZHome + 5mm.
             
             // Update Bed Json parameters.
             //(BedSettings as BedSettings).Save();

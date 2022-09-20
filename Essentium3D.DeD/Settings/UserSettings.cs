@@ -22,7 +22,13 @@ namespace Essentium3D.DeD.Settings
         /// <summary>
         /// Stores the default speed to move on Z
         /// </summary>
-        public override double ZSpeed { get; set; } = 50;
+        public override double ZSpeed { get; set; } = 10;
+
+
+        /// <summary>
+        /// Stores the default speed to move on X and Y
+        /// </summary>
+        public override double XYSpeed { get; set; } = 50;
 
         /// <summary>
         /// Default editor for opening logs in AgitoHMI
