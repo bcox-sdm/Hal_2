@@ -142,7 +142,7 @@ namespace Essentium3D.DeD.Models
         public override void Connect()
         {
             base.Connect();
-            BLTouch.Connect("COM3");
+            BLTouch.Connect();
         }
 
         public override void CreateAxes()

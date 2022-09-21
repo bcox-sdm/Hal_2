@@ -174,7 +174,7 @@ namespace Essentium3D.DeD.Models
             CalibrationSensor = new AgitoDigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
 
-            BLTouch = new TouchSensor(OnCriticalErrorEvent);//BlTouchDeviceBase();
+            BLTouch = new TouchSensor(OnCriticalErrorEvent, BLTouchSettings.Load($"{_featuresPath}{FileNames.BLTOUCH}"));//BlTouchDeviceBase();
             CreateLaser();
 
         }
@@ -1339,7 +1339,8 @@ namespace Essentium3D.DeD.Models
 
             // This sets the max limit to the home position + offset, no matter the max limit was before. 
             // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
-            ToolHeads[0].Z.SetPositionLimits(ToolHeads[0].Z.MinPositionLimit, Math.Round(ToolHeads[0].Z.HomePosition + BedSettings.MaxLimOffset, 0)); // Set Z max limit to ZHome + 5mm.
+            
+            ToolHeads[0].Z.SetPositionLimits(BedSettings.MinPositionOnNonPrint, Math.Round(ToolHeads[0].Z.HomePosition + BedSettings.MaxLimOffset, 0)); // Set Z max limit to ZHome + 5mm.
             
             // Update Bed Json parameters.
             //(BedSettings as BedSettings).Save();
@@ -1360,7 +1361,10 @@ namespace Essentium3D.DeD.Models
         }
         public override void SetHomePositions()
         {
+
             //Set Limits
+            ToolHeads[0].Z.SetPositionLimits(BedSettings.MinPositionOnNonPrint, Math.Ceiling(ToolHeads[0].Z.HomePosition + BedSettings.MaxLimOffset)); // Set Z max limit to ZHome + 5mm.
+            
             SetDefaultLimits();
 
             foreach (AgitoToolhead th in _toolHeads)
@@ -1381,8 +1385,16 @@ namespace Essentium3D.DeD.Models
             Z2.Disable();
             Z3.Disable();
 
-            Z2.SetPositionLimits(Z2.MinPositionLimit, Z2.MaxPositionLimit);
-            Z3.SetPositionLimits(Z3.MinPositionLimit, Z3.MaxPositionLimit);
+            // On previous step Z0.MaxPositionLimit was set to HomePosition + Max Offset
+            var syncLimits = new double[]
+            {
+               Z0.MinPositionLimit - SyncBedParameters.MaxPhaseLimit,
+               Z0.HomePosition + SyncBedParameters.MaxPhaseLimit
+            };
+
+
+            Z2.SetPositionLimits(syncLimits[0], syncLimits[1]);
+            Z3.SetPositionLimits(syncLimits[0], syncLimits[1]);
 
             // Set home positions
             Z0.SetPosition(ToolHeads[0].Z.HomePosition);

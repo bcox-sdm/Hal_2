@@ -13,7 +13,7 @@ namespace Essentium3D.DeD.Settings
         public int MaxVoltage { get; set; } = 10;
 
 
-        public int PowerAOut{ get; set; } = 10;
+        public int PowerAOut{ get; set; } = 1;
 
         public int EnableDOut { get; set; } = 1;
         public int PulseSignalDOut { get; set; } = 2;

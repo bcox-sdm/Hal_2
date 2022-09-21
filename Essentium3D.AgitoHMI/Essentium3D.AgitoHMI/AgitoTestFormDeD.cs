@@ -1289,7 +1289,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                if (cbEnableLaser.Checked)
+                if (cbLaserAiming.Checked)
                 {
                     _product.Laser.StartAiming();
                 }
@@ -1325,7 +1325,7 @@ namespace Essentium3D.AgitoHMI
             {
                 int testTime = int.Parse(nudTestTime.Text);
                 _product.Laser.StartLaser();
-                Task.Delay(testTime);
+                Task.Delay(testTime).Wait();
                 _product.Laser.StopLaser();
             }
             catch (Exception)
