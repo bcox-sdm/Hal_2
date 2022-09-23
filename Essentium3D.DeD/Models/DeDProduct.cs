@@ -1376,43 +1376,51 @@ namespace Essentium3D.DeD.Models
                 th.X.Enable();
                 th.Y.Enable();
             }
+            // Disable motors so SetPosition behaves well
+            Z0.Disable();
 
+            // Set home positions
+            Z0.SetPosition(ToolHeads[0].Z.HomePosition);
+
+            // Re-enable everything for sync
+            Z0.Enable();
+            SetSyncAxesPosition(ToolHeads[0].Z.HomePosition);
+
+            SyncAxes_SetOffsets(SyncBedParameters.PhaseZ2, SyncBedParameters.PhaseZ3);
+        }
+
+        /// <summary>
+        /// Sets Sync axes to <paramref name="position"/>, without moving, this will override phases 
+        /// </summary>
+        /// <param name="position"> mm </param>
+        public void SetSyncAxesPosition(double position)
+        {
             DisableEvents |= Events.SYNC_AXES_ERROR;
             SyncAxes_Disable();
 
             // Disable motors so SetPosition behaves well
-            Z0.Disable();
             Z2.Disable();
             Z3.Disable();
 
-            // On previous step Z0.MaxPositionLimit was set to HomePosition + Max Offset
             var syncLimits = new double[]
             {
                Z0.MinPositionLimit - SyncBedParameters.MaxPhaseLimit,
-               Z0.HomePosition + SyncBedParameters.MaxPhaseLimit
+               Z0.MaxPositionLimit + SyncBedParameters.MaxPhaseLimit
             };
-
 
             Z2.SetPositionLimits(syncLimits[0], syncLimits[1]);
             Z3.SetPositionLimits(syncLimits[0], syncLimits[1]);
 
-            // Set home positions
-            Z0.SetPosition(ToolHeads[0].Z.HomePosition);
-            Z2.SetPosition(ToolHeads[0].Z.HomePosition);
-            Z3.SetPosition(ToolHeads[0].Z.HomePosition);
-
-            // Copy home position to C axis on 103
-            //Controller101Axes[2].Disable();
-            //Controller101Axes[2].SetPosition(Z0.Position);
+            // Set  positions
+            Z2.SetPosition(position);
+            Z3.SetPosition(position);
 
             // Re-enable everything for sync
-            Z0.Enable();
             Z2.Enable();
             Z3.Enable();
 
             SyncAxes_Reset();
             DisableEvents &= ~Events.SYNC_AXES_ERROR;
-            SyncAxes_SetOffsets(SyncBedParameters.PhaseZ2, SyncBedParameters.PhaseZ3);
         }
         #region Synchronize Axes Methods
 
