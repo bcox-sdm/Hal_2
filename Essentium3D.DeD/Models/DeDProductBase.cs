@@ -205,6 +205,7 @@ namespace Essentium3D.DeD.Models
         public override void Disconnect()
         {
             base.Disconnect();
+            BLTouch.Disconnect();
         }
 
         public override void EnableAll()

@@ -400,7 +400,7 @@ namespace Essentium3D.AgitoHMI
             z.SetPositionLimits(z.MinPositionLimit, z.MaxPositionLimit - currentPosition);
             z.Enable();
 
-            (z as DeDProduct).SetSyncAxesPosition(0);
+            (_product as DeDProduct).SetSyncAxesPosition(0);
 
             
 
