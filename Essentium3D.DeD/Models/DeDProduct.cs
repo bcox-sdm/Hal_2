@@ -174,14 +174,14 @@ namespace Essentium3D.DeD.Models
             CalibrationSensor = new AgitoDigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
 
-            BLTouch = new TouchSensor(OnCriticalErrorEvent, BLTouchSettings.Load($"{_featuresPath}{FileNames.BLTOUCH}"));//BlTouchDeviceBase();
+            BLTouch = new TouchSensor(OnCriticalErrorEvent, BLTouchSettings.Load($"{_featuresPath}{FileNames.BLTOUCH}").Backup().Save());//BlTouchDeviceBase();
             CreateLaser();
 
         }
 
         private void CreateLaser()
         {
-            LaserSettings =  LaserSettings.Load($"{_featuresPath}{FileNames.LASER_PARAMS}");
+            LaserSettings =  LaserSettings.Load($"{_featuresPath}{FileNames.LASER_PARAMS}").Backup().Save();
             Laser = new AgitoNuburoLaser(LaserSettings, Messenger101);
         }
 

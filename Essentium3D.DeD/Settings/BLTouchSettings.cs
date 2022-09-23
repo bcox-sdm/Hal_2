@@ -7,7 +7,7 @@ namespace Essentium3D.DeD.Settings
 {
     public class BLTouchSettings : HseSerializableSettings<BLTouchSettings>
     {
-        public string ComPort { get; set; } = "COM6";
+        public string ComPort { get; set; } = "COM3";
 
 
     }
