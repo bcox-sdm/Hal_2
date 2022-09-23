@@ -394,9 +394,15 @@ namespace Essentium3D.AgitoHMI
             _product.zWasManuallyZeroed = true;
 
             var z = _product.CurrentToolHead.Z;
+            var currentPosition = z.Position;
             z.Disable();
             z.SetPosition(0);
+            z.SetPositionLimits(z.MinPositionLimit, z.MaxPositionLimit - currentPosition);
             z.Enable();
+
+            (z as DeDProduct).SetSyncAxesPosition(0);
+
+            
 
             // reset adjustments
             lbTotalAdjustment.Text = "0";
