@@ -133,6 +133,8 @@
             this.groupBox7 = new System.Windows.Forms.GroupBox();
             this.buttonHelp = new System.Windows.Forms.Button();
             this.groupBox8 = new System.Windows.Forms.GroupBox();
+            this.label11 = new System.Windows.Forms.Label();
+            this.lbVolts = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
             this.nudTestTime = new System.Windows.Forms.NumericUpDown();
             this.lbWarningStatus = new System.Windows.Forms.Label();
@@ -199,6 +201,7 @@
             this.btnMapBedIteration = new System.Windows.Forms.Button();
             this.tbIterations = new System.Windows.Forms.TextBox();
             this.label43 = new System.Windows.Forms.Label();
+            this.btnStop = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
             this.statusStrip1.SuspendLayout();
@@ -1256,6 +1259,8 @@
             // 
             // groupBox8
             // 
+            this.groupBox8.Controls.Add(this.label11);
+            this.groupBox8.Controls.Add(this.lbVolts);
             this.groupBox8.Controls.Add(this.label3);
             this.groupBox8.Controls.Add(this.nudTestTime);
             this.groupBox8.Controls.Add(this.lbWarningStatus);
@@ -1281,6 +1286,24 @@
             this.groupBox8.TabIndex = 89;
             this.groupBox8.TabStop = false;
             this.groupBox8.Text = "Peripherals";
+            // 
+            // label11
+            // 
+            this.label11.AutoSize = true;
+            this.label11.Location = new System.Drawing.Point(181, 211);
+            this.label11.Name = "label11";
+            this.label11.Size = new System.Drawing.Size(30, 13);
+            this.label11.TabIndex = 109;
+            this.label11.Text = "Volts";
+            // 
+            // lbVolts
+            // 
+            this.lbVolts.AutoSize = true;
+            this.lbVolts.Location = new System.Drawing.Point(151, 211);
+            this.lbVolts.Name = "lbVolts";
+            this.lbVolts.Size = new System.Drawing.Size(13, 13);
+            this.lbVolts.TabIndex = 108;
+            this.lbVolts.Text = "0";
             // 
             // label3
             // 
@@ -1376,16 +1399,16 @@
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(200, 195);
+            this.label2.Location = new System.Drawing.Point(182, 190);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(15, 13);
+            this.label2.Size = new System.Drawing.Size(35, 13);
             this.label2.TabIndex = 100;
-            this.label2.Text = "%";
+            this.label2.Text = "Watts";
             // 
             // lbLaserPower
             // 
             this.lbLaserPower.AutoSize = true;
-            this.lbLaserPower.Location = new System.Drawing.Point(177, 195);
+            this.lbLaserPower.Location = new System.Drawing.Point(151, 190);
             this.lbLaserPower.Name = "lbLaserPower";
             this.lbLaserPower.Size = new System.Drawing.Size(13, 13);
             this.lbLaserPower.TabIndex = 98;
@@ -1407,7 +1430,7 @@
             this.tbLaserPower.Maximum = 100;
             this.tbLaserPower.Name = "tbLaserPower";
             this.tbLaserPower.RightToLeft = System.Windows.Forms.RightToLeft.No;
-            this.tbLaserPower.Size = new System.Drawing.Size(165, 45);
+            this.tbLaserPower.Size = new System.Drawing.Size(141, 45);
             this.tbLaserPower.TabIndex = 98;
             this.tbLaserPower.TickFrequency = 10;
             this.tbLaserPower.Scroll += new System.EventHandler(this.tbLaserPower_Scroll);
@@ -1943,11 +1966,21 @@
             this.label43.TabIndex = 97;
             this.label43.Text = "Iterations";
             // 
+            // btnStop
+            // 
+            this.btnStop.Location = new System.Drawing.Point(758, 80);
+            this.btnStop.Name = "btnStop";
+            this.btnStop.Size = new System.Drawing.Size(62, 49);
+            this.btnStop.TabIndex = 98;
+            this.btnStop.Text = "Stop";
+            this.btnStop.UseVisualStyleBackColor = true;
+            // 
             // AgitoTestFormDeD
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1501, 620);
+            this.Controls.Add(this.btnStop);
             this.Controls.Add(this.btnBedLevel);
             this.Controls.Add(this.label43);
             this.Controls.Add(this.tbIterations);
@@ -1997,7 +2030,6 @@
             this.Name = "AgitoTestFormDeD";
             this.Text = "Agito HAL HMI Version: 0.0.0";
             this.Load += new System.EventHandler(this.Form1_Load);
-            this.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.Form1_MouseDoubleClick);
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).EndInit();
             this.statusStrip1.ResumeLayout(false);
@@ -2203,6 +2235,9 @@
         private System.Windows.Forms.Label label8;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.NumericUpDown nudTestTime;
+        private System.Windows.Forms.Label label11;
+        private System.Windows.Forms.Label lbVolts;
+        private System.Windows.Forms.Button btnStop;
     }
 }
 
