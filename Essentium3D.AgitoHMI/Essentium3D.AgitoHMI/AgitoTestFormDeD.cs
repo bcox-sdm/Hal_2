@@ -1264,6 +1264,7 @@ namespace Essentium3D.AgitoHMI
             });
         }
 
+        double Gain => double.Parse(ConfigurationManager.AppSettings["PercentToWattsGain"]);
         private void cbEnableLaser_CheckedChanged(object sender, EventArgs e)
         {
             try
@@ -1275,6 +1276,9 @@ namespace Essentium3D.AgitoHMI
                 else
                 {
                     _product.Laser.Disable();
+                    tbLaserPower.Value = 0;
+                    lbLaserPower.Text = $"{Gain * tbLaserPower.Value}";
+                    lbVolts.Text = $"{tbLaserPower.Value / 10.0}";
                 }
             }
             catch (Exception)
@@ -1314,7 +1318,8 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.Laser.SetPower(tbLaserPower.Value);
-                lbLaserPower.Text = $"{tbLaserPower.Value}";
+                lbLaserPower.Text = $"{Gain * tbLaserPower.Value}";
+                lbVolts.Text = $"{tbLaserPower.Value / 10.0}";
             }
             catch (Exception)
             {
@@ -1328,6 +1333,9 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 int testTime = int.Parse(nudTestTime.Text);
+                _product.Laser.SetPower(tbLaserPower.Value);
+                lbLaserPower.Text = $"{Gain * tbLaserPower.Value}"; 
+                lbVolts.Text = $"{tbLaserPower.Value / 10.0}";
                 _product.Laser.StartLaser();
                 Task.Delay(testTime).Wait();
                 _product.Laser.StopLaser();
