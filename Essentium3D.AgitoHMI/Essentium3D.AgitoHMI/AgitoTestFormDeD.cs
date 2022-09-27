@@ -402,8 +402,6 @@ namespace Essentium3D.AgitoHMI
 
             (z as DeDProduct).SetSyncAxesPosition(0);
 
-            
-
             // reset adjustments
             lbTotalAdjustment.Text = "0";
         }

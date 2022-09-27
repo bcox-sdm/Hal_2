@@ -854,7 +854,7 @@ namespace Essentium3D.DeD.Models
             TopoEnable = TopoState.Disabled;
 
             // Open up negative position limit on Z axis during ABL.
-            Z0.SetPositionLimits(SyncBedParameters.MinZ, Z0.InitialConfiguration.MaxPositionLimit);
+            Z0.MinPositionLimit = SyncBedParameters.MinZ;
 
             // Notify HMI to update view
             ABLIterations = new FileWatcherList<Iteration>() { Edited = true };
@@ -907,6 +907,8 @@ namespace Essentium3D.DeD.Models
 
             while (_mre.WaitOne(100) && (!isIterLimitExceeded) && isZPhaseGTErrLimit)
             {
+                WriteToABLDebugger($"Iteration {iteration}");
+
                 if (_mre.WaitOne(100) == false)
                     return;
 
@@ -960,8 +962,14 @@ namespace Essentium3D.DeD.Models
 
                     double sample = GetTouchSample();
 
+
                     // Add the Touch sensor XY offsets here so the calculation knows where the actual point was taken. 
+
+                    WriteToABLDebugger($"Raw Point [{ABLIndex}] = {point.X}, {point.Y}, {sample }");
+
                     results.Add(new Vector3(point.X + (float)CalibrationSettings.TouchSensorXOffset, point.Y + (float)CalibrationSettings.TouchSensorYOffset, (float)sample));
+
+                    WriteToABLDebugger($"Compensated Points = {results.Last().X}, {results.Last().Y}, {results.Last().Z }");
 
                     ABLLastSample = sample;
                     ABLPoints.Values[ABLIndex].Measure = sample;
@@ -994,10 +1002,13 @@ namespace Essentium3D.DeD.Models
                 screwCrdnts.Add(new Vector3(SyncBedParameters.Z3ScrewCrdnts[0], SyncBedParameters.Z3ScrewCrdnts[1], SyncBedParameters.Z3ScrewCrdnts[2]));
                 screwCrdnts.Add(new Vector3(SyncBedParameters.T0inScrewCrdnts[0] + (float)CalibrationSettings.TouchSensorXOffset, 
                                             SyncBedParameters.T0inScrewCrdnts[1] + (float)CalibrationSettings.TouchSensorYOffset, 
-                                            SyncBedParameters.T0inScrewCrdnts[2]));
+                                            SyncBedParameters.T0inScrewCrdnts[2]
+                                            ));
 
                 // Perform Z offset calculation and store results in array.
                 double[] z_offsets = bedLeveler.NPointBedLevel(results, screwCrdnts);
+
+                WriteToABLDebugger($"Calculated Compensations = {z_offsets[0]}, {z_offsets[1]}, {z_offsets[2]}");
 
                 // Check that something did not go wrong and the offsets are within a reasonable threshold.
                 if (Math.Abs(z_offsets[0]) > BedSettings.MaxOffsetCompensationLimit ||
@@ -1015,15 +1026,26 @@ namespace Essentium3D.DeD.Models
                                 Math.Abs(z_offsets[1]) > SyncBedParameters.BedLevelingErrorLimit ||
                                 Math.Abs(z_offsets[2]) > SyncBedParameters.BedLevelingErrorLimit;
 
+                //Helper function for reporting
+                double cntsToMM(int x) => Z2.ConvertToUserUnits(x);
+
                 Logger.WriteLine($"VALUES BEFORE COMPENSATION:");
                 this.ReportZOffsets();
 
+                WriteToABLDebugger($"Original Values = {Z0.Position}," +
+                    $" {cntsToMM(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z2))}," +
+                    $" {cntsToMM(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z3))}");
+
                 ApplyZOffsets(z_offsets);
+
 
                 Logger.WriteLine($"VALUES AFTER COMPENSATION:");
                 this.ReportZOffsets();
                 Logger.WriteLine($"Z Home Changed to : {Z0.HomePosition}");
 
+                WriteToABLDebugger($"Compensated Values = {Z0.Position}," +
+                    $" {cntsToMM(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z2))}," +
+                    $" {cntsToMM(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z3))}");
 
                 // Reset position limits after successful ABl.
                 SetDefaultLimits();
@@ -1073,6 +1095,23 @@ namespace Essentium3D.DeD.Models
             ABLIterations.Edited = false;
             IsABLActive = false;
         }
+
+        string _debugABLSession = "";
+
+        private void WriteToABLDebugger(string text)
+        {
+# if DEBUG
+            Directory.CreateDirectory($@"C:\Essentium\LoggingData\ABLDebug");
+            var logPath = $@"C:\Essentium\LoggingData\ABLDebug";
+
+            using (StreamWriter outputFile = new StreamWriter(logPath, true))
+            {
+                outputFile.WriteLine(text);
+
+#endif
+            }
+        }
+
         private void ReportZOffsets()
         {
             Logger.WriteLine($"Z1 Position: {Z0.Position }");
