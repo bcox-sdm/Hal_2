@@ -437,7 +437,7 @@ namespace Essentium3D.AgitoHMI
                     if (cbAutoStartStop.Checked)
                         _product.StartDataLogging();
 
-                    while (!_product.IsAborted)
+                    if (!_product.IsAborted)
                     {
                         if (_product.IsPrintPaused)
                         {

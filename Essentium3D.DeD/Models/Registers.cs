@@ -90,8 +90,8 @@ namespace Essentium3D.DeD.Models
 
 
             // UserParam D - Z2
-            public string OFFSET_Z2 { get; }                              = "DUserParam[1]";	//From file: controller101.zaxes_synchronization.pup2
-            public string OFFSET_REFERENCE_Z2 { get; }                    = "DUserParam[2]";    //From file: controller101.zaxes_synchronization.pup2
+            public string OFFSET_Z2 { get; }                              = "FUserParam[1]";	//From file: controller101.zaxes_synchronization.pup2
+            public string OFFSET_REFERENCE_Z2 { get; }                    = "FUserParam[2]";    //From file: controller101.zaxes_synchronization.pup2
 
             // UserParam E - Z3
             public string OFFSET_Z3 { get; }                              = "EUserParam[1]";	//From file: controller101.zaxes_synchronization.pup2
@@ -99,18 +99,18 @@ namespace Essentium3D.DeD.Models
 
 
             // UserParam F - Extruder
-            public string EXTRUDER_TARGET_E0 { get; }                     = "FUserParam[1]";	//From file: controller101.cnc_extruder.pup2
-            public string EXTRUDER_SPEED_E0 { get; }                      = "FUserParam[2]";	//From file: controller101.cnc_extruder.pup2
-            public string EXTRUDER_SYNCHRONIZATION_ENABLED_E0 { get; }    = "FUserParam[3]";	//From file: controller101.cnc_extruder.pup2
-            public string EXTRUDER_MOTION_MODE_E0 { get; }                = "FUserParam[4]";	//From file: controller101.cnc_extruder.pup2
-            public string EXTRUDER_RATIO_E0 { get; }                      = "FUserParam[5]";	//From file: controller101.cnc_extruder.pup2
-            public string EXTRUDER_K_VALUE_E0 { get; }                    = "FUserParam[6]";	//From file: controller101.cnc_extruder.pup2
-            public string PREVIOUS_C_N_C_VELOCITY_E0 { get; }             = "FUserParam[7]";	//From file: controller101.cnc_extruder.pup2
-            public string PREVIOUS_KI_VALUE_E0 { get; }                   = "FUserParam[8]";	//From file: controller101.cnc_extruder.pup2
-            public string JAM_DETECTION_COUNTER_E0 { get; }               = "FUserParam[9]";	//From file: controller101.cnc_extruder.pup2
-            public string B_M_ENABLE_E0 { get; }                          = "FUserParam[10]";	//From file: controller101.cnc_extruder.pup2
-            public string PREV_SATURATION_E0 { get; }                     = "FUserParam[11]";	//From file: controller101.cnc_extruder.pup2
-            public string EXTRUDER_K_VALUE_DEBUG { get; }                 = "FUserParam[50]";   //From file: controller101.cnc_extruder.pup2
+            public string EXTRUDER_TARGET_E0 { get; }                     = "DUserParam[1]";	//From file: controller101.cnc_extruder.pup2
+            public string EXTRUDER_SPEED_E0 { get; }                      = "DUserParam[2]";	//From file: controller101.cnc_extruder.pup2
+            public string EXTRUDER_SYNCHRONIZATION_ENABLED_E0 { get; }    = "DUserParam[3]";	//From file: controller101.cnc_extruder.pup2
+            public string EXTRUDER_MOTION_MODE_E0 { get; }                = "DUserParam[4]";	//From file: controller101.cnc_extruder.pup2
+            public string EXTRUDER_RATIO_E0 { get; }                      = "DUserParam[5]";	//From file: controller101.cnc_extruder.pup2
+            public string EXTRUDER_K_VALUE_E0 { get; }                    = "DUserParam[6]";	//From file: controller101.cnc_extruder.pup2
+            public string PREVIOUS_C_N_C_VELOCITY_E0 { get; }             = "DUserParam[7]";	//From file: controller101.cnc_extruder.pup2
+            public string PREVIOUS_KI_VALUE_E0 { get; }                   = "DUserParam[8]";	//From file: controller101.cnc_extruder.pup2
+            public string JAM_DETECTION_COUNTER_E0 { get; }               = "DUserParam[9]";	//From file: controller101.cnc_extruder.pup2
+            public string B_M_ENABLE_E0 { get; }                          = "DUserParam[10]";	//From file: controller101.cnc_extruder.pup2
+            public string PREV_SATURATION_E0 { get; }                     = "DUserParam[11]";	//From file: controller101.cnc_extruder.pup2
+            public string EXTRUDER_K_VALUE_DEBUG { get; }                 = "DUserParam[50]";   //From file: controller101.cnc_extruder.pup2
 
 
             // UserParam F - Laser
