@@ -430,12 +430,7 @@ namespace Essentium3D.AgitoHMI
                 _product.StepMode = ON_OFF.OFF;
                 _product.FeedrateOverride = 100;
 
-                int currentActiveToolhead = _product.ActiveToolHeadId;
                 _product.ActiveToolHeadId = 0;
-                _product.ToolHeads[_product.ActiveToolHeadId].Heater.Enable();
-                _product.ActiveToolHeadId = 1;
-                _product.ToolHeads[_product.ActiveToolHeadId].Heater.Enable();
-                _product.ActiveToolHeadId = currentActiveToolhead;
 
                 Task.Run(() =>
                 {
@@ -572,8 +567,8 @@ namespace Essentium3D.AgitoHMI
             //check the status and enable/disable buttons
             btnHome.Enabled = enableDisable;
             btnZero.Enabled = enableDisable;
-            btnPrint.Enabled = false;//!string.IsNullOrEmpty(filePath);
-            btnSelectFile.Enabled = false;
+            btnPrint.Enabled = !string.IsNullOrEmpty(filePath);
+            btnSelectFile.Enabled = true;
             btnJogRelative.Enabled = enableDisable;
             btnJogToPoint.Enabled = enableDisable;
             btnAutoBedLevel.Enabled = enableDisable;
@@ -838,7 +833,6 @@ namespace Essentium3D.AgitoHMI
                     Y0Val.Text = $@"{statusT0.PositionY.Value}";
                     Z0Val.Text = $@"{statusT0.PositionZ.Value}";
                     E0Val.Text = $@"{statusT0.PositionE.Value:00.00}/{statusT0.ECurrent.Value:00.00}";
-                    T0Val.Text = $@"{statusT0.HTemperature.Value}/{statusT0.HTargetTemperature.Value} {(statusT0.HEnable.Value)}";
 
                     lbX0Home.Text = $@"{statusT0.HomingStatX.Value}";
                     lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
@@ -886,10 +880,6 @@ namespace Essentium3D.AgitoHMI
                         lbFeedrateOverride.Text = $@"{statusCNC.FeedRateOverride.Value}";
                     });
 
-                    lbRelay.Invoke((MethodInvoker)delegate ()
-                    {
-                        lbRelay.Text = $@"{_product.ToolHeadAlarmsList[_product.ActiveToolHeadId].HozzleSafety.Value}";
-                    });
 
                     //Sensors
                     Touch0Val.Text = $"{statusT0.TouchSensor.Value}";

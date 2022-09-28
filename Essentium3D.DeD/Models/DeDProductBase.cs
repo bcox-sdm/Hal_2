@@ -88,7 +88,7 @@ namespace Essentium3D.DeD.Models
             BLTouch.StowPin();
 
             Controller101.SetRegister(RegistersDeD.Controller101.START_TOUCH_ROUTINE_T0, false);
-            Controller101.SetRegister(RegistersDeD.Controller101.StowBLTouch, false);
+            Controller101.SetRegister(RegistersDeD.Controller101.STOW_BLTOUCH, false);
             Controller101.SetRegister(RegistersDeD.Controller101.START_TOUCH_ROUTINE_CAL, false);
 
         }

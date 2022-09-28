@@ -30,7 +30,7 @@ namespace Essentium3D.DeD.Models
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
             {
 
-                Register lp = new Register(RegistersDeD.Controller101.LASER_ON);
+                Register lp = new Register(RegistersDeD.Controller101.LASER_ENABLE);
 
                 T9WriteToArray laserOn = new T9WriteToArray(lp.ArrayType, lp.Index, 1, lp.PortId);
                 result.Add(laserOn.GetSegment());
