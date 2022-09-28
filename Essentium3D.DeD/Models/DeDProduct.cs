@@ -142,7 +142,7 @@ namespace Essentium3D.DeD.Models
         public override void CreateCncAxes()
         {
             E0.CncTarget = new Register(RegistersDeD.Controller101.EXTRUDER_TARGET_E0);
-            E0.CncKValue = new Register(RegistersDeD.Controller101.EXTRUDER_KVALUE_E0);
+            E0.CncKValue = new Register(RegistersDeD.Controller101.EXTRUDER_K_VALUE_E0);
             E0.CncMotionMode = new Register(RegistersDeD.Controller101.EXTRUDER_MOTION_MODE_E0);
             E0.CncRatio = new Register(RegistersDeD.Controller101.EXTRUDER_RATIO_E0);
             E0.CncSpeed = new Register(RegistersDeD.Controller101.EXTRUDER_SPEED_E0);
@@ -183,9 +183,6 @@ namespace Essentium3D.DeD.Models
             T0.Reg_StartTouchRoutine = new Register(RegistersDeD.Controller101.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(RegistersDeD.Controller101.TOUCH_DONE_T0);
             T0.Reg_TouchSample = new Register(RegistersDeD.Controller101.SAMPLE_T0);
-            T0.Reg_HozzleCTE_Num = new Register(RegistersDeD.Controller101.HOZZLE_CTE_NUM_T0);
-            T0.Reg_HozzleCTE_Den = new Register(RegistersDeD.Controller101.HOZZLE_CTE_DEN_T0);
-            T0.Reg_RefTemp = new Register(RegistersDeD.Controller101.HOZZLE_REF_TEMP_T0);
 
             _toolHeads.Add(T0);
         }
@@ -315,7 +312,6 @@ namespace Essentium3D.DeD.Models
             sb.Append($"Ratio: {Controller101.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
             sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
             sb.Append($"Speed: { Extruders[extruderId].Velocity} |");
-            sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(RegistersDeD.Controller101.PREVIOUS_CNC_VELOCITY_E0)}");
             return sb.ToString();
         }
         public override void StartDataLogging()
@@ -1116,8 +1112,9 @@ namespace Essentium3D.DeD.Models
             {
                 outputFile.WriteLine(text);
 
-#endif
             }
+
+#endif
         }
 
         private void ReportZOffsets()
