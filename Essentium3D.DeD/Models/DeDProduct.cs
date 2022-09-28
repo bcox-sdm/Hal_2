@@ -1195,18 +1195,6 @@ namespace Essentium3D.DeD.Models
 
             SetDefaultLimits();
 
-            // Close all relays
-            Logger.WriteLine("Resetting Hozzle Safety Relay...");
-            _toolHeads.ForEach(t =>
-            {
-                t.HozzleSafetyRelayClose.SetState(DigitalState.High);
-                Thread.Sleep(100);
-                t.HozzleSafetyRelayClose.SetState(DigitalState.Low);
-
-                Controller101.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), Z0.ConvertToCounts(t.Settings.Hozzle_CTE_Num)); // Convert only the numerator to counts.
-                Controller101.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), (t.Settings.Hozzle_CTE_Den));
-            });
-
             BLTouch.AlarmRelease();
 
             // Close all relays

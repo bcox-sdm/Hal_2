@@ -72,11 +72,11 @@ namespace Essentium3D.DeD.Models
             public string CURRENT_OFFSET { get; }                         = "AGenData[956]";	//From file: controller101.routines.pup2
             public string HOZZLE_TEMP { get; }                            = "AGenData[957]";	//From file: controller101.routines.pup2
             public string SYNC_AXES_SPEED { get; }                        = "AGenData[958]";	//From file: controller101.zaxes_synchronization.pup2
-            public string AXES_VALID_Z { get; }                           = "AGenData[1}";	//From file: controller101.zaxes_synchronization.pup2
-            public string AXES_RESET_Z { get; }                           = "AGenData[2}";	//From file: controller101.zaxes_synchronization.pup2
-            public string AXES_SYNCHRONIZE_Z { get; }                     = "AGenData[3}";	//From file: controller101.zaxes_synchronization.pup2
-            public string AXES_HOME_Z { get; }                            = "AGenData[4}";	//From file: controller101.zaxes_synchronization.pup2
-            public string AXES_ABORT_Z { get; }                           = "AGenData[5}";	//From file: controller101.zaxes_synchronization.pup2
+            public string AXES_VALID_Z { get; }                           = "AGenData[1]";	//From file: controller101.zaxes_synchronization.pup2
+            public string AXES_RESET_Z { get; }                           = "AGenData[2]";	//From file: controller101.zaxes_synchronization.pup2
+            public string AXES_SYNCHRONIZE_Z { get; }                     = "AGenData[3]";	//From file: controller101.zaxes_synchronization.pup2
+            public string AXES_HOME_Z { get; }                            = "AGenData[4]";	//From file: controller101.zaxes_synchronization.pup2
+            public string AXES_ABORT_Z { get; }                           = "AGenData[5]";	//From file: controller101.zaxes_synchronization.pup2
             public string POSITION_Z1 { get; }                            = "AGenData[303]";	//From file: controller101.zaxes_synchronization.pup2
             public string PREV_Z1_FAULT { get; }                          = "AGenData[401]";	//From file: controller101.zaxes_synchronization.pup2
             public string E_C_A_M_TABLE1_Y1 { get; }                      = "AGenData[700]";	//From file: controller101.zaxes_synchronization.pup2
