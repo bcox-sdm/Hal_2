@@ -196,18 +196,38 @@ namespace Essentium3D.DeD.Models
         {
             // Create base G/M/Tcodes
             base.CreateGcodes();
+            
+            //TODO: Refactor Codes to avoid having HSE mcodes on DED
+            Codes.Remove("M104");
+            Codes.Remove("M106");
+            Codes.Remove("M109");
+            Codes.Remove("M140");
+            Codes.Remove("M141");
+            Codes.Remove("M190");
+            Codes.Remove("M191");
+            Codes.Remove("M205");
+            Codes.Remove("M400");
+            Codes.Remove("M420");
+            Codes.Remove("M900");
+
+            //Remove HSE peripherals
+            PeripheralMCode.Remove(106);
+            PeripheralMCode.Remove(140);
+            PeripheralMCode.Remove(141);
+            PeripheralMCode.Remove(190);
+            PeripheralMCode.Remove(191);
 
             // Create insances of machine specific gcode classes
             Gcode1 G1 = new Gcode1();
             Gcode27 G27 = new Gcode27();
             // Add machine specific gcodes to dictionary
+            Codes.Add("G0", G1);
             Codes.Add("G1", G1);
             Codes.Add("G27", G27);
             // Create instances of machine specific mcode classes  
             //Mcode107 M107 = new Mcode107(_toolHeads);
 
             // Add machine specific mcodes to dictionary
-            //Codes.Add("M107", M107);
 
             // ------- Create Tcodes --------------//
             // Create insances of machine specific tcode classes
@@ -228,7 +248,6 @@ namespace Essentium3D.DeD.Models
             Codes.Add("M81", new Mcode81());
 
             // ----------- Peripheral Mcode register dictionary -----------// 
-            //PeripheralMCode.Add(107, M107);
         }
         #endregion Build
 

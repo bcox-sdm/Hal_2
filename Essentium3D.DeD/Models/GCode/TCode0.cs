@@ -21,26 +21,6 @@ namespace Essentium3D.DeD.Models
             T9WriteToArray activeHeadtoCNC = new T9WriteToArray(ArrayType.GenData, activeHeadReg, activeHead); // Set flag for Error map swap active.
             result.Add(activeHeadtoCNC.GetSegment());
 
-            /*
-            Register registerMotionMode = (toolHeads[activeHead].Extruder as AgitoExtruder).CncMotionMode;
-            Register registerExtRatio = (toolHeads[activeHead].Extruder as AgitoExtruder).CncRatio;
-
-            // Set Eratio to 0 to avoid unwanted motion
-            gcu.SetERatio(result, registerExtRatio, 0, activeHead, cs); // ask jorge Keep?
-
-            //Recover Extruder Sync as Default
-            result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
-                       registerMotionMode.ArrayType,
-                       registerMotionMode.Index,
-                       (int)ExtruderMotionModeType.SYNC,
-                       registerMotionMode.PortId));
-            result.Add(CNCSegmentTypes.Get_T12_WaitUsingArray(
-                            registerMotionMode.ArrayType,
-                            registerMotionMode.Index,
-                            TriggerType.EqualTo,
-                            (int)ExtruderMotionModeType.STANDBY,
-                            registerMotionMode.PortId));
-            */
 
             return result;
         }
