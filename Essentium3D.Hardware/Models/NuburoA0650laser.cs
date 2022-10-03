@@ -36,5 +36,7 @@ namespace Essentium3D.Hardware.Models
         public abstract void StopAiming();
 
         public abstract void StopLaser();
+
+        public abstract void Abort();
     }
 }
