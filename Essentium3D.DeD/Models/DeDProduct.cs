@@ -1436,8 +1436,9 @@ namespace Essentium3D.DeD.Models
 
             var syncLimits = new double[]
             {
-               Z0.MinPositionLimit - SyncBedParameters.MaxPhaseLimit,
-               Z0.MaxPositionLimit + SyncBedParameters.MaxPhaseLimit
+               //Z0.MinPositionLimit - SyncBedParameters.MaxPhaseLimit,
+               //Z0.MaxPositionLimit + SyncBedParameters.MaxPhaseLimit
+               -10000,10000
             };
 
             Z2.SetPositionLimits(syncLimits[0], syncLimits[1]);
