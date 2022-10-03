@@ -45,6 +45,6 @@ namespace Essentium3D.Hardware.Interfaces
         bool GetWarningSignal();
         bool GetErrorSignal();
         bool GetLaserStatus();
-
+        void Abort();
     }
 }

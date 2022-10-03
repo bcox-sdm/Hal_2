@@ -71,6 +71,7 @@ namespace Essentium3D.DeD.Models
         public override void AbortAll()
         {
             //base.AbortAll();  Commented out the base call because we need to switch the definition of Heaters to a laser class. 
+            Laser.Abort();
             MainAxes.ForEach(a => a.Abort());
             MainAxes.ForEach(a => a.Disable());
             Extruders.ForEach(e => e.Abort());
