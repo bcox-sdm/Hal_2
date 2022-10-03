@@ -1330,11 +1330,36 @@ namespace Essentium3D.AgitoHMI
                 Task.Delay(testTime).Wait();
                 _product.Laser.StopLaser();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-
-                throw;
+                Logger.WriteLine(ex.Message);
             }
+        }
+
+        private void btnForceZPos_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                double newPos = (double)nupForceZPosition.Value;
+                if (_product.IsConnected)
+                {
+                    _product.zWasManuallyZeroed = true;
+
+                    var z = _product.CurrentToolHead.Z;
+                    var currentPosition = z.Position;
+                    z.Disable();
+                    z.SetPosition(newPos);
+                    z.SetPositionLimits(z.MinPositionLimit, z.MaxPositionLimit - currentPosition + newPos);
+                    z.Enable();
+
+                    (_product as DeDProduct).SetSyncAxesPosition(newPos);
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.Message);
+            }
+           
         }
     }
 }
