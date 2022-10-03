@@ -150,6 +150,11 @@ namespace Essentium3D.AgitoHMI
         private void HAL_EventHandler_CriticalEvent(object sender, HseEventArgs e)
         {
             _product.AbortAll();
+
+            cbLaserAiming.Checked = false;
+            tbLaserPower.Value = 0;
+            cbEnableLaser.Checked = false;
+
             string message = $"MACHINE ABORTED!\n " +
                 $"Please resolve and Press Reset Latched Errors\n" +
                 $"LOCATION: {e.Location}\n" +
@@ -605,8 +610,10 @@ namespace Essentium3D.AgitoHMI
         {
             _product.AbortAll();
             _mreEvent.Reset();
-            DisableAllHozzles();
             EnableUIButtons(true);
+            cbLaserAiming.Checked = false;
+            tbLaserPower.Value = 0;
+            cbEnableLaser.Checked = false;
             Logger.WriteLine("Aborted");
         }
 
