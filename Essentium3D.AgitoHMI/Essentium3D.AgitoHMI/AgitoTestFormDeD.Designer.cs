@@ -105,6 +105,8 @@
             this.label7 = new System.Windows.Forms.Label();
             this.btnBedLevel = new System.Windows.Forms.Button();
             this.groupBox3 = new System.Windows.Forms.GroupBox();
+            this.btnForceZPos = new System.Windows.Forms.Button();
+            this.nupForceZPosition = new System.Windows.Forms.NumericUpDown();
             this.lbTotalAdjustment = new System.Windows.Forms.Label();
             this.label37 = new System.Windows.Forms.Label();
             this.groupBox4 = new System.Windows.Forms.GroupBox();
@@ -202,14 +204,23 @@
             this.tbIterations = new System.Windows.Forms.TextBox();
             this.label43 = new System.Windows.Forms.Label();
             this.btnStop = new System.Windows.Forms.Button();
-            this.nupForceZPosition = new System.Windows.Forms.NumericUpDown();
-            this.btnForceZPos = new System.Windows.Forms.Button();
+            this.btnCreateABLPoints = new System.Windows.Forms.Button();
+            this.label12 = new System.Windows.Forms.Label();
+            this.tbP00y = new System.Windows.Forms.TextBox();
+            this.label15 = new System.Windows.Forms.Label();
+            this.tbP00x = new System.Windows.Forms.TextBox();
+            this.tbP11x = new System.Windows.Forms.TextBox();
+            this.tbP11y = new System.Windows.Forms.TextBox();
+            this.label27 = new System.Windows.Forms.Label();
+            this.label28 = new System.Windows.Forms.Label();
+            this.button1 = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
             this.statusStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.extruderUpDown)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numUDfirstLayer)).BeginInit();
             this.groupBox3.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nupForceZPosition)).BeginInit();
             this.groupBox4.SuspendLayout();
             this.groupBox5.SuspendLayout();
             this.groupBox6.SuspendLayout();
@@ -222,7 +233,6 @@
             this.tabPage2.SuspendLayout();
             this.tabPage1.SuspendLayout();
             this.bgTopoControls.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.nupForceZPosition)).BeginInit();
             this.SuspendLayout();
             // 
             // btnConnect
@@ -962,6 +972,39 @@
             this.groupBox3.TabStop = false;
             this.groupBox3.Text = "Bed Adjustment";
             // 
+            // btnForceZPos
+            // 
+            this.btnForceZPos.Location = new System.Drawing.Point(71, 88);
+            this.btnForceZPos.Name = "btnForceZPos";
+            this.btnForceZPos.Size = new System.Drawing.Size(90, 23);
+            this.btnForceZPos.TabIndex = 99;
+            this.btnForceZPos.Text = "Force Z Pos";
+            this.btnForceZPos.UseVisualStyleBackColor = true;
+            this.btnForceZPos.Click += new System.EventHandler(this.btnForceZPos_Click);
+            // 
+            // nupForceZPosition
+            // 
+            this.nupForceZPosition.DecimalPlaces = 2;
+            this.nupForceZPosition.Increment = new decimal(new int[] {
+            5,
+            0,
+            0,
+            131072});
+            this.nupForceZPosition.Location = new System.Drawing.Point(8, 89);
+            this.nupForceZPosition.Maximum = new decimal(new int[] {
+            1000,
+            0,
+            0,
+            0});
+            this.nupForceZPosition.Name = "nupForceZPosition";
+            this.nupForceZPosition.Size = new System.Drawing.Size(57, 20);
+            this.nupForceZPosition.TabIndex = 85;
+            this.nupForceZPosition.Value = new decimal(new int[] {
+            5,
+            0,
+            0,
+            131072});
+            // 
             // lbTotalAdjustment
             // 
             this.lbTotalAdjustment.AutoSize = true;
@@ -1685,7 +1728,7 @@
             this.tabPage2.Controls.Add(this.label25);
             this.tabPage2.Location = new System.Drawing.Point(4, 22);
             this.tabPage2.Name = "tabPage2";
-            this.tabPage2.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
+            this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
             this.tabPage2.Size = new System.Drawing.Size(346, 166);
             this.tabPage2.TabIndex = 1;
             this.tabPage2.Text = "Auto Calibration";
@@ -1843,7 +1886,7 @@
             this.tabPage1.Controls.Add(this.tbCalGridX);
             this.tabPage1.Location = new System.Drawing.Point(4, 22);
             this.tabPage1.Name = "tabPage1";
-            this.tabPage1.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
+            this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
             this.tabPage1.Size = new System.Drawing.Size(346, 166);
             this.tabPage1.TabIndex = 0;
             this.tabPage1.Text = "Manual Calibration";
@@ -1980,44 +2023,111 @@
             this.btnStop.Text = "Stop";
             this.btnStop.UseVisualStyleBackColor = true;
             // 
-            // nupForceZPosition
+            // btnCreateABLPoints
             // 
-            this.nupForceZPosition.DecimalPlaces = 2;
-            this.nupForceZPosition.Increment = new decimal(new int[] {
-            5,
-            0,
-            0,
-            131072});
-            this.nupForceZPosition.Location = new System.Drawing.Point(8, 89);
-            this.nupForceZPosition.Maximum = new decimal(new int[] {
-            1000,
-            0,
-            0,
-            0});
-            this.nupForceZPosition.Name = "nupForceZPosition";
-            this.nupForceZPosition.Size = new System.Drawing.Size(57, 20);
-            this.nupForceZPosition.TabIndex = 85;
-            this.nupForceZPosition.Value = new decimal(new int[] {
-            5,
-            0,
-            0,
-            131072});
+            this.btnCreateABLPoints.Location = new System.Drawing.Point(1342, 250);
+            this.btnCreateABLPoints.Name = "btnCreateABLPoints";
+            this.btnCreateABLPoints.Size = new System.Drawing.Size(144, 24);
+            this.btnCreateABLPoints.TabIndex = 100;
+            this.btnCreateABLPoints.Text = "Create ABL Points";
+            this.btnCreateABLPoints.UseVisualStyleBackColor = true;
+            this.btnCreateABLPoints.Click += new System.EventHandler(this.btnCreateABLPoints_Click);
             // 
-            // btnForceZPos
+            // label12
             // 
-            this.btnForceZPos.Location = new System.Drawing.Point(71, 88);
-            this.btnForceZPos.Name = "btnForceZPos";
-            this.btnForceZPos.Size = new System.Drawing.Size(90, 23);
-            this.btnForceZPos.TabIndex = 99;
-            this.btnForceZPos.Text = "Force Z Pos";
-            this.btnForceZPos.UseVisualStyleBackColor = true;
-            this.btnForceZPos.Click += new System.EventHandler(this.btnForceZPos_Click);
+            this.label12.AutoSize = true;
+            this.label12.Location = new System.Drawing.Point(1348, 226);
+            this.label12.Name = "label12";
+            this.label12.Size = new System.Drawing.Size(25, 13);
+            this.label12.TabIndex = 101;
+            this.label12.Text = "p11";
+            // 
+            // tbP00y
+            // 
+            this.tbP00y.Location = new System.Drawing.Point(1439, 198);
+            this.tbP00y.Name = "tbP00y";
+            this.tbP00y.Size = new System.Drawing.Size(54, 20);
+            this.tbP00y.TabIndex = 99;
+            this.tbP00y.Text = "1";
+            // 
+            // label15
+            // 
+            this.label15.AutoSize = true;
+            this.label15.Location = new System.Drawing.Point(1348, 201);
+            this.label15.Name = "label15";
+            this.label15.Size = new System.Drawing.Size(25, 13);
+            this.label15.TabIndex = 103;
+            this.label15.Text = "p00";
+            this.label15.Click += new System.EventHandler(this.label15_Click);
+            // 
+            // tbP00x
+            // 
+            this.tbP00x.Location = new System.Drawing.Point(1379, 198);
+            this.tbP00x.Name = "tbP00x";
+            this.tbP00x.Size = new System.Drawing.Size(54, 20);
+            this.tbP00x.TabIndex = 102;
+            this.tbP00x.Text = "160";
+            // 
+            // tbP11x
+            // 
+            this.tbP11x.Location = new System.Drawing.Point(1379, 223);
+            this.tbP11x.Name = "tbP11x";
+            this.tbP11x.Size = new System.Drawing.Size(54, 20);
+            this.tbP11x.TabIndex = 105;
+            this.tbP11x.Text = "270";
+            // 
+            // tbP11y
+            // 
+            this.tbP11y.Location = new System.Drawing.Point(1439, 223);
+            this.tbP11y.Name = "tbP11y";
+            this.tbP11y.Size = new System.Drawing.Size(54, 20);
+            this.tbP11y.TabIndex = 104;
+            this.tbP11y.Text = "170";
+            // 
+            // label27
+            // 
+            this.label27.AutoSize = true;
+            this.label27.Location = new System.Drawing.Point(1393, 177);
+            this.label27.Name = "label27";
+            this.label27.Size = new System.Drawing.Size(12, 13);
+            this.label27.TabIndex = 106;
+            this.label27.Text = "x";
+            this.label27.Click += new System.EventHandler(this.label27_Click);
+            // 
+            // label28
+            // 
+            this.label28.AutoSize = true;
+            this.label28.Location = new System.Drawing.Point(1458, 177);
+            this.label28.Name = "label28";
+            this.label28.Size = new System.Drawing.Size(12, 13);
+            this.label28.TabIndex = 107;
+            this.label28.Text = "y";
+            // 
+            // button1
+            // 
+            this.button1.Location = new System.Drawing.Point(1362, 335);
+            this.button1.Name = "button1";
+            this.button1.Size = new System.Drawing.Size(94, 23);
+            this.button1.TabIndex = 53;
+            this.button1.Text = "Find 0 Bed";
+            this.button1.UseVisualStyleBackColor = true;
+            this.button1.Click += new System.EventHandler(this.button1_Click);
             // 
             // AgitoTestFormDeD
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1498, 603);
+            this.Controls.Add(this.button1);
+            this.Controls.Add(this.label28);
+            this.Controls.Add(this.label27);
+            this.Controls.Add(this.tbP11x);
+            this.Controls.Add(this.tbP11y);
+            this.Controls.Add(this.label15);
+            this.Controls.Add(this.tbP00x);
+            this.Controls.Add(this.btnCreateABLPoints);
+            this.Controls.Add(this.label12);
+            this.Controls.Add(this.tbP00y);
             this.Controls.Add(this.btnStop);
             this.Controls.Add(this.btnBedLevel);
             this.Controls.Add(this.label43);
@@ -2076,6 +2186,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.numUDfirstLayer)).EndInit();
             this.groupBox3.ResumeLayout(false);
             this.groupBox3.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nupForceZPosition)).EndInit();
             this.groupBox4.ResumeLayout(false);
             this.groupBox4.PerformLayout();
             this.groupBox5.ResumeLayout(false);
@@ -2095,7 +2206,6 @@
             this.tabPage1.PerformLayout();
             this.bgTopoControls.ResumeLayout(false);
             this.bgTopoControls.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.nupForceZPosition)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -2279,6 +2389,16 @@
         private System.Windows.Forms.Button btnStop;
         private System.Windows.Forms.Button btnForceZPos;
         private System.Windows.Forms.NumericUpDown nupForceZPosition;
+        private System.Windows.Forms.Button btnCreateABLPoints;
+        private System.Windows.Forms.Label label12;
+        private System.Windows.Forms.TextBox tbP00y;
+        private System.Windows.Forms.Label label15;
+        private System.Windows.Forms.TextBox tbP00x;
+        private System.Windows.Forms.TextBox tbP11x;
+        private System.Windows.Forms.TextBox tbP11y;
+        private System.Windows.Forms.Label label27;
+        private System.Windows.Forms.Label label28;
+        private System.Windows.Forms.Button button1;
     }
 }
 

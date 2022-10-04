@@ -971,7 +971,7 @@ namespace Essentium3D.DeD.Models
 
                     WriteToABLDebugger($"Raw Point [{ABLIndex}] = {point.X}, {point.Y}, {sample }");
 
-                    results.Add(new Vector3(point.X + (float)CalibrationSettings.TouchSensorXOffset, point.Y + (float)CalibrationSettings.TouchSensorYOffset, (float)sample));
+                    results.Add(new Vector3(point.X + (float)CalibrationSettings.TouchSensorXOffset, point.Y + (float)CalibrationSettings.TouchSensorYOffset, (float)sample + (float)CalibrationSettings.TouchSensorZOffset));
 
                     WriteToABLDebugger($"Compensated Points = {results.Last().X}, {results.Last().Y}, {results.Last().Z }");
 
@@ -1106,7 +1106,7 @@ namespace Essentium3D.DeD.Models
         {
 # if DEBUG
             Directory.CreateDirectory($@"C:\Essentium\LoggingData\ABLDebug");
-            var logPath = $@"C:\Essentium\LoggingData\ABLDebug";
+            var logPath = $@"C:\Essentium\LoggingData\ABLDebug\file.txt";
 
             using (StreamWriter outputFile = new StreamWriter(logPath, true))
             {
@@ -1133,7 +1133,7 @@ namespace Essentium3D.DeD.Models
             double currentZ2offset = Z2.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z2));
             double currentZ3offset = Z3.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z3));
 
-            double newZ1Offset = Z0.Position + z_offsets[0];
+            double newZ1Offset = Z0.Position + z_offsets[0]; 
             double newZ2Offset = currentZ2offset + z_offsets[1];
             double newZ3Offset = currentZ3offset + z_offsets[2];
 
