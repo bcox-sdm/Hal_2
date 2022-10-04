@@ -17,7 +17,7 @@ namespace Essentium3D.DeD.Settings
         /// <summary>
         /// Bed Safe distance before starting bed routines (Not include Bed Mapping and ABL)
         /// </summary>
-        public override double SafeDistance { get; set; } = 3;
+        public override double SafeDistance { get; set; } = 20;
 
         /// <summary>
         /// X, Y, Position of front left support post on 240 Bed.

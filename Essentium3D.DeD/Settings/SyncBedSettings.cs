@@ -52,7 +52,7 @@ namespace Essentium3D.DeD.Settings
         /// <summary>
         /// Coordinates of T0 tooltip home position with reference to Z1(0,0)
         /// </summary>
-        public virtual float[] T0inScrewCrdnts { get; set; } = new float[] { 264.23f, 46.63f, 0f };
+        public virtual float[] T0inScrewCrdnts { get; set; } = new float[] { 369.0f, 245f, 0f };
 
         /// <summary>
         /// Z Start position for each ABL position.  

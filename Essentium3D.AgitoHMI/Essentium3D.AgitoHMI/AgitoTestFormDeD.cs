@@ -27,6 +27,8 @@ using Essentium3D.Hse240.Settings;
 using Essentium3D.IOBoard.IOBoardLib;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.DeD.Models;
+using Essentium3D.Algorithms.BedLeveling;
+using Essentium3D.DeD.Settings;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -182,6 +184,28 @@ namespace Essentium3D.AgitoHMI
             tbAutoMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
             tbCalMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
             tbAutoRefTemp0.Text = $"{_product.UserSettings.ToolheadStandbyTemps[0]:F3}";
+
+            double[] p00 = new double[] { double.Parse(tbP00x.Text), double.Parse(tbP00y.Text) };
+            double[] p11 = new double[] { double.Parse(tbP11x.Text), double.Parse(tbP11y.Text) };
+
+
+            double minX = 10000;
+            double maxX = -10000;
+            double minY = 10000;
+            double maxY = -10000;
+            foreach (var point in (_product as DeDProduct).BedLevelPoints.Points)
+            {
+                minX = Math.Min(point[0], minX);
+                minY = Math.Min(point[1], minY);
+                maxX = Math.Max(point[0], maxX);
+                maxY = Math.Max(point[1], maxY);
+            }
+
+            tbP00x.Text = $"{minX}";
+            tbP00y.Text = $"{minY}";
+            tbP11x.Text = $"{maxX}";
+            tbP11y.Text = $"{maxY}";
+
         }
 
         private void ToolheadDropdown_SelectedIndexChanged(object sender, EventArgs e)
@@ -1094,7 +1118,7 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine($"{ex}");
             }
 
-            (_product.ToolHeads[0].Settings as ToolheadT0Settings).Save();
+            (_product.ToolHeads[0].Settings as DeD.Settings.ToolheadT0Settings).Save();
             (_product.UserSettings).Save();
             (_product.CalibrationSettings).Save();
 
@@ -1367,6 +1391,46 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine(ex.Message);
             }
            
+        }
+
+        private void label15_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label27_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnCreateABLPoints_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                double[] p00 = new double[] { double.Parse(tbP00x.Text), double.Parse(tbP00y.Text) };
+                double[] p11 = new double[] { double.Parse(tbP11x.Text), double.Parse(tbP11y.Text) };
+
+                var points = ABLConfigurator.Get5PointsFromCorners(p00, p11);
+                (_product as DeDProduct).BedLevelPoints.Points = points;
+                (_product as DeDProduct).BedLevelPoints.Save();
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+        }
+
+        private async void button1_Click(object sender, EventArgs e)
+        {
+            _mreEvent.Set();
+            await Task.Run(() =>
+            {
+                _product.StartTouchRoutine();
+                double sample = (_product as DeDProduct).GetTouchSample();
+                double newPosition = _product.ToolHeads[0].Z.Position - sample;
+                _product.ToolHeads[0].Z.SetPosition(newPosition); 
+            });
         }
     }
 }
