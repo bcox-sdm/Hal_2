@@ -1133,7 +1133,7 @@ namespace Essentium3D.DeD.Models
             double currentZ2offset = Z2.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z2));
             double currentZ3offset = Z3.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z3));
 
-            double newZ1Offset = Z0.Position + z_offsets[0]; 
+            double newZ1Offset = Z0.Position + z_offsets[0];
             double newZ2Offset = currentZ2offset + z_offsets[1];
             double newZ3Offset = currentZ3offset + z_offsets[2];
 
@@ -1146,19 +1146,17 @@ namespace Essentium3D.DeD.Models
             SyncBedParameters.PhaseZ3 += Math.Round(z_offsets[2], 3);
             Z0.MaxPositionLimit = Math.Round(Z0.HomePosition + BedSettings.MaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
 
-            // Update config variables and save them. 
-            Z1 z0Settings = Z1.Load($"{_axisFilePath}{FileNames.Z}");
-            z0Settings.HomePosition = Z0.HomePosition;
-            z0Settings.MaxPositionLimit = Z0.MaxPositionLimit;
 
             SyncBedParameters.Save();
-            z0Settings.Save();
+
+            // Update config variables and save them. 
+            UpdateZSettings();
 
             // Update limits
             SetDefaultLimits();
 
             SyncAxes_Disable(); // without this I get an ECam Master Changed too much. Why? We dont need this on the 280. 
-             
+
             Z0.Disable();
             Thread.Sleep(5);
             Z0.SetPosition(newZ1Offset);
@@ -1171,6 +1169,15 @@ namespace Essentium3D.DeD.Models
 
             return true;
         }
+
+        public void UpdateZSettings()
+        {
+            Z1 z0Settings = Z1.Load($"{_axisFilePath}{FileNames.Z}");
+            z0Settings.HomePosition = Z0.HomePosition;
+            z0Settings.MaxPositionLimit = Z0.MaxPositionLimit;
+            z0Settings.Save();
+        }
+
         public override void PrepareMachine()
         {
             IsChecking = true;

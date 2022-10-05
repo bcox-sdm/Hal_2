@@ -29,6 +29,7 @@ using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.DeD.Models;
 using Essentium3D.Algorithms.BedLeveling;
 using Essentium3D.DeD.Settings;
+using Essentium3D.Agito.Core;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -153,9 +154,19 @@ namespace Essentium3D.AgitoHMI
         {
             _product.AbortAll();
 
-            cbLaserAiming.Checked = false;
-            tbLaserPower.Value = 0;
-            cbEnableLaser.Checked = false;
+            cbLaserAiming.Invoke((MethodInvoker)delegate ()
+             {
+                 cbLaserAiming.Checked = false;
+             });
+            tbLaserPower.Invoke((MethodInvoker)delegate ()
+            {
+                tbLaserPower.Value = 0;
+            });
+            cbEnableLaser.Invoke((MethodInvoker)delegate ()
+            {
+
+                cbEnableLaser.Checked = false;
+            });
 
             string message = $"MACHINE ABORTED!\n " +
                 $"Please resolve and Press Reset Latched Errors\n" +
@@ -1423,14 +1434,24 @@ namespace Essentium3D.AgitoHMI
 
         private async void button1_Click(object sender, EventArgs e)
         {
-            _mreEvent.Set();
-            await Task.Run(() =>
+            if (_product.IsConnected)
             {
-                _product.StartTouchRoutine();
-                double sample = (_product as DeDProduct).GetTouchSample();
-                double newPosition = _product.ToolHeads[0].Z.Position - sample;
-                _product.ToolHeads[0].Z.SetPosition(newPosition); 
-            });
+                _mreEvent.Set();
+                await Task.Run(() =>
+                {
+                    _product.StartTouchRoutine();
+                    var z = _product.CurrentToolHead.Z;
+                    var currentPosition = z.Position;
+                    double sample = (_product as DeDProduct).GetTouchSample();
+                    double newPosition = currentPosition - sample;
+                    _product.ToolHeads[0].Z.SetPosition(newPosition);
+                    z.SetPositionLimits(z.MinPositionLimit, z.MaxPositionLimit - currentPosition + newPosition);
+                    z.HomePosition += - currentPosition + newPosition;
+                    (_product as DeDProduct).UpdateZSettings(); 
+
+                });
+            }
+            
         }
     }
 }

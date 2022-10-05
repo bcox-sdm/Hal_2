@@ -2105,9 +2105,9 @@
             // 
             // button1
             // 
-            this.button1.Location = new System.Drawing.Point(1362, 335);
+            this.button1.Location = new System.Drawing.Point(1342, 312);
             this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(94, 23);
+            this.button1.Size = new System.Drawing.Size(143, 23);
             this.button1.TabIndex = 53;
             this.button1.Text = "Find 0 Bed";
             this.button1.UseVisualStyleBackColor = true;
