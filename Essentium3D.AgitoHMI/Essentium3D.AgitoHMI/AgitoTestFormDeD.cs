@@ -194,7 +194,6 @@ namespace Essentium3D.AgitoHMI
 
             tbAutoMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
             tbCalMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
-            tbAutoRefTemp0.Text = $"{_product.UserSettings.ToolheadStandbyTemps[0]:F3}";
 
             double[] p00 = new double[] { double.Parse(tbP00x.Text), double.Parse(tbP00y.Text) };
             double[] p11 = new double[] { double.Parse(tbP11x.Text), double.Parse(tbP11y.Text) };
@@ -584,8 +583,6 @@ namespace Essentium3D.AgitoHMI
 
             Thread.Sleep(500);
 
-            // Lower temps last so we don't cool down then drag the print with a stuck hozzle
-            _product.ToolHeads[0].Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[0]);
         }
 
         private void DisableAllHozzles()
@@ -1125,7 +1122,6 @@ namespace Essentium3D.AgitoHMI
                 _product.ToolHeads[0].Settings.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
 
                 _product.CalibrationSettings.MinZ = double.Parse(tbAutoMinZ.Text);
-                _product.UserSettings.ToolheadStandbyTemps[0] = double.Parse(tbAutoRefTemp0.Text);
             }
             catch (Exception ex)
             {
