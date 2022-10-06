@@ -1,9 +1,13 @@
 ﻿using Essentium3D.Hse.Settings;
+using System;
 
 namespace Essentium3D.DeD.Settings
 {
     public class UserSettings : UserSettingsCommon
     {
+        [Obsolete("Don't use, this is for HSEs", true)]
+        public new double[] ToolheadStandbyTemps { get; set; }
+
         /// <summary>
         /// Stores the default distance to move on a relative motion of X and Y
         /// </summary>
@@ -34,5 +38,6 @@ namespace Essentium3D.DeD.Settings
         /// Default editor for opening logs in AgitoHMI
         /// </summary>
         public override string DefaultTextEditor { get; set; } = "notepad.exe";
+        public double ExtruderRetractForABL { get; set; } = 100;
     }
 }

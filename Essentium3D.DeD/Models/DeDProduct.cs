@@ -802,16 +802,18 @@ namespace Essentium3D.DeD.Models
                 Controller101.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
                 
                 Thread.Sleep(10);
-                
+                int i = 0;
                 while (Controller101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString()))
                 {
                     if (_mre.WaitOne(100) == false)
                         return false;
                     Thread.Sleep(100);
                     BLTouch.AlarmRelease(); // This is a shitty mask for the error of the pin not triggering. 
-                    Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
+                    if(i++ % 10 == 0)
+                        Logger.WriteDebug($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
+                    
                 }
-
+                Logger.WriteDebug($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
                 valid = Controller101.GetRegister<bool>(RegistersDeD.Controller101.VALID_SAMPLE);
             }
 
@@ -849,17 +851,10 @@ namespace Essentium3D.DeD.Models
             X0.Enable();
             Y0.Enable();
             Z0.Enable();
-            // heat hozzle to reference temp to account for thermal expansion
-            //_toolHeads[0].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[0]);
-            //_toolHeads[0].Heater.Enable();
-            _toolHeads[0].Extruder.Disable();
 
-            // wait for hozzle heat up or cool down
-            //while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0].Heater.GetSetPoint()) > 10.0)
-            //{
-            //    if (!_mre.WaitOne(100))
-            //        return;
-            //}
+            // Retract Extruder on ABL to avoid bending, later disable Extruder
+            _toolHeads[0].Extruder.MoveRelative(Directions.NEGATIVE, UserSettings.ExtruderRetractForABL, UserSettings.ESpeed);
+            _toolHeads[0].Extruder.Disable();
 
             // Make sure mapping isnt applied while sampling
             TopoEnable = TopoState.Disabled;
@@ -873,6 +868,7 @@ namespace Essentium3D.DeD.Models
 
             List<Vector3> points = new List<Vector3>();
 
+            // remove Z from ABL points
             List<double[]> blPoints = BedLevelPoints.Points;
             foreach (double[] pos in blPoints)
             {
@@ -894,10 +890,8 @@ namespace Essentium3D.DeD.Models
                 }
             }
 
-
-            ABLPoints.Values.Clear();
-
             // Construct ABLPoints
+            ABLPoints.Values.Clear();
             foreach (Vector3 point in points)
             {
                 ABLPoints.Values.Add(
@@ -916,6 +910,7 @@ namespace Essentium3D.DeD.Models
             int iteration = 0;
             bool isIterLimitExceeded = false;
 
+            _debugABLSession = $"ABL_{DateTime.Now:d_mm_ss}";
             while (_mre.WaitOne(100) && (!isIterLimitExceeded) && isZPhaseGTErrLimit)
             {
                 WriteToABLDebugger($"Iteration {iteration}");
@@ -1119,7 +1114,7 @@ namespace Essentium3D.DeD.Models
         {
 # if DEBUG
             Directory.CreateDirectory($@"C:\Essentium\LoggingData\ABLDebug");
-            var logPath = $@"C:\Essentium\LoggingData\ABLDebug\file.txt";
+            var logPath = $@"C:\Essentium\LoggingData\ABLDebug\{_debugABLSession}.txt";
 
             using (StreamWriter outputFile = new StreamWriter(logPath, true))
             {
