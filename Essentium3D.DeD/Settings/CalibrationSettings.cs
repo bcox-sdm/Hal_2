@@ -16,7 +16,7 @@ namespace Essentium3D.DeD.Settings
 
         public double TouchSensorXOffset { get; set; } = 47.79; // Measured from tool tip to sensor tip on Maiden.
         public double TouchSensorYOffset { get; set; } = -76.30; // Measured from tool tip to sensor tip on Maiden.
-        public double TouchSensorZOffset { get; set; } = 0; // Measured from tool tip to sensor tip on Maiden.
+        public double TouchSensorZOffset { get; set; } = 1; // Measured from tool tip to sensor tip on Maiden.
 
     }
 }

@@ -717,7 +717,10 @@ namespace Essentium3D.AgitoHMI
             _mreEvent.Set();
             await Task.Run(() =>
             {
-                _product.StartTouchRoutine();
+                if (!_product.StartTouchRoutine())
+                {
+                    Logger.WriteError("Fail Touch routine");
+                }
             });
         }
 
