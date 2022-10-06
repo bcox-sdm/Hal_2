@@ -1439,16 +1439,22 @@ namespace Essentium3D.AgitoHMI
                 _mreEvent.Set();
                 await Task.Run(() =>
                 {
-                    _product.StartTouchRoutine();
-                    var z = _product.CurrentToolHead.Z;
-                    var currentPosition = z.Position;
-                    double sample = (_product as DeDProduct).GetTouchSample();
-                    double newPosition = currentPosition - sample;
-                    _product.ToolHeads[0].Z.SetPosition(newPosition);
-                    z.SetPositionLimits(z.MinPositionLimit, z.MaxPositionLimit - currentPosition + newPosition);
-                    z.HomePosition += - currentPosition + newPosition;
-                    (_product as DeDProduct).UpdateZSettings(); 
+                    if(_product.StartTouchRoutine())
+                    {
 
+                        var z = _product.CurrentToolHead.Z;
+                        var currentPosition = z.Position;
+                        double sample = (_product as DeDProduct).GetTouchSample();
+                        double newPosition = currentPosition - sample;
+                        _product.ToolHeads[0].Z.SetPosition(newPosition);
+                        z.SetPositionLimits(z.MinPositionLimit, z.MaxPositionLimit - currentPosition + newPosition);
+                        z.HomePosition += -currentPosition + newPosition;
+                        (_product as DeDProduct).UpdateZSettings();
+                    }
+                    else
+                    {
+                        MessageBox.Show("Invalid Touch Sample");
+                    }
                 });
             }
             

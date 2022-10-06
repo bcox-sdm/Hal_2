@@ -4,7 +4,7 @@ namespace Essentium3D.DeD.Models
 {
     public static class Versions
     {
-        public static Version MinFw = new Version("1.4.0.20036");
-        public static Version MinUp = new Version("0.0.0.1");
+        public static Version MinFw = new Version("1.5.0.10514");
+        public static Version MinUp = new Version("0.0.8.0");
     }
 }

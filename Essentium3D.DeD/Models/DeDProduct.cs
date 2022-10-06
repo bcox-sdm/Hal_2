@@ -772,8 +772,9 @@ namespace Essentium3D.DeD.Models
         }
        
 
-        void ZSearch(double zSearchSpeed, int toolHead = -1)
+        bool ZSearch(double zSearchSpeed, int toolHead = -1)
         {
+            bool valid = false;
             _mre.Set();
 
             if (!IsSynchronized)
@@ -783,7 +784,7 @@ namespace Essentium3D.DeD.Models
                 string location = "Start Touch Routine";
                 string message = $"Z axis not syncronized.";
                 OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
-                return;
+                return false;
             }
 
             Logger.WriteLine(" timer ");
@@ -805,20 +806,26 @@ namespace Essentium3D.DeD.Models
                 while (Controller101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString()))
                 {
                     if (_mre.WaitOne(100) == false)
-                        return;
+                        return false;
                     Thread.Sleep(100);
                     BLTouch.AlarmRelease(); // This is a shitty mask for the error of the pin not triggering. 
                     Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
                 }
+
+                valid = Controller101.GetRegister<bool>(RegistersDeD.Controller101.VALID_SAMPLE);
             }
 
             BLTouch.StowPin();
+            return valid;
         }
-        public void StartTouchRoutine(int toolHead = -1)
+        public bool StartTouchRoutine(int toolHead = -1)
         {
-            ZSearch(BedSettings.TouchFastSpeed);
+            bool valid = true;
+            valid &= ZSearch(BedSettings.TouchFastSpeed);
 
-            ZSearch(BedSettings.TouchSlowSpeed);
+            valid &= ZSearch(BedSettings.TouchSlowSpeed);
+
+            return valid;
         }
 
         /// <summary>
@@ -959,10 +966,16 @@ namespace Essentium3D.DeD.Models
                     Logger.WriteLine($"Starting Touch Routine");
 
                     // Sets the fast and slow speeds on the controller registers.
-                    StartTouchRoutine();
+                    if (!StartTouchRoutine())
+                    {
+                        Logger.WriteLine($"Touch Routine is invalid");
+                        return;
+                    }
 
                     if (_mre.WaitOne(100) == false)
                         return;
+
+                    
 
                     double sample = GetTouchSample();
 
