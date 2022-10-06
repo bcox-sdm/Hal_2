@@ -56,6 +56,7 @@ namespace Essentium3D.DeD.Models
             public string SAMPLE_T0 { get; }                              = "AGenData[503]";	//From file: controller101.routines.pup2
             public string Z_SEARCH_SPEED { get; }                         = "AGenData[504]";	//From file: controller101.routines.pup2
             public string LOW_SPEED { get; }                              = "AGenData[505]";	//From file: controller101.routines.pup2
+            public string VALID_SAMPLE { get; }                           = "AGenData[507]";	//From file: controller101.routines.pup2
             public string Z_RETRACT_SPEED { get; }                        = "AGenData[950]";	//From file: controller101.routines.pup2
             public string START_TOUCH_ROUTINE_T1 { get; }                 = "AGenData[510]";	//From file: controller101.routines.pup2
             public string START_TOUCH_ROUTINE_CAL { get; }                = "AGenData[520]";	//From file: controller101.routines.pup2
