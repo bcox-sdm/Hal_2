@@ -214,6 +214,8 @@
             this.label27 = new System.Windows.Forms.Label();
             this.label28 = new System.Windows.Forms.Label();
             this.button1 = new System.Windows.Forms.Button();
+            this.btnDeployBLT = new System.Windows.Forms.Button();
+            this.btnStowBLT = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
             this.statusStrip1.SuspendLayout();
@@ -2111,13 +2113,35 @@
             this.button1.TabIndex = 53;
             this.button1.Text = "Find 0 Bed";
             this.button1.UseVisualStyleBackColor = true;
-            this.button1.Click += new System.EventHandler(this.button1_Click);
+            this.button1.Click += new System.EventHandler(this.btnFind0Bed_Click);
+            // 
+            // btnDeployBLT
+            // 
+            this.btnDeployBLT.Location = new System.Drawing.Point(1340, 365);
+            this.btnDeployBLT.Name = "btnDeployBLT";
+            this.btnDeployBLT.Size = new System.Drawing.Size(143, 23);
+            this.btnDeployBLT.TabIndex = 108;
+            this.btnDeployBLT.Text = "Deploy BLT";
+            this.btnDeployBLT.UseVisualStyleBackColor = true;
+            this.btnDeployBLT.Click += new System.EventHandler(this.btnDeployBLT_Click);
+            // 
+            // btnStowBLT
+            // 
+            this.btnStowBLT.Location = new System.Drawing.Point(1341, 399);
+            this.btnStowBLT.Name = "btnStowBLT";
+            this.btnStowBLT.Size = new System.Drawing.Size(143, 23);
+            this.btnStowBLT.TabIndex = 109;
+            this.btnStowBLT.Text = "Stow BLT";
+            this.btnStowBLT.UseVisualStyleBackColor = true;
+            this.btnStowBLT.Click += new System.EventHandler(this.btnStowBLT_Click);
             // 
             // AgitoTestFormDeD
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1498, 603);
+            this.Controls.Add(this.btnStowBLT);
+            this.Controls.Add(this.btnDeployBLT);
             this.Controls.Add(this.button1);
             this.Controls.Add(this.label28);
             this.Controls.Add(this.label27);
@@ -2399,6 +2423,8 @@
         private System.Windows.Forms.Label label27;
         private System.Windows.Forms.Label label28;
         private System.Windows.Forms.Button button1;
+        private System.Windows.Forms.Button btnDeployBLT;
+        private System.Windows.Forms.Button btnStowBLT;
     }
 }
 

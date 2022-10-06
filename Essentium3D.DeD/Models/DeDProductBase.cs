@@ -16,6 +16,7 @@ using Essentium3D.Support.Interfaces;
 using Essentium3D.Agito.Core;
 using Essentium3D.Hardware.Interfaces;
 using Essentium3D.Hardware;
+using Essentium3D.Hse.Settings;
 
 namespace Essentium3D.DeD.Models
 {
@@ -32,7 +33,6 @@ namespace Essentium3D.DeD.Models
         #endregion
 
         #region Properties
-        public new UserSettings UserSettings { get; set; }
         public override bool IsHoming => base.IsHoming;
         public override bool IsHomeSuccessful => base.IsHomeSuccessful;
         public override double PrintProgress => throw new NotImplementedException();
@@ -90,7 +90,6 @@ namespace Essentium3D.DeD.Models
             BLTouch.StowPin();
 
             Controller101.SetRegister(RegistersDeD.Controller101.START_TOUCH_ROUTINE_T0, false);
-            Controller101.SetRegister(RegistersDeD.Controller101.STOW_BLTOUCH, false);
             Controller101.SetRegister(RegistersDeD.Controller101.START_TOUCH_ROUTINE_CAL, false);
 
         }

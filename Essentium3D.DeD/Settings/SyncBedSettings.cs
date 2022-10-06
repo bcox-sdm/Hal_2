@@ -4,6 +4,7 @@ namespace Essentium3D.DeD.Settings
 {
     public class SyncBedSettings : HseSerializableSettings<SyncBedSettings>
     {
+
         /// <summary>
         /// Phase for Z2 axis
         /// </summary>
@@ -93,5 +94,10 @@ namespace Essentium3D.DeD.Settings
         /// Timeout for user program response to reset desync axes
         /// </summary>
         public virtual double TimeOut_Desync { get; set; } = 6000;
+
+        /// <summary>
+        /// Retract Material on ABL
+        /// </summary>
+        public virtual double ExtruderRetractOnABL { get; set; } = 20;
     }
 }

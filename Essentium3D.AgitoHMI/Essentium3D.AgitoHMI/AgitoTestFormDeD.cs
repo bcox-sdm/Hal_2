@@ -373,7 +373,7 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
             });
-
+            
             _product.SetHomePositions(); //Home and SetOffsets
 
 
@@ -1431,32 +1431,55 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private async void button1_Click(object sender, EventArgs e)
+        private async void btnFind0Bed_Click(object sender, EventArgs e)
         {
             if (_product.IsConnected)
             {
                 _mreEvent.Set();
+                var z = _product.CurrentToolHead.Z;
                 await Task.Run(() =>
                 {
+                    var prevRevPosLimit = z.MinPositionLimit;
+                    (z as Axis).MinPositionLimit = -100;
                     if(_product.StartTouchRoutine())
                     {
 
-                        var z = _product.CurrentToolHead.Z;
                         var currentPosition = z.Position;
-                        double sample = (_product as DeDProduct).GetTouchSample();
+                        double sample = (_product as DeDProduct).GetTouchSample() - _product.CalibrationSettings.TouchSensorZOffset;
                         double newPosition = currentPosition - sample;
+                        z.Disable();
                         _product.ToolHeads[0].Z.SetPosition(newPosition);
-                        z.SetPositionLimits(z.MinPositionLimit, z.MaxPositionLimit - currentPosition + newPosition);
+                        z.SetPositionLimits(prevRevPosLimit, z.MaxPositionLimit - currentPosition + newPosition);
+                        z.Enable();
                         z.HomePosition += -currentPosition + newPosition;
                         (_product as DeDProduct).UpdateZSettings();
+                        _product.SyncAxes_Reset();
                     }
                     else
                     {
+                        z.MoveRelative(Directions.POSITIVE, 25, 20);
+                        (z as Axis).MinPositionLimit = prevRevPosLimit;
                         MessageBox.Show("Invalid Touch Sample");
                     }
                 });
             }
             
+        }
+
+        private void btnDeployBLT_Click(object sender, EventArgs e)
+        {
+            if(_product.IsConnected)
+            {
+                _product.BLTouch.DeployTouch();
+            }
+        }
+
+        private void btnStowBLT_Click(object sender, EventArgs e)
+        {
+            if (_product.IsConnected)
+            {
+                _product.BLTouch.StowPin();
+            }
         }
     }
 }
