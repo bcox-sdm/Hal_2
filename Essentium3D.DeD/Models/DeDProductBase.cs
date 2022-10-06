@@ -32,6 +32,7 @@ namespace Essentium3D.DeD.Models
         #endregion
 
         #region Properties
+        public new UserSettings UserSettings { get; set; }
         public override bool IsHoming => base.IsHoming;
         public override bool IsHomeSuccessful => base.IsHomeSuccessful;
         public override double PrintProgress => throw new NotImplementedException();

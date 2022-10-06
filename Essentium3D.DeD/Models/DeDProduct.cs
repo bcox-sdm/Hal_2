@@ -97,7 +97,7 @@ namespace Essentium3D.DeD.Models
             BedMapResults = BedMapResultSettings.Load($"{_featuresPath}{FileNames.BED_MAP_RESULTS}").Backup().Save();
             BedMapSettings = Settings.BedMapSettings.Load($"{_featuresPath}{FileNames.BED_MAPPING_PARAMS}").Backup().Save();
             EventSettings = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}").Backup().Save();
-            UserSettings = UserSettingsCommon.Load($"{ConfigFilePath}{FileNames.USER_PARAMS}").Backup().Save();
+            UserSettings = UserSettings.Load($"{ConfigFilePath}{FileNames.USER_PARAMS}").Backup().Save();
             BedSettings = Settings.BedSettings.Load($"{base.ConfigFilePath}{FileNames.BED_PARAMS}").Backup().Save();
             CncSettings = CncSettingsCommon.Load($"{ConfigFilePath}{FileNames.CNC_PARAMS}").Backup().Save();
             CalibrationSettings = CalibrationSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_PARAMS}").Backup().Save();
