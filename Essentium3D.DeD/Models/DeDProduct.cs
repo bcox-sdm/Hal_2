@@ -97,7 +97,7 @@ namespace Essentium3D.DeD.Models
             BedMapResults = BedMapResultSettings.Load($"{_featuresPath}{FileNames.BED_MAP_RESULTS}").Backup().Save();
             BedMapSettings = Settings.BedMapSettings.Load($"{_featuresPath}{FileNames.BED_MAPPING_PARAMS}").Backup().Save();
             EventSettings = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}").Backup().Save();
-            UserSettings = UserSettings.Load($"{ConfigFilePath}{FileNames.USER_PARAMS}").Backup().Save();
+            UserSettings = UserSettingsCommon.Load($"{ConfigFilePath}{FileNames.USER_PARAMS}").Backup().Save();
             BedSettings = Settings.BedSettings.Load($"{base.ConfigFilePath}{FileNames.BED_PARAMS}").Backup().Save();
             CncSettings = CncSettingsCommon.Load($"{ConfigFilePath}{FileNames.CNC_PARAMS}").Backup().Save();
             CalibrationSettings = CalibrationSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_PARAMS}").Backup().Save();
@@ -853,7 +853,7 @@ namespace Essentium3D.DeD.Models
             Z0.Enable();
 
             // Retract Extruder on ABL to avoid bending, later disable Extruder
-            _toolHeads[0].Extruder.MoveRelative(Directions.NEGATIVE, UserSettings.ExtruderRetractForABL, UserSettings.ESpeed);
+            _toolHeads[0].Extruder.MoveRelative(Directions.NEGATIVE, SyncBedParameters.ExtruderRetractOnABL, UserSettings.ESpeed);
             _toolHeads[0].Extruder.Disable();
 
             // Make sure mapping isnt applied while sampling
@@ -979,7 +979,7 @@ namespace Essentium3D.DeD.Models
 
                     WriteToABLDebugger($"Raw Point [{ABLIndex}] = {point.X}, {point.Y}, {sample }");
 
-                    results.Add(new Vector3(point.X + (float)CalibrationSettings.TouchSensorXOffset, point.Y + (float)CalibrationSettings.TouchSensorYOffset, (float)sample + (float)CalibrationSettings.TouchSensorZOffset));
+                    results.Add(new Vector3(point.X + (float)CalibrationSettings.TouchSensorXOffset, point.Y + (float)CalibrationSettings.TouchSensorYOffset, (float)sample - (float)CalibrationSettings.TouchSensorZOffset));
 
                     WriteToABLDebugger($"Compensated Points = {results.Last().X}, {results.Last().Y}, {results.Last().Z }");
 

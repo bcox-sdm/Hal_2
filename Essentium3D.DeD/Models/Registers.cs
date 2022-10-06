@@ -39,8 +39,6 @@ namespace Essentium3D.DeD.Models
             public string MAP0_START_INDEX { get; } = "AGenData[363]";  //From file: Controller0.Routines.pup2
             public string MAP0_ZEROS_START_INDEX { get; } = "AGenData[377]";  //From file: Controller0.Routines.pup2
             
-            public string STOW_BLTOUCH { get; } = "AGenData[506]";     //From file: controller101.routines.pup2
-            public string DEPLOY_BLTOUCH { get; } = "AGenData[507]";     //From file: controller101.routines.pup2
 
 
 
@@ -57,7 +55,7 @@ namespace Essentium3D.DeD.Models
             public string Z_SEARCH_SPEED { get; }                         = "AGenData[504]";	//From file: controller101.routines.pup2
             public string LOW_SPEED { get; }                              = "AGenData[505]";	//From file: controller101.routines.pup2
             public string VALID_SAMPLE { get; }                           = "AGenData[507]";	//From file: controller101.routines.pup2
-            public string Z_RETRACT_SPEED { get; }                        = "AGenData[950]";	//From file: controller101.routines.pup2
+            public string Z_RETRACT_SPEED { get; }                        = "AGenData[506]";	//From file: controller101.routines.pup2
             public string START_TOUCH_ROUTINE_T1 { get; }                 = "AGenData[510]";	//From file: controller101.routines.pup2
             public string START_TOUCH_ROUTINE_CAL { get; }                = "AGenData[520]";	//From file: controller101.routines.pup2
             public string TOUCH_DONE_CAL { get; }                         = "AGenData[521]";	//From file: controller101.routines.pup2
