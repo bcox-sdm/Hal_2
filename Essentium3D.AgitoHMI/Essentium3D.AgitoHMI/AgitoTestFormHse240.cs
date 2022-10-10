@@ -678,7 +678,7 @@ namespace Essentium3D.AgitoHMI
                             {
                                 if (cbAutoStartStop.Checked)
                                     _product.StopDataLogging();
-                                
+
                                 _product.AbortAll();
                             }
                         }
@@ -1015,6 +1015,14 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+        private IEnumerable<string> FilterLogLines(IEnumerable<string> lines)
+        {
+            return lines.Where(t => t != Environment.NewLine)
+                            .Where(t => t != string.Empty)
+                            .Where(t => t != @"\n")
+                            .Where(t => t != null);
+        }
+
         private void updateStatusBar(object sender, ProgressChangedEventArgs e)
         {
             try
@@ -1035,29 +1043,29 @@ namespace Essentium3D.AgitoHMI
                 if (DebugConsole.Text.Length != sbText.Length)
                 {
                     var diff = sbText.Substring(DebugConsole.Text.Length);
-                    var lines = DebugConsole.Lines.Count();
+                    var lines = FilterLogLines(DebugConsole.Lines);
+                    var lineCount = lines.Count();
 
                     DebugConsole.AppendText(diff);
                     DebugConsole.SelectionStart = DebugConsole.Text.Length;
                     DebugConsole.ScrollToCaret();
 
-                    if (lines >= 1000)
+                    if (lineCount >= 5000)
                     {
-                        _lineCounter += lines;
+                        _lineCounter += lineCount;
 
-                        if (_lineCounter >= 10000)
+                        if (_lineCounter >= 50000)
                         {
                             // After a certain number of lines, the file system
-                            // will struggle to open the file due to size.
+                            // will struggle to open/append the file due to size.
 
                             _lineCounter = 0;
                             _fileCounter++;
                         }
 
                         var file = $"{FilePaths.ESSENTIUM_FOLDER}{FilePaths.LOG_DATA_FOLDER}{nameof(AgitoTestFormHse240)}-{SessionID}-{_fileCounter}.txt";
-                        var compressed = DebugConsole.Lines.Where(t => t != Environment.NewLine && t != null && t != @"\n");
 
-                        File.AppendAllLines(file, compressed);
+                        File.AppendAllLines(file, lines);
 
                         DebugConsole.Clear();
 
