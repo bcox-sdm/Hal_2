@@ -14,6 +14,7 @@ namespace Essentium3D.Hse.Models
         bool IsLastMotionBlocking { get; set; }
         bool IsLastZMotion { get; set; }
         double[] LastEratio { get; set; }
+        int LastBedPositionInCounts { get; set; }
         PrintModeHse PrintMode { get; set; }
 
         void InitializeParameters(CncSettingsCommon cncParameters, IBedSettings bedParameters);
