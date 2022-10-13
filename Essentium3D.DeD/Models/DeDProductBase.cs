@@ -16,6 +16,7 @@ using Essentium3D.Support.Interfaces;
 using Essentium3D.Agito.Core;
 using Essentium3D.Hardware.Interfaces;
 using Essentium3D.Hardware;
+using Essentium3D.Hse.Settings;
 
 namespace Essentium3D.DeD.Models
 {
@@ -71,6 +72,7 @@ namespace Essentium3D.DeD.Models
         public override void AbortAll()
         {
             //base.AbortAll();  Commented out the base call because we need to switch the definition of Heaters to a laser class. 
+            Laser.Abort();
             MainAxes.ForEach(a => a.Abort());
             MainAxes.ForEach(a => a.Disable());
             Extruders.ForEach(e => e.Abort());
@@ -88,7 +90,6 @@ namespace Essentium3D.DeD.Models
             BLTouch.StowPin();
 
             Controller101.SetRegister(RegistersDeD.Controller101.START_TOUCH_ROUTINE_T0, false);
-            Controller101.SetRegister(RegistersDeD.Controller101.StowBLTouch, false);
             Controller101.SetRegister(RegistersDeD.Controller101.START_TOUCH_ROUTINE_CAL, false);
 
         }
@@ -142,7 +143,7 @@ namespace Essentium3D.DeD.Models
         public override void Connect()
         {
             base.Connect();
-            BLTouch.Connect("COM4");
+            BLTouch.Connect();
         }
 
         public override void CreateAxes()
@@ -177,6 +178,7 @@ namespace Essentium3D.DeD.Models
 
         public override void CreateGcodes()
         {
+
             base.CreateGcodes();
         }
 
@@ -205,6 +207,7 @@ namespace Essentium3D.DeD.Models
         public override void Disconnect()
         {
             base.Disconnect();
+            BLTouch.Disconnect();
         }
 
         public override void EnableAll()

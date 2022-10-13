@@ -16,28 +16,8 @@ namespace Essentium3D.DeD.Models
         public class Controller101Registers
         {
             #region Properties
-            #region AGenData
-            public string AXES_VALID_Z { get; } = "AGenData[1]";    //From file: Controller103.zaxes_synchronization.pup2
-            public string AXES_RESET_Z { get; } = "AGenData[2]";    //From file: Controller103.zaxes_synchronization.pup2
-            public string AXES_SYNCHRONIZE_Z { get; } = "AGenData[3]";  //From file: Controller103.zaxes_synchronization.pup2
-            public string AXES_HOME_Z { get; } = "AGenData[4]"; //From file: Controller103.zaxes_synchronization.pup2
-            public string AXES_ABORT_Z { get; } = "AGenData[5]";    //From file: Controller103.zaxes_synchronization.pup2
-            public string TEMPERATURE_REFERENCE_H0 { get; } = "AGenData[201]";  //From file: controller101.cnc_heater.pup2
-            public string ABOVE_TEMPERATURE_H0 { get; } = "AGenData[203]";  //From file: controller101.cnc_heater.pup2
-            public string TEMPERATURE_REFERENCE_LAST_H0 { get; } = "AGenData[205]";     //From file: controller101.cnc_heater.pup2
-            public string TEMPERATURE_MAX_LIMIT_H0 { get; } = "AGenData[207]";     //From file: controller101.cnc_heater.pup2
-            public string TEMPERATURE_MIN_LIMIT_H0 { get; } = "AGenData[208]";  //From file: controller101.cnc_heater.pup2
-            public string TEMPERATURE_HB_FAN_H0 { get; } = "AGenData[209]";  //From file: controller101.cnc_heater.pup2
-            public string TEMPERATURE_REFERENCE_H1 { get; } = "AGenData[211]";  //From file: controller101.cnc_heater.pup2
-            public string ABOVE_TEMPERATURE_H1 { get; } = "AGenData[213]";  //From file: controller101.cnc_heater.pup2
-            public string TEMPERATURE_REFERENCE_LAST_H1 { get; } = "AGenData[215]";     //From file: controller101.cnc_heater.pup2
-            public string TEMPERATURE_MAX_LIMIT_H1 { get; } = "AGenData[217]";  //From file: controller101.cnc_heater.pup2
-            public string TEMPERATURE_MIN_LIMIT_H1 { get; } = "AGenData[218]";  //From file: controller101.cnc_heater.pup2
+       
 
-            public string TEMPERATURE_HB_FAN_H1 { get; } = "AGenData[219]";  //From file: controller101.cnc_heater.pup2
-            public string TEMPERATURE_SET_FLAG_H0 { get; } = "AGenData[225]";   //From file: Controller101.CNC_HEATER.pup2
-            public string TEMPERATURE_SET_FLAG_H1 { get; } = "AGenData[226]";   //From file: Controller101.CNC_HEATER.pup2
-            public string G_TX_BUFFER { get; } = "AGenData[300]";    //(GLOBAL) From file: controller101.main.pup2
             public string ACTIVE_TOOL_HEAD { get; } = "AGenData[346]";  //From file: Controller0.Routines.pup2 (Written in T0/T1 code)
             public string ERR_MAP_SWAP_ACTIVE { get; } = "AGenData[348]";  //From file: Controller0.Routines.pup2 (Used in M420 Mcode)
             public string ENABLE_TOPO { get; } = "AGenData[349]";  //From file: Controller0.Routines.pup2
@@ -58,90 +38,93 @@ namespace Essentium3D.DeD.Models
             public string MAP0_INCREMENT_3 { get; } = "AGenData[362]";  //From file: Controller0.Routines.pup2 
             public string MAP0_START_INDEX { get; } = "AGenData[363]";  //From file: Controller0.Routines.pup2
             public string MAP0_ZEROS_START_INDEX { get; } = "AGenData[377]";  //From file: Controller0.Routines.pup2
-            public string HOZZLE_CTE_NUM_T0 { get; } = "AGenData[379]";  //From file: Controller0.Routines.pup2
-            public string HOZZLE_CTE_DEN_T0 { get; } = "AGenData[380]";  //From file: Controller0.Routines.pup2
-            public string HOZZLE_REF_TEMP_T0 { get; } = "AGenData[383]";  //From file: Controller0.Routines.pup2
-            public string HOZZLE_REF_TEMP_T1 { get; } = "AGenData[384]";  //From file: Controller0.Routines.pup2
-            public string START_TOUCH_ROUTINE_T0 { get; } = "AGenData[500]";    //From file: controller101.routines.pup2
-            public string TOUCH_DONE_T0 { get; } = "AGenData[501]";     //From file: controller101.routines.pup2
-            public string SAMPLE_T0 { get; } = "AGenData[503]";     //From file: controller101.routines.pup2
-            public string Z_SEARCH_SPEED { get; } = "AGenData[504]";    //From file: controller101.routines.pup2
-            public string LOW_SPEED { get; } = "AGenData[505]";     //From file: controller101.routines.pup2
-            public string StowBLTouch { get; } = "AGenData[506]";     //From file: controller101.routines.pup2
-            public string DeployBLTouch { get; } = "AGenData[507]";     //From file: controller101.routines.pup2
-            public string START_TOUCH_ROUTINE_CAL { get; } = "AGenData[520]";   //From file: controller101.routines.pup2
-            public string TOUCH_DONE_CAL { get; } = "AGenData[521]";    //From file: controller101.routines.pup2
-            public string SAMPLE_CAL { get; } = "AGenData[523]";    //From file: controller101.routines.pup2
-            public string MIN_Z_CAL { get; } = "AGenData[524]";     //From file: controller101.routines.pup2
-            public string PROBE_SOURCE_CAL { get; } = "AGenData[525]";  //From file: controller101.routines.pup2
-            public string TOOL_HEAD_TRIGGER { get; } = "AGenData[530]";  //From file: controller101.main.pup2
-            public string HEAD_STATE { get; } = "AGenData[531]";     //From file: controller101.main.pup2
-            public string PRINT_PAUSED { get; } = "AGenData[600]";  //HAL Layer Register
-            public string MCODE_REQUEST_BED { get; } = "AGenData[605]";
-            public string MCODE_SETPOINT_BED { get; } = "AGenData[606]";
-            public string MCODE_REQUEST_BV_HEATER1 { get; } = "AGenData[607]";
-            public string MCODE_SETPOINT_BV_HEATER1 { get; } = "AGenData[608]";
-            public string MCODE_REQUEST_BV_HEATER2 { get; } = "AGenData[609]";
-            public string MCODE_SETPOINT_BV_HEATER2 { get; } = "AGenData[610]";
-            public string MCODE_REQUEST_FF { get; } = "AGenData[611]";
-            public string MCODE_SETPOINT_FF { get; } = "AGenData[612]";
-            public string MCODE_REQUEST_BV_HEATER3 { get; } = "AGenData[614]";
-            public string MCODE_SETPOINT_BV_HEATER3 { get; } = "AGenData[615]";
-            public string BLOCKING_MCODE_REQUEST_BED { get; } = "AGenData[616]";
-            public string BLOCKING_MCODE_SETPOINT_BED { get; } = "AGenData[617]";
-            public string BLOCKING_MCODE_REQUEST_BV_HEATER1 { get; } = "AGenData[618]";
-            public string BLOCKING_MCODE_SETPOINT_BV_HEATER1 { get; } = "AGenData[619]";
-            public string BLOCKING_MCODE_REQUEST_BV_HEATER2 { get; } = "AGenData[620]";
-            public string BLOCKING_MCODE_SETPOINT_BV_HEATER2 { get; } = "AGenData[621]";
-            public string BLOCKING_MCODE_REQUEST_BV_HEATER3 { get; } = "AGenData[622]";
-            public string BLOCKING_MCODE_SETPOINT_BV_HEATER3 { get; } = "AGenData[623]";
-            public string IS_SIMULATION_T0 { get; } = "AGenData[800]";  //From file: Controller103.main.pup2
-            public string IS_SIMULATION_T1 { get; } = "AGenData[801]";  //(GLOBAL) From file: controller101.main.pup2
-            public string K1_H0 { get; } = "AGenData[802]";     //(GLOBAL) From file: controller101.main.pup2
-            public string K2_H0 { get; } = "AGenData[803]";  //From file: Controller103.main.pup2
-            public string K1_H1 { get; } = "AGenData[804]";     //(GLOBAL) From file: controller101.main.pup2
-            public string K2_H1 { get; } = "AGenData[805]"; //From file: Controller103.main.pup2
-            public string LOCK { get; } = "AGenData[806]";     //From file: Controller103.main.pup2
-            public string TEMP_SENSOR_H0 { get; } = "AGenData[950]";     //From file: controller101.cnc_heater.pup2
-            #endregion
+            
 
-            // DUserParams - Z2
-            public string OFFSET_Z2 { get; } = "DUserParam[1]";
-            public string OFFSET_REFERENCE_Z2 { get; } = "DUserParam[2]"; // 
 
-            // EUserParams - Z3
-            public string OFFSET_Z3 { get; } = "EUserParam[1]";
-            public string OFFSET_REFERENCE_Z3 { get; } = "EUserParam[2]";  // 
 
-            // FUserParams - E0
-            public string EXTRUDER_TARGET_E0 { get; } = "FUserParam[1]";    // ISSUEEEEE From file: controller101.cnc_extruder.pup2
-            public string EXTRUDER_SPEED_E0 { get; } = "FUserParam[2]";     //From file: controller101.cnc_extruder.pup2
-            public string EXTRUDER_SYNCHRONIZATION_ENABLED_E0 { get; } = "FUserParam[3]";   //From file: controller101.cnc_extruder.pup2
-            public string EXTRUDER_MOTION_MODE_E0 { get; } = "FUserParam[4]";   //From file: controller101.cnc_extruder.pup2
-            public string EXTRUDER_RATIO_E0 { get; } = "FUserParam[5]";     //From file: controller101.cnc_extruder.pup2
-            public string EXTRUDER_KVALUE_E0 { get; } = "FUserParam[6]";    //From file: controller101.cnc_extruder.pup2
-            public string PREVIOUS_CNC_VELOCITY_E0 { get; } = "FUserParam[7]";  //From file: controller101.cnc_extruder.pup2
-            public string EXTRUDER_KVALUE_E1 { get; } = "FUserParam[8]";    //From file: controller101.cnc_extruder.pup2
-            public string JAM_DETECTION_COUNTER_E0 { get; } = "FUserParam[9]";
-            public string PART_FAN_T0_ENABLE { get; } = "FUserParam[20]";   //From file: controller101.fancontrol.pup2
-            public string PART_FAN_T0_DUTY { get; } = "FUserParam[21]";     //From file: controller101.fancontrol.pup2
 
-            // GUserParams - H0
-            public string TEMPERATURE_H0 { get; } = "EUserParam[1]";    //From file: controller101.cnc_heater.pup2
-            public string TEMPERATURE_ERROR_H0 { get; } = "EUserParam[2]";   //From file: controller101.cnc_heater.pup2
-            public string CONTROL_INTEGRAL_H0 { get; } = "EUserParam[3]";    //From file: controller101.cnc_heater.pup2
-            public string CONTROL_DIFFERENTIAL_H0 { get; } = "EUserParam[4]";    //From file: controller101.cnc_heater.pup2
-            public string KP_H0 { get; } = "EUserParam[5]";  //From file: controller101.cnc_heater.pup2
-            public string KI_H0 { get; } = "EUserParam[6]";  //From file: controller101.cnc_heater.pup2
-            public string KD_H0 { get; } = "EUserParam[7]";  //From file: controller101.cnc_heater.pup2
-            public string CONTROL_PID_OUT_H0 { get; } = "EUserParam[8]";     //From file: controller101.cnc_heater.pup2
-            public string TEMPERATURE_ERROR_LAST_H0 { get; } = "EUserParam[9]";  //From file: controller101.cnc_heater.pup2
-            public string SENSOR_H0 { get; } = "EUserParam[10]";     //From file: controller101.cnc_heater.pup2
-            public string END_TIME_H0 { get; } = "EUserParam[12]";   //From file: controller101.cnc_heater.pup2
-            public string TEMPERATURE_LAST_H0 { get; } = "EUserParam[13]";   //From file: controller101.cnc_heater.pup2
-            public string FEED_FORWARD_COMPENSATION_H0 { get; } = "EUserParam[14]";  //From file: controller101.cnc_heater.pup2
-            public string SQUARE_TEST_H0 { get; } = "EUserParam[34]";    //From file: controller101.cnc_heater.pup2
-            public string OPEN_LOOP_RATIO_H0 { get; } = "EUserParam[35]";    //From file: controller101.cnc_heater.pup2
+            // GenData
+            public string PRINT_PAUSED { get; }                           = "AGenData[600]";	//From file: controller101.main.pup2
+            public string GOOD_STATE_FLAG { get; }                        = "AGenData[650]";	//From file: controller101.main.pup2
+            public string MAJOR { get; }                                  = "AGenData[850]";	//From file: controller101.main.pup2
+            public string MINOR { get; }                                  = "AGenData[851]";	//From file: controller101.main.pup2
+            public string PATCH { get; }                                  = "AGenData[852]";	//From file: controller101.main.pup2
+            public string START_TOUCH_ROUTINE_T0 { get; }                 = "AGenData[500]";	//From file: controller101.routines.pup2
+            public string TOUCH_DONE_T0 { get; }                          = "AGenData[501]";	//From file: controller101.routines.pup2
+            public string SAMPLE_T0 { get; }                              = "AGenData[503]";	//From file: controller101.routines.pup2
+            public string Z_SEARCH_SPEED { get; }                         = "AGenData[504]";	//From file: controller101.routines.pup2
+            public string LOW_SPEED { get; }                              = "AGenData[505]";	//From file: controller101.routines.pup2
+            public string VALID_SAMPLE { get; }                           = "AGenData[507]";	//From file: controller101.routines.pup2
+            public string Z_RETRACT_SPEED { get; }                        = "AGenData[506]";	//From file: controller101.routines.pup2
+            public string START_TOUCH_ROUTINE_T1 { get; }                 = "AGenData[510]";	//From file: controller101.routines.pup2
+            public string START_TOUCH_ROUTINE_CAL { get; }                = "AGenData[520]";	//From file: controller101.routines.pup2
+            public string TOUCH_DONE_CAL { get; }                         = "AGenData[521]";	//From file: controller101.routines.pup2
+            public string SAMPLE_CAL { get; }                             = "AGenData[523]";	//From file: controller101.routines.pup2
+            public string MIN_Z_CAL { get; }                              = "AGenData[524]";	//From file: controller101.routines.pup2
+            public string PROBE_SOURCE_CAL { get; }                       = "AGenData[525]";	//From file: controller101.routines.pup2
+            public string TRIGGER_CAL { get; }                            = "AGenData[526]";	//From file: controller101.routines.pup2
+            public string LAST_HEAD_ERR_MAP { get; }                      = "AGenData[951]";	//From file: controller101.routines.pup2
+            public string TARGET_Z_OFFSET { get; }                        = "AGenData[952]";	//From file: controller101.routines.pup2
+            public string CTE_OFFSET { get; }                             = "AGenData[953]";	//From file: controller101.routines.pup2
+            public string CTE_NUM { get; }                                = "AGenData[954]";	//From file: controller101.routines.pup2
+            public string CTE_DENOM { get; }                              = "AGenData[955]";	//From file: controller101.routines.pup2
+            public string CURRENT_OFFSET { get; }                         = "AGenData[956]";	//From file: controller101.routines.pup2
+            public string HOZZLE_TEMP { get; }                            = "AGenData[957]";	//From file: controller101.routines.pup2
+            public string SYNC_AXES_SPEED { get; }                        = "AGenData[958]";	//From file: controller101.zaxes_synchronization.pup2
+            public string AXES_VALID_Z { get; }                           = "AGenData[1]";	//From file: controller101.zaxes_synchronization.pup2
+            public string AXES_RESET_Z { get; }                           = "AGenData[2]";	//From file: controller101.zaxes_synchronization.pup2
+            public string AXES_SYNCHRONIZE_Z { get; }                     = "AGenData[3]";	//From file: controller101.zaxes_synchronization.pup2
+            public string AXES_HOME_Z { get; }                            = "AGenData[4]";	//From file: controller101.zaxes_synchronization.pup2
+            public string AXES_ABORT_Z { get; }                           = "AGenData[5]";	//From file: controller101.zaxes_synchronization.pup2
+            public string POSITION_Z1 { get; }                            = "AGenData[303]";	//From file: controller101.zaxes_synchronization.pup2
+            public string PREV_Z1_FAULT { get; }                          = "AGenData[401]";	//From file: controller101.zaxes_synchronization.pup2
+            public string E_C_A_M_TABLE1_Y1 { get; }                      = "AGenData[700]";	//From file: controller101.zaxes_synchronization.pup2
+            public string E_C_A_M_TABLE1_Y2 { get; }                      = "AGenData[701]";	//From file: controller101.zaxes_synchronization.pup2
+            public string OFFSET { get; }                                 = "AGenData[770]";	//From file: controller101.zaxes_synchronization.pup2
+            public string DEBUG_STAT_Z2 { get; }                          = "AGenData[771]";	//From file: controller101.zaxes_synchronization.pup2
+            public string DEBUG_STAT_Z3 { get; }                          = "AGenData[772]";	//From file: controller101.zaxes_synchronization.pup2
+            public string DEBUG_HOME_STAT_Z2 { get; }                     = "AGenData[773]";	//From file: controller101.zaxes_synchronization.pup2
+            public string DEBUG_HOME_STAT_Z3 { get; }                     = "AGenData[774]";	//From file: controller101.zaxes_synchronization.pup2
+            public string POSITION_LAST_Z1 { get; }                       = "AGenData[781]"; //From file: controller101.zaxes_synchronization.pup2
+
+
+            // UserParam D - Z2
+            public string OFFSET_Z2 { get; }                              = "FUserParam[1]";	//From file: controller101.zaxes_synchronization.pup2
+            public string OFFSET_REFERENCE_Z2 { get; }                    = "FUserParam[2]";    //From file: controller101.zaxes_synchronization.pup2
+
+            // UserParam E - Z3
+            public string OFFSET_Z3 { get; }                              = "EUserParam[1]";	//From file: controller101.zaxes_synchronization.pup2
+            public string OFFSET_REFERENCE_Z3 { get; }                    = "EUserParam[2]";    //From file: controller101.zaxes_synchronization.pup2
+
+
+            // UserParam F - Extruder
+            public string EXTRUDER_TARGET_E0 { get; }                     = "DUserParam[1]";	//From file: controller101.cnc_extruder.pup2
+            public string EXTRUDER_SPEED_E0 { get; }                      = "DUserParam[2]";	//From file: controller101.cnc_extruder.pup2
+            public string EXTRUDER_SYNCHRONIZATION_ENABLED_E0 { get; }    = "DUserParam[3]";	//From file: controller101.cnc_extruder.pup2
+            public string EXTRUDER_MOTION_MODE_E0 { get; }                = "DUserParam[4]";	//From file: controller101.cnc_extruder.pup2
+            public string EXTRUDER_RATIO_E0 { get; }                      = "DUserParam[5]";	//From file: controller101.cnc_extruder.pup2
+            public string EXTRUDER_K_VALUE_E0 { get; }                    = "DUserParam[6]";	//From file: controller101.cnc_extruder.pup2
+            public string PREVIOUS_C_N_C_VELOCITY_E0 { get; }             = "DUserParam[7]";	//From file: controller101.cnc_extruder.pup2
+            public string PREVIOUS_KI_VALUE_E0 { get; }                   = "DUserParam[8]";	//From file: controller101.cnc_extruder.pup2
+            public string JAM_DETECTION_COUNTER_E0 { get; }               = "DUserParam[9]";	//From file: controller101.cnc_extruder.pup2
+            public string B_M_ENABLE_E0 { get; }                          = "DUserParam[10]";	//From file: controller101.cnc_extruder.pup2
+            public string PREV_SATURATION_E0 { get; }                     = "DUserParam[11]";	//From file: controller101.cnc_extruder.pup2
+            public string EXTRUDER_K_VALUE_DEBUG { get; }                 = "DUserParam[50]";   //From file: controller101.cnc_extruder.pup2
+
+
+            // UserParam F - Laser
+            public string LASER_ENABLE { get; }                           = "GUserParam[1]";	//From file: controller101.lasercontrol.pup2
+            public string LASER_PULSE { get; }                            = "GUserParam[2]";	//From file: controller101.lasercontrol.pup2
+            public string LASER_SCALE { get; }                            = "GUserParam[3]";	//From file: controller101.lasercontrol.pup2
+            public string LASER_MODE { get; }                             = "GUserParam[4]";	//From file: controller101.lasercontrol.pup2
+            public string LASER_AIM { get; }                              = "GUserParam[5]";	//From file: controller101.lasercontrol.pup2
+            public string LASER_POWER { get; }                            = "GUserParam[20]";   //From file: controller101.lasercontrol.pup2
+
+
+            // TODO: Remove this unused variables after refactoring HSE_Base Create MCodes
+            public string PART_FAN_T0_ENABLE { get; } = "HUserParam[100]";
+            public string PART_FAN_T0_DUTY { get; } = "HUserParam[100]";
+
             #endregion Properties
         }
 

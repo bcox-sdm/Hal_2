@@ -142,7 +142,7 @@ namespace Essentium3D.DeD.Models
         public override void CreateCncAxes()
         {
             E0.CncTarget = new Register(RegistersDeD.Controller101.EXTRUDER_TARGET_E0);
-            E0.CncKValue = new Register(RegistersDeD.Controller101.EXTRUDER_KVALUE_E0);
+            E0.CncKValue = new Register(RegistersDeD.Controller101.EXTRUDER_K_VALUE_E0);
             E0.CncMotionMode = new Register(RegistersDeD.Controller101.EXTRUDER_MOTION_MODE_E0);
             E0.CncRatio = new Register(RegistersDeD.Controller101.EXTRUDER_RATIO_E0);
             E0.CncSpeed = new Register(RegistersDeD.Controller101.EXTRUDER_SPEED_E0);
@@ -150,17 +150,6 @@ namespace Essentium3D.DeD.Models
             E0.JamDetectionCounter = new Register(RegistersDeD.Controller101.JAM_DETECTION_COUNTER_E0);
             E0.SetRegisters();
 
-            H0.Reg_AboveTemperature = new Register(RegistersDeD.Controller101.ABOVE_TEMPERATURE_H0);
-            H0.Reg_MaxLimit = new Register(RegistersDeD.Controller101.TEMPERATURE_MAX_LIMIT_H0);
-            H0.Reg_MinLimit = new Register(RegistersDeD.Controller101.TEMPERATURE_MIN_LIMIT_H0);
-            H0.Reg_Temperature = new Register(RegistersDeD.Controller101.TEMPERATURE_H0);
-            H0.Reg_TemperatureReference = new Register(RegistersDeD.Controller101.TEMPERATURE_REFERENCE_H0);
-            H0.Reg_TemperatureSetFlag = new Register(RegistersDeD.Controller101.TEMPERATURE_SET_FLAG_H0);
-            H0.Reg_Kp = new Register(RegistersDeD.Controller101.KP_H0);
-            H0.Reg_Ki = new Register(RegistersDeD.Controller101.KI_H0);
-            H0.Reg_Kd = new Register(RegistersDeD.Controller101.KD_H0);
-            H0.Reg_FFW = new Register(RegistersDeD.Controller101.FEED_FORWARD_COMPENSATION_H0);
-            H0.SetRegisters();
 
             //Initialize CNC Axes
             Controller101.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
@@ -174,14 +163,14 @@ namespace Essentium3D.DeD.Models
             CalibrationSensor = new AgitoDigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
 
-            BLTouch = new TouchSensor(OnCriticalErrorEvent);//BlTouchDeviceBase();
+            BLTouch = new TouchSensor(OnCriticalErrorEvent, BLTouchSettings.Load($"{_featuresPath}{FileNames.BLTOUCH}").Backup().Save());//BlTouchDeviceBase();
             CreateLaser();
 
         }
 
         private void CreateLaser()
         {
-            LaserSettings =  LaserSettings.Load($"{_featuresPath}{FileNames.LASER_PARAMS}");
+            LaserSettings =  LaserSettings.Load($"{_featuresPath}{FileNames.LASER_PARAMS}").Backup().Save();
             Laser = new AgitoNuburoLaser(LaserSettings, Messenger101);
         }
 
@@ -194,9 +183,6 @@ namespace Essentium3D.DeD.Models
             T0.Reg_StartTouchRoutine = new Register(RegistersDeD.Controller101.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(RegistersDeD.Controller101.TOUCH_DONE_T0);
             T0.Reg_TouchSample = new Register(RegistersDeD.Controller101.SAMPLE_T0);
-            T0.Reg_HozzleCTE_Num = new Register(RegistersDeD.Controller101.HOZZLE_CTE_NUM_T0);
-            T0.Reg_HozzleCTE_Den = new Register(RegistersDeD.Controller101.HOZZLE_CTE_DEN_T0);
-            T0.Reg_RefTemp = new Register(RegistersDeD.Controller101.HOZZLE_REF_TEMP_T0);
 
             _toolHeads.Add(T0);
         }
@@ -207,18 +193,38 @@ namespace Essentium3D.DeD.Models
         {
             // Create base G/M/Tcodes
             base.CreateGcodes();
+            
+            //TODO: Refactor Codes to avoid having HSE mcodes on DED
+            Codes.Remove("M104");
+            Codes.Remove("M106");
+            Codes.Remove("M109");
+            Codes.Remove("M140");
+            Codes.Remove("M141");
+            Codes.Remove("M190");
+            Codes.Remove("M191");
+            Codes.Remove("M205");
+            Codes.Remove("M400");
+            Codes.Remove("M420");
+            Codes.Remove("M900");
+
+            //Remove HSE peripherals
+            PeripheralMCode.Remove(106);
+            PeripheralMCode.Remove(140);
+            PeripheralMCode.Remove(141);
+            PeripheralMCode.Remove(190);
+            PeripheralMCode.Remove(191);
 
             // Create insances of machine specific gcode classes
             Gcode1 G1 = new Gcode1();
             Gcode27 G27 = new Gcode27();
             // Add machine specific gcodes to dictionary
+            Codes.Add("G0", G1);
             Codes.Add("G1", G1);
             Codes.Add("G27", G27);
             // Create instances of machine specific mcode classes  
             //Mcode107 M107 = new Mcode107(_toolHeads);
 
             // Add machine specific mcodes to dictionary
-            //Codes.Add("M107", M107);
 
             // ------- Create Tcodes --------------//
             // Create insances of machine specific tcode classes
@@ -226,8 +232,19 @@ namespace Essentium3D.DeD.Models
             // Add machine specific mcodes to dictionary
             Codes.Add("T0", T0);
 
+            // Add Laser specific mcodes to dictionary
+            Codes.Add("M2", new Mcode2());
+            Codes.Add("M3", new Mcode3());
+            Codes.Add("M4", new Mcode4());
+            Codes.Add("M5", new Mcode5());
+            Codes.Add("M6", new Mcode6());
+            Codes.Add("M7", new Mcode7());
+            Codes.Add("M8", new Mcode8());
+            Codes.Add("M9", new Mcode9());
+            Codes.Add("M80", new Mcode80());
+            Codes.Add("M81", new Mcode81());
+
             // ----------- Peripheral Mcode register dictionary -----------// 
-            //PeripheralMCode.Add(107, M107);
         }
         #endregion Build
 
@@ -295,7 +312,6 @@ namespace Essentium3D.DeD.Models
             sb.Append($"Ratio: {Controller101.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
             sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
             sb.Append($"Speed: { Extruders[extruderId].Velocity} |");
-            sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(RegistersDeD.Controller101.PREVIOUS_CNC_VELOCITY_E0)}");
             return sb.ToString();
         }
         public override void StartDataLogging()
@@ -338,21 +354,9 @@ namespace Essentium3D.DeD.Models
             //// Group    1 2 3 4 5  8
             //// Axis     X Y Z E H0 Misc
 
-            // H0
-            Register tempRef = new Register(RegistersDeD.Controller101.TEMPERATURE_REFERENCE_H0);
-            Register temp = new Register(RegistersDeD.Controller101.TEMPERATURE_H0);
-            Register partFanDuty = new Register(RegistersDeD.Controller101.PART_FAN_T0_DUTY);
-            Register partFanEnable = new Register(RegistersDeD.Controller101.PART_FAN_T0_ENABLE);
-            Axis fanAxis = new Axis(partFanDuty.PortId, Messenger101);
-            int group = (int)Heaters[0].PortId + 1;
-            controller.DataLogger.ConfigureLogDataEntry(Heaters[0], $"{tempRef.ArrayType}", isArray: true, tempRef.Index, group, 1);
-            controller.DataLogger.ConfigureLogDataEntry(Heaters[0], $"{temp.ArrayType}", isArray: true, temp.Index, group, 2);
-            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanDuty.ArrayType}", isArray: true, partFanDuty.Index, group, 3);
-            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanEnable.ArrayType}", isArray: true, partFanEnable.Index, group, 4);
-            controller.DataLogger.ConfigureLogDataEntry(Heaters[0], $"MotorCurr", isArray: false, 0, group, 5);
 
             // ADD CNC Segment ID
-            group = 8;
+            int group = 8;
             controller.DataLogger.ConfigureLogDataEntry((_toolHeads[0].X as Axis), $"CNCAStatus", isArray: true, index: 9, group: group, 1);
         }
 
@@ -371,7 +375,7 @@ namespace Essentium3D.DeD.Models
             // File Conversion
             Logger.WriteLine("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, Codes);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, LaserSettings, Codes);
 
 
             // Buffer Preparation
@@ -768,8 +772,9 @@ namespace Essentium3D.DeD.Models
         }
        
 
-        void ZSearch(double zSearchSpeed, int toolHead = -1)
+        bool ZSearch(double zSearchSpeed, int toolHead = -1)
         {
+            bool valid = false;
             _mre.Set();
 
             if (!IsSynchronized)
@@ -779,7 +784,7 @@ namespace Essentium3D.DeD.Models
                 string location = "Start Touch Routine";
                 string message = $"Z axis not syncronized.";
                 OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
-                return;
+                return false;
             }
 
             Logger.WriteLine(" timer ");
@@ -797,24 +802,32 @@ namespace Essentium3D.DeD.Models
                 Controller101.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
                 
                 Thread.Sleep(10);
-                
+                int i = 0;
                 while (Controller101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString()))
                 {
                     if (_mre.WaitOne(100) == false)
-                        return;
+                        return false;
                     Thread.Sleep(100);
                     BLTouch.AlarmRelease(); // This is a shitty mask for the error of the pin not triggering. 
-                    Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
+                    if(i++ % 10 == 0)
+                        Logger.WriteDebug($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
+                    
                 }
+                Logger.WriteDebug($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
+                valid = Controller101.GetRegister<bool>(RegistersDeD.Controller101.VALID_SAMPLE);
             }
 
             BLTouch.StowPin();
+            return valid;
         }
-        public void StartTouchRoutine(int toolHead = -1)
+        public bool StartTouchRoutine(int toolHead = -1)
         {
-            ZSearch(BedSettings.TouchFastSpeed);
+            bool valid = true;
+            valid &= ZSearch(BedSettings.TouchFastSpeed);
 
-            ZSearch(BedSettings.TouchSlowSpeed);
+            valid &= ZSearch(BedSettings.TouchSlowSpeed);
+
+            return valid;
         }
 
         /// <summary>
@@ -838,23 +851,16 @@ namespace Essentium3D.DeD.Models
             X0.Enable();
             Y0.Enable();
             Z0.Enable();
-            // heat hozzle to reference temp to account for thermal expansion
-            //_toolHeads[0].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[0]);
-            //_toolHeads[0].Heater.Enable();
-            _toolHeads[0].Extruder.Disable();
 
-            // wait for hozzle heat up or cool down
-            //while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0].Heater.GetSetPoint()) > 10.0)
-            //{
-            //    if (!_mre.WaitOne(100))
-            //        return;
-            //}
+            // Retract Extruder on ABL to avoid bending, later disable Extruder
+            _toolHeads[0].Extruder.MoveRelative(Directions.NEGATIVE, SyncBedParameters.ExtruderRetractOnABL, UserSettings.ESpeed);
+            _toolHeads[0].Extruder.Disable();
 
             // Make sure mapping isnt applied while sampling
             TopoEnable = TopoState.Disabled;
 
             // Open up negative position limit on Z axis during ABL.
-            Z0.SetPositionLimits(SyncBedParameters.MinZ, Z0.InitialConfiguration.MaxPositionLimit);
+            Z0.MinPositionLimit = SyncBedParameters.MinZ;
 
             // Notify HMI to update view
             ABLIterations = new FileWatcherList<Iteration>() { Edited = true };
@@ -862,6 +868,7 @@ namespace Essentium3D.DeD.Models
 
             List<Vector3> points = new List<Vector3>();
 
+            // remove Z from ABL points
             List<double[]> blPoints = BedLevelPoints.Points;
             foreach (double[] pos in blPoints)
             {
@@ -883,10 +890,8 @@ namespace Essentium3D.DeD.Models
                 }
             }
 
-
-            ABLPoints.Values.Clear();
-
             // Construct ABLPoints
+            ABLPoints.Values.Clear();
             foreach (Vector3 point in points)
             {
                 ABLPoints.Values.Add(
@@ -905,8 +910,11 @@ namespace Essentium3D.DeD.Models
             int iteration = 0;
             bool isIterLimitExceeded = false;
 
+            _debugABLSession = $"ABL_{DateTime.Now:d_mm_ss}";
             while (_mre.WaitOne(100) && (!isIterLimitExceeded) && isZPhaseGTErrLimit)
             {
+                WriteToABLDebugger($"Iteration {iteration}");
+
                 if (_mre.WaitOne(100) == false)
                     return;
 
@@ -953,15 +961,27 @@ namespace Essentium3D.DeD.Models
                     Logger.WriteLine($"Starting Touch Routine");
 
                     // Sets the fast and slow speeds on the controller registers.
-                    StartTouchRoutine();
+                    if (!StartTouchRoutine())
+                    {
+                        Logger.WriteLine($"Touch Routine is invalid");
+                        return;
+                    }
 
                     if (_mre.WaitOne(100) == false)
                         return;
 
+                    
+
                     double sample = GetTouchSample();
 
+
                     // Add the Touch sensor XY offsets here so the calculation knows where the actual point was taken. 
-                    results.Add(new Vector3(point.X + (float)CalibrationSettings.TouchSensorXOffset, point.Y + (float)CalibrationSettings.TouchSensorYOffset, (float)sample));
+
+                    WriteToABLDebugger($"Raw Point [{ABLIndex}] = {point.X}, {point.Y}, {sample }");
+
+                    results.Add(new Vector3(point.X + (float)CalibrationSettings.TouchSensorXOffset, point.Y + (float)CalibrationSettings.TouchSensorYOffset, (float)sample - (float)CalibrationSettings.TouchSensorZOffset));
+
+                    WriteToABLDebugger($"Compensated Points = {results.Last().X}, {results.Last().Y}, {results.Last().Z }");
 
                     ABLLastSample = sample;
                     ABLPoints.Values[ABLIndex].Measure = sample;
@@ -994,10 +1014,13 @@ namespace Essentium3D.DeD.Models
                 screwCrdnts.Add(new Vector3(SyncBedParameters.Z3ScrewCrdnts[0], SyncBedParameters.Z3ScrewCrdnts[1], SyncBedParameters.Z3ScrewCrdnts[2]));
                 screwCrdnts.Add(new Vector3(SyncBedParameters.T0inScrewCrdnts[0] + (float)CalibrationSettings.TouchSensorXOffset, 
                                             SyncBedParameters.T0inScrewCrdnts[1] + (float)CalibrationSettings.TouchSensorYOffset, 
-                                            SyncBedParameters.T0inScrewCrdnts[2]));
+                                            SyncBedParameters.T0inScrewCrdnts[2]
+                                            ));
 
                 // Perform Z offset calculation and store results in array.
                 double[] z_offsets = bedLeveler.NPointBedLevel(results, screwCrdnts);
+
+                WriteToABLDebugger($"Calculated Compensations = {z_offsets[0]}, {z_offsets[1]}, {z_offsets[2]}");
 
                 // Check that something did not go wrong and the offsets are within a reasonable threshold.
                 if (Math.Abs(z_offsets[0]) > BedSettings.MaxOffsetCompensationLimit ||
@@ -1015,15 +1038,26 @@ namespace Essentium3D.DeD.Models
                                 Math.Abs(z_offsets[1]) > SyncBedParameters.BedLevelingErrorLimit ||
                                 Math.Abs(z_offsets[2]) > SyncBedParameters.BedLevelingErrorLimit;
 
+                //Helper function for reporting
+                double cntsToMM(int x) => Z2.ConvertToUserUnits(x);
+
                 Logger.WriteLine($"VALUES BEFORE COMPENSATION:");
                 this.ReportZOffsets();
 
+                WriteToABLDebugger($"Original Values = {Z0.Position}," +
+                    $" {cntsToMM(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z2))}," +
+                    $" {cntsToMM(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z3))}");
+
                 ApplyZOffsets(z_offsets);
+
 
                 Logger.WriteLine($"VALUES AFTER COMPENSATION:");
                 this.ReportZOffsets();
                 Logger.WriteLine($"Z Home Changed to : {Z0.HomePosition}");
 
+                WriteToABLDebugger($"Compensated Values = {Z0.Position}," +
+                    $" {cntsToMM(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z2))}," +
+                    $" {cntsToMM(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z3))}");
 
                 // Reset position limits after successful ABl.
                 SetDefaultLimits();
@@ -1073,6 +1107,24 @@ namespace Essentium3D.DeD.Models
             ABLIterations.Edited = false;
             IsABLActive = false;
         }
+
+        string _debugABLSession = "";
+
+        private void WriteToABLDebugger(string text)
+        {
+# if DEBUG
+            Directory.CreateDirectory($@"C:\Essentium\LoggingData\ABLDebug");
+            var logPath = $@"C:\Essentium\LoggingData\ABLDebug\{_debugABLSession}.txt";
+
+            using (StreamWriter outputFile = new StreamWriter(logPath, true))
+            {
+                outputFile.WriteLine(text);
+
+            }
+
+#endif
+        }
+
         private void ReportZOffsets()
         {
             Logger.WriteLine($"Z1 Position: {Z0.Position }");
@@ -1102,19 +1154,17 @@ namespace Essentium3D.DeD.Models
             SyncBedParameters.PhaseZ3 += Math.Round(z_offsets[2], 3);
             Z0.MaxPositionLimit = Math.Round(Z0.HomePosition + BedSettings.MaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
 
-            // Update config variables and save them. 
-            Z1 z0Settings = Z1.Load($"{_axisFilePath}{FileNames.Z}");
-            z0Settings.HomePosition = Z0.HomePosition;
-            z0Settings.MaxPositionLimit = Z0.MaxPositionLimit;
 
             SyncBedParameters.Save();
-            z0Settings.Save();
+
+            // Update config variables and save them. 
+            UpdateZSettings();
 
             // Update limits
             SetDefaultLimits();
 
             SyncAxes_Disable(); // without this I get an ECam Master Changed too much. Why? We dont need this on the 280. 
-             
+
             Z0.Disable();
             Thread.Sleep(5);
             Z0.SetPosition(newZ1Offset);
@@ -1127,6 +1177,15 @@ namespace Essentium3D.DeD.Models
 
             return true;
         }
+
+        public void UpdateZSettings()
+        {
+            Z1 z0Settings = Z1.Load($"{_axisFilePath}{FileNames.Z}");
+            z0Settings.HomePosition = Z0.HomePosition;
+            z0Settings.MaxPositionLimit = Z0.MaxPositionLimit;
+            z0Settings.Save();
+        }
+
         public override void PrepareMachine()
         {
             IsChecking = true;
@@ -1150,18 +1209,6 @@ namespace Essentium3D.DeD.Models
             SyncAxes_Disable();
 
             SetDefaultLimits();
-
-            // Close all relays
-            Logger.WriteLine("Resetting Hozzle Safety Relay...");
-            _toolHeads.ForEach(t =>
-            {
-                t.HozzleSafetyRelayClose.SetState(DigitalState.High);
-                Thread.Sleep(100);
-                t.HozzleSafetyRelayClose.SetState(DigitalState.Low);
-
-                Controller101.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), Z0.ConvertToCounts(t.Settings.Hozzle_CTE_Num)); // Convert only the numerator to counts.
-                Controller101.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), (t.Settings.Hozzle_CTE_Den));
-            });
 
             BLTouch.AlarmRelease();
 
@@ -1339,7 +1386,8 @@ namespace Essentium3D.DeD.Models
 
             // This sets the max limit to the home position + offset, no matter the max limit was before. 
             // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
-            //ToolHeads[0].Z.SetPositionLimits(ToolHeads[0].Z.MinPositionLimit, Math.Round(ToolHeads[0].Z.HomePosition + BedSettings.MaxLimOffset, 0)); // Set Z max limit to ZHome + 5mm.
+            
+            ToolHeads[0].Z.SetPositionLimits(BedSettings.MinPositionOnNonPrint, Math.Round(ToolHeads[0].Z.HomePosition + BedSettings.MaxLimOffset, 0)); // Set Z max limit to ZHome + 5mm.
             
             // Update Bed Json parameters.
             //(BedSettings as BedSettings).Save();
@@ -1360,7 +1408,10 @@ namespace Essentium3D.DeD.Models
         }
         public override void SetHomePositions()
         {
+
             //Set Limits
+            ToolHeads[0].Z.SetPositionLimits(BedSettings.MinPositionOnNonPrint, Math.Ceiling(ToolHeads[0].Z.HomePosition + BedSettings.MaxLimOffset)); // Set Z max limit to ZHome + 5mm.
+            
             SetDefaultLimits();
 
             foreach (AgitoToolhead th in _toolHeads)
@@ -1372,35 +1423,52 @@ namespace Essentium3D.DeD.Models
                 th.X.Enable();
                 th.Y.Enable();
             }
+            // Disable motors so SetPosition behaves well
+            Z0.Disable();
 
+            // Set home positions
+            Z0.SetPosition(ToolHeads[0].Z.HomePosition);
+
+            // Re-enable everything for sync
+            Z0.Enable();
+            SetSyncAxesPosition(ToolHeads[0].Z.HomePosition);
+
+            SyncAxes_SetOffsets(SyncBedParameters.PhaseZ2, SyncBedParameters.PhaseZ3);
+        }
+
+        /// <summary>
+        /// Sets Sync axes to <paramref name="position"/>, without moving, this will override phases 
+        /// </summary>
+        /// <param name="position"> mm </param>
+        public void SetSyncAxesPosition(double position)
+        {
             DisableEvents |= Events.SYNC_AXES_ERROR;
             SyncAxes_Disable();
 
             // Disable motors so SetPosition behaves well
-            Z0.Disable();
             Z2.Disable();
             Z3.Disable();
 
-            Z2.SetPositionLimits(Z2.MinPositionLimit, Z2.MaxPositionLimit);
-            Z3.SetPositionLimits(Z3.MinPositionLimit, Z3.MaxPositionLimit);
+            var syncLimits = new double[]
+            {
+               //Z0.MinPositionLimit - SyncBedParameters.MaxPhaseLimit,
+               //Z0.MaxPositionLimit + SyncBedParameters.MaxPhaseLimit
+               -10000,10000
+            };
 
-            // Set home positions
-            Z0.SetPosition(ToolHeads[0].Z.HomePosition);
-            Z2.SetPosition(ToolHeads[0].Z.HomePosition);
-            Z3.SetPosition(ToolHeads[0].Z.HomePosition);
+            Z2.SetPositionLimits(syncLimits[0], syncLimits[1]);
+            Z3.SetPositionLimits(syncLimits[0], syncLimits[1]);
 
-            // Copy home position to C axis on 103
-            //Controller101Axes[2].Disable();
-            //Controller101Axes[2].SetPosition(Z0.Position);
+            // Set  positions
+            Z2.SetPosition(position);
+            Z3.SetPosition(position);
 
             // Re-enable everything for sync
-            Z0.Enable();
             Z2.Enable();
             Z3.Enable();
 
             SyncAxes_Reset();
             DisableEvents &= ~Events.SYNC_AXES_ERROR;
-            SyncAxes_SetOffsets(SyncBedParameters.PhaseZ2, SyncBedParameters.PhaseZ3);
         }
         #region Synchronize Axes Methods
 

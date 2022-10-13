@@ -72,5 +72,7 @@ namespace Essentium3D.Hse.Settings
         /// Default Z Speed for Bed Routines
         /// </summary>
         public virtual double RoutineZSpeed { get; set; } = 10;
+        public double MinPositionOnNonPrint { get; set; } = 0;
+        public double MinPositionOnPrint { get; set; } = 0;
     }
 }

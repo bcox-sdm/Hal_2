@@ -366,18 +366,27 @@ namespace Essentium3D.Hse.Models
         public virtual void SetZLimits(bool inPrint = false)
         {
             double zLimitOffset = 0;
+            double zBedMinPosition = 0;
             List<double> thZOffsets = new List<double>();
 
             // Get list of toolhead Z offsets. 
             ToolHeads.ForEach(th => thZOffsets.Add(th.Offsets[2]));
 
             if (inPrint)
+            {
+
                 zLimitOffset = thZOffsets.Min();
+                zBedMinPosition = BedSettings.MinPositionOnPrint;
+            }
             else
+            {
+
                 zLimitOffset = thZOffsets.Max();
+                zBedMinPosition = BedSettings.MinPositionOnNonPrint;
+            }
 
             //Z0.Disable();
-            Z0.SetPositionLimits(ToolHeads[0].Z.MinPositionLimit + zLimitOffset, ToolHeads[0].Z.MaxPositionLimit);
+            Z0.SetPositionLimits(zBedMinPosition + zLimitOffset, ToolHeads[0].Z.HomePosition+ zLimitOffset);
             //Z0.Enable();
         }
 

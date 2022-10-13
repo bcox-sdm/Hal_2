@@ -27,6 +27,9 @@ using Essentium3D.Hse240.Settings;
 using Essentium3D.IOBoard.IOBoardLib;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.DeD.Models;
+using Essentium3D.Algorithms.BedLeveling;
+using Essentium3D.DeD.Settings;
+using Essentium3D.Agito.Core;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -150,6 +153,21 @@ namespace Essentium3D.AgitoHMI
         private void HAL_EventHandler_CriticalEvent(object sender, HseEventArgs e)
         {
             _product.AbortAll();
+
+            cbLaserAiming.Invoke((MethodInvoker)delegate ()
+             {
+                 cbLaserAiming.Checked = false;
+             });
+            tbLaserPower.Invoke((MethodInvoker)delegate ()
+            {
+                tbLaserPower.Value = 0;
+            });
+            cbEnableLaser.Invoke((MethodInvoker)delegate ()
+            {
+
+                cbEnableLaser.Checked = false;
+            });
+
             string message = $"MACHINE ABORTED!\n " +
                 $"Please resolve and Press Reset Latched Errors\n" +
                 $"LOCATION: {e.Location}\n" +
@@ -176,7 +194,28 @@ namespace Essentium3D.AgitoHMI
 
             tbAutoMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
             tbCalMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
-            tbAutoRefTemp0.Text = $"{_product.UserSettings.ToolheadStandbyTemps[0]:F3}";
+
+            double[] p00 = new double[] { double.Parse(tbP00x.Text), double.Parse(tbP00y.Text) };
+            double[] p11 = new double[] { double.Parse(tbP11x.Text), double.Parse(tbP11y.Text) };
+
+
+            double minX = 10000;
+            double maxX = -10000;
+            double minY = 10000;
+            double maxY = -10000;
+            foreach (var point in (_product as DeDProduct).BedLevelPoints.Points)
+            {
+                minX = Math.Min(point[0], minX);
+                minY = Math.Min(point[1], minY);
+                maxX = Math.Max(point[0], maxX);
+                maxY = Math.Max(point[1], maxY);
+            }
+
+            tbP00x.Text = $"{minX}";
+            tbP00y.Text = $"{minY}";
+            tbP11x.Text = $"{maxX}";
+            tbP11y.Text = $"{maxY}";
+
         }
 
         private void ToolheadDropdown_SelectedIndexChanged(object sender, EventArgs e)
@@ -334,7 +373,7 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
             });
-
+            
             _product.SetHomePositions(); //Home and SetOffsets
 
 
@@ -394,9 +433,13 @@ namespace Essentium3D.AgitoHMI
             _product.zWasManuallyZeroed = true;
 
             var z = _product.CurrentToolHead.Z;
+            var currentPosition = z.Position;
             z.Disable();
             z.SetPosition(0);
+            z.SetPositionLimits(z.MinPositionLimit, z.MaxPositionLimit - currentPosition);
             z.Enable();
+
+            (_product as DeDProduct).SetSyncAxesPosition(0);
 
             // reset adjustments
             lbTotalAdjustment.Text = "0";
@@ -426,19 +469,14 @@ namespace Essentium3D.AgitoHMI
                 _product.StepMode = ON_OFF.OFF;
                 _product.FeedrateOverride = 100;
 
-                int currentActiveToolhead = _product.ActiveToolHeadId;
                 _product.ActiveToolHeadId = 0;
-                _product.ToolHeads[_product.ActiveToolHeadId].Heater.Enable();
-                _product.ActiveToolHeadId = 1;
-                _product.ToolHeads[_product.ActiveToolHeadId].Heater.Enable();
-                _product.ActiveToolHeadId = currentActiveToolhead;
 
                 Task.Run(() =>
                 {
                     if (cbAutoStartStop.Checked)
                         _product.StartDataLogging();
 
-                    while (!_product.IsAborted)
+                    if (!_product.IsAborted)
                     {
                         if (_product.IsPrintPaused)
                         {
@@ -545,8 +583,6 @@ namespace Essentium3D.AgitoHMI
 
             Thread.Sleep(500);
 
-            // Lower temps last so we don't cool down then drag the print with a stuck hozzle
-            _product.ToolHeads[0].Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[0]);
         }
 
         private void DisableAllHozzles()
@@ -568,8 +604,8 @@ namespace Essentium3D.AgitoHMI
             //check the status and enable/disable buttons
             btnHome.Enabled = enableDisable;
             btnZero.Enabled = enableDisable;
-            btnPrint.Enabled = false;//!string.IsNullOrEmpty(filePath);
-            btnSelectFile.Enabled = false;
+            btnPrint.Enabled = !string.IsNullOrEmpty(filePath);
+            btnSelectFile.Enabled = true;
             btnJogRelative.Enabled = enableDisable;
             btnJogToPoint.Enabled = enableDisable;
             btnAutoBedLevel.Enabled = enableDisable;
@@ -606,8 +642,10 @@ namespace Essentium3D.AgitoHMI
         {
             _product.AbortAll();
             _mreEvent.Reset();
-            DisableAllHozzles();
             EnableUIButtons(true);
+            cbLaserAiming.Checked = false;
+            tbLaserPower.Value = 0;
+            cbEnableLaser.Checked = false;
             Logger.WriteLine("Aborted");
         }
 
@@ -676,7 +714,10 @@ namespace Essentium3D.AgitoHMI
             _mreEvent.Set();
             await Task.Run(() =>
             {
-                _product.StartTouchRoutine();
+                if (!_product.StartTouchRoutine())
+                {
+                    Logger.WriteError("Fail Touch routine");
+                }
             });
         }
 
@@ -834,7 +875,6 @@ namespace Essentium3D.AgitoHMI
                     Y0Val.Text = $@"{statusT0.PositionY.Value}";
                     Z0Val.Text = $@"{statusT0.PositionZ.Value}";
                     E0Val.Text = $@"{statusT0.PositionE.Value:00.00}/{statusT0.ECurrent.Value:00.00}";
-                    T0Val.Text = $@"{statusT0.HTemperature.Value}/{statusT0.HTargetTemperature.Value} {(statusT0.HEnable.Value)}";
 
                     lbX0Home.Text = $@"{statusT0.HomingStatX.Value}";
                     lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
@@ -882,10 +922,6 @@ namespace Essentium3D.AgitoHMI
                         lbFeedrateOverride.Text = $@"{statusCNC.FeedRateOverride.Value}";
                     });
 
-                    lbRelay.Invoke((MethodInvoker)delegate ()
-                    {
-                        lbRelay.Text = $@"{_product.ToolHeadAlarmsList[_product.ActiveToolHeadId].HozzleSafety.Value}";
-                    });
 
                     //Sensors
                     Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
@@ -1086,14 +1122,13 @@ namespace Essentium3D.AgitoHMI
                 _product.ToolHeads[0].Settings.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
 
                 _product.CalibrationSettings.MinZ = double.Parse(tbAutoMinZ.Text);
-                _product.UserSettings.ToolheadStandbyTemps[0] = double.Parse(tbAutoRefTemp0.Text);
             }
             catch (Exception ex)
             {
                 Logger.WriteLine($"{ex}");
             }
 
-            (_product.ToolHeads[0].Settings as ToolheadT0Settings).Save();
+            (_product.ToolHeads[0].Settings as DeD.Settings.ToolheadT0Settings).Save();
             (_product.UserSettings).Save();
             (_product.CalibrationSettings).Save();
 
@@ -1260,6 +1295,16 @@ namespace Essentium3D.AgitoHMI
             });
         }
 
+        double Gain => double.Parse(ConfigurationManager.AppSettings["PercentToWattsGain"]);
+        double Offset => double.Parse(ConfigurationManager.AppSettings["PercentToWattsOffset"]);
+
+        double GetWattsFromPercentage(int value)
+        {
+            double watts = Gain * value + Offset;
+            watts = Math.Max(watts, 0);
+            return watts;
+        }
+
         private void cbEnableLaser_CheckedChanged(object sender, EventArgs e)
         {
             try
@@ -1271,6 +1316,9 @@ namespace Essentium3D.AgitoHMI
                 else
                 {
                     _product.Laser.Disable();
+                    tbLaserPower.Value = 0;
+                    lbLaserPower.Text = $"{GetWattsFromPercentage(tbLaserPower.Value)}";
+                    lbVolts.Text = $"{tbLaserPower.Value / 10.0}";
                 }
             }
             catch (Exception)
@@ -1289,7 +1337,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                if (cbEnableLaser.Checked)
+                if (cbLaserAiming.Checked)
                 {
                     _product.Laser.StartAiming();
                 }
@@ -1310,7 +1358,8 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.Laser.SetPower(tbLaserPower.Value);
-                lbLaserPower.Text = $"{tbLaserPower.Value}";
+                lbLaserPower.Text = $"{GetWattsFromPercentage(tbLaserPower.Value)}";
+                lbVolts.Text = $"{tbLaserPower.Value / 10.0}";
             }
             catch (Exception)
             {
@@ -1324,14 +1373,121 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 int testTime = int.Parse(nudTestTime.Text);
+                _product.Laser.SetPower(tbLaserPower.Value);
+                lbLaserPower.Text = $"{GetWattsFromPercentage(tbLaserPower.Value)}"; 
+                lbVolts.Text = $"{tbLaserPower.Value / 10.0}";
                 _product.Laser.StartLaser();
-                Task.Delay(testTime);
+                Task.Delay(testTime).Wait();
                 _product.Laser.StopLaser();
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.Message);
+            }
+        }
+
+        private void btnForceZPos_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                double newPos = (double)nupForceZPosition.Value;
+                if (_product.IsConnected)
+                {
+                    _product.zWasManuallyZeroed = true;
+
+                    var z = _product.CurrentToolHead.Z;
+                    var currentPosition = z.Position;
+                    z.Disable();
+                    z.SetPosition(newPos);
+                    z.SetPositionLimits(z.MinPositionLimit, z.MaxPositionLimit - currentPosition + newPos);
+                    z.Enable();
+
+                    (_product as DeDProduct).SetSyncAxesPosition(newPos);
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.Message);
+            }
+           
+        }
+
+        private void label15_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label27_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnCreateABLPoints_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                double[] p00 = new double[] { double.Parse(tbP00x.Text), double.Parse(tbP00y.Text) };
+                double[] p11 = new double[] { double.Parse(tbP11x.Text), double.Parse(tbP11y.Text) };
+
+                var points = ABLConfigurator.Get5PointsFromCorners(p00, p11);
+                (_product as DeDProduct).BedLevelPoints.Points = points;
+                (_product as DeDProduct).BedLevelPoints.Save();
             }
             catch (Exception)
             {
 
                 throw;
+            }
+        }
+
+        private async void btnFind0Bed_Click(object sender, EventArgs e)
+        {
+            if (_product.IsConnected)
+            {
+                _mreEvent.Set();
+                var z = _product.CurrentToolHead.Z;
+                await Task.Run(() =>
+                {
+                    var prevRevPosLimit = z.MinPositionLimit;
+                    (z as Axis).MinPositionLimit = -100;
+                    if(_product.StartTouchRoutine())
+                    {
+
+                        var currentPosition = z.Position;
+                        double sample = (_product as DeDProduct).GetTouchSample() - _product.CalibrationSettings.TouchSensorZOffset;
+                        double newPosition = currentPosition - sample;
+                        z.Disable();
+                        _product.ToolHeads[0].Z.SetPosition(newPosition);
+                        z.SetPositionLimits(prevRevPosLimit, z.MaxPositionLimit - currentPosition + newPosition);
+                        z.Enable();
+                        z.HomePosition += -currentPosition + newPosition;
+                        (_product as DeDProduct).UpdateZSettings();
+                        _product.SyncAxes_Reset();
+                    }
+                    else
+                    {
+                        z.MoveRelative(Directions.POSITIVE, 25, 20);
+                        (z as Axis).MinPositionLimit = prevRevPosLimit;
+                        MessageBox.Show("Invalid Touch Sample");
+                    }
+                });
+            }
+            
+        }
+
+        private void btnDeployBLT_Click(object sender, EventArgs e)
+        {
+            if(_product.IsConnected)
+            {
+                _product.BLTouch.DeployTouch();
+            }
+        }
+
+        private void btnStowBLT_Click(object sender, EventArgs e)
+        {
+            if (_product.IsConnected)
+            {
+                _product.BLTouch.StowPin();
             }
         }
     }
