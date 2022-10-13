@@ -11,7 +11,7 @@ namespace Essentium3D.Hse240.Settings
         #region Members
 
         // This was manually found and accounts for the trigger deflection distance and an average bed squishiness. Should be found for different bed surfaces.
-        private double _deflectionConstant = 0.06;
+        private double _deflectionConstant = 0.06; // Units of mm
 
         #endregion Members
 
@@ -29,9 +29,9 @@ namespace Essentium3D.Hse240.Settings
         private void SetDeflectionConstant(double value)
         {
             // If the deflection constant is greater than 1mm then there may be some other hardware issue. 
-            if (value < 0 || value > 1)
+            if (value < -1 || value > 1)
             {
-                throw new ArgumentOutOfRangeException($"Deflection constant out of bounds. Limits are [0, 0.25]");
+                throw new ArgumentOutOfRangeException($"Deflection constant out of bounds. Limits are [-1, 1]");
             }
 
             _deflectionConstant = value;

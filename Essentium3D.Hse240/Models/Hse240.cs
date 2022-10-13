@@ -1108,7 +1108,7 @@ namespace Essentium3D.Hse240.Models
                 double xT1, yT1, zT1;
 
                 // This was manually found and accounts for the trigger deflection distance and an average bed squishiness. Should be found for different bed surfaces.
-                double deflectionConstant = .06;
+                //double deflectionConstant = .06;
 
                 // Start stopwatch so we can time calibration routine
                 Stopwatch sw = new Stopwatch();
@@ -1176,13 +1176,13 @@ namespace Essentium3D.Hse240.Models
                     (double T0Zsample, double T0TriggerDistance) = TriggerDistanceCalibration((xT0, yT0, zT0 - lockAndTrigMinZ), minZ: lockAndTrigMinZ, toolHead: 0);
                     Logger.WriteLine("T0 Trigger Distance: " + T0TriggerDistance.ToString());
 
-                    if (T0TriggerDistance <= 0 || double.IsNaN(T0TriggerDistance))
+                    var fullTriggerOffset = T0TriggerDistance + ToolDeflectionSettingsT0.DeflectionConstant;
+
+                    if (fullTriggerOffset <= 0 || double.IsNaN(fullTriggerOffset))
                     {
                         Logger.WriteLine("T0 Trigger Distance was calculated as less than 0 or NAN. Exiting Cal routine.");
                         return (-1, -1, -1);
                     }
-
-                    var fullTriggerOffset = T0TriggerDistance + ToolDeflectionSettingsT0.DeflectionConstant;
                     
                     _toolHeads[0].TriggerDistance = fullTriggerOffset;
                     SaveTriggerDistance(0, fullTriggerOffset);
@@ -1246,13 +1246,15 @@ namespace Essentium3D.Hse240.Models
                 {
                     (double T1Zsample, double T1TriggerDistance) = TriggerDistanceCalibration((xT1, yT1, zT1 - lockAndTrigMinZ), minZ: lockAndTrigMinZ, toolHead: 1);
                     Logger.WriteLine("T1 Trigger Distance: " + T1TriggerDistance.ToString());
-                    if (T1TriggerDistance <= 0 || double.IsNaN(T1TriggerDistance))
+
+                    var fullTriggerOffset = T1TriggerDistance + ToolDeflectionSettingsT1.DeflectionConstant;
+
+                    if (fullTriggerOffset <= 0 || double.IsNaN(fullTriggerOffset))
                     {
                         Logger.WriteLine("T1 Trigger Distance was calculated as less than 0 or NAN. Exiting Cal routine.");
                         return (-1, -1, -1);
                     }
 
-                    double fullTriggerOffset = T1TriggerDistance + ToolDeflectionSettingsT1.DeflectionConstant;
                     _toolHeads[1].TriggerDistance = fullTriggerOffset;
                     SaveTriggerDistance(1, fullTriggerOffset);
                     SaveStartingCenter(1, (xT1, yT1, zT1 + fullTriggerOffset));
