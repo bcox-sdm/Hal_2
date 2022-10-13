@@ -1159,6 +1159,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (ArgumentOutOfRangeException)
             {
+
             }
             catch (Exception ex)
             {

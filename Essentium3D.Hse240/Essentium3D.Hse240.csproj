@@ -120,6 +120,9 @@
     <Compile Include="Settings\SwapSettings.cs" />
     <Compile Include="Settings\ToolheadT0Settings.cs" />
     <Compile Include="Settings\ToolheadT1Settings.cs" />
+    <Compile Include="Settings\ToolDeflectionSettingsT0.cs" />
+    <Compile Include="Settings\ToolDeflectionSettingsBase.cs" />
+    <Compile Include="Settings\ToolDeflectionSettingsT1.cs" />
     <Compile Include="Settings\UserSettings.cs" />
     <Compile Include="Settings\VacuumBedSettings.cs" />
     <Compile Include="Settings\X0.cs" />
