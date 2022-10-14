@@ -226,7 +226,6 @@ namespace Essentium3D.Hse240.Models
             Controller101.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
         }
 
-
         /// <summary>
         /// Create gcodes
         /// </summary>
@@ -1186,9 +1185,12 @@ namespace Essentium3D.Hse240.Models
                     if (fullTriggerOffset <= 0 || double.IsNaN(fullTriggerOffset))
                     {
                         Logger.WriteLine("T0 Trigger Distance was calculated as less than 0 or NAN. Exiting Cal routine.");
+
                         return (-1, -1, -1);
                     }
-                    
+
+                    Logger.WriteLine($"Trigger distance T0 {T0TriggerDistance} + deflection constant {ToolDeflectionSettingsT0.DeflectionConstant} = {fullTriggerOffset}");
+
                     _toolHeads[0].TriggerDistance = fullTriggerOffset;
                     SaveTriggerDistance(0, fullTriggerOffset);
                     SaveStartingCenter(0, (xT0, yT0, zT0 + fullTriggerOffset));
@@ -1259,6 +1261,8 @@ namespace Essentium3D.Hse240.Models
                         Logger.WriteLine("T1 Trigger Distance was calculated as less than 0 or NAN. Exiting Cal routine.");
                         return (-1, -1, -1);
                     }
+
+                    Logger.WriteLine($"Trigger distance T1 {T1TriggerDistance} + deflection constant {ToolDeflectionSettingsT1.DeflectionConstant} = {fullTriggerOffset}");
 
                     _toolHeads[1].TriggerDistance = fullTriggerOffset;
                     SaveTriggerDistance(1, fullTriggerOffset);
@@ -2055,9 +2059,15 @@ namespace Essentium3D.Hse240.Models
 
             #endregion StartTouch Touch Mode
 
-            Console.WriteLine($"Trigger Distance Calibration Done: {calSample:F3} - {touchCalSample:F3} = {calSample - touchCalSample:F3}");
+            var triggerDistanceOffset = calSample - touchCalSample;
+            var deflectionConstant = toolHead == 0 ? ToolDeflectionSettingsT0.DeflectionConstant : ToolDeflectionSettingsT1.DeflectionConstant;
+            var fullTriggerDistanceOffset = triggerDistanceOffset + deflectionConstant;
 
-            return (calSample, calSample - touchCalSample);
+            Console.WriteLine($"Trigger Distance Calibration Done: {calSample:F3} - {touchCalSample:F3} = {triggerDistanceOffset:F3}");
+
+            Console.WriteLine($"Trigger Distance + Deflection Constant = Trigger Distance Offset ({triggerDistanceOffset} + {deflectionConstant} = {fullTriggerDistanceOffset})");
+
+            return (calSample, triggerDistanceOffset);
         }
 
         public double LockDistanceCalibration((double, double, double) startCord, double minZ = -1, int toolHead = -1)
