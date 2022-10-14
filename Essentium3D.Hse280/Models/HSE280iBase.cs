@@ -96,13 +96,6 @@ namespace Essentium3D.Hse280.Models
                     }
                 }
 
-                if (((thAlarm as AgitoToolheadAlarms).StatRegE.Value & StatReg.SATURATION_HI_WARNING) == StatReg.SATURATION_HI_WARNING)
-                {
-                    Events |= Events.EXTRUDER_CURRENT_SATURATION;
-                    Location = $"ToolHead {thAlarm.ID}.Extruder ";
-                    sbMessage.AppendLine($"Current is limited due saturation");
-                }
-
                 if (thAlarm.HozzleSafety.Value)
                 {
                     Events |= Events.HOZZLE_SAFETY_BOARD;
@@ -364,6 +357,11 @@ namespace Essentium3D.Hse280.Models
             return fuseError;
         }
 
+        public override void ClearLatchedErrors()
+        {
+            base.ClearLatchedErrors();
+            ToolHeadAlarmsList.ForEach(t => ((AgitoToolheadAlarms)t)._jamCounterActivated = false);
+        }
         #endregion Public
 
         #endregion Methods

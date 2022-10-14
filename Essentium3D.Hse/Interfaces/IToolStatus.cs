@@ -2,7 +2,7 @@
 
 namespace Essentium3D.Hse.Interfaces
 {
-    public interface IToolheadStatus : IStatus
+    public interface IToolStatus : IStatus
     {
         IStatusItem<double> PositionZ { get; }
 
@@ -10,29 +10,11 @@ namespace Essentium3D.Hse.Interfaces
 
         IStatusItem<double> PositionY { get; }
 
-        IStatusItem<double> PositionE { get; }
-
         IStatusItem<double> VelX { get; }
 
         IStatusItem<double> VelY { get; }
 
         IStatusItem<double> Speed { get; }
-
-        IStatusItem<double> HTemperature { get; }
-
-        IStatusItem<double> HTargetTemperature { get; }
-
-        IStatusItem<ON_OFF> HEnable { get; }
-
-        IStatusItem<int> PartFanDuty { get; }
-
-        IStatusItem<ON_OFF> PartFanEnable { get; }
-
-        IStatusItem<bool> TouchSensor { get; }
-
-        IStatusItem<double> ECurrent { get; }
-
-        IStatusItem<double> HCurrent { get; }
 
         IStatusItem<HomingStatType> HomingStatX { get; }
 
@@ -41,9 +23,6 @@ namespace Essentium3D.Hse.Interfaces
         IStatusItem<HomingStatType> HomingStatZ { get; }
 
         IStatusItem<double> VelZ { get; }
-
-        IStatusItem<double> VelE { get; }
-        IStatusItem<double> KValue { get; }
 
     }
 }

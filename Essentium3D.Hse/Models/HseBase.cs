@@ -143,7 +143,7 @@ namespace Essentium3D.Hse.Models
             var sbMessage = new StringBuilder();
 
             // General Axes Errors
-            foreach (IHSEToolAlarms thAlarm in ToolHeadAlarmsList)
+            foreach (IToolAlarm thAlarm in ToolHeadAlarmsList)
             {
                 if (thAlarm.isAxisError)
                 {
@@ -162,22 +162,6 @@ namespace Essentium3D.Hse.Models
                         Location = $"ToolHead {thAlarm.ID}";
                         sbMessage.AppendLine(thAlarm.ReportVendorError());
                     }
-                }
-
-                if (((thAlarm as AgitoToolheadAlarms).StatRegE.Value & StatReg.SATURATION_HI_WARNING) == StatReg.SATURATION_HI_WARNING)
-                {
-                    Events |= Events.EXTRUDER_CURRENT_SATURATION;
-                    Location = $"ToolHead {thAlarm.ID}.Extruder ";
-                    sbMessage.AppendLine($"Current is limited due saturation");
-                }
-
-                if (thAlarm.HozzleSafety.Value)
-                {
-                    Events |= Events.HOZZLE_SAFETY_BOARD;
-                    var sb = new StringBuilder();
-                    sb.Append($"Hozzle {thAlarm.ID}");
-                    Location = sb.ToString();
-                    sbMessage.AppendLine("Hozzle Temperature read is out of limits or disconnected");
                 }
             }
 
@@ -215,6 +199,8 @@ namespace Essentium3D.Hse.Models
         public override void CreateStatus()
         {
             // Load Configuration 
+            // Instiate
+            ToolHeadStatusList = new List<IToolStatus>();
 
             // create a monitor
             _statusMonitor = new AgitoMonitor(_messengers, _statusSettings.StatusRefreshPeriod);
@@ -577,13 +563,15 @@ namespace Essentium3D.Hse.Models
 
         #region Protected
 
-        protected void ClearLatchedErrors()
+        public virtual void ClearLatchedErrors()
         {
             Events = Events.NO_EVENT;
             _latchNonCritialError = false;
             _latchCritialError = false;
-            ToolHeadAlarmsList.ForEach(t => ((AgitoToolheadAlarms)t)._jamCounterActivated = false);
         }
+        #endregion Public
+
+        #region Protected
 
         /// <summary>
         /// Routine to validate FW and User Programs versions
