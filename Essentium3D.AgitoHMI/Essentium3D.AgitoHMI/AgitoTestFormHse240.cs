@@ -1027,8 +1027,8 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                IToolheadStatus statusT0 = _product.ToolHeadStatusList[0];
-                IToolheadStatus statusT1 = _product.ToolHeadStatusList[1];
+                IHSEToolStatus statusT0 = _product.ToolHeadStatusList[0] as IHSEToolStatus;
+                IHSEToolStatus statusT1 = _product.ToolHeadStatusList[1] as IHSEToolStatus;
                 ICncStatus statusCNC = _product.CNCStatus;
                 // ISyncBedStatus statusBed = _product.SyncBedStatus; // no syncronized bed on 240 may have to change hmi here AlexiE
 

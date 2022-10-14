@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.DeD.Models
 {
-    public class AgitoDEDToolStatus : IToolheadStatus
+    public class AgitoDEDToolStatus : IToolStatus
     {
         public IStatusItem<double> PositionX { get; private set; }
 
@@ -24,21 +24,9 @@ namespace Essentium3D.DeD.Models
 
         public IStatusItem<double> VelE { get; private set; }
 
-        public IStatusItem<double> HTemperature { get; private set; }
-
-        public IStatusItem<double> HTargetTemperature { get; private set; }
-
-        public IStatusItem<ON_OFF> HEnable { get; private set; }
-
-        public IStatusItem<int> PartFanDuty { get; private set; }
-
-        public IStatusItem<ON_OFF> PartFanEnable { get; private set; }
-
         public IStatusItem<bool> TouchSensor { get; private set; }
 
         public IStatusItem<double> ECurrent { get; private set; }
-
-        public IStatusItem<double> HCurrent { get; private set; }
 
         public IStatusItem<HomingStatType> HomingStatX { get; private set; }
 
@@ -48,7 +36,6 @@ namespace Essentium3D.DeD.Models
 
         public IStatusItem<double> Speed => new AgitoStatusItem<double>((_toolHead.X as AgitoMainAxis), "Vel[1]", x => Math.Sqrt(Math.Pow(VelX.Value, 2) + Math.Pow(VelY.Value, 2)));
 
-        public IStatusItem<double> KValue { get; private set; }
 
         private readonly AgitoToolheadBase _toolHead;
 
@@ -70,19 +57,11 @@ namespace Essentium3D.DeD.Models
             VelX = new AgitoStatusItem<double>(_toolHead.X as AgitoMainAxis, "Vel[3]", x => _toolHead.X.ConvertToUserUnits(x));
             VelY = new AgitoStatusItem<double>(_toolHead.Y as AgitoMainAxis, "Vel[3]", x => _toolHead.Y.ConvertToUserUnits(x));
             VelZ = new AgitoStatusItem<double>(_toolHead.Z as AgitoMainAxis, "Vel[3]", x => _toolHead.Z.ConvertToUserUnits(x));
-            VelE = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "Vel[3]", x => _toolHead.Extruder.ConvertToUserUnits(x));
-            //HTemperature = new AgitoStatusItem<double>((_toolHead.X as AgitoMainAxis).Messenger, (_toolHead.Heater as AgitoHeater).Reg_Temperature.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER);
-            //HTargetTemperature = new AgitoStatusItem<double>((_toolHead.X as AgitoMainAxis).Messenger, (_toolHead.Heater as AgitoHeater).Reg_TemperatureReference.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER);
-            //HEnable = new AgitoStatusItem<ON_OFF>(_toolHead.Heater as AgitoHeater, "MotorOn", x => (ON_OFF)x);
-            //PartFanDuty = new AgitoStatusItem<int>((_toolHead.Extruder as AgitoExtruder).Messenger, (_toolHead.PartFan as AgitoSlowPwm).getRegDutyCycle().ToString(), x => x);
-            //PartFanEnable = new AgitoStatusItem<ON_OFF>((_toolHead.Extruder as AgitoExtruder).Messenger, (_toolHead.PartFan as AgitoSlowPwm).getRegEnable().ToString(), x => (ON_OFF)x);
-            TouchSensor = new AgitoStatusItem<bool>(touchSensor.Axis, "DInPort", x => (x & 1 << touchSensor.InputNum - 1) != 0);
+            VelE = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "Vel[3]", x => _toolHead.Extruder.ConvertToUserUnits(x));TouchSensor = new AgitoStatusItem<bool>(touchSensor.Axis, "DInPort", x => (x & 1 << touchSensor.InputNum - 1) != 0);
             ECurrent = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER);
-            //HCurrent = new AgitoStatusItem<double>(_toolHead.Heater as AgitoHeater, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER);
             HomingStatX = new AgitoStatusItem<HomingStatType>(_toolHead.X as AgitoMainAxis, "HomingStat", x => (HomingStatType)x);
             HomingStatY = new AgitoStatusItem<HomingStatType>(_toolHead.Y as AgitoMainAxis, "HomingStat", x => (HomingStatType)x);
             HomingStatZ = new AgitoStatusItem<HomingStatType>(_toolHead.Z as AgitoMainAxis, "HomingStat", x => (HomingStatType)x);
-            //KValue = new AgitoStatusItem<double>((_toolHead.Extruder as AgitoExtruder).Messenger, (_toolHead.Extruder as AgitoExtruder).CncKValue.ToString(), x => x / (double)AuxiliaryConstants.K_VALUE_MULTIPLIER);
             List<IStatusItem> statusItems = new List<IStatusItem>
             {
                 PositionX,
@@ -93,18 +72,11 @@ namespace Essentium3D.DeD.Models
                 VelY,
                 VelZ,
                 VelE,
-                //HTemperature,
-                //HTargetTemperature,
-                //HEnable,
-                //PartFanDuty,
-                //PartFanEnable,
                 TouchSensor,
                 ECurrent,
-                //HCurrent,
                 HomingStatX,
                 HomingStatY,
                 HomingStatZ,
-                //KValue
             };
             return statusItems;
         }

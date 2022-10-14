@@ -187,7 +187,7 @@ namespace Essentium3D.Hse280.Models
             base.CreateStatus();
 
             // Instiate
-            ToolHeadStatusList = new List<IToolheadStatus>();
+            ToolHeadStatusList = new List<IToolStatus>();
 
             foreach (var toolHead in _toolHeads)
             {

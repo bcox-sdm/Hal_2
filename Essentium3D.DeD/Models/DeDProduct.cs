@@ -255,8 +255,7 @@ namespace Essentium3D.DeD.Models
         {
             base.CreateStatus();
 
-            // Instiate
-            ToolHeadStatusList = new List<IToolheadStatus>();
+           
 
             foreach (var toolHead in _toolHeads)
             {

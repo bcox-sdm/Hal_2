@@ -2360,7 +2360,7 @@ namespace Essentium3D.Hse240.Models
             base.CreateStatus();
 
             // Instiate
-            ToolHeadStatusList = new List<IToolheadStatus>();
+            ToolHeadStatusList = new List<IToolStatus>();
 
             foreach (var toolHead in _toolHeads)
             {
@@ -2534,7 +2534,7 @@ namespace Essentium3D.Hse240.Models
         }
         public override dynamic GetStatus()
         {
-            var statusToolHead = ToolHeadStatusList[ActiveToolHeadId];
+            var statusToolHead = ToolHeadStatusList[ActiveToolHeadId] as IHSEToolStatus;
             var statusCNC = CNCStatus;
 
             // start stopwatch on first poll
@@ -2546,7 +2546,7 @@ namespace Essentium3D.Hse240.Models
             {
                 lightOnOff = false,
                 AbIndex = 0,
-                AblTouchSensor = ToolHeadStatusList[ActiveToolHeadId].TouchSensor.Value,//SwapAxisStatus.TouchSensors[ActiveToolHeadId].Value,
+                AblTouchSensor = statusToolHead.TouchSensor.Value,//SwapAxisStatus.TouchSensors[ActiveToolHeadId].Value,
                 ActiveAblDone = false, // TODO: need to pull out abl completion via z offsets or flag
                 ActiveTouchDone = true, // TODO: so we don't have to wait, needs to be implemented as it's own method or state
                 AutoBedLevelIterations = null,
@@ -3202,7 +3202,7 @@ namespace Essentium3D.Hse240.Models
                     // Average the raw current read to avoid peaks.
                     for (var i = 0; i < instancesToAverage; i++)
                     {
-                        ECurrentSmoothed += Math.Abs(ToolHeadStatusList[(int)thID].ECurrent.Value);
+                        ECurrentSmoothed += Math.Abs((_toolHeads[(int)thID].Extruder as Axis).MotorCurrent);
                         Thread.Sleep(5);
                         if (!_mre.WaitOne(100))
                         {
@@ -3586,11 +3586,11 @@ namespace Essentium3D.Hse240.Models
             var fan2 = HaradwareDevices.Single<PwmFan2>();
             var fan4 = HaradwareDevices.Single<PwmFan4>();
 
-            fan2.Enable = ToolHeadStatusList[0].PartFanEnable.Value == ON_OFF.ON;
-            fan2.DutyCycle = ToolHeadStatusList[0].PartFanDuty.Value;
+            fan2.Enable     = _toolHeads[0].PartFan.Enable;
+            fan2.DutyCycle  = _toolHeads[0].PartFan.DutyCycle;
 
-            fan4.Enable = ToolHeadStatusList[1].PartFanEnable.Value == ON_OFF.ON;
-            fan4.DutyCycle = ToolHeadStatusList[1].PartFanDuty.Value;
+            fan4.Enable     = _toolHeads[1].PartFan.Enable;
+            fan4.DutyCycle  = _toolHeads[1].PartFan.DutyCycle;
         }
 
         public void ShutOffPartBlowerFans()

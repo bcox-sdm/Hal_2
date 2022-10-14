@@ -94,7 +94,6 @@ namespace Essentium3D.Hse.Models
                 ConFltX,
                 ConFltY,
                 ConFltE,
-                HozzleSafety,
                 HWProtectBitsX,
                 HWProtectBitsY,
                 HWProtectBitsE,

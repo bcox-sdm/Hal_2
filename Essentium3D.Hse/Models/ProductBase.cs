@@ -75,7 +75,7 @@ namespace Essentium3D.Hse.Models
         /// <summary>
         /// ToolHeadStatusList
         /// </summary>
-        public List<IToolheadStatus> ToolHeadStatusList { get; protected set; } = new List<IToolheadStatus>();
+        public List<IToolStatus> ToolHeadStatusList { get; protected set; } = new List<IToolStatus>();
 
         /// <summary>
         /// CNCStatus
@@ -464,10 +464,10 @@ namespace Essentium3D.Hse.Models
         {
             MainAxes.ForEach(a => a.Reset());
             Extruders.ForEach(a => a.Reset());
-            List<bool> heaterEnables = ToolHeadStatusList.Select(th => th.HEnable.Value == ON_OFF.ON).ToList();
+            List<bool> heaterEnables = Heaters.Select(h => h.IsEnabled).ToList();
+            Heaters.ForEach(a => a.Reset());
             foreach ((AgitoHeater agitoHeater, bool b) in Heaters.Zip(heaterEnables, (heater, b) => (heater, b)))
             {
-                agitoHeater.Reset();
                 if (!b)
                 {
                     agitoHeater.Disable();
