@@ -892,8 +892,8 @@ namespace Essentium3D.AgitoHMI
                 //Alarms
                 //IHAL_EventHandler alarms = (_product.HAL_EventHandler as HSE240EventHandler); // For now. 
                 ISyncAxesAlarms alarmsSyncAxes = _product.SyncAxesAlarms;
-                ITooleadAlarms alarmsT0 = _product.ToolHeadAlarmsList[0];
-                ITooleadAlarms alarmsT1 = _product.ToolHeadAlarmsList[1];
+                IHSEToolAlarms alarmsT0 = _product.ToolHeadAlarmsList[0] as IHSEToolAlarms;
+                IHSEToolAlarms alarmsT1 = _product.ToolHeadAlarmsList[1] as IHSEToolAlarms;
                 IControllerAlarm alarmsController101 = _product.ControllerAlarmList[0];
                 IControllerAlarm alarmsController103 = _product.ControllerAlarmList[1];
 
@@ -961,7 +961,7 @@ namespace Essentium3D.AgitoHMI
 
                     lbRelay.Invoke((MethodInvoker)delegate ()
                     {
-                        lbRelay.Text = $@"{_product.ToolHeadAlarmsList[_product.ActiveToolHeadId].HozzleSafety.Value}";
+                        lbRelay.Text = $@"{(_product.ToolHeadAlarmsList[_product.ActiveToolHeadId] as IHSEToolAlarms).HozzleSafety.Value}";
                     });
 
                     lbKValue.Invoke((MethodInvoker)delegate ()

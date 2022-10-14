@@ -1026,8 +1026,8 @@ namespace Essentium3D.AgitoHMI
 
                 //Alarms
                 //ISyncAxesAlarms alarmsSyncAxes = _product.SyncAxesAlarms; // no syncronized bed on 240 may have to change hmi here AlexiE
-                ITooleadAlarms alarmsT0 = _product.ToolHeadAlarmsList[0];
-                ITooleadAlarms alarmsT1 = _product.ToolHeadAlarmsList[1];
+                IHSEToolAlarms alarmsT0 = _product.ToolHeadAlarmsList[0] as IHSEToolAlarms;
+                IHSEToolAlarms alarmsT1 = _product.ToolHeadAlarmsList[1] as IHSEToolAlarms;
                 IControllerAlarm alarmsController101 = _product.ControllerAlarmList[0];
 
                 var sbText = _stringBuilder.ToString();
@@ -1118,7 +1118,7 @@ namespace Essentium3D.AgitoHMI
 
                     lbRelay.Invoke((MethodInvoker)delegate ()
                     {
-                        lbRelay.Text = $@"{_product.ToolHeadAlarmsList[_product.ActiveToolHeadId].HozzleSafety.Value}";
+                        lbRelay.Text = $@"{(_product.ToolHeadAlarmsList[_product.ActiveToolHeadId] as IHSEToolAlarms).HozzleSafety.Value}";
                     });
 
                     Touch0Val.Text = $"{statusT0.TouchSensor.Value}";

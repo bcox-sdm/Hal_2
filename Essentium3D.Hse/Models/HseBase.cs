@@ -55,7 +55,7 @@ namespace Essentium3D.Hse.Models
 
         public abstract string ConfigFilePath { get; }
         public virtual bool IsPrintPaused { get; set; }
-        public List<ITooleadAlarms> ToolHeadAlarmsList { get; } = new List<ITooleadAlarms>();
+        public List<IToolAlarm> ToolHeadAlarmsList { get; } = new List<IToolAlarm>();
         public List<IControllerAlarm> ControllerAlarmList { get; } = new List<IControllerAlarm>();
         public EventSettingsCommon EventSettings { get; set; }
         public Events Events { get; set; }
@@ -143,7 +143,7 @@ namespace Essentium3D.Hse.Models
             var sbMessage = new StringBuilder();
 
             // General Axes Errors
-            foreach (ITooleadAlarms thAlarm in ToolHeadAlarmsList)
+            foreach (IHSEToolAlarms thAlarm in ToolHeadAlarmsList)
             {
                 if (thAlarm.isAxisError)
                 {
@@ -220,32 +220,10 @@ namespace Essentium3D.Hse.Models
             _statusMonitor = new AgitoMonitor(_messengers, _statusSettings.StatusRefreshPeriod);
             _statusMonitor.OnCycleEnded = CheckPeripheralMcodeStatus;
 
-            // Instiate
-            ToolHeadStatusList = new List<IToolheadStatus>();
-
-            foreach (var toolHead in _toolHeads)
-            {
-                var toolHeadStatus = new AgitoToolheadStatus(toolHead);
-
-                ToolHeadStatusList.Add(toolHeadStatus);
-                _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
-            }
-
-
             _alarmsMonitor = new AgitoMonitor(_messengers, _eventSettingsCommon.EventRefreshPeriod);
-
             _alarmsMonitor.OnCycleEnded = CheckAlarms;
 
-            foreach (var toolHead in _toolHeads)
-            {
-                //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
-                var toolHeadAlarms = new AgitoToolheadAlarms(toolHead, toolHead.ID == ToolHeadId.T0);
-
-                ToolHeadAlarmsList.Add(toolHeadAlarms);
-
-                _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
-            }
-
+         
             Dictionary<ControllerWareVersions, Version> controllerWareVersions = new Dictionary<ControllerWareVersions, Version>
             {
                 {ControllerWareVersions.Firmware, MinFirmwareVersion },

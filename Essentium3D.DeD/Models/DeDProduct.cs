@@ -255,6 +255,26 @@ namespace Essentium3D.DeD.Models
         {
             base.CreateStatus();
 
+            // Instiate
+            ToolHeadStatusList = new List<IToolheadStatus>();
+
+            foreach (var toolHead in _toolHeads)
+            {
+                var toolHeadStatus = new AgitoDEDToolStatus(toolHead);
+
+                ToolHeadStatusList.Add(toolHeadStatus);
+                _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
+            }
+
+            foreach (var toolHead in _toolHeads)
+            {
+                //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
+                var toolHeadAlarms = new AgitoDEDToolAlarms(toolHead);
+
+                ToolHeadAlarmsList.Add(toolHeadAlarms);
+                _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
+            }
+
             // Add all product specific Status
             CNCStatus = new AgitoCncStatus(Controller101);
             _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCncStatus).CreateStatusList());
