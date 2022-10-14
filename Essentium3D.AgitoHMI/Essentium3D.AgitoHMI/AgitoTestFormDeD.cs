@@ -854,7 +854,7 @@ namespace Essentium3D.AgitoHMI
 
                 //Alarms
                 //ISyncAxesAlarms alarmsSyncAxes = _product.SyncAxesAlarms; // no syncronized bed on 240 may have to change hmi here AlexiE
-                ITooleadAlarms alarmsT0 = _product.ToolHeadAlarmsList[0];
+                IToolAlarm alarmsT0 = _product.ToolHeadAlarmsList[0];
                 IControllerAlarm alarmsController101 = _product.ControllerAlarmList[0];
 
                 string sbText = stringBuilder.ToString();

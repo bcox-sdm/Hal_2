@@ -107,7 +107,8 @@
     <Compile Include="Interfaces\IProduct.cs" />
     <Compile Include="Interfaces\IStatus.cs" />
     <Compile Include="Interfaces\IStatusItem.cs" />
-    <Compile Include="Interfaces\ITooleadAlarms.cs" />
+    <Compile Include="Interfaces\IToolAlarm.cs" />
+    <Compile Include="Interfaces\IHSEToolAlarms.cs" />
     <Compile Include="Interfaces\IToolheadCalibration.cs" />
     <Compile Include="Interfaces\IToolhead.cs" />
     <Compile Include="Interfaces\IToolheadSettings.cs" />

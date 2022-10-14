@@ -382,7 +382,7 @@ namespace Essentium3D.DeD.Models
 
                 DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
 
-                AgitoToolheadAlarms thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
+                AgitoDEDToolAlarms thAlarm0 = (AgitoDEDToolAlarms)ToolHeadAlarmsList[0];
 
                 if (thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) && thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
                     return true; // Do not commutate if not needed.
