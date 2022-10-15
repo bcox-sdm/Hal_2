@@ -482,7 +482,7 @@
             // lblT1
             // 
             this.lblT1.Name = "lblT1";
-            this.lblT1.Size = new System.Drawing.Size(17, 49);
+            this.lblT1.Size = new System.Drawing.Size(16, 49);
             this.lblT1.Text = "T:";
             // 
             // T1Val
@@ -494,7 +494,7 @@
             // lbTouch1
             // 
             this.lbTouch1.Name = "lbTouch1";
-            this.lbTouch1.Size = new System.Drawing.Size(40, 49);
+            this.lbTouch1.Size = new System.Drawing.Size(39, 49);
             this.lbTouch1.Text = "Touch";
             // 
             // Touch1Val
@@ -961,7 +961,7 @@
             // lblT0
             // 
             this.lblT0.Name = "lblT0";
-            this.lblT0.Size = new System.Drawing.Size(17, 49);
+            this.lblT0.Size = new System.Drawing.Size(16, 49);
             this.lblT0.Text = "T:";
             // 
             // T0Val
@@ -973,7 +973,7 @@
             // lbTouch0
             // 
             this.lbTouch0.Name = "lbTouch0";
-            this.lbTouch0.Size = new System.Drawing.Size(40, 49);
+            this.lbTouch0.Size = new System.Drawing.Size(39, 49);
             this.lbTouch0.Text = "Touch";
             // 
             // Touch0Val
@@ -997,7 +997,7 @@
             // lblBedTemp
             // 
             this.lblBedTemp.Name = "lblBedTemp";
-            this.lblBedTemp.Size = new System.Drawing.Size(63, 49);
+            this.lblBedTemp.Size = new System.Drawing.Size(62, 49);
             this.lblBedTemp.Text = "Bed Temp:";
             // 
             // lblBedTempVal
@@ -1029,10 +1029,10 @@
             this.btnAbort.UseVisualStyleBackColor = false;
             this.btnAbort.Click += new System.EventHandler(this.btnAbort_Click);
             // 
-            // btnAutoBedLevel
+            // btnBedHomeRoughTouch
             // 
             this.btnBedHomeRoughTouch.Location = new System.Drawing.Point(12, 107);
-            this.btnBedHomeRoughTouch.Name = "btnAutoBedLevel";
+            this.btnBedHomeRoughTouch.Name = "btnBedHomeRoughTouch";
             this.btnBedHomeRoughTouch.Size = new System.Drawing.Size(128, 45);
             this.btnBedHomeRoughTouch.TabIndex = 37;
             this.btnBedHomeRoughTouch.Text = "Find Z Zero";
@@ -1913,6 +1913,7 @@
             this.checkBoxDoor.TabIndex = 121;
             this.checkBoxDoor.Text = "Door Pin";
             this.checkBoxDoor.UseVisualStyleBackColor = true;
+            this.checkBoxDoor.CheckedChanged += new System.EventHandler(this.checkBoxDoor_CheckedChanged);
             // 
             // udBuildVolumeTempManual
             // 
