@@ -49,9 +49,9 @@ namespace Essentium3D.Hse.Models
             {
                 _gnodeFactory.CreateGnode($"T{(int)th.ID}");
                 _gnodeFactory.CreateGnode($"M205 X{(th.X as AgitoMainAxis).JumpVelocity} Y{(th.Y as AgitoMainAxis).JumpVelocity} Z{(th.Z as AgitoMainAxis).JumpVelocity}");
+                _gnodeFactory.CreateGnode($"G92 X{th.X.Position} Y{th.Y.Position} Z{th.Z.Position}");
             }
-
-            _gnodeBuffer = new Dictionary<int, Gnode.Gnode>();
+           _gnodeBuffer = new Dictionary<int, Gnode.Gnode>();
 
             _fileStream = new StreamReader(FileName);
 
@@ -85,6 +85,8 @@ namespace Essentium3D.Hse.Models
         {
             _segmentBuffer = _converter.CreateInitialConfigurations();
             _segmentBuffer.AddRange(_converter.GetInitialESync());
+            _converter.InitializeBedPosition();
+
 
             foreach (CNCSegment cs in _segmentBuffer)
             {

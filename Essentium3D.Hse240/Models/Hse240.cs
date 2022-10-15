@@ -226,7 +226,6 @@ namespace Essentium3D.Hse240.Models
             Controller101.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
         }
 
-
         /// <summary>
         /// Create gcodes
         /// </summary>
@@ -1097,6 +1096,11 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
+        /// <summary>
+        /// Notes for entire routine are here:
+        /// https://essentium3d.atlassian.net/l/cp/1V51uJeq
+        /// </summary>
+        /// <returns></returns>
         public (double, double, double) OffsetsAutoCalibrationRoutine()
         {
             _mre.Set();
@@ -1108,7 +1112,7 @@ namespace Essentium3D.Hse240.Models
                 double xT1, yT1, zT1;
 
                 // This was manually found and accounts for the trigger deflection distance and an average bed squishiness. Should be found for different bed surfaces.
-                double deflectionConstant = .06;
+                //double deflectionConstant = .06;
 
                 // Start stopwatch so we can time calibration routine
                 Stopwatch sw = new Stopwatch();
@@ -1168,22 +1172,25 @@ namespace Essentium3D.Hse240.Models
                 (xT0, yT0, zT0) = ToolHeadFlatAutoCalibration(0);
                 Console.WriteLine($"Done Calibrating T0 {xT0} {yT0} {zT0}");
 
-                // Run T0 lock trigger distance routine.
+                // Run T0 trigger distance routine.
                 Console.WriteLine($"Starting TriggerDistanceCalibration for T0");
-                double lockAndTrigMinZ = CalibrationSettings.MinZ;
+                double lockAndTrigMinZ = CalibrationSettings.MinZ; // Could be source of issues. 
                 if (!double.IsNaN(xT0) && !double.IsNaN(yT0) && !double.IsNaN(zT0) && xT0 != -1 && yT0 != -1 && zT0 != -1)
                 {
                     (double T0Zsample, double T0TriggerDistance) = TriggerDistanceCalibration((xT0, yT0, zT0 - lockAndTrigMinZ), minZ: lockAndTrigMinZ, toolHead: 0);
                     Logger.WriteLine("T0 Trigger Distance: " + T0TriggerDistance.ToString());
 
-                    if (T0TriggerDistance <= 0 || double.IsNaN(T0TriggerDistance))
+                    var fullTriggerOffset = T0TriggerDistance + ToolDeflectionSettingsT0.DeflectionConstant;
+
+                    if (fullTriggerOffset <= 0 || double.IsNaN(fullTriggerOffset))
                     {
                         Logger.WriteLine("T0 Trigger Distance was calculated as less than 0 or NAN. Exiting Cal routine.");
+
                         return (-1, -1, -1);
                     }
 
-                    var fullTriggerOffset = T0TriggerDistance + ToolDeflectionSettingsT0.DeflectionConstant;
-                    
+                    Logger.WriteLine($"Trigger distance T0 {T0TriggerDistance} + deflection constant {ToolDeflectionSettingsT0.DeflectionConstant} = {fullTriggerOffset}");
+
                     _toolHeads[0].TriggerDistance = fullTriggerOffset;
                     SaveTriggerDistance(0, fullTriggerOffset);
                     SaveStartingCenter(0, (xT0, yT0, zT0 + fullTriggerOffset));
@@ -1246,13 +1253,17 @@ namespace Essentium3D.Hse240.Models
                 {
                     (double T1Zsample, double T1TriggerDistance) = TriggerDistanceCalibration((xT1, yT1, zT1 - lockAndTrigMinZ), minZ: lockAndTrigMinZ, toolHead: 1);
                     Logger.WriteLine("T1 Trigger Distance: " + T1TriggerDistance.ToString());
-                    if (T1TriggerDistance <= 0 || double.IsNaN(T1TriggerDistance))
+
+                    var fullTriggerOffset = T1TriggerDistance + ToolDeflectionSettingsT1.DeflectionConstant;
+
+                    if (fullTriggerOffset <= 0 || double.IsNaN(fullTriggerOffset))
                     {
                         Logger.WriteLine("T1 Trigger Distance was calculated as less than 0 or NAN. Exiting Cal routine.");
                         return (-1, -1, -1);
                     }
 
-                    double fullTriggerOffset = T1TriggerDistance + ToolDeflectionSettingsT1.DeflectionConstant;
+                    Logger.WriteLine($"Trigger distance T1 {T1TriggerDistance} + deflection constant {ToolDeflectionSettingsT1.DeflectionConstant} = {fullTriggerOffset}");
+
                     _toolHeads[1].TriggerDistance = fullTriggerOffset;
                     SaveTriggerDistance(1, fullTriggerOffset);
                     SaveStartingCenter(1, (xT1, yT1, zT1 + fullTriggerOffset));
@@ -1775,7 +1786,11 @@ namespace Essentium3D.Hse240.Models
                     return (-1, -1, -1);
             }
 
-            CalibrationMinZ = 0;
+            // A possible source of problems for calibration routine. 
+            #region Find Starting Z
+            // This is for find a very accurate starting Z so we do not side load button or take too much time. 
+
+            CalibrationMinZ = 0; // Maybe look into this but has been working. 
 
             // Calibrate current toolhead
             Console.WriteLine($"Starting StartCalibrationTouchRoutine");
@@ -1789,6 +1804,7 @@ namespace Essentium3D.Hse240.Models
                     return (-1, -1, -1);
             }
 
+            // I think this is just an extra cautius check for Z motion, may be redundant. 
             while (currentToolhead.Z.IsInMotion)
             {
                 if (!_mre.WaitOne(100))
@@ -1798,9 +1814,11 @@ namespace Essentium3D.Hse240.Models
             Console.WriteLine("Done");
 
             double sample = GetCalibrationTouchSample();
-            TriggerSourceType source = GetCalibrationTouchSource();
-            double newStartZ = startZ;
+            TriggerSourceType source = GetCalibrationTouchSource();  // Opposite tool head trigger is always pressed, so touch source records that. 
+            double newStartZ = startZ; // I dont think this needed. 
 
+            // If the source is the button add 0.5 offset from the button
+            // If the source is not the button its the zprime sensor so need to add a larger offset plus trigger distance. 
             if (source.HasFlag(TriggerSourceType.SOURCE_CALIBRATION))
             {
                 newStartZ = Math.Round(sample + 0.5, 1);
@@ -1811,13 +1829,15 @@ namespace Essentium3D.Hse240.Models
             }
             else
             {
-                newStartZ = Math.Round(sample + currentToolhead.TriggerDistance + 1.1, 1);
+                newStartZ = Math.Round(sample + currentToolhead.TriggerDistance + 1.1, 1); // This triger distance is not reliable because its not calibrated. 
 
                 Console.WriteLine($"Hit {source}: Old StartZ: {startZ} New StartZ {newStartZ}");
 
                 startZ = newStartZ;
             }
+            #endregion
 
+            #region Find XYZ Center of button
             Console.WriteLine($"Start XY probing");
             // X linear probe
             _currentCalibrationStage = 0;
@@ -1839,7 +1859,7 @@ namespace Essentium3D.Hse240.Models
             // Calculate results
             double xMaxZ = xResult.Select(p => p.Item3).Max();
             double yMaxZ = yResult.Select(p => p.Item3).Max();
-            double maxSample = Math.Max(xMaxZ, yMaxZ);
+            double maxSample = Math.Max(xMaxZ, yMaxZ); // Defaults furthest from button.Look into what this uses max and not min or average. 
 
             double xc, yc;
 
@@ -1847,6 +1867,7 @@ namespace Essentium3D.Hse240.Models
             List<(double, double, double, TriggerSourceType)> xButtonProbes = xResult.Where(p => p.Item4.HasFlag(TriggerSourceType.SOURCE_CALIBRATION)).ToList();
             List<(double, double, double, TriggerSourceType)> yButtonProbes = yResult.Where(p => p.Item4.HasFlag(TriggerSourceType.SOURCE_CALIBRATION)).ToList();
 
+            // Check if routine found the button.
             if (xButtonProbes.Count >= 2 && yButtonProbes.Count >= 2)
             {
                 double xWidth = xButtonProbes.Select(p => p.Item1).Max() - xButtonProbes.Select(p => p.Item1).Min();
@@ -1874,6 +1895,7 @@ namespace Essentium3D.Hse240.Models
             }
 
             return (xc, yc, maxSample);
+            #endregion
         }
 
         public (double, double) TriggerDistanceCalibration((double, double, double) startCord, double minZ = -1, int toolHead = -1)
@@ -1883,7 +1905,7 @@ namespace Essentium3D.Hse240.Models
             _mre.Set();
 
             (double startX, double startY, double startZ) = startCord;
-            CalibrationMinZ = startZ + minZ;
+            CalibrationMinZ = startZ + minZ; //Possible issue. Calibration MinZ will be equal to the startZ
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // Move Z to safe distance.
@@ -2037,9 +2059,15 @@ namespace Essentium3D.Hse240.Models
 
             #endregion StartTouch Touch Mode
 
-            Console.WriteLine($"Trigger Distance Calibration Done: {calSample:F3} - {touchCalSample:F3} = {calSample - touchCalSample:F3}");
+            var triggerDistanceOffset = calSample - touchCalSample;
+            var deflectionConstant = toolHead == 0 ? ToolDeflectionSettingsT0.DeflectionConstant : ToolDeflectionSettingsT1.DeflectionConstant;
+            var fullTriggerDistanceOffset = triggerDistanceOffset + deflectionConstant;
 
-            return (calSample, calSample - touchCalSample);
+            Console.WriteLine($"Trigger Distance Calibration Done: {calSample:F3} - {touchCalSample:F3} = {triggerDistanceOffset:F3}");
+
+            Console.WriteLine($"Trigger Distance + Deflection Constant = Trigger Distance Offset ({triggerDistanceOffset} + {deflectionConstant} = {fullTriggerDistanceOffset})");
+
+            return (calSample, triggerDistanceOffset);
         }
 
         public double LockDistanceCalibration((double, double, double) startCord, double minZ = -1, int toolHead = -1)
