@@ -179,15 +179,7 @@ namespace Essentium3D.AgitoHMI
 
         private void Form1_Load(object sender, EventArgs e)
         {
-            // JJF -- Disable door control until UAT
-            checkBoxDoor.Enabled = false;
 
-            //var door = _product.HaradwareDevices.Single<BuildVolumeDoor>();
-
-            //if (door.State != Support.Enumerations.DoorState.Unknown)
-            //{
-            //    checkBoxDoor.Checked = door.State == Support.Enumerations.DoorState.Open ? true : false;
-            //}
         }
 
         private void HAL_EventHandler_NonCriticalEvent(object sender, HseEventArgs e)
@@ -1159,6 +1151,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (ArgumentOutOfRangeException)
             {
+
             }
             catch (Exception ex)
             {
@@ -2026,7 +2019,6 @@ namespace Essentium3D.AgitoHMI
             _product.SetBuildVolumeBlowerFans(60);
         }
 
-
         private void checkBoxDoor_CheckedChanged(object sender, EventArgs e)
         {
             var door = _product.HaradwareDevices.Single<BuildVolumeDoor>();
@@ -2035,7 +2027,5 @@ namespace Essentium3D.AgitoHMI
 
             door.State = state ? Support.Enumerations.DoorState.Open : Support.Enumerations.DoorState.Closed;
         }
-
-
     }
 }

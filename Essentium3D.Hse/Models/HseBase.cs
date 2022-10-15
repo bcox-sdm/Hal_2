@@ -405,14 +405,17 @@ namespace Essentium3D.Hse.Models
         {
 
         }
+
         public virtual void StopDataLogging()
         {
             Controller101.DataLogger.StopUploadTimer();
         }
+
         public virtual void OpenLatestDataLog()
         {
             Process.Start(UserSettings.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
         }
+
         /// <summary>
         /// Stop Timer that refresh machine data
         /// </summary>
@@ -421,6 +424,7 @@ namespace Essentium3D.Hse.Models
             _statusMonitor.Stop();
             _alarmsMonitor.Stop();
         }
+
         /// <summary>
         /// Starts Timer that refresh machine data
         /// </summary>
@@ -430,6 +434,7 @@ namespace Essentium3D.Hse.Models
             _statusMonitor.Start();
             _alarmsMonitor.Start();
         }
+
         public virtual void AbortCNC()
         {
             Controller101.CNCA.Abort();
@@ -454,7 +459,9 @@ namespace Essentium3D.Hse.Models
         {
             Controller101.CNCA.DoStep();
         }
+
         public abstract void StartCNC();
+
         public abstract void RestartCNC();
 
         /// <summary>
@@ -519,6 +526,7 @@ namespace Essentium3D.Hse.Models
 
             return _gcodeSegmentStreamer.SegmentAvailable();
         }
+
         public virtual string ReportPrintProgress()
         {
             return $"Printing Segment: {CNCStatus.InMotionId.RawValue} / " +
@@ -527,6 +535,7 @@ namespace Essentium3D.Hse.Models
                    $"Last Load Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.LastInBufferId.RawValue)} / " +
                    $"Total Gcode {_gcodeTotal}";
         }
+
         public virtual void PushPrintState()
         {
             //Clear queue so we're the only print state saved
@@ -545,16 +554,19 @@ namespace Essentium3D.Hse.Models
             // Save bed position
             _axesPrintPositions.Enqueue(Z0.Position);
         }
+
         public virtual double GetTouchSample(int toolHead = -1)
         {
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString())) + currentToolhead.TriggerDistance;
         }
+
         public virtual double GetTouchSampleWithoutTriggerDist(int toolHead = -1)
         {
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString()));
         }
+
         public virtual bool ResetControllerPrograms()
         {
             bool succesful = false;
@@ -582,6 +594,7 @@ namespace Essentium3D.Hse.Models
                 return succesful = false;
             }
         }
+
         #endregion Public
 
         #region Protected

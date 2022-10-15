@@ -1,5 +1,6 @@
 ﻿using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Enumerations;
+
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse240.Settings
