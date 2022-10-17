@@ -1,4 +1,5 @@
-﻿using Essentium3D.Hse.Interfaces;
+﻿using Essentium3D.DeD.Settings;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Settings;
 using System;
@@ -11,9 +12,13 @@ namespace Essentium3D.DeD.Models
 {
     public class AgitoConverter : AgitoConverterBase
     {
-        public AgitoConverter(List<AgitoToolheadBase> toolHeads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes) : base(toolHeads, cncParameters, bedParameters, codes)
+        public AgitoConverter(List<AgitoToolheadBase> toolHeads, CncSettingsCommon cncParameters, IBedSettings bedParameters, LaserSettings laserSettings, Dictionary<string, ICode> codes) : base(toolHeads, cncParameters, bedParameters, codes)
         {
-            _conversionState = new ConversionState();
+            _conversionState = new ConversionState()
+            {
+                LaserSettings = laserSettings,
+                LaserMode = Enumerations.LaserMode.DISABLED
+            };
             _conversionState.InitializeParameters(cncParameters, bedParameters);
         }
     }

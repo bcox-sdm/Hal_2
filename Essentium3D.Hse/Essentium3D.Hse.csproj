@@ -97,6 +97,7 @@
     <Compile Include="Interfaces\IFactory.cs" />
     <Compile Include="Interfaces\IAgitoHeater.cs" />
     <Compile Include="Interfaces\IHse.cs" />
+    <Compile Include="Interfaces\IToolStatus.cs" />
     <Compile Include="Interfaces\IMachineStatus.cs" />
     <Compile Include="Interfaces\IMainAxis.cs" />
     <Compile Include="Interfaces\IMonitor.cs" />
@@ -107,11 +108,12 @@
     <Compile Include="Interfaces\IProduct.cs" />
     <Compile Include="Interfaces\IStatus.cs" />
     <Compile Include="Interfaces\IStatusItem.cs" />
-    <Compile Include="Interfaces\ITooleadAlarms.cs" />
+    <Compile Include="Interfaces\IToolAlarm.cs" />
+    <Compile Include="Interfaces\IHSEToolAlarms.cs" />
     <Compile Include="Interfaces\IToolheadCalibration.cs" />
     <Compile Include="Interfaces\IToolhead.cs" />
     <Compile Include="Interfaces\IToolheadSettings.cs" />
-    <Compile Include="Interfaces\IToolheadStatus.cs" />
+    <Compile Include="Interfaces\IHSEToolStatus.cs" />
     <Compile Include="Interfaces\IVacuumBed.cs" />
     <Compile Include="Models\AgitoCncStatusBase.cs" />
     <Compile Include="Models\AgitoConverterBase.cs" />

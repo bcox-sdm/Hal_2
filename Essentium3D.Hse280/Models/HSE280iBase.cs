@@ -75,7 +75,7 @@ namespace Essentium3D.Hse280.Models
             StringBuilder sbMessage = new StringBuilder();
 
             // General Axes Errors
-            foreach (ITooleadAlarms thAlarm in ToolHeadAlarmsList)
+            foreach (IHSEToolAlarms thAlarm in ToolHeadAlarmsList)
             {
                 if (thAlarm.isAxisError)
                 {
@@ -94,13 +94,6 @@ namespace Essentium3D.Hse280.Models
                         Location = $"ToolHead {thAlarm.ID}";
                         sbMessage.AppendLine(thAlarm.ReportVendorError());
                     }
-                }
-
-                if (((thAlarm as AgitoToolheadAlarms).StatRegE.Value & StatReg.SATURATION_HI_WARNING) == StatReg.SATURATION_HI_WARNING)
-                {
-                    Events |= Events.EXTRUDER_CURRENT_SATURATION;
-                    Location = $"ToolHead {thAlarm.ID}.Extruder ";
-                    sbMessage.AppendLine($"Current is limited due saturation");
                 }
 
                 if (thAlarm.HozzleSafety.Value)
@@ -252,7 +245,7 @@ namespace Essentium3D.Hse280.Models
                     bool isFuseError = isFuseError_Zaxes;
                     isFuseError &= ((ToolHeadAlarmsList[i].X_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.UNDER_VOLTAGE);
                     isFuseError &= ((ToolHeadAlarmsList[i].Y_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.UNDER_VOLTAGE);
-                    if (ToolHeadAlarmsList[i].EnableZMonitor)
+                    if ((ToolHeadAlarmsList[i] as IHSEToolAlarms).EnableZMonitor)
                         isFuseError &= ((ToolHeadAlarmsList[i].Z_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.NO_ERROR);
                     if (isFuseError)
                         return fuseError | (HighVoltageFuseError)(1 << i);
@@ -271,7 +264,7 @@ namespace Essentium3D.Hse280.Models
         private bool CheckChamberBoard()
         {
             bool isChamberFuse = true;
-            foreach (ITooleadAlarms th in ToolHeadAlarmsList)
+            foreach (IHSEToolAlarms th in ToolHeadAlarmsList)
             {
                 isChamberFuse &= ((th.X_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.NO_ERROR);
                 isChamberFuse &= ((th.Y_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.NO_ERROR);
@@ -295,7 +288,7 @@ namespace Essentium3D.Hse280.Models
         private bool CheckSafetySystem()
         {
             bool isSafetySystem = true;
-            foreach (ITooleadAlarms th in ToolHeadAlarmsList)
+            foreach (IHSEToolAlarms th in ToolHeadAlarmsList)
             {
                 isSafetySystem &= ((th.X_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.UNDER_VOLTAGE);
                 isSafetySystem &= ((th.Y_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.UNDER_VOLTAGE);
@@ -320,7 +313,7 @@ namespace Essentium3D.Hse280.Models
         private bool CheckEStop()
         {
             bool isEstop = true;
-            foreach (var th in ToolHeadAlarmsList)
+            foreach (IHSEToolAlarms th in ToolHeadAlarmsList)
             {
                 isEstop &= ((th.X_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.UNDER_VOLTAGE);
                 isEstop &= ((th.Y_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.UNDER_VOLTAGE);
@@ -353,10 +346,10 @@ namespace Essentium3D.Hse280.Models
                 for (int i = 0; i < ToolHeadAlarmsList.Count; i++)
                 {
                     bool isFuseError = isFuseError_Zaxes;
-                    isFuseError &= ((ToolHeadAlarmsList[i].X_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.NO_ERROR);
-                    isFuseError &= ((ToolHeadAlarmsList[i].Y_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.NO_ERROR);
-                    isFuseError &= ((ToolHeadAlarmsList[i].E_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.UNDER_VOLTAGE);
-                    isFuseError &= ((ToolHeadAlarmsList[i].H_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.UNDER_VOLTAGE);
+                    isFuseError &= (((ToolHeadAlarmsList[i] as IHSEToolAlarms).X_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.NO_ERROR);
+                    isFuseError &= (((ToolHeadAlarmsList[i] as IHSEToolAlarms).Y_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.NO_ERROR);
+                    isFuseError &= (((ToolHeadAlarmsList[i] as IHSEToolAlarms).E_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.UNDER_VOLTAGE);
+                    isFuseError &= (((ToolHeadAlarmsList[i] as IHSEToolAlarms).H_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.UNDER_VOLTAGE);
                     if (isFuseError)
                         return fuseError | (HighVoltageFuseError)(1 << i);
                 }
@@ -364,6 +357,11 @@ namespace Essentium3D.Hse280.Models
             return fuseError;
         }
 
+        public override void ClearLatchedErrors()
+        {
+            base.ClearLatchedErrors();
+            ToolHeadAlarmsList.ForEach(t => ((AgitoToolheadAlarms)t)._jamCounterActivated = false);
+        }
         #endregion Public
 
         #endregion Methods

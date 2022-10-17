@@ -8,7 +8,7 @@ namespace Essentium3D.Hse.Interfaces
     /// <remarks>JJF -- Remove product-specific peripherals.</remarks>
     public interface IMachineStatus
     {
-        List<IToolheadStatus> ToolHeadStatusList { get; }
+        List<IToolStatus> ToolHeadStatusList { get; }
         ICncStatus CNCStatus { get; }
     }
 }

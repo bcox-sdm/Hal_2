@@ -176,7 +176,7 @@ namespace Essentium3D.Hse280.Models
         public override dynamic GetStatus()
         {
 
-            IToolheadStatus statusToolHead = ToolHeadStatusList[ActiveToolHeadId];
+            IHSEToolStatus statusToolHead = ToolHeadStatusList[ActiveToolHeadId] as IHSEToolStatus;
             ICncStatus statusCNC = CNCStatus;
             ISyncBedStatus statusBed = SyncBedStatus;
 

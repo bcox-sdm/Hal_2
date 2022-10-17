@@ -4,6 +4,7 @@ namespace Essentium3D.DeD.Settings
 {
     public class SyncBedSettings : HseSerializableSettings<SyncBedSettings>
     {
+
         /// <summary>
         /// Phase for Z2 axis
         /// </summary>
@@ -52,7 +53,7 @@ namespace Essentium3D.DeD.Settings
         /// <summary>
         /// Coordinates of T0 tooltip home position with reference to Z1(0,0)
         /// </summary>
-        public virtual float[] T0inScrewCrdnts { get; set; } = new float[] { 264.23f, 46.63f, 0f };
+        public virtual float[] T0inScrewCrdnts { get; set; } = new float[] { 369.0f, 245f, 0f };
 
         /// <summary>
         /// Z Start position for each ABL position.  
@@ -93,5 +94,10 @@ namespace Essentium3D.DeD.Settings
         /// Timeout for user program response to reset desync axes
         /// </summary>
         public virtual double TimeOut_Desync { get; set; } = 6000;
+
+        /// <summary>
+        /// Retract Material on ABL
+        /// </summary>
+        public virtual double ExtruderRetractOnABL { get; set; } = 20;
     }
 }

@@ -26,6 +26,11 @@ namespace Essentium3D.DeD.Models
             _port = settings.Port.ParseEnum<PortId>();
             _settings = settings;
             _IOPort = new IOModule(_port, messenger);
+
+            _laserMask |= 1 << (settings.AimingLaserDOut -1); 
+            _laserMask |= 1 << (settings.PulseSignalDOut - 1); 
+            _laserMask |= 1 << (settings.EnableDOut - 1);
+            _laserMask = ~_laserMask;
         }
 
         /// <summary>
@@ -76,6 +81,17 @@ namespace Essentium3D.DeD.Models
         }
         
         public override void StopLaser() => _IOPort.SetDigitalOutput(_settings.PulseSignalDOut, false);
+
+
+        private int _laserMask;
+        /// <summary>
+        /// Set all laser outputs to 0
+        /// </summary>
+        public override void Abort()
+        {
+            _IOPort.DOutPort &= _laserMask;
+            SetPower(0);
+        }
 
 
 

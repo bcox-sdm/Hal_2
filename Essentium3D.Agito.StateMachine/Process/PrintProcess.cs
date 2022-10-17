@@ -288,8 +288,8 @@ namespace Essentium3D.Agito.StateMachine.Process
 
             im.SafetyDoor = _safetyDoor;
 
-            im.Warnings = _product.ToolHeadAlarmsList.Any(t => t.isJammed);
-            im.Axe4Warnings = _product.ToolHeadAlarmsList.Any(t => t.isJammed) ? AxesErrorEnum.Position_following_error : 0;
+            im.Warnings = _product.ToolHeadAlarmsList.Cast<IHSEToolAlarms>().ToList().Any(t => t.IsJammed);
+            im.Axe4Warnings = _product.ToolHeadAlarmsList.Cast<IHSEToolAlarms>().ToList().Any(t => t.IsJammed) ? AxesErrorEnum.Position_following_error : 0;
 
             im.PauseReady = RunningStateConfiguration.PauseReady;
             im.PrintReady = false;
@@ -1333,8 +1333,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <returns>-1 if not jammed, 0 if T0, 1 if T1, 2 if both</returns>
         public int IsExtruderJammed()
         {
-            bool e0Jammed = _product.ToolHeadAlarmsList[0].isJammed;
-            bool e1Jammed = _product.ToolHeadAlarmsList[1].isJammed;
+            bool e0Jammed = (_product.ToolHeadAlarmsList[0] as IHSEToolAlarms).IsJammed;
+            bool e1Jammed = (_product.ToolHeadAlarmsList[1] as IHSEToolAlarms).IsJammed;
 
             switch (e0Jammed)
             {
