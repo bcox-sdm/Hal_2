@@ -165,7 +165,6 @@ namespace Essentium3D.Hse.Models
                 }
             }
 
-
             foreach (IControllerAlarm controller in ControllerAlarmList)
             {
                 if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR)
