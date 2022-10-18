@@ -29,6 +29,8 @@ using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Extensions;
 using Essentium3D.Hardware.Models;
+using Essentium3D.Support.Enumerations;
+using Essentium3D.Support.Models;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -2025,7 +2027,52 @@ namespace Essentium3D.AgitoHMI
             var box = sender as CheckBox;
             var state = box.Checked;
 
-            door.State = state ? Support.Enumerations.DoorState.Open : Support.Enumerations.DoorState.Closed;
+            door.State = DoorBase.FromLogicalState(state);
+        }
+
+        private void dryerFan1_CheckedChanged(object sender, EventArgs e)
+        {
+            var dryer = _product.HaradwareDevices.Single<Dryer1>();
+            var box = sender as CheckBox;
+            var state = box.Checked;
+
+            dryer.SetState(DigitalHardwareBase.FromLogicalState(state));
+        }
+
+        private void dryerFan2_CheckedChanged(object sender, EventArgs e)
+        {
+            var dryer = _product.HaradwareDevices.Single<Dryer2>();
+            var box = sender as CheckBox;
+            var state = box.Checked;
+
+            dryer.SetState(DigitalHardwareBase.FromLogicalState(state));
+        }
+
+        private void redLight_CheckedChanged(object sender, EventArgs e)
+        {
+            var light = _product.HaradwareDevices.Single<RedBuildVolumeLight>();
+            var box = sender as CheckBox;
+            var state = box.Checked;
+
+            light.SetState(DigitalHardwareBase.FromLogicalState(state));
+        }
+
+        private void greenLight_CheckedChanged(object sender, EventArgs e)
+        {
+            var light = _product.HaradwareDevices.Single<GreenBuildVolumeLight>();
+            var box = sender as CheckBox;
+            var state = box.Checked;
+
+            light.SetState(DigitalHardwareBase.FromLogicalState(state));
+        }
+
+        private void yellowLight_CheckedChanged(object sender, EventArgs e)
+        {
+            var light = _product.HaradwareDevices.Single<YellowBuildVolumeLight>();
+            var box = sender as CheckBox;
+            var state = box.Checked;
+
+            light.SetState(DigitalHardwareBase.FromLogicalState(state));
         }
     }
 }

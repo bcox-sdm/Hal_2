@@ -10,6 +10,24 @@ namespace Essentium3D.Support.Models
         protected abstract DoorState GetDoorState();
 
         protected abstract void SetDoorState(DoorState state);
+
+        public static DoorState FromLogicalState(bool state)
+        {
+            return state ? DoorState.Open : DoorState.Closed;
+        }
+
+        public static bool ToLocigalState(DoorState state)
+        {
+            switch (state)
+            {
+                case DoorState.Open:
+                    return true;
+                case DoorState.Closed:
+                    return false;
+                default:
+                    throw new System.Exception($"Encountered unhandled door state: {state}.");
+            }
+        }
     }
 }
 
