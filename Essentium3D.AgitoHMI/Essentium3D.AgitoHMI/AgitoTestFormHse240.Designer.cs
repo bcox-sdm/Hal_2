@@ -186,6 +186,9 @@
             this.btnLoadCan4 = new System.Windows.Forms.Button();
             this.cbMaterial4 = new System.Windows.Forms.ComboBox();
             this.groupBox8 = new System.Windows.Forms.GroupBox();
+            this.yellowLight = new System.Windows.Forms.CheckBox();
+            this.greenLight = new System.Windows.Forms.CheckBox();
+            this.redLight = new System.Windows.Forms.CheckBox();
             this.dryerFan2 = new System.Windows.Forms.CheckBox();
             this.dryerFan1 = new System.Windows.Forms.CheckBox();
             this.checkBoxDoor = new System.Windows.Forms.CheckBox();
@@ -314,9 +317,14 @@
             this.btnSwapLaneT0 = new System.Windows.Forms.Button();
             this.LoopSwap = new System.Windows.Forms.Button();
             this.richTextBoxConsole = new System.Windows.Forms.RichTextBox();
-            this.redLight = new System.Windows.Forms.CheckBox();
-            this.greenLight = new System.Windows.Forms.CheckBox();
-            this.yellowLight = new System.Windows.Forms.CheckBox();
+            this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.textBoxMapSettings = new System.Windows.Forms.TextBox();
+            this.textBoxGainSettings = new System.Windows.Forms.TextBox();
+            this.textBoxMuxConfig = new System.Windows.Forms.TextBox();
+            this.buttonSaveSettings = new System.Windows.Forms.Button();
+            this.buttonSetMapSettings = new System.Windows.Forms.Button();
+            this.buttonSetGainSettings = new System.Windows.Forms.Button();
+            this.buttonSetMux = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -356,6 +364,7 @@
             this.groupBox9.SuspendLayout();
             this.groupBox10.SuspendLayout();
             this.groupBox11.SuspendLayout();
+            this.groupBox1.SuspendLayout();
             this.SuspendLayout();
             // 
             // btnConnect
@@ -1909,10 +1918,43 @@
             this.groupBox8.Controls.Add(this.btnCloseRelay);
             this.groupBox8.Location = new System.Drawing.Point(757, 250);
             this.groupBox8.Name = "groupBox8";
-            this.groupBox8.Size = new System.Drawing.Size(227, 345);
+            this.groupBox8.Size = new System.Drawing.Size(232, 401);
             this.groupBox8.TabIndex = 89;
             this.groupBox8.TabStop = false;
             this.groupBox8.Text = "Peripherals";
+            // 
+            // yellowLight
+            // 
+            this.yellowLight.AutoSize = true;
+            this.yellowLight.Location = new System.Drawing.Point(126, 118);
+            this.yellowLight.Name = "yellowLight";
+            this.yellowLight.Size = new System.Drawing.Size(80, 17);
+            this.yellowLight.TabIndex = 126;
+            this.yellowLight.Text = "YellowLight";
+            this.yellowLight.UseVisualStyleBackColor = true;
+            this.yellowLight.CheckedChanged += new System.EventHandler(this.yellowLight_CheckedChanged);
+            // 
+            // greenLight
+            // 
+            this.greenLight.AutoSize = true;
+            this.greenLight.Location = new System.Drawing.Point(15, 121);
+            this.greenLight.Name = "greenLight";
+            this.greenLight.Size = new System.Drawing.Size(81, 17);
+            this.greenLight.TabIndex = 125;
+            this.greenLight.Text = "Green Light";
+            this.greenLight.UseVisualStyleBackColor = true;
+            this.greenLight.CheckedChanged += new System.EventHandler(this.greenLight_CheckedChanged);
+            // 
+            // redLight
+            // 
+            this.redLight.AutoSize = true;
+            this.redLight.Location = new System.Drawing.Point(126, 98);
+            this.redLight.Name = "redLight";
+            this.redLight.Size = new System.Drawing.Size(72, 17);
+            this.redLight.TabIndex = 124;
+            this.redLight.Text = "Red Light";
+            this.redLight.UseVisualStyleBackColor = true;
+            this.redLight.CheckedChanged += new System.EventHandler(this.redLight_CheckedChanged);
             // 
             // dryerFan2
             // 
@@ -2014,7 +2056,7 @@
             // 
             this.btnBuildVolumeTempScaler.Location = new System.Drawing.Point(160, 51);
             this.btnBuildVolumeTempScaler.Name = "btnBuildVolumeTempScaler";
-            this.btnBuildVolumeTempScaler.Size = new System.Drawing.Size(66, 70);
+            this.btnBuildVolumeTempScaler.Size = new System.Drawing.Size(66, 69);
             this.btnBuildVolumeTempScaler.TabIndex = 119;
             this.btnBuildVolumeTempScaler.Text = "Set Scaler and Offsets";
             this.btnBuildVolumeTempScaler.UseVisualStyleBackColor = true;
@@ -3246,44 +3288,98 @@
             this.richTextBoxConsole.TabIndex = 103;
             this.richTextBoxConsole.Text = "";
             // 
-            // redLight
+            // groupBox1
             // 
-            this.redLight.AutoSize = true;
-            this.redLight.Location = new System.Drawing.Point(126, 98);
-            this.redLight.Name = "redLight";
-            this.redLight.Size = new System.Drawing.Size(72, 17);
-            this.redLight.TabIndex = 124;
-            this.redLight.Text = "Red Light";
-            this.redLight.UseVisualStyleBackColor = true;
-            this.redLight.CheckedChanged += new System.EventHandler(this.redLight_CheckedChanged);
+            this.groupBox1.Controls.Add(this.textBoxMapSettings);
+            this.groupBox1.Controls.Add(this.textBoxGainSettings);
+            this.groupBox1.Controls.Add(this.textBoxMuxConfig);
+            this.groupBox1.Controls.Add(this.buttonSaveSettings);
+            this.groupBox1.Controls.Add(this.buttonSetMapSettings);
+            this.groupBox1.Controls.Add(this.buttonSetGainSettings);
+            this.groupBox1.Controls.Add(this.buttonSetMux);
+            this.groupBox1.Location = new System.Drawing.Point(991, 559);
+            this.groupBox1.Name = "groupBox1";
+            this.groupBox1.Size = new System.Drawing.Size(340, 127);
+            this.groupBox1.TabIndex = 104;
+            this.groupBox1.TabStop = false;
+            this.groupBox1.Text = "IO Board Settings";
             // 
-            // greenLight
+            // textBoxMapSettings
             // 
-            this.greenLight.AutoSize = true;
-            this.greenLight.Location = new System.Drawing.Point(15, 121);
-            this.greenLight.Name = "greenLight";
-            this.greenLight.Size = new System.Drawing.Size(81, 17);
-            this.greenLight.TabIndex = 125;
-            this.greenLight.Text = "Green Light";
-            this.greenLight.UseVisualStyleBackColor = true;
-            this.greenLight.CheckedChanged += new System.EventHandler(this.greenLight_CheckedChanged);
+            this.textBoxMapSettings.BackColor = System.Drawing.SystemColors.Control;
+            this.textBoxMapSettings.Enabled = false;
+            this.textBoxMapSettings.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.textBoxMapSettings.Location = new System.Drawing.Point(141, 63);
+            this.textBoxMapSettings.Name = "textBoxMapSettings";
+            this.textBoxMapSettings.Size = new System.Drawing.Size(186, 21);
+            this.textBoxMapSettings.TabIndex = 6;
             // 
-            // yellowLight
+            // textBoxGainSettings
             // 
-            this.yellowLight.AutoSize = true;
-            this.yellowLight.Location = new System.Drawing.Point(126, 118);
-            this.yellowLight.Name = "yellowLight";
-            this.yellowLight.Size = new System.Drawing.Size(80, 17);
-            this.yellowLight.TabIndex = 126;
-            this.yellowLight.Text = "YellowLight";
-            this.yellowLight.UseVisualStyleBackColor = true;
-            this.yellowLight.CheckedChanged += new System.EventHandler(this.yellowLight_CheckedChanged);
+            this.textBoxGainSettings.BackColor = System.Drawing.SystemColors.Control;
+            this.textBoxGainSettings.Enabled = false;
+            this.textBoxGainSettings.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.textBoxGainSettings.Location = new System.Drawing.Point(141, 40);
+            this.textBoxGainSettings.Name = "textBoxGainSettings";
+            this.textBoxGainSettings.Size = new System.Drawing.Size(186, 21);
+            this.textBoxGainSettings.TabIndex = 5;
+            // 
+            // textBoxMuxConfig
+            // 
+            this.textBoxMuxConfig.BackColor = System.Drawing.SystemColors.Control;
+            this.textBoxMuxConfig.Enabled = false;
+            this.textBoxMuxConfig.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.textBoxMuxConfig.Location = new System.Drawing.Point(141, 15);
+            this.textBoxMuxConfig.Name = "textBoxMuxConfig";
+            this.textBoxMuxConfig.Size = new System.Drawing.Size(186, 21);
+            this.textBoxMuxConfig.TabIndex = 4;
+            // 
+            // buttonSaveSettings
+            // 
+            this.buttonSaveSettings.Location = new System.Drawing.Point(1, 90);
+            this.buttonSaveSettings.Name = "buttonSaveSettings";
+            this.buttonSaveSettings.Size = new System.Drawing.Size(326, 23);
+            this.buttonSaveSettings.TabIndex = 3;
+            this.buttonSaveSettings.Text = "Save All";
+            this.buttonSaveSettings.UseVisualStyleBackColor = true;
+            this.buttonSaveSettings.Click += new System.EventHandler(this.buttonSaveSettings_Click);
+            // 
+            // buttonSetMapSettings
+            // 
+            this.buttonSetMapSettings.Location = new System.Drawing.Point(0, 63);
+            this.buttonSetMapSettings.Name = "buttonSetMapSettings";
+            this.buttonSetMapSettings.Size = new System.Drawing.Size(135, 23);
+            this.buttonSetMapSettings.TabIndex = 2;
+            this.buttonSetMapSettings.Text = "Select Map Settings";
+            this.buttonSetMapSettings.UseVisualStyleBackColor = true;
+            this.buttonSetMapSettings.Click += new System.EventHandler(this.buttonSetMapSettings_Click);
+            // 
+            // buttonSetGainSettings
+            // 
+            this.buttonSetGainSettings.Location = new System.Drawing.Point(0, 38);
+            this.buttonSetGainSettings.Name = "buttonSetGainSettings";
+            this.buttonSetGainSettings.Size = new System.Drawing.Size(135, 23);
+            this.buttonSetGainSettings.TabIndex = 1;
+            this.buttonSetGainSettings.Text = "Select Gain Settings";
+            this.buttonSetGainSettings.UseVisualStyleBackColor = true;
+            this.buttonSetGainSettings.Click += new System.EventHandler(this.buttonSetGainSettings_Click);
+            // 
+            // buttonSetMux
+            // 
+            this.buttonSetMux.Location = new System.Drawing.Point(0, 14);
+            this.buttonSetMux.Name = "buttonSetMux";
+            this.buttonSetMux.Size = new System.Drawing.Size(135, 23);
+            this.buttonSetMux.TabIndex = 0;
+            this.buttonSetMux.Text = "Select Mux Settings";
+            this.buttonSetMux.UseVisualStyleBackColor = true;
+            this.buttonSetMux.Click += new System.EventHandler(this.buttonSetMuxSettings_Click);
             // 
             // AgitoTestFormHse240
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1500, 733);
+            this.Controls.Add(this.groupBox1);
             this.Controls.Add(this.richTextBoxConsole);
             this.Controls.Add(this.btnBedLevel);
             this.Controls.Add(this.LoopSwap);
@@ -3399,6 +3495,8 @@
             this.groupBox10.ResumeLayout(false);
             this.groupBox10.PerformLayout();
             this.groupBox11.ResumeLayout(false);
+            this.groupBox1.ResumeLayout(false);
+            this.groupBox1.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -3695,6 +3793,14 @@
         private System.Windows.Forms.CheckBox yellowLight;
         private System.Windows.Forms.CheckBox greenLight;
         private System.Windows.Forms.CheckBox redLight;
+        private System.Windows.Forms.GroupBox groupBox1;
+        private System.Windows.Forms.TextBox textBoxMapSettings;
+        private System.Windows.Forms.TextBox textBoxGainSettings;
+        private System.Windows.Forms.TextBox textBoxMuxConfig;
+        private System.Windows.Forms.Button buttonSaveSettings;
+        private System.Windows.Forms.Button buttonSetMapSettings;
+        private System.Windows.Forms.Button buttonSetGainSettings;
+        private System.Windows.Forms.Button buttonSetMux;
     }
 }
 
