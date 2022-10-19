@@ -15,6 +15,7 @@ namespace Essentium3D.Hse.Settings
         public virtual double VerticalDeceleration { get; set; } = 300;
 
         public virtual double VerticalJerk { get; set; } = 6;
+        public virtual double VerticalMaxVelocity { get; set; } = 50;
 
         public virtual double HomingXYSpeed { get; set; } = 100;
 
