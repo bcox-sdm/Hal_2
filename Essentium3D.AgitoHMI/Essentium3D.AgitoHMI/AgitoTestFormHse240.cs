@@ -29,6 +29,11 @@ using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Extensions;
 using Essentium3D.Hardware.Models;
+using Essentium3D.Support.Enumerations;
+using Essentium3D.Support.Models;
+using Newtonsoft.Json.Linq;
+using Essentium3D.IOBoard.IOBoardLib.POCO;
+using Essentium3D.Hse240.Data;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -43,6 +48,7 @@ namespace Essentium3D.AgitoHMI
         private readonly string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
         private readonly string[] calTypes = { "Small", "Large", "Flat", "FlatCalcY" };
         private readonly CalibrationType[] calTypesEnum = { CalibrationType.SmallToolhead, CalibrationType.LargeToolhead, CalibrationType.FlatSensor, CalibrationType.FlatSensorCalcY };
+        private static string _supportedFilesFilter = "JSON Files|*.json";
 
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
         readonly StringBuilder _stringBuilder = new StringBuilder();
@@ -2025,7 +2031,200 @@ namespace Essentium3D.AgitoHMI
             var box = sender as CheckBox;
             var state = box.Checked;
 
-            door.State = state ? Support.Enumerations.DoorState.Open : Support.Enumerations.DoorState.Closed;
+            door.State = DoorBase.FromLogicalState(state);
+        }
+
+        private void dryerFan1_CheckedChanged(object sender, EventArgs e)
+        {
+            var dryer = _product.HaradwareDevices.Single<Dryer1>();
+            var box = sender as CheckBox;
+            var state = box.Checked;
+
+            dryer.SetState(DigitalHardwareBase.FromLogicalState(state));
+        }
+
+        private void dryerFan2_CheckedChanged(object sender, EventArgs e)
+        {
+            var dryer = _product.HaradwareDevices.Single<Dryer2>();
+            var box = sender as CheckBox;
+            var state = box.Checked;
+
+            dryer.SetState(DigitalHardwareBase.FromLogicalState(state));
+        }
+
+        private void redLight_CheckedChanged(object sender, EventArgs e)
+        {
+            var light = _product.HaradwareDevices.Single<RedBuildVolumeLight>();
+            var box = sender as CheckBox;
+            var state = box.Checked;
+
+            light.SetState(DigitalHardwareBase.FromLogicalState(state));
+        }
+
+        private void greenLight_CheckedChanged(object sender, EventArgs e)
+        {
+            var light = _product.HaradwareDevices.Single<GreenBuildVolumeLight>();
+            var box = sender as CheckBox;
+            var state = box.Checked;
+
+            light.SetState(DigitalHardwareBase.FromLogicalState(state));
+        }
+
+        private void yellowLight_CheckedChanged(object sender, EventArgs e)
+        {
+            var light = _product.HaradwareDevices.Single<YellowBuildVolumeLight>();
+            var box = sender as CheckBox;
+            var state = box.Checked;
+
+            light.SetState(DigitalHardwareBase.FromLogicalState(state));
+        }
+
+        private void buttonSetMuxSettings_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                var openFileDialog = new OpenFileDialog
+                {
+                    Filter = _supportedFilesFilter
+                };
+
+                if (openFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    if (Helpers.IsValidJson(File.ReadAllText(openFileDialog.FileName)))
+                    {
+                        var config = JsonConvert.DeserializeObject<UserConfig>(File.ReadAllText(openFileDialog.FileName));
+
+                        DataManager.Instance.IoBoard.SetMuxConfig(config.mux);
+
+                        textBoxMuxConfig.Text = Path.GetFileName(openFileDialog.FileName);
+                    }
+                    else
+                    {
+                        MessageBox.Show("Invalid JSON File.", "Error");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Exception caught in IOBoardForm.ButtonSetMux_Click(): {ex.Message}", "Error");
+            }
+        }
+
+        private void buttonSetGainSettings_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                var openFileDialog = new OpenFileDialog
+                {
+                    Filter = _supportedFilesFilter
+                };
+
+                if (openFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    if (Helpers.IsValidJson(File.ReadAllText(openFileDialog.FileName)))
+                    {
+                        var config = JsonConvert.DeserializeObject<UserConfig>(File.ReadAllText(openFileDialog.FileName));
+
+                        DataManager.Instance.IoBoard.SetGainConfig(config.gain);
+
+                        textBoxGainSettings.Text = Path.GetFileName(openFileDialog.FileName);
+                    }
+                    else
+                    {
+                        MessageBox.Show("Invalid JSON File.", "Error");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Exception caught in IOBoardForm.ButtonSetGain_Click(): {ex.Message}", "Error");
+            }
+        }
+
+        private void buttonSetMapSettings_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                var openFileDialog = new OpenFileDialog
+                {
+                    Filter = _supportedFilesFilter
+                };
+
+                if (openFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    if (Helpers.IsValidJson(File.ReadAllText(openFileDialog.FileName)))
+                    {
+                        var config = JsonConvert.DeserializeObject<UserConfig>(File.ReadAllText(openFileDialog.FileName));
+
+                        DataManager.Instance.IoBoard.SetInputMap(config.map);
+
+                        textBoxMapSettings.Text = Path.GetFileName(openFileDialog.FileName);
+                    }
+                    else
+                    {
+                        MessageBox.Show("Invalid JSON File.", "Error");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Exception caught in IOBoardForm.ButtonSetMap_Click(): {ex.Message}", "Error");
+            }
+        }
+
+        private void buttonSaveSettings_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                //buttonSaveSettings.Enabled = false;
+
+                _product.HaradwareDevices.Single<IoBoardV1>().SaveConfig();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Exception caught in IOBoardForm.ButtonSaveConfig_Click(): {ex.Message}", "Error");
+            }
+        }
+    }
+}
+
+
+public class UserConfig
+{
+    public GainConfig gain;
+    public MuxConfig mux;
+    public InputMap map;
+}
+
+public static class Helpers
+{
+    public static bool IsValidJson(string strInput)
+    {
+        if (string.IsNullOrWhiteSpace(strInput)) { return false; }
+        strInput = strInput.Trim();
+        if ((strInput.StartsWith("{") && strInput.EndsWith("}")) || //For object
+            (strInput.StartsWith("[") && strInput.EndsWith("]"))) //For array
+        {
+            try
+            {
+                var obj = JToken.Parse(strInput);
+                return true;
+            }
+            catch (JsonReaderException jex)
+            {
+                //Exception in parsing json
+                Debug.WriteLine(jex.Message);
+                return false;
+            }
+            catch (Exception ex) //some other exception
+            {
+                Debug.WriteLine(ex.ToString());
+                return false;
+            }
+        }
+        else
+        {
+            return false;
         }
     }
 }
