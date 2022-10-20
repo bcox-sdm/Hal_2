@@ -4,6 +4,9 @@
     {
         //double HomePosition { get; set; }
         int HomeWait { get; set; }
+
+        double MinPositionOnNonPrint { get; set; }
+        double MinPositionOnPrint { get; set; }
         //double MaxLimit { get; set; }
         double MaxLimOffset { get; set; }
         double MaxOffsetCompensationLimit { get; set; }

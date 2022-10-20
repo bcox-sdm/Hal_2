@@ -7,7 +7,7 @@ using System.Linq;
 
 namespace Essentium3D.Hse.Models
 {
-    public class AgitoToolheadAlarms : ITooleadAlarms
+    public class AgitoToolheadAlarms : IHSEToolAlarms
     {
         public ToolHeadId ID => _toolHead.ID;
         public AxisErrorCodes X_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltX.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegX.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_X.Value);
@@ -58,7 +58,7 @@ namespace Essentium3D.Hse.Models
 
         public bool _jamCounterActivated = false;
 
-        public bool isJammed { get => _jamCounterActivated || E_Errors.HasFlag(AxisErrorCodes.POSITION_ERROR); }
+        public bool IsJammed { get => _jamCounterActivated || E_Errors.HasFlag(AxisErrorCodes.POSITION_ERROR); }
 
         private readonly AgitoToolheadBase _toolHead;
 

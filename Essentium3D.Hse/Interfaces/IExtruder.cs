@@ -1,4 +1,6 @@
-﻿namespace Essentium3D.Hse.Interfaces
+﻿using Essentium3D.Agito.Domain;
+
+namespace Essentium3D.Hse.Interfaces
 {
     public interface IExtruder : IAxis
     {

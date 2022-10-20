@@ -7,15 +7,16 @@ namespace Essentium3D.DeD.Settings
         /// <summary>
         /// Sets the minimum bed height for touch routine, triggers an error if bed position reaches this value.
         /// </summary>
-        public override double MinZ { get; set; } = -1.0;
+        public override double MinZ { get; set; } = -5.0;
 
         /// <summary>
         /// Safe distance before starting Calibration routine
         /// </summary>
-        public override double SafeDistance { get; set; } = 10;
+        public override double SafeDistance { get; set; } = 20;
 
-        public double TouchSensorXOffset { get; set; } = 33; // Measured from tool tip to sensor tip.
-        public double TouchSensorYOffset { get; set; } = -86; // Measured from tool tip to sensor tip.
+        public double TouchSensorXOffset { get; set; } = 47.79; // Measured from tool tip to sensor tip on Maiden.
+        public double TouchSensorYOffset { get; set; } = -76.30; // Measured from tool tip to sensor tip on Maiden.
+        public double TouchSensorZOffset { get; set; } = 1; // Measured from tool tip to sensor tip on Maiden.
 
     }
 }

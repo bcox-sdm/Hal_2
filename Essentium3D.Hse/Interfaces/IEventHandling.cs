@@ -12,7 +12,7 @@ namespace Essentium3D.Hse.Interfaces
 
         event EventHandler<HseEventArgs> CriticalEvent;
 
-        List<ITooleadAlarms> ToolHeadAlarmsList { get; }
+        List<IToolAlarm> ToolHeadAlarmsList { get; }
 
         List<IControllerAlarm> ControllerAlarmList { get; }
 

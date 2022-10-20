@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Models
 {
-    public class AgitoToolheadStatus : IToolheadStatus
+    public class AgitoToolheadStatus : IHSEToolStatus
     {
         public IStatusItem<double> PositionX { get; private set; }
 

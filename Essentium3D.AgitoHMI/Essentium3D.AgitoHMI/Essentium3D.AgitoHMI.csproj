@@ -243,6 +243,10 @@
       <Project>{F29BC2A5-5274-4FCC-93C8-C42B007243C7}</Project>
       <Name>Essentium3D.Agito.ErrorHandler</Name>
     </ProjectReference>
+    <ProjectReference Include="..\..\Essentium3D.Algorithms.BedLeveling\Essentium3D.Algorithms.BedLeveling.csproj">
+      <Project>{54F5841B-5C83-432D-9962-FA9EE87163AC}</Project>
+      <Name>Essentium3D.Algorithms.BedLeveling</Name>
+    </ProjectReference>
     <ProjectReference Include="..\..\Essentium3D.DeD\Essentium3D.DeD.csproj">
       <Project>{6930e3d1-6ca9-4749-a546-1327e9d8d5a6}</Project>
       <Name>Essentium3D.DeD</Name>

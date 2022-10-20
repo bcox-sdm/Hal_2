@@ -75,7 +75,7 @@ namespace Essentium3D.Hse.Models
         /// <summary>
         /// ToolHeadStatusList
         /// </summary>
-        public List<IToolheadStatus> ToolHeadStatusList { get; protected set; } = new List<IToolheadStatus>();
+        public List<IToolStatus> ToolHeadStatusList { get; protected set; } = new List<IToolStatus>();
 
         /// <summary>
         /// CNCStatus
@@ -366,18 +366,27 @@ namespace Essentium3D.Hse.Models
         public virtual void SetZLimits(bool inPrint = false)
         {
             double zLimitOffset = 0;
+            double zBedMinPosition = 0;
             List<double> thZOffsets = new List<double>();
 
             // Get list of toolhead Z offsets. 
             ToolHeads.ForEach(th => thZOffsets.Add(th.Offsets[2]));
 
             if (inPrint)
+            {
+
                 zLimitOffset = thZOffsets.Min();
+                zBedMinPosition = BedSettings.MinPositionOnPrint;
+            }
             else
+            {
+
                 zLimitOffset = thZOffsets.Max();
+                zBedMinPosition = BedSettings.MinPositionOnNonPrint;
+            }
 
             //Z0.Disable();
-            Z0.SetPositionLimits(ToolHeads[0].Z.MinPositionLimit + zLimitOffset, ToolHeads[0].Z.MaxPositionLimit);
+            Z0.SetPositionLimits(zBedMinPosition + zLimitOffset, ToolHeads[0].Z.HomePosition+ zLimitOffset);
             //Z0.Enable();
         }
 
@@ -455,10 +464,10 @@ namespace Essentium3D.Hse.Models
         {
             MainAxes.ForEach(a => a.Reset());
             Extruders.ForEach(a => a.Reset());
-            List<bool> heaterEnables = ToolHeadStatusList.Select(th => th.HEnable.Value == ON_OFF.ON).ToList();
+            List<bool> heaterEnables = Heaters.Select(h => h.IsEnabled).ToList();
+            Heaters.ForEach(a => a.Reset());
             foreach ((AgitoHeater agitoHeater, bool b) in Heaters.Zip(heaterEnables, (heater, b) => (heater, b)))
             {
-                agitoHeater.Reset();
                 if (!b)
                 {
                     agitoHeater.Disable();

@@ -20,9 +20,9 @@ namespace Essentium3D.DeD.Models
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             // Create dictionary of Tcodes that can be iterated over so we can switch to the wiping head.  
-            var T0 = new TCode0();
-            Dictionary<int, ICode> tCodes = new Dictionary<int, ICode>();
-            tCodes.Add(0, T0);
+            //var T0 = new TCode0();
+            //Dictionary<int, ICode> tCodes = new Dictionary<int, ICode>();
+            //tCodes.Add(0, T0);
 
             var cs = conversionState as ConversionState;
             List<CNCSegment> result = new List<CNCSegment>();
@@ -76,11 +76,11 @@ namespace Essentium3D.DeD.Models
             int toolHeadID = node.Arguments.ContainsKey('T') ? (int)node.Arguments['T'] : 0;
 
             // Need to create a gnode for the Tcommand otherwise it will try and feed a G12 to a Tcommand. 
-            Gnode.Gnode tnode = _gnodeFactory.CreateGnode($"T{toolHeadID}");
+            //Gnode.Gnode tnode = _gnodeFactory.CreateGnode($"T{toolHeadID}");
 
             // Swap tool to same head commanded for wipes.
-            List<CNCSegment> tSegments = tCodes[toolHeadID].Convert(tnode, toolHeads, conversionState);
-            result.AddRange(tSegments);
+            //List<CNCSegment> tSegments = tCodes[toolHeadID].Convert(tnode, toolHeads, conversionState);
+            //result.AddRange(tSegments);
 
             _G27_XY_Move(node, toolHeads, result);
 
