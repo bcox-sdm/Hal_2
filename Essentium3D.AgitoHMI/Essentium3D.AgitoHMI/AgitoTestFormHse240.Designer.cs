@@ -368,7 +368,7 @@
             // 
             // btnConnect
             // 
-            this.btnConnect.Location = new System.Drawing.Point(538, 61);
+            this.btnConnect.Location = new System.Drawing.Point(543, 10);
             this.btnConnect.Name = "btnConnect";
             this.btnConnect.Size = new System.Drawing.Size(128, 45);
             this.btnConnect.TabIndex = 0;
@@ -569,7 +569,7 @@
             // btnHome
             // 
             this.btnHome.Enabled = false;
-            this.btnHome.Location = new System.Drawing.Point(271, 10);
+            this.btnHome.Location = new System.Drawing.Point(138, 61);
             this.btnHome.Name = "btnHome";
             this.btnHome.Size = new System.Drawing.Size(128, 45);
             this.btnHome.TabIndex = 2;
@@ -580,7 +580,7 @@
             // btnJogRelative
             // 
             this.btnJogRelative.Enabled = false;
-            this.btnJogRelative.Location = new System.Drawing.Point(405, 6);
+            this.btnJogRelative.Location = new System.Drawing.Point(404, 6);
             this.btnJogRelative.Name = "btnJogRelative";
             this.btnJogRelative.Size = new System.Drawing.Size(128, 45);
             this.btnJogRelative.TabIndex = 3;
@@ -591,7 +591,7 @@
             // btnZero
             // 
             this.btnZero.Enabled = false;
-            this.btnZero.Location = new System.Drawing.Point(405, 10);
+            this.btnZero.Location = new System.Drawing.Point(539, 56);
             this.btnZero.Name = "btnZero";
             this.btnZero.Size = new System.Drawing.Size(128, 45);
             this.btnZero.TabIndex = 4;
@@ -601,7 +601,7 @@
             // 
             // btnSelectFile
             // 
-            this.btnSelectFile.Location = new System.Drawing.Point(539, 10);
+            this.btnSelectFile.Location = new System.Drawing.Point(408, 61);
             this.btnSelectFile.Name = "btnSelectFile";
             this.btnSelectFile.Size = new System.Drawing.Size(128, 45);
             this.btnSelectFile.TabIndex = 5;
@@ -612,7 +612,7 @@
             // btnPrint
             // 
             this.btnPrint.Enabled = false;
-            this.btnPrint.Location = new System.Drawing.Point(3, 61);
+            this.btnPrint.Location = new System.Drawing.Point(543, 61);
             this.btnPrint.Name = "btnPrint";
             this.btnPrint.Size = new System.Drawing.Size(128, 45);
             this.btnPrint.TabIndex = 6;
@@ -1038,7 +1038,7 @@
             this.btnAbort.BackColor = System.Drawing.Color.Red;
             this.btnAbort.Location = new System.Drawing.Point(3, 10);
             this.btnAbort.Name = "btnAbort";
-            this.btnAbort.Size = new System.Drawing.Size(262, 45);
+            this.btnAbort.Size = new System.Drawing.Size(128, 45);
             this.btnAbort.TabIndex = 36;
             this.btnAbort.Text = "ABORT";
             this.btnAbort.UseVisualStyleBackColor = false;
@@ -1046,7 +1046,7 @@
             // 
             // btnBedHomeRoughTouch
             // 
-            this.btnBedHomeRoughTouch.Location = new System.Drawing.Point(137, 61);
+            this.btnBedHomeRoughTouch.Location = new System.Drawing.Point(8, 10);
             this.btnBedHomeRoughTouch.Name = "btnBedHomeRoughTouch";
             this.btnBedHomeRoughTouch.Size = new System.Drawing.Size(128, 45);
             this.btnBedHomeRoughTouch.TabIndex = 37;
@@ -1057,7 +1057,7 @@
             // btnRetract
             // 
             this.btnRetract.Image = global::Essentium3D.AgitoHMI.Properties.Resources.up;
-            this.btnRetract.Location = new System.Drawing.Point(603, 158);
+            this.btnRetract.Location = new System.Drawing.Point(607, 108);
             this.btnRetract.Name = "btnRetract";
             this.btnRetract.Size = new System.Drawing.Size(64, 45);
             this.btnRetract.TabIndex = 39;
@@ -1068,7 +1068,7 @@
             // btnExtrude
             // 
             this.btnExtrude.Image = global::Essentium3D.AgitoHMI.Properties.Resources.down;
-            this.btnExtrude.Location = new System.Drawing.Point(539, 158);
+            this.btnExtrude.Location = new System.Drawing.Point(543, 108);
             this.btnExtrude.Name = "btnExtrude";
             this.btnExtrude.Size = new System.Drawing.Size(64, 45);
             this.btnExtrude.TabIndex = 40;
@@ -1119,17 +1119,18 @@
             // 
             // BtnReset
             // 
-            this.BtnReset.Location = new System.Drawing.Point(271, 61);
+            this.BtnReset.BackColor = System.Drawing.Color.Yellow;
+            this.BtnReset.Location = new System.Drawing.Point(3, 61);
             this.BtnReset.Name = "BtnReset";
-            this.BtnReset.Size = new System.Drawing.Size(127, 45);
+            this.BtnReset.Size = new System.Drawing.Size(128, 45);
             this.BtnReset.TabIndex = 45;
             this.BtnReset.Text = "Release Abort Latch";
-            this.BtnReset.UseVisualStyleBackColor = true;
+            this.BtnReset.UseVisualStyleBackColor = false;
             this.BtnReset.Click += new System.EventHandler(this.BtnReset_Click);
             // 
             // btnRecover
             // 
-            this.btnRecover.Location = new System.Drawing.Point(404, 12);
+            this.btnRecover.Location = new System.Drawing.Point(408, 10);
             this.btnRecover.Name = "btnRecover";
             this.btnRecover.Size = new System.Drawing.Size(128, 45);
             this.btnRecover.TabIndex = 46;
@@ -1139,7 +1140,7 @@
             // 
             // btnStartTouch
             // 
-            this.btnStartTouch.Location = new System.Drawing.Point(273, 63);
+            this.btnStartTouch.Location = new System.Drawing.Point(409, 10);
             this.btnStartTouch.Name = "btnStartTouch";
             this.btnStartTouch.Size = new System.Drawing.Size(128, 45);
             this.btnStartTouch.TabIndex = 47;
@@ -1149,7 +1150,7 @@
             // 
             // btnResetUP
             // 
-            this.btnResetUP.Location = new System.Drawing.Point(538, 12);
+            this.btnResetUP.Location = new System.Drawing.Point(543, 10);
             this.btnResetUP.Name = "btnResetUP";
             this.btnResetUP.Size = new System.Drawing.Size(128, 45);
             this.btnResetUP.TabIndex = 48;
@@ -1305,7 +1306,7 @@
             // 
             // btnBedLevel
             // 
-            this.btnBedLevel.Location = new System.Drawing.Point(405, 108);
+            this.btnBedLevel.Location = new System.Drawing.Point(404, 108);
             this.btnBedLevel.Name = "btnBedLevel";
             this.btnBedLevel.Size = new System.Drawing.Size(128, 45);
             this.btnBedLevel.TabIndex = 79;
@@ -1315,7 +1316,7 @@
             // 
             // btnSaveOffsets
             // 
-            this.btnSaveOffsets.Location = new System.Drawing.Point(539, 107);
+            this.btnSaveOffsets.Location = new System.Drawing.Point(543, 55);
             this.btnSaveOffsets.Name = "btnSaveOffsets";
             this.btnSaveOffsets.Size = new System.Drawing.Size(128, 45);
             this.btnSaveOffsets.TabIndex = 58;
@@ -1360,7 +1361,7 @@
             // 
             // btnPark
             // 
-            this.btnPark.Location = new System.Drawing.Point(405, 57);
+            this.btnPark.Location = new System.Drawing.Point(273, 61);
             this.btnPark.Name = "btnPark";
             this.btnPark.Size = new System.Drawing.Size(128, 45);
             this.btnPark.TabIndex = 60;
@@ -1370,7 +1371,7 @@
             // 
             // btnCommutateAxes
             // 
-            this.btnCommutateAxes.Location = new System.Drawing.Point(142, 63);
+            this.btnCommutateAxes.Location = new System.Drawing.Point(276, 10);
             this.btnCommutateAxes.Name = "btnCommutateAxes";
             this.btnCommutateAxes.Size = new System.Drawing.Size(128, 45);
             this.btnCommutateAxes.TabIndex = 52;
@@ -1380,7 +1381,7 @@
             // 
             // btnConnectAxes
             // 
-            this.btnConnectAxes.Location = new System.Drawing.Point(8, 63);
+            this.btnConnectAxes.Location = new System.Drawing.Point(142, 10);
             this.btnConnectAxes.Name = "btnConnectAxes";
             this.btnConnectAxes.Size = new System.Drawing.Size(128, 45);
             this.btnConnectAxes.TabIndex = 51;
@@ -1390,7 +1391,7 @@
             // 
             // btnCheckSystem
             // 
-            this.btnCheckSystem.Location = new System.Drawing.Point(273, 12);
+            this.btnCheckSystem.Location = new System.Drawing.Point(273, 10);
             this.btnCheckSystem.Name = "btnCheckSystem";
             this.btnCheckSystem.Size = new System.Drawing.Size(128, 45);
             this.btnCheckSystem.TabIndex = 50;
@@ -1401,9 +1402,9 @@
             // btnPrepareMachine
             // 
             this.btnPrepareMachine.BackColor = System.Drawing.Color.DeepSkyBlue;
-            this.btnPrepareMachine.Location = new System.Drawing.Point(5, 12);
+            this.btnPrepareMachine.Location = new System.Drawing.Point(138, 10);
             this.btnPrepareMachine.Name = "btnPrepareMachine";
-            this.btnPrepareMachine.Size = new System.Drawing.Size(260, 45);
+            this.btnPrepareMachine.Size = new System.Drawing.Size(128, 45);
             this.btnPrepareMachine.TabIndex = 49;
             this.btnPrepareMachine.Text = "PrepareMachine";
             this.btnPrepareMachine.UseVisualStyleBackColor = false;
@@ -1584,7 +1585,7 @@
             // 
             // buttonHelp
             // 
-            this.buttonHelp.Location = new System.Drawing.Point(404, 63);
+            this.buttonHelp.Location = new System.Drawing.Point(543, 61);
             this.buttonHelp.Name = "buttonHelp";
             this.buttonHelp.Size = new System.Drawing.Size(128, 45);
             this.buttonHelp.TabIndex = 103;
@@ -2857,7 +2858,7 @@
             // 
             // btnBedMapping
             // 
-            this.btnBedMapping.Location = new System.Drawing.Point(404, 61);
+            this.btnBedMapping.Location = new System.Drawing.Point(404, 58);
             this.btnBedMapping.Name = "btnBedMapping";
             this.btnBedMapping.Size = new System.Drawing.Size(128, 45);
             this.btnBedMapping.TabIndex = 93;
@@ -2929,7 +2930,7 @@
             // 
             // btnMapBedIteration
             // 
-            this.btnMapBedIteration.Location = new System.Drawing.Point(539, 57);
+            this.btnMapBedIteration.Location = new System.Drawing.Point(276, 61);
             this.btnMapBedIteration.Name = "btnMapBedIteration";
             this.btnMapBedIteration.Size = new System.Drawing.Size(128, 45);
             this.btnMapBedIteration.TabIndex = 95;
@@ -2939,7 +2940,7 @@
             // 
             // tbIterations
             // 
-            this.tbIterations.Location = new System.Drawing.Point(148, 128);
+            this.tbIterations.Location = new System.Drawing.Point(142, 75);
             this.tbIterations.Name = "tbIterations";
             this.tbIterations.Size = new System.Drawing.Size(54, 20);
             this.tbIterations.TabIndex = 61;
@@ -2948,7 +2949,7 @@
             // label43
             // 
             this.label43.AutoSize = true;
-            this.label43.Location = new System.Drawing.Point(5, 135);
+            this.label43.Location = new System.Drawing.Point(7, 79);
             this.label43.Name = "label43";
             this.label43.Size = new System.Drawing.Size(99, 13);
             this.label43.TabIndex = 97;
@@ -2956,7 +2957,7 @@
             // 
             // btnStartDither
             // 
-            this.btnStartDither.Location = new System.Drawing.Point(539, 5);
+            this.btnStartDither.Location = new System.Drawing.Point(408, 4);
             this.btnStartDither.Name = "btnStartDither";
             this.btnStartDither.Size = new System.Drawing.Size(128, 45);
             this.btnStartDither.TabIndex = 98;
@@ -2966,7 +2967,7 @@
             // 
             // btnStopDither
             // 
-            this.btnStopDither.Location = new System.Drawing.Point(539, 56);
+            this.btnStopDither.Location = new System.Drawing.Point(408, 55);
             this.btnStopDither.Name = "btnStopDither";
             this.btnStopDither.Size = new System.Drawing.Size(128, 45);
             this.btnStopDither.TabIndex = 99;
@@ -3020,7 +3021,7 @@
             // 
             // btnTriggerSwap
             // 
-            this.btnTriggerSwap.Location = new System.Drawing.Point(405, 5);
+            this.btnTriggerSwap.Location = new System.Drawing.Point(543, 5);
             this.btnTriggerSwap.Name = "btnTriggerSwap";
             this.btnTriggerSwap.Size = new System.Drawing.Size(128, 45);
             this.btnTriggerSwap.TabIndex = 100;
@@ -3087,7 +3088,7 @@
             // 
             // LoopSwap
             // 
-            this.LoopSwap.Location = new System.Drawing.Point(405, 56);
+            this.LoopSwap.Location = new System.Drawing.Point(410, 61);
             this.LoopSwap.Name = "LoopSwap";
             this.LoopSwap.Size = new System.Drawing.Size(128, 45);
             this.LoopSwap.TabIndex = 102;
@@ -3179,22 +3180,20 @@
             this.panel2.BackColor = System.Drawing.Color.White;
             this.panel2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panel2.Controls.Add(this.label8);
-            this.panel2.Controls.Add(this.btnPark);
             this.panel2.Controls.Add(this.lblJogRelative);
+            this.panel2.Controls.Add(this.btnZero);
             this.panel2.Controls.Add(this.label5);
             this.panel2.Controls.Add(this.tbXYJogSpeed);
+            this.panel2.Controls.Add(this.btnBedMapping);
             this.panel2.Controls.Add(this.label4);
             this.panel2.Controls.Add(this.btnJogRelative);
             this.panel2.Controls.Add(this.btnJogToPoint);
             this.panel2.Controls.Add(this.btnBedLevel);
             this.panel2.Controls.Add(this.lblJogToPoint);
             this.panel2.Controls.Add(this.tbZJogSpeed);
-            this.panel2.Controls.Add(this.label43);
             this.panel2.Controls.Add(this.groupBox3);
-            this.panel2.Controls.Add(this.tbIterations);
             this.panel2.Controls.Add(this.jogRelativeX);
             this.panel2.Controls.Add(this.lblPointZ);
-            this.panel2.Controls.Add(this.btnMapBedIteration);
             this.panel2.Controls.Add(this.jogRelativeY);
             this.panel2.Controls.Add(this.lblPointY);
             this.panel2.Controls.Add(this.jogRelativeZ);
@@ -3243,14 +3242,15 @@
             this.panel3.BackColor = System.Drawing.Color.White;
             this.panel3.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panel3.Controls.Add(this.btnAbort);
-            this.panel3.Controls.Add(this.btnHome);
+            this.panel3.Controls.Add(this.btnPark);
+            this.panel3.Controls.Add(this.btnRecover);
             this.panel3.Controls.Add(this.btnConnect);
-            this.panel3.Controls.Add(this.btnZero);
-            this.panel3.Controls.Add(this.btnBedMapping);
+            this.panel3.Controls.Add(this.btnCheckSystem);
             this.panel3.Controls.Add(this.btnSelectFile);
+            this.panel3.Controls.Add(this.btnHome);
             this.panel3.Controls.Add(this.BtnReset);
             this.panel3.Controls.Add(this.btnPrint);
-            this.panel3.Controls.Add(this.btnBedHomeRoughTouch);
+            this.panel3.Controls.Add(this.btnPrepareMachine);
             this.panel3.Location = new System.Drawing.Point(27, 16);
             this.panel3.Name = "panel3";
             this.panel3.Size = new System.Drawing.Size(676, 116);
@@ -3311,12 +3311,14 @@
             this.panel5.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panel5.Controls.Add(this.buttonHelp);
             this.panel5.Controls.Add(this.btnCommutateAxes);
-            this.panel5.Controls.Add(this.btnRecover);
             this.panel5.Controls.Add(this.btnConnectAxes);
             this.panel5.Controls.Add(this.btnStartTouch);
-            this.panel5.Controls.Add(this.btnCheckSystem);
             this.panel5.Controls.Add(this.btnResetUP);
-            this.panel5.Controls.Add(this.btnPrepareMachine);
+            this.panel5.Controls.Add(this.btnBedHomeRoughTouch);
+            this.panel5.Controls.Add(this.btnMapBedIteration);
+            this.panel5.Controls.Add(this.label43);
+            this.panel5.Controls.Add(this.tbIterations);
+            this.panel5.Controls.Add(this.LoopSwap);
             this.panel5.Location = new System.Drawing.Point(729, 16);
             this.panel5.Name = "panel5";
             this.panel5.Size = new System.Drawing.Size(676, 118);
@@ -3350,7 +3352,6 @@
             this.panel6.Controls.Add(this.tbYoffsetT1);
             this.panel6.Controls.Add(this.HozzleSetTemp);
             this.panel6.Controls.Add(this.tbXoffsetT1);
-            this.panel6.Controls.Add(this.LoopSwap);
             this.panel6.Controls.Add(this.tbFeedrateOverride);
             this.panel6.Controls.Add(this.btnStopDither);
             this.panel6.Controls.Add(this.lbFeedrateOverride);
@@ -3497,6 +3498,7 @@
             this.panel4.ResumeLayout(false);
             this.panel4.PerformLayout();
             this.panel5.ResumeLayout(false);
+            this.panel5.PerformLayout();
             this.panel6.ResumeLayout(false);
             this.panel6.PerformLayout();
             this.panel7.ResumeLayout(false);
