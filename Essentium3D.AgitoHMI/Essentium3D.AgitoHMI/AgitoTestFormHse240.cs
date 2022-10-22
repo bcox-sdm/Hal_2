@@ -59,6 +59,7 @@ namespace Essentium3D.AgitoHMI
 
         private RichTextBox DebugConsole => richTextBoxConsole;
         private long SessionID { get; } = DateTime.Now.Ticks;
+        private bool IsDesktopMode => _product == null;
 
         public class FormTextWriter : TextWriter
         {
@@ -185,7 +186,9 @@ namespace Essentium3D.AgitoHMI
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            Format();
 
+            buttonSideControl_Click(button1, e);
         }
 
         private void HAL_EventHandler_NonCriticalEvent(object sender, HseEventArgs e)
@@ -1080,6 +1083,7 @@ namespace Essentium3D.AgitoHMI
                     T1Val.Text = $@"{statusT1.HTemperature.Value}/{statusT1.HTargetTemperature.Value} {(statusT1.HEnable.Value)}";
 
                     lbX1Home.Text = $@"{statusT1.HomingStatX.Value}";
+                    lbX1Home.Text = $@"{statusT1.HomingStatX.Value}";
                     lbY1Home.Text = $@"{statusT1.HomingStatY.Value}";
 
                     X0Val.Text = $@"{statusT0.PositionX.Value}";
@@ -1169,6 +1173,11 @@ namespace Essentium3D.AgitoHMI
 
         private void tbFeedrateOverride_Scroll(object sender, EventArgs e)
         {
+            if (IsDesktopMode)
+            {
+                return;
+            }
+
             _product.FeedrateOverride = tbFeedrateOverride.Value;
         }
 
@@ -1781,7 +1790,12 @@ namespace Essentium3D.AgitoHMI
 
         private void tcCanisterSelect(object sender, EventArgs e)
         {
-            int activeCanisterAxis = tcCanisters.SelectedIndex;
+            if (IsDesktopMode)
+            {
+                return;
+            }
+            var activeCanisterAxis = tcCanisters.SelectedIndex;
+
             _product.SendMessagetoClearCore(activeCanisterAxis.ToString());
         }
 
@@ -2176,8 +2190,6 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                //buttonSaveSettings.Enabled = false;
-
                 _product.HaradwareDevices.Single<IoBoardV1>().SaveConfig();
             }
             catch (Exception ex)
@@ -2185,9 +2197,203 @@ namespace Essentium3D.AgitoHMI
                 MessageBox.Show($"Exception caught in IOBoardForm.ButtonSaveConfig_Click(): {ex.Message}", "Error");
             }
         }
+
+        private void Format()
+        {
+            var controls = Controls.ToList(true);
+
+            // The only reason we cant change the back color is because tab control doesnt allow you to change the back color. 
+            // So there will be a visible border around the tab control.  
+            BackColor = Color.WhiteSmoke;
+
+            foreach (var tab in tabControl2.TabPages.Cast<TabPage>())
+            {
+                tab.AutoScroll = true;
+                tab.Text = null;
+            }
+
+            foreach (var control in controls)
+            {
+                if (control is Button)
+                {
+                    var button = control as Button;
+
+                    //button.FlatStyle = FlatStyle.System;
+                }
+                if (control is TextBox)
+                {
+
+                }
+                else
+                {
+                    //control.BackColor = BackColor;
+                }
+            }
+
+            panelTabControlTop.BringToFront();
+            panelTabControlBottom.BringToFront();
+            panelTabControlTop.BackColor = BackColor;
+            panelTabControlLeft.BackColor = BackColor;
+            panelTabControlRight.BackColor = BackColor;
+            panelTabControlBottom.BackColor = BackColor;
+
+            DebugConsole.Text += $"Startup time stamp: {DateTime.Now}{Environment.NewLine}";
+            DebugConsole.Text += $"{new string('-', 75)}{Environment.NewLine}";
+
+            splitContainer1.Panel1.BackColor = Color.Yellow;
+            splitContainer1.Panel2.BackColor = Color.Yellow;
+            splitContainer1.BackColor = Color.Black;
+            splitContainer1.SplitterWidth = 4;
+            splitContainer1.Panel1.BackColor = BackColor;
+            splitContainer1.Panel2.BackColor = BackColor;
+            splitContainer1.SplitterDistance = 1000;
+
+            richTextBoxConsole.BorderStyle = BorderStyle.None;
+            richTextBoxConsole.BackColor = BackColor;
+
+            panelFunctions.BorderStyle = BorderStyle.None;
+            panelFunctions.BackColor = BackColor;
+
+            panelMain.BackColor = Color.White;
+
+            tableLayoutPanel2.BackColor = panelSidePanel.BackColor;
+            panel3.BackColor = BackColor;
+            panel10.BackColor = BackColor;
+            panel31.BackColor = BackColor;
+
+            Subscribe();
+        }
+
+        private void FormHse240_SizeChanged(object sender, EventArgs e)
+        {
+            CenterPanel(FindCenterPanel(tabControl2.SelectedTab));
+        }
+
+        private void SplitContainer1_SplitterMoved(object sender, SplitterEventArgs e)
+        {
+            CenterPanel(FindCenterPanel(tabControl2.SelectedTab));
+        }
+
+        private void Subscribe()
+        {
+            button1.Click -= buttonSideControl_Click;
+            button1.Click += buttonSideControl_Click;
+
+            button2.Click -= buttonSideControl_Click;
+            button2.Click += buttonSideControl_Click;
+
+            button3.Click -= buttonSideControl_Click;
+            button3.Click += buttonSideControl_Click;
+
+            button4.Click -= buttonSideControl_Click;
+            button4.Click += buttonSideControl_Click;
+
+            button5.Click -= buttonSideControl_Click;
+            button5.Click += buttonSideControl_Click;
+
+            button6.Click -= buttonSideControl_Click;
+            button6.Click += buttonSideControl_Click;
+
+            SizeChanged -= FormHse240_SizeChanged;
+            SizeChanged += FormHse240_SizeChanged;
+
+            splitContainer1.SplitterMoved -= SplitContainer1_SplitterMoved;
+            splitContainer1.SplitterMoved += SplitContainer1_SplitterMoved;
+        }
+
+        private void CenterPanel(Panel panel)
+        {
+            var parent = panel.Parent;
+            var x = (int)((parent.Width - panel.Width) / 2.0);
+            var y = (int)((parent.Height - panel.Height) / 2.0);
+
+            panel.BorderStyle = BorderStyle.None;
+            panel.Location = new Point(x, y);
+            panel.BackColor = BackColor;
+        }
+
+        private Panel FindCenterPanel(TabPage page)
+        {
+            return page.Controls.ToList(false).Single(t => IsCenterPanel(t)) as Panel;
+
+            bool IsCenterPanel(Control c)
+            {
+                if (c is Panel && c.Tag != null && $"{ c.Tag}" == "center")
+                {
+                    return true;
+                }
+
+                return false;
+            }
+        }
+
+        private void buttonSideControl_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                FormatButtons();
+
+                var button = sender as Button;
+                var tabIndex = int.Parse($"{button.Tag}");
+                var page = tabControl2.TabPages[tabIndex];
+
+                tabControl2.SelectedTab = page;
+
+                var panel = FindCenterPanel(page);
+
+                CenterPanel(panel);
+
+                page.BorderStyle = BorderStyle.None;
+                page.BackColor = BackColor;
+
+                button.BackColor = Color.LightGray;
+
+                tabControl2.Refresh();
+            }
+            catch (Exception ex)
+            {
+
+            }
+
+            void FormatButtons()
+            {
+                button1.BackColor = Color.White;
+                button2.BackColor = Color.White;
+                button3.BackColor = Color.White;
+                button4.BackColor = Color.White;
+                button5.BackColor = Color.White;
+                button6.BackColor = Color.White;
+            }
+        }
+
+        private void button4_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }
 
+public static class ControlExtensions
+{
+    public static List<Control> ToList(this Control.ControlCollection collection, bool deep)
+    {
+        var list = new List<Control>() { collection.Owner };
+
+        foreach (var control in collection.Cast<Control>())
+        {
+            if (deep)
+            {
+                list.AddRange(control.Controls.ToList(deep));
+
+                continue;
+            }
+
+            list.Add(control);
+        }
+
+        return list;
+    }
+}
 
 public class UserConfig
 {
