@@ -179,7 +179,11 @@ namespace Essentium3D.AgitoHMI
             {
                 string message = "Please resolve\n" +
                                  $"{ex.Message}\n{ex.InnerException?.Message}";
-                string title = $"Loading Exception";
+                
+                                 string title = $"Loading Exception";
+                if (IsDesktopMode)
+                    return;
+
                 DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
             }
@@ -1244,7 +1248,10 @@ namespace Essentium3D.AgitoHMI
         {
             groupBox1.Enabled = cbStepMode.Checked;
 
-            return;
+            if (IsDesktopMode)
+            {
+                return;
+            }
 
             if (cbStepMode.Checked == true)
             {
@@ -2215,9 +2222,9 @@ namespace Essentium3D.AgitoHMI
             var subControls = controls.Where(t => t.Parent?.Tag?.ToString() == "center")
                                       .Select(t => t.Controls.ToList(true))
                                       .SelectMany(t => t);
+            var hoverColor = Color.LightSlateGray;
             var buttonColor = Color.LightGray;
             var splitterColor = Color.Black;
-            var hoverColor = Color.LightSlateGray;
 
             BackColor = Color.White;
 
@@ -2245,6 +2252,13 @@ namespace Essentium3D.AgitoHMI
                         button.Click += buttonSideControl_Click;
                         button.BackColor = BackColor;
                     }
+                }
+                if (control is Label)
+                {
+                    var label = control as Label;
+
+                    // Not supported well
+                    // label.BackColor = Color.Transparent;
                 }
             }
 
@@ -2300,7 +2314,8 @@ namespace Essentium3D.AgitoHMI
             panel3.BackColor = BackColor;
             panel10.BackColor = BackColor;
             panel31.BackColor = BackColor;
-
+            panel33.BackColor = BackColor;
+            panel34.BackColor = BackColor;
             button7.BackColor = BackColor;
             button8.BackColor = BackColor;
 
