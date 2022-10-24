@@ -179,8 +179,8 @@ namespace Essentium3D.AgitoHMI
             {
                 string message = "Please resolve\n" +
                                  $"{ex.Message}\n{ex.InnerException?.Message}";
-                
-                                 string title = $"Loading Exception";
+
+                string title = $"Loading Exception";
                 if (IsDesktopMode)
                     return;
 
@@ -2409,7 +2409,7 @@ namespace Essentium3D.AgitoHMI
             }
             if (page.BackgroundImage == null)
             {
-                page.BackgroundImageLayout = ImageLayout.Zoom;
+                page.BackgroundImageLayout = ImageLayout.Stretch;
                 page.BackgroundImage = _image;
             }
 

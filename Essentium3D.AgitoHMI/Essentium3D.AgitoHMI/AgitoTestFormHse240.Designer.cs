@@ -2638,7 +2638,7 @@
             this.panel5.Controls.Add(this.buttonHelp);
             this.panel5.Location = new System.Drawing.Point(133, 55);
             this.panel5.Name = "panel5";
-            this.panel5.Size = new System.Drawing.Size(595, 228);
+            this.panel5.Size = new System.Drawing.Size(595, 231);
             this.panel5.TabIndex = 110;
             this.panel5.Tag = "center";
             // 
