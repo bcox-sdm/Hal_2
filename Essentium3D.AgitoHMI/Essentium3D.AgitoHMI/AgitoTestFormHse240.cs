@@ -60,6 +60,7 @@ namespace Essentium3D.AgitoHMI
         private RichTextBox DebugConsole => richTextBoxConsole;
         private long SessionID { get; } = DateTime.Now.Ticks;
         private bool IsDesktopMode => _product == null;
+        private Bitmap _image = new Bitmap(Properties.Resources.zoom_bg_essentium_white);
 
         public class FormTextWriter : TextWriter
         {
@@ -2310,12 +2311,12 @@ namespace Essentium3D.AgitoHMI
 
         private void FormHse240_SizeChanged(object sender, EventArgs e)
         {
-            CenterPanel(FindCenterPanel(tabControl2.SelectedTab));
+            CenterControl(FindCenterContainer(tabControl2.SelectedTab));
         }
 
         private void SplitContainer1_SplitterMoved(object sender, SplitterEventArgs e)
         {
-            CenterPanel(FindCenterPanel(tabControl2.SelectedTab));
+            CenterControl(FindCenterContainer(tabControl2.SelectedTab));
         }
 
         private void Subscribe()
@@ -2327,30 +2328,24 @@ namespace Essentium3D.AgitoHMI
             splitContainer1.SplitterMoved += SplitContainer1_SplitterMoved;
         }
 
-        private void CenterPanel(Panel panel)
+        private void CenterControl(Control control)
         {
-            var parent = panel.Parent;
-            var x = (int)((parent.Width - panel.Width) / 2.0);
-            var y = (int)((parent.Height - panel.Height) / 2.0);
+            var parent = control.Parent;
+            var x = (int)((parent.Width - control.Width) / 2.0);
+            var y = (int)((parent.Height - control.Height) / 2.0);
 
-            panel.BorderStyle = BorderStyle.None;
-            panel.Location = new Point(x, y);
-            panel.BackColor = BackColor;
+            if (control is Panel)
+            {
+                (control as Panel).BorderStyle = BorderStyle.None;
+            }
+
+            control.Location = new Point(x, y);
+            control.BackColor = BackColor;
         }
 
-        private Panel FindCenterPanel(TabPage page)
+        private Control FindCenterContainer(TabPage page)
         {
-            return page.Controls.ToList(false).Single(t => IsCenterPanel(t)) as Panel;
-
-            bool IsCenterPanel(Control c)
-            {
-                if (c is Panel && c.Tag != null && $"{ c.Tag}" == "center")
-                {
-                    return true;
-                }
-
-                return false;
-            }
+            return page.Controls.ToList(false).Single(c => $"{ c.Tag}" == "center");
         }
 
         private void buttonSideControl_Click(object sender, EventArgs e)
@@ -2369,16 +2364,46 @@ namespace Essentium3D.AgitoHMI
             FormatButtons();
 
             var page = tabControl2.TabPages[index];
-            var panel = FindCenterPanel(page);
+            var panel = FindCenterContainer(page);
             var button = sender as Button;
+
+            if (!(panel is TransparentPanel))
+            {
+                var box = new TransparentPanel()
+                {
+                    Location = panel.Location,
+                    Size = panel.Size,
+                    Tag = panel.Tag,
+                    Visible = true,
+                    Parent = page,
+                };
+
+                foreach (var control in panel.Controls.ToList(false))
+                {
+                    if (control == panel)
+                        continue;
+
+                    control.Parent = box;
+                    box.Controls.Add(control);
+                }
+
+                page.Controls.Remove(panel);
+                page.Controls.Add(box);
+
+                panel = box;
+            }
+            if (page.BackgroundImage == null)
+            {
+                page.BackgroundImageLayout = ImageLayout.Zoom;
+                page.BackgroundImage = _image;
+            }
 
             button.BackColor = Color.LightSlateGray;
             page.BorderStyle = BorderStyle.None;
-            page.BackColor = BackColor;
 
             tabControl2.SelectedTab = page;
 
-            CenterPanel(panel);
+            CenterControl(panel);
 
             void FormatButtons()
             {
@@ -2396,6 +2421,23 @@ namespace Essentium3D.AgitoHMI
         {
             buttonSideControl_Click(button8, e);
         }
+    }
+}
+
+public class TransparentPanel : Panel
+{
+    protected override CreateParams CreateParams
+    {
+        get
+        {
+            CreateParams cp = base.CreateParams;
+            cp.ExStyle |= 0x00000020; // WS_EX_TRANSPARENT
+            return cp;
+        }
+    }
+    protected override void OnPaintBackground(PaintEventArgs e)
+    {
+        //base.OnPaintBackground(e);
     }
 }
 
