@@ -154,7 +154,7 @@ namespace Essentium3D.DeD.Models
                 double maxZVelInCounts = ZVectorUnitsToCounts(conversionState.CNCParameters.VerticalMaxVelocity);
                 var projectedZVel = feedRateInCounts * unitVector.Z;
 
-                feedRateInCounts = projectedZVel > maxZVelInCounts ? (int)(maxZVelInCounts / unitVector.Z) : feedRateInCounts;
+                feedRateInCounts = Math.Abs(projectedZVel) > maxZVelInCounts ? (int)Math.Abs(maxZVelInCounts /unitVector.Z) : feedRateInCounts;
 
                 //For  Vector Parameters Conversions
 
@@ -171,8 +171,8 @@ namespace Essentium3D.DeD.Models
                         var projectedZAccel = accel * unitVector.Z;
                         var projectedZDecel = decel * unitVector.Z;
 
-                        accel = projectedZAccel > maxZAccel ? (int)(maxZAccel / unitVector.Z) : accel;
-                        decel = projectedZDecel > maxZDecel ? (int)(maxZDecel / unitVector.Z) : decel;
+                        accel = Math.Abs(projectedZAccel) > maxZAccel ? (int)Math.Abs(maxZAccel / unitVector.Z) : accel;
+                        decel = Math.Abs(projectedZDecel) > maxZDecel ? (int)Math.Abs(maxZDecel / unitVector.Z) : decel;
                     }
 
                     //Recover Path Vector Parameters
