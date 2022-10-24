@@ -1235,6 +1235,10 @@ namespace Essentium3D.AgitoHMI
 
         private void cbStepMode_CheckedChanged(object sender, EventArgs e)
         {
+            groupBox1.Enabled = cbStepMode.Checked;
+
+            return;
+
             if (cbStepMode.Checked == true)
             {
                 try
@@ -2201,10 +2205,14 @@ namespace Essentium3D.AgitoHMI
         private void Format()
         {
             var controls = Controls.ToList(true);
+            var subControls = controls.Where(t => t.Parent?.Tag?.ToString() == "center")
+                                      .Select(t => t.Controls.ToList(true))
+                                      .SelectMany(t => t);
+            var buttonColor = Color.LightGray;
+            var splitterColor = Color.Black;
+            var hoverColor = Color.LightSlateGray;
 
-            // The only reason we cant change the back color is because tab control doesnt allow you to change the back color. 
-            // So there will be a visible border around the tab control.  
-            BackColor = Color.WhiteSmoke;
+            BackColor = Color.White;
 
             foreach (var tab in tabControl2.TabPages.Cast<TabPage>())
             {
@@ -2217,16 +2225,40 @@ namespace Essentium3D.AgitoHMI
                 if (control is Button)
                 {
                     var button = control as Button;
+                    var id = -1;
 
-                    //button.FlatStyle = FlatStyle.System;
-                }
-                if (control is TextBox)
-                {
+                    button.FlatAppearance.MouseOverBackColor = hoverColor;
+                    button.FlatAppearance.BorderSize = 0;
+                    button.FlatStyle = FlatStyle.Flat;
+                    button.BackColor = buttonColor;
 
+                    if (int.TryParse(button.Tag?.ToString(), out id))
+                    {
+                        button.Click -= buttonSideControl_Click;
+                        button.Click += buttonSideControl_Click;
+                        button.BackColor = BackColor;
+                    }
                 }
-                else
+            }
+
+            foreach (var control in controls.Except(subControls).Where(t => t.Tag?.ToString() != "ignore"))
+            {
+                if (control is Button)
                 {
-                    //control.BackColor = BackColor;
+                    var button = control as Button;
+
+                    button.Size = new Size(128, 45);
+                    button.MinimumSize = button.Size;
+                }
+            }
+
+            foreach (var control in subControls)
+            {
+                if (control is Button)
+                {
+                    var button = control as Button;
+
+                    button.BackColor = buttonColor;
                 }
             }
 
@@ -2242,7 +2274,7 @@ namespace Essentium3D.AgitoHMI
 
             splitContainer1.Panel1.BackColor = Color.Yellow;
             splitContainer1.Panel2.BackColor = Color.Yellow;
-            splitContainer1.BackColor = Color.Black;
+            splitContainer1.BackColor = splitterColor;
             splitContainer1.SplitterWidth = 4;
             splitContainer1.Panel1.BackColor = BackColor;
             splitContainer1.Panel2.BackColor = BackColor;
@@ -2254,12 +2286,16 @@ namespace Essentium3D.AgitoHMI
             panelFunctions.BorderStyle = BorderStyle.None;
             panelFunctions.BackColor = BackColor;
 
-            panelMain.BackColor = Color.White;
-
-            tableLayoutPanel2.BackColor = panelSidePanel.BackColor;
+            panelMain.BackColor = BackColor;
+            panelSidePanel.BackColor = BackColor;
+            panelSidePanel.Width = 150;
+            tableLayoutPanel2.BackColor = BackColor;
             panel3.BackColor = BackColor;
             panel10.BackColor = BackColor;
             panel31.BackColor = BackColor;
+
+            button7.BackColor = BackColor;
+            button8.BackColor = BackColor;
 
             Subscribe();
         }
@@ -2276,24 +2312,6 @@ namespace Essentium3D.AgitoHMI
 
         private void Subscribe()
         {
-            button1.Click -= buttonSideControl_Click;
-            button1.Click += buttonSideControl_Click;
-
-            button2.Click -= buttonSideControl_Click;
-            button2.Click += buttonSideControl_Click;
-
-            button3.Click -= buttonSideControl_Click;
-            button3.Click += buttonSideControl_Click;
-
-            button4.Click -= buttonSideControl_Click;
-            button4.Click += buttonSideControl_Click;
-
-            button5.Click -= buttonSideControl_Click;
-            button5.Click += buttonSideControl_Click;
-
-            button6.Click -= buttonSideControl_Click;
-            button6.Click += buttonSideControl_Click;
-
             SizeChanged -= FormHse240_SizeChanged;
             SizeChanged += FormHse240_SizeChanged;
 
@@ -2329,46 +2347,57 @@ namespace Essentium3D.AgitoHMI
 
         private void buttonSideControl_Click(object sender, EventArgs e)
         {
-            try
+            if (!(sender as Button).Visible)
             {
-                FormatButtons();
-
-                var button = sender as Button;
-                var tabIndex = int.Parse($"{button.Tag}");
-                var page = tabControl2.TabPages[tabIndex];
-
-                tabControl2.SelectedTab = page;
-
-                var panel = FindCenterPanel(page);
-
-                CenterPanel(panel);
-
-                page.BorderStyle = BorderStyle.None;
-                page.BackColor = BackColor;
-
-                button.BackColor = Color.LightGray;
-
-                tabControl2.Refresh();
+                return;
             }
-            catch (Exception ex)
-            {
 
-            }
+            FormatButtons();
+
+            var button = sender as Button;
+            var tabIndex = int.Parse($"{button.Tag}");
+            var page = tabControl2.TabPages[tabIndex];
+            var panel = FindCenterPanel(page);
+
+            button.BackColor = Color.LightSlateGray;
+            page.BorderStyle = BorderStyle.None;
+            page.BackColor = BackColor;
+
+            tabControl2.SelectedTab = page;
+
+            CenterPanel(panel);
 
             void FormatButtons()
             {
-                button1.BackColor = Color.White;
-                button2.BackColor = Color.White;
-                button3.BackColor = Color.White;
-                button4.BackColor = Color.White;
-                button5.BackColor = Color.White;
-                button6.BackColor = Color.White;
+                button1.BackColor = BackColor;
+                button2.BackColor = BackColor;
+                button3.BackColor = BackColor;
+                button4.BackColor = BackColor;
+                button5.BackColor = BackColor;
+                button6.BackColor = BackColor;
+                button8.BackColor = BackColor;
             }
         }
 
-        private void button4_Click(object sender, EventArgs e)
+        private void button7_Click(object sender, EventArgs e)
         {
+            splitContainer1.Panel2Collapsed = true;
+            button8.Visible = true;
 
+            SplitContainer1_SplitterMoved(sender, null);
+        }
+
+        private void button8_Click(object sender, EventArgs e)
+        {
+            splitContainer1.Panel2Collapsed = false;
+            button8.Visible = false;
+
+            var tab = tabControl2.SelectedTab;
+            var index = tabControl2.TabPages.IndexOf(tab);
+            var button = panelSidePanel.Controls.ToList(true).Single(t => t.Tag?.ToString() == $"{index}") as Button;
+
+            SplitContainer1_SplitterMoved(sender, null);
+            buttonSideControl_Click(button, e);
         }
     }
 }
