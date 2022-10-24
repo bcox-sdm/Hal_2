@@ -189,6 +189,7 @@ namespace Essentium3D.AgitoHMI
             Format();
 
             buttonSideControl_Click(button1, e);
+            button7_Click(sender, e);
         }
 
         private void HAL_EventHandler_NonCriticalEvent(object sender, HseEventArgs e)
@@ -809,6 +810,11 @@ namespace Essentium3D.AgitoHMI
 
         private void btnAbort_Click(object sender, EventArgs e)
         {
+            if (IsDesktopMode)
+            {
+                return;
+            }
+
             _product.AbortAll();
             _mreEvent.Reset();
             DisableAllHozzles();
@@ -1101,7 +1107,7 @@ namespace Essentium3D.AgitoHMI
                     lblBVH2Val.Text = GetTempText(_product.HaradwareDevices.Single<InfraredHeater1>());
                     lblBVH3Val.Text = GetTempText(_product.HaradwareDevices.Single<InfraredHeater2>());
 
-                    BtnReset.ForeColor = _product.IsAborted ? Color.Red : Color.Black;
+                    btnReset.ForeColor = _product.IsAborted ? Color.Red : Color.Black;
 
                     lbFeedrate.Invoke((MethodInvoker)delegate ()
                     {
@@ -2297,6 +2303,8 @@ namespace Essentium3D.AgitoHMI
             button7.BackColor = BackColor;
             button8.BackColor = BackColor;
 
+            btnAbort.BackColor = Color.FromArgb(230, Color.IndianRed);
+
             Subscribe();
         }
 
@@ -2347,17 +2355,22 @@ namespace Essentium3D.AgitoHMI
 
         private void buttonSideControl_Click(object sender, EventArgs e)
         {
-            if (!(sender as Button).Visible)
+            var index = int.Parse($"{(sender as Control).Tag}");
+
+            if (index == 6)
             {
+                splitContainer1.Panel2Collapsed = !splitContainer1.Panel2Collapsed;
+
+                SplitContainer1_SplitterMoved(sender, null);
+
                 return;
             }
 
             FormatButtons();
 
-            var button = sender as Button;
-            var tabIndex = int.Parse($"{button.Tag}");
-            var page = tabControl2.TabPages[tabIndex];
+            var page = tabControl2.TabPages[index];
             var panel = FindCenterPanel(page);
+            var button = sender as Button;
 
             button.BackColor = Color.LightSlateGray;
             page.BorderStyle = BorderStyle.None;
@@ -2381,23 +2394,7 @@ namespace Essentium3D.AgitoHMI
 
         private void button7_Click(object sender, EventArgs e)
         {
-            splitContainer1.Panel2Collapsed = true;
-            button8.Visible = true;
-
-            SplitContainer1_SplitterMoved(sender, null);
-        }
-
-        private void button8_Click(object sender, EventArgs e)
-        {
-            splitContainer1.Panel2Collapsed = false;
-            button8.Visible = false;
-
-            var tab = tabControl2.SelectedTab;
-            var index = tabControl2.TabPages.IndexOf(tab);
-            var button = panelSidePanel.Controls.ToList(true).Single(t => t.Tag?.ToString() == $"{index}") as Button;
-
-            SplitContainer1_SplitterMoved(sender, null);
-            buttonSideControl_Click(button, e);
+            buttonSideControl_Click(button8, e);
         }
     }
 }

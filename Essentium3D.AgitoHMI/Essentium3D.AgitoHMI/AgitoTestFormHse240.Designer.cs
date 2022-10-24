@@ -64,7 +64,7 @@
             this.lblExtrusionSpeed = new System.Windows.Forms.Label();
             this.extruderUpDown = new System.Windows.Forms.NumericUpDown();
             this.btnResetLimit = new System.Windows.Forms.Button();
-            this.BtnReset = new System.Windows.Forms.Button();
+            this.btnReset = new System.Windows.Forms.Button();
             this.btnRecover = new System.Windows.Forms.Button();
             this.btnStartTouch = new System.Windows.Forms.Button();
             this.btnResetUP = new System.Windows.Forms.Button();
@@ -831,19 +831,19 @@
             this.btnResetLimit.UseVisualStyleBackColor = true;
             this.btnResetLimit.Click += new System.EventHandler(this.btnResetLimit_Click);
             // 
-            // BtnReset
+            // btnReset
             // 
-            this.BtnReset.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(128)))));
-            this.BtnReset.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.BtnReset.Location = new System.Drawing.Point(5, 59);
-            this.BtnReset.Margin = new System.Windows.Forms.Padding(5);
-            this.BtnReset.MinimumSize = new System.Drawing.Size(128, 45);
-            this.BtnReset.Name = "BtnReset";
-            this.BtnReset.Size = new System.Drawing.Size(166, 45);
-            this.BtnReset.TabIndex = 45;
-            this.BtnReset.Text = "Release Abort Latch";
-            this.BtnReset.UseVisualStyleBackColor = false;
-            this.BtnReset.Click += new System.EventHandler(this.BtnReset_Click);
+            this.btnReset.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(128)))));
+            this.btnReset.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnReset.Location = new System.Drawing.Point(5, 59);
+            this.btnReset.Margin = new System.Windows.Forms.Padding(5);
+            this.btnReset.MinimumSize = new System.Drawing.Size(128, 45);
+            this.btnReset.Name = "btnReset";
+            this.btnReset.Size = new System.Drawing.Size(166, 45);
+            this.btnReset.TabIndex = 45;
+            this.btnReset.Text = "Release Abort Latch";
+            this.btnReset.UseVisualStyleBackColor = false;
+            this.btnReset.Click += new System.EventHandler(this.BtnReset_Click);
             // 
             // btnRecover
             // 
@@ -1307,7 +1307,7 @@
             this.tcCanisters.Margin = new System.Windows.Forms.Padding(2);
             this.tcCanisters.Name = "tcCanisters";
             this.tcCanisters.SelectedIndex = 0;
-            this.tcCanisters.Size = new System.Drawing.Size(529, 207);
+            this.tcCanisters.Size = new System.Drawing.Size(381, 207);
             this.tcCanisters.TabIndex = 88;
             this.tcCanisters.SelectedIndexChanged += new System.EventHandler(this.tcCanisterSelect);
             // 
@@ -1320,7 +1320,7 @@
             this.tbCanister1.Margin = new System.Windows.Forms.Padding(2);
             this.tbCanister1.Name = "tbCanister1";
             this.tbCanister1.Padding = new System.Windows.Forms.Padding(2);
-            this.tbCanister1.Size = new System.Drawing.Size(521, 181);
+            this.tbCanister1.Size = new System.Drawing.Size(373, 181);
             this.tbCanister1.TabIndex = 0;
             this.tbCanister1.Text = "Canister 1";
             this.tbCanister1.UseVisualStyleBackColor = true;
@@ -1364,7 +1364,7 @@
             this.tbCanister2.Margin = new System.Windows.Forms.Padding(2);
             this.tbCanister2.Name = "tbCanister2";
             this.tbCanister2.Padding = new System.Windows.Forms.Padding(2);
-            this.tbCanister2.Size = new System.Drawing.Size(521, 181);
+            this.tbCanister2.Size = new System.Drawing.Size(373, 181);
             this.tbCanister2.TabIndex = 1;
             this.tbCanister2.Text = "Canister 2";
             this.tbCanister2.UseVisualStyleBackColor = true;
@@ -1407,7 +1407,7 @@
             this.tbCanister3.Margin = new System.Windows.Forms.Padding(2);
             this.tbCanister3.Name = "tbCanister3";
             this.tbCanister3.Padding = new System.Windows.Forms.Padding(2);
-            this.tbCanister3.Size = new System.Drawing.Size(521, 181);
+            this.tbCanister3.Size = new System.Drawing.Size(373, 181);
             this.tbCanister3.TabIndex = 2;
             this.tbCanister3.Text = "Canister 3";
             this.tbCanister3.UseVisualStyleBackColor = true;
@@ -1451,7 +1451,7 @@
             this.tbCanister4.Margin = new System.Windows.Forms.Padding(2);
             this.tbCanister4.Name = "tbCanister4";
             this.tbCanister4.Padding = new System.Windows.Forms.Padding(2);
-            this.tbCanister4.Size = new System.Drawing.Size(521, 181);
+            this.tbCanister4.Size = new System.Drawing.Size(373, 181);
             this.tbCanister4.TabIndex = 3;
             this.tbCanister4.Text = "Canister 4";
             this.tbCanister4.UseVisualStyleBackColor = true;
@@ -2736,7 +2736,7 @@
             // 
             // btnJogDown
             // 
-            this.btnJogDown.Location = new System.Drawing.Point(534, 56);
+            this.btnJogDown.Location = new System.Drawing.Point(386, 57);
             this.btnJogDown.Name = "btnJogDown";
             this.btnJogDown.Size = new System.Drawing.Size(128, 45);
             this.btnJogDown.TabIndex = 90;
@@ -2747,7 +2747,7 @@
             // 
             // btnJogUp
             // 
-            this.btnJogUp.Location = new System.Drawing.Point(534, 5);
+            this.btnJogUp.Location = new System.Drawing.Point(386, 6);
             this.btnJogUp.Name = "btnJogUp";
             this.btnJogUp.Size = new System.Drawing.Size(128, 45);
             this.btnJogUp.TabIndex = 89;
@@ -2758,7 +2758,7 @@
             // 
             // btnSwapLaneT1
             // 
-            this.btnSwapLaneT1.Location = new System.Drawing.Point(534, 158);
+            this.btnSwapLaneT1.Location = new System.Drawing.Point(386, 159);
             this.btnSwapLaneT1.Name = "btnSwapLaneT1";
             this.btnSwapLaneT1.Size = new System.Drawing.Size(128, 45);
             this.btnSwapLaneT1.TabIndex = 5;
@@ -2768,7 +2768,7 @@
             // 
             // btnSwapLaneT0
             // 
-            this.btnSwapLaneT0.Location = new System.Drawing.Point(534, 107);
+            this.btnSwapLaneT0.Location = new System.Drawing.Point(386, 108);
             this.btnSwapLaneT0.Name = "btnSwapLaneT0";
             this.btnSwapLaneT0.Size = new System.Drawing.Size(128, 45);
             this.btnSwapLaneT0.TabIndex = 4;
@@ -2979,7 +2979,7 @@
             this.tableLayoutPanel1.Controls.Add(this.btnRecover, 3, 0);
             this.tableLayoutPanel1.Controls.Add(this.btnConnect, 4, 0);
             this.tableLayoutPanel1.Controls.Add(this.btnCheckSystem, 2, 0);
-            this.tableLayoutPanel1.Controls.Add(this.BtnReset, 0, 1);
+            this.tableLayoutPanel1.Controls.Add(this.btnReset, 0, 1);
             this.tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel1.Location = new System.Drawing.Point(0, 0);
             this.tableLayoutPanel1.Name = "tableLayoutPanel1";
@@ -3223,8 +3223,6 @@
             this.button8.Text = "Console";
             this.button8.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.button8.UseVisualStyleBackColor = false;
-            this.button8.Visible = false;
-            this.button8.Click += new System.EventHandler(this.button8_Click);
             // 
             // button6
             // 
@@ -3522,9 +3520,9 @@
             this.panel25.Controls.Add(this.btnJogUp);
             this.panel25.Controls.Add(this.btnSwapLaneT1);
             this.panel25.Controls.Add(this.btnSwapLaneT0);
-            this.panel25.Location = new System.Drawing.Point(155, 46);
+            this.panel25.Location = new System.Drawing.Point(161, 56);
             this.panel25.Name = "panel25";
-            this.panel25.Size = new System.Drawing.Size(669, 209);
+            this.panel25.Size = new System.Drawing.Size(523, 209);
             this.panel25.TabIndex = 91;
             this.panel25.Tag = "center";
             // 
@@ -3679,7 +3677,7 @@
             this.button7.Dock = System.Windows.Forms.DockStyle.Right;
             this.button7.FlatAppearance.BorderSize = 0;
             this.button7.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button7.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.button7.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.button7.Location = new System.Drawing.Point(862, 0);
             this.button7.Margin = new System.Windows.Forms.Padding(0);
             this.button7.Name = "button7";
@@ -4549,7 +4547,7 @@
         private System.Windows.Forms.Label lblExtrusionSpeed;
         private System.Windows.Forms.NumericUpDown extruderUpDown;
         private System.Windows.Forms.Button btnResetLimit;
-        private System.Windows.Forms.Button BtnReset;
+        private System.Windows.Forms.Button btnReset;
         private System.Windows.Forms.Button btnRecover;
         private System.Windows.Forms.Button btnStartTouch;
         private System.Windows.Forms.Button btnResetUP;
