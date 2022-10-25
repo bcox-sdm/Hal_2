@@ -39,6 +39,8 @@ namespace Essentium3D.AgitoHMI
 {
     public partial class AgitoTestFormHse240 : Form
     {
+        #region Members
+
         private string filePath = string.Empty;
         private bool connected;
         private bool _UIbuttonsStatus;
@@ -62,37 +64,9 @@ namespace Essentium3D.AgitoHMI
         private bool IsDesktopMode => _product == null;
         private Bitmap _image = new Bitmap(Properties.Resources.zoom_bg_essentium_white);
 
-        public class FormTextWriter : TextWriter
-        {
-            static StringBuilder sb;
-            public FormTextWriter(StringBuilder s)
-            {
-                sb = s;
-            }
+        #endregion Members
 
-            public override void Write(char value)
-            {
-                Trace.Write(value);
-                lock (sb)
-                {
-                    sb.Append(value);
-                }
-            }
-
-            public override void Write(string value)
-            {
-                Trace.WriteLine(value);
-                lock (sb)
-                {
-                    sb.Append(value);
-                }
-            }
-
-            public override Encoding Encoding
-            {
-                get { return Encoding.ASCII; }
-            }
-        }
+        #region Properties
 
         public string VersionLabel
         {
@@ -146,6 +120,10 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+        #endregion Properties
+
+        #region Constructor
+
         public AgitoTestFormHse240()
         {
             InitializeComponent();
@@ -189,6 +167,10 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+        #endregion Constructor
+
+        #region Events
+
         private void Form1_Load(object sender, EventArgs e)
         {
             Format();
@@ -226,73 +208,6 @@ namespace Essentium3D.AgitoHMI
                 _product.ResetLatchedErrors();
             }
 
-        }
-
-        private void InitializeScreen()
-        {
-            // reference 
-            //var startX = _toolHeads[0].Configuration.CalibrationStartPoints[0];
-            //var startY = _toolHeads[0].Configuration.CalibrationStartPoints[1];
-            //var startZ = _toolHeads[0].Configuration.CalibrationStartPoints[2];
-
-            tbZJogSpeed.Text = $"{_product.UserSettings.ZSpeed}";
-            tbXYJogSpeed.Text = $"{_product.UserSettings.XYSpeed}";
-            tbXoffsetT1.Text = $"{_product.ToolHeads[1].Offsets[0]}";
-            tbYoffsetT1.Text = $"{_product.ToolHeads[1].Offsets[1]}";
-            tbZoffsetT1.Text = $"{_product.ToolHeads[1].Offsets[2]}";
-            tbHoffsetT1.Text = $"{_product.ToolHeads[1].Offsets[3]}";
-            extruderUpDown.Value = (decimal)_product.UserSettings.ESpeed;
-
-            tbAutoT0X.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[0]:F2}";
-            tbAutoT0Y.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[1]:F2}";
-            tbAutoT0Z.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[2]:F2}";
-
-            tbAutoT1X.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[0]:F2}";
-            tbAutoT1Y.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[1]:F2}";
-            tbAutoT1Z.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[2]:F2}";
-
-            // Commented out will figure out when we actually work with the UI. AlexiE
-            //tbACIncCoarse.Text = $"{_product.CalibrationParameters.CoarseIncrement}";
-            //tbACIncFine.Text = $"{_product.CalibrationParameters.FineIncrement}";
-
-            //tbACGridNCoarse.Text = $"{_product.CalibrationParameters.CoastGridN}";
-            //tbACGridNFine.Text = $"{_product.CalibrationParameters.FineGridN}";
-
-            //tbACSmallIncCoarse.Text = $"{_product.CalibrationParameters.CoarseIncrementSmall}";
-            //tbACSmallIncFine.Text = $"{_product.CalibrationParameters.FineIncrementSmall}";
-
-            //tbACSmallGridNCoarse.Text = $"{_product.CalibrationParameters.CoastGridNSmall}";
-            //tbACSmallGridNFine.Text = $"{_product.CalibrationParameters.FineGridNSmall}";
-
-            // reference
-            // var refTemp = _product.UserParameters.ToolheadStandbyTemps[_product.ActiveToolHeadId];
-
-            tbAutoMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
-            tbCalMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
-            tbAutoRefTemp0.Text = $"{_product.UserSettings.ToolheadStandbyTemps[0]:F3}";
-            tbAutoRefTemp1.Text = $"{_product.UserSettings.ToolheadStandbyTemps[1]:F3}";
-
-            // Commented out will figure out when we actually work with the UI. AlexiE
-            //T0CalType.SelectedIndex = Array.FindIndex(calTypesEnum, i => i == _product.ToolHeads[0].T0CalibrationMethod);
-            //T1CalType.SelectedIndex = Array.FindIndex(calTypesEnum, i => i == _product.CalibrationParameters.T1CalibrationMethod);
-
-            tbACFlatInc.Text = $"{_product.CalibrationSettings.FlatIncrement:F3}";
-            tbACFlatN.Text = $"{_product.CalibrationSettings.FlatNumberOfPoints}";
-
-            // Initialize canisters materials to what was stored in the canister parameters json
-            cbMaterial1.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE];
-            cbMaterial2.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO];
-            cbMaterial3.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE];
-            cbMaterial4.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR];
-
-            udBuildVolumeH1Offset.Value = _product.BuildVolumeHeaterSettings.BuildVolumeH1Offset;
-            udBuildVolumeH2Offset.Value = _product.BuildVolumeHeaterSettings.BuildVolumeH2Offset;
-            udBuildVolumeH3Offset.Value = _product.BuildVolumeHeaterSettings.BuildVolumeH3Offset;
-            udBuildVolumeTempScaler.Value = (decimal)_product.BuildVolumeHeaterSettings.BuildVolumeTempScaler;
-
-            _product.SendMessagetoClearCore(((int)Feeder.ONE).ToString());
-
-            EnabelGrinderCntrls(true);
         }
 
         private void ToolheadDropdown_SelectedIndexChanged(object sender, EventArgs e)
@@ -464,29 +379,6 @@ namespace Essentium3D.AgitoHMI
             EnableUIButtons(connected);
         }
 
-        void CheckTopoState()
-        {
-            //TODO: Add TopoCheck to StatusHandler
-            if (_product.IsConnected)
-            {
-                TopoState currentTopo = _product.TopoEnable;
-                if (currentTopo == TopoState.Disabled)
-                {
-                    rbtnDisableTopo.Checked = true;
-                }
-                else if (currentTopo == TopoState.Enabled)
-                {
-                    rbtnEnable_Topo.Checked = true;
-                }
-                else if (currentTopo == TopoState.Enabled)
-                {
-                    rbtnEnableT1_Topo.Checked = true;
-                }
-                else
-                    Logger.WriteLine("Error Reading Topo State.");
-            }
-        }
-
         private async void btnHome_Click(object sender, EventArgs e)
         {
             _product.TopoEnable = TopoState.Disabled;
@@ -520,9 +412,10 @@ namespace Essentium3D.AgitoHMI
             EnableUIButtons(true);
         }
 
-        // Renammed the button it connects to to btnJogRelative but I can't seem to rename this to match it
         private void btnJog_Click(object sender, EventArgs e)
         {
+            // Renammed the button it connects to to btnJogRelative but I can't seem to rename this to match it
+
             if (_product.IsMoving)
             {
                 Logger.WriteLine("Machine in motion please wait... Terry");
@@ -708,69 +601,6 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void Pause()
-        {
-            _product.IsPrintPaused = true;
-            _product.StopCNC();
-
-            bool timedOut = SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 30 * 1000);
-
-            _product.PushPrintState();
-            Logger.WriteLine("State Saved");
-
-            // Some sleeps around the stop to settle the motors
-
-            Thread.Sleep(500);
-
-            _product.StopAll();
-
-            if (!timedOut)
-            {
-                Logger.WriteLine("Motion Wait TimedOut");
-                _product?.AbortCNC();
-            }
-
-            Thread.Sleep(500);
-
-            Logger.WriteLine($"Paused on: {_product.ReportPrintProgress()}");
-
-            // Park everything after pausing print
-
-            SpinWait.SpinUntil(() => !_product.CurrentToolHead.Z.IsInMotion, 10 * 1000);
-
-            double parkZSpeed = _product.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.ZSpeed];
-
-            double parkZRelativeMove = _product.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z] < 5.0 ? 5.0 : _product.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z];
-
-            _product.ToolHeads[0].Z.MoveRelative(Directions.POSITIVE, parkZRelativeMove, parkZSpeed);
-
-            SpinWait.SpinUntil(() => !_product.ToolHeads[0].Z.IsInMotion, 10 * 1000);
-
-            // Sleep here to settle Z axis if we do a small motion
-
-            Thread.Sleep(500);
-
-            _product.ToolHeads.ForEach(t => t.X.MoveAbsolute(
-                t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X],
-                t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.XYSpeed]));
-
-            SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 60 * 1000);
-
-            Thread.Sleep(500);
-
-            _product.ToolHeads.ForEach(t => t.Y.MoveAbsolute(
-                t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y],
-                t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.XYSpeed]));
-
-            SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 60 * 1000);
-
-            Thread.Sleep(500);
-
-            // Lower temps last so we don't cool down then drag the print with a stuck hozzle
-            _product.ToolHeads[0].Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[0]);
-            _product.ToolHeads[1].Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[1]);
-        }
-
         private void DisableAllHozzles()
         {
             var currentActiveToolhead = _product.ActiveToolHeadId;
@@ -848,7 +678,6 @@ namespace Essentium3D.AgitoHMI
             await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId));
         }
 
-        //readonly HSE_240 _product = new HSE_240();
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
         {
             _product.ToolHeadRetract((double)extruderUpDown.Value);
@@ -1499,19 +1328,6 @@ namespace Essentium3D.AgitoHMI
             if (rbtnEnableT1_Topo.Checked)
                 _product.TopoEnable = TopoState.SetToT1;
         }
-
-        //private void btnTriggerDistanceCalibration_Click(object sender, EventArgs e)
-        //{
-        //    if (product.CalibrationParameters.T0CalibrationMethod != CalibrationType.FlatSensor ||
-        //        product.CalibrationParameters.T1CalibrationMethod != CalibrationType.FlatSensor)
-        //    {
-        //        MessageBox.Show("Trigger Distance Calibration needs FlatSensor calibration to be setup", "ZPrime Calibration", MessageBoxButtons.OK);
-        //    }
-        //    else
-        //    {
-        //        Task.Run(() => product.TriggerDistanceCalibration());
-        //    }
-        //}
 
         private void btnTriggerDistanceCalibration_Click(object sender, EventArgs e)
         {
@@ -2216,6 +2032,99 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+        private void FormHse240_SizeChanged(object sender, EventArgs e)
+        {
+            CenterControl(FindCenterContainer(tabControl2.SelectedTab));
+        }
+
+        private void SplitContainer1_SplitterMoved(object sender, SplitterEventArgs e)
+        {
+            CenterControl(FindCenterContainer(tabControl2.SelectedTab));
+        }
+
+        private void buttonSideControl_Click(object sender, EventArgs e)
+        {
+            var index = int.Parse($"{(sender as Control).Tag}");
+
+            if (index == 6)
+            {
+                splitContainer1.Panel2Collapsed = !splitContainer1.Panel2Collapsed;
+
+                SplitContainer1_SplitterMoved(sender, null);
+
+                return;
+            }
+
+            FormatButtons();
+
+            var page = tabControl2.TabPages[index];
+            var panel = FindCenterContainer(page);
+            var button = sender as Button;
+
+            if (!(panel is TransparentPanel))
+            {
+                panel = TransferControls(panel);
+            }
+            if (page.BackgroundImage == null)
+            {
+                page.BackgroundImageLayout = ImageLayout.Stretch;
+                page.BackgroundImage = _image;
+            }
+
+            button.BackColor = Color.LightSlateGray;
+            page.BorderStyle = BorderStyle.None;
+
+            tabControl2.SelectedTab = page;
+
+            CenterControl(panel);
+
+            Control TransferControls(Control c)
+            {
+                var box = new TransparentPanel()
+                {
+                    Location = c.Location,
+                    Size = c.Size,
+                    Tag = c.Tag,
+                    Visible = true,
+                };
+                var parent = c.Parent;
+
+                foreach (var control in c.Controls.ToList(false))
+                {
+                    if (control == c)
+                        continue;
+
+                    control.Parent = box;
+                    box.Controls.Add(control);
+                }
+
+                parent.Controls.Remove(c);
+                parent.Controls.Add(box);
+
+                return box;
+            }
+
+            void FormatButtons()
+            {
+                button1.BackColor = BackColor;
+                button2.BackColor = BackColor;
+                button3.BackColor = BackColor;
+                button4.BackColor = BackColor;
+                button5.BackColor = BackColor;
+                button6.BackColor = BackColor;
+                button8.BackColor = BackColor;
+            }
+        }
+
+        private void button7_Click(object sender, EventArgs e)
+        {
+            buttonSideControl_Click(button8, e);
+        }
+
+        #endregion Events
+
+        #region Methods
+
         private void Format()
         {
             var controls = Controls.ToList(true);
@@ -2227,6 +2136,7 @@ namespace Essentium3D.AgitoHMI
             var splitterColor = Color.Black;
 
             BackColor = Color.White;
+            Size = MinimumSize;
 
             foreach (var tab in tabControl2.TabPages.Cast<TabPage>())
             {
@@ -2289,10 +2199,8 @@ namespace Essentium3D.AgitoHMI
             panelTabControlLeft.BackColor = BackColor;
             panelTabControlRight.BackColor = BackColor;
             panelTabControlBottom.BackColor = BackColor;
-
             DebugConsole.Text += $"Startup time stamp: {DateTime.Now}{Environment.NewLine}";
             DebugConsole.Text += $"{new string('-', 75)}{Environment.NewLine}";
-
             splitContainer1.Panel1.BackColor = Color.Yellow;
             splitContainer1.Panel2.BackColor = Color.Yellow;
             splitContainer1.BackColor = splitterColor;
@@ -2300,13 +2208,10 @@ namespace Essentium3D.AgitoHMI
             splitContainer1.Panel1.BackColor = BackColor;
             splitContainer1.Panel2.BackColor = BackColor;
             splitContainer1.SplitterDistance = 1000;
-
             richTextBoxConsole.BorderStyle = BorderStyle.None;
             richTextBoxConsole.BackColor = BackColor;
-
             panelFunctions.BorderStyle = BorderStyle.None;
             panelFunctions.BackColor = BackColor;
-
             panelMain.BackColor = BackColor;
             panelSidePanel.BackColor = BackColor;
             panelSidePanel.Width = 150;
@@ -2318,29 +2223,9 @@ namespace Essentium3D.AgitoHMI
             panel34.BackColor = BackColor;
             button7.BackColor = BackColor;
             button8.BackColor = BackColor;
-
             btnAbort.BackColor = Color.FromArgb(230, Color.IndianRed);
 
             Subscribe();
-        }
-
-        private void FormHse240_SizeChanged(object sender, EventArgs e)
-        {
-            CenterControl(FindCenterContainer(tabControl2.SelectedTab));
-        }
-
-        private void SplitContainer1_SplitterMoved(object sender, SplitterEventArgs e)
-        {
-            CenterControl(FindCenterContainer(tabControl2.SelectedTab));
-        }
-
-        private void Subscribe()
-        {
-            SizeChanged -= FormHse240_SizeChanged;
-            SizeChanged += FormHse240_SizeChanged;
-
-            splitContainer1.SplitterMoved -= SplitContainer1_SplitterMoved;
-            splitContainer1.SplitterMoved += SplitContainer1_SplitterMoved;
         }
 
         private void CenterControl(Control control)
@@ -2363,157 +2248,284 @@ namespace Essentium3D.AgitoHMI
             return page.Controls.ToList(false).Single(c => $"{ c.Tag}" == "center");
         }
 
-        private void buttonSideControl_Click(object sender, EventArgs e)
+        private void Subscribe()
         {
-            var index = int.Parse($"{(sender as Control).Tag}");
+            SizeChanged -= FormHse240_SizeChanged;
+            SizeChanged += FormHse240_SizeChanged;
 
-            if (index == 6)
+            splitContainer1.SplitterMoved -= SplitContainer1_SplitterMoved;
+            splitContainer1.SplitterMoved += SplitContainer1_SplitterMoved;
+        }
+
+        private void CheckTopoState()
+        {
+            //TODO: Add TopoCheck to StatusHandler
+            if (_product.IsConnected)
             {
-                splitContainer1.Panel2Collapsed = !splitContainer1.Panel2Collapsed;
+                TopoState currentTopo = _product.TopoEnable;
+                if (currentTopo == TopoState.Disabled)
+                {
+                    rbtnDisableTopo.Checked = true;
+                }
+                else if (currentTopo == TopoState.Enabled)
+                {
+                    rbtnEnable_Topo.Checked = true;
+                }
+                else if (currentTopo == TopoState.Enabled)
+                {
+                    rbtnEnableT1_Topo.Checked = true;
+                }
+                else
+                    Logger.WriteLine("Error Reading Topo State.");
+            }
+        }
+        private void Pause()
+        {
+            _product.IsPrintPaused = true;
+            _product.StopCNC();
 
-                SplitContainer1_SplitterMoved(sender, null);
+            bool timedOut = SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 30 * 1000);
 
-                return;
+            _product.PushPrintState();
+            Logger.WriteLine("State Saved");
+
+            // Some sleeps around the stop to settle the motors
+
+            Thread.Sleep(500);
+
+            _product.StopAll();
+
+            if (!timedOut)
+            {
+                Logger.WriteLine("Motion Wait TimedOut");
+                _product?.AbortCNC();
             }
 
-            FormatButtons();
+            Thread.Sleep(500);
 
-            var page = tabControl2.TabPages[index];
-            var panel = FindCenterContainer(page);
-            var button = sender as Button;
+            Logger.WriteLine($"Paused on: {_product.ReportPrintProgress()}");
 
-            if (!(panel is TransparentPanel))
+            // Park everything after pausing print
+
+            SpinWait.SpinUntil(() => !_product.CurrentToolHead.Z.IsInMotion, 10 * 1000);
+
+            double parkZSpeed = _product.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.ZSpeed];
+
+            double parkZRelativeMove = _product.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z] < 5.0 ? 5.0 : _product.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z];
+
+            _product.ToolHeads[0].Z.MoveRelative(Directions.POSITIVE, parkZRelativeMove, parkZSpeed);
+
+            SpinWait.SpinUntil(() => !_product.ToolHeads[0].Z.IsInMotion, 10 * 1000);
+
+            // Sleep here to settle Z axis if we do a small motion
+
+            Thread.Sleep(500);
+
+            _product.ToolHeads.ForEach(t => t.X.MoveAbsolute(
+                t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X],
+                t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.XYSpeed]));
+
+            SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 60 * 1000);
+
+            Thread.Sleep(500);
+
+            _product.ToolHeads.ForEach(t => t.Y.MoveAbsolute(
+                t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y],
+                t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.XYSpeed]));
+
+            SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 60 * 1000);
+
+            Thread.Sleep(500);
+
+            // Lower temps last so we don't cool down then drag the print with a stuck hozzle
+            _product.ToolHeads[0].Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[0]);
+            _product.ToolHeads[1].Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[1]);
+        }
+        private void InitializeScreen()
+        {
+            // reference 
+            //var startX = _toolHeads[0].Configuration.CalibrationStartPoints[0];
+            //var startY = _toolHeads[0].Configuration.CalibrationStartPoints[1];
+            //var startZ = _toolHeads[0].Configuration.CalibrationStartPoints[2];
+
+            tbZJogSpeed.Text = $"{_product.UserSettings.ZSpeed}";
+            tbXYJogSpeed.Text = $"{_product.UserSettings.XYSpeed}";
+            tbXoffsetT1.Text = $"{_product.ToolHeads[1].Offsets[0]}";
+            tbYoffsetT1.Text = $"{_product.ToolHeads[1].Offsets[1]}";
+            tbZoffsetT1.Text = $"{_product.ToolHeads[1].Offsets[2]}";
+            tbHoffsetT1.Text = $"{_product.ToolHeads[1].Offsets[3]}";
+            extruderUpDown.Value = (decimal)_product.UserSettings.ESpeed;
+
+            tbAutoT0X.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[0]:F2}";
+            tbAutoT0Y.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[1]:F2}";
+            tbAutoT0Z.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[2]:F2}";
+
+            tbAutoT1X.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[0]:F2}";
+            tbAutoT1Y.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[1]:F2}";
+            tbAutoT1Z.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[2]:F2}";
+
+            // Commented out will figure out when we actually work with the UI. AlexiE
+            //tbACIncCoarse.Text = $"{_product.CalibrationParameters.CoarseIncrement}";
+            //tbACIncFine.Text = $"{_product.CalibrationParameters.FineIncrement}";
+
+            //tbACGridNCoarse.Text = $"{_product.CalibrationParameters.CoastGridN}";
+            //tbACGridNFine.Text = $"{_product.CalibrationParameters.FineGridN}";
+
+            //tbACSmallIncCoarse.Text = $"{_product.CalibrationParameters.CoarseIncrementSmall}";
+            //tbACSmallIncFine.Text = $"{_product.CalibrationParameters.FineIncrementSmall}";
+
+            //tbACSmallGridNCoarse.Text = $"{_product.CalibrationParameters.CoastGridNSmall}";
+            //tbACSmallGridNFine.Text = $"{_product.CalibrationParameters.FineGridNSmall}";
+
+            // reference
+            // var refTemp = _product.UserParameters.ToolheadStandbyTemps[_product.ActiveToolHeadId];
+
+            tbAutoMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
+            tbCalMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
+            tbAutoRefTemp0.Text = $"{_product.UserSettings.ToolheadStandbyTemps[0]:F3}";
+            tbAutoRefTemp1.Text = $"{_product.UserSettings.ToolheadStandbyTemps[1]:F3}";
+
+            // Commented out will figure out when we actually work with the UI. AlexiE
+            //T0CalType.SelectedIndex = Array.FindIndex(calTypesEnum, i => i == _product.ToolHeads[0].T0CalibrationMethod);
+            //T1CalType.SelectedIndex = Array.FindIndex(calTypesEnum, i => i == _product.CalibrationParameters.T1CalibrationMethod);
+
+            tbACFlatInc.Text = $"{_product.CalibrationSettings.FlatIncrement:F3}";
+            tbACFlatN.Text = $"{_product.CalibrationSettings.FlatNumberOfPoints}";
+
+            // Initialize canisters materials to what was stored in the canister parameters json
+            cbMaterial1.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE];
+            cbMaterial2.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO];
+            cbMaterial3.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE];
+            cbMaterial4.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR];
+
+            udBuildVolumeH1Offset.Value = _product.BuildVolumeHeaterSettings.BuildVolumeH1Offset;
+            udBuildVolumeH2Offset.Value = _product.BuildVolumeHeaterSettings.BuildVolumeH2Offset;
+            udBuildVolumeH3Offset.Value = _product.BuildVolumeHeaterSettings.BuildVolumeH3Offset;
+            udBuildVolumeTempScaler.Value = (decimal)_product.BuildVolumeHeaterSettings.BuildVolumeTempScaler;
+
+            _product.SendMessagetoClearCore(((int)Feeder.ONE).ToString());
+
+            EnabelGrinderCntrls(true);
+        }
+
+        #endregion Methods
+
+        #region Nested
+
+        public class FormTextWriter : TextWriter
+        {
+            static StringBuilder sb;
+
+            public FormTextWriter(StringBuilder s)
             {
-                var box = new TransparentPanel()
-                {
-                    Location = panel.Location,
-                    Size = panel.Size,
-                    Tag = panel.Tag,
-                    Visible = true,
-                    Parent = page,
-                };
+                sb = s;
+            }
 
-                foreach (var control in panel.Controls.ToList(false))
+            public override void Write(char value)
+            {
+                Trace.Write(value);
+                lock (sb)
                 {
-                    if (control == panel)
-                        continue;
+                    sb.Append(value);
+                }
+            }
 
-                    control.Parent = box;
-                    box.Controls.Add(control);
+            public override void Write(string value)
+            {
+                Trace.WriteLine(value);
+                lock (sb)
+                {
+                    sb.Append(value);
+                }
+            }
+
+            public override Encoding Encoding
+            {
+                get { return Encoding.ASCII; }
+            }
+        }
+
+        public class TransparentPanel : Panel
+        {
+            protected override CreateParams CreateParams
+            {
+                get
+                {
+                    CreateParams cp = base.CreateParams;
+                    cp.ExStyle |= 0x00000020; // WS_EX_TRANSPARENT
+                    return cp;
+                }
+            }
+
+            protected override void OnPaintBackground(PaintEventArgs e)
+            {
+                // base.OnPaintBackground(e);
+            }
+        }
+
+        public class UserConfig
+        {
+            public GainConfig gain;
+            public MuxConfig mux;
+            public InputMap map;
+        }
+
+        public static class Helpers
+        {
+            public static bool IsValidJson(string strInput)
+            {
+                if (string.IsNullOrWhiteSpace(strInput)) { return false; }
+                strInput = strInput.Trim();
+                if ((strInput.StartsWith("{") && strInput.EndsWith("}")) || //For object
+                    (strInput.StartsWith("[") && strInput.EndsWith("]"))) //For array
+                {
+                    try
+                    {
+                        var obj = JToken.Parse(strInput);
+                        return true;
+                    }
+                    catch (JsonReaderException jex)
+                    {
+                        //Exception in parsing json
+                        Debug.WriteLine(jex.Message);
+                        return false;
+                    }
+                    catch (Exception ex) //some other exception
+                    {
+                        Debug.WriteLine(ex.ToString());
+                        return false;
+                    }
+                }
+                else
+                {
+                    return false;
+                }
+            }
+        }
+
+        #endregion Nested
+    }
+
+    public static class ControlExtensions
+    {
+        public static List<Control> ToList(this Control.ControlCollection collection, bool deep)
+        {
+            var list = new List<Control>() { collection.Owner };
+
+            foreach (var control in collection.Cast<Control>())
+            {
+                if (deep)
+                {
+                    list.AddRange(control.Controls.ToList(deep));
+
+                    continue;
                 }
 
-                page.Controls.Remove(panel);
-                page.Controls.Add(box);
-
-                panel = box;
-            }
-            if (page.BackgroundImage == null)
-            {
-                page.BackgroundImageLayout = ImageLayout.Stretch;
-                page.BackgroundImage = _image;
+                list.Add(control);
             }
 
-            button.BackColor = Color.LightSlateGray;
-            page.BorderStyle = BorderStyle.None;
-
-            tabControl2.SelectedTab = page;
-
-            CenterControl(panel);
-
-            void FormatButtons()
-            {
-                button1.BackColor = BackColor;
-                button2.BackColor = BackColor;
-                button3.BackColor = BackColor;
-                button4.BackColor = BackColor;
-                button5.BackColor = BackColor;
-                button6.BackColor = BackColor;
-                button8.BackColor = BackColor;
-            }
-        }
-
-        private void button7_Click(object sender, EventArgs e)
-        {
-            buttonSideControl_Click(button8, e);
+            return list;
         }
     }
 }
 
-public class TransparentPanel : Panel
-{
-    protected override CreateParams CreateParams
-    {
-        get
-        {
-            CreateParams cp = base.CreateParams;
-            cp.ExStyle |= 0x00000020; // WS_EX_TRANSPARENT
-            return cp;
-        }
-    }
-    protected override void OnPaintBackground(PaintEventArgs e)
-    {
-        //base.OnPaintBackground(e);
-    }
-}
-
-public static class ControlExtensions
-{
-    public static List<Control> ToList(this Control.ControlCollection collection, bool deep)
-    {
-        var list = new List<Control>() { collection.Owner };
-
-        foreach (var control in collection.Cast<Control>())
-        {
-            if (deep)
-            {
-                list.AddRange(control.Controls.ToList(deep));
-
-                continue;
-            }
-
-            list.Add(control);
-        }
-
-        return list;
-    }
-}
-
-public class UserConfig
-{
-    public GainConfig gain;
-    public MuxConfig mux;
-    public InputMap map;
-}
-
-public static class Helpers
-{
-    public static bool IsValidJson(string strInput)
-    {
-        if (string.IsNullOrWhiteSpace(strInput)) { return false; }
-        strInput = strInput.Trim();
-        if ((strInput.StartsWith("{") && strInput.EndsWith("}")) || //For object
-            (strInput.StartsWith("[") && strInput.EndsWith("]"))) //For array
-        {
-            try
-            {
-                var obj = JToken.Parse(strInput);
-                return true;
-            }
-            catch (JsonReaderException jex)
-            {
-                //Exception in parsing json
-                Debug.WriteLine(jex.Message);
-                return false;
-            }
-            catch (Exception ex) //some other exception
-            {
-                Debug.WriteLine(ex.ToString());
-                return false;
-            }
-        }
-        else
-        {
-            return false;
-        }
-    }
-}
