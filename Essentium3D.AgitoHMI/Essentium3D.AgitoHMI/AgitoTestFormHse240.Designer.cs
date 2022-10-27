@@ -505,7 +505,7 @@
             // btnZero
             // 
             this.btnZero.Enabled = false;
-            this.btnZero.Location = new System.Drawing.Point(614, 58);
+            this.btnZero.Location = new System.Drawing.Point(327, 116);
             this.btnZero.Name = "btnZero";
             this.btnZero.Size = new System.Drawing.Size(128, 45);
             this.btnZero.TabIndex = 4;
@@ -2428,10 +2428,10 @@
             // 
             this.panel2.BackColor = System.Drawing.Color.White;
             this.panel2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panel2.Controls.Add(this.btnBedHomeRoughTouch);
             this.panel2.Controls.Add(this.label8);
             this.panel2.Controls.Add(this.bgTopoControls);
             this.panel2.Controls.Add(this.lblJogRelative);
-            this.panel2.Controls.Add(this.btnZero);
             this.panel2.Controls.Add(this.label5);
             this.panel2.Controls.Add(this.tbXYJogSpeed);
             this.panel2.Controls.Add(this.btnBedMapping);
@@ -2628,9 +2628,9 @@
             this.panel5.Controls.Add(this.cbStepMode);
             this.panel5.Controls.Add(this.tbIterations);
             this.panel5.Controls.Add(this.label43);
+            this.panel5.Controls.Add(this.btnZero);
             this.panel5.Controls.Add(this.LoopSwap);
             this.panel5.Controls.Add(this.btnResetUP);
-            this.panel5.Controls.Add(this.btnBedHomeRoughTouch);
             this.panel5.Controls.Add(this.btnStartTouch);
             this.panel5.Controls.Add(this.btnMapBedIteration);
             this.panel5.Controls.Add(this.btnConnectAxes);
@@ -2745,7 +2745,7 @@
             // 
             // btnBedHomeRoughTouch
             // 
-            this.btnBedHomeRoughTouch.Location = new System.Drawing.Point(327, 116);
+            this.btnBedHomeRoughTouch.Location = new System.Drawing.Point(614, 58);
             this.btnBedHomeRoughTouch.Name = "btnBedHomeRoughTouch";
             this.btnBedHomeRoughTouch.Size = new System.Drawing.Size(128, 45);
             this.btnBedHomeRoughTouch.TabIndex = 37;
@@ -3753,7 +3753,7 @@
             // lblBVH3Val
             // 
             this.lblBVH3Val.AutoSize = true;
-            this.lblBVH3Val.Location = new System.Drawing.Point(89, 61);
+            this.lblBVH3Val.Location = new System.Drawing.Point(68, 61);
             this.lblBVH3Val.Name = "lblBVH3Val";
             this.lblBVH3Val.Size = new System.Drawing.Size(13, 13);
             this.lblBVH3Val.TabIndex = 9;
@@ -3762,7 +3762,7 @@
             // lblBVH1Val
             // 
             this.lblBVH1Val.AutoSize = true;
-            this.lblBVH1Val.Location = new System.Drawing.Point(89, 35);
+            this.lblBVH1Val.Location = new System.Drawing.Point(68, 35);
             this.lblBVH1Val.Name = "lblBVH1Val";
             this.lblBVH1Val.Size = new System.Drawing.Size(13, 13);
             this.lblBVH1Val.TabIndex = 8;
@@ -3771,7 +3771,7 @@
             // lblBVH2Val
             // 
             this.lblBVH2Val.AutoSize = true;
-            this.lblBVH2Val.Location = new System.Drawing.Point(89, 48);
+            this.lblBVH2Val.Location = new System.Drawing.Point(68, 48);
             this.lblBVH2Val.Name = "lblBVH2Val";
             this.lblBVH2Val.Size = new System.Drawing.Size(13, 13);
             this.lblBVH2Val.TabIndex = 7;
@@ -3780,16 +3780,17 @@
             // lbCalVal
             // 
             this.lbCalVal.AutoSize = true;
-            this.lbCalVal.Location = new System.Drawing.Point(73, 22);
+            this.lbCalVal.Location = new System.Drawing.Point(70, 22);
             this.lbCalVal.Name = "lbCalVal";
             this.lbCalVal.Size = new System.Drawing.Size(29, 13);
             this.lbCalVal.TabIndex = 6;
             this.lbCalVal.Text = "false";
+            this.lbCalVal.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // lblBedTempVal
             // 
             this.lblBedTempVal.AutoSize = true;
-            this.lblBedTempVal.Location = new System.Drawing.Point(89, 9);
+            this.lblBedTempVal.Location = new System.Drawing.Point(68, 9);
             this.lblBedTempVal.Name = "lblBedTempVal";
             this.lblBedTempVal.Size = new System.Drawing.Size(13, 13);
             this.lblBedTempVal.TabIndex = 5;

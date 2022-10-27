@@ -2508,6 +2508,9 @@ namespace Essentium3D.AgitoHMI
 
     public static class ControlExtensions
     {
+        /// <summary>
+        /// Returns a list of all controls. 
+        /// </summary>
         public static List<Control> ToList(this Control.ControlCollection collection, bool deep)
         {
             var list = new List<Control>() { collection.Owner };
