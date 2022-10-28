@@ -864,6 +864,11 @@ namespace Essentium3D.AgitoHMI
                             .Where(t => t != null);
         }
 
+        private void UpdateLog()
+        {
+            // Need to separate logging and UI later
+        }
+
         private void updateStatusBar(object sender, ProgressChangedEventArgs e)
         {
             try
@@ -2508,7 +2513,7 @@ namespace Essentium3D.AgitoHMI
     public static class ControlExtensions
     {
         /// <summary>
-        /// Returns a list of all controls. 
+        /// Returns a list of all controls
         /// </summary>
         public static List<Control> ToList(this Control.ControlCollection collection, bool deep)
         {
