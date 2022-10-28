@@ -868,17 +868,16 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                IHSEToolStatus statusT0 = _product.ToolHeadStatusList[0] as IHSEToolStatus;
-                IHSEToolStatus statusT1 = _product.ToolHeadStatusList[1] as IHSEToolStatus;
-                ICncStatus statusCNC = _product.CNCStatus;
+                var statusT0 = _product.ToolHeadStatusList[0] as IHSEToolStatus;
+                var statusT1 = _product.ToolHeadStatusList[1] as IHSEToolStatus;
+                var statusCNC = _product.CNCStatus;
                 // ISyncBedStatus statusBed = _product.SyncBedStatus; // no syncronized bed on 240 may have to change hmi here AlexiE
 
                 //Alarms
                 //ISyncAxesAlarms alarmsSyncAxes = _product.SyncAxesAlarms; // no syncronized bed on 240 may have to change hmi here AlexiE
-                IHSEToolAlarms alarmsT0 = _product.ToolHeadAlarmsList[0] as IHSEToolAlarms;
-                IHSEToolAlarms alarmsT1 = _product.ToolHeadAlarmsList[1] as IHSEToolAlarms;
-                IControllerAlarm alarmsController101 = _product.ControllerAlarmList[0];
-
+                var alarmsT0 = _product.ToolHeadAlarmsList[0] as IHSEToolAlarms;
+                var alarmsT1 = _product.ToolHeadAlarmsList[1] as IHSEToolAlarms;
+                var alarmsController101 = _product.ControllerAlarmList[0];
                 var sbText = _stringBuilder.ToString();
 
                 if (DebugConsole.Text.Length != sbText.Length)
