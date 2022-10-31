@@ -866,7 +866,7 @@ namespace Essentium3D.AgitoHMI
 
         private void UpdateLog()
         {
-            // Need to separate logging and UI later
+            // JJF -- Need to separate logging and UI later
         }
 
         private void updateStatusBar(object sender, ProgressChangedEventArgs e)
@@ -2508,6 +2508,26 @@ namespace Essentium3D.AgitoHMI
         }
 
         #endregion Nested
+
+        private void rbTouchMode_CheckedChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void rbPrintMode_CheckedChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void rbT1_CheckedChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void rbT0_CheckedChanged(object sender, EventArgs e)
+        {
+
+        }
     }
 
     public static class ControlExtensions
