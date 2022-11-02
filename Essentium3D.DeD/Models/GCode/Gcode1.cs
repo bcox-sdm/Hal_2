@@ -29,6 +29,37 @@ namespace Essentium3D.DeD.Models
             var involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, conversionState);
             var feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);
 
+            // Precalculate feedrate
+            int XYVectorUnitsToCounts(double x) => toolHeads[0].X.ConvertToCounts(x);
+            int ZVectorUnitsToCounts(double x) => toolHeads[0].Z.ConvertToCounts(x);
+
+            var unitVector = node.UnitVector;
+
+            double[] projectedVels = new double[] { node.Machine.Feedrate*unitVector.X,
+                                                            node.Machine.Feedrate*unitVector.Y,
+                                                            node.Machine.Feedrate*unitVector.Z };
+
+            double[] projectedVelInCounts = new double[]
+            {
+                    XYVectorUnitsToCounts(projectedVels[0]),
+                    XYVectorUnitsToCounts(projectedVels[1]),
+                    ZVectorUnitsToCounts(projectedVels[2]),
+            };
+
+            // Check that Max velocities are not exceeded
+            double maxZVelInCounts = ZVectorUnitsToCounts(conversionState.CNCParameters.VerticalMaxVelocity);
+            double maxPathVelocity = XYVectorUnitsToCounts(conversionState.CNCParameters.PathMaxVelocity);
+            projectedVelInCounts[2] = Math.Min(Math.Abs(projectedVelInCounts[2]), maxZVelInCounts);
+
+            double s = 0;
+            for (int i = 0; i < projectedVelInCounts.Count(); i++)
+            {
+                s += Math.Pow(projectedVelInCounts[i], 2);
+            }
+
+            int feedRateInCounts = (int)Math.Sqrt(s); // vector counts/s
+            var vectorUnitsPerCount = node.Machine.Feedrate / feedRateInCounts; // mm/s / counts/s
+
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
             {
                 var offsets = toolHead.Offsets;
@@ -129,7 +160,8 @@ namespace Essentium3D.DeD.Models
                     else
                     {
                         double eRatio = node.ERatio * feedRateFactor;
-                        gCodeUtilites.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * (xAxis as AgitoMainAxis).UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID, conversionState);
+
+                        gCodeUtilites.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * vectorUnitsPerCount * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID, conversionState);
                     }
                 }
                 else
@@ -145,38 +177,6 @@ namespace Essentium3D.DeD.Models
             // Add Path Vector Parameters and combine all axis motions in a single Linear Motion Command
             if (axis.Count > 0)
             {
-                int XYVectorUnitsToCounts(double x) => toolHeads[0].X.ConvertToCounts(x);
-                int ZVectorUnitsToCounts(double x) => toolHeads[0].Z.ConvertToCounts(x);
-
-                var unitVector = node.UnitVector;
-
-                int feedRateInCounts = XYVectorUnitsToCounts(node.Machine.Feedrate);
-
-
-                double[] projectedVels = new double[] { node.Machine.Feedrate*unitVector.X,
-                                                            node.Machine.Feedrate*unitVector.Y,
-                                                            node.Machine.Feedrate*unitVector.Z };
-
-                double[] projectedVelInCounts = new double[]
-                {
-                    XYVectorUnitsToCounts(projectedVels[0]),
-                    XYVectorUnitsToCounts(projectedVels[1]),
-                    ZVectorUnitsToCounts(projectedVels[2]),
-                };
-
-                // Check that Max velocities are not exceeded
-                double maxZVelInCounts = ZVectorUnitsToCounts(conversionState.CNCParameters.VerticalMaxVelocity);
-                double maxPathVelocity = XYVectorUnitsToCounts(conversionState.CNCParameters.PathMaxVelocity);
-                projectedVelInCounts[2] = Math.Min(Math.Abs(projectedVelInCounts[2]), maxZVelInCounts);
-
-                double s = 0;
-                for (int i = 0; i < projectedVelInCounts.Count(); i++)
-                {
-                    s += Math.Pow(projectedVelInCounts[i],2);
-                }
-
-                feedRateInCounts = (int)Math.Sqrt(s);
-
                 //For  Vector Parameters Conversions
 
                 if (conversionState.IsLastZMotion) //Check if last is Z Motion
