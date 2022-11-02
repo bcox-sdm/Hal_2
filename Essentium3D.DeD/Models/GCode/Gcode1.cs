@@ -53,7 +53,7 @@ namespace Essentium3D.DeD.Models
                     axis.Add(new AxisMove() { Port = (yAxis as AgitoMainAxis).PortId, TargetPosition = yAxis.ConvertToCounts(node.Y + offsets[1]) });
                 }
 
-                if (node.Arguments.ContainsKey('Z')) 
+                if (node.Arguments.ContainsKey('Z'))
                 {
                     if (node.IsOnlyZMove)
                     {
@@ -149,12 +149,33 @@ namespace Essentium3D.DeD.Models
                 int ZVectorUnitsToCounts(double x) => toolHeads[0].Z.ConvertToCounts(x);
 
                 var unitVector = node.UnitVector;
-                // Check that Max velocities are not exceeded
-                int feedRateInCounts = XYVectorUnitsToCounts(node.Machine.Feedrate);
-                double maxZVelInCounts = ZVectorUnitsToCounts(conversionState.CNCParameters.VerticalMaxVelocity);
-                var projectedZVel = feedRateInCounts * unitVector.Z;
 
-                feedRateInCounts = projectedZVel > maxZVelInCounts ? (int)(maxZVelInCounts / unitVector.Z) : feedRateInCounts;
+                int feedRateInCounts = XYVectorUnitsToCounts(node.Machine.Feedrate);
+
+
+                double[] projectedVels = new double[] { node.Machine.Feedrate*unitVector.X,
+                                                            node.Machine.Feedrate*unitVector.Y,
+                                                            node.Machine.Feedrate*unitVector.Z };
+
+                double[] projectedVelInCounts = new double[]
+                {
+                    XYVectorUnitsToCounts(projectedVels[0]),
+                    XYVectorUnitsToCounts(projectedVels[1]),
+                    ZVectorUnitsToCounts(projectedVels[2]),
+                };
+
+                // Check that Max velocities are not exceeded
+                double maxZVelInCounts = ZVectorUnitsToCounts(conversionState.CNCParameters.VerticalMaxVelocity);
+                double maxPathVelocity = XYVectorUnitsToCounts(conversionState.CNCParameters.PathMaxVelocity);
+                projectedVelInCounts[2] = Math.Min(Math.Abs(projectedVelInCounts[2]), maxZVelInCounts);
+
+                double s = 0;
+                for (int i = 0; i < projectedVelInCounts.Count(); i++)
+                {
+                    s += Math.Pow(projectedVelInCounts[i],2);
+                }
+
+                feedRateInCounts = (int)Math.Sqrt(s);
 
                 //For  Vector Parameters Conversions
 
@@ -164,15 +185,15 @@ namespace Essentium3D.DeD.Models
                     var decel = XYVectorUnitsToCounts(conversionState.CNCParameters.PathDeceleration);
 
                     // Check if Vase Mode and protect of High Accels
-                    if(axis.Any(x => x.Port == zAxis.PortId))
+                    if (axis.Any(x => x.Port == zAxis.PortId))
                     {
                         var maxZAccel = ZVectorUnitsToCounts(conversionState.CNCParameters.VerticalAcceleration);
                         var maxZDecel = ZVectorUnitsToCounts(conversionState.CNCParameters.VerticalDeceleration);
                         var projectedZAccel = accel * unitVector.Z;
                         var projectedZDecel = decel * unitVector.Z;
 
-                        accel = projectedZAccel > maxZAccel ? (int)(maxZAccel / unitVector.Z) : accel;
-                        decel = projectedZDecel > maxZDecel ? (int)(maxZDecel / unitVector.Z) : decel;
+                        accel = Math.Abs(projectedZAccel) > maxZAccel ? (int)Math.Abs(maxZAccel / unitVector.Z) : accel;
+                        decel = Math.Abs(projectedZDecel) > maxZDecel ? (int)Math.Abs(maxZDecel / unitVector.Z) : decel;
                     }
 
                     //Recover Path Vector Parameters
