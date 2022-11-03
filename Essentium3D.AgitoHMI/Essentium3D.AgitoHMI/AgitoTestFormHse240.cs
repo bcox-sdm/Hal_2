@@ -866,7 +866,7 @@ namespace Essentium3D.AgitoHMI
 
         private void UpdateLog()
         {
-            // Need to separate logging and UI later
+            // JJF -- Need to separate logging and UI later
         }
 
         private void updateStatusBar(object sender, ProgressChangedEventArgs e)
@@ -1114,6 +1114,11 @@ namespace Essentium3D.AgitoHMI
 
         private void btnCloseRelay_Click(object sender, EventArgs e)
         {
+            if (IsDesktopMode)
+            {
+                return;
+            }
+
             try
             {
                 Logger.WriteLine($"Closing Relay {_product.CurrentToolHead.Heater.HeaterID}");
@@ -1879,6 +1884,11 @@ namespace Essentium3D.AgitoHMI
 
         private void checkBoxDoor_CheckedChanged(object sender, EventArgs e)
         {
+            if (IsDesktopMode)
+            {
+                return;
+            }
+
             var door = _product.HaradwareDevices.Single<BuildVolumeDoor>();
             var box = sender as CheckBox;
             var state = box.Checked;
@@ -1888,6 +1898,11 @@ namespace Essentium3D.AgitoHMI
 
         private void dryerFan1_CheckedChanged(object sender, EventArgs e)
         {
+            if (IsDesktopMode)
+            {
+                return;
+            }
+
             var dryer = _product.HaradwareDevices.Single<Dryer1>();
             var box = sender as CheckBox;
             var state = box.Checked;
@@ -1897,6 +1912,11 @@ namespace Essentium3D.AgitoHMI
 
         private void dryerFan2_CheckedChanged(object sender, EventArgs e)
         {
+            if (IsDesktopMode)
+            {
+                return;
+            }
+
             var dryer = _product.HaradwareDevices.Single<Dryer2>();
             var box = sender as CheckBox;
             var state = box.Checked;
@@ -1906,6 +1926,11 @@ namespace Essentium3D.AgitoHMI
 
         private void redLight_CheckedChanged(object sender, EventArgs e)
         {
+            if (IsDesktopMode)
+            {
+                return;
+            }
+
             var light = _product.HaradwareDevices.Single<RedBuildVolumeLight>();
             var box = sender as CheckBox;
             var state = box.Checked;
@@ -1915,6 +1940,11 @@ namespace Essentium3D.AgitoHMI
 
         private void greenLight_CheckedChanged(object sender, EventArgs e)
         {
+            if (IsDesktopMode)
+            {
+                return;
+            }
+
             var light = _product.HaradwareDevices.Single<GreenBuildVolumeLight>();
             var box = sender as CheckBox;
             var state = box.Checked;
@@ -1924,6 +1954,11 @@ namespace Essentium3D.AgitoHMI
 
         private void yellowLight_CheckedChanged(object sender, EventArgs e)
         {
+            if (IsDesktopMode)
+            {
+                return;
+            }
+
             var light = _product.HaradwareDevices.Single<YellowBuildVolumeLight>();
             var box = sender as CheckBox;
             var state = box.Checked;
@@ -1933,6 +1968,11 @@ namespace Essentium3D.AgitoHMI
 
         private void buttonSetMuxSettings_Click(object sender, EventArgs e)
         {
+            if (IsDesktopMode)
+            {
+                return;
+            }
+
             try
             {
                 var openFileDialog = new OpenFileDialog
@@ -1964,6 +2004,11 @@ namespace Essentium3D.AgitoHMI
 
         private void buttonSetGainSettings_Click(object sender, EventArgs e)
         {
+            if (IsDesktopMode)
+            {
+                return;
+            }
+
             try
             {
                 var openFileDialog = new OpenFileDialog
@@ -1995,6 +2040,11 @@ namespace Essentium3D.AgitoHMI
 
         private void buttonSetMapSettings_Click(object sender, EventArgs e)
         {
+            if (IsDesktopMode)
+            {
+                return;
+            }
+
             try
             {
                 var openFileDialog = new OpenFileDialog
@@ -2026,6 +2076,11 @@ namespace Essentium3D.AgitoHMI
 
         private void buttonSaveSettings_Click(object sender, EventArgs e)
         {
+            if (IsDesktopMode)
+            {
+                return;
+            }
+
             try
             {
                 _product.HaradwareDevices.Single<IoBoardV1>().SaveConfig();
@@ -2065,9 +2120,9 @@ namespace Essentium3D.AgitoHMI
             var panel = FindCenterContainer(page);
             var button = sender as Button;
 
-            if (!(panel is TransparentPanel))
+            //if (!(panel is TransparentPanel))
             {
-                panel = TransferControls(panel);
+                panel = TransparentPanel.FromPanel(panel);
             }
             if (page.BackgroundImage == null)
             {
@@ -2081,32 +2136,6 @@ namespace Essentium3D.AgitoHMI
             tabControl2.SelectedTab = page;
 
             CenterControl(panel);
-
-            Control TransferControls(Control c)
-            {
-                var box = new TransparentPanel()
-                {
-                    Location = c.Location,
-                    Size = c.Size,
-                    Tag = c.Tag,
-                    Visible = true,
-                };
-                var parent = c.Parent;
-
-                foreach (var control in c.Controls.ToList(false))
-                {
-                    if (control == c)
-                        continue;
-
-                    control.Parent = box;
-                    box.Controls.Add(control);
-                }
-
-                parent.Controls.Remove(c);
-                parent.Controls.Add(box);
-
-                return box;
-            }
 
             void FormatButtons()
             {
@@ -2451,19 +2480,51 @@ namespace Essentium3D.AgitoHMI
 
         public class TransparentPanel : Panel
         {
+            private static readonly int WS_EX_TRANSPARENT = 0x00000020;
+
             protected override CreateParams CreateParams
             {
                 get
                 {
-                    CreateParams cp = base.CreateParams;
-                    cp.ExStyle |= 0x00000020; // WS_EX_TRANSPARENT
-                    return cp;
+                    var parameters = base.CreateParams;
+                    
+                    parameters.ExStyle |= WS_EX_TRANSPARENT;
+
+                    return parameters;
                 }
             }
 
             protected override void OnPaintBackground(PaintEventArgs e)
             {
                 // base.OnPaintBackground(e);
+            }
+
+            public static TransparentPanel FromPanel(Control control)
+            {
+                var parent = control.Parent;
+                var panel = new TransparentPanel()
+                {
+                    Location = control.Location,
+                    Size = control.Size,
+                    Tag = control.Tag,
+                };
+
+                foreach (var c in control.Controls.ToList(false))
+                {
+                    if (c == control)
+                    {
+                        continue;
+                    }
+
+                    c.Parent = panel;
+
+                    panel.Controls.Add(c);
+                }
+
+                parent.Controls.Remove(control);
+                parent.Controls.Add(panel);
+
+                return panel;
             }
         }
 
@@ -2508,6 +2569,26 @@ namespace Essentium3D.AgitoHMI
         }
 
         #endregion Nested
+
+        private void rbTouchMode_CheckedChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void rbPrintMode_CheckedChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void rbT1_CheckedChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void rbT0_CheckedChanged(object sender, EventArgs e)
+        {
+
+        }
     }
 
     public static class ControlExtensions
