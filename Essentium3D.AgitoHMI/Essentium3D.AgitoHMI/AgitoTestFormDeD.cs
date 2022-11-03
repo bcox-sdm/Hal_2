@@ -485,6 +485,7 @@ namespace Essentium3D.AgitoHMI
                         }
                         bool segmentsRemain = true;
                         bool isprinting = _product.IsPrinting;
+                        int i = 0;
                         while (isprinting)
                         {
                             try
@@ -498,7 +499,11 @@ namespace Essentium3D.AgitoHMI
                                 {
                                     break;
                                 }
-                                Logger.WriteLine($"{_product.ReportPrintProgress()}");
+                                i = (i + 1) % 60; //Log every minute
+                                if (i == 0)
+                                {
+                                    Logger.WriteLine($"{_product.ReportPrintProgress()}");
+                                }
                                 isprinting = _product.IsPrinting;
 
 
@@ -512,7 +517,8 @@ namespace Essentium3D.AgitoHMI
                             }
                         }
 
-                        UpdateLaserControls();
+                        Logger.WriteLine($"Finished on:\n {_product.ReportPrintProgress()}");
+
                         _wireCounter += _product.ToolHeads[0].Extruder.Position;
 
                         // Put things in here that need to happen on exiting a print.
@@ -525,10 +531,6 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void UpdateLaserControls()
-        {
-            cbEnableLaser.Checked = _product.Laser.IsEnabled;
-        }
 
         private void Pause()
         {
@@ -1117,6 +1119,7 @@ namespace Essentium3D.AgitoHMI
                 _product.ToolHeads[0].Settings.Offsets[0] = double.Parse(tbT0offsetX.Text);
                 _product.ToolHeads[0].Settings.Offsets[1] = double.Parse(tbT0offsetY.Text);
                 _product.ToolHeads[0].Settings.Offsets[2] = double.Parse(tbT0offsetZ.Text);
+                _product.ToolHeads[0].Offsets = _product.ToolHeads[0].Settings.Offsets;
 
             }
             catch (Exception ex)
