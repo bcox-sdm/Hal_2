@@ -3372,7 +3372,6 @@
             this.rbTouchMode.TabIndex = 2;
             this.rbTouchMode.Text = "Touch";
             this.rbTouchMode.UseVisualStyleBackColor = true;
-            this.rbTouchMode.CheckedChanged += new System.EventHandler(this.rbTouchMode_CheckedChanged);
             // 
             // rbPrintMode
             // 
@@ -3386,7 +3385,6 @@
             this.rbPrintMode.TabStop = true;
             this.rbPrintMode.Text = "Print";
             this.rbPrintMode.UseVisualStyleBackColor = true;
-            this.rbPrintMode.CheckedChanged += new System.EventHandler(this.rbPrintMode_CheckedChanged);
             // 
             // panel35
             // 

@@ -303,5 +303,8 @@
   <ItemGroup>
     <None Include="Resources\zoom_bg_essentium.jpg" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\zoom_bg_essentium_white_no_logo.jpg" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

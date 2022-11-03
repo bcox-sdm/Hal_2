@@ -62,7 +62,7 @@ namespace Essentium3D.AgitoHMI
         private RichTextBox DebugConsole => richTextBoxConsole;
         private long SessionID { get; } = DateTime.Now.Ticks;
         private bool IsDesktopMode => _product == null;
-        private Bitmap _image = new Bitmap(Properties.Resources.zoom_bg_essentium_white);
+        private Bitmap _image = new Bitmap(Properties.Resources.zoom_bg_essentium_white_no_logo);
 
         #endregion Members
 
@@ -864,7 +864,7 @@ namespace Essentium3D.AgitoHMI
                             .Where(t => t != null);
         }
 
-        private void UpdateLog()
+        private void UpdateLogFile()
         {
             // JJF -- Need to separate logging and UI later
         }
@@ -2569,26 +2569,6 @@ namespace Essentium3D.AgitoHMI
         }
 
         #endregion Nested
-
-        private void rbTouchMode_CheckedChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void rbPrintMode_CheckedChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void rbT1_CheckedChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void rbT0_CheckedChanged(object sender, EventArgs e)
-        {
-
-        }
     }
 
     public static class ControlExtensions
