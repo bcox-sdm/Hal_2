@@ -512,6 +512,7 @@ namespace Essentium3D.AgitoHMI
                             }
                         }
 
+                        UpdateLaserControls();
                         _wireCounter += _product.ToolHeads[0].Extruder.Position;
 
                         // Put things in here that need to happen on exiting a print.
@@ -522,6 +523,11 @@ namespace Essentium3D.AgitoHMI
                     _product.CloseGCodeStream(); // This definition is in IHse280iBase and I think should be moved to a lower class. 
                 });
             }
+        }
+
+        private void UpdateLaserControls()
+        {
+            cbEnableLaser.Checked = _product.Laser.IsEnabled;
         }
 
         private void Pause()
@@ -1408,16 +1414,6 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine(ex.Message);
             }
            
-        }
-
-        private void label15_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void label27_Click(object sender, EventArgs e)
-        {
-
         }
 
         private void btnCreateABLPoints_Click(object sender, EventArgs e)

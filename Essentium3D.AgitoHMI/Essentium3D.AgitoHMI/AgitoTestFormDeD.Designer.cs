@@ -1995,7 +1995,6 @@
             this.label15.Size = new System.Drawing.Size(25, 13);
             this.label15.TabIndex = 103;
             this.label15.Text = "p00";
-            this.label15.Click += new System.EventHandler(this.label15_Click);
             // 
             // tbP00x
             // 
@@ -2029,7 +2028,6 @@
             this.label27.Size = new System.Drawing.Size(12, 13);
             this.label27.TabIndex = 106;
             this.label27.Text = "x";
-            this.label27.Click += new System.EventHandler(this.label27_Click);
             // 
             // label28
             // 
