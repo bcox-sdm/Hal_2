@@ -617,7 +617,7 @@ namespace Essentium3D.AgitoHMI
             btnEnableHeater.Enabled = false;
             btnMapBedIteration.Enabled = false;
             btnBedLevel.Enabled = false;
-            btnSaveOffset.Enabled = false;
+            btnSaveOffset.Enabled = true;
             btnStartGridProbe.Enabled = false;
             cbBVLights.Enabled = false;
             cbVacuumBed.Enabled = false;
