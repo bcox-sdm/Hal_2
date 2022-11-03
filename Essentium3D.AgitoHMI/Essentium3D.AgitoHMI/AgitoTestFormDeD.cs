@@ -115,7 +115,6 @@ namespace Essentium3D.AgitoHMI
 
                 ToolheadDropdown.DataSource = toolheads;
 
-                T0CalType.DataSource = calTypes.Clone();
 
                 this.Text = VersionLabel;
                 InitializeScreen();
@@ -188,12 +187,10 @@ namespace Essentium3D.AgitoHMI
             tbXYJogSpeed.Text = $"{_product.UserSettings.XYSpeed}";
             extruderUpDown.Value = (decimal)_product.UserSettings.ESpeed;
 
-            tbAutoT0X.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[0]:F2}";
-            tbAutoT0Y.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[1]:F2}";
-            tbAutoT0Z.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[2]:F2}";
-
-            tbAutoMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
-            tbCalMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
+            tbT0offsetX.Text = $"{_product.ToolHeads[0].Settings.Offsets[0]:F2}";
+            tbT0offsetY.Text = $"{_product.ToolHeads[0].Settings.Offsets[1]:F2}";
+            tbT0offsetZ.Text = $"{_product.ToolHeads[0].Settings.Offsets[2]:F2}";
+            
 
             double[] p00 = new double[] { double.Parse(tbP00x.Text), double.Parse(tbP00y.Text) };
             double[] p11 = new double[] { double.Parse(tbP11x.Text), double.Parse(tbP11y.Text) };
@@ -620,7 +617,7 @@ namespace Essentium3D.AgitoHMI
             btnEnableHeater.Enabled = false;
             btnMapBedIteration.Enabled = false;
             btnBedLevel.Enabled = false;
-            btnAutoCal.Enabled = false;
+            btnSaveOffset.Enabled = false;
             btnStartGridProbe.Enabled = false;
             cbBVLights.Enabled = false;
             cbVacuumBed.Enabled = false;
@@ -1098,9 +1095,21 @@ namespace Essentium3D.AgitoHMI
             });
         }
 
-        private void btnAutoCal_Click(object sender, EventArgs e)
+        private void btnSaveOffsets_Click(object sender, EventArgs e)
         {
-            Logger.WriteLine("No implementation for DeD.");
+            try
+            {
+                _product.ToolHeads[0].Settings.Offsets[0] = double.Parse(tbT0offsetX.Text);
+                _product.ToolHeads[0].Settings.Offsets[1] = double.Parse(tbT0offsetY.Text);
+                _product.ToolHeads[0].Settings.Offsets[2] = double.Parse(tbT0offsetZ.Text);
+
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine($"{ex}");
+            }
+
+            (_product.ToolHeads[0].Settings as DeD.Settings.ToolheadT0Settings).Save();
         }
 
         private void btnSetPartFan_Click(object sender, EventArgs e)
@@ -1113,26 +1122,6 @@ namespace Essentium3D.AgitoHMI
             Logger.WriteLine("No implementation for DeD.");
         }
 
-        private void btnSaveCalConfig_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
-
-                _product.CalibrationSettings.MinZ = double.Parse(tbAutoMinZ.Text);
-            }
-            catch (Exception ex)
-            {
-                Logger.WriteLine($"{ex}");
-            }
-
-            (_product.ToolHeads[0].Settings as DeD.Settings.ToolheadT0Settings).Save();
-            (_product.UserSettings).Save();
-            (_product.CalibrationSettings).Save();
-
-        }
 
         private void cbVacuumBed_CheckedChanged(object sender, EventArgs e)
         {
