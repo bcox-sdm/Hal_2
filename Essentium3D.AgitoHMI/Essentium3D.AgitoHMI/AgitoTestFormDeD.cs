@@ -512,6 +512,8 @@ namespace Essentium3D.AgitoHMI
                             }
                         }
 
+                        _wireCounter += _product.ToolHeads[0].Extruder.Position;
+
                         // Put things in here that need to happen on exiting a print.
                         if (cbAutoStartStop.Checked)
                             _product.StopDataLogging();
@@ -677,6 +679,7 @@ namespace Essentium3D.AgitoHMI
         private void btnRetract_MouseUp(object sender, MouseEventArgs e)
         {
             _product.CurrentToolHead.Extruder.Stop();
+            _wireCounter += _product.CurrentToolHead.Extruder.Position;
         }
 
         private void btnExtrude_MouseDown(object sender, MouseEventArgs e)
@@ -688,6 +691,7 @@ namespace Essentium3D.AgitoHMI
         private void btnExtrude_MouseUp(object sender, MouseEventArgs e)
         {
             _product.CurrentToolHead.Extruder.Stop();
+            _wireCounter += _product.CurrentToolHead.Extruder.Position;
         }
 
         private void Form1_MouseDoubleClick(object sender, MouseEventArgs e)
@@ -890,6 +894,11 @@ namespace Essentium3D.AgitoHMI
                     lbLaserStatus.Invoke((MethodInvoker)delegate ()
                     {
                         lbLaserStatus.Text = $"{_product.LaserStatus.Value}";
+                    });
+
+                    lbWireCounter.Invoke((MethodInvoker)delegate ()
+                    {
+                        lbWireCounter.Text = $"{_wireCounter:F2}";
                     });
 
                     //lblBedTempVal.Text = $@"{_product.IoBoard.GetHeaterTemperature(HeaterChannel.InnerBed)}/{_product.IoBoard.GetHeaterSetpoint(HeaterChannel.InnerBed)} {(ON_OFF)Convert.ToInt32(_product.IoBoard.GetHeaterEnabled(HeaterChannel.InnerBed))}";
@@ -1478,6 +1487,13 @@ namespace Essentium3D.AgitoHMI
             {
                 _product.BLTouch.StowPin();
             }
+        }
+
+        double _wireCounter;
+
+        private void btnResetWire_Click(object sender, EventArgs e)
+        {
+            _wireCounter = 0;
         }
     }
 }

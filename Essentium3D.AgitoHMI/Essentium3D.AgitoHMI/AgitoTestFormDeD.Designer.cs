@@ -210,6 +210,9 @@
             this.button1 = new System.Windows.Forms.Button();
             this.btnDeployBLT = new System.Windows.Forms.Button();
             this.btnStowBLT = new System.Windows.Forms.Button();
+            this.label29 = new System.Windows.Forms.Label();
+            this.lbWireCounter = new System.Windows.Forms.Label();
+            this.btnResetWire = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
             this.statusStrip1.SuspendLayout();
@@ -2067,11 +2070,42 @@
             this.btnStowBLT.UseVisualStyleBackColor = true;
             this.btnStowBLT.Click += new System.EventHandler(this.btnStowBLT_Click);
             // 
+            // label29
+            // 
+            this.label29.AutoSize = true;
+            this.label29.Location = new System.Drawing.Point(1341, 475);
+            this.label29.Name = "label29";
+            this.label29.Size = new System.Drawing.Size(82, 13);
+            this.label29.TabIndex = 111;
+            this.label29.Text = "Used Wire (mm)";
+            // 
+            // lbWireCounter
+            // 
+            this.lbWireCounter.AutoSize = true;
+            this.lbWireCounter.Location = new System.Drawing.Point(1376, 495);
+            this.lbWireCounter.Name = "lbWireCounter";
+            this.lbWireCounter.Size = new System.Drawing.Size(13, 13);
+            this.lbWireCounter.TabIndex = 110;
+            this.lbWireCounter.Text = "0";
+            // 
+            // btnResetWire
+            // 
+            this.btnResetWire.Location = new System.Drawing.Point(1430, 488);
+            this.btnResetWire.Name = "btnResetWire";
+            this.btnResetWire.Size = new System.Drawing.Size(72, 23);
+            this.btnResetWire.TabIndex = 112;
+            this.btnResetWire.Text = "Reset";
+            this.btnResetWire.UseVisualStyleBackColor = true;
+            this.btnResetWire.Click += new System.EventHandler(this.btnResetWire_Click);
+            // 
             // AgitoTestFormDeD
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1507, 633);
+            this.Controls.Add(this.btnResetWire);
+            this.Controls.Add(this.label29);
+            this.Controls.Add(this.lbWireCounter);
             this.Controls.Add(this.btnStowBLT);
             this.Controls.Add(this.btnDeployBLT);
             this.Controls.Add(this.button1);
@@ -2351,6 +2385,9 @@
         private System.Windows.Forms.Button button1;
         private System.Windows.Forms.Button btnDeployBLT;
         private System.Windows.Forms.Button btnStowBLT;
+        private System.Windows.Forms.Label label29;
+        private System.Windows.Forms.Label lbWireCounter;
+        private System.Windows.Forms.Button btnResetWire;
     }
 }
 
