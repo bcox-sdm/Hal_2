@@ -265,16 +265,18 @@
             this.tabControl2 = new System.Windows.Forms.TabControl();
             this.tabPage6 = new System.Windows.Forms.TabPage();
             this.panel6 = new System.Windows.Forms.Panel();
+            this.panel36 = new System.Windows.Forms.Panel();
             this.rbTouchMode = new System.Windows.Forms.RadioButton();
+            this.rbPrintMode = new System.Windows.Forms.RadioButton();
+            this.panel35 = new System.Windows.Forms.Panel();
+            this.rbT0 = new System.Windows.Forms.RadioButton();
+            this.rbT1 = new System.Windows.Forms.RadioButton();
             this.label11 = new System.Windows.Forms.Label();
             this.label33 = new System.Windows.Forms.Label();
-            this.rbPrintMode = new System.Windows.Forms.RadioButton();
             this.btnSaveOffsets = new System.Windows.Forms.Button();
             this.lblSelectToolhead = new System.Windows.Forms.Label();
-            this.rbT1 = new System.Windows.Forms.RadioButton();
             this.label15 = new System.Windows.Forms.Label();
             this.label13 = new System.Windows.Forms.Label();
-            this.rbT0 = new System.Windows.Forms.RadioButton();
             this.ToolheadDropdown = new System.Windows.Forms.ComboBox();
             this.tbHoffsetT1 = new System.Windows.Forms.TextBox();
             this.btnRetract = new System.Windows.Forms.Button();
@@ -429,6 +431,8 @@
             this.tabControl2.SuspendLayout();
             this.tabPage6.SuspendLayout();
             this.panel6.SuspendLayout();
+            this.panel36.SuspendLayout();
+            this.panel35.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.extruderUpDown)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.tbFeedrateOverride)).BeginInit();
@@ -469,7 +473,7 @@
             // 
             this.btnConnect.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnConnect.Location = new System.Drawing.Point(1012, 8);
-            this.btnConnect.Margin = new System.Windows.Forms.Padding(8, 8, 8, 8);
+            this.btnConnect.Margin = new System.Windows.Forms.Padding(8);
             this.btnConnect.MinimumSize = new System.Drawing.Size(192, 69);
             this.btnConnect.Name = "btnConnect";
             this.btnConnect.Size = new System.Drawing.Size(238, 69);
@@ -482,7 +486,7 @@
             // 
             this.btnHome.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnHome.Location = new System.Drawing.Point(259, 91);
-            this.btnHome.Margin = new System.Windows.Forms.Padding(8, 8, 8, 8);
+            this.btnHome.Margin = new System.Windows.Forms.Padding(8);
             this.btnHome.MinimumSize = new System.Drawing.Size(192, 69);
             this.btnHome.Name = "btnHome";
             this.btnHome.Size = new System.Drawing.Size(235, 69);
@@ -519,7 +523,7 @@
             // 
             this.btnSelectFile.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnSelectFile.Location = new System.Drawing.Point(761, 91);
-            this.btnSelectFile.Margin = new System.Windows.Forms.Padding(8, 8, 8, 8);
+            this.btnSelectFile.Margin = new System.Windows.Forms.Padding(8);
             this.btnSelectFile.MinimumSize = new System.Drawing.Size(192, 69);
             this.btnSelectFile.Name = "btnSelectFile";
             this.btnSelectFile.Size = new System.Drawing.Size(235, 69);
@@ -532,7 +536,7 @@
             // 
             this.btnPrint.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnPrint.Location = new System.Drawing.Point(1012, 91);
-            this.btnPrint.Margin = new System.Windows.Forms.Padding(8, 8, 8, 8);
+            this.btnPrint.Margin = new System.Windows.Forms.Padding(8);
             this.btnPrint.MinimumSize = new System.Drawing.Size(192, 69);
             this.btnPrint.Name = "btnPrint";
             this.btnPrint.Size = new System.Drawing.Size(238, 69);
@@ -729,7 +733,7 @@
             this.btnAbort.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
             this.btnAbort.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnAbort.Location = new System.Drawing.Point(8, 8);
-            this.btnAbort.Margin = new System.Windows.Forms.Padding(8, 8, 8, 8);
+            this.btnAbort.Margin = new System.Windows.Forms.Padding(8);
             this.btnAbort.MinimumSize = new System.Drawing.Size(192, 69);
             this.btnAbort.Name = "btnAbort";
             this.btnAbort.Size = new System.Drawing.Size(235, 69);
@@ -754,7 +758,7 @@
             this.btnReset.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(128)))));
             this.btnReset.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnReset.Location = new System.Drawing.Point(8, 91);
-            this.btnReset.Margin = new System.Windows.Forms.Padding(8, 8, 8, 8);
+            this.btnReset.Margin = new System.Windows.Forms.Padding(8);
             this.btnReset.MinimumSize = new System.Drawing.Size(192, 69);
             this.btnReset.Name = "btnReset";
             this.btnReset.Size = new System.Drawing.Size(235, 69);
@@ -767,7 +771,7 @@
             // 
             this.btnRecover.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnRecover.Location = new System.Drawing.Point(761, 8);
-            this.btnRecover.Margin = new System.Windows.Forms.Padding(8, 8, 8, 8);
+            this.btnRecover.Margin = new System.Windows.Forms.Padding(8);
             this.btnRecover.MinimumSize = new System.Drawing.Size(192, 69);
             this.btnRecover.Name = "btnRecover";
             this.btnRecover.Size = new System.Drawing.Size(235, 69);
@@ -893,7 +897,7 @@
             // 
             this.btnPark.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnPark.Location = new System.Drawing.Point(510, 91);
-            this.btnPark.Margin = new System.Windows.Forms.Padding(8, 8, 8, 8);
+            this.btnPark.Margin = new System.Windows.Forms.Padding(8);
             this.btnPark.MinimumSize = new System.Drawing.Size(192, 69);
             this.btnPark.Name = "btnPark";
             this.btnPark.Size = new System.Drawing.Size(235, 69);
@@ -906,7 +910,7 @@
             // 
             this.btnCheckSystem.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnCheckSystem.Location = new System.Drawing.Point(510, 8);
-            this.btnCheckSystem.Margin = new System.Windows.Forms.Padding(8, 8, 8, 8);
+            this.btnCheckSystem.Margin = new System.Windows.Forms.Padding(8);
             this.btnCheckSystem.MinimumSize = new System.Drawing.Size(192, 69);
             this.btnCheckSystem.Name = "btnCheckSystem";
             this.btnCheckSystem.Size = new System.Drawing.Size(235, 69);
@@ -920,7 +924,7 @@
             this.btnPrepareMachine.BackColor = System.Drawing.SystemColors.ControlLight;
             this.btnPrepareMachine.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnPrepareMachine.Location = new System.Drawing.Point(259, 8);
-            this.btnPrepareMachine.Margin = new System.Windows.Forms.Padding(8, 8, 8, 8);
+            this.btnPrepareMachine.Margin = new System.Windows.Forms.Padding(8);
             this.btnPrepareMachine.MinimumSize = new System.Drawing.Size(192, 69);
             this.btnPrepareMachine.Name = "btnPrepareMachine";
             this.btnPrepareMachine.Size = new System.Drawing.Size(235, 69);
@@ -1022,7 +1026,7 @@
             this.tbCanister1.Controls.Add(this.cbMaterial1);
             this.tbCanister1.Location = new System.Drawing.Point(4, 29);
             this.tbCanister1.Name = "tbCanister1";
-            this.tbCanister1.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
+            this.tbCanister1.Padding = new System.Windows.Forms.Padding(3);
             this.tbCanister1.Size = new System.Drawing.Size(564, 285);
             this.tbCanister1.TabIndex = 0;
             this.tbCanister1.Text = "Canister 1";
@@ -1066,7 +1070,7 @@
             this.tbCanister2.Controls.Add(this.btnLoadCan2);
             this.tbCanister2.Location = new System.Drawing.Point(4, 29);
             this.tbCanister2.Name = "tbCanister2";
-            this.tbCanister2.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
+            this.tbCanister2.Padding = new System.Windows.Forms.Padding(3);
             this.tbCanister2.Size = new System.Drawing.Size(564, 285);
             this.tbCanister2.TabIndex = 1;
             this.tbCanister2.Text = "Canister 2";
@@ -1111,7 +1115,7 @@
             this.tbCanister3.Controls.Add(this.cbMaterial3);
             this.tbCanister3.Location = new System.Drawing.Point(4, 29);
             this.tbCanister3.Name = "tbCanister3";
-            this.tbCanister3.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
+            this.tbCanister3.Padding = new System.Windows.Forms.Padding(3);
             this.tbCanister3.Size = new System.Drawing.Size(564, 285);
             this.tbCanister3.TabIndex = 2;
             this.tbCanister3.Text = "Canister 3";
@@ -1155,7 +1159,7 @@
             this.tbCanister4.Controls.Add(this.cbMaterial4);
             this.tbCanister4.Location = new System.Drawing.Point(4, 29);
             this.tbCanister4.Name = "tbCanister4";
-            this.tbCanister4.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
+            this.tbCanister4.Padding = new System.Windows.Forms.Padding(3);
             this.tbCanister4.Size = new System.Drawing.Size(564, 285);
             this.tbCanister4.TabIndex = 3;
             this.tbCanister4.Text = "Canister 4";
@@ -2798,9 +2802,6 @@
             // 
             // panel5
             // 
-            this.panel5.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
             this.panel5.BackColor = System.Drawing.Color.White;
             this.panel5.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panel5.Controls.Add(this.groupBox1);
@@ -2815,10 +2816,10 @@
             this.panel5.Controls.Add(this.btnConnectAxes);
             this.panel5.Controls.Add(this.btnCommutateAxes);
             this.panel5.Controls.Add(this.buttonHelp);
-            this.panel5.Location = new System.Drawing.Point(200, 85);
+            this.panel5.Location = new System.Drawing.Point(211, 13);
             this.panel5.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.panel5.Name = "panel5";
-            this.panel5.Size = new System.Drawing.Size(892, 219);
+            this.panel5.Size = new System.Drawing.Size(897, 357);
             this.panel5.TabIndex = 110;
             this.panel5.Tag = "center";
             // 
@@ -3313,16 +3314,14 @@
             // 
             this.panel6.BackColor = System.Drawing.Color.White;
             this.panel6.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panel6.Controls.Add(this.rbTouchMode);
+            this.panel6.Controls.Add(this.panel36);
+            this.panel6.Controls.Add(this.panel35);
             this.panel6.Controls.Add(this.label11);
             this.panel6.Controls.Add(this.label33);
-            this.panel6.Controls.Add(this.rbPrintMode);
             this.panel6.Controls.Add(this.btnSaveOffsets);
             this.panel6.Controls.Add(this.lblSelectToolhead);
-            this.panel6.Controls.Add(this.rbT1);
             this.panel6.Controls.Add(this.label15);
             this.panel6.Controls.Add(this.label13);
-            this.panel6.Controls.Add(this.rbT0);
             this.panel6.Controls.Add(this.ToolheadDropdown);
             this.panel6.Controls.Add(this.tbHoffsetT1);
             this.panel6.Controls.Add(this.btnRetract);
@@ -3354,10 +3353,19 @@
             this.panel6.TabIndex = 111;
             this.panel6.Tag = "center";
             // 
+            // panel36
+            // 
+            this.panel36.Controls.Add(this.rbTouchMode);
+            this.panel36.Controls.Add(this.rbPrintMode);
+            this.panel36.Location = new System.Drawing.Point(645, 275);
+            this.panel36.Name = "panel36";
+            this.panel36.Size = new System.Drawing.Size(159, 31);
+            this.panel36.TabIndex = 116;
+            // 
             // rbTouchMode
             // 
             this.rbTouchMode.AutoSize = true;
-            this.rbTouchMode.Location = new System.Drawing.Point(720, 278);
+            this.rbTouchMode.Location = new System.Drawing.Point(76, 5);
             this.rbTouchMode.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.rbTouchMode.Name = "rbTouchMode";
             this.rbTouchMode.Size = new System.Drawing.Size(78, 24);
@@ -3365,6 +3373,51 @@
             this.rbTouchMode.Text = "Touch";
             this.rbTouchMode.UseVisualStyleBackColor = true;
             this.rbTouchMode.CheckedChanged += new System.EventHandler(this.rbTouchMode_CheckedChanged);
+            // 
+            // rbPrintMode
+            // 
+            this.rbPrintMode.AutoSize = true;
+            this.rbPrintMode.Checked = true;
+            this.rbPrintMode.Location = new System.Drawing.Point(4, 5);
+            this.rbPrintMode.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.rbPrintMode.Name = "rbPrintMode";
+            this.rbPrintMode.Size = new System.Drawing.Size(66, 24);
+            this.rbPrintMode.TabIndex = 1;
+            this.rbPrintMode.TabStop = true;
+            this.rbPrintMode.Text = "Print";
+            this.rbPrintMode.UseVisualStyleBackColor = true;
+            this.rbPrintMode.CheckedChanged += new System.EventHandler(this.rbPrintMode_CheckedChanged);
+            // 
+            // panel35
+            // 
+            this.panel35.Controls.Add(this.rbT0);
+            this.panel35.Controls.Add(this.rbT1);
+            this.panel35.Location = new System.Drawing.Point(645, 197);
+            this.panel35.Name = "panel35";
+            this.panel35.Size = new System.Drawing.Size(131, 31);
+            this.panel35.TabIndex = 115;
+            // 
+            // rbT0
+            // 
+            this.rbT0.AutoSize = true;
+            this.rbT0.Location = new System.Drawing.Point(3, 4);
+            this.rbT0.Name = "rbT0";
+            this.rbT0.Size = new System.Drawing.Size(52, 24);
+            this.rbT0.TabIndex = 113;
+            this.rbT0.TabStop = true;
+            this.rbT0.Text = "T0";
+            this.rbT0.UseVisualStyleBackColor = true;
+            // 
+            // rbT1
+            // 
+            this.rbT1.AutoSize = true;
+            this.rbT1.Location = new System.Drawing.Point(75, 4);
+            this.rbT1.Name = "rbT1";
+            this.rbT1.Size = new System.Drawing.Size(52, 24);
+            this.rbT1.TabIndex = 114;
+            this.rbT1.TabStop = true;
+            this.rbT1.Text = "T1";
+            this.rbT1.UseVisualStyleBackColor = true;
             // 
             // label11
             // 
@@ -3385,20 +3438,6 @@
             this.label33.Size = new System.Drawing.Size(119, 20);
             this.label33.TabIndex = 112;
             this.label33.Text = "Toolhead Mode";
-            // 
-            // rbPrintMode
-            // 
-            this.rbPrintMode.AutoSize = true;
-            this.rbPrintMode.Checked = true;
-            this.rbPrintMode.Location = new System.Drawing.Point(648, 278);
-            this.rbPrintMode.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.rbPrintMode.Name = "rbPrintMode";
-            this.rbPrintMode.Size = new System.Drawing.Size(66, 24);
-            this.rbPrintMode.TabIndex = 1;
-            this.rbPrintMode.TabStop = true;
-            this.rbPrintMode.Text = "Print";
-            this.rbPrintMode.UseVisualStyleBackColor = true;
-            this.rbPrintMode.CheckedChanged += new System.EventHandler(this.rbPrintMode_CheckedChanged);
             // 
             // btnSaveOffsets
             // 
@@ -3421,18 +3460,6 @@
             this.lblSelectToolhead.TabIndex = 13;
             this.lblSelectToolhead.Text = "Select Toolhead:";
             // 
-            // rbT1
-            // 
-            this.rbT1.AutoSize = true;
-            this.rbT1.Location = new System.Drawing.Point(714, 198);
-            this.rbT1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.rbT1.Name = "rbT1";
-            this.rbT1.Size = new System.Drawing.Size(52, 24);
-            this.rbT1.TabIndex = 2;
-            this.rbT1.Text = "T1";
-            this.rbT1.UseVisualStyleBackColor = true;
-            this.rbT1.CheckedChanged += new System.EventHandler(this.rbT1_CheckedChanged);
-            // 
             // label15
             // 
             this.label15.AutoSize = true;
@@ -3452,20 +3479,6 @@
             this.label13.Size = new System.Drawing.Size(122, 20);
             this.label13.TabIndex = 104;
             this.label13.Text = "Active Toolhead";
-            // 
-            // rbT0
-            // 
-            this.rbT0.AutoSize = true;
-            this.rbT0.Checked = true;
-            this.rbT0.Location = new System.Drawing.Point(648, 198);
-            this.rbT0.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.rbT0.Name = "rbT0";
-            this.rbT0.Size = new System.Drawing.Size(52, 24);
-            this.rbT0.TabIndex = 1;
-            this.rbT0.TabStop = true;
-            this.rbT0.Text = "T0";
-            this.rbT0.UseVisualStyleBackColor = true;
-            this.rbT0.CheckedChanged += new System.EventHandler(this.rbT0_CheckedChanged);
             // 
             // ToolheadDropdown
             // 
@@ -3842,7 +3855,7 @@
             this.tabPage13.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.tabPage13.Name = "tabPage13";
             this.tabPage13.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.tabPage13.Size = new System.Drawing.Size(1318, 535);
+            this.tabPage13.Size = new System.Drawing.Size(1318, 410);
             this.tabPage13.TabIndex = 7;
             this.tabPage13.Text = "tabPage13";
             this.tabPage13.UseVisualStyleBackColor = true;
@@ -3863,7 +3876,7 @@
             this.tabPage14.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.tabPage14.Name = "tabPage14";
             this.tabPage14.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.tabPage14.Size = new System.Drawing.Size(1318, 535);
+            this.tabPage14.Size = new System.Drawing.Size(1318, 410);
             this.tabPage14.TabIndex = 8;
             this.tabPage14.Text = "tabPage14";
             this.tabPage14.UseVisualStyleBackColor = true;
@@ -3884,7 +3897,7 @@
             this.tabPage15.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.tabPage15.Name = "tabPage15";
             this.tabPage15.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.tabPage15.Size = new System.Drawing.Size(1318, 535);
+            this.tabPage15.Size = new System.Drawing.Size(1318, 410);
             this.tabPage15.TabIndex = 9;
             this.tabPage15.Text = "tabPage15";
             this.tabPage15.UseVisualStyleBackColor = true;
@@ -4373,7 +4386,7 @@
             this.label77.Location = new System.Drawing.Point(3, 2);
             this.label77.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label77.Name = "label77";
-            this.label77.Padding = new System.Windows.Forms.Padding(15, 15, 15, 15);
+            this.label77.Padding = new System.Windows.Forms.Padding(15);
             this.label77.Size = new System.Drawing.Size(57, 50);
             this.label77.TabIndex = 0;
             this.label77.Text = "T0";
@@ -4679,7 +4692,7 @@
             this.label44.Location = new System.Drawing.Point(3, 2);
             this.label44.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label44.Name = "label44";
-            this.label44.Padding = new System.Windows.Forms.Padding(15, 15, 15, 15);
+            this.label44.Padding = new System.Windows.Forms.Padding(15);
             this.label44.Size = new System.Drawing.Size(57, 50);
             this.label44.TabIndex = 0;
             this.label44.Text = "T1";
@@ -4810,6 +4823,10 @@
             this.tabPage6.ResumeLayout(false);
             this.panel6.ResumeLayout(false);
             this.panel6.PerformLayout();
+            this.panel36.ResumeLayout(false);
+            this.panel36.PerformLayout();
+            this.panel35.ResumeLayout(false);
+            this.panel35.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.extruderUpDown)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.tbFeedrateOverride)).EndInit();
@@ -5177,10 +5194,8 @@
         private System.Windows.Forms.RadioButton rbPrintMode;
         private System.Windows.Forms.Button btnSaveOffsets;
         private System.Windows.Forms.Label lblSelectToolhead;
-        private System.Windows.Forms.RadioButton rbT1;
         private System.Windows.Forms.Label label15;
         private System.Windows.Forms.Label label13;
-        private System.Windows.Forms.RadioButton rbT0;
         private System.Windows.Forms.ComboBox ToolheadDropdown;
         private System.Windows.Forms.TextBox tbHoffsetT1;
         private System.Windows.Forms.Button btnRetract;
@@ -5223,6 +5238,10 @@
         private System.Windows.Forms.Button btnConnectAxes;
         private System.Windows.Forms.Button btnCommutateAxes;
         private System.Windows.Forms.Button buttonHelp;
+        private System.Windows.Forms.RadioButton rbT1;
+        private System.Windows.Forms.RadioButton rbT0;
+        private System.Windows.Forms.Panel panel36;
+        private System.Windows.Forms.Panel panel35;
     }
 }
 
