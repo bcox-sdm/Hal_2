@@ -118,6 +118,7 @@ namespace Essentium3D.DeD.Models
             public string LASER_SCALE { get; }                            = "GUserParam[3]";	//From file: controller101.lasercontrol.pup2
             public string LASER_MODE { get; }                             = "GUserParam[4]";	//From file: controller101.lasercontrol.pup2
             public string LASER_AIM { get; }                              = "GUserParam[5]";	//From file: controller101.lasercontrol.pup2
+            public string LASER_ARGON { get; }                            = "GUserParam[6]";	//From file: controller101.lasercontrol.pup2
             public string LASER_POWER { get; }                            = "GUserParam[20]";   //From file: controller101.lasercontrol.pup2
 
 
