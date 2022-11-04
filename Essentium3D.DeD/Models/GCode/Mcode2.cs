@@ -42,8 +42,10 @@ namespace Essentium3D.DeD.Models
                 Register lp = new Register(RegistersDeD.Controller101.LASER_SCALE);
 
                 T9WriteToArray setLaserPower = new T9WriteToArray(lp.ArrayType, lp.Index, (int)(scale * DEDAuxiliaryConstants.LASER_SCALE_MULTIPLIER), lp.PortId);
-                
-               
+                var delay = CNCSegmentTypes.Get_T4_DelaySegment(1);
+                result.Add(delay);
+
+
                 result.Add(setLaserPower.GetSegment());
             }
 
