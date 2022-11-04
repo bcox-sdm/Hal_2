@@ -41,84 +41,31 @@ namespace Essentium3D.AgitoHMI
     {
         #region Members
 
-        private string filePath = string.Empty;
-        private bool connected;
-        private bool _UIbuttonsStatus;
-        private readonly Hse240Product _product;
-        private readonly bool[] heaterEnabled = { false, false };
-        private readonly int[] heaterTemps = { 220, 220 };
-        private readonly string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
-        private readonly string[] calTypes = { "Small", "Large", "Flat", "FlatCalcY" };
-        private readonly CalibrationType[] calTypesEnum = { CalibrationType.SmallToolhead, CalibrationType.LargeToolhead, CalibrationType.FlatSensor, CalibrationType.FlatSensorCalcY };
-        private static string _supportedFilesFilter = "JSON Files|*.json";
-
-        private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
-        readonly StringBuilder _stringBuilder = new StringBuilder();
-        private string _autofilamentFeederParamsPath = $"{FilePaths.ESSENTIUM_FOLDER}{FilePaths.CONFIG_FOLDER}{FileNames.AUTOFILAMENT_FEEDER_PARAMS}";
-        private int _fileCounter;
-        private int _lineCounter;
-        private bool _helpOpen;
-
-        private RichTextBox DebugConsole => richTextBoxConsole;
-        private long SessionID { get; } = DateTime.Now.Ticks;
-        private bool IsDesktopMode => _product == null;
+        private readonly CalibrationType[] _calTypesEnum = { CalibrationType.SmallToolhead, CalibrationType.LargeToolhead, CalibrationType.FlatSensor, CalibrationType.FlatSensorCalcY };
+        private FormTextWriter _formTextWriter = new FormTextWriter($"{FilePaths.ESSENTIUM_FOLDER}{FilePaths.LOG_DATA_FOLDER}{nameof(AgitoTestFormHse240)}-{_sessionID}");
         private Bitmap _image = new Bitmap(Properties.Resources.zoom_bg_essentium_white_no_logo);
+        private readonly string[] _toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
+        private readonly string[] _calTypes = { "Small", "Large", "Flat", "FlatCalcY" };
+        private System.Windows.Forms.Timer _timer = new System.Windows.Forms.Timer();
+        private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
+        private static string _supportedFilesFilter = "JSON Files|*.json";
+        private List<string> _consoleLineBuffer = new List<string>();
+        private static readonly long _sessionID = DateTime.Now.Ticks;
+        private readonly bool[] _heaterEnabled = { false, false };
+        private readonly int[] _heaterTemps = { 220, 220 };
+        private string _filePath = string.Empty;
+        private Hse240Product _product;
+        private bool _UibuttonsStatus;
+        private bool _connected;
+        private bool _helpOpen;
 
         #endregion Members
 
         #region Properties
 
-        public string VersionLabel
-        {
-            get
-            {
-                if (System.Deployment.Application.ApplicationDeployment.IsNetworkDeployed)
-                {
-                    Version ver = System.Deployment.Application.ApplicationDeployment.CurrentDeployment.CurrentVersion;
-                    return string.Format("{4}, Version: {0}.{1}.{2}.{3}", ver.Major, ver.Minor, ver.Build, ver.Revision, Assembly.GetEntryAssembly().GetName().Name);
-                }
-                else
-                {
-                    //Based on https://stackoverflow.com/questions/48421697/get-name-of-branch-into-code
-                    try
-                    {
-                        ProcessStartInfo startInfo = new ProcessStartInfo("git.exe");
-
-                        startInfo.UseShellExecute = false;
-                        startInfo.WorkingDirectory = ".\\";
-                        startInfo.RedirectStandardInput = true;
-                        startInfo.RedirectStandardOutput = true;
-                        startInfo.Arguments = "rev-parse --abbrev-ref HEAD";
-
-                        Process process = new Process();
-                        process.StartInfo = startInfo;
-                        process.Start();
-
-                        string branchname = process.StandardOutput.ReadLine();
-
-
-                        startInfo.Arguments = "rev-parse --short HEAD";
-                        process.StartInfo = startInfo;
-                        process.Start();
-
-                        string commit = process.StandardOutput.ReadLine();
-
-                        startInfo.Arguments = $"show -s --format=%ci {commit}";
-                        process.StartInfo = startInfo;
-                        process.Start();
-
-                        string date = process.StandardOutput.ReadLine();
-
-                        return string.Format("{3}, Branch: {0}, Commit: {1}, Date: {2}", branchname, commit, date, Assembly.GetEntryAssembly().GetName().Name);
-
-                    }
-                    catch (Exception)
-                    {
-                        return $"{Assembly.GetEntryAssembly().GetName().Name}, Version: 0.0.0.0";
-                    }
-                }
-            }
-        }
+        private RichTextBox DebugConsole => richTextBoxConsole;
+        private string VersionLabel => GetVersionLabel();
+        private bool IsDesktopMode => _product == null;
 
         #endregion Properties
 
@@ -127,18 +74,21 @@ namespace Essentium3D.AgitoHMI
         public AgitoTestFormHse240()
         {
             InitializeComponent();
-            Console.SetOut(new FormTextWriter(_stringBuilder));
+        }
 
-            EnableUIButtons(false);
+        #endregion Constructor
 
+        #region Events
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
             try
             {
-                this.Text = VersionLabel;
                 _product = new Hse240Product();
-                _product.NonCriticalEvent += HAL_EventHandler_NonCriticalEvent;
                 _product.CriticalEvent += HAL_EventHandler_CriticalEvent;
+                _product.NonCriticalEvent += HAL_EventHandler_NonCriticalEvent;
+                _timer.Interval = 10;
 
-                ToolheadDropdown.DataSource = toolheads;
                 var materials1 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
                 var materials2 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
                 var materials3 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
@@ -148,35 +98,29 @@ namespace Essentium3D.AgitoHMI
                 cbMaterial2.DataSource = materials2;
                 cbMaterial3.DataSource = materials3;
                 cbMaterial4.DataSource = materials4;
-                T0CalType.DataSource = calTypes.Clone();
-                T1CalType.DataSource = calTypes.Clone();
+                T0CalType.DataSource = _calTypes.Clone();
+                T1CalType.DataSource = _calTypes.Clone();
+                ToolheadDropdown.DataSource = _toolheads;
 
                 InitializeScreen();
             }
             catch (Exception ex)
             {
-                string message = "Please resolve\n" +
-                                 $"{ex.Message}\n{ex.InnerException?.Message}";
+                if (!IsDesktopMode)
+                {
+                    var message = $"Please resolve\n{ex.Message}\n{ex.InnerException?.Message}";
+                    var title = $"Loading Exception";
 
-                string title = $"Loading Exception";
-                if (IsDesktopMode)
-                    return;
-
-                DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-
+                    MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
             }
-        }
 
-        #endregion Constructor
-
-        #region Events
-
-        private void Form1_Load(object sender, EventArgs e)
-        {
             Format();
-
+            Subscribe();
+            EnableUIButtons(false);
             buttonSideControl_Click(button1, e);
             button7_Click(sender, e);
+            Console.SetOut(_formTextWriter);
         }
 
         private void HAL_EventHandler_NonCriticalEvent(object sender, HseEventArgs e)
@@ -213,9 +157,9 @@ namespace Essentium3D.AgitoHMI
         private void ToolheadDropdown_SelectedIndexChanged(object sender, EventArgs e)
         {
             _product.ActiveToolHeadId = ToolheadDropdown.SelectedIndex;
-            HozzleSetTemp.Value = heaterTemps[ToolheadDropdown.SelectedIndex];
-            btnSetHeaterTemp.Enabled = heaterEnabled[ToolheadDropdown.SelectedIndex];
-            btnEnableHeater.Text = heaterEnabled[ToolheadDropdown.SelectedIndex] ? "Disable" : "Enable";
+            HozzleSetTemp.Value = _heaterTemps[ToolheadDropdown.SelectedIndex];
+            btnSetHeaterTemp.Enabled = _heaterEnabled[ToolheadDropdown.SelectedIndex];
+            btnEnableHeater.Text = _heaterEnabled[ToolheadDropdown.SelectedIndex] ? "Disable" : "Enable";
         }
 
         private void cbMaterial1_SelectedIndexChanged(object sender, EventArgs e)
@@ -264,19 +208,19 @@ namespace Essentium3D.AgitoHMI
 
         private void EnableHeater_Click(object sender, EventArgs e)
         {
-            if (heaterEnabled[ToolheadDropdown.SelectedIndex])
+            if (_heaterEnabled[ToolheadDropdown.SelectedIndex])
             {
                 _product.ToolHeads[ToolheadDropdown.SelectedIndex].Heater.Disable();
 
                 btnSetHeaterTemp.Enabled = false;
-                heaterEnabled[ToolheadDropdown.SelectedIndex] = false;
+                _heaterEnabled[ToolheadDropdown.SelectedIndex] = false;
                 btnEnableHeater.Text = "Enable";
             }
             else
             {
                 _product.ToolHeads[ToolheadDropdown.SelectedIndex].Heater.Enable();
                 btnSetHeaterTemp.Enabled = true;
-                heaterEnabled[ToolheadDropdown.SelectedIndex] = true;
+                _heaterEnabled[ToolheadDropdown.SelectedIndex] = true;
                 btnEnableHeater.Text = "Disable";
             }
         }
@@ -284,7 +228,7 @@ namespace Essentium3D.AgitoHMI
         private void SetHeaterTemp_Click(object sender, EventArgs e)
         {
             _product.CurrentToolHead.Heater.SetTemp((double)HozzleSetTemp.Value);
-            heaterTemps[ToolheadDropdown.SelectedIndex] = (int)HozzleSetTemp.Value;
+            _heaterTemps[ToolheadDropdown.SelectedIndex] = (int)HozzleSetTemp.Value;
         }
 
         private void ToolheadXLimit_Scroll(object sender, EventArgs e)
@@ -303,7 +247,7 @@ namespace Essentium3D.AgitoHMI
         private void btnConnect_Click(object sender, EventArgs e)
         {
             //connect code here
-            if (connected)
+            if (_connected)
             {
                 Logger.WriteLine("Disconnecting ...");
 
@@ -326,7 +270,7 @@ namespace Essentium3D.AgitoHMI
                     Hardware.Data.DataManager.Instance.DisconnectPwnBoard();
                 }
 
-                connected = false;
+                _connected = false;
                 btnConnect.Text = "Connect";
                 //Logger.WriteLine("Disconnected");
             }
@@ -354,7 +298,7 @@ namespace Essentium3D.AgitoHMI
 
                 _product.InitializeFanAndLights();
 
-                connected = true;
+                _connected = true;
 
                 if (!statusStripWorker.IsBusy)
                 {
@@ -376,7 +320,7 @@ namespace Essentium3D.AgitoHMI
             }
 
             //enable/disable buttons
-            EnableUIButtons(connected);
+            EnableUIButtons(_connected);
         }
 
         private async void btnHome_Click(object sender, EventArgs e)
@@ -476,10 +420,10 @@ namespace Essentium3D.AgitoHMI
             string file = string.Empty;
             if (openFileDialog1.ShowDialog() == DialogResult.OK)
             {
-                filePath = openFileDialog1.FileName;
-                file = Path.GetFileName(filePath);
+                _filePath = openFileDialog1.FileName;
+                file = Path.GetFileName(_filePath);
 
-                _product.FileDirectory = Path.GetDirectoryName(filePath);
+                _product.FileDirectory = Path.GetDirectoryName(_filePath);
                 _product.FileName = file;
             }
             btnPrint.Enabled = !string.IsNullOrEmpty(file);
@@ -611,8 +555,8 @@ namespace Essentium3D.AgitoHMI
             _product.ToolHeads[currentActiveToolhead].Heater.Disable();
             _product.ActiveToolHeadId = currentActiveToolhead;
 
-            heaterEnabled[0] = false;
-            heaterEnabled[1] = false;
+            _heaterEnabled[0] = false;
+            _heaterEnabled[1] = false;
             btnEnableHeater.Text = "Enable";
             btnSetHeaterTemp.Enabled = false;
             ToolheadDropdown.Enabled = true;
@@ -623,7 +567,7 @@ namespace Essentium3D.AgitoHMI
             //check the status and enable/disable buttons
             btnHome.Enabled = enableDisable;
             btnZero.Enabled = enableDisable;
-            btnPrint.Enabled = !string.IsNullOrEmpty(filePath);
+            btnPrint.Enabled = !string.IsNullOrEmpty(_filePath);
             //HozzleSetTemp.Enabled = enableDisable;
             //btnEnableHeater.Enabled = enableDisable;
             //btnSetHeaterTemp.Enabled = enableDisable;
@@ -640,7 +584,7 @@ namespace Essentium3D.AgitoHMI
             rbtnEnable_Topo.Enabled = enableDisable;
             rbtnEnableT0_Topo.Enabled = enableDisable;
             rbtnEnableT1_Topo.Enabled = enableDisable;
-            _UIbuttonsStatus = enableDisable;
+            _UibuttonsStatus = enableDisable;
         }
 
         private void btnAbort_Click(object sender, EventArgs e)
@@ -854,165 +798,6 @@ namespace Essentium3D.AgitoHMI
                     Logger.WriteLine($"Caught Exception in MonProc: {ex} {ex.StackTrace} {ex.InnerException}");
                 }
             }
-        }
-
-        private IEnumerable<string> FilterLogLines(IEnumerable<string> lines)
-        {
-            return lines.Where(t => t != Environment.NewLine)
-                            .Where(t => t != string.Empty)
-                            .Where(t => t != @"\n")
-                            .Where(t => t != null);
-        }
-
-        private void UpdateLogFile()
-        {
-            // JJF -- Need to separate logging and UI later
-        }
-
-        private void updateStatusBar(object sender, ProgressChangedEventArgs e)
-        {
-            try
-            {
-                var statusT0 = _product.ToolHeadStatusList[0] as IHSEToolStatus;
-                var statusT1 = _product.ToolHeadStatusList[1] as IHSEToolStatus;
-                var statusCNC = _product.CNCStatus;
-                // ISyncBedStatus statusBed = _product.SyncBedStatus; // no syncronized bed on 240 may have to change hmi here AlexiE
-
-                //Alarms
-                //ISyncAxesAlarms alarmsSyncAxes = _product.SyncAxesAlarms; // no syncronized bed on 240 may have to change hmi here AlexiE
-                var alarmsT0 = _product.ToolHeadAlarmsList[0] as IHSEToolAlarms;
-                var alarmsT1 = _product.ToolHeadAlarmsList[1] as IHSEToolAlarms;
-                var alarmsController101 = _product.ControllerAlarmList[0];
-                var sbText = _stringBuilder.ToString();
-
-                if (DebugConsole.Text.Length != sbText.Length)
-                {
-                    var diff = sbText.Substring(DebugConsole.Text.Length);
-                    var lines = FilterLogLines(DebugConsole.Lines);
-                    var lineCount = lines.Count();
-
-                    DebugConsole.AppendText(diff);
-                    DebugConsole.SelectionStart = DebugConsole.Text.Length;
-                    DebugConsole.ScrollToCaret();
-
-                    if (lineCount >= 5000)
-                    {
-                        _lineCounter += lineCount;
-
-                        if (_lineCounter >= 50000)
-                        {
-                            // After a certain number of lines, the file system
-                            // will struggle to open/append the file due to size.
-
-                            _lineCounter = 0;
-                            _fileCounter++;
-                        }
-
-                        var file = $"{FilePaths.ESSENTIUM_FOLDER}{FilePaths.LOG_DATA_FOLDER}{nameof(AgitoTestFormHse240)}-{SessionID}-{_fileCounter}.txt";
-
-                        File.AppendAllLines(file, lines);
-
-                        DebugConsole.Clear();
-
-                        _stringBuilder.Clear();
-                    }
-                }
-
-                if (_product?.ToolHeads?.Count >= 2 && _product.IsConnected)
-                {
-                    X1Val.Text = $@"{statusT1.PositionX.Value}";
-                    Y1Val.Text = $@"{statusT1.PositionY.Value}";
-                    Z1Val.Text = $@"{statusT1.PositionZ.Value}";
-                    E1Val.Text = $@"{statusT1.PositionE.Value:00.00}/{statusT1.ECurrent.Value:00.00}";
-                    T1Val.Text = $@"{statusT1.HTemperature.Value}/{statusT1.HTargetTemperature.Value} {(statusT1.HEnable.Value)}";
-
-                    lbX1Home.Text = $@"{statusT1.HomingStatX.Value}";
-                    lbX1Home.Text = $@"{statusT1.HomingStatX.Value}";
-                    lbY1Home.Text = $@"{statusT1.HomingStatY.Value}";
-
-                    X0Val.Text = $@"{statusT0.PositionX.Value}";
-                    Y0Val.Text = $@"{statusT0.PositionY.Value}";
-                    Z0Val.Text = $@"{statusT0.PositionZ.Value}";
-                    E0Val.Text = $@"{statusT0.PositionE.Value:00.00}/{statusT0.ECurrent.Value:00.00}";
-                    T0Val.Text = $@"{statusT0.HTemperature.Value}/{statusT0.HTargetTemperature.Value} {(statusT0.HEnable.Value)}";
-
-                    lbX0Home.Text = $@"{statusT0.HomingStatX.Value}";
-                    lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
-                    lbZ1Home.Text = $@"{statusT0.HomingStatZ.Value}";
-
-                    lblBedTempVal.Text = GetTempText(_product.HaradwareDevices.Single<InnerBedHeater>());
-                    lblBVH1Val.Text = GetTempText(_product.HaradwareDevices.Single<OuterBedHeater>());
-                    lblBVH2Val.Text = GetTempText(_product.HaradwareDevices.Single<InfraredHeater1>());
-                    lblBVH3Val.Text = GetTempText(_product.HaradwareDevices.Single<InfraredHeater2>());
-
-                    btnReset.ForeColor = _product.IsAborted ? Color.Red : Color.Black;
-
-                    lbFeedrate.Invoke((MethodInvoker)delegate ()
-                    {
-                        if (statusCNC.IsPrinting.Value)
-                        {
-                            string speed;
-
-                            if (statusCNC.FIFOInvolvedAxes.Value == (int)CNCMemberAxes.C)
-                                speed = "0";
-                            else
-                                speed = $@"{statusCNC.FeedRate.Value}";
-                            lbFeedrate.Text = speed;
-                        }
-                        else
-
-                            lbFeedrate.Text = $@"{_product.ToolHeadStatusList[_product.ActiveToolHeadId].Speed.Value}";
-
-                    });
-
-                    lbFeedrateOverride.Invoke((MethodInvoker)delegate ()
-                    {
-                        lbFeedrateOverride.Text = $@"{statusCNC.FeedRateOverride.Value}";
-                    });
-
-                    lbRelay.Invoke((MethodInvoker)delegate ()
-                    {
-                        lbRelay.Text = $@"{(_product.ToolHeadAlarmsList[_product.ActiveToolHeadId] as IHSEToolAlarms).HozzleSafety.Value}";
-                    });
-
-                    Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
-                    Touch1Val.Text = $"{statusT1.TouchSensor.Value}";
-                    lbCalVal.Text = $@"{_product.CalibrationSensorStatus.Value}";
-
-                    if (statusCNC.IsPrinting.Value)
-                    {
-                        if (_UIbuttonsStatus)
-                            EnableUIButtons(false);
-                    }
-                    else
-                    {
-                        if (!_UIbuttonsStatus)
-                            EnableUIButtons(true);
-                    }
-
-                    // Update topo buttons 
-                    // CheckTopoState();
-                    //ReadClearCoreMsg();
-
-                    //var fan = _product.HaradwareDevices.Single<PwmBlower1>();
-                    //buildVolumeFanUpDown.Value = (decimal)fan.DutyCycle;
-                    _product.ControlHeatbreakFan(statusT0.HTemperature.Value, statusT1.HTemperature.Value);
-                }
-            }
-            catch (AgitoException ex)
-            {
-                Logger.WriteLine($"Caught AgitoException in Update Loop: {ex} {ex.StackTrace} {ex.InnerException}");
-            }
-            catch (ArgumentOutOfRangeException)
-            {
-
-            }
-            catch (Exception ex)
-            {
-
-            }
-
-            string GetTempText(IHeater heater) => $@"{heater.Temperature}/{heater.Setpoint} {(ON_OFF)heater.Enable.ToInt()}";
         }
 
         private void tbFeedrateOverride_Scroll(object sender, EventArgs e)
@@ -2154,6 +1939,32 @@ namespace Essentium3D.AgitoHMI
             buttonSideControl_Click(button8, e);
         }
 
+        private void formTextWriter_LineAppended(object sender, string e)
+        {
+            _consoleLineBuffer.Add(e);
+
+            if (splitContainer1.Panel2Collapsed)
+            {
+                return;
+            }
+            if (_consoleLineBuffer.Count >= 10)
+            {
+                if (DebugConsole.Lines.Count() >= 300)
+                {
+                    DebugConsole.Clear();
+                }
+
+                foreach (var line in _consoleLineBuffer)
+                {
+                    DebugConsole.AppendText(line);
+                    DebugConsole.SelectionStart = DebugConsole.Text.Length;
+                    DebugConsole.ScrollToCaret();
+                }
+
+                _consoleLineBuffer.Clear();
+            }
+        }
+
         #endregion Events
 
         #region Methods
@@ -2170,6 +1981,7 @@ namespace Essentium3D.AgitoHMI
 
             BackColor = Color.White;
             Size = MinimumSize;
+            Text = VersionLabel;
 
             foreach (var tab in tabControl2.TabPages.Cast<TabPage>())
             {
@@ -2257,8 +2069,6 @@ namespace Essentium3D.AgitoHMI
             button7.BackColor = BackColor;
             button8.BackColor = BackColor;
             btnAbort.BackColor = Color.FromArgb(230, Color.IndianRed);
-
-            Subscribe();
         }
 
         private void CenterControl(Control control)
@@ -2288,6 +2098,23 @@ namespace Essentium3D.AgitoHMI
 
             splitContainer1.SplitterMoved -= SplitContainer1_SplitterMoved;
             splitContainer1.SplitterMoved += SplitContainer1_SplitterMoved;
+
+            _formTextWriter.LineAppended -= formTextWriter_LineAppended;
+            _formTextWriter.LineAppended += formTextWriter_LineAppended;
+
+            _timer.Tick -= timer_Tick;
+            _timer.Tick += timer_Tick;
+            _timer.Start();
+        }
+
+        private void timer_Tick(object sender, EventArgs e)
+        {
+            //Console.WriteLine($"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee {DateTime.Now}");
+
+            this.TryInvoke(() =>
+            {
+                UpdateStatusBar();
+            });
         }
 
         private void CheckTopoState()
@@ -2312,6 +2139,7 @@ namespace Essentium3D.AgitoHMI
                     Logger.WriteLine("Error Reading Topo State.");
             }
         }
+
         private void Pause()
         {
             _product.IsPrintPaused = true;
@@ -2374,6 +2202,7 @@ namespace Essentium3D.AgitoHMI
             _product.ToolHeads[0].Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[0]);
             _product.ToolHeads[1].Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[1]);
         }
+
         private void InitializeScreen()
         {
             // reference 
@@ -2441,41 +2270,221 @@ namespace Essentium3D.AgitoHMI
             EnabelGrinderCntrls(true);
         }
 
+        private string GetVersionLabel()
+        {
+            if (System.Deployment.Application.ApplicationDeployment.IsNetworkDeployed)
+            {
+                Version ver = System.Deployment.Application.ApplicationDeployment.CurrentDeployment.CurrentVersion;
+                return string.Format("{4}, Version: {0}.{1}.{2}.{3}", ver.Major, ver.Minor, ver.Build, ver.Revision, Assembly.GetEntryAssembly().GetName().Name);
+            }
+            else
+            {
+                //Based on https://stackoverflow.com/questions/48421697/get-name-of-branch-into-code
+                try
+                {
+                    ProcessStartInfo startInfo = new ProcessStartInfo("git.exe");
+
+                    startInfo.UseShellExecute = false;
+                    startInfo.WorkingDirectory = ".\\";
+                    startInfo.RedirectStandardInput = true;
+                    startInfo.RedirectStandardOutput = true;
+                    startInfo.Arguments = "rev-parse --abbrev-ref HEAD";
+
+                    Process process = new Process();
+                    process.StartInfo = startInfo;
+                    process.Start();
+
+                    string branchname = process.StandardOutput.ReadLine();
+
+                    startInfo.Arguments = "rev-parse --short HEAD";
+                    process.StartInfo = startInfo;
+                    process.Start();
+
+                    string commit = process.StandardOutput.ReadLine();
+
+                    startInfo.Arguments = $"show -s --format=%ci {commit}";
+                    process.StartInfo = startInfo;
+                    process.Start();
+
+                    string date = process.StandardOutput.ReadLine();
+
+                    return string.Format("{3}, Branch: {0}, Commit: {1}, Date: {2}", branchname, commit, date, Assembly.GetEntryAssembly().GetName().Name);
+
+                }
+                catch (Exception)
+                {
+                    return $"{Assembly.GetEntryAssembly().GetName().Name}, Version: 0.0.0.0";
+                }
+            }
+        }
+
+        private void UpdateStatusBar()
+        {
+            if (!(_product?.ToolHeads?.Count >= 2 && _product.IsConnected))
+            {
+                return;
+            }
+            try
+            {
+                var statusT0 = _product.ToolHeadStatusList[0] as IHSEToolStatus;
+                var statusT1 = _product.ToolHeadStatusList[1] as IHSEToolStatus;
+                var statusCNC = _product.CNCStatus;
+                var alarmsT0 = _product.ToolHeadAlarmsList[0] as IHSEToolAlarms;
+                var alarmsT1 = _product.ToolHeadAlarmsList[1] as IHSEToolAlarms;
+                var alarmsController101 = _product.ControllerAlarmList[0];
+
+                X1Val.Text = $@"{statusT1.PositionX.Value}";
+                Y1Val.Text = $@"{statusT1.PositionY.Value}";
+                Z1Val.Text = $@"{statusT1.PositionZ.Value}";
+                E1Val.Text = $@"{statusT1.PositionE.Value:00.00}/{statusT1.ECurrent.Value:00.00}";
+                T1Val.Text = $@"{statusT1.HTemperature.Value}/{statusT1.HTargetTemperature.Value} {(statusT1.HEnable.Value)}";
+                lbX1Home.Text = $@"{statusT1.HomingStatX.Value}";
+                lbX1Home.Text = $@"{statusT1.HomingStatX.Value}";
+                lbY1Home.Text = $@"{statusT1.HomingStatY.Value}";
+                X0Val.Text = $@"{statusT0.PositionX.Value}";
+                Y0Val.Text = $@"{statusT0.PositionY.Value}";
+                Z0Val.Text = $@"{statusT0.PositionZ.Value}";
+                E0Val.Text = $@"{statusT0.PositionE.Value:00.00}/{statusT0.ECurrent.Value:00.00}";
+                T0Val.Text = $@"{statusT0.HTemperature.Value}/{statusT0.HTargetTemperature.Value} {(statusT0.HEnable.Value)}";
+                lbX0Home.Text = $@"{statusT0.HomingStatX.Value}";
+                lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
+                lbZ1Home.Text = $@"{statusT0.HomingStatZ.Value}";
+                lblBedTempVal.Text = GetTempText(_product.HaradwareDevices.Single<InnerBedHeater>());
+                lblBVH1Val.Text = GetTempText(_product.HaradwareDevices.Single<OuterBedHeater>());
+                lblBVH2Val.Text = GetTempText(_product.HaradwareDevices.Single<InfraredHeater1>());
+                lblBVH3Val.Text = GetTempText(_product.HaradwareDevices.Single<InfraredHeater2>());
+                btnReset.ForeColor = _product.IsAborted ? Color.Red : Color.Black;
+                lbFeedrateOverride.Text = $@"{statusCNC.FeedRateOverride.Value}";
+                lbRelay.Text = $@"{(_product.ToolHeadAlarmsList[_product.ActiveToolHeadId] as IHSEToolAlarms).HozzleSafety.Value}";
+                Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
+                Touch1Val.Text = $"{statusT1.TouchSensor.Value}";
+                lbCalVal.Text = $@"{_product.CalibrationSensorStatus.Value}";
+
+                if (statusCNC.IsPrinting.Value)
+                {
+                    var condition = statusCNC.FIFOInvolvedAxes.Value == (int)CNCMemberAxes.C;
+
+                    lbFeedrate.Text = condition ? "0" : $@"{statusCNC.FeedRate.Value}";
+                }
+                else
+                {
+                    lbFeedrate.Text = $@"{_product.ToolHeadStatusList[_product.ActiveToolHeadId].Speed.Value}";
+                }
+                if (statusCNC.IsPrinting.Value)
+                {
+                    if (_UibuttonsStatus)
+                    {
+                        EnableUIButtons(false);
+                    }
+                }
+                else
+                {
+                    if (!_UibuttonsStatus)
+                    {
+                        EnableUIButtons(true);
+                    }
+                }
+
+                _product.ControlHeatbreakFan(statusT0.HTemperature.Value, statusT1.HTemperature.Value);
+            }
+            catch (AgitoException ex)
+            {
+                Logger.WriteLine($"Caught AgitoException in Update Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+            }
+
+            string GetTempText(IHeater heater)
+            {
+                return $@"{heater.Temperature}/{heater.Setpoint} {(ON_OFF)heater.Enable.ToInt()}";
+            }
+        }
+
         #endregion Methods
 
         #region Nested
 
         public class FormTextWriter : TextWriter
         {
-            static StringBuilder sb;
+            #region Members
 
-            public FormTextWriter(StringBuilder s)
+            public event EventHandler<string> TextChanged;
+            public event EventHandler<string> LineAppended;
+
+            private readonly object _lock = new object();
+            private static StringBuilder _sb;
+            private string _lineBuffer;
+            private string _path;
+            private int _counter;
+
+            #endregion Members
+
+            #region Properties
+
+            public override Encoding Encoding => Encoding.ASCII;
+            public int MaxLength { get; }
+
+            #endregion Properties
+
+            #region Constructor
+
+            public FormTextWriter(string path, int maxLength = 150_000) : this()
             {
-                sb = s;
+                MaxLength = maxLength;
+
+                _path = path;
             }
+
+            public FormTextWriter()
+            {
+                _sb = new StringBuilder();
+            }
+
+            #endregion Constructor
+
+            #region Methods
 
             public override void Write(char value)
             {
-                Trace.Write(value);
-                lock (sb)
-                {
-                    sb.Append(value);
-                }
+                Write($"{value}");
             }
 
             public override void Write(string value)
             {
-                Trace.WriteLine(value);
-                lock (sb)
+                lock (_lock)
                 {
-                    sb.Append(value);
+                    _lineBuffer += value;
+
+                    if (_lineBuffer.EndsWith("\n") || _lineBuffer.EndsWith(Environment.NewLine))
+                    {
+                        if (_sb.Length > MaxLength)
+                        {
+                            var file = $@"{_path}-{_counter++}.log";
+                            var text = $"{_sb}{Environment.NewLine}";
+
+                            if (File.Exists(file))
+                            {
+                                File.AppendAllText(file, text);
+                            }
+                            else
+                            {
+                                File.WriteAllText(file, text);
+                            }
+
+                            _sb.Clear();
+                        }
+
+                        LineAppended?.Invoke(this, _lineBuffer);
+
+                        Trace.WriteLine(_lineBuffer);
+
+                        _sb.Append(_lineBuffer);
+                        _lineBuffer = null;
+                    }
                 }
+
+                TextChanged?.Invoke(this, value);
             }
 
-            public override Encoding Encoding
-            {
-                get { return Encoding.ASCII; }
-            }
+            #endregion Methods
         }
 
         public class TransparentPanel : Panel
@@ -2487,7 +2496,7 @@ namespace Essentium3D.AgitoHMI
                 get
                 {
                     var parameters = base.CreateParams;
-                    
+
                     parameters.ExStyle |= WS_EX_TRANSPARENT;
 
                     return parameters;
@@ -2593,6 +2602,27 @@ namespace Essentium3D.AgitoHMI
             }
 
             return list;
+        }
+
+        public static bool TryInvoke(this Control control, Action action)
+        {
+            try
+            {
+                if (control.InvokeRequired)
+                {
+                    control.Invoke(action);
+
+                    return true;
+                }
+
+                action();
+
+                return false;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
         }
     }
 }

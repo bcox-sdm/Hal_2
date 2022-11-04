@@ -987,7 +987,6 @@
             // 
             this.statusStripWorker.WorkerReportsProgress = true;
             this.statusStripWorker.DoWork += new System.ComponentModel.DoWorkEventHandler(this.MonProc);
-            this.statusStripWorker.ProgressChanged += new System.ComponentModel.ProgressChangedEventHandler(this.updateStatusBar);
             // 
             // cbAutoStartStop
             // 
