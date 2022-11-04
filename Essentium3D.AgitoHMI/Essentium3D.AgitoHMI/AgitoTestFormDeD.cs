@@ -324,7 +324,10 @@ namespace Essentium3D.AgitoHMI
 
                 _product.Laser.Disable();
                 cbEnableLaser.Checked = false;
-                
+                _product.Laser.GasValveOpen = false;
+                cbArgonValve.Checked = false;
+
+
                 lbLaserPower.Text = $"0";
             }
 
@@ -630,7 +633,7 @@ namespace Essentium3D.AgitoHMI
             btnSaveOffset.Enabled = true;
             btnStartGridProbe.Enabled = false;
             cbBVLights.Enabled = false;
-            cbVacuumBed.Enabled = false;
+            cbArgonValve.Enabled = true;
             btnCloseRelay.Enabled = false;
             btnStartDataLogging.Enabled = false;
             btnStopDataLogging.Enabled = false;
@@ -1141,10 +1144,21 @@ namespace Essentium3D.AgitoHMI
         }
 
 
-        private void cbVacuumBed_CheckedChanged(object sender, EventArgs e)
+        private void cbArgonValve_CheckedChange(object sender, EventArgs e)
         {
 
-            Logger.WriteLine("Vacuum Bed Not Available on 240");
+            try
+            {
+                if(_product.IsConnected)
+                {
+                    _product.Laser.GasValveOpen = cbArgonValve.Checked;
+                }
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
         }
 
         private void rbtnDisableTopo_CheckedChanged(object sender, EventArgs e)
