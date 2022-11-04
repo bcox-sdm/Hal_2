@@ -25,6 +25,13 @@ namespace Essentium3D.DeD.Models
             var zAxis = (Axis)toolHeads[0].Z;
             var isZadded = false;
 
+            //check if no motion, in case of commanded motion to current point
+            if(node.Length == 0 && node.E_delta ==0)
+            {
+                return result;
+            }
+            
+            
             // Get involved Tool Heads depending of Print Mode
             var involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, conversionState);
             var feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);
