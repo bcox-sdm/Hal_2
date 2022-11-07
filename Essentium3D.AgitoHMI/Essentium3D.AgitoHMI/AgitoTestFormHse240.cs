@@ -34,6 +34,8 @@ using Essentium3D.Support.Models;
 using Newtonsoft.Json.Linq;
 using Essentium3D.IOBoard.IOBoardLib.POCO;
 using Essentium3D.Hse240.Data;
+using Essentium3D.Support.Forms.Extensions;
+using Essentium3D.Support.Forms.Controls;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -56,6 +58,7 @@ namespace Essentium3D.AgitoHMI
         private string _filePath = string.Empty;
         private Hse240Product _product;
         private bool _UibuttonsStatus;
+        private bool _pauseConsole;
         private bool _connected;
         private bool _helpOpen;
 
@@ -605,12 +608,12 @@ namespace Essentium3D.AgitoHMI
         {
             Task.Run(() =>
             {
-                ToolheadDropdown.Invoke((MethodInvoker)delegate
+                ToolheadDropdown.TryInvoke(() =>
                 {
                     ToolheadDropdown.Enabled = false;
                 });
                 _product.BedHomeRoughTouch();
-                ToolheadDropdown.Invoke((MethodInvoker)delegate
+                ToolheadDropdown.TryInvoke(() =>
                 {
                     ToolheadDropdown.Enabled = true;
                 });
@@ -1905,7 +1908,7 @@ namespace Essentium3D.AgitoHMI
             var panel = FindCenterContainer(page);
             var button = sender as Button;
 
-            //if (!(panel is TransparentPanel))
+            if (!(panel is TransparentPanel))
             {
                 panel = TransparentPanel.FromPanel(panel);
             }
@@ -1941,28 +1944,39 @@ namespace Essentium3D.AgitoHMI
 
         private void formTextWriter_LineAppended(object sender, string e)
         {
+            var maxBufferCount = 10;
+            var maxConsoleLines = 300;
+
             _consoleLineBuffer.Add(e);
 
-            if (splitContainer1.Panel2Collapsed)
+            if (_consoleLineBuffer.Count > maxBufferCount)
+            {
+                var remove = _consoleLineBuffer.Count - maxBufferCount;
+
+                _consoleLineBuffer.RemoveRange(0, remove);
+            }
+            if (splitContainer1.Panel2Collapsed || _pauseConsole)
             {
                 return;
             }
-            if (_consoleLineBuffer.Count >= 10)
+            if (_consoleLineBuffer.Count >= maxBufferCount)
             {
-                if (DebugConsole.Lines.Count() >= 300)
+                if (DebugConsole.Lines.Count() >= maxConsoleLines)
                 {
                     DebugConsole.Clear();
                 }
 
-                foreach (var line in _consoleLineBuffer)
-                {
-                    DebugConsole.AppendText(line);
-                    DebugConsole.SelectionStart = DebugConsole.Text.Length;
-                    DebugConsole.ScrollToCaret();
-                }
+                DebugConsole.AppendText(string.Concat(_consoleLineBuffer));
+                DebugConsole.SelectionStart = DebugConsole.Text.Length;
+                DebugConsole.ScrollToCaret();
 
                 _consoleLineBuffer.Clear();
             }
+        }
+
+        private void richTextBoxConsole_MouseClick(object sender, MouseEventArgs e)
+        {
+            _pauseConsole ^= true;
         }
 
         #endregion Events
@@ -2077,11 +2091,6 @@ namespace Essentium3D.AgitoHMI
             var x = (int)((parent.Width - control.Width) / 2.0);
             var y = (int)((parent.Height - control.Height) / 2.0);
 
-            if (control is Panel)
-            {
-                (control as Panel).BorderStyle = BorderStyle.None;
-            }
-
             control.Location = new Point(x, y);
             control.BackColor = BackColor;
         }
@@ -2096,6 +2105,8 @@ namespace Essentium3D.AgitoHMI
             SizeChanged -= FormHse240_SizeChanged;
             SizeChanged += FormHse240_SizeChanged;
 
+            tabControl2.SizeChanged
+
             splitContainer1.SplitterMoved -= SplitContainer1_SplitterMoved;
             splitContainer1.SplitterMoved += SplitContainer1_SplitterMoved;
 
@@ -2109,7 +2120,7 @@ namespace Essentium3D.AgitoHMI
 
         private void timer_Tick(object sender, EventArgs e)
         {
-            //Console.WriteLine($"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee {DateTime.Now}");
+            Console.WriteLine($"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee {DateTime.Now}");
 
             this.TryInvoke(() =>
             {
@@ -2487,56 +2498,6 @@ namespace Essentium3D.AgitoHMI
             #endregion Methods
         }
 
-        public class TransparentPanel : Panel
-        {
-            private static readonly int WS_EX_TRANSPARENT = 0x00000020;
-
-            protected override CreateParams CreateParams
-            {
-                get
-                {
-                    var parameters = base.CreateParams;
-
-                    parameters.ExStyle |= WS_EX_TRANSPARENT;
-
-                    return parameters;
-                }
-            }
-
-            protected override void OnPaintBackground(PaintEventArgs e)
-            {
-                // base.OnPaintBackground(e);
-            }
-
-            public static TransparentPanel FromPanel(Control control)
-            {
-                var parent = control.Parent;
-                var panel = new TransparentPanel()
-                {
-                    Location = control.Location,
-                    Size = control.Size,
-                    Tag = control.Tag,
-                };
-
-                foreach (var c in control.Controls.ToList(false))
-                {
-                    if (c == control)
-                    {
-                        continue;
-                    }
-
-                    c.Parent = panel;
-
-                    panel.Controls.Add(c);
-                }
-
-                parent.Controls.Remove(control);
-                parent.Controls.Add(panel);
-
-                return panel;
-            }
-        }
-
         public class UserConfig
         {
             public GainConfig gain;
@@ -2578,52 +2539,6 @@ namespace Essentium3D.AgitoHMI
         }
 
         #endregion Nested
-    }
-
-    public static class ControlExtensions
-    {
-        /// <summary>
-        /// Returns a list of all controls
-        /// </summary>
-        public static List<Control> ToList(this Control.ControlCollection collection, bool deep)
-        {
-            var list = new List<Control>() { collection.Owner };
-
-            foreach (var control in collection.Cast<Control>())
-            {
-                if (deep)
-                {
-                    list.AddRange(control.Controls.ToList(deep));
-
-                    continue;
-                }
-
-                list.Add(control);
-            }
-
-            return list;
-        }
-
-        public static bool TryInvoke(this Control control, Action action)
-        {
-            try
-            {
-                if (control.InvokeRequired)
-                {
-                    control.Invoke(action);
-
-                    return true;
-                }
-
-                action();
-
-                return false;
-            }
-            catch (Exception ex)
-            {
-                return false;
-            }
-        }
     }
 }
 
