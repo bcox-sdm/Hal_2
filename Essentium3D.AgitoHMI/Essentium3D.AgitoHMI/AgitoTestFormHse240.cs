@@ -90,7 +90,7 @@ namespace Essentium3D.AgitoHMI
                 _product = new Hse240Product();
                 _product.CriticalEvent += HAL_EventHandler_CriticalEvent;
                 _product.NonCriticalEvent += HAL_EventHandler_NonCriticalEvent;
-                _timer.Interval = 10;
+                _timer.Interval = 500;
 
                 var materials1 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
                 var materials2 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
@@ -1960,14 +1960,17 @@ namespace Essentium3D.AgitoHMI
             }
             if (_consoleLineBuffer.Count >= maxBufferCount)
             {
-                if (DebugConsole.Lines.Count() >= maxConsoleLines)
+                DebugConsole.TryInvoke(() =>
                 {
-                    DebugConsole.Clear();
-                }
+                    if (DebugConsole.Lines.Count() >= maxConsoleLines)
+                    {
+                        DebugConsole.Clear();
+                    }
 
-                DebugConsole.AppendText(string.Concat(_consoleLineBuffer));
-                DebugConsole.SelectionStart = DebugConsole.Text.Length;
-                DebugConsole.ScrollToCaret();
+                    DebugConsole.AppendText(string.Concat(_consoleLineBuffer));
+                    DebugConsole.SelectionStart = DebugConsole.Text.Length;
+                    DebugConsole.ScrollToCaret();
+                });
 
                 _consoleLineBuffer.Clear();
             }
@@ -2096,7 +2099,7 @@ namespace Essentium3D.AgitoHMI
 
         private Control FindCenterContainer(TabPage page)
         {
-            return page.Controls.ToList(false).Single(c => $"{ c.Tag}" == "center");
+            return page.Controls.ToList(false).Single(c => $"{c.Tag}" == "center");
         }
 
         private void Subscribe()
