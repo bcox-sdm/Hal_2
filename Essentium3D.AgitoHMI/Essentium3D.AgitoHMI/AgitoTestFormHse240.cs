@@ -1881,7 +1881,6 @@ namespace Essentium3D.AgitoHMI
 
         private void FormHse240_SizeChanged(object sender, EventArgs e)
         {
-            CenterControl(FindCenterContainer(tabControl2.SelectedTab));
         }
 
         private void SplitContainer1_SplitterMoved(object sender, SplitterEventArgs e)
@@ -2104,24 +2103,24 @@ namespace Essentium3D.AgitoHMI
         {
             SizeChanged -= FormHse240_SizeChanged;
             SizeChanged += FormHse240_SizeChanged;
-
-            tabControl2.SizeChanged
-
+            tabControl2.SizeChanged -= TabControl2_SizeChanged;
+            tabControl2.SizeChanged += TabControl2_SizeChanged;
             splitContainer1.SplitterMoved -= SplitContainer1_SplitterMoved;
             splitContainer1.SplitterMoved += SplitContainer1_SplitterMoved;
-
             _formTextWriter.LineAppended -= formTextWriter_LineAppended;
             _formTextWriter.LineAppended += formTextWriter_LineAppended;
-
             _timer.Tick -= timer_Tick;
             _timer.Tick += timer_Tick;
             _timer.Start();
         }
 
+        private void TabControl2_SizeChanged(object sender, EventArgs e)
+        {
+            CenterControl(FindCenterContainer(tabControl2.SelectedTab));
+        }
+
         private void timer_Tick(object sender, EventArgs e)
         {
-            Console.WriteLine($"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee {DateTime.Now}");
-
             this.TryInvoke(() =>
             {
                 UpdateStatusBar();
