@@ -2003,9 +2003,9 @@ namespace Essentium3D.AgitoHMI
             var buttonColor = Color.LightGray;
             var splitterColor = Color.Black;
 
+            Text = $"{VersionLabel}, Session ID: {_formTextWriter.SessionID}";
             BackColor = Color.White;
             Size = MinimumSize;
-            Text = VersionLabel;
 
             foreach (var tab in tabControl2.TabPages.Cast<TabPage>())
             {
@@ -2433,10 +2433,15 @@ namespace Essentium3D.AgitoHMI
             public event EventHandler<string> TextChanged;
             public event EventHandler<string> LineAppended;
 
+            /// <summary>
+            /// There are approximately 150k characters in a file with 1k lines during a print. 
+            /// To avoid creating files that are too large or with too many lines we can limit
+            /// the overall character count using this constant. It affects memory allocation. 
+            /// </summary>
+            private const int _defaultMaxLength = 5 * 150_000;
             private readonly object _lock = new object();
             private static StringBuilder _sb;
             private string _lineBuffer;
-            private string _path;
             private int _counter;
 
             #endregion Members
@@ -2452,13 +2457,11 @@ namespace Essentium3D.AgitoHMI
 
             #region Constructor
 
-            public FormTextWriter(string path, int maxLength = 150_000) : this()
+            public FormTextWriter(string path, int maxLength = _defaultMaxLength) : this()
             {
                 LogDirectory = $@"{path}\{SessionID}\";
                 SessionID = DateTime.Now.Ticks;
                 MaxLength = maxLength;
-
-                _path = path;
 
                 if (!Directory.Exists(LogDirectory))
                 {
