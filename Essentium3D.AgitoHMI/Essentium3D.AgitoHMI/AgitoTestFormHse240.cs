@@ -53,7 +53,6 @@ namespace Essentium3D.AgitoHMI
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
         private static string _supportedFilesFilter = "JSON Files|*.json";
         private List<string> _consoleLineBuffer = new List<string>();
-        private static readonly long _sessionID = DateTime.Now.Ticks;
         private readonly bool[] _heaterEnabled = { false, false };
         private readonly int[] _heaterTemps = { 220, 220 };
         private string _filePath = string.Empty;
@@ -1984,7 +1983,7 @@ namespace Essentium3D.AgitoHMI
             _pauseConsole ^= true;
 
             var color = _pauseConsole ? btnAbort.BackColor : Color.Black;
-            
+
             splitContainer1.Format(4, color);
 
             Refresh();
@@ -2070,6 +2069,7 @@ namespace Essentium3D.AgitoHMI
             panelTabControlRight.BackColor = BackColor;
             panelTabControlBottom.BackColor = BackColor;
             DebugConsole.Text += $"Startup time stamp: {DateTime.Now}{Environment.NewLine}";
+            DebugConsole.Text += $"Session ID: {_formTextWriter.SessionID}{Environment.NewLine}";
             DebugConsole.Text += $"{new string('-', 75)}{Environment.NewLine}";
             splitContainer1.Format(4, splitterColor);
             splitContainer1.SplitterDistance = 1000;
@@ -2436,7 +2436,6 @@ namespace Essentium3D.AgitoHMI
             private readonly object _lock = new object();
             private static StringBuilder _sb;
             private string _lineBuffer;
-            private long _sessionId;
             private string _path;
             private int _counter;
 
@@ -2445,7 +2444,9 @@ namespace Essentium3D.AgitoHMI
             #region Properties
 
             public override Encoding Encoding => Encoding.ASCII;
+            public long SessionID { get; }
             public int MaxLength { get; }
+            public string LogDirectory { get; }
 
             #endregion Properties
 
@@ -2453,10 +2454,16 @@ namespace Essentium3D.AgitoHMI
 
             public FormTextWriter(string path, int maxLength = 150_000) : this()
             {
+                LogDirectory = $@"{path}\{SessionID}\";
+                SessionID = DateTime.Now.Ticks;
                 MaxLength = maxLength;
 
-                _sessionId = DateTime.Now.Ticks;
                 _path = path;
+
+                if (!Directory.Exists(LogDirectory))
+                {
+                    Directory.CreateDirectory(LogDirectory);
+                }
             }
 
             public FormTextWriter()
@@ -2500,8 +2507,7 @@ namespace Essentium3D.AgitoHMI
 
             private void LogToFile()
             {
-                var directory = $@"{_path}\{_sessionId}\";
-                var file = $@"{directory}\{_sessionId}-{_counter++}.log";
+                var file = $@"{LogDirectory}\{SessionID}-{_counter++}.log";
                 var text = $"{_sb}{Environment.NewLine}";
 
                 if (File.Exists(file))
@@ -2510,11 +2516,6 @@ namespace Essentium3D.AgitoHMI
                 }
                 else
                 {
-                    if (!Directory.Exists(directory))
-                    {
-                        Directory.CreateDirectory(directory);
-                    }
-
                     File.WriteAllText(file, text);
                 }
 
