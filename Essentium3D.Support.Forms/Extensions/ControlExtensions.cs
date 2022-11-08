@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -7,6 +8,24 @@ namespace Essentium3D.Support.Forms.Extensions
 {
     public static class ControlExtensions
     {
+
+        public static SplitContainer Format(this SplitContainer container, int width, Color color)
+        {
+            // Work around for poor split container support in winforms. 
+
+            var originalColor = container.Panel1.BackColor;
+            var dummyColor = Color.Yellow;
+
+            container.Panel1.BackColor = dummyColor;
+            container.Panel2.BackColor = dummyColor;
+            container.BackColor = color;
+            container.SplitterWidth = width;
+            container.Panel1.BackColor = originalColor;
+            container.Panel2.BackColor = originalColor;
+
+            return container;
+        }
+
         /// <summary>
         /// Returns a list of all controls
         /// </summary>

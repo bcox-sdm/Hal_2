@@ -44,11 +44,12 @@ namespace Essentium3D.AgitoHMI
         #region Members
 
         private readonly CalibrationType[] _calTypesEnum = { CalibrationType.SmallToolhead, CalibrationType.LargeToolhead, CalibrationType.FlatSensor, CalibrationType.FlatSensorCalcY };
-        private FormTextWriter _formTextWriter = new FormTextWriter($"{FilePaths.ESSENTIUM_FOLDER}{FilePaths.LOG_DATA_FOLDER}{nameof(AgitoTestFormHse240)}-{_sessionID}");
+        private FormTextWriter _formTextWriter = new FormTextWriter($"{FilePaths.ESSENTIUM_FOLDER}{FilePaths.LOG_DATA_FOLDER}");
         private Bitmap _image = new Bitmap(Properties.Resources.zoom_bg_essentium_white_no_logo);
+        private System.Windows.Forms.Timer _statusBarTimer = new System.Windows.Forms.Timer();
+        private System.Windows.Forms.Timer _generalTimer = new System.Windows.Forms.Timer();
         private readonly string[] _toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
         private readonly string[] _calTypes = { "Small", "Large", "Flat", "FlatCalcY" };
-        private System.Windows.Forms.Timer _timer = new System.Windows.Forms.Timer();
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
         private static string _supportedFilesFilter = "JSON Files|*.json";
         private List<string> _consoleLineBuffer = new List<string>();
@@ -90,7 +91,8 @@ namespace Essentium3D.AgitoHMI
                 _product = new Hse240Product();
                 _product.CriticalEvent += HAL_EventHandler_CriticalEvent;
                 _product.NonCriticalEvent += HAL_EventHandler_NonCriticalEvent;
-                _timer.Interval = 500;
+                _statusBarTimer.Interval = 300;
+                _generalTimer.Interval = 500;
 
                 var materials1 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
                 var materials2 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
@@ -776,6 +778,11 @@ namespace Essentium3D.AgitoHMI
 
         private void btnOpenLatestDataLog_Click(object sender, EventArgs e)
         {
+            if (IsDesktopMode)
+            {
+                return;
+            }
+
             try
             {
                 _product.OpenLatestDataLog();
@@ -1879,10 +1886,6 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void FormHse240_SizeChanged(object sender, EventArgs e)
-        {
-        }
-
         private void SplitContainer1_SplitterMoved(object sender, SplitterEventArgs e)
         {
             CenterControl(FindCenterContainer(tabControl2.SelectedTab));
@@ -1979,6 +1982,12 @@ namespace Essentium3D.AgitoHMI
         private void richTextBoxConsole_MouseClick(object sender, MouseEventArgs e)
         {
             _pauseConsole ^= true;
+
+            var color = _pauseConsole ? btnAbort.BackColor : Color.Black;
+            
+            splitContainer1.Format(4, color);
+
+            Refresh();
         }
 
         #endregion Events
@@ -2062,12 +2071,7 @@ namespace Essentium3D.AgitoHMI
             panelTabControlBottom.BackColor = BackColor;
             DebugConsole.Text += $"Startup time stamp: {DateTime.Now}{Environment.NewLine}";
             DebugConsole.Text += $"{new string('-', 75)}{Environment.NewLine}";
-            splitContainer1.Panel1.BackColor = Color.Yellow;
-            splitContainer1.Panel2.BackColor = Color.Yellow;
-            splitContainer1.BackColor = splitterColor;
-            splitContainer1.SplitterWidth = 4;
-            splitContainer1.Panel1.BackColor = BackColor;
-            splitContainer1.Panel2.BackColor = BackColor;
+            splitContainer1.Format(4, splitterColor);
             splitContainer1.SplitterDistance = 1000;
             richTextBoxConsole.BorderStyle = BorderStyle.None;
             richTextBoxConsole.BackColor = BackColor;
@@ -2104,30 +2108,37 @@ namespace Essentium3D.AgitoHMI
 
         private void Subscribe()
         {
-            SizeChanged -= FormHse240_SizeChanged;
-            SizeChanged += FormHse240_SizeChanged;
             tabControl2.SizeChanged -= TabControl2_SizeChanged;
             tabControl2.SizeChanged += TabControl2_SizeChanged;
             splitContainer1.SplitterMoved -= SplitContainer1_SplitterMoved;
             splitContainer1.SplitterMoved += SplitContainer1_SplitterMoved;
             _formTextWriter.LineAppended -= formTextWriter_LineAppended;
             _formTextWriter.LineAppended += formTextWriter_LineAppended;
-            _timer.Tick -= timer_Tick;
-            _timer.Tick += timer_Tick;
-            _timer.Start();
+            _generalTimer.Tick -= generalTimer_Tick;
+            _generalTimer.Tick += generalTimer_Tick;
+            _statusBarTimer.Tick -= statusBarTimer_Tick;
+            _statusBarTimer.Tick += statusBarTimer_Tick;
+            _generalTimer.Start();
+            _statusBarTimer.Start();
         }
 
-        private void TabControl2_SizeChanged(object sender, EventArgs e)
-        {
-            CenterControl(FindCenterContainer(tabControl2.SelectedTab));
-        }
-
-        private void timer_Tick(object sender, EventArgs e)
+        private void statusBarTimer_Tick(object sender, EventArgs e)
         {
             this.TryInvoke(() =>
             {
                 UpdateStatusBar();
             });
+        }
+
+        private void generalTimer_Tick(object sender, EventArgs e)
+        {
+            // Test writing to console
+            // Console.WriteLine(new string('~', 1000));
+        }
+
+        private void TabControl2_SizeChanged(object sender, EventArgs e)
+        {
+            CenterControl(FindCenterContainer(tabControl2.SelectedTab));
         }
 
         private void CheckTopoState()
@@ -2425,6 +2436,7 @@ namespace Essentium3D.AgitoHMI
             private readonly object _lock = new object();
             private static StringBuilder _sb;
             private string _lineBuffer;
+            private long _sessionId;
             private string _path;
             private int _counter;
 
@@ -2443,6 +2455,7 @@ namespace Essentium3D.AgitoHMI
             {
                 MaxLength = maxLength;
 
+                _sessionId = DateTime.Now.Ticks;
                 _path = path;
             }
 
@@ -2470,19 +2483,7 @@ namespace Essentium3D.AgitoHMI
                     {
                         if (_sb.Length > MaxLength)
                         {
-                            var file = $@"{_path}-{_counter++}.log";
-                            var text = $"{_sb}{Environment.NewLine}";
-
-                            if (File.Exists(file))
-                            {
-                                File.AppendAllText(file, text);
-                            }
-                            else
-                            {
-                                File.WriteAllText(file, text);
-                            }
-
-                            _sb.Clear();
+                            LogToFile();
                         }
 
                         LineAppended?.Invoke(this, _lineBuffer);
@@ -2495,6 +2496,29 @@ namespace Essentium3D.AgitoHMI
                 }
 
                 TextChanged?.Invoke(this, value);
+            }
+
+            private void LogToFile()
+            {
+                var directory = $@"{_path}\{_sessionId}\";
+                var file = $@"{directory}\{_sessionId}-{_counter++}.log";
+                var text = $"{_sb}{Environment.NewLine}";
+
+                if (File.Exists(file))
+                {
+                    File.AppendAllText(file, text);
+                }
+                else
+                {
+                    if (!Directory.Exists(directory))
+                    {
+                        Directory.CreateDirectory(directory);
+                    }
+
+                    File.WriteAllText(file, text);
+                }
+
+                _sb.Clear();
             }
 
             #endregion Methods

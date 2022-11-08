@@ -129,7 +129,7 @@ namespace Essentium3D.Hse240.Models
         public override HardwareCollection HaradwareDevices { get; } = DataManager.Instance.Peripherals;
 
         public ToolDeflectionSettingsT0 ToolDeflectionSettingsT0 { get; private set; }
-        
+
         public ToolDeflectionSettingsT1 ToolDeflectionSettingsT1 { get; private set; }
 
         #endregion Properties
@@ -2413,7 +2413,7 @@ namespace Essentium3D.Hse240.Models
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
         }
-        
+
         protected override void CheckPeripheralMcodeStatus()
         {
             if (_statusMonitor != null)
@@ -2434,7 +2434,7 @@ namespace Essentium3D.Hse240.Models
                     buildVolumeFanStopwatch.Restart();
                 }
 
-                if(buildVolumeFanStopwatch.Elapsed.Minutes > belowTempTimeThreshold)
+                if (buildVolumeFanStopwatch.Elapsed.Minutes > belowTempTimeThreshold)
                 {
                     // If it has been less than the belowTempTimeThreshold, turn off the fans. 
                     SetBuildVolumeBlowerFans(0);
@@ -2509,14 +2509,14 @@ namespace Essentium3D.Hse240.Models
                                 var maxHeaterTemp = 200;
 
                                 mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
-                                
+
                                 if (mCode.Key == 190)
                                 {
                                     var bedHeater = HaradwareDevices.Single<InnerBedHeater>();
 
                                     bedHeater.Setpoint = mcodeSetpoint;
                                     bedHeater.Enable = true;
-                                    
+
                                     // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
                                     if (Math.Abs(bedHeater.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
                                     {
@@ -2877,6 +2877,7 @@ namespace Essentium3D.Hse240.Models
 
         public void OpenLatestDataLog()
         {
+            // JJF -- The product object should not be responsible for OS operations like this one. 
             Process.Start(UserSettings.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
         }
 
@@ -3608,11 +3609,11 @@ namespace Essentium3D.Hse240.Models
             var fan2 = HaradwareDevices.Single<PwmFan2>();
             var fan4 = HaradwareDevices.Single<PwmFan4>();
 
-            fan2.Enable     = _toolHeads[0].PartFan.Enable;
-            fan2.DutyCycle  = _toolHeads[0].PartFan.DutyCycle;
+            fan2.Enable = _toolHeads[0].PartFan.Enable;
+            fan2.DutyCycle = _toolHeads[0].PartFan.DutyCycle;
 
-            fan4.Enable     = _toolHeads[1].PartFan.Enable;
-            fan4.DutyCycle  = _toolHeads[1].PartFan.DutyCycle;
+            fan4.Enable = _toolHeads[1].PartFan.Enable;
+            fan4.DutyCycle = _toolHeads[1].PartFan.DutyCycle;
         }
 
         public void ShutOffPartBlowerFans()
