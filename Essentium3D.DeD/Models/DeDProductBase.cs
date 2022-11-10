@@ -93,6 +93,34 @@ namespace Essentium3D.DeD.Models
             Controller101.SetRegister(RegistersDeD.Controller101.START_TOUCH_ROUTINE_CAL, false);
 
         }
+
+        public override void SetZLimits(bool inPrint = false)
+        {
+            double zLimitOffset = 0;
+            double zBedMinPosition = 0;
+            List<double> thZOffsets = new List<double>();
+
+            // Get list of toolhead Z offsets. 
+            ToolHeads.ForEach(th => thZOffsets.Add(th.Offsets[2]));
+
+            if (inPrint)
+            {
+
+                zLimitOffset = thZOffsets.Min();
+                zBedMinPosition = BedSettings.MinPositionOnPrint;
+            }
+            else
+            {
+
+                zLimitOffset = thZOffsets.Max();
+                zBedMinPosition = BedSettings.MinPositionOnNonPrint;
+            }
+
+            //Z0.Disable();
+            Z0.SetPositionLimits(zBedMinPosition, ToolHeads[0].Z.HomePosition);
+            //Z0.Enable();
+        }
+
         public double GetCalibrationTouchSample()
         {
             return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.SAMPLE_CAL));
