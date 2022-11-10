@@ -2101,6 +2101,7 @@ namespace Essentium3D.AgitoHMI
             button7.BackColor = BackColor;
             button8.BackColor = BackColor;
             btnAbort.BackColor = Color.FromArgb(230, Color.IndianRed);
+            richTextBoxConsole.ReadOnly = true;
         }
 
         private void CenterControl(Control control)
@@ -2514,7 +2515,7 @@ namespace Essentium3D.AgitoHMI
 
                         var elapsed = DateTime.Now - _lastFileTime;
                         var maxTime = elapsed.TotalMinutes >= 3;
-                        var maxLines = _lineCounter++ >= 5000;
+                        var maxLines = _lineCounter++ >= 10000;
                         var maxSize = _sb.Length > MaxLength;
 
                         if (maxLines || maxSize || maxTime)
