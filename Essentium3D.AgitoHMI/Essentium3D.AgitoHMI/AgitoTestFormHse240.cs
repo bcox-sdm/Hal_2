@@ -2108,8 +2108,10 @@ namespace Essentium3D.AgitoHMI
 
         private void Subscribe()
         {
-            tabControl2.SizeChanged -= TabControl2_SizeChanged;
-            tabControl2.SizeChanged += TabControl2_SizeChanged;
+            ResizeEnd -= FormSizeChanged;
+            ResizeEnd += FormSizeChanged;
+            tabControl2.SizeChanged -= FormSizeChanged;
+            tabControl2.SizeChanged += FormSizeChanged;
             splitContainer1.SplitterMoved -= SplitContainer1_SplitterMoved;
             splitContainer1.SplitterMoved += SplitContainer1_SplitterMoved;
             _formTextWriter.LineAppended -= formTextWriter_LineAppended;
@@ -2132,13 +2134,13 @@ namespace Essentium3D.AgitoHMI
 
         private void generalTimer_Tick(object sender, EventArgs e)
         {
-            // Test writing to console
-            // Console.WriteLine(new string('~', 1000));
+            //Console.WriteLine(new string('~', 10));
         }
 
-        private void TabControl2_SizeChanged(object sender, EventArgs e)
+        private void FormSizeChanged(object sender, EventArgs e)
         {
             CenterControl(FindCenterContainer(tabControl2.SelectedTab));
+            Refresh();
         }
 
         private void CheckTopoState()
@@ -2442,16 +2444,18 @@ namespace Essentium3D.AgitoHMI
             private readonly object _lock = new object();
             private static StringBuilder _sb;
             private string _lineBuffer;
-            private int _counter;
+            private int _fileCounter;
+            private int _lineCounter;
 
             #endregion Members
 
             #region Properties
 
             public override Encoding Encoding => Encoding.ASCII;
+            public DateTime _lastFileTime { get; private set; }
+            public string LogDirectory { get; }
             public long SessionID { get; }
             public int MaxLength { get; }
-            public string LogDirectory { get; }
 
             #endregion Properties
 
@@ -2459,8 +2463,11 @@ namespace Essentium3D.AgitoHMI
 
             public FormTextWriter(string path, int maxLength = _defaultMaxLength) : this()
             {
-                LogDirectory = $@"{path}\{SessionID}\";
-                SessionID = DateTime.Now.Ticks;
+                var timestamp = DateTime.Now;
+
+                LogDirectory = $@"{path}\{timestamp.Ticks}\";
+                SessionID = timestamp.Ticks;
+                _lastFileTime = timestamp;
                 MaxLength = maxLength;
 
                 if (!Directory.Exists(LogDirectory))
@@ -2491,7 +2498,14 @@ namespace Essentium3D.AgitoHMI
 
                     if (_lineBuffer.EndsWith("\n") || _lineBuffer.EndsWith(Environment.NewLine))
                     {
-                        if (_sb.Length > MaxLength)
+                        _sb.Append(_lineBuffer);
+
+                        var elapsed = DateTime.Now - _lastFileTime;
+                        var maxTime = elapsed.TotalMinutes >= 3;
+                        var maxLines = _lineCounter++ >= 5000;
+                        var maxSize = _sb.Length > MaxLength;
+
+                        if (maxLines || maxSize || maxTime)
                         {
                             LogToFile();
                         }
@@ -2500,7 +2514,6 @@ namespace Essentium3D.AgitoHMI
 
                         Trace.WriteLine(_lineBuffer);
 
-                        _sb.Append(_lineBuffer);
                         _lineBuffer = null;
                     }
                 }
@@ -2510,9 +2523,13 @@ namespace Essentium3D.AgitoHMI
 
             private void LogToFile()
             {
-                var file = $@"{LogDirectory}\{SessionID}-{_counter++}.log";
+                var file = $@"{LogDirectory}\{SessionID}-{_fileCounter++}.log";
                 var text = $"{_sb}{Environment.NewLine}";
 
+                if (_sb.Length <= 0)
+                {
+                    return;
+                }
                 if (File.Exists(file))
                 {
                     File.AppendAllText(file, text);
@@ -2522,6 +2539,13 @@ namespace Essentium3D.AgitoHMI
                     File.WriteAllText(file, text);
                 }
 
+                ResetLogTrackers();
+            }
+
+            private void ResetLogTrackers()
+            {
+                _lastFileTime = DateTime.Now;
+                _lineCounter = 0;
                 _sb.Clear();
             }
 
