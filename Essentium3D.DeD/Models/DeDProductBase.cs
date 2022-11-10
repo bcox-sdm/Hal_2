@@ -363,11 +363,6 @@ namespace Essentium3D.DeD.Models
             }
         }
 
-        public override void SetZLimits(bool inPrint = false)
-        {
-            base.SetZLimits(inPrint);
-        }
-
         public override string ToString()
         {
             return base.ToString();
