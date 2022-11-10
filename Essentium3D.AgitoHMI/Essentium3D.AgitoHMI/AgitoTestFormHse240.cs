@@ -2146,7 +2146,7 @@ namespace Essentium3D.AgitoHMI
 
         private void generalTimer_Tick(object sender, EventArgs e)
         {
-            Console.WriteLine(new string('~', 10));
+            //Console.WriteLine(new string('~', 10));
         }
 
         private void FormSizeChanged(object sender, EventArgs e)
