@@ -1969,9 +1969,10 @@ namespace Essentium3D.AgitoHMI
                         DebugConsole.Clear();
                     }
 
-                    DebugConsole.AppendText(string.Concat(_consoleLineBuffer));
-                    DebugConsole.SelectionStart = DebugConsole.Text.Length;
-                    DebugConsole.ScrollToCaret();
+                    DebugConsole.Append(string.Concat(_consoleLineBuffer));
+                    //DebugConsole.AppendText(string.Concat(_consoleLineBuffer));
+                    //DebugConsole.SelectionStart = DebugConsole.Text.Length;
+                    //DebugConsole.ScrollToCaret();
                 });
 
                 _consoleLineBuffer.Clear();
@@ -1983,6 +1984,17 @@ namespace Essentium3D.AgitoHMI
             _pauseConsole ^= true;
 
             var color = _pauseConsole ? btnAbort.BackColor : Color.Black;
+            var formatting = new string('#', 50);
+
+            if (_pauseConsole)
+            {
+                DebugConsole.Text += $"{Environment.NewLine}";
+                DebugConsole.Text += $"{formatting}{Environment.NewLine}";
+                DebugConsole.Text += $"CONSOLE PAUSED AT {DateTime.Now}";
+                DebugConsole.Text += $"{Environment.NewLine}";
+                DebugConsole.Text += $"{formatting}{Environment.NewLine}";
+                DebugConsole.ScrollToEnd();
+            }
 
             splitContainer1.Format(4, color);
 
@@ -2134,7 +2146,7 @@ namespace Essentium3D.AgitoHMI
 
         private void generalTimer_Tick(object sender, EventArgs e)
         {
-            //Console.WriteLine(new string('~', 10));
+            Console.WriteLine(new string('~', 10));
         }
 
         private void FormSizeChanged(object sender, EventArgs e)

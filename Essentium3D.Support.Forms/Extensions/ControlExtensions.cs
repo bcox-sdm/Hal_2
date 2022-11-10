@@ -48,6 +48,50 @@ namespace Essentium3D.Support.Forms.Extensions
             return list;
         }
 
+        public static RichTextBox Append(this RichTextBox richTextBox, string text)
+        {
+            richTextBox.TryInvoke(() =>
+            {
+                richTextBox.AppendText(text);
+                richTextBox.ScrollToEnd();
+            });
+
+            return richTextBox;
+        }
+
+        public static TextBox Append(this TextBox textBox, string text)
+        {
+            textBox.TryInvoke(() =>
+            {
+                textBox.AppendText(text);
+                textBox.ScrollToEnd();
+            });
+
+            return textBox;
+        }
+
+        public static RichTextBox ScrollToEnd(this RichTextBox richTextBox)
+        {
+            richTextBox.TryInvoke(() =>
+            {
+                richTextBox.SelectionStart = richTextBox.Text.Length;
+                richTextBox.ScrollToCaret();
+            });
+
+            return richTextBox;
+        }
+
+        public static TextBox ScrollToEnd(this TextBox textBox)
+        {
+            textBox.TryInvoke(() =>
+            {
+                textBox.SelectionStart = textBox.Text.Length;
+                textBox.ScrollToCaret();
+            });
+
+            return textBox;
+        }
+
         public static bool TryInvoke(this Control control, Action action)
         {
             try
