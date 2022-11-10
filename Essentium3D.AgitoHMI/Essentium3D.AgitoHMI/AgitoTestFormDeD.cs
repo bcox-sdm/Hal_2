@@ -1508,5 +1508,21 @@ namespace Essentium3D.AgitoHMI
         {
             _wireCounter = 0;
         }
+
+        private void btnDisable_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (_product.IsConnected)
+                {
+                    _product.CurrentToolHead.Extruder.Disable();
+                }
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+        }
     }
 }
