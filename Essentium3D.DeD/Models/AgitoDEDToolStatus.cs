@@ -15,6 +15,7 @@ namespace Essentium3D.DeD.Models
         public IStatusItem<double> PositionZ { get; private set; }
 
         public IStatusItem<double> PositionE { get; private set; }
+        public IStatusItem<ON_OFF> MotorOnE { get; private set; }
 
         public IStatusItem<double> VelX { get; private set; }
 
@@ -62,6 +63,7 @@ namespace Essentium3D.DeD.Models
             HomingStatX = new AgitoStatusItem<HomingStatType>(_toolHead.X as AgitoMainAxis, "HomingStat", x => (HomingStatType)x);
             HomingStatY = new AgitoStatusItem<HomingStatType>(_toolHead.Y as AgitoMainAxis, "HomingStat", x => (HomingStatType)x);
             HomingStatZ = new AgitoStatusItem<HomingStatType>(_toolHead.Z as AgitoMainAxis, "HomingStat", x => (HomingStatType)x);
+            MotorOnE = new AgitoStatusItem<ON_OFF>(_toolHead.Extruder as AgitoExtruder, "MotorOn", x => (ON_OFF)x);
             List<IStatusItem> statusItems = new List<IStatusItem>
             {
                 PositionX,
@@ -77,6 +79,7 @@ namespace Essentium3D.DeD.Models
                 HomingStatX,
                 HomingStatY,
                 HomingStatZ,
+                MotorOnE
             };
             return statusItems;
         }

@@ -866,7 +866,7 @@ namespace Essentium3D.AgitoHMI
 
                 //Alarms
                 //ISyncAxesAlarms alarmsSyncAxes = _product.SyncAxesAlarms; // no syncronized bed on 240 may have to change hmi here AlexiE
-                IToolAlarm alarmsT0 = _product.ToolHeadAlarmsList[0];
+                AgitoDEDToolAlarms alarmsT0 = _product.ToolHeadAlarmsList[0] as AgitoDEDToolAlarms;
                 IControllerAlarm alarmsController101 = _product.ControllerAlarmList[0];
 
                 string sbText = stringBuilder.ToString();
@@ -886,7 +886,7 @@ namespace Essentium3D.AgitoHMI
                     X0Val.Text = $@"{statusT0.PositionX.Value}";
                     Y0Val.Text = $@"{statusT0.PositionY.Value}";
                     Z0Val.Text = $@"{statusT0.PositionZ.Value}";
-                    E0Val.Text = $@"{statusT0.PositionE.Value:00.00}/{statusT0.ECurrent.Value:00.00}";
+                    E0Val.Text = $@"{statusT0.PositionE.Value:00.00}/{statusT0.ECurrent.Value:00.00} {statusT0.MotorOnE.Value}";
 
                     lbX0Home.Text = $@"{statusT0.HomingStatX.Value}";
                     lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
