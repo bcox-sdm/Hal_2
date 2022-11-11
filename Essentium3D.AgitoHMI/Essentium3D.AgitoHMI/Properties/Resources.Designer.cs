@@ -109,5 +109,15 @@ namespace Essentium3D.AgitoHMI.Properties {
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap zoom_bg_essentium_white_no_logo {
+            get {
+                object obj = ResourceManager.GetObject("zoom_bg_essentium_white_no_logo", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
     }
 }

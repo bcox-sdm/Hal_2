@@ -271,6 +271,10 @@
       <Project>{afff0046-1e05-4524-b8ce-febfdfcc1612}</Project>
       <Name>Essentium3D.Hse</Name>
     </ProjectReference>
+    <ProjectReference Include="..\..\Essentium3D.Support.Forms\Essentium3D.Support.Forms.csproj">
+      <Project>{278887ce-787e-4692-bad5-2a5e32b63d6a}</Project>
+      <Name>Essentium3D.Support.Forms</Name>
+    </ProjectReference>
     <ProjectReference Include="..\..\Essentium3D.Support\Essentium3D.Support.csproj">
       <Project>{3106d38b-384d-4506-94a5-c3c9940118b6}</Project>
       <Name>Essentium3D.Support</Name>
@@ -302,6 +306,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\zoom_bg_essentium.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\zoom_bg_essentium_white_no_logo.jpg" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
