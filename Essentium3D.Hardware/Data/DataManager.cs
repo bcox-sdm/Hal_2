@@ -85,12 +85,25 @@ namespace Essentium3D.Hardware.Data
                 }
             }
 
-            var devices = device.BoardDiscovery(2);
+            var maxTry = 0;
 
-            if (devices[0] != 1)
+            do
             {
-                throw new Exception($"Serial Device Not Found");
-            }
+                var devices = device.BoardDiscovery(2);
+
+                if (devices.Count > 0)
+                {
+                    if (devices[0] != 1)
+                    {
+                        throw new Exception($"Serial Device Not Found");
+                    }
+
+                    break;
+                }
+
+                System.Threading.Thread.Sleep(1000);
+
+            } while (maxTry++ < 5);
 
             return true;
         }
