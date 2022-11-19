@@ -115,7 +115,6 @@ namespace Essentium3D.AgitoHMI
 
                 ToolheadDropdown.DataSource = toolheads;
 
-                T0CalType.DataSource = calTypes.Clone();
 
                 this.Text = VersionLabel;
                 InitializeScreen();
@@ -188,12 +187,10 @@ namespace Essentium3D.AgitoHMI
             tbXYJogSpeed.Text = $"{_product.UserSettings.XYSpeed}";
             extruderUpDown.Value = (decimal)_product.UserSettings.ESpeed;
 
-            tbAutoT0X.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[0]:F2}";
-            tbAutoT0Y.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[1]:F2}";
-            tbAutoT0Z.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[2]:F2}";
-
-            tbAutoMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
-            tbCalMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
+            tbT0offsetX.Text = $"{_product.ToolHeads[0].Settings.Offsets[0]:F2}";
+            tbT0offsetY.Text = $"{_product.ToolHeads[0].Settings.Offsets[1]:F2}";
+            tbT0offsetZ.Text = $"{_product.ToolHeads[0].Settings.Offsets[2]:F2}";
+            
 
             double[] p00 = new double[] { double.Parse(tbP00x.Text), double.Parse(tbP00y.Text) };
             double[] p11 = new double[] { double.Parse(tbP11x.Text), double.Parse(tbP11y.Text) };
@@ -327,7 +324,10 @@ namespace Essentium3D.AgitoHMI
 
                 _product.Laser.Disable();
                 cbEnableLaser.Checked = false;
-                
+                _product.Laser.GasValveOpen = false;
+                cbArgonValve.Checked = false;
+
+
                 lbLaserPower.Text = $"0";
             }
 
@@ -488,6 +488,7 @@ namespace Essentium3D.AgitoHMI
                         }
                         bool segmentsRemain = true;
                         bool isprinting = _product.IsPrinting;
+                        int i = 0;
                         while (isprinting)
                         {
                             try
@@ -501,7 +502,11 @@ namespace Essentium3D.AgitoHMI
                                 {
                                     break;
                                 }
-                                Logger.WriteLine($"{_product.ReportPrintProgress()}");
+                                i = (i + 1) % 60; //Log every minute
+                                if (i == 0)
+                                {
+                                    Logger.WriteLine($"{_product.ReportPrintProgress()}");
+                                }
                                 isprinting = _product.IsPrinting;
 
 
@@ -515,6 +520,10 @@ namespace Essentium3D.AgitoHMI
                             }
                         }
 
+                        Logger.WriteLine($"Finished on:\n {_product.ReportPrintProgress()}");
+
+                        _wireCounter += _product.ToolHeads[0].Extruder.Position;
+
                         // Put things in here that need to happen on exiting a print.
                         if (cbAutoStartStop.Checked)
                             _product.StopDataLogging();
@@ -524,6 +533,7 @@ namespace Essentium3D.AgitoHMI
                 });
             }
         }
+
 
         private void Pause()
         {
@@ -620,10 +630,10 @@ namespace Essentium3D.AgitoHMI
             btnEnableHeater.Enabled = false;
             btnMapBedIteration.Enabled = false;
             btnBedLevel.Enabled = false;
-            btnAutoCal.Enabled = false;
+            btnSaveOffset.Enabled = true;
             btnStartGridProbe.Enabled = false;
             cbBVLights.Enabled = false;
-            cbVacuumBed.Enabled = false;
+            cbArgonValve.Enabled = true;
             btnCloseRelay.Enabled = false;
             btnStartDataLogging.Enabled = false;
             btnStopDataLogging.Enabled = false;
@@ -680,6 +690,7 @@ namespace Essentium3D.AgitoHMI
         private void btnRetract_MouseUp(object sender, MouseEventArgs e)
         {
             _product.CurrentToolHead.Extruder.Stop();
+            _wireCounter += _product.CurrentToolHead.Extruder.Position;
         }
 
         private void btnExtrude_MouseDown(object sender, MouseEventArgs e)
@@ -691,6 +702,7 @@ namespace Essentium3D.AgitoHMI
         private void btnExtrude_MouseUp(object sender, MouseEventArgs e)
         {
             _product.CurrentToolHead.Extruder.Stop();
+            _wireCounter += _product.CurrentToolHead.Extruder.Position;
         }
 
         private void Form1_MouseDoubleClick(object sender, MouseEventArgs e)
@@ -854,7 +866,7 @@ namespace Essentium3D.AgitoHMI
 
                 //Alarms
                 //ISyncAxesAlarms alarmsSyncAxes = _product.SyncAxesAlarms; // no syncronized bed on 240 may have to change hmi here AlexiE
-                IToolAlarm alarmsT0 = _product.ToolHeadAlarmsList[0];
+                AgitoDEDToolAlarms alarmsT0 = _product.ToolHeadAlarmsList[0] as AgitoDEDToolAlarms;
                 IControllerAlarm alarmsController101 = _product.ControllerAlarmList[0];
 
                 string sbText = stringBuilder.ToString();
@@ -874,7 +886,7 @@ namespace Essentium3D.AgitoHMI
                     X0Val.Text = $@"{statusT0.PositionX.Value}";
                     Y0Val.Text = $@"{statusT0.PositionY.Value}";
                     Z0Val.Text = $@"{statusT0.PositionZ.Value}";
-                    E0Val.Text = $@"{statusT0.PositionE.Value:00.00}/{statusT0.ECurrent.Value:00.00}";
+                    E0Val.Text = $@"{statusT0.PositionE.Value:00.00}/{statusT0.ECurrent.Value:00.00} {statusT0.MotorOnE.Value}";
 
                     lbX0Home.Text = $@"{statusT0.HomingStatX.Value}";
                     lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
@@ -893,6 +905,11 @@ namespace Essentium3D.AgitoHMI
                     lbLaserStatus.Invoke((MethodInvoker)delegate ()
                     {
                         lbLaserStatus.Text = $"{_product.LaserStatus.Value}";
+                    });
+
+                    lbWireCounter.Invoke((MethodInvoker)delegate ()
+                    {
+                        lbWireCounter.Text = $"{_wireCounter:F2}";
                     });
 
                     //lblBedTempVal.Text = $@"{_product.IoBoard.GetHeaterTemperature(HeaterChannel.InnerBed)}/{_product.IoBoard.GetHeaterSetpoint(HeaterChannel.InnerBed)} {(ON_OFF)Convert.ToInt32(_product.IoBoard.GetHeaterEnabled(HeaterChannel.InnerBed))}";
@@ -1098,9 +1115,22 @@ namespace Essentium3D.AgitoHMI
             });
         }
 
-        private void btnAutoCal_Click(object sender, EventArgs e)
+        private void btnSaveOffsets_Click(object sender, EventArgs e)
         {
-            Logger.WriteLine("No implementation for DeD.");
+            try
+            {
+                _product.ToolHeads[0].Settings.Offsets[0] = double.Parse(tbT0offsetX.Text);
+                _product.ToolHeads[0].Settings.Offsets[1] = double.Parse(tbT0offsetY.Text);
+                _product.ToolHeads[0].Settings.Offsets[2] = double.Parse(tbT0offsetZ.Text);
+                _product.ToolHeads[0].Offsets = _product.ToolHeads[0].Settings.Offsets;
+
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine($"{ex}");
+            }
+
+            (_product.ToolHeads[0].Settings as DeD.Settings.ToolheadT0Settings).Save();
         }
 
         private void btnSetPartFan_Click(object sender, EventArgs e)
@@ -1113,31 +1143,22 @@ namespace Essentium3D.AgitoHMI
             Logger.WriteLine("No implementation for DeD.");
         }
 
-        private void btnSaveCalConfig_Click(object sender, EventArgs e)
+
+        private void cbArgonValve_CheckedChange(object sender, EventArgs e)
         {
+
             try
             {
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
-
-                _product.CalibrationSettings.MinZ = double.Parse(tbAutoMinZ.Text);
+                if(_product.IsConnected)
+                {
+                    _product.Laser.GasValveOpen = cbArgonValve.Checked;
+                }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                Logger.WriteLine($"{ex}");
+
+                throw;
             }
-
-            (_product.ToolHeads[0].Settings as DeD.Settings.ToolheadT0Settings).Save();
-            (_product.UserSettings).Save();
-            (_product.CalibrationSettings).Save();
-
-        }
-
-        private void cbVacuumBed_CheckedChanged(object sender, EventArgs e)
-        {
-
-            Logger.WriteLine("Vacuum Bed Not Available on 240");
         }
 
         private void rbtnDisableTopo_CheckedChanged(object sender, EventArgs e)
@@ -1412,16 +1433,6 @@ namespace Essentium3D.AgitoHMI
            
         }
 
-        private void label15_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void label27_Click(object sender, EventArgs e)
-        {
-
-        }
-
         private void btnCreateABLPoints_Click(object sender, EventArgs e)
         {
             try
@@ -1488,6 +1499,29 @@ namespace Essentium3D.AgitoHMI
             if (_product.IsConnected)
             {
                 _product.BLTouch.StowPin();
+            }
+        }
+
+        double _wireCounter;
+
+        private void btnResetWire_Click(object sender, EventArgs e)
+        {
+            _wireCounter = 0;
+        }
+
+        private void btnDisable_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (_product.IsConnected)
+                {
+                    _product.CurrentToolHead.Extruder.Disable();
+                }
+            }
+            catch (Exception)
+            {
+
+                throw;
             }
         }
     }

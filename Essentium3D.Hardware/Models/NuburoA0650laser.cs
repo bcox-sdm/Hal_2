@@ -9,6 +9,7 @@ namespace Essentium3D.Hardware.Models
 {
     public abstract class NuburoA0650laser : ILaser
     {
+        public abstract bool GasValveOpen { get; set; }
         public abstract bool IsEnabled { get; }
         /// <summary>
         /// Min Laser Power in Volts

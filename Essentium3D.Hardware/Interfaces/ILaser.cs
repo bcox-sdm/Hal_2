@@ -8,6 +8,7 @@ namespace Essentium3D.Hardware.Interfaces
 {
     public interface ILaser
     {
+        bool GasValveOpen { get; set; }
         bool IsEnabled { get; }
         /// <summary>
         /// Enable Unit

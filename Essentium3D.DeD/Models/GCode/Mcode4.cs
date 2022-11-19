@@ -43,6 +43,8 @@ namespace Essentium3D.DeD.Models
 
                 CNCSegment lmSegment = CNCSegmentTypes.Get_T9_WriteToUserArray(lmReg.ArrayType, lmReg.Index, (int)laserMode, lmReg.PortId);
                 result.Add(lmSegment);
+                var delay = CNCSegmentTypes.Get_T4_DelaySegment(1);
+                result.Add(delay);
             }
 
 

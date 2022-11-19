@@ -5,6 +5,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Models;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Essentium3D.DeD.Models
 {
@@ -24,9 +25,47 @@ namespace Essentium3D.DeD.Models
             var zAxis = (Axis)toolHeads[0].Z;
             var isZadded = false;
 
+            //check if no motion, in case of commanded motion to current point
+            if(node.Length == 0 && node.E_delta ==0)
+            {
+                return result;
+            }
+            
+            
             // Get involved Tool Heads depending of Print Mode
             var involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, conversionState);
             var feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);
+
+            // Precalculate feedrate
+            int XYVectorUnitsToCounts(double x) => toolHeads[0].X.ConvertToCounts(x);
+            int ZVectorUnitsToCounts(double x) => toolHeads[0].Z.ConvertToCounts(x);
+
+            var unitVector = node.UnitVector;
+
+            double[] projectedVels = new double[] { node.Machine.Feedrate*unitVector.X,
+                                                            node.Machine.Feedrate*unitVector.Y,
+                                                            node.Machine.Feedrate*unitVector.Z };
+
+            double[] projectedVelInCounts = new double[]
+            {
+                    XYVectorUnitsToCounts(projectedVels[0]),
+                    XYVectorUnitsToCounts(projectedVels[1]),
+                    ZVectorUnitsToCounts(projectedVels[2]),
+            };
+
+            // Check that Max velocities are not exceeded
+            double maxZVelInCounts = ZVectorUnitsToCounts(conversionState.CNCParameters.VerticalMaxVelocity);
+            double maxPathVelocity = XYVectorUnitsToCounts(conversionState.CNCParameters.PathMaxVelocity);
+            projectedVelInCounts[2] = Math.Min(Math.Abs(projectedVelInCounts[2]), maxZVelInCounts);
+
+            double s = 0;
+            for (int i = 0; i < projectedVelInCounts.Count(); i++)
+            {
+                s += Math.Pow(projectedVelInCounts[i], 2);
+            }
+
+            int feedRateInCounts = (int)Math.Sqrt(s); // vector counts/s
+            var vectorUnitsPerCount = node.Machine.Feedrate / feedRateInCounts; // mm/s / counts/s
 
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
             {
@@ -52,30 +91,43 @@ namespace Essentium3D.DeD.Models
                     axis.Add(new AxisMove() { Port = (yAxis as AgitoMainAxis).PortId, TargetPosition = yAxis.ConvertToCounts(node.Y + offsets[1]) });
                 }
 
-                if (node.Arguments.ContainsKey('Z'))  //Assuming we only have Z only motions
+                if (node.Arguments.ContainsKey('Z'))
                 {
-                    gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState);
-
-                    if (!isZadded)
+                    if (node.IsOnlyZMove)
                     {
-                        // local function for unit conversion
-                        int verticalVectorUnitsToCounts(double x) => zAxis.ConvertToCounts(x);
+                        gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState);
 
-                        // Add Vertical Vector Params if needed
-                        if (!conversionState.IsLastZMotion) //Check if first Z Motion
+                        if (!isZadded)
                         {
-                            postCommands.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                           verticalVectorUnitsToCounts(conversionState.CNCParameters.VerticalAcceleration),
-                                                                           verticalVectorUnitsToCounts(conversionState.CNCParameters.VerticalDeceleration),
-                                                                           (JerkType)conversionState.CNCParameters.VerticalJerk));
-                        }
+                            // local function for unit conversion
+                            int verticalVectorUnitsToCounts(double x) => zAxis.ConvertToCounts(x);
 
-                        // Add Z Motion
-                        int feedRate = verticalVectorUnitsToCounts(node.Machine.Feedrate);
-                        postCommands.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { zAxis.PortId }, new int[] { verticalVectorUnitsToCounts(node.Z + offsets[2]) }, feedRate, endSpeed: 0)); // Adds the Z offset to the Z command per hozzle. 
-                        conversionState.IsLastZMotion = true;
-                        isZadded = true;
+                            // Add Vertical Vector Params if needed
+                            if (!conversionState.IsLastZMotion) //Check if first Z Motion
+                            {
+                                postCommands.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                               verticalVectorUnitsToCounts(conversionState.CNCParameters.VerticalAcceleration),
+                                                                               verticalVectorUnitsToCounts(conversionState.CNCParameters.VerticalDeceleration),
+                                                                               (JerkType)conversionState.CNCParameters.VerticalJerk));
+                            }
+
+                            // Add Z Motion
+                            int feedRate = verticalVectorUnitsToCounts(node.Machine.Feedrate);
+                            postCommands.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { zAxis.PortId }, new int[] { verticalVectorUnitsToCounts(node.Z + offsets[2]) }, feedRate, endSpeed: 0)); // Adds the Z offset to the Z command per hozzle. 
+                            conversionState.IsLastZMotion = true;
+                            isZadded = true;
+                        }
                     }
+                    else // Is 3D Move
+                    {
+                        if (!isZadded)
+                        {
+                            axis.Add(new AxisMove() { Port = (zAxis as AgitoMainAxis).PortId, TargetPosition = zAxis.ConvertToCounts(node.Z + offsets[2]) });
+                            isZadded = true;
+                        }
+                    }
+
+
                 }
 
                 if (node.Arguments.ContainsKey('E'))
@@ -116,12 +168,7 @@ namespace Essentium3D.DeD.Models
                     {
                         double eRatio = node.ERatio * feedRateFactor;
 
-                        // Change direction of extrusion if its T1 head. 
-                        if (toolHead.ID == Hse.Enumerations.ToolHeadId.T1)
-                        {
-                            eRatio *= -1;
-                        }
-                        gCodeUtilites.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * (xAxis as AgitoMainAxis).UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID, conversionState);
+                        gCodeUtilites.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * vectorUnitsPerCount * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID, conversionState);
                     }
                 }
                 else
@@ -131,28 +178,41 @@ namespace Essentium3D.DeD.Models
 
             }
 
-            // Add post commands (Z Motion, E only motion waits, others)
+            // Add post commands (Z Only Motion, E only motion waits, others)
             result.AddRange(postCommands);
 
             // Add Path Vector Parameters and combine all axis motions in a single Linear Motion Command
             if (axis.Count > 0)
             {
-
-                //For XY Vector Parameters Conversions
-                int pathVectorUnitsToCounts(double x) => toolHeads[0].X.ConvertToCounts(x);
+                //For  Vector Parameters Conversions
 
                 if (conversionState.IsLastZMotion) //Check if last is Z Motion
                 {
+                    var accel = XYVectorUnitsToCounts(conversionState.CNCParameters.PathAcceleration);
+                    var decel = XYVectorUnitsToCounts(conversionState.CNCParameters.PathDeceleration);
+
+                    // Check if Vase Mode and protect of High Accels
+                    if (axis.Any(x => x.Port == zAxis.PortId))
+                    {
+                        var maxZAccel = ZVectorUnitsToCounts(conversionState.CNCParameters.VerticalAcceleration);
+                        var maxZDecel = ZVectorUnitsToCounts(conversionState.CNCParameters.VerticalDeceleration);
+                        var projectedZAccel = accel * unitVector.Z;
+                        var projectedZDecel = decel * unitVector.Z;
+
+                        accel = Math.Abs(projectedZAccel) > maxZAccel ? (int)Math.Abs(maxZAccel / unitVector.Z) : accel;
+                        decel = Math.Abs(projectedZDecel) > maxZDecel ? (int)Math.Abs(maxZDecel / unitVector.Z) : decel;
+                    }
+
                     //Recover Path Vector Parameters
                     result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                    pathVectorUnitsToCounts(conversionState.CNCParameters.PathAcceleration),
-                                                                    pathVectorUnitsToCounts(conversionState.CNCParameters.PathDeceleration),
+                                                                    accel,
+                                                                    decel,
                                                                     (JerkType)conversionState.CNCParameters.PathJerk));
 
                     conversionState.IsLastZMotion = false;
                 }
-                int feedRate = pathVectorUnitsToCounts(node.Machine.Feedrate / feedRateFactor);
-                T1LinearMove newSegment = new T1LinearMove(axis, feedRate, feedRate);
+
+                T1LinearMove newSegment = new T1LinearMove(axis, feedRateInCounts, feedRateInCounts);
 
                 result.Add(newSegment.GetSegment());
             }
