@@ -329,6 +329,9 @@ namespace Essentium3D.AgitoHMI
 
 
                 lbLaserPower.Text = $"0";
+                _product.Laser.PowerOverride = 100;
+                tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
+                lbLaserOverride.Text = "100";
             }
 
             //enable/disable buttons
@@ -519,6 +522,8 @@ namespace Essentium3D.AgitoHMI
                                     _product.StopDataLogging();
                             }
                         }
+
+                        tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
 
                         Logger.WriteLine($"Finished on:\n {_product.ReportPrintProgress()}");
 
@@ -1517,6 +1522,24 @@ namespace Essentium3D.AgitoHMI
                 {
                     _product.CurrentToolHead.Extruder.Disable();
                 }
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+        }
+
+        private void tbarLaserOverride_Scroll(object sender, EventArgs e)
+        {
+            try
+            {
+                if(_product.IsConnected)
+                {
+                    _product.Laser.PowerOverride = (uint)tbarLaserOverride.Value;
+                    lbLaserOverride.Text = $"{tbarLaserOverride.Value}" ;
+                }
+
             }
             catch (Exception)
             {
