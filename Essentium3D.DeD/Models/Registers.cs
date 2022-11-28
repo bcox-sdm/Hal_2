@@ -120,7 +120,9 @@ namespace Essentium3D.DeD.Models
             public string LASER_AIM { get; }                              = "GUserParam[5]";	//From file: controller101.lasercontrol.pup2
             public string LASER_ARGON { get; }                            = "GUserParam[6]";	//From file: controller101.lasercontrol.pup2
             public string LASER_OFFSET { get; }                           = "GUserParam[7]";	//From file: controller101.lasercontrol.pup2
+            public string LASER_OVERRIDE { get; }                         = "GUserParam[8]";	//From file: controller101.lasercontrol.pup2
             public string LASER_POWER { get; }                            = "GUserParam[20]";   //From file: controller101.lasercontrol.pup2
+
 
 
             // TODO: Remove this unused variables after refactoring HSE_Base Create MCodes
