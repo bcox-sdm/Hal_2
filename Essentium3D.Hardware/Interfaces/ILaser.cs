@@ -10,6 +10,8 @@ namespace Essentium3D.Hardware.Interfaces
     {
         bool GasValveOpen { get; set; }
         bool IsEnabled { get; }
+
+        uint PowerOverride { get; set; }
         /// <summary>
         /// Enable Unit
         /// </summary>
