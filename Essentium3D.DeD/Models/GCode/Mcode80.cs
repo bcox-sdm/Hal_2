@@ -34,6 +34,8 @@ namespace Essentium3D.DeD.Models
 
                 T9WriteToArray laserOn = new T9WriteToArray(lp.ArrayType, lp.Index, 1, lp.PortId);
                 result.Add(laserOn.GetSegment());
+                var delay = CNCSegmentTypes.Get_T4_DelaySegment(1);
+                result.Add(delay);
             }
 
             // Do NOT call base._convert() here because there is no way to only call the setpoint without defining a request register too.

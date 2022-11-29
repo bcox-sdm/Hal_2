@@ -9,6 +9,8 @@ namespace Essentium3D.Hse.Models
 {
     public class AgitoDEDToolAlarms : IToolAlarm
     {
+        AxisErrorCodes _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR;
+        AxisErrorCodes _noncriticalAxisErrors => ~AxisErrorCodes.NO_ERROR & ~_criticalAxisErrors;
         public ToolHeadId ID => _toolHead.ID;
         public AxisErrorCodes X_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltX.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegX.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_X.Value);
         public AxisErrorCodes Y_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltY.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegY.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Y.Value);
@@ -19,8 +21,8 @@ namespace Essentium3D.Hse.Models
         // Flags
         public bool isAxisError => AxisList.Any(a => a != AxisErrorCodes.NO_ERROR);
 
-        public bool isAxisCriticalError => AxisList.Any(a => (a & AxisErrorCodes.CRITICAL_ERROR) != AxisErrorCodes.NO_ERROR);
-        public bool isAxisNonCriticalError => AxisList.Any(a => (a & AxisErrorCodes.NON_CRITICAL_ERROR) != AxisErrorCodes.NO_ERROR);
+        public bool isAxisCriticalError => AxisList.Any(a => (a & _criticalAxisErrors) != AxisErrorCodes.NO_ERROR);
+        public bool isAxisNonCriticalError => AxisList.Any(a => (a & _noncriticalAxisErrors) != AxisErrorCodes.NO_ERROR);
 
         public IStatusItem<bool> HozzleSafety { get; private set; }
 
@@ -54,6 +56,7 @@ namespace Essentium3D.Hse.Models
         public AgitoDEDToolAlarms(AgitoToolheadBase toolhead)
         {
             _toolHead = toolhead;
+            _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR | AxisErrorCodes.POSITION_ERROR; 
             InitializeItems();
 
 
@@ -66,12 +69,10 @@ namespace Essentium3D.Hse.Models
             ConFltZ = new AgitoStatusItem<ConFlt>(_toolHead.Z as Axis, "ConFlt", x => (ConFlt)x);
             ConFltE = new AgitoStatusItem<ConFlt>(_toolHead.Extruder as Axis, "ConFlt", x => (ConFlt)x);
 
-
             HWProtectBitsX = new AgitoStatusItem<HWProtectBits>(_toolHead.X as Axis, "HWProtectBits", x => (HWProtectBits)x);
             HWProtectBitsY = new AgitoStatusItem<HWProtectBits>(_toolHead.Y as Axis, "HWProtectBits", x => (HWProtectBits)x);
             HWProtectBitsZ = new AgitoStatusItem<HWProtectBits>(_toolHead.Z as Axis, "HWProtectBits", x => (HWProtectBits)x);
             HWProtectBitsE = new AgitoStatusItem<HWProtectBits>(_toolHead.Extruder as Axis, "HWProtectBits", x => (HWProtectBits)x);
-
 
             StatRegX = new AgitoStatusItem<StatReg>(_toolHead.X as AgitoMainAxis, "StatReg", x => (StatReg)x);
             StatRegY = new AgitoStatusItem<StatReg>(_toolHead.Y as AgitoMainAxis, "StatReg", x => (StatReg)x);

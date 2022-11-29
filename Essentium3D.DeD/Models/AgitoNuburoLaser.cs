@@ -7,6 +7,7 @@ using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.DeD.Settings;
 using Essentium3D.Hardware.Models;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Support.Extensions;
 
 namespace Essentium3D.DeD.Models
@@ -18,6 +19,10 @@ namespace Essentium3D.DeD.Models
 
         public override bool IsEnabled => _IOPort.GetDigitalOutput(_settings.EnableDOut);
 
+        public override bool GasValveOpen { 
+            get => _IOPort.GetDigitalOutput(_settings.GasValveDOut); 
+            set => _IOPort.SetDigitalOutput(_settings.GasValveDOut, value);
+        }
 
         private LaserSettings _settings;
 
@@ -30,6 +35,7 @@ namespace Essentium3D.DeD.Models
             _laserMask |= 1 << (settings.AimingLaserDOut -1); 
             _laserMask |= 1 << (settings.PulseSignalDOut - 1); 
             _laserMask |= 1 << (settings.EnableDOut - 1);
+            _laserMask |= 1 << (settings.GasValveDOut - 1);
             _laserMask = ~_laserMask;
         }
 

@@ -492,11 +492,19 @@ namespace Essentium3D.Hse.Models
 
         public virtual string ReportPrintProgress()
         {
-            return $"Printing Segment: {CNCStatus.InMotionId.RawValue} / " +
-                   $"Last Loaded Segment {CNCStatus.LastInBufferId.RawValue} :: " +
-                   $"Printing Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.RawValue)} / " +
-                   $"Last Load Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.LastInBufferId.RawValue)} / " +
-                   $"Total Gcode {_gcodeTotal}";
+            try
+            {
+                return $"Printing Segment: {CNCStatus.InMotionId.RawValue} / " +
+                       $"Last Loaded Segment {CNCStatus.LastInBufferId.RawValue} :: " +
+                       $"Printing Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.RawValue)} / " +
+                       $"Last Load Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.LastInBufferId.RawValue)} / " +
+                       $"Total Gcode {_gcodeTotal}";
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteError("Exception on Report Print Progress: " + ex.Message);
+                return "Error on Print Progress";
+            }
         }
 
         public virtual void PushPrintState()

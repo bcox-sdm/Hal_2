@@ -10,6 +10,9 @@ namespace Essentium3D.Hse.Models
     public class AgitoToolheadAlarms : IHSEToolAlarms
     {
         public ToolHeadId ID => _toolHead.ID;
+
+        AxisErrorCodes _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR;
+        AxisErrorCodes _noncriticalAxisErrors => ~AxisErrorCodes.NO_ERROR & ~_criticalAxisErrors;
         public AxisErrorCodes X_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltX.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegX.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_X.Value);
         public AxisErrorCodes Y_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltY.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegY.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Y.Value);
         public AxisErrorCodes Z_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltZ.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegZ.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Z.Value);
@@ -21,8 +24,8 @@ namespace Essentium3D.Hse.Models
         // Flags
         public bool isAxisError => AxisList.Any(a => a != AxisErrorCodes.NO_ERROR);
 
-        public bool isAxisCriticalError => AxisList.Any(a => (a & AxisErrorCodes.CRITICAL_ERROR) != AxisErrorCodes.NO_ERROR);
-        public bool isAxisNonCriticalError => AxisList.Any(a => (a & AxisErrorCodes.NON_CRITICAL_ERROR) != AxisErrorCodes.NO_ERROR);
+        public bool isAxisCriticalError => AxisList.Any(a => (a & _criticalAxisErrors) != AxisErrorCodes.NO_ERROR);
+        public bool isAxisNonCriticalError => AxisList.Any(a => (a & _noncriticalAxisErrors) != AxisErrorCodes.NO_ERROR);
 
         public IStatusItem<bool> HozzleSafety { get; private set; }
 
@@ -66,6 +69,8 @@ namespace Essentium3D.Hse.Models
         {
             _toolHead = toolhead;
             EnableZMonitor = enableZMonitor;
+
+            _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR | AxisErrorCodes.POSITION_ERROR | AxisErrorCodes.MOTOR_OVERCURRENT | AxisErrorCodes.OVER_CURRENT;
             InitializeItems();
 
 

@@ -4,6 +4,8 @@ namespace Essentium3D.Hse.Settings
 {
     public class CncSettingsCommon : HseSerializableSettings<CncSettingsCommon>
     {
+
+        public virtual double PathMaxVelocity { get; set; } = 1000;
         public virtual double PathAcceleration { get; set; } = 10000;
 
         public virtual double PathDeceleration { get; set; } = 10000;
@@ -15,6 +17,7 @@ namespace Essentium3D.Hse.Settings
         public virtual double VerticalDeceleration { get; set; } = 300;
 
         public virtual double VerticalJerk { get; set; } = 6;
+        public virtual double VerticalMaxVelocity { get; set; } = 50;
 
         public virtual double HomingXYSpeed { get; set; } = 100;
 

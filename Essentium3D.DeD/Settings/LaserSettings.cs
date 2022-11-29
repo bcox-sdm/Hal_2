@@ -17,13 +17,15 @@ namespace Essentium3D.DeD.Settings
 
         public int EnableDOut { get; set; } = 1;        //Need to change on Essentium Fuction too
         public int PulseSignalDOut { get; set; } = 2;   //Need to change on Essentium Fuction too
-        public int AimingLaserDOut { get; set; } = 3;
+        public int AimingLaserDOut { get; set; } = 3;  //Need to change on Essentium Fuction too
+        public int GasValveDOut { get; set; } = 4;     //Need to change on Essentium Fuction too
         public int WarningSignalDIn { get; set; } = 1;
         public int ErrorSignalDIn { get; set; } = 2;
         public int LaserStatusDIn { get; set; } = 3;
 
         public int EnableDelay { get; set; } = 2000;
         public int DisableDelay { get; set; } = 500;
+
 
 
     }

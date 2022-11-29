@@ -241,6 +241,8 @@ namespace Essentium3D.DeD.Models
             Codes.Add("M7", new Mcode7());
             Codes.Add("M8", new Mcode8());
             Codes.Add("M9", new Mcode9());
+            Codes.Add("M10", new Mcode10());
+            Codes.Add("M11", new Mcode11());
             Codes.Add("M80", new Mcode80());
             Codes.Add("M81", new Mcode81());
 
