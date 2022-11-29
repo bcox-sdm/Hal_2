@@ -543,7 +543,6 @@ namespace Essentium3D.AgitoHMI
                     _product.CloseGCodeStream(); // This definition is in IHse280iBase and I think should be moved to a lower class. 
                 });
 
-
                 //DisableAllHozzles();
                 //EnableUIButtons(true);
             }
@@ -1970,9 +1969,6 @@ namespace Essentium3D.AgitoHMI
                     }
 
                     DebugConsole.Append(string.Concat(_consoleLineBuffer));
-                    //DebugConsole.AppendText(string.Concat(_consoleLineBuffer));
-                    //DebugConsole.SelectionStart = DebugConsole.Text.Length;
-                    //DebugConsole.ScrollToCaret();
                 });
 
                 _consoleLineBuffer.Clear();

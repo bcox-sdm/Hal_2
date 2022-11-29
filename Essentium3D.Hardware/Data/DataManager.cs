@@ -74,6 +74,7 @@ namespace Essentium3D.Hardware.Data
         public bool ConnectPwmBoard()
         {
             var device = SerialPwmDeviceV1.Instance;
+            var maxTries = 0;
 
             if (!device.IsConnected())
             {
@@ -84,8 +85,6 @@ namespace Essentium3D.Hardware.Data
                     return false;
                 }
             }
-
-            var maxTry = 0;
 
             do
             {
@@ -103,7 +102,7 @@ namespace Essentium3D.Hardware.Data
 
                 System.Threading.Thread.Sleep(1000);
 
-            } while (maxTry++ < 5);
+            } while (maxTries++ < 5);
 
             return true;
         }
