@@ -74,6 +74,7 @@ namespace Essentium3D.Hardware.Data
         public bool ConnectPwmBoard()
         {
             var device = SerialPwmDeviceV1.Instance;
+            var maxTries = 0;
 
             if (!device.IsConnected())
             {
@@ -85,12 +86,23 @@ namespace Essentium3D.Hardware.Data
                 }
             }
 
-            var devices = device.BoardDiscovery(2);
-
-            if (devices[0] != 1)
+            do
             {
-                throw new Exception($"Serial Device Not Found");
-            }
+                var devices = device.BoardDiscovery(2);
+
+                if (devices.Count > 0)
+                {
+                    if (devices[0] != 1)
+                    {
+                        throw new Exception($"Serial Device Not Found");
+                    }
+
+                    break;
+                }
+
+                System.Threading.Thread.Sleep(1000);
+
+            } while (maxTries++ < 5);
 
             return true;
         }
