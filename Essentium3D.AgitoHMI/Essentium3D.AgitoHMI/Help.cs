@@ -47,13 +47,15 @@ namespace Essentium3D.AgitoHMI
 
         private void buttonSave_Click(object sender, EventArgs e)
         {
-            if (!File.Exists(_file))
-            {
-                File.Create(_file);
+            var path = Path.GetFullPath(_file);
 
-                if (!File.Exists(_file))
+            if (!File.Exists(path))
+            {
+                File.Create(path);
+
+                if (!File.Exists(path))
                 {
-                    throw new Exception($"Failed to create file");
+                    throw new Exception($"Failed to create path {path}");
                 }
             }
 
