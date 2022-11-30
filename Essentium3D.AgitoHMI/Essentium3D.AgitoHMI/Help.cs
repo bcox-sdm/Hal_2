@@ -53,7 +53,7 @@ namespace Essentium3D.AgitoHMI
             {
                 File.Create(path);
 
-                if (!File.Exists(path))
+                if (!Directory.Exists(path))
                 {
                     throw new Exception($"Failed to create path {path}");
                 }

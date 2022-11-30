@@ -1473,14 +1473,23 @@ namespace Essentium3D.AgitoHMI
             });
         }
 
-        private void btnLoadCan1_Click(object sender, EventArgs e)
+        private async void btnLoadCan1_Click(object sender, EventArgs e)
         {
-            string material = (string)cbMaterial1.SelectedItem;
+            btnLoadCan1.Enabled = false;
 
-            Task.Run(() =>
+            try
             {
-                _product.CanisterLoad(Feeder.ONE, material);
-            });
+                var material = (string)cbMaterial1.SelectedItem;
+
+                await Task.Run(() =>
+                {
+                    var result = _product.CanisterLoad(Feeder.ONE, material);
+                });
+            }
+            finally
+            {
+                btnLoadCan1.Enabled = true;
+            }
         }
 
         private void btnUnloadCan1_Click(object sender, EventArgs e)
