@@ -523,7 +523,11 @@ namespace Essentium3D.AgitoHMI
                             }
                         }
 
-                        tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
+
+                        this.Invoke((Action) (() =>
+                        {
+                            tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
+                        }));
 
                         Logger.WriteLine($"Finished on:\n {_product.ReportPrintProgress()}");
 

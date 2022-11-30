@@ -12,17 +12,7 @@ namespace Essentium3D.Hardware.Models
         public abstract bool GasValveOpen { get; set; }
         public abstract bool IsEnabled { get; }
 
-        uint _powerOverride = 100;
-        /// <summary>
-        /// In percentage, default = 100, max = 200, min = 10
-        /// </summary>
-        public uint PowerOverride {
-            get => _powerOverride;
-            set { 
-                _powerOverride = Math.Min(200, value);
-                _powerOverride = Math.Max(10, _powerOverride);
-            }
-        }
+        public abstract uint PowerOverride { get; set; }
 
         /// <summary>
         /// Min Laser Power in Volts
