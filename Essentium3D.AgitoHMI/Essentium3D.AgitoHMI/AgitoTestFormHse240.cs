@@ -1473,84 +1473,152 @@ namespace Essentium3D.AgitoHMI
             });
         }
 
-        private void btnLoadCan1_Click(object sender, EventArgs e)
+        private async void btnLoadCan1_Click(object sender, EventArgs e)
         {
-            string material = (string)cbMaterial1.SelectedItem;
+            btnLoadCan1.Enabled = false;
 
-            Task.Run(() =>
+            try
             {
-                _product.CanisterLoad(Feeder.ONE, material);
-            });
+                var material = (string)cbMaterial1.SelectedItem;
+
+                await Task.Run(() =>
+                {
+                    var result = _product.CanisterLoad(Feeder.ONE, material);
+                });
+            }
+            finally
+            {
+                btnLoadCan1.Enabled = true;
+            }
         }
 
-        private void btnUnloadCan1_Click(object sender, EventArgs e)
+        private async void btnUnloadCan1_Click(object sender, EventArgs e)
         {
-            string material = (string)cbMaterial1.SelectedItem;
+            btnUnloadCan1.Enabled = false;
 
-            Task.Run(() =>
+            try
             {
-                _product.CanisterUnload(Feeder.ONE, material);
-            });
+                var material = (string)cbMaterial1.SelectedItem;
+
+                await Task.Run(() =>
+                {
+                    var result = _product.CanisterUnload(Feeder.ONE, material);
+                });
+            }
+            finally
+            {
+                btnUnloadCan1.Enabled = true;
+            }
         }
 
-        private void btnLoadCan2_Click(object sender, EventArgs e)
+        private async void btnLoadCan2_Click(object sender, EventArgs e)
         {
-            string material = (string)cbMaterial2.SelectedItem;
-
-            Task.Run(() =>
+            btnLoadCan2.Enabled = false;
+            try
             {
-                _product.CanisterLoad(Feeder.TWO, material);
-            });
+                var material = (string)cbMaterial2.SelectedItem;
+
+                await Task.Run(() =>
+                {
+                    var result =  _product.CanisterLoad(Feeder.TWO, material);
+                });
+            }
+            finally
+            {
+                btnLoadCan2.Enabled = true;
+            }
         }
 
-        private void btnUnloadCan2_Click(object sender, EventArgs e)
+        private async void btnUnloadCan2_Click(object sender, EventArgs e)
         {
-            string material = (string)cbMaterial2.SelectedItem;
 
-            Task.Run(() =>
+            btnUnloadCan2.Enabled = false;
+            try
             {
-                _product.CanisterUnload(Feeder.TWO, material);
-            });
+                var material = (string)cbMaterial2.SelectedItem;
+
+                await Task.Run(() =>
+                {
+                    var result = _product.CanisterUnload(Feeder.TWO, material);
+                });
+            }
+            finally
+            {
+                btnUnloadCan2.Enabled = true;
+            }
         }
 
-        private void btnLoadCan3_Click(object sender, EventArgs e)
+        private async void btnLoadCan3_Click(object sender, EventArgs e)
         {
-            string material = (string)cbMaterial3.SelectedItem;
-
-            Task.Run(() =>
+            btnLoadCan3.Enabled = false;
+            try
             {
-                _product.CanisterLoad(Feeder.THREE, material);
-            });
+                var material = (string)cbMaterial3.SelectedItem;
+
+                await Task.Run(() =>
+                {
+                   var result = _product.CanisterLoad(Feeder.THREE, material);
+                });
+            }
+            finally
+            {
+                btnLoadCan3.Enabled = true;
+            }
         }
 
-        private void btnUnloadCan3_Click(object sender, EventArgs e)
+        private async void btnUnloadCan3_Click(object sender, EventArgs e)
         {
-            string material = (string)cbMaterial3.SelectedItem;
 
-            Task.Run(() =>
+            btnUnloadCan3.Enabled = false;
+            try
             {
-                _product.CanisterUnload(Feeder.THREE, material);
-            });
+                var material = (string)cbMaterial3.SelectedItem;
+
+                await Task.Run(() =>
+                {
+                    var result = _product.CanisterUnload(Feeder.THREE, material);
+                });
+            }
+            finally
+            {
+                btnUnloadCan3.Enabled = true;
+            }
         }
 
-        private void btnLoadCan4_Click(object sender, EventArgs e)
+        private async void btnLoadCan4_Click(object sender, EventArgs e)
         {
-            string material = (string)cbMaterial4.SelectedItem;
-
-            Task.Run(() =>
+            btnLoadCan4.Enabled = false;
+            try
             {
-                _product.CanisterLoad(Feeder.FOUR, material);
-            });
+                var material = (string)cbMaterial4.SelectedItem;
+
+                await Task.Run(() =>
+                {
+                   var result = _product.CanisterLoad(Feeder.FOUR, material);
+                });
+            }
+            finally
+            {
+                btnLoadCan4.Enabled = true;
+            }
         }
 
-        private void btnUnloadCan4_Click(object sender, EventArgs e)
+        private async void btnUnloadCan4_Click(object sender, EventArgs e)
         {
-            string material = (string)cbMaterial4.SelectedItem;
-
-            Task.Run(() =>
+            btnUnloadCan4.Enabled = false;
+            try
             {
-                _product.CanisterUnload(Feeder.FOUR, material);
-            });
+                var material = (string)cbMaterial4.SelectedItem;
+
+                await Task.Run(() =>
+                {
+                    var result = _product.CanisterUnload(Feeder.FOUR, material);
+                });
+            }
+            finally
+            {
+                btnUnloadCan4.Enabled = true;
+            }
         }
 
         private void btnJogUpClick(object sender, EventArgs e)
