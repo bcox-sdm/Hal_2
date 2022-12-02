@@ -14,6 +14,8 @@ namespace Essentium3D.DeD.Models
 {
     internal class AgitoNuburoLaser : NuburoA0650laser
     {
+
+        public Registers RegistersDeD { get; } = new Registers();
         private IOModule _IOPort;
         private PortId _port;
 
@@ -37,6 +39,20 @@ namespace Essentium3D.DeD.Models
             _laserMask |= 1 << (settings.EnableDOut - 1);
             _laserMask |= 1 << (settings.GasValveDOut - 1);
             _laserMask = ~_laserMask;
+        }
+
+        /// <summary>
+        /// In percentage, default = 100, max = 200, min = 10
+        /// </summary>
+        public override uint PowerOverride
+        {
+            get => _IOPort.Messenger.GetRegister<uint>(RegistersDeD.Controller101.LASER_OVERRIDE);
+            set
+            {
+                var power = Math.Min(200, value);
+                power = Math.Max(10, power);
+                _IOPort.Messenger.SetRegister<uint>(RegistersDeD.Controller101.LASER_OVERRIDE, power);
+            }
         }
 
         /// <summary>

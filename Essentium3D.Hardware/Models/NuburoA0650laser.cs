@@ -11,6 +11,9 @@ namespace Essentium3D.Hardware.Models
     {
         public abstract bool GasValveOpen { get; set; }
         public abstract bool IsEnabled { get; }
+
+        public abstract uint PowerOverride { get; set; }
+
         /// <summary>
         /// Min Laser Power in Volts
         /// </summary>
