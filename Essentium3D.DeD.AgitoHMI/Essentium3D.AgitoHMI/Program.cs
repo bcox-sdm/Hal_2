@@ -8,9 +8,6 @@ namespace Essentium3D.AgitoHMI
 {
     static class Program
     {
-        // JJF -- Eventually, we should have a UI that allows product selection even if it's hard coded/unconfigurable for production. 
-        private static bool _run240Hmi = true;
-
         /// <summary>
         /// The main entry point for the application.
         /// </summary>
