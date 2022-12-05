@@ -135,6 +135,9 @@
             this.groupBox7 = new System.Windows.Forms.GroupBox();
             this.buttonHelp = new System.Windows.Forms.Button();
             this.groupBox8 = new System.Windows.Forms.GroupBox();
+            this.lbLaserOverride = new System.Windows.Forms.Label();
+            this.tbarLaserOverride = new System.Windows.Forms.TrackBar();
+            this.label31 = new System.Windows.Forms.Label();
             this.label11 = new System.Windows.Forms.Label();
             this.lbVolts = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
@@ -226,6 +229,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.tbFeedrateOverride)).BeginInit();
             this.groupBox7.SuspendLayout();
             this.groupBox8.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.tbarLaserOverride)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudTestTime)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.tbLaserPower)).BeginInit();
             this.tabControl1.SuspendLayout();
@@ -561,10 +565,10 @@
             this.lbCalVal,
             this.lblBedTemp,
             this.lblBedTempVal});
-            this.statusStrip1.Location = new System.Drawing.Point(0, 566);
+            this.statusStrip1.Location = new System.Drawing.Point(0, 555);
             this.statusStrip1.Name = "statusStrip1";
             this.statusStrip1.Padding = new System.Windows.Forms.Padding(2, 0, 14, 0);
-            this.statusStrip1.Size = new System.Drawing.Size(1511, 54);
+            this.statusStrip1.Size = new System.Drawing.Size(1517, 54);
             this.statusStrip1.SizingGrip = false;
             this.statusStrip1.TabIndex = 14;
             this.statusStrip1.Text = "statusStrip1";
@@ -1306,6 +1310,9 @@
             // 
             // groupBox8
             // 
+            this.groupBox8.Controls.Add(this.lbLaserOverride);
+            this.groupBox8.Controls.Add(this.tbarLaserOverride);
+            this.groupBox8.Controls.Add(this.label31);
             this.groupBox8.Controls.Add(this.label11);
             this.groupBox8.Controls.Add(this.lbVolts);
             this.groupBox8.Controls.Add(this.label3);
@@ -1329,10 +1336,41 @@
             this.groupBox8.Controls.Add(this.btnCloseRelay);
             this.groupBox8.Location = new System.Drawing.Point(758, 250);
             this.groupBox8.Name = "groupBox8";
-            this.groupBox8.Size = new System.Drawing.Size(220, 307);
+            this.groupBox8.Size = new System.Drawing.Size(220, 344);
             this.groupBox8.TabIndex = 89;
             this.groupBox8.TabStop = false;
             this.groupBox8.Text = "Peripherals";
+            // 
+            // lbLaserOverride
+            // 
+            this.lbLaserOverride.AutoSize = true;
+            this.lbLaserOverride.Location = new System.Drawing.Point(199, 267);
+            this.lbLaserOverride.Name = "lbLaserOverride";
+            this.lbLaserOverride.Size = new System.Drawing.Size(25, 13);
+            this.lbLaserOverride.TabIndex = 114;
+            this.lbLaserOverride.Text = "100";
+            // 
+            // tbarLaserOverride
+            // 
+            this.tbarLaserOverride.LargeChange = 20;
+            this.tbarLaserOverride.Location = new System.Drawing.Point(13, 291);
+            this.tbarLaserOverride.Maximum = 200;
+            this.tbarLaserOverride.Minimum = 10;
+            this.tbarLaserOverride.Name = "tbarLaserOverride";
+            this.tbarLaserOverride.Size = new System.Drawing.Size(193, 45);
+            this.tbarLaserOverride.TabIndex = 113;
+            this.tbarLaserOverride.TickFrequency = 10;
+            this.tbarLaserOverride.Value = 100;
+            this.tbarLaserOverride.Scroll += new System.EventHandler(this.tbarLaserOverride_Scroll);
+            // 
+            // label31
+            // 
+            this.label31.AutoSize = true;
+            this.label31.Location = new System.Drawing.Point(140, 268);
+            this.label31.Name = "label31";
+            this.label31.Size = new System.Drawing.Size(50, 13);
+            this.label31.TabIndex = 113;
+            this.label31.Text = "Override:";
             // 
             // label11
             // 
@@ -1721,7 +1759,7 @@
             this.tabPage2.Controls.Add(this.label25);
             this.tabPage2.Location = new System.Drawing.Point(4, 22);
             this.tabPage2.Name = "tabPage2";
-            this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPage2.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
             this.tabPage2.Size = new System.Drawing.Size(346, 166);
             this.tabPage2.TabIndex = 1;
             this.tabPage2.Text = "Toolhead 0";
@@ -1823,7 +1861,7 @@
             this.tabPage1.Controls.Add(this.tbCalGridX);
             this.tabPage1.Location = new System.Drawing.Point(4, 22);
             this.tabPage1.Name = "tabPage1";
-            this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPage1.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
             this.tabPage1.Size = new System.Drawing.Size(346, 166);
             this.tabPage1.TabIndex = 0;
             this.tabPage1.Text = "Manual Calibration";
@@ -2101,7 +2139,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1511, 620);
+            this.ClientSize = new System.Drawing.Size(1517, 609);
             this.Controls.Add(this.btnResetWire);
             this.Controls.Add(this.label29);
             this.Controls.Add(this.lbWireCounter);
@@ -2186,6 +2224,7 @@
             this.groupBox7.PerformLayout();
             this.groupBox8.ResumeLayout(false);
             this.groupBox8.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.tbarLaserOverride)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudTestTime)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.tbLaserPower)).EndInit();
             this.tabControl1.ResumeLayout(false);
@@ -2387,6 +2426,9 @@
         private System.Windows.Forms.Label label29;
         private System.Windows.Forms.Label lbWireCounter;
         private System.Windows.Forms.Button btnResetWire;
+        private System.Windows.Forms.TrackBar tbarLaserOverride;
+        private System.Windows.Forms.Label lbLaserOverride;
+        private System.Windows.Forms.Label label31;
     }
 }
 
