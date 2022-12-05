@@ -140,12 +140,6 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="AgitoTestFormDeD.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="AgitoTestFormDeD.Designer.cs">
-      <DependentUpon>AgitoTestFormDeD.cs</DependentUpon>
-    </Compile>
     <Compile Include="AgitoTestFormHse280.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -184,9 +178,6 @@
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <EmbeddedResource Include="AgitoTestFormDeD.resx">
-      <DependentUpon>AgitoTestFormDeD.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="AgitoTestFormHse280.resx">
       <DependentUpon>AgitoTestFormHse280.cs</DependentUpon>
       <SubType>Designer</SubType>
