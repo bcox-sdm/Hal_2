@@ -3,7 +3,6 @@ using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.Hse.Models
 {
-
     public class SwapToolhead
     {
         #region Description
@@ -49,13 +48,10 @@ namespace Essentium3D.Hse.Models
 
         public bool IsMoving
         {
-            get
-            {
-                return _messenger.GetRegister<bool>(StartPrintMode_Reg.ToString())
+            get => _messenger.GetRegister<bool>(StartPrintMode_Reg.ToString())
                     || _messenger.GetRegister<bool>(StartTouchMode_Reg.ToString())
                     || _messenger.GetRegister<bool>(StartHome_Reg.ToString())
                     || _messenger.GetRegister<bool>(JamRecover_Reg.ToString());
-            }
         }
 
         #endregion Properties
@@ -73,6 +69,7 @@ namespace Essentium3D.Hse.Models
         #region Methods
 
         #region Public
+
         public void SetPrintMode() => _messenger.SetRegister(StartPrintMode_Reg.ToString(), 1);
         public void SetTouchMode() => _messenger.SetRegister(StartTouchMode_Reg.ToString(), 1);
         public void JamRecover() => _messenger.SetRegister(JamRecover_Reg.ToString(), 1);

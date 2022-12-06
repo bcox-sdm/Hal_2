@@ -229,6 +229,8 @@
             this.panel34 = new System.Windows.Forms.Panel();
             this.panel4 = new System.Windows.Forms.Panel();
             this.panel5 = new System.Windows.Forms.Panel();
+            this.textBoxLoopIterations = new System.Windows.Forms.TextBox();
+            this.label56 = new System.Windows.Forms.Label();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.btnDoStep = new System.Windows.Forms.Button();
             this.btnPauseCNC = new System.Windows.Forms.Button();
@@ -388,8 +390,6 @@
             this.lbX1Home = new System.Windows.Forms.Label();
             this.label47 = new System.Windows.Forms.Label();
             this.X1Val = new System.Windows.Forms.Label();
-            this.textBoxLoopIterations = new System.Windows.Forms.TextBox();
-            this.label56 = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numUDfirstLayer)).BeginInit();
             this.tcCanisters.SuspendLayout();
@@ -2657,6 +2657,23 @@
             this.panel5.TabIndex = 110;
             this.panel5.Tag = "center";
             // 
+            // textBoxLoopIterations
+            // 
+            this.textBoxLoopIterations.Location = new System.Drawing.Point(108, 43);
+            this.textBoxLoopIterations.Name = "textBoxLoopIterations";
+            this.textBoxLoopIterations.Size = new System.Drawing.Size(54, 20);
+            this.textBoxLoopIterations.TabIndex = 105;
+            this.textBoxLoopIterations.Text = "10";
+            // 
+            // label56
+            // 
+            this.label56.AutoSize = true;
+            this.label56.Location = new System.Drawing.Point(3, 46);
+            this.label56.Name = "label56";
+            this.label56.Size = new System.Drawing.Size(77, 13);
+            this.label56.TabIndex = 106;
+            this.label56.Text = "Loop Iterations";
+            // 
             // groupBox1
             // 
             this.groupBox1.Controls.Add(this.btnDoStep);
@@ -4436,23 +4453,6 @@
             this.X1Val.Size = new System.Drawing.Size(13, 13);
             this.X1Val.TabIndex = 1;
             this.X1Val.Text = "0";
-            // 
-            // textBoxLoopIterations
-            // 
-            this.textBoxLoopIterations.Location = new System.Drawing.Point(108, 43);
-            this.textBoxLoopIterations.Name = "textBoxLoopIterations";
-            this.textBoxLoopIterations.Size = new System.Drawing.Size(54, 20);
-            this.textBoxLoopIterations.TabIndex = 105;
-            this.textBoxLoopIterations.Text = "10";
-            // 
-            // label56
-            // 
-            this.label56.AutoSize = true;
-            this.label56.Location = new System.Drawing.Point(3, 46);
-            this.label56.Name = "label56";
-            this.label56.Size = new System.Drawing.Size(77, 13);
-            this.label56.TabIndex = 106;
-            this.label56.Text = "Loop Iterations";
             // 
             // AgitoTestFormHse240
             // 
