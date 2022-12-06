@@ -2441,7 +2441,6 @@ namespace Essentium3D.Hse240.Models
                     buildVolumeFanStopwatch.Restart();
                 }
 
-
                 foreach (var mCode in PeripheralMCode)
                 {
                     // Find the request/setpoint parameters only S arguments and iterate through those. 
@@ -3571,15 +3570,10 @@ namespace Essentium3D.Hse240.Models
         /// <param name="dutyCycle"></param>
         public void SetBuildVolumeBlowerFans(int dutyCycle)
         {
-            if (dutyCycle > 60)
-            {
-                dutyCycle = 60;
-            }
-
             foreach (var device in HaradwareDevices.All<IPwmBlower>())
             {
                 device.Enable = true;
-                device.DutyCycle = dutyCycle;
+                device.DutyCycle = Math.Min(dutyCycle, 60);
             }
         }
 

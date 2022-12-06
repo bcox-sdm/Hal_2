@@ -1407,9 +1407,9 @@ namespace Essentium3D.AgitoHMI
                     var print = ToolheadMode.PRINT_MODE;
                     var t0 = ToolHeadId.T0;
                     var t1 = ToolHeadId.T1;
-                    var iterations = 10;
+                    var iterations = int.Parse(textBoxLoopIterations.Text);
 
-                    for (int i = 0; i < iterations; i++)
+                    for (var i = 0; i < iterations; i++)
                     {
                         (_product).SetToolhead(t0, print);
                         Thread.Sleep(1000);

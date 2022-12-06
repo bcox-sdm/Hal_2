@@ -229,6 +229,8 @@
             this.panel34 = new System.Windows.Forms.Panel();
             this.panel4 = new System.Windows.Forms.Panel();
             this.panel5 = new System.Windows.Forms.Panel();
+            this.textBoxLoopIterations = new System.Windows.Forms.TextBox();
+            this.label56 = new System.Windows.Forms.Label();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.btnDoStep = new System.Windows.Forms.Button();
             this.btnPauseCNC = new System.Windows.Forms.Button();
@@ -2635,6 +2637,8 @@
             // 
             this.panel5.BackColor = System.Drawing.Color.White;
             this.panel5.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panel5.Controls.Add(this.textBoxLoopIterations);
+            this.panel5.Controls.Add(this.label56);
             this.panel5.Controls.Add(this.groupBox1);
             this.panel5.Controls.Add(this.cbStepMode);
             this.panel5.Controls.Add(this.tbIterations);
@@ -2652,6 +2656,23 @@
             this.panel5.Size = new System.Drawing.Size(599, 233);
             this.panel5.TabIndex = 110;
             this.panel5.Tag = "center";
+            // 
+            // textBoxLoopIterations
+            // 
+            this.textBoxLoopIterations.Location = new System.Drawing.Point(108, 43);
+            this.textBoxLoopIterations.Name = "textBoxLoopIterations";
+            this.textBoxLoopIterations.Size = new System.Drawing.Size(54, 20);
+            this.textBoxLoopIterations.TabIndex = 105;
+            this.textBoxLoopIterations.Text = "10";
+            // 
+            // label56
+            // 
+            this.label56.AutoSize = true;
+            this.label56.Location = new System.Drawing.Point(3, 46);
+            this.label56.Name = "label56";
+            this.label56.Size = new System.Drawing.Size(77, 13);
+            this.label56.TabIndex = 106;
+            this.label56.Text = "Loop Iterations";
             // 
             // groupBox1
             // 
@@ -2709,7 +2730,7 @@
             // cbStepMode
             // 
             this.cbStepMode.AutoSize = true;
-            this.cbStepMode.Location = new System.Drawing.Point(6, 49);
+            this.cbStepMode.Location = new System.Drawing.Point(6, 80);
             this.cbStepMode.Name = "cbStepMode";
             this.cbStepMode.Size = new System.Drawing.Size(78, 17);
             this.cbStepMode.TabIndex = 87;
@@ -4923,6 +4944,8 @@
         private System.Windows.Forms.RadioButton rbT0;
         private System.Windows.Forms.Panel panel36;
         private System.Windows.Forms.Panel panel35;
+        private System.Windows.Forms.TextBox textBoxLoopIterations;
+        private System.Windows.Forms.Label label56;
     }
 }
 
