@@ -455,6 +455,7 @@ namespace Essentium3D.AgitoHMI
 
                 _product.FileDirectory = Path.GetDirectoryName(filePath);
                 _product.FileName = file;
+                CurrentFile.Text = filePath;
             }
             btnPrint.Enabled = !string.IsNullOrEmpty(file);
         }

@@ -216,6 +216,8 @@
             this.label29 = new System.Windows.Forms.Label();
             this.lbWireCounter = new System.Windows.Forms.Label();
             this.btnResetWire = new System.Windows.Forms.Button();
+            this.CurrentFile = new System.Windows.Forms.Label();
+            this.label32 = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
             this.statusStrip1.SuspendLayout();
@@ -665,7 +667,7 @@
             // lblT0
             // 
             this.lblT0.Name = "lblT0";
-            this.lblT0.Size = new System.Drawing.Size(17, 49);
+            this.lblT0.Size = new System.Drawing.Size(16, 49);
             this.lblT0.Text = "T:";
             // 
             // T0Val
@@ -677,7 +679,7 @@
             // lbTouch0
             // 
             this.lbTouch0.Name = "lbTouch0";
-            this.lbTouch0.Size = new System.Drawing.Size(40, 49);
+            this.lbTouch0.Size = new System.Drawing.Size(39, 49);
             this.lbTouch0.Text = "Touch";
             // 
             // Touch0Val
@@ -701,7 +703,7 @@
             // lblBedTemp
             // 
             this.lblBedTemp.Name = "lblBedTemp";
-            this.lblBedTemp.Size = new System.Drawing.Size(63, 49);
+            this.lblBedTemp.Size = new System.Drawing.Size(62, 49);
             this.lblBedTemp.Text = "Bed Temp:";
             // 
             // lblBedTempVal
@@ -1049,9 +1051,9 @@
             this.groupBox4.Controls.Add(this.lblJogRelative);
             this.groupBox4.Controls.Add(this.btnJogToPoint);
             this.groupBox4.Controls.Add(this.btnJogRelative);
-            this.groupBox4.Location = new System.Drawing.Point(290, 152);
+            this.groupBox4.Location = new System.Drawing.Point(290, 160);
             this.groupBox4.Name = "groupBox4";
-            this.groupBox4.Size = new System.Drawing.Size(686, 95);
+            this.groupBox4.Size = new System.Drawing.Size(688, 87);
             this.groupBox4.TabIndex = 76;
             this.groupBox4.TabStop = false;
             this.groupBox4.Text = "Jog Controls";
@@ -1759,7 +1761,7 @@
             this.tabPage2.Controls.Add(this.label25);
             this.tabPage2.Location = new System.Drawing.Point(4, 22);
             this.tabPage2.Name = "tabPage2";
-            this.tabPage2.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
+            this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
             this.tabPage2.Size = new System.Drawing.Size(346, 166);
             this.tabPage2.TabIndex = 1;
             this.tabPage2.Text = "Toolhead 0";
@@ -1861,7 +1863,7 @@
             this.tabPage1.Controls.Add(this.tbCalGridX);
             this.tabPage1.Location = new System.Drawing.Point(4, 22);
             this.tabPage1.Name = "tabPage1";
-            this.tabPage1.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
+            this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
             this.tabPage1.Size = new System.Drawing.Size(346, 166);
             this.tabPage1.TabIndex = 0;
             this.tabPage1.Text = "Manual Calibration";
@@ -2135,12 +2137,32 @@
             this.btnResetWire.UseVisualStyleBackColor = true;
             this.btnResetWire.Click += new System.EventHandler(this.btnResetWire_Click);
             // 
+            // CurrentFile
+            // 
+            this.CurrentFile.AutoSize = true;
+            this.CurrentFile.Location = new System.Drawing.Point(386, 137);
+            this.CurrentFile.Name = "label30";
+            this.CurrentFile.Size = new System.Drawing.Size(33, 13);
+            this.CurrentFile.TabIndex = 101;
+            this.CurrentFile.Text = "None";
+            // 
+            // label32
+            // 
+            this.label32.AutoSize = true;
+            this.label32.Location = new System.Drawing.Point(300, 137);
+            this.label32.Name = "label32";
+            this.label32.Size = new System.Drawing.Size(90, 13);
+            this.label32.TabIndex = 100;
+            this.label32.Text = "File name loaded:";
+            // 
             // AgitoTestFormDeD
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1517, 609);
+            this.Controls.Add(this.CurrentFile);
             this.Controls.Add(this.btnResetWire);
+            this.Controls.Add(this.label32);
             this.Controls.Add(this.label29);
             this.Controls.Add(this.lbWireCounter);
             this.Controls.Add(this.btnStowBLT);
@@ -2429,6 +2451,8 @@
         private System.Windows.Forms.TrackBar tbarLaserOverride;
         private System.Windows.Forms.Label lbLaserOverride;
         private System.Windows.Forms.Label label31;
+        private System.Windows.Forms.Label CurrentFile;
+        private System.Windows.Forms.Label label32;
     }
 }
 
