@@ -2034,7 +2034,9 @@ namespace Essentium3D.AgitoHMI
             }
             if (splitContainer1.Panel2Collapsed || _pauseConsole)
             {
-                return;
+                // Jarrent doesnt like that the console doesnt display the most recent lines after un-pausing console.
+                // So the result should be to remove the pause functionality altogether
+                // return;
             }
             if (_consoleLineBuffer.Count >= maxBufferCount)
             {
@@ -2054,6 +2056,9 @@ namespace Essentium3D.AgitoHMI
 
         private void richTextBoxConsole_MouseClick(object sender, MouseEventArgs e)
         {
+            // Disable pause functionality.
+            return;
+
             _pauseConsole ^= true;
 
             var color = _pauseConsole ? btnAbort.BackColor : Color.Black;
@@ -2277,7 +2282,7 @@ namespace Essentium3D.AgitoHMI
 
         private void generalTimer_Tick(object sender, EventArgs e)
         {
-            Console.WriteLine(new string('~', 10000));
+            //Console.WriteLine(new string('~', 10000));
         }
 
         private void FormSizeChanged(object sender, EventArgs e)
