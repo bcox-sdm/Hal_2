@@ -227,6 +227,8 @@
             this.panel33 = new System.Windows.Forms.Panel();
             this.panel34 = new System.Windows.Forms.Panel();
             this.panel4 = new System.Windows.Forms.Panel();
+            this.numericUpDownVacuum = new System.Windows.Forms.NumericUpDown();
+            this.label58 = new System.Windows.Forms.Label();
             this.panel5 = new System.Windows.Forms.Panel();
             this.textBoxLoopIterations = new System.Windows.Forms.TextBox();
             this.label56 = new System.Windows.Forms.Label();
@@ -418,6 +420,7 @@
             this.panelFunctions.SuspendLayout();
             this.tableLayoutPanel1.SuspendLayout();
             this.panel4.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDownVacuum)).BeginInit();
             this.panel5.SuspendLayout();
             this.groupBox1.SuspendLayout();
             this.panel7.SuspendLayout();
@@ -960,7 +963,7 @@
             this.cbAutoStartStop.MinimumSize = new System.Drawing.Size(0, 45);
             this.cbAutoStartStop.Name = "cbAutoStartStop";
             this.cbAutoStartStop.Padding = new System.Windows.Forms.Padding(20, 0, 0, 0);
-            this.cbAutoStartStop.Size = new System.Drawing.Size(128, 50);
+            this.cbAutoStartStop.Size = new System.Drawing.Size(128, 45);
             this.cbAutoStartStop.TabIndex = 54;
             this.cbAutoStartStop.Text = "Auto Log";
             this.cbAutoStartStop.UseVisualStyleBackColor = true;
@@ -1158,7 +1161,7 @@
             // yellowLight
             // 
             this.yellowLight.AutoSize = true;
-            this.yellowLight.Location = new System.Drawing.Point(118, 219);
+            this.yellowLight.Location = new System.Drawing.Point(118, 235);
             this.yellowLight.Name = "yellowLight";
             this.yellowLight.Size = new System.Drawing.Size(80, 17);
             this.yellowLight.TabIndex = 126;
@@ -1169,7 +1172,7 @@
             // greenLight
             // 
             this.greenLight.AutoSize = true;
-            this.greenLight.Location = new System.Drawing.Point(7, 221);
+            this.greenLight.Location = new System.Drawing.Point(7, 237);
             this.greenLight.Name = "greenLight";
             this.greenLight.Size = new System.Drawing.Size(81, 17);
             this.greenLight.TabIndex = 125;
@@ -1180,7 +1183,7 @@
             // redLight
             // 
             this.redLight.AutoSize = true;
-            this.redLight.Location = new System.Drawing.Point(118, 196);
+            this.redLight.Location = new System.Drawing.Point(118, 212);
             this.redLight.Name = "redLight";
             this.redLight.Size = new System.Drawing.Size(72, 17);
             this.redLight.TabIndex = 124;
@@ -1191,7 +1194,7 @@
             // dryerFan2
             // 
             this.dryerFan2.AutoSize = true;
-            this.dryerFan2.Location = new System.Drawing.Point(7, 197);
+            this.dryerFan2.Location = new System.Drawing.Point(7, 213);
             this.dryerFan2.Name = "dryerFan2";
             this.dryerFan2.Size = new System.Drawing.Size(60, 17);
             this.dryerFan2.TabIndex = 123;
@@ -1202,7 +1205,7 @@
             // dryerFan1
             // 
             this.dryerFan1.AutoSize = true;
-            this.dryerFan1.Location = new System.Drawing.Point(118, 173);
+            this.dryerFan1.Location = new System.Drawing.Point(118, 189);
             this.dryerFan1.Name = "dryerFan1";
             this.dryerFan1.Size = new System.Drawing.Size(60, 17);
             this.dryerFan1.TabIndex = 122;
@@ -1213,7 +1216,7 @@
             // checkBoxDoor
             // 
             this.checkBoxDoor.AutoSize = true;
-            this.checkBoxDoor.Location = new System.Drawing.Point(7, 173);
+            this.checkBoxDoor.Location = new System.Drawing.Point(7, 189);
             this.checkBoxDoor.Name = "checkBoxDoor";
             this.checkBoxDoor.Size = new System.Drawing.Size(67, 17);
             this.checkBoxDoor.TabIndex = 121;
@@ -1448,7 +1451,7 @@
             this.cbBVLights.AutoSize = true;
             this.cbBVLights.Checked = true;
             this.cbBVLights.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.cbBVLights.Location = new System.Drawing.Point(118, 150);
+            this.cbBVLights.Location = new System.Drawing.Point(118, 166);
             this.cbBVLights.Name = "cbBVLights";
             this.cbBVLights.Size = new System.Drawing.Size(71, 17);
             this.cbBVLights.TabIndex = 89;
@@ -1459,7 +1462,7 @@
             // cbVacuumBed
             // 
             this.cbVacuumBed.AutoSize = true;
-            this.cbVacuumBed.Location = new System.Drawing.Point(7, 149);
+            this.cbVacuumBed.Location = new System.Drawing.Point(7, 165);
             this.cbVacuumBed.Name = "cbVacuumBed";
             this.cbVacuumBed.Size = new System.Drawing.Size(87, 17);
             this.cbVacuumBed.TabIndex = 88;
@@ -1479,7 +1482,7 @@
             // label14
             // 
             this.label14.AutoSize = true;
-            this.label14.Location = new System.Drawing.Point(105, 241);
+            this.label14.Location = new System.Drawing.Point(105, 257);
             this.label14.Name = "label14";
             this.label14.Size = new System.Drawing.Size(70, 13);
             this.label14.TabIndex = 79;
@@ -1498,7 +1501,7 @@
             // lbRelay
             // 
             this.lbRelay.AutoSize = true;
-            this.lbRelay.Location = new System.Drawing.Point(176, 241);
+            this.lbRelay.Location = new System.Drawing.Point(176, 257);
             this.lbRelay.Name = "lbRelay";
             this.lbRelay.Size = new System.Drawing.Size(22, 13);
             this.lbRelay.TabIndex = 79;
@@ -1515,7 +1518,7 @@
             // 
             // btnCloseRelay
             // 
-            this.btnCloseRelay.Location = new System.Drawing.Point(4, 241);
+            this.btnCloseRelay.Location = new System.Drawing.Point(4, 257);
             this.btnCloseRelay.Name = "btnCloseRelay";
             this.btnCloseRelay.Size = new System.Drawing.Size(95, 23);
             this.btnCloseRelay.TabIndex = 51;
@@ -2350,7 +2353,7 @@
             this.richTextBoxConsole.Dock = System.Windows.Forms.DockStyle.Fill;
             this.richTextBoxConsole.Location = new System.Drawing.Point(22, 22);
             this.richTextBoxConsole.Name = "richTextBoxConsole";
-            this.richTextBoxConsole.Size = new System.Drawing.Size(710, 203);
+            this.richTextBoxConsole.Size = new System.Drawing.Size(710, 68);
             this.richTextBoxConsole.TabIndex = 103;
             this.richTextBoxConsole.Text = "";
             this.richTextBoxConsole.MouseClick += new System.Windows.Forms.MouseEventHandler(this.richTextBoxConsole_MouseClick);
@@ -2360,7 +2363,7 @@
             this.textBoxMapSettings.BackColor = System.Drawing.SystemColors.Control;
             this.textBoxMapSettings.Enabled = false;
             this.textBoxMapSettings.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.textBoxMapSettings.Location = new System.Drawing.Point(381, 205);
+            this.textBoxMapSettings.Location = new System.Drawing.Point(381, 221);
             this.textBoxMapSettings.Name = "textBoxMapSettings";
             this.textBoxMapSettings.Size = new System.Drawing.Size(169, 21);
             this.textBoxMapSettings.TabIndex = 6;
@@ -2370,7 +2373,7 @@
             this.textBoxGainSettings.BackColor = System.Drawing.SystemColors.Control;
             this.textBoxGainSettings.Enabled = false;
             this.textBoxGainSettings.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.textBoxGainSettings.Location = new System.Drawing.Point(381, 176);
+            this.textBoxGainSettings.Location = new System.Drawing.Point(381, 192);
             this.textBoxGainSettings.Name = "textBoxGainSettings";
             this.textBoxGainSettings.Size = new System.Drawing.Size(169, 21);
             this.textBoxGainSettings.TabIndex = 5;
@@ -2380,14 +2383,14 @@
             this.textBoxMuxConfig.BackColor = System.Drawing.SystemColors.Control;
             this.textBoxMuxConfig.Enabled = false;
             this.textBoxMuxConfig.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.textBoxMuxConfig.Location = new System.Drawing.Point(381, 149);
+            this.textBoxMuxConfig.Location = new System.Drawing.Point(381, 165);
             this.textBoxMuxConfig.Name = "textBoxMuxConfig";
             this.textBoxMuxConfig.Size = new System.Drawing.Size(169, 21);
             this.textBoxMuxConfig.TabIndex = 4;
             // 
             // buttonSaveSettings
             // 
-            this.buttonSaveSettings.Location = new System.Drawing.Point(240, 234);
+            this.buttonSaveSettings.Location = new System.Drawing.Point(240, 250);
             this.buttonSaveSettings.Name = "buttonSaveSettings";
             this.buttonSaveSettings.Size = new System.Drawing.Size(310, 27);
             this.buttonSaveSettings.TabIndex = 3;
@@ -2397,7 +2400,7 @@
             // 
             // buttonSetMapSettings
             // 
-            this.buttonSetMapSettings.Location = new System.Drawing.Point(240, 205);
+            this.buttonSetMapSettings.Location = new System.Drawing.Point(240, 221);
             this.buttonSetMapSettings.Name = "buttonSetMapSettings";
             this.buttonSetMapSettings.Size = new System.Drawing.Size(135, 23);
             this.buttonSetMapSettings.TabIndex = 2;
@@ -2407,7 +2410,7 @@
             // 
             // buttonSetGainSettings
             // 
-            this.buttonSetGainSettings.Location = new System.Drawing.Point(240, 176);
+            this.buttonSetGainSettings.Location = new System.Drawing.Point(240, 192);
             this.buttonSetGainSettings.Name = "buttonSetGainSettings";
             this.buttonSetGainSettings.Size = new System.Drawing.Size(135, 23);
             this.buttonSetGainSettings.TabIndex = 1;
@@ -2417,7 +2420,7 @@
             // 
             // buttonSetMux
             // 
-            this.buttonSetMux.Location = new System.Drawing.Point(240, 147);
+            this.buttonSetMux.Location = new System.Drawing.Point(240, 163);
             this.buttonSetMux.Name = "buttonSetMux";
             this.buttonSetMux.Size = new System.Drawing.Size(135, 23);
             this.buttonSetMux.TabIndex = 0;
@@ -2582,6 +2585,8 @@
             // 
             this.panel4.BackColor = System.Drawing.Color.White;
             this.panel4.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panel4.Controls.Add(this.numericUpDownVacuum);
+            this.panel4.Controls.Add(this.label58);
             this.panel4.Controls.Add(this.textBoxMapSettings);
             this.panel4.Controls.Add(this.label14);
             this.panel4.Controls.Add(this.textBoxGainSettings);
@@ -2622,11 +2627,42 @@
             this.panel4.Controls.Add(this.lblBVFans);
             this.panel4.Controls.Add(this.dryerFan1);
             this.panel4.Controls.Add(this.btnSetPartFan);
-            this.panel4.Location = new System.Drawing.Point(217, 22);
+            this.panel4.Location = new System.Drawing.Point(152, 24);
             this.panel4.Name = "panel4";
-            this.panel4.Size = new System.Drawing.Size(563, 278);
+            this.panel4.Size = new System.Drawing.Size(563, 290);
             this.panel4.TabIndex = 109;
             this.panel4.Tag = "center";
+            // 
+            // numericUpDownVacuum
+            // 
+            this.numericUpDownVacuum.Increment = new decimal(new int[] {
+            5,
+            0,
+            0,
+            0});
+            this.numericUpDownVacuum.Location = new System.Drawing.Point(118, 130);
+            this.numericUpDownVacuum.Minimum = new decimal(new int[] {
+            60,
+            0,
+            0,
+            0});
+            this.numericUpDownVacuum.Name = "numericUpDownVacuum";
+            this.numericUpDownVacuum.Size = new System.Drawing.Size(98, 20);
+            this.numericUpDownVacuum.TabIndex = 128;
+            this.numericUpDownVacuum.Value = new decimal(new int[] {
+            85,
+            0,
+            0,
+            0});
+            // 
+            // label58
+            // 
+            this.label58.AutoSize = true;
+            this.label58.Location = new System.Drawing.Point(4, 133);
+            this.label58.Name = "label58";
+            this.label58.Size = new System.Drawing.Size(117, 13);
+            this.label58.TabIndex = 127;
+            this.label58.Text = "Vacuum Duty Cycle (%)";
             // 
             // panel5
             // 
@@ -3058,9 +3094,9 @@
             this.splitContainer1.Panel2.Controls.Add(this.panel31);
             this.splitContainer1.Panel2.Controls.Add(this.panel3);
             this.splitContainer1.Panel2.Controls.Add(this.panel10);
-            this.splitContainer1.Panel2MinSize = 200;
+            this.splitContainer1.Panel2MinSize = 50;
             this.splitContainer1.Size = new System.Drawing.Size(884, 492);
-            this.splitContainer1.SplitterDistance = 265;
+            this.splitContainer1.SplitterDistance = 400;
             this.splitContainer1.SplitterWidth = 2;
             this.splitContainer1.TabIndex = 0;
             // 
@@ -3068,7 +3104,7 @@
             // 
             this.panelTabControlBottom.BackColor = System.Drawing.Color.LightGray;
             this.panelTabControlBottom.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.panelTabControlBottom.Location = new System.Drawing.Point(22, 243);
+            this.panelTabControlBottom.Location = new System.Drawing.Point(22, 378);
             this.panelTabControlBottom.Name = "panelTabControlBottom";
             this.panelTabControlBottom.Size = new System.Drawing.Size(840, 22);
             this.panelTabControlBottom.TabIndex = 115;
@@ -3079,7 +3115,7 @@
             this.panelTabControlRight.Dock = System.Windows.Forms.DockStyle.Right;
             this.panelTabControlRight.Location = new System.Drawing.Point(862, 22);
             this.panelTabControlRight.Name = "panelTabControlRight";
-            this.panelTabControlRight.Size = new System.Drawing.Size(22, 243);
+            this.panelTabControlRight.Size = new System.Drawing.Size(22, 378);
             this.panelTabControlRight.TabIndex = 116;
             // 
             // panelTabControlLeft
@@ -3088,7 +3124,7 @@
             this.panelTabControlLeft.Dock = System.Windows.Forms.DockStyle.Left;
             this.panelTabControlLeft.Location = new System.Drawing.Point(0, 22);
             this.panelTabControlLeft.Name = "panelTabControlLeft";
-            this.panelTabControlLeft.Size = new System.Drawing.Size(22, 243);
+            this.panelTabControlLeft.Size = new System.Drawing.Size(22, 378);
             this.panelTabControlLeft.TabIndex = 112;
             // 
             // tabControl2
@@ -3107,7 +3143,7 @@
             this.tabControl2.Location = new System.Drawing.Point(0, 22);
             this.tabControl2.Name = "tabControl2";
             this.tabControl2.SelectedIndex = 0;
-            this.tabControl2.Size = new System.Drawing.Size(884, 243);
+            this.tabControl2.Size = new System.Drawing.Size(884, 378);
             this.tabControl2.TabIndex = 114;
             this.tabControl2.Tag = "";
             // 
@@ -3117,7 +3153,7 @@
             this.tabPage6.Location = new System.Drawing.Point(4, 22);
             this.tabPage6.Name = "tabPage6";
             this.tabPage6.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage6.Size = new System.Drawing.Size(876, 217);
+            this.tabPage6.Size = new System.Drawing.Size(876, 352);
             this.tabPage6.TabIndex = 0;
             this.tabPage6.Text = "tabPage6";
             this.tabPage6.UseVisualStyleBackColor = true;
@@ -3539,7 +3575,7 @@
             this.tabPage7.Location = new System.Drawing.Point(4, 22);
             this.tabPage7.Name = "tabPage7";
             this.tabPage7.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage7.Size = new System.Drawing.Size(876, 217);
+            this.tabPage7.Size = new System.Drawing.Size(876, 352);
             this.tabPage7.TabIndex = 1;
             this.tabPage7.Text = "tabPage7";
             this.tabPage7.UseVisualStyleBackColor = true;
@@ -3550,7 +3586,7 @@
             this.tabPage8.Location = new System.Drawing.Point(4, 22);
             this.tabPage8.Name = "tabPage8";
             this.tabPage8.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage8.Size = new System.Drawing.Size(876, 217);
+            this.tabPage8.Size = new System.Drawing.Size(876, 352);
             this.tabPage8.TabIndex = 2;
             this.tabPage8.Text = "tabPage8";
             this.tabPage8.UseVisualStyleBackColor = true;
@@ -3561,7 +3597,7 @@
             this.tabPage9.Location = new System.Drawing.Point(4, 22);
             this.tabPage9.Name = "tabPage9";
             this.tabPage9.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage9.Size = new System.Drawing.Size(876, 217);
+            this.tabPage9.Size = new System.Drawing.Size(876, 352);
             this.tabPage9.TabIndex = 3;
             this.tabPage9.Text = "tabPage9";
             this.tabPage9.UseVisualStyleBackColor = true;
@@ -3572,7 +3608,7 @@
             this.tabPage10.Location = new System.Drawing.Point(4, 22);
             this.tabPage10.Name = "tabPage10";
             this.tabPage10.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage10.Size = new System.Drawing.Size(876, 217);
+            this.tabPage10.Size = new System.Drawing.Size(876, 352);
             this.tabPage10.TabIndex = 4;
             this.tabPage10.Text = "tabPage10";
             this.tabPage10.UseVisualStyleBackColor = true;
@@ -3597,7 +3633,7 @@
             this.tabPage11.Location = new System.Drawing.Point(4, 22);
             this.tabPage11.Name = "tabPage11";
             this.tabPage11.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage11.Size = new System.Drawing.Size(876, 217);
+            this.tabPage11.Size = new System.Drawing.Size(876, 352);
             this.tabPage11.TabIndex = 5;
             this.tabPage11.Text = "tabPage11";
             this.tabPage11.UseVisualStyleBackColor = true;
@@ -3608,7 +3644,7 @@
             this.tabPage12.Location = new System.Drawing.Point(4, 22);
             this.tabPage12.Name = "tabPage12";
             this.tabPage12.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage12.Size = new System.Drawing.Size(876, 217);
+            this.tabPage12.Size = new System.Drawing.Size(876, 352);
             this.tabPage12.TabIndex = 6;
             this.tabPage12.Text = "tabPage12";
             this.tabPage12.UseVisualStyleBackColor = true;
@@ -3627,7 +3663,7 @@
             this.tabPage13.Location = new System.Drawing.Point(4, 22);
             this.tabPage13.Name = "tabPage13";
             this.tabPage13.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage13.Size = new System.Drawing.Size(876, 217);
+            this.tabPage13.Size = new System.Drawing.Size(876, 352);
             this.tabPage13.TabIndex = 7;
             this.tabPage13.Text = "tabPage13";
             this.tabPage13.UseVisualStyleBackColor = true;
@@ -3646,7 +3682,7 @@
             this.tabPage14.Location = new System.Drawing.Point(4, 22);
             this.tabPage14.Name = "tabPage14";
             this.tabPage14.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage14.Size = new System.Drawing.Size(876, 217);
+            this.tabPage14.Size = new System.Drawing.Size(876, 352);
             this.tabPage14.TabIndex = 8;
             this.tabPage14.Text = "tabPage14";
             this.tabPage14.UseVisualStyleBackColor = true;
@@ -3665,7 +3701,7 @@
             this.tabPage15.Location = new System.Drawing.Point(4, 22);
             this.tabPage15.Name = "tabPage15";
             this.tabPage15.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage15.Size = new System.Drawing.Size(876, 217);
+            this.tabPage15.Size = new System.Drawing.Size(876, 352);
             this.tabPage15.TabIndex = 9;
             this.tabPage15.Text = "tabPage15";
             this.tabPage15.UseVisualStyleBackColor = true;
@@ -3705,7 +3741,7 @@
             this.tableLayoutPanel5.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tableLayoutPanel5.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 45F));
             this.tableLayoutPanel5.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 12F));
-            this.tableLayoutPanel5.Size = new System.Drawing.Size(130, 203);
+            this.tableLayoutPanel5.Size = new System.Drawing.Size(130, 68);
             this.tableLayoutPanel5.TabIndex = 114;
             // 
             // panel31
@@ -3714,7 +3750,7 @@
             this.panel31.Dock = System.Windows.Forms.DockStyle.Right;
             this.panel31.Location = new System.Drawing.Point(862, 22);
             this.panel31.Name = "panel31";
-            this.panel31.Size = new System.Drawing.Size(22, 203);
+            this.panel31.Size = new System.Drawing.Size(22, 68);
             this.panel31.TabIndex = 117;
             // 
             // panel3
@@ -3723,7 +3759,7 @@
             this.panel3.Dock = System.Windows.Forms.DockStyle.Left;
             this.panel3.Location = new System.Drawing.Point(0, 22);
             this.panel3.Name = "panel3";
-            this.panel3.Size = new System.Drawing.Size(22, 203);
+            this.panel3.Size = new System.Drawing.Size(22, 68);
             this.panel3.TabIndex = 115;
             // 
             // panel10
@@ -4508,6 +4544,7 @@
             this.tableLayoutPanel1.ResumeLayout(false);
             this.panel4.ResumeLayout(false);
             this.panel4.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDownVacuum)).EndInit();
             this.panel5.ResumeLayout(false);
             this.panel5.PerformLayout();
             this.groupBox1.ResumeLayout(false);
@@ -4946,6 +4983,8 @@
         private System.Windows.Forms.TextBox textBoxLoopIterations;
         private System.Windows.Forms.Label label56;
         private System.ComponentModel.BackgroundWorker statusStripWorker;
+        private System.Windows.Forms.NumericUpDown numericUpDownVacuum;
+        private System.Windows.Forms.Label label58;
     }
 }
 

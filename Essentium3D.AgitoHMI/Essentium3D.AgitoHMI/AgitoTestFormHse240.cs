@@ -1110,7 +1110,9 @@ namespace Essentium3D.AgitoHMI
             // PWM is initialized in: Essentium3D.Hse240.Models.Hse240.InitializeFanAndLights()
 
             var vacuum = _product.HaradwareDevices.Single<PwmFan5>();
+            var dutyCycle = (double)numericUpDownVacuum.Value;
 
+            vacuum.DutyCycle = dutyCycle;
             vacuum.Enable ^= true;
         }
 
@@ -2156,6 +2158,8 @@ namespace Essentium3D.AgitoHMI
             DebugConsole.Text += $"{new string('-', 75)}{Environment.NewLine}";
             splitContainer1.Format(4, splitterColor);
             splitContainer1.SplitterDistance = 1000;
+            splitContainer1.Panel2MinSize = 200;
+            splitContainer1.SplitterDistance = 265;
             richTextBoxConsole.BorderStyle = BorderStyle.None;
             richTextBoxConsole.BackColor = BackColor;
             panelFunctions.BorderStyle = BorderStyle.None;
