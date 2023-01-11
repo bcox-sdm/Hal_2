@@ -42,7 +42,7 @@ namespace Essentium3D.Hardware.Models
         {
             if (dutyCycle > 100 || dutyCycle < 0)
             {
-                throw new ArgumentOutOfRangeException($"Duty cycle of {dutyCycle} is out of bounds.")
+                throw new ArgumentOutOfRangeException($"Duty cycle of {dutyCycle} is out of bounds.");
             }
 
             _device.SetPWMChannelDutyCycle(_channel, dutyCycle, _boardAddress);
