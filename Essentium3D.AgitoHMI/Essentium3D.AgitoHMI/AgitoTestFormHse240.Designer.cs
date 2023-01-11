@@ -2635,6 +2635,7 @@
             // 
             // numericUpDownVacuum
             // 
+            this.numericUpDownVacuum.DecimalPlaces = 2;
             this.numericUpDownVacuum.Increment = new decimal(new int[] {
             5,
             0,
@@ -2654,6 +2655,7 @@
             0,
             0,
             0});
+            this.numericUpDownVacuum.ValueChanged += new System.EventHandler(this.numericUpDownVacuum_ValueChanged);
             // 
             // label58
             // 

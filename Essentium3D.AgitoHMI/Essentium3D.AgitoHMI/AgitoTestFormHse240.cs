@@ -1113,7 +1113,22 @@ namespace Essentium3D.AgitoHMI
             var dutyCycle = (double)numericUpDownVacuum.Value;
 
             vacuum.DutyCycle = dutyCycle;
+            vacuum.Frequency = 1000;
             vacuum.Enable ^= true;
+        }
+
+        private void numericUpDownVacuum_ValueChanged(object sender, EventArgs e)
+        {
+            var vacuum = _product.HaradwareDevices.Single<PwmFan5>();
+
+            if (!vacuum.Enable)
+            {
+                return;
+            }
+
+            var dutyCycle = (double)numericUpDownVacuum.Value;
+
+            vacuum.DutyCycle = dutyCycle;
         }
 
         private void rbtnDisableTopo_CheckedChanged(object sender, EventArgs e)
