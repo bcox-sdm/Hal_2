@@ -2032,7 +2032,9 @@ namespace Essentium3D.AgitoHMI
             }
             if (splitContainer1.Panel2Collapsed || _pauseConsole)
             {
-                return;
+                // Jarrent doesnt like that the console doesnt display the most recent lines after un-pausing console.
+                // So the result should be to remove the pause functionality altogether
+                // return;
             }
             if (_consoleLineBuffer.Count >= maxBufferCount)
             {
@@ -2057,15 +2059,15 @@ namespace Essentium3D.AgitoHMI
             var color = _pauseConsole ? btnAbort.BackColor : Color.Black;
             var formatting = new string('#', 50);
 
-            if (_pauseConsole)
-            {
-                DebugConsole.Text += $"{Environment.NewLine}";
-                DebugConsole.Text += $"{formatting}{Environment.NewLine}";
-                DebugConsole.Text += $"CONSOLE PAUSED AT {DateTime.Now}";
-                DebugConsole.Text += $"{Environment.NewLine}";
-                DebugConsole.Text += $"{formatting}{Environment.NewLine}";
-                DebugConsole.ScrollToEnd();
-            }
+            //if (_pauseConsole)
+            //{
+            //    DebugConsole.Text += $"{Environment.NewLine}";
+            //    DebugConsole.Text += $"{formatting}{Environment.NewLine}";
+            //    DebugConsole.Text += $"CONSOLE PAUSED AT {DateTime.Now}";
+            //    DebugConsole.Text += $"{Environment.NewLine}";
+            //    DebugConsole.Text += $"{formatting}{Environment.NewLine}";
+            //    DebugConsole.ScrollToEnd();
+            //}
 
             splitContainer1.Format(4, color);
 
@@ -2273,7 +2275,7 @@ namespace Essentium3D.AgitoHMI
 
         private void generalTimer_Tick(object sender, EventArgs e)
         {
-            Console.WriteLine(new string('~', 10000));
+            //Console.WriteLine(new string('~', 10000));
         }
 
         private void FormSizeChanged(object sender, EventArgs e)
