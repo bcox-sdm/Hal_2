@@ -52,6 +52,7 @@ namespace Essentium3D.AgitoHMI
         private readonly string[] _calTypes = { "Small", "Large", "Flat", "FlatCalcY" };
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
         private static string _supportedFilesFilter = "JSON Files|*.json";
+        private ContextMenuStrip _consoleMenu = new ContextMenuStrip();
         private List<string> _consoleLineBuffer = new List<string>();
         private readonly bool[] _heaterEnabled = { false, false };
         private readonly int[] _heaterTemps = { 220, 220 };
@@ -271,7 +272,7 @@ namespace Essentium3D.AgitoHMI
 
                 if (Hardware.Data.DataManager.Instance.IsPwmBoardConnected())
                 {
-                    Hardware.Data.DataManager.Instance.DisconnectPwnBoard();
+                    Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
                 }
 
                 _connected = false;
@@ -304,11 +305,11 @@ namespace Essentium3D.AgitoHMI
 
                 _connected = true;
 
-                if (!statusStripWorker.IsBusy)
-                {
-                    statusStripWorker.RunWorkerAsync();
-                }
-
+                // JJF -- Remove status strip. I replaced with manually updating controls. 
+                //if (!statusStripWorker.IsBusy)
+                //{
+                //    statusStripWorker.RunWorkerAsync();
+                //}
 
                 // Initialize topo buttons to current topo if disabled or for T0 or T1
                 CheckTopoState();
@@ -1101,10 +1102,16 @@ namespace Essentium3D.AgitoHMI
             //File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(_product.CalibrationSettings, Formatting.Indented));
         }
 
+        /// <remarks cref="Essentium3D.Hse240.Models.Hse240.InitializeFanAndLights()"/>
         private void cbVacuumBed_CheckedChanged(object sender, EventArgs e)
         {
+            // JJF -- Adding vacuum bed control per SD-901
+            // Referenece: https://essentium3d.atlassian.net.mcas.ms/browse/SD-901
+            // PWM is initialized in: Essentium3D.Hse240.Models.Hse240.InitializeFanAndLights()
 
-            Logger.WriteLine("Vacuum Bed Not Available on 240");
+            var vacuum = _product.HaradwareDevices.Single<PwmFan5>();
+
+            vacuum.Enable ^= true;
         }
 
         private void rbtnDisableTopo_CheckedChanged(object sender, EventArgs e)
@@ -1520,7 +1527,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result =  _product.CanisterLoad(Feeder.TWO, material);
+                    var result = _product.CanisterLoad(Feeder.TWO, material);
                 });
             }
             finally
@@ -1557,7 +1564,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                   var result = _product.CanisterLoad(Feeder.THREE, material);
+                    var result = _product.CanisterLoad(Feeder.THREE, material);
                 });
             }
             finally
@@ -1594,7 +1601,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                   var result = _product.CanisterLoad(Feeder.FOUR, material);
+                    var result = _product.CanisterLoad(Feeder.FOUR, material);
                 });
             }
             finally
@@ -2166,6 +2173,61 @@ namespace Essentium3D.AgitoHMI
             button8.BackColor = BackColor;
             btnAbort.BackColor = Color.FromArgb(230, Color.IndianRed);
             richTextBoxConsole.ReadOnly = true;
+            richTextBoxConsole.ContextMenuStrip = SetupConsoleMenu();
+        }
+
+        private ContextMenuStrip SetupConsoleMenu()
+        {
+            if (_consoleMenu.Items.Count > 0)
+            {
+                return _consoleMenu;
+            }
+
+            _consoleMenu.Items.Add("Open File", default(Image), (s, e) =>
+            {
+                if (_formTextWriter.LastFileName == null)
+                {
+                    Console.WriteLine("Cannot open file");
+
+                    return;
+                }
+
+                try
+                {
+                    Process.Start("notepad++.exe", $@"{_formTextWriter.LastFileName}");
+
+                    return;
+                }
+                catch (Exception ex) { }
+
+                try
+                {
+                    Process.Start("notepad.exe", $@"{_formTextWriter.LastFileName}");
+
+                    return;
+                }
+                catch (Exception ex) { }
+            });
+
+            _consoleMenu.Items.Add("Open Folder", default(Image), (s, e) =>
+            {
+                if (_formTextWriter.LogDirectory == null)
+                {
+                    Console.WriteLine("Cannot open log directory");
+
+                    return;
+                }
+
+                try
+                {
+                    Process.Start($@"{_formTextWriter.LogDirectory}");
+
+                    return;
+                }
+                catch (Exception ex) { }
+            });
+
+            return _consoleMenu;
         }
 
         private void CenterControl(Control control)
@@ -2211,7 +2273,7 @@ namespace Essentium3D.AgitoHMI
 
         private void generalTimer_Tick(object sender, EventArgs e)
         {
-            //Console.WriteLine(new string('~', 10));
+            Console.WriteLine(new string('~', 10000));
         }
 
         private void FormSizeChanged(object sender, EventArgs e)
@@ -2529,7 +2591,8 @@ namespace Essentium3D.AgitoHMI
             #region Properties
 
             public override Encoding Encoding => Encoding.ASCII;
-            public DateTime _lastFileTime { get; private set; }
+            public DateTime LastFileTime { get; private set; }
+            public string LastFileName { get; private set; }
             public string LogDirectory { get; }
             public long SessionID { get; }
             public int MaxLength { get; }
@@ -2544,7 +2607,7 @@ namespace Essentium3D.AgitoHMI
 
                 LogDirectory = $@"{path}\{timestamp.Ticks}\";
                 SessionID = timestamp.Ticks;
-                _lastFileTime = timestamp;
+                LastFileTime = timestamp;
                 MaxLength = maxLength;
 
                 if (!Directory.Exists(LogDirectory))
@@ -2577,7 +2640,7 @@ namespace Essentium3D.AgitoHMI
                     {
                         _sb.Append(_lineBuffer);
 
-                        var elapsed = DateTime.Now - _lastFileTime;
+                        var elapsed = DateTime.Now - LastFileTime;
                         var maxTime = elapsed.TotalMinutes >= 3;
                         var maxLines = _lineCounter++ >= 10000;
                         var maxSize = _sb.Length > MaxLength;
@@ -2616,12 +2679,13 @@ namespace Essentium3D.AgitoHMI
                     File.WriteAllText(file, text);
                 }
 
-                ResetLogTrackers();
+                ResetLogTrackers(file);
             }
 
-            private void ResetLogTrackers()
+            private void ResetLogTrackers(string file)
             {
-                _lastFileTime = DateTime.Now;
+                LastFileTime = DateTime.Now;
+                LastFileName = file;
                 _lineCounter = 0;
                 _sb.Clear();
             }

@@ -75,7 +75,6 @@
             this.btnOpenLatestDataLog = new System.Windows.Forms.Button();
             this.btnStopDataLogging = new System.Windows.Forms.Button();
             this.btnStartDataLogging = new System.Windows.Forms.Button();
-            this.statusStripWorker = new System.ComponentModel.BackgroundWorker();
             this.cbAutoStartStop = new System.Windows.Forms.CheckBox();
             this.tcCanisters = new System.Windows.Forms.TabControl();
             this.tbCanister1 = new System.Windows.Forms.TabPage();
@@ -390,6 +389,7 @@
             this.lbX1Home = new System.Windows.Forms.Label();
             this.label47 = new System.Windows.Forms.Label();
             this.X1Val = new System.Windows.Forms.Label();
+            this.statusStripWorker = new System.ComponentModel.BackgroundWorker();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numUDfirstLayer)).BeginInit();
             this.tcCanisters.SuspendLayout();
@@ -949,11 +949,6 @@
             this.btnStartDataLogging.Text = "Start Logging";
             this.btnStartDataLogging.UseVisualStyleBackColor = true;
             this.btnStartDataLogging.Click += new System.EventHandler(this.btnStartDataLogging_Click);
-            // 
-            // statusStripWorker
-            // 
-            this.statusStripWorker.WorkerReportsProgress = true;
-            this.statusStripWorker.DoWork += new System.ComponentModel.DoWorkEventHandler(this.MonProc);
             // 
             // cbAutoStartStop
             // 
@@ -4454,6 +4449,11 @@
             this.X1Val.TabIndex = 1;
             this.X1Val.Text = "0";
             // 
+            // statusStripWorker
+            // 
+            this.statusStripWorker.WorkerReportsProgress = true;
+            this.statusStripWorker.DoWork += new System.ComponentModel.DoWorkEventHandler(this.MonProc);
+            // 
             // AgitoTestFormHse240
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -4628,7 +4628,6 @@
         private System.Windows.Forms.Button btnOpenLatestDataLog;
         private System.Windows.Forms.Button btnStopDataLogging;
         private System.Windows.Forms.Button btnStartDataLogging;
-        private System.ComponentModel.BackgroundWorker statusStripWorker;
         private System.Windows.Forms.Button btnCloseRelay;
         private System.Windows.Forms.Label label14;
         private System.Windows.Forms.Label lbRelay;
@@ -4946,6 +4945,7 @@
         private System.Windows.Forms.Panel panel35;
         private System.Windows.Forms.TextBox textBoxLoopIterations;
         private System.Windows.Forms.Label label56;
+        private System.ComponentModel.BackgroundWorker statusStripWorker;
     }
 }
 
