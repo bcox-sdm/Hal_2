@@ -2054,20 +2054,23 @@ namespace Essentium3D.AgitoHMI
 
         private void richTextBoxConsole_MouseClick(object sender, MouseEventArgs e)
         {
+            // Disable pause functionality.
+            return;
+
             _pauseConsole ^= true;
 
             var color = _pauseConsole ? btnAbort.BackColor : Color.Black;
             var formatting = new string('#', 50);
 
-            //if (_pauseConsole)
-            //{
-            //    DebugConsole.Text += $"{Environment.NewLine}";
-            //    DebugConsole.Text += $"{formatting}{Environment.NewLine}";
-            //    DebugConsole.Text += $"CONSOLE PAUSED AT {DateTime.Now}";
-            //    DebugConsole.Text += $"{Environment.NewLine}";
-            //    DebugConsole.Text += $"{formatting}{Environment.NewLine}";
-            //    DebugConsole.ScrollToEnd();
-            //}
+            if (_pauseConsole)
+            {
+                DebugConsole.Text += $"{Environment.NewLine}";
+                DebugConsole.Text += $"{formatting}{Environment.NewLine}";
+                DebugConsole.Text += $"CONSOLE PAUSED AT {DateTime.Now}";
+                DebugConsole.Text += $"{Environment.NewLine}";
+                DebugConsole.Text += $"{formatting}{Environment.NewLine}";
+                DebugConsole.ScrollToEnd();
+            }
 
             splitContainer1.Format(4, color);
 
