@@ -103,10 +103,12 @@ namespace Essentium3D.Hse.Models
         {
             return RequestSetParameterList.Find(x => x.CodeChar == arg && x.ToolheadId == toolHeadId);
         }
+
         public RequestSetParameters ArgumentsRequestSetParams(char arg)
         {
             return RequestSetParameterList.Find(x => x.CodeChar == arg);
         }
+
         private List<CNCSegment> GenerateUpdatedRequestSetSegments(RequestSetParameters requestSetPointArg, List<CNCSegment> result)
         {
             if (requestSetPointArg != null)
@@ -125,6 +127,7 @@ namespace Essentium3D.Hse.Models
                     requestSeg = new T9WriteToArray(requestSetPointArg.RequestRegister.ArrayType, requestSetPointArg.RequestRegister.Index, requestSetPointArg.RequestValue, requestSetPointArg.RequestRegister.PortId);
                     setPointSeg = new T9WriteToArray(requestSetPointArg.SetpointRegister.ArrayType, requestSetPointArg.SetpointRegister.Index, requestSetPointArg.SetpointValue, requestSetPointArg.SetpointRegister.PortId);
                 }
+
                 result.Add(requestSeg.GetSegment());
                 result.Add(setPointSeg.GetSegment());
             }
