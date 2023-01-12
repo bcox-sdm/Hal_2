@@ -2044,7 +2044,7 @@ namespace Essentium3D.Hse240.Models
 
             double touchCalSample = GetTouchSampleWithoutTriggerDist();
             TriggerSourceType calSource = GetCalibrationTouchSource();
-            Console.WriteLine($" Source: { calSource}");
+            Console.WriteLine($" Source: {calSource}");
 
             // Move Z to safe distance.
             Console.WriteLine($"Moving Z to safe distance of {startZ:F2}");
@@ -2414,145 +2414,176 @@ namespace Essentium3D.Hse240.Models
             _alarmsMonitor.UpdateBulkMessage();
         }
 
+        private void MonitorBuildVolumeTemperature()
+        {
+            var bvHeater1 = HaradwareDevices.Single<OuterBedHeater>(); // Left RTD and left 3 heater bank
+            var bvHeater2 = HaradwareDevices.Single<InfraredHeater1>(); // Right RTD and right 3 heater bank
+            var bvHeater3 = HaradwareDevices.Single<InfraredHeater2>(); // Back RTD and back heater
+
+            double bvTempThresholdAbove = 45;
+            double bvTempThresholdBelow = bvTempThresholdAbove - 5;
+            double belowTempTimeThreshold = 5; // [minutes]
+
+            // Might want to have this moved to somehwere that updates slower?
+            if (bvHeater1.Temperature > bvTempThresholdAbove || bvHeater2.Temperature > bvTempThresholdAbove || bvHeater3.Temperature > bvTempThresholdAbove)
+            {
+                // If we turn on the build volume heaters, we turn the fans on.
+                SetBuildVolumeBlowerFans(60);
+                buildVolumeFanStopwatch.Restart();
+            }
+
+            if (buildVolumeFanStopwatch.Elapsed.Minutes > belowTempTimeThreshold)
+            {
+                // If it has been less than the belowTempTimeThreshold, turn off the fans. 
+                SetBuildVolumeBlowerFans(0);
+                buildVolumeFanStopwatch.Restart();
+            }
+        }
+
         protected override void CheckPeripheralMcodeStatus()
         {
-            if (_statusMonitor != null)
+            if (_statusMonitor == null)
             {
-                var bvHeater1 = HaradwareDevices.Single<OuterBedHeater>(); // Left RTD and left 3 heater bank
-                var bvHeater2 = HaradwareDevices.Single<InfraredHeater1>(); // Right RTD and right 3 heater bank
-                var bvHeater3 = HaradwareDevices.Single<InfraredHeater2>(); // Back RTD and back heater
+                return;
+            }
 
-                double bvTempThresholdAbove = 45;
-                double bvTempThresholdBelow = bvTempThresholdAbove - 5;
-                double belowTempTimeThreshold = 5; // [minutes]
+            var bvHeater1 = HaradwareDevices.Single<OuterBedHeater>(); // Left RTD and left 3 heater bank
+            var bvHeater2 = HaradwareDevices.Single<InfraredHeater1>(); // Right RTD and right 3 heater bank
+            var bvHeater3 = HaradwareDevices.Single<InfraredHeater2>(); // Back RTD and back heater
 
-                // Might want to have this moved to somehwere that updates slower?
-                if (bvHeater1.Temperature > bvTempThresholdAbove || bvHeater2.Temperature > bvTempThresholdAbove || bvHeater3.Temperature > bvTempThresholdAbove)
+            double bvTempThresholdAbove = 45;
+            double bvTempThresholdBelow = bvTempThresholdAbove - 5;
+            double belowTempTimeThreshold = 5; // [minutes]
+
+            // Might want to have this moved to somehwere that updates slower?
+            if (bvHeater1.Temperature > bvTempThresholdAbove || bvHeater2.Temperature > bvTempThresholdAbove || bvHeater3.Temperature > bvTempThresholdAbove)
+            {
+                // If we turn on the build volume heaters, we turn the fans on.
+                SetBuildVolumeBlowerFans(60);
+                buildVolumeFanStopwatch.Restart();
+            }
+
+            if (buildVolumeFanStopwatch.Elapsed.Minutes > belowTempTimeThreshold)
+            {
+                // If it has been less than the belowTempTimeThreshold, turn off the fans. 
+                SetBuildVolumeBlowerFans(0);
+                buildVolumeFanStopwatch.Restart();
+            }
+
+            foreach (var mCode in PeripheralMCode)
+            {
+                // Find the request/setpoint parameters only S arguments and iterate through those. 
+                var sArgRequestSetList = mCode.Value.RequestSetParameterList.Where(x => x.CodeChar == 'S');
+
+                foreach (var requestSetParam in sArgRequestSetList)
                 {
-                    // If we turn on the build volume heaters, we turn the fans on.
-                    SetBuildVolumeBlowerFans(60);
-                    buildVolumeFanStopwatch.Restart();
-                }
-
-                if (buildVolumeFanStopwatch.Elapsed.Minutes > belowTempTimeThreshold)
-                {
-                    // If it has been less than the belowTempTimeThreshold, turn off the fans. 
-                    SetBuildVolumeBlowerFans(0);
-                    buildVolumeFanStopwatch.Restart();
-                }
-
-                foreach (var mCode in PeripheralMCode)
-                {
-                    // Find the request/setpoint parameters only S arguments and iterate through those. 
-                    var sArgRequestSetList = mCode.Value.RequestSetParameterList.Where(x => x.CodeChar == 'S');
-
-                    foreach (var requestSetParam in sArgRequestSetList)
+                    // Check if the request has been set for this argument and head for this MCode.
+                    if (!requestSetParam.RequestMonitor.Value)
                     {
-                        // Check if the request has been set for this argument and head for this MCode.
-                        if (requestSetParam.RequestMonitor.Value)
+                        continue;
+                    }
+
+                    var mcodeSetpoint = requestSetParam.SetpointMonitor.Value;
+                    var mCodeSArgumentRequestRegister = requestSetParam.RequestRegister.ToString();
+
+                    if (mCode.Key == 106)
+                    {
+                        SetPartBlowerFans((int)mcodeSetpoint, requestSetParam.ToolheadId);
+
+                        Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                    }
+                    else if (mCode.Key == 107)
+                    {
+                        SetPartBlowerFans(0, requestSetParam.ToolheadId);
+
+                        Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                    }
+                    else if (mCode.Key == 140 || mCode.Key == 141)
+                    {
+                        var maxHeaterTemp = 200;
+
+                        mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
+
+                        if (mCode.Key == 140)
                         {
-                            double mcodeSetpoint = requestSetParam.SetpointMonitor.Value;
-                            var mCodeSArgumentRequestRegister = requestSetParam.RequestRegister.ToString();
+                            // Get bed heater object.
+                            var bedHeater = HaradwareDevices.Single<InnerBedHeater>();
 
-                            if (mCode.Key == 106)
+                            // Set and enable commanded bed temp.
+                            bedHeater.Setpoint = mcodeSetpoint;
+                            bedHeater.Enable = true;
+                        }
+                        else if (mCode.Key == 141)
+                        {
+                            // Multiply by predefined scaler 
+                            mcodeSetpoint *= BuildVolumeHeaterSettings.BuildVolumeTempScaler;
+
+                            // Set each build volume heater with its offset stored in configs.
+                            bvHeater1.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH1Offset;
+                            bvHeater2.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH2Offset;
+                            bvHeater3.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH3Offset;
+
+                            // Enable
+                            bvHeater1.Enable = true;
+                            bvHeater2.Enable = true;
+                            bvHeater3.Enable = true;
+
+                            SetBuildVolumeBlowerFans(60);
+                        }
+
+                        // Write the request register flag back to 0. 
+                        Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                    }
+                    else if (mCode.Key == 190 || mCode.Key == 191)
+                    {
+                        var maxDeviationFromSetTemp = 2.0;
+                        var maxHeaterTemp = 200;
+
+                        mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
+
+                        if (mCode.Key == 190)
+                        {
+                            var bedHeater = HaradwareDevices.Single<InnerBedHeater>();
+
+                            bedHeater.Setpoint = mcodeSetpoint;
+                            bedHeater.Enable = true;
+
+                            // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
+                            if (Math.Abs(bedHeater.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
                             {
-                                SetPartBlowerFans((int)mcodeSetpoint, requestSetParam.ToolheadId);
-
                                 Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                             }
-                            else if (mCode.Key == 107)
-                            {
-                                SetPartBlowerFans(0, requestSetParam.ToolheadId);
+                        }
+                        else if (mCode.Key == 191)
+                        {
+                            // Multiply by predefined scaler 
+                            mcodeSetpoint *= BuildVolumeHeaterSettings.BuildVolumeTempScaler;
 
+                            // Set each build volume heater with its offset stored in configs.
+                            bvHeater1.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH1Offset;
+                            bvHeater2.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH2Offset;
+                            bvHeater3.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH3Offset;
+
+                            // Enable
+                            bvHeater1.Enable = true;
+                            bvHeater2.Enable = true;
+                            bvHeater3.Enable = true;
+
+                            SetBuildVolumeBlowerFans(60);
+
+                            // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
+                            if (Math.Abs(bvHeater1.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
+                                Math.Abs(bvHeater2.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
+                                Math.Abs(bvHeater3.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
+                            {
                                 Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
-                            }
-                            else if (mCode.Key == 140 || mCode.Key == 141)
-                            {
-                                var maxHeaterTemp = 200;
-
-                                mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
-
-                                if (mCode.Key == 140)
-                                {
-                                    // Get bed heater object.
-                                    var bedHeater = HaradwareDevices.Single<InnerBedHeater>();
-
-                                    // Set and enable commanded bed temp.
-                                    bedHeater.Setpoint = mcodeSetpoint;
-                                    bedHeater.Enable = true;
-                                }
-                                else if (mCode.Key == 141)
-                                {
-                                    // Multiply by predefined scaler 
-                                    mcodeSetpoint *= BuildVolumeHeaterSettings.BuildVolumeTempScaler;
-
-                                    // Set each build volume heater with its offset stored in configs.
-                                    bvHeater1.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH1Offset;
-                                    bvHeater2.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH2Offset;
-                                    bvHeater3.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH3Offset;
-
-                                    // Enable
-                                    bvHeater1.Enable = true;
-                                    bvHeater2.Enable = true;
-                                    bvHeater3.Enable = true;
-
-                                    SetBuildVolumeBlowerFans(60);
-                                }
-
-                                // Write the request register flag back to 0. 
-                                Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
-                            }
-                            else if (mCode.Key == 190 || mCode.Key == 191)
-                            {
-                                var maxDeviationFromSetTemp = 2.0;
-                                var maxHeaterTemp = 200;
-
-                                mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
-
-                                if (mCode.Key == 190)
-                                {
-                                    var bedHeater = HaradwareDevices.Single<InnerBedHeater>();
-
-                                    bedHeater.Setpoint = mcodeSetpoint;
-                                    bedHeater.Enable = true;
-
-                                    // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
-                                    if (Math.Abs(bedHeater.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
-                                    {
-                                        Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
-                                    }
-                                }
-                                else if (mCode.Key == 191)
-                                {
-                                    // Multiply by predefined scaler 
-                                    mcodeSetpoint *= BuildVolumeHeaterSettings.BuildVolumeTempScaler;
-
-                                    // Set each build volume heater with its offset stored in configs.
-                                    bvHeater1.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH1Offset;
-                                    bvHeater2.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH2Offset;
-                                    bvHeater3.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH3Offset;
-
-                                    // Enable
-                                    bvHeater1.Enable = true;
-                                    bvHeater2.Enable = true;
-                                    bvHeater3.Enable = true;
-
-                                    SetBuildVolumeBlowerFans(60);
-
-                                    // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
-                                    if (Math.Abs(bvHeater1.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
-                                        Math.Abs(bvHeater2.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
-                                        Math.Abs(bvHeater3.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
-                                    {
-                                        Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
-                                    }
-                                }
                             }
                         }
                     }
                 }
             }
         }
+
         public override dynamic GetStatus()
         {
             var statusToolHead = ToolHeadStatusList[ActiveToolHeadId] as IHSEToolStatus;
@@ -2834,7 +2865,7 @@ namespace Essentium3D.Hse240.Models
             sb.Append($"Sync_Enabled: {Controller101.GetRegister<int>(Extruders[extruderId].CncSynchronizationEnabled.ToString())} | ");
             sb.Append($"Ratio: {Controller101.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
             sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
-            sb.Append($"Speed: { Extruders[extruderId].Velocity} |");
+            sb.Append($"Speed: {Extruders[extruderId].Velocity} |");
             sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(Registers240.Controller101.PREVIOUS_CNC_VELOCITY_E0)}");
             return sb.ToString();
         }
@@ -3590,7 +3621,9 @@ namespace Essentium3D.Hse240.Models
                     fan2.DutyCycle = fanSpeed;
 
                     break;
+
                 case ToolHeadId.T1:
+
                     fan4.Enable = fanSpeed > 0;
                     fan4.DutyCycle = fanSpeed;
 
