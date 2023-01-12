@@ -227,6 +227,8 @@
             this.panel33 = new System.Windows.Forms.Panel();
             this.panel34 = new System.Windows.Forms.Panel();
             this.panel4 = new System.Windows.Forms.Panel();
+            this.label60 = new System.Windows.Forms.Label();
+            this.numericUpDownMinFanSpeed = new System.Windows.Forms.NumericUpDown();
             this.numericUpDownVacuum = new System.Windows.Forms.NumericUpDown();
             this.label58 = new System.Windows.Forms.Label();
             this.panel5 = new System.Windows.Forms.Panel();
@@ -420,6 +422,7 @@
             this.panelFunctions.SuspendLayout();
             this.tableLayoutPanel1.SuspendLayout();
             this.panel4.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDownMinFanSpeed)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDownVacuum)).BeginInit();
             this.panel5.SuspendLayout();
             this.groupBox1.SuspendLayout();
@@ -2585,6 +2588,8 @@
             // 
             this.panel4.BackColor = System.Drawing.Color.White;
             this.panel4.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panel4.Controls.Add(this.label60);
+            this.panel4.Controls.Add(this.numericUpDownMinFanSpeed);
             this.panel4.Controls.Add(this.numericUpDownVacuum);
             this.panel4.Controls.Add(this.label58);
             this.panel4.Controls.Add(this.textBoxMapSettings);
@@ -2633,6 +2638,37 @@
             this.panel4.TabIndex = 109;
             this.panel4.Tag = "center";
             // 
+            // label60
+            // 
+            this.label60.AutoSize = true;
+            this.label60.Location = new System.Drawing.Point(243, 135);
+            this.label60.Name = "label60";
+            this.label60.Size = new System.Drawing.Size(103, 13);
+            this.label60.TabIndex = 130;
+            this.label60.Text = "Minimum BV Fan (%)";
+            // 
+            // numericUpDownMinFanSpeed
+            // 
+            this.numericUpDownMinFanSpeed.Increment = new decimal(new int[] {
+            5,
+            0,
+            0,
+            0});
+            this.numericUpDownMinFanSpeed.Location = new System.Drawing.Point(347, 131);
+            this.numericUpDownMinFanSpeed.Minimum = new decimal(new int[] {
+            25,
+            0,
+            0,
+            0});
+            this.numericUpDownMinFanSpeed.Name = "numericUpDownMinFanSpeed";
+            this.numericUpDownMinFanSpeed.Size = new System.Drawing.Size(42, 20);
+            this.numericUpDownMinFanSpeed.TabIndex = 129;
+            this.numericUpDownMinFanSpeed.Value = new decimal(new int[] {
+            25,
+            0,
+            0,
+            0});
+            // 
             // numericUpDownVacuum
             // 
             this.numericUpDownVacuum.DecimalPlaces = 2;
@@ -2651,7 +2687,7 @@
             this.numericUpDownVacuum.Size = new System.Drawing.Size(98, 20);
             this.numericUpDownVacuum.TabIndex = 128;
             this.numericUpDownVacuum.Value = new decimal(new int[] {
-            85,
+            96,
             0,
             0,
             0});
@@ -4546,6 +4582,7 @@
             this.tableLayoutPanel1.ResumeLayout(false);
             this.panel4.ResumeLayout(false);
             this.panel4.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDownMinFanSpeed)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDownVacuum)).EndInit();
             this.panel5.ResumeLayout(false);
             this.panel5.PerformLayout();
@@ -4987,6 +5024,8 @@
         private System.ComponentModel.BackgroundWorker statusStripWorker;
         private System.Windows.Forms.NumericUpDown numericUpDownVacuum;
         private System.Windows.Forms.Label label58;
+        private System.Windows.Forms.Label label60;
+        private System.Windows.Forms.NumericUpDown numericUpDownMinFanSpeed;
     }
 }
 

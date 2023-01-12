@@ -182,6 +182,7 @@
     <Compile Include="Settings\BedMapSettingsBase.cs" />
     <Compile Include="Settings\BedSettingsBase.cs" />
     <Compile Include="Settings\BuildVolumeLightSettingsBase.cs" />
+    <Compile Include="Settings\BuildVolumeTemperatureSettings.cs" />
     <Compile Include="Settings\CalibrationSensorSettingsBase.cs" />
     <Compile Include="Settings\CalibrationSettingsBase.cs" />
     <Compile Include="Settings\CncSettings.cs" />
