@@ -2641,7 +2641,7 @@
             // label60
             // 
             this.label60.AutoSize = true;
-            this.label60.Location = new System.Drawing.Point(243, 135);
+            this.label60.Location = new System.Drawing.Point(240, 135);
             this.label60.Name = "label60";
             this.label60.Size = new System.Drawing.Size(103, 13);
             this.label60.TabIndex = 130;
@@ -2661,7 +2661,7 @@
             0,
             0});
             this.numericUpDownMinFanSpeed.Name = "numericUpDownMinFanSpeed";
-            this.numericUpDownMinFanSpeed.Size = new System.Drawing.Size(42, 20);
+            this.numericUpDownMinFanSpeed.Size = new System.Drawing.Size(40, 20);
             this.numericUpDownMinFanSpeed.TabIndex = 129;
             this.numericUpDownMinFanSpeed.Value = new decimal(new int[] {
             25,

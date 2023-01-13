@@ -3598,7 +3598,6 @@ namespace Essentium3D.Hse240.Models
         /// <summary>
         /// Please restrict the BV Blower Duty to 60% maximum, otherwise it just draws too much current flow and will burn the fuse.
         /// </summary>
-        /// <param name="dutyCycle"></param>
         public void SetBuildVolumeBlowerFans(int dutyCycle)
         {
             foreach (var device in HaradwareDevices.All<IPwmBlower>())
