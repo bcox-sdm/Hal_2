@@ -1,6 +1,8 @@
 ﻿using Essentium3D.Peripherals.LL.SerialFan;
 using Essentium3D.Support.Models;
 
+using System;
+
 namespace Essentium3D.Hardware.Models
 {
     public abstract class PwmIoDeviceBase : PwmDeviceBase
@@ -38,6 +40,11 @@ namespace Essentium3D.Hardware.Models
 
         protected override void SetDutyCycle(double dutyCycle)
         {
+            if (dutyCycle > 100 || dutyCycle < 0)
+            {
+                throw new ArgumentOutOfRangeException($"Duty cycle of {dutyCycle} is out of bounds.");
+            }
+
             _device.SetPWMChannelDutyCycle(_channel, dutyCycle, _boardAddress);
         }
 
