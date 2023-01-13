@@ -1423,11 +1423,6 @@
             // buildVolumeFanUpDown
             // 
             this.buildVolumeFanUpDown.Location = new System.Drawing.Point(118, 49);
-            this.buildVolumeFanUpDown.Maximum = new decimal(new int[] {
-            60,
-            0,
-            0,
-            0});
             this.buildVolumeFanUpDown.Name = "buildVolumeFanUpDown";
             this.buildVolumeFanUpDown.Size = new System.Drawing.Size(40, 20);
             this.buildVolumeFanUpDown.TabIndex = 104;
@@ -2643,9 +2638,9 @@
             this.label60.AutoSize = true;
             this.label60.Location = new System.Drawing.Point(240, 135);
             this.label60.Name = "label60";
-            this.label60.Size = new System.Drawing.Size(103, 13);
+            this.label60.Size = new System.Drawing.Size(89, 13);
             this.label60.TabIndex = 130;
-            this.label60.Text = "Minimum BV Fan (%)";
+            this.label60.Text = "BV Auto Fans (%)";
             // 
             // numericUpDownMinFanSpeed
             // 
