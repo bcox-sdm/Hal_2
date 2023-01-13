@@ -15,6 +15,7 @@
         public static string BED_MAP_RESULTS = "BedMapResults.json";
         public static string AUTOFILAMENT_FEEDER_PARAMS = "AutofilamentFeederParameters.json";
         public static string BUILD_VOLUME_HEATER_CONFIG = "BuildVolumeHeaterParameters.json";
+        public static string BUILD_VOLUME_TEMPERATURE_CONFIG = "BuildVolumeTemperatureSettings.json";
         public static string TriggerDistanceSettingsT0 = "TriggerDistanceSettingsT0.json";
         public static string TriggerDistanceSettingsT1 = "TriggerDistanceSettingsT1.json";
         public static string BUILD_VOLUME_LIGHTS_CONFIG = "BuildVolumeLightsConfig.json";

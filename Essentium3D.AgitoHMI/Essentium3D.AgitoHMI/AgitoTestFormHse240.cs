@@ -1051,7 +1051,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnSetBVFans_Click(object sender, EventArgs e)
         {
-            _product.SetBuildVolumeBlowerFans((int)buildVolumeFanUpDown.Value);
+            _product.SetAllBuildVolumeBlowerFans((int)buildVolumeFanUpDown.Value);
         }
 
         private void btnSaveCalConfig_Click(object sender, EventArgs e)
@@ -1736,8 +1736,8 @@ namespace Essentium3D.AgitoHMI
             var heater1 = _product.HaradwareDevices.Single<OuterBedHeater>();
             var heater2 = _product.HaradwareDevices.Single<InfraredHeater1>();
             var heater3 = _product.HaradwareDevices.Single<InfraredHeater2>();
-
-            double buildVolumeTempManual = (int)udBuildVolumeTempManual.Value * _product.BuildVolumeHeaterSettings.BuildVolumeTempScaler;
+            var blowerSpeed = _product.BuildVolumeBlowerSettings.AutoBlowerOnSpeed;
+            var buildVolumeTempManual = (int)udBuildVolumeTempManual.Value * _product.BuildVolumeHeaterSettings.BuildVolumeTempScaler;
 
             if (udBuildVolumeTempManual.Value < 10)
             {
@@ -1764,7 +1764,7 @@ namespace Essentium3D.AgitoHMI
                 heater3.Setpoint = buildVolumeTempManual + offset_H3;
             }
 
-            _product.SetBuildVolumeBlowerFans(60);
+            _product.SetAllBuildVolumeBlowerFans(blowerSpeed);
         }
 
         private void checkBoxDoor_CheckedChanged(object sender, EventArgs e)

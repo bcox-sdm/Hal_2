@@ -65,7 +65,7 @@ namespace Essentium3D.Hse240.Models
         private string _clearCoreMsg = "";
         private readonly object _lock = new object();
         private Stopwatch trendStopWatch = new Stopwatch();
-        private Stopwatch buildVolumeFanStopwatch = new Stopwatch();
+        private Stopwatch _buildVolumeFanStopwatch = new Stopwatch();
         private double _totalProbeSamples;
         private double _currentProbeSample = 0;
         private double _totalCalibrationStages = 1;
@@ -132,6 +132,8 @@ namespace Essentium3D.Hse240.Models
 
         public ToolDeflectionSettingsT1 ToolDeflectionSettingsT1 { get; private set; }
 
+        public BuildVolumeBlowerSettings BuildVolumeBlowerSettings { get; private set; }
+
         #endregion Properties
 
         #region Constructor
@@ -142,8 +144,8 @@ namespace Essentium3D.Hse240.Models
             _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}");
             MinFirmwareVersion = Versions.MinFw;
             MinUserProgramVersion = Versions.MinUp;
-            Build();
 
+            Build();
         }
 
         #endregion Constructor
@@ -308,7 +310,8 @@ namespace Essentium3D.Hse240.Models
                 SwapMaxTries_Reg = new Register(Registers240.Controller101.SwapMaxTries_Reg)
             };
 
-            AgitoSlowPwm partFanT0 = new AgitoSlowPwm(Messenger101, new Register(Registers240.Controller101.PART_FAN_T0_ENABLE), new Register(Registers240.Controller101.PART_FAN_T0_DUTY));
+            var partFanT0 = new AgitoSlowPwm(Messenger101, new Register(Registers240.Controller101.PART_FAN_T0_ENABLE), new Register(Registers240.Controller101.PART_FAN_T0_DUTY));
+
             T0 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H0, partFanT0, settingsT0);
             T0.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T0);
@@ -317,7 +320,8 @@ namespace Essentium3D.Hse240.Models
             T0.Reg_HozzleCTE_Den = new Register(Registers240.Controller101.HOZZLE_CTE_DEN_T0);
             T0.Reg_RefTemp = new Register(Registers240.Controller101.HOZZLE_REF_TEMP_T0);
 
-            AgitoSlowPwm partFanT1 = new AgitoSlowPwm(Messenger101, new Register(Registers240.Controller101.PART_FAN_T1_ENABLE), new Register(Registers240.Controller101.PART_FAN_T1_DUTY));
+            var partFanT1 = new AgitoSlowPwm(Messenger101, new Register(Registers240.Controller101.PART_FAN_T1_ENABLE), new Register(Registers240.Controller101.PART_FAN_T1_DUTY));
+
             T1 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H1, partFanT1, settingsT1);
             T1.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T1);
             T1.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T1);
@@ -368,6 +372,7 @@ namespace Essentium3D.Hse240.Models
             BuildVolumeHeaterSettings = BuildVolumeHeaterSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_HEATER_CONFIG}").Backup().Save();
             ToolDeflectionSettingsT0 = ToolDeflectionSettingsT0.Load($"{_featuresPath}{FileNames.TriggerDistanceSettingsT0}").Backup().Save();
             ToolDeflectionSettingsT1 = ToolDeflectionSettingsT1.Load($"{_featuresPath}{FileNames.TriggerDistanceSettingsT1}").Backup().Save();
+            BuildVolumeBlowerSettings = BuildVolumeBlowerSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_TEMPERATURE_CONFIG}").Backup().Save();
         }
 
         #endregion Build
@@ -2414,29 +2419,24 @@ namespace Essentium3D.Hse240.Models
             _alarmsMonitor.UpdateBulkMessage();
         }
 
-        private void MonitorBuildVolumeTemperature()
+        private void MonitorBuildVolumeTemperature(double buildVolumeTemperature, double buildVolumeTemperatureLimit)
         {
-            var bvHeater1 = HaradwareDevices.Single<OuterBedHeater>(); // Left RTD and left 3 heater bank
-            var bvHeater2 = HaradwareDevices.Single<InfraredHeater1>(); // Right RTD and right 3 heater bank
-            var bvHeater3 = HaradwareDevices.Single<InfraredHeater2>(); // Back RTD and back heater
+            // Might want to have this method moved to somehwere that updates slower?
 
-            double bvTempThresholdAbove = 45;
-            double bvTempThresholdBelow = bvTempThresholdAbove - 5;
-            double belowTempTimeThreshold = 5; // [minutes]
+            var autoSpeed = BuildVolumeBlowerSettings.AutoBlowerOnSpeed;
 
-            // Might want to have this moved to somehwere that updates slower?
-            if (bvHeater1.Temperature > bvTempThresholdAbove || bvHeater2.Temperature > bvTempThresholdAbove || bvHeater3.Temperature > bvTempThresholdAbove)
+            if (buildVolumeTemperature > buildVolumeTemperatureLimit)
             {
-                // If we turn on the build volume heaters, we turn the fans on.
-                SetBuildVolumeBlowerFans(60);
-                buildVolumeFanStopwatch.Restart();
+                SetAllBuildVolumeBlowerFans(autoSpeed);
+
+                _buildVolumeFanStopwatch.Restart();
             }
 
-            if (buildVolumeFanStopwatch.Elapsed.Minutes > belowTempTimeThreshold)
+            if (_buildVolumeFanStopwatch.Elapsed.Minutes > 5)
             {
-                // If it has been less than the belowTempTimeThreshold, turn off the fans. 
-                SetBuildVolumeBlowerFans(0);
-                buildVolumeFanStopwatch.Restart();
+                SetAllBuildVolumeBlowerFans(int.MinValue);
+
+                _buildVolumeFanStopwatch.Restart();
             }
         }
 
@@ -2450,25 +2450,9 @@ namespace Essentium3D.Hse240.Models
             var bvHeater1 = HaradwareDevices.Single<OuterBedHeater>(); // Left RTD and left 3 heater bank
             var bvHeater2 = HaradwareDevices.Single<InfraredHeater1>(); // Right RTD and right 3 heater bank
             var bvHeater3 = HaradwareDevices.Single<InfraredHeater2>(); // Back RTD and back heater
+            var maxTempurature = new List<IHeater>() { bvHeater1, bvHeater2, bvHeater3}.Max(t => t.Temperature);
 
-            double bvTempThresholdAbove = 45;
-            double bvTempThresholdBelow = bvTempThresholdAbove - 5;
-            double belowTempTimeThreshold = 5; // [minutes]
-
-            // Might want to have this moved to somehwere that updates slower?
-            if (bvHeater1.Temperature > bvTempThresholdAbove || bvHeater2.Temperature > bvTempThresholdAbove || bvHeater3.Temperature > bvTempThresholdAbove)
-            {
-                // If we turn on the build volume heaters, we turn the fans on.
-                SetBuildVolumeBlowerFans(60);
-                buildVolumeFanStopwatch.Restart();
-            }
-
-            if (buildVolumeFanStopwatch.Elapsed.Minutes > belowTempTimeThreshold)
-            {
-                // If it has been less than the belowTempTimeThreshold, turn off the fans. 
-                SetBuildVolumeBlowerFans(0);
-                buildVolumeFanStopwatch.Restart();
-            }
+            MonitorBuildVolumeTemperature(maxTempurature, buildVolumeTemperatureLimit: 45);
 
             foreach (var mCode in PeripheralMCode)
             {
@@ -2528,7 +2512,7 @@ namespace Essentium3D.Hse240.Models
                             bvHeater2.Enable = true;
                             bvHeater3.Enable = true;
 
-                            SetBuildVolumeBlowerFans(60);
+                            SetAllBuildVolumeBlowerFans(BuildVolumeBlowerSettings.AutoBlowerOnSpeed);
                         }
 
                         // Write the request register flag back to 0. 
@@ -2569,7 +2553,7 @@ namespace Essentium3D.Hse240.Models
                             bvHeater2.Enable = true;
                             bvHeater3.Enable = true;
 
-                            SetBuildVolumeBlowerFans(60);
+                            SetAllBuildVolumeBlowerFans(BuildVolumeBlowerSettings.AutoBlowerOnSpeed);
 
                             // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
                             if (Math.Abs(bvHeater1.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
@@ -3598,12 +3582,15 @@ namespace Essentium3D.Hse240.Models
         /// <summary>
         /// Please restrict the BV Blower Duty to 60% maximum, otherwise it just draws too much current flow and will burn the fuse.
         /// </summary>
-        public void SetBuildVolumeBlowerFans(int dutyCycle)
+        public void SetAllBuildVolumeBlowerFans(double dutyCycle)
         {
+            var maxSpeed = BuildVolumeBlowerSettings.BlowerSpeedMax;
+            var minSpeed = 0;
+
             foreach (var device in HaradwareDevices.All<IPwmBlower>())
             {
+                device.DutyCycle = dutyCycle.Clamp(minSpeed, maxSpeed);
                 device.Enable = true;
-                device.DutyCycle = Math.Min(dutyCycle, 60);
             }
         }
 
