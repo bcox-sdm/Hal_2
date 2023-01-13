@@ -1119,14 +1119,18 @@ namespace Essentium3D.AgitoHMI
 
         private void numericUpDownVacuum_ValueChanged(object sender, EventArgs e)
         {
+            if (IsDesktopMode)
+            {
+                return;
+            }
+
             var vacuum = _product.HaradwareDevices.Single<PwmFan5>();
+            var dutyCycle = (double)numericUpDownVacuum.Value;
 
             if (!vacuum.Enable)
             {
                 return;
             }
-
-            var dutyCycle = (double)numericUpDownVacuum.Value;
 
             vacuum.DutyCycle = dutyCycle;
         }
@@ -2167,6 +2171,7 @@ namespace Essentium3D.AgitoHMI
                 }
             }
 
+            numericUpDownVacuum.Value = 96m;
             panelTabControlTop.BringToFront();
             panelTabControlBottom.BringToFront();
             panelTabControlTop.BackColor = BackColor;
