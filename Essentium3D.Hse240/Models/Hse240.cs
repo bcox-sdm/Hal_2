@@ -372,7 +372,7 @@ namespace Essentium3D.Hse240.Models
             BuildVolumeHeaterSettings = BuildVolumeHeaterSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_HEATER_CONFIG}").Backup().Save();
             ToolDeflectionSettingsT0 = ToolDeflectionSettingsT0.Load($"{_featuresPath}{FileNames.TriggerDistanceSettingsT0}").Backup().Save();
             ToolDeflectionSettingsT1 = ToolDeflectionSettingsT1.Load($"{_featuresPath}{FileNames.TriggerDistanceSettingsT1}").Backup().Save();
-            BuildVolumeBlowerSettings = BuildVolumeBlowerSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_TEMPERATURE_CONFIG}").Backup().Save();
+            BuildVolumeBlowerSettings = BuildVolumeBlowerSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_Blower_CONFIG}").Backup().Save();
         }
 
         #endregion Build
@@ -3584,6 +3584,8 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         public void SetAllBuildVolumeBlowerFans(double dutyCycle)
         {
+            BuildVolumeBlowerSettings = BuildVolumeBlowerSettings.Load(BuildVolumeBlowerSettings.File);
+
             var maxSpeed = BuildVolumeBlowerSettings.BlowerSpeedMax;
             var minSpeed = 0;
 

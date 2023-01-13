@@ -228,7 +228,7 @@
             this.panel34 = new System.Windows.Forms.Panel();
             this.panel4 = new System.Windows.Forms.Panel();
             this.label60 = new System.Windows.Forms.Label();
-            this.numericUpDownMinFanSpeed = new System.Windows.Forms.NumericUpDown();
+            this.numericUpDownBlowerAutoSpeed = new System.Windows.Forms.NumericUpDown();
             this.numericUpDownVacuum = new System.Windows.Forms.NumericUpDown();
             this.label58 = new System.Windows.Forms.Label();
             this.panel5 = new System.Windows.Forms.Panel();
@@ -422,7 +422,7 @@
             this.panelFunctions.SuspendLayout();
             this.tableLayoutPanel1.SuspendLayout();
             this.panel4.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.numericUpDownMinFanSpeed)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDownBlowerAutoSpeed)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDownVacuum)).BeginInit();
             this.panel5.SuspendLayout();
             this.groupBox1.SuspendLayout();
@@ -2584,7 +2584,7 @@
             this.panel4.BackColor = System.Drawing.Color.White;
             this.panel4.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panel4.Controls.Add(this.label60);
-            this.panel4.Controls.Add(this.numericUpDownMinFanSpeed);
+            this.panel4.Controls.Add(this.numericUpDownBlowerAutoSpeed);
             this.panel4.Controls.Add(this.numericUpDownVacuum);
             this.panel4.Controls.Add(this.label58);
             this.panel4.Controls.Add(this.textBoxMapSettings);
@@ -2642,27 +2642,28 @@
             this.label60.TabIndex = 130;
             this.label60.Text = "BV Auto Fans (%)";
             // 
-            // numericUpDownMinFanSpeed
+            // numericUpDownBlowerAutoSpeed
             // 
-            this.numericUpDownMinFanSpeed.Increment = new decimal(new int[] {
+            this.numericUpDownBlowerAutoSpeed.Increment = new decimal(new int[] {
             5,
             0,
             0,
             0});
-            this.numericUpDownMinFanSpeed.Location = new System.Drawing.Point(347, 131);
-            this.numericUpDownMinFanSpeed.Minimum = new decimal(new int[] {
+            this.numericUpDownBlowerAutoSpeed.Location = new System.Drawing.Point(347, 131);
+            this.numericUpDownBlowerAutoSpeed.Minimum = new decimal(new int[] {
             25,
             0,
             0,
             0});
-            this.numericUpDownMinFanSpeed.Name = "numericUpDownMinFanSpeed";
-            this.numericUpDownMinFanSpeed.Size = new System.Drawing.Size(40, 20);
-            this.numericUpDownMinFanSpeed.TabIndex = 129;
-            this.numericUpDownMinFanSpeed.Value = new decimal(new int[] {
+            this.numericUpDownBlowerAutoSpeed.Name = "numericUpDownBlowerAutoSpeed";
+            this.numericUpDownBlowerAutoSpeed.Size = new System.Drawing.Size(40, 20);
+            this.numericUpDownBlowerAutoSpeed.TabIndex = 129;
+            this.numericUpDownBlowerAutoSpeed.Value = new decimal(new int[] {
             25,
             0,
             0,
             0});
+            this.numericUpDownBlowerAutoSpeed.ValueChanged += new System.EventHandler(this.numericUpDownMinFanSpeed_ValueChanged);
             // 
             // numericUpDownVacuum
             // 
@@ -4577,7 +4578,7 @@
             this.tableLayoutPanel1.ResumeLayout(false);
             this.panel4.ResumeLayout(false);
             this.panel4.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.numericUpDownMinFanSpeed)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDownBlowerAutoSpeed)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDownVacuum)).EndInit();
             this.panel5.ResumeLayout(false);
             this.panel5.PerformLayout();
@@ -5020,7 +5021,7 @@
         private System.Windows.Forms.NumericUpDown numericUpDownVacuum;
         private System.Windows.Forms.Label label58;
         private System.Windows.Forms.Label label60;
-        private System.Windows.Forms.NumericUpDown numericUpDownMinFanSpeed;
+        private System.Windows.Forms.NumericUpDown numericUpDownBlowerAutoSpeed;
     }
 }
 

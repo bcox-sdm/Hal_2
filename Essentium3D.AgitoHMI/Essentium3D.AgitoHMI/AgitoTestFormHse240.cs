@@ -2758,6 +2758,15 @@ namespace Essentium3D.AgitoHMI
         }
 
         #endregion Nested
+
+        private void numericUpDownMinFanSpeed_ValueChanged(object sender, EventArgs e)
+        {
+            var speed = (double)numericUpDownBlowerAutoSpeed.Value;
+
+            _product.BuildVolumeBlowerSettings.AutoBlowerOnSpeed = speed;
+
+            _product.BuildVolumeBlowerSettings.Save();
+        }
     }
 }
 
