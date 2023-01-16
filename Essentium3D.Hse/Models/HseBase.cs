@@ -210,8 +210,7 @@ namespace Essentium3D.Hse.Models
             _alarmsMonitor = new AgitoMonitor(_messengers, _eventSettingsCommon.EventRefreshPeriod);
             _alarmsMonitor.OnCycleEnded = CheckAlarms;
 
-         
-            Dictionary<ControllerWareVersions, Version> controllerWareVersions = new Dictionary<ControllerWareVersions, Version>
+            var controllerWareVersions = new Dictionary<ControllerWareVersions, Version>
             {
                 {ControllerWareVersions.Firmware, MinFirmwareVersion },
                 {ControllerWareVersions.UserProgram, MinUserProgramVersion }
@@ -338,6 +337,7 @@ namespace Essentium3D.Hse.Models
         {
             _statusMonitor.Stop();
             _alarmsMonitor.Stop();
+
             base.Disconnect();
         }
 

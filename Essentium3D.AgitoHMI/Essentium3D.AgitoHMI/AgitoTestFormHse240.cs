@@ -1736,7 +1736,7 @@ namespace Essentium3D.AgitoHMI
             var heater1 = _product.HaradwareDevices.Single<OuterBedHeater>();
             var heater2 = _product.HaradwareDevices.Single<InfraredHeater1>();
             var heater3 = _product.HaradwareDevices.Single<InfraredHeater2>();
-            var blowerSpeed = _product.BuildVolumeBlowerSettings.AutoBlowerOnSpeed;
+            var blowerSpeed = _product.BuildVolumeBlowerSettings.AutoOnSpeed;
             var buildVolumeTempManual = (int)udBuildVolumeTempManual.Value * _product.BuildVolumeHeaterSettings.BuildVolumeTempScaler;
 
             if (udBuildVolumeTempManual.Value < 10)
@@ -2763,7 +2763,7 @@ namespace Essentium3D.AgitoHMI
         {
             var speed = (double)numericUpDownBlowerAutoSpeed.Value;
 
-            _product.BuildVolumeBlowerSettings.AutoBlowerOnSpeed = speed;
+            _product.BuildVolumeBlowerSettings.AutoOnSpeed = speed;
 
             _product.BuildVolumeBlowerSettings.Save();
         }

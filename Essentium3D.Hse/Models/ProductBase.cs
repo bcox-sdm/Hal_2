@@ -299,6 +299,7 @@ namespace Essentium3D.Hse.Models
         /// Create status
         /// </summary>
         public abstract void CreateStatus();
+
         public abstract void CreateGcodes();
 
         public abstract void SetHomePositions();
