@@ -3868,7 +3868,7 @@ namespace Essentium3D.Hse240.Models
 
             #region Members
 
-            private BlowerState _state = BlowerState.Unknown;
+            private ControlState _state = ControlState.Unknown;
             private Stopwatch _sw = new Stopwatch();
             private bool _unhandledState;
             private Hse240 _hse;
@@ -3880,7 +3880,7 @@ namespace Essentium3D.Hse240.Models
             public BuildVolumeTemperatureController(Hse240 hse, TimeSpan period) : base(period)
             {
                 _hse = hse ?? throw new Exception("Settings cannot be null");
-                _state = BlowerState.Off;
+                _state = ControlState.Off;
             }
 
             #endregion Constructor
@@ -3891,46 +3891,47 @@ namespace Essentium3D.Hse240.Models
             {
                 var settings = _hse.BuildVolumeBlowerSettings;
 
-                if (settings.DisableTemperatureMonitoring && _state != BlowerState.Unknown)
+                if (_state != ControlState.Idle)
                 {
-                    _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
-                    _state = BlowerState.Unknown;
-                    _sw.Restart();
+                    if (settings.DisableTemperatureMonitoring)
+                    {
+                        _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
+                        _state = ControlState.Idle;
+                        _sw.Restart();
+                    }
                 }
 
                 switch (_state)
                 {
-                    case BlowerState.Off:
+                    case ControlState.Idle:
+                        {
+                            if (!settings.DisableTemperatureMonitoring)
+                            {
+                                _state = ControlState.Off;
+                            }
+
+                            break;
+                        }
+                    case ControlState.Off:
                         {
                             var temperature = _hse.GetBuildVolumeMaxTemperature();
 
                             if (temperature > settings.AutoOnTemperature)
                             {
                                 _hse.SetAllBuildVolumeBlowerFans(settings.AutoOnSpeed);
-                                _state = BlowerState.On;
+                                _state = ControlState.On;
                                 _sw.Restart();
                             }
 
                             break;
                         }
-                    case BlowerState.On:
+                    case ControlState.On:
                         {
                             if (_sw.Elapsed.TotalMinutes > settings.AutoOnTimeMinutes)
                             {
                                 _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
-                                _state = BlowerState.Off;
+                                _state = ControlState.Off;
                                 _sw.Reset();
-                            }
-
-                            break;
-                        }
-                    case BlowerState.Unknown:
-                        {
-                            // Controller is idle until re-enabled
-
-                            if (!settings.DisableTemperatureMonitoring)
-                            {
-                                _state = BlowerState.Off;
                             }
 
                             break;
@@ -3946,13 +3947,11 @@ namespace Essentium3D.Hse240.Models
                 base.StatePolling(interval);
             }
 
-            protected override void OnPollingTerminated()
-            {
-                base.OnPollingTerminated();
-            }
-
             protected override void StateStopped()
             {
+                _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
+                _state = ControlState.Unknown;
+                _sw.Reset();
 
                 base.StateStopped();
             }
@@ -3961,9 +3960,10 @@ namespace Essentium3D.Hse240.Models
 
             #region Nested
 
-            private enum BlowerState
+            private enum ControlState
             {
                 Unknown,
+                Idle,
                 On,
                 Off,
             }
