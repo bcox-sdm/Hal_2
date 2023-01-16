@@ -31,5 +31,18 @@ namespace Essentium3D.Hse.Settings
         /// The amount of time the blowers will stay on for when triggered by monitoring
         /// </summary>
         public int AutoOnTimeMinutes { get; set; } = 5;
+
+        public BuildVolumeBlowerSettings Load()
+        {
+            var settings = BuildVolumeBlowerSettings.Load(File);
+
+            DisableTemperatureMonitoring = settings.DisableTemperatureMonitoring;
+            AutoOnTemperature = settings.AutoOnTemperature;
+            AutoOnTimeMinutes = settings.AutoOnTimeMinutes;
+            AutoOnSpeed = settings.AutoOnSpeed;
+            MaxSpeed = settings.MaxSpeed;
+            
+            return this;
+        }
     }
 }

@@ -3891,9 +3891,11 @@ namespace Essentium3D.Hse240.Models
             {
                 var settings = _hse.BuildVolumeBlowerSettings;
 
-                if (settings.DisableTemperatureMonitoring)
+                if (settings.DisableTemperatureMonitoring && _state != BlowerState.Unknown)
                 {
+                    _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
                     _state = BlowerState.Unknown;
+                    _sw.Restart();
                 }
 
                 switch (_state)
@@ -3942,6 +3944,17 @@ namespace Essentium3D.Hse240.Models
                 }
 
                 base.StatePolling(interval);
+            }
+
+            protected override void OnPollingTerminated()
+            {
+                base.OnPollingTerminated();
+            }
+
+            protected override void StateStopped()
+            {
+
+                base.StateStopped();
             }
 
             #endregion Methods

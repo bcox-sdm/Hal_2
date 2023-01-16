@@ -36,6 +36,7 @@ using Essentium3D.IOBoard.IOBoardLib.POCO;
 using Essentium3D.Hse240.Data;
 using Essentium3D.Support.Forms.Extensions;
 using Essentium3D.Support.Forms.Controls;
+using Essentium3D.Hse.Settings;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -2762,9 +2763,9 @@ namespace Essentium3D.AgitoHMI
         private void numericUpDownMinFanSpeed_ValueChanged(object sender, EventArgs e)
         {
             var speed = (double)numericUpDownBlowerAutoSpeed.Value;
-
+            
+            _product.BuildVolumeBlowerSettings.Load();
             _product.BuildVolumeBlowerSettings.AutoOnSpeed = speed;
-
             _product.BuildVolumeBlowerSettings.Save();
         }
     }
