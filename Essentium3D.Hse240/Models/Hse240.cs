@@ -3944,7 +3944,7 @@ namespace Essentium3D.Hse240.Models
                         }
                 }
 
-                base.StatePolling(interval);
+                base.StatePolling((int)settings.ControlPeriod.TotalMilliseconds);
             }
 
             protected override void StateStopped()
