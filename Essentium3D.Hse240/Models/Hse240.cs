@@ -2396,7 +2396,7 @@ namespace Essentium3D.Hse240.Models
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
 
-            _blowerController = new BuildVolumeTemperatureController(this, TimeSpan.FromSeconds(5));
+            _blowerController = new BuildVolumeTemperatureController(this, BuildVolumeBlowerSettings.ControlPeriod);
             _blowerController.Start(true);
         }
 

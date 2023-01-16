@@ -1,5 +1,7 @@
 ﻿using Essentium3D.Hse.Models;
 
+using System;
+
 namespace Essentium3D.Hse.Settings
 {
     // JJF -- move to file, see CheckPeripheralMcodeStatus->SetBuildVolumeBlowerFans()
@@ -30,8 +32,16 @@ namespace Essentium3D.Hse.Settings
         /// <summary>
         /// The amount of time the blowers will stay on for when triggered by monitoring
         /// </summary>
-        public int AutoOnTimeMinutes { get; set; } = 5;
+        public double AutoOnTimeMinutes { get; set; } = 5;
 
+        /// <summary>
+        /// The rate at which the control loop is updated.
+        /// </summary>
+        public TimeSpan ControlPeriod { get; set; } = TimeSpan.FromSeconds(5);
+
+        /// <summary>
+        /// Loads settings from file into this object. 
+        /// </summary>
         public BuildVolumeBlowerSettings Load()
         {
             var settings = BuildVolumeBlowerSettings.Load(File);
