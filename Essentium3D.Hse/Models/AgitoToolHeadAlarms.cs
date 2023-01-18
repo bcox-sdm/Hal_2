@@ -70,7 +70,7 @@ namespace Essentium3D.Hse.Models
             _toolHead = toolhead;
             EnableZMonitor = enableZMonitor;
 
-            _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR | AxisErrorCodes.POSITION_ERROR | AxisErrorCodes.MOTOR_OVERCURRENT | AxisErrorCodes.OVER_CURRENT;
+            _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR | AxisErrorCodes.POSITION_ERROR | AxisErrorCodes.MOTOR_OVERCURRENT | AxisErrorCodes.OVER_CURRENT | AxisErrorCodes.PHASE_OVER_CURRENT;
             InitializeItems();
 
 
@@ -194,7 +194,7 @@ namespace Essentium3D.Hse.Models
 
             if (E_Errors != AxisErrorCodes.NO_ERROR)
             {
-                errorReport += "E: ";
+                errorReport += "Extruder: ";
                 if (ConFltE.Value != ConFlt.NO_FAULT)
                     errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltE.Value) + "\n";
                 AxisErrorCodes error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegE.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_E.Value);
@@ -205,7 +205,7 @@ namespace Essentium3D.Hse.Models
 
             if (H_Errors != AxisErrorCodes.NO_ERROR)
             {
-                errorReport += "H: ";
+                errorReport += "Heater: ";
                 if (ConFltH.Value != ConFlt.NO_FAULT)
                     errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltH.Value) + "\n";
                 AxisErrorCodes error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegH.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_H.Value);
