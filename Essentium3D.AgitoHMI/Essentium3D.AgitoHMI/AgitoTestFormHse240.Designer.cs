@@ -2639,7 +2639,7 @@
             // 
             this.buttonBlowerAutoFanSpeedSet.Location = new System.Drawing.Point(393, 131);
             this.buttonBlowerAutoFanSpeedSet.Name = "buttonBlowerAutoFanSpeedSet";
-            this.buttonBlowerAutoFanSpeedSet.Size = new System.Drawing.Size(49, 20);
+            this.buttonBlowerAutoFanSpeedSet.Size = new System.Drawing.Size(67, 20);
             this.buttonBlowerAutoFanSpeedSet.TabIndex = 131;
             this.buttonBlowerAutoFanSpeedSet.Text = "Set";
             this.buttonBlowerAutoFanSpeedSet.UseVisualStyleBackColor = true;
