@@ -37,23 +37,6 @@ namespace Essentium3D.Hse.Settings
         /// <summary>
         /// The rate at which the control loop is updated.
         /// </summary>
-        public TimeSpan ControlPeriod { get; set; } = TimeSpan.FromMilliseconds(999);
-
-        /// <summary>
-        /// Loads settings from file into this object. 
-        /// </summary>
-        public BuildVolumeBlowerSettings Load()
-        {
-            var settings = BuildVolumeBlowerSettings.Load(File);
-
-            DisableTemperatureMonitoring = settings.DisableTemperatureMonitoring;
-            AutoOnTemperature = settings.AutoOnTemperature;
-            AutoOnTimeMinutes = settings.AutoOnTimeMinutes;
-            ControlPeriod = settings.ControlPeriod;
-            AutoOnSpeed = settings.AutoOnSpeed;
-            MaxSpeed = settings.MaxSpeed;
-
-            return this;
-        }
+        public TimeSpan ControlPeriod { get; set; } = TimeSpan.FromMilliseconds(1500);
     }
 }

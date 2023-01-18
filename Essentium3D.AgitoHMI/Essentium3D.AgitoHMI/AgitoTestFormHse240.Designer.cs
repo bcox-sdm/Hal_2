@@ -227,6 +227,7 @@
             this.panel33 = new System.Windows.Forms.Panel();
             this.panel34 = new System.Windows.Forms.Panel();
             this.panel4 = new System.Windows.Forms.Panel();
+            this.buttonBlowerAutoFanSpeedSet = new System.Windows.Forms.Button();
             this.label60 = new System.Windows.Forms.Label();
             this.numericUpDownBlowerAutoSpeed = new System.Windows.Forms.NumericUpDown();
             this.numericUpDownVacuum = new System.Windows.Forms.NumericUpDown();
@@ -2583,6 +2584,7 @@
             // 
             this.panel4.BackColor = System.Drawing.Color.White;
             this.panel4.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panel4.Controls.Add(this.buttonBlowerAutoFanSpeedSet);
             this.panel4.Controls.Add(this.label60);
             this.panel4.Controls.Add(this.numericUpDownBlowerAutoSpeed);
             this.panel4.Controls.Add(this.numericUpDownVacuum);
@@ -2633,6 +2635,16 @@
             this.panel4.TabIndex = 109;
             this.panel4.Tag = "center";
             // 
+            // buttonBlowerAutoFanSpeedSet
+            // 
+            this.buttonBlowerAutoFanSpeedSet.Location = new System.Drawing.Point(393, 131);
+            this.buttonBlowerAutoFanSpeedSet.Name = "buttonBlowerAutoFanSpeedSet";
+            this.buttonBlowerAutoFanSpeedSet.Size = new System.Drawing.Size(49, 20);
+            this.buttonBlowerAutoFanSpeedSet.TabIndex = 131;
+            this.buttonBlowerAutoFanSpeedSet.Text = "Set";
+            this.buttonBlowerAutoFanSpeedSet.UseVisualStyleBackColor = true;
+            this.buttonBlowerAutoFanSpeedSet.Click += new System.EventHandler(this.buttonBlowerAutoFanSpeedSet_Click);
+            // 
             // label60
             // 
             this.label60.AutoSize = true;
@@ -2663,7 +2675,6 @@
             0,
             0,
             0});
-            this.numericUpDownBlowerAutoSpeed.ValueChanged += new System.EventHandler(this.numericUpDownMinFanSpeed_ValueChanged);
             // 
             // numericUpDownVacuum
             // 
@@ -5022,6 +5033,7 @@
         private System.Windows.Forms.Label label58;
         private System.Windows.Forms.Label label60;
         private System.Windows.Forms.NumericUpDown numericUpDownBlowerAutoSpeed;
+        private System.Windows.Forms.Button buttonBlowerAutoFanSpeedSet;
     }
 }
 

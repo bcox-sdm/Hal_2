@@ -3411,8 +3411,6 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         public void SetAllBuildVolumeBlowerFans(double dutyCycle)
         {
-            BuildVolumeBlowerSettings = BuildVolumeBlowerSettings.Load(BuildVolumeBlowerSettings.File);
-
             var maxSpeed = BuildVolumeBlowerSettings.MaxSpeed;
             var minSpeed = 0;
 

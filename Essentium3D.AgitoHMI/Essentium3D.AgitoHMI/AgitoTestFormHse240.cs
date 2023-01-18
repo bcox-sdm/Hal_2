@@ -2095,6 +2095,22 @@ namespace Essentium3D.AgitoHMI
             Refresh();
         }
 
+        private void buttonBlowerAutoFanSpeedSet_Click(object sender, EventArgs e)
+        {
+            if (IsDesktopMode)
+            {
+                return;
+            }
+
+            var speed = (double)numericUpDownBlowerAutoSpeed.Value;
+
+            _product.BuildVolumeBlowerSettings.Refresh();
+
+            _product.BuildVolumeBlowerSettings.AutoOnSpeed = speed;
+
+            _product.BuildVolumeBlowerSettings.Save();
+        }
+
         #endregion Events
 
         #region Methods
@@ -2759,15 +2775,6 @@ namespace Essentium3D.AgitoHMI
         }
 
         #endregion Nested
-
-        private void numericUpDownMinFanSpeed_ValueChanged(object sender, EventArgs e)
-        {
-            var speed = (double)numericUpDownBlowerAutoSpeed.Value;
-            
-            _product.BuildVolumeBlowerSettings.Load();
-            _product.BuildVolumeBlowerSettings.AutoOnSpeed = speed;
-            _product.BuildVolumeBlowerSettings.Save();
-        }
     }
 }
 
