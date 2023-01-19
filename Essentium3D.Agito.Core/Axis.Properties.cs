@@ -97,6 +97,72 @@ namespace Essentium3D.Agito.Core
         public StatReg  StatusRegister => (StatReg)Messenger.GetParameter<int>("StatReg", this.PortIdChar);
 
         /// <summary>
+        /// Maximum Allowed Motor Current in mA
+        /// </summary>
+        public int MaxMotorCurrent
+        {
+            get
+            {
+                return Messenger.GetParameter<int>("MaxMotorCurr", PortIdChar);
+            }
+            set
+            {
+                value = Math.Min(0, value);
+                Messenger.SetParameter<int>("MaxMotorCurr", value, PortIdChar);
+            }
+        }
+
+
+        /// <summary>
+        /// Maximum Allowed Peak Current in mA
+        /// </summary>
+        public int PeakCurrent
+        {
+            get
+            {
+                return Messenger.GetParameter<int>("PeakCL", PortIdChar);
+            }
+            set
+            {
+                value = Math.Min(0, value);
+                Messenger.SetParameter<int>("PeakCL", value, PortIdChar);
+            }
+        }
+
+
+        /// <summary>
+        /// Continous Current in mA
+        /// </summary>
+        public int ContinuousCurrent
+        {
+            get
+            {
+                return Messenger.GetParameter<int>("ContCL", PortIdChar);
+            }
+            set
+            {
+                value = Math.Min(0, value);
+                Messenger.SetParameter<int>("ContCL", value, PortIdChar);
+            }
+        }
+
+        /// <summary>
+        /// Maximum Allowed Phase Current
+        /// </summary>
+        public int MaxPhaseCurrent
+        {
+            get
+            {
+                return Messenger.GetParameter<int>("MaxPhaseCurr", PortIdChar);
+            }
+            set
+            {
+                value = Math.Min(0, value);
+                Messenger.SetParameter<int>("MaxPhaseCurr", value, PortIdChar);
+            }
+        }
+
+        /// <summary>
         /// Hardware protect bits 
         /// </summary>
         public HWProtectBits HWProtectBits => (HWProtectBits)Messenger.GetParameter<int>("HWProtectBits", this.PortIdChar);
