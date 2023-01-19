@@ -359,6 +359,7 @@ namespace Essentium3D.Agito.Core.Features
                 return 3;
             }
         }
+
         /// <summary>
         /// Input in 3D map parameters. If decayThirdDim is true, the third dimension is automatically 
         /// added inside the function based on the ErrMapEncoder3 values.
@@ -382,6 +383,11 @@ namespace Essentium3D.Agito.Core.Features
                 return 2;
             else
             {
+                // JJF -- We may need to disable error mapping, set map table, then re-enable mapping to avoid a controller error while switching error maps. See end of routine as well. 
+                // JJF -- Disable axis:
+                //_axis.Disable();
+                //Thread.Sleep(time4EnableDisable);
+
                 Type = MapType.NoMapping;
                 Thread.Sleep(time4EnableDisable);
 
@@ -390,7 +396,7 @@ namespace Essentium3D.Agito.Core.Features
                     storedMapType = MapType.Mapping_3D;
 
                 EncoderFeedback_1 = GetEncoderFeedback(ErrMapEncoder1.PortID, ErrMapEncoder1.MainorAux);
-                StartPosition_1 = ErrMapEncoder1.StartPos; 
+                StartPosition_1 = ErrMapEncoder1.StartPos;
                 NumberOfRows_1 = ErrMapEncoder1.NumberOfRows;
                 Increment_1 = ErrMapEncoder1.Increment;
 
@@ -408,6 +414,9 @@ namespace Essentium3D.Agito.Core.Features
 
                 SetMapTable = RowMajorArr;
 
+                // JJF -- Re-Enable
+                //_axis.Enable();
+
                 return 3;
             }
         }
@@ -423,10 +432,15 @@ namespace Essentium3D.Agito.Core.Features
 
         public void Disable()
         {
+            Disable(1);
+        }
+
+        public void Disable(int sleepMs)
+        {
             _axis.Disable();
-            Thread.Sleep(1);
+            Thread.Sleep(sleepMs);
             Type = MapType.NoMapping;
-            Thread.Sleep(1);
+            Thread.Sleep(sleepMs);
             _axis.Enable();
         }
 

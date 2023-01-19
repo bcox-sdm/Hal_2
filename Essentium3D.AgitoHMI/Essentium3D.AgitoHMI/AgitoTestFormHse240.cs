@@ -36,6 +36,7 @@ using Essentium3D.IOBoard.IOBoardLib.POCO;
 using Essentium3D.Hse240.Data;
 using Essentium3D.Support.Forms.Extensions;
 using Essentium3D.Support.Forms.Controls;
+using Essentium3D.Hse.Settings;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -1051,7 +1052,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnSetBVFans_Click(object sender, EventArgs e)
         {
-            _product.SetBuildVolumeBlowerFans((int)buildVolumeFanUpDown.Value);
+            _product.SetAllBuildVolumeBlowerFans((int)buildVolumeFanUpDown.Value);
         }
 
         private void btnSaveCalConfig_Click(object sender, EventArgs e)
@@ -1740,8 +1741,8 @@ namespace Essentium3D.AgitoHMI
             var heater1 = _product.HaradwareDevices.Single<OuterBedHeater>();
             var heater2 = _product.HaradwareDevices.Single<InfraredHeater1>();
             var heater3 = _product.HaradwareDevices.Single<InfraredHeater2>();
-
-            double buildVolumeTempManual = (int)udBuildVolumeTempManual.Value * _product.BuildVolumeHeaterSettings.BuildVolumeTempScaler;
+            var blowerSpeed = _product.BuildVolumeBlowerSettings.AutoOnSpeed;
+            var buildVolumeTempManual = (int)udBuildVolumeTempManual.Value * _product.BuildVolumeHeaterSettings.BuildVolumeTempScaler;
 
             if (udBuildVolumeTempManual.Value < 10)
             {
@@ -1768,7 +1769,7 @@ namespace Essentium3D.AgitoHMI
                 heater3.Setpoint = buildVolumeTempManual + offset_H3;
             }
 
-            _product.SetBuildVolumeBlowerFans(60);
+            _product.SetAllBuildVolumeBlowerFans(blowerSpeed);
         }
 
         private void checkBoxDoor_CheckedChanged(object sender, EventArgs e)
@@ -2096,6 +2097,22 @@ namespace Essentium3D.AgitoHMI
             splitContainer1.Format(4, color);
 
             Refresh();
+        }
+
+        private void buttonBlowerAutoFanSpeedSet_Click(object sender, EventArgs e)
+        {
+            if (IsDesktopMode)
+            {
+                return;
+            }
+
+            var speed = (double)numericUpDownBlowerAutoSpeed.Value;
+
+            _product.BuildVolumeBlowerSettings.Refresh();
+
+            _product.BuildVolumeBlowerSettings.AutoOnSpeed = speed;
+
+            _product.BuildVolumeBlowerSettings.Save();
         }
 
         #endregion Events

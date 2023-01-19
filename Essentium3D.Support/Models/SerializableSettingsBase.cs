@@ -34,28 +34,6 @@ namespace Essentium3D.Support.Models
 
         #region Methods
 
-        public virtual void Save(string file)
-        {
-            File = FileExtensions.Clean(file);
-
-            FileExtensions.Write(file, JsonConvert.SerializeObject(this, Formatting.Indented, JsonConverterSettings));
-        }
-
-        public virtual void Save()
-        {
-            Save(string.IsNullOrEmpty(File) ? throw new Exception($"Filename cannot be null") : File);
-        }
-
-        public virtual bool Backup(string file)
-        {
-            return FileExtensions.CreateBackupFileInFolder(file);
-        }
-
-        public virtual bool Backup()
-        {
-            return Backup(string.IsNullOrEmpty(File) ? throw new Exception($"Filename cannot be null") : File);
-        }
-
         public static T Deserialize<T>(string file) where T : new()
         {
             var exists = FileExtensions.Exists(file);
@@ -87,6 +65,28 @@ namespace Essentium3D.Support.Models
                 MissingMemberHandling = MissingMemberHandling.Ignore,
                 TypeNameHandling = TypeNameHandling.None,
             };
+        }
+
+        public virtual void Save(string file)
+        {
+            File = FileExtensions.Clean(file);
+
+            FileExtensions.Write(file, JsonConvert.SerializeObject(this, Formatting.Indented, JsonConverterSettings));
+        }
+
+        public virtual void Save()
+        {
+            Save(string.IsNullOrEmpty(File) ? throw new Exception($"Filename cannot be null") : File);
+        }
+
+        public virtual bool Backup(string file)
+        {
+            return FileExtensions.CreateBackupFileInFolder(file);
+        }
+
+        public virtual bool Backup()
+        {
+            return Backup(string.IsNullOrEmpty(File) ? throw new Exception($"Filename cannot be null") : File);
         }
 
         #endregion Methods

@@ -34,5 +34,19 @@ namespace Essentium3D.Support.Extensions
 
             throw new ArgumentOutOfRangeException($"Value must be exactly 0 or 1.");
         }
+
+        public static double Clamp(this double value, double min, double max)
+        {
+            if (value > max)
+            {
+                return max;
+            }
+            if (value < min)
+            {
+                return min;
+            }
+
+            return value;
+        }
     }
 }
