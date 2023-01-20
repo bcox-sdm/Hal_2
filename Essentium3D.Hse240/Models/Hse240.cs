@@ -848,6 +848,39 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
+        public override void SetTopoState(TopoState state)
+        {
+            if (state == TopoState.Disabled)
+            {
+                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 0);
+                Thread.Sleep(50);
+                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
+            }
+            else if (state == TopoState.DisableHead)
+            {
+                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
+            }
+            else if (state == TopoState.Enabled)
+            {
+                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
+            }
+            else if (state == TopoState.SetToT0)
+            {
+                // JJF -- I suspect that we need to change the MAP0_START_INDEX register when switching between error maps. Currently, it is only set to 1 value AGenData[363]
+                // JJF -- I'll need to look at how we write data to both indexes to find out if this is a necessary step. 
+
+                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1); // Controller101.Routines.pup2::topoEnable
+                Thread.Sleep(500);
+                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 0); // Controller101.Routines.pup2::headErrMap
+            }
+            else if (state == TopoState.SetToT1)
+            {
+                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
+                Thread.Sleep(500);
+                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 1);
+            }
+        }
+
         /// <summary>
         /// Reads bed map data from config file and writes to allocated memory on controller, if writeToErrMap is true it will directly write data to the err map too.
         /// </summary>
@@ -1060,36 +1093,6 @@ namespace Essentium3D.Hse240.Models
             Logger.WriteLine("The error map is reading something other than disabled or 3D map.");
             TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
             return TopoState.Disabled;
-        }
-
-        public override void SetTopoState(TopoState state)
-        {
-            if (state == TopoState.Disabled)
-            {
-                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 0);
-                Thread.Sleep(50);
-                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
-            }
-            else if (state == TopoState.DisableHead)
-            {
-                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
-            }
-            else if (state == TopoState.Enabled)
-            {
-                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
-            }
-            else if (state == TopoState.SetToT0)
-            {
-                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
-                Thread.Sleep(50);
-                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 0);
-            }
-            else if (state == TopoState.SetToT1)
-            {
-                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
-                Thread.Sleep(50);
-                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 1);
-            }
         }
 
         /// <summary>
@@ -3887,6 +3890,29 @@ namespace Essentium3D.Hse240.Models
 
             protected override void StatePolling(int interval = 0)
             {
+                try
+                {
+                    StateController();
+                }
+                catch (Exception ex)
+                {
+
+                }
+
+                base.StatePolling((int)_hse.BuildVolumeBlowerSettings.ControlPeriod.TotalMilliseconds);
+            }
+
+            protected override void StateStopped()
+            {
+                _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
+                _state = ControlState.Unknown;
+                _sw.Reset();
+
+                base.StateStopped();
+            }
+
+            private void StateController()
+            {
                 var settings = _hse.BuildVolumeBlowerSettings;
 
                 if (_state != ControlState.Idle)
@@ -3941,17 +3967,6 @@ namespace Essentium3D.Hse240.Models
                             break;
                         }
                 }
-
-                base.StatePolling((int)settings.ControlPeriod.TotalMilliseconds);
-            }
-
-            protected override void StateStopped()
-            {
-                _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
-                _state = ControlState.Unknown;
-                _sw.Reset();
-
-                base.StateStopped();
             }
 
             #endregion Methods
