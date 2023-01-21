@@ -270,7 +270,10 @@
             this.panelTabControlLeft = new System.Windows.Forms.Panel();
             this.tabControl2 = new System.Windows.Forms.TabControl();
             this.tabPage6 = new System.Windows.Forms.TabPage();
+            this.label64 = new System.Windows.Forms.Label();
             this.panel6 = new System.Windows.Forms.Panel();
+            this.label62 = new System.Windows.Forms.Label();
+            this.nudExtruderCurrent = new System.Windows.Forms.NumericUpDown();
             this.panel36 = new System.Windows.Forms.Panel();
             this.rbTouchMode = new System.Windows.Forms.RadioButton();
             this.rbPrintMode = new System.Windows.Forms.RadioButton();
@@ -440,6 +443,7 @@
             this.tabControl2.SuspendLayout();
             this.tabPage6.SuspendLayout();
             this.panel6.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nudExtruderCurrent)).BeginInit();
             this.panel36.SuspendLayout();
             this.panel35.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.extruderUpDown)).BeginInit();
@@ -3194,6 +3198,7 @@
             // 
             // tabPage6
             // 
+            this.tabPage6.Controls.Add(this.label64);
             this.tabPage6.Controls.Add(this.panel6);
             this.tabPage6.Location = new System.Drawing.Point(4, 22);
             this.tabPage6.Name = "tabPage6";
@@ -3203,10 +3208,21 @@
             this.tabPage6.Text = "tabPage6";
             this.tabPage6.UseVisualStyleBackColor = true;
             // 
+            // label64
+            // 
+            this.label64.AutoSize = true;
+            this.label64.Location = new System.Drawing.Point(740, 191);
+            this.label64.Name = "label64";
+            this.label64.Size = new System.Drawing.Size(22, 13);
+            this.label64.TabIndex = 119;
+            this.label64.Text = "mA";
+            // 
             // panel6
             // 
             this.panel6.BackColor = System.Drawing.Color.White;
             this.panel6.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panel6.Controls.Add(this.label62);
+            this.panel6.Controls.Add(this.nudExtruderCurrent);
             this.panel6.Controls.Add(this.panel36);
             this.panel6.Controls.Add(this.panel35);
             this.panel6.Controls.Add(this.label11);
@@ -3244,6 +3260,38 @@
             this.panel6.Size = new System.Drawing.Size(679, 212);
             this.panel6.TabIndex = 111;
             this.panel6.Tag = "center";
+            // 
+            // label62
+            // 
+            this.label62.AutoSize = true;
+            this.label62.Location = new System.Drawing.Point(550, 164);
+            this.label62.Name = "label62";
+            this.label62.Size = new System.Drawing.Size(111, 13);
+            this.label62.TabIndex = 117;
+            this.label62.Text = "Extruder Peak Current";
+            // 
+            // nudExtruderCurrent
+            // 
+            this.nudExtruderCurrent.Location = new System.Drawing.Point(553, 182);
+            this.nudExtruderCurrent.Maximum = new decimal(new int[] {
+            17000,
+            0,
+            0,
+            0});
+            this.nudExtruderCurrent.Minimum = new decimal(new int[] {
+            3500,
+            0,
+            0,
+            0});
+            this.nudExtruderCurrent.Name = "nudExtruderCurrent";
+            this.nudExtruderCurrent.Size = new System.Drawing.Size(80, 20);
+            this.nudExtruderCurrent.TabIndex = 118;
+            this.nudExtruderCurrent.Value = new decimal(new int[] {
+            6000,
+            0,
+            0,
+            0});
+            this.nudExtruderCurrent.ValueChanged += new System.EventHandler(this.nudExtruderCurrent_ValueChanged);
             // 
             // panel36
             // 
@@ -4606,8 +4654,10 @@
             this.splitContainer1.ResumeLayout(false);
             this.tabControl2.ResumeLayout(false);
             this.tabPage6.ResumeLayout(false);
+            this.tabPage6.PerformLayout();
             this.panel6.ResumeLayout(false);
             this.panel6.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nudExtruderCurrent)).EndInit();
             this.panel36.ResumeLayout(false);
             this.panel36.PerformLayout();
             this.panel35.ResumeLayout(false);
@@ -5034,6 +5084,9 @@
         private System.Windows.Forms.Label label60;
         private System.Windows.Forms.NumericUpDown numericUpDownBlowerAutoSpeed;
         private System.Windows.Forms.Button buttonBlowerAutoFanSpeedSet;
+        private System.Windows.Forms.Label label64;
+        private System.Windows.Forms.Label label62;
+        private System.Windows.Forms.NumericUpDown nudExtruderCurrent;
     }
 }
 
