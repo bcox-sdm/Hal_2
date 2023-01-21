@@ -325,10 +325,10 @@ namespace Essentium3D.AgitoHMI
                 _product.DisableEvents |= Hse.Enumerations.Events.EXTRUDER_CURRENT_SATURATION;
                 //Logger.WriteLine("Connected");
 
-                nudExtruderCurrent.Minimum = (_product.CurrentToolHead.Extruder as Axis).ContinuousCurrent;
-                nudExtruderCurrent.Maximum = (_product.CurrentToolHead.Extruder as Axis).MaxMotorCurrent;
+                nudExtruderCurrent.Minimum = (_product.CurrentToolHead.Extruder as Axis).ContinuousCurrent + 100;
+                nudExtruderCurrent.Maximum = (_product.CurrentToolHead.Extruder as Axis).MaxMotorCurrent - 1500;
                 nudExtruderCurrent.Value = (_product.CurrentToolHead.Extruder as Axis).PeakCurrent;
-                
+
             }
 
             //enable/disable buttons
@@ -2787,18 +2787,20 @@ namespace Essentium3D.AgitoHMI
 
         #endregion Nested
 
+
         private void nudExtruderCurrent_ValueChanged(object sender, EventArgs e)
         {
             try
             {
                 if(_product.IsConnected)
                 {
-                    (_product.CurrentToolHead.Extruder as Axis).PeakCurrent = (int)nudExtruderCurrent.Value;
+                    int value = (int)nudExtruderCurrent.Value;
+                    (_product.CurrentToolHead.Extruder as Axis).PeakCurrent = value;
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+
             }
         }
     }

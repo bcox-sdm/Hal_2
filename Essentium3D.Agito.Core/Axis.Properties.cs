@@ -107,7 +107,7 @@ namespace Essentium3D.Agito.Core
             }
             set
             {
-                value = Math.Min(0, value);
+                value = Math.Max(0, value);
                 Messenger.SetParameter<int>("MaxMotorCurr", value, PortIdChar);
             }
         }
@@ -124,7 +124,7 @@ namespace Essentium3D.Agito.Core
             }
             set
             {
-                value = Math.Min(0, value);
+                value = Math.Max(0, value);
                 Messenger.SetParameter<int>("PeakCL", value, PortIdChar);
             }
         }
@@ -141,7 +141,7 @@ namespace Essentium3D.Agito.Core
             }
             set
             {
-                value = Math.Min(0, value);
+                value = Math.Max(0, value);
                 Messenger.SetParameter<int>("ContCL", value, PortIdChar);
             }
         }
