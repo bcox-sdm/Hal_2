@@ -870,13 +870,13 @@ namespace Essentium3D.Hse240.Models
                 // JJF -- I'll need to look at how we write data to both indexes to find out if this is a necessary step. 
 
                 Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1); // Controller101.Routines.pup2::topoEnable
-                Thread.Sleep(500);
+                Thread.Sleep(50);
                 Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 0); // Controller101.Routines.pup2::headErrMap
             }
             else if (state == TopoState.SetToT1)
             {
                 Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
-                Thread.Sleep(500);
+                Thread.Sleep(50);
                 Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 1);
             }
         }
