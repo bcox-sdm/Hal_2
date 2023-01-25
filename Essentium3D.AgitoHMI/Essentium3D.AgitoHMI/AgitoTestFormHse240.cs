@@ -739,6 +739,7 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 Logger.WriteLine("Preparing Machine...");
+
                 await Task.Run(() =>
                 {
                     _product.PrepareMachine();
@@ -795,12 +796,14 @@ namespace Essentium3D.AgitoHMI
 
         private void MonProc(object sender, System.ComponentModel.DoWorkEventArgs e)
         {
-            BackgroundWorker worker = sender as BackgroundWorker;
+            var worker = sender as BackgroundWorker;
+
             while (true)
             {
                 try
                 {
                     worker.ReportProgress(0);
+
                     Thread.Sleep(Int32.Parse(ConfigurationManager.AppSettings["RefreshRate"]));
                 }
                 catch (Exception ex)

@@ -213,7 +213,7 @@ namespace Essentium3D.Hse240.Models
             XYSpeed = prevXYSpeed;
             ZSpeed = prevZSpeed;
         }
-        
+
         /// <summary>
         /// Pulses digital output to enable machine. (this is a substitute for the hardware enable button).
         /// </summary>
@@ -273,75 +273,87 @@ namespace Essentium3D.Hse240.Models
             return !noError;
         }
 
+        /// <summary>
+        /// Return true if succesfully commutated or false if not.
+        /// </summary>
         public bool CommutateMainAxes(ComtMode comtMode)
         {
+            // Only need to do for T0 because T1 shares the same xy axes. 
+            // Give time for power to settle before commutating
+            // JJF -- potential infinite loop. Is there a hardware timeout?
+
             if (AreHWProtectBitsHigh())
             {
                 Logger.WriteLine("Commutation can not run while power to motor drives is disabled.");
 
                 return false;
             }
-            else
-            {
-                // Give time for power to settle before commutating
-                Thread.Sleep(1000);
 
+            var count = 0;
+            var maxTries = 3;
+            var thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
+            var commutaionCompletedX = thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE);
+            var commutaionCompletedY = thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE);
+
+            Thread.Sleep(1000);
+
+            if (commutaionCompletedX && commutaionCompletedY)
+            {
+                return true;
+            }
+
+            try
+            {
                 DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
 
-                AgitoToolheadAlarms thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
+                do
+                {
+                    var success = CommutateInternal();
 
-                if (thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) && thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
-                    return true; // Do not commutate if not needed.
+                    if (success)
+                    {
+                        return true;
+                    }
 
-                // Only need to do for T0 because T1 shares the same xy axes. 
-                if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                    Thread.Sleep(1000);
+
+                } while (count++ < maxTries);
+            }
+            finally
+            {
+                DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
+            }
+
+            return false;
+
+            bool CommutateInternal()
+            {
+                if (!commutaionCompletedX)
                 {
                     (T0.X as AgitoMainAxis).CommutationMode = comtMode;
                     (T0.X as AgitoMainAxis).StartCommutation();
                 }
-                if (!thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                if (!commutaionCompletedY)
                 {
                     (T0.Y as AgitoMainAxis).CommutationMode = comtMode;
                     (T0.Y as AgitoMainAxis).StartCommutation();
                 }
 
-
-                Logger.WriteLine("Commutating XY Axes.");
-
-                while (T0.IsCommutating)
+                do
                 {
+                    Logger.WriteLine("Waiting for Commutation...");
+
                     Thread.Sleep(500);
-                    Logger.WriteLine("Waiting for Commutation.");
-                }
 
-                bool comtSuccessful = true;
+                } while (T0.IsCommutating);
 
-                if (ToolHeads[0].X.IsCommutated)
-                {
-                    Logger.WriteLine($" X0 Commutation Successful");
-                }
-                else
-                {
-                    Logger.WriteLine($" X0 Commutation Failed");
-                    comtSuccessful &= false;
-                }
-                if (ToolHeads[0].Y.IsCommutated)
-                {
-                    Logger.WriteLine($" Y0 Commutation Successful");
-                }
-                else
-                {
-                    Logger.WriteLine($" Y0 Commutation Failed");
-                    comtSuccessful &= false;
-                }
+                var xComplete = ToolHeads[0].X.IsCommutated;
+                var yComplete = ToolHeads[0].Y.IsCommutated;
 
-                DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
+                Logger.WriteLine(xComplete ? $" X0 Commutation Successful" : $"X0 Commutation Failed");
+                Logger.WriteLine(yComplete ? $" Y0 Commutation Successful" : $"Y0 Commutation Failed");
 
-                // Return true if succesfully commutated or false if not. 
-                if (comtSuccessful)
-                    return true;
-                else
-                    return false;
+                return xComplete && yComplete;
             }
         }
 
@@ -349,13 +361,16 @@ namespace Essentium3D.Hse240.Models
         {
             Logger.WriteLine("Start Prepare Machine Routine");
             Logger.WriteLine("Downloading Parameters..");
+
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             Extruders.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
-            Extruders.ForEach(a => a.Jerk = JerkType.No_Jerk); // Need this line because E axis can not operate with Jerk. 
+            Extruders.ForEach(a => a.Jerk = JerkType.No_Jerk); // Need this line because E axis can not operate with Jerk.
+
             _toolHeads.ForEach(th => th.ConfigureRTD());
 
             Logger.WriteLine("Resetting Hozzle Safetty Relay...");
+
             _toolHeads.ForEach(t =>
             {
                 t.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
@@ -371,19 +386,22 @@ namespace Essentium3D.Hse240.Models
             });
 
             Logger.WriteLine("Starting Enable");
-            bool isPowerEnabled = SoftwarePowerEnable();
 
-            if(isPowerEnabled)
+            var isPowerEnabled = SoftwarePowerEnable();
+
+            if (isPowerEnabled)
             {
                 Logger.WriteLine("Power was successfully enabled to motor drives");
             }
             else
             {
                 Logger.WriteLine("Could not enable power to motor drives. Prepare machine failed.");
+
                 return;
             }
 
-            bool commutationComplete = CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
+            var commutationComplete = CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
+
             if (!commutationComplete)
             {
                 return;
@@ -392,7 +410,9 @@ namespace Essentium3D.Hse240.Models
             SetDefaultLimits();
 
             Logger.WriteLine("Recovering Standby Machine Status...");
+
             Recover();
+
             Logger.WriteLine("Done Prepare Machine Routine");
         }
 
