@@ -2124,6 +2124,22 @@ namespace Essentium3D.AgitoHMI
             _product.BuildVolumeBlowerSettings.Save();
         }
 
+        private void nudExtruderCurrent_ValueChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                if (_product.IsConnected)
+                {
+                    int value = (int)nudExtruderCurrent.Value;
+                    (_product.CurrentToolHead.Extruder as Axis).PeakCurrent = value;
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+        }
+
         #endregion Events
 
         #region Methods
@@ -2789,23 +2805,6 @@ namespace Essentium3D.AgitoHMI
         }
 
         #endregion Nested
-
-
-        private void nudExtruderCurrent_ValueChanged(object sender, EventArgs e)
-        {
-            try
-            {
-                if(_product.IsConnected)
-                {
-                    int value = (int)nudExtruderCurrent.Value;
-                    (_product.CurrentToolHead.Extruder as Axis).PeakCurrent = value;
-                }
-            }
-            catch (Exception ex)
-            {
-
-            }
-        }
     }
 }
 
