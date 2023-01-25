@@ -65,6 +65,8 @@ namespace Essentium3D.Hse.Models
 
         private void CheckAACommConnectionStatus()
         {
+            // Note that messenger.RestartAACommServer() takes 20 seconds to execute per thread. 
+
             if (_messengers.All(t => t.IsServerRunning))
             {
                 return;
