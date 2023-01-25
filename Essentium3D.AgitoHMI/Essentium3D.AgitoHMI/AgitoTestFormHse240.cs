@@ -37,6 +37,7 @@ using Essentium3D.Hse240.Data;
 using Essentium3D.Support.Forms.Extensions;
 using Essentium3D.Support.Forms.Controls;
 using Essentium3D.Hse.Settings;
+using Essentium3D.Agito.Core;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -323,6 +324,11 @@ namespace Essentium3D.AgitoHMI
 
                 _product.DisableEvents |= Hse.Enumerations.Events.EXTRUDER_CURRENT_SATURATION;
                 //Logger.WriteLine("Connected");
+
+                nudExtruderCurrent.Minimum = (_product.CurrentToolHead.Extruder as Axis).ContinuousCurrent + 100;
+                nudExtruderCurrent.Maximum = (_product.CurrentToolHead.Extruder as Axis).MaxMotorCurrent - 1500;
+                nudExtruderCurrent.Value = (_product.CurrentToolHead.Extruder as Axis).PeakCurrent;
+
             }
 
             //enable/disable buttons
@@ -2783,6 +2789,23 @@ namespace Essentium3D.AgitoHMI
         }
 
         #endregion Nested
+
+
+        private void nudExtruderCurrent_ValueChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                if(_product.IsConnected)
+                {
+                    int value = (int)nudExtruderCurrent.Value;
+                    (_product.CurrentToolHead.Extruder as Axis).PeakCurrent = value;
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+        }
     }
 }
 

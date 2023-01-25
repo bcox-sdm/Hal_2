@@ -853,7 +853,9 @@ namespace Essentium3D.Hse240.Models
             if (state == TopoState.Disabled)
             {
                 Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 0);
+               
                 Thread.Sleep(50);
+                
                 Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
             }
             else if (state == TopoState.DisableHead)
@@ -866,17 +868,18 @@ namespace Essentium3D.Hse240.Models
             }
             else if (state == TopoState.SetToT0)
             {
-                // JJF -- I suspect that we need to change the MAP0_START_INDEX register when switching between error maps. Currently, it is only set to 1 value AGenData[363]
-                // JJF -- I'll need to look at how we write data to both indexes to find out if this is a necessary step. 
-
                 Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1); // Controller101.Routines.pup2::topoEnable
+                
                 Thread.Sleep(50);
+                
                 Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 0); // Controller101.Routines.pup2::headErrMap
             }
             else if (state == TopoState.SetToT1)
             {
                 Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
+                
                 Thread.Sleep(50);
+                
                 Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 1);
             }
         }
