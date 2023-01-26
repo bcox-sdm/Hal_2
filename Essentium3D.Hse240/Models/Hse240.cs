@@ -74,6 +74,7 @@ namespace Essentium3D.Hse240.Models
         private double _totalHeadsCalibrating = 1;
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
+        private UdpSocketController _udpSocketController;
 
         #endregion Members
 
@@ -347,7 +348,6 @@ namespace Essentium3D.Hse240.Models
             _toolHeadTrigger_Reg = new Register(Registers240.Controller101.TOOL_HEAD_TRIGGER);
             _toolHeadState_Reg = new Register(Registers240.Controller101.HEAD_STATE);
 
-            StartListening(); // Kick off thread to listen to the clear core for UDP packets
             InitializeIOBoard();
         }
 
@@ -369,6 +369,48 @@ namespace Essentium3D.Hse240.Models
             ToolDeflectionSettingsT0 = ToolDeflectionSettingsT0.Load($"{_featuresPath}{FileNames.TriggerDistanceSettingsT0}").Backup().Save();
             ToolDeflectionSettingsT1 = ToolDeflectionSettingsT1.Load($"{_featuresPath}{FileNames.TriggerDistanceSettingsT1}").Backup().Save();
             BuildVolumeBlowerSettings = BuildVolumeBlowerSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_BLOWER_CONFIG}").Backup().Save();
+        }
+
+        public override void CreateStatus()
+        {
+            base.CreateStatus();
+
+            // Instiate
+            ToolHeadStatusList = new List<IToolStatus>();
+
+            foreach (var toolHead in _toolHeads)
+            {
+                var toolHeadStatus = new AgitoToolheadStatus(toolHead);
+
+                ToolHeadStatusList.Add(toolHeadStatus);
+                _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
+            }
+
+            foreach (var toolHead in _toolHeads)
+            {
+                //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
+                var toolHeadAlarms = new AgitoToolheadAlarms(toolHead, toolHead.ID == ToolHeadId.T0);
+
+                ToolHeadAlarmsList.Add(toolHeadAlarms);
+                _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
+            }
+
+            // Add all product specific Status
+            CNCStatus = new AgitoCncStatus(Controller101);
+            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCncStatus).CreateStatusList());
+
+            //SwapAxisStatus = new AgitoSwapAxisStatus(SwapAxis);
+            //_statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());
+
+            CreatePeripheralStatus();
+
+            _statusMonitor.UpdateBulkMessage();
+            _alarmsMonitor.UpdateBulkMessage();
+
+            _blowerController = new BuildVolumeTemperatureController(this, BuildVolumeBlowerSettings.ControlPeriod);
+            _udpSocketController = new UdpSocketController(this, TimeSpan.FromMilliseconds(100));
+            _udpSocketController.Start(true);
+            _blowerController.Start(true);
         }
 
         public override void AbortCalibrationRoutine()
@@ -853,9 +895,9 @@ namespace Essentium3D.Hse240.Models
             if (state == TopoState.Disabled)
             {
                 Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 0);
-               
+
                 Thread.Sleep(50);
-                
+
                 Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
             }
             else if (state == TopoState.DisableHead)
@@ -869,17 +911,17 @@ namespace Essentium3D.Hse240.Models
             else if (state == TopoState.SetToT0)
             {
                 Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1); // Controller101.Routines.pup2::topoEnable
-                
+
                 Thread.Sleep(50);
-                
+
                 Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 0); // Controller101.Routines.pup2::headErrMap
             }
             else if (state == TopoState.SetToT1)
             {
                 Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
-                
+
                 Thread.Sleep(50);
-                
+
                 Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 1);
             }
         }
@@ -2366,48 +2408,9 @@ namespace Essentium3D.Hse240.Models
             SpinWait.SpinUntil(() => !Z0.IsInMotion, 60 * 1000);
         }
 
-        public override void CreateStatus()
-        {
-            base.CreateStatus();
-
-            // Instiate
-            ToolHeadStatusList = new List<IToolStatus>();
-
-            foreach (var toolHead in _toolHeads)
-            {
-                var toolHeadStatus = new AgitoToolheadStatus(toolHead);
-
-                ToolHeadStatusList.Add(toolHeadStatus);
-                _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
-            }
-
-            foreach (var toolHead in _toolHeads)
-            {
-                //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
-                var toolHeadAlarms = new AgitoToolheadAlarms(toolHead, toolHead.ID == ToolHeadId.T0);
-
-                ToolHeadAlarmsList.Add(toolHeadAlarms);
-                _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
-            }
-
-            // Add all product specific Status
-            CNCStatus = new AgitoCncStatus(Controller101);
-            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCncStatus).CreateStatusList());
-
-            //SwapAxisStatus = new AgitoSwapAxisStatus(SwapAxis);
-            //_statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());
-
-            CreatePeripheralStatus();
-
-            _statusMonitor.UpdateBulkMessage();
-            _alarmsMonitor.UpdateBulkMessage();
-
-            _blowerController = new BuildVolumeTemperatureController(this, BuildVolumeBlowerSettings.ControlPeriod);
-            _blowerController.Start(true);
-        }
-
         public override void Disconnect()
         {
+            _udpSocketController?.Stop(true);
             _blowerController?.Stop(true);
 
             base.Disconnect();
@@ -2415,6 +2418,7 @@ namespace Essentium3D.Hse240.Models
 
         public override void StopRefreshData()
         {
+            _udpSocketController?.Stop(true);
             _blowerController?.Stop(true);
 
             base.StopRefreshData();
@@ -3727,78 +3731,6 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        private void StartListening()
-        {
-            // JJF -- This should be a thread or a long running task
-            // JJF -- Also, it needs an exit condition because it continues running when the application is closed.
-            // JJF -- This can cause it to have to be shut down via the task manager in production. 
-
-            var task = new Task(() =>
-            {
-                // Setup listener for packets from ClearCore.
-                IPEndPoint ServerEndPoint = new IPEndPoint(IPAddress.Parse("172.1.1.100"), 8889); //IPAddress.Any
-                Socket WinSocket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
-                WinSocket.Bind(ServerEndPoint);
-                //public readonly IProduct product = new IProduct;
-                while (true)
-                {
-                    byte[] listenerData = new byte[50];
-                    string clearCoreMessage;
-                    //Console.Write("Waiting for client");
-                    IPEndPoint sender1 = new IPEndPoint(IPAddress.Any, 0);
-                    EndPoint Remote = sender1;
-                    int recv = WinSocket.ReceiveFrom(listenerData, ref Remote);
-
-                    //Console.WriteLine("Message received from {0}:", Remote.ToString());
-                    clearCoreMessage = Encoding.ASCII.GetString(listenerData, 0, recv);
-                    //Console.WriteLine(clearCoreMessage);
-
-                    lock (_lock)
-                    {
-                        _clearCoreMsg = clearCoreMessage;
-
-                        if (_clearCoreMsg == "Feeder1_ReadyState")
-                        {
-                            UpdateCanisterState(Feeder.ONE, FeederState.Preloaded);
-                        }
-                        else if (_clearCoreMsg == "Feeder2_ReadyState")
-                        {
-                            UpdateCanisterState(Feeder.TWO, FeederState.Preloaded);
-                        }
-                        else if (_clearCoreMsg == "Feeder3_ReadyState")
-                        {
-                            UpdateCanisterState(Feeder.THREE, FeederState.Preloaded);
-                        }
-                        else if (_clearCoreMsg == "Feeder4_ReadyState")
-                        {
-                            UpdateCanisterState(Feeder.FOUR, FeederState.Preloaded);
-                        }
-                        else if (_clearCoreMsg == "Feeder1_EmptyState")
-                        {
-                            UpdateCanisterState(Feeder.ONE, FeederState.NotLoaded);
-                        }
-                        else if (_clearCoreMsg == "Feeder2_EmptyState")
-                        {
-                            UpdateCanisterState(Feeder.TWO, FeederState.NotLoaded);
-                        }
-                        else if (_clearCoreMsg == "Feeder3_EmptyState")
-                        {
-                            UpdateCanisterState(Feeder.THREE, FeederState.NotLoaded);
-                        }
-                        else if (_clearCoreMsg == "Feeder4_EmptyState")
-                        {
-                            UpdateCanisterState(Feeder.FOUR, FeederState.NotLoaded);
-                        }
-                        else if (clearCoreMessage == "Received Test")
-                        {
-                            Console.WriteLine("Recieved CC msg: " + clearCoreMessage);
-                        }
-                    }
-                }
-            });
-            task.Start();
-        }
-
         private void ReloadBedParameters()
         {
             BedSettings = Settings.BedSettings.Load(File.ReadAllText($"{base.ConfigFilePath}{FileNames.BED_PARAMS}"));
@@ -3990,6 +3922,96 @@ namespace Essentium3D.Hse240.Models
             }
 
             #endregion Nested
+        }
+
+        /// <summary>
+        /// Controller to monitor udp socket for clearcore
+        /// </summary>
+        public class UdpSocketController : MonitorControllerBase
+        {
+            #region Members
+
+            private readonly object _lock = new object();
+            private Hse240 _hse;
+            
+            #endregion Members
+
+            #region Constructor
+            
+            public UdpSocketController(Hse240 hse, TimeSpan interval) : base(interval)
+            {
+                _hse = hse ?? throw new Exception($"HSE object cannot be null");
+            }
+
+            #endregion Constructor
+
+            #region Methods
+            
+            protected override void StatePolling(int interval = 0)
+            {
+                var serverEndPoint = new IPEndPoint(IPAddress.Parse("172.1.1.100"), 8889); //IPAddress.Any
+                var winSocket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+
+                winSocket.Bind(serverEndPoint);
+
+                var listenerData = new byte[50];
+                var sender1 = new IPEndPoint(IPAddress.Any, 0);
+                var remote = sender1 as EndPoint;
+                var recv = winSocket.ReceiveFrom(listenerData, ref remote);
+                var clearCoreMessage = Encoding.ASCII.GetString(listenerData, 0, recv);
+
+                lock (_lock)
+                {
+                    _hse._clearCoreMsg = clearCoreMessage;
+
+                    switch (_hse._clearCoreMsg)
+                    {
+                        case "Feeder1_ReadyState":
+                            _hse.UpdateCanisterState(Feeder.ONE, FeederState.Preloaded);
+                            break;
+
+                        case "Feeder2_ReadyState":
+                            _hse.UpdateCanisterState(Feeder.TWO, FeederState.Preloaded);
+                            break;
+
+                        case "Feeder3_ReadyState":
+                            _hse.UpdateCanisterState(Feeder.THREE, FeederState.Preloaded);
+                            break;
+
+                        case "Feeder4_ReadyState":
+                            _hse.UpdateCanisterState(Feeder.FOUR, FeederState.Preloaded);
+                            break;
+
+                        case "Feeder1_EmptyState":
+                            _hse.UpdateCanisterState(Feeder.ONE, FeederState.NotLoaded);
+                            break;
+
+                        case "Feeder2_EmptyState":
+                            _hse.UpdateCanisterState(Feeder.TWO, FeederState.NotLoaded);
+                            break;
+
+                        case "Feeder3_EmptyState":
+                            _hse.UpdateCanisterState(Feeder.THREE, FeederState.NotLoaded);
+                            break;
+
+                        case "Feeder4_EmptyState":
+                            _hse.UpdateCanisterState(Feeder.FOUR, FeederState.NotLoaded);
+                            break;
+
+                        case "Received Test":
+                            Console.WriteLine("Recieved CC msg: " + clearCoreMessage);
+                            break;
+
+                        default:
+                            //Console.WriteLine($"Recieved unhandled clearcore message: {_hse._clearCoreMsg}");
+                            break;
+                    }
+                }
+
+                base.StatePolling(interval);
+            }
+
+            #endregion Methods
         }
 
         #endregion Nested
