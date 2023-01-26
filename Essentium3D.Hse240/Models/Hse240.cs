@@ -3731,7 +3731,7 @@ namespace Essentium3D.Hse240.Models
         {
             // JJF -- This should be a thread or a long running task
             // JJF -- Also, it needs an exit condition because it continues running when the application is closed.
-            // JJF -- This will cause it to have to be shut down via the task manager in production. 
+            // JJF -- This can cause it to have to be shut down via the task manager in production. 
 
             var task = new Task(() =>
             {
@@ -3948,7 +3948,9 @@ namespace Essentium3D.Hse240.Models
 
                             if (temperature > settings.AutoOnTemperature)
                             {
-                                _hse.SetAllBuildVolumeBlowerFans(settings.AutoOnSpeed);
+                                var speed = Math.Max(settings.AutoOnSpeed, settings.OverrideSpeed);
+
+                                _hse.SetAllBuildVolumeBlowerFans(speed);
                                 _state = ControlState.On;
                                 _sw.Restart();
                             }
