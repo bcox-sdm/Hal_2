@@ -41,7 +41,7 @@ using Essentium3D.Agito.Core;
 
 namespace Essentium3D.AgitoHMI
 {
-    public partial class AgitoTestFormHse240 : Form
+    public partial class AgitoTestFormHse240 : Form 
     {
         #region Members
 
