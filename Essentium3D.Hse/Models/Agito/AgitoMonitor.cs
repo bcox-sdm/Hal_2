@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Timers;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Agito.Domain.Interfaces;
 
 namespace Essentium3D.Hse.Models
 {
@@ -49,14 +50,50 @@ namespace Essentium3D.Hse.Models
             _Timer.Stop();
 
             if (_Stopped || _messengers.Any(m => !m.IsConnected))
+            {
                 return;
+            }
 
+            //CheckAACommConnectionStatus();
             UpdateStatusItems();
             OnCycleEnded();
 
             _Timer.Start();
 
             // new Task(OnCycleEnded).Start();
+        }
+
+        private void CheckAACommConnectionStatus()
+        {
+            // Note that messenger.RestartAACommServer() takes 20 seconds to execute per thread. 
+
+            if (_messengers.All(t => t.IsServerRunning))
+            {
+                return;
+            }
+
+            Console.WriteLine($"Failed to connect to AAComServer.");
+
+            var messengers = _messengers.Where(t => !t.IsServerRunning);
+            var disconnected = true;
+            var limit = 5;
+            var count = 0;
+
+            do
+            {
+                foreach (var messenger in messengers)
+                {
+                    var failed = !messenger.RestartAACommServer();
+
+                    if (failed)
+                    {
+                        Console.WriteLine($"Failed to reconnect to AAComServer {messenger}.");
+                    }
+                }
+
+                disconnected = !_messengers.All(t => t.IsServerRunning);
+            }
+            while (disconnected && count++ < limit);
         }
 
         internal void Build()

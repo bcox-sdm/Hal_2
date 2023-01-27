@@ -41,7 +41,7 @@ using Essentium3D.Agito.Core;
 
 namespace Essentium3D.AgitoHMI
 {
-    public partial class AgitoTestFormHse240 : Form
+    public partial class AgitoTestFormHse240 : Form 
     {
         #region Members
 
@@ -745,6 +745,7 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 Logger.WriteLine("Preparing Machine...");
+
                 await Task.Run(() =>
                 {
                     _product.PrepareMachine();
@@ -801,12 +802,14 @@ namespace Essentium3D.AgitoHMI
 
         private void MonProc(object sender, System.ComponentModel.DoWorkEventArgs e)
         {
-            BackgroundWorker worker = sender as BackgroundWorker;
+            var worker = sender as BackgroundWorker;
+
             while (true)
             {
                 try
                 {
                     worker.ReportProgress(0);
+
                     Thread.Sleep(Int32.Parse(ConfigurationManager.AppSettings["RefreshRate"]));
                 }
                 catch (Exception ex)
@@ -2121,6 +2124,22 @@ namespace Essentium3D.AgitoHMI
             _product.BuildVolumeBlowerSettings.Save();
         }
 
+        private void nudExtruderCurrent_ValueChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                if (_product.IsConnected)
+                {
+                    int value = (int)nudExtruderCurrent.Value;
+                    (_product.CurrentToolHead.Extruder as Axis).PeakCurrent = value;
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+        }
+
         #endregion Events
 
         #region Methods
@@ -2786,23 +2805,6 @@ namespace Essentium3D.AgitoHMI
         }
 
         #endregion Nested
-
-
-        private void nudExtruderCurrent_ValueChanged(object sender, EventArgs e)
-        {
-            try
-            {
-                if(_product.IsConnected)
-                {
-                    int value = (int)nudExtruderCurrent.Value;
-                    (_product.CurrentToolHead.Extruder as Axis).PeakCurrent = value;
-                }
-            }
-            catch (Exception ex)
-            {
-
-            }
-        }
     }
 }
 
