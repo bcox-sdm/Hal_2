@@ -2101,7 +2101,7 @@ namespace Essentium3D.AgitoHMI
             // Disable pause functionality.
             return;
 
-            _pauseConsole ^= true;
+            _pauseConsole ^= true; 
 
             var color = _pauseConsole ? btnAbort.BackColor : Color.Black;
             var formatting = new string('#', 50);
