@@ -19,6 +19,11 @@ namespace Essentium3D.Hse.Settings
         public double AutoOnSpeed { get; set; } = 60;
 
         /// <summary>
+        /// This speed will be used if it is greater than the <see cref="AutoOnSpeed"/>
+        /// </summary>
+        public double OverrideSpeed { get; set; } = 60;
+
+        /// <summary>
         /// In units of C. The temperature at which <see cref="AutoOnSpeed"/> gets applied to the build volume blowers. 
         /// </summary>
         public double AutoOnTemperature { get; set; } = 45;

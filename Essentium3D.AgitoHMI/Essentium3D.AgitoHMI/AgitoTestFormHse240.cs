@@ -1061,7 +1061,20 @@ namespace Essentium3D.AgitoHMI
 
         private void btnSetBVFans_Click(object sender, EventArgs e)
         {
-            _product.SetAllBuildVolumeBlowerFans((int)buildVolumeFanUpDown.Value);
+            if (IsDesktopMode)
+            {
+                return;
+            }
+
+            var speed = (double)buildVolumeFanUpDown.Value;
+
+            _product.BuildVolumeBlowerSettings.Refresh();
+
+            _product.BuildVolumeBlowerSettings.OverrideSpeed = speed;
+
+            _product.BuildVolumeBlowerSettings.Save();
+
+            _product.SetAllBuildVolumeBlowerFans(speed);
         }
 
         private void btnSaveCalConfig_Click(object sender, EventArgs e)
@@ -2088,7 +2101,7 @@ namespace Essentium3D.AgitoHMI
             // Disable pause functionality.
             return;
 
-            _pauseConsole ^= true;
+            _pauseConsole ^= true; 
 
             var color = _pauseConsole ? btnAbort.BackColor : Color.Black;
             var formatting = new string('#', 50);
