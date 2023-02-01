@@ -73,6 +73,8 @@ namespace Essentium3D.Agito.Core
         /// <returns></returns>
         private AACommEventArgs SyncSendMessage(AACommMessage aaCommMessage)
         {
+            // JJF -- There is a multithreading issue here. 
+
             lock(lockMe)
             {
                 if (this.MessageMode == SyncMode.ASYNC)

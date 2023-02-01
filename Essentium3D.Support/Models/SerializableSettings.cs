@@ -1,4 +1,5 @@
-﻿using System;
+﻿using System.Reflection;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -43,6 +44,31 @@ namespace Essentium3D.Support.Models
             t.Save();
 
             return t;
+        }
+
+        public T Load()
+        {
+            if (File.IsNullOrEmpty())
+            {
+                throw new Exception($"Filename cannot be null");
+            }
+
+            return SerializableSettingsBase.Load<T>(File);
+        }
+
+        public T Refresh()
+        {
+            var properties = GetType().GetProperties().Where(p => p.CanWrite);
+            var load = Load();
+
+            foreach (var property in properties)
+            {
+                var value = property.GetValue(load);
+
+                property.SetValue(this, value);
+            }
+
+            return this as T;
         }
 
         new public T Backup(string file)

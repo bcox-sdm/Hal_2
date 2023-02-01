@@ -2,6 +2,9 @@
 
 namespace Essentium3D.Hardware.Models
 {
+    /// <summary>
+    /// Right RTD and right 3 heater bank
+    /// </summary>
     [HardwareInstance]
     public sealed class InfraredHeater1 : IoBoardHeaterBase
     {

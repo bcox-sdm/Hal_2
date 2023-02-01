@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
+
 using System.Collections.Generic;
 
 
@@ -19,10 +20,10 @@ namespace Essentium3D.Hse.Models
             RequestSetParameterList = new List<RequestSetParameters>();
 
             // Populate the RequestSetParameterList with this MCodes possible request sets. One per argument per head. 
-            foreach (AgitoToolheadBase toolHead in toolHeads)
+            foreach (var toolHead in toolHeads)
             {
-                AgitoHeater heaterAxis = (AgitoHeater)toolHead.Heater;
-                RequestSetParameters requestSetParameters = new RequestSetParameters();
+                var heaterAxis = (AgitoHeater)toolHead.Heater;
+                var requestSetParameters = new RequestSetParameters();
 
                 requestSetParameters.CodeChar = 'S';
                 requestSetParameters.ToolheadId = toolHead.ID;
@@ -45,11 +46,11 @@ namespace Essentium3D.Hse.Models
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             var cs = conversionState as ConversionStateBase;
-            GCodeUtilities gcu = new GCodeUtilities();
-            List<CNCSegment> result = new List<CNCSegment>();
-            List<AgitoToolheadBase> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, cs);
+            var gcu = new GCodeUtilities();
+            var result = new List<CNCSegment>();
+            var involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, cs);
 
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            foreach (var toolHead in involvedToolHeads)
             {
                 // Update request setpoint for S argument, per head, with new request and setpoint values. 
                 ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = 1;
@@ -62,19 +63,12 @@ namespace Essentium3D.Hse.Models
             // This wait segment needs to come after the base._convert() so that we add the segment that sets
             // the waiting register before adding the wait segment. 
             //-------- Generate extra wait segment for above temp ---------//
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            foreach (var toolHead in involvedToolHeads)
             {
-                AgitoHeater heaterAxis = (AgitoHeater)toolHead.Heater;
-                Register registerAboveTemp = heaterAxis.Reg_AboveTemperature;
-
-                T9WriteToArray resetAboveTemp = new T9WriteToArray(registerAboveTemp.ArrayType, registerAboveTemp.Index, AuxiliaryConstants.RESET_TEMP_FLAG);
-
-                CNCSegment waitTemp = CNCSegmentTypes.Get_T12_WaitUsingArray(
-                    registerAboveTemp.ArrayType,
-                    registerAboveTemp.Index,
-                    TriggerType.EqualTo,
-                    AuxiliaryConstants.ABOVE_TEMP_FLAG,
-                    registerAboveTemp.PortId);
+                var heaterAxis = (AgitoHeater)toolHead.Heater;
+                var registerAboveTemp = heaterAxis.Reg_AboveTemperature;
+                var resetAboveTemp = new T9WriteToArray(registerAboveTemp.ArrayType, registerAboveTemp.Index, AuxiliaryConstants.RESET_TEMP_FLAG);
+                var waitTemp = CNCSegmentTypes.Get_T12_WaitUsingArray(registerAboveTemp.ArrayType, registerAboveTemp.Index, TriggerType.EqualTo, AuxiliaryConstants.ABOVE_TEMP_FLAG, registerAboveTemp.PortId);
 
                 result.Add(resetAboveTemp.GetSegment()); // Add the reset to wait segment for above temp.
                 result.Add(waitTemp); // Add the extra wait segment for above temp. 

@@ -65,7 +65,8 @@ namespace Essentium3D.Hse240.Models
         private string _clearCoreMsg = "";
         private readonly object _lock = new object();
         private Stopwatch trendStopWatch = new Stopwatch();
-        private Stopwatch buildVolumeFanStopwatch = new Stopwatch();
+        private Stopwatch _buildVolumeFanStopwatch = new Stopwatch();
+        private BuildVolumeTemperatureController _blowerController;
         private double _totalProbeSamples;
         private double _currentProbeSample = 0;
         private double _totalCalibrationStages = 1;
@@ -73,7 +74,7 @@ namespace Essentium3D.Hse240.Models
         private double _totalHeadsCalibrating = 1;
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
-
+        private UdpSocketController _udpSocketController;
 
         #endregion Members
 
@@ -132,18 +133,21 @@ namespace Essentium3D.Hse240.Models
 
         public ToolDeflectionSettingsT1 ToolDeflectionSettingsT1 { get; private set; }
 
+        public BuildVolumeBlowerSettings BuildVolumeBlowerSettings { get; private set; }
+
         #endregion Properties
 
         #region Constructor
 
         public Hse240()
         {
-            _statusSettings = StatusSettings.Load($"{ConfigFilePath}{FileNames.STATUS_PARAMS}");
             _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}");
-            MinFirmwareVersion = Versions.MinFw;
-            MinUserProgramVersion = Versions.MinUp;
-            Build();
+            _statusSettings = StatusSettings.Load($"{ConfigFilePath}{FileNames.STATUS_PARAMS}");
 
+            MinUserProgramVersion = Versions.MinUp;
+            MinFirmwareVersion = Versions.MinFw;
+
+            Build();
         }
 
         #endregion Constructor
@@ -151,8 +155,6 @@ namespace Essentium3D.Hse240.Models
         #region Methods
 
         #region Public
-
-        #region Build
 
         public override void CreateCommunicationPorts()
         {
@@ -226,9 +228,6 @@ namespace Essentium3D.Hse240.Models
             Controller101.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
         }
 
-        /// <summary>
-        /// Create gcodes
-        /// </summary>
         public override void CreateGcodes()
         {
             // Create base G/M/Tcodes
@@ -308,7 +307,8 @@ namespace Essentium3D.Hse240.Models
                 SwapMaxTries_Reg = new Register(Registers240.Controller101.SwapMaxTries_Reg)
             };
 
-            AgitoSlowPwm partFanT0 = new AgitoSlowPwm(Messenger101, new Register(Registers240.Controller101.PART_FAN_T0_ENABLE), new Register(Registers240.Controller101.PART_FAN_T0_DUTY));
+            var partFanT0 = new AgitoSlowPwm(Messenger101, new Register(Registers240.Controller101.PART_FAN_T0_ENABLE), new Register(Registers240.Controller101.PART_FAN_T0_DUTY));
+
             T0 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H0, partFanT0, settingsT0);
             T0.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T0);
@@ -317,7 +317,8 @@ namespace Essentium3D.Hse240.Models
             T0.Reg_HozzleCTE_Den = new Register(Registers240.Controller101.HOZZLE_CTE_DEN_T0);
             T0.Reg_RefTemp = new Register(Registers240.Controller101.HOZZLE_REF_TEMP_T0);
 
-            AgitoSlowPwm partFanT1 = new AgitoSlowPwm(Messenger101, new Register(Registers240.Controller101.PART_FAN_T1_ENABLE), new Register(Registers240.Controller101.PART_FAN_T1_DUTY));
+            var partFanT1 = new AgitoSlowPwm(Messenger101, new Register(Registers240.Controller101.PART_FAN_T1_ENABLE), new Register(Registers240.Controller101.PART_FAN_T1_DUTY));
+
             T1 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H1, partFanT1, settingsT1);
             T1.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T1);
             T1.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T1);
@@ -341,13 +342,12 @@ namespace Essentium3D.Hse240.Models
             var calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
             CalibrationSensor = new AgitoDigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
-            Axis softEnablePort = Controller101Axes.First(a => a.PortIdChar == SoftEnableSettings.SoftEnablePort);
+            var softEnablePort = Controller101Axes.First(a => a.PortIdChar == SoftEnableSettings.SoftEnablePort);
             SoftEnable = new AgitoDigitalOutput(softEnablePort, SoftEnableSettings.SoftEnableOutput);
 
             _toolHeadTrigger_Reg = new Register(Registers240.Controller101.TOOL_HEAD_TRIGGER);
             _toolHeadState_Reg = new Register(Registers240.Controller101.HEAD_STATE);
 
-            StartListening(); // Kick off thread to listen to the clear core for UDP packets
             InitializeIOBoard();
         }
 
@@ -368,11 +368,50 @@ namespace Essentium3D.Hse240.Models
             BuildVolumeHeaterSettings = BuildVolumeHeaterSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_HEATER_CONFIG}").Backup().Save();
             ToolDeflectionSettingsT0 = ToolDeflectionSettingsT0.Load($"{_featuresPath}{FileNames.TriggerDistanceSettingsT0}").Backup().Save();
             ToolDeflectionSettingsT1 = ToolDeflectionSettingsT1.Load($"{_featuresPath}{FileNames.TriggerDistanceSettingsT1}").Backup().Save();
+            BuildVolumeBlowerSettings = BuildVolumeBlowerSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_BLOWER_CONFIG}").Backup().Save();
         }
 
-        #endregion Build
+        public override void CreateStatus()
+        {
+            base.CreateStatus();
 
-        #region Calibrate
+            // Instiate
+            ToolHeadStatusList = new List<IToolStatus>();
+
+            foreach (var toolHead in _toolHeads)
+            {
+                var toolHeadStatus = new AgitoToolheadStatus(toolHead);
+
+                ToolHeadStatusList.Add(toolHeadStatus);
+                _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
+            }
+
+            foreach (var toolHead in _toolHeads)
+            {
+                //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
+                var toolHeadAlarms = new AgitoToolheadAlarms(toolHead, toolHead.ID == ToolHeadId.T0);
+
+                ToolHeadAlarmsList.Add(toolHeadAlarms);
+                _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
+            }
+
+            // Add all product specific Status
+            CNCStatus = new AgitoCncStatus(Controller101);
+            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCncStatus).CreateStatusList());
+
+            //SwapAxisStatus = new AgitoSwapAxisStatus(SwapAxis);
+            //_statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());
+
+            CreatePeripheralStatus();
+
+            _statusMonitor.UpdateBulkMessage();
+            _alarmsMonitor.UpdateBulkMessage();
+
+            _blowerController = new BuildVolumeTemperatureController(this, BuildVolumeBlowerSettings.ControlPeriod);
+            _udpSocketController = new UdpSocketController(this, TimeSpan.FromMilliseconds(100));
+            _udpSocketController.Start(true);
+            _blowerController.Start(true);
+        }
 
         public override void AbortCalibrationRoutine()
         {
@@ -401,7 +440,6 @@ namespace Essentium3D.Hse240.Models
             Controller101.SetRegister(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
-
 
         public double StartTouchRoutine(double[] startXY, int toolHead = -1)
         {
@@ -510,7 +548,6 @@ namespace Essentium3D.Hse240.Models
         {
             return (TriggerSourceType)(object)Controller101.GetRegister<int>(Registers240.Controller101.PROBE_SOURCE_CAL);
         }
-
 
         public void StartABL()
         {
@@ -853,6 +890,42 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
+        public override void SetTopoState(TopoState state)
+        {
+            if (state == TopoState.Disabled)
+            {
+                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 0);
+
+                Thread.Sleep(50);
+
+                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
+            }
+            else if (state == TopoState.DisableHead)
+            {
+                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
+            }
+            else if (state == TopoState.Enabled)
+            {
+                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
+            }
+            else if (state == TopoState.SetToT0)
+            {
+                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1); // Controller101.Routines.pup2::topoEnable
+
+                Thread.Sleep(50);
+
+                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 0); // Controller101.Routines.pup2::headErrMap
+            }
+            else if (state == TopoState.SetToT1)
+            {
+                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
+
+                Thread.Sleep(50);
+
+                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 1);
+            }
+        }
+
         /// <summary>
         /// Reads bed map data from config file and writes to allocated memory on controller, if writeToErrMap is true it will directly write data to the err map too.
         /// </summary>
@@ -1025,6 +1098,7 @@ namespace Essentium3D.Hse240.Models
                 Logger.WriteLine("In Writing Error Map data table: Axis still in motion when trying to write parameters.");
 
         }
+
         /// <summary>
         /// Creates the full data set for bed mapping including row of padded zeros on the +Y end of map near the perge bucket.  
         /// As well as a second layer of zeros for decay, if chosen.
@@ -1053,7 +1127,7 @@ namespace Essentium3D.Hse240.Models
 
             return bedMapData;
         }
-        //public override TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
+
         public override TopoState GetTopoState()
         {
             int isTopoEnabled = Controller101.GetRegister<int>(Registers240.Controller101.ENABLE_TOPO);
@@ -1064,36 +1138,6 @@ namespace Essentium3D.Hse240.Models
             Logger.WriteLine("The error map is reading something other than disabled or 3D map.");
             TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
             return TopoState.Disabled;
-        }
-
-        public override void SetTopoState(TopoState state)
-        {
-            if (state == TopoState.Disabled)
-            {
-                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 0);
-                Thread.Sleep(50);
-                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
-            }
-            else if (state == TopoState.DisableHead)
-            {
-                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
-            }
-            else if (state == TopoState.Enabled)
-            {
-                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
-            }
-            else if (state == TopoState.SetToT0)
-            {
-                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
-                Thread.Sleep(50);
-                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 0);
-            }
-            else if (state == TopoState.SetToT1)
-            {
-                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
-                Thread.Sleep(50);
-                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 1);
-            }
         }
 
         /// <summary>
@@ -2044,7 +2088,7 @@ namespace Essentium3D.Hse240.Models
 
             double touchCalSample = GetTouchSampleWithoutTriggerDist();
             TriggerSourceType calSource = GetCalibrationTouchSource();
-            Console.WriteLine($" Source: { calSource}");
+            Console.WriteLine($" Source: {calSource}");
 
             // Move Z to safe distance.
             Console.WriteLine($"Moving Z to safe distance of {startZ:F2}");
@@ -2281,10 +2325,6 @@ namespace Essentium3D.Hse240.Models
             settings.Save();
         }
 
-        #endregion Calibrate
-
-        #region Segments
-
         public override void StartCNC()
         {
             SetToolhead(_currentToolhead.ID, ToolheadMode.PRINT_MODE);
@@ -2368,191 +2408,22 @@ namespace Essentium3D.Hse240.Models
             SpinWait.SpinUntil(() => !Z0.IsInMotion, 60 * 1000);
         }
 
-        #endregion Segments
-
-        #region Other
-
-
-
-        /// <summary>
-        /// Create status
-        /// </summary>
-        public override void CreateStatus()
+        public override void Disconnect()
         {
-            base.CreateStatus();
+            _udpSocketController?.Stop(true);
+            _blowerController?.Stop(true);
 
-            // Instiate
-            ToolHeadStatusList = new List<IToolStatus>();
-
-            foreach (var toolHead in _toolHeads)
-            {
-                var toolHeadStatus = new AgitoToolheadStatus(toolHead);
-
-                ToolHeadStatusList.Add(toolHeadStatus);
-                _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
-            }
-
-            foreach (var toolHead in _toolHeads)
-            {
-                //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
-                var toolHeadAlarms = new AgitoToolheadAlarms(toolHead, toolHead.ID == ToolHeadId.T0);
-
-                ToolHeadAlarmsList.Add(toolHeadAlarms);
-                _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
-            }
-
-            // Add all product specific Status
-            CNCStatus = new AgitoCncStatus(Controller101);
-            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCncStatus).CreateStatusList());
-
-            //SwapAxisStatus = new AgitoSwapAxisStatus(SwapAxis);
-            //_statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());
-
-            CreatePeripheralStatus();
-
-            _statusMonitor.UpdateBulkMessage();
-            _alarmsMonitor.UpdateBulkMessage();
+            base.Disconnect();
         }
 
-        protected override void CheckPeripheralMcodeStatus()
+        public override void StopRefreshData()
         {
-            if (_statusMonitor != null)
-            {
-                var bvHeater1 = HaradwareDevices.Single<OuterBedHeater>(); // Left RTD and left 3 heater bank
-                var bvHeater2 = HaradwareDevices.Single<InfraredHeater1>(); // Right RTD and right 3 heater bank
-                var bvHeater3 = HaradwareDevices.Single<InfraredHeater2>(); // Back RTD and back heater
+            _udpSocketController?.Stop(true);
+            _blowerController?.Stop(true);
 
-                double bvTempThresholdAbove = 45;
-                double bvTempThresholdBelow = bvTempThresholdAbove - 5;
-                double belowTempTimeThreshold = 5; // [minutes]
-
-                // Might want to have this moved to somehwere that updates slower?
-                if (bvHeater1.Temperature > bvTempThresholdAbove || bvHeater2.Temperature > bvTempThresholdAbove || bvHeater3.Temperature > bvTempThresholdAbove)
-                {
-                    // If we turn on the build volume heaters, we turn the fans on.
-                    SetBuildVolumeBlowerFans(60);
-                    buildVolumeFanStopwatch.Restart();
-                }
-
-                if (buildVolumeFanStopwatch.Elapsed.Minutes > belowTempTimeThreshold)
-                {
-                    // If it has been less than the belowTempTimeThreshold, turn off the fans. 
-                    SetBuildVolumeBlowerFans(0);
-                    buildVolumeFanStopwatch.Restart();
-                }
-
-                foreach (var mCode in PeripheralMCode)
-                {
-                    // Find the request/setpoint parameters only S arguments and iterate through those. 
-                    var sArgRequestSetList = mCode.Value.RequestSetParameterList.Where(x => x.CodeChar == 'S');
-
-                    foreach (var requestSetParam in sArgRequestSetList)
-                    {
-                        // Check if the request has been set for this argument and head for this MCode.
-                        if (requestSetParam.RequestMonitor.Value)
-                        {
-                            double mcodeSetpoint = requestSetParam.SetpointMonitor.Value;
-                            var mCodeSArgumentRequestRegister = requestSetParam.RequestRegister.ToString();
-
-                            if (mCode.Key == 106)
-                            {
-                                SetPartBlowerFans((int)mcodeSetpoint, requestSetParam.ToolheadId);
-
-                                Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
-                            }
-                            else if (mCode.Key == 107)
-                            {
-                                SetPartBlowerFans(0, requestSetParam.ToolheadId);
-
-                                Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
-                            }
-                            else if (mCode.Key == 140 || mCode.Key == 141)
-                            {
-                                var maxHeaterTemp = 200;
-
-                                mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
-
-                                if (mCode.Key == 140)
-                                {
-                                    // Get bed heater object.
-                                    var bedHeater = HaradwareDevices.Single<InnerBedHeater>();
-
-                                    // Set and enable commanded bed temp.
-                                    bedHeater.Setpoint = mcodeSetpoint;
-                                    bedHeater.Enable = true;
-                                }
-                                else if (mCode.Key == 141)
-                                {
-                                    // Multiply by predefined scaler 
-                                    mcodeSetpoint *= BuildVolumeHeaterSettings.BuildVolumeTempScaler;
-
-                                    // Set each build volume heater with its offset stored in configs.
-                                    bvHeater1.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH1Offset;
-                                    bvHeater2.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH2Offset;
-                                    bvHeater3.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH3Offset;
-
-                                    // Enable
-                                    bvHeater1.Enable = true;
-                                    bvHeater2.Enable = true;
-                                    bvHeater3.Enable = true;
-
-                                    SetBuildVolumeBlowerFans(60);
-                                }
-
-                                // Write the request register flag back to 0. 
-                                Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
-                            }
-                            else if (mCode.Key == 190 || mCode.Key == 191)
-                            {
-                                var maxDeviationFromSetTemp = 2.0;
-                                var maxHeaterTemp = 200;
-
-                                mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
-
-                                if (mCode.Key == 190)
-                                {
-                                    var bedHeater = HaradwareDevices.Single<InnerBedHeater>();
-
-                                    bedHeater.Setpoint = mcodeSetpoint;
-                                    bedHeater.Enable = true;
-
-                                    // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
-                                    if (Math.Abs(bedHeater.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
-                                    {
-                                        Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
-                                    }
-                                }
-                                else if (mCode.Key == 191)
-                                {
-                                    // Multiply by predefined scaler 
-                                    mcodeSetpoint *= BuildVolumeHeaterSettings.BuildVolumeTempScaler;
-
-                                    // Set each build volume heater with its offset stored in configs.
-                                    bvHeater1.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH1Offset;
-                                    bvHeater2.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH2Offset;
-                                    bvHeater3.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH3Offset;
-
-                                    // Enable
-                                    bvHeater1.Enable = true;
-                                    bvHeater2.Enable = true;
-                                    bvHeater3.Enable = true;
-
-                                    SetBuildVolumeBlowerFans(60);
-
-                                    // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
-                                    if (Math.Abs(bvHeater1.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
-                                        Math.Abs(bvHeater2.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
-                                        Math.Abs(bvHeater3.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
-                                    {
-                                        Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            base.StopRefreshData();
         }
+
         public override dynamic GetStatus()
         {
             var statusToolHead = ToolHeadStatusList[ActiveToolHeadId] as IHSEToolStatus;
@@ -2834,7 +2705,7 @@ namespace Essentium3D.Hse240.Models
             sb.Append($"Sync_Enabled: {Controller101.GetRegister<int>(Extruders[extruderId].CncSynchronizationEnabled.ToString())} | ");
             sb.Append($"Ratio: {Controller101.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
             sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
-            sb.Append($"Speed: { Extruders[extruderId].Velocity} |");
+            sb.Append($"Speed: {Extruders[extruderId].Velocity} |");
             sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(Registers240.Controller101.PREVIOUS_CNC_VELOCITY_E0)}");
             return sb.ToString();
         }
@@ -2885,26 +2756,6 @@ namespace Essentium3D.Hse240.Models
             // Send command to load filament to clearcore. 
             byte[] data = Encoding.ASCII.GetBytes(msg);
             server.SendTo(data, data.Length, SocketFlags.None, RemoteEndPoint);
-        }
-
-        private void LoadUnloadAbort(Feeder canister, ToolHeadId thID)
-        {
-            UpdateCanisterState(canister, FeederState.Error);
-
-            ToolHeads[(int)thID].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()]);
-            ToolHeads[(int)thID].Extruder.Stop();
-        }
-        /// <summary>
-        /// Updates the canister state
-        /// </summary>
-        /// <param name="canister"></param>
-        /// <param name="canState"></param>
-        private void UpdateCanisterState(Feeder canister, FeederState canState)
-        {
-            AutoFilamentFeederSettings.FeederStates[(int)canister] = canState;
-
-            // serialize JSON directly to a file
-            AutoFilamentFeederSettings.Save();
         }
 
         public void FeederMotionForPrintReadyCanister(FeederMotion feederMotion)
@@ -2989,6 +2840,7 @@ namespace Essentium3D.Hse240.Models
                 feeder++;
             }
         }
+
         /// <summary>
         /// Finds which canister ran out. Waits for print motion 
         /// to stop and then starts swap.
@@ -3567,13 +3419,15 @@ namespace Essentium3D.Hse240.Models
         /// <summary>
         /// Please restrict the BV Blower Duty to 60% maximum, otherwise it just draws too much current flow and will burn the fuse.
         /// </summary>
-        /// <param name="dutyCycle"></param>
-        public void SetBuildVolumeBlowerFans(int dutyCycle)
+        public void SetAllBuildVolumeBlowerFans(double dutyCycle)
         {
+            var maxSpeed = BuildVolumeBlowerSettings.MaxSpeed;
+            var minSpeed = 0;
+
             foreach (var device in HaradwareDevices.All<IPwmBlower>())
             {
+                device.DutyCycle = dutyCycle.Clamp(minSpeed, maxSpeed);
                 device.Enable = true;
-                device.DutyCycle = Math.Min(dutyCycle, 60);
             }
         }
 
@@ -3590,7 +3444,9 @@ namespace Essentium3D.Hse240.Models
                     fan2.DutyCycle = fanSpeed;
 
                     break;
+
                 case ToolHeadId.T1:
+
                     fan4.Enable = fanSpeed > 0;
                     fan4.DutyCycle = fanSpeed;
 
@@ -3638,11 +3494,144 @@ namespace Essentium3D.Hse240.Models
             Logger.WriteLine($"Build Volume Lights {(lightsChecked ? "Enabled" : "Disabled")}");
         }
 
-        #endregion Other
+        public void StartDither(ToolHeadId toolHeadID)
+        {
+            SwapAxis.SwapToolHeadList[(int)toolHeadID].Dither();
+        }
+
+        public void StopDither()
+        {
+            CurrentToolHead.Extruder.Stop();
+        }
 
         #endregion Public
 
         #region Protected
+
+        protected override void CheckPeripheralMcodeStatus()
+        {
+            if (_statusMonitor == null)
+            {
+                return;
+            }
+
+            var bvHeater1 = HaradwareDevices.Single<OuterBedHeater>(); // Left RTD and left 3 heater bank
+            var bvHeater2 = HaradwareDevices.Single<InfraredHeater1>(); // Right RTD and right 3 heater bank
+            var bvHeater3 = HaradwareDevices.Single<InfraredHeater2>(); // Back RTD and back heater
+
+            foreach (var mCode in PeripheralMCode)
+            {
+                // Find the request/setpoint parameters only S arguments and iterate through those. 
+                var sArgRequestSetList = mCode.Value.RequestSetParameterList.Where(x => x.CodeChar == 'S');
+
+                foreach (var requestSetParam in sArgRequestSetList)
+                {
+                    // Check if the request has been set for this argument and head for this MCode.
+                    if (!requestSetParam.RequestMonitor.Value)
+                    {
+                        continue;
+                    }
+
+                    var mcodeSetpoint = requestSetParam.SetpointMonitor.Value;
+                    var mCodeSArgumentRequestRegister = requestSetParam.RequestRegister.ToString();
+
+                    if (mCode.Key == 106)
+                    {
+                        SetPartBlowerFans((int)mcodeSetpoint, requestSetParam.ToolheadId);
+
+                        Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                    }
+                    else if (mCode.Key == 107)
+                    {
+                        SetPartBlowerFans(0, requestSetParam.ToolheadId);
+
+                        Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                    }
+                    else if (mCode.Key == 140 || mCode.Key == 141)
+                    {
+                        var maxHeaterTemp = 200;
+
+                        mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
+
+                        if (mCode.Key == 140)
+                        {
+                            // Get bed heater object.
+                            var bedHeater = HaradwareDevices.Single<InnerBedHeater>();
+
+                            // Set and enable commanded bed temp.
+                            bedHeater.Setpoint = mcodeSetpoint;
+                            bedHeater.Enable = true;
+                        }
+                        else if (mCode.Key == 141)
+                        {
+                            // Multiply by predefined scaler 
+                            mcodeSetpoint *= BuildVolumeHeaterSettings.BuildVolumeTempScaler;
+
+                            // Set each build volume heater with its offset stored in configs.
+                            bvHeater1.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH1Offset;
+                            bvHeater2.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH2Offset;
+                            bvHeater3.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH3Offset;
+
+                            // Enable
+                            bvHeater1.Enable = true;
+                            bvHeater2.Enable = true;
+                            bvHeater3.Enable = true;
+
+                            SetAllBuildVolumeBlowerFans(BuildVolumeBlowerSettings.AutoOnSpeed);
+                        }
+
+                        // Write the request register flag back to 0. 
+                        Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                    }
+                    else if (mCode.Key == 190 || mCode.Key == 191)
+                    {
+                        var maxDeviationFromSetTemp = 2.0;
+                        var maxHeaterTemp = 200;
+
+                        mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
+
+                        if (mCode.Key == 190)
+                        {
+                            var bedHeater = HaradwareDevices.Single<InnerBedHeater>();
+
+                            bedHeater.Setpoint = mcodeSetpoint;
+                            bedHeater.Enable = true;
+
+                            // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
+                            if (Math.Abs(bedHeater.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
+                            {
+                                Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                            }
+                        }
+                        else if (mCode.Key == 191)
+                        {
+                            // Multiply by predefined scaler 
+                            mcodeSetpoint *= BuildVolumeHeaterSettings.BuildVolumeTempScaler;
+
+                            // Set each build volume heater with its offset stored in configs.
+                            bvHeater1.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH1Offset;
+                            bvHeater2.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH2Offset;
+                            bvHeater3.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH3Offset;
+
+                            // Enable
+                            bvHeater1.Enable = true;
+                            bvHeater2.Enable = true;
+                            bvHeater3.Enable = true;
+
+                            SetAllBuildVolumeBlowerFans(BuildVolumeBlowerSettings.AutoOnSpeed);
+
+                            // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
+                            if (Math.Abs(bvHeater1.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
+                                Math.Abs(bvHeater2.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
+                                Math.Abs(bvHeater3.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
+                            {
+                                Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         protected void ConfigureLogger(Controller controller)
         {
@@ -3702,117 +3691,6 @@ namespace Essentium3D.Hse240.Models
             // controller.DataLogger.ConfigureLogDataEntry(SwapAxis, $"UserParam", isArray: true, index: 35, group: group, 2);
         }
 
-        #endregion Protected
-
-        #region Private
-
-        private string GetClearCoreMessage()
-        {
-            lock (_lock)
-            {
-                return _clearCoreMsg;
-            }
-        }
-
-        private void StartListening()
-        {
-            // Change to Thread
-            var task = new Task(() =>
-            {
-                // Setup listener for packets from ClearCore.
-                IPEndPoint ServerEndPoint = new IPEndPoint(IPAddress.Parse("172.1.1.100"), 8889); //IPAddress.Any
-                Socket WinSocket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
-                WinSocket.Bind(ServerEndPoint);
-                //public readonly IProduct product = new IProduct;
-                while (true)
-                {
-                    byte[] listenerData = new byte[50];
-                    string clearCoreMessage;
-                    //Console.Write("Waiting for client");
-                    IPEndPoint sender1 = new IPEndPoint(IPAddress.Any, 0);
-                    EndPoint Remote = sender1;
-                    int recv = WinSocket.ReceiveFrom(listenerData, ref Remote);
-
-                    //Console.WriteLine("Message received from {0}:", Remote.ToString());
-                    clearCoreMessage = Encoding.ASCII.GetString(listenerData, 0, recv);
-                    //Console.WriteLine(clearCoreMessage);
-
-                    lock (_lock)
-                    {
-                        _clearCoreMsg = clearCoreMessage;
-
-                        if (_clearCoreMsg == "Feeder1_ReadyState")
-                        {
-                            UpdateCanisterState(Feeder.ONE, FeederState.Preloaded);
-                        }
-                        else if (_clearCoreMsg == "Feeder2_ReadyState")
-                        {
-                            UpdateCanisterState(Feeder.TWO, FeederState.Preloaded);
-                        }
-                        else if (_clearCoreMsg == "Feeder3_ReadyState")
-                        {
-                            UpdateCanisterState(Feeder.THREE, FeederState.Preloaded);
-                        }
-                        else if (_clearCoreMsg == "Feeder4_ReadyState")
-                        {
-                            UpdateCanisterState(Feeder.FOUR, FeederState.Preloaded);
-                        }
-                        else if (_clearCoreMsg == "Feeder1_EmptyState")
-                        {
-                            UpdateCanisterState(Feeder.ONE, FeederState.NotLoaded);
-                        }
-                        else if (_clearCoreMsg == "Feeder2_EmptyState")
-                        {
-                            UpdateCanisterState(Feeder.TWO, FeederState.NotLoaded);
-                        }
-                        else if (_clearCoreMsg == "Feeder3_EmptyState")
-                        {
-                            UpdateCanisterState(Feeder.THREE, FeederState.NotLoaded);
-                        }
-                        else if (_clearCoreMsg == "Feeder4_EmptyState")
-                        {
-                            UpdateCanisterState(Feeder.FOUR, FeederState.NotLoaded);
-                        }
-                        else if (clearCoreMessage == "Received Test")
-                        {
-                            Console.WriteLine("Recieved CC msg: " + clearCoreMessage);
-                        }
-                    }
-                }
-            });
-            task.Start();
-        }
-
-        /// <summary>
-        /// Reloads the MachineParameters settings from JSON file
-        /// </summary>
-        private void ReloadBedParameters()
-        {
-            BedSettings = Settings.BedSettings.Load(File.ReadAllText($"{base.ConfigFilePath}{FileNames.BED_PARAMS}"));
-        }
-
-        public void StartDither(ToolHeadId toolHeadID)
-        {
-            SwapAxis.SwapToolHeadList[(int)toolHeadID].Dither();
-        }
-
-        public void StopDither()
-        {
-            CurrentToolHead.Extruder.Stop();
-        }
-
-        private Axis GetAxisByAxisId(AxisId axisId)
-        {
-            // Modifying to be
-
-            Axis axis = MainAxes.FirstOrDefault(a => a.ID == axisId);
-            if (axis == null)
-                axis = Extruders.FirstOrDefault(a => a.ID == axisId);
-            if (axis == null)
-                throw new HseException($"{axisId} is not declared in product");
-            return axis;
-        }
-
         protected override void CreatePeripheralStatus()
         {
             LoggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
@@ -3841,8 +3719,301 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
+        #endregion Protected
+
+        #region Private
+
+        private string GetClearCoreMessage()
+        {
+            lock (_lock)
+            {
+                return _clearCoreMsg;
+            }
+        }
+
+        private void ReloadBedParameters()
+        {
+            BedSettings = Settings.BedSettings.Load(File.ReadAllText($"{base.ConfigFilePath}{FileNames.BED_PARAMS}"));
+        }
+
+        private Axis GetAxisByAxisId(AxisId axisId)
+        {
+            // Modifying to be
+
+            Axis axis = MainAxes.FirstOrDefault(a => a.ID == axisId);
+            if (axis == null)
+                axis = Extruders.FirstOrDefault(a => a.ID == axisId);
+            if (axis == null)
+                throw new HseException($"{axisId} is not declared in product");
+            return axis;
+        }
+
+        private void LoadUnloadAbort(Feeder canister, ToolHeadId thID)
+        {
+            UpdateCanisterState(canister, FeederState.Error);
+
+            ToolHeads[(int)thID].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()]);
+            ToolHeads[(int)thID].Extruder.Stop();
+        }
+
+        private void UpdateCanisterState(Feeder canister, FeederState canState)
+        {
+            AutoFilamentFeederSettings.FeederStates[(int)canister] = canState;
+
+            // serialize JSON directly to a file
+            AutoFilamentFeederSettings.Save();
+        }
+
+        private double GetBuildVolumeMaxTemperature()
+        {
+            var bvHeater1 = HaradwareDevices.Single<OuterBedHeater>();
+            var bvHeater2 = HaradwareDevices.Single<InfraredHeater1>();
+            var bvHeater3 = HaradwareDevices.Single<InfraredHeater2>();
+            var heaters = new List<IHeater>(3)
+            {
+                bvHeater1,
+                bvHeater2,
+                bvHeater3,
+            };
+
+            return heaters.Max(t => t.Temperature);
+        }
+
         #endregion Private
 
         #endregion Methods
+
+        #region Nested
+
+        /// <summary>
+        /// Basic temperature control of the build volume. 
+        /// </summary>
+        public class BuildVolumeTemperatureController : MonitorControllerBase
+        {
+            #region Description
+            /*
+             *	Description:
+             *		[None]
+             *	
+             *	Application:
+             *		[None]
+             *		
+             *	Developer:
+             *		This controller is created/started during the build process under createStatus() 
+             *		and stopped upon disconnect() or stopRefreshData().
+             *		
+             */
+            #endregion Description
+
+            #region Members
+
+            private ControlState _state = ControlState.Unknown;
+            private Stopwatch _sw = new Stopwatch();
+            private bool _unhandledState;
+            private Hse240 _hse;
+
+            #endregion Members
+
+            #region Constructor
+
+            public BuildVolumeTemperatureController(Hse240 hse, TimeSpan period) : base(period)
+            {
+                _hse = hse ?? throw new Exception("Settings cannot be null");
+                _state = ControlState.Off;
+            }
+
+            #endregion Constructor
+
+            #region Methods
+
+            protected override void StatePolling(int interval = 0)
+            {
+                try
+                {
+                    StateController();
+                }
+                catch (Exception ex)
+                {
+
+                }
+
+                base.StatePolling((int)_hse.BuildVolumeBlowerSettings.ControlPeriod.TotalMilliseconds);
+            }
+
+            protected override void StateStopped()
+            {
+                _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
+                _state = ControlState.Unknown;
+                _sw.Reset();
+
+                base.StateStopped();
+            }
+
+            private void StateController()
+            {
+                var settings = _hse.BuildVolumeBlowerSettings;
+
+                if (_state != ControlState.Idle)
+                {
+                    if (settings.DisableTemperatureMonitoring)
+                    {
+                        _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
+                        _state = ControlState.Idle;
+                        _sw.Restart();
+                    }
+                }
+
+                switch (_state)
+                {
+                    case ControlState.Idle:
+                        {
+                            if (!settings.DisableTemperatureMonitoring)
+                            {
+                                _state = ControlState.Off;
+                            }
+
+                            break;
+                        }
+                    case ControlState.Off:
+                        {
+                            var temperature = _hse.GetBuildVolumeMaxTemperature();
+
+                            if (temperature > settings.AutoOnTemperature)
+                            {
+                                var speed = Math.Max(settings.AutoOnSpeed, settings.OverrideSpeed);
+
+                                _hse.SetAllBuildVolumeBlowerFans(speed);
+                                _state = ControlState.On;
+                                _sw.Restart();
+                            }
+
+                            break;
+                        }
+                    case ControlState.On:
+                        {
+                            if (_sw.Elapsed.TotalMinutes > settings.AutoOnTimeMinutes)
+                            {
+                                _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
+                                _state = ControlState.Off;
+                                _sw.Reset();
+                            }
+
+                            break;
+                        }
+                    default:
+                        {
+                            Console.WriteLine($"Encountered an unhandled state {_state} in {nameof(BuildVolumeTemperatureController)}.");
+
+                            break;
+                        }
+                }
+            }
+
+            #endregion Methods
+
+            #region Nested
+
+            private enum ControlState
+            {
+                Unknown,
+                Idle,
+                On,
+                Off,
+            }
+
+            #endregion Nested
+        }
+
+        /// <summary>
+        /// Controller to monitor udp socket for clearcore
+        /// </summary>
+        public class UdpSocketController : MonitorControllerBase
+        {
+            #region Members
+
+            private readonly object _lock = new object();
+            private Hse240 _hse;
+            
+            #endregion Members
+
+            #region Constructor
+            
+            public UdpSocketController(Hse240 hse, TimeSpan interval) : base(interval)
+            {
+                _hse = hse ?? throw new Exception($"HSE object cannot be null");
+            }
+
+            #endregion Constructor
+
+            #region Methods
+            
+            protected override void StatePolling(int interval = 0)
+            {
+                var serverEndPoint = new IPEndPoint(IPAddress.Parse("172.1.1.100"), 8889); //IPAddress.Any
+                var winSocket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+
+                winSocket.Bind(serverEndPoint);
+
+                var listenerData = new byte[50];
+                var sender1 = new IPEndPoint(IPAddress.Any, 0);
+                var remote = sender1 as EndPoint;
+                var recv = winSocket.ReceiveFrom(listenerData, ref remote);
+                var clearCoreMessage = Encoding.ASCII.GetString(listenerData, 0, recv);
+
+                lock (_lock)
+                {
+                    _hse._clearCoreMsg = clearCoreMessage;
+
+                    switch (_hse._clearCoreMsg)
+                    {
+                        case "Feeder1_ReadyState":
+                            _hse.UpdateCanisterState(Feeder.ONE, FeederState.Preloaded);
+                            break;
+
+                        case "Feeder2_ReadyState":
+                            _hse.UpdateCanisterState(Feeder.TWO, FeederState.Preloaded);
+                            break;
+
+                        case "Feeder3_ReadyState":
+                            _hse.UpdateCanisterState(Feeder.THREE, FeederState.Preloaded);
+                            break;
+
+                        case "Feeder4_ReadyState":
+                            _hse.UpdateCanisterState(Feeder.FOUR, FeederState.Preloaded);
+                            break;
+
+                        case "Feeder1_EmptyState":
+                            _hse.UpdateCanisterState(Feeder.ONE, FeederState.NotLoaded);
+                            break;
+
+                        case "Feeder2_EmptyState":
+                            _hse.UpdateCanisterState(Feeder.TWO, FeederState.NotLoaded);
+                            break;
+
+                        case "Feeder3_EmptyState":
+                            _hse.UpdateCanisterState(Feeder.THREE, FeederState.NotLoaded);
+                            break;
+
+                        case "Feeder4_EmptyState":
+                            _hse.UpdateCanisterState(Feeder.FOUR, FeederState.NotLoaded);
+                            break;
+
+                        case "Received Test":
+                            Console.WriteLine("Recieved CC msg: " + clearCoreMessage);
+                            break;
+
+                        default:
+                            //Console.WriteLine($"Recieved unhandled clearcore message: {_hse._clearCoreMsg}");
+                            break;
+                    }
+                }
+
+                base.StatePolling(interval);
+            }
+
+            #endregion Methods
+        }
+
+        #endregion Nested
     }
 }

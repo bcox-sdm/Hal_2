@@ -57,7 +57,7 @@ namespace Essentium3D.Hardware.Data
 
         #region Public
 
-        public void DisconnectPwnBoard()
+        public void DisconnectPwmBoard()
         {
             var device = SerialPwmDeviceV1.Instance;
 

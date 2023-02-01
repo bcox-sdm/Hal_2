@@ -19,7 +19,6 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Messenger
     {
-         
         /// <summary>
         /// Starts connection to Agito controller based on IP address and controller type. Returns true if succesful
         /// </summary>
@@ -120,7 +119,6 @@ namespace Essentium3D.Agito.Core
             IsConnected = false;
             CommAPI.Disconnect();
         }
-
 
         /// <summary>
         /// Returns true if set value is succesful
@@ -269,7 +267,6 @@ namespace Essentium3D.Agito.Core
                 return false;
             }
         }
-
 
         /// <summary>
         /// Helper method to catch errors when sending a segment in parts using string list
@@ -445,6 +442,7 @@ namespace Essentium3D.Agito.Core
                 return 0;
             }
         }
+
         public void LoadUserProgram(string upPath, Action<int> onProgress = null, Action<string> onEnd = null)
         {
             AACommDownloadUP upLoader = new AACommDownloadUP
@@ -468,7 +466,6 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void CloserServer() => CommAPI.CloseAACommServer();
 
-
         /// <summary>
         /// Starts AACommServer
         /// </summary>
@@ -484,20 +481,22 @@ namespace Essentium3D.Agito.Core
         {
             Logger.WriteLine($"Attempting reconnection by restarting AACommServer");
             Logger.WriteLine($"Restarting AACommServer...");
+
             CloserServer();
-            if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => !IsServerRunning,
-                TimeSpan.FromSeconds(10)))
+
+            if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => !IsServerRunning, TimeSpan.FromSeconds(10)))
             {
                 StartServer(path: "");
-                if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => IsServerRunning,
-                    TimeSpan.FromSeconds(10)))
+
+                if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => IsServerRunning, TimeSpan.FromSeconds(10)))
                 {
                     return true;
                 }
             }
+
             return false;
         }
-        #endregion
 
+        #endregion
     }
 }
