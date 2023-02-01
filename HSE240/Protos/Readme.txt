@@ -1,1 +1,0 @@
-This Folder is for all gRPC proto Files
