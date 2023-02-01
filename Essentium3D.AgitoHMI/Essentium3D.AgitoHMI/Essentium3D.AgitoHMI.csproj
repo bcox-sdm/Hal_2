@@ -251,10 +251,6 @@
       <Project>{CA5FB9B0-7FC7-4C25-A54D-05A133D500C9}</Project>
       <Name>Essentium3D.Hardware</Name>
     </ProjectReference>
-    <ProjectReference Include="..\..\Essentium3D.Hse240\Essentium3D.Hse240.csproj">
-      <Project>{49835E79-3C97-4A18-B851-FFAFE2BACF93}</Project>
-      <Name>Essentium3D.Hse240</Name>
-    </ProjectReference>
     <ProjectReference Include="..\..\Essentium3D.Hse280\Essentium3D.Hse280.csproj">
       <Project>{9e057b10-2136-4ba2-9e84-9ab576c9429a}</Project>
       <Name>Essentium3D.Hse280</Name>
@@ -270,6 +266,10 @@
     <ProjectReference Include="..\..\Essentium3D.Support\Essentium3D.Support.csproj">
       <Project>{3106d38b-384d-4506-94a5-c3c9940118b6}</Project>
       <Name>Essentium3D.Support</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\HSE240\Essentium3D.Hse240\Essentium3D.Hse240.csproj">
+      <Project>{3b260f08-6931-4a6f-bde3-1d6c8edac2d3}</Project>
+      <Name>Essentium3D.Hse240</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
