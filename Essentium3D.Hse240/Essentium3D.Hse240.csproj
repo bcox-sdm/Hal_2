@@ -21,8 +21,6 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
-    <CodeAnalysisRuleSet>MixedMinimumRules.ruleset</CodeAnalysisRuleSet>
-    <RunCodeAnalysis>true</RunCodeAnalysis>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -136,31 +134,31 @@
     <Folder Include="Extensions\" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\Essentium3d.Agito.Core.Segments\Essentium3D.Agito.Core.Segments.csproj">
+    <ProjectReference Include="..\Essentium3d.Agito.Core.Segments\Essentium3D.Agito.Core.Segments.csproj">
       <Project>{e7f83692-477e-4cd0-86c0-eda223495a59}</Project>
       <Name>Essentium3D.Agito.Core.Segments</Name>
     </ProjectReference>
-    <ProjectReference Include="..\..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">
+    <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">
       <Project>{6323f103-2b31-4515-bee2-a13a28bf70b3}</Project>
       <Name>Essentium3D.Agito.Core</Name>
     </ProjectReference>
-    <ProjectReference Include="..\..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
+    <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
       <Project>{592cf0ab-4204-403a-b78d-dc939bc0ee2c}</Project>
       <Name>Essentium3D.Agito.Domain</Name>
     </ProjectReference>
-    <ProjectReference Include="..\..\Essentium3D.HAL.Builder\Essentium3D.HAL.csproj">
+    <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.csproj">
       <Project>{46eaee6b-3f1f-4599-a473-be49814fb030}</Project>
       <Name>Essentium3D.HAL</Name>
     </ProjectReference>
-    <ProjectReference Include="..\..\Essentium3D.Hardware\Essentium3D.Hardware.csproj">
+    <ProjectReference Include="..\Essentium3D.Hardware\Essentium3D.Hardware.csproj">
       <Project>{ca5fb9b0-7fc7-4c25-a54d-05a133d500c9}</Project>
       <Name>Essentium3D.Hardware</Name>
     </ProjectReference>
-    <ProjectReference Include="..\..\Essentium3D.Hse\Essentium3D.Hse.csproj">
+    <ProjectReference Include="..\Essentium3D.Hse\Essentium3D.Hse.csproj">
       <Project>{afff0046-1e05-4524-b8ce-febfdfcc1612}</Project>
       <Name>Essentium3D.Hse</Name>
     </ProjectReference>
-    <ProjectReference Include="..\..\Essentium3D.Support\Essentium3D.Support.csproj">
+    <ProjectReference Include="..\Essentium3D.Support\Essentium3D.Support.csproj">
       <Project>{3106d38b-384d-4506-94a5-c3c9940118b6}</Project>
       <Name>Essentium3D.Support</Name>
     </ProjectReference>
@@ -168,10 +166,6 @@
   <ItemGroup>
     <None Include="app.config" />
     <None Include="packages.config" />
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="Services\ToGenerateGitFolder.txt" />
-    <Content Include="StateMachine\FolderOnGIT.txt" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
