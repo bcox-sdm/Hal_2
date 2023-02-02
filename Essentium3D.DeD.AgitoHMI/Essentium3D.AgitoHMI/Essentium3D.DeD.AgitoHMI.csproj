@@ -223,7 +223,7 @@
       <Project>{CA5FB9B0-7FC7-4C25-A54D-05A133D500C9}</Project>
       <Name>Essentium3D.Hardware</Name>
     </ProjectReference>
-    <ProjectReference Include="..\..\Essentium3D.Hse240\Essentium3D.Hse240.csproj">
+    <ProjectReference Include="..\..\Hse240\Essentium3D.Hse240\Essentium3D.Hse240.csproj">
       <Project>{49835E79-3C97-4A18-B851-FFAFE2BACF93}</Project>
       <Name>Essentium3D.Hse240</Name>
     </ProjectReference>

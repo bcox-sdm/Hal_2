@@ -1,10 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\..\packages\Realm.10.19.0\build\net46\Realm.props" Condition="Exists('..\..\packages\Realm.10.19.0\build\net46\Realm.props')" />
+  <Import Project="..\..\packages\Realm.Fody.10.19.0\build\Realm.Fody.props" Condition="Exists('..\..\packages\Realm.Fody.10.19.0\build\Realm.Fody.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{49835E79-3C97-4A18-B851-FFAFE2BACF93}</ProjectGuid>
+    <ProjectGuid>{3B260F08-6931-4A6F-BDE3-1D6C8EDAC2D3}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Essentium3D.Hse240</RootNamespace>
@@ -12,6 +14,8 @@
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -49,10 +53,22 @@
     <Reference Include="MathNet.Numerics, Version=5.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\MathNet.Numerics.5.0.0\lib\net461\MathNet.Numerics.dll</HintPath>
     </Reference>
+    <Reference Include="MongoDB.Bson, Version=2.11.3.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\MongoDB.Bson.2.11.3\lib\net452\MongoDB.Bson.dll</HintPath>
+    </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
+    <Reference Include="Realm, Version=10.19.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Realm.10.19.0\lib\netstandard2.0\Realm.dll</HintPath>
+    </Reference>
+    <Reference Include="Remotion.Linq, Version=2.2.0.0, Culture=neutral, PublicKeyToken=fee00910d6e5f53b, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Remotion.Linq.2.2.0\lib\net45\Remotion.Linq.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
+    <Reference Include="System.Buffers, Version=4.0.2.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Buffers.4.4.0\lib\netstandard2.0\System.Buffers.dll</HintPath>
+    </Reference>
     <Reference Include="System.CodeDom, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.CodeDom.6.0.0\lib\net461\System.CodeDom.dll</HintPath>
     </Reference>
@@ -61,6 +77,9 @@
       <HintPath>..\packages\System.IO.Ports.6.0.0\lib\net461\System.IO.Ports.dll</HintPath>
     </Reference>
     <Reference Include="System.Management" />
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=4.0.4.1, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Runtime.CompilerServices.Unsafe.4.5.3\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
     <Reference Include="System.ValueTuple, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.ValueTuple.4.5.0\lib\net47\System.ValueTuple.dll</HintPath>
     </Reference>
@@ -134,31 +153,31 @@
     <Folder Include="Extensions\" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Essentium3d.Agito.Core.Segments\Essentium3D.Agito.Core.Segments.csproj">
+    <ProjectReference Include="..\..\Essentium3d.Agito.Core.Segments\Essentium3D.Agito.Core.Segments.csproj">
       <Project>{e7f83692-477e-4cd0-86c0-eda223495a59}</Project>
       <Name>Essentium3D.Agito.Core.Segments</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">
+    <ProjectReference Include="..\..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">
       <Project>{6323f103-2b31-4515-bee2-a13a28bf70b3}</Project>
       <Name>Essentium3D.Agito.Core</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
+    <ProjectReference Include="..\..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
       <Project>{592cf0ab-4204-403a-b78d-dc939bc0ee2c}</Project>
       <Name>Essentium3D.Agito.Domain</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.csproj">
+    <ProjectReference Include="..\..\Essentium3D.HAL.Builder\Essentium3D.HAL.csproj">
       <Project>{46eaee6b-3f1f-4599-a473-be49814fb030}</Project>
       <Name>Essentium3D.HAL</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.Hardware\Essentium3D.Hardware.csproj">
+    <ProjectReference Include="..\..\Essentium3D.Hardware\Essentium3D.Hardware.csproj">
       <Project>{ca5fb9b0-7fc7-4c25-a54d-05a133d500c9}</Project>
       <Name>Essentium3D.Hardware</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.Hse\Essentium3D.Hse.csproj">
+    <ProjectReference Include="..\..\Essentium3D.Hse\Essentium3D.Hse.csproj">
       <Project>{afff0046-1e05-4524-b8ce-febfdfcc1612}</Project>
       <Name>Essentium3D.Hse</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.Support\Essentium3D.Support.csproj">
+    <ProjectReference Include="..\..\Essentium3D.Support\Essentium3D.Support.csproj">
       <Project>{3106d38b-384d-4506-94a5-c3c9940118b6}</Project>
       <Name>Essentium3D.Support</Name>
     </ProjectReference>
@@ -167,5 +186,17 @@
     <None Include="app.config" />
     <None Include="packages.config" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="StateMachine\forGitFolder.txt" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Import Project="..\..\packages\Fody.6.6.4\build\Fody.targets" Condition="Exists('..\..\packages\Fody.6.6.4\build\Fody.targets')" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\..\packages\Fody.6.6.4\build\Fody.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\..\packages\Fody.6.6.4\build\Fody.targets'))" />
+    <Error Condition="!Exists('..\..\packages\Realm.Fody.10.19.0\build\Realm.Fody.props')" Text="$([System.String]::Format('$(ErrorText)', '..\..\packages\Realm.Fody.10.19.0\build\Realm.Fody.props'))" />
+    <Error Condition="!Exists('..\..\packages\Realm.10.19.0\build\net46\Realm.props')" Text="$([System.String]::Format('$(ErrorText)', '..\..\packages\Realm.10.19.0\build\net46\Realm.props'))" />
+  </Target>
 </Project>
