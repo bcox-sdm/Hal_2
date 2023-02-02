@@ -1207,39 +1207,76 @@ namespace Essentium3D.DeD.Models
             z0Settings.Save();
         }
 
-        public override void PrepareMachine()
+        public override bool DownloadConfigurations()
         {
-            IsChecking = true;
-            Logger.WriteLine("Start Prepare Machine Routine");
-            Logger.WriteLine("Downloading Parameters..");
-            MainAxes.ForEach(a => a.Disable());
-            MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
-            Extruders.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
-            Extruders.ForEach(a => a.Jerk = JerkType.No_Jerk); // Need this line because E axis can not operate with Jerk. 
-
-            DisableEvents |= Events.SYNC_AXES_ERROR;
-            SyncAxes_Abort();
-            //Wait For SyncAxes Desync
-            if (SyncAxes_WaitDeSync())
+            try
             {
-                return;
+                Logger.WriteLine("Downloading Parameters..");
+
+                IsChecking = true;
+                MainAxes.ForEach(a => a.Disable());
+                MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+                Extruders.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+                Extruders.ForEach(a => a.Jerk = JerkType.No_Jerk); // Need this line because E axis can not operate with Jerk. 
+
+                DisableEvents |= Events.SYNC_AXES_ERROR;
+                SyncAxes_Abort();
+                
+                //Wait For SyncAxes Desync
+                if (SyncAxes_WaitDeSync())
+                {
+                    return false;
+                }
+
+                _toolHeads.ForEach(th => th.ConfigureRTD());
+                SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+
+                SyncAxes_Disable();
+
+                SetDefaultLimits();
+
+                BLTouch.AlarmRelease();
+
+                // Close all relays
+                Logger.WriteLine("Recovering Standby Machine Status...");
+                Recover();
+
+                return true;
             }
-            _toolHeads.ForEach(th => th.ConfigureRTD());
-            SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
-
-            SyncAxes_Disable();
-
-            SetDefaultLimits();
-
-            BLTouch.AlarmRelease();
-
-            // Close all relays
-            Logger.WriteLine("Recovering Standby Machine Status...");
-            Recover();
-            IsChecking = false;
-
-            Logger.WriteLine("Done Prepare Machine Routine");
+            finally
+            {
+                IsChecking = false;
+            }
         }
+
+        public override bool EnableHighVoltage()
+        {
+            try
+            {
+                IsChecking = true;
+
+                return true;
+            }
+            finally
+            {
+                IsChecking = false;
+            }
+        }
+
+        public override bool CommutateMainAxes()
+        {
+            try
+            {
+                IsChecking = true;
+
+                return true;
+            }
+            finally
+            {
+                IsChecking = false;
+            }
+        }
+
         public void EnableErrorMaps(bool enable)
         {
             foreach (AgitoMainAxis axis in MainAxes)
