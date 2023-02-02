@@ -48,26 +48,9 @@ namespace Essentium3D.Hse.Models
             var cs = conversionState as ConversionStateBase;
             var gcu = new GCodeUtilities();
             var result = new List<CNCSegment>();
+            var postCommands = new List<CNCSegment>();
             var involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, cs);
-            /*
-            foreach (var toolHead in involvedToolHeads)
-            {
-                // Update request setpoint for S argument, per head, with new request and setpoint values. 
-                ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = 1;
-                ArgumentsRequestSetParams('S', toolHead.ID).SetpointValue = (int)((node.Machine.ExtruderTemp + toolHead.Offsets[3]) * AuxiliaryConstants.C_TO_MILLI_C_MULTIPLIER);
-            }
-
-            // Generates segments based on defined registers and values from above. 
-            result = base._convert(node, toolHeads, conversionState);
-            */
-
-
-
-
-            // This wait segment needs to come after the base._convert() so that we add the segment that sets
-            // the waiting register before adding the wait segment. 
-            //-------- Generate extra wait segment for above temp ---------//
-
+            
             foreach (var toolHead in involvedToolHeads)
             {
                 var heaterAxis = (AgitoHeater)toolHead.Heater;
@@ -81,14 +64,25 @@ namespace Essentium3D.Hse.Models
                 var setTemp = CNCSegmentTypes.Get_T9_WriteToUserArray(tempRefRegister.ArrayType, tempRefRegister.Index,
                                                                     (int)(node.Machine.ExtruderTemp + offsets[3]) * AuxiliaryConstants.C_TO_MILLI_C_MULTIPLIER,
                                                                     tempRefRegister.PortId);
+                result.Add(setTemp);
                 var resetAboveTemp = CNCSegmentTypes.Get_T9_WriteToUserArray(aboveTempRegister.ArrayType, aboveTempRegister.Index,
-                                                                    AuxiliaryConstants.RESET_TEMP_FLAG, aboveTempRegister.PortId);  
+                                                                    AuxiliaryConstants.RESET_TEMP_FLAG, aboveTempRegister.PortId);
+                result.Add(resetAboveTemp);
                 var setFlag = CNCSegmentTypes.Get_T9_WriteToUserArray(setFlagRegister.ArrayType, setFlagRegister.Index, 1, tempRefRegister.PortId);
-                var delay = CNCSegmentTypes.Get_T4_DelaySegment(100); //Wait for command
+                result.Add(setFlag);
+
+                // Add this later after setting temp refs for each toolhead
                 var waitTemp = CNCSegmentTypes.Get_T12_WaitUsingArray(aboveTempRegister.ArrayType, aboveTempRegister.Index, TriggerType.EqualTo, AuxiliaryConstants.ABOVE_TEMP_FLAG, aboveTempRegister.PortId);
-                var commands = new List<CNCSegment> { setTemp, resetAboveTemp, setFlag, delay, waitTemp };
-                result.AddRange(commands);
+                postCommands.Add(waitTemp);
             }
+
+            // Add delay to wait for user programs response
+            var delay = CNCSegmentTypes.Get_T4_DelaySegment(100); //Wait for command
+            result.Add(delay);
+
+            // Add wait for above temps
+            result.AddRange(postCommands);
+
             //------------------------------------------------------------//
 
             return result;
