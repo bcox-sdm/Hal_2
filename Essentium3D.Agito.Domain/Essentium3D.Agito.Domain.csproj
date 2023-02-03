@@ -19,7 +19,7 @@
 
   <ItemGroup>
     <PackageReference Include="Agito.AAComm" Version="4.9.5" />
-    <PackageReference Include="MathNet.Numerics" Version="4.15.0" />
+    <PackageReference Include="MathNet.Numerics" Version="5.0.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
   </ItemGroup>
 
