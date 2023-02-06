@@ -235,7 +235,7 @@ namespace Essentium3D.Hse.Models
             bool successful = true;
             foreach (Controller controller in Controllers)
             {
-                successful = controller.Connect();
+                successful = successful ? controller.Connect() : false;
                 if (!successful)
                 {
                     OnCriticalErrorEvent(new HseEventArgs(Events.COMMUNICATION,

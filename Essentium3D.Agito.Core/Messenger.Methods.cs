@@ -14,6 +14,7 @@ using Essentium3D.Agito.Domain.Corner;
 using System.Net.Configuration;
 using AAComm.Extensions;
 using Essentium3D.Agito.Domain;
+using System.IO;
 
 namespace Essentium3D.Agito.Core
 {
@@ -36,8 +37,11 @@ namespace Essentium3D.Agito.Core
                 ET_IP_4 = Convert.ToInt32(_segments.ElementAt(3)),
                 Name = IpAddress
             };
-            if (!IsServerRunning)
-                StartServer("");
+            if (!IsServerRunning) 
+            {
+                var files = Directory.GetFiles(Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName), "AACommServer.exe");
+                StartServer(files[0]);
+            }
             ConnectResult connectResult = _commAPI.Connect(connectionData);
 
             switch (connectResult)

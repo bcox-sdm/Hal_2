@@ -1,4 +1,5 @@
 using Essentium3D.Hse240.API.Configurations.grpcService;
+using Essentium3D.Hse240.API.Configurations.Printer;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,7 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddgRPCServices();
-
+builder.Services.AddPrinterHandlers();
 
 var app = builder.Build();
 

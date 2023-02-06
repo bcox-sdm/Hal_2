@@ -19,6 +19,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Essentium3D.Hse\Essentium3D.Hse.csproj" />
+    <ProjectReference Include="..\Essentium3D.Hse240\Essentium3D.Hse240.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Protobuf Include="..\Protos\StartupPrinter.proto" GrpcServices="Server">
       <Link>Protos\StartupPrinter.proto</Link>
     </Protobuf>
