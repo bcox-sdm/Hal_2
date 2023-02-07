@@ -1,4 +1,5 @@
 using Essentium3D.Hse240.API;
+using Essentium3D.Hse240.API.Configurations.CorsPolicy;
 using Essentium3D.Hse240.API.Configurations.grpcService;
 using Essentium3D.Hse240.API.Configurations.Printer;
 using Essentium3D.Hse240.API.Configurations.RealmDB;
@@ -19,7 +20,7 @@ namespace Essentium3D.Hse240.API
 
             // Configure the HTTP request pipeline.
             app.AddgRPCServices();
-
+            app.UseCors();
             return app;
         }
 
@@ -35,6 +36,7 @@ namespace Essentium3D.Hse240.API
             builder.Services.AddRealm(builder.Configuration);
             builder.Services.AddgRPCServices();
             builder.Services.AddPrinterHandlers();
+            builder.Services.AddCorsServices();
 
             return builder;
         }
