@@ -23,7 +23,6 @@ namespace Essentium3D.Hse240.Services
 
         public void TriggerState(MainTrigger trigger)
         {
-            
             _stateMachine.Fire(trigger);
 
             var dbUpdate = new LastExecutedStatus() { 

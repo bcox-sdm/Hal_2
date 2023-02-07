@@ -82,13 +82,18 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             stateMachine.Configure(MainState.INITIALIZING)
                 .Permit(MainTrigger.INITIALIZED, MainState.DISCONNECTED);
             var mockRepository = new Mock<IRepository<LastExecutedStatus>>();
+            mockRepository.Setup(S => S.DeleteAll());
+            mockRepository.Setup(S => S.Add(It.IsAny<LastExecutedStatus>()));
+
+
             obj = new ServiceValidator(stateMachine, mockRepository.Object);
 
             //Act 
-            var result = obj.CanTriggerState(MainTrigger.JOG);
+             obj.TriggerState(MainTrigger.INITIALIZED);
 
             //Assert
-            result.Should().BeFalse();
+            mockRepository.Verify(M=>M.DeleteAll(), Times.Once());
+            mockRepository.Verify(M => M.Add(It.IsAny<LastExecutedStatus>()), Times.Once());
 
         }
     }
