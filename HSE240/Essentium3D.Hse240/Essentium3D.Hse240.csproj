@@ -119,6 +119,8 @@
     <Compile Include="Models\GCode\TCode0.cs" />
     <Compile Include="Models\GCode\TCode1.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Services\PrinterStartupService.cs" />
+    <Compile Include="Services\ServiceValidator.cs" />
     <Compile Include="Settings\BuildVolumeHeaterSettings.cs" />
     <Compile Include="Settings\AutoFilamentFeederSettings.cs" />
     <Compile Include="Settings\BedMapResultSettings.cs" />
@@ -181,6 +183,14 @@
     <ProjectReference Include="..\..\Essentium3D.Support\Essentium3D.Support.csproj">
       <Project>{3106d38b-384d-4506-94a5-c3c9940118b6}</Project>
       <Name>Essentium3D.Support</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj">
+      <Project>{62BB517F-B051-43F4-8603-2738B22F99C8}</Project>
+      <Name>Essentium3D.Internal.Domain</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Storage\Essentium3D.Storage.csproj">
+      <Project>{D6A62560-4CDC-4493-9043-EAF491C18D00}</Project>
+      <Name>Essentium3D.Storage</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
