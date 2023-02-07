@@ -119,6 +119,7 @@
     <Compile Include="Models\GCode\TCode0.cs" />
     <Compile Include="Models\GCode\TCode1.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Services\PrinterStartupService.cs" />
     <Compile Include="Services\ServiceValidator.cs" />
     <Compile Include="Settings\BuildVolumeHeaterSettings.cs" />
     <Compile Include="Settings\AutoFilamentFeederSettings.cs" />

@@ -34,6 +34,5 @@ namespace Essentium3D.Hse240.Services
             _repository.Add(dbUpdate); 
         }
 
-
     }
 }
