@@ -14,7 +14,7 @@
         WindowTransitionsEnabled="False"
         mc:Ignorable="d"
         FontFamily="{StaticResource Roboto}"
-        Title="MainWindow" Width="1000" Height="900" >
+        Title="Test HMI HSE 240" Width="1000" Height="900" >
 
 
     <controls:MetroWindow.DataContext>
