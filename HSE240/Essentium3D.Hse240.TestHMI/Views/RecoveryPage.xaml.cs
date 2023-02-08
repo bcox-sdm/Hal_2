@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Essentium3D.Hse240.TestHMI.ViewModels;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -20,10 +21,9 @@ namespace Essentium3D.Hse240.TestHMI.Views
     /// </summary>
     public partial class RecoveryPage : Page
     {
-        public RecoveryPage(MainViewModel _dataContext)
+        public RecoveryPage()
         {
             InitializeComponent();
-            DataContext = _dataContext;
         }
     }
 }

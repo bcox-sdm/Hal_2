@@ -4,12 +4,24 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.Views"
+      xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels"
+      xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
       mc:Ignorable="d" 
       FontFamily="{StaticResource Roboto}"
       d:DesignHeight="450" d:DesignWidth="800"
       Title="RecoveryPage">
 
+    <Page.DataContext >
+        <viewModels:MainViewModel />
+    </Page.DataContext>
     <Grid>
-        
+        <iconPacks:PackIconFontAwesome Width="48"
+                                       Height="48"
+                                       Margin="10"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Top"
+                                       Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
+                                       Kind="BriefcaseMedicalSolid" />
+
     </Grid>
 </Page>

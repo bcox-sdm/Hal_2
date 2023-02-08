@@ -16,6 +16,8 @@ using System.Windows.Shapes;
 using Essentium3D.Agito.Domain.Utilities;
 using MahApps.Metro.Controls;
 
+using MenuItem = Essentium3D.Hse240.TestHMI.ViewModels.MenuItem;
+
 namespace Essentium3D.Hse240.TestHMI
 {
     /// <summary>
@@ -23,31 +25,58 @@ namespace Essentium3D.Hse240.TestHMI
     /// </summary>
     public partial class MainWindow : MetroWindow
     {
+        private readonly Navigation.NavigationServiceEx navigationServiceEx;
+
         public MainWindow()
         {
-            InitializeComponent();
-            try
-            {
+            this.InitializeComponent();
 
-                var vm = new MainViewModel();
-                DataContext = vm;
-                //this.SimpleTestFrame.Content = new InitializingPage(vm);
-                //this.AutoTestFrame.Content = new MachineSetupPage(vm);
-                //this.AutoTestFrame.Content = new RecoveryPage(vm);
-                //this.AutoTestFrame.Content = new MaintenancePage(vm);
-            }
-            catch (InvalidOperationException ex)
+            this.navigationServiceEx = new Navigation.NavigationServiceEx();
+            this.navigationServiceEx.Navigated += this.NavigationServiceEx_OnNavigated;
+            this.HamburgerMenuControl.Content = this.navigationServiceEx.Frame;
+
+            // Navigate to the home page.
+            this.Loaded += (sender, args) => this.navigationServiceEx.Navigate(new Uri("Views/MainPage.xaml", UriKind.RelativeOrAbsolute));
+        }
+
+        private void HamburgerMenuControl_OnItemInvoked(object sender, HamburgerMenuItemInvokedEventArgs e)
+        {
+            if (e.InvokedItem is MenuItem menuItem && menuItem.IsNavigation)
             {
-                string msg = $"Connection Error {ex.Message}";
-                Logger.WriteError(msg);
-                MessageBox.Show(msg, "Check Connection!", MessageBoxButton.OK, MessageBoxImage.Error);
-                Close();
+                this.navigationServiceEx.Navigate(menuItem.NavigationDestination);
             }
-            catch (Exception ex)
-            {
-                throw;
-                Close();
-            }
+        }
+
+        private void NavigationServiceEx_OnNavigated(object sender, NavigationEventArgs e)
+        {
+            // select the menu item
+            this.HamburgerMenuControl.SetCurrentValue(HamburgerMenu.SelectedItemProperty,
+                this.HamburgerMenuControl.Items
+                    .OfType<MenuItem>()
+                    .FirstOrDefault(x => x.NavigationDestination == e.Uri));
+            this.HamburgerMenuControl.SetCurrentValue(HamburgerMenu.SelectedOptionsItemProperty,
+                this.HamburgerMenuControl
+                    .OptionsItems
+                    .OfType<MenuItem>()
+                    .FirstOrDefault(x => x.NavigationDestination == e.Uri));
+
+            // or when using the NavigationType on menu item
+            // this.HamburgerMenuControl.SelectedItem = this.HamburgerMenuControl
+            //                                              .Items
+            //                                              .OfType<MenuItem>()
+            //                                              .FirstOrDefault(x => x.NavigationType == e.Content?.GetType());
+            // this.HamburgerMenuControl.SelectedOptionsItem = this.HamburgerMenuControl
+            //                                                     .OptionsItems
+            //                                                     .OfType<MenuItem>()
+            //                                                     .FirstOrDefault(x => x.NavigationType == e.Content?.GetType());
+
+            // update back button
+           // this.GoBackButton.SetCurrentValue(VisibilityProperty, this.navigationServiceEx.CanGoBack ? Visibility.Visible : Visibility.Collapsed);
+        }
+
+        private void GoBack_OnClick(object sender, RoutedEventArgs e)
+        {
+            this.navigationServiceEx.GoBack();
         }
     }
 }

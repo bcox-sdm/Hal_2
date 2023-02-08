@@ -3,13 +3,26 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
       xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.Views"
+      xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels"
       mc:Ignorable="d" 
       FontFamily="{StaticResource Roboto}"
       d:DesignHeight="450" d:DesignWidth="800"
       Title="InitializingPage">
 
+    <Page.DataContext >
+        <viewModels:MainViewModel />
+    </Page.DataContext>
     <Grid>
         <Label Content="{Binding Status}" />
+        <iconPacks:PackIconOcticons Width="48"
+                                       Height="48"
+                                       Margin="10"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Top"
+                                       Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
+                                       Kind="Dashboard" />
+
     </Grid>
 </Page>

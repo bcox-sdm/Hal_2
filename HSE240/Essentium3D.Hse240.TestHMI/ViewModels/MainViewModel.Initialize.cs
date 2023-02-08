@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.Hse240.TestHMI
+namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
     public partial class MainViewModel
     {
