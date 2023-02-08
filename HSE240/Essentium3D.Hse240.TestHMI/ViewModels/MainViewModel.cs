@@ -34,7 +34,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         #endregion Menu
 
 
+
         public MainViewModel()
+        {
+            CreateMenuItems();
+
+
+            //Initialize Commands
+            _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
+        }
+
+
+        private void CreateMenuItems()
         {
             Status = "Initializing...";
             // Build the menus
@@ -54,7 +65,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             });
             Menu.Add(new MenuItem()
             {
-                Icon = new PackIconFontAwesome() { Kind = PackIconFontAwesomeKind.ToolboxSolid},
+                Icon = new PackIconFontAwesome() { Kind = PackIconFontAwesomeKind.ToolboxSolid },
                 Label = "Maintenance",
                 NavigationType = typeof(MaintenancePage),
                 NavigationDestination = new Uri("Views/MaintenancePage.xaml", UriKind.RelativeOrAbsolute)
@@ -82,6 +93,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 NavigationDestination = new Uri("Views/AboutPage.xaml", UriKind.RelativeOrAbsolute)
             });
         }
+
         public void Dispose()
         {
             
