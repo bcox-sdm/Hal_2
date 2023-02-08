@@ -87,6 +87,7 @@ namespace Essentium3D.Hse240.Models
         {
             throw new BaseNotImplementedException();
         }
+
         public override void AbortAll()
         {
             IsAborted = true;
@@ -171,7 +172,6 @@ namespace Essentium3D.Hse240.Models
         {
             throw new BaseNotImplementedException();
         }
-
 
         public sealed override void CloseSafetyRelay()
         {
@@ -357,9 +357,8 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        public sealed override void PrepareMachine()
+        public sealed override bool DownloadConfigurations()
         {
-            Logger.WriteLine("Start Prepare Machine Routine");
             Logger.WriteLine("Downloading Parameters..");
 
             MainAxes.ForEach(a => a.Disable());
@@ -374,17 +373,22 @@ namespace Essentium3D.Hse240.Models
             _toolHeads.ForEach(t =>
             {
                 t.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
+
                 Thread.Sleep(100);
+
                 t.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
 
                 //send the hozzle CTE ratio to the user programs. 
                 Controller101.SetRegister(t.Reg_HozzleCTE_Num.ToString(), t.Settings.Hozzle_CTE_Num);
                 Controller101.SetRegister(t.Reg_HozzleCTE_Den.ToString(), t.Settings.Hozzle_CTE_Den);
-
-
                 Controller101.SetRegister(t.Reg_RefTemp.ToString(), (int)UserSettings.ToolheadStandbyTemps[t.GetId()]);
             });
 
+            return true;
+        }
+
+        public sealed override bool EnableHighVoltage()
+        {
             Logger.WriteLine("Starting Enable");
 
             var isPowerEnabled = SoftwarePowerEnable();
@@ -396,15 +400,18 @@ namespace Essentium3D.Hse240.Models
             else
             {
                 Logger.WriteLine("Could not enable power to motor drives. Prepare machine failed.");
-
-                return;
             }
 
+            return isPowerEnabled;
+        }
+
+        public sealed override bool CommutateMainAxes()
+        {
             var commutationComplete = CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
 
             if (!commutationComplete)
             {
-                return;
+                return false;
             }
 
             SetDefaultLimits();
@@ -413,7 +420,7 @@ namespace Essentium3D.Hse240.Models
 
             Recover();
 
-            Logger.WriteLine("Done Prepare Machine Routine");
+            return true;
         }
 
         public sealed override void Recover()
@@ -453,6 +460,7 @@ namespace Essentium3D.Hse240.Models
 
             Z0.SetPositionLimits(ToolHeads[0].Z.MinPositionLimit + zLimitOffset, ToolHeads[0].Z.MaxPositionLimit);
         }
+
         #endregion Public
 
         #region Protected
@@ -471,6 +479,7 @@ namespace Essentium3D.Hse240.Models
                 }
             }
         }
+
         /// <summary>
         /// Event wrapper for progress updates during calibration
         /// </summary>
