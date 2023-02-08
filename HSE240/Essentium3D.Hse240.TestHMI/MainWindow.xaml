@@ -6,6 +6,7 @@
         xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
         xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI"
         mc:Ignorable="d"
+        FontFamily="{StaticResource Roboto}"
         Title="MainWindow" Width="1000" Height="900" WindowStartupLocation="CenterScreen">
     <Grid>
 

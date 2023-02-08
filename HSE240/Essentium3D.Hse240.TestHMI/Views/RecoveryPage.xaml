@@ -5,6 +5,7 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.Views"
       mc:Ignorable="d" 
+      FontFamily="{StaticResource Roboto}"
       d:DesignHeight="450" d:DesignWidth="800"
       Title="RecoveryPage">
 
