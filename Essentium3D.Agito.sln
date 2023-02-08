@@ -24,6 +24,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.AgitoHMI", "Ess
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{BC83E889-7A39-43A7-B72D-F1BC4CABA036}"
 	ProjectSection(SolutionItems) = preProject
+		.filenesting.json = .filenesting.json
 		Libs\Essentium3D.Framework.ModelLibrary.0.1.35.nupkg = Libs\Essentium3D.Framework.ModelLibrary.0.1.35.nupkg
 		Libs\Essentium3D.Framework.ModelLibrary.0.1.40.nupkg = Libs\Essentium3D.Framework.ModelLibrary.0.1.40.nupkg
 		Libs\Essentium3D.Gnode.Debug.0.6.0.nupkg = Libs\Essentium3D.Gnode.Debug.0.6.0.nupkg
@@ -70,13 +71,15 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Hse240.API", "H
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Hse240.Test", "HSE240\Essentium3D.Hse240.Test\Essentium3D.Hse240.Test.csproj", "{7B410F28-B874-4A90-B633-9FD34C7BE7C7}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Hse240.InternalHMI", "HSE240\Essentium3D.Hse240.InternalHMI\Essentium3D.Hse240.InternalHMI.csproj", "{425FABC2-DC35-4AD5-B014-56D71E3D57EB}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Hse240", "HSE240\Essentium3D.Hse240\Essentium3D.Hse240.csproj", "{3B260F08-6931-4A6F-BDE3-1D6C8EDAC2D3}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Storage", "HSE240\Essentium3D.Storage\Essentium3D.Storage.csproj", "{D6A62560-4CDC-4493-9043-EAF491C18D00}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Internal.Domain", "HSE240\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj", "{62BB517F-B051-43F4-8603-2738B22F99C8}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Internal.Domain", "HSE240\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj", "{62BB517F-B051-43F4-8603-2738B22F99C8}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Hse240.TestHMI", "HSE240\Essentium3D.Hse240.TestHMI\Essentium3D.Hse240.TestHMI.csproj", "{5AA29A36-7E6B-45B9-9CD9-0DDF376BF9B3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Hse240.TestHmi.Test", "HSE240\Essentium3D.Hse240.TestHmi.Test\Essentium3D.Hse240.TestHmi.Test.csproj", "{777E5669-30AC-421A-BBBF-4F2DCCDF58E5}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -168,10 +171,6 @@ Global
 		{7B410F28-B874-4A90-B633-9FD34C7BE7C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7B410F28-B874-4A90-B633-9FD34C7BE7C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7B410F28-B874-4A90-B633-9FD34C7BE7C7}.Release|Any CPU.Build.0 = Release|Any CPU
-		{425FABC2-DC35-4AD5-B014-56D71E3D57EB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{425FABC2-DC35-4AD5-B014-56D71E3D57EB}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{425FABC2-DC35-4AD5-B014-56D71E3D57EB}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{425FABC2-DC35-4AD5-B014-56D71E3D57EB}.Release|Any CPU.Build.0 = Release|Any CPU
 		{3B260F08-6931-4A6F-BDE3-1D6C8EDAC2D3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{3B260F08-6931-4A6F-BDE3-1D6C8EDAC2D3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3B260F08-6931-4A6F-BDE3-1D6C8EDAC2D3}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -184,6 +183,14 @@ Global
 		{62BB517F-B051-43F4-8603-2738B22F99C8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{62BB517F-B051-43F4-8603-2738B22F99C8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{62BB517F-B051-43F4-8603-2738B22F99C8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5AA29A36-7E6B-45B9-9CD9-0DDF376BF9B3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5AA29A36-7E6B-45B9-9CD9-0DDF376BF9B3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5AA29A36-7E6B-45B9-9CD9-0DDF376BF9B3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5AA29A36-7E6B-45B9-9CD9-0DDF376BF9B3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{777E5669-30AC-421A-BBBF-4F2DCCDF58E5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{777E5669-30AC-421A-BBBF-4F2DCCDF58E5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{777E5669-30AC-421A-BBBF-4F2DCCDF58E5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{777E5669-30AC-421A-BBBF-4F2DCCDF58E5}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -192,10 +199,11 @@ Global
 		{F9E89059-1C9F-47A6-B33C-E222027BC838} = {8399075F-C329-473D-B2C3-2750238C803E}
 		{4F9DFE62-324C-4BB9-873C-55E11861A3D6} = {8399075F-C329-473D-B2C3-2750238C803E}
 		{7B410F28-B874-4A90-B633-9FD34C7BE7C7} = {8399075F-C329-473D-B2C3-2750238C803E}
-		{425FABC2-DC35-4AD5-B014-56D71E3D57EB} = {8399075F-C329-473D-B2C3-2750238C803E}
 		{3B260F08-6931-4A6F-BDE3-1D6C8EDAC2D3} = {8399075F-C329-473D-B2C3-2750238C803E}
 		{D6A62560-4CDC-4493-9043-EAF491C18D00} = {8399075F-C329-473D-B2C3-2750238C803E}
 		{62BB517F-B051-43F4-8603-2738B22F99C8} = {8399075F-C329-473D-B2C3-2750238C803E}
+		{5AA29A36-7E6B-45B9-9CD9-0DDF376BF9B3} = {8399075F-C329-473D-B2C3-2750238C803E}
+		{777E5669-30AC-421A-BBBF-4F2DCCDF58E5} = {8399075F-C329-473D-B2C3-2750238C803E}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {553BB71E-5C24-4FF3-ADE9-B30006176A0A}

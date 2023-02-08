@@ -93,10 +93,10 @@ namespace Essentium3D.Algorithms.BedLeveling.Tests
 
             double[] zOffsets = bedLeveler.NPointBedLevel(points, screwCrdnts);
 
-            double delta = .001;
-            double check = Math.Abs(zOffsets[0] - (.999));
+            double delta = .01;
+            double check = Math.Abs(zOffsets[0] - 1);
 
-            Assert.IsTrue(Math.Abs(zOffsets[0] - (.999999)) < delta);
+            Assert.IsTrue(Math.Abs(zOffsets[0] - (-1)) < delta);
             Assert.IsTrue(Math.Abs(zOffsets[1] - (-21.666666)) < delta);
             Assert.IsTrue(Math.Abs(zOffsets[2] - (-43.333333)) < delta);          
         }

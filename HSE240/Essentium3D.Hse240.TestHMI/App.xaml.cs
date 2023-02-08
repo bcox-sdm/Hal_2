@@ -6,7 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 
-namespace Essentium3D.Hse240.InternalHMI
+namespace Essentium3D.Hse240.TestHMI
 {
     /// <summary>
     /// Interaction logic for App.xaml
