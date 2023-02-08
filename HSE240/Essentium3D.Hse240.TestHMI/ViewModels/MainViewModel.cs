@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Hse240.TestHMI.Views;
+using Essentium3D.Hse240.TestHMI.Models;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -15,6 +16,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #region Notify Properties
 
+        private Hse240gRPC _Printer;
+        public Hse240gRPC Printer
+        {
+            get => _Printer;
+            set => SetProperty(ref _Printer, value);
+        }
 
         private string _Status;
         public string Status
