@@ -15,14 +15,32 @@ namespace Essentium3D.Hse.Interfaces
         /// Returns true if any of the axis is in motion
         /// </summary>
         bool IsMoving { get; }
+
         /// <summary>
         /// Returns true if any of the axis is homing
         /// </summary>
         bool IsHoming { get; }
+
         /// <summary>
         /// Returns true if all controllers are connected
         /// </summary>
         bool IsConnected { get; }
+
+        /// <summary>
+        /// Returns true if all axes for all controllers are enabled
+        /// </summary>
+        bool IsEnabled { get; }
+
+        /// <summary>
+        /// Returns true if all axes for all controllers are commutated
+        /// </summary>
+        bool IsCommutated { get; }
+
+        /// <summary>
+        /// Returns true if all axes for all controllers are homed
+        /// </summary>
+        bool IsHomed{ get; }
+
         /// <summary>
         /// Returns true if printer aborted and not recovered
         /// </summary>
