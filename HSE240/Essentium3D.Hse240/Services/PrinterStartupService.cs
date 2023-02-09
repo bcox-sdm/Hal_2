@@ -1,5 +1,6 @@
 ﻿using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.StateMachine;
+using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Storage.Model.PrinterStatus;
@@ -32,7 +33,7 @@ namespace Essentium3D.Hse240.Services
         {
             if (!CanTriggerState(MainTrigger.CONNECT))
                 //TODO: NEED TO DEFINE ERROR MESSAGE STRUCTURE
-                throw new Exception("Error");
+                throw new EssentiumException(70001,string.Empty, "Invalid action for the current state");
 
             TriggerState(MainTrigger.CONNECT);
             try
@@ -42,7 +43,7 @@ namespace Essentium3D.Hse240.Services
             catch (Exception ex)
             {
                 TriggerState(MainTrigger.CONNECT_ERROR);
-                throw ex;
+                throw new EssentiumException(99999, string.Empty, "Unknown Error");
             }
         }
     }

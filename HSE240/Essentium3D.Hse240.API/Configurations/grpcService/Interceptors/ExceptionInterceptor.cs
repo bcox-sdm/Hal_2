@@ -22,7 +22,7 @@ namespace Essentium3D.Hse240.API.Configurations.grpcService.Interceptors
                 httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
                 Metadata data = new Metadata();
                 data.Add("EssentiumCode", essentiumException.ErrorCode.ToString());
-                throw new RpcException(new Status(StatusCode.FailedPrecondition,string.Empty), data, essentiumException.Message);
+                throw new RpcException(new Status(StatusCode.FailedPrecondition, essentiumException.Message), data, essentiumException.Message);
             }
             catch (Exception exception)
             {
