@@ -45,7 +45,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
 
         [Fact]
-        public async Task Connect_ShouldCallConnectonIPrinterStartupService()
+        public void Connect_ShouldCallConnectonIPrinterStartupService()
         {
             //Arrange 
             PrinterStartupService obj;
@@ -68,7 +68,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
 
         [Fact]
-        public async Task Connect_ShouldRiseErrorWrongStateIPrinterStartupService()
+        public void Connect_ShouldRiseErrorWrongStateIPrinterStartupService()
         {
             //Arrange 
             PrinterStartupService obj;
@@ -89,7 +89,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
 
         [Fact]
-        public async Task Connect_ShouldRiseErrorUnkowErrorService()
+        public void Connect_ShouldRiseErrorUnkowErrorService()
         {
             //Arrange 
             PrinterStartupService obj;
