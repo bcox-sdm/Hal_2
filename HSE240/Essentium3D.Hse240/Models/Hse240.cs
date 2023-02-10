@@ -3834,10 +3834,7 @@ namespace Essentium3D.Hse240.Models
                 {
                     StateController();
                 }
-                catch (Exception ex)
-                {
-
-                }
+                catch (Exception ex) { }
 
                 base.StatePolling((int)_hse.BuildVolumeBlowerSettings.ControlPeriod.TotalMilliseconds);
             }
@@ -3935,11 +3932,11 @@ namespace Essentium3D.Hse240.Models
 
             private readonly object _lock = new object();
             private Hse240 _hse;
-            
+
             #endregion Members
 
             #region Constructor
-            
+
             public UdpSocketController(Hse240 hse, TimeSpan interval) : base(interval)
             {
                 _hse = hse ?? throw new Exception($"HSE object cannot be null");
@@ -3948,7 +3945,7 @@ namespace Essentium3D.Hse240.Models
             #endregion Constructor
 
             #region Methods
-            
+
             protected override void StatePolling(int interval = 0)
             {
                 var serverEndPoint = new IPEndPoint(IPAddress.Parse("172.1.1.100"), 8889); //IPAddress.Any

@@ -304,7 +304,25 @@ namespace Essentium3D.Hse.Models
 
         public abstract void SetHomePositions();
 
-        public abstract void PrepareMachine();
+        /// <summary>
+        /// Download Configurations, Enable High Voltage, then Commutates Axes
+        /// </summary>
+        public void PrepareMachine()
+        {
+            var downloaded = DownloadConfigurations();
+            var enabled = EnableHighVoltage();
+
+            if (enabled)
+            {
+                var commutated = CommutateMainAxes();
+            }
+        }
+
+        public abstract bool EnableHighVoltage();
+
+        public abstract bool CommutateMainAxes();
+
+        public abstract bool DownloadConfigurations();
 
         public abstract void Recover();
 

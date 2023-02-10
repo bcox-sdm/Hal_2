@@ -462,7 +462,7 @@ namespace Essentium3D.Hse280.Models
             // This sets the max limit to the home position + offset, no matter the max limit was before. 
             // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
             Z0.MaxPositionLimit = Math.Round(Z0.HomePosition + BedSettings.MaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
-                                                                                                       // serialize JSON directly to a file
+                                                                                             // serialize JSON directly to a file
             string bedParamsPath = $"{ConfigFilePath}{FileNames.BED_PARAMS}";
             File.WriteAllText(bedParamsPath, JsonConvert.SerializeObject(BedSettings, Formatting.Indented));
 
@@ -634,64 +634,100 @@ namespace Essentium3D.Hse280.Models
             IsChecking = false;
         }
 
-        public override void PrepareMachine()
+        public override bool DownloadConfigurations()
         {
-            IsChecking = true;
-            Logger.WriteLine("Start Prepare Machine Routine");
-            Logger.WriteLine("Downloading Parameters..");
-            MainAxes.ForEach(a => a.Disable());
-            MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
-            Extruders.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
-            Extruders.ForEach(a => a.Jerk = JerkType.No_Jerk); // Need this line because E axis can not operate with Jerk. 
-            MainAxes.ForEach(a => a.Acceleration = (a.InitialConfiguration.MaxAcceleration));
-            MainAxes.ForEach(a => a.Deceleration = (a.InitialConfiguration.MaxAcceleration));
-            DisableEvents |= Events.SYNC_AXES_ERROR;
-            SyncAxes_Abort();
-            //Wait For SyncAxes Desync
-            if (SyncAxes_WaitDeSync())
+            try
             {
-                return;
+                IsChecking = true;
+
+                Logger.WriteLine("Start Prepare Machine Routine");
+                Logger.WriteLine("Downloading Parameters..");
+                MainAxes.ForEach(a => a.Disable());
+                MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+                Extruders.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+                Extruders.ForEach(a => a.Jerk = JerkType.No_Jerk); // Need this line because E axis can not operate with Jerk. 
+                MainAxes.ForEach(a => a.Acceleration = (a.InitialConfiguration.MaxAcceleration));
+                MainAxes.ForEach(a => a.Deceleration = (a.InitialConfiguration.MaxAcceleration));
+                DisableEvents |= Events.SYNC_AXES_ERROR;
+                SyncAxes_Abort();
+                //Wait For SyncAxes Desync
+                if (SyncAxes_WaitDeSync())
+                {
+                    return false;
+                }
+                _toolHeads.ForEach(th => th.ConfigureRTD());
+                SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+                SynchronizedAxes.ForEach(a =>
+                {
+                    a.Acceleration = (a.InitialConfiguration.MaxAcceleration);
+                    a.Deceleration = (a.InitialConfiguration.MaxAcceleration);
+                });
+                SyncAxes_Disable();
+
+                SetDefaultLimits();
+                SafeToolHeadDistance = (CncSettings as CncSettings).ToolHeadSafeDistance;
+                EnableDynamicJogLimits = true;
+                // Close all relays
+                Logger.WriteLine("Resetting Hozzle Safety Relay...");
+                _toolHeads.ForEach(t =>
+                {
+                    t.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
+                    Thread.Sleep(100);
+                    t.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
+                });
+
+                _toolHeads.ForEach(t =>
+                {
+                    Controller101.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), Z0.ConvertToCounts(t.Settings.Hozzle_CTE_Num)); // Convert only the numerator to counts.
+                    Controller101.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), (t.Settings.Hozzle_CTE_Den));
+                });
+                // Close all relays
+                Logger.WriteLine("Recovering Standby Machine Status...");
+                Recover();
+                IsChecking = false;
+
+                Messenger101.SetRegister<bool>(registers.Controller101.BM_ENABLE_E0, BeastModeSettings.EnableBeastModeExtrusion);
+                Messenger101.SetRegister<bool>(registers.Controller101.BM_ENABLE_E1, BeastModeSettings.EnableBeastModeExtrusion);
+
+                string bmEnable = BeastModeSettings.EnableBeastModeExtrusion ? "Enabled" : "Disabled";
+                Logger.WriteLine($"Beast Mode Extrusion: {bmEnable}");
+
+                Logger.WriteLine("Done Prepare Machine Routine");
+
+                return true;
             }
-            _toolHeads.ForEach(th => th.ConfigureRTD());
-            SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
-            SynchronizedAxes.ForEach(a =>
+            finally
             {
-                a.Acceleration = (a.InitialConfiguration.MaxAcceleration);
-                a.Deceleration = (a.InitialConfiguration.MaxAcceleration);
+                IsChecking = false;
             }
-            );
-            SyncAxes_Disable();
+        }
 
-            SetDefaultLimits();
-            SafeToolHeadDistance = (CncSettings as CncSettings).ToolHeadSafeDistance;
-            EnableDynamicJogLimits = true;
-            // Close all relays
-            Logger.WriteLine("Resetting Hozzle Safety Relay...");
-            _toolHeads.ForEach(t =>
+        public override bool EnableHighVoltage()
+        {
+            try
             {
-                t.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
-                Thread.Sleep(100);
-                t.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
-            });
+                IsChecking = true;
 
-            _toolHeads.ForEach(t =>
+                return true;
+            }
+            finally
             {
-                Controller101.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), Z0.ConvertToCounts(t.Settings.Hozzle_CTE_Num)); // Convert only the numerator to counts.
-                Controller101.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), (t.Settings.Hozzle_CTE_Den));
+                IsChecking = false;
+            }
+        }
 
-            });
-            // Close all relays
-            Logger.WriteLine("Recovering Standby Machine Status...");
-            Recover();
-            IsChecking = false;
+        public override bool CommutateMainAxes()
+        {
+            try
+            {
+                IsChecking = true;
 
-            Messenger101.SetRegister<bool>(registers.Controller101.BM_ENABLE_E0, BeastModeSettings.EnableBeastModeExtrusion);
-            Messenger101.SetRegister<bool>(registers.Controller101.BM_ENABLE_E1, BeastModeSettings.EnableBeastModeExtrusion);
-
-            string bmEnable = BeastModeSettings.EnableBeastModeExtrusion ? "Enabled" : "Disabled";
-            Logger.WriteLine($"Best Mode Extrusion: {bmEnable}");
-
-            Logger.WriteLine("Done Prepare Machine Routine");
+                return true;
+            }
+            finally
+            {
+                IsChecking = false;
+            }
         }
 
         public void SetStandbyTemp(double temp)
@@ -718,8 +754,6 @@ namespace Essentium3D.Hse280.Models
         }
         */
 
-
-
         public string ReportExtruderRegisters(int extruderId = 0)
         {
             StringBuilder sb = new StringBuilder();
@@ -730,7 +764,7 @@ namespace Essentium3D.Hse280.Models
             sb.Append($"Sync_Enabled: {Controller101.GetRegister<int>(Extruders[extruderId].CncSynchronizationEnabled.ToString())} | ");
             sb.Append($"Ratio: {Controller101.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
             sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
-            sb.Append($"Speed: { Extruders[extruderId].Velocity} |");
+            sb.Append($"Speed: {Extruders[extruderId].Velocity} |");
             if (extruderId == 0)
                 sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(registers.Controller101.PREVIOUS_CNC_VELOCITY_E0)}");
             else

@@ -48,31 +48,41 @@ namespace Essentium3D.Hse.Models
             var cs = conversionState as ConversionStateBase;
             var gcu = new GCodeUtilities();
             var result = new List<CNCSegment>();
+            var postCommands = new List<CNCSegment>();
             var involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, cs);
-
-            foreach (var toolHead in involvedToolHeads)
-            {
-                // Update request setpoint for S argument, per head, with new request and setpoint values. 
-                ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = 1;
-                ArgumentsRequestSetParams('S', toolHead.ID).SetpointValue = (int)((node.Machine.ExtruderTemp + toolHead.Offsets[3]) * AuxiliaryConstants.C_TO_MILLI_C_MULTIPLIER);
-            }
-
-            // Generates segments based on defined registers and values from above. 
-            result = base._convert(node, toolHeads, conversionState);
-
-            // This wait segment needs to come after the base._convert() so that we add the segment that sets
-            // the waiting register before adding the wait segment. 
-            //-------- Generate extra wait segment for above temp ---------//
+            
             foreach (var toolHead in involvedToolHeads)
             {
                 var heaterAxis = (AgitoHeater)toolHead.Heater;
-                var registerAboveTemp = heaterAxis.Reg_AboveTemperature;
-                var resetAboveTemp = new T9WriteToArray(registerAboveTemp.ArrayType, registerAboveTemp.Index, AuxiliaryConstants.RESET_TEMP_FLAG);
-                var waitTemp = CNCSegmentTypes.Get_T12_WaitUsingArray(registerAboveTemp.ArrayType, registerAboveTemp.Index, TriggerType.EqualTo, AuxiliaryConstants.ABOVE_TEMP_FLAG, registerAboveTemp.PortId);
+                var tempRefRegister = heaterAxis.Reg_TemperatureReference;
+                var setFlagRegister = heaterAxis.Reg_TemperatureSetFlag;
+                var registerTemp = heaterAxis.Reg_Temperature;
+                var aboveTempRegister = heaterAxis.Reg_AboveTemperature;
+                double[] offsets = toolHead.Offsets;
 
-                result.Add(resetAboveTemp.GetSegment()); // Add the reset to wait segment for above temp.
-                result.Add(waitTemp); // Add the extra wait segment for above temp. 
+                // Set new tempRef and reset Above temp flag
+                var setTemp = CNCSegmentTypes.Get_T9_WriteToUserArray(tempRefRegister.ArrayType, tempRefRegister.Index,
+                                                                    (int)(node.Machine.ExtruderTemp + offsets[3]) * AuxiliaryConstants.C_TO_MILLI_C_MULTIPLIER,
+                                                                    tempRefRegister.PortId);
+                result.Add(setTemp);
+                var resetAboveTemp = CNCSegmentTypes.Get_T9_WriteToUserArray(aboveTempRegister.ArrayType, aboveTempRegister.Index,
+                                                                    AuxiliaryConstants.RESET_TEMP_FLAG, aboveTempRegister.PortId);
+                result.Add(resetAboveTemp);
+                var setFlag = CNCSegmentTypes.Get_T9_WriteToUserArray(setFlagRegister.ArrayType, setFlagRegister.Index, 1, tempRefRegister.PortId);
+                result.Add(setFlag);
+
+                // Add this later after setting temp refs for each toolhead
+                var waitTemp = CNCSegmentTypes.Get_T12_WaitUsingArray(aboveTempRegister.ArrayType, aboveTempRegister.Index, TriggerType.EqualTo, AuxiliaryConstants.ABOVE_TEMP_FLAG, aboveTempRegister.PortId);
+                postCommands.Add(waitTemp);
             }
+
+            // Add delay to wait for user programs response
+            var delay = CNCSegmentTypes.Get_T4_DelaySegment(100); //Wait for command
+            result.Add(delay);
+
+            // Add wait for above temps
+            result.AddRange(postCommands);
+
             //------------------------------------------------------------//
 
             return result;

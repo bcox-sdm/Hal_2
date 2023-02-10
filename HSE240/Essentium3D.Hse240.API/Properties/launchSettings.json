@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "Essentium3D.Hse240.API": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:59971;http://localhost:6203"
+    }
+  }
+}

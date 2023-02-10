@@ -1,0 +1,24 @@
+﻿using Essentium3D.Hse240.API.Configurations.CorsPolicy;
+using Essentium3D.Hse240.API.Services;
+
+namespace Essentium3D.Hse240.API.Configurations.grpcService
+{
+    public static class gRpcConfiguration
+    {
+
+        public static void AddgRPCServices(this IServiceCollection services)
+        {
+            services.AddGrpc(cfg => cfg.EnableDetailedErrors = true);
+
+        }
+
+
+        public static void AddgRPCServices(this WebApplication app)
+        {
+            
+            app.MapGrpcService<StartupService>().RequireCors(OP => OP.AllAccessEnableLocalHost());
+            
+
+        }
+    }
+}

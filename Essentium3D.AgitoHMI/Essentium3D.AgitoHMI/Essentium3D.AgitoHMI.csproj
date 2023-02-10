@@ -74,17 +74,17 @@
     <SignManifests>false</SignManifests>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Essentium3D.Framework.ModelLibrary, Version=0.1.56.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\..\packages\Essentium3D.Framework.ModelLibrary.0.1.56\lib\netstandard2.0\Essentium3D.Framework.ModelLibrary.dll</HintPath>
+    <Reference Include="Essentium3D.Framework.ModelLibrary, Version=0.2.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Essentium3D.Framework.ModelLibrary.0.2.0\lib\netstandard2.0\Essentium3D.Framework.ModelLibrary.dll</HintPath>
     </Reference>
-    <Reference Include="Essentium3D.IOBoard.IOBoardLib, Version=1.7.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\..\packages\Essentium3D.IOBoard.IOBoardLib.1.7.0\lib\netstandard2.0\Essentium3D.IOBoard.IOBoardLib.dll</HintPath>
+    <Reference Include="Essentium3D.IOBoard.IOBoardLib, Version=1.7.3.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Essentium3D.IOBoard.IOBoardLib.1.7.3\lib\netstandard2.0\Essentium3D.IOBoard.IOBoardLib.dll</HintPath>
     </Reference>
     <Reference Include="Essentium3D.Peripherals.LL.SerialFan, Version=1.0.1.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\..\packages\Essentium3D.Peripherals.LL.SerialFan.1.0.1\lib\netstandard2.0\Essentium3D.Peripherals.LL.SerialFan.dll</HintPath>
     </Reference>
-    <Reference Include="MathNet.Numerics, Version=4.15.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\..\packages\MathNet.Numerics.4.15.0\lib\net461\MathNet.Numerics.dll</HintPath>
+    <Reference Include="MathNet.Numerics, Version=5.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\MathNet.Numerics.5.0.0\lib\net461\MathNet.Numerics.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=1.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\..\packages\Microsoft.Bcl.AsyncInterfaces.1.1.0\lib\net461\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
@@ -96,14 +96,17 @@
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
     </Reference>
+    <Reference Include="System.CodeDom, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.CodeDom.6.0.0\lib\net461\System.CodeDom.dll</HintPath>
+    </Reference>
     <Reference Include="System.ComponentModel.Annotations, Version=4.2.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\..\packages\System.ComponentModel.Annotations.4.6.0\lib\net461\System.ComponentModel.Annotations.dll</HintPath>
     </Reference>
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
-    <Reference Include="System.IO.Ports, Version=5.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\..\packages\System.IO.Ports.5.0.1\lib\net461\System.IO.Ports.dll</HintPath>
+    <Reference Include="System.IO.Ports, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.IO.Ports.6.0.0\lib\net461\System.IO.Ports.dll</HintPath>
     </Reference>
     <Reference Include="System.Management" />
     <Reference Include="System.Memory, Version=4.0.1.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
@@ -251,10 +254,6 @@
       <Project>{CA5FB9B0-7FC7-4C25-A54D-05A133D500C9}</Project>
       <Name>Essentium3D.Hardware</Name>
     </ProjectReference>
-    <ProjectReference Include="..\..\Essentium3D.Hse240\Essentium3D.Hse240.csproj">
-      <Project>{49835E79-3C97-4A18-B851-FFAFE2BACF93}</Project>
-      <Name>Essentium3D.Hse240</Name>
-    </ProjectReference>
     <ProjectReference Include="..\..\Essentium3D.Hse280\Essentium3D.Hse280.csproj">
       <Project>{9e057b10-2136-4ba2-9e84-9ab576c9429a}</Project>
       <Name>Essentium3D.Hse280</Name>
@@ -270,6 +269,10 @@
     <ProjectReference Include="..\..\Essentium3D.Support\Essentium3D.Support.csproj">
       <Project>{3106d38b-384d-4506-94a5-c3c9940118b6}</Project>
       <Name>Essentium3D.Support</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\HSE240\Essentium3D.Hse240\Essentium3D.Hse240.csproj">
+      <Project>{3b260f08-6931-4a6f-bde3-1d6c8edac2d3}</Project>
+      <Name>Essentium3D.Hse240</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

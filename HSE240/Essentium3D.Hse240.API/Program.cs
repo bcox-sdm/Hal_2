@@ -1,0 +1,44 @@
+using Essentium3D.Hse240.API;
+using Essentium3D.Hse240.API.Configurations.CorsPolicy;
+using Essentium3D.Hse240.API.Configurations.grpcService;
+using Essentium3D.Hse240.API.Configurations.Printer;
+using Essentium3D.Hse240.API.Configurations.RealmDB;
+using System.Reflection.PortableExecutable;
+
+IHost app = InitialConfiguration.GetHost(args, InitialConfiguration.GetBuilder(args));
+app.Run();
+
+
+namespace Essentium3D.Hse240.API
+{
+    public static class InitialConfiguration
+    {
+        public static IHost GetHost(string[] args, WebApplicationBuilder builder)
+        {
+
+            var app = builder.Build();
+
+            // Configure the HTTP request pipeline.
+            app.AddgRPCServices();
+            app.UseCors();
+            return app;
+        }
+
+        public static WebApplicationBuilder GetBuilder(string[] args)
+        {
+
+            var builder = WebApplication.CreateBuilder(args);
+
+            // Additional configuration is required to successfully run gRPC on macOS.
+            // For instructions on how to configure Kestrel and gRPC clients on macOS, visit https://go.microsoft.com/fwlink/?linkid=2099682
+
+            // Add services to the container.
+            builder.Services.AddRealm(builder.Configuration);
+            builder.Services.AddgRPCServices();
+            builder.Services.AddPrinterHandlers();
+            builder.Services.AddCorsServices();
+
+            return builder;
+        }
+    }
+}
