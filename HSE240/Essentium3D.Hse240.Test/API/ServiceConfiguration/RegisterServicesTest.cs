@@ -1,0 +1,65 @@
+﻿using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse240.API;
+using Essentium3D.Hse240.API.Services;
+using Essentium3D.Internal.Domain.Interfaces.Service;
+using FluentAssertions;
+using Microsoft.AspNetCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
+using Moq;
+using Realms;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
+{
+    public class RegisterServicesTest
+    {
+        private readonly IHost _host;
+        public RegisterServicesTest()
+        {
+
+            var builder = InitialConfiguration.GetBuilder(null);
+
+            var mockIProduc = new Mock<IProduct>();
+
+            var descriptor = new ServiceDescriptor(typeof(IProduct), mockIProduc.Object);
+            builder.Services.Replace(descriptor);
+
+            _host = InitialConfiguration.GetHost(null, builder);
+        }
+
+        [Fact]
+        public void ShouldRegisterDataBase()
+        {
+            //Arrange 
+
+
+            //Act 
+            var obj = _host.Services.GetRequiredService<Realm>();
+
+            //Assert
+            obj.Should().NotBeNull();
+
+        }
+
+
+        [Fact]
+        public void ShouldGenerateIPrinterStartupService()
+        {
+            //Arrange 
+
+
+            //Act 
+            var obj = _host.Services.GetRequiredService<IPrinterStartupService>();
+
+            //Assert
+            obj.Should().NotBeNull();
+
+        }
+    }
+}

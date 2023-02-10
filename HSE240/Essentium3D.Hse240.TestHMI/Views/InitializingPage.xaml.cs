@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Essentium3D.Hse240.TestHMI.ViewModels;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -13,14 +14,14 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace Essentium3D.Hse240.InternalHMI
+namespace Essentium3D.Hse240.TestHMI.Views
 {
     /// <summary>
-    /// Interaction logic for MainWindow.xaml
+    /// Interaction logic for InitializingPage.xaml
     /// </summary>
-    public partial class MainWindow : Window
+    public partial class InitializingPage : Page
     {
-        public MainWindow()
+        public InitializingPage()
         {
             InitializeComponent();
         }
