@@ -72,7 +72,7 @@ namespace Essentium3D.Hse240.Data
             {
                 _hardware = new HardwareCollection(new List<IHardware>()
                 {
-                    new BuildVolumeDoor(),
+                    new BuildVolumeDoor(), 
                     new InnerBedHeater(),
                     new OuterBedHeater(),
                     new InfraredHeater1(),
