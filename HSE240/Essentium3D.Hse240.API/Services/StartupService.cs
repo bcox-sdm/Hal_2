@@ -11,9 +11,10 @@ namespace Essentium3D.Hse240.API.Services
     {
         private readonly IPrinterStartupService _printerStartupService;
         private readonly IObservable<StatusUpdate> _observableStatus;
-        public StartupService(IPrinterStartupService printerStartupService)
+        public StartupService(IPrinterStartupService printerStartupService, IObservable<StatusUpdate> observableStatus)
         {
             _printerStartupService = printerStartupService;
+            _observableStatus = observableStatus;
         }
         public async override Task<Empty> Connect(Empty request, ServerCallContext context)
         {
