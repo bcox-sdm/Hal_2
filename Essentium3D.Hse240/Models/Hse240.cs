@@ -2431,10 +2431,12 @@ namespace Essentium3D.Hse240.Models
 
             // start stopwatch on first poll
             if (!trendStopWatch.IsRunning)
+            {
                 trendStopWatch.Start();
+            }
 
-            long ts = trendStopWatch.ElapsedTicks;
-            PrinterStatus im = new PrinterStatus()
+            var ts = trendStopWatch.ElapsedTicks;
+            var prtinterStatus = new PrinterStatus()
             {
                 lightOnOff = false,
                 AbIndex = 0,
@@ -2566,7 +2568,7 @@ namespace Essentium3D.Hse240.Models
                 ZHomeLearnedDone = true // Not sure if agito needs this anymore with the new bed level
             };
 
-            return im;
+            return prtinterStatus;
         }
 
         public void SetSwapAxisParameters()
