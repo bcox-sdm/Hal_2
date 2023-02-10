@@ -519,6 +519,14 @@ namespace Essentium3D.Hse240.Models
             return Zsample;
         }
 
+
+        public override void StartRefreshData(int refreshRate = 300)
+        {
+            base.StartRefreshData();
+            Messenger101.SetRegister(Registers240.Controller101.WATCHDOG_COUNTER, 0);
+            Messenger101.SetRegister(Registers240.Controller101.WATCHDOG_ALARM, 0);
+        }
+
         public void StartCalibrationTouchRoutine()
         {
             Logger.WriteLine($"Starting Cal Touch Routine");
@@ -3514,6 +3522,9 @@ namespace Essentium3D.Hse240.Models
             {
                 return;
             }
+
+            //Reset Watchdog
+            Messenger101.SetRegister<int>(Registers240.Controller101.WATCHDOG_COUNTER, 0);
 
             var bvHeater1 = HaradwareDevices.Single<OuterBedHeater>(); // Left RTD and left 3 heater bank
             var bvHeater2 = HaradwareDevices.Single<InfraredHeater1>(); // Right RTD and right 3 heater bank
