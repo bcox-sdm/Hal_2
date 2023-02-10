@@ -3,8 +3,10 @@ using Essentium3D.Hse240.API.Services;
 using Essentium3D.Hse240.Services;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.Hse240.StateMachine;
+using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using FluentAssertions;
 using Moq;
@@ -24,10 +26,12 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         private readonly Mock<IRepository<LastExecutedStatus>> _mockRepository;
         private readonly Mock<IProductBase> _mockProductBase;
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly Mock<IObserver<StatusUpdate>>  _mockObserver ;
         public PrinterStartupServiceTest() {
             _mockRepository= new Mock<IRepository<LastExecutedStatus>>();
             _mockProductBase = new Mock<IProductBase>();
             _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
+            _mockObserver = new Mock<IObserver<StatusUpdate>>();
         }
 
         [Fact]
@@ -36,7 +40,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
 
             //Act 
-            var obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockProductBase.Object);
+            var obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockProductBase.Object, _mockObserver.Object);
 
             //Assert
             obj.Should().NotBeNull();
@@ -55,7 +59,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _mockProductBase.Setup(S => S.Connect());
 
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockProductBase.Object);
+            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockProductBase.Object, _mockObserver.Object);
 
             //Act 
             obj.Connect();
@@ -76,13 +80,13 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _mockProductBase.Setup(S => S.Connect());
 
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockProductBase.Object);
+            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockProductBase.Object, _mockObserver.Object);
             Action act = () => obj.Connect();
 
 
 
             //Act 
-            act.Should().Throw<Exception>().WithMessage("Error");
+            act.Should().Throw<Exception>().WithMessage("Invalid action for the current state");
 
             //Assert
         }
@@ -101,13 +105,13 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _mockProductBase.Setup(S => S.Connect()).Callback(()=> throw new Exception("Test Error"));
 
-            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockProductBase.Object);
+            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockProductBase.Object, _mockObserver.Object);
             Action act = () => obj.Connect();
 
 
 
             //Act 
-            act.Should().Throw<Exception>().WithMessage("Test Error");
+            act.Should().Throw<EssentiumException>().WithMessage("Unknown Error");
 
             //Assert
             _stateMachine.State.Should().Be(MainState.DISCONNECTED);

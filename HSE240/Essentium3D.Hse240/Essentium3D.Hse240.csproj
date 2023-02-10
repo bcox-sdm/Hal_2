@@ -95,6 +95,8 @@
     <Compile Include="Enumerations\FeederState.cs" />
     <Compile Include="Enumerations\MaterialKeys.cs" />
     <Compile Include="Enumerations\ToolheadMode.cs" />
+    <Compile Include="Error\EssentiumHSE240ErrorList.cs" />
+    <Compile Include="Error\EssentiumHSE240Exception.cs" />
     <Compile Include="Interfaces\IAutoFilamentSwap.cs" />
     <Compile Include="Interfaces\IHse240.cs" />
     <Compile Include="Interfaces\IHse240Peripherals.cs" />
@@ -226,6 +228,9 @@
     </PackageReference>
     <PackageReference Include="System.Management">
       <Version>6.0.0</Version>
+    </PackageReference>
+    <PackageReference Include="System.Reactive">
+      <Version>5.0.0</Version>
     </PackageReference>
     <PackageReference Include="System.ValueTuple">
       <Version>4.5.0</Version>

@@ -1,5 +1,6 @@
 ﻿using Essentium3D.Hse240.StateMachine;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Stateless;
 using System;
@@ -14,24 +15,39 @@ namespace Essentium3D.Hse240.Services
     {
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly IRepository<LastExecutedStatus> _repository;
-        public ServiceValidator(StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository) {
+        private readonly IObserver<StatusUpdate> _observableStatus;
+        public ServiceValidator(StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository, IObserver<StatusUpdate> observableStatus) {
             _stateMachine = stateMachine;
             _repository = repository;
+            _observableStatus = observableStatus;
         }
 
         public bool CanTriggerState(MainTrigger trigger) => _stateMachine.CanFire(trigger);
 
         public void TriggerState(MainTrigger trigger)
         {
+            int prevState = (int)_stateMachine.State;
             _stateMachine.Fire(trigger);
 
             var dbUpdate = new LastExecutedStatus() { 
                 LastStatus = (int)_stateMachine.State,
                 ExceutionTime= DateTime.UtcNow,
             };
-
+            _observableStatus.OnNext(new StatusUpdate { 
+                 PreviousState= prevState,
+                 NewState= (int)_stateMachine.State,
+                 EventDate= DateTime.UtcNow,
+            });
             _repository.DeleteAll();
             _repository.Add(dbUpdate); 
+        }
+
+        public MainState GetLastStoredState()
+        {
+            var lastState= _repository.All().FirstOrDefault();
+            if (lastState == null)
+                return MainState.INITIALIZING;
+            return (MainState)lastState.LastStatus;
         }
 
     }

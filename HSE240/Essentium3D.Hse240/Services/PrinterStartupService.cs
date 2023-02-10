@@ -1,13 +1,17 @@
 ﻿using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.StateMachine;
 using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Stateless;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -18,22 +22,24 @@ namespace Essentium3D.Hse240.Services
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly IRepository<LastExecutedStatus> _repository;
         private readonly IProductBase _productBase;
+        private readonly IObserver<StatusUpdate> _observer;
         public PrinterStartupService(StateMachine<MainState, MainTrigger> stateMachine
                                      , IRepository<LastExecutedStatus> repository
                                      , IProductBase productBase
+                                     , IObserver<StatusUpdate> observer
                         )
-            : base(stateMachine, repository)
+            : base(stateMachine, repository, observer)
         {
             _stateMachine = stateMachine;
             _repository = repository;
             _productBase= productBase;
+            _observer = observer;
         }
 
         public void Connect()
         {
             if (!CanTriggerState(MainTrigger.CONNECT))
-                //TODO: NEED TO DEFINE ERROR MESSAGE STRUCTURE
-                throw new EssentiumException(70001,string.Empty, "Invalid action for the current state");
+                throw new EssentiumHSE240Exception(70001);
 
             TriggerState(MainTrigger.CONNECT);
             try
@@ -43,7 +49,7 @@ namespace Essentium3D.Hse240.Services
             catch (Exception ex)
             {
                 TriggerState(MainTrigger.CONNECT_ERROR);
-                throw new EssentiumException(99999, string.Empty, "Unknown Error");
+                throw new EssentiumHSE240Exception(99999);
             }
         }
     }
