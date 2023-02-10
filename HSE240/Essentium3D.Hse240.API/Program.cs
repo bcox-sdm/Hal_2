@@ -1,6 +1,7 @@
 using Essentium3D.Hse240.API;
 using Essentium3D.Hse240.API.Configurations.CorsPolicy;
 using Essentium3D.Hse240.API.Configurations.grpcService;
+using Essentium3D.Hse240.API.Configurations.Observables;
 using Essentium3D.Hse240.API.Configurations.Printer;
 using Essentium3D.Hse240.API.Configurations.RealmDB;
 using System.Reflection.PortableExecutable;
@@ -37,6 +38,7 @@ namespace Essentium3D.Hse240.API
             builder.Services.AddgRPCServices();
             builder.Services.AddPrinterHandlers();
             builder.Services.AddCorsServices();
+            builder.Services.AddObservables();
 
             return builder;
         }

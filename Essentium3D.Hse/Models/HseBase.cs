@@ -254,6 +254,7 @@ namespace Essentium3D.Hse.Models
             else
             {
                 Disconnect();
+                throw new Exception("Not possible to Connect, Check connection and configuration");
             }
         }
 
