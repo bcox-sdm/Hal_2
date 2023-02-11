@@ -329,6 +329,16 @@ namespace Essentium3D.AgitoHMI
                 nudExtruderCurrent.Maximum = (_product.CurrentToolHead.Extruder as Axis).MaxMotorCurrent - 1500;
                 nudExtruderCurrent.Value = (_product.CurrentToolHead.Extruder as Axis).PeakCurrent;
 
+                if(_product.IsPrintDisconnection)
+                {
+                    var response = MessageBox.Show("Print Disconnection detected!!! \n Do you want to abort the machine?", "Print Disconnection Detected", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                    if(response == DialogResult.Yes)
+                    {
+                        _product.AbortAll();
+                    }
+                    _product.IsPrintDisconnection = false;
+                }
+
             }
 
             //enable/disable buttons

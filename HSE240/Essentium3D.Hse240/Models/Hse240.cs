@@ -135,6 +135,13 @@ namespace Essentium3D.Hse240.Models
 
         public BuildVolumeBlowerSettings BuildVolumeBlowerSettings { get; private set; }
 
+        public bool IsPrintDisconnection
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPrintDisconnection);
+            
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPrintDisconnection, value);
+        }
+
         #endregion Properties
 
         #region Constructor
