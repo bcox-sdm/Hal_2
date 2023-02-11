@@ -36,7 +36,7 @@ using Essentium3D.Hardware.Interfaces;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class Hse240 : Hse240Base, IHse240Peripherals
+    public class Hse240 : Hse240Base, IHse240Peripherals, IWorkflowFlags
     {
         #region Description
         /*
@@ -135,7 +135,7 @@ namespace Essentium3D.Hse240.Models
 
         public BuildVolumeBlowerSettings BuildVolumeBlowerSettings { get; private set; }
 
-        public bool IsPrintDisconnection
+        public bool IsPrintDisconnected
         {
             get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPrintDisconnection);
             
