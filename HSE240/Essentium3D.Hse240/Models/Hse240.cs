@@ -3510,6 +3510,100 @@ namespace Essentium3D.Hse240.Models
 
         #region Protected
 
+        protected override void CheckAlarms()
+        {
+            var sbMessage = new StringBuilder();
+
+            // General Axes Errors
+            foreach (IToolAlarm thAlarm in ToolHeadAlarmsList)
+            {
+                if (thAlarm.isAxisError)
+                {
+                    if (thAlarm.isAxisCriticalError)
+                    {
+
+                        Events |= Events.AXES_CRITICAL_ERRORS;
+                        Location = $"ToolHead {thAlarm.ID}";
+                        sbMessage.AppendLine(thAlarm.ReportVendorError());
+                        continue;
+                    }
+                    if (thAlarm.isAxisNonCriticalError)
+                    {
+
+                        Events |= Events.AXES_NON_CRITICAL_ERROR;
+                        Location = $"ToolHead {thAlarm.ID}";
+                        sbMessage.AppendLine(thAlarm.ReportVendorError());
+                    }
+                }
+            }
+
+            foreach (AgitoControllerAlarms controller in ControllerAlarmList)
+            {
+                if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR)
+                {
+                    Events |= Events.USER_PROGRAM_ERROR;
+                    Location = $"Controller {controller.ID}";
+                    sbMessage.AppendLine($"{controller.ControllerErrorCode}");
+                }
+                if (controller.ControllerErrorCode == ControllerErrorCodes.DISCONNECTION)
+                {
+                    Events |= Events.COMMUNICATION;
+                    Location = $"Controller {controller.ID}";
+                    sbMessage.AppendLine($"{controller.ControllerErrorCode}");
+                }
+                if (controller.BoardTempX.Value > EventSettings.BoardTempWarnning)
+                {
+                    Events |= Events.MACHINE_OVERHEAT;
+                    Location = $"Controller {controller.ID}, X Amplifier";
+                    sbMessage.AppendLine($"X Amplifier is overheating");
+                }
+                if (controller.BoardTempY.Value > EventSettings.BoardTempWarnning)
+                {
+                    Events |= Events.MACHINE_OVERHEAT;
+                    Location = $"Controller {controller.ID}, Y Amplifier";
+                    sbMessage.AppendLine($"Y Amplifier is overheating");
+                }
+                if (controller.BoardTempZ.Value > EventSettings.BoardTempWarnning)
+                {
+                    Events |= Events.MACHINE_OVERHEAT;
+                    Location = $"Controller {controller.ID}, Z Amplifier";
+                    sbMessage.AppendLine($"Z Amplifier is overheating");
+                }
+                if (controller.BoardTempE.Value > EventSettings.BoardTempWarnning)
+                {
+                    Events |= Events.MACHINE_OVERHEAT;
+                    Location = $"Controller {controller.ID}, E Amplifier";
+                    sbMessage.AppendLine($"E Amplifier is overheating");
+                }
+                if (controller.BoardTempH0.Value > EventSettings.BoardTempWarnning)
+                {
+                    Events |= Events.MACHINE_OVERHEAT;
+                    Location = $"Controller {controller.ID}, H0 Amplifier";
+                    sbMessage.AppendLine($"H0 Amplifier is overheating");
+                }
+                if (controller.BoardTempH1.Value > EventSettings.BoardTempWarnning)
+                {
+                    Events |= Events.MACHINE_OVERHEAT;
+                    Location = $"Controller {controller.ID}, H1 Amplifier";
+                    sbMessage.AppendLine($"H1 Amplifier is overheating");
+                }
+                if (controller.BoardTempSwap.Value > EventSettings.BoardTempWarnning)
+                {
+                    Events |= Events.MACHINE_OVERHEAT;
+                    Location = $"Controller {controller.ID}, Swap Amplifier";
+                    sbMessage.AppendLine($"Swap Amplifier is overheating");
+                }
+            }
+
+            EventMessage = sbMessage.ToString();
+            Events &= ~DisableEvents;
+
+            // Trigger Events
+            ClassifyEventAndExecute(Events,
+                () => { OnCriticalErrorEvent(new HseEventArgs(Events, Location, EventMessage)); },
+                () => { OnNonCriticalErrorEvent(new HseEventArgs(Events, Location, EventMessage)); });
+        }
+
         protected override void CheckPeripheralMcodeStatus()
         {
             if (_statusMonitor == null)

@@ -49,6 +49,7 @@ namespace Essentium3D.Hse.Models
         protected EventSettingsCommon _eventSettingsCommon;
 
 
+
         #endregion Members
 
         #region Properties
