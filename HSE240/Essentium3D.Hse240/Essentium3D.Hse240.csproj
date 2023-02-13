@@ -102,6 +102,7 @@
     <Compile Include="Interfaces\IHse240Peripherals.cs" />
     <Compile Include="Interfaces\ISwapAxis.cs" />
     <Compile Include="Interfaces\IToolhead240Settings.cs" />
+    <Compile Include="Interfaces\IWorkflowFlags.cs" />
     <Compile Include="Models\AgitoCncStatus.cs" />
     <Compile Include="Models\AgitoConverter.cs" />
     <Compile Include="Models\AgitoToolhead.cs" />

@@ -84,6 +84,10 @@ namespace Essentium3D.Hse240.Models
             public string DitherWait_Reg { get; } = "GUserParam[48]";
             public string SwapMaxTries_Reg { get; } = "GUserParam[49]";
 
+            public string IsPrintDisconnection { get; } = "AGenData[651]";
+            public string WATCHDOG_COUNTER { get; } = "ACounterUp[1]";
+            public string WATCHDOG_ALARM { get; } = "AGenData[807]";
+
             #endregion Properties
         }
 
