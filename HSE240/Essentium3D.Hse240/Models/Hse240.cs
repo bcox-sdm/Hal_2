@@ -33,6 +33,7 @@ using Essentium3D.Hse240.Data;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hardware.Interfaces;
+using Newtonsoft.Json.Linq;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -3928,7 +3929,9 @@ namespace Essentium3D.Hse240.Models
         {
             #region Members
 
-            private readonly object _lock = new object();
+            private EndPoint _anyEndPoint;
+            private Socket _socket;
+            private byte[] _buffer;
             private Hse240 _hse;
 
             #endregion Members
@@ -3937,7 +3940,14 @@ namespace Essentium3D.Hse240.Models
 
             public UdpSocketController(Hse240 hse, TimeSpan interval) : base(interval)
             {
+                var endPoint = new IPEndPoint(IPAddress.Parse("172.1.1.100"), 8889);
+
+                _socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+                _socket.ReceiveTimeout = Math.Max(1, (int)(interval.TotalMilliseconds / 2.0));
                 _hse = hse ?? throw new Exception($"HSE object cannot be null");
+                _anyEndPoint = new IPEndPoint(IPAddress.Any, 0) as EndPoint;
+                _buffer = new byte[50];
+                _socket.Bind(endPoint);
             }
 
             #endregion Constructor
@@ -3946,66 +3956,69 @@ namespace Essentium3D.Hse240.Models
 
             protected override void StatePolling(int interval = 0)
             {
-                var serverEndPoint = new IPEndPoint(IPAddress.Parse("172.1.1.100"), 8889); //IPAddress.Any
-                var winSocket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
-
-                winSocket.Bind(serverEndPoint);
-
-                var listenerData = new byte[50];
-                var sender1 = new IPEndPoint(IPAddress.Any, 0);
-                var remote = sender1 as EndPoint;
-                var recv = winSocket.ReceiveFrom(listenerData, ref remote);
-                var clearCoreMessage = Encoding.ASCII.GetString(listenerData, 0, recv);
-
-                lock (_lock)
+                try
                 {
-                    _hse._clearCoreMsg = clearCoreMessage;
-
-                    switch (_hse._clearCoreMsg)
+                    if (_socket.IsBound)
                     {
-                        case "Feeder1_ReadyState":
-                            _hse.UpdateCanisterState(Feeder.ONE, FeederState.Preloaded);
-                            break;
-
-                        case "Feeder2_ReadyState":
-                            _hse.UpdateCanisterState(Feeder.TWO, FeederState.Preloaded);
-                            break;
-
-                        case "Feeder3_ReadyState":
-                            _hse.UpdateCanisterState(Feeder.THREE, FeederState.Preloaded);
-                            break;
-
-                        case "Feeder4_ReadyState":
-                            _hse.UpdateCanisterState(Feeder.FOUR, FeederState.Preloaded);
-                            break;
-
-                        case "Feeder1_EmptyState":
-                            _hse.UpdateCanisterState(Feeder.ONE, FeederState.NotLoaded);
-                            break;
-
-                        case "Feeder2_EmptyState":
-                            _hse.UpdateCanisterState(Feeder.TWO, FeederState.NotLoaded);
-                            break;
-
-                        case "Feeder3_EmptyState":
-                            _hse.UpdateCanisterState(Feeder.THREE, FeederState.NotLoaded);
-                            break;
-
-                        case "Feeder4_EmptyState":
-                            _hse.UpdateCanisterState(Feeder.FOUR, FeederState.NotLoaded);
-                            break;
-
-                        case "Received Test":
-                            Console.WriteLine("Recieved CC msg: " + clearCoreMessage);
-                            break;
-
-                        default:
-                            //Console.WriteLine($"Recieved unhandled clearcore message: {_hse._clearCoreMsg}");
-                            break;
+                        HandleUdp();
                     }
                 }
+                catch (Exception ex) { }
 
                 base.StatePolling(interval);
+            }
+
+            private void HandleUdp()
+            {
+                Array.Clear(_buffer, 0, _buffer.Length);
+
+                var byteCount = _socket.ReceiveFrom(_buffer, ref _anyEndPoint);
+                var message = Encoding.ASCII.GetString(_buffer, 0, byteCount);
+
+                _hse._clearCoreMsg = message;
+
+                switch (_hse._clearCoreMsg)
+                {
+                    case "Feeder1_ReadyState":
+                        _hse.UpdateCanisterState(Feeder.ONE, FeederState.Preloaded);
+                        break;
+
+                    case "Feeder2_ReadyState":
+                        _hse.UpdateCanisterState(Feeder.TWO, FeederState.Preloaded);
+                        break;
+
+                    case "Feeder3_ReadyState":
+                        _hse.UpdateCanisterState(Feeder.THREE, FeederState.Preloaded);
+                        break;
+
+                    case "Feeder4_ReadyState":
+                        _hse.UpdateCanisterState(Feeder.FOUR, FeederState.Preloaded);
+                        break;
+
+                    case "Feeder1_EmptyState":
+                        _hse.UpdateCanisterState(Feeder.ONE, FeederState.NotLoaded);
+                        break;
+
+                    case "Feeder2_EmptyState":
+                        _hse.UpdateCanisterState(Feeder.TWO, FeederState.NotLoaded);
+                        break;
+
+                    case "Feeder3_EmptyState":
+                        _hse.UpdateCanisterState(Feeder.THREE, FeederState.NotLoaded);
+                        break;
+
+                    case "Feeder4_EmptyState":
+                        _hse.UpdateCanisterState(Feeder.FOUR, FeederState.NotLoaded);
+                        break;
+
+                    case "Received Test":
+                        Console.WriteLine("Recieved CC msg: " + message);
+                        break;
+
+                    default:
+                        //Console.WriteLine($"Recieved unhandled clearcore message: {_hse._clearCoreMsg}");
+                        break;
+                }
             }
 
             #endregion Methods
