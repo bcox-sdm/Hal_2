@@ -8,6 +8,12 @@ using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Hse240.TestHMI.Views;
 using Essentium3D.Hse240.TestHMI.Models;
+using Essentium3D.Hmi240.API.gRPC;
+using static Essentium3D.Hmi240.API.gRPC.StartupPrinterService;
+using Grpc.Net.Client;
+using Grpc.Core;
+using System.Reflection;
+using System.Windows.Input;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -40,17 +46,43 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #endregion Menu
 
-
-
+        private readonly StartupPrinterServiceClient _startupPrinterServiceClient;
+        private readonly GrpcChannel _channel = GrpcChannel.ForAddress("http://localhost:6203");
         public MainViewModel()
         {
             CreateMenuItems();
-
+            
 
             //Initialize Commands
             _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
+
+            //gRpc Client and Connection
+            _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
+            
+
+            Task.Run(async () => {
+                await ProcessStatus();
+            });
         }
 
+
+        private async Task ProcessStatus() {
+            var statusStreeam = _startupPrinterServiceClient.StateChange(new Google.Protobuf.WellKnownTypes.Empty());
+            while (await statusStreeam.ResponseStream.MoveNext()) {
+                var eventStatus = statusStreeam.ResponseStream.Current;
+
+
+            }
+        }
+
+        public void Connect() {
+
+            Task.Run(async () =>
+            {
+                var result = await _startupPrinterServiceClient.ConnectAsync(new Google.Protobuf.WellKnownTypes.Empty());
+            });
+
+        }
 
         private void CreateMenuItems()
         {
@@ -105,5 +137,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             
         }
+
+        #region Commands
+        private ICommand _InitializeViewModelCommand;
+        public ICommand InitializeViewModelCommand
+        {
+            get { return _InitializeViewModelCommand ?? (_InitializeViewModelCommand = new DelegateCommand(p => Connect(), o => true)); }
+        }
+        #endregion
     }
 }

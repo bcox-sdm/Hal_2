@@ -10,13 +10,16 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Grpc.AspNetCore" Version="2.49.0" />
-    <PackageReference Include="Grpc.Net.Client.Web" Version="2.49.0" />
-    <PackageReference Include="stateless" Version="5.11.0" />
+    <Compile Remove="Protos\**" />
+    <Content Remove="Protos\**" />
+    <EmbeddedResource Remove="Protos\**" />
+    <None Remove="Protos\**" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Protos\" />
+    <PackageReference Include="Grpc.AspNetCore" Version="2.49.0" />
+    <PackageReference Include="Grpc.Net.Client.Web" Version="2.49.0" />
+    <PackageReference Include="stateless" Version="5.11.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -24,12 +27,6 @@
     <ProjectReference Include="..\Essentium3D.Hse240\Essentium3D.Hse240.csproj" />
     <ProjectReference Include="..\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj" />
     <ProjectReference Include="..\Essentium3D.Storage\Essentium3D.Storage.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Protobuf Include="..\Protos\StartupPrinter.proto" GrpcServices="Server">
-      <Link>Protos\StartupPrinter.proto</Link>
-    </Protobuf>
   </ItemGroup>
 
   <ItemGroup>
