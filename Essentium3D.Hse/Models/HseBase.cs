@@ -254,6 +254,7 @@ namespace Essentium3D.Hse.Models
             else
             {
                 Disconnect();
+                throw new Exception("Not possible to Connect, Check connection and configuration");
             }
         }
 
@@ -394,7 +395,7 @@ namespace Essentium3D.Hse.Models
         /// Starts Timer that refresh machine data
         /// </summary>
         /// <param name="refreshRate"> In milliseconds </param>
-        public virtual void StartRefreshData(int refreshRate = 0)
+        public virtual void StartRefreshData(int refreshRate = 300)
         {
             _statusMonitor.Start();
             _alarmsMonitor.Start();

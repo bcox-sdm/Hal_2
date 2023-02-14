@@ -37,7 +37,7 @@ using Newtonsoft.Json.Linq;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class Hse240 : Hse240Base, IHse240Peripherals
+    public class Hse240 : Hse240Base, IHse240Peripherals, IWorkflowFlags
     {
         #region Description
         /*
@@ -135,6 +135,13 @@ namespace Essentium3D.Hse240.Models
         public ToolDeflectionSettingsT1 ToolDeflectionSettingsT1 { get; private set; }
 
         public BuildVolumeBlowerSettings BuildVolumeBlowerSettings { get; private set; }
+
+        public bool IsPrintDisconnected
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPrintDisconnection);
+            
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPrintDisconnection, value);
+        }
 
         #endregion Properties
 
@@ -518,6 +525,14 @@ namespace Essentium3D.Hse240.Models
             // Save result
             double Zsample = GetTouchSample();
             return Zsample;
+        }
+
+
+        public override void StartRefreshData(int refreshRate = 300)
+        {
+            base.StartRefreshData();
+            Messenger101.SetRegister(Registers240.Controller101.WATCHDOG_COUNTER, 0);
+            Messenger101.SetRegister(Registers240.Controller101.WATCHDOG_ALARM, 0);
         }
 
         public void StartCalibrationTouchRoutine()
@@ -3515,6 +3530,9 @@ namespace Essentium3D.Hse240.Models
             {
                 return;
             }
+
+            //Reset Watchdog
+            Messenger101.SetRegister<int>(Registers240.Controller101.WATCHDOG_COUNTER, 0);
 
             var bvHeater1 = HaradwareDevices.Single<OuterBedHeater>(); // Left RTD and left 3 heater bank
             var bvHeater2 = HaradwareDevices.Single<InfraredHeater1>(); // Right RTD and right 3 heater bank

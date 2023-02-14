@@ -54,6 +54,9 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.DeD.AgitoHMI", "Essentium3D.DeD.AgitoHMI\Essentium3D.AgitoHMI\Essentium3D.DeD.AgitoHMI.csproj", "{864E3B24-3495-49C5-90DF-0CF9EDF61CAA}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "HSE240", "HSE240", "{8399075F-C329-473D-B2C3-2750238C803E}"
+	ProjectSection(SolutionItems) = preProject
+		ErrorList.csv = ErrorList.csv
+	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Protos", "Protos", "{F9E89059-1C9F-47A6-B33C-E222027BC838}"
 	ProjectSection(SolutionItems) = preProject
