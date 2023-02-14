@@ -30,6 +30,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Protobuf Include="..\Protos\StartupPrinter.proto" GrpcServices="Server">
+      <Link>Protos\StartupPrinter.proto</Link>
+    </Protobuf>
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="db.realm">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
