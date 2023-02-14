@@ -84,7 +84,12 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Hse240.TestHMI"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Hse240.TestHmi.Test", "HSE240\Essentium3D.Hse240.TestHmi.Test\Essentium3D.Hse240.TestHmi.Test.csproj", "{777E5669-30AC-421A-BBBF-4F2DCCDF58E5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Hse240.gRPCClient", "HSE240\Essentium3D.Hse240.gRPCClient\Essentium3D.Hse240.gRPCClient.csproj", "{F597BF0A-999A-4C89-8B12-01C303A327D6}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Hse240.gRPCClient", "HSE240\Essentium3D.Hse240.gRPCClient\Essentium3D.Hse240.gRPCClient.csproj", "{F597BF0A-999A-4C89-8B12-01C303A327D6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Libs", "Libs", "{B35CE5FE-577A-4D42-8AA7-D315F61E83DD}"
+	ProjectSection(SolutionItems) = preProject
+		Libs\Essentium3D.DesktopApps.Domain.1.0.0.nupkg = Libs\Essentium3D.DesktopApps.Domain.1.0.0.nupkg
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
