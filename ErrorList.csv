@@ -1,0 +1,3 @@
+Error Code,Message
+70001,Invalid action for the current state
+99999,Unknown Error
