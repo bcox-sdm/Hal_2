@@ -52,6 +52,7 @@ namespace Essentium3D.Hse240.Services
             try
             {
                 _productBase.Connect();
+                TriggerState(MainTrigger.ENABLE_HV);
             }
             catch (Exception ex)
             {
@@ -68,6 +69,11 @@ namespace Essentium3D.Hse240.Services
                 throw new EssentiumHSE240Exception(70002);
             }
 
+        }
+
+        public int GetCurrentStatus()
+        {
+            return (int)_stateMachine.State;
         }
     }
 }

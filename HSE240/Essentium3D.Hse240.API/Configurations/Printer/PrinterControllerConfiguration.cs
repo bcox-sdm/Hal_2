@@ -30,10 +30,10 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
             services.AddSingleton<StateMachine<MainState, MainTrigger>>(stateMachine);
 
             //State Services
-            services.AddSingleton<IPrinterStartupService, PrinterStartupService>();
+            services.AddScoped<IPrinterStartupService, PrinterStartupService>();
 
             //Repositories
-            services.AddTransient<IRepository<LastExecutedStatus>, GenericRepository<LastExecutedStatus>>();
+            services.AddScoped<IRepository<LastExecutedStatus>, GenericRepository<LastExecutedStatus>>();
         }
     }
 }

@@ -13,6 +13,7 @@ using Grpc.Core;
 using System.Reflection;
 using System.Windows.Input;
 using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
+using System.Windows;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -94,10 +95,31 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             Task.Run(async () =>
             {
-                var result = await _startupPrinterServiceClient.ConnectAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                try
+                {
+                    var result = await _startupPrinterServiceClient.ConnectAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                }catch(RpcException ex)
+                {
+                   var essentiumCode = ex.Trailers.Where(d=> d.Key== "EssentiumCode").Select(D=>int.Parse( D.Value)).FirstOrDefault();
+                    switch (essentiumCode) {
+                        case 70001:
+                            //TODO : DIsplay error
+                            break;
+                        case 70002:
+                            //TODO : DIsplay error and confirmation
+                            break;
+                    }
+
+                }
             });
 
         }
+
+        private void CantConnectAlreadyConnect() { }
+
+
+        private void CantConnectErrorPreviousSession() { }
+
 
         private void CreateMenuItems()
         {
