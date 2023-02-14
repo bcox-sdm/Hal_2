@@ -8,12 +8,11 @@ using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Hse240.TestHMI.Views;
 using Essentium3D.Hse240.TestHMI.Models;
-using Essentium3D.Hmi240.API.gRPC;
-using static Essentium3D.Hmi240.API.gRPC.StartupPrinterService;
 using Grpc.Net.Client;
 using Grpc.Core;
 using System.Reflection;
 using System.Windows.Input;
+using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
