@@ -15,12 +15,7 @@
         <viewModels:MainViewModel />
     </Page.DataContext>
     <Grid>
-        <i:Interaction.Triggers>
-            <i:EventTrigger EventName="Loaded">
-                <i:InvokeCommandAction Command="{Binding InitializeViewModelCommand}"/>
-            </i:EventTrigger>
-        </i:Interaction.Triggers>
-        <iconPacks:PackIconOcticons Width="48"
+              <iconPacks:PackIconOcticons Width="48"
                                        Height="48"
                                        Margin="10"
                                        HorizontalAlignment="Right"
