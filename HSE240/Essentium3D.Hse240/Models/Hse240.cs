@@ -3537,6 +3537,7 @@ namespace Essentium3D.Hse240.Models
                 }
             }
 
+            // General Controller Errors
             foreach (AgitoControllerAlarms controller in ControllerAlarmList)
             {
                 if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR)
@@ -3551,47 +3552,47 @@ namespace Essentium3D.Hse240.Models
                     Location = $"Controller {controller.ID}";
                     sbMessage.AppendLine($"{controller.ControllerErrorCode}");
                 }
-                if (controller.BoardTempX.Value > EventSettings.BoardTempWarnning)
+                if (controller.BoardTempX.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.MACHINE_OVERHEAT;
+                    Events |= Events.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, X Amplifier";
-                    sbMessage.AppendLine($"X Amplifier is overheating");
+                    sbMessage.AppendLine($"X axis amplifier is overheating");
                 }
-                if (controller.BoardTempY.Value > EventSettings.BoardTempWarnning)
+                if (controller.BoardTempY.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.MACHINE_OVERHEAT;
+                    Events |= Events.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, Y Amplifier";
-                    sbMessage.AppendLine($"Y Amplifier is overheating");
+                    sbMessage.AppendLine($"Y axis amplifier is overheating");
                 }
-                if (controller.BoardTempZ.Value > EventSettings.BoardTempWarnning)
+                if (controller.BoardTempZ.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.MACHINE_OVERHEAT;
+                    Events |= Events.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, Z Amplifier";
-                    sbMessage.AppendLine($"Z Amplifier is overheating");
+                    sbMessage.AppendLine($"Z axis amplifier is overheating");
                 }
-                if (controller.BoardTempE.Value > EventSettings.BoardTempWarnning)
+                if (controller.BoardTempE.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.MACHINE_OVERHEAT;
+                    Events |= Events.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, E Amplifier";
-                    sbMessage.AppendLine($"E Amplifier is overheating");
+                    sbMessage.AppendLine($"E axis amplifier is overheating");
                 }
-                if (controller.BoardTempH0.Value > EventSettings.BoardTempWarnning)
+                if (controller.BoardTempH0.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.MACHINE_OVERHEAT;
+                    Events |= Events.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, H0 Amplifier";
-                    sbMessage.AppendLine($"H0 Amplifier is overheating");
+                    sbMessage.AppendLine($"Hozzle0 axis amplifier is overheating");
                 }
-                if (controller.BoardTempH1.Value > EventSettings.BoardTempWarnning)
+                if (controller.BoardTempH1.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.MACHINE_OVERHEAT;
+                    Events |= Events.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, H1 Amplifier";
-                    sbMessage.AppendLine($"H1 Amplifier is overheating");
+                    sbMessage.AppendLine($"Hozzle1 axis amplifier is overheating");
                 }
-                if (controller.BoardTempSwap.Value > EventSettings.BoardTempWarnning)
+                if (controller.BoardTempSwap.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.MACHINE_OVERHEAT;
+                    Events |= Events.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, Swap Amplifier";
-                    sbMessage.AppendLine($"Swap Amplifier is overheating");
+                    sbMessage.AppendLine($"Hozzle swap axis amplifier is overheating");
                 }
             }
 
