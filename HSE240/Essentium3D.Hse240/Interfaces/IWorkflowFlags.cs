@@ -29,7 +29,12 @@ namespace Essentium3D.Hse240.Interfaces
         bool IsPrintDisconnected {get  ; set;}
 
         // Workflow Flags
-        //bool IsControlConfigured {get  ; set;}
+
+        /// <summary>
+        /// True means the device has been configured, False otherwise
+        /// </summary>
+        bool IsControlConfigured {get  ; set;}
+
         //bool IsCalibrated        {get  ; set;}
         //bool IsPaused            {get  ; set;}
         //bool IsPreHeated         {get  ; set;}

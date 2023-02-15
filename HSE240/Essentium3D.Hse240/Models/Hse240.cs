@@ -142,6 +142,13 @@ namespace Essentium3D.Hse240.Models
             set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPrintDisconnection, value);
         }
 
+        public bool IsControlConfigured
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsControlConfigured);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsControlConfigured, value);
+        }
+
         public bool IsEnabled
         {
             get
