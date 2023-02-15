@@ -11,5 +11,6 @@ namespace Essentium3D.Hse.Settings
         public virtual bool EnableVersionCheck { get; set; } = true;
         public virtual double TimeOut_ResetPrograms { get; set; } = 8000;
         public virtual int BoardTempAlert { get; set; } = 70;
+        public virtual double TimeOut_TouchSensor { get; set; } = 5000;
     }
 }
