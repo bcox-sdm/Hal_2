@@ -14,12 +14,19 @@
 
   <ItemGroup>
     <PackageReference Include="Essentium3D.DesktopApps.Domain" Version="1.0.0" />
+    <PackageReference Include="Google.Protobuf" Version="3.21.12" />
+    <PackageReference Include="Grpc.Net.ClientFactory" Version="2.51.0" />
+    <PackageReference Include="Grpc.Tools" Version="2.51.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="MahApps.Metro" Version="2.4.9" />
     <PackageReference Include="MahApps.Metro.IconPacks" Version="4.11.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj" />
+    <ProjectReference Include="..\Essentium3D.Hse240.gRPCClient\Essentium3D.Hse240.gRPCClient.csproj" />
   </ItemGroup>
 
   <ItemGroup>
