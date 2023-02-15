@@ -52,6 +52,7 @@ namespace Essentium3D.Hse.Models
 
         public string ReportVendorError()
         {
+
             string errorReport = "Controller Error Report:\n";
             bool noError = true;
             if (ProgramStatus.Value != ProgStat.RUNNING)
