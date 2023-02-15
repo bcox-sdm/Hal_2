@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.API;
 using Essentium3D.Hse240.API.Services;
+using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using FluentAssertions;
 using Microsoft.AspNetCore;
@@ -26,7 +27,7 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
             var builder = InitialConfiguration.GetBuilder(null);
 
             var mockIProduc = new Mock<IProduct>();
-
+            var mockIWorkflowFlags = mockIProduc.As<IWorkflowFlags>();
             var descriptor = new ServiceDescriptor(typeof(IProduct), mockIProduc.Object);
             builder.Services.Replace(descriptor);
 

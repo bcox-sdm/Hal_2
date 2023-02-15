@@ -8,6 +8,12 @@ using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Hse240.TestHMI.Views;
 using Essentium3D.Hse240.TestHMI.Models;
+using Grpc.Net.Client;
+using Grpc.Core;
+using System.Reflection;
+using System.Windows.Input;
+using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
+using System.Windows;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -40,16 +46,88 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #endregion Menu
 
+        private readonly StartupPrinterServiceClient _startupPrinterServiceClient;
+        private readonly GrpcChannel _channel = GrpcChannel.ForAddress("http://localhost:6203");
 
-
+        
         public MainViewModel()
         {
             CreateMenuItems();
-
+            
 
             //Initialize Commands
             _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
+
+            //gRpc Client and Connection
+             _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
+            
+            
+
+            Task.Run(async () => {
+                await ProcessStatus();
+            });
         }
+
+
+        public MainViewModel(StartupPrinterServiceClient startupPrinterServiceClient) : this()
+        {
+            _startupPrinterServiceClient = startupPrinterServiceClient;
+        }
+
+
+        public async Task ProcessStatus() {
+            var statusStreeam = _startupPrinterServiceClient.StateChange(new Google.Protobuf.WellKnownTypes.Empty());
+            while (await statusStreeam.ResponseStream.MoveNext()) {
+                var eventStatus = statusStreeam.ResponseStream.Current;
+                string newStatus = string.Empty;
+                //TODO: This Can Change a simpre mapping list or an Enum
+                switch (eventStatus.CurrentStatus) {
+                    case 3:
+                        newStatus = "Connecting ...";
+                        break;
+                    case 5:
+                        newStatus = "Enabling ...";
+                        break;
+                    case 6:
+                        newStatus = "Commutating ...";
+                        break;
+                    case 7:
+                        newStatus = "Homming ...";
+                        break;
+                }
+
+                Status = newStatus; 
+            }
+        }
+
+        public void Connect() {
+
+            Task.Run(async () =>
+            {
+                try
+                {
+                    var result = await _startupPrinterServiceClient.ConnectAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                }catch(RpcException ex)
+                {
+                   var essentiumCode = ex.Trailers.Where(d=> d.Key== "EssentiumCode").Select(D=>int.Parse( D.Value)).FirstOrDefault();
+                    switch (essentiumCode) {
+                        case 70001:
+                            //TODO : DIsplay error
+                            break;
+                        case 70002:
+                            //TODO : DIsplay error and confirmation
+                            break;
+                    }
+
+                }
+            });
+
+        }
+
+        private void CantConnectAlreadyConnect() { }
+
+
+        private void CantConnectErrorPreviousSession() { }
 
 
         private void CreateMenuItems()
@@ -105,5 +183,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             
         }
+
+        #region Commands
+        private ICommand _InitializeViewModelCommand;
+        public ICommand InitializeViewModelCommand
+        {
+            get { return _InitializeViewModelCommand ?? (_InitializeViewModelCommand = new DelegateCommand(p => Connect(), o => true)); }
+        }
+        #endregion
     }
 }

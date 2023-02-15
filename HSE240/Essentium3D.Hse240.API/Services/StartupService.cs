@@ -1,9 +1,10 @@
-﻿using Essentium3D.Hmi240.API.gRPC;
+﻿using Essentium3D.Hse240.API.gRPC;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Model;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
-using static Essentium3D.Hmi240.API.gRPC.StartupPrinterService;
+using Stateless;
+using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
 
 namespace Essentium3D.Hse240.API.Services
 {
@@ -39,6 +40,13 @@ namespace Essentium3D.Hse240.API.Services
                     }
                     catch { }
                 }
+            });
+            var currentStatus = _printerStartupService.GetCurrentStatus();
+            await responseStream.WriteAsync(new StatusTransicion
+            {
+                EventDate = DateTime.UtcNow.ToTimestamp(),
+                CurrentStatus = currentStatus,
+                LastStatus = 0
             });
 
             while (!context.CancellationToken.IsCancellationRequested)

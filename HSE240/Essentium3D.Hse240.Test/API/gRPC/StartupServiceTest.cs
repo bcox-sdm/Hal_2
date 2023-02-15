@@ -3,6 +3,7 @@ using Essentium3D.Hse240.API.Services;
 using Essentium3D.Hse240.Services;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using FluentAssertions;
 using Google.Protobuf.WellKnownTypes;
@@ -24,10 +25,10 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             //Arrange 
             StartupService obj;
             var mockProductBase = new Mock<IPrinterStartupService>();
-            var mockObservableStatus = new Mock<IObservable<Internal.Domain.Model.StatusUpdate>>();
+            var mockObservableStatusUpdate = new Mock<IObservable<StatusUpdate>>();
 
             //Act 
-            obj = new StartupService(mockProductBase.Object, mockObservableStatus.Object);
+            obj = new StartupService(mockProductBase.Object, mockObservableStatusUpdate.Object);
 
             //Assert
             obj.Should().NotBeNull();
@@ -41,11 +42,9 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             //Arrange 
             StartupService obj;
             var mockProductBase = new Mock<IPrinterStartupService>();
-
-            var mockObservableStatus = new Mock<IObservable<Internal.Domain.Model.StatusUpdate>>();
+            var mockObservableStatusUpdate = new Mock<IObservable<StatusUpdate>>();
             mockProductBase.Setup(S => S.Connect());
-            obj = new StartupService(mockProductBase.Object, mockObservableStatus.Object);
-
+            obj = new StartupService(mockProductBase.Object, mockObservableStatusUpdate.Object);
 
             //Act 
             var result = await obj.Connect(null,null);

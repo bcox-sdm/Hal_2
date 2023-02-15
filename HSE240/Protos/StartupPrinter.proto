@@ -1,7 +1,7 @@
 syntax = "proto3";
 
-option csharp_namespace = "Essentium3D.Hmi240.API.gRPC";
-package Essentium3D.Hmi240.API;
+option csharp_namespace = "Essentium3D.Hse240.API.gRPC";
+package Essentium3D.Hse240.API;
 
 
 import "google/protobuf/empty.proto";

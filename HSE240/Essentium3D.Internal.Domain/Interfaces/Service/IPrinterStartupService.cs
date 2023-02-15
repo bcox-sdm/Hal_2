@@ -7,5 +7,6 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
     public interface IPrinterStartupService
     {
         void Connect();
+        int GetCurrentStatus();
     }
 }

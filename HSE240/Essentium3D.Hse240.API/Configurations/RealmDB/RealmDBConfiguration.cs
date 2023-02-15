@@ -15,7 +15,7 @@ namespace Essentium3D.Hse240.API.Configurations.RealmDB
             }
 
            
-            services.AddTransient<Realm>(S => {
+            services.AddScoped<Realm>(S => {
                 string key = configuration.GetValue<string>("Realm:EncryptKey");
                 var byteKey = Encoding.ASCII.GetBytes(key);
                 var config = new RealmConfiguration("db.realm")
