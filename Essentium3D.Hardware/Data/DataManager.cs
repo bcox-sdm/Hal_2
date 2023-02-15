@@ -111,14 +111,22 @@ namespace Essentium3D.Hardware.Data
         {
             var device = IoBoardV1.Instance;
 
-            if (!device.IsConnected())
+            try
             {
-                var success = device.AutoConnect();
-
-                if (!success)
+                if (!device.IsConnected())
                 {
-                    throw new Exception("Could not connect to IOBoard. Check connection");
+                    // JJF -- IOBoard not handling port connection gracefully
+                    var success = device.AutoConnect();
+
+                    if (!success)
+                    {
+                        throw new Exception("Could not connect to IOBoard. Check connection");
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+
             }
 
             return true;
