@@ -179,36 +179,6 @@ namespace Essentium3D.Hse.Models
             }
         }
 
-        public bool IsEnabled
-        {
-            get
-            {
-                var enabled = true;
-                Controllers.ForEach(c => enabled &= c.IsEnabled);
-                return enabled;
-            }
-        }
-
-        public bool IsCommutated
-        {
-            get
-            {
-                var commutated = true;
-                Controllers.ForEach(c => commutated &= c.IsCommutated);
-                return commutated;
-            }
-        }
-
-        public bool IsHomed
-        {
-            get
-            {
-                var homed = true;
-                Controllers.ForEach(c => homed &= c.IsHomed);
-                return homed;
-            }
-        }
-
         public bool IsPrinting => Controller101.CNCA.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION;
 
         public bool IsCNCPaused => Controller101.CNCA.IsPaused;

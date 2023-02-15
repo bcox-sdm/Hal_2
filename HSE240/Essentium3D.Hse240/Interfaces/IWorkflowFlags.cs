@@ -10,8 +10,22 @@ namespace Essentium3D.Hse240.Interfaces
     {
         // Controller Flags
         //bool IsHVEnabled         {get  ; set;}
-        //bool IsCommutated        {get  ; set;}
-        //bool IsHomed             {get  ; set;}
+
+        /// <summary>
+        /// Returns true if all axes for all controllers are commutated
+        /// </summary>
+        bool IsCommutated { get; }
+
+        /// <summary>
+        /// Returns true if all axes for all controllers are enabled
+        /// </summary>
+        bool IsEnabled { get; }
+
+        /// <summary>
+        /// Returns true if all axes for all controllers are homed
+        /// </summary>
+        bool IsHomed { get; }
+
         bool IsPrintDisconnected {get  ; set;}
 
         // Workflow Flags
@@ -22,5 +36,6 @@ namespace Essentium3D.Hse240.Interfaces
         //bool IsPrintAborted      {get  ; set;}
         //bool IsPrintDone         {get  ; set;}
         //bool IsPowerFail         {get; set; }
+
     }
 }

@@ -142,6 +142,36 @@ namespace Essentium3D.Hse240.Models
             set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPrintDisconnection, value);
         }
 
+        public bool IsEnabled
+        {
+            get
+            {
+                var enabled = true;
+                Controllers.ForEach(c => enabled &= c.IsEnabled);
+                return enabled;
+            }
+        }
+
+        public bool IsCommutated
+        {
+            get
+            {
+                var commutated = true;
+                Controllers.ForEach(c => commutated &= c.IsCommutated);
+                return commutated;
+            }
+        }
+
+        public bool IsHomed
+        {
+            get
+            {
+                var homed = true;
+                Controllers.ForEach(c => homed &= c.IsHomed);
+                return homed;
+            }
+        }
+
         #endregion Properties
 
         #region Constructor
