@@ -48,6 +48,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private readonly StartupPrinterServiceClient _startupPrinterServiceClient;
         private readonly GrpcChannel _channel = GrpcChannel.ForAddress("http://localhost:6203");
+
+        
         public MainViewModel()
         {
             CreateMenuItems();
@@ -57,7 +59,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
 
             //gRpc Client and Connection
-            _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
+             _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
+            
             
 
             Task.Run(async () => {
@@ -66,7 +69,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
 
 
-        private async Task ProcessStatus() {
+        public MainViewModel(StartupPrinterServiceClient startupPrinterServiceClient) : this()
+        {
+            _startupPrinterServiceClient = startupPrinterServiceClient;
+        }
+
+
+        public async Task ProcessStatus() {
             var statusStreeam = _startupPrinterServiceClient.StateChange(new Google.Protobuf.WellKnownTypes.Empty());
             while (await statusStreeam.ResponseStream.MoveNext()) {
                 var eventStatus = statusStreeam.ResponseStream.Current;
