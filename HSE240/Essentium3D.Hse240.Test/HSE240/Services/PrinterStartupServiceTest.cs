@@ -64,6 +64,9 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _stateMachine.Configure(MainState.DISCONNECTED)
                 .Permit(MainTrigger.CONNECT, MainState.STAND_BY);
 
+            _stateMachine.Configure(MainState.STAND_BY)
+                .Permit(MainTrigger.ENABLE_HV, MainState.ENABLING);
+
             _mockProductBase.Setup(S => S.Connect());
 
             obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockProductBase.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
@@ -74,7 +77,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Assert
 
             _mockProductBase.Verify(S => S.Connect(), Times.Once());
-            _stateMachine.State.Should().Be(MainState.STAND_BY);
+            _stateMachine.State.Should().Be(MainState.ENABLING);
         }
 
 
@@ -136,7 +139,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
                   .Permit(MainTrigger.CONNECT, MainState.STAND_BY);
 
             _stateMachine.Configure(MainState.STAND_BY)
-                .Permit(MainTrigger.CONNECT_ERROR, MainState.CONNECTING);
+                .Permit(MainTrigger.CONNECT_ERROR, MainState.CONNECTING)
+                .Permit(MainTrigger.ENABLE_HV, MainState.ENABLING);
 
             _mockProductBase.Setup(S => S.Connect());
 
@@ -168,7 +172,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
                   .Permit(MainTrigger.CONNECT, MainState.STAND_BY);
 
             _stateMachine.Configure(MainState.STAND_BY)
-                .Permit(MainTrigger.CONNECT_ERROR, MainState.CONNECTING);
+                .Permit(MainTrigger.CONNECT_ERROR, MainState.CONNECTING)
+                .Permit(MainTrigger.ENABLE_HV, MainState.ENABLING);
 
             _mockProductBase.Setup(S => S.Connect());
             _mockWorkflowFlags.Setup(S=>S.IsPrintDisconnected).Returns(true);
