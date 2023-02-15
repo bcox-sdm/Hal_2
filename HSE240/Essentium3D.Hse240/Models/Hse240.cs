@@ -495,12 +495,22 @@ namespace Essentium3D.Hse240.Models
             Controller101.SetRegister(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100); //Wait for subroutine to process
 
-            // Wait for probing to complete.
-            while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
+            Task task = Task.Run(() =>
             {
-                if (_mre.WaitOne(100) == false)
-                    return double.NaN;
-                Logger.WriteLine($"Sensor Value: {ActiveToolHeadTrigger}");
+                // Wait for probing to complete.
+                while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
+                {
+                    Task.Delay(400).Wait();
+                    Logger.WriteLine($"Sensor Value: {ActiveToolHeadTrigger}");
+                }
+            });
+            if (!task.Wait(TimeSpan.FromMilliseconds(EventSettings.TimeOut_TouchSensor)))
+            {
+                AbortCalibrationRoutine();
+                string location = "Bed Mapping";
+                string message = $"Touch sensor {((int) _currentToolhead.ID == 1 ? "T0" : "T1")} is stuck";
+                OnCriticalErrorEvent(new HseEventArgs(Events.CRITICAL_EVENT, location, message));
+                return double.NaN;
             }
 
             if (_mre.WaitOne(100) == false)
