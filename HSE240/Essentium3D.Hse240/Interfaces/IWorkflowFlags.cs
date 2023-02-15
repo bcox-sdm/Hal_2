@@ -9,7 +9,11 @@ namespace Essentium3D.Hse240.Interfaces
     public interface IWorkflowFlags
     {
         // Controller Flags
-        //bool IsHVEnabled         {get  ; set;}
+
+        /// <summary>
+        /// True if the high voltage is enabled (all safety stuff is satisfied and the power relay is closed)
+        /// </summary>
+        bool IsHVEnabled         { get; }
 
         /// <summary>
         /// Returns true if all axes for all controllers are commutated
@@ -40,7 +44,11 @@ namespace Essentium3D.Hse240.Interfaces
         //bool IsPreHeated         {get  ; set;}
         //bool IsPrintAborted      {get  ; set;}
         //bool IsPrintDone         {get  ; set;}
-        //bool IsPowerFail         {get; set; }
+
+        /// <summary>
+        /// True if the agito has lost power since the last app startup, false otherwise
+        /// </summary>
+        bool IsPowerFail           { get; }
 
     }
 }

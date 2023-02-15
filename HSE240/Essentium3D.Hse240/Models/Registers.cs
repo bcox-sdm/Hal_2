@@ -86,6 +86,7 @@ namespace Essentium3D.Hse240.Models
 
             public string IsPrintDisconnection { get; } = "AGenData[651]";
             public string IsControlConfigured { get; } = "AGenData[652]";
+            public string IsPowerFail { get; } = "AGenData[653]";
             public string WATCHDOG_COUNTER { get; } = "ACounterUp[1]";
             public string WATCHDOG_ALARM { get; } = "AGenData[807]";
 
