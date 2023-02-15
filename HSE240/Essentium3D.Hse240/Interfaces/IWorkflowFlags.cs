@@ -11,9 +11,9 @@ namespace Essentium3D.Hse240.Interfaces
         // Controller Flags
 
         /// <summary>
-        /// True if the high voltage is enabled (all safety stuff is satisfied and the power relay is closed)
+        /// True if the high voltage is enabled (the safety stuff is normal, ie. Estop is not pressed, door closed, etc.)
         /// </summary>
-        bool IsHVEnabled         { get; }
+        bool IsHVEnabled { get; }
 
         /// <summary>
         /// Returns true if all axes for all controllers are commutated
@@ -39,11 +39,11 @@ namespace Essentium3D.Hse240.Interfaces
         /// </summary>
         bool IsControlConfigured {get  ; set;}
 
-        //bool IsCalibrated        {get  ; set;}
-        //bool IsPaused            {get  ; set;}
-        //bool IsPreHeated         {get  ; set;}
-        //bool IsPrintAborted      {get  ; set;}
-        //bool IsPrintDone         {get  ; set;}
+        bool IsCalibrated        {get  ; set;}
+        bool IsPaused            { get; set; }
+        bool IsPreHeated         {get  ; set;}
+        bool IsPrintAborted      {get  ; set;}
+        bool IsPrintDone         {get  ; set;}
 
         /// <summary>
         /// True if the agito has lost power since the last app startup, false otherwise

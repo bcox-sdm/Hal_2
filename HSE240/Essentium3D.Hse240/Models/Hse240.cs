@@ -149,6 +149,41 @@ namespace Essentium3D.Hse240.Models
             set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsControlConfigured, value);
         }
 
+        public bool IsCalibrated
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsCalibrated);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsCalibrated, value);
+        }
+
+        public bool IsPaused
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPaused);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPaused, value);
+        }
+
+        public bool IsPreHeated
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPreHeated);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPreHeated, value);
+        }
+
+        public bool IsPrintAborted
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPrintAborted);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPrintAborted, value);
+        }
+
+        public bool IsPrintDone
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPrintDone);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPrintDone, value);
+        }
+
         private const long PowerFailUniqueValue = 0x11223344332211;
         private bool _IsPowerFail = false;                          // Assume no power failure
         public bool IsPowerFail
