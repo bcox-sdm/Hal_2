@@ -24,6 +24,36 @@
                                        VerticalAlignment="Top"
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Kind="InfoCircleSolid" />
-        <TextBlock Text="{Binding Versions}" />
+
+        <TabControl >
+            <TabItem Header="Versions" >
+                <TextBlock Text="{Binding Versions}" />
+            </TabItem>
+            <TabItem x:Name="labelTest" Header="Configuration Files" >
+                <Grid>
+                    <StackPanel Orientation="Vertical">
+
+                        <TreeView x:Name="treeViewConfig" ItemsSource="{Binding ConfigItems}" SelectedItemChanged="treeViewConfig_SelectedItemChanged" IsEnabled="true">
+                            <TreeView.ItemContainerStyle>
+                                <Style TargetType="TreeViewItem">
+                                    <EventSetter Event="MouseDoubleClick" 
+                                    Handler="treeViewConfig_MouseDoubleClick" />
+                                    <EventSetter Event="MouseUp"
+                                                 Handler="TreeViewItem_MouseEnter"/>
+                                </Style>
+                            </TreeView.ItemContainerStyle>
+                            <TreeView.Resources>
+                                <Style TargetType="{x:Type TreeViewItem}">
+                                    <EventSetter Event="Selected" Handler="TreeViewItem_Selected" />
+                                </Style>
+                            </TreeView.Resources>
+
+                        </TreeView>
+
+                        <Label x:Name="lbTest" Content="Test"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
     </Grid>
 </Page>

@@ -14,6 +14,7 @@ using System.Reflection;
 using System.Windows.Input;
 using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -42,8 +43,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             get => _Versions;
             set => SetProperty(ref _Versions, value);
-        }  
+        }
 
+
+        private ItemCollection _ConfigItems;
+        public ItemCollection ConfigItems
+        {
+            get => _ConfigItems;
+            set => SetProperty(ref _ConfigItems, value);
+        }
         #endregion
 
         #region Menu    
@@ -64,6 +72,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             //Initialize Commands
             _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
+            _selectConfigFile = new DelegateCommand(OnSelectConfigFile, (object o) => true);
 
             //gRpc Client and Connection
              _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
@@ -73,7 +82,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 $"IOBoard: {new Version()}\n" + $"FilamentBuffer: {new Version()}\n" + $"MaterialManager: {new Version()}\n" + $"HMI: {new Version()}\n";
 
 
-
+            ConfigItems = new TreeView().Items;
+            ConfigItems.Clear();
+            AddDirectoryItems(@"C:\Essentium\ConfigurationFiles\ConfigurationFiles_HSE240", ConfigItems);
 
             Task.Run(async () => {
                 await ProcessStatus();
