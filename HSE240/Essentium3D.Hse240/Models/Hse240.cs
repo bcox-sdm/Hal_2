@@ -2537,10 +2537,12 @@ namespace Essentium3D.Hse240.Models
 
             // start stopwatch on first poll
             if (!trendStopWatch.IsRunning)
+            {
                 trendStopWatch.Start();
+            }
 
-            long ts = trendStopWatch.ElapsedTicks;
-            PrinterStatus im = new PrinterStatus()
+            var ts = trendStopWatch.ElapsedTicks;
+            var prtinterStatus = new PrinterStatus()
             {
                 lightOnOff = false,
                 AbIndex = 0,
@@ -2672,7 +2674,7 @@ namespace Essentium3D.Hse240.Models
                 ZHomeLearnedDone = true // Not sure if agito needs this anymore with the new bed level
             };
 
-            return im;
+            return prtinterStatus;
         }
 
         public void SetSwapAxisParameters()
@@ -3613,6 +3615,101 @@ namespace Essentium3D.Hse240.Models
         #endregion Public
 
         #region Protected
+
+        protected override void CheckAlarms()
+        {
+            var sbMessage = new StringBuilder();
+
+            // General Axes Errors
+            foreach (IToolAlarm thAlarm in ToolHeadAlarmsList)
+            {
+                if (thAlarm.isAxisError)
+                {
+                    if (thAlarm.isAxisCriticalError)
+                    {
+
+                        Events |= Events.AXES_CRITICAL_ERRORS;
+                        Location = $"ToolHead {thAlarm.ID}";
+                        sbMessage.AppendLine(thAlarm.ReportVendorError());
+                        continue;
+                    }
+                    if (thAlarm.isAxisNonCriticalError)
+                    {
+
+                        Events |= Events.AXES_NON_CRITICAL_ERROR;
+                        Location = $"ToolHead {thAlarm.ID}";
+                        sbMessage.AppendLine(thAlarm.ReportVendorError());
+                    }
+                }
+            }
+
+            // General Controller Errors
+            foreach (AgitoControllerAlarms controller in ControllerAlarmList)
+            {
+                if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR)
+                {
+                    Events |= Events.USER_PROGRAM_ERROR;
+                    Location = $"Controller {controller.ID}";
+                    sbMessage.AppendLine($"{controller.ControllerErrorCode}");
+                }
+                if (controller.ControllerErrorCode == ControllerErrorCodes.DISCONNECTION)
+                {
+                    Events |= Events.COMMUNICATION;
+                    Location = $"Controller {controller.ID}";
+                    sbMessage.AppendLine($"{controller.ControllerErrorCode}");
+                }
+                if (controller.BoardTempX.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, X Amplifier";
+                    sbMessage.AppendLine($"X axis amplifier is overheating");
+                }
+                if (controller.BoardTempY.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, Y Amplifier";
+                    sbMessage.AppendLine($"Y axis amplifier is overheating");
+                }
+                if (controller.BoardTempZ.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, Z Amplifier";
+                    sbMessage.AppendLine($"Z axis amplifier is overheating");
+                }
+                if (controller.BoardTempE.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, E Amplifier";
+                    sbMessage.AppendLine($"E axis amplifier is overheating");
+                }
+                if (controller.BoardTempH0.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, H0 Amplifier";
+                    sbMessage.AppendLine($"Hozzle0 axis amplifier is overheating");
+                }
+                if (controller.BoardTempH1.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, H1 Amplifier";
+                    sbMessage.AppendLine($"Hozzle1 axis amplifier is overheating");
+                }
+                if (controller.BoardTempSwap.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, Swap Amplifier";
+                    sbMessage.AppendLine($"Hozzle swap axis amplifier is overheating");
+                }
+            }
+
+            EventMessage = sbMessage.ToString();
+            Events &= ~DisableEvents;
+
+            // Trigger Events
+            ClassifyEventAndExecute(Events,
+                () => { OnCriticalErrorEvent(new HseEventArgs(Events, Location, EventMessage)); },
+                () => { OnNonCriticalErrorEvent(new HseEventArgs(Events, Location, EventMessage)); });
+        }
 
         protected override void CheckPeripheralMcodeStatus()
         {

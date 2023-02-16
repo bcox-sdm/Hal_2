@@ -13,6 +13,15 @@ namespace Essentium3D.Hse.Models
         private readonly Controller _controller;
         protected Version _minFirmwareVersion;
         protected Version _minUsuerProgramVersion;
+
+        // Properties for Agito controller BoardTemp alarms
+        public IStatusItem<int> BoardTempX    { get; private set; }   
+        public IStatusItem<int> BoardTempY    { get; private set; }   
+        public IStatusItem<int> BoardTempZ    { get; private set; }   
+        public IStatusItem<int> BoardTempE    { get; private set; }   
+        public IStatusItem<int> BoardTempH0   { get; private set; }  
+        public IStatusItem<int> BoardTempH1   { get; private set; }  
+        public IStatusItem<int> BoardTempSwap { get; private set; }
         public string ID { get; }
         public IStatusItem<ProgStat> ProgramStatus { get; private set; }
         public ControllerErrorCodes ControllerErrorCode
@@ -37,15 +46,23 @@ namespace Essentium3D.Hse.Models
             _minFirmwareVersion = minVersions[ControllerWareVersions.Firmware];
             _minUsuerProgramVersion = minVersions[ControllerWareVersions.UserProgram];
         }
-
         public List<IStatusItem> CreateStatusList()
         {
-
             ProgramStatus = new AgitoStatusItem<ProgStat>(_controller.Messenger, "AProgStatAll", x => (ProgStat)x);
 
+            // Read BoardTemp values from Agito controllers
+            BoardTempX    = new AgitoStatusItem<int>(_controller.Messenger, "ABoardTemp", x => x);
+            BoardTempY    = new AgitoStatusItem<int>(_controller.Messenger, "BBoardTemp", x => x);
+            BoardTempZ    = new AgitoStatusItem<int>(_controller.Messenger, "CBoardTemp", x => x);
+            BoardTempE    = new AgitoStatusItem<int>(_controller.Messenger, "DBoardTemp", x => x);
+            BoardTempH0   = new AgitoStatusItem<int>(_controller.Messenger, "EBoardTemp", x => x);
+            BoardTempH1   = new AgitoStatusItem<int>(_controller.Messenger, "FBoardTemp", x => x);
+            BoardTempSwap = new AgitoStatusItem<int>(_controller.Messenger, "GBoardTemp", x => x);
+
+            // Initialize List statusItems
             List<IStatusItem> statusItems = new List<IStatusItem>
             {
-                ProgramStatus
+                ProgramStatus, BoardTempX, BoardTempY, BoardTempZ, BoardTempE, BoardTempH0, BoardTempH1, BoardTempSwap
             };
             return statusItems;
         }

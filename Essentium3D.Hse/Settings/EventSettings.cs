@@ -10,6 +10,6 @@ namespace Essentium3D.Hse.Settings
         public virtual int EventRefreshPeriod { get; set; } = 100;
         public virtual bool EnableVersionCheck { get; set; } = true;
         public virtual double TimeOut_ResetPrograms { get; set; } = 8000;
-
+        public virtual int BoardTempAlert { get; set; } = 70;
     }
 }
