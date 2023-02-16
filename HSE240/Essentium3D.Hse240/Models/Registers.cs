@@ -88,6 +88,10 @@ namespace Essentium3D.Hse240.Models
             public string WATCHDOG_COUNTER { get; } = "ACounterUp[1]";
             public string WATCHDOG_ALARM { get; } = "AGenData[807]";
 
+            public string MAJOR { get; } = "AGenData[850]";
+            public string MINOR { get; } = "AGenData[851]";
+            public string PATCH { get; } = "AGenData[852]";
+
             #endregion Properties
         }
 

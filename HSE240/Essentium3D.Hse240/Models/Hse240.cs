@@ -164,6 +164,31 @@ namespace Essentium3D.Hse240.Models
 
         #region Public
 
+        public override Dictionary<string, Version> GetVersions()
+        {
+
+            var versions = new Dictionary<string, Version>();
+            if(IsConnected)
+            {
+                versions.Add("Controller101", Controller101.FirmwareVersion);
+                versions.Add("EssentiumFunction", GetEssentiumFirmwareVersion());
+                versions.Add("UserPrograms", Controller101.UPManager.GetVersion());
+            }
+            if (DataManager.Instance.IoBoard.IsConnected())
+                versions.Add("IOBoard", new Version(DataManager.Instance.IoBoard.GetVersion()));
+
+            return versions;
+
+        }
+
+        private Version GetEssentiumFirmwareVersion()
+        {
+            var major = Messenger101.GetRegister<int>(Registers240.Controller101.MAJOR);
+            var minor = Messenger101.GetRegister<int>(Registers240.Controller101.MINOR);
+            var patch = Messenger101.GetRegister<int>(Registers240.Controller101.PATCH);
+            return new Version(major, minor, patch);
+        }
+
         public override void CreateCommunicationPorts()
         {
             Messenger101 = MessagingFactory.Instance.Create($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.MESSENGER_101}");

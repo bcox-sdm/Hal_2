@@ -16,9 +16,10 @@ message Version{
 	google.protobuf.string HMI=1;
 	google.protobuf.string IOBoard=2; 
 	google.protobuf.string UserPrograms=3; 
-	google.protobuf.string FirmWare=4; 
-	google.protobuf.string FilamentFeed=5; 
-	google.protobuf.string InterfaceBoard=6; 
-	google.protobuf.string MaterialMaster=7; 
+	google.protobuf.string Controller=4; 
+	google.protobuf.string EssentiumFunction=5; 
+	google.protobuf.string FilamentFeed=6; 
+	google.protobuf.string InterfaceBoard=7; 
+	google.protobuf.string MaterialMaster=8; 
 }
 
