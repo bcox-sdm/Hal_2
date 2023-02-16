@@ -20,14 +20,9 @@ namespace Essentium3D.DeD.Models
         {
             var cs = conversionState as Essentium3D.DeD.Models.ConversionState;
 
-            //If mode is different from Sync Mode, ignore this Mcode
-            if (cs.LaserMode != Enumerations.LaserMode.SYNC_MODE)
-                return new List<CNCSegment>();
-
             // Check for S parameters, default to 0 for safety
             double scale = 0;
             int offset = 0;
-
 
             GCodeUtilities gcu = new GCodeUtilities();
             List<CNCSegment> result = new List<CNCSegment>();
