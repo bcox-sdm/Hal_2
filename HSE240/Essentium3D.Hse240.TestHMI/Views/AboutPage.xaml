@@ -3,11 +3,17 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+      xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels" 
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       Title="About"
       d:DesignHeight="300"
       d:DesignWidth="300"
       mc:Ignorable="d">
+
+
+    <Page.DataContext >
+        <viewModels:MainViewModel />
+    </Page.DataContext>
 
     <Grid>
 
@@ -18,6 +24,6 @@
                                        VerticalAlignment="Top"
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Kind="InfoCircleSolid" />
-
+        <TextBlock Text="{Binding Versions}" />
     </Grid>
 </Page>

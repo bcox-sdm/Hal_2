@@ -37,6 +37,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
 
 
+        private string _Versions;
+        public string Versions
+        {
+            get => _Versions;
+            set => SetProperty(ref _Versions, value);
+        }  
+
         #endregion
 
         #region Menu    
@@ -60,8 +67,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             //gRpc Client and Connection
              _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
-            
-            
+
+            //Test Versions
+            Versions = "VERSIONS:\n" + $"Controller101: {new Version()}\n" + $"UserPrograms101: {new Version()}\n" + $"EssentiumFunction: {new Version()}\n" +
+                $"IOBoard: {new Version()}\n" + $"FilamentBuffer: {new Version()}\n" + $"MaterialManager: {new Version()}\n" + $"HMI: {new Version()}\n";
+
+
+
 
             Task.Run(async () => {
                 await ProcessStatus();
