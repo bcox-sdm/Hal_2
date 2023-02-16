@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.StateMachine;
@@ -23,23 +24,24 @@ namespace Essentium3D.Hse240.Services
     {
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly IRepository<LastExecutedStatus> _repository;
-        private readonly IProductBase _productBase;
         private readonly IObserver<StatusUpdate> _observer;
         private readonly IWorkflowFlags _workflowFlags;
+        private readonly IHse240 _controller;
         
+
         public PrinterStartupService(StateMachine<MainState, MainTrigger> stateMachine
                                      , IRepository<LastExecutedStatus> repository
-                                     , IProductBase productBase
                                      , IObserver<StatusUpdate> observer
-                                     , IWorkflowFlags workflowFlags  
+                                     , IWorkflowFlags workflowFlags
+                                     , IHse240 controller
                         )
             : base(stateMachine, repository, observer)
         {
             _stateMachine = stateMachine;
             _repository = repository;
-            _productBase= productBase;
             _observer = observer;
-            _workflowFlags = workflowFlags; 
+            _workflowFlags = workflowFlags;
+            _controller = controller;
         }
 
         public void Connect()
@@ -51,7 +53,8 @@ namespace Essentium3D.Hse240.Services
             TriggerState(MainTrigger.CONNECT);
             try
             {
-                _productBase.Connect();
+                _controller.Connect();
+                DownloadConfigurations();
             }
             catch (Exception ex)
             {
@@ -67,10 +70,57 @@ namespace Essentium3D.Hse240.Services
             {
                 throw new EssentiumHSE240Exception(70002);
             }
-
-            TriggerState(MainTrigger.ENABLE_HV);
+            AutomaticConnectionRutines(AutomaticConnectionStep.EnableHV);
 
         }
+        private void AutomaticConnectionRutines(AutomaticConnectionStep startIn ) {
+
+            if ( startIn <= AutomaticConnectionStep.EnableHV ) 
+            {
+                EnableHV();
+            }
+            if (startIn <= AutomaticConnectionStep.CommutateXY)
+            {
+                Commutate();
+            }
+            if (startIn <= AutomaticConnectionStep.Home)
+            {
+                Home();
+            }
+
+        }
+        private void DownloadConfigurations() {
+            if (_workflowFlags.IsControlConfigured)
+                return;
+            _controller.DownloadConfigurations();
+            _workflowFlags.IsControlConfigured = true;
+        }
+
+        private void EnableHV()
+        {
+            TriggerState(MainTrigger.ENABLE_HV);
+            if (_workflowFlags.IsHVEnabled)
+                return;
+            _controller.EnableAll();
+        }
+
+        private void Commutate()
+        {
+            TriggerState(MainTrigger.COMMUTATE);
+            if (_workflowFlags.IsCommutated)
+                return;
+            _controller.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE);
+        }
+
+        private void Home()
+        {
+            TriggerState(MainTrigger.HOME);
+            if (!_workflowFlags.IsHomed)
+                _controller.HomeAll();
+            TriggerState(MainTrigger.GO_TO_STANDBY);
+
+        }
+
 
         public int GetCurrentStatus()
         {

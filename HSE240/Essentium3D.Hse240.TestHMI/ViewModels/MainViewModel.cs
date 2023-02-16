@@ -174,7 +174,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 Icon = new PackIconFontAwesome() { Kind = PackIconFontAwesomeKind.InfoCircleSolid },
                 Label = "About",
-                NavigationType = typeof(AboutPage),
+                //NavigationType = typeof(AboutPage),
                 NavigationDestination = new Uri("Views/AboutPage.xaml", UriKind.RelativeOrAbsolute)
             });
         }
