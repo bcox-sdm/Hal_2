@@ -73,6 +73,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             //Initialize Commands
             _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
             _selectConfigFile = new DelegateCommand(OnSelectConfigFile, (object o) => true);
+            _GoToGeneral = new DelegateCommand(OnGoToGeneral, (object o) => true);
+            _ExitMaintenance = new DelegateCommand(OnExitMaintenance, (object o) => true);
 
             //gRpc Client and Connection
              _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);

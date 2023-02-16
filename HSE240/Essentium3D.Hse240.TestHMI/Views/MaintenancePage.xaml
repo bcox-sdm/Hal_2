@@ -15,13 +15,27 @@
         <viewModels:MainViewModel />
     </Page.DataContext>
     <Grid>
-        <iconPacks:PackIconFontAwesome Width="48"
+        <StackPanel Orientation="Vertical">
+
+            <iconPacks:PackIconFontAwesome Width="48"
                                        Height="48"
                                        Margin="10"
                                        HorizontalAlignment="Right"
                                        VerticalAlignment="Top"
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Kind="ToolboxSolid" />
+            <UniformGrid>
+                <Button Content="Clean Machine" Height="90" Command="{Binding GoToGeneral}"/>
+                <Button Content="Change Nozzle"/>
+                <Button Content="Prepare Bed"/>
+                <Button Content="Material Setup"/>
+                <Button Content="Clean Wipe Station"/>
+            </UniformGrid>
+            <Separator/>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Exit Maintenance" Command="{Binding ExitMaintenance}"/>
+            </StackPanel>
+        </StackPanel>
 
     </Grid>
 </Page>
