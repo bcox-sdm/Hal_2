@@ -143,6 +143,96 @@ namespace Essentium3D.Hse240.Models
             set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPrintDisconnection, value);
         }
 
+        public bool IsControlConfigured
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsControlConfigured);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsControlConfigured, value);
+        }
+
+        public bool IsCalibrated
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsCalibrated);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsCalibrated, value);
+        }
+
+        public bool IsPaused
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPaused);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPaused, value);
+        }
+
+        public bool IsPreHeated
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPreHeated);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPreHeated, value);
+        }
+
+        public bool IsPrintAborted
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPrintAborted);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPrintAborted, value);
+        }
+
+        public bool IsPrintDone
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPrintDone);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPrintDone, value);
+        }
+
+        private const long PowerFailUniqueValue = 0x11223344332211;
+        private bool _IsPowerFail = false;                          // Assume no power failure
+        public bool IsPowerFail
+        {
+            get
+            {
+                long CurrentValue = Messenger101.GetRegister<long>(Registers240.Controller101.IsPowerFail);
+                if (CurrentValue != PowerFailUniqueValue)
+                {
+                    _IsPowerFail = true;
+                    Messenger101.SetRegister<long>(Registers240.Controller101.IsPowerFail, PowerFailUniqueValue);
+                }
+                return _IsPowerFail;
+            }
+        }
+
+        public bool IsHVEnabled => IoBoardV1.Instance.GetSafetyFlags() == IOBoard.IOBoardLib.Enums.SafetyStatus.Normal;
+        
+        public bool IsEnabled
+        {
+            get
+            {
+                var enabled = true;
+                Controllers.ForEach(c => enabled &= c.IsEnabled);
+                return enabled;
+            }
+        }
+
+        public bool IsCommutated
+        {
+            get
+            {
+                var commutated = true;
+                Controllers.ForEach(c => commutated &= c.IsCommutated);
+                return commutated;
+            }
+        }
+
+        public bool IsHomed
+        {
+            get
+            {
+                var homed = true;
+                Controllers.ForEach(c => homed &= c.IsHomed);
+                return homed;
+            }
+        }
+
         #endregion Properties
 
         #region Constructor

@@ -114,7 +114,7 @@ namespace Essentium3D.Hse280.Models
             {
                 bool isHomeSuccessful = true;
                 _toolHeads.ForEach(t => isHomeSuccessful &= t.IsHomeSuccessful);
-                SynchronizedAxes.ForEach(a => isHomeSuccessful &= a.IsHomeSuccesful);
+                SynchronizedAxes.ForEach(a => isHomeSuccessful &= a.IsHomeSuccessful);
                 return isHomeSuccessful;
             }
         }
