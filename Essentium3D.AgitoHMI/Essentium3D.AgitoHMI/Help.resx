@@ -120,23 +120,29 @@
   <data name="richTextBox1.Text" xml:space="preserve">
     <value>Machine Hardware
 
-	- Turn machine on via turn switch
-	- Clear E-Stop
-	- Press Physical Enable Button
-	- Check Touch Sensors working T0/T1 
-	
+- Turn machine on via turn switch
+- Clear E-Stop
+- Press Physical Enable Button
+
 Agito HMI
 
-	- Connect
-	- Prepare Machine
-	- Check System
-	- If Error-&gt;Release Abort Latch-&gt;Prep again-&gt;Check again-&gt;Press Ok on pop-up
-	- Check Sync Status TRUE *IMPORTANT*
-	- Home
-	- ABL
-	- Map Bed
-	- Select File 
-	- If No material-&gt;zero bed lower (positive down)-&gt;press zero bed button
-	- Print</value>
+- Connect
+- Prepare Machine
+- Check System
+- If Error-&gt;Release Abort Latch-&gt;Prep again-&gt;Check again-&gt;Press Ok on pop-up
+- Home
+- Jog to 250, 250, 200 [jogging]
+- Check Touch Sensors working T0/T1 [Toolhead]
+  * select "Active Tool"  then select "Toolhead Mode" and click "Trigger Swap"
+  * press up on the jewel and watch Touch: False on the bottom part of HMI to go to True then False on release.
+- Find Z Zero [Jogging]
+- Map Bed [Jogging]
+- Load material [Canisters]
+  *If printing with No material-&gt;zero bed lower (positive down)-&gt;press zero bed button [Utilities]
+- Select File 
+- Park head
+- Print
+
+- If any unknown errors happen take screenshot then click release abort latch, Perpare machine, and Check system in that order</value>
   </data>
 </root>

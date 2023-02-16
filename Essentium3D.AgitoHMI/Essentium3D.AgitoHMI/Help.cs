@@ -70,5 +70,20 @@ namespace Essentium3D.AgitoHMI
         {
             richTextBox1.Enabled = true;
         }
+
+        private void richTextBox1_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            if (File.Exists(_file))
+            {
+                File.Delete(_file);
+             
+                richTextBox1.Clear();
+            }
+        }
     }
 }
