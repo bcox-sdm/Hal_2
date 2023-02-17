@@ -33,4 +33,8 @@
     <Resource Include="Views\HSE240.JPG" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="UserControls\" />
+  </ItemGroup>
+
 </Project>

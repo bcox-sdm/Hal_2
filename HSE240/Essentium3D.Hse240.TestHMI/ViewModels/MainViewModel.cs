@@ -14,6 +14,12 @@ using System.Reflection;
 using System.Windows.Input;
 using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
 using System.Windows;
+using System.Windows.Controls;
+using Essentium3D.Hse240.API.gRPC;
+using static Essentium3D.Hse240.API.gRPC.GeneralService;
+using System.Text.Json.Nodes;
+using System.Text.Json;
+using System.IO;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -37,34 +43,70 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
 
 
+        private string _SafetyStatus;
+        public string SafetyStatus
+        {
+            get => _SafetyStatus;
+            set => SetProperty(ref _SafetyStatus, value);
+        }
+
+        private string _Versions;
+        public string Versions
+        {
+            get => _Versions;
+            set => SetProperty(ref _Versions, value);
+        }
+
+
+        private ItemCollection _ConfigItems;
+        public ItemCollection ConfigItems
+        {
+            get => _ConfigItems;
+            set => SetProperty(ref _ConfigItems, value);
+        }
         #endregion
 
-        #region Menu    
-        public ObservableCollection<MenuItem> Menu { get; } = new();
-
-        public ObservableCollection<MenuItem> OptionsMenu { get; } = new();
-
-        #endregion Menu
 
         private readonly StartupPrinterServiceClient _startupPrinterServiceClient;
+        private readonly GeneralServiceClient _generalServiceClient;
         private readonly GrpcChannel _channel = GrpcChannel.ForAddress("http://localhost:6203");
 
-        
+
         public MainViewModel()
         {
             CreateMenuItems();
-            
+
 
             //Initialize Commands
             _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
+            _GoToGeneral = new DelegateCommand(OnGoToGeneral, (object o) => true);
+            _ExitMaintenance = new DelegateCommand(OnExitMaintenance, (object o) => true);
 
             //gRpc Client and Connection
-             _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
-            
-            
+            _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
+            _generalServiceClient = new GeneralServiceClient(_channel);
 
-            Task.Run(async () => {
+            ConfigItems = new TreeView().Items;
+            ConfigItems.Clear();
+
+            var configPath = @"C:\Essentium\ConfigurationFiles\ConfigurationFiles_HSE240";
+
+            var versions = new ProductVersion();
+            if (_channel.State == ConnectivityState.Ready)
+            {
+                configPath = _generalServiceClient.GetConfigPath(new Google.Protobuf.WellKnownTypes.Empty()).Path;
+                versions = _generalServiceClient.GetVersion(new Google.Protobuf.WellKnownTypes.Empty());
+            }
+                
+            if(Directory.Exists(configPath))
+                AddDirectoryItems(configPath, ConfigItems);
+            
+            Versions = JsonSerializer.Serialize(versions, new JsonSerializerOptions() { WriteIndented = true});
+
+            Task.Run(async () =>
+            {
                 await ProcessStatus();
+
             });
         }
 
@@ -74,14 +116,16 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _startupPrinterServiceClient = startupPrinterServiceClient;
         }
 
-
-        public async Task ProcessStatus() {
+        public async Task ProcessStatus()
+        {
             var statusStreeam = _startupPrinterServiceClient.StateChange(new Google.Protobuf.WellKnownTypes.Empty());
-            while (await statusStreeam.ResponseStream.MoveNext()) {
+            while (await statusStreeam.ResponseStream.MoveNext())
+            {
                 var eventStatus = statusStreeam.ResponseStream.Current;
                 string newStatus = string.Empty;
-                //TODO: This Can Change a simpre mapping list or an Enum
-                switch (eventStatus.CurrentStatus) {
+                //TODO: This Can Change a simple mapping list or an Enum
+                switch (eventStatus.CurrentStatus)
+                {
                     case 3:
                         newStatus = "Connecting ...";
                         break;
@@ -96,40 +140,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         break;
                 }
 
-                Status = newStatus; 
+                Status = newStatus;
             }
         }
 
-        public void Connect() {
+        #region Menu    
+        public ObservableCollection<MenuItem> Menu { get; } = new();
 
-            Task.Run(async () =>
-            {
-                try
-                {
-                    var result = await _startupPrinterServiceClient.ConnectAsync(new Google.Protobuf.WellKnownTypes.Empty());
-                }catch(RpcException ex)
-                {
-                   var essentiumCode = ex.Trailers.Where(d=> d.Key== "EssentiumCode").Select(D=>int.Parse( D.Value)).FirstOrDefault();
-                    switch (essentiumCode) {
-                        case 70001:
-                            //TODO : DIsplay error
-                            break;
-                        case 70002:
-                            //TODO : DIsplay error and confirmation
-                            break;
-                    }
-
-                }
-            });
-
-        }
-
-        private void CantConnectAlreadyConnect() { }
-
-
-        private void CantConnectErrorPreviousSession() { }
-
-
+        public ObservableCollection<MenuItem> OptionsMenu { get; } = new();
         private void CreateMenuItems()
         {
             Status = "Initializing...";
@@ -179,17 +197,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             });
         }
 
+        #endregion Menu
+
         public void Dispose()
         {
-            
+
         }
 
-        #region Commands
-        private ICommand _InitializeViewModelCommand;
-        public ICommand InitializeViewModelCommand
-        {
-            get { return _InitializeViewModelCommand ?? (_InitializeViewModelCommand = new DelegateCommand(p => Connect(), o => true)); }
-        }
-        #endregion
+
     }
 }

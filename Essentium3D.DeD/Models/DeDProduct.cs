@@ -250,6 +250,7 @@ namespace Essentium3D.DeD.Models
         }
         #endregion Build
 
+
         /// <summary>
         /// Create status
         /// </summary>
@@ -390,6 +391,8 @@ namespace Essentium3D.DeD.Models
         {
             Process.Start(UserSettings.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
         }
+
+        
         public override void StartCNC()
         {
             IsPrintPaused = false;
@@ -1633,6 +1636,11 @@ namespace Essentium3D.DeD.Models
                 OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, "SyncAxes Wait_Desync", "Timeout"));
                 return true;
             }
+        }
+
+        public override Dictionary<string, Version> GetVersions()
+        {
+            throw new NotImplementedException();
         }
 
         #endregion Synchronize Axes Methods

@@ -4,6 +4,7 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Essentium3D.Hse.Models
 {
@@ -92,27 +93,17 @@ namespace Essentium3D.Hse.Models
             return errorReport;
         }
 
+
         public int CheckFirmwareVersion()
         {
-            var _currentFirmwareVersion = _controller.FirmwareVersion;
+            var _currentFirmwareVersion = _controller.GetMaskedAgitoVersion();
 
             return _currentFirmwareVersion.CompareTo(_minFirmwareVersion);
         }
 
         public int CheckUserProgramVersion()
         {
-            var _currentUsuerProgramVersion = _controller.UPManager.ProgInfo;
-            
-            var currentVersion = default(Version);
-
-            var parseSuccesful = Version.TryParse(_currentUsuerProgramVersion.Split('\r')[8], out currentVersion);
-
-            if (!parseSuccesful)
-            {
-                currentVersion = new Version("0.0.0.0");
-            }
-
-            return currentVersion.CompareTo(_minUsuerProgramVersion);
+            return _controller.UPManager.GetVersion().CompareTo(_minUsuerProgramVersion);
         }
 
     }

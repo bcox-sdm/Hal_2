@@ -9,7 +9,7 @@ namespace Essentium3D.Hse.Models
     public abstract class HseProductBase : ProductBase, IProduct
     {
         #region Properties
-
+        public virtual string ConfigFilePath { get; }
         public string FileDirectory { get; set; }
         public string FileName { get; set; }
         public IBedMapSettings BedMapSettings { get; set; }
