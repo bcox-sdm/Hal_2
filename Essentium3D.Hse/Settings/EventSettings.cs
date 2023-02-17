@@ -12,6 +12,5 @@ namespace Essentium3D.Hse.Settings
         public virtual double TimeOut_ResetPrograms { get; set; } = 8000;
         public virtual double TimeOut_TouchSensor { get; set; } = 3000;
         public virtual int BoardTempAlert { get; set; } = 70;
-        public virtual double TimeOut_TouchSensor { get; set; } = 5000;
     }
 }
