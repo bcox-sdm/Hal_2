@@ -1,8 +1,10 @@
 ﻿using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Interfaces;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Newtonsoft.Json.Linq;
+using System.Runtime.CompilerServices;
 using static Essentium3D.Hse240.API.gRPC.GeneralService;
 
 namespace Essentium3D.Hse240.API.Services
@@ -14,6 +16,13 @@ namespace Essentium3D.Hse240.API.Services
         {
             _hse240 = hse240;
         }
+
+        /// <summary>
+        /// GetVersion service
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="context"></param>
+        /// <returns></returns>
         public async override Task<gRPC.ProductVersion> GetVersion(Empty request, ServerCallContext context)
         {
             var versions = _hse240.GetVersions();
@@ -29,6 +38,14 @@ namespace Essentium3D.Hse240.API.Services
                 UserPrograms = versions.TryGetValue("UserPrograms", out value) ? value.ToString() : new Version().ToString(),
             };
 
+        }
+
+        public async override Task<gRPC.ConfigPath> GetConfigPath(Empty request, ServerCallContext context)
+        {
+            return new gRPC.ConfigPath()
+            {
+                Path = _hse240.ConfigFilePath,
+            };
         }
     }
 }

@@ -58,5 +58,23 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             result.EssentiumFunction.Should().NotBeNull();
             result.MaterialMaster.Should().NotBeNull();
         }
+
+        [Fact]
+        public async Task GetConfigPath_ShouldCallGetConfigPathGeneralService()
+        {
+            //Arrange 
+            GeneralService obj;
+            var hse240 = new Mock<IProduct>();
+            var path = @"C:\Essentium\ConfigurationFiles";
+            hse240.Setup(m => m.ConfigFilePath).Returns(path);
+            obj = new GeneralService(hse240.Object);
+
+            //Act 
+            var result = await obj.GetConfigPath(null, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            result.Path.Should().Be(path);
+        }
     }
 }

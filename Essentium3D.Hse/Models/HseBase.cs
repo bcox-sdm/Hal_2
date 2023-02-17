@@ -53,7 +53,7 @@ namespace Essentium3D.Hse.Models
 
         #region Properties
 
-        public abstract string ConfigFilePath { get; }
+        public virtual string ConfigFilePath { get; }
         public virtual bool IsPrintPaused { get; set; }
         public List<IToolAlarm> ToolHeadAlarmsList { get; } = new List<IToolAlarm>();
         public List<IControllerAlarm> ControllerAlarmList { get; } = new List<IControllerAlarm>();

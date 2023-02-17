@@ -10,6 +10,7 @@ import "google/protobuf/timestamp.proto";
 
 service GeneralService{
 	rpc GetVersion(google.protobuf.Empty) returns (ProductVersion);
+	rpc GetConfigPath(google.protobuf.Empty) returns (ConfigPath);
 }
 
 message ProductVersion{
@@ -20,5 +21,9 @@ message ProductVersion{
 	google.protobuf.StringValue FilamentFeed=5; 
 	google.protobuf.StringValue InterfaceBoard=6; 
 	google.protobuf.StringValue MaterialMaster=7; 
+}
+
+message ConfigPath{
+	google.protobuf.StringValue Path=1;
 }
 

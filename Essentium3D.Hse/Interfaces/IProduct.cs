@@ -12,7 +12,14 @@ namespace Essentium3D.Hse.Interfaces
     /// </summary>
     public interface IProduct : IProductBase, IMachineStatus // JJF -- Change IMachineStatus from is a to has a in IProduct[Extended]
     {
+        /// <summary>
+        /// Returns dictionary of devices and versions
+        /// </summary>
+        /// <returns></returns>
         Dictionary<string, Version> GetVersions();
+
+        string ConfigFilePath { get; }
+
         /// <summary>
         /// BedMapResultsType
         /// </summary>

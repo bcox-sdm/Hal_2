@@ -19,6 +19,7 @@ using Essentium3D.Hse240.API.gRPC;
 using static Essentium3D.Hse240.API.gRPC.GeneralService;
 using System.Text.Json.Nodes;
 using System.Text.Json;
+using System.IO;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -80,9 +81,20 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             ConfigItems = new TreeView().Items;
             ConfigItems.Clear();
-            AddDirectoryItems(@"C:\Essentium\ConfigurationFiles\ConfigurationFiles_HSE240", ConfigItems);
-            var versions = _generalServiceClient.GetVersion(new Google.Protobuf.WellKnownTypes.Empty());
-            Versions = JsonSerializer.Serialize(versions);
+
+            var configPath = @"C:\Essentium\ConfigurationFiles\ConfigurationFiles_HSE240";
+
+            var versions = new ProductVersion();
+            if (_channel.State == ConnectivityState.Ready)
+            {
+                configPath = _generalServiceClient.GetConfigPath(new Google.Protobuf.WellKnownTypes.Empty()).Path;
+                versions = _generalServiceClient.GetVersion(new Google.Protobuf.WellKnownTypes.Empty());
+            }
+                
+            if(Directory.Exists(configPath))
+                AddDirectoryItems(configPath, ConfigItems);
+            
+            Versions = JsonSerializer.Serialize(versions, new JsonSerializerOptions() { WriteIndented = true});
 
             Task.Run(async () =>
             {
