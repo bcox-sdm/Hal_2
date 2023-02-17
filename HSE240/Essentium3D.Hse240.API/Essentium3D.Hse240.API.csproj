@@ -30,6 +30,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Protobuf Include="..\Protos\General.proto" GrpcServices="Server">
+      <Link>Protos\General.proto</Link>
+    </Protobuf>
     <Protobuf Include="..\Protos\StartupPrinter.proto" GrpcServices="Server">
       <Link>Protos\StartupPrinter.proto</Link>
     </Protobuf>
