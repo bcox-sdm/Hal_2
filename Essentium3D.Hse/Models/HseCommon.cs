@@ -2,7 +2,7 @@
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Models;
-
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -53,6 +53,17 @@ namespace Essentium3D.Hse.Models
         #region Methods
 
         #region Public
+        /// <summary>
+        /// Essentium Firmware version is hardcoded on three registers, this function is in charge of the Extrusion synchronization
+        /// </summary>
+        /// <returns></returns>
+        public Version GetEssentiumFirmwareVersion()
+        {
+            var major = Messenger101.GetRegister<int>(RegistersCommon.MAJOR);
+            var minor = Messenger101.GetRegister<int>(RegistersCommon.MINOR);
+            var patch = Messenger101.GetRegister<int>(RegistersCommon.PATCH);
+            return new Version(major, minor, patch);
+        }
 
         public void CloseGCodeStream()
         {

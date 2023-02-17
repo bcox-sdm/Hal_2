@@ -171,7 +171,7 @@ namespace Essentium3D.Hse240.Models
             var versions = new Dictionary<string, Version>();
             if(IsConnected)
             {
-                versions.Add("Controller101", Controller101.FirmwareVersion);
+                versions.Add("Controller", Controller101.FirmwareVersion);
                 versions.Add("EssentiumFunction", GetEssentiumFirmwareVersion());
                 versions.Add("UserPrograms", Controller101.UPManager.GetVersion());
             }
@@ -180,18 +180,6 @@ namespace Essentium3D.Hse240.Models
 
             return versions;
 
-        }
-
-        /// <summary>
-        /// Essentium Firmware version is hardcoded on three registers, this function is in charge of the Extrusion synchronization
-        /// </summary>
-        /// <returns></returns>
-        private Version GetEssentiumFirmwareVersion()
-        {
-            var major = Messenger101.GetRegister<int>(Registers240.Controller101.MAJOR);
-            var minor = Messenger101.GetRegister<int>(Registers240.Controller101.MINOR);
-            var patch = Messenger101.GetRegister<int>(Registers240.Controller101.PATCH);
-            return new Version(major, minor, patch);
         }
 
         /// <summary>
