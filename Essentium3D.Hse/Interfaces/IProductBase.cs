@@ -68,6 +68,12 @@ namespace Essentium3D.Hse.Interfaces
         /// Return the feedrate of the machine
         /// </summary>
         double Feedrate { get; }
+
+        /// <summary>
+        /// Trigger signal to enable High Votlage
+        /// </summary>
+        void EnableHighVoltage();
+
         /// <summary>
         /// Performs a system validation and throws an exception in the case of an error
         /// </summary>
