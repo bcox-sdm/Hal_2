@@ -187,6 +187,22 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         public SafetyStatus SafetyStatus => IoBoardV1.Instance.GetSafetyFlags();
 
+        public IOBoardStatus IOBoardStatus
+        {
+            get
+            {
+                var status = new IOBoardStatus();
+                var isConnected = IoBoardV1.Instance.IsConnected();
+                status.BedInTemperature     = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.InnerBed) : 110;
+                status.BedOutTemperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.OuterBed) : 120;
+                status.IR1Temperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.IR1) : 130 ;
+                status.IR2Temperature       = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.IR2) : 140;
+                return status;
+                
+            }
+        }
+        
+
         public override void CreateCommunicationPorts()
         {
             Messenger101 = MessagingFactory.Instance.Create($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.MESSENGER_101}");

@@ -6,6 +6,7 @@ using Grpc.Core;
 using Newtonsoft.Json.Linq;
 using System.Runtime.CompilerServices;
 using static Essentium3D.Hse240.API.gRPC.GeneralService;
+using Essentium3D.Hse240.Models;
 
 namespace Essentium3D.Hse240.API.Services
 {
@@ -45,6 +46,44 @@ namespace Essentium3D.Hse240.API.Services
             return new gRPC.ConfigPath()
             {
                 Path = _hse240.ConfigFilePath,
+            };
+        }
+
+        //TODO: Move to StatusHse240.proto 
+        public async override Task<gRPC.IOBoardStatus> GetIOBoardStatus(Empty request, ServerCallContext context)
+        {
+            gRPC.SafetyStatus safetyStatus;
+            IHse240 hse = (_hse240 as IHse240);
+            switch (hse.SafetyStatus)
+            {
+                case IOBoard.IOBoardLib.Enums.SafetyStatus.Normal:
+                default:
+                    safetyStatus = gRPC.SafetyStatus.Normal;
+                    break;
+                case IOBoard.IOBoardLib.Enums.SafetyStatus.OpenThermalFuse:
+                    safetyStatus = gRPC.SafetyStatus.OpenThermalFuse;
+                    break;
+                case IOBoard.IOBoardLib.Enums.SafetyStatus.OpenThermostat:
+                    safetyStatus = gRPC.SafetyStatus.OpenThermostat;
+                    break;
+                case IOBoard.IOBoardLib.Enums.SafetyStatus.OpenFrontDoor:
+                    safetyStatus = gRPC.SafetyStatus.OpenFrontDoor;
+                    break;
+                case IOBoard.IOBoardLib.Enums.SafetyStatus.OpenLid:
+                    safetyStatus = gRPC.SafetyStatus.OpenLid;
+                    break;
+                case IOBoard.IOBoardLib.Enums.SafetyStatus.OpenEStop:
+                    safetyStatus = gRPC.SafetyStatus.OpenEstop;
+                    break;
+            }
+            return new gRPC.IOBoardStatus()
+            {
+                SafetyChecks = safetyStatus,
+                Heater1Temp = hse.IOBoardStatus.BedInTemperature,
+                Heater2Temp = hse.IOBoardStatus.BedOutTemperature,
+                Heater3Temp = hse.IOBoardStatus.IR1Temperature,
+                Heater4Temp = hse.IOBoardStatus.IR2Temperature,
+
             };
         }
     }

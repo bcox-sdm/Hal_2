@@ -11,6 +11,7 @@ import "google/protobuf/timestamp.proto";
 service GeneralService{
 	rpc GetVersion(google.protobuf.Empty) returns (ProductVersion);
 	rpc GetConfigPath(google.protobuf.Empty) returns (ConfigPath);
+	rpc GetIOBoardStatus(google.protobuf.Empty) returns (IOBoardStatus); //TODO: Convert to Stream
 }
 
 message ProductVersion{
@@ -25,5 +26,22 @@ message ProductVersion{
 
 message ConfigPath{
 	google.protobuf.StringValue Path=1;
+}
+
+enum SafetyStatus{
+        Normal = 0;
+        OpenThermalFuse = 1;
+        OpenThermostat = 2;
+        OpenFrontDoor = 3;
+        OpenLid = 4;
+        OpenEStop = 5;
+}
+
+message IOBoardStatus{
+	SafetyStatus SafetyChecks = 1;
+	double Heater1Temp = 2;
+	double Heater2Temp = 3;
+	double Heater3Temp = 4;
+	double Heater4Temp = 5;
 }
 

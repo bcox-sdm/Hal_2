@@ -43,6 +43,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
 
 
+        private string _SafetyStatus;
+        public string SafetyStatus
+        {
+            get => _SafetyStatus;
+            set => SetProperty(ref _SafetyStatus, value);
+        }
+
         private string _Versions;
         public string Versions
         {

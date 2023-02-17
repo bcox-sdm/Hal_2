@@ -35,6 +35,11 @@
             <StackPanel Orientation="Horizontal">
                 <Button Content="Exit Maintenance" Command="{Binding ExitMaintenance}"/>
             </StackPanel>
+            <Separator/>
+            <StackPanel Orientation="Vertical">
+                <Label Content="Safety Status:" HorizontalAlignment="Left"/>
+                <Label Content="{Binding SafetyStatus}" HorizontalAlignment="Left"/>
+            </StackPanel>
         </StackPanel>
 
     </Grid>

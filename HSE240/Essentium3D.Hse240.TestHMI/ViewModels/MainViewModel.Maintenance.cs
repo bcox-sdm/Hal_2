@@ -24,7 +24,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private void OnExitMaintenance(object obj)
         {
-            MessageBox.Show("Missing to Implement");
+            //Just to test while moving IOBoardStatus to stream
+            SafetyStatus = _generalServiceClient.GetIOBoardStatus(new Google.Protobuf.WellKnownTypes.Empty()).SafetyChecks.ToString();
         }
     }
 }
