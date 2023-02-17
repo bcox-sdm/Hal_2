@@ -34,6 +34,7 @@ using Essentium3D.Support.Interfaces;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hardware.Interfaces;
 using Newtonsoft.Json.Linq;
+using Essentium3D.IOBoard.IOBoardLib.Enums;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -253,6 +254,44 @@ namespace Essentium3D.Hse240.Models
         #region Methods
 
         #region Public
+
+        public override Dictionary<string, Version> GetVersions()
+        {
+
+            var versions = new Dictionary<string, Version>();
+            if(IsConnected)
+            {
+                versions.Add("Controller", Controller101.FirmwareVersion);
+                versions.Add("EssentiumFunction", GetEssentiumFirmwareVersion());
+                versions.Add("UserPrograms", Controller101.UPManager.GetVersion());
+            }
+            if (DataManager.Instance.IoBoard.IsConnected())
+                versions.Add("IOBoard", new Version(DataManager.Instance.IoBoard.GetVersion()));
+
+            return versions;
+
+        }
+
+        /// <summary>
+        /// Get all safety devices 
+        /// </summary>
+        public SafetyStatus SafetyStatus => IoBoardV1.Instance.GetSafetyFlags();
+
+        public IOBoardStatus IOBoardStatus
+        {
+            get
+            {
+                var status = new IOBoardStatus();
+                var isConnected = IoBoardV1.Instance.IsConnected();
+                status.BedInTemperature     = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.InnerBed) : 110;
+                status.BedOutTemperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.OuterBed) : 120;
+                status.IR1Temperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.IR1) : 130 ;
+                status.IR2Temperature       = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.IR2) : 140;
+                return status;
+                
+            }
+        }
+        
 
         public override void CreateCommunicationPorts()
         {

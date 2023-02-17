@@ -230,6 +230,8 @@ namespace Essentium3D.Hse.Models
 
         #region Public
 
+        public abstract Dictionary<string, Version> GetVersions();
+
         /// <summary>
         /// Calls the build sequence to configure the product from the configuration files
         /// </summary>

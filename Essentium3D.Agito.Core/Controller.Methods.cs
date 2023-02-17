@@ -25,6 +25,27 @@ namespace Essentium3D.Agito.Core
             return false;
         }
 
+
+        /// <summary>
+        /// Agito Version is not standard because they added the developer as the 4th number, 
+        /// The release are name for example 1.2.0.1-914, when getting the Version from AAComm that will be 1.2.0.10914 
+        /// which make it sensitive to compare when another developer relases a latest version
+        /// To fix the issue we need to remove the developer from the versioning
+        /// </summary>
+        /// <param name="agitoFwVersion"></param>
+        /// <returns></returns>
+        public Version GetMaskedAgitoVersion()
+        {
+            var agitoFwVersion = this.FirmwareVersion.ToString();
+            //Remove Developer number
+
+            var versions = agitoFwVersion.Split('.');
+            versions[versions.Length - 1] = versions.Last().Remove(0, 2);
+
+            return new Version(string.Join(".", versions));
+
+        }
+
         /// <summary>
         /// Returns true if all listed axes are connected to the controller
         /// </summary>
