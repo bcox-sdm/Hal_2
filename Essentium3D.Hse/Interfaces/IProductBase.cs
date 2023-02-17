@@ -72,7 +72,7 @@ namespace Essentium3D.Hse.Interfaces
         /// <summary>
         /// Trigger signal to enable High Votlage
         /// </summary>
-        void EnableHighVoltage();
+        bool EnableHighVoltage();
 
         /// <summary>
         /// Performs a system validation and throws an exception in the case of an error
