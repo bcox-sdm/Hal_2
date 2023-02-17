@@ -1,10 +1,12 @@
 ﻿using Essentium3D.Hse240.Services;
 using Essentium3D.Hse240.StateMachine;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
 using FluentAssertions;
 using Moq;
+using Realms;
 using Stateless;
 using System;
 using System.Collections.Generic;
@@ -17,6 +19,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 {
     public class ServiceValidatorTest
     {
+        private Realm _dbContext;
 
         [Fact]
         public void ShouldCreateTheObject()
@@ -25,9 +28,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             ServiceValidator obj ;
             var stateMachine= new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
             var mockRepository =  new Mock<IRepository<LastExecutedStatus>>();
+            var mockObserver = new Mock<IObserver<StatusUpdate>>();
 
             //Act 
-            obj = new ServiceValidator(stateMachine, mockRepository.Object);
+            obj = new ServiceValidator(stateMachine, mockRepository.Object, mockObserver.Object);
 
             //Assert
             obj.Should().NotBeNull();
@@ -40,10 +44,11 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             ServiceValidator obj;
             var stateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
+            var mockObserver = new Mock<IObserver<StatusUpdate>>();
             stateMachine.Configure(MainState.INITIALIZING)
                 .Permit(MainTrigger.INITIALIZED, MainState.DISCONNECTED);
             var mockRepository = new Mock<IRepository<LastExecutedStatus>>();
-            obj = new ServiceValidator(stateMachine, mockRepository.Object);
+            obj = new ServiceValidator(stateMachine, mockRepository.Object, mockObserver.Object);
 
             //Act 
             var result = obj.CanTriggerState(MainTrigger.INITIALIZED);
@@ -59,11 +64,12 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         {
             //Arrange 
             ServiceValidator obj;
+            var mockObserver = new Mock<IObserver<StatusUpdate>>();
             var stateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
             stateMachine.Configure(MainState.INITIALIZING)
                 .Permit(MainTrigger.INITIALIZED, MainState.DISCONNECTED);
             var mockRepository = new Mock<IRepository<LastExecutedStatus>>();
-            obj = new ServiceValidator(stateMachine, mockRepository.Object);
+            obj = new ServiceValidator(stateMachine, mockRepository.Object, mockObserver.Object);
 
             //Act 
             var result = obj.CanTriggerState(MainTrigger.JOG);
@@ -78,6 +84,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         {
             //Arrange 
             ServiceValidator obj;
+            var mockObserver = new Mock<IObserver<StatusUpdate>>();
             var stateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
             stateMachine.Configure(MainState.INITIALIZING)
                 .Permit(MainTrigger.INITIALIZED, MainState.DISCONNECTED);
@@ -86,7 +93,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             mockRepository.Setup(S => S.Add(It.IsAny<LastExecutedStatus>()));
 
 
-            obj = new ServiceValidator(stateMachine, mockRepository.Object);
+            obj = new ServiceValidator(stateMachine, mockRepository.Object, mockObserver.Object);
 
             //Act 
              obj.TriggerState(MainTrigger.INITIALIZED);
@@ -94,6 +101,55 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Assert
             mockRepository.Verify(M=>M.DeleteAll(), Times.Once());
             mockRepository.Verify(M => M.Add(It.IsAny<LastExecutedStatus>()), Times.Once());
+
+        }
+
+
+       
+
+        [Fact]
+        public void ShouldGetLastStoredStateReturnINITIALIZING()
+        {
+            //Arrange 
+            var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
+            _dbContext = Realm.GetInstance(config);
+            ServiceValidator obj;
+            var mockObserver = new Mock<IObserver<StatusUpdate>>();
+            var stateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
+            stateMachine.Configure(MainState.INITIALIZING)
+                .Permit(MainTrigger.INITIALIZED, MainState.DISCONNECTED);
+            var repository = new GenericRepository<LastExecutedStatus>(_dbContext);
+            obj = new ServiceValidator(stateMachine, repository, mockObserver.Object);
+
+            //Act 
+            var state=obj.GetLastStoredState();
+
+            //Assert
+            state.Should().Be(MainState.INITIALIZING);
+
+        }
+
+
+        [Fact]
+        public void ShouldGetLastStoredStateReturnDISCONNECTED()
+        {
+            //Arrange 
+            var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
+            _dbContext = Realm.GetInstance(config);
+            ServiceValidator obj;
+            var mockObserver = new Mock<IObserver<StatusUpdate>>();
+            var stateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
+            stateMachine.Configure(MainState.INITIALIZING)
+                .Permit(MainTrigger.INITIALIZED, MainState.DISCONNECTED);
+            var repository = new GenericRepository<LastExecutedStatus>(_dbContext);
+            obj = new ServiceValidator(stateMachine, repository, mockObserver.Object);
+            obj.TriggerState(MainTrigger.INITIALIZED);
+
+            //Act 
+            var state = obj.GetLastStoredState();
+
+            //Assert
+            state.Should().Be(MainState.DISCONNECTED);
 
         }
     }

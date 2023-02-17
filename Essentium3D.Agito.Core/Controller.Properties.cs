@@ -8,6 +8,7 @@ using Essentium3D.Agito.Domain.Corner;
 using System;
 using System.Collections.Generic;
 using System.Dynamic;
+using System.Runtime.CompilerServices;
 using System.Threading;
 
 namespace Essentium3D.Agito.Core
@@ -142,9 +143,48 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Returns connection status of controller
         /// </summary>
-        public bool IsConnected => Messenger.IsConnected;  
-        #endregion
+        public bool IsConnected => Messenger.IsConnected;
 
+        /// <summary>
+        /// Returns true if all axes for this controller are enabled
+        /// </summary>
+        public bool IsEnabled
+        {
+            get
+            {
+                bool enabled = true;
+                AxesList.ForEach(a => enabled &= a.IsEnabled);
+                return enabled;
+            }
+        }
+
+        /// <summary>
+        /// Returns true if all axes for this controller are commutated
+        /// </summary>
+        public bool IsCommutated
+        {
+            get
+            {
+                bool commutated = true;
+                AxesList.ForEach(a => commutated &= a.IsCommutated);
+                return commutated;
+            }
+        }
+
+        /// <summary>
+        /// Returns true if all axes for this controller are homed
+        /// </summary>
+        public bool IsHomed
+        {
+            get
+            {
+                bool homed = true;
+                AxesList.ForEach(a => homed &= a.IsHomeSuccessful);
+                return homed;
+            }
+        }
+
+        #endregion
 
         #region Lists
         /// <summary>

@@ -73,7 +73,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Returns true if axis has been home succesfully
         /// </summary>
-        public bool IsHomeSuccesful => HomingStatus == HomingStatType.HomeSuccesful;
+        public bool IsHomeSuccessful => HomingStatus == HomingStatType.HomeSuccessful;
 
         /// <summary>
         /// Returns true if axis is missing home

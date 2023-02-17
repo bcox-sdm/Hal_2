@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Hse240.API.Configurations.CorsPolicy;
+using Essentium3D.Hse240.API.Configurations.grpcService.Interceptors;
 using Essentium3D.Hse240.API.Services;
 
 namespace Essentium3D.Hse240.API.Configurations.grpcService
@@ -8,7 +9,10 @@ namespace Essentium3D.Hse240.API.Configurations.grpcService
 
         public static void AddgRPCServices(this IServiceCollection services)
         {
-            services.AddGrpc(cfg => cfg.EnableDetailedErrors = true);
+            services.AddGrpc(cfg => {
+                cfg.Interceptors.Add<ExceptionInterceptor>();
+                cfg.EnableDetailedErrors = true;
+            });
 
         }
 
@@ -17,6 +21,7 @@ namespace Essentium3D.Hse240.API.Configurations.grpcService
         {
             
             app.MapGrpcService<StartupService>().RequireCors(OP => OP.AllAccessEnableLocalHost());
+            app.MapGrpcService<GeneralService>().RequireCors(OP => OP.AllAccessEnableLocalHost());
             
 
         }

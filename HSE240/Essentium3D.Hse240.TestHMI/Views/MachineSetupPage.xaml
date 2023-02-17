@@ -5,7 +5,7 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels"
       xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
-      xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.Views"
+      xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.Views" xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
       mc:Ignorable="d" 
       FontFamily="{StaticResource Roboto}"
       d:DesignHeight="450" d:DesignWidth="800"
@@ -15,7 +15,7 @@
         <viewModels:MainViewModel />
     </Page.DataContext>
     <Grid>
-        <iconPacks:PackIconOcticons Width="48"
+              <iconPacks:PackIconOcticons Width="48"
                                        Height="48"
                                        Margin="10"
                                        HorizontalAlignment="Right"

@@ -28,7 +28,7 @@ namespace Essentium3D.Hse.Models
         public double Speed => Math.Sqrt(Math.Pow(_x.Velocity, 2) + Math.Pow(_y.Velocity, 2));
         public bool IsInMotion => _x.IsInMotion || _y.IsInMotion || _z.IsInMotion;
         public bool IsHoming => _x.IsHomeInProgress || _y.IsHomeInProgress || _z.IsHomeInProgress;
-        public bool IsHomeSuccessful => _x.IsHomeSuccesful && _y.IsHomeSuccesful && _z.IsHomeSuccesful;
+        public bool IsHomeSuccessful => _x.IsHomeSuccessful && _y.IsHomeSuccessful && _z.IsHomeSuccessful;
         public bool IsCommutating => _x.IsCommutating || _y.IsCommutating || _z.IsCommutating;
         public double G27_P0_1_Z { get; set; }
         //public double[] BedXLimits { get; set; }

@@ -84,6 +84,17 @@ namespace Essentium3D.Hse240.Models
             public string DitherWait_Reg { get; } = "GUserParam[48]";
             public string SwapMaxTries_Reg { get; } = "GUserParam[49]";
 
+            public string IsPrintDisconnection { get; } = "AGenData[651]";
+            public string IsControlConfigured { get; } = "AGenData[652]";
+            public string IsPowerFail { get; } = "AGenData[653]";
+            public string IsCalibrated { get; } = "AGenData[654]";
+            public string IsPaused { get; } = "AGenData[655]";
+            public string IsPreHeated { get; } = "AGenData[656]";
+            public string IsPrintAborted { get; } = "AGenData[657]";
+            public string IsPrintDone { get; } = "AGenData[658]";
+            public string WATCHDOG_COUNTER { get; } = "ACounterUp[1]";
+            public string WATCHDOG_ALARM { get; } = "AGenData[807]";
+
             #endregion Properties
         }
 

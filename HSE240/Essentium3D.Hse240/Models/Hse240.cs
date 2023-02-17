@@ -33,10 +33,12 @@ using Essentium3D.Hse240.Data;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hardware.Interfaces;
+using Newtonsoft.Json.Linq;
+using Essentium3D.IOBoard.IOBoardLib.Enums;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class Hse240 : Hse240Base, IHse240Peripherals
+    public class Hse240 : Hse240Base, IHse240Peripherals, IWorkflowFlags
     {
         #region Description
         /*
@@ -135,6 +137,103 @@ namespace Essentium3D.Hse240.Models
 
         public BuildVolumeBlowerSettings BuildVolumeBlowerSettings { get; private set; }
 
+        public bool IsPrintDisconnected
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPrintDisconnection);
+            
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPrintDisconnection, value);
+        }
+
+        public bool IsControlConfigured
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsControlConfigured);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsControlConfigured, value);
+        }
+
+        public bool IsCalibrated
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsCalibrated);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsCalibrated, value);
+        }
+
+        public bool IsPaused
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPaused);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPaused, value);
+        }
+
+        public bool IsPreHeated
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPreHeated);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPreHeated, value);
+        }
+
+        public bool IsPrintAborted
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPrintAborted);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPrintAborted, value);
+        }
+
+        public bool IsPrintDone
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPrintDone);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPrintDone, value);
+        }
+
+        private const long PowerFailUniqueValue = 0x11223344332211;
+        private bool _IsPowerFail = false;                          // Assume no power failure
+        public bool IsPowerFail
+        {
+            get
+            {
+                long CurrentValue = Messenger101.GetRegister<long>(Registers240.Controller101.IsPowerFail);
+                if (CurrentValue != PowerFailUniqueValue)
+                {
+                    _IsPowerFail = true;
+                    Messenger101.SetRegister<long>(Registers240.Controller101.IsPowerFail, PowerFailUniqueValue);
+                }
+                return _IsPowerFail;
+            }
+        }
+
+        public bool IsHVEnabled => IoBoardV1.Instance.GetSafetyFlags() == IOBoard.IOBoardLib.Enums.SafetyStatus.Normal;
+        
+        public bool IsEnabled
+        {
+            get
+            {
+                var enabled = true;
+                Controllers.ForEach(c => enabled &= c.IsEnabled);
+                return enabled;
+            }
+        }
+
+        public bool IsCommutated
+        {
+            get
+            {
+                var commutated = true;
+                Controllers.ForEach(c => commutated &= c.IsCommutated);
+                return commutated;
+            }
+        }
+
+        public bool IsHomed
+        {
+            get
+            {
+                var homed = true;
+                Controllers.ForEach(c => homed &= c.IsHomed);
+                return homed;
+            }
+        }
+
         #endregion Properties
 
         #region Constructor
@@ -155,6 +254,44 @@ namespace Essentium3D.Hse240.Models
         #region Methods
 
         #region Public
+
+        public override Dictionary<string, Version> GetVersions()
+        {
+
+            var versions = new Dictionary<string, Version>();
+            if(IsConnected)
+            {
+                versions.Add("Controller", Controller101.FirmwareVersion);
+                versions.Add("EssentiumFunction", GetEssentiumFirmwareVersion());
+                versions.Add("UserPrograms", Controller101.UPManager.GetVersion());
+            }
+            if (DataManager.Instance.IoBoard.IsConnected())
+                versions.Add("IOBoard", new Version(DataManager.Instance.IoBoard.GetVersion()));
+
+            return versions;
+
+        }
+
+        /// <summary>
+        /// Get all safety devices 
+        /// </summary>
+        public SafetyStatus SafetyStatus => IoBoardV1.Instance.GetSafetyFlags();
+
+        public IOBoardStatus IOBoardStatus
+        {
+            get
+            {
+                var status = new IOBoardStatus();
+                var isConnected = IoBoardV1.Instance.IsConnected();
+                status.BedInTemperature     = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.InnerBed) : 110;
+                status.BedOutTemperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.OuterBed) : 120;
+                status.IR1Temperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.IR1) : 130 ;
+                status.IR2Temperature       = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.IR2) : 140;
+                return status;
+                
+            }
+        }
+        
 
         public override void CreateCommunicationPorts()
         {
@@ -529,6 +666,14 @@ namespace Essentium3D.Hse240.Models
             // Save result
             double Zsample = GetTouchSample();
             return Zsample;
+        }
+
+
+        public override void StartRefreshData(int refreshRate = 300)
+        {
+            base.StartRefreshData();
+            Messenger101.SetRegister(Registers240.Controller101.WATCHDOG_COUNTER, 0);
+            Messenger101.SetRegister(Registers240.Controller101.WATCHDOG_ALARM, 0);
         }
 
         public void StartCalibrationTouchRoutine()
@@ -2474,10 +2619,12 @@ namespace Essentium3D.Hse240.Models
 
             // start stopwatch on first poll
             if (!trendStopWatch.IsRunning)
+            {
                 trendStopWatch.Start();
+            }
 
-            long ts = trendStopWatch.ElapsedTicks;
-            PrinterStatus im = new PrinterStatus()
+            var ts = trendStopWatch.ElapsedTicks;
+            var prtinterStatus = new PrinterStatus()
             {
                 lightOnOff = false,
                 AbIndex = 0,
@@ -2609,7 +2756,7 @@ namespace Essentium3D.Hse240.Models
                 ZHomeLearnedDone = true // Not sure if agito needs this anymore with the new bed level
             };
 
-            return im;
+            return prtinterStatus;
         }
 
         public void SetSwapAxisParameters()
@@ -3551,12 +3698,110 @@ namespace Essentium3D.Hse240.Models
 
         #region Protected
 
+        protected override void CheckAlarms()
+        {
+            var sbMessage = new StringBuilder();
+
+            // General Axes Errors
+            foreach (IToolAlarm thAlarm in ToolHeadAlarmsList)
+            {
+                if (thAlarm.isAxisError)
+                {
+                    if (thAlarm.isAxisCriticalError)
+                    {
+
+                        Events |= Events.AXES_CRITICAL_ERRORS;
+                        Location = $"ToolHead {thAlarm.ID}";
+                        sbMessage.AppendLine(thAlarm.ReportVendorError());
+                        continue;
+                    }
+                    if (thAlarm.isAxisNonCriticalError)
+                    {
+
+                        Events |= Events.AXES_NON_CRITICAL_ERROR;
+                        Location = $"ToolHead {thAlarm.ID}";
+                        sbMessage.AppendLine(thAlarm.ReportVendorError());
+                    }
+                }
+            }
+
+            // General Controller Errors
+            foreach (AgitoControllerAlarms controller in ControllerAlarmList)
+            {
+                if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR)
+                {
+                    Events |= Events.USER_PROGRAM_ERROR;
+                    Location = $"Controller {controller.ID}";
+                    sbMessage.AppendLine($"{controller.ControllerErrorCode}");
+                }
+                if (controller.ControllerErrorCode == ControllerErrorCodes.DISCONNECTION)
+                {
+                    Events |= Events.COMMUNICATION;
+                    Location = $"Controller {controller.ID}";
+                    sbMessage.AppendLine($"{controller.ControllerErrorCode}");
+                }
+                if (controller.BoardTempX.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, X Amplifier";
+                    sbMessage.AppendLine($"X axis amplifier is overheating");
+                }
+                if (controller.BoardTempY.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, Y Amplifier";
+                    sbMessage.AppendLine($"Y axis amplifier is overheating");
+                }
+                if (controller.BoardTempZ.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, Z Amplifier";
+                    sbMessage.AppendLine($"Z axis amplifier is overheating");
+                }
+                if (controller.BoardTempE.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, E Amplifier";
+                    sbMessage.AppendLine($"E axis amplifier is overheating");
+                }
+                if (controller.BoardTempH0.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, H0 Amplifier";
+                    sbMessage.AppendLine($"Hozzle0 axis amplifier is overheating");
+                }
+                if (controller.BoardTempH1.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, H1 Amplifier";
+                    sbMessage.AppendLine($"Hozzle1 axis amplifier is overheating");
+                }
+                if (controller.BoardTempSwap.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, Swap Amplifier";
+                    sbMessage.AppendLine($"Hozzle swap axis amplifier is overheating");
+                }
+            }
+
+            EventMessage = sbMessage.ToString();
+            Events &= ~DisableEvents;
+
+            // Trigger Events
+            ClassifyEventAndExecute(Events,
+                () => { OnCriticalErrorEvent(new HseEventArgs(Events, Location, EventMessage)); },
+                () => { OnNonCriticalErrorEvent(new HseEventArgs(Events, Location, EventMessage)); });
+        }
+
         protected override void CheckPeripheralMcodeStatus()
         {
             if (_statusMonitor == null)
             {
                 return;
             }
+
+            //Reset Watchdog
+            Messenger101.SetRegister<int>(Registers240.Controller101.WATCHDOG_COUNTER, 0);
 
             var bvHeater1 = HaradwareDevices.Single<OuterBedHeater>(); // Left RTD and left 3 heater bank
             var bvHeater2 = HaradwareDevices.Single<InfraredHeater1>(); // Right RTD and right 3 heater bank
@@ -3971,7 +4216,9 @@ namespace Essentium3D.Hse240.Models
         {
             #region Members
 
-            private readonly object _lock = new object();
+            private EndPoint _anyEndPoint;
+            private Socket _socket;
+            private byte[] _buffer;
             private Hse240 _hse;
 
             #endregion Members
@@ -3980,7 +4227,14 @@ namespace Essentium3D.Hse240.Models
 
             public UdpSocketController(Hse240 hse, TimeSpan interval) : base(interval)
             {
+                var endPoint = new IPEndPoint(IPAddress.Parse("172.1.1.100"), 8889);
+
+                _socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+                _socket.ReceiveTimeout = Math.Max(1, (int)(interval.TotalMilliseconds / 2.0));
                 _hse = hse ?? throw new Exception($"HSE object cannot be null");
+                _anyEndPoint = new IPEndPoint(IPAddress.Any, 0) as EndPoint;
+                _buffer = new byte[50];
+                _socket.Bind(endPoint);
             }
 
             #endregion Constructor
@@ -3989,66 +4243,69 @@ namespace Essentium3D.Hse240.Models
 
             protected override void StatePolling(int interval = 0)
             {
-                var serverEndPoint = new IPEndPoint(IPAddress.Parse("172.1.1.100"), 8889); //IPAddress.Any
-                var winSocket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
-
-                winSocket.Bind(serverEndPoint);
-
-                var listenerData = new byte[50];
-                var sender1 = new IPEndPoint(IPAddress.Any, 0);
-                var remote = sender1 as EndPoint;
-                var recv = winSocket.ReceiveFrom(listenerData, ref remote);
-                var clearCoreMessage = Encoding.ASCII.GetString(listenerData, 0, recv);
-
-                lock (_lock)
+                try
                 {
-                    _hse._clearCoreMsg = clearCoreMessage;
-
-                    switch (_hse._clearCoreMsg)
+                    if (_socket.IsBound)
                     {
-                        case "Feeder1_ReadyState":
-                            _hse.UpdateCanisterState(Feeder.ONE, FeederState.Preloaded);
-                            break;
-
-                        case "Feeder2_ReadyState":
-                            _hse.UpdateCanisterState(Feeder.TWO, FeederState.Preloaded);
-                            break;
-
-                        case "Feeder3_ReadyState":
-                            _hse.UpdateCanisterState(Feeder.THREE, FeederState.Preloaded);
-                            break;
-
-                        case "Feeder4_ReadyState":
-                            _hse.UpdateCanisterState(Feeder.FOUR, FeederState.Preloaded);
-                            break;
-
-                        case "Feeder1_EmptyState":
-                            _hse.UpdateCanisterState(Feeder.ONE, FeederState.NotLoaded);
-                            break;
-
-                        case "Feeder2_EmptyState":
-                            _hse.UpdateCanisterState(Feeder.TWO, FeederState.NotLoaded);
-                            break;
-
-                        case "Feeder3_EmptyState":
-                            _hse.UpdateCanisterState(Feeder.THREE, FeederState.NotLoaded);
-                            break;
-
-                        case "Feeder4_EmptyState":
-                            _hse.UpdateCanisterState(Feeder.FOUR, FeederState.NotLoaded);
-                            break;
-
-                        case "Received Test":
-                            Console.WriteLine("Recieved CC msg: " + clearCoreMessage);
-                            break;
-
-                        default:
-                            //Console.WriteLine($"Recieved unhandled clearcore message: {_hse._clearCoreMsg}");
-                            break;
+                        HandleUdp();
                     }
                 }
+                catch (Exception ex) { }
 
                 base.StatePolling(interval);
+            }
+
+            private void HandleUdp()
+            {
+                Array.Clear(_buffer, 0, _buffer.Length);
+
+                var byteCount = _socket.ReceiveFrom(_buffer, ref _anyEndPoint);
+                var message = Encoding.ASCII.GetString(_buffer, 0, byteCount);
+
+                _hse._clearCoreMsg = message;
+
+                switch (_hse._clearCoreMsg)
+                {
+                    case "Feeder1_ReadyState":
+                        _hse.UpdateCanisterState(Feeder.ONE, FeederState.Preloaded);
+                        break;
+
+                    case "Feeder2_ReadyState":
+                        _hse.UpdateCanisterState(Feeder.TWO, FeederState.Preloaded);
+                        break;
+
+                    case "Feeder3_ReadyState":
+                        _hse.UpdateCanisterState(Feeder.THREE, FeederState.Preloaded);
+                        break;
+
+                    case "Feeder4_ReadyState":
+                        _hse.UpdateCanisterState(Feeder.FOUR, FeederState.Preloaded);
+                        break;
+
+                    case "Feeder1_EmptyState":
+                        _hse.UpdateCanisterState(Feeder.ONE, FeederState.NotLoaded);
+                        break;
+
+                    case "Feeder2_EmptyState":
+                        _hse.UpdateCanisterState(Feeder.TWO, FeederState.NotLoaded);
+                        break;
+
+                    case "Feeder3_EmptyState":
+                        _hse.UpdateCanisterState(Feeder.THREE, FeederState.NotLoaded);
+                        break;
+
+                    case "Feeder4_EmptyState":
+                        _hse.UpdateCanisterState(Feeder.FOUR, FeederState.NotLoaded);
+                        break;
+
+                    case "Received Test":
+                        Console.WriteLine("Recieved CC msg: " + message);
+                        break;
+
+                    default:
+                        //Console.WriteLine($"Recieved unhandled clearcore message: {_hse._clearCoreMsg}");
+                        break;
+                }
             }
 
             #endregion Methods

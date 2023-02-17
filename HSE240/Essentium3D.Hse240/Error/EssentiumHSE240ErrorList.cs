@@ -1,0 +1,19 @@
+﻿using Stateless.Graph;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using static System.Collections.Specialized.BitVector32;
+
+namespace Essentium3D.Hse240.Error
+{
+    public class EssentiumHSE240ErrorList
+    {
+        public static Dictionary<int, string> Errors = new Dictionary<int, string> {
+            { 70001,"Invalid action for the current state" },
+            { 70002,"Previous session end not properly" },
+            { 99999,"Unknown Error" },
+        };
+    }
+}
