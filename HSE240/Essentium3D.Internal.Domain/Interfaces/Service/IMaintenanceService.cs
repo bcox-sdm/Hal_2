@@ -2,15 +2,16 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace Essentium3D.Internal.Domain.Interfaces.Service
 {
     public interface IMaintenanceService
     {
-        void Enter(MaintenanceModes mode);
-        void Exit();
-        void CloseDoor();
-        void OpenDoor();
+        Task Enter(MaintenanceModes mode);
+        Task Exit();
+        Task CloseDoor();
+        Task OpenDoor();
         int GetCurrentStatus();
     }
 }

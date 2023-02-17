@@ -6,6 +6,7 @@ using Essentium3D.Hse240.StateMachine;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
+using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Stateless;
 using System;
@@ -23,54 +24,39 @@ namespace Essentium3D.Hse240.Services
 
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly IRepository<LastExecutedStatus> _repository;
+        private readonly IRepository<MaintenanceModeTable> _table;
         private readonly IProductBase _productBase;
         private readonly IObserver<StatusUpdate> _observer;
         private readonly IWorkflowFlags _workflowFlags;
         private CancellationTokenSource _cancelExit;
 
-        public MaintenaceService(IProductBase productBase, StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository, IObserver<StatusUpdate> observer, IWorkflowFlags workflowFlags) : base(stateMachine, repository, observer)
+        public MaintenaceService(IProductBase productBase, StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository, IRepository<MaintenanceModeTable> maintenanceTable, IObserver<StatusUpdate> observer, IWorkflowFlags workflowFlags) : base(stateMachine, repository, observer)
         {
             _stateMachine = stateMachine;
+            _table = maintenanceTable;
             _repository = repository;
             _productBase = productBase;
             _observer = observer;
             _workflowFlags = workflowFlags;
         }
 
-        public void Enter(MaintenanceModes mode)
+        public async Task Enter(MaintenanceModes mode)
         {
             //TODO: ADD state transitions and validations
             //TODO: Use storage or default files to get Park positions
-            double x = 0;
-            double y = 0;
-            double z = 300;
-            switch (mode)
-            {
-                case MaintenanceModes.General:
-                    x = 250;
-                    y = 250;
-                    z = 300;
-                    break;
-                case MaintenanceModes.NozzleSwap:
-                    break;
-                case MaintenanceModes.MaterialSwap:
-                    break;
-                case MaintenanceModes.BedPrepare:
-                    break;
-                case MaintenanceModes.WipeStation:
-                    break;
-                default:
-                    break;
-            }
+            var values = await _table.Single(d => d.MaintenanceModeId == (int)mode);
+            double x = values.PosX;
+            double y = values.PosY;
+            double z = values.PosZ;
+
             (_productBase as IHse240).MoveToPoint(x, y, z, safeZFirst: true);
             (_productBase as IHse240).DisableEvents.CombineFlags(Hse.Enumerations.Events.AXES_CRITICAL_ERRORS);
             (_productBase as IHse240).DisableEvents.CombineFlags(Hse.Enumerations.Events.SAFETY_SYSTEM);
             (_productBase as IHse240).OpenDoor();
 
-
     }
 
-        public void Exit()
+        public async Task Exit()
         {
             //TODO: ADD state transitions and validations
             (_productBase as IHse240).CloseDoor();
@@ -92,7 +78,7 @@ namespace Essentium3D.Hse240.Services
             }, token);
         }
 
-        public void CancelExit()
+        public async Task CancelExit()
         {
             if(_cancelExit != null)
             {
@@ -100,12 +86,12 @@ namespace Essentium3D.Hse240.Services
             }
         }
 
-        public void OpenDoor()
+        public async Task OpenDoor()
         {
             //TODO: Add state validation for InMaintenanceState
             (_productBase as IHse240).OpenDoor();
         }
-        public void CloseDoor()
+        public async Task CloseDoor()
         {
             //TODO: Add state validation for InMaintenanceState
             (_productBase as IHse240).CloseDoor();
@@ -113,8 +99,7 @@ namespace Essentium3D.Hse240.Services
 
         public int GetCurrentStatus()
         {
-            //TODO: not sure if needed
-            return 0;
+            return (int)_stateMachine.State;
         }
     }
 }
