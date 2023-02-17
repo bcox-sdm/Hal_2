@@ -2086,9 +2086,7 @@ namespace Essentium3D.AgitoHMI
             }
             if (splitContainer1.Panel2Collapsed || _pauseConsole)
             {
-                // Jarrent doesnt like that the console doesnt display the most recent lines after un-pausing console.
-                // So the result should be to remove the pause functionality altogether
-                // return;
+                return;
             }
             if (_consoleLineBuffer.Count >= maxBufferCount)
             {
@@ -2108,27 +2106,49 @@ namespace Essentium3D.AgitoHMI
 
         private void richTextBoxConsole_MouseClick(object sender, MouseEventArgs e)
         {
-            // Disable pause functionality.
-            return;
+            var clickFunctionality = 1;
 
-            _pauseConsole ^= true; 
-
-            var color = _pauseConsole ? btnAbort.BackColor : Color.Black;
-            var formatting = new string('#', 50);
-
-            if (_pauseConsole)
+            new Dictionary<int, Action>()
             {
-                DebugConsole.Text += $"{Environment.NewLine}";
-                DebugConsole.Text += $"{formatting}{Environment.NewLine}";
-                DebugConsole.Text += $"CONSOLE PAUSED AT {DateTime.Now}";
-                DebugConsole.Text += $"{Environment.NewLine}";
-                DebugConsole.Text += $"{formatting}{Environment.NewLine}";
-                DebugConsole.ScrollToEnd();
+                [0] = PauseConsole,
+                [1] = UpdateConsole,
+            }[clickFunctionality]();
+
+            void UpdateConsole()
+            {
+                // Dump the buffer to console. 
+
+                DebugConsole.TryInvoke(() =>
+                {
+                    DebugConsole.Append(string.Concat(_consoleLineBuffer));
+                });
+
+                _consoleLineBuffer.Clear();
             }
 
-            splitContainer1.Format(4, color);
+            void PauseConsole()
+            {
+                // Suspend updates to console.
 
-            Refresh();
+                _pauseConsole ^= true;
+
+                var color = _pauseConsole ? btnAbort.BackColor : Color.Black;
+                var formatting = new string('#', 50);
+
+                if (_pauseConsole)
+                {
+                    DebugConsole.Text += $"{Environment.NewLine}";
+                    DebugConsole.Text += $"{formatting}{Environment.NewLine}";
+                    DebugConsole.Text += $"CONSOLE PAUSED AT {DateTime.Now}";
+                    DebugConsole.Text += $"{Environment.NewLine}";
+                    DebugConsole.Text += $"{formatting}{Environment.NewLine}";
+                    DebugConsole.ScrollToEnd();
+                }
+
+                splitContainer1.Format(4, color);
+
+                Refresh();
+            }
         }
 
         private void buttonBlowerAutoFanSpeedSet_Click(object sender, EventArgs e)
