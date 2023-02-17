@@ -34,6 +34,7 @@ using Essentium3D.Support.Interfaces;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hardware.Interfaces;
 using Newtonsoft.Json.Linq;
+using Essentium3D.IOBoard.IOBoardLib.Enums;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -181,6 +182,10 @@ namespace Essentium3D.Hse240.Models
 
         }
 
+        /// <summary>
+        /// Essentium Firmware version is hardcoded on three registers, this function is in charge of the Extrusion synchronization
+        /// </summary>
+        /// <returns></returns>
         private Version GetEssentiumFirmwareVersion()
         {
             var major = Messenger101.GetRegister<int>(Registers240.Controller101.MAJOR);
@@ -188,6 +193,11 @@ namespace Essentium3D.Hse240.Models
             var patch = Messenger101.GetRegister<int>(Registers240.Controller101.PATCH);
             return new Version(major, minor, patch);
         }
+
+        /// <summary>
+        /// Get all safety devices 
+        /// </summary>
+        public SafetyStatus SafetyStatus => IoBoardV1.Instance.GetSafetyFlags();
 
         public override void CreateCommunicationPorts()
         {

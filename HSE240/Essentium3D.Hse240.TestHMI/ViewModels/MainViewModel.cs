@@ -15,6 +15,10 @@ using System.Windows.Input;
 using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
 using System.Windows;
 using System.Windows.Controls;
+using Essentium3D.Hse240.API.gRPC;
+using static Essentium3D.Hse240.API.gRPC.GeneralService;
+using System.Text.Json.Nodes;
+using System.Text.Json;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -62,6 +66,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         #endregion Menu
 
         private readonly StartupPrinterServiceClient _startupPrinterServiceClient;
+        private readonly GeneralServiceClient _generalServiceClient;
         private readonly GrpcChannel _channel = GrpcChannel.ForAddress("http://localhost:6203");
 
         
@@ -78,10 +83,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             //gRpc Client and Connection
              _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
+            _generalServiceClient = new GeneralServiceClient(_channel);  
 
             //Test Versions
-            Versions = "VERSIONS:\n" + $"Controller101: {new Version()}\n" + $"UserPrograms101: {new Version()}\n" + $"EssentiumFunction: {new Version()}\n" +
-                $"IOBoard: {new Version()}\n" + $"FilamentBuffer: {new Version()}\n" + $"MaterialManager: {new Version()}\n" + $"HMI: {new Version()}\n";
+            Versions = "VERSIONS:\n" + $"Controller101: {new System.Version()}\n" + $"UserPrograms101: {new System.Version()}\n" + $"EssentiumFunction: {new System.Version()}\n" +
+                $"IOBoard: {new System.Version()}\n" + $"FilamentBuffer: {new System.Version()}\n" + $"MaterialManager: {new System.Version()}\n" + $"HMI: {new System.Version()}\n";
 
 
             ConfigItems = new TreeView().Items;
@@ -132,7 +138,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 try
                 {
                     var result = await _startupPrinterServiceClient.ConnectAsync(new Google.Protobuf.WellKnownTypes.Empty());
-                }catch(RpcException ex)
+                    var versions = await _generalServiceClient.GetVersionAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                    Versions = JsonSerializer.Serialize(versions);
+                }
+                catch(RpcException ex)
                 {
                    var essentiumCode = ex.Trailers.Where(d=> d.Key== "EssentiumCode").Select(D=>int.Parse( D.Value)).FirstOrDefault();
                     switch (essentiumCode) {
