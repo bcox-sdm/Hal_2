@@ -76,6 +76,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
 
         public async Task ProcessStatus() {
+
+            
             var statusStreeam = _startupPrinterServiceClient.StateChange(new Google.Protobuf.WellKnownTypes.Empty());
             while (await statusStreeam.ResponseStream.MoveNext()) {
                 var eventStatus = statusStreeam.ResponseStream.Current;

@@ -73,22 +73,36 @@ namespace Essentium3D.Hse240.Services
             AutomaticConnectionRutines(AutomaticConnectionStep.EnableHV);
 
         }
-        private void AutomaticConnectionRutines(AutomaticConnectionStep startIn ) {
+        private void AutomaticConnectionRutines(AutomaticConnectionStep startIn,bool goToStandBy= false ) {
 
             if ( startIn <= AutomaticConnectionStep.EnableHV ) 
             {
-                EnableHV();
+                InternalEnableHV();
+                if (GoToStandBy(goToStandBy)) {
+                    return;
+                }
             }
             if (startIn <= AutomaticConnectionStep.CommutateXY)
             {
-                Commutate();
+                InternalCommutate();
+                if (GoToStandBy(goToStandBy))
+                {
+                    return;
+                }
             }
             if (startIn <= AutomaticConnectionStep.Home)
             {
-                Home();
+                InternalHome();
             }
 
         }
+
+        private bool GoToStandBy(bool GoToStandBy ) {
+            if (GoToStandBy)
+                TriggerState(MainTrigger.GO_TO_STANDBY);
+            return GoToStandBy;
+        }
+        
         private void DownloadConfigurations() {
             if (_workflowFlags.IsControlConfigured)
                 return;
@@ -96,7 +110,7 @@ namespace Essentium3D.Hse240.Services
             _workflowFlags.IsControlConfigured = true;
         }
 
-        private void EnableHV()
+        private void InternalEnableHV()
         {
             TriggerState(MainTrigger.ENABLE_HV);
             if (_workflowFlags.IsHVEnabled)
@@ -104,7 +118,7 @@ namespace Essentium3D.Hse240.Services
             _controller.EnableAll();
         }
 
-        private void Commutate()
+        private void InternalCommutate()
         {
             TriggerState(MainTrigger.COMMUTATE);
             if (_workflowFlags.IsCommutated)
@@ -112,7 +126,7 @@ namespace Essentium3D.Hse240.Services
             _controller.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE);
         }
 
-        private void Home()
+        private void InternalHome()
         {
             TriggerState(MainTrigger.HOME);
             if (!_workflowFlags.IsHomed)
@@ -125,6 +139,34 @@ namespace Essentium3D.Hse240.Services
         public int GetCurrentStatus()
         {
             return (int)_stateMachine.State;
+        }
+
+        public void ContinueConnecting()
+        {
+            if (!CanTriggerState(MainTrigger.ENABLE_HV))
+                throw new EssentiumHSE240Exception(70001);
+            AutomaticConnectionRutines(AutomaticConnectionStep.EnableHV);
+        }
+
+        public void EnableHV(bool GoToStandBy)
+        {
+            if (!CanTriggerState(MainTrigger.ENABLE_HV))
+                throw new EssentiumHSE240Exception(70001);
+            AutomaticConnectionRutines(AutomaticConnectionStep.EnableHV, GoToStandBy);
+        }
+
+        public void Commute(bool GoToStandBy)
+        {
+            if (!CanTriggerState(MainTrigger.COMMUTATE))
+                throw new EssentiumHSE240Exception(70001);
+            AutomaticConnectionRutines(AutomaticConnectionStep.CommutateXY, GoToStandBy);
+        }
+
+        public void Home()
+        {
+            if (!CanTriggerState(MainTrigger.HOME))
+                throw new EssentiumHSE240Exception(70001);
+            AutomaticConnectionRutines(AutomaticConnectionStep.Home);
         }
     }
 }

@@ -176,5 +176,264 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Assert
             _stateMachine.State.Should().Be(MainState.CONNECTING);
         }
+
+
+        [Fact]
+        public void ContinueConnecting_ShouldCallControllerMehots()
+        {
+            //Arrange 
+            PrinterStartupService obj;
+
+            _mockProductBase.Setup(S => S.Connect());
+            _mockProductBase.Setup(S => S.HomeAll());
+            _mockProductBase.Setup(S => S.EnableAll());
+            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE));
+            _stateMachine.Fire(MainTrigger.CONNECT);
+
+            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserver.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+
+            //Act 
+            obj.ContinueConnecting();
+
+            //Assert
+
+            
+            _mockProductBase.Verify(S => S.EnableAll(), Times.Once());
+            _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Once());
+            _mockProductBase.Verify(S => S.HomeAll(), Times.Once());
+            _stateMachine.State.Should().Be(MainState.STAND_BY);
+        }
+
+        [Fact]
+        public void ContinueConnecting_ShouldRiseErrorWrongStateIPrinterStartupService()
+        {
+            //Arrange 
+            PrinterStartupService obj;
+            StateMachineMoveToStateMachineFromINITIALIZING();
+
+            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserver.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            Action act = () => obj.ContinueConnecting();
+
+            //Act 
+            act.Should().Throw<Exception>().WithMessage("Invalid action for the current state");
+
+            //Assert
+        }
+
+        [Fact]
+        public void EnableHV_ShouldCallControllerMehots()
+        {
+            //Arrange 
+            PrinterStartupService obj;
+
+            _mockProductBase.Setup(S => S.Connect());
+            _mockProductBase.Setup(S => S.HomeAll());
+            _mockProductBase.Setup(S => S.EnableAll());
+            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE));
+            _stateMachine.Fire(MainTrigger.CONNECT);
+
+            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserver.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+
+            //Act 
+            obj.EnableHV(false);
+
+            //Assert
+
+
+            _mockProductBase.Verify(S => S.EnableAll(), Times.Once());
+            _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Once());
+            _mockProductBase.Verify(S => S.HomeAll(), Times.Once());
+            _stateMachine.State.Should().Be(MainState.STAND_BY);
+        }
+
+        [Fact]
+        public void EnableHV_ShouldRiseErrorWrongStateIPrinterStartupService()
+        {
+            //Arrange 
+            PrinterStartupService obj;
+            StateMachineMoveToStateMachineFromINITIALIZING();
+
+            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserver.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            Action act = () => obj.EnableHV(false);
+
+            //Act 
+            act.Should().Throw<Exception>().WithMessage("Invalid action for the current state");
+
+            //Assert
+        }
+
+        [Fact]
+        public void EnableHV_ShouldCallOnlyEnableAll()
+        {
+            //Arrange 
+            PrinterStartupService obj;
+
+            _mockProductBase.Setup(S => S.Connect());
+            _mockProductBase.Setup(S => S.HomeAll());
+            _mockProductBase.Setup(S => S.EnableAll());
+            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE));
+            _stateMachine.Fire(MainTrigger.CONNECT);
+
+            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserver.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+
+            //Act 
+            obj.EnableHV(true);
+
+            //Assert
+
+
+            _mockProductBase.Verify(S => S.EnableAll(), Times.Once());
+            _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Never());
+            _mockProductBase.Verify(S => S.HomeAll(), Times.Never());
+            _stateMachine.State.Should().Be(MainState.STAND_BY);
+        }
+
+
+        [Fact]
+        public void Commute_ShouldCallControllerMehots()
+        {
+            //Arrange 
+            PrinterStartupService obj;
+
+            _mockProductBase.Setup(S => S.Connect());
+            _mockProductBase.Setup(S => S.HomeAll());
+            _mockProductBase.Setup(S => S.EnableAll());
+            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE));
+            _stateMachine.Fire(MainTrigger.CONNECT);
+            _stateMachine.Fire(MainTrigger.ENABLE_HV);
+            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserver.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+
+            //Act 
+            obj.Commute(false);
+
+            //Assert
+
+
+            _mockProductBase.Verify(S => S.EnableAll(), Times.Never());
+            _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Once());
+            _mockProductBase.Verify(S => S.HomeAll(), Times.Once());
+            _stateMachine.State.Should().Be(MainState.STAND_BY);
+        }
+
+        [Fact]
+        public void Commute_ShouldRiseErrorWrongStateIPrinterStartupService()
+        {
+            //Arrange 
+            PrinterStartupService obj;
+            StateMachineMoveToStateMachineFromINITIALIZING();
+            _stateMachine.Fire(MainTrigger.PRINT);
+            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserver.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            Action act = () => obj.Commute(false);
+
+            //Act 
+            act.Should().Throw<Exception>().WithMessage("Invalid action for the current state");
+
+            //Assert
+        }
+
+        [Fact]
+        public void Commute_ShouldCallOnlyCommutateMainAxes()
+        {
+            //Arrange 
+            PrinterStartupService obj;
+
+            _mockProductBase.Setup(S => S.Connect());
+            _mockProductBase.Setup(S => S.HomeAll());
+            _mockProductBase.Setup(S => S.EnableAll());
+            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE));
+            _stateMachine.Fire(MainTrigger.CONNECT);
+            _stateMachine.Fire(MainTrigger.ENABLE_HV);
+            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserver.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+
+            //Act 
+            obj.Commute(true);
+
+            //Assert
+
+
+            _mockProductBase.Verify(S => S.EnableAll(), Times.Never());
+            _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Once());
+            _mockProductBase.Verify(S => S.HomeAll(), Times.Never());
+            _stateMachine.State.Should().Be(MainState.STAND_BY);
+        }
+
+        [Fact]
+        public void Home_ShouldCallControllerMehots()
+        {
+            //Arrange 
+            PrinterStartupService obj;
+
+            _mockProductBase.Setup(S => S.Connect());
+            _mockProductBase.Setup(S => S.HomeAll());
+            _mockProductBase.Setup(S => S.EnableAll());
+            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE));
+            _stateMachine.Fire(MainTrigger.CONNECT);
+            _stateMachine.Fire(MainTrigger.ENABLE_HV);
+            _stateMachine.Fire(MainTrigger.COMMUTATE);
+            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserver.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+
+            //Act 
+            obj.Home();
+
+            //Assert
+
+
+            _mockProductBase.Verify(S => S.EnableAll(), Times.Never());
+            _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Never());
+            _mockProductBase.Verify(S => S.HomeAll(), Times.Once());
+            _stateMachine.State.Should().Be(MainState.STAND_BY);
+        }
+
+        [Fact]
+        public void Home_ShouldRiseErrorWrongStateIPrinterStartupService()
+        {
+            //Arrange 
+            PrinterStartupService obj;
+            StateMachineMoveToStateMachineFromINITIALIZING();
+            _stateMachine.Fire(MainTrigger.PRINT);
+            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserver.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            Action act = () => obj.Home();
+
+            //Act 
+            act.Should().Throw<Exception>().WithMessage("Invalid action for the current state");
+
+            //Assert
+        }
+
+        [Fact]
+        public void Home_ShouldCallOnlyHome()
+        {
+            //Arrange 
+            PrinterStartupService obj;
+
+            _mockProductBase.Setup(S => S.Connect());
+            _mockProductBase.Setup(S => S.HomeAll());
+            _mockProductBase.Setup(S => S.EnableAll());
+            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE));
+            _stateMachine.Fire(MainTrigger.CONNECT);
+            _stateMachine.Fire(MainTrigger.ENABLE_HV);
+            _stateMachine.Fire(MainTrigger.COMMUTATE);
+
+            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserver.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+
+            //Act 
+            obj.Home();
+
+            //Assert
+
+
+            _mockProductBase.Verify(S => S.EnableAll(), Times.Never());
+            _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Never());
+            _mockProductBase.Verify(S => S.HomeAll(), Times.Once());
+            _stateMachine.State.Should().Be(MainState.STAND_BY);
+        }
+
+        private void StateMachineMoveToStateMachineFromINITIALIZING() {
+            _stateMachine.Fire(MainTrigger.CONNECT);
+            _stateMachine.Fire(MainTrigger.ENABLE_HV);
+            _stateMachine.Fire(MainTrigger.COMMUTATE);
+            _stateMachine.Fire(MainTrigger.HOME);
+            _stateMachine.Fire(MainTrigger.GO_TO_STANDBY);
+        }
     }
 }

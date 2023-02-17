@@ -23,6 +23,34 @@ namespace Essentium3D.Hse240.API.Services
             return new Empty();
         }
 
+        public async override Task<Empty> ContinueConnecting(Empty request, ServerCallContext context)
+        {
+            _printerStartupService.ContinueConnecting();
+            return new Empty();
+        }
+
+        public async override Task<Empty> EnableHV(AutomaticProcessDecisions request, ServerCallContext context)
+        {
+            if (request.GoToStandBy is null)
+                request.GoToStandBy = false;
+            _printerStartupService.EnableHV(request.GoToStandBy.Value);
+            return new Empty();
+        }
+
+        public async override Task<Empty> Commute(AutomaticProcessDecisions request, ServerCallContext context)
+        {
+            if (request.GoToStandBy is null)
+                request.GoToStandBy = false;
+            _printerStartupService.Commute(request.GoToStandBy.Value);
+            return new Empty();
+        }
+
+        public async override Task<Empty> Home(Empty request, ServerCallContext context)
+        {
+            _printerStartupService.Home();
+            return new Empty();
+        }
+
         public async override Task StateChange(Empty request, IServerStreamWriter<StatusTransicion> responseStream, ServerCallContext context)
         {
             var subscription=  _observableStatus.Subscribe(async s =>
