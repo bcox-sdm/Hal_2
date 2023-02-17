@@ -2,6 +2,7 @@
 using Essentium3D.Hse240.Interfaces;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
+using Newtonsoft.Json.Linq;
 using static Essentium3D.Hse240.API.gRPC.GeneralService;
 
 namespace Essentium3D.Hse240.API.Services
@@ -13,12 +14,19 @@ namespace Essentium3D.Hse240.API.Services
         {
             _hse240 = hse240;
         }
-        public async override Task<gRPC.Version> GetVersion(Empty request, ServerCallContext context)
+        public async override Task<gRPC.ProductVersion> GetVersion(Empty request, ServerCallContext context)
         {
             var versions = _hse240.GetVersions();
-            return new gRPC.Version()
+            Version value;
+            return new gRPC.ProductVersion()
             {
-                Controller = versions["Controller101"].ToString(),
+                Controller = versions.TryGetValue("Controller", out value) ? value.ToString() : new Version().ToString(),
+                EssentiumFunction = versions.TryGetValue("EssentiumFunction", out value) ? value.ToString() : new Version().ToString(),
+                FilamentFeed = versions.TryGetValue("FilamentFeed", out value) ? value.ToString() : new Version().ToString(),
+                InterfaceBoard = versions.TryGetValue("InterfaceBoard", out value) ? value.ToString() : new Version().ToString(),
+                IOBoard = versions.TryGetValue("IOBoard", out value) ? value.ToString() : new Version().ToString(),
+                MaterialMaster = versions.TryGetValue("MaterialMaster", out value) ? value.ToString() : new Version().ToString(),
+                UserPrograms = versions.TryGetValue("UserPrograms", out value) ? value.ToString() : new Version().ToString(),
             };
 
         }

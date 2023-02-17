@@ -58,44 +58,36 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
         #endregion
 
-        #region Menu    
-        public ObservableCollection<MenuItem> Menu { get; } = new();
-
-        public ObservableCollection<MenuItem> OptionsMenu { get; } = new();
-
-        #endregion Menu
 
         private readonly StartupPrinterServiceClient _startupPrinterServiceClient;
         private readonly GeneralServiceClient _generalServiceClient;
         private readonly GrpcChannel _channel = GrpcChannel.ForAddress("http://localhost:6203");
 
-        
+
         public MainViewModel()
         {
             CreateMenuItems();
-            
+
 
             //Initialize Commands
             _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
-            _selectConfigFile = new DelegateCommand(OnSelectConfigFile, (object o) => true);
             _GoToGeneral = new DelegateCommand(OnGoToGeneral, (object o) => true);
             _ExitMaintenance = new DelegateCommand(OnExitMaintenance, (object o) => true);
 
             //gRpc Client and Connection
-             _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
-            _generalServiceClient = new GeneralServiceClient(_channel);  
-
-            //Test Versions
-            Versions = "VERSIONS:\n" + $"Controller101: {new System.Version()}\n" + $"UserPrograms101: {new System.Version()}\n" + $"EssentiumFunction: {new System.Version()}\n" +
-                $"IOBoard: {new System.Version()}\n" + $"FilamentBuffer: {new System.Version()}\n" + $"MaterialManager: {new System.Version()}\n" + $"HMI: {new System.Version()}\n";
-
+            _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
+            _generalServiceClient = new GeneralServiceClient(_channel);
 
             ConfigItems = new TreeView().Items;
             ConfigItems.Clear();
             AddDirectoryItems(@"C:\Essentium\ConfigurationFiles\ConfigurationFiles_HSE240", ConfigItems);
+            var versions = _generalServiceClient.GetVersion(new Google.Protobuf.WellKnownTypes.Empty());
+            Versions = JsonSerializer.Serialize(versions);
 
-            Task.Run(async () => {
+            Task.Run(async () =>
+            {
                 await ProcessStatus();
+
             });
         }
 
@@ -105,14 +97,16 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _startupPrinterServiceClient = startupPrinterServiceClient;
         }
 
-
-        public async Task ProcessStatus() {
+        public async Task ProcessStatus()
+        {
             var statusStreeam = _startupPrinterServiceClient.StateChange(new Google.Protobuf.WellKnownTypes.Empty());
-            while (await statusStreeam.ResponseStream.MoveNext()) {
+            while (await statusStreeam.ResponseStream.MoveNext())
+            {
                 var eventStatus = statusStreeam.ResponseStream.Current;
                 string newStatus = string.Empty;
-                //TODO: This Can Change a simpre mapping list or an Enum
-                switch (eventStatus.CurrentStatus) {
+                //TODO: This Can Change a simple mapping list or an Enum
+                switch (eventStatus.CurrentStatus)
+                {
                     case 3:
                         newStatus = "Connecting ...";
                         break;
@@ -127,43 +121,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         break;
                 }
 
-                Status = newStatus; 
+                Status = newStatus;
             }
         }
 
-        public void Connect() {
+        #region Menu    
+        public ObservableCollection<MenuItem> Menu { get; } = new();
 
-            Task.Run(async () =>
-            {
-                try
-                {
-                    var result = await _startupPrinterServiceClient.ConnectAsync(new Google.Protobuf.WellKnownTypes.Empty());
-                    var versions = await _generalServiceClient.GetVersionAsync(new Google.Protobuf.WellKnownTypes.Empty());
-                    Versions = JsonSerializer.Serialize(versions);
-                }
-                catch(RpcException ex)
-                {
-                   var essentiumCode = ex.Trailers.Where(d=> d.Key== "EssentiumCode").Select(D=>int.Parse( D.Value)).FirstOrDefault();
-                    switch (essentiumCode) {
-                        case 70001:
-                            //TODO : DIsplay error
-                            break;
-                        case 70002:
-                            //TODO : DIsplay error and confirmation
-                            break;
-                    }
-
-                }
-            });
-
-        }
-
-        private void CantConnectAlreadyConnect() { }
-
-
-        private void CantConnectErrorPreviousSession() { }
-
-
+        public ObservableCollection<MenuItem> OptionsMenu { get; } = new();
         private void CreateMenuItems()
         {
             Status = "Initializing...";
@@ -213,17 +178,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             });
         }
 
+        #endregion Menu
+
         public void Dispose()
         {
-            
+
         }
 
-        #region Commands
-        private ICommand _InitializeViewModelCommand;
-        public ICommand InitializeViewModelCommand
-        {
-            get { return _InitializeViewModelCommand ?? (_InitializeViewModelCommand = new DelegateCommand(p => Connect(), o => true)); }
-        }
-        #endregion
+
     }
 }

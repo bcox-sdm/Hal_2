@@ -23,14 +23,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
     public partial class MainViewModel
     {
         #region Commands
-        private readonly DelegateCommand _selectConfigFile;
-        public ICommand SelectConfigFileEvent => _selectConfigFile;
 
-        private void OnSelectConfigFile(object obj)
-        {
-            FileModel model = (FileModel)obj;
-            Process.Start("notepad", model.Name);
-        }
         #endregion Commands
 
         #region Methods
