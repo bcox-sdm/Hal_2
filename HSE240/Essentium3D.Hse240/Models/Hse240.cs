@@ -429,9 +429,21 @@ namespace Essentium3D.Hse240.Models
         {
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
+            // Verify active touch sensor state
+            if (ActiveToolHeadTrigger)
+            {
+                string location = "Bed Mapping";
+                string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId) 1 ? "T0" : "T1")} is in error state";
+                OnCriticalErrorEvent(new HseEventArgs(Events.CRITICAL_EVENT, location, message));
+                return;
+            }
+
             SetZLimits();
 
             _toolHeads[ActiveToolHeadId].Extruder.Disable();
+
+            // Enable swap axis to make sure the cam is rigid
+            SwapAxis.Enable();
 
             Logger.WriteLine($"Starting Touch Routine");
             Z0.Enable();
@@ -439,6 +451,24 @@ namespace Essentium3D.Hse240.Models
             Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
             Controller101.SetRegister(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100); //Wait for subroutine to process
+
+            // Wait touch sequence to finish and monitor touch sensor state in a period of time
+            Task task = Task.Run(() =>
+            {
+                while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
+                {
+                    Task.Delay(400).Wait();
+                    Logger.WriteLine($"Sensor Value: {ActiveToolHeadTrigger}");
+                }
+            });
+            if (!task.Wait(TimeSpan.FromMilliseconds(EventSettings.TimeOut_TouchSensor)))
+            {
+                AbortCalibrationRoutine();
+                string location = "Bed Mapping";
+                string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId) 1 ? "T0" : "T1")} is stuck";
+                OnCriticalErrorEvent(new HseEventArgs(Events.CRITICAL_EVENT, location, message));
+                return;
+            }
         }
 
         public double StartTouchRoutine(double[] startXY, int toolHead = -1)
@@ -495,32 +525,23 @@ namespace Essentium3D.Hse240.Models
             Controller101.SetRegister(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100); //Wait for subroutine to process
 
-            Task task = Task.Run(() =>
+          
+            // Wait for probing to complete.
+            while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
             {
-                // Wait for probing to complete.
-                while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
-                {
-                    Task.Delay(400).Wait();
-                    Logger.WriteLine($"Sensor Value: {ActiveToolHeadTrigger}");
-                }
-            });
-            if (!task.Wait(TimeSpan.FromMilliseconds(EventSettings.TimeOut_TouchSensor)))
-            {
-                AbortCalibrationRoutine();
-                string location = "Bed Mapping";
-                string message = $"Touch sensor {((int) _currentToolhead.ID == 1 ? "T0" : "T1")} is stuck";
-                OnCriticalErrorEvent(new HseEventArgs(Events.CRITICAL_EVENT, location, message));
-                return double.NaN;
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+                Logger.WriteLine($"Sensor Value: {ActiveToolHeadTrigger}");
             }
-
-            if (_mre.WaitOne(100) == false)
+           
+            if (!_mre.WaitOne(100))
                 return double.NaN;
 
             // Move back to Z start postion
             _currentToolhead.Z.MoveAbsolute(position: BedSettings.RoughTouchPosition[2], speed: UserSettings.ZSpeed);
             while (_currentToolhead.Z.IsInMotion)
             {
-                if (_mre.WaitOne(100) == false)
+                if (!_mre.WaitOne(100))
                     return double.NaN;
             }
 
@@ -701,13 +722,13 @@ namespace Essentium3D.Hse240.Models
             // Sets the fast and slow speeds on the controller registers.
             StartTouchRoutine(ActiveToolHeadId);
 
-            while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
-            {
-                if (_mre.WaitOne(100) == false)
-                    return;
+            //while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
+            //{
+            //    if (_mre.WaitOne(100) == false)
+            //        return;
 
-                Logger.WriteLine($"Sensor Value: {ActiveToolHeadTrigger}");
-            }
+            //    Logger.WriteLine($"Sensor Value: {ActiveToolHeadTrigger}");
+            //}
 
             if (_mre.WaitOne(100) == false)
                 return;
