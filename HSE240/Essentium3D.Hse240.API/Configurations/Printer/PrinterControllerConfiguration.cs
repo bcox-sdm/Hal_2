@@ -4,6 +4,7 @@ using Essentium3D.Hse240.Services;
 using Essentium3D.Hse240.StateMachine;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
 using Stateless;
@@ -31,9 +32,11 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
 
             //State Services
             services.AddScoped<IPrinterStartupService, PrinterStartupService>();
+            services.AddScoped<IMaintenanceService, MaintenaceService>();
 
             //Repositories
             services.AddScoped<IRepository<LastExecutedStatus>, GenericRepository<LastExecutedStatus>>();
+            services.AddScoped<IRepository<MaintenanceModeTable>, GenericRepository<MaintenanceModeTable>>();
         }
     }
 }
