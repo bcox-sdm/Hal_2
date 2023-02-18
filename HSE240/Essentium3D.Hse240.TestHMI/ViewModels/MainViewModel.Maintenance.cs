@@ -7,6 +7,7 @@ using System.Windows.Input;
 using System.Windows;
 using Essentium3D.DesktopApps.Domain;
 using Essentium3D.Hse240.API.gRPC;
+using MahApps.Metro.Controls.Dialogs;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -15,35 +16,67 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly DelegateCommand _GoToGeneral;
         public ICommand GoToGeneral => _GoToGeneral;
 
-        private void OnGoToGeneral(object obj)
+        private async void OnGoToGeneral(object obj)
         {
-            _maintenanceServiceClient.Enter(new EnterMode() { Mode = MaintenanceModesEnum.General });
+            try
+            {
+                _maintenanceServiceClient.Enter(new EnterMode() { Mode = MaintenanceModesEnum.General });
+            }
+            catch (Exception ex)
+            {
+                await DialogCoordinator.Instance.ShowMessageAsync(this, $"Error on Enter Maintenance General:\n {ex.Message}", "Error message",
+                   settings: new MetroDialogSettings() { DialogMessageFontSize = 5 });
+            }
         }
 
         private readonly DelegateCommand _ExitMaintenance;
         public ICommand ExitMaintenance => _ExitMaintenance;
 
-        private void OnExitMaintenance(object obj)
+        private async void OnExitMaintenance(object obj)
         {
-            
-            SafetyStatus = _generalServiceClient.GetIOBoardStatus(new Google.Protobuf.WellKnownTypes.Empty()).SafetyChecks.ToString();
-            _maintenanceServiceClient.Exit(new Google.Protobuf.WellKnownTypes.Empty());
+            try
+            {
+                SafetyStatus = _generalServiceClient.GetIOBoardStatus(new Google.Protobuf.WellKnownTypes.Empty()).SafetyChecks.ToString();
+                _maintenanceServiceClient.Exit(new Google.Protobuf.WellKnownTypes.Empty());
+            }
+            catch (Exception ex)
+            {
+                await DialogCoordinator.Instance.ShowMessageAsync(this, $"Error on Exit Maintenance:\n {ex.Message}", "Error message", 
+                   settings: new MetroDialogSettings() {DialogMessageFontSize = 5});
+            }
         }
 
         private readonly DelegateCommand _closeDoor;
         public ICommand CloseDoor => _closeDoor;
 
-        private void OnCloseDoor(object obj)
+        private async void OnCloseDoor(object obj)
         {
-            _maintenanceServiceClient.CloseDoor(new Google.Protobuf.WellKnownTypes.Empty());
+            try
+            {
+                _maintenanceServiceClient.CloseDoor(new Google.Protobuf.WellKnownTypes.Empty());
+            }
+            catch (Exception ex)
+            {
+                await DialogCoordinator.Instance.ShowMessageAsync(this, $"Error on Close Door:\n {ex.Message}", "Error message",
+                   settings: new MetroDialogSettings() { DialogMessageFontSize = 5 });
+            }
         }
 
         private readonly DelegateCommand _openDoor;
         public ICommand OpenDoor => _openDoor;
 
-        private void OnOpenDoor(object obj)
+        private async void OnOpenDoor(object obj)
         {
-            _maintenanceServiceClient.OpenDoor(new Google.Protobuf.WellKnownTypes.Empty());
+            try
+            {
+
+                _maintenanceServiceClient.OpenDoor(new Google.Protobuf.WellKnownTypes.Empty());
+            }
+            catch (Exception ex)
+            {
+                await DialogCoordinator.Instance.ShowMessageAsync(this, $"Error on Open Door:\n {ex.Message}", "Error message",
+                   settings: new MetroDialogSettings() { DialogMessageFontSize = 5 });
+            }
         }
 
         private void CancelMaintenance()

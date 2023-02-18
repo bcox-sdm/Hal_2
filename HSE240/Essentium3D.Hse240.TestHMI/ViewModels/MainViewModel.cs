@@ -21,6 +21,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json;
 using System.IO;
 using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
+using MahApps.Metro.Controls.Dialogs;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -82,7 +83,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly MaintenanceServiceClient _maintenanceServiceClient;
 
 
-
         public MainViewModel()
         {
             CreateMenuItems();
@@ -92,10 +92,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
             _GoToGeneral = new DelegateCommand(OnGoToGeneral, (object o) => true);
             _ExitMaintenance = new DelegateCommand(OnExitMaintenance, (object o) => true);
+            _openDoor = new DelegateCommand(OnOpenDoor, (object o) => true);
+            _closeDoor = new DelegateCommand(OnCloseDoor, (object o) => true);
 
             //gRpc Client and Connection
             _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
             _generalServiceClient = new GeneralServiceClient(_channel);
+            _maintenanceServiceClient = new MaintenanceServiceClient(_channel);
 
             ConfigItems = new TreeView().Items;
             ConfigItems.Clear();
