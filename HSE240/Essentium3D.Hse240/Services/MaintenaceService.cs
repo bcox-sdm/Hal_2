@@ -1,6 +1,7 @@
 ﻿using EnumsNET;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.StateMachine;
 using Essentium3D.Internal.Domain.Interfaces.Service;
@@ -8,6 +9,8 @@ using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
+using MoreLinq.Extensions;
+using Newtonsoft.Json.Linq;
 using Stateless;
 using System;
 using System.Collections.Generic;
@@ -28,7 +31,7 @@ namespace Essentium3D.Hse240.Services
         private readonly IProductBase _productBase;
         private readonly IObserver<StatusUpdate> _observer;
         private readonly IWorkflowFlags _workflowFlags;
-        private CancellationTokenSource _cancelExit;
+        private CancellationTokenSource _cancel;
 
         public MaintenaceService(IProductBase productBase, StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository, IRepository<MaintenanceModeTable> maintenanceTable, IObserver<StatusUpdate> observer, IWorkflowFlags workflowFlags) : base(stateMachine, repository, observer)
         {
@@ -42,58 +45,124 @@ namespace Essentium3D.Hse240.Services
 
         public async Task Enter(MaintenanceModes mode)
         {
-            //TODO: ADD state transitions and validations
-            //TODO: Use storage or default files to get Park positions
-            var values = await _table.Single(d => d.MaintenanceModeId == (int)mode);
-            double x = values.PosX;
-            double y = values.PosY;
-            double z = values.PosZ;
+            var hse = (_productBase as IHse240);
+            if (!CanTriggerState(MainTrigger.GO_TO_MAINTENANCE))
+                throw new EssentiumHSE240Exception(70001);
 
-            (_productBase as IHse240).MoveToPoint(x, y, z, safeZFirst: true);
-            (_productBase as IHse240).DisableEvents.CombineFlags(Hse.Enumerations.Events.AXES_CRITICAL_ERRORS);
-            (_productBase as IHse240).DisableEvents.CombineFlags(Hse.Enumerations.Events.SAFETY_SYSTEM);
-            (_productBase as IHse240).OpenDoor();
 
-    }
-
-        public async Task Exit()
-        {
-            //TODO: ADD state transitions and validations
-            (_productBase as IHse240).CloseDoor();
-
-            _cancelExit = new CancellationTokenSource();
-            var token = _cancelExit.Token;
-            Task task = Task.Run(() =>
+            TriggerState(MainTrigger.GO_TO_MAINTENANCE);
+            try
             {
-                while ((_productBase as IHse240).SafetyStatus != IOBoard.IOBoardLib.Enums.SafetyStatus.Normal)
+                if(hse.IsHVEnabled && hse.IsCommutated && hse.IsHomed)
                 {
-                    Task.Delay(500);
-                    if(token.IsCancellationRequested)
+                    var values = await _table.Single(d => d.MaintenanceModeId == (int)mode);
+                    double x = values.PosX;
+                    double y = values.PosY;
+                    double z = values.PosZ;
+
+                    hse.MoveToPoint(x, y, z, safeZFirst: true);
+
+                    _cancel = new CancellationTokenSource();
+                    var token = _cancel.Token;
+
+                    Task task = Task.Run(() =>
                     {
-                        return;
+                        while (hse.IsMoving)
+                        {
+                            Task.Delay(500);
+                            if (hse.IsAborted || token.IsCancellationRequested)
+                            {
+                                return;
+                            }
+
+                        }
+                    }, token);
+                    if(task.Wait(ServiceTimeouts.MaintenanceParkTimeout))
+                    {
+                        hse.AbortAll();
+                        throw new EssentiumHSE240Exception(70003);
                     }
 
                 }
-                _productBase.EnableHighVoltage();
-            }, token);
+                hse.DisableEvents.CombineFlags(Hse.Enumerations.Events.AXES_CRITICAL_ERRORS);
+                hse.DisableEvents.CombineFlags(Hse.Enumerations.Events.SAFETY_SYSTEM);
+                hse.OpenDoor();
+            }
+            catch (Exception)
+            {
+                throw new EssentiumHSE240Exception(99999);
+            }
+
         }
 
-        public async Task CancelExit()
+        public async Task Exit()
         {
-            if(_cancelExit != null)
+            var hse = (_productBase as IHse240);
+            if (!CanTriggerState(MainTrigger.EXIT_MAINTENANCE))
+                throw new EssentiumHSE240Exception(70001);
+
+            if (!CanTriggerState(MainTrigger.ENABLE_HV))
+                throw new EssentiumHSE240Exception(70001);
+
+            try
             {
-                _cancelExit.Cancel();
+                (_productBase as IHse240).CloseDoor();
+
+                _cancel = new CancellationTokenSource();
+                var token = _cancel.Token;
+                Task task = Task.Run(() =>
+                {
+                    while ((_productBase as IHse240).SafetyStatus != IOBoard.IOBoardLib.Enums.SafetyStatus.Normal)
+                    {
+                        Task.Delay(500);
+                        if(token.IsCancellationRequested)
+                        {
+                            return;
+                        }
+
+                    }
+                    
+                }, token);
+                await task;
+                if (_productBase.EnableHighVoltage())
+                {
+                    if (hse.IsPrintPaused)
+                        TriggerState(MainTrigger.EXIT_MAINTENANCE);
+                    if (hse.IsHVEnabled)
+                        TriggerState(MainTrigger.GO_TO_STANDBY);
+                    else
+                        TriggerState(MainTrigger.ENABLE_HV);
+                }
+                else
+                    TriggerState(MainTrigger.ENABLE_HV);
+            }
+            catch (Exception)
+            {
+                throw new EssentiumHSE240Exception(99999);
+            }
+        }
+
+        public async Task Cancel()
+        {
+            if (GetCurrentState() != MainState.MAINTENANCE)
+                throw new EssentiumHSE240Exception(70001);
+
+            if (_cancel != null)
+            {
+                _cancel.Cancel();
             }
         }
 
         public async Task OpenDoor()
         {
-            //TODO: Add state validation for InMaintenanceState
+            if (GetCurrentState() != MainState.MAINTENANCE)
+                throw new EssentiumHSE240Exception(70001);
             (_productBase as IHse240).OpenDoor();
         }
         public async Task CloseDoor()
         {
-            //TODO: Add state validation for InMaintenanceState
+            if (GetCurrentState() != MainState.MAINTENANCE)
+                throw new EssentiumHSE240Exception(70001);
             (_productBase as IHse240).CloseDoor();
         }
 

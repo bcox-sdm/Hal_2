@@ -38,7 +38,7 @@ using Essentium3D.IOBoard.IOBoardLib.Enums;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class Hse240 : Hse240Base, IHse240, IWorkflowFlags
+    public class Hse240 : Hse240Base, IHse240
     {
         #region Description
         /*

@@ -12,6 +12,8 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
         Task Exit();
         Task CloseDoor();
         Task OpenDoor();
+
+        Task Cancel();
         int GetCurrentStatus();
     }
 }

@@ -1,10 +1,12 @@
-﻿using Stateless;
+﻿using Essentium3D.Hse240.Interfaces;
+using Stateless;
 
 namespace Essentium3D.Hse240.StateMachine
 {
     public static class SMHse240
     {
         public static StateMachine<MainState, MainTrigger> Create() {
+
             StateMachine<MainState, MainTrigger> stateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
 
             stateMachine.ConfigShuttingDown();
