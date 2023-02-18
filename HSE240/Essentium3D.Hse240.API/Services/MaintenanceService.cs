@@ -8,6 +8,8 @@ using System.Runtime.CompilerServices;
 using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
 using Essentium3D.Hse240.Models;
 using Essentium3D.Internal.Domain.Interfaces.Service;
+using Essentium3D.Hse240.API.gRPC;
+using Essentium3D.Internal.Domain.Model;
 
 namespace Essentium3D.Hse240.API.Services
 {
@@ -27,9 +29,9 @@ namespace Essentium3D.Hse240.API.Services
         /// <param name="request"></param>
         /// <param name="context"></param>
         /// <returns></returns>
-        public async override Task<Empty> Enter(Empty request, ServerCallContext context)
+        public async override Task<Empty> Enter(EnterMode request, ServerCallContext context)
         {
-            await _service.Enter(Internal.Domain.Model.MaintenanceModes.General);
+            await _service.Enter((MaintenanceModes)request.Mode);
             return new Empty();
 
         }

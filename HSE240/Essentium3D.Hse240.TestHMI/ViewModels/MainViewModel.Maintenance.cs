@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 using System.Windows;
 using Essentium3D.DesktopApps.Domain;
+using Essentium3D.Hse240.API.gRPC;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -16,7 +17,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private void OnGoToGeneral(object obj)
         {
-            MessageBox.Show("Missing to Implement");
+            _maintenanceServiceClient.Enter(new EnterMode() { Mode = MaintenanceModesEnum.General });
         }
 
         private readonly DelegateCommand _ExitMaintenance;
@@ -24,8 +25,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private void OnExitMaintenance(object obj)
         {
-            //Just to test while moving IOBoardStatus to stream
+            
             SafetyStatus = _generalServiceClient.GetIOBoardStatus(new Google.Protobuf.WellKnownTypes.Empty()).SafetyChecks.ToString();
+            _maintenanceServiceClient.Exit(new Google.Protobuf.WellKnownTypes.Empty());
         }
     }
 }
