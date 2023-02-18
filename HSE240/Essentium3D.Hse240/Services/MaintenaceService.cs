@@ -43,6 +43,12 @@ namespace Essentium3D.Hse240.Services
             _workflowFlags = workflowFlags;
         }
 
+        /// <summary>
+        /// Service Handler for Enter Maintenance State
+        /// </summary>
+        /// <param name="mode"></param>
+        /// <returns></returns>
+        /// <exception cref="EssentiumHSE240Exception"></exception>
         public async Task Enter(MaintenanceModes mode)
         {
             var hse = (_productBase as IHse240);
@@ -95,6 +101,11 @@ namespace Essentium3D.Hse240.Services
 
         }
 
+        /// <summary>
+        /// Service Handler for Exit Maintenance State
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="EssentiumHSE240Exception"></exception>
         public async Task Exit()
         {
             var hse = (_productBase as IHse240);
@@ -142,6 +153,11 @@ namespace Essentium3D.Hse240.Services
             }
         }
 
+        /// <summary>
+        /// Service Handler for Cancel Maintenance State
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="EssentiumHSE240Exception"></exception>
         public async Task Cancel()
         {
             if (GetCurrentState() != MainState.MAINTENANCE)
@@ -153,12 +169,22 @@ namespace Essentium3D.Hse240.Services
             }
         }
 
+        /// <summary>
+        /// Service Handler for Open Door on Maintenance State
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="EssentiumHSE240Exception"></exception>
         public async Task OpenDoor()
         {
             if (GetCurrentState() != MainState.MAINTENANCE)
                 throw new EssentiumHSE240Exception(70001);
             (_productBase as IHse240).OpenDoor();
         }
+        /// <summary>
+        /// Service Handler for CloseDoor on Maintenance State
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="EssentiumHSE240Exception"></exception>
         public async Task CloseDoor()
         {
             if (GetCurrentState() != MainState.MAINTENANCE)

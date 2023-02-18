@@ -16,24 +16,72 @@ namespace Essentium3D.Hse240.API.Services
     public class MaintenanceService : MaintenanceServiceBase
     {
         readonly IProduct _hse240;
-        readonly IMaintenanceService _service;
+        readonly IMaintenanceService _serviceHandler;
         public MaintenanceService(IProduct hse240, IMaintenanceService maintenanceService)
         {
-            _service = maintenanceService;
+            _serviceHandler = maintenanceService;
             _hse240 = hse240;
         }
 
         /// <summary>
-        /// GetVersion service
+        /// Enter Maintenance Service
         /// </summary>
         /// <param name="request"></param>
         /// <param name="context"></param>
         /// <returns></returns>
         public async override Task<Empty> Enter(EnterMode request, ServerCallContext context)
         {
-            await _service.Enter((MaintenanceModes)request.Mode);
+            await _serviceHandler.Enter((MaintenanceModes)request.Mode);
             return new Empty();
 
+        }
+
+        /// <summary>
+        /// Exit Maintenance Service
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public async override Task<Empty> Exit(Empty request, ServerCallContext context)
+        {
+            await _serviceHandler.Exit();
+            return new Empty();
+        }
+
+        /// <summary>
+        /// Cancel Processes on Maintenance Service
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public async override Task<Empty> Cancel(Empty request, ServerCallContext context)
+        {
+            await _serviceHandler.Cancel();
+            return new Empty();
+        }
+
+        /// <summary>
+        /// Close Door on Maintenance Service
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public async override Task<Empty> CloseDoor(Empty request, ServerCallContext context)
+        {
+            await _serviceHandler.CloseDoor();
+            return new Empty();
+        }
+
+        /// <summary>
+        /// Open Door on Maintenance Service
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public async override Task<Empty> OpenDoor(Empty request, ServerCallContext context)
+        {
+            await _serviceHandler.OpenDoor();
+            return new Empty();
         }
     }
 }

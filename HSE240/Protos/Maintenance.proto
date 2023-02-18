@@ -11,7 +11,9 @@ import "google/protobuf/timestamp.proto";
 service MaintenanceService{
 	rpc Enter(EnterMode) returns (google.protobuf.Empty);
 	rpc Exit(google.protobuf.Empty) returns (google.protobuf.Empty);
-	//TODO: State Transitions
+    rpc Cancel(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc OpenDoor(google.protobuf.Empty) returns (google.protobuf.Empty);
+	rpc CloseDoor(google.protobuf.Empty) returns (google.protobuf.Empty);
 }
 enum MaintenanceModesEnum{
         General = 0;

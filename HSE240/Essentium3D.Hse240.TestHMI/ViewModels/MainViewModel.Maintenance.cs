@@ -29,5 +29,26 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             SafetyStatus = _generalServiceClient.GetIOBoardStatus(new Google.Protobuf.WellKnownTypes.Empty()).SafetyChecks.ToString();
             _maintenanceServiceClient.Exit(new Google.Protobuf.WellKnownTypes.Empty());
         }
+
+        private readonly DelegateCommand _closeDoor;
+        public ICommand CloseDoor => _closeDoor;
+
+        private void OnCloseDoor(object obj)
+        {
+            _maintenanceServiceClient.CloseDoor(new Google.Protobuf.WellKnownTypes.Empty());
+        }
+
+        private readonly DelegateCommand _openDoor;
+        public ICommand OpenDoor => _openDoor;
+
+        private void OnOpenDoor(object obj)
+        {
+            _maintenanceServiceClient.OpenDoor(new Google.Protobuf.WellKnownTypes.Empty());
+        }
+
+        private void CancelMaintenance()
+        {
+            _maintenanceServiceClient.Cancel(new Google.Protobuf.WellKnownTypes.Empty());
+        }
     }
 }
