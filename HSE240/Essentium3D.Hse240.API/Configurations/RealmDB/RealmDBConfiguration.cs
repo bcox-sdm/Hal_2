@@ -23,7 +23,8 @@ namespace Essentium3D.Hse240.API.Configurations.RealmDB
                 var files = Directory.GetFiles(Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName), "db.realm");
                 var config = new RealmConfiguration(files[0])
                 {
-                    EncryptionKey = byteKey
+                    EncryptionKey = byteKey,
+                    SchemaVersion = 5
                     
                 };
                 return Realm.GetInstance(config);
