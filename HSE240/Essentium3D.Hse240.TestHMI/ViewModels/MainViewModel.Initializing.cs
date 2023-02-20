@@ -1,5 +1,6 @@
 ﻿using Essentium3D.DesktopApps.Domain;
 using Grpc.Core;
+using MahApps.Metro.Controls.Dialogs;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -52,18 +53,50 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     switch (essentiumCode)
                     {
                         case 70001:
-                            //TODO : DIsplay error
+                            MessageBox.Show("You already connect to the printer for that reason you cant connect again");
                             break;
                         case 70002:
-                            //TODO : DIsplay error and confirmation
+                            await ContinueConnecting();
+                            break;
+                        default:
+                            ProcessRpcExceptionsGlobal(ex);
                             break;
                     }
 
                 }
-                
+
             });
+        }
+
+        private async Task ContinueConnecting()
+        {
+            try
+            {
+                var resultMessage = MessageBox.Show("the last session ends with an error do you want to go to Maintenance before continue preparing the printer", "Previos Session closed not properly", MessageBoxButton.YesNo);
+                if (resultMessage == MessageBoxResult.No)
+                {
+                    var resultConnecting = await _startupPrinterServiceClient.ContinueConnectingAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                    return;
+                }
+            }
+            catch (RpcException ex)
+            {
+                ProcessRpcExceptionsGlobal(ex);
+            }
+        }
+
+        private void ProcessRpcExceptionsGlobal(RpcException ex)
+        {
+            var essentiumCode = ex.Trailers.Where(d => d.Key == "EssentiumCode").Select(D => int.Parse(D.Value)).FirstOrDefault();
+            switch (essentiumCode)
+            {
+                default:
+                    MessageBox.Show("Please contact Essentium Support");
+                    break;
+            }
 
         }
+
         private void CantConnectAlreadyConnect() { }
 
         private void CantConnectErrorPreviousSession() { }
