@@ -52,6 +52,8 @@ namespace Essentium3D.Hse240.Services
         public async Task Enter(MaintenanceModes mode)
         {
             var hse = (_productBase as IHse240);
+            var currentState = GetCurrentState();
+            var canFire = CanTriggerState(MainTrigger.GO_TO_MAINTENANCE);
             if (!CanTriggerState(MainTrigger.GO_TO_MAINTENANCE))
                 throw new EssentiumHSE240Exception(70001);
 
@@ -138,11 +140,21 @@ namespace Essentium3D.Hse240.Services
                 if (_productBase.EnableHighVoltage())
                 {
                     if (hse.IsPrintPaused)
+                    {
                         TriggerState(MainTrigger.EXIT_MAINTENANCE);
+                        return;
+                    }
+
                     if (hse.IsHVEnabled)
+                    { 
                         TriggerState(MainTrigger.GO_TO_STANDBY);
+                        return;
+                    }
                     else
+                    { 
                         TriggerState(MainTrigger.ENABLE_HV);
+                        return;
+                    }
                 }
                 else
                     TriggerState(MainTrigger.ENABLE_HV);
