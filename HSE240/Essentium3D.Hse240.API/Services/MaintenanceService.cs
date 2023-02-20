@@ -15,12 +15,10 @@ namespace Essentium3D.Hse240.API.Services
 {
     public class MaintenanceService : MaintenanceServiceBase
     {
-        readonly IProduct _hse240;
         readonly IMaintenanceService _serviceHandler;
-        public MaintenanceService(IProduct hse240, IMaintenanceService maintenanceService)
+        public MaintenanceService(IMaintenanceService maintenanceService)
         {
             _serviceHandler = maintenanceService;
-            _hse240 = hse240;
         }
 
         /// <summary>

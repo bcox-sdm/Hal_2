@@ -22,7 +22,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Services
 {
-    public class MaintenaceService : ServiceValidator, IMaintenanceService
+    public class MaintenanceServiceHandler : ServiceValidator, IMaintenanceService
     {
 
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
@@ -33,7 +33,7 @@ namespace Essentium3D.Hse240.Services
         private readonly IWorkflowFlags _workflowFlags;
         private CancellationTokenSource _cancel;
 
-        public MaintenaceService(IProductBase productBase, StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository, IRepository<MaintenanceModeTable> maintenanceTable, IObserver<StatusUpdate> observer, IWorkflowFlags workflowFlags) : base(stateMachine, repository, observer)
+        public MaintenanceServiceHandler(IProductBase productBase, StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository, IRepository<MaintenanceModeTable> maintenanceTable, IObserver<StatusUpdate> observer, IWorkflowFlags workflowFlags) : base(stateMachine, repository, observer)
         {
             _stateMachine = stateMachine;
             _table = maintenanceTable;
