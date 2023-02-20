@@ -90,6 +90,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Data\DataManager.cs" />
+    <Compile Include="Enumerations\AutomaticConnectionStep.cs" />
     <Compile Include="Enumerations\Feeder.cs" />
     <Compile Include="Enumerations\FeederMotion.cs" />
     <Compile Include="Enumerations\FeederState.cs" />

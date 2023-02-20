@@ -202,7 +202,7 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        public bool IsHVEnabled => IoBoardV1.Instance.GetSafetyFlags() == IOBoard.IOBoardLib.Enums.SafetyStatus.Normal;
+        public bool IsHVEnabled =>  !(T0.X as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2) && !(T0.Y as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2) && !(T0.Z as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
         
         public bool IsEnabled
         {
@@ -218,9 +218,7 @@ namespace Essentium3D.Hse240.Models
         {
             get
             {
-                var commutated = true;
-                Controllers.ForEach(c => commutated &= c.IsCommutated);
-                return commutated;
+                return T0.X.IsCommutated && T0.Y.IsCommutated;
             }
         }
 
@@ -228,9 +226,7 @@ namespace Essentium3D.Hse240.Models
         {
             get
             {
-                var homed = true;
-                Controllers.ForEach(c => homed &= c.IsHomed);
-                return homed;
+                return (T0.X as Axis).IsHomeSuccessful && (T0.Y as Axis).IsHomeSuccessful && (T0.Z as Axis).IsHomeSuccessful;
             }
         }
 

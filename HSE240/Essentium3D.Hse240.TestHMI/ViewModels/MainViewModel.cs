@@ -116,6 +116,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _startupPrinterServiceClient = startupPrinterServiceClient;
         }
 
+
         public async Task ProcessStatus()
         {
             var statusStreeam = _startupPrinterServiceClient.StateChange(new Google.Protobuf.WellKnownTypes.Empty());
@@ -192,7 +193,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 Icon = new PackIconFontAwesome() { Kind = PackIconFontAwesomeKind.InfoCircleSolid },
                 Label = "About",
-                NavigationType = typeof(AboutPage),
+                //NavigationType = typeof(AboutPage),
                 NavigationDestination = new Uri("Views/AboutPage.xaml", UriKind.RelativeOrAbsolute)
             });
         }

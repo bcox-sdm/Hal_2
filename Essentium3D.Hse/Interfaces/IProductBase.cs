@@ -143,5 +143,10 @@ namespace Essentium3D.Hse.Interfaces
         /// Reset the latched axes error flag
         /// </summary>
         void ResetLatchedErrors();
+        /// <summary>
+        /// Download Configuration to the controller
+        
+        /// </summary>
+        bool DownloadConfigurations();
     }
 }
