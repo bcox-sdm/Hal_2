@@ -262,7 +262,10 @@ namespace Essentium3D.Hse240.Models
                 versions.Add("UserPrograms", Controller101.UPManager.GetVersion());
             }
             if (DataManager.Instance.IoBoard.IsConnected())
-                versions.Add("IOBoard", new Version(DataManager.Instance.IoBoard.GetVersion()));
+            {
+                var ioVersion = DataManager.Instance.IoBoard.GetVersion();
+                versions.Add("IOBoard", new Version(ioVersion));
+            }
 
             return versions;
 

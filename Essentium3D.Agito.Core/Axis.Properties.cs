@@ -345,6 +345,23 @@ namespace Essentium3D.Agito.Core
             }
         }
 
+
+        /// <summary>
+        /// Determined the type of motion that will be performed after the next Begin command. MotionMode cannot be changed until the current motion ends.
+        /// </summary>
+        public MotorType MotorType
+        {
+            get
+            {
+                return (MotorType)Messenger.GetParameter<int>("MotorType", this.PortIdChar);
+            }
+            set
+            {
+                Messenger.SetParameter<int>("MotorType", (int)value, this.PortIdChar);
+            }
+        }
+
+
         /// <summary>
         /// Decel is the deceleration used for all motions in user units / sec2. 
         /// This deceleration is also used with pulse – direction command input when the indirect mode is applied.

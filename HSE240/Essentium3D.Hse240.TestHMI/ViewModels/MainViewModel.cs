@@ -139,6 +139,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     case 7:
                         newStatus = "Homming ...";
                         break;
+                    case 9:
+                        newStatus = "Stamd By ...";
+                        break;
                 }
 
                 Status = newStatus;
