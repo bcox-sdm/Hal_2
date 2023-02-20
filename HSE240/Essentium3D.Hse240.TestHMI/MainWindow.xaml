@@ -5,7 +5,8 @@
         xmlns:controls="http://metro.mahapps.com/winfx/xaml/controls"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
-                 
+        xmlns:Dialog="clr-namespace:MahApps.Metro.Controls.Dialogs;assembly=MahApps.Metro"
+                 Dialog:DialogParticipation.Register="{Binding}"
         xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels"
         xmlns:navigation="clr-namespace:Essentium3D.Hse240.TestHMI.Navigation"
         xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI"

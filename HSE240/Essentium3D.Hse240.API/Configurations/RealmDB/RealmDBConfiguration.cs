@@ -1,6 +1,8 @@
 ﻿using Essentium3D.Hse.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 using Realms;
 using Realms.Exceptions;
+using System.Diagnostics;
 using System.Text;
 
 namespace Essentium3D.Hse240.API.Configurations.RealmDB
@@ -18,9 +20,12 @@ namespace Essentium3D.Hse240.API.Configurations.RealmDB
             services.AddScoped<Realm>(S => {
                 string key = configuration.GetValue<string>("Realm:EncryptKey");
                 var byteKey = Encoding.ASCII.GetBytes(key);
-                var config = new RealmConfiguration("db.realm")
+                var files = Directory.GetFiles(Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName), "db.realm");
+                var config = new RealmConfiguration(files[0])
                 {
-                    EncryptionKey = byteKey
+                    EncryptionKey = byteKey,
+                    SchemaVersion = 5
+                    
                 };
                 return Realm.GetInstance(config);
             });

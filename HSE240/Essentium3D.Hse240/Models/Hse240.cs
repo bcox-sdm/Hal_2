@@ -38,7 +38,7 @@ using Essentium3D.IOBoard.IOBoardLib.Enums;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class Hse240 : Hse240Base, IHse240Peripherals, IWorkflowFlags
+    public class Hse240 : Hse240Base, IHse240
     {
         #region Description
         /*
@@ -287,7 +287,9 @@ namespace Essentium3D.Hse240.Models
                 
             }
         }
-        
+
+        public void OpenDoor() => IoBoardV1.Instance.SetDoorPinState(DoorState.LOW);
+        public void CloseDoor() => IoBoardV1.Instance.SetDoorPinState(DoorState.HIGH);
 
         public override void CreateCommunicationPorts()
         {

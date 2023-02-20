@@ -3,10 +3,16 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+      xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels" 
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       FontFamily="{StaticResource Roboto}"
       Title="MainPage"
-      mc:Ignorable="d" Height="584" Width="655">
+      mc:Ignorable="d" Height="679" Width="655">
+
+
+    <Page.DataContext >
+        <viewModels:MainViewModel />
+    </Page.DataContext>
 
     <StackPanel HorizontalAlignment="Center"
                 VerticalAlignment="Top"
@@ -22,5 +28,10 @@
                    FontSize="48"
                    FontWeight="Bold"
                    Text="Test HMI" />
+        <TextBlock Margin="24"
+                   HorizontalAlignment="Center"
+                   FontSize="48"
+                   FontWeight="Bold"
+                   Text="{Binding VersionHMI}" />
     </StackPanel>
 </Page>
