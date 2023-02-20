@@ -49,7 +49,7 @@ namespace Essentium3D.DeD.Models
         {
             string location = "BLTouch Communication";
             string message = "Error in communicating with BLTouch, check sensor.";
-            _errorCallback(new HseEventArgs(Events.TOUCHSENSOR_COMMS_ERR, location, message));
+            _errorCallback(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
         }
     }
 }

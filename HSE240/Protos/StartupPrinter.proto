@@ -10,11 +10,13 @@ import "google/protobuf/timestamp.proto";
 
 service StartupPrinterService{
 	rpc Connect(google.protobuf.Empty) returns (google.protobuf.Empty);
-	rpc Enablig(google.protobuf.Empty) returns (google.protobuf.Empty);
-	rpc Commutating(google.protobuf.Empty) returns (google.protobuf.Empty);
+	rpc ContinueConnecting(google.protobuf.Empty) returns (google.protobuf.Empty);
+	rpc EnableHV(AutomaticProcessDecisions) returns (google.protobuf.Empty);
+	rpc Commute(AutomaticProcessDecisions) returns (google.protobuf.Empty);
 	rpc Home(google.protobuf.Empty) returns (google.protobuf.Empty);
 	rpc PrinterPositions(google.protobuf.Empty) returns (stream PrinterPositionsAndValues);
 	rpc StateChange(google.protobuf.Empty) returns (stream StatusTransicion);
+	
 }
 
 message PrinterPositionsAndValues{
@@ -35,3 +37,10 @@ message StatusTransicion{
 	google.protobuf.Int32Value LastStatus=2;
 	google.protobuf.Timestamp  EventDate=3; 
 }
+
+message AutomaticProcessDecisions{
+	google.protobuf.BoolValue GoToStandBy=1;
+}
+
+
+

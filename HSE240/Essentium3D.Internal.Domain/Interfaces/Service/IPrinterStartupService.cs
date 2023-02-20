@@ -8,5 +8,9 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
     {
         void Connect();
         int GetCurrentStatus();
+        void ContinueConnecting();
+        void EnableHV(bool GoToStandBy);
+        void Commute(bool GoToStandBy);
+        void Home();
     }
 }
