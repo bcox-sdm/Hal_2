@@ -49,7 +49,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 }
                 catch (RpcException ex)
                 {
-                    var essentiumCode = ex.Trailers.Where(d => d.Key == "EssentiumCode").Select(D => int.Parse(D.Value)).FirstOrDefault();
+                    var essentiumCode = ex.Trailers.Where(d => d.Key == "essentiumcode").Select(D => int.Parse(D.Value)).FirstOrDefault();
                     switch (essentiumCode)
                     {
                         case 70001:
@@ -72,7 +72,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             try
             {
-                var resultMessage = MessageBox.Show("the last session ends with an error do you want to go to Maintenance before continue preparing the printer", "Previos Session closed not properly", MessageBoxButton.YesNo);
+                var resultMessage = MessageBox.Show("The last session ended with errors, do you want to go to Maintenance before continue preparing the printer?", "Previos Session closed not properly", MessageBoxButton.YesNo);
                 if (resultMessage == MessageBoxResult.No)
                 {
                     var resultConnecting = await _startupPrinterServiceClient.ContinueConnectingAsync(new Google.Protobuf.WellKnownTypes.Empty());
