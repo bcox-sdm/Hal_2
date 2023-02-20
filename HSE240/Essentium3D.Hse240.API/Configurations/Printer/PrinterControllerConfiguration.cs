@@ -21,7 +21,6 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
             }
             services.AddSingleton<IProduct, Essentium3D.Hse240.Models.Hse240>();
             services.AddSingleton<IProductBase>(x => (IProductBase)x.GetRequiredService<IProduct>());
-            services.AddSingleton<IProductBase>(x => (IProductBase)x.GetRequiredService<IProduct>());
             services.AddSingleton<IWorkflowFlags>(x => (IWorkflowFlags)x.GetRequiredService<IProduct>());
 
             
