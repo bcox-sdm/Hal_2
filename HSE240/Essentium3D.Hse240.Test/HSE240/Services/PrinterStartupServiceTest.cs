@@ -67,7 +67,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Setup(S => S.Connect());
             _mockProductBase.Setup(S => S.HomeAll());
             _mockProductBase.Setup(S => S.EnableAll());
-            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE ));
+            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE )).Returns(true);
 
             obj = new PrinterStartupService(_stateMachine, _mockRepository.Object,  _mockObserver.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
 
@@ -178,8 +178,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         }
 
 
+
+
         [Fact]
-        public void ContinueConnecting_ShouldCallControllerMehots()
+        public void ContinueConnecting_ShouldCallControllerMethods()
         {
             //Arrange 
             PrinterStartupService obj;
@@ -187,7 +189,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Setup(S => S.Connect());
             _mockProductBase.Setup(S => S.HomeAll());
             _mockProductBase.Setup(S => S.EnableAll());
-            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE));
+            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE)).Returns(true);
             _stateMachine.Fire(MainTrigger.CONNECT);
 
             obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserver.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
@@ -221,7 +223,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         }
 
         [Fact]
-        public void EnableHV_ShouldCallControllerMehots()
+        public void EnableHV_ShouldCallControllerMethods()
         {
             //Arrange 
             PrinterStartupService obj;
@@ -229,7 +231,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Setup(S => S.Connect());
             _mockProductBase.Setup(S => S.HomeAll());
             _mockProductBase.Setup(S => S.EnableAll());
-            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE));
+            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE)).Returns(true);
             _stateMachine.Fire(MainTrigger.CONNECT);
 
             obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserver.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
@@ -290,7 +292,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
 
         [Fact]
-        public void Commute_ShouldCallControllerMehots()
+        public void Commute_ShouldCallControllerMethods()
         {
             //Arrange 
             PrinterStartupService obj;
@@ -298,7 +300,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Setup(S => S.Connect());
             _mockProductBase.Setup(S => S.HomeAll());
             _mockProductBase.Setup(S => S.EnableAll());
-            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE));
+            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE)).Returns(true);
             _stateMachine.Fire(MainTrigger.CONNECT);
             _stateMachine.Fire(MainTrigger.ENABLE_HV);
             obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserver.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
@@ -313,6 +315,33 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Once());
             _mockProductBase.Verify(S => S.HomeAll(), Times.Once());
             _stateMachine.State.Should().Be(MainState.STAND_BY);
+        }
+
+        [Fact]
+        public void Commute_ShouldRiseError()
+        {
+            //Arrange 
+            PrinterStartupService obj;
+
+            _mockProductBase.Setup(S => S.Connect());
+            _mockProductBase.Setup(S => S.HomeAll());
+            _mockProductBase.Setup(S => S.EnableAll());
+            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE)).Returns(false);
+            _stateMachine.Fire(MainTrigger.CONNECT);
+            _stateMachine.Fire(MainTrigger.ENABLE_HV);
+            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserver.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            Action act = () => obj.Commute(false);
+
+            //Act 
+            act.Should().Throw<Exception>().WithMessage("Commutate fail max try number reached");
+
+            //Assert
+
+
+            _mockProductBase.Verify(S => S.EnableAll(), Times.Never());
+            _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Once());
+            _mockProductBase.Verify(S => S.HomeAll(), Times.Never());
+            _stateMachine.State.Should().Be(MainState.COMMUTATING);
         }
 
         [Fact]
@@ -340,7 +369,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Setup(S => S.Connect());
             _mockProductBase.Setup(S => S.HomeAll());
             _mockProductBase.Setup(S => S.EnableAll());
-            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE));
+            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE)).Returns(true);
             _stateMachine.Fire(MainTrigger.CONNECT);
             _stateMachine.Fire(MainTrigger.ENABLE_HV);
             obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserver.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
@@ -358,7 +387,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         }
 
         [Fact]
-        public void Home_ShouldCallControllerMehots()
+        public void Home_ShouldCallControllerMethods()
         {
             //Arrange 
             PrinterStartupService obj;
@@ -429,7 +458,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         }
 
         [Fact]
-        public void Home_EnableHV_Commutate_DidntCallControllerMehotdsWhenAlreadyDoneBefore()
+        public void Home_EnableHV_Commutate_DidntCallControllerMethodsWhenAlreadyDoneBefore()
         {
             //Arrange 
             PrinterStartupService obj;
