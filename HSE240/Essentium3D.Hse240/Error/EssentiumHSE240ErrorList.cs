@@ -14,6 +14,10 @@ namespace Essentium3D.Hse240.Error
             { 70001,"Invalid action for the current state" },
             { 70002,"Previous session end not properly" },
             { 70003,"Enter Maintenence Routine Timeout" },
+            
+            { 80001,"Commutate fail max try number reached" },
+
+
             { 99999,"Unknown Error" },
         };
     }

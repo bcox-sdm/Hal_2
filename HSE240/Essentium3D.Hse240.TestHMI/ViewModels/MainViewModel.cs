@@ -20,8 +20,9 @@ using static Essentium3D.Hse240.API.gRPC.GeneralService;
 using System.Text.Json.Nodes;
 using System.Text.Json;
 using System.IO;
-using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
 using MahApps.Metro.Controls.Dialogs;
+using MahApps.Metro.Controls;
+using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -80,13 +81,19 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly GrpcChannel _channel = GrpcChannel.ForAddress("http://localhost:6203");
         private readonly StartupPrinterServiceClient _startupPrinterServiceClient;
         private readonly GeneralServiceClient _generalServiceClient;
+        private readonly IDialogCoordinator _dialogCoordinator;
+        private readonly ResourceDictionary _resourceDictionary;
         private readonly MaintenanceServiceClient _maintenanceServiceClient;
 
 
-        public MainViewModel()
+        public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary,bool RunTask=true)
         {
-            CreateMenuItems();
 
+
+
+            CreateMenuItems();
+            _dialogCoordinator = dialogCoordinator;
+            _resourceDictionary= resourceDictionary;
 
             //Initialize Commands
             _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
@@ -94,6 +101,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _ExitMaintenance = new DelegateCommand(OnExitMaintenance, (object o) => true);
             _openDoor = new DelegateCommand(OnOpenDoor, (object o) => true);
             _closeDoor = new DelegateCommand(OnCloseDoor, (object o) => true);
+
+
+            //Initializa Dialogs
+            _dialogPreviousSessionContent = (UserControl)_resourceDictionary["Dialog_ContinueConnectingOrMaintenance"];
+            _dialogPreviousSessionContent.DataContext = this;
+            _dialogPreviousSession = new CustomDialog() { Content = _dialogPreviousSessionContent, Title = "Detected wrong close of previous session" };
+
 
             //gRpc Client and Connection
             _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
@@ -121,17 +135,22 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             
             Versions = $"HMI: {VersionHMI}\n"+JsonSerializer.Serialize(versions, new JsonSerializerOptions() { WriteIndented = true});
 
-            Task.Run(async () =>
+            if (RunTask)
             {
-                await ProcessStatus();
+                Task.Run(async () =>
+                {
+                    await ProcessStatus();
 
-            });
+                });
+            }
         }
 
 
-        public MainViewModel(StartupPrinterServiceClient startupPrinterServiceClient) : this()
+        public MainViewModel(MaintenanceServiceClient maintenanceServiceClient,GeneralServiceClient generalServiceClient, StartupPrinterServiceClient startupPrinterServiceClient, IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary) : this(dialogCoordinator, resourceDictionary,false)
         {
             _startupPrinterServiceClient = startupPrinterServiceClient;
+            _generalServiceClient = generalServiceClient;
+            _maintenanceServiceClient = maintenanceServiceClient;
         }
 
 
@@ -156,6 +175,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         break;
                     case 7:
                         newStatus = "Homming ...";
+                        break;
+                    case 9:
+                        newStatus = "Stand By ...";
                         break;
                 }
 
@@ -215,6 +237,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 NavigationDestination = new Uri("Views/AboutPage.xaml", UriKind.RelativeOrAbsolute)
             });
         }
+
+        public Navigation.NavigationServiceEx navigationServiceEx { get; set; }
 
         #endregion Menu
 

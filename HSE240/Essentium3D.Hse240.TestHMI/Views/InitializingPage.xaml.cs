@@ -24,6 +24,7 @@ namespace Essentium3D.Hse240.TestHMI.Views
         public InitializingPage()
         {
             InitializeComponent();
+            this.DataContext = ViewModelStorage.MainViewModel;
         }
     }
 }

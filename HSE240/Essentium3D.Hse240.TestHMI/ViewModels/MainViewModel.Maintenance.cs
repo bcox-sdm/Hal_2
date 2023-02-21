@@ -20,7 +20,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             try
             {
-                _maintenanceServiceClient.Enter(new EnterMode() { Mode = MaintenanceModesEnum.General });
+                 _maintenanceServiceClient.Enter(new EnterMode() { Mode = MaintenanceModesEnum.General });
             }
             catch (Exception ex)
             {

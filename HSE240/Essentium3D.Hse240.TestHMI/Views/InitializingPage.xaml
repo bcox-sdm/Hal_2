@@ -11,16 +11,8 @@
       FontFamily="{StaticResource Roboto}"
       d:DesignHeight="450" d:DesignWidth="800"
       Title="InitializingPage">
-
-    <Page.DataContext >
-        <viewModels:MainViewModel />
-    </Page.DataContext>
     <Grid>
-        <i:Interaction.Triggers>
-            <i:EventTrigger EventName="Loaded">
-                <i:InvokeCommandAction Command="{Binding InitializeViewModelCommand}"/>
-            </i:EventTrigger>
-        </i:Interaction.Triggers>
+       
         <Grid.RowDefinitions>
             <RowDefinition Height="73*"/>
             <RowDefinition Height="377*"/>

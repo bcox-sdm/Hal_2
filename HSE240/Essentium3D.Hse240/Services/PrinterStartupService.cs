@@ -123,7 +123,9 @@ namespace Essentium3D.Hse240.Services
             TriggerState(MainTrigger.COMMUTATE);
             if (_workflowFlags.IsCommutated)
                 return;
-            _controller.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE);
+            var result = _controller.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE);
+            if (!result)
+                throw new EssentiumHSE240Exception(80001);
         }
 
         private void InternalHome()

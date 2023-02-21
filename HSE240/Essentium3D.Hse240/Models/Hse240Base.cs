@@ -289,11 +289,14 @@ namespace Essentium3D.Hse240.Models
                 return false;
             }
 
-            var count = 0;
+            //Check if simulation
+            if ((T0.X as Axis).MotorType == MotorType.Simulation && (T0.Y as Axis).MotorType == MotorType.Simulation)
+                return true;
+
+                var count = 0;
             var maxTries = 3;
-            var thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
-            var commutaionCompletedX = thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE);
-            var commutaionCompletedY = thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE);
+            var commutaionCompletedX = T0.X.IsCommutated;
+            var commutaionCompletedY = T0.X.IsCommutated;
 
             Thread.Sleep(1000);
 
