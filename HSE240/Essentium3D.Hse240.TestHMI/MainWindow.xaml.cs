@@ -43,6 +43,7 @@ namespace Essentium3D.Hse240.TestHMI
             // Navigate to the home page.
             this.Loaded += (sender, args) => this.navigationServiceEx.Navigate(new Uri("Views/InitializingPage.xaml", UriKind.RelativeOrAbsolute));
             ViewModelStorage.MainViewModel = new MainViewModel(DialogCoordinator.Instance,Application.Current.Resources);
+            ViewModelStorage.MainViewModel.navigationServiceEx = navigationServiceEx;
             this.DataContext = ViewModelStorage.MainViewModel;
         }
 

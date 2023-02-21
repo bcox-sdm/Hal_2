@@ -146,10 +146,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
 
 
-        public MainViewModel(GeneralServiceClient generalServiceClient, StartupPrinterServiceClient startupPrinterServiceClient, IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary) : this(dialogCoordinator, resourceDictionary,false)
+        public MainViewModel(MaintenanceServiceClient maintenanceServiceClient,GeneralServiceClient generalServiceClient, StartupPrinterServiceClient startupPrinterServiceClient, IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary) : this(dialogCoordinator, resourceDictionary,false)
         {
             _startupPrinterServiceClient = startupPrinterServiceClient;
             _generalServiceClient = generalServiceClient;
+            _maintenanceServiceClient = maintenanceServiceClient;
         }
 
 
@@ -236,6 +237,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 NavigationDestination = new Uri("Views/AboutPage.xaml", UriKind.RelativeOrAbsolute)
             });
         }
+
+        public Navigation.NavigationServiceEx navigationServiceEx { get; set; }
 
         #endregion Menu
 

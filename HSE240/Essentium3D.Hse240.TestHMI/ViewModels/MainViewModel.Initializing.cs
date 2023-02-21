@@ -107,6 +107,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private async Task GoToMaintenance() {
             await _dialogCoordinator.HideMetroDialogAsync(this, _dialogPreviousSession);
+            this.navigationServiceEx.Navigate(new Uri("Views/MaintenancePage.xaml", UriKind.RelativeOrAbsolute));
+            try
+            {
+                await _maintenanceServiceClient.EnterAsync(new API.gRPC.EnterMode() { Mode = API.gRPC.MaintenanceModesEnum.General });
+            }catch(RpcException ex)
+            {
+                await ProcessRpcExceptionsGlobal(ex);
+            }
+
         }
 
 
