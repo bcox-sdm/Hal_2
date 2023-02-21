@@ -51,17 +51,15 @@ namespace Essentium3D.Hse240.Services
         /// <exception cref="EssentiumHSE240Exception"></exception>
         public async Task Enter(MaintenanceModes mode)
         {
-            var hse = (_productBase as IHse240);
-            var currentState = GetCurrentState();
-            var canFire = CanTriggerState(MainTrigger.GO_TO_MAINTENANCE);
             if (!CanTriggerState(MainTrigger.GO_TO_MAINTENANCE))
                 throw new EssentiumHSE240Exception(70001);
 
+            var hse = (_productBase as IHse240);
 
             TriggerState(MainTrigger.GO_TO_MAINTENANCE);
             try
             {
-                if(hse.IsHVEnabled && hse.IsCommutated && hse.IsHomed)
+                if (hse.IsHVEnabled && hse.IsCommutated && hse.IsHomed)
                 {
                     var values = await _table.Single(d => d.MaintenanceModeId == (int)mode);
                     double x = values.PosX;
@@ -85,15 +83,15 @@ namespace Essentium3D.Hse240.Services
 
                         }
                     }, token);
-                    if(task.Wait(ServiceTimeouts.MaintenanceParkTimeout))
+                    if (task.Wait(ServiceTimeouts.MaintenanceParkTimeout))
                     {
                         hse.AbortAll();
                         throw new EssentiumHSE240Exception(70003);
                     }
 
                 }
-                hse.DisableEvents.CombineFlags(Hse.Enumerations.Events.AXES_CRITICAL_ERRORS);
-                hse.DisableEvents.CombineFlags(Hse.Enumerations.Events.SAFETY_SYSTEM);
+                hse.DisableEvents = hse.DisableEvents.CombineFlags(Hse.Enumerations.Events.AXES_CRITICAL_ERRORS);
+                hse.DisableEvents = hse.DisableEvents.CombineFlags(Hse.Enumerations.Events.SAFETY_SYSTEM);
                 hse.OpenDoor();
             }
             catch (Exception)
@@ -128,36 +126,37 @@ namespace Essentium3D.Hse240.Services
                     while ((_productBase as IHse240).SafetyStatus != IOBoard.IOBoardLib.Enums.SafetyStatus.Normal)
                     {
                         Task.Delay(500);
-                        if(token.IsCancellationRequested)
+                        if (token.IsCancellationRequested)
                         {
                             return;
                         }
 
                     }
-                    
+
                 }, token);
                 await task;
                 if (_productBase.EnableHighVoltage())
                 {
-                    if (hse.IsPrintPaused)
+                    hse.DisableEvents = hse.DisableEvents.RemoveFlags(Hse.Enumerations.Events.AXES_CRITICAL_ERRORS);
+                    hse.DisableEvents = hse.DisableEvents.RemoveFlags(Hse.Enumerations.Events.SAFETY_SYSTEM);
+                    if (hse.IsPrintPaused && hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
                     {
                         TriggerState(MainTrigger.EXIT_MAINTENANCE);
                         return;
                     }
 
-                    if (hse.IsHVEnabled)
-                    { 
+                    if (hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
+                    {
                         TriggerState(MainTrigger.GO_TO_STANDBY);
                         return;
                     }
-                    else
-                    { 
-                        TriggerState(MainTrigger.ENABLE_HV);
-                        return;
-                    }
                 }
-                else
-                    TriggerState(MainTrigger.ENABLE_HV);
+
+                hse.DisableEvents = hse.DisableEvents.RemoveFlags(Hse.Enumerations.Events.AXES_CRITICAL_ERRORS);
+                hse.DisableEvents = hse.DisableEvents.RemoveFlags(Hse.Enumerations.Events.SAFETY_SYSTEM);
+                TriggerState(MainTrigger.ENABLE_HV);
+                return;
+
             }
             catch (Exception)
             {
