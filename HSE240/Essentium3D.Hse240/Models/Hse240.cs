@@ -263,8 +263,9 @@ namespace Essentium3D.Hse240.Models
             }
             if (DataManager.Instance.IoBoard.IsConnected())
             {
+                //TODO : Update with IOBoardVersion After FirmWare Update
                 var ioVersion = DataManager.Instance.IoBoard.GetVersion();
-                versions.Add("IOBoard", new Version(ioVersion));
+                versions.Add("IOBoard", new Version());
             }
 
             return versions;
