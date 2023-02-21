@@ -17,6 +17,8 @@ using Essentium3D.Agito.Domain.Utilities;
 using MahApps.Metro.Controls;
 
 using MenuItem = Essentium3D.Hse240.TestHMI.ViewModels.MenuItem;
+using Essentium3D.Hse240.TestHMI.ViewModels;
+using MahApps.Metro.Controls.Dialogs;
 
 namespace Essentium3D.Hse240.TestHMI
 {
@@ -26,6 +28,7 @@ namespace Essentium3D.Hse240.TestHMI
     public partial class MainWindow : MetroWindow
     {
         private readonly Navigation.NavigationServiceEx navigationServiceEx;
+       
 
         public MainWindow()
         {
@@ -35,8 +38,12 @@ namespace Essentium3D.Hse240.TestHMI
             this.navigationServiceEx.Navigated += this.NavigationServiceEx_OnNavigated;
             this.HamburgerMenuControl.Content = this.navigationServiceEx.Frame;
 
+            
+
             // Navigate to the home page.
-            this.Loaded += (sender, args) => this.navigationServiceEx.Navigate(new Uri("Views/MainPage.xaml", UriKind.RelativeOrAbsolute));
+            this.Loaded += (sender, args) => this.navigationServiceEx.Navigate(new Uri("Views/InitializingPage.xaml", UriKind.RelativeOrAbsolute));
+            ViewModelStorage.MainViewModel = new MainViewModel(DialogCoordinator.Instance,Application.Current.Resources);
+            this.DataContext = ViewModelStorage.MainViewModel;
         }
 
         private void HamburgerMenuControl_OnItemInvoked(object sender, HamburgerMenuItemInvokedEventArgs e)

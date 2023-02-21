@@ -5,23 +5,22 @@
         xmlns:controls="http://metro.mahapps.com/winfx/xaml/controls"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
-                 
+        xmlns:Dialog="clr-namespace:MahApps.Metro.Controls.Dialogs;assembly=MahApps.Metro"
+        Dialog:DialogParticipation.Register="{Binding}"     
         xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels"
         xmlns:navigation="clr-namespace:Essentium3D.Hse240.TestHMI.Navigation"
-        xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI"
-        GlowBrush="{DynamicResource MahApps.Brushes.AccentBase}"
+        xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI" xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+                      GlowBrush="{DynamicResource MahApps.Brushes.AccentBase}"
         WindowStartupLocation="CenterScreen"
         WindowTransitionsEnabled="False"
         mc:Ignorable="d"
         FontFamily="{StaticResource Roboto}"
         Title="Test HMI HSE 240" Width="1000" Height="900" >
-
-
-    <controls:MetroWindow.DataContext>
-        <viewModels:MainViewModel />
-    </controls:MetroWindow.DataContext>
-
-
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="Loaded">
+            <i:InvokeCommandAction Command="{Binding InitializeViewModelCommand}"/>
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
     <!--<controls:MetroWindow.LeftWindowCommands>
         <controls:WindowCommands ShowSeparators="False">
             <Button x:Name="GoBackButton"

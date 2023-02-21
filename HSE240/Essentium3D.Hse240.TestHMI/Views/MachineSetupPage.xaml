@@ -11,9 +11,7 @@
       d:DesignHeight="450" d:DesignWidth="800"
       Title="MachineSetupPage">
 
-    <Page.DataContext >
-        <viewModels:MainViewModel />
-    </Page.DataContext>
+    
     <Grid>
               <iconPacks:PackIconOcticons Width="48"
                                        Height="48"

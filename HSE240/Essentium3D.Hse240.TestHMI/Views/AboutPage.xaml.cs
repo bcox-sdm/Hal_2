@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Hse240.TestHMI.Models;
+using Essentium3D.Hse240.TestHMI.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -25,6 +26,7 @@ namespace Essentium3D.Hse240.TestHMI.Views
         public AboutPage()
         {
             InitializeComponent();
+            this.DataContext = ViewModelStorage.MainViewModel;
         }
 
 

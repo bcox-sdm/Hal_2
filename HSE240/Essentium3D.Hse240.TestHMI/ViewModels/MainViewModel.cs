@@ -20,6 +20,8 @@ using static Essentium3D.Hse240.API.gRPC.GeneralService;
 using System.Text.Json.Nodes;
 using System.Text.Json;
 using System.IO;
+using MahApps.Metro.Controls.Dialogs;
+using MahApps.Metro.Controls;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -70,17 +72,29 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly StartupPrinterServiceClient _startupPrinterServiceClient;
         private readonly GeneralServiceClient _generalServiceClient;
         private readonly GrpcChannel _channel = GrpcChannel.ForAddress("http://localhost:6203");
+        private readonly IDialogCoordinator _dialogCoordinator;
+        private readonly ResourceDictionary _resourceDictionary;
 
-
-        public MainViewModel()
+        public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary)
         {
-            CreateMenuItems();
 
+
+
+            CreateMenuItems();
+            _dialogCoordinator = dialogCoordinator;
+            _resourceDictionary= resourceDictionary;
 
             //Initialize Commands
             _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
             _GoToGeneral = new DelegateCommand(OnGoToGeneral, (object o) => true);
             _ExitMaintenance = new DelegateCommand(OnExitMaintenance, (object o) => true);
+
+
+            //Initializa Dialogs
+            _dialogPreviousSessionContent = (UserControl)_resourceDictionary["Dialog_ContinueConnectingOrMaintenance"];
+            _dialogPreviousSessionContent.DataContext = this;
+            _dialogPreviousSession = new CustomDialog() { Content = _dialogPreviousSessionContent, Title = "Detected wrong close of previous session" };
+
 
             //gRpc Client and Connection
             _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
@@ -111,9 +125,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
 
 
-        public MainViewModel(StartupPrinterServiceClient startupPrinterServiceClient) : this()
+        public MainViewModel(GeneralServiceClient generalServiceClient, StartupPrinterServiceClient startupPrinterServiceClient, IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary) : this(dialogCoordinator, resourceDictionary)
         {
             _startupPrinterServiceClient = startupPrinterServiceClient;
+            _generalServiceClient = generalServiceClient;
         }
 
 
