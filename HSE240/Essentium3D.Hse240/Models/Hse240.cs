@@ -38,7 +38,7 @@ using Essentium3D.IOBoard.IOBoardLib.Enums;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class Hse240 : Hse240Base, IHse240Peripherals, IWorkflowFlags , IHse240
+    public class Hse240 : Hse240Base, IHse240
     {
         #region Description
         /*
@@ -290,7 +290,9 @@ namespace Essentium3D.Hse240.Models
                 
             }
         }
-        
+
+        public void OpenDoor() => IoBoardV1.Instance.SetDoorPinState(DoorState.LOW);
+        public void CloseDoor() => IoBoardV1.Instance.SetDoorPinState(DoorState.HIGH);
 
         public override void CreateCommunicationPorts()
         {
@@ -568,8 +570,8 @@ namespace Essentium3D.Hse240.Models
             // Verify active touch sensor state before touch sequence starts
             if (ActiveToolHeadTrigger)
             {
-                var location = "Z-Zero Finding";
-                var message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId) 1 ? "T0" : "T1")} is in error state";
+                string location = "Z-Zero Finding";
+                string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId) 1 ? "T1" : "T0")} is in error state";
                 OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
               
                 return;
@@ -691,8 +693,9 @@ namespace Essentium3D.Hse240.Models
             if (ActiveToolHeadTrigger)
             {
                 string location = "Bed Mapping";
-                string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId)1 ? "T0" : "T1")} is in error state";
+                string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId) 1 ? "T1" : "T0")} is in error state";
                 OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+
                 return;
             }
 
@@ -878,12 +881,13 @@ namespace Essentium3D.Hse240.Models
                     Logger.WriteLine($"Sensor Value: {ActiveToolHeadTrigger}");
                 }
             });
-            if (!task.Wait(TimeSpan.FromMilliseconds(EventSettings.TimeOut_TouchSensor)))
+            if (!task.Wait((int) EventSettings.TimeOut_TouchSensor))
             {
                 AbortCalibrationRoutine();
                 string location = "Z-Zero Finding";
-                string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId) 1 ? "T0" : "T1")} is stuck";
+                string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId) 1 ? "T1" : "T0")} is stuck";
                 OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+
                 return;
             }
 
@@ -1825,12 +1829,13 @@ namespace Essentium3D.Hse240.Models
                                 Task.Delay(400).Wait();
                             }
                         });
-                        if (!task.Wait(TimeSpan.FromMilliseconds(EventSettings.TimeOut_TouchSensor)))
+                        if (!task.Wait((int) EventSettings.TimeOut_TouchSensor))
                         {
                             AbortCalibrationRoutine();
                             string location = "Bed Mapping";
-                            string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId) 1 ? "T0" : "T1")} is stuck";
+                            string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId) 1 ? "T1" : "T0")} is stuck";
                             OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+
                             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
                         }
 

@@ -114,6 +114,7 @@
     <Compile Include="Interfaces\IToolhead.cs" />
     <Compile Include="Interfaces\IToolheadSettings.cs" />
     <Compile Include="Interfaces\IHSEToolStatus.cs" />
+    <Compile Include="Interfaces\ISafetyDoor.cs" />
     <Compile Include="Interfaces\IVacuumBed.cs" />
     <Compile Include="Models\AgitoCncStatusBase.cs" />
     <Compile Include="Models\AgitoConverterBase.cs" />

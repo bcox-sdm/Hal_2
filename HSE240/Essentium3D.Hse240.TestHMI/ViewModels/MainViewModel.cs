@@ -22,6 +22,7 @@ using System.Text.Json;
 using System.IO;
 using MahApps.Metro.Controls.Dialogs;
 using MahApps.Metro.Controls;
+using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -35,6 +36,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             get => _Printer;
             set => SetProperty(ref _Printer, value);
+        }
+
+
+        private String _VersionHMI;
+        public String VersionHMI
+        {
+            get => _VersionHMI;
+            set => SetProperty(ref _VersionHMI, value);
         }
 
         private string _Status;
@@ -69,11 +78,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         #endregion
 
 
+        private readonly GrpcChannel _channel = GrpcChannel.ForAddress("http://localhost:6203");
         private readonly StartupPrinterServiceClient _startupPrinterServiceClient;
         private readonly GeneralServiceClient _generalServiceClient;
-        private readonly GrpcChannel _channel = GrpcChannel.ForAddress("http://localhost:6203");
         private readonly IDialogCoordinator _dialogCoordinator;
         private readonly ResourceDictionary _resourceDictionary;
+        private readonly MaintenanceServiceClient _maintenanceServiceClient;
+
 
         public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary)
         {
@@ -88,6 +99,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
             _GoToGeneral = new DelegateCommand(OnGoToGeneral, (object o) => true);
             _ExitMaintenance = new DelegateCommand(OnExitMaintenance, (object o) => true);
+            _openDoor = new DelegateCommand(OnOpenDoor, (object o) => true);
+            _closeDoor = new DelegateCommand(OnCloseDoor, (object o) => true);
 
 
             //Initializa Dialogs
@@ -99,23 +112,28 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             //gRpc Client and Connection
             _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
             _generalServiceClient = new GeneralServiceClient(_channel);
+            _maintenanceServiceClient = new MaintenanceServiceClient(_channel);
 
             ConfigItems = new TreeView().Items;
             ConfigItems.Clear();
 
+            //Set Default Path
             var configPath = @"C:\Essentium\ConfigurationFiles\ConfigurationFiles_HSE240";
-
+            //Get FilePath and Versions
             var versions = new ProductVersion();
             if (_channel.State == ConnectivityState.Ready)
             {
                 configPath = _generalServiceClient.GetConfigPath(new Google.Protobuf.WellKnownTypes.Empty()).Path;
                 versions = _generalServiceClient.GetVersion(new Google.Protobuf.WellKnownTypes.Empty());
             }
-                
-            if(Directory.Exists(configPath))
+
+            VersionHMI = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+
+
+            if (Directory.Exists(configPath))
                 AddDirectoryItems(configPath, ConfigItems);
             
-            Versions = JsonSerializer.Serialize(versions, new JsonSerializerOptions() { WriteIndented = true});
+            Versions = $"HMI: {VersionHMI}\n"+JsonSerializer.Serialize(versions, new JsonSerializerOptions() { WriteIndented = true});
 
             Task.Run(async () =>
             {

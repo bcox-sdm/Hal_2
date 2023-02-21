@@ -63,5 +63,19 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
             obj.Should().NotBeNull();
 
         }
+
+        [Fact]
+        public void ShouldGenerateIMaintenanceService()
+        {
+            //Arrange 
+
+
+            //Act 
+            var obj = _host.Services.GetRequiredService<IMaintenanceService>();
+
+            //Assert
+            obj.Should().NotBeNull();
+
+        }
     }
 }

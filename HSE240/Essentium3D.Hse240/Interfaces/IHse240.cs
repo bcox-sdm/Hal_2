@@ -7,7 +7,7 @@ namespace Essentium3D.Hse240.Interfaces
     /// <summary>
     /// Machine parameters specific to the 240. 
     /// </summary>
-    public interface IHse240 : IHse, IHse240Peripherals, IToolheadCalibration//, IProductCnc, IToolheadCalibration, IAgitoProduct, IProductDepricated
+    public interface IHse240 : IHse, IWorkflowFlags, IHse240Peripherals, IToolheadCalibration//, IProductCnc, IToolheadCalibration, IAgitoProduct, IProductDepricated
     {
         bool CommutateMainAxes(ComtMode comtMode);
     }
