@@ -86,7 +86,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly MaintenanceServiceClient _maintenanceServiceClient;
 
 
-        public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary)
+        public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary,bool RunTask=true)
         {
 
 
@@ -135,15 +135,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             
             Versions = $"HMI: {VersionHMI}\n"+JsonSerializer.Serialize(versions, new JsonSerializerOptions() { WriteIndented = true});
 
-            Task.Run(async () =>
+            if (RunTask)
             {
-                await ProcessStatus();
+                Task.Run(async () =>
+                {
+                    await ProcessStatus();
 
-            });
+                });
+            }
         }
 
 
-        public MainViewModel(GeneralServiceClient generalServiceClient, StartupPrinterServiceClient startupPrinterServiceClient, IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary) : this(dialogCoordinator, resourceDictionary)
+        public MainViewModel(GeneralServiceClient generalServiceClient, StartupPrinterServiceClient startupPrinterServiceClient, IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary) : this(dialogCoordinator, resourceDictionary,false)
         {
             _startupPrinterServiceClient = startupPrinterServiceClient;
             _generalServiceClient = generalServiceClient;
