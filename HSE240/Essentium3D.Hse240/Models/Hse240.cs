@@ -545,7 +545,7 @@ namespace Essentium3D.Hse240.Models
             _alarmsMonitor.UpdateBulkMessage();
 
             _blowerController = new BuildVolumeTemperatureController(this, BuildVolumeBlowerSettings.ControlPeriod);
-            _udpSocketController = new UdpSocketController(this, TimeSpan.FromMilliseconds(100));
+            _udpSocketController = new UdpSocketController(this, TimeSpan.FromMilliseconds(1000));
             _udpSocketController.Start(true);
             _blowerController.Start(true);
         }

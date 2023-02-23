@@ -24,15 +24,12 @@ using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Models;
 using Essentium3D.Hse240.Settings;
-using Essentium3D.IOBoard.IOBoardLib;
-using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Extensions;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Support.Enumerations;
 using Essentium3D.Support.Models;
 using Newtonsoft.Json.Linq;
-using Essentium3D.IOBoard.IOBoardLib.POCO;
 using Essentium3D.Hse240.Data;
 using Essentium3D.Support.Forms.Extensions;
 using Essentium3D.Support.Forms.Controls;
@@ -2183,6 +2180,11 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+        private void AgitoTestFormHse240_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            _product.Disconnect();
+        }
+
         #endregion Events
 
         #region Methods
@@ -2809,9 +2811,11 @@ namespace Essentium3D.AgitoHMI
 
         public class UserConfig
         {
-            public GainConfig gain;
-            public MuxConfig mux;
-            public InputMap map;
+            // JJF -- Remove dependency on ioboard project completely. Should only come from hardware proj. 
+            // HINT -- dont need to deserialize as entire object. use partial deserialization instead.
+            public Essentium3D.IOBoard.IOBoardLib.POCO.GainConfig gain;
+            public Essentium3D.IOBoard.IOBoardLib.POCO.MuxConfig mux;
+            public Essentium3D.IOBoard.IOBoardLib.POCO.InputMap map;
         }
 
         public static class Helpers
