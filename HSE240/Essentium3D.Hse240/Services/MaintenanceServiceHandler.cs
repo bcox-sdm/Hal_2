@@ -1,0 +1,211 @@
+﻿using EnumsNET;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse240.Error;
+using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse240.StateMachine;
+using Essentium3D.Internal.Domain.Interfaces.Service;
+using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model;
+using Essentium3D.Storage.Model;
+using Essentium3D.Storage.Model.PrinterStatus;
+using MoreLinq.Extensions;
+using Newtonsoft.Json.Linq;
+using Stateless;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reactive;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Essentium3D.Hse240.Services
+{
+    public class MaintenanceServiceHandler : ServiceValidator, IMaintenanceService
+    {
+
+        private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly IRepository<LastExecutedStatus> _repository;
+        private readonly IRepository<MaintenanceModeTable> _table;
+        private readonly IProductBase _productBase;
+        private readonly IObserver<StatusUpdate> _observer;
+        private readonly IWorkflowFlags _workflowFlags;
+        private CancellationTokenSource _cancel;
+
+        public MaintenanceServiceHandler(IProductBase productBase, StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository, IRepository<MaintenanceModeTable> maintenanceTable, IObserver<StatusUpdate> observer, IWorkflowFlags workflowFlags) : base(stateMachine, repository, observer)
+        {
+            _stateMachine = stateMachine;
+            _table = maintenanceTable;
+            _repository = repository;
+            _productBase = productBase;
+            _observer = observer;
+            _workflowFlags = workflowFlags;
+        }
+
+        /// <summary>
+        /// Service Handler for Enter Maintenance State
+        /// </summary>
+        /// <param name="mode"></param>
+        /// <returns></returns>
+        /// <exception cref="EssentiumHSE240Exception"></exception>
+        public async Task Enter(MaintenanceModes mode)
+        {
+            if (!CanTriggerState(MainTrigger.GO_TO_MAINTENANCE))
+                throw new EssentiumHSE240Exception(70001);
+
+            var hse = (_productBase as IHse240);
+
+            TriggerState(MainTrigger.GO_TO_MAINTENANCE);
+            try
+            {
+                if (hse.IsHVEnabled && hse.IsCommutated && hse.IsHomed)
+                {
+                    var values = await _table.Single(d => d.MaintenanceModeId == (int)mode);
+                    double x = values.PosX;
+                    double y = values.PosY;
+                    double z = values.PosZ;
+
+                    hse.MoveToPoint(x, y, z, safeZFirst: true);
+
+                    _cancel = new CancellationTokenSource();
+                    var token = _cancel.Token;
+
+                    Task task = Task.Run(() =>
+                    {
+                        while (hse.IsMoving)
+                        {
+                            Task.Delay(500);
+                            if (hse.IsAborted || token.IsCancellationRequested)
+                            {
+                                return;
+                            }
+
+                        }
+                    }, token);
+                    if (task.Wait(ServiceTimeouts.MaintenanceParkTimeout))
+                    {
+                        hse.AbortAll();
+                        throw new EssentiumHSE240Exception(70003);
+                    }
+
+                }
+                hse.DisableEvents = hse.DisableEvents.CombineFlags(Hse.Enumerations.Events.AXES_CRITICAL_ERRORS);
+                hse.DisableEvents = hse.DisableEvents.CombineFlags(Hse.Enumerations.Events.SAFETY_SYSTEM);
+                hse.OpenDoor();
+            }
+            catch (Exception)
+            {
+                throw new EssentiumHSE240Exception(99999);
+            }
+
+        }
+
+        /// <summary>
+        /// Service Handler for Exit Maintenance State
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="EssentiumHSE240Exception"></exception>
+        public async Task Exit()
+        {
+            var hse = (_productBase as IHse240);
+            if (!CanTriggerState(MainTrigger.EXIT_MAINTENANCE))
+                throw new EssentiumHSE240Exception(70001);
+
+            if (!CanTriggerState(MainTrigger.ENABLE_HV))
+                throw new EssentiumHSE240Exception(70001);
+
+            try
+            {
+                (_productBase as IHse240).CloseDoor();
+
+                _cancel = new CancellationTokenSource();
+                var token = _cancel.Token;
+                Task task = Task.Run(() =>
+                {
+                    while ((_productBase as IHse240).SafetyStatus != IOBoard.IOBoardLib.Enums.SafetyStatus.Normal)
+                    {
+                        Task.Delay(500);
+                        if (token.IsCancellationRequested)
+                        {
+                            return;
+                        }
+
+                    }
+
+                }, token);
+                await task;
+                if (_productBase.EnableHighVoltage())
+                {
+                    hse.DisableEvents = hse.DisableEvents.RemoveFlags(Hse.Enumerations.Events.AXES_CRITICAL_ERRORS);
+                    hse.DisableEvents = hse.DisableEvents.RemoveFlags(Hse.Enumerations.Events.SAFETY_SYSTEM);
+                    if (hse.IsPrintPaused && hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
+                    {
+                        TriggerState(MainTrigger.EXIT_MAINTENANCE);
+                        return;
+                    }
+
+                    if (hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
+                    {
+                        TriggerState(MainTrigger.GO_TO_STANDBY);
+                        return;
+                    }
+                }
+
+                hse.DisableEvents = hse.DisableEvents.RemoveFlags(Hse.Enumerations.Events.AXES_CRITICAL_ERRORS);
+                hse.DisableEvents = hse.DisableEvents.RemoveFlags(Hse.Enumerations.Events.SAFETY_SYSTEM);
+                TriggerState(MainTrigger.ENABLE_HV);
+                return;
+
+            }
+            catch (Exception)
+            {
+                throw new EssentiumHSE240Exception(99999);
+            }
+        }
+
+        /// <summary>
+        /// Service Handler for Cancel Maintenance State
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="EssentiumHSE240Exception"></exception>
+        public async Task Cancel()
+        {
+            if (GetCurrentState() != MainState.MAINTENANCE)
+                throw new EssentiumHSE240Exception(70001);
+
+            if (_cancel != null)
+            {
+                _cancel.Cancel();
+            }
+        }
+
+        /// <summary>
+        /// Service Handler for Open Door on Maintenance State
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="EssentiumHSE240Exception"></exception>
+        public async Task OpenDoor()
+        {
+            if (GetCurrentState() != MainState.MAINTENANCE)
+                throw new EssentiumHSE240Exception(70001);
+            (_productBase as IHse240).OpenDoor();
+        }
+        /// <summary>
+        /// Service Handler for CloseDoor on Maintenance State
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="EssentiumHSE240Exception"></exception>
+        public async Task CloseDoor()
+        {
+            if (GetCurrentState() != MainState.MAINTENANCE)
+                throw new EssentiumHSE240Exception(70001);
+            (_productBase as IHse240).CloseDoor();
+        }
+
+        public int GetCurrentStatus()
+        {
+            return (int)_stateMachine.State;
+        }
+    }
+}

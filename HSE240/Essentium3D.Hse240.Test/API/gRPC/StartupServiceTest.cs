@@ -53,5 +53,114 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             result.Should().NotBeNull();
             mockProductBase.Verify(S=>S.Connect(), Times.Once());
         }
+
+        [Fact]
+        public async Task ContinueConnecting_ShouldCallContinueConnectingIPrinterStartupService()
+        {
+            //Arrange 
+            StartupService obj;
+            var mockProductBase = new Mock<IPrinterStartupService>();
+            var mockObservableStatusUpdate = new Mock<IObservable<StatusUpdate>>();
+            mockProductBase.Setup(S => S.ContinueConnecting());
+            obj = new StartupService(mockProductBase.Object, mockObservableStatusUpdate.Object);
+
+            //Act 
+            var result = await obj.ContinueConnecting(null, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            mockProductBase.Verify(S => S.ContinueConnecting(), Times.Once());
+        }
+
+
+        [Fact]
+        public async Task EnableHV_ShouldCallEnableHVIPrinterStartupService()
+        {
+            //Arrange 
+            StartupService obj;
+            var mockProductBase = new Mock<IPrinterStartupService>();
+            var mockObservableStatusUpdate = new Mock<IObservable<StatusUpdate>>();
+            mockProductBase.Setup(S => S.EnableHV( It.IsAny<bool>()));
+            obj = new StartupService(mockProductBase.Object, mockObservableStatusUpdate.Object);
+
+            //Act 
+            var result = await obj.EnableHV(new Hse240.API.gRPC.AutomaticProcessDecisions() { GoToStandBy=false }, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            mockProductBase.Verify(S => S.EnableHV(It.IsAny<bool>()), Times.Once());
+        }
+
+        [Fact]
+        public async Task EnableHV_ShouldCallEnableHVIPrinterStartupServiceWithFalseParameterOnNull()
+        {
+            //Arrange 
+            StartupService obj;
+            var mockProductBase = new Mock<IPrinterStartupService>();
+            var mockObservableStatusUpdate = new Mock<IObservable<StatusUpdate>>();
+            mockProductBase.Setup(S => S.EnableHV(false));
+            obj = new StartupService(mockProductBase.Object, mockObservableStatusUpdate.Object);
+
+            //Act 
+            var result = await obj.EnableHV(new Hse240.API.gRPC.AutomaticProcessDecisions() { }, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            mockProductBase.Verify(S => S.EnableHV(false), Times.Once());
+        }
+
+        [Fact]
+        public async Task Commute_ShouldCallCommuteIPrinterStartupService()
+        {
+            //Arrange 
+            StartupService obj;
+            var mockProductBase = new Mock<IPrinterStartupService>();
+            var mockObservableStatusUpdate = new Mock<IObservable<StatusUpdate>>();
+            mockProductBase.Setup(S => S.Commute(It.IsAny<bool>()));
+            obj = new StartupService(mockProductBase.Object, mockObservableStatusUpdate.Object);
+
+            //Act 
+            var result = await obj.Commute(new Hse240.API.gRPC.AutomaticProcessDecisions() { GoToStandBy = false }, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            mockProductBase.Verify(S => S.Commute(It.IsAny<bool>()), Times.Once());
+        }
+
+        [Fact]
+        public async Task Commute_ShouldCallCommuteIPrinterStartupServiceWithFalseParameterOnNull()
+        {
+            //Arrange 
+            StartupService obj;
+            var mockProductBase = new Mock<IPrinterStartupService>();
+            var mockObservableStatusUpdate = new Mock<IObservable<StatusUpdate>>();
+            mockProductBase.Setup(S => S.Commute(false));
+            obj = new StartupService(mockProductBase.Object, mockObservableStatusUpdate.Object);
+
+            //Act 
+            var result = await obj.Commute(new Hse240.API.gRPC.AutomaticProcessDecisions() { }, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            mockProductBase.Verify(S => S.Commute(false), Times.Once());
+        }
+
+        [Fact]
+        public async Task Home_ShouldCallHomeIPrinterStartupService()
+        {
+            //Arrange 
+            StartupService obj;
+            var mockProductBase = new Mock<IPrinterStartupService>();
+            var mockObservableStatusUpdate = new Mock<IObservable<StatusUpdate>>();
+            mockProductBase.Setup(S => S.Home());
+            obj = new StartupService(mockProductBase.Object, mockObservableStatusUpdate.Object);
+
+            //Act 
+            var result = await obj.Home(null, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            mockProductBase.Verify(S => S.Home(), Times.Once());
+        }
     }
 }

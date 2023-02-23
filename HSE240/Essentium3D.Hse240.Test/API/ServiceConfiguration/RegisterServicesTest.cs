@@ -28,6 +28,7 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
 
             var mockIProduc = new Mock<IProduct>();
             var mockIWorkflowFlags = mockIProduc.As<IWorkflowFlags>();
+            var mockIHse240 = mockIProduc.As<IHse240>();
             var descriptor = new ServiceDescriptor(typeof(IProduct), mockIProduc.Object);
             builder.Services.Replace(descriptor);
 
@@ -57,6 +58,20 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
 
             //Act 
             var obj = _host.Services.GetRequiredService<IPrinterStartupService>();
+
+            //Assert
+            obj.Should().NotBeNull();
+
+        }
+
+        [Fact]
+        public void ShouldGenerateIMaintenanceService()
+        {
+            //Arrange 
+
+
+            //Act 
+            var obj = _host.Services.GetRequiredService<IMaintenanceService>();
 
             //Assert
             obj.Should().NotBeNull();

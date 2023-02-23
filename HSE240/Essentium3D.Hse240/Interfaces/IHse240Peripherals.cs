@@ -5,10 +5,13 @@ using Essentium3D.ModelLibrary.Printer.Client;
 
 namespace Essentium3D.Hse240.Interfaces
 {
-    public interface IHse240Peripherals : IPeripherals, ICalibrationSensor, IAutoFilamentSwap, ISwapAxis//, IIOBoardHandler
+    public interface IHse240Peripherals : IPeripherals, ICalibrationSensor, IAutoFilamentSwap, ISwapAxis, ISafetyDoor//, IVacuumBed//, IIOBoardHandler
     {
+
+        // Move to IOBoard Interface
         SafetyStatus SafetyStatus { get; } //IOBoard Property needs to move to IOBoard Interface
         IOBoardStatus IOBoardStatus { get; } //IOBoard Property needs to move to IOBoard Interface
+
         // TODO: JM: Move to Base after refactoring StatusHandler
         // IStatusItem<LoggerState> LoggerState { get; }
     }

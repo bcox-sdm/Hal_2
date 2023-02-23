@@ -50,5 +50,7 @@ namespace Essentium3D.Hse240.Services
             return (MainState)lastState.LastStatus;
         }
 
+        public MainState GetCurrentState() => _stateMachine.State;
+
     }
 }

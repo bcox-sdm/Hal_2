@@ -1,12 +1,9 @@
 ﻿using Essentium3D.Hse.Interfaces;
-using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Interfaces;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
-using Newtonsoft.Json.Linq;
 using System.Runtime.CompilerServices;
 using static Essentium3D.Hse240.API.gRPC.GeneralService;
-using Essentium3D.Hse240.Models;
 
 namespace Essentium3D.Hse240.API.Services
 {

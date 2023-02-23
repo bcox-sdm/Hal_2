@@ -17,9 +17,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Essentium3D.Framework.ModelLibrary" Version="0.3.0" />
+    <PackageReference Include="Essentium3D.IOBoard.IOBoardLib" Version="1.7.4" />
     <PackageReference Include="Grpc.AspNetCore" Version="2.49.0" />
     <PackageReference Include="Grpc.Net.Client.Web" Version="2.49.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
     <PackageReference Include="stateless" Version="5.11.0" />
+    <PackageReference Include="System.Reactive" Version="5.0.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -32,6 +36,9 @@
   <ItemGroup>
     <Protobuf Include="..\Protos\General.proto" GrpcServices="Server">
       <Link>Protos\General.proto</Link>
+    </Protobuf>
+    <Protobuf Include="..\Protos\Maintenance.proto" GrpcServices="Server">
+      <Link>Protos\Maintenance.proto</Link>
     </Protobuf>
     <Protobuf Include="..\Protos\StartupPrinter.proto" GrpcServices="Server">
       <Link>Protos\StartupPrinter.proto</Link>

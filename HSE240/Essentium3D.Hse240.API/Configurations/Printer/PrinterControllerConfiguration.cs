@@ -4,6 +4,7 @@ using Essentium3D.Hse240.Services;
 using Essentium3D.Hse240.StateMachine;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
 using Stateless;
@@ -20,7 +21,7 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
             }
             services.AddSingleton<IProduct, Essentium3D.Hse240.Models.Hse240>();
             services.AddSingleton<IProductBase>(x => (IProductBase)x.GetRequiredService<IProduct>());
-            services.AddSingleton<IProductBase>(x => (IProductBase)x.GetRequiredService<IProduct>());
+            services.AddSingleton<IHse240>(x => (IHse240)x.GetRequiredService<IProduct>());
             services.AddSingleton<IWorkflowFlags>(x => (IWorkflowFlags)x.GetRequiredService<IProduct>());
 
             
@@ -31,9 +32,11 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
 
             //State Services
             services.AddScoped<IPrinterStartupService, PrinterStartupService>();
+            services.AddScoped<IMaintenanceService, MaintenanceServiceHandler>();
 
             //Repositories
             services.AddScoped<IRepository<LastExecutedStatus>, GenericRepository<LastExecutedStatus>>();
+            services.AddScoped<IRepository<MaintenanceModeTable>, GenericRepository<MaintenanceModeTable>>();
         }
     }
 }
