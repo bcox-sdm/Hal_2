@@ -134,7 +134,11 @@ namespace Essentium3D.Hse240.Services
         {
             TriggerState(MainTrigger.HOME);
             if (!_workflowFlags.IsHomed)
-                _controller.HomeAll();
+            {
+                var result = _controller.HomeAll();
+                if (!result)
+                    throw new EssentiumHSE240Exception(80002);
+            }
             TriggerState(MainTrigger.GO_TO_STANDBY);
 
         }
