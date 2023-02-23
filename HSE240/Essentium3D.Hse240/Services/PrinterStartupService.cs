@@ -115,7 +115,9 @@ namespace Essentium3D.Hse240.Services
             TriggerState(MainTrigger.ENABLE_HV);
             if (_workflowFlags.IsHVEnabled)
                 return;
-            _controller.EnableAll();
+           var result =  _controller.EnableHighVoltage();
+            if (!result)
+                throw new EssentiumHSE240Exception(80002);
         }
 
         private void InternalCommutate()
