@@ -24,7 +24,8 @@ namespace Essentium3D.Hse240.API.Configurations.RealmDB
                 var config = new RealmConfiguration(files[0])
                 {
                     EncryptionKey = byteKey,
-                    SchemaVersion = 5
+                    SchemaVersion = 10
+                   
                     
                 };
                 return Realm.GetInstance(config);
