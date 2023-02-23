@@ -16,7 +16,7 @@ namespace Essentium3D.Hse240.Error
             { 70003,"Enter Maintenence Routine Timeout" },
             
             { 80001,"Commutate fail max try number reached" },
-
+            { 80002,"Error Enabling HV" },
 
             { 99999,"Unknown Error" },
         };
