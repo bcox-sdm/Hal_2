@@ -1,6 +1,7 @@
 using Stateless;
 using Stateless.Graph;
 using Essentium3D.Hse240.StateMachine;
+using Essentium3D.Internal.Domain.Enums;
 
 namespace Essentium3D.Hse240.Test;
 

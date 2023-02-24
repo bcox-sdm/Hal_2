@@ -17,6 +17,7 @@ namespace Essentium3D.Hse240.Error
             
             { 80001,"Commutate fail max try number reached" },
             { 80002,"Error Enabling HV" },
+            { 80003,"Error Homming" },
 
             { 99999,"Unknown Error" },
         };

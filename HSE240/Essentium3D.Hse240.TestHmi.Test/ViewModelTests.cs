@@ -1,6 +1,7 @@
 ﻿using Bogus;
 using Essentium3D.Hse240.API.gRPC;
 using Essentium3D.Hse240.TestHMI.ViewModels;
+using Essentium3D.Internal.Domain.Enums;
 using FluentAssertions;
 using Grpc.Core;
 using Grpc.Core.Testing;
@@ -115,7 +116,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
             await mainViewModel.ProcessStatus();
 
             //Assert
-            mainViewModel.Status.Should().Be("Connecting ...");
+            mainViewModel.Status.Should().Be($"{MainState.CONNECTING}");
         }
 
 
