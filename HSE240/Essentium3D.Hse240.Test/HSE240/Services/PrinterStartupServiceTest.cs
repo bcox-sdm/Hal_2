@@ -4,6 +4,7 @@ using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Services;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.Hse240.StateMachine;
+using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
@@ -80,7 +81,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Verify(S => S.EnableHighVoltage(), Times.Once());
             _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Once());
             _mockProductBase.Verify(S => S.HomeAll(), Times.Once());
-            _stateMachine.State.Should().Be(MainState.STAND_BY);
+            _stateMachine.State.Should().Be(MainState.STANDBY);
         }
 
 
@@ -203,7 +204,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Verify(S => S.EnableHighVoltage(), Times.Once());
             _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Once());
             _mockProductBase.Verify(S => S.HomeAll(), Times.Once());
-            _stateMachine.State.Should().Be(MainState.STAND_BY);
+            _stateMachine.State.Should().Be(MainState.STANDBY);
         }
 
         [Fact]
@@ -245,7 +246,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Verify(S => S.EnableHighVoltage(), Times.Once());
             _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Once());
             _mockProductBase.Verify(S => S.HomeAll(), Times.Once());
-            _stateMachine.State.Should().Be(MainState.STAND_BY);
+            _stateMachine.State.Should().Be(MainState.STANDBY);
         }
 
         [Fact]
@@ -287,7 +288,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Verify(S => S.EnableHighVoltage(), Times.Once());
             _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Never());
             _mockProductBase.Verify(S => S.HomeAll(), Times.Never());
-            _stateMachine.State.Should().Be(MainState.STAND_BY);
+            _stateMachine.State.Should().Be(MainState.STANDBY);
         }
 
 
@@ -314,7 +315,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Verify(S => S.EnableAll(), Times.Never());
             _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Once());
             _mockProductBase.Verify(S => S.HomeAll(), Times.Once());
-            _stateMachine.State.Should().Be(MainState.STAND_BY);
+            _stateMachine.State.Should().Be(MainState.STANDBY);
         }
 
         [Fact]
@@ -383,7 +384,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Verify(S => S.EnableAll(), Times.Never());
             _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Once());
             _mockProductBase.Verify(S => S.HomeAll(), Times.Never());
-            _stateMachine.State.Should().Be(MainState.STAND_BY);
+            _stateMachine.State.Should().Be(MainState.STANDBY);
         }
 
         [Fact]
@@ -410,7 +411,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Verify(S => S.EnableAll(), Times.Never());
             _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Never());
             _mockProductBase.Verify(S => S.HomeAll(), Times.Once());
-            _stateMachine.State.Should().Be(MainState.STAND_BY);
+            _stateMachine.State.Should().Be(MainState.STANDBY);
         }
 
         [Fact]
@@ -454,7 +455,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Verify(S => S.EnableAll(), Times.Never());
             _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Never());
             _mockProductBase.Verify(S => S.HomeAll(), Times.Once());
-            _stateMachine.State.Should().Be(MainState.STAND_BY);
+            _stateMachine.State.Should().Be(MainState.STANDBY);
         }
 
         [Fact]
@@ -484,7 +485,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Verify(S => S.EnableAll(), Times.Never());
             _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Never());
             _mockProductBase.Verify(S => S.HomeAll(), Times.Never());
-            _stateMachine.State.Should().Be(MainState.STAND_BY);
+            _stateMachine.State.Should().Be(MainState.STANDBY);
         }
 
 

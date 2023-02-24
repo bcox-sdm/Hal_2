@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.Hse240.StateMachine
+namespace Essentium3D.Internal.Domain.Enums
 {
     public enum MainState
     {
@@ -17,7 +17,7 @@ namespace Essentium3D.Hse240.StateMachine
         COMMUTATING,
         HOMING,
         JOGGING,
-        STAND_BY,
+        STANDBY,
         MAINTENANCE,
         CALIBRATING,
         PRINTING,

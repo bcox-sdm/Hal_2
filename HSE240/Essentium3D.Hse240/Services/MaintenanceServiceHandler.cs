@@ -3,7 +3,7 @@ using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
-using Essentium3D.Hse240.StateMachine;
+using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
@@ -83,7 +83,7 @@ namespace Essentium3D.Hse240.Services
 
                         }
                     }, token);
-                    if (task.Wait(ServiceTimeouts.MaintenanceParkTimeout))
+                    if (!task.Wait(ServiceTimeouts.MaintenanceParkTimeout))
                     {
                         hse.AbortAll();
                         throw new EssentiumHSE240Exception(70003);
