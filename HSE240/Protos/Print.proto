@@ -6,6 +6,7 @@ package Essentium3D.Hse240.API;
 
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
 
 service PrintService{
 	rpc PreHeat(PreHeatConfiguration) returns (stream PreHeatStatus);

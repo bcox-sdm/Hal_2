@@ -15,6 +15,8 @@ namespace Essentium3D.Hse240.Error
             { 70002,"Previous session end not properly" },
             { 70003,"Enter Maintenence Routine Timeout" },
             { 70004,"Range no valid" },
+            { 70005,"InvalidTargetTemperature" },
+
 
             { 80001,"Commutate fail max try number reached" },
 
