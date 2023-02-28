@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Hse240.API.gRPC;
+using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Storage.Model;
@@ -12,9 +13,9 @@ namespace Essentium3D.Hse240.API.Services
     {
         private readonly IPrintService _service;
         private readonly IObservable<Essentium3D.Internal.Domain.Model.PreHeatStatus> _observablePreHeatStatus;
-        public PrintService(IPrintService service, IObservable<Essentium3D.Internal.Domain.Model.PreHeatStatus> observablePreHeatStatus) {
+        public PrintService(IPrintService service, ObserversList observablePreHeatStatus) {
             _service = service;
-            _observablePreHeatStatus = observablePreHeatStatus;   
+            _observablePreHeatStatus = observablePreHeatStatus.GetObservable<Essentium3D.Internal.Domain.Model.PreHeatStatus>();
         }
         public async override Task PreHeat(PreHeatConfiguration request, IServerStreamWriter<PreHeatStatus> responseStream, ServerCallContext context)
         {
