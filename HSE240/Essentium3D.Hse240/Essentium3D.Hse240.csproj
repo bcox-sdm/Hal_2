@@ -118,6 +118,7 @@
     <Compile Include="Models\Hse240Product.cs" />
     <Compile Include="Models\FileNames.cs" />
     <Compile Include="Models\FilePaths.cs" />
+    <Compile Include="Models\Observers\ObserversList.cs" />
     <Compile Include="Models\Versions.cs" />
     <Compile Include="Models\Registers.cs" />
     <Compile Include="Models\GCode\TCode0.cs" />

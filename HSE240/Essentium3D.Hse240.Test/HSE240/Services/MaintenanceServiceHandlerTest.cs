@@ -4,6 +4,7 @@ using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.API.Services;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models;
+using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Hse240.Services;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.Hse240.StateMachine;
@@ -38,6 +39,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         private StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly Mock<IObserver<StatusUpdate>> _mockObserver;
         private readonly Mock<IWorkflowFlags> _mockWorkflowFlags;
+        private readonly Mock<ObserversList> _mockObserversList;
         private Realm _dbContext;
         public MaintenanceServiceHandlerTest()
         {
@@ -48,6 +50,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockObserver = new Mock<IObserver<StatusUpdate>>();
             _mockWorkflowFlags = new Mock<IWorkflowFlags>();
             _mockHse240 = new Mock<IHse240>();
+            _mockObserversList = new Mock<ObserversList>();
         }
 
         [Fact]
@@ -56,7 +59,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
 
             //Act 
-            var obj = new MaintenanceServiceHandler(_mockProductBase.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
+            var obj = new MaintenanceServiceHandler(_mockProductBase.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
 
             //Assert
             obj.Should().NotBeNull();
@@ -81,7 +84,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.MoveToPoint(100,100,300, true));
             _mockHse240.SetupGet(S => S.IsMoving).Returns(false);
 
-            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
             //Act 
             obj.Enter(MaintenanceModes.General);
 
@@ -108,7 +111,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.DisableEvents).Returns(Events.CRITICAL_EVENT);
 
             // Act
-            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
             //Act 
             obj.Enter(MaintenanceModes.General);
 
@@ -143,7 +146,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCommutated).Returns(true);
             _mockHse240.SetupGet(S => S.SafetyStatus).Returns(IOBoard.IOBoardLib.Enums.SafetyStatus.Normal);
 
-            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
             //Act 
             await obj.Exit();
 
@@ -178,7 +181,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCommutated).Returns(true);
             _mockHse240.SetupGet(S => S.SafetyStatus).Returns(IOBoard.IOBoardLib.Enums.SafetyStatus.Normal);
 
-            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
             //Act 
             await obj.Exit();
 
@@ -215,7 +218,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsHVEnabled).Returns(false);
             _mockHse240.SetupGet(S => S.SafetyStatus).Returns(IOBoard.IOBoardLib.Enums.SafetyStatus.Normal);
 
-            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
             //Act 
             await obj.Exit();
 
@@ -249,7 +252,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.EnableHighVoltage()).Returns(false);
             _mockHse240.SetupGet(S => S.SafetyStatus).Returns(IOBoard.IOBoardLib.Enums.SafetyStatus.Normal);
 
-            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
             //Act 
             await obj.Exit();
 
@@ -283,7 +286,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _mockHse240.Setup(S => S.CloseDoor());
             
-            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
             //Act 
             await obj.CloseDoor();
 
@@ -310,7 +313,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _mockHse240.Setup(S => S.OpenDoor());
 
-            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
             //Act 
             await obj.OpenDoor();
 

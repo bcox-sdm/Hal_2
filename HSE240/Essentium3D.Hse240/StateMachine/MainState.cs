@@ -25,5 +25,6 @@ namespace Essentium3D.Hse240.StateMachine
         PAUSED,
         RECOVERING,
         RESUMING,
+        PREHEATING
     }
 }

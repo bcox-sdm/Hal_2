@@ -19,6 +19,7 @@ namespace Essentium3D.Hse240.StateMachine
             stateMachine.ConfigHoming();
             stateMachine.ConfigMaintenance();
             stateMachine.ConfigJogging();
+            stateMachine.ConfigPreheat();
             stateMachine.ConfigStandBy();
             stateMachine.ConfigCalibrating();
             stateMachine.ConfigPrinting();
@@ -96,6 +97,13 @@ namespace Essentium3D.Hse240.StateMachine
                    .Permit(MainTrigger.GO_TO_STANDBY, MainState.STAND_BY);
         }
 
+
+        private static void ConfigPreheat(this StateMachine<MainState, MainTrigger> machine)
+        {
+            machine.Configure(MainState.PREHEATING)
+                   .Permit(MainTrigger.PREHEAT_DONE, MainState.STAND_BY);
+        }
+
         private static void ConfigStandBy(this StateMachine<MainState, MainTrigger> machine)
         {
             machine.Configure(MainState.STAND_BY)
@@ -105,7 +113,8 @@ namespace Essentium3D.Hse240.StateMachine
                    .Permit(MainTrigger.JOG, MainState.JOGGING)
                    .Permit(MainTrigger.CALIBRATE, MainState.CALIBRATING)
                    .Permit(MainTrigger.PRINT, MainState.PRINTING)
-                   .Permit(MainTrigger.GO_TO_MAINTENANCE, MainState.MAINTENANCE);
+                   .Permit(MainTrigger.GO_TO_MAINTENANCE, MainState.MAINTENANCE)
+                   .Permit(MainTrigger.PREHEAT, MainState.PREHEATING);
         }
 
         private static void ConfigCalibrating(this StateMachine<MainState, MainTrigger> machine)

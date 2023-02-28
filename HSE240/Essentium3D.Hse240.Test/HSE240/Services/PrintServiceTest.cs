@@ -1,4 +1,8 @@
-﻿using Essentium3D.Hse240.Services;
+﻿using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse240.Models.Observers;
+using Essentium3D.Hse240.Services;
+using Essentium3D.Hse240.StateMachine;
+using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
@@ -18,6 +22,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
     public class PrintServiceTest
     {
         private readonly Realm _dbContext;
+        private readonly Mock<ObserversList> _mockObserversList;
+        private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly Mock<IRepository<LastExecutedStatus>> _mockRepository;
+        private readonly Mock<IHse240Peripherals> _mockPeripherals;
 
         public PrintServiceTest() {
             var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
@@ -30,7 +38,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _dbContext.Add<PreHeatRanges>(new PreHeatRanges { MinTemperature = 151, MaxTemperature = 9999999, PreHeatTime = 120, OpenDoorMultiplier = 4 });
             });
 
-
+            _mockObserversList = new Mock<ObserversList>();
+            _stateMachine = SMHse240.Create();
+            _mockRepository = new Mock<IRepository<LastExecutedStatus>>();
+            _mockPeripherals = new Mock<IHse240Peripherals>();
         }
 
 
@@ -47,7 +58,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             PrintService obj;
           
             var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository);
+            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object);
 
             //Act 
             var remaining = obj.PreHeat_CalculateMissingMinutes(TargetTemperature, DateTimeOffset.Now, 0, 0);
@@ -71,7 +82,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             PrintService obj;
 
             var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository);
+            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object);
 
             //Act 
             var remaining = obj.PreHeat_CalculateMissingMinutes(TargetTemperature, DateTimeOffset.Now.AddMinutes(-1* ExpectedResult), 0, OpenDoorTime);
@@ -83,11 +94,11 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
 
         [Theory]
-        [InlineData(50, 2, 2,15)]
-        [InlineData(70, 2, 4,30)]
-        [InlineData(110,2, 6,60)]
-        [InlineData(130, 2, 7,90)]
-        [InlineData(300, 2, 8,120)]
+        [InlineData(50, 2, 4,15)]
+        [InlineData(70, 2, 6,30)]
+        [InlineData(110,2, 8,60)]
+        [InlineData(130, 2, 9,90)]
+        [InlineData(300, 2, 10,120)]
         public void PreHeat_CalculateMissingMinutes_ShouldReturnOpenDoorMultiplier(double TargetTemperature, int OpenDoorTime, int ExpectedResult,int fullTime)
         {
             //Arrange 
@@ -95,7 +106,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             PrintService obj;
 
             var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository);
+            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object);
 
             //Act 
             var remaining = obj.PreHeat_CalculateMissingMinutes(TargetTemperature, DateTimeOffset.Now.AddMinutes(-1 * fullTime).AddSeconds(1), 0, OpenDoorTime);
@@ -112,11 +123,11 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         [InlineData(110, 0, 6, 30,24)]
         [InlineData(130, 0, 1, 50,39)]
         [InlineData(300, 0, 32, 60,28)]
-        [InlineData(50, 7, 9, 10, 3)]
+        [InlineData(50, 7, 15, 10, 3)]
         [InlineData(70, 15 , 30, 12, 15)]
-        [InlineData(110, 10, 36, 30, 24)]
-        [InlineData(130, 12, 43, 50, 39)]
-        [InlineData(300, 9, 68, 60, 28)]
+        [InlineData(110, 10, 46, 30, 24)]
+        [InlineData(130, 12, 55, 50, 39)]
+        [InlineData(300, 9, 77, 60, 28)]
         public void PreHeat_CalculateMissingMinutes_ShouldReturnAddPreviousElapsedTime(double TargetTemperature, int OpenDoorTime, int ExpectedResult, int time,int PreviousElapsedTime)
         {
             //Arrange 
@@ -124,7 +135,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             PrintService obj;
 
             var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository);
+            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object);
 
             //Act 
             var remaining = obj.PreHeat_CalculateMissingMinutes(TargetTemperature, DateTimeOffset.Now.AddMinutes(-1 * time).AddSeconds(1), PreviousElapsedTime, OpenDoorTime);

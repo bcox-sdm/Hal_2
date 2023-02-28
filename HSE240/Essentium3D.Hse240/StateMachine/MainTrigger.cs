@@ -28,5 +28,7 @@ namespace Essentium3D.Hse240.StateMachine
         RESUME_DONE,
         PRINT_DONE,
         SHUTDOWN,
+        PREHEAT,
+        PREHEAT_DONE,
     }
 }
