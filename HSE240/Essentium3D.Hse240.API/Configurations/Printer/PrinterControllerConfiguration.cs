@@ -37,10 +37,12 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
             //State Services
             services.AddScoped<IPrinterStartupService, PrinterStartupService>();
             services.AddScoped<IMaintenanceService, MaintenanceServiceHandler>();
-
+            services.AddScoped<IPrintService, PrintService>();
+            
             //Repositories
-            services.AddScoped<IRepository<LastExecutedStatus>, GenericRepository<LastExecutedStatus>>();
-            services.AddScoped<IRepository<MaintenanceModeTable>, GenericRepository<MaintenanceModeTable>>();
+            services.AddTransient<IRepository<LastExecutedStatus>, GenericRepository<LastExecutedStatus>>();
+            services.AddTransient<IRepository<MaintenanceModeTable>, GenericRepository<MaintenanceModeTable>>();
+            services.AddTransient<IRepository<PreHeatRanges>, GenericRepository<PreHeatRanges>>();
         }
     }
 }

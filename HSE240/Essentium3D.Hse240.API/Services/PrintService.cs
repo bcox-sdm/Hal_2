@@ -32,7 +32,8 @@ namespace Essentium3D.Hse240.API.Services
                           TargetTemperature= s.TargetTemperature,
                         });
                     }
-                    catch { }
+                    catch(Exception ex)
+                    { }
                 }
             });
             await _service.PreHeat(request.TargetTemperature, context.CancellationToken);

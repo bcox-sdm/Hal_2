@@ -1,5 +1,6 @@
 ﻿using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.API.Services;
+using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Hse240.Services;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
@@ -19,6 +20,12 @@ namespace Essentium3D.Hse240.Test.API.gRPC
 {
     public class StartupServiceTest
     {
+        private readonly Mock<ObserversList> _mockObserversList;
+
+        public StartupServiceTest() {
+            _mockObserversList = new Mock<ObserversList>();
+        }
+
         [Fact]
         public void ShouldCreateTheObject()
         {
@@ -28,7 +35,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             var mockObservableStatusUpdate = new Mock<IObservable<StatusUpdate>>();
 
             //Act 
-            obj = new StartupService(mockProductBase.Object, mockObservableStatusUpdate.Object);
+            obj = new StartupService(mockProductBase.Object, _mockObserversList.Object);
 
             //Assert
             obj.Should().NotBeNull();
@@ -44,7 +51,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             var mockProductBase = new Mock<IPrinterStartupService>();
             var mockObservableStatusUpdate = new Mock<IObservable<StatusUpdate>>();
             mockProductBase.Setup(S => S.Connect());
-            obj = new StartupService(mockProductBase.Object, mockObservableStatusUpdate.Object);
+            obj = new StartupService(mockProductBase.Object, _mockObserversList.Object);
 
             //Act 
             var result = await obj.Connect(null,null);
@@ -62,7 +69,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             var mockProductBase = new Mock<IPrinterStartupService>();
             var mockObservableStatusUpdate = new Mock<IObservable<StatusUpdate>>();
             mockProductBase.Setup(S => S.ContinueConnecting());
-            obj = new StartupService(mockProductBase.Object, mockObservableStatusUpdate.Object);
+            obj = new StartupService(mockProductBase.Object, _mockObserversList.Object);
 
             //Act 
             var result = await obj.ContinueConnecting(null, null);
@@ -81,7 +88,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             var mockProductBase = new Mock<IPrinterStartupService>();
             var mockObservableStatusUpdate = new Mock<IObservable<StatusUpdate>>();
             mockProductBase.Setup(S => S.EnableHV( It.IsAny<bool>()));
-            obj = new StartupService(mockProductBase.Object, mockObservableStatusUpdate.Object);
+            obj = new StartupService(mockProductBase.Object, _mockObserversList.Object);
 
             //Act 
             var result = await obj.EnableHV(new Hse240.API.gRPC.AutomaticProcessDecisions() { GoToStandBy=false }, null);
@@ -99,7 +106,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             var mockProductBase = new Mock<IPrinterStartupService>();
             var mockObservableStatusUpdate = new Mock<IObservable<StatusUpdate>>();
             mockProductBase.Setup(S => S.EnableHV(false));
-            obj = new StartupService(mockProductBase.Object, mockObservableStatusUpdate.Object);
+            obj = new StartupService(mockProductBase.Object, _mockObserversList.Object);
 
             //Act 
             var result = await obj.EnableHV(new Hse240.API.gRPC.AutomaticProcessDecisions() { }, null);
@@ -117,7 +124,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             var mockProductBase = new Mock<IPrinterStartupService>();
             var mockObservableStatusUpdate = new Mock<IObservable<StatusUpdate>>();
             mockProductBase.Setup(S => S.Commute(It.IsAny<bool>()));
-            obj = new StartupService(mockProductBase.Object, mockObservableStatusUpdate.Object);
+            obj = new StartupService(mockProductBase.Object, _mockObserversList.Object);
 
             //Act 
             var result = await obj.Commute(new Hse240.API.gRPC.AutomaticProcessDecisions() { GoToStandBy = false }, null);
@@ -135,7 +142,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             var mockProductBase = new Mock<IPrinterStartupService>();
             var mockObservableStatusUpdate = new Mock<IObservable<StatusUpdate>>();
             mockProductBase.Setup(S => S.Commute(false));
-            obj = new StartupService(mockProductBase.Object, mockObservableStatusUpdate.Object);
+            obj = new StartupService(mockProductBase.Object, _mockObserversList.Object);
 
             //Act 
             var result = await obj.Commute(new Hse240.API.gRPC.AutomaticProcessDecisions() { }, null);
@@ -153,7 +160,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             var mockProductBase = new Mock<IPrinterStartupService>();
             var mockObservableStatusUpdate = new Mock<IObservable<StatusUpdate>>();
             mockProductBase.Setup(S => S.Home());
-            obj = new StartupService(mockProductBase.Object, mockObservableStatusUpdate.Object);
+            obj = new StartupService(mockProductBase.Object, _mockObserversList.Object);
 
             //Act 
             var result = await obj.Home(null, null);

@@ -45,12 +45,32 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             cancellationTokenPreheat = new CancellationTokenSource();
             var preHeatStream = _printServiceClient.PreHeat(new PreHeatConfiguration() { TargetTemperature = 40 }, cancellationToken: cancellationTokenPreheat.Token);
-            await _dialogCoordinator.ShowMetroDialogAsync(this, _dialogPreHeatRunningSession);
-            while (await preHeatStream.ResponseStream.MoveNext() && !cancellationTokenPreheat.IsCancellationRequested)
+            Task.Run(async () =>
             {
-                var remaining = preHeatStream.ResponseStream.Current;
-                RemainingTime = remaining.RemaningTimeMinutes;
-            }
+                try
+                {
+                    while (await preHeatStream.ResponseStream.MoveNext() && !cancellationTokenPreheat.IsCancellationRequested)
+                    {
+                        var remaining = preHeatStream.ResponseStream.Current;
+                        RemainingTime = remaining.RemaningTimeMinutes;
+                    }
+                    if (!cancellationTokenPreheat.IsCancellationRequested) {
+                        await _dialogCoordinator.HideMetroDialogAsync(this, _dialogPreHeatRunningSession);
+                    }
+                }
+                catch (RpcException ex)
+                {
+                    var essentiumCode = ex.Trailers.Where(d => d.Key == "essentiumcode").Select(D => int.Parse(D.Value)).FirstOrDefault();
+                    switch (essentiumCode)
+                    {
+                        default:
+                            await ProcessRpcExceptionsGlobal(ex);
+                            break;
+                    }
+                }
+            });
+              _dialogCoordinator.ShowMetroDialogAsync(this, _dialogPreHeatRunningSession);
+            
         }
 
         private async void CancelPreheat(object obj) {

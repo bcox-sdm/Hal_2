@@ -32,7 +32,7 @@
                                TextWrapping="Wrap" />
             <TextBlock Height="30"
                                Margin="0 4"
-                               Text="minutes"
+                               Text=" minutes"
                                TextWrapping="Wrap" />
             </StackPanel>
             <Button Margin="0 2"

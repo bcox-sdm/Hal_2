@@ -42,29 +42,39 @@ namespace Essentium3D.Hse240.Services
 
         public async Task PreHeat(double? TargetTemperature, CancellationToken cancellationToken)
         {
+            TriggerState(MainTrigger.GO_TO_STANDBY);
+
+            PreHeatRanges preHeatRange = _repository.All().ToList().Where(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature).FirstOrDefault();
+
+            double openDoorMultiplier = preHeatRange.OpenDoorMultiplier;
+            double preHeatTime = preHeatRange.PreHeatTime;
+
+            if (preHeatRange == null)
+                throw new EssentiumHSE240Exception(70004);
+
             DateTimeOffset dateTimeOffset = DateTimeOffset.UtcNow;
 
             ValidateTargetTemperatureValueforPreHeat(TargetTemperature);
 
             int remainingTime = int.MaxValue;
-            DateTimeOffset StartTime = DateTime.UtcNow;
-            DateTimeOffset LastStartTime = DateTime.UtcNow;
+            DateTime StartTime = DateTime.UtcNow;
+            DateTime LastStartTime = DateTime.UtcNow;
             int PreviousElapsedTime = 0;
             List<Tuple<DateTimeOffset, DateTimeOffset?>> openDoorTimes = new List<Tuple<DateTimeOffset, DateTimeOffset?>>();
             TriggerState(MainTrigger.PREHEAT);
 
-            remainingTime = PreHeat_CalculateMissingMinutes(TargetTemperature.Value, StartTime, PreviousElapsedTime, 0);
+            remainingTime = PreHeat_CalculateMissingMinutes(preHeatTime, openDoorMultiplier, StartTime, PreviousElapsedTime, 0);
             bool previousDoorOpen = false;
             while (!cancellationToken.IsCancellationRequested && remainingTime > 0)
             {
-                remainingTime = CalculateRemaningTime(TargetTemperature, ref StartTime, PreviousElapsedTime, openDoorTimes, ref previousDoorOpen);
+                remainingTime = CalculateRemaningTime(preHeatTime, openDoorMultiplier, TargetTemperature, ref StartTime, PreviousElapsedTime, openDoorTimes, ref previousDoorOpen);
                 await Task.Delay(1000);
             }
 
             TriggerState(MainTrigger.PREHEAT_DONE);
         }
 
-        public int CalculateRemaningTime(double? TargetTemperature, ref DateTimeOffset StartTime, int PreviousElapsedTime, List<Tuple<DateTimeOffset, DateTimeOffset?>> openDoorTimes, ref bool previousDoorOpen)
+        public int CalculateRemaningTime(double preHeatTime, double openDoorMultiplier, double? TargetTemperature, ref DateTime StartTime, int PreviousElapsedTime, List<Tuple<DateTimeOffset, DateTimeOffset?>> openDoorTimes, ref bool previousDoorOpen)
         {
             int remainingTime;
             bool isDoorOpen = _ioBoardService.SafetyStatus == IOBoard.IOBoardLib.Enums.SafetyStatus.OpenFrontDoor;
@@ -85,11 +95,11 @@ namespace Essentium3D.Hse240.Services
             }
 
             OpenDoorTime = openDoorTimes.Where(D => !(D.Item2 is null)).Sum(D => D.Item2.Value.Subtract(D.Item1).TotalMinutes);
-            remainingTime = PreHeat_CalculateMissingMinutes(TargetTemperature.Value, StartTime, PreviousElapsedTime, (int)OpenDoorTime);
+            remainingTime = PreHeat_CalculateMissingMinutes(preHeatTime, openDoorMultiplier, StartTime, PreviousElapsedTime, (int)OpenDoorTime);
             _observer.OnNext(new PreHeatStatus
             {
                 RemaningTimeMinutes = remainingTime,
-                StartTime = StartTime.DateTime,
+                StartTime = StartTime,
                 TargetTemperature = TargetTemperature.Value
 
             });
@@ -107,26 +117,24 @@ namespace Essentium3D.Hse240.Services
                 throw new EssentiumHSE240Exception(70001);
         }
 
-        public int PreHeat_CalculateMissingMinutes(double TargetTemperature, DateTimeOffset LastStartTime, int PreviousElapsedTime, int OpenDoorTime) {
-            var PreHeatRange = _repository.All().ToList().Where(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature).FirstOrDefault(); 
-            if ( PreHeatRange == null) 
-                throw new EssentiumHSE240Exception(70004);
+        public int PreHeat_CalculateMissingMinutes(double preHeatTime, double openDoorMultiplier, DateTimeOffset LastStartTime, int PreviousElapsedTime, int OpenDoorTime) {
+            
 
             int MissingTime = 0;
 
             DateTimeOffset current = DateTime.UtcNow;
             
             TimeSpan diference = current.Subtract(LastStartTime);
-            int MinutesDiference = (int)diference.TotalMinutes + PreviousElapsedTime - (int)(OpenDoorTime* PreHeatRange.OpenDoorMultiplier)- OpenDoorTime;
+            int MinutesDiference = (int)diference.TotalMinutes + PreviousElapsedTime - (int)(OpenDoorTime* openDoorMultiplier) - OpenDoorTime;
 
             if (diference.Seconds > 0)
                 MinutesDiference++;
 
 
-            MissingTime =(int)PreHeatRange.PreHeatTime - MinutesDiference;
+            MissingTime = (int)preHeatTime - MinutesDiference;
 
-            if (MissingTime > PreHeatRange.PreHeatTime)
-                MissingTime = (int)PreHeatRange.PreHeatTime;
+            if (MissingTime > preHeatTime)
+                MissingTime = (int)preHeatTime;
 
             return MissingTime;
         }

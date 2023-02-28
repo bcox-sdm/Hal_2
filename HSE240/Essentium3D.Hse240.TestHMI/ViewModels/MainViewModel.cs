@@ -106,7 +106,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _openDoor = new DelegateCommand(OnOpenDoor, (object o) => true);
             _closeDoor = new DelegateCommand(OnCloseDoor, (object o) => true);
             _RunPreHeat = new DelegateCommand(StartPreheat, (object o) => true);
-            _CancelPreHeat = new DelegateCommand(StartPreheat, (object o) => true);
+            _CancelPreHeat = new DelegateCommand(CancelPreheat, (object o) => true);
 
 
             //Initializa Dialogs
