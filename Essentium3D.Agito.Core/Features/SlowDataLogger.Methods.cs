@@ -151,17 +151,17 @@ namespace Essentium3D.Agito.Core.Features
         /// <summary>
         /// Loads a canCode to the a specific group and entry number
         /// </summary>
-        /// <param name="axis"></param>
+        /// <param name="port"></param>
         /// <param name="mnemonic"></param>
         /// <param name="isArray"></param>
         /// <param name="index"></param>
         /// <param name="group"></param>
         /// <param name="entryNum"></param>
-        public void ConfigureLogDataEntry(Axis axis, string mnemonic, bool isArray, int index, int group, int entryNum)
+        public void ConfigureLogDataEntry(Port port, string mnemonic, bool isArray, int index, int group, int entryNum)
         {
             CanDescriptionBuilder canDescriptionBuilder = new CanDescriptionBuilder();
             MessageData infoData = _messenger.CommAPI.MessagesContainer.GetDataFromMnemonic(mnemonic);
-            int complexCanCode = canDescriptionBuilder.GetCanDescription($"{axis.PortIdChar}", infoData.CANCode, isArray, index);
+            int complexCanCode = canDescriptionBuilder.GetCanDescription($"{port.PortIdChar}", infoData.CANCode, isArray, index);
             if (group > 8 | group < 1)
                 throw new AgitoException(AgitoWrapperErrorCodes.GROUP_NOT_VALID, $"Access invalid to group: {group}");
             if (entryNum > 5 | entryNum < 1)
