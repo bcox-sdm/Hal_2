@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.Hse240.StateMachine
+namespace Essentium3D.Internal.Domain.Enums
 {
     public enum MainTrigger
     {

@@ -22,8 +22,10 @@ using System.Text.Json;
 using System.IO;
 using MahApps.Metro.Controls.Dialogs;
 using MahApps.Metro.Controls;
+using Essentium3D.Hse240;
 using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
 using static Essentium3D.Hse240.API.gRPC.PrintService;
+using Essentium3D.Internal.Domain.Enums;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -169,28 +171,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             while (await statusStreeam.ResponseStream.MoveNext())
             {
                 var eventStatus = statusStreeam.ResponseStream.Current;
-                string newStatus = string.Empty;
-                //TODO: This Can Change a simple mapping list or an Enum
-                switch (eventStatus.CurrentStatus)
-                {
-                    case 3:
-                        newStatus = "Connecting ...";
-                        break;
-                    case 5:
-                        newStatus = "Enabling ...";
-                        break;
-                    case 6:
-                        newStatus = "Commutating ...";
-                        break;
-                    case 7:
-                        newStatus = "Homming ...";
-                        break;
-                    case 9:
-                        newStatus = "Stand By ...";
-                        break;
-                }
-
-                Status = newStatus;
+                Status = $"{(MainState)eventStatus.CurrentStatus}"; 
             }
         }
 

@@ -9,11 +9,6 @@
       Title="MainPage"
       mc:Ignorable="d" Height="679" Width="655">
 
-
-    <Page.DataContext >
-        <viewModels:MainViewModel />
-    </Page.DataContext>
-
     <StackPanel HorizontalAlignment="Center"
                 VerticalAlignment="Top"
                 Orientation="Vertical">

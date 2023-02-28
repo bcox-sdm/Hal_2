@@ -155,8 +155,6 @@
     <Compile Include="Settings\X0.cs" />
     <Compile Include="Settings\Y0.cs" />
     <Compile Include="Settings\Z1.cs" />
-    <Compile Include="StateMachine\MainState.cs" />
-    <Compile Include="StateMachine\MainTrigger.cs" />
     <Compile Include="StateMachine\SMHse240.cs" />
   </ItemGroup>
   <ItemGroup>

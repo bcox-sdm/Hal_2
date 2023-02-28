@@ -1,5 +1,6 @@
-﻿using Essentium3D.Hse240.Models.Observers;
+using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Hse240.StateMachine;
+using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model.PrinterStatus;

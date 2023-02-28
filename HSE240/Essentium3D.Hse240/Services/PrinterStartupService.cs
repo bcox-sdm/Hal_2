@@ -4,6 +4,7 @@ using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Hse240.StateMachine;
+using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
@@ -116,7 +117,9 @@ namespace Essentium3D.Hse240.Services
             TriggerState(MainTrigger.ENABLE_HV);
             if (_workflowFlags.IsHVEnabled)
                 return;
-            _controller.EnableAll();
+           var result =  _controller.EnableHighVoltage();
+            if (!result)
+                throw new EssentiumHSE240Exception(80002);
         }
 
         private void InternalCommutate()
@@ -133,7 +136,11 @@ namespace Essentium3D.Hse240.Services
         {
             TriggerState(MainTrigger.HOME);
             if (!_workflowFlags.IsHomed)
-                _controller.HomeAll();
+            {
+                var result = _controller.HomeAll();
+                if (!result)
+                    throw new EssentiumHSE240Exception(80002);
+            }
             TriggerState(MainTrigger.GO_TO_STANDBY);
 
         }

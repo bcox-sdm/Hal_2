@@ -35,6 +35,8 @@ using Essentium3D.Hardware.Models;
 using Essentium3D.Hardware.Interfaces;
 using Newtonsoft.Json.Linq;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
+using System.Windows.Forms;
+using EnumsNET;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -2817,8 +2819,11 @@ namespace Essentium3D.Hse240.Models
 
         public override bool HomeAll()
         {
-            DisableEvents |= Events.SYNC_AXES_ERROR;
+
+            TopoEnable = TopoState.Disabled;
             Z0.Home();
+
+            zWasManuallyZeroed = false;
             Thread.Sleep(BedSettings.HomeWait);
             foreach (AgitoMainAxis axis in MainAxes)
             {
@@ -2826,8 +2831,29 @@ namespace Essentium3D.Hse240.Models
                     continue;
                 axis.Home();
             }
-            zWasManuallyZeroed = false;
 
+            Logger.WriteDebug("Waiting for homing to stop");
+            while (ToolHeads[0].IsInMotion)
+            {
+                if (_mre.WaitOne(100) == false)
+                {
+                    Logger.WriteError("In Homing: Cancelled XY Homing");
+                    return false;
+                }
+                Thread.Sleep(500);
+            }
+            if (!ToolHeads[0].IsHomeSuccessful)
+            {
+                Logger.WriteError("In Homing: Homing Sequence was not successful!");
+                return false;
+            }
+
+            SetHomePositions(); //Home and SetOffsets
+
+            EnableAll();
+            ToolHeads.ForEach(t => t.Heater.Disable());
+
+            Logger.WriteLine("Home Successful");
             return IsHomeSuccessful;
         }
 
@@ -2839,17 +2865,10 @@ namespace Essentium3D.Hse240.Models
             //Set Limits
             SetDefaultLimits();
 
-            foreach (AgitoToolheadBase th in _toolHeads)
-            {
-                //th._x.Disable();
-                //th._y.Disable();
-                th.X.SetPosition(th.X.HomePosition);
-                th.Y.SetPosition(th.Y.HomePosition);
-                th.Z.SetPosition(th.Z.HomePosition);
-                //th._x.Enable();
-                //th._y.Enable();
-                //th._z.Enable();
-            }
+            var th = ToolHeads[0];
+            th.X.SetPosition(th.X.HomePosition);
+            th.Y.SetPosition(th.Y.HomePosition);
+            th.Z.SetPosition(th.Z.HomePosition);
 
         }
 
