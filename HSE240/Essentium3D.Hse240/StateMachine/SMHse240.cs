@@ -103,7 +103,7 @@ namespace Essentium3D.Hse240.StateMachine
         private static void ConfigPreheat(this StateMachine<MainState, MainTrigger> machine)
         {
             machine.Configure(MainState.PREHEATING)
-                   .Permit(MainTrigger.PREHEAT_DONE, MainState.STAND_BY);
+                   .Permit(MainTrigger.PREHEAT_DONE, MainState.STANDBY);
         }
 
         private static void ConfigStandBy(this StateMachine<MainState, MainTrigger> machine)
