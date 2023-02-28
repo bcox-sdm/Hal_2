@@ -22,6 +22,9 @@
     <Protobuf Include="..\Protos\Maintenance.proto" GrpcServices="Client">
       <Link>Protos\Maintenance.proto</Link>
     </Protobuf>
+    <Protobuf Include="..\Protos\Print.proto" GrpcServices="Client">
+      <Link>Protos\Print.proto</Link>
+    </Protobuf>
     <Protobuf Include="..\Protos\StartupPrinter.proto" GrpcServices="Client">
       <Link>Protos\StartupPrinter.proto</Link>
     </Protobuf>

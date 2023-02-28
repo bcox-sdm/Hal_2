@@ -13,13 +13,23 @@
 
     
     <Grid>
-              <iconPacks:PackIconOcticons Width="48"
+        <Grid.RowDefinitions>
+            <RowDefinition Height="73*"/>
+            <RowDefinition Height="377*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="81*"/>
+            <ColumnDefinition Width="319*"/>
+        </Grid.ColumnDefinitions>
+        <iconPacks:PackIconOcticons Width="48"
                                        Height="48"
-                                       Margin="10"
+                                       Margin="0,10,10,0"
                                        HorizontalAlignment="Right"
-                                       VerticalAlignment="Top"
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
-                                       Kind="Checklist" />
+                                       Kind="Checklist" Grid.Column="1" Grid.Row="0"/>
 
+        <StackPanel Orientation="Vertical" Grid.ColumnSpan="1" Grid.RowSpan="1" Grid.Row="1">
+            <Button Content="Begin PreHeat (change to SelectFile)" Command="{Binding RunPreHeat}" />
+        </StackPanel>
     </Grid>
 </Page>

@@ -23,6 +23,7 @@ using System.IO;
 using MahApps.Metro.Controls.Dialogs;
 using MahApps.Metro.Controls;
 using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
+using static Essentium3D.Hse240.API.gRPC.PrintService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -84,6 +85,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly IDialogCoordinator _dialogCoordinator;
         private readonly ResourceDictionary _resourceDictionary;
         private readonly MaintenanceServiceClient _maintenanceServiceClient;
+        private readonly PrintServiceClient _printServiceClient;
 
 
         public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary,bool RunTask=true)
@@ -101,6 +103,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _ExitMaintenance = new DelegateCommand(OnExitMaintenance, (object o) => true);
             _openDoor = new DelegateCommand(OnOpenDoor, (object o) => true);
             _closeDoor = new DelegateCommand(OnCloseDoor, (object o) => true);
+            _RunPreHeat = new DelegateCommand(StartPreheat, (object o) => true);
+            _CancelPreHeat = new DelegateCommand(StartPreheat, (object o) => true);
 
 
             //Initializa Dialogs
@@ -108,11 +112,16 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _dialogPreviousSessionContent.DataContext = this;
             _dialogPreviousSession = new CustomDialog() { Content = _dialogPreviousSessionContent, Title = "Detected wrong close of previous session" };
 
+            _dialogPreHeatRunningContent = (UserControl)_resourceDictionary["Dialog_PreHeatRunning"];
+            _dialogPreHeatRunningContent.DataContext = this;
+            _dialogPreHeatRunningSession = new CustomDialog() { Content = _dialogPreHeatRunningContent, Title = "Preheat Status" };
+
 
             //gRpc Client and Connection
             _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
             _generalServiceClient = new GeneralServiceClient(_channel);
             _maintenanceServiceClient = new MaintenanceServiceClient(_channel);
+            _printServiceClient= new PrintServiceClient(_channel);
 
             ConfigItems = new TreeView().Items;
             ConfigItems.Clear();

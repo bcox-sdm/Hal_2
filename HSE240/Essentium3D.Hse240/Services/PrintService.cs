@@ -39,18 +39,11 @@ namespace Essentium3D.Hse240.Services
         }
 
 
-        public async Task PreHeat(double? TargetTemperature, CancellationToken cancellationToken) {
-            DateTimeOffset dateTimeOffset= DateTimeOffset.UtcNow;
+        public async Task PreHeat(double? TargetTemperature, CancellationToken cancellationToken)
+        {
+            DateTimeOffset dateTimeOffset = DateTimeOffset.UtcNow;
 
-            if (TargetTemperature is null)
-                throw new EssentiumHSE240Exception(70005);
-            if (TargetTemperature <0)
-                throw new EssentiumHSE240Exception(70005);
-
-            if (!CanTriggerState(MainTrigger.PREHEAT))
-                throw new EssentiumHSE240Exception(70001);
-
-          ;
+            ValidateTargetTemperatureValueforPreHeat(TargetTemperature);
 
             int remainingTime = int.MaxValue;
             DateTimeOffset StartTime = DateTime.UtcNow;
@@ -59,39 +52,60 @@ namespace Essentium3D.Hse240.Services
             List<Tuple<DateTimeOffset, DateTimeOffset?>> openDoorTimes = new List<Tuple<DateTimeOffset, DateTimeOffset?>>();
             TriggerState(MainTrigger.PREHEAT);
 
-            remainingTime = PreHeat_CalculateMissingMinutes(TargetTemperature.Value,StartTime,PreviousElapsedTime,0);
+            remainingTime = PreHeat_CalculateMissingMinutes(TargetTemperature.Value, StartTime, PreviousElapsedTime, 0);
             bool previousDoorOpen = false;
-            while (!cancellationToken.IsCancellationRequested && remainingTime>0) {
-                bool isDoorOpen = _ioBoardService.SafetyStatus == IOBoard.IOBoardLib.Enums.SafetyStatus.OpenFrontDoor;
-                double OpenDoorTime = 0;
-
-                if (!previousDoorOpen && isDoorOpen) {
-                    previousDoorOpen=true;
-                    openDoorTimes.Add(new Tuple<DateTimeOffset, DateTimeOffset?>(DateTime.UtcNow, null));
-                }
-
-                var wasSomeOpen = openDoorTimes.Where(D => D.Item2 is null).FirstOrDefault();
-                if (wasSomeOpen!= null && !isDoorOpen)
-                {
-                    previousDoorOpen = false;
-                    openDoorTimes.Remove(wasSomeOpen);
-                    openDoorTimes.Add(new Tuple<DateTimeOffset, DateTimeOffset?>(wasSomeOpen.Item1, DateTime.UtcNow));
-                }
-
-                OpenDoorTime = openDoorTimes.Where(D => !(D.Item2 is null)).Sum(D => D.Item2.Value.Subtract(D.Item1).TotalMinutes);
-                remainingTime = PreHeat_CalculateMissingMinutes(TargetTemperature.Value, StartTime, PreviousElapsedTime, (int)OpenDoorTime);
-                _observer.OnNext(new PreHeatStatus
-                {
-                    RemaningTimeMinutes= remainingTime,
-                    StartTime= StartTime.DateTime,
-                    TargetTemperature= TargetTemperature.Value
-
-                });
+            while (!cancellationToken.IsCancellationRequested && remainingTime > 0)
+            {
+                remainingTime = CalculateRemaningTime(TargetTemperature, ref StartTime, PreviousElapsedTime, openDoorTimes, ref previousDoorOpen);
                 await Task.Delay(1000);
             }
 
             TriggerState(MainTrigger.PREHEAT_DONE);
         }
+
+        public int CalculateRemaningTime(double? TargetTemperature, ref DateTimeOffset StartTime, int PreviousElapsedTime, List<Tuple<DateTimeOffset, DateTimeOffset?>> openDoorTimes, ref bool previousDoorOpen)
+        {
+            int remainingTime;
+            bool isDoorOpen = _ioBoardService.SafetyStatus == IOBoard.IOBoardLib.Enums.SafetyStatus.OpenFrontDoor;
+            double OpenDoorTime = 0;
+
+            if (!previousDoorOpen && isDoorOpen)
+            {
+                previousDoorOpen = true;
+                openDoorTimes.Add(new Tuple<DateTimeOffset, DateTimeOffset?>(DateTime.UtcNow, null));
+            }
+
+            var wasSomeOpen = openDoorTimes.Where(D => D.Item2 is null).FirstOrDefault();
+            if (wasSomeOpen != null && !isDoorOpen)
+            {
+                previousDoorOpen = false;
+                openDoorTimes.Remove(wasSomeOpen);
+                openDoorTimes.Add(new Tuple<DateTimeOffset, DateTimeOffset?>(wasSomeOpen.Item1, DateTime.UtcNow));
+            }
+
+            OpenDoorTime = openDoorTimes.Where(D => !(D.Item2 is null)).Sum(D => D.Item2.Value.Subtract(D.Item1).TotalMinutes);
+            remainingTime = PreHeat_CalculateMissingMinutes(TargetTemperature.Value, StartTime, PreviousElapsedTime, (int)OpenDoorTime);
+            _observer.OnNext(new PreHeatStatus
+            {
+                RemaningTimeMinutes = remainingTime,
+                StartTime = StartTime.DateTime,
+                TargetTemperature = TargetTemperature.Value
+
+            });
+            return remainingTime;
+        }
+
+        public void ValidateTargetTemperatureValueforPreHeat(double? TargetTemperature)
+        {
+            if (TargetTemperature is null)
+                throw new EssentiumHSE240Exception(70005);
+            if (TargetTemperature < 0)
+                throw new EssentiumHSE240Exception(70005);
+
+            if (!CanTriggerState(MainTrigger.PREHEAT))
+                throw new EssentiumHSE240Exception(70001);
+        }
+
         public int PreHeat_CalculateMissingMinutes(double TargetTemperature, DateTimeOffset LastStartTime, int PreviousElapsedTime, int OpenDoorTime) {
             var PreHeatRange = _repository.All().ToList().Where(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature).FirstOrDefault(); 
             if ( PreHeatRange == null) 

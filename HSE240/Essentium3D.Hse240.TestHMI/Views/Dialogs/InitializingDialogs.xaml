@@ -17,4 +17,29 @@
                             Style="{DynamicResource MahApps.Styles.Button.Dialogs.Accent}" />
         </StackPanel>
     </UserControl>
+
+    <UserControl x:Key="Dialog_PreHeatRunning" x:Name="Dialog_PreHeatRunning">
+
+        <StackPanel>
+            <TextBlock Height="30"
+                               Margin="0 4"
+                               Text="Preheat running rigth now please wait :"
+                               TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal">
+            <TextBlock Height="30"
+                               Margin="0 4"
+                               Text="{Binding RemainingTime}"
+                               TextWrapping="Wrap" />
+            <TextBlock Height="30"
+                               Margin="0 4"
+                               Text="minutes"
+                               TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Margin="0 2"
+                            Content="Cancel Preheat"
+                            Command="{Binding CancelPreHeat}"
+                            Style="{DynamicResource MahApps.Styles.Button.Dialogs}" />
+           
+        </StackPanel>
+    </UserControl>
 </ResourceDictionary>
