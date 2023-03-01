@@ -28,5 +28,7 @@ namespace Essentium3D.Internal.Domain.Enums
         RESUME_DONE,
         PRINT_DONE,
         SHUTDOWN,
+        PREHEAT,
+        PREHEAT_DONE,
     }
 }

@@ -2,6 +2,8 @@
 using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse240.Models.Observers;
+using Essentium3D.Hse240.StateMachine;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Service;
@@ -31,7 +33,7 @@ namespace Essentium3D.Hse240.Services
 
         public PrinterStartupService(StateMachine<MainState, MainTrigger> stateMachine
                                      , IRepository<LastExecutedStatus> repository
-                                     , IObserver<StatusUpdate> observer
+                                     , ObserversList observer
                                      , IWorkflowFlags workflowFlags
                                      , IHse240 controller
                         )
@@ -39,7 +41,7 @@ namespace Essentium3D.Hse240.Services
         {
             _stateMachine = stateMachine;
             _repository = repository;
-            _observer = observer;
+            _observer = observer.GetObserver<StatusUpdate>();
             _workflowFlags = workflowFlags;
             _controller = controller;
         }

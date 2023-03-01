@@ -3,6 +3,8 @@ using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse240.Models.Observers;
+using Essentium3D.Hse240.StateMachine;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
@@ -36,13 +38,13 @@ namespace Essentium3D.Hse240.Services
         private readonly IWorkflowFlags _workflowFlags;
         private CancellationTokenSource _cancel;
 
-        public MaintenanceServiceHandler(IProductBase productBase, StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository, IRepository<MaintenanceModeTable> maintenanceTable, IObserver<StatusUpdate> observer, IWorkflowFlags workflowFlags) : base(stateMachine, repository, observer)
+        public MaintenanceServiceHandler(IProductBase productBase, StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository, IRepository<MaintenanceModeTable> maintenanceTable, ObserversList observer, IWorkflowFlags workflowFlags) : base(stateMachine, repository, observer)
         {
             _stateMachine = stateMachine;
             _table = maintenanceTable;
             _repository = repository;
             _productBase = productBase;
-            _observer = observer;
+            _observer = observer.GetObserver<StatusUpdate>();
             _workflowFlags = workflowFlags;
         }
 

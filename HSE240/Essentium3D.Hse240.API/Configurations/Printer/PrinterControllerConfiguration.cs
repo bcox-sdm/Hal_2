@@ -1,4 +1,5 @@
-﻿using Essentium3D.Hse.Interfaces;
+﻿using Essentium3D.Hardware.Models;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Services;
 using Essentium3D.Hse240.StateMachine;
@@ -8,6 +9,7 @@ using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
+using Essentium3D.Support.Interfaces;
 using Stateless;
 
 namespace Essentium3D.Hse240.API.Configurations.Printer
@@ -24,8 +26,9 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
             services.AddSingleton<IProductBase>(x => (IProductBase)x.GetRequiredService<IProduct>());
             services.AddSingleton<IHse240>(x => (IHse240)x.GetRequiredService<IProduct>());
             services.AddSingleton<IWorkflowFlags>(x => (IWorkflowFlags)x.GetRequiredService<IProduct>());
-
+            services.AddSingleton<IHse240Peripherals>(x => (IHse240Peripherals)x.GetRequiredService<IProduct>());
             
+
             //State Machine
             var stateMachine = SMHse240.Create();
             stateMachine.Fire(MainTrigger.INITIALIZED);
@@ -34,10 +37,12 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
             //State Services
             services.AddScoped<IPrinterStartupService, PrinterStartupService>();
             services.AddScoped<IMaintenanceService, MaintenanceServiceHandler>();
-
+            services.AddScoped<IPrintService, PrintService>();
+            
             //Repositories
-            services.AddScoped<IRepository<LastExecutedStatus>, GenericRepository<LastExecutedStatus>>();
-            services.AddScoped<IRepository<MaintenanceModeTable>, GenericRepository<MaintenanceModeTable>>();
+            services.AddTransient<IRepository<LastExecutedStatus>, GenericRepository<LastExecutedStatus>>();
+            services.AddTransient<IRepository<MaintenanceModeTable>, GenericRepository<MaintenanceModeTable>>();
+            services.AddTransient<IRepository<PreHeatRanges>, GenericRepository<PreHeatRanges>>();
         }
     }
 }
