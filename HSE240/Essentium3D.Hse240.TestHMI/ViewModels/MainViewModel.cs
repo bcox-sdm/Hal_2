@@ -77,6 +77,30 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             get => _ConfigItems;
             set => SetProperty(ref _ConfigItems, value);
         }
+
+
+        private string _GcodeHeader;
+        public string GcodeHeader
+        {
+            get => _GcodeHeader;
+            set => SetProperty(ref _GcodeHeader, value);
+        }
+
+
+        private string _DatabaseParameters;
+        public string DatabaseParameters
+        {
+            get => _DatabaseParameters;
+            set => SetProperty(ref _DatabaseParameters, value);
+        }
+
+
+        private string _SelectedFile;
+        public string SelectedFile
+        {
+            get => _SelectedFile;
+            set => SetProperty(ref _SelectedFile, value);
+        }
         #endregion
 
 
@@ -103,6 +127,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _ExitMaintenance = new DelegateCommand(OnExitMaintenance, (object o) => true);
             _openDoor = new DelegateCommand(OnOpenDoor, (object o) => true);
             _closeDoor = new DelegateCommand(OnCloseDoor, (object o) => true);
+            _selectFile = new DelegateCommand(OnSelectFile, (object o) => true);
 
 
             //Initializa Dialogs

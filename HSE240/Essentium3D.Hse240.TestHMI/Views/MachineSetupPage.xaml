@@ -11,15 +11,31 @@
       d:DesignHeight="450" d:DesignWidth="800"
       Title="MachineSetupPage">
 
-    
+
     <Grid>
-              <iconPacks:PackIconOcticons Width="48"
+        <Grid.RowDefinitions>
+            <RowDefinition Height="87*"/>
+            <RowDefinition Height="16*"/>
+            <RowDefinition Height="122*"/>
+        </Grid.RowDefinitions>
+        <StackPanel Orientation="Vertical" Grid.Row="0">
+            <Label Content="{Binding Status}" FontSize="48" />
+            <iconPacks:PackIconOcticons Width="48"
                                        Height="48"
                                        Margin="10"
                                        HorizontalAlignment="Right"
                                        VerticalAlignment="Top"
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Kind="Checklist" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Grid.Row="1">
+            <Button Content="Select File" Command="{Binding SelectFile}" Margin="20,0,0,0"/>
+            <Label Content="{Binding SelectedFile}" Margin="20,0,0,0"/>
+        </StackPanel>
+        <UniformGrid Grid.Row="2">
+            <TextBlock Text="{Binding GcodeHeader}" />
+            <TextBlock Text="{Binding DatabaseParameters}" />
+        </UniformGrid>
 
     </Grid>
 </Page>

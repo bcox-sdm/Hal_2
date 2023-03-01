@@ -8,6 +8,9 @@ using System.Windows;
 using Essentium3D.DesktopApps.Domain;
 using Essentium3D.Hse240.API.gRPC;
 using MahApps.Metro.Controls.Dialogs;
+using Microsoft.Win32;
+using Newtonsoft.Json;
+using System.IO;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -83,5 +86,39 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             _maintenanceServiceClient.Cancel(new Google.Protobuf.WellKnownTypes.Empty());
         }
+
+        private readonly DelegateCommand _selectFile;
+        public ICommand SelectFile => _selectFile;
+
+        private async void OnSelectFile(object obj)
+        {
+            try
+            {
+                var openFileDialog = new OpenFileDialog();
+
+                // Set the properties of the dialog
+                openFileDialog.Title = "Select Gcode or NC file";
+                openFileDialog.Filter = "Gcode Files (*.gcode)|*.gcode|NC Files (*.nc)|*.nc";
+                openFileDialog.Multiselect = false;
+
+                // Show the dialog and process the result
+                if (openFileDialog.ShowDialog() == true)
+                {
+                    // Get the selected file path
+                    string filePath = openFileDialog.FileName;
+                    SelectedFile = Path.GetFileName(filePath);
+                    _maintenanceServiceClient.SelectFile(new SelectFileMsg() { FileName = filePath});
+                    var parameters= await _maintenanceServiceClient.GetMetaDataAsync(new SelectFileMsg() { FileName = filePath });
+                    GcodeHeader = JsonConvert.SerializeObject(parameters);
+                }
+                
+            }
+            catch (Exception ex)
+            {
+                await DialogCoordinator.Instance.ShowMessageAsync(this, $"Error on Open Door:\n {ex.Message}", "Error message",
+                   settings: new MetroDialogSettings() { DialogMessageFontSize = 5 });
+            }
+        }
+
     }
 }
