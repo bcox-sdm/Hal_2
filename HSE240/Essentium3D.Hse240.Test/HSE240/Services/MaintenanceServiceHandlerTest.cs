@@ -333,7 +333,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
             _mockHse240.SetupAllProperties();
 
-            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
             //Act 
             var fileName = @"C:\GcodeFiles\Bracket.gcode";
             obj.SelectFile(fileName);
@@ -354,7 +354,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
             _mockHse240.SetupAllProperties();
 
-            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
             //Act 
             var fileName = @"C:\GcodeFiles\Bracket.gcode";
             Action act = () => obj.SelectFile(fileName);
