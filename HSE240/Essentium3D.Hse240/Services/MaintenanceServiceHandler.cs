@@ -218,12 +218,6 @@ namespace Essentium3D.Hse240.Services
 
             var filePath = Path.GetDirectoryName(fullName);
 
-            if (!Directory.Exists(filePath))
-                throw new EssentiumHSE240Exception(90001);
-
-            if (!File.Exists(fullName))
-                throw new EssentiumHSE240Exception(90002);
-
             (_productBase as IHse240).FileDirectory = filePath;
             (_productBase as IHse240).FileName  = Path.GetFileName(fullName);
         }
@@ -235,8 +229,6 @@ namespace Essentium3D.Hse240.Services
         /// <returns></returns>
         public SetupParameters ExtractMetaData(string fullName)
         {
-            if (!File.Exists(fullName))
-                throw new EssentiumHSE240Exception(90002);
 
             //TODO: define if move constants to database or settings
             var header = "START MACHINE SETUP"; 
