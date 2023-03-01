@@ -2,6 +2,7 @@
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.API.Services;
+using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models;
 using Essentium3D.Hse240.Services;
@@ -67,7 +68,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         [Fact]
         public void Connect_ShouldCallEnterIMaintenanceService()
         {
-            
+
             //Arrange 
             MaintenanceServiceHandler obj;
 
@@ -78,7 +79,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
                 .Permit(MainTrigger.GO_TO_MAINTENANCE, MainState.MAINTENANCE);
 
             _mockHse240.Setup(S => S.OpenDoor());
-            _mockHse240.Setup(S => S.MoveToPoint(100,100,300, true));
+            _mockHse240.Setup(S => S.MoveToPoint(100, 100, 300, true));
             _mockHse240.SetupGet(S => S.IsMoving).Returns(false);
 
             obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
@@ -88,7 +89,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Assert
             _mockHse240.Verify(S => S.OpenDoor(), Times.Once());
             _stateMachine.State.Should().Be(MainState.MAINTENANCE);
-            
+
         }
 
         [Fact]
@@ -282,10 +283,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
 
             _mockHse240.Setup(S => S.CloseDoor());
-            
+
             obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
             //Act 
-            await obj.CloseDoor();
+            obj.CloseDoor();
 
             //Assert
             var currentState = _stateMachine.State;
@@ -308,11 +309,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
                 .Permit(MainTrigger.ENABLE_HV, MainState.ENABLING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
 
-            _mockHse240.Setup(S => S.OpenDoor());
 
             obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
             //Act 
-            await obj.OpenDoor();
+            obj.OpenDoor();
 
             //Assert
             var currentState = _stateMachine.State;
@@ -320,6 +320,45 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
         }
 
+        [Fact]
+        public async void SelectFile_ShouldSetPropertiesIMaintenanceService()
+        {
+
+            //Arrange 
+            MaintenanceServiceHandler obj;
+
+            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+            _mockHse240.SetupAllProperties();
+
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
+            //Act 
+            var fileName = @"C:\GcodeFiles\Bracket.gcode";
+            obj.SelectFile(fileName);
+
+            //Assert
+            var currentState = _stateMachine.State;
+            _mockHse240.VerifySet(x => x.FileDirectory = Path.GetDirectoryName(fileName));
+            _mockHse240.VerifySet(x => x.FileName = Path.GetFileName(fileName));
+        }
+
+        [Fact]
+        public async void SelectFile_ShouldFailOnWrongStateIMaintenanceService()
+        {
+
+            //Arrange 
+            MaintenanceServiceHandler obj;
+
+            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
+            _mockHse240.SetupAllProperties();
+
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
+            //Act 
+            var fileName = @"C:\GcodeFiles\Bracket.gcode";
+            Action act = () => obj.SelectFile(fileName);
+
+            //Assert
+            act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70001);
+        }
 
     }
 }

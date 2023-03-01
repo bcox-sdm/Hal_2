@@ -10,6 +10,8 @@ using Essentium3D.Hse240.Models;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Hse240.API.gRPC;
 using Essentium3D.Internal.Domain.Model;
+using Microsoft.AspNetCore.HttpOverrides;
+using System.Xml.Serialization;
 
 namespace Essentium3D.Hse240.API.Services
 {
@@ -29,7 +31,7 @@ namespace Essentium3D.Hse240.API.Services
         /// <returns></returns>
         public async override Task<Empty> Enter(EnterMode request, ServerCallContext context)
         {
-            await _serviceHandler.Enter((MaintenanceModes)request.Mode);
+            _serviceHandler.Enter((MaintenanceModes)request.Mode);
             return new Empty();
 
         }
@@ -42,7 +44,7 @@ namespace Essentium3D.Hse240.API.Services
         /// <returns></returns>
         public async override Task<Empty> Exit(Empty request, ServerCallContext context)
         {
-            await _serviceHandler.Exit();
+            _serviceHandler.Exit();
             return new Empty();
         }
 
@@ -54,7 +56,7 @@ namespace Essentium3D.Hse240.API.Services
         /// <returns></returns>
         public async override Task<Empty> Cancel(Empty request, ServerCallContext context)
         {
-            await _serviceHandler.Cancel();
+            _serviceHandler.Cancel();
             return new Empty();
         }
 
@@ -66,7 +68,7 @@ namespace Essentium3D.Hse240.API.Services
         /// <returns></returns>
         public async override Task<Empty> CloseDoor(Empty request, ServerCallContext context)
         {
-            await _serviceHandler.CloseDoor();
+            _serviceHandler.CloseDoor();
             return new Empty();
         }
 
@@ -78,8 +80,61 @@ namespace Essentium3D.Hse240.API.Services
         /// <returns></returns>
         public async override Task<Empty> OpenDoor(Empty request, ServerCallContext context)
         {
-            await _serviceHandler.OpenDoor();
+            _serviceHandler.OpenDoor();
             return new Empty();
+        }
+
+        /// <summary>
+        /// Set the new file to be printed
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public async override Task<Empty> SelectFile(SelectFileMsg request, ServerCallContext context)
+        {
+            _serviceHandler.SelectFile(request.FileName);
+            return new Empty();
+        }
+
+        /// <summary>
+        /// Extracts the metadata from the desired file
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public async override Task<MachineSetupParameters> GetMetaData(SelectFileMsg request, ServerCallContext context)
+        {
+            SetupParameters setup = _serviceHandler.ExtractMetaData(request.FileName);
+
+            if(setup == null)
+            {
+                return new MachineSetupParameters();
+            }
+
+            var response = new MachineSetupParameters();
+            foreach(var param in setup.Bed)
+            {
+                response.Bed.Add(new KeyValue() { Key = param.Key, Value = param.Value });
+            };
+            foreach (var param in setup.Chamber)
+            {
+                response.Chamber.Add(new KeyValue() { Key = param.Key, Value = param.Value });
+            };
+            foreach (var head in setup.Heads)
+            {
+                
+                response.Heads.Add(new gRPC.HeadSetup()
+                {
+                    Material = head.Material,
+                    Nozzle = head.Nozzle,
+                });
+                foreach (var param in head.Parameters)
+                {
+                    response.Heads.Last().Parameters.Add(new KeyValue() { Key = param.Key, Value = param.Value });
+                };
+            }
+
+            return response;
         }
     }
 }
