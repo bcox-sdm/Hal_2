@@ -41,36 +41,41 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
        
         private UserControl _dialogPreHeatRunningContent;
         private CustomDialog _dialogPreHeatRunningSession;
-        private async void StartPreheat(object obj)
+
+
+        private async Task StartPreheat(object obj)
         {
             cancellationTokenPreheat = new CancellationTokenSource();
             var preHeatStream = _printServiceClient.PreHeat(new PreHeatConfiguration() { TargetTemperature = 40 }, cancellationToken: cancellationTokenPreheat.Token);
-            Task.Run(async () =>
-            {
-                try
-                {
-                    while (await preHeatStream.ResponseStream.MoveNext() && !cancellationTokenPreheat.IsCancellationRequested)
-                    {
-                        var remaining = preHeatStream.ResponseStream.Current;
-                        RemainingTime = remaining.RemaningTimeMinutes;
-                    }
-                    if (!cancellationTokenPreheat.IsCancellationRequested) {
-                        await _dialogCoordinator.HideMetroDialogAsync(this, _dialogPreHeatRunningSession);
-                    }
-                }
-                catch (RpcException ex)
-                {
-                    var essentiumCode = ex.Trailers.Where(d => d.Key == "essentiumcode").Select(D => int.Parse(D.Value)).FirstOrDefault();
-                    switch (essentiumCode)
-                    {
-                        default:
-                            await ProcessRpcExceptionsGlobal(ex);
-                            break;
-                    }
-                }
-            });
-              _dialogCoordinator.ShowMetroDialogAsync(this, _dialogPreHeatRunningSession);
+            _dialogCoordinator.ShowMetroDialogAsync(this, _dialogPreHeatRunningSession);
             
+            await ProcessPreHeatStream(preHeatStream);
+        }
+
+        private async Task ProcessPreHeatStream(AsyncServerStreamingCall<PreHeatStatus> preHeatStream)
+        {
+            try
+            {
+                while (await preHeatStream.ResponseStream.MoveNext() && !cancellationTokenPreheat.IsCancellationRequested)
+                {
+                    var remaining = preHeatStream.ResponseStream.Current;
+                    RemainingTime = remaining.RemaningTimeMinutes;
+                }
+                if (!cancellationTokenPreheat.IsCancellationRequested)
+                {
+                    await _dialogCoordinator.HideMetroDialogAsync(this, _dialogPreHeatRunningSession);
+                }
+            }
+            catch (RpcException ex)
+            {
+                var essentiumCode = ex.Trailers.Where(d => d.Key == "essentiumcode").Select(D => int.Parse(D.Value)).FirstOrDefault();
+                switch (essentiumCode)
+                {
+                    default:
+                        await ProcessRpcExceptionsGlobal(ex);
+                        break;
+                }
+            }
         }
 
         private async void CancelPreheat(object obj) {

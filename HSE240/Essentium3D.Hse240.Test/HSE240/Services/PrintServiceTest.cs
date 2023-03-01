@@ -60,9 +60,11 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
           
             var repository = new GenericRepository<PreHeatRanges>(_dbContext);
             obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object);
+        
+            PreHeatRanges preHeatRange = _dbContext.All<PreHeatRanges>().ToList().FirstOrDefault(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature);
 
             //Act 
-            var remaining = obj.PreHeat_CalculateMissingMinutes(TargetTemperature, DateTimeOffset.Now, 0, 0);
+            var remaining = obj.PreHeat_CalculateMissingMinutes(preHeatRange.PreHeatTime,preHeatRange.OpenDoorMultiplier, DateTimeOffset.Now, 0, 0);
 
             //Assert
             remaining.Should().Be(ExpectedResult);
@@ -84,9 +86,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             var repository = new GenericRepository<PreHeatRanges>(_dbContext);
             obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object);
+            PreHeatRanges preHeatRange = _dbContext.All<PreHeatRanges>().ToList().FirstOrDefault(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature);
 
             //Act 
-            var remaining = obj.PreHeat_CalculateMissingMinutes(TargetTemperature, DateTimeOffset.Now.AddMinutes(-1* ExpectedResult), 0, OpenDoorTime);
+            var remaining = obj.PreHeat_CalculateMissingMinutes(preHeatRange.PreHeatTime, preHeatRange.OpenDoorMultiplier, DateTimeOffset.Now.AddMinutes(-1* ExpectedResult), 0, OpenDoorTime);
 
             //Assert
             remaining.Should().Be(ExpectedResult);
@@ -108,9 +111,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             var repository = new GenericRepository<PreHeatRanges>(_dbContext);
             obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object);
+            PreHeatRanges preHeatRange = _dbContext.All<PreHeatRanges>().ToList().FirstOrDefault(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature);
 
             //Act 
-            var remaining = obj.PreHeat_CalculateMissingMinutes(TargetTemperature, DateTimeOffset.Now.AddMinutes(-1 * fullTime).AddSeconds(1), 0, OpenDoorTime);
+            var remaining = obj.PreHeat_CalculateMissingMinutes(preHeatRange.PreHeatTime, preHeatRange.OpenDoorMultiplier, DateTimeOffset.Now.AddMinutes(-1 * fullTime).AddSeconds(1), 0, OpenDoorTime);
 
             //Assert
             remaining.Should().Be(ExpectedResult);
@@ -137,9 +141,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             var repository = new GenericRepository<PreHeatRanges>(_dbContext);
             obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object);
+            PreHeatRanges preHeatRange = _dbContext.All<PreHeatRanges>().ToList().FirstOrDefault(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature);
 
             //Act 
-            var remaining = obj.PreHeat_CalculateMissingMinutes(TargetTemperature, DateTimeOffset.Now.AddMinutes(-1 * time).AddSeconds(1), PreviousElapsedTime, OpenDoorTime);
+            var remaining = obj.PreHeat_CalculateMissingMinutes(preHeatRange.PreHeatTime, preHeatRange.OpenDoorMultiplier, DateTimeOffset.Now.AddMinutes(-1 * time).AddSeconds(1), PreviousElapsedTime, OpenDoorTime);
 
             //Assert
             remaining.Should().Be(ExpectedResult);
