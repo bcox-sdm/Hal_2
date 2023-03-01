@@ -14,6 +14,8 @@ service MaintenanceService{
     rpc Cancel(google.protobuf.Empty) returns (google.protobuf.Empty);
     rpc OpenDoor(google.protobuf.Empty) returns (google.protobuf.Empty);
 	rpc CloseDoor(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc SelectFile(SelectFileMsg) returns (google.protobuf.Empty);
+    rpc GetMetaData(SelectFileMsg) returns (MachineSetupParameters);
 }
 enum MaintenanceModesEnum{
         General = 0;
@@ -25,6 +27,27 @@ enum MaintenanceModesEnum{
 
 message EnterMode{
     MaintenanceModesEnum mode= 1;
+}
+
+message SelectFileMsg{
+    google.protobuf.StringValue FileName = 1;
+}
+
+message KeyValue {
+  string key = 1;
+  double value = 2;
+}
+
+message HeadSetup {
+  string Material = 1;
+  string Nozzle = 2;
+  repeated KeyValue Parameters = 3;
+}
+
+message MachineSetupParameters{
+    repeated KeyValue Chamber = 1;
+    repeated KeyValue Bed = 2;
+    repeated HeadSetup Heads = 3;
 }
 
 

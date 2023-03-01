@@ -36,7 +36,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
 
 
         [Fact]
-        public async Task Connect_ShouldCallOnEnterMaintenanceService()
+        public async Task Enter_ShouldCallOnEnterMaintenanceService()
         {
             //Arrange 
             //Arrange 
@@ -59,7 +59,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
 
 
         [Fact]
-        public async Task Connect_ShouldCallOnExitMaintenanceService()
+        public async Task Exit_ShouldCallOnExitMaintenanceService()
         {
             //Arrange 
             //Arrange 
@@ -80,7 +80,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
 
 
         [Fact]
-        public async Task Connect_ShouldCallOnCancelMaintenanceService()
+        public async Task Cancel_ShouldCallOnCancelMaintenanceService()
         {
             //Arrange 
             //Arrange 
@@ -102,7 +102,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
 
 
         [Fact]
-        public async Task Connect_ShouldCallOnOpenDoorMaintenanceService()
+        public async Task OpenDoor_ShouldCallOnOpenDoorMaintenanceService()
         {
             //Arrange 
             //Arrange 
@@ -123,7 +123,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
 
 
         [Fact]
-        public async Task Connect_ShouldCallOnCloseDoorMaintenanceService()
+        public async Task CloseDoor_ShouldCallOnCloseDoorMaintenanceService()
         {
             //Arrange 
             //Arrange 
@@ -141,5 +141,46 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             result.Should().NotBeNull();
             mockMaintenanceService.Verify(S => S.CloseDoor(), Times.Once());
         }
+
+        [Fact]
+        public async Task SelectFile_ShouldCallOnSelectFileMaintenanceService()
+        {
+            //Arrange 
+            //Arrange 
+            MaintenanceService obj;
+            var mockMaintenanceService = new Mock<IMaintenanceService>();
+
+            mockMaintenanceService.Setup(S => S.SelectFile(""));
+            //Act 
+            obj = new MaintenanceService(mockMaintenanceService.Object);
+
+            //Act 
+            var result = await obj.SelectFile(new Hse240.API.gRPC.SelectFileMsg() { FileName=""}, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            mockMaintenanceService.Verify(S => S.SelectFile(""), Times.Once());
+        }
+
+        [Fact]
+        public async Task GetMetaData_ShouldCallExtractMetaDataMaintenanceService()
+        {
+            //Arrange 
+            //Arrange 
+            MaintenanceService obj;
+            var mockMaintenanceService = new Mock<IMaintenanceService>();
+
+            mockMaintenanceService.Setup(S => S.ExtractMetaData(""));
+            //Act 
+            obj = new MaintenanceService(mockMaintenanceService.Object);
+
+            //Act 
+            var result = await obj.GetMetaData(new Hse240.API.gRPC.SelectFileMsg() { FileName = "" }, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            mockMaintenanceService.Verify(S => S.ExtractMetaData(""), Times.Once());
+        }
+
     }
 }
