@@ -275,7 +275,9 @@ namespace Essentium3D.Hse240.Services
 
                         try
                         {
-                            JsonConvert.DeserializeObject<SetupParameters>(sb.ToString());
+                            var text = sb.ToString();
+                            var result = JsonConvert.DeserializeObject<SetupParameters>(text);
+                            return result;
                         }
                         catch (Exception)
                         {
@@ -285,7 +287,7 @@ namespace Essentium3D.Hse240.Services
                     }
 
                     if (findHeader)
-                        sb.AppendLine(s.Skip(1).ToString());
+                        sb.AppendLine(s.Substring(1));
                 }
                 return null;
             }

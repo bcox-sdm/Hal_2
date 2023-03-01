@@ -337,8 +337,8 @@ namespace Essentium3D.Hse.Models
         /// </summary>
         public override void Disconnect()
         {
-            _statusMonitor.Stop();
-            _alarmsMonitor.Stop();
+            _statusMonitor?.Stop();
+            _alarmsMonitor?.Stop();
 
             base.Disconnect();
         }

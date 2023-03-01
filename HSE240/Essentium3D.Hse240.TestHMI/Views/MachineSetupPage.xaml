@@ -33,8 +33,12 @@
             <Label Content="{Binding SelectedFile}" Margin="20,0,0,0"/>
         </StackPanel>
         <UniformGrid Grid.Row="2">
-            <TextBlock Text="{Binding GcodeHeader}" />
-            <TextBlock Text="{Binding DatabaseParameters}" />
+            <ScrollViewer>
+                <TextBlock Text="{Binding GcodeHeader}" />
+            </ScrollViewer>
+            <ScrollViewer>
+                <TextBlock Text="{Binding DatabaseParameters}" />
+            </ScrollViewer>
         </UniformGrid>
 
     </Grid>
