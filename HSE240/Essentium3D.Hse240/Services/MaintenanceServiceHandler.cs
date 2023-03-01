@@ -172,7 +172,7 @@ namespace Essentium3D.Hse240.Services
         /// </summary>
         /// <returns></returns>
         /// <exception cref="EssentiumHSE240Exception"></exception>
-        public async Task Cancel()
+        public void Cancel()
         {
             if (GetCurrentState() != MainState.MAINTENANCE)
                 throw new EssentiumHSE240Exception(70001);
@@ -188,7 +188,7 @@ namespace Essentium3D.Hse240.Services
         /// </summary>
         /// <returns></returns>
         /// <exception cref="EssentiumHSE240Exception"></exception>
-        public async Task OpenDoor()
+        public void OpenDoor()
         {
             if (GetCurrentState() != MainState.MAINTENANCE)
                 throw new EssentiumHSE240Exception(70001);
@@ -199,7 +199,7 @@ namespace Essentium3D.Hse240.Services
         /// </summary>
         /// <returns></returns>
         /// <exception cref="EssentiumHSE240Exception"></exception>
-        public async Task CloseDoor()
+        public void CloseDoor()
         {
             if (GetCurrentState() != MainState.MAINTENANCE)
                 throw new EssentiumHSE240Exception(70001);
@@ -211,21 +211,21 @@ namespace Essentium3D.Hse240.Services
         /// </summary>
         /// <param name="filename"></param>
         /// <returns></returns>
-        public async Task SelectFile(string fileName, string filePath)
+        public void SelectFile(string fullName)
         {
             if (GetCurrentState() != MainState.STANDBY)
                 throw new EssentiumHSE240Exception(70001);
 
+            var filePath = Path.GetDirectoryName(fullName);
+
             if (!Directory.Exists(filePath))
                 throw new EssentiumHSE240Exception(90001);
-
-            var fullName = filePath + fileName;
 
             if (!File.Exists(fullName))
                 throw new EssentiumHSE240Exception(90002);
 
             (_productBase as IHse240).FileDirectory = filePath;
-            (_productBase as IHse240).FileName  = fileName;
+            (_productBase as IHse240).FileName  = Path.GetFileName(fullName);
         }
 
         /// <summary>
@@ -233,8 +233,11 @@ namespace Essentium3D.Hse240.Services
         /// </summary>
         /// <param name="fullName"></param>
         /// <returns></returns>
-        public async Task<SetupParameters> ExtractMetaData(string fullName)
+        public SetupParameters ExtractMetaData(string fullName)
         {
+            if (!File.Exists(fullName))
+                throw new EssentiumHSE240Exception(90002);
+
             //TODO: define if move constants to database or settings
             var header = "START MACHINE SETUP"; 
             var footer = "END MACHINE SETUP";

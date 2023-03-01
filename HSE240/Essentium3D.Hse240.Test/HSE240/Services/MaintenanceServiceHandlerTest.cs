@@ -285,7 +285,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             
             obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
             //Act 
-            await obj.CloseDoor();
+            obj.CloseDoor();
 
             //Assert
             var currentState = _stateMachine.State;
@@ -312,7 +312,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserver.Object, _mockWorkflowFlags.Object);
             //Act 
-            await obj.OpenDoor();
+            obj.OpenDoor();
 
             //Assert
             var currentState = _stateMachine.State;

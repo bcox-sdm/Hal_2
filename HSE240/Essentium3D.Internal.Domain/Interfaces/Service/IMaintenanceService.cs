@@ -10,10 +10,15 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
     {
         Task Enter(MaintenanceModes mode);
         Task Exit();
-        Task CloseDoor();
-        Task OpenDoor();
+        void CloseDoor();
+        void OpenDoor();
 
-        Task Cancel();
+        void Cancel();
+
+        void SelectFile(string fileName);
+
+        SetupParameters ExtractMetaData(string fullName);
+
         int GetCurrentStatus();
     }
 }
