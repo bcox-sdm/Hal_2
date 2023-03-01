@@ -19,6 +19,10 @@ namespace Essentium3D.Hse240.Error
             { 80002,"Error Enabling HV" },
             { 80003,"Error Homming" },
 
+            { 90001,"File path is not valid" },
+            { 90002,"File name is not valid" },
+
+
             { 99999,"Unknown Error" },
         };
     }

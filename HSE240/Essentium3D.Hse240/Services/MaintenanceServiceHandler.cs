@@ -9,11 +9,14 @@ using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
+using MathNet.Numerics.LinearAlgebra.Factorization;
 using MoreLinq.Extensions;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Stateless;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reactive;
 using System.Text;
@@ -201,6 +204,88 @@ namespace Essentium3D.Hse240.Services
             if (GetCurrentState() != MainState.MAINTENANCE)
                 throw new EssentiumHSE240Exception(70001);
             (_productBase as IHse240).CloseDoor();
+        }
+
+        /// <summary>
+        /// Service Handler to pass a file a get the metainformation extracted
+        /// </summary>
+        /// <param name="filename"></param>
+        /// <returns></returns>
+        public async Task SelectFile(string fileName, string filePath)
+        {
+            if (GetCurrentState() != MainState.STANDBY)
+                throw new EssentiumHSE240Exception(70001);
+
+            if (!Directory.Exists(filePath))
+                throw new EssentiumHSE240Exception(90001);
+
+            var fullName = filePath + fileName;
+
+            if (!File.Exists(fullName))
+                throw new EssentiumHSE240Exception(90002);
+
+            (_productBase as IHse240).FileDirectory = filePath;
+            (_productBase as IHse240).FileName  = fileName;
+        }
+
+        /// <summary>
+        /// Helper function to extract metadata
+        /// </summary>
+        /// <param name="fullName"></param>
+        /// <returns></returns>
+        public async Task<SetupParameters> ExtractMetaData(string fullName)
+        {
+            //TODO: define if move constants to database or settings
+            var header = "START MACHINE SETUP"; 
+            var footer = "END MACHINE SETUP";
+
+            bool findHeader = false;
+            bool findFooter = false;
+            StringBuilder sb = new StringBuilder();
+            using (FileStream fs = File.Open(fullName, FileMode.Open))
+            using (BufferedStream bs = new BufferedStream(fs))
+            using (StreamReader sr = new StreamReader(bs))
+            {
+                string s;
+                while ((s = sr.ReadLine()) != null)
+                {
+                    if (s.Contains(header))
+                    {
+                        findHeader = true;
+                        continue;
+                    }
+                    if (s.Contains(footer))
+                    {
+                        findFooter = true;
+                        continue;
+                    }
+
+                    // Not found on header
+                    if (s.StartsWith("G1") || s.StartsWith("G0"))
+                        return null;
+
+                    if(findHeader && findFooter)
+                    {
+                        // Check is not empty
+                        if (sb.Length == 0)
+                            return  null;
+
+                        try
+                        {
+                            JsonConvert.DeserializeObject<SetupParameters>(sb.ToString());
+                        }
+                        catch (Exception)
+                        {
+                            return null;
+                        }
+                        
+                    }
+
+                    if (findHeader)
+                        sb.AppendLine(s.Skip(1).ToString());
+                }
+                return null;
+            }
         }
 
         public int GetCurrentStatus()

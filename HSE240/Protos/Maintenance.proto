@@ -14,6 +14,8 @@ service MaintenanceService{
     rpc Cancel(google.protobuf.Empty) returns (google.protobuf.Empty);
     rpc OpenDoor(google.protobuf.Empty) returns (google.protobuf.Empty);
 	rpc CloseDoor(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc SelectFile(SelectFileMsg) returns (google.protobuf.Empty);
+    rpc GetMetaData(SelectFileMsg) returns (google.protobuf.Empty);
 }
 enum MaintenanceModesEnum{
         General = 0;
@@ -27,4 +29,11 @@ message EnterMode{
     MaintenanceModesEnum mode= 1;
 }
 
+message SelectFileMsg{
+    google.protobuf.StringValue FileName = 1;
+}
+
+message MetaDataMsg{
+    google.protobuf.StringValue MetaData = 1;
+}
 
