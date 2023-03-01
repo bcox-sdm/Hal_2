@@ -115,6 +115,8 @@ namespace Essentium3D.Hse240.Models
 
         public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(Registers240.Controller101.TOUCH_DONE_CAL);
 
+        public bool IsTouchSensorFailed { get; private set; } = false;
+
         protected AgitoHeater H1 { get; set; }
 
         protected AgitoToolheadBase T1 { get; set; }
@@ -568,15 +570,14 @@ namespace Essentium3D.Hse240.Models
 
         public void StartTouchRoutine(int toolHead = -1)
         {
-            var currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // Verify active touch sensor state before touch sequence starts
-            if (ActiveToolHeadTrigger)
+            if (SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState())
             {
-                string location = "Z-Zero Finding";
-                string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId) 1 ? "T1" : "T0")} is in error state";
+                string location = "Start Touch Routine";
+                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is in error state";
                 OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
-              
                 return;
             }
 
@@ -593,11 +594,24 @@ namespace Essentium3D.Hse240.Models
             Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
             Controller101.SetRegister(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100);
+            Console.WriteLine("Probing");
+
+            // Monitor if touch routine finishes within a period of time
+            Task task = Task.Run(() =>
+            {
+                while (Controller101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString()))
+                {
+                    Task.Delay(400).Wait();
+                    Logger.WriteLine($"Sensor Value: {SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState()}");
+                }
+            });
+
+            IsTouchSensorFailed = !task.Wait((int)EventSettings.TimeOut_TouchSensor) ? false : true;
         }
 
         public double StartTouchRoutine(double[] startXY, int toolHead = -1)
         {
-            var currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             _toolHeads[ActiveToolHeadId].Extruder.Disable();
 
@@ -690,30 +704,44 @@ namespace Essentium3D.Hse240.Models
             Messenger101.SetRegister(Registers240.Controller101.WATCHDOG_ALARM, 0);
         }
 
-        public void StartCalibrationTouchRoutine()
+        public void StartCalibrationTouchRoutine(int toolHead = -1)
         {
-            // Verify active touch sensor state before touch sequence starts
-            if (ActiveToolHeadTrigger)
-            {
-                string location = "Bed Mapping";
-                string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId) 1 ? "T1" : "T0")} is in error state";
-                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
+            // Verify active touch sensor state before touch sequence starts
+            if (SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState())
+            {
+                string location = "Start Calibration Touch Routine";
+                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is in error state";
+                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
                 return;
             }
-
-            Logger.WriteLine($"Starting Cal Touch Routine");
 
             _toolHeads[ActiveToolHeadId].Extruder.Disable();
 
             // Enable swap axis to make sure the cam is rigid
             SwapAxis.Enable();
 
+            Logger.WriteLine($"Starting Calibration Touch Routine");
             Z0.Enable();
             Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
             Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
             Controller101.SetRegister(Registers240.Controller101.START_TOUCH_ROUTINE_CAL, true);
-            Thread.Sleep(100); //Wait for subroutine to process   
+            Thread.Sleep(100); //Wait for subroutine to process
+            Console.Write("Probing");
+
+            // Monitor if touch routine finishes within a period of time
+            Task task = Task.Run(() =>
+            {
+                // Wait for routine
+                while (!IsCalibrationTouchActive)
+                {
+                    Task.Delay(400).Wait();
+                    Logger.WriteLine($"Sensor: {CalibrationSensor.GetState()}");
+                }
+            });
+
+            IsTouchSensorFailed = !task.Wait((int)EventSettings.TimeOut_TouchSensor) ? false : true;
         }
 
         public bool GetIsTouchActive(int toolHead = -1)
@@ -864,33 +892,16 @@ namespace Essentium3D.Hse240.Models
             if (_mre.WaitOne(100) == false)
                 return;
 
-            if (ActiveToolHeadTrigger)
-            {
-                Logger.WriteLine("Sensor is already pressed please check the system");
-                return;
-            }
-
-            Logger.WriteLine($"Starting Touch Routine");
-
             // Sets the fast and slow speeds on the controller registers.
             StartTouchRoutine(ActiveToolHeadId);
 
-            // Wait for touch sequence to finish while monitoring touch sensor state within a period of time and abort when it times out
-            Task task = Task.Run(() =>
-            {
-                while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
-                {
-                    Task.Delay(400).Wait();
-                    Logger.WriteLine($"Sensor Value: {ActiveToolHeadTrigger}");
-                }
-            });
-            if (!task.Wait((int) EventSettings.TimeOut_TouchSensor))
+            // Abort if touch routine has timed out
+            if (IsTouchSensorFailed)
             {
                 AbortCalibrationRoutine();
-                string location = "Z-Zero Finding";
-                string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId) 1 ? "T1" : "T0")} is stuck";
+                string location = "Bed Home Rough Touch";
+                string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
                 OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
-
                 return;
             }
 
@@ -1819,26 +1830,15 @@ namespace Essentium3D.Hse240.Models
 
                         Logger.WriteLine($"Sample {n} of {numX * numY * nSamples}");
 
-                        StartCalibrationTouchRoutine();
+                        StartCalibrationTouchRoutine(toolHead);
 
-                        Console.Write("Probing");
-
-                        // Wait for touch sequence to finish while monitoring touch sensor state within a period of time and abort when it times out
-                        Task task = Task.Run(() =>
-                        {
-                            // Wait for routine
-                            while (!IsCalibrationTouchActive)
-                            {
-                                Task.Delay(400).Wait();
-                            }
-                        });
-                        if (!task.Wait((int) EventSettings.TimeOut_TouchSensor))
+                        // Abort if touch routine has timed out
+                        if (IsTouchSensorFailed)
                         {
                             AbortCalibrationRoutine();
-                            string location = "Bed Mapping";
-                            string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId) 1 ? "T1" : "T0")} is stuck";
+                            string location = "Grid Probe";
+                            string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
                             OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
-
                             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
                         }
 
@@ -2041,16 +2041,16 @@ namespace Essentium3D.Hse240.Models
 
             CalibrationMinZ = 0; // Maybe look into this but has been working. 
 
-            // Calibrate current toolhead
-            Console.WriteLine($"Starting StartCalibrationTouchRoutine");
-            StartCalibrationTouchRoutine();
-            Console.Write("Finding StartZ");
+            StartCalibrationTouchRoutine(toolHead);
 
-            // Wait for routine
-            while (!IsCalibrationTouchActive)
+            // Abort if touch routine has timed out
+            if (IsTouchSensorFailed)
             {
-                if (!_mre.WaitOne(100))
-                    return (-1, -1, -1);
+                AbortCalibrationRoutine();
+                string location = "Tool Head Flat Auto Calibration";
+                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                return (-1, -1, -1);
             }
 
             // I think this is just an extra cautius check for Z motion, may be redundant. 
@@ -2209,16 +2209,16 @@ namespace Essentium3D.Hse240.Models
                     return (double.NaN, double.NaN);
             }
 
-            // Run Cal Touch in Print Mode.
-            Console.WriteLine("Start CalTouch in PRINT MODE");
-            StartCalibrationTouchRoutine();
-            Console.WriteLine("Probing");
+            StartCalibrationTouchRoutine(toolHead);
 
-            // Wait for routine to finish.
-            while (!IsCalibrationTouchActive)
+            // Abort if touch routine has timed out
+            if (IsTouchSensorFailed)
             {
-                if (!_mre.WaitOne(100))
-                    return (double.NaN, double.NaN);
+                AbortCalibrationRoutine();
+                string location = "Trigger Distance Calibration";
+                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                return (double.NaN, double.NaN);
             }
 
             while (currentToolhead.Z.IsInMotion)
@@ -2273,15 +2273,17 @@ namespace Essentium3D.Hse240.Models
 
             // Run Start Touch in Touch Mode.
             Console.WriteLine("Start Touch in TOUCH MODE");
-            StartTouchRoutine(toolHead);
-            Console.WriteLine("Probing");
 
-            // Wait for routine to finish.
-            while (Controller101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString()))
+            StartTouchRoutine(toolHead);
+
+            // Abort if touch routine has timed out
+            if (IsTouchSensorFailed)
             {
-                if (_mre.WaitOne(100) == false)
-                    return (double.NaN, double.NaN);
-                Logger.WriteLine($"Sensor Value: {triggerIsActive}");
+                AbortCalibrationRoutine();
+                string location = "Trigger Distance Calibration";
+                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                return (double.NaN, double.NaN);
             }
 
             if (_mre.WaitOne(100) == false)
@@ -2393,15 +2395,16 @@ namespace Essentium3D.Hse240.Models
             }
 
             // Start probe 
-            Console.WriteLine("Start Cal Probe");
-            StartCalibrationTouchRoutine();
-            Console.Write("Probing");
+            StartCalibrationTouchRoutine(toolHead);
 
-            // Wait for routine to run
-            while (!IsCalibrationTouchActive)
+            // Abort if touch routine has timed out
+            if (IsTouchSensorFailed)
             {
-                if (!_mre.WaitOne(100))
-                    return double.NaN;
+                AbortCalibrationRoutine();
+                string location = "Lock Distance Calibration";
+                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                return double.NaN;
             }
 
             while (currentToolhead.Z.IsInMotion)
@@ -2432,15 +2435,17 @@ namespace Essentium3D.Hse240.Models
             SetToolhead(currentToolhead.ID, ToolheadMode.TOUCH_MODE);
 
             // Start cal routine
-            Console.WriteLine("Start ZPrime Probe");
-            StartCalibrationTouchRoutine();
-            Console.Write("Probing");
+            Console.WriteLine("Starting ZPrime Probe");
+            StartCalibrationTouchRoutine(toolHead);
 
-            // Wait for routine
-            while (!IsCalibrationTouchActive)
+            // Abort if touch routine has timed out
+            if (IsTouchSensorFailed)
             {
-                if (!_mre.WaitOne(100))
-                    return double.NaN;
+                AbortCalibrationRoutine();
+                string location = "Lock Distance Calibration";
+                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                return double.NaN;
             }
 
             while (currentToolhead.Z.IsInMotion)

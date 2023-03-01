@@ -19,7 +19,7 @@ namespace Essentium3D.Hse.Interfaces
         /// Initialize Touch Routine for calibration sensor
         /// </summary>
         /// <param name="mre"></param>
-        void StartCalibrationTouchRoutine();
+        void StartCalibrationTouchRoutine(int toolHead = -1);
         /// <summary>
         /// Returns the last sample value from the active toolhead
         /// </summary>
