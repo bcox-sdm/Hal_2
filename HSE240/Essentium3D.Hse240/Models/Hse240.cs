@@ -549,7 +549,7 @@ namespace Essentium3D.Hse240.Models
             _alarmsMonitor.UpdateBulkMessage();
 
             _blowerController = new BuildVolumeTemperatureController(this, BuildVolumeBlowerSettings.ControlPeriod);
-            _udpSocketController = new UdpSocketController(this, TimeSpan.FromMilliseconds(100));
+            _udpSocketController = new UdpSocketController(this, TimeSpan.FromMilliseconds(1000));
             _udpSocketController.Start(true);
             _blowerController.Start(true);
         }
@@ -2615,16 +2615,14 @@ namespace Essentium3D.Hse240.Models
 
         public override void Disconnect()
         {
-            _udpSocketController?.Stop(true);
-            _blowerController?.Stop(true);
+            Disconnect(true);
 
             base.Disconnect();
         }
 
         public override void StopRefreshData()
         {
-            _udpSocketController?.Stop(true);
-            _blowerController?.Stop(true);
+            Disconnect(false);
 
             base.StopRefreshData();
         }
@@ -4044,6 +4042,18 @@ namespace Essentium3D.Hse240.Models
         #endregion Protected
 
         #region Private
+
+        private void Disconnect(bool disconnecting)
+        {
+            if (disconnecting)
+            {
+                Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
+                Hardware.Data.DataManager.Instance.DisconnectIoBoard();
+            }
+
+            _udpSocketController?.Stop(true);
+            _blowerController?.Stop(true);
+        }
 
         private string GetClearCoreMessage()
         {
