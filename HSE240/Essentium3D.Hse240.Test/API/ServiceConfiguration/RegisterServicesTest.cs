@@ -32,6 +32,12 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
             var descriptor = new ServiceDescriptor(typeof(IProduct), mockIProduc.Object);
             builder.Services.Replace(descriptor);
 
+            builder.Services.AddScoped<GeneralService>();
+            builder.Services.AddScoped<MaintenanceService>();
+            builder.Services.AddScoped<PrintService>();
+            builder.Services.AddScoped<StartupService>();
+
+
             _host = InitialConfiguration.GetHost(null, builder);
         }
 
@@ -72,6 +78,76 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
 
             //Act 
             var obj = _host.Services.GetRequiredService<IMaintenanceService>();
+
+            //Assert
+            obj.Should().NotBeNull();
+
+        }
+
+        [Fact]
+        public void ShouldGenerateIPrintService()
+        {
+            //Arrange 
+
+
+            //Act 
+            var obj = _host.Services.GetRequiredService<IPrintService>();
+
+            //Assert
+            obj.Should().NotBeNull();
+
+        }
+
+        [Fact]
+        public void ShouldGenerateGeneralService()
+        {
+            //Arrange 
+
+
+            //Act 
+            var obj = _host.Services.GetRequiredService<GeneralService>();
+
+            //Assert
+            obj.Should().NotBeNull();
+
+        }
+
+        [Fact]
+        public void ShouldGenerateMaintenanceService()
+        {
+            //Arrange 
+
+
+            //Act 
+            var obj = _host.Services.GetRequiredService<MaintenanceService>();
+
+            //Assert
+            obj.Should().NotBeNull();
+
+        }
+
+        [Fact]
+        public void ShouldGeneratePrintService()
+        {
+            //Arrange 
+
+
+            //Act 
+            var obj = _host.Services.GetRequiredService<PrintService>();
+
+            //Assert
+            obj.Should().NotBeNull();
+
+        }
+
+        [Fact]
+        public void ShouldGenerateStartupService()
+        {
+            //Arrange 
+
+
+            //Act 
+            var obj = _host.Services.GetRequiredService<StartupService>();
 
             //Assert
             obj.Should().NotBeNull();

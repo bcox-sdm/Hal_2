@@ -118,6 +118,7 @@
     <Compile Include="Models\Hse240Product.cs" />
     <Compile Include="Models\FileNames.cs" />
     <Compile Include="Models\FilePaths.cs" />
+    <Compile Include="Models\Observers\ObserversList.cs" />
     <Compile Include="Models\Versions.cs" />
     <Compile Include="Models\Registers.cs" />
     <Compile Include="Models\GCode\TCode0.cs" />
@@ -125,6 +126,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\MaintenanceServiceHandler.cs" />
     <Compile Include="Services\PrinterStartupService.cs" />
+    <Compile Include="Services\PrintService.cs" />
     <Compile Include="Services\ServiceTimeouts.cs" />
     <Compile Include="Services\ServiceValidator.cs" />
     <Compile Include="Settings\BuildVolumeHeaterSettings.cs" />

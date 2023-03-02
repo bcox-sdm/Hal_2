@@ -24,6 +24,7 @@ using MahApps.Metro.Controls.Dialogs;
 using MahApps.Metro.Controls;
 using Essentium3D.Hse240;
 using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
+using static Essentium3D.Hse240.API.gRPC.PrintService;
 using Essentium3D.Internal.Domain.Enums;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
@@ -77,6 +78,30 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             get => _ConfigItems;
             set => SetProperty(ref _ConfigItems, value);
         }
+
+
+        private string _GcodeHeader;
+        public string GcodeHeader
+        {
+            get => _GcodeHeader;
+            set => SetProperty(ref _GcodeHeader, value);
+        }
+
+
+        private string _DatabaseParameters;
+        public string DatabaseParameters
+        {
+            get => _DatabaseParameters;
+            set => SetProperty(ref _DatabaseParameters, value);
+        }
+
+
+        private string _SelectedFile;
+        public string SelectedFile
+        {
+            get => _SelectedFile;
+            set => SetProperty(ref _SelectedFile, value);
+        }
         #endregion
 
 
@@ -86,16 +111,17 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly IDialogCoordinator _dialogCoordinator;
         private readonly ResourceDictionary _resourceDictionary;
         private readonly MaintenanceServiceClient _maintenanceServiceClient;
+        private readonly PrintServiceClient _printServiceClient;
 
 
-        public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary,bool RunTask=true)
+        public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary, bool RunTask = true)
         {
 
 
 
             CreateMenuItems();
             _dialogCoordinator = dialogCoordinator;
-            _resourceDictionary= resourceDictionary;
+            _resourceDictionary = resourceDictionary;
 
             //Initialize Commands
             _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
@@ -103,6 +129,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _ExitMaintenance = new DelegateCommand(OnExitMaintenance, (object o) => true);
             _openDoor = new DelegateCommand(OnOpenDoor, (object o) => true);
             _closeDoor = new DelegateCommand(OnCloseDoor, (object o) => true);
+            _RunPreHeat = new DelegateCommand(async p => await StartPreheat(p), (object o) => true);
+            _CancelPreHeat = new DelegateCommand(CancelPreheat, (object o) => true);
+            _selectFile = new DelegateCommand(OnSelectFile, (object o) => true);
 
 
             //Initializa Dialogs
@@ -110,11 +139,16 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _dialogPreviousSessionContent.DataContext = this;
             _dialogPreviousSession = new CustomDialog() { Content = _dialogPreviousSessionContent, Title = "Detected wrong close of previous session" };
 
+            _dialogPreHeatRunningContent = (UserControl)_resourceDictionary["Dialog_PreHeatRunning"];
+            _dialogPreHeatRunningContent.DataContext = this;
+            _dialogPreHeatRunningSession = new CustomDialog() { Content = _dialogPreHeatRunningContent, Title = "Preheat Status" };
+
 
             //gRpc Client and Connection
             _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
             _generalServiceClient = new GeneralServiceClient(_channel);
             _maintenanceServiceClient = new MaintenanceServiceClient(_channel);
+            _printServiceClient = new PrintServiceClient(_channel);
 
             ConfigItems = new TreeView().Items;
             ConfigItems.Clear();
@@ -134,8 +168,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             if (Directory.Exists(configPath))
                 AddDirectoryItems(configPath, ConfigItems);
-            
-            Versions = $"HMI: {VersionHMI}\n"+JsonSerializer.Serialize(versions, new JsonSerializerOptions() { WriteIndented = true});
+
+            Versions = $"HMI: {VersionHMI}\n" + JsonSerializer.Serialize(versions, new JsonSerializerOptions() { WriteIndented = true });
 
             if (RunTask)
             {
@@ -148,11 +182,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
 
 
-        public MainViewModel(MaintenanceServiceClient maintenanceServiceClient,GeneralServiceClient generalServiceClient, StartupPrinterServiceClient startupPrinterServiceClient, IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary) : this(dialogCoordinator, resourceDictionary,false)
+        public MainViewModel(MaintenanceServiceClient maintenanceServiceClient, 
+                             GeneralServiceClient generalServiceClient, 
+                             StartupPrinterServiceClient startupPrinterServiceClient,
+                             PrintServiceClient printServiceClient, 
+                             IDialogCoordinator dialogCoordinator, 
+                             ResourceDictionary resourceDictionary)
+        : this(dialogCoordinator, resourceDictionary, false)
         {
             _startupPrinterServiceClient = startupPrinterServiceClient;
             _generalServiceClient = generalServiceClient;
             _maintenanceServiceClient = maintenanceServiceClient;
+            _printServiceClient = printServiceClient;
         }
 
 
@@ -162,7 +203,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             while (await statusStreeam.ResponseStream.MoveNext())
             {
                 var eventStatus = statusStreeam.ResponseStream.Current;
-                Status = $"{(MainState)eventStatus.CurrentStatus}"; 
+                Status = $"{(MainState)eventStatus.CurrentStatus}";
             }
         }
 

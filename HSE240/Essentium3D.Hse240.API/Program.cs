@@ -23,7 +23,7 @@ namespace Essentium3D.Hse240.API
             // Configure the HTTP request pipeline.
             app.AddgRPCServices();
             app.UseCors();
-
+            
             return app;
         }
 

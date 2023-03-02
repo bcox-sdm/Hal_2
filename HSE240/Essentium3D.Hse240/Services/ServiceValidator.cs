@@ -1,4 +1,6 @@
-﻿using Essentium3D.Internal.Domain.Enums;
+using Essentium3D.Hse240.Models.Observers;
+using Essentium3D.Hse240.StateMachine;
+using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
@@ -16,10 +18,10 @@ namespace Essentium3D.Hse240.Services
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly IRepository<LastExecutedStatus> _repository;
         private readonly IObserver<StatusUpdate> _observableStatus;
-        public ServiceValidator(StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository, IObserver<StatusUpdate> observableStatus) {
+        public ServiceValidator(StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository, ObserversList observableStatus) {
             _stateMachine = stateMachine;
             _repository = repository;
-            _observableStatus = observableStatus;
+            _observableStatus = observableStatus.GetObserver<StatusUpdate>();
         }
 
         public bool CanTriggerState(MainTrigger trigger) => _stateMachine.CanFire(trigger);
