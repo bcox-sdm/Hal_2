@@ -112,7 +112,7 @@ namespace Essentium3D.Hse280.Models
                 }
             });
 
-            IsTouchSensorFailed = !task.Wait((int)EventSettings.TimeOut_TouchSensor) ? false : true;
+            IsTouchSensorFailed = task.Wait((int)EventSettings.TimeOut_TouchSensor) ? false : true;
         }
 
         public void StartCalibrationTouchRoutine(int toolHead = -1)
@@ -156,7 +156,7 @@ namespace Essentium3D.Hse280.Models
                 }
             });
 
-            IsTouchSensorFailed = !task.Wait((int)EventSettings.TimeOut_TouchSensor) ? false : true;
+            IsTouchSensorFailed = task.Wait((int)EventSettings.TimeOut_TouchSensor) ? false : true;
         }
 
         public bool GetIsTouchActive(int toolHead = -1)
