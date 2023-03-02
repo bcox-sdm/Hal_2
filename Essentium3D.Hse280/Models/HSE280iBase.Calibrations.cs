@@ -84,10 +84,18 @@ namespace Essentium3D.Hse280.Models
         {
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
+            // Verify active touch sensor state before touch routine starts
+            if (SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState())
+            {
+                string location = "Start Touch Routine";
+                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is in error state";
+                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                return;
+            }
+
             if (!IsSynchronized)
             {
                 AbortCalibrationRoutine();
-
                 string location = "Start Touch Routine";
                 string message = $"Z axis not syncronized.";
                 OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
