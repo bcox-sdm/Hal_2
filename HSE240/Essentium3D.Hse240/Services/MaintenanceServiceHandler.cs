@@ -128,6 +128,9 @@ namespace Essentium3D.Hse240.Services
                 var token = _cancel.Token;
                 Task task = Task.Run(() =>
                 {
+                    //SD-1411-On Simulation IOBoard is returning 255
+                    if ((int)(_productBase as IHse240).SafetyStatus == 255)
+                        return;
                     while ((_productBase as IHse240).SafetyStatus != IOBoard.IOBoardLib.Enums.SafetyStatus.Normal)
                     {
                         Task.Delay(500);
