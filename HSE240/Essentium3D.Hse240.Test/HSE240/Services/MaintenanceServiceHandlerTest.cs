@@ -1,30 +1,16 @@
-﻿using EnumsNET;
-using Essentium3D.Hse.Enumerations;
+﻿using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
-using Essentium3D.Hse240.API.Services;
 using Essentium3D.Hse240.Interfaces;
-using Essentium3D.Hse240.Models;
 using Essentium3D.Hse240.Services;
-using Essentium3D.Hse240.Settings;
 using Essentium3D.Internal.Domain.Enums;
-using Essentium3D.Internal.Domain.Error;
-using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
-using Essentium3D.Storage.Repository;
 using FluentAssertions;
-using FluentAssertions.Execution;
 using Moq;
 using Realms;
 using Stateless;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection.PortableExecutable;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Test.HSE240.Services
 {
