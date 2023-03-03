@@ -101,7 +101,7 @@ namespace Essentium3D.Hse280.Models
             {
                 while (Controller101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString()))
                 {
-                    Task.Delay(400).Wait();
+                    Task.Delay(100).Wait();
                     Logger.WriteLine($"Sensor Value: {SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState()}");
                 }
             });
@@ -133,7 +133,7 @@ namespace Essentium3D.Hse280.Models
                 // Wait for routine
                 while (!IsCalibrationTouchActive)
                 {
-                    Task.Delay(400).Wait();
+                    Task.Delay(100).Wait();
                     Logger.WriteLine($"Sensor: {CalibrationSensor.GetState()}");
                 }
             });
