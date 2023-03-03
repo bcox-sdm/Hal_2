@@ -52,8 +52,6 @@ namespace Essentium3D.Hse280.Models
 
         public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
 
-        public bool IsTouchSensorFailed { get; private set; } = false;
-
         protected SwapAxis SwapAxis { get; set; }
 
         /// <summary>
@@ -80,26 +78,14 @@ namespace Essentium3D.Hse280.Models
             Controller101.SetRegister<bool>(registers.Controller101.START_TOUCH_ROUTINE_CAL, false);
         }
 
-        public void StartTouchRoutine(int toolHead = -1)
+        public bool StartTouchRoutine(int toolHead = -1)
         {
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // Verify active touch sensor state before touch routine starts
             if (SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState())
             {
-                string location = "Start Touch Routine";
-                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is in error state";
-                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
-                return;
-            }
-
-            if (!IsSynchronized)
-            {
-                AbortCalibrationRoutine();
-                string location = "Start Touch Routine";
-                string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
-                return;
+                return false;
             }
 
             Logger.WriteLine($"Starting Touch Routine");
@@ -120,29 +106,17 @@ namespace Essentium3D.Hse280.Models
                 }
             });
 
-            IsTouchSensorFailed = task.Wait((int)EventSettings.TimeOut_TouchSensor) ? false : true;
+            return task.Wait((int)EventSettings.TimeOut_TouchSensor) ? true : false;
         }
 
-        public void StartCalibrationTouchRoutine(int toolHead = -1)
+        public bool StartCalibrationTouchRoutine(int toolHead = -1)
         {
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // Verify active touch sensor state before touch routine starts
             if (SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState())
             {
-                string location = "Start Calibration Touch Routine";
-                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is in error state";
-                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
-                return;
-            }
-
-            if (!IsSynchronized)
-            {
-                AbortCalibrationRoutine();
-                string location = "Start Calibration Touch Routine";
-                string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
-                return;
+                return false;
             }
 
             Logger.WriteLine($"Starting Calibration Touch Routine");
@@ -164,7 +138,7 @@ namespace Essentium3D.Hse280.Models
                 }
             });
 
-            IsTouchSensorFailed = task.Wait((int)EventSettings.TimeOut_TouchSensor) ? false : true;
+            return task.Wait((int)EventSettings.TimeOut_TouchSensor) ? true : false;
         }
 
         public bool GetIsTouchActive(int toolHead = -1)
@@ -241,10 +215,9 @@ namespace Essentium3D.Hse280.Models
 
             // Sets the fast and slow speeds on the controller registers.
             CalibrationMinZ = BedSettings.MinZ;
-            StartTouchRoutine(ActiveToolHeadId);
 
-            // Abort if touch routine has timed out
-            if (IsTouchSensorFailed)
+            // Start touch routine and abort if it has failed
+            if (!StartTouchRoutine(ActiveToolHeadId))
             {
                 AbortCalibrationRoutine();
                 string location = "Bed Home Rough Touch";
@@ -402,11 +375,8 @@ namespace Essentium3D.Hse280.Models
                     if (_mre.WaitOne(100) == false)
                         return;
 
-                    // Sets the fast and slow speeds on the controller registers.
-                    StartTouchRoutine(ActiveToolHeadId);
-
-                    // Abort if touch routine has timed out
-                    if (IsTouchSensorFailed)
+                    // Start touch routine and abort if it has failed
+                    if (!StartTouchRoutine(ActiveToolHeadId))
                     {
                         AbortCalibrationRoutine();
                         string location = "Start ABL";
@@ -666,11 +636,8 @@ namespace Essentium3D.Hse280.Models
                     if (_mre.WaitOne(100) == false)
                         return;
 
-                    // Sets the fast and slow speeds on the controller registers.
-                    StartTouchRoutine(ActiveToolHeadId);
-
-                    // Abort if touch routine has timed out
-                    if (IsTouchSensorFailed)
+                    // Start touch routine and abort if it has failed
+                    if (!StartTouchRoutine(ActiveToolHeadId))
                     {
                         AbortCalibrationRoutine();
                         string location = "Auto Bed Level";
@@ -1641,11 +1608,8 @@ namespace Essentium3D.Hse280.Models
 
                         Logger.WriteLine($"Sample {n} of {numX * numY * nSamples}");
 
-                        // Start routine
-                        StartCalibrationTouchRoutine(toolHead);
-
-                        // Abort if touch routine has timed out
-                        if (IsTouchSensorFailed)
+                        // Start touch routine and abort if it has failed
+                        if (!StartCalibrationTouchRoutine(toolHead))
                         {
                             AbortCalibrationRoutine();
                             string location = "Grid Probe";
@@ -1831,10 +1795,8 @@ namespace Essentium3D.Hse280.Models
 
             CalibrationMinZ = 0;
 
-            StartCalibrationTouchRoutine(toolHead);
-
-            // Abort if touch routine has timed out
-            if (IsTouchSensorFailed)
+            // Start touch routine and abort if it has failed
+            if (!StartCalibrationTouchRoutine(toolHead))
             {
                 AbortCalibrationRoutine();
                 string location = "Tool Head Flat Auto Calibration";
@@ -2347,10 +2309,8 @@ namespace Essentium3D.Hse280.Models
                     return double.NaN;
             }
 
-            StartCalibrationTouchRoutine(toolHead);
-
-            // Abort if touch routine has timed out
-            if (IsTouchSensorFailed)
+            // Start touch routine and abort if it has failed
+            if (!StartCalibrationTouchRoutine(toolHead))
             {
                 AbortCalibrationRoutine();
                 string location = "Trigger Distance Calibration";
@@ -2386,10 +2346,8 @@ namespace Essentium3D.Hse280.Models
             // Start zprime routine
             Console.WriteLine("Starting ZPrime Probe");
 
-            StartTouchRoutine(toolHead = (int)currentToolhead.ID);
-
-            // Abort if touch routine has timed out
-            if (IsTouchSensorFailed)
+            // Start touch routine and abort if it has failed
+            if (!StartTouchRoutine(toolHead = (int)currentToolhead.ID))
             {
                 AbortCalibrationRoutine();
                 string location = "Trigger Distance Calibration";

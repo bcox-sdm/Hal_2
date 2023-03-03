@@ -673,10 +673,8 @@ namespace Essentium3D.AgitoHMI
 
             Logger.WriteLine($"Starting Touch Routine on T{_product.ActiveToolHeadId}");
 
-            _product.StartTouchRoutine(_product.ActiveToolHeadId);
-
-            // Abort if touch routine has timed out
-            if (_product.IsTouchSensorFailed)
+            // Start touch routine and abort if it has failed
+            if (!_product.StartTouchRoutine(_product.ActiveToolHeadId))
             {
                 _product.AbortCalibrationRoutine();
                 string location = "Start Touch";
@@ -958,10 +956,8 @@ namespace Essentium3D.AgitoHMI
             // Set safe minimum z to bottom trigger
             (_product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
 
-            _product.StartCalibrationTouchRoutine(_product.ActiveToolHeadId);
-
-            // Abort if touch routine has timed out
-            if (_product.IsTouchSensorFailed)
+            // Start touch routine and abort if it has failed
+            if (!_product.StartCalibrationTouchRoutine(_product.ActiveToolHeadId))
             {
                 _product.AbortCalibrationRoutine();
                 string location = "Start Calibration Touch";
