@@ -41,6 +41,3 @@ message StatusTransicion{
 message AutomaticProcessDecisions{
 	google.protobuf.BoolValue GoToStandBy=1;
 }
-
-
-

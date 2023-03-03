@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+option csharp_namespace = "Essentium3D.Hse240.API.Events";
+package events;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
+
+enum MessageIDs {
+	UnknownType = 0;
+	XPosType = 1;
+	YPosType = 2;
+	ZPosType = 3;
+}
+
+message XPos {
+	MessageType ID = 1;
+	google.protobuf.DoubleValue Value = 2;
+}
+message YPos {
+	MessageType ID = 1;
+	google.protobuf.DoubleValue Value = 2;
+}
+message ZPos {
+	MessageType ID = 1;
+	google.protobuf.DoubleValue Value = 2;
+}
+
+
