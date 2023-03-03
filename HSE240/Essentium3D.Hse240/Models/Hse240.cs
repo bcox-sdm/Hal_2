@@ -234,9 +234,9 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        public bool IsNozzlesOk { get; set; } = false;
-        public bool IsMaterialOk { get; set; } = false;
-        public bool IsBedOk { get; set; } = false;
+        public bool IsNozzlesOk { get; set; } = true;
+        public bool IsMaterialOk { get; set; } = true;
+        public bool IsBedOk { get; set; } = true;
 
         #endregion Properties
 

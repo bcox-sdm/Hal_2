@@ -132,6 +132,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _RunPreHeat = new DelegateCommand(async p => await StartPreheat(p), (object o) => true);
             _CancelPreHeat = new DelegateCommand(CancelPreheat, (object o) => true);
             _selectFile = new DelegateCommand(OnSelectFile, (object o) => true);
+            _startCalibration = new DelegateCommand(OnStartCalibration, (object o) => true);
 
 
             //Initializa Dialogs
