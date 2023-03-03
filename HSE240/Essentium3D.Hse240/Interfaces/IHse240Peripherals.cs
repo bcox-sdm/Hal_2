@@ -5,7 +5,7 @@ using Essentium3D.ModelLibrary.Printer.Client;
 
 namespace Essentium3D.Hse240.Interfaces
 {
-    public interface IHse240Peripherals : IPeripherals, ICalibrationSensor, IAutoFilamentSwap, ISwapAxis, ISafetyDoor//, IVacuumBed//, IIOBoardHandler
+    public interface IHse240Peripherals : IPeripherals, ICalibrationSensor, IAutoFilamentSwap, ISwapAxis, ISafetyDoor, IWipeStation//, IVacuumBed//, IIOBoardHandler
     {
 
         // Move to IOBoard Interface
