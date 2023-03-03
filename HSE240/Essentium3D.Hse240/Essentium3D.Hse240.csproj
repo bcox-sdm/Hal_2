@@ -90,9 +90,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Data\DataManager.cs" />
-    <Compile Include="Enumerations\Feeder.cs" />
-    <Compile Include="Enumerations\FeederMotion.cs" />
-    <Compile Include="Enumerations\FeederState.cs" />
     <Compile Include="Enumerations\MaterialKeys.cs" />
     <Compile Include="Enumerations\ToolheadMode.cs" />
     <Compile Include="Error\EssentiumHSE240ErrorList.cs" />

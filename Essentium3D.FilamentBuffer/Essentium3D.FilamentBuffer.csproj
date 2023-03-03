@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
@@ -7,10 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Enums\" />
-  </ItemGroup>
-
-  <ItemGroup>
+    <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj" />
+    <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj" />
     <ProjectReference Include="..\Essentium3D.Hardware\Essentium3D.Hardware.csproj" />
   </ItemGroup>
 

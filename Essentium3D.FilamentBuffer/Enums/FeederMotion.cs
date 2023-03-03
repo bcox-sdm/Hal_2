@@ -1,4 +1,4 @@
-﻿namespace Essentium3D.Hse240.Enumerations
+﻿namespace Essentium3D.FilamentBuffer.Enums
 {
     public enum FeederMotion
     {

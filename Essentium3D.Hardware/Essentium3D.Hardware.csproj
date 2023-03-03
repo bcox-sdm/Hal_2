@@ -63,9 +63,7 @@
     <Compile Include="Interfaces\IPwmBlower.cs" />
     <Compile Include="Interfaces\IPwmFan.cs" />
     <Compile Include="Interfaces\IPwmLight.cs" />
-    <Compile Include="Models\ClearCore.cs" />
-    <Compile Include="Models\FilamentBuffer\FilamentBufferClearCore.cs" />
-    <Compile Include="Models\FilamentBuffer\FilamentBufferCommands.cs" />
+    <Compile Include="Models\ClearCoreClient.cs" />
     <Compile Include="Models\Types\Alarm1Light.cs" />
     <Compile Include="Models\Types\Alarm2Light.cs" />
     <Compile Include="Models\AlarmLight.cs" />

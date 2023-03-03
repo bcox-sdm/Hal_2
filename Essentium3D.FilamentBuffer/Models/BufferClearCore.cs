@@ -1,4 +1,5 @@
-﻿using Essentium3D.FilamentBuffer.Interfaces;
+﻿using Essentium3D.FilamentBuffer.Enums;
+using Essentium3D.FilamentBuffer.Interfaces;
 using Essentium3D.Hardware.Models;
 
 namespace Essentium3D.FilamentBuffer.Models
@@ -16,7 +17,7 @@ namespace Essentium3D.FilamentBuffer.Models
 
         private void _clearcore_MessageReceived(object sender, string e)
         {
-            MonitorCanister(e);
+
         }
 
         public override Version GetVersion()
@@ -43,47 +44,6 @@ namespace Essentium3D.FilamentBuffer.Models
             throw new NotImplementedException();
         }
 
-        void MonitorCanister(string _clearCoreMsg)
-        {
-
-            if (_clearCoreMsg == "Feeder1_ReadyState")
-            {
-                UpdateCanisterState(Feeder.ONE, FeederState.Preloaded);
-            }
-            else if (_clearCoreMsg == "Feeder2_ReadyState")
-            {
-                UpdateCanisterState(Feeder.TWO, FeederState.Preloaded);
-            }
-            else if (_clearCoreMsg == "Feeder3_ReadyState")
-            {
-                UpdateCanisterState(Feeder.THREE, FeederState.Preloaded);
-            }
-            else if (_clearCoreMsg == "Feeder4_ReadyState")
-            {
-                UpdateCanisterState(Feeder.FOUR, FeederState.Preloaded);
-            }
-            else if (_clearCoreMsg == "Feeder1_EmptyState")
-            {
-                UpdateCanisterState(Feeder.ONE, FeederState.NotLoaded);
-            }
-            else if (_clearCoreMsg == "Feeder2_EmptyState")
-            {
-                UpdateCanisterState(Feeder.TWO, FeederState.NotLoaded);
-            }
-            else if (_clearCoreMsg == "Feeder3_EmptyState")
-            {
-                UpdateCanisterState(Feeder.THREE, FeederState.NotLoaded);
-            }
-            else if (_clearCoreMsg == "Feeder4_EmptyState")
-            {
-                UpdateCanisterState(Feeder.FOUR, FeederState.NotLoaded);
-            }
-            else if (clearCoreMessage == "Received Test")
-            {
-                Console.WriteLine("Recieved CC msg: " + clearCoreMessage);
-            }
-        }
-
         public override void UnloadCanister(int canisterId)
         {
             throw new NotImplementedException();
@@ -96,5 +56,5 @@ namespace Essentium3D.FilamentBuffer.Models
     }
 
 
-}
+
 }

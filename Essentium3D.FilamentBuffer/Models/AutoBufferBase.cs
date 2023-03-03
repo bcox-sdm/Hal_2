@@ -10,7 +10,7 @@ namespace Essentium3D.FilamentBuffer.Models
     /// <summary>
     /// Any code that could be reusable for multiple controller vendors
     /// </summary>
-    internal abstract class AutoBufferBase : IAutoFilamentSwap
+    public abstract class AutoBufferBase : IAutoFilamentSwap
     {
         
         public void SwapRoutine(int fromCanister, int toCanister)
