@@ -18,6 +18,8 @@ namespace Essentium3D.Hse240.Error
             { 70005,"InvalidTargetTemperature" },
             { 70006,"Door is open" },
 
+            { 71001,"The combination Nozzle,Material already exist."},
+
 
             { 80001,"Commutate fail max try number reached" },
             { 80002,"Error Enabling HV" },
@@ -25,6 +27,8 @@ namespace Essentium3D.Hse240.Error
 
             { 90001,"File path is not valid" },
             { 90002,"File name is not valid" },
+
+
 
 
             { 99999,"Unknown Error" },

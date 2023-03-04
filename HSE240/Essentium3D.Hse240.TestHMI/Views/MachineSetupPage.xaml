@@ -14,8 +14,8 @@
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="87*"/>
-            <RowDefinition Height="16*"/>
+            <RowDefinition Height="67"/>
+            <RowDefinition Height="36"/>
             <RowDefinition Height="122*"/>
         </Grid.RowDefinitions>
         <StackPanel Orientation="Vertical" Grid.Row="0">

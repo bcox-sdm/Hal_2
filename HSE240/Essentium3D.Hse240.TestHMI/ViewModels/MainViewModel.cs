@@ -26,6 +26,7 @@ using Essentium3D.Hse240;
 using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
 using static Essentium3D.Hse240.API.gRPC.PrintService;
 using Essentium3D.Internal.Domain.Enums;
+using static Essentium3D.Hse240.API.gRPC.MaterialManagmentService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -112,7 +113,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly ResourceDictionary _resourceDictionary;
         private readonly MaintenanceServiceClient _maintenanceServiceClient;
         private readonly PrintServiceClient _printServiceClient;
-
+        private readonly MaterialManagmentServiceClient _materialManagmentServiceclient;
 
         public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary, bool RunTask = true)
         {
@@ -149,6 +150,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _generalServiceClient = new GeneralServiceClient(_channel);
             _maintenanceServiceClient = new MaintenanceServiceClient(_channel);
             _printServiceClient = new PrintServiceClient(_channel);
+            _materialManagmentServiceclient = new MaterialManagmentServiceClient(_channel);
+
 
             ConfigItems = new TreeView().Items;
             ConfigItems.Clear();
@@ -185,7 +188,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public MainViewModel(MaintenanceServiceClient maintenanceServiceClient, 
                              GeneralServiceClient generalServiceClient, 
                              StartupPrinterServiceClient startupPrinterServiceClient,
-                             PrintServiceClient printServiceClient, 
+                             PrintServiceClient printServiceClient,
+                             MaterialManagmentServiceClient materialManagmentServiceclient,
                              IDialogCoordinator dialogCoordinator, 
                              ResourceDictionary resourceDictionary)
         : this(dialogCoordinator, resourceDictionary, false)
@@ -194,6 +198,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _generalServiceClient = generalServiceClient;
             _maintenanceServiceClient = maintenanceServiceClient;
             _printServiceClient = printServiceClient;
+            _materialManagmentServiceclient = materialManagmentServiceclient;
         }
 
 
