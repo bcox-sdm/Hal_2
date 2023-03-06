@@ -41,8 +41,8 @@
 
                 <Button Content="Exit Maintenance" Command="{Binding ExitMaintenance}" Grid.Column="0"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Grid.Column="2" Width="251"  >
-                    <Button Content="Open Door" Command="{Binding CloseDoor}" Margin="0,0,10,0" Width="80"/>
-                    <Button Content="Close Door" Command="{Binding OpenDoor }" Margin="0,0,10,0" Width="80"/>
+                    <Button Content="Open Door" Command="{Binding OpenDoor}" Margin="0,0,10,0" Width="80"/>
+                    <Button Content="Close Door" Command="{Binding CloseDoor }" Margin="0,0,10,0" Width="80"/>
                 </StackPanel>
             </Grid>
             <Separator/>
