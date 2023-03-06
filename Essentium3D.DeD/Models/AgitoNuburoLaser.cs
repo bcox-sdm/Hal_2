@@ -12,11 +12,11 @@ using Essentium3D.Support.Extensions;
 
 namespace Essentium3D.DeD.Models
 {
-    internal class AgitoNuburoLaser : NuburoA0650laser
+    public class AgitoNuburoLaser : NuburoA0650laser
     {
 
         public Registers RegistersDeD { get; } = new Registers();
-        private IOModule _IOPort;
+        public IOModule _IOPort;
         private PortId _port;
 
         public override bool IsEnabled => _IOPort.GetDigitalOutput(_settings.EnableDOut);
