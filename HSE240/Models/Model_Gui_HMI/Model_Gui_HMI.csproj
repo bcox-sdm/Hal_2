@@ -103,6 +103,10 @@
     <Compile Include="ZmqClientEventListener.cs" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\CommonApp\CommonApp.csproj">
+      <Project>{428b467e-a732-4fdb-b202-23502468e9f9}</Project>
+      <Name>CommonApp</Name>
+    </ProjectReference>
     <ProjectReference Include="..\..\Common\Common.csproj">
       <Project>{aed91bf4-5812-4c6a-a6fc-fe8200a221aa}</Project>
       <Name>Common</Name>
@@ -124,11 +128,6 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resource.Designer.cs</LastGenOutput>
     </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <Protobuf Include="..\..\Protos\Events.proto" GrpcServices="Client">
-      <Link>Protos\Events.proto</Link>
-    </Protobuf>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>

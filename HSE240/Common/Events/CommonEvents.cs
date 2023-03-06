@@ -25,7 +25,7 @@ namespace Common.Events
 
         public static GatedEventWithArgs<ErrorEventArgs> Error;             // Error notification
         public static GUIThreadEvent<ErrorListUpdateArgs> ErrorListUpdate;  // Error notification to GUI
-        public static GUIThreadEvent<EventUpdateArgs> EventUpdate;        // Update Event list on UI thread
+        public static GUIThreadEvent<EventUpdateArgs>   EventUpdate;        // Update Event list on UI thread
         public static GUIThreadEvent<EventUpdateArgs>   GateUpdate;         // Update Gate list on UI thread
         public static GUIThreadEvent<EventUpdateArgs>   StateUpdate;        // Update Current State of this model listed on UI Thread
 
@@ -35,8 +35,6 @@ namespace Common.Events
                                                                             // Models should gate this event until they have completed shutdown or queued up all events necessary to shutdown.
                                                                             // Some models that process events for other models (eg. I/O Expansion) should not shutdown until their Dispose() routine is called
                                                                             // Event processor will be shutdown once this event (and all other events in the queue) are processed
-        public static GUIThreadEvent<IntArgs>           CurrentLayer;       // Sent. Contains layer number being scanned now to update the GUI
-        public static GUIThreadEvent<IntArgs>           CurrentScanner;     // Sent with ScannerId of the scanner currently being used
 
         // Event Helper properties and methods
 

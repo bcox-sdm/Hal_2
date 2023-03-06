@@ -10,12 +10,12 @@ namespace Common
         IDescribe Parent;
         private MonitoredParameter InputParam;
         private MonitoredParameter SecondInputParam;
-        private GatedEventWithArgs<DOutArgs> Output;
+        private GatedEventWithArgs<DigitalOutArgs> Output;
         private eControlState ControlState;
 
         protected readonly log4net.ILog log;
 
-        public ControlledParameter(IDescribe Parent, MonitoredParameter InputParam, GatedEventWithArgs<DOutArgs> Output)
+        public ControlledParameter(IDescribe Parent, MonitoredParameter InputParam, GatedEventWithArgs<DigitalOutArgs> Output)
         {
             this.Parent = Parent;
             this.InputParam = InputParam;
@@ -58,9 +58,9 @@ namespace Common
                     if (Output != null)
                     {
                         if (NewControlState == eControlState.On)
-                            CommonEvents.Processor.AddTask(new TaskEvent(Parent, Output, new DOutArgs(true)));
+                            CommonEvents.Processor.AddTask(new TaskEvent(Parent, Output, new DigitalOutArgs() { On = true }));
                         else if (NewControlState == eControlState.Off)
-                            CommonEvents.Processor.AddTask(new TaskEvent(Parent, Output, new DOutArgs(false)));
+                            CommonEvents.Processor.AddTask(new TaskEvent(Parent, Output, new DigitalOutArgs() {  On = false}));
                     }
                     ControlState = NewControlState;
                 }

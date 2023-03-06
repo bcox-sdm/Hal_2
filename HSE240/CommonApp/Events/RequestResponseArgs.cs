@@ -6,10 +6,10 @@ namespace CommonApp
 {
     public class RequestResponseArgs : BaseArgs, IDescribe
     {
-        public MessageIDs RequestId;
+        public EventIDs RequestId;
         private string Error;
 
-        public RequestResponseArgs(MessageIDs RequestId, string Error="")
+        public RequestResponseArgs(EventIDs RequestId, string Error="")
         {
             this.RequestId = RequestId;
             this.Error = Error;

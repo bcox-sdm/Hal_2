@@ -1,5 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\..\packages\Grpc.Tools.2.52.0\build\Grpc.Tools.props" Condition="Exists('..\..\packages\Grpc.Tools.2.52.0\build\Grpc.Tools.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -58,6 +59,9 @@
     <None Include="App.config">
       <SubType>Designer</SubType>
     </None>
+    <Protobuf Include="Events\EventArgs.proto">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Protobuf>
     <None Include="packages.config">
       <SubType>Designer</SubType>
     </None>
@@ -66,12 +70,11 @@
     <Compile Include="BaseMessage.cs" />
     <Compile Include="ControlledParameter.cs" />
     <Compile Include="DeviceBase.cs" />
-    <Compile Include="Events\AOutArgs.cs" />
     <Compile Include="Events\BaseArgs.cs" />
     <Compile Include="Events\CommonEvents.cs" />
-    <Compile Include="Events\DOutArgs.cs" />
     <Compile Include="Events\ErrorListUpdateArgs.cs" />
-    <Compile Include="Events\EventArgs.cs" />
+    <Compile Include="Events\EventArgsHelpers.cs" />
+    <Compile Include="Events\EventUpdateArgs.cs" />
     <Compile Include="Events\IOEventArgs.cs" />
     <Compile Include="Events\MonitoredInputArgs.cs" />
     <Compile Include="Events\MonitoredParamArgs.cs" />
@@ -103,6 +106,9 @@
     <Reference Include="AsyncIO, Version=0.1.69.0, Culture=neutral, PublicKeyToken=44a94435bd6f33f8, processorArchitecture=MSIL">
       <HintPath>..\..\packages\AsyncIO.0.1.69\lib\net40\AsyncIO.dll</HintPath>
       <Private>True</Private>
+    </Reference>
+    <Reference Include="Google.Protobuf, Version=3.22.0.0, Culture=neutral, PublicKeyToken=a7d26565bac4d604, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Google.Protobuf.3.22.0\lib\net45\Google.Protobuf.dll</HintPath>
     </Reference>
     <Reference Include="log4net, Version=2.0.15.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
       <HintPath>..\..\packages\log4net.2.0.15\lib\net45\log4net.dll</HintPath>
@@ -154,8 +160,13 @@
       <ErrorText>This project references NuGet package(s) that are missing on this computer. Enable NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
     </PropertyGroup>
     <Error Condition="!Exists('..\..\packages\HDF.PInvoke.1.10.6.1\build\HDF.PInvoke.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\..\packages\HDF.PInvoke.1.10.6.1\build\HDF.PInvoke.targets'))" />
+    <Error Condition="!Exists('..\..\packages\Google.Protobuf.Tools.3.22.0\build\Google.Protobuf.Tools.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\..\packages\Google.Protobuf.Tools.3.22.0\build\Google.Protobuf.Tools.targets'))" />
+    <Error Condition="!Exists('..\..\packages\Grpc.Tools.2.52.0\build\Grpc.Tools.props')" Text="$([System.String]::Format('$(ErrorText)', '..\..\packages\Grpc.Tools.2.52.0\build\Grpc.Tools.props'))" />
+    <Error Condition="!Exists('..\..\packages\Grpc.Tools.2.52.0\build\Grpc.Tools.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\..\packages\Grpc.Tools.2.52.0\build\Grpc.Tools.targets'))" />
   </Target>
   <Import Project="..\..\packages\HDF.PInvoke.1.10.6.1\build\HDF.PInvoke.targets" Condition="Exists('..\..\packages\HDF.PInvoke.1.10.6.1\build\HDF.PInvoke.targets')" />
+  <Import Project="..\..\packages\Google.Protobuf.Tools.3.22.0\build\Google.Protobuf.Tools.targets" Condition="Exists('..\..\packages\Google.Protobuf.Tools.3.22.0\build\Google.Protobuf.Tools.targets')" />
+  <Import Project="..\..\packages\Grpc.Tools.2.52.0\build\Grpc.Tools.targets" Condition="Exists('..\..\packages\Grpc.Tools.2.52.0\build\Grpc.Tools.targets')" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">

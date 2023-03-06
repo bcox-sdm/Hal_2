@@ -60,7 +60,7 @@ namespace Common.Events
                     Event -= handler;
             }
         }
-        public void Subscribe(EventHandler<DOutArgs> Subscriber, bool Subscribe = true)
+        public void Subscribe(EventHandler<DigitalOutArgs> Subscriber, bool Subscribe = true)
         {
             EventHandler<TArgs> handler = Subscriber as EventHandler<TArgs>;
             if (handler != null)
@@ -71,7 +71,7 @@ namespace Common.Events
                     Event -= handler;
             }
         }
-        public void Subscribe(EventHandler<AOutArgs> Subscriber, bool Subscribe = true)
+        public void Subscribe(EventHandler<AnalogOutArgs> Subscriber, bool Subscribe = true)
         {
             EventHandler<TArgs> handler = Subscriber as EventHandler<TArgs>;
             if (handler != null)
@@ -98,8 +98,8 @@ namespace Common.Events
         int IOPointIdx { get; set; }
         bool InitialValueSent { get; set; }                                                 // Set to true after initial value event sent
         void Subscribe(EventHandler<BoolArgs> Subscriber, bool Subscribe = true);           // Digital input
-        void Subscribe(EventHandler<DOutArgs> Subscriber, bool Subscribe = true);           // Digital output
+        void Subscribe(EventHandler<DigitalOutArgs> Subscriber, bool Subscribe = true);     // Digital output
         void Subscribe(EventHandler<DoubleArgs> Subscriber, bool Subscribe = true);         // Analog input
-        void Subscribe(EventHandler<AOutArgs> Subscriber, bool Subscribe = true);           // Analog Output
+        void Subscribe(EventHandler<AnalogOutArgs> Subscriber, bool Subscribe = true);      // Analog Output
     }
 }

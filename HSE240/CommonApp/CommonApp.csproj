@@ -67,7 +67,6 @@
   <ItemGroup>
     <Compile Include="Events\AppEvents.cs" />
     <Compile Include="Events\EStopArgs.cs" />
-    <Compile Include="Events\IntBoolArgs.cs" />
     <Compile Include="Events\IntIntBool.cs" />
     <Compile Include="Events\IntOutArgs.cs" />
     <Compile Include="Events\IntStringStringArgs.cs" />
@@ -75,7 +74,6 @@
     <Compile Include="Events\LaserControlArgs.cs" />
     <Compile Include="Events\LaserCurrentPowerArgs.cs" />
     <Compile Include="Events\LaserInfoArgs.cs" />
-    <Compile Include="Events\LaserPositionArgs.cs" />
     <Compile Include="Events\LaserPowerSetPointArgs.cs" />
     <Compile Include="Events\LaserPowerStateArgs.cs" />
     <Compile Include="Events\LaserResetArgs.cs" />
@@ -92,7 +90,6 @@
     <Compile Include="Events\PowerLevelArgs.cs" />
     <Compile Include="Events\RequestResponseArgs.cs" />
     <Compile Include="Events\SpecMoveArgs.cs" />
-    <Compile Include="MesssageHelpers.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

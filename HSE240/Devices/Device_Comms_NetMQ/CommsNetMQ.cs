@@ -30,7 +30,7 @@ namespace Device_Comms_NetMQ
 
         public virtual string Name { get { return Assembly.GetAssembly(this.GetType()).GetName().Name + " "; } }
 
-        public Dictionary<string, Type> MsgTypes { get; set; }
+        public Dictionary<string, int> MsgTypes { get; set; }
 
         public event ErrorEventHandler ErrorEvent;
 
@@ -171,7 +171,7 @@ namespace Device_Comms_NetMQ
                     MaxIdx = value;
             }
 
-            MsgTypes = new Dictionary<string, Type>();
+            MsgTypes = new Dictionary<string, int>();
             Processors = new MessageProcessDelegate[MaxIdx + 1];
             try
             {
@@ -182,7 +182,7 @@ namespace Device_Comms_NetMQ
                     MessageDescriptor MsgDesc = Desc.FindTypeByName<MessageDescriptor>(MsgStr);
                     if (MsgDesc != null)
                     {
-                        MsgTypes.Add(MsgStr, MsgDesc.ClrType);
+                        MsgTypes.Add(MsgStr, Convert.ToInt32(MsgId));
                         MessageProcessDelegate ThisFunc = MsgDesc.Parser.ParseFrom;
                         idx = Convert.ToInt32(MsgId);
                         Processors[idx] = ThisFunc;

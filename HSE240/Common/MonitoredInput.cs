@@ -75,7 +75,7 @@ namespace Common
             lock (this)
             {
                 ReceivedFirstValue = true;
-                CurrentValue = Args.b;
+                CurrentValue = Args.B;
                 eAlarmLevel NewAlarmLevel = GetAlarmLevel();
                 log.Debug("MonitoredInput " + ThisEvent.Name + ": Value: " + CurrentValue + ", NewAlarm=" + NewAlarmLevel + ", Alarm=" + AlarmLevel);
                 if ((NewAlarmLevel != AlarmLevel) && (AlarmLevel != eAlarmLevel.Shutdown))

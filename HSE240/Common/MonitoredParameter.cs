@@ -134,7 +134,7 @@ namespace Common
         {
             TaskEvent EraseMsgTask = null;                          // Assume we don't have to erase an old task
             ReceivedFirstValue = true;
-            CurrentValue = Args.d;
+            CurrentValue = Args.D;
             eAlarmLevel NewAlarmLevel = GetAlarmLevel();
             if (NewAlarmLevel == eAlarmLevel.None)                  // Normal case: skip param update since no error display if not alarmed
             {

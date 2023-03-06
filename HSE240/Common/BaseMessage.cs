@@ -1,11 +1,13 @@
 ﻿using System;
+using Common.Events;
 using Common.GatedEvents;
 
 namespace Common
 {
     abstract public class BaseMessage : IDescribe
     {
-        public log4net.ILog log { get; }
+        public bool Log = false;                                    // Used for debugging.  Set to true to log messages transmitted by NetMQ
+        public log4net.ILog log { get { return CommonEvents.log; } }
 
         public virtual void Process(IDescribe Model)
         {

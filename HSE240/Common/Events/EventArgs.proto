@@ -1,0 +1,108 @@
+syntax = "proto3";
+
+option csharp_namespace = "Common";
+package Essentium3D.Common;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
+
+enum EventArgsIDs {
+	NullArgsID = 0;
+	DoubleArgsID = 1;
+	BoolArgsID = 2;
+	IntArgsID = 3;
+	IntBoolArgsID = 4;
+	IntIntBoolArgsID = 5;
+	DigitalOutArgsId = 6;
+	AnalogOutArgsID = 7;
+	IntOutArgsID = 8;
+	IntDoubleArgsID = 9;
+	String2ArgsID = 10;
+	BoolStringArgsID = 11;
+	StringArgsID = 12;
+}
+
+message NullArgs
+{
+	int32 EventId = 1;
+	EventArgsIDs ArgsId = 2;
+}
+
+message DoubleArgs
+{
+	int32 EventId = 1;
+	EventArgsIDs ArgsId = 2;
+	double D = 3;
+}
+
+message BoolArgs
+{
+	int32 EventId = 1;
+	EventArgsIDs ArgsId = 2;
+	bool B = 3;
+}
+
+message IntArgs
+{
+	int32 EventId = 1;
+	EventArgsIDs ArgsId = 2;
+	int32 I = 3;
+}
+
+message IntBoolArgs
+{
+	int32 EventId = 1;
+	EventArgsIDs ArgsId = 2;
+	int32 I = 3;
+	bool B = 4;
+}
+
+message DigitalOutArgs
+{
+	int32 EventId = 1;
+	EventArgsIDs ArgsId = 2;
+	bool On = 3;
+	bool ChangeCompleted = 4;
+}
+
+message AnalogOutArgs
+{
+	int32 EventId = 1;
+	EventArgsIDs ArgsId = 2;
+	double D = 3;
+	bool ChangeCompleted = 4;
+}
+
+message IntDoubleArgs
+{
+	int32 EventId = 1;
+	EventArgsIDs ArgsId = 2;
+	int32 I = 3;
+	double D = 4;
+}
+
+message StringArgs
+{
+	int32 EventId = 1;
+	EventArgsIDs ArgsId = 2;
+	string S = 3;
+}
+
+message String2Args
+{
+	int32 EventId = 1;
+	EventArgsIDs ArgsId = 2;
+	string S = 3;
+	string S2 = 4;
+}
+
+message BoolStringArgs
+{
+	int32 EventId = 1;
+	EventArgsIDs ArgsId = 2;
+	bool B = 3;
+	string S = 4;
+}
+
+
