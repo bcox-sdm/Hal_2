@@ -301,6 +301,8 @@ namespace Essentium3D.Hse240.Services
             if(GetCurrentState() != MainState.STANDBY)
                 throw new EssentiumHSE240Exception(70001);
 
+
+
             var hse = (_productBase as IHse240);
 
             //Check conditions
@@ -321,32 +323,51 @@ namespace Essentium3D.Hse240.Services
             if (hse.IsAborted)
                 return true;
 
+
+            TriggerState(MainTrigger.CALIBRATE);
+
             // Perform Wipe and check no error
             if (hse.Wipe(0))
+            {
+                TriggerState(MainTrigger.GO_TO_STANDBY);
                 return true;
+            }
 
             hse.BedHomeRoughTouch();
             // Check if routine aborted
             if (hse.IsAborted)
+            {
+                TriggerState(MainTrigger.GO_TO_STANDBY);
                 return true;
+            }
 
             hse.StartCalibrationTouchRoutine();
             // Check if routine aborted
             if (hse.IsAborted)
+            {
+                TriggerState(MainTrigger.GO_TO_STANDBY);
                 return true;
+            }
 
             hse.BedMapping(0);
             // Check if routine aborted
             if (hse.IsAborted)
+            {
+                TriggerState(MainTrigger.GO_TO_STANDBY);
                 return true;
+            }
 
             hse.BedMapping(1);
             // Check if routine aborted
             if (hse.IsAborted)
+            {
+                TriggerState(MainTrigger.GO_TO_STANDBY);
                 return true;
+            }
 
             //if all good
             TriggerState(MainTrigger.GO_TO_STANDBY);
+            hse.IsCalibrated = true;
             return false;
 
         }
