@@ -54,10 +54,6 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\..\packages\AsyncIO.0.1.26.0\lib\net40\AsyncIO.dll</HintPath>
     </Reference>
-    <Reference Include="Google.Protobuf, Version=3.0.0.0, Culture=neutral, PublicKeyToken=a7d26565bac4d604, processorArchitecture=MSIL">
-      <HintPath>..\..\..\packages\Google.Protobuf.3.0.0-beta2\lib\portable-net45+netcore45+wpa81+wp8\Google.Protobuf.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
     <Reference Include="log4net, Version=2.0.8.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
       <HintPath>..\..\..\packages\log4net.2.0.8\lib\net45-full\log4net.dll</HintPath>
       <Private>False</Private>
@@ -85,6 +81,10 @@
     <Compile Include="Gui_Machine.cs" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\CommonApp\CommonApp.csproj">
+      <Project>{428b467e-a732-4fdb-b202-23502468e9f9}</Project>
+      <Name>CommonApp</Name>
+    </ProjectReference>
     <ProjectReference Include="..\..\Common\Common.csproj">
       <Project>{aed91bf4-5812-4c6a-a6fc-fe8200a221aa}</Project>
       <Name>Common</Name>
@@ -93,11 +93,6 @@
     <ProjectReference Include="..\..\Devices\Device_Comms_NetMQ\Device_Comms_NetMQ.csproj">
       <Project>{be1305c0-c485-4770-bb57-e02590f2c75a}</Project>
       <Name>Device_Comms_NetMQ</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\Common_App\Common_App.csproj">
-      <Project>{b7698a60-952c-4482-89cc-fe0d649fdf52}</Project>
-      <Name>Common_App</Name>
-      <Private>False</Private>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

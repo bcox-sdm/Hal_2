@@ -2,15 +2,11 @@
 using System.Reflection;
 using System.Xml.Linq;
 
-using VulcanInterfaceMessages;
 using Common;
 using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
 using Device_Comms_NetMQ;
-
-using BoolArgs = Common.Events.BoolArgs;
-using DoubleArgs = Common.Events.DoubleArgs;
 
 namespace Model_Vulcan_Gui
 {

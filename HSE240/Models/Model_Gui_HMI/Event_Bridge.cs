@@ -12,7 +12,7 @@ using Essentium3D.Hse240.API.Events;
 
 namespace VulcanGUI.ClientComms
 {
-    public class VulcanGuiClientComms : ModelBase
+    public class EventBridge : ModelBase
     {
         private enum ErrorCodes
         {
@@ -26,12 +26,13 @@ namespace VulcanGUI.ClientComms
 
         private CommsNetMQ Comms;
 
-        public string RequesterConnectionURL { get; set; }
-        public string SubscriberConnectionURL { get; set; }
+        public bool IsServer { get; set; }
+        public string CientConnectionURL { get; set; }
+        public string ServerConnectionURL { get; set; }
 
         private string _currentBuildFileJobId;
 
-        public VulcanGuiClientComms(string Name) : base(Name)
+        public EventBridge(string Name) : base(Name)
         {
             Comms = new CommsNetMQ(this, typeof(EventArgsIDs), EventsReflection.Descriptor);
 
@@ -203,23 +204,29 @@ namespace VulcanGUI.ClientComms
 
         public override void SoftInit()
         {
-            Comms.SetupManyToOne(RequesterConnectionURL, SubscriberConnectionURL);
+            if (IsServer)
+                Comms.SetupOneToMany(CientConnectionURL, ServerConnectionURL);
+            else
+                Comms.SetupManyToOne(CientConnectionURL, ServerConnectionURL);
         }
 
         public override void RestoreSettings(XElement SettingsRoot = null)
         {
+            bool b;
             string s;
 
             XElement ModuleSettings = SettingsHandler.ReturnBranch(Name, SettingsRoot);
-            SettingsHandler.GetValue("RequesterConnectionURL", out s, RequesterConnectionURL, ModuleSettings); RequesterConnectionURL = s;
-            SettingsHandler.GetValue("SubscriberConnectionURL", out s, SubscriberConnectionURL, ModuleSettings); SubscriberConnectionURL = s;
+            SettingsHandler.GetValue("IsServer", out b, true, ModuleSettings); IsServer = b;
+            SettingsHandler.GetValue("CientConnectionURL", out s, "tcp://127.0.0.1:3002", ModuleSettings); CientConnectionURL = s;
+            SettingsHandler.GetValue("ServerConnectionURL", out s, "tcp://127.0.0.1:3003", ModuleSettings); ServerConnectionURL = s;
         }
 
         public override void SaveSettings(XElement SettingsRoot = null)
         {
             XElement ModuleSettings = SettingsHandler.ReturnBranch(Name, SettingsRoot);
-            SettingsHandler.SetValue("RequesterConnectionURL", RequesterConnectionURL, ModuleSettings);
-            SettingsHandler.SetValue("SubscriberConnectionURL", SubscriberConnectionURL, ModuleSettings);
+            SettingsHandler.SetValue("IsServer", IsServer, ModuleSettings);
+            SettingsHandler.SetValue("RequesterConnectionURL", CientConnectionURL, ModuleSettings);
+            SettingsHandler.SetValue("SubscriberConnectionURL", ServerConnectionURL, ModuleSettings);
         }
 
         protected override void Dispose(bool Disposing)

@@ -105,7 +105,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Models", "Models", "{34604B
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Device_Comms_NetMQ", "HSE240\Devices\Device_Comms_NetMQ\Device_Comms_NetMQ.csproj", "{BE1305C0-C485-4770-BB57-E02590F2C75A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Model_Gui_HMI", "HSE240\Models\Model_Gui_HMI\Model_Gui_HMI.csproj", "{162E1479-8379-4F9D-AD7F-DA0530BF5315}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Model_Event_Bridge", "HSE240\Models\Model_Gui_HMI\Model_Event_Bridge.csproj", "{162E1479-8379-4F9D-AD7F-DA0530BF5315}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CommonApp", "HSE240\CommonApp\CommonApp.csproj", "{428B467E-A732-4FDB-B202-23502468E9F9}"
 EndProject
