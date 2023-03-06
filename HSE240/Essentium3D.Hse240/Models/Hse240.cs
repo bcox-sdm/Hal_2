@@ -37,6 +37,8 @@ using Newtonsoft.Json.Linq;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using System.Windows.Forms;
 using EnumsNET;
+using Essentium3D.Agito.Core.Keywords;
+using Essentium3D.Gnode;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -232,6 +234,10 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
+        public bool IsNozzlesOk { get; set; } = true;
+        public bool IsMaterialOk { get; set; } = true;
+        public bool IsBedOk { get; set; } = true;
+
         #endregion Properties
 
         #region Constructor
@@ -253,6 +259,10 @@ namespace Essentium3D.Hse240.Models
 
         #region Public
 
+        /// <summary>
+        /// Returns versions dictionary
+        /// </summary>
+        /// <returns></returns>
         public override Dictionary<string, Version> GetVersions()
         {
 
@@ -4048,7 +4058,7 @@ namespace Essentium3D.Hse240.Models
             if (disconnecting)
             {
                 Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
-                Hardware.Data.DataManager.Instance.DisconnectIoBoard();
+                //Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
             }
 
             _udpSocketController?.Stop(true);

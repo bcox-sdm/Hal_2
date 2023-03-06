@@ -20,5 +20,7 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
         SetupParameters ExtractMetaData(string fullName);
 
         int GetCurrentStatus();
+
+        bool CalibrateMachine();
     }
 }

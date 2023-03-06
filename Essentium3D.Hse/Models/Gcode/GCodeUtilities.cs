@@ -1,9 +1,11 @@
 ﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Core.Keywords;
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Settings;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -166,6 +168,56 @@ namespace Essentium3D.Hse.Models
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Returns list of segments containing the configuration for path vector parameters
+        /// </summary>
+        /// <param name="toolHead"></param>
+        /// <returns></returns>
+        public static List<CNCSegment> GetPathVectorParameters(AgitoToolheadBase toolHead, CncSettingsCommon cncParameters)
+        {
+            List<CNCSegment> configuration = new List<CNCSegment>();
+            var axis = toolHead.X as Axis;
+
+            int pathVectorUnitsToCounts(double x) => axis.ConvertToCounts(x);
+            T5SetVectorParams vectorConfiguration = new T5SetVectorParams(cncParameters.AgitoInternalFeedRateOverride,
+                                                                        pathVectorUnitsToCounts(cncParameters.PathAcceleration),
+                                                                        pathVectorUnitsToCounts(cncParameters.PathDeceleration),
+                                                                        (int)cncParameters.PathJerk);
+            CNCSegment vectorParamsSegments = vectorConfiguration.GetSegment();
+            vectorParamsSegments.GcodeSource = "; Path Vector Params";
+            configuration.Add(vectorParamsSegments);
+            return configuration;
+        }
+
+
+        /// <summary>
+        /// Returns list of segments containing the configuration for jump Velocity
+        /// </summary>
+        /// <param name="toolHead"></param>
+        /// <returns></returns>
+        public static List<CNCSegment> GetJumpVelocityParameters(AgitoToolheadBase toolHead)
+        {
+            // Initialize auxiliary lists
+            List<CNCSegment> configuration = new List<CNCSegment>();
+            List<AxisMove> auxMoves = new List<AxisMove>();
+
+            // Get Jump Velocities from the Axis information
+            Axis axis = (Axis)toolHead.X;
+            auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+            axis = (Axis)toolHead.Y;
+            auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+            axis = (Axis)toolHead.Z;
+            auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+
+            //Create Segment and return
+            T15SetMaximalVelocityJumpParams jumpVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
+            CNCSegment jumpVelocitySegment = jumpVelocityConfiguration.GetSegment();
+            jumpVelocitySegment.GcodeSource = "; Jump Velocity ";
+            configuration.Add(jumpVelocitySegment);
+
+            return configuration;
         }
     }
 }
