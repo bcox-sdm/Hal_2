@@ -1,5 +1,7 @@
 ﻿using AutoMapper;
+using Bogus;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse240.API.Configurations.Automapper.Profiles;
 using Essentium3D.Hse240.API.Services;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models;
@@ -9,13 +11,16 @@ using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
+using Essentium3D.Storage.Repository;
 using FluentAssertions;
 using Google.Protobuf.WellKnownTypes;
 using Moq;
+using Realms;
 using Stateless;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -25,9 +30,27 @@ namespace Essentium3D.Hse240.Test.API.gRPC
     {
         private readonly Mock<IMapper> _mapper;
         private readonly Mock<IRepository<PrinterModel>> _repository;
+        private readonly Realm _dbContext;
+        private readonly Faker<PrinterModel> _printerModelFaker;
+        private readonly Faker<Nozzle> _nozzleFaker;
+        private readonly Faker<Canister> _canisterFaker;
+
         public GeneralServiceTest() {
             _mapper= new Mock<IMapper>();
             _repository = new Mock<IRepository<PrinterModel>>();
+            var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
+            _dbContext = Realm.GetInstance(config);
+
+            _canisterFaker = new Faker<Canister>()
+                                     .RuleFor(o => o.Name, f => f.Random.String2(15));
+
+            _nozzleFaker= new Faker<Nozzle>()
+                                    .RuleFor(o => o.Name, f => f.Random.String2(15))
+                                    .RuleFor(o => o.Canisters, f => _canisterFaker.Generate(5));
+
+            _printerModelFaker = new Faker<PrinterModel>()
+                                     .RuleFor(o => o.Name, f => f.Random.String2(15))
+                                     .RuleFor(o => o.Nozzles, f => _nozzleFaker.Generate(5));
         }
         
         [Fact]
@@ -84,6 +107,45 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             //Assert
             result.Should().NotBeNull();
             result.Path.Should().Be(path);
+        }
+
+
+
+        [Fact]
+        public async Task GetPrinterConfiguration_ShouldReturnData()
+        {
+            //Arrange 
+            GeneralService obj;
+            var hse240 = new Mock<IProduct>();
+            var path = @"C:\Essentium\ConfigurationFiles";
+            hse240.Setup(m => m.ConfigFilePath).Returns(path);
+
+            var listModels = _printerModelFaker.GenerateLazy(5).ToList();
+            var expectedResult = listModels[2];
+            _dbContext.Write(() =>
+            {
+                _dbContext.Add<PrinterModel>(listModels);
+            });
+
+            
+
+            var config = new MapperConfiguration(cfg => {
+                cfg.AddProfile<MaterialManagmentProfile>();
+            });
+
+            var repository = new GenericRepository<PrinterModel>(_dbContext);
+            obj = new GeneralService(hse240.Object, config.CreateMapper(), repository);
+
+
+
+            //Act 
+            var result = await obj.GetPrinterConfiguration(new Hse240.API.gRPC.GetPrinterConfigurationRequest() { PrinterVersion= expectedResult.Name}, null);
+
+            //Assert
+            
+            result.Should().NotBeNull();
+            result.Name.Should().Be(expectedResult.Name);
+            
         }
     }
 }

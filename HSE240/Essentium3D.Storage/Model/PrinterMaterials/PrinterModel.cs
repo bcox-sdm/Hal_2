@@ -12,7 +12,7 @@ namespace Essentium3D.Storage.Model
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public ObjectId Id { get; set; }
+        public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
 
         [Required]
         public string Name { get; set; }

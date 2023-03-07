@@ -57,7 +57,11 @@ namespace Essentium3D.Hse240.API.Services
 
         public async override Task<MaterialDashboardModelDTO> GetMaterialSpecification(GetMaterialSpecificationRequest request, ServerCallContext context)
         {
-            var Dashboard = await _service.GetMaterialSpecification(new Guid(request.Nozzle),new Guid(request.Material),new Guid(request.Dashboard));
+            Guid? DashBoardId= null;
+            if (!string.IsNullOrEmpty(request.Dashboard)) {
+                DashBoardId = new Guid(request.Dashboard);
+            }
+            var Dashboard = await _service.GetMaterialSpecification(new Guid(request.Nozzle),new Guid(request.Material), DashBoardId);
             return _mapper.Map<MaterialDashboardModelDTO>(Dashboard);
         }
 
