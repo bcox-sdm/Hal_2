@@ -115,6 +115,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly PrintServiceClient _printServiceClient;
         private readonly MaterialManagmentServiceClient _materialManagmentServiceclient;
 
+        
+
         public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary, bool RunTask = true)
         {
 
@@ -143,6 +145,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _dialogPreHeatRunningContent = (UserControl)_resourceDictionary["Dialog_PreHeatRunning"];
             _dialogPreHeatRunningContent.DataContext = this;
             _dialogPreHeatRunningSession = new CustomDialog() { Content = _dialogPreHeatRunningContent, Title = "Preheat Status" };
+
+
+            _dialogSelectMaterialContent = (UserControl)_resourceDictionary["Dialog_SelectMaterial"];
+            _dialogSelectMaterialContent.DataContext = this;
+            _dialogSelectMaterialSession = new CustomDialog() { Content = _dialogPreHeatRunningContent, Title = "Select Material" };
 
 
             //gRpc Client and Connection

@@ -42,8 +42,6 @@ namespace Essentium3D.Hse240.Services
 
         public async Task PreHeat(double? TargetTemperature, CancellationToken cancellationToken)
         {
-            TriggerState(MainTrigger.GO_TO_STANDBY);
-
             PreHeatRanges preHeatRange = _repository.All().ToList().Where(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature).FirstOrDefault();
 
             double openDoorMultiplier = preHeatRange.OpenDoorMultiplier;
