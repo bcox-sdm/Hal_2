@@ -81,28 +81,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
 
 
-        private string _GcodeHeader;
-        public string GcodeHeader
-        {
-            get => _GcodeHeader;
-            set => SetProperty(ref _GcodeHeader, value);
-        }
-
-
-        private string _DatabaseParameters;
-        public string DatabaseParameters
-        {
-            get => _DatabaseParameters;
-            set => SetProperty(ref _DatabaseParameters, value);
-        }
-
-
-        private string _SelectedFile;
-        public string SelectedFile
-        {
-            get => _SelectedFile;
-            set => SetProperty(ref _SelectedFile, value);
-        }
+       
         #endregion
 
 
@@ -132,25 +111,16 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _ExitMaintenance = new DelegateCommand(OnExitMaintenance, (object o) => true);
             _openDoor = new DelegateCommand(OnOpenDoor, (object o) => true);
             _closeDoor = new DelegateCommand(OnCloseDoor, (object o) => true);
-            _RunPreHeat = new DelegateCommand(async p => await StartPreheat(p), (object o) => true);
-            _CancelPreHeat = new DelegateCommand(CancelPreheat, (object o) => true);
-            _selectFile = new DelegateCommand(OnSelectFile, (object o) => true);
-
+            
+            ConfigureMachineSetupCommands();
 
             //Initializa Dialogs
             _dialogPreviousSessionContent = (UserControl)_resourceDictionary["Dialog_ContinueConnectingOrMaintenance"];
             _dialogPreviousSessionContent.DataContext = this;
             _dialogPreviousSession = new CustomDialog() { Content = _dialogPreviousSessionContent, Title = "Detected wrong close of previous session" };
 
-            _dialogPreHeatRunningContent = (UserControl)_resourceDictionary["Dialog_PreHeatRunning"];
-            _dialogPreHeatRunningContent.DataContext = this;
-            _dialogPreHeatRunningSession = new CustomDialog() { Content = _dialogPreHeatRunningContent, Title = "Preheat Status" };
-
-
-            _dialogSelectMaterialContent = (UserControl)_resourceDictionary["Dialog_SelectMaterial"];
-            _dialogSelectMaterialContent.DataContext = this;
-            _dialogSelectMaterialSession = new CustomDialog() { Content = _dialogPreHeatRunningContent, Title = "Select Material" };
-
+          
+            ConfigureMachineSetupDialogs();
 
             //gRpc Client and Connection
             _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);

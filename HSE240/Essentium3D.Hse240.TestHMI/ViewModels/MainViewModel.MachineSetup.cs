@@ -17,6 +17,10 @@ using Newtonsoft.Json;
 using System.IO;
 using PreHeatStatus = Essentium3D.Hse240.API.gRPC.PreHeatStatus;
 using Google.Protobuf.WellKnownTypes;
+using static Essentium3D.Hse240.API.gRPC.MaterialManagmentService;
+using System.Net.Http.Headers;
+using KellermanSoftware.CompareNetObjects;
+using System.Runtime.CompilerServices;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -67,7 +71,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set
             {
                 SetProperty(ref _SelectedNozzleT0, value);
-                FillMaterialsByNozzle(value,ref _NozzleT0MaterialsList);
+                FillMaterialsByNozzle(value, ref _NozzleT0MaterialsList);
             }
 
         }
@@ -101,34 +105,100 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _SelectedMaterialT1, value);
         }
 
+
+        private bool _UseFileConfiguration;
+        public bool UseFileConfiguration
+        {
+            get => _UseFileConfiguration;
+            set => SetProperty(ref _UseFileConfiguration, value);
+        }
+
+        private string _GcodeHeader;
+        public string GcodeHeader
+        {
+            get => _GcodeHeader;
+            set => SetProperty(ref _GcodeHeader, value);
+        }
+
+
+        private string _DatabaseParameters;
+        public string DatabaseParameters
+        {
+            get => _DatabaseParameters;
+            set => SetProperty(ref _DatabaseParameters, value);
+        }
+
+
+        private string _SelectedFile;
+        public string SelectedFile
+        {
+            get => _SelectedFile;
+            set => SetProperty(ref _SelectedFile, value);
+        }
         #endregion
 
 
 
         #region Commands
+        private void ConfigureMachineSetupCommands() {
+            _RunPreHeat = new DelegateCommand(async p => await StartPreheat(p), (object o) => true);
+            _CancelPreHeat = new DelegateCommand(CancelPreheat, (object o) => true);
+            _selectFile = new DelegateCommand(OnSelectFile, (object o) => true);
+            _CompleteSelectMaterial = new DelegateCommand(SelectMaterialsDialogOK, (object o) => true);
+            _CompleteSelectConfiguration = new DelegateCommand(CompleteSelectConfigurationDialogComplete, (object o) => true);
+        }
+
         public ICommand RunPreHeat => _RunPreHeat;
+        private  DelegateCommand _RunPreHeat;
+
         public ICommand CancelPreHeat => _CancelPreHeat;
+        private  DelegateCommand _CancelPreHeat;
 
-        private readonly DelegateCommand _RunPreHeat;
-        private readonly DelegateCommand _CancelPreHeat;
+        public ICommand CompleteSelectMaterial => _CompleteSelectMaterial;
+        private DelegateCommand _CompleteSelectMaterial;
 
-        private readonly DelegateCommand _selectFile;
+        public ICommand CompleteSelectConfiguration => _CompleteSelectConfiguration;
+        private DelegateCommand _CompleteSelectConfiguration;
+
+        private  DelegateCommand _selectFile;
         public ICommand SelectFile => _selectFile;
 
         #endregion
 
         private CancellationTokenSource cancellationTokenPreheat;
 
+
+        #region Dialogs
+
+        private void ConfigureMachineSetupDialogs()
+        {
+            _dialogPreHeatRunningContent = (UserControl)_resourceDictionary["Dialog_PreHeatRunning"];
+            _dialogPreHeatRunningContent.DataContext = this;
+            _dialogPreHeatRunningSession = new CustomDialog() { Content = _dialogPreHeatRunningContent, Title = "Preheat Status" };
+
+
+            _dialogSelectMaterialContent = (UserControl)_resourceDictionary["Dialog_SelectMaterial"];
+            _dialogSelectMaterialContent.DataContext = this;
+            _dialogSelectMaterialSession = new CustomDialog() { Content = _dialogSelectMaterialContent, Title = "Select Material" };
+
+            _dialogSelectSetupParametersContent = (UserControl)_resourceDictionary["Dialog_SelectSetupParameters"];
+            _dialogSelectSetupParametersContent.DataContext = this;
+            _dialogSelectSetupParametersSession = new CustomDialog() { Content = _dialogSelectSetupParametersContent, Title = "Select Configuration" };
+        }
         private UserControl _dialogPreHeatRunningContent;
         private CustomDialog _dialogPreHeatRunningSession;
 
         private UserControl _dialogSelectMaterialContent;
         private CustomDialog _dialogSelectMaterialSession;
 
+        private UserControl _dialogSelectSetupParametersContent;
+        private CustomDialog _dialogSelectSetupParametersSession;
+        #endregion
+
         private async Task StartPreheat(object obj)
         {
             cancellationTokenPreheat = new CancellationTokenSource();
-            var preHeatStream = _printServiceClient.PreHeat(new PreHeatConfiguration() { TargetTemperature = 40 }, cancellationToken: cancellationTokenPreheat.Token);
+            var preHeatStream = _printServiceClient.PreHeat(new PreHeatConfiguration() { TargetTemperature = _setupParameters.Chamber["PreheatTemp"] }, cancellationToken: cancellationTokenPreheat.Token);
             _dialogCoordinator.ShowMetroDialogAsync(this, _dialogPreHeatRunningSession);
 
             await ProcessPreHeatStream(preHeatStream);
@@ -166,6 +236,19 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             await _dialogCoordinator.HideMetroDialogAsync(this, _dialogPreHeatRunningSession);
         }
 
+        private async void SelectMaterialsDialogOK(object obj)
+        {
+            if (SelectedMaterialT0 is null && SelectedMaterialT1 is null) {
+                await _dialogCoordinator.ShowMessageAsync(this, "Missing Materials", "Please select the material for both toolheads.");
+                return;
+            }
+            await _dialogCoordinator.HideMetroDialogAsync(this, _dialogSelectMaterialSession);
+        }
+
+        private async void CompleteSelectConfigurationDialogComplete(object obj)
+        {
+            await _dialogCoordinator.HideMetroDialogAsync(this, _dialogSelectSetupParametersSession);
+        }
 
         private SetupParameters _setupParameters;
         private SetupParameters _SelectedsetupParameters;
@@ -191,16 +274,49 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     _maintenanceServiceClient.SelectFile(new SelectFileMsg() { FileName = filePath });
                     var parameters = await _maintenanceServiceClient.GetMetaDataAsync(new SelectFileMsg() { FileName = filePath });
                     var setup = ParseMachineSetupParameters(parameters);
-                    GcodeHeader = JsonConvert.SerializeObject(setup, Formatting.Indented);
+                    
                     _setupParameters = setup;
-                    if (!_setupParameters.isHeadsConfigured)
-                    {
-                        await _dialogCoordinator.ShowMetroDialogAsync(this, _dialogSelectMaterialSession);
 
+                    if (_setupParameters.isHeadsConfigured)
+                    {
+                        SelectedNozzleT0 = AllNozzleList.Where(D => D.Name == _setupParameters.Heads[0].Nozzle).FirstOrDefault();
+                        SelectedNozzleT1 = AllNozzleList.Where(D => D.Name == _setupParameters.Heads[1].Nozzle).FirstOrDefault();
+                        SelectedMaterialT0 = AllMaterialsList.Where(D => D.Name == _setupParameters.Heads[0].Material).FirstOrDefault();
+                        SelectedMaterialT1 = AllMaterialsList.Where(D => D.Name == _setupParameters.Heads[1].Material).FirstOrDefault();
+
+                        _setupParameters.Heads[0].Nozzle = SelectedNozzleT0.Id;
+                        _setupParameters.Heads[1].Nozzle = SelectedNozzleT1.Id;
+                        _setupParameters.Heads[0].Material = SelectedMaterialT0.Id;
+                        _setupParameters.Heads[1].Material = SelectedMaterialT1.Id;
                     }
 
+                    if (!_setupParameters.isHeadsConfigured)
+                    {
+                        await DisplaySelectMaterialDialog();
+                    }
 
+                    var dashboardTO = await _materialManagmentServiceclient.GetMaterialSpecificationAsync(new GetMaterialSpecificationRequest()
+                    {
+                        Material = SelectedMaterialT0.Id,
+                        Nozzle = SelectedNozzleT0.Id
+                    });
 
+                    var dashboardT1 = await _materialManagmentServiceclient.GetMaterialSpecificationAsync(new GetMaterialSpecificationRequest()
+                    {
+                        Material = SelectedMaterialT1.Id,
+                        Nozzle = SelectedNozzleT1.Id
+                    });
+                    var NozzleT0Setup = ParseMaterialDashboardModelDTO(dashboardTO);
+                    var NozzleT1Setup = ParseMaterialDashboardModelDTO(dashboardT1);
+                    //Add Head1 to setup
+                    NozzleT0Setup.Heads.Add(NozzleT1Setup.Heads.FirstOrDefault());
+
+                    _SelectedsetupParameters = NozzleT0Setup;
+
+                    if (!_setupParameters.isHeadsConfigured)
+                    {
+                        await ValidateAndDisplayDiferences(_setupParameters, _SelectedsetupParameters);
+                    }
 
                     //Setup Preheat
                     await StartPreheat(null);
@@ -214,12 +330,28 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
         }
 
+        public async Task ValidateAndDisplayDiferences(SetupParameters fileParameters, SetupParameters dashboardParameters)
+        {
+            CompareLogic comparer = new CompareLogic(new ComparisonConfig() { IgnoreCollectionOrder = true });
+            ComparisonResult result = comparer.Compare(fileParameters, dashboardParameters);
+            if (!result.AreEqual) {
+                GcodeHeader = JsonConvert.SerializeObject(fileParameters, Formatting.Indented);
+                DatabaseParameters = JsonConvert.SerializeObject(dashboardParameters, Formatting.Indented);
+                await _dialogCoordinator.ShowMetroDialogAsync(this, _dialogSelectSetupParametersSession);
+                if (UseFileConfiguration) { 
+                    _SelectedsetupParameters= fileParameters;
+                }
+            }
+        }
 
         public async Task DisplaySelectMaterialDialog()
         {
             //var printerConfig = await _generalServiceClient.GetPrinterConfigurationAsync(new GetPrinterConfigurationRequest() { PrinterVersion = "HSE 240" });
             var nozzle = await _materialManagmentServiceclient.GetAllNozzlesAsync(new Google.Protobuf.WellKnownTypes.Empty());
+            var materials = await _materialManagmentServiceclient.GetAllMaterialsAsync(new Google.Protobuf.WellKnownTypes.Empty());
+            AllMaterialsList = materials.Materials.ToList();
             AllNozzleList = nozzle.Nozzles.ToList();
+            await _dialogCoordinator.ShowMetroDialogAsync(this, _dialogSelectMaterialSession);
         }
 
         public SetupParameters ParseMachineSetupParameters(MachineSetupParameters parameters)
@@ -248,6 +380,39 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             return setup;
         }
 
+
+        public SetupParameters ParseMaterialDashboardModelDTO(MaterialDashboardModelDTO dashboardModelDTO)
+        {
+            var setup = new SetupParameters();
+
+            setup.Chamber.Add("PreheatTemp", dashboardModelDTO.IdleChamberTemp.Value);
+            setup.Chamber.Add("AnnealingTemp", dashboardModelDTO.PostPrintAnealChamberTemp.Value);
+
+            setup.Bed.Add("PreheatTemp", dashboardModelDTO.IdleBedTemp.Value);
+            setup.Bed.Add("AnnealingTemp", dashboardModelDTO.PostPrintAnealBedTemp.Value);
+
+            setup.Heads.Add(new Internal.Domain.Model.HeadSetup()
+            {
+                Material = dashboardModelDTO.MaterialId,
+                Nozzle = dashboardModelDTO.NozzleId
+
+            });
+
+            setup.Heads[0].Parameters.Add("StandbyTemp", dashboardModelDTO.IdleNozzleTemp.Value);
+            setup.Heads[0].Parameters.Add("CalibrationTemp", dashboardModelDTO.IdleNozzleTemp.Value);
+            setup.Heads[0].Parameters.Add("PurgeTemp", dashboardModelDTO.PurgeNozzleTemp.Value);
+            setup.Heads[0].Parameters.Add("PurgeVelocity", dashboardModelDTO.PurgeVel.Value);
+            setup.Heads[0].Parameters.Add("PurgeLength", dashboardModelDTO.PurgeLength.Value);
+            setup.Heads[0].Parameters.Add("UnloadTemp", dashboardModelDTO.WipeNozzleTemp.Value);
+            //setup.Heads[0].Parameters.Add("UnloadCurrent", dashboardModelDTO.IdleNozzleTemp.Value);
+            //setup.Heads[0].Parameters.Add("UnloadVelocity", dashboardModelDTO.IdleNozzleTemp.Value);
+            setup.Heads[0].Parameters.Add("WipeTemp", dashboardModelDTO.WipeNozzleTemp.Value);
+            //setup.Heads[0].Parameters.Add("BrushTemp", dashboardModelDTO.IdleNozzleTemp.Value);
+            //setup.Heads[0].Parameters.Add("MaxExtruderCurrent", dashboardModelDTO.IdleNozzleTemp.Value);
+
+
+            return setup;
+        }
 
         public void FillMaterialsByNozzle(NozzleModelDTO nozzle, ref List<MaterialModelDTO> materialList)
         {
