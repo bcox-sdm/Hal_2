@@ -88,7 +88,21 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _maintenanceServiceClient.Cancel(new Google.Protobuf.WellKnownTypes.Empty());
         }
 
-     
-      
+        private readonly DelegateCommand _startCalibration;
+        public ICommand StartCalibration => _startCalibration;
+
+        private async void OnStartCalibration(object obj)
+        {
+            try
+            {
+                _maintenanceServiceClient.StartCalibration(new Google.Protobuf.WellKnownTypes.Empty());
+            }
+            catch (Exception ex)
+            {
+                await DialogCoordinator.Instance.ShowMessageAsync(this, $"Error on Start Calibration:\n {ex.Message}", "Error message",
+                   settings: new MetroDialogSettings() { DialogMessageFontSize = 5 });
+            }
+
+        }
     }
 }

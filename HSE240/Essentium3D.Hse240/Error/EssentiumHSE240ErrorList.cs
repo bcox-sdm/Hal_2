@@ -17,6 +17,13 @@ namespace Essentium3D.Hse240.Error
             { 70004,"Range no valid" },
             { 70005,"InvalidTargetTemperature" },
             { 70006,"Door is open" },
+            { 70007,"Machine is not preheated" },
+            { 70008,"Mismatch between loaded material and desired setup" },
+            { 70009,"Mismatch between installed nozzle and desired setup" },
+            { 70010,"Mismatch between installed bed and desired setup" },
+            { 70011,"Machine needs to be homed before calibration" },
+            { 70012,"Calibration is not allowed on Pause state" },
+            
 
             { 71001,"The combination Nozzle,Material already exist."},
 

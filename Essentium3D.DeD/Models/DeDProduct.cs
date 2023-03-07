@@ -347,15 +347,14 @@ namespace Essentium3D.DeD.Models
                 "Y_PosRef", "Y_Pos", "Y_VelRef", "Y_Vel", "Y_Current",
                 "Z_PosRef", "Z_Pos", "Z_VelRef", "Z_Vel", "Z_Current",
                 "E_PosRef", "E_Pos", "E_VelRef", "E_Vel", "E_Current",
-                "H0_TempRef", "H0_Temp", "T0_PartFanDuty", "T0_PartFanEnable", "H0_Current",
-                "CNC_SegmentID", "ActiveHead"};
+                "CNC_SegmentID", "LaserPower"};
 
             LoggerHeader loggerHeader = new LoggerHeader
             {
-                Version = new Version("1.0.1"),  // <---- CHANGE HERE 
+                Version = new Version("1.0.2"),  // <---- CHANGE HERE 
                 ProductModel = "DeD",
                 ColumnNames = columnNames,
-                Description = $"This file contains Axis data of: X, Y, Z, E H0, CNC Segment ID, ActiveToolHead\n" +
+                Description = $"This file contains Axis data of: X, Y, Z, E, CNC Segment ID, LaserPower\n" +
                 $"Convertions: X=[{X0.ConvertToCounts(1)} counts/mm], Y=[{Y0.ConvertToCounts(1)} counts/mm], Z=[{Z0.ConvertToCounts(1)} counts/mm], E=[{E0.ConvertToCounts(1)} counts/mm]",
                 FileName = FileName,
                 MachineID = "000",
@@ -369,17 +368,17 @@ namespace Essentium3D.DeD.Models
             controller.DataLogger.Gap = check;
             controller.DataLogger.LogMode = controller.InitialConfiguration.DataLoggerMode;
             controller.DataLogger.UploadRefreshPeriod = controller.InitialConfiguration.UploadRefreshPeriod;
-            controller.AxesList.RemoveAll(s => s.PortId == H0.PortId); // Remove Heaters from axis list so they can be manually added below. 
             controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
 
-            //// Port     A B C D E  H
-            //// Group    1 2 3 4 5  8
-            //// Axis     X Y Z E H0 Misc
+            //// Port     A B C D Misc
+            //// Group    1 2 3 4 5
+            //// Axis     X Y Z E Misc
 
 
-            // ADD CNC Segment ID
-            int group = 8;
-            controller.DataLogger.ConfigureLogDataEntry((_toolHeads[0].X as Axis), $"CNCAStatus", isArray: true, index: 9, group: group, 1);
+            // ADD Misc: CNC Segment ID, LaserPower
+            int group = 5;
+            controller.DataLogger.ConfigureLogDataEntry((_toolHeads[0].X as Axis), $"CNCAStatus", isArray: true, 9, group: group, 1);
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser) Laser)._IOPort, "AOutPort", true, index: 1, group: group, entryNum: 2);
         }
 
         public override void StopDataLogging()

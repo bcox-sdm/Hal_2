@@ -113,6 +113,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _closeDoor = new DelegateCommand(OnCloseDoor, (object o) => true);
             
             ConfigureMachineSetupCommands();
+            _startCalibration = new DelegateCommand(OnStartCalibration, (object o) => true);
+
 
             //Initializa Dialogs
             _dialogPreviousSessionContent = (UserControl)_resourceDictionary["Dialog_ContinueConnectingOrMaintenance"];

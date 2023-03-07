@@ -182,5 +182,27 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             mockMaintenanceService.Verify(S => S.ExtractMetaData(""), Times.Once());
         }
 
+
+
+        [Fact]
+        public async Task Exit_ShouldCallStartCalibrationMaintenanceService()
+        {
+            //Arrange 
+            //Arrange 
+            MaintenanceService obj;
+            var mockMaintenanceService = new Mock<IMaintenanceService>();
+
+            mockMaintenanceService.Setup(S => S.CalibrateMachine());
+            //Act 
+            obj = new MaintenanceService(mockMaintenanceService.Object);
+
+            //Act 
+            var result = await obj.StartCalibration(null, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            mockMaintenanceService.Verify(S => S.CalibrateMachine(), Times.Once());
+        }
+
     }
 }
