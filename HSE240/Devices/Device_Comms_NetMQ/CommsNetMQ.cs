@@ -54,12 +54,6 @@ namespace Device_Comms_NetMQ
             log = Model.log;
 
             CreateEventArgsList(MessageIdEnum, ProtbufMessageFileDescriptor);
-
-            var d = new DoubleArgs() { D = 5.0, EventId = 8 };
-            System.Diagnostics.Debug.WriteLine($"{d.ArgsId}, D={d.D}, EventID: {d.EventId}");
-            byte[] data = ((IMessage)d).ToByteArray();
-            dynamic Args= EventArgsParsers[(int)EventArgsIDs.DoubleArgsId](data);
-            System.Diagnostics.Debug.WriteLine($"{Args.ArgsId}, D={Args.D}, EventID: {Args.EventId}");
         }
 
         private void CreateEventArgsList(Type EventArgsEnum, FileDescriptor ProtbufMessageFileDescriptor)

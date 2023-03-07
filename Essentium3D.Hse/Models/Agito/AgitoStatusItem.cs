@@ -1,5 +1,8 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Hse.Interfaces;
+using Common;
+using Common.Events;
+using Common.GatedEvents;
 
 namespace Essentium3D.Hse.Models
 {
@@ -11,26 +14,33 @@ namespace Essentium3D.Hse.Models
         public T Value { get; private set; }
         public string Name { get; internal set; }
 
-        public AgitoStatusItem(Messenger msgr, string message, ConversionDelegate convertFunc)
+        public AgitoStatusItem(Messenger msgr, string message, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
         {
             Messenger = msgr;
             Message = message;
             ConvertValue = convertFunc;
+            CreateTaskEvent = createTaskEvent;
             Update(0);
         }
 
-        public AgitoStatusItem(Axis axis, string mnemonic, ConversionDelegate convertFunc)
+        public AgitoStatusItem(Axis axis, string mnemonic, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
         {
             Messenger = axis.Messenger;
             Message = axis.PortIdChar + mnemonic;
             ConvertValue = convertFunc;
+            CreateTaskEvent = createTaskEvent;
             Update(0);
         }
 
         public void Update(int value)
         {
-            RawValue = value;
-            Value = ConvertValue(RawValue);
+            if (value != RawValue)
+            {
+                RawValue = value;
+                Value = ConvertValue(RawValue);
+                if (CreateTaskEvent != null)
+                    CommonEvents.Processor.AddTask(CreateTaskEvent(Value));
+            }
         }
 
         /// <summary>
@@ -43,6 +53,10 @@ namespace Essentium3D.Hse.Models
         /// Delegate function that could be Async or sync depending of the property SyncMode
         /// </summary>
         private readonly ConversionDelegate ConvertValue;
+
+        public delegate TaskEvent CreateTaskEventDelegate(T value);
+
+        private CreateTaskEventDelegate CreateTaskEvent;
 
     }
 }
