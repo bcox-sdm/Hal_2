@@ -31,6 +31,8 @@ namespace Essentium3D.Hse240.Test.TestHMI
         private readonly Faker<ProductVersion> _productVersionFaker;
         private readonly UserControl _dialogPreviousSession;
         private readonly UserControl _dialogPreHeatRunningContent;
+        private readonly UserControl _dialogSelectMaterial;
+        private readonly UserControl _dialogSSelectSetupParameters;
         private readonly Mock<StartupPrinterServiceClient>  mockClient = new Mock<StartupPrinterServiceClient>();
         private readonly Mock<GeneralServiceClient>  mockGeneralClient = new Mock<GeneralServiceClient>();
         private readonly Mock<MaintenanceServiceClient>  mockMaintenanceServiceClient = new Mock<MaintenanceServiceClient>();
@@ -43,8 +45,12 @@ namespace Essentium3D.Hse240.Test.TestHMI
             _resourceDictionary = new ResourceDictionary();
             _dialogPreviousSession = new UserControl();
             _dialogPreHeatRunningContent = new UserControl();
+            _dialogSelectMaterial= new UserControl();
+            _dialogSSelectSetupParameters = new UserControl();
             _resourceDictionary.Add("Dialog_ContinueConnectingOrMaintenance", _dialogPreviousSession);
             _resourceDictionary.Add("Dialog_PreHeatRunning", _dialogPreHeatRunningContent);
+            _resourceDictionary.Add("Dialog_SelectMaterial", _dialogSelectMaterial);
+            _resourceDictionary.Add("Dialog_SelectSetupParameters", _dialogSSelectSetupParameters);
 
             _productVersionFaker = new Faker<ProductVersion>()
                                            .StrictMode(false)
@@ -373,6 +379,8 @@ namespace Essentium3D.Hse240.Test.TestHMI
             mockDialogCoordinatort.Setup(m => m.HideMetroDialogAsync(mainViewModel, It.IsAny<BaseMetroDialog>(), null));
 
             var mockNavigation = new Mock<Hse240.TestHMI.Navigation.NavigationServiceEx>();
+            mainViewModel.SetupParameters = new Internal.Domain.Model.SetupParameters();
+            mainViewModel.SetupParameters.Chamber.Add("PreheatTemp",15);
             mainViewModel.navigationServiceEx = mockNavigation.Object;
             mainViewModel.RunPreHeat.Execute(null);
 
@@ -409,7 +417,8 @@ namespace Essentium3D.Hse240.Test.TestHMI
 
             var mockNavigation = new Mock<Hse240.TestHMI.Navigation.NavigationServiceEx>();
             mainViewModel.navigationServiceEx = mockNavigation.Object;
-
+            mainViewModel.SetupParameters = new Internal.Domain.Model.SetupParameters();
+            mainViewModel.SetupParameters.Chamber.Add("PreheatTemp", 15);
 
             //Act 
             mainViewModel.RunPreHeat.Execute(null);

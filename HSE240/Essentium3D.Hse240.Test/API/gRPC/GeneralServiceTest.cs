@@ -1,4 +1,5 @@
-﻿using Essentium3D.Hse.Interfaces;
+﻿using AutoMapper;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.API.Services;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models;
@@ -6,6 +7,7 @@ using Essentium3D.Hse240.Services;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
+using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using FluentAssertions;
 using Google.Protobuf.WellKnownTypes;
@@ -21,6 +23,13 @@ namespace Essentium3D.Hse240.Test.API.gRPC
 {
     public class GeneralServiceTest
     {
+        private readonly Mock<IMapper> _mapper;
+        private readonly Mock<IRepository<PrinterModel>> _repository;
+        public GeneralServiceTest() {
+            _mapper= new Mock<IMapper>();
+            _repository = new Mock<IRepository<PrinterModel>>();
+        }
+        
         [Fact]
         public void ShouldCreateTheObject()
         {
@@ -29,7 +38,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             var mockHse240 = new Mock<IHse240>();
 
             //Act 
-            obj = new GeneralService(mockHse240.Object);
+            obj = new GeneralService(mockHse240.Object, _mapper.Object, _repository.Object);
 
             //Assert
             obj.Should().NotBeNull();
@@ -44,7 +53,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             GeneralService obj;
             var hse240 = new Mock<IProduct>();
             hse240.Setup(m => m.GetVersions()).Returns(new Dictionary<string, Version>());
-            obj = new GeneralService(hse240.Object);
+            obj = new GeneralService(hse240.Object, _mapper.Object, _repository.Object);
 
             //Act 
             var result = await obj.GetVersion(null,null);
@@ -67,7 +76,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             var hse240 = new Mock<IProduct>();
             var path = @"C:\Essentium\ConfigurationFiles";
             hse240.Setup(m => m.ConfigFilePath).Returns(path);
-            obj = new GeneralService(hse240.Object);
+            obj = new GeneralService(hse240.Object, _mapper.Object, _repository.Object);
 
             //Act 
             var result = await obj.GetConfigPath(null, null);

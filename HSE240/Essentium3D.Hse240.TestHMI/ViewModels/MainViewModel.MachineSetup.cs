@@ -163,6 +163,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private  DelegateCommand _selectFile;
         public ICommand SelectFile => _selectFile;
 
+        
+
         #endregion
 
         private CancellationTokenSource cancellationTokenPreheat;
@@ -195,10 +197,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private CustomDialog _dialogSelectSetupParametersSession;
         #endregion
 
+
+        #region Properties 
+        private SetupParameters _setupParameters;
+        public SetupParameters SetupParameters { get => _setupParameters; set => _setupParameters = value; }
+
+        private SetupParameters _SelectedsetupParameters;
+
+        #endregion
         private async Task StartPreheat(object obj)
         {
             cancellationTokenPreheat = new CancellationTokenSource();
-            var preHeatStream = _printServiceClient.PreHeat(new PreHeatConfiguration() { TargetTemperature = _setupParameters.Chamber["PreheatTemp"] }, cancellationToken: cancellationTokenPreheat.Token);
+            var preHeatStream = _printServiceClient.PreHeat(new PreHeatConfiguration() { TargetTemperature = SetupParameters.Chamber["PreheatTemp"] }, cancellationToken: cancellationTokenPreheat.Token);
             _dialogCoordinator.ShowMetroDialogAsync(this, _dialogPreHeatRunningSession);
 
             await ProcessPreHeatStream(preHeatStream);
@@ -250,11 +260,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             await _dialogCoordinator.HideMetroDialogAsync(this, _dialogSelectSetupParametersSession);
         }
 
-        private SetupParameters _setupParameters;
-        private SetupParameters _SelectedsetupParameters;
+        
         private async void OnSelectFile(object obj)
         {
-            _setupParameters = null;
+            SetupParameters = null;
             _SelectedsetupParameters = null;
             try
             {
@@ -275,22 +284,22 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     var parameters = await _maintenanceServiceClient.GetMetaDataAsync(new SelectFileMsg() { FileName = filePath });
                     var setup = ParseMachineSetupParameters(parameters);
                     
-                    _setupParameters = setup;
+                    SetupParameters = setup;
 
-                    if (_setupParameters.isHeadsConfigured)
+                    if (SetupParameters.isHeadsConfigured)
                     {
-                        SelectedNozzleT0 = AllNozzleList.Where(D => D.Name == _setupParameters.Heads[0].Nozzle).FirstOrDefault();
-                        SelectedNozzleT1 = AllNozzleList.Where(D => D.Name == _setupParameters.Heads[1].Nozzle).FirstOrDefault();
-                        SelectedMaterialT0 = AllMaterialsList.Where(D => D.Name == _setupParameters.Heads[0].Material).FirstOrDefault();
-                        SelectedMaterialT1 = AllMaterialsList.Where(D => D.Name == _setupParameters.Heads[1].Material).FirstOrDefault();
+                        SelectedNozzleT0 = AllNozzleList.Where(D => D.Name == SetupParameters.Heads[0].Nozzle).FirstOrDefault();
+                        SelectedNozzleT1 = AllNozzleList.Where(D => D.Name == SetupParameters.Heads[1].Nozzle).FirstOrDefault();
+                        SelectedMaterialT0 = AllMaterialsList.Where(D => D.Name == SetupParameters.Heads[0].Material).FirstOrDefault();
+                        SelectedMaterialT1 = AllMaterialsList.Where(D => D.Name == SetupParameters.Heads[1].Material).FirstOrDefault();
 
-                        _setupParameters.Heads[0].Nozzle = SelectedNozzleT0.Id;
-                        _setupParameters.Heads[1].Nozzle = SelectedNozzleT1.Id;
-                        _setupParameters.Heads[0].Material = SelectedMaterialT0.Id;
-                        _setupParameters.Heads[1].Material = SelectedMaterialT1.Id;
+                        SetupParameters.Heads[0].Nozzle = SelectedNozzleT0.Id;
+                        SetupParameters.Heads[1].Nozzle = SelectedNozzleT1.Id;
+                        SetupParameters.Heads[0].Material = SelectedMaterialT0.Id;
+                        SetupParameters.Heads[1].Material = SelectedMaterialT1.Id;
                     }
 
-                    if (!_setupParameters.isHeadsConfigured)
+                    if (!SetupParameters.isHeadsConfigured)
                     {
                         await DisplaySelectMaterialDialog();
                     }
@@ -313,9 +322,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
                     _SelectedsetupParameters = NozzleT0Setup;
 
-                    if (!_setupParameters.isHeadsConfigured)
+                    if (!SetupParameters.isHeadsConfigured)
                     {
-                        await ValidateAndDisplayDiferences(_setupParameters, _SelectedsetupParameters);
+                        await ValidateAndDisplayDiferences(SetupParameters, _SelectedsetupParameters);
                     }
 
                     //Setup Preheat
