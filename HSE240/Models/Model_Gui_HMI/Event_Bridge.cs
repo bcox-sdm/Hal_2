@@ -10,7 +10,7 @@ using Device_Comms_NetMQ;
 
 using Essentium3D.Hse240.API.Events;
 
-namespace VulcanGUI.ClientComms
+namespace Model_Event_Bridge
 {
     public class EventBridge : ModelBase
     {
@@ -30,7 +30,7 @@ namespace VulcanGUI.ClientComms
         public string CientConnectionURL { get; set; }
         public string ServerConnectionURL { get; set; }
 
-        private string _currentBuildFileJobId;
+        private GatedEventBase[] EventsList;
 
         public EventBridge(string Name) : base(Name)
         {
@@ -38,6 +38,7 @@ namespace VulcanGUI.ClientComms
 
             SubscribeToEvents(typeof(CommonEvents));
             SubscribeToEvents(typeof(AppEvents));
+            // check that all eventids have events
         }
 
         public void SubscribeToEvents(Type EventContainer)
@@ -52,10 +53,12 @@ namespace VulcanGUI.ClientComms
                 }
                 else if ((BaseType == typeof(GatedEventBase)) || (BaseType.BaseType == typeof(GatedEventBase)))
                 {
-                    if (Comms.MsgTypes.TryGetValue(Field.Name, out int Idx))
+                    if (Enum.TryParse<EventIDs>(Field.Name, out EventIDs result))
                     {
                         System.Diagnostics.Debug.WriteLine(Field.Name);
+                        int Idx = (int)result;
                         dynamic EventBase = Field.GetValue(Field);
+                        EventsList[Idx] = EventBase;                // Save event for incoming protobuf messages to get event
                         SubscribeToEvent(EventBase, Idx);
                     }
                     else

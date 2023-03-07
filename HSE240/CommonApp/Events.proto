@@ -9,7 +9,7 @@ import "google/protobuf/timestamp.proto";
 
 enum EventIDs {
 	UnknownEvent = 0;
-	XPosID = 1;
-	YPosID = 2;
-	ZPosID = 3;
+	XPos = 1;
+	YPos = 2;
+	ZPos = 3;
 }

@@ -30,20 +30,20 @@ namespace Device_Comms_NetMQ
 
         public virtual string Name { get { return Assembly.GetAssembly(this.GetType()).GetName().Name + " "; } }
 
-        public Dictionary<string, int> MsgTypes { get; set; }
-
         public event ErrorEventHandler ErrorEvent;
 
         private readonly BlockingCollection<BaseMessage> MessageQueue = new BlockingCollection<BaseMessage>();
 
-        public delegate IMessage MessageProcessDelegate(byte[] data);
+        public Dictionary<string, int> EventArgsIdxList { get; set; }
+
+        public delegate IMessage EventArgsParserList(byte[] data);
+        private EventArgsParserList[] EventArgsParsers;
 
         private IDescribe Model;
         private log4net.ILog log;
 
         private Thread ReceiveThread;
         private Thread TransmitThread;
-        private MessageProcessDelegate[] Processors;
 
         private bool Operating;
 
@@ -51,8 +51,50 @@ namespace Device_Comms_NetMQ
         {
             this.Model = Model;
             log = Model.log;
+        }
 
-            InitializeProcessorFunctions(MessageIdEnum, Desc);
+        private void CreateEventArgsList(Type EventArgsEnum, FileDescriptor Desc)
+        {
+            int idx;
+            string MsgIdStr;
+            int MaxEventArgsIdx = 0;
+
+            foreach (int value in Enum.GetValues(EventArgsEnum))
+            {
+                if (value > MaxEventArgsIdx)
+                    MaxEventArgsIdx = value;
+            }
+
+            EventArgsIdxList = new Dictionary<string, int>();
+            EventArgsParsers = new EventArgsParserList[MaxEventArgsIdx + 1];
+            try
+            {
+                foreach (Enum MsgId in Enum.GetValues(EventArgsEnum))
+                {
+                    MsgIdStr = MsgId.ToString();
+                    string MsgStr = MsgIdStr.Substring(0, MsgIdStr.Length - 2);
+                    MessageDescriptor MsgDesc = Desc.FindTypeByName<MessageDescriptor>(MsgStr);
+                    if (MsgDesc != null)
+                    {
+                        EventArgsIdxList.Add(MsgStr, Convert.ToInt32(MsgId));
+                        EventArgsParserList ThisFunc = MsgDesc.Parser.ParseFrom;
+                        idx = Convert.ToInt32(MsgId);
+                        EventArgsParsers[idx] = ThisFunc;
+                    }
+                    else if (!String.Equals(MsgIdStr, "UndefinedId"))
+                    {
+                        string errMsg = "ERROR: InitializeProcessorFunctions ... MsgDesc null value at Processors[" + MsgId + "]";
+                        log.Error(errMsg);
+                        System.Diagnostics.Debug.WriteLine(errMsg);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.Error("InitializeProcessorFunctions, Unexpected exception: " + e);
+                //RaiseErrorEvent(new ErrorEventArgs(MachineStates.Fault, "", (uint)ErrorCodes.CouldNotInitialize,
+                //                                   Resource.ResourceManager.GetString(ErrorCodes.CouldNotInitialize.ToString())));
+            }
         }
 
         public void SetupOneToMany(string PullEndpoint, string PublisherEndpoint)
@@ -107,7 +149,7 @@ namespace Device_Comms_NetMQ
                         //T ThisId = (T)data[1];
                         //netMqSocketEventArgs.Socket.SendFrame(string.Format("Request received for [{0}]", ThisId));
                         int idx = data[1];
-                        BaseMessage Msg = Processors[idx](data) as BaseMessage;
+                        BaseMessage Msg = EventArgsParsers[idx](data) as BaseMessage;
                         if (Msg == null)
                             throw new Exception("Unrecognized message: " + HexByteString(data));
                         if (Msg.Log)
@@ -156,50 +198,6 @@ namespace Device_Comms_NetMQ
                 log.Error("CommsNetMQ unknown Exception: " + e);
                 RaiseErrorEvent(new ErrorEventArgs(MachineStates.Fault, "", (uint)ErrorCodes.UnknownTransmitException, 
                                                    Resource.ResourceManager.GetString(ErrorCodes.UnknownTransmitException.ToString())));
-            }
-        }
-
-        public void InitializeProcessorFunctions(Type E, FileDescriptor Desc)
-        {
-            int idx;
-            string MsgIdStr;
-            int MaxIdx = 0;
-
-            foreach (int value in Enum.GetValues(E))
-            {
-                if (value > MaxIdx)
-                    MaxIdx = value;
-            }
-
-            MsgTypes = new Dictionary<string, int>();
-            Processors = new MessageProcessDelegate[MaxIdx + 1];
-            try
-            {
-                foreach (Enum MsgId in Enum.GetValues(E))
-                {
-                    MsgIdStr = MsgId.ToString();
-                    string MsgStr = MsgIdStr.Substring(0, MsgIdStr.Length - 2);
-                    MessageDescriptor MsgDesc = Desc.FindTypeByName<MessageDescriptor>(MsgStr);
-                    if (MsgDesc != null)
-                    {
-                        MsgTypes.Add(MsgStr, Convert.ToInt32(MsgId));
-                        MessageProcessDelegate ThisFunc = MsgDesc.Parser.ParseFrom;
-                        idx = Convert.ToInt32(MsgId);
-                        Processors[idx] = ThisFunc;
-                    }
-                    else if (!String.Equals(MsgIdStr, "UndefinedId"))
-                    {
-                        string errMsg = "ERROR: InitializeProcessorFunctions ... MsgDesc null value at Processors[" + MsgId + "]";
-                        log.Error(errMsg);
-                        System.Diagnostics.Debug.WriteLine(errMsg);
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                log.Error("InitializeProcessorFunctions, Unexpected exception: "+ e);
-                RaiseErrorEvent(new ErrorEventArgs(MachineStates.Fault, "", (uint)ErrorCodes.CouldNotInitialize,
-                                                   Resource.ResourceManager.GetString(ErrorCodes.CouldNotInitialize.ToString())));
             }
         }
 

@@ -10,7 +10,10 @@ namespace CommonApp
     {
         // List all GatedEventBase Descendants existing in the application here
 
-        public static GatedEventWithArgs<DoubleArgs>       XPos;                    // Report x position
+        public static GatedEventWithArgs<DoubleArgs>    XPos;                       // Report position
+        public static GatedEventWithArgs<DoubleArgs>    YPos;                       // Report position
+        public static GatedEventWithArgs<DoubleArgs>    ZPos;                       // Report position
+
         // MachineMaker Events
         public static GatedEventWithArgs<String2Args>   LoadModule;                 // Received. Command to load a new module. s = Module Name, eg. LowerModule, s2 = ModuleId
         public static GatedEventWithArgs<String2Args>   UnloadModule;               // Received. Command to unload a module. s = Module Name, eg. LowerModule, s2 = ModuleId
