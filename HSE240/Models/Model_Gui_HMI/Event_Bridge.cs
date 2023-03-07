@@ -9,6 +9,7 @@ using Common.Events;
 using Device_Comms_NetMQ;
 
 using Essentium3D.Hse240.API.Events;
+using System.ServiceModel.Channels;
 
 namespace Model_Event_Bridge
 {
@@ -30,19 +31,28 @@ namespace Model_Event_Bridge
         public string CientConnectionURL { get; set; }
         public string ServerConnectionURL { get; set; }
 
-        private GatedEventBase[] EventsList;
-
         public EventBridge(string Name) : base(Name)
         {
-            Comms = new CommsNetMQ(this, typeof(EventArgsIDs), EventsReflection.Descriptor);
+            Comms = new CommsNetMQ(this, typeof(EventArgsIDs), EventArgsReflection.Descriptor);
 
             SubscribeToEvents(typeof(CommonEvents));
             SubscribeToEvents(typeof(AppEvents));
-            // check that all eventids have events
+
+            foreach (EventIDs id in Enum.GetValues(typeof(EventIDs)))
+            {
+                if (Comms.EventsList[(int)id] == null)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Error: No event defined for Event with ID {id}");
+                }
+            }
         }
 
         public void SubscribeToEvents(Type EventContainer)
         {
+            string[] EventNames = Enum.GetNames(typeof(EventIDs));
+            for (int i=0; i<EventNames.Length; i++)
+                EventNames[i] = EventNames[i].ToUpper();
+            Comms.EventsList = new GatedEventBase[EventNames.Length];
             FieldInfo[] Fields = EventContainer.GetFields();
             foreach (FieldInfo Field in Fields)
             {
@@ -53,12 +63,12 @@ namespace Model_Event_Bridge
                 }
                 else if ((BaseType == typeof(GatedEventBase)) || (BaseType.BaseType == typeof(GatedEventBase)))
                 {
-                    if (Enum.TryParse<EventIDs>(Field.Name, out EventIDs result))
+                    int Idx = Array.IndexOf(EventNames, Field.Name.ToUpper());
+                    if (Idx >= 0)
                     {
                         System.Diagnostics.Debug.WriteLine(Field.Name);
-                        int Idx = (int)result;
                         dynamic EventBase = Field.GetValue(Field);
-                        EventsList[Idx] = EventBase;                // Save event for incoming protobuf messages to get event
+                        Comms.EventsList[Idx] = EventBase;
                         SubscribeToEvent(EventBase, Idx);
                     }
                     else

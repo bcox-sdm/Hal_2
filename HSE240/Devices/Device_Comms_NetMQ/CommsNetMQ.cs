@@ -36,8 +36,9 @@ namespace Device_Comms_NetMQ
 
         public Dictionary<string, int> EventArgsIdxList { get; set; }
 
-        public delegate IMessage EventArgsParserList(byte[] data);
-        private EventArgsParserList[] EventArgsParsers;
+        public delegate IMessage EventArgsParser(byte[] data);
+        public EventArgsParser[] EventArgsParsers;
+        public GatedEventBase[] EventsList;
 
         private IDescribe Model;
         private log4net.ILog log;
@@ -47,15 +48,22 @@ namespace Device_Comms_NetMQ
 
         private bool Operating;
 
-        public CommsNetMQ(IDescribe Model, Type MessageIdEnum, FileDescriptor Desc)
+        public CommsNetMQ(IDescribe Model, Type MessageIdEnum, FileDescriptor ProtbufMessageFileDescriptor)
         {
             this.Model = Model;
             log = Model.log;
+
+            CreateEventArgsList(MessageIdEnum, ProtbufMessageFileDescriptor);
+
+            var d = new DoubleArgs() { D = 5.0, EventId = 8 };
+            System.Diagnostics.Debug.WriteLine($"{d.ArgsId}, D={d.D}, EventID: {d.EventId}");
+            byte[] data = ((IMessage)d).ToByteArray();
+            dynamic Args= EventArgsParsers[(int)EventArgsIDs.DoubleArgsId](data);
+            System.Diagnostics.Debug.WriteLine($"{Args.ArgsId}, D={Args.D}, EventID: {Args.EventId}");
         }
 
-        private void CreateEventArgsList(Type EventArgsEnum, FileDescriptor Desc)
+        private void CreateEventArgsList(Type EventArgsEnum, FileDescriptor ProtbufMessageFileDescriptor)
         {
-            int idx;
             string MsgIdStr;
             int MaxEventArgsIdx = 0;
 
@@ -66,24 +74,24 @@ namespace Device_Comms_NetMQ
             }
 
             EventArgsIdxList = new Dictionary<string, int>();
-            EventArgsParsers = new EventArgsParserList[MaxEventArgsIdx + 1];
+            EventArgsParsers = new EventArgsParser[MaxEventArgsIdx + 1];
             try
             {
-                foreach (Enum MsgId in Enum.GetValues(EventArgsEnum))
+                foreach (EventArgsIDs MsgId in Enum.GetValues(EventArgsEnum))
                 {
                     MsgIdStr = MsgId.ToString();
                     string MsgStr = MsgIdStr.Substring(0, MsgIdStr.Length - 2);
-                    MessageDescriptor MsgDesc = Desc.FindTypeByName<MessageDescriptor>(MsgStr);
+                    MessageDescriptor MsgDesc = ProtbufMessageFileDescriptor.FindTypeByName<MessageDescriptor>(MsgStr);
                     if (MsgDesc != null)
                     {
-                        EventArgsIdxList.Add(MsgStr, Convert.ToInt32(MsgId));
-                        EventArgsParserList ThisFunc = MsgDesc.Parser.ParseFrom;
-                        idx = Convert.ToInt32(MsgId);
+                        int idx = (int) MsgId;
+                        EventArgsIdxList.Add(MsgStr, idx);
+                        EventArgsParser ThisFunc = MsgDesc.Parser.ParseFrom;
                         EventArgsParsers[idx] = ThisFunc;
                     }
                     else if (!String.Equals(MsgIdStr, "UndefinedId"))
                     {
-                        string errMsg = "ERROR: InitializeProcessorFunctions ... MsgDesc null value at Processors[" + MsgId + "]";
+                        string errMsg = "ERROR: No protobuf message defined for " + MsgIdStr;
                         log.Error(errMsg);
                         System.Diagnostics.Debug.WriteLine(errMsg);
                     }
@@ -91,7 +99,7 @@ namespace Device_Comms_NetMQ
             }
             catch (Exception e)
             {
-                log.Error("InitializeProcessorFunctions, Unexpected exception: " + e);
+                log.Error("CreateEventArgsList, Unexpected exception: " + e);
                 //RaiseErrorEvent(new ErrorEventArgs(MachineStates.Fault, "", (uint)ErrorCodes.CouldNotInitialize,
                 //                                   Resource.ResourceManager.GetString(ErrorCodes.CouldNotInitialize.ToString())));
             }
@@ -149,12 +157,13 @@ namespace Device_Comms_NetMQ
                         //T ThisId = (T)data[1];
                         //netMqSocketEventArgs.Socket.SendFrame(string.Format("Request received for [{0}]", ThisId));
                         int idx = data[1];
-                        BaseMessage Msg = EventArgsParsers[idx](data) as BaseMessage;
-                        if (Msg == null)
+                        dynamic Args = EventArgsParsers[idx](data);
+                        if (Args == null)
                             throw new Exception("Unrecognized message: " + HexByteString(data));
-                        if (Msg.Log)
-                            CommonEvents.DebugLog(Model, "NetMQ Message:" + Msg.ToString());
-                        Msg.Process(Model);
+                        if (Args.Log)
+                            CommonEvents.DebugLog(Model, "NetMQ Message:" + Args.Describe());
+                        if (Args.Process(Model))
+                            CommonEvents.Processor.AddTask(new TaskEvent(Model, EventsList[Args.EventId], Args));
                     }
                     catch (Exception e)
                     {

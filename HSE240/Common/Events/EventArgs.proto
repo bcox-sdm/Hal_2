@@ -16,7 +16,6 @@ enum EventArgsIDs {
 	IntIntBoolArgsID = 5;
 	DigitalOutArgsId = 6;
 	AnalogOutArgsID = 7;
-	IntOutArgsID = 8;
 	IntDoubleArgsID = 9;
 	String2ArgsID = 10;
 	BoolStringArgsID = 11;

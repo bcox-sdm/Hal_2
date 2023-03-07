@@ -61,7 +61,8 @@ namespace Common.Events
 
         public static void DoGuiThreadSoftInit()
         {
-            GUIThreadSoftInit(); 
+            if (GUIThreadSoftInit != null)
+                GUIThreadSoftInit(); 
         }
 
         public static void InitializeEvents(Type EventContainer, bool ProcessOnUIThread = false)
