@@ -381,7 +381,7 @@ namespace Essentium3D.Hse240.Services
         /// </summary>
         /// <param name="temperature"></param>
         /// <exception cref="EssentiumHSE240Exception"></exception>
-        public void SetChamberTemp(double temperature)
+        public void SetChamberTemperature(double temperature)
         {
             //Check state
             if (GetCurrentState() != MainState.DISCONNECTED)
@@ -410,7 +410,7 @@ namespace Essentium3D.Hse240.Services
         /// </summary>
         /// <param name="temperature"></param>
         /// <param name="toolheadId"></param>
-        public void SetNozzleTemp(double temperature, int toolheadId)
+        public void SetNozzleTemperature(double temperature, int toolheadId)
         {
             //Check state
             if (GetCurrentState() != MainState.DISCONNECTED)
