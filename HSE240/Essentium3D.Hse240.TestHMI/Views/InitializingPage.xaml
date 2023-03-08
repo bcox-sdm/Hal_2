@@ -30,6 +30,7 @@
                                        Kind="Dashboard" Grid.Column="1" Grid.Row="0"/>
 
         <StackPanel Orientation="Vertical" Grid.ColumnSpan="1" Grid.RowSpan="1" Grid.Row="1">
+            <Button >Continue Connection</Button>
         </StackPanel>
 
     </Grid>

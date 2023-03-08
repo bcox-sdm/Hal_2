@@ -80,7 +80,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
             asyncStreamReader.Setup(x => x.MoveNext(It.IsAny<CancellationToken>())).ReturnsAsync(() => enumerator.MoveNext());
             asyncStreamReader.Setup(x => x.Current).Returns(() => enumerator.Current);
 
-            var fakeCall = TestCalls.AsyncServerStreamingCall<StatusTransicion>(asyncStreamReader.Object, Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+            var fakeCall = TestCalls.AsyncServerStreamingCall<StatusTransicion>(asyncStreamReader.Object, Task.FromResult(new Metadata()), () => Grpc.Core.Status.DefaultSuccess, () => new Metadata(), () => { });
             client.Setup(m => m.StateChange(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCall);
 
         }
@@ -430,6 +430,102 @@ namespace Essentium3D.Hse240.Test.TestHMI
             mockPrintServiceClient.Verify(S => S.PreHeat(Moq.It.IsAny<PreHeatConfiguration>(), null, null, Moq.It.IsAny<CancellationToken>()), Times.Once());
             mainViewModel.RemainingTime.Should().Be(10);
         }
+
+
+        [StaFact]
+        public async Task ContinueConnectingOnError_ShouldCallMethodFine()
+        {
+            //Arrange 
+            ProductVersion productVersion = _productVersionFaker.Generate();
+
+            ConfigureGenericStream(mockClient);
+
+            var fakeCall = TestCalls.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty>(Task.FromResult(new Google.Protobuf.WellKnownTypes.Empty()), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+            var fakeCallVersion = TestCalls.AsyncUnaryCall<ProductVersion>(Task.FromResult(productVersion), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+
+            mockClient.Setup(m => m.ConnectAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCall);
+
+            mockGeneralClient.Setup(m => m.GetVersionAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCallVersion);
+
+            MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinatort.Object, _resourceDictionary);
+
+            mainViewModel.StatusId = MainState.DISCONNECTED;
+            //Act 
+            await mainViewModel.ContinueConnectingOnError();
+
+            //Assert
+            mockClient.Verify(S => S.ConnectAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None), Times.Once());
+            mockGeneralClient.Verify(S => S.GetVersionAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None), Times.Once());
+            mainViewModel.Versions.Should().Be(JsonSerializer.Serialize(productVersion));
+
+        }
+
+        [StaFact]
+        public async Task ContinueConnectingOnError_ShouldCallContinueConnectingAsync()
+        {
+            //Arrange 
+            ProductVersion productVersion = _productVersionFaker.Generate();
+
+            ConfigureGenericStream(mockClient);
+
+            var fakeCall = TestCalls.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty>(Task.FromResult(new Google.Protobuf.WellKnownTypes.Empty()), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+
+            mockClient.Setup(m => m.ContinueConnectingAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCall);
+
+            MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinatort.Object, _resourceDictionary);
+
+            mainViewModel.StatusId = MainState.ENABLING;
+            //Act 
+            await mainViewModel.ContinueConnectingOnError();
+
+            //Assert
+            mockClient.Verify(S => S.ContinueConnectingAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None), Times.Once());
+        }
+
+        [StaFact]
+        public async Task ContinueConnectingOnError_ShouldCallCommuteAsync()
+        {
+            //Arrange 
+            ProductVersion productVersion = _productVersionFaker.Generate();
+
+            ConfigureGenericStream(mockClient);
+
+            var fakeCall = TestCalls.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty>(Task.FromResult(new Google.Protobuf.WellKnownTypes.Empty()), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+
+            mockClient.Setup(m => m.CommuteAsync(Moq.It.IsAny<API.gRPC.AutomaticProcessDecisions>(), null, null, CancellationToken.None)).Returns(fakeCall);
+
+            MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinatort.Object, _resourceDictionary);
+
+            mainViewModel.StatusId = MainState.COMMUTATING;
+            //Act 
+            await mainViewModel.ContinueConnectingOnError();
+
+            //Assert
+            mockClient.Verify(S => S.CommuteAsync(Moq.It.IsAny<API.gRPC.AutomaticProcessDecisions>(), null, null, CancellationToken.None), Times.Once());
+        }
+
+        [StaFact]
+        public async Task ContinueConnectingOnError_ShouldCallHomeAsync()
+        {
+            //Arrange 
+            ProductVersion productVersion = _productVersionFaker.Generate();
+
+            ConfigureGenericStream(mockClient);
+
+            var fakeCall = TestCalls.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty>(Task.FromResult(new Google.Protobuf.WellKnownTypes.Empty()), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+
+            mockClient.Setup(m => m.HomeAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCall);
+
+            MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinatort.Object, _resourceDictionary);
+
+            mainViewModel.StatusId = MainState.HOMING;
+            //Act 
+            await mainViewModel.ContinueConnectingOnError();
+
+            //Assert
+            mockClient.Verify(S => S.HomeAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None), Times.Once());
+        }
+
 
     }
 }

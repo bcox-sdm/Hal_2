@@ -155,6 +155,7 @@ namespace Essentium3D.Hse240.Services
         {
             if (!CanTriggerState(MainTrigger.ENABLE_HV))
                 throw new EssentiumHSE240Exception(70001);
+            _workflowFlags.IsPrintDisconnected = false; 
             AutomaticConnectionRutines(AutomaticConnectionStep.EnableHV);
         }
 
