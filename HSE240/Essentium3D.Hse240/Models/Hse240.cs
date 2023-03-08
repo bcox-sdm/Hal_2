@@ -37,10 +37,15 @@ using Newtonsoft.Json.Linq;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using System.Windows.Forms;
 using EnumsNET;
+using Common;
+using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using Model_Event_Bridge;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class Hse240 : Hse240Base, IHse240
+    public class Hse240 : Hse240Base, IHse240, IDescribe
     {
         #region Description
         /*
@@ -234,6 +239,15 @@ namespace Essentium3D.Hse240.Models
 
         #endregion Properties
 
+        #region Events
+
+        private EventBridge Bridge;
+        protected readonly log4net.ILog _log;
+        public log4net.ILog log { get { return _log; } }
+
+        #endregion
+
+
         #region Constructor
 
         public Hse240()
@@ -244,7 +258,13 @@ namespace Essentium3D.Hse240.Models
             MinUserProgramVersion = Versions.MinUp;
             MinFirmwareVersion = Versions.MinFw;
 
+            _log = log4net.LogManager.GetLogger(typeof(Hse240).Name);
+
+            HardInit();
+
             Build();
+
+            DoSoftInit();
         }
 
         #endregion Constructor
@@ -3731,6 +3751,33 @@ namespace Essentium3D.Hse240.Models
         #endregion Public
 
         #region Protected
+
+
+        private void HardInit()
+        {
+            CommonEvents.InitializeEvents(typeof(CommonEvents));
+            CommonEvents.InitializeEvents(typeof(AppEvents));
+            CommonEvents.DoGuiThreadSoftInit();
+
+            SettingsHandler.OpenSettings("Hse240 Settings");
+
+            CommonEvents.Processor = new EventProcessor() { MaxNumberOfThreads = 15 };
+
+            Bridge = new EventBridge("Hse240");
+            Bridge.RestoreSettings();
+        }
+
+        protected void DoSoftInit()
+        {
+            CommonEvents.Processor.StartEventProcessing(null);     // Start event processing now that all models are declared and subscribed to events that they are interested in
+
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.SoftInit, null,
+                                           new TaskEvent(this, CommonEvents.IOInitComplete, null,
+                                           new TaskEvent(this, CommonEvents.SoftInitComplete, null))));
+            // Each model needs to gate SoftInitComplete to ensure that Init runs to completion before models move to idle or fail state
+        }
+
+        public string Describe(string Preface = "") { return Preface + "MainWindow"; }
 
         protected override void CheckAlarms()
         {

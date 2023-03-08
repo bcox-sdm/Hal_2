@@ -270,6 +270,10 @@
       <Project>{3106d38b-384d-4506-94a5-c3c9940118b6}</Project>
       <Name>Essentium3D.Support</Name>
     </ProjectReference>
+    <ProjectReference Include="..\..\HSE240\Common\Common.csproj">
+      <Project>{aed91bf4-5812-4c6a-a6fc-fe8200a221aa}</Project>
+      <Name>Common</Name>
+    </ProjectReference>
     <ProjectReference Include="..\..\HSE240\Essentium3D.Hse240\Essentium3D.Hse240.csproj">
       <Project>{3b260f08-6931-4a6f-bde3-1d6c8edac2d3}</Project>
       <Name>Essentium3D.Hse240</Name>
