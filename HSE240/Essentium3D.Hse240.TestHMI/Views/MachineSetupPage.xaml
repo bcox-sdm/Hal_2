@@ -30,7 +30,7 @@
         <StackPanel Orientation="Horizontal" Grid.Row="1">
             <Button Content="Select File" Command="{Binding SelectFile}" Margin="20,0,0,0"/>
             <Label Content="{Binding SelectedFile}" Margin="20,0,0,0"/>
-            <Button Content="Begin PreHeat (change to SelectFile)" Command="{Binding RunPreHeat}" />
+            <!--<Button Content="Begin PreHeat (change to SelectFile)" Command="{Binding RunPreHeat}" />-->
         </StackPanel>
         <UniformGrid Grid.Row="2">
             <ScrollViewer>
