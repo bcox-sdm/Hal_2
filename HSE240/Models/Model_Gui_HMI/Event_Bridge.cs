@@ -217,6 +217,7 @@ namespace Model_Event_Bridge
 
         public override void SoftInit()
         {
+            System.Diagnostics.Debug.WriteLine("SoftInit");
             if (IsServer)
                 Comms.SetupOneToMany(CientConnectionURL, ServerConnectionURL);
             else

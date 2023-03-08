@@ -68,6 +68,7 @@ namespace Common.Events
         public static void InitializeEvents(Type EventContainer, bool ProcessOnUIThread = false)
         {
             FieldInfo[] Fields = EventContainer.GetFields();
+            int i = 0;
             foreach (FieldInfo Field in Fields)
             {
                 Type BaseType = Field.FieldType.BaseType;
@@ -87,6 +88,7 @@ namespace Common.Events
                 {
                     log.Debug(Field.Name+" Not an event");
                 }
+                i++;
             }
         }
 

@@ -19,6 +19,7 @@
   <ItemGroup>
     <PackageReference Include="Essentium3D.Framework.ModelLibrary" Version="0.3.0" />
     <PackageReference Include="Essentium3D.IOBoard.IOBoardLib" Version="1.7.4" />
+    <PackageReference Include="Google.Protobuf" Version="3.22.0" />
     <PackageReference Include="Grpc.AspNetCore" Version="2.49.0" />
     <PackageReference Include="Grpc.Net.Client.Web" Version="2.49.0" />
     <PackageReference Include="log4net" Version="2.0.15" />

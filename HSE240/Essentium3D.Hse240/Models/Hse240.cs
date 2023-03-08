@@ -239,16 +239,14 @@ namespace Essentium3D.Hse240.Models
 
         #endregion Properties
 
+        #region Constructor
+
         #region Events
 
-        private EventBridge Bridge;
         protected readonly log4net.ILog _log;
         public log4net.ILog log { get { return _log; } }
 
         #endregion
-
-
-        #region Constructor
 
         public Hse240()
         {
@@ -260,11 +258,7 @@ namespace Essentium3D.Hse240.Models
 
             _log = log4net.LogManager.GetLogger(typeof(Hse240).Name);
 
-            HardInit();
-
             Build();
-
-            DoSoftInit();
         }
 
         #endregion Constructor
@@ -3748,36 +3742,12 @@ namespace Essentium3D.Hse240.Models
             CurrentToolHead.Extruder.Stop();
         }
 
+        public string Describe(string Preface = "") { return Preface + "MainWindow"; }
+
         #endregion Public
 
         #region Protected
 
-
-        private void HardInit()
-        {
-            CommonEvents.InitializeEvents(typeof(CommonEvents));
-            CommonEvents.InitializeEvents(typeof(AppEvents));
-            CommonEvents.DoGuiThreadSoftInit();
-
-            SettingsHandler.OpenSettings("Hse240 Settings");
-
-            CommonEvents.Processor = new EventProcessor() { MaxNumberOfThreads = 15 };
-
-            Bridge = new EventBridge("Hse240");
-            Bridge.RestoreSettings();
-        }
-
-        protected void DoSoftInit()
-        {
-            CommonEvents.Processor.StartEventProcessing(null);     // Start event processing now that all models are declared and subscribed to events that they are interested in
-
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.SoftInit, null,
-                                           new TaskEvent(this, CommonEvents.IOInitComplete, null,
-                                           new TaskEvent(this, CommonEvents.SoftInitComplete, null))));
-            // Each model needs to gate SoftInitComplete to ensure that Init runs to completion before models move to idle or fail state
-        }
-
-        public string Describe(string Preface = "") { return Preface + "MainWindow"; }
 
         protected override void CheckAlarms()
         {
