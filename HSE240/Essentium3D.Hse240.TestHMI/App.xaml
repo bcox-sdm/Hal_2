@@ -13,6 +13,7 @@
                 <!-- Theme setting -->
                 <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/Light.Steel.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/Views/Dialogs/InitializingDialogs.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Views/Dialogs/MachineSetupDialogs.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <FontFamily x:Key="Roboto">pack://application:,,,/Fonts/#Roboto</FontFamily>
             <FontFamily x:Key="RobotoSymbols">pack://application:,,,/Fonts/#Roboto Symbols</FontFamily>

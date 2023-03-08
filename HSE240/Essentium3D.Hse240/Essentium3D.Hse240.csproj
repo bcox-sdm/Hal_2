@@ -125,6 +125,7 @@
     <Compile Include="Models\GCode\TCode1.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\MaintenanceServiceHandler.cs" />
+    <Compile Include="Services\MaterialManagmentService.cs" />
     <Compile Include="Services\PrinterStartupService.cs" />
     <Compile Include="Services\PrintService.cs" />
     <Compile Include="Services\ServiceTimeouts.cs" />
