@@ -31,16 +31,16 @@
                                Margin="0 4"
                                Text="We dont Found any Material Specification please select one"
                                TextWrapping="Wrap" />
-            <StackPanel Orientation="Horizontal">
-                <GroupBox Header="Nozzle 1(T0)">
+            <StackPanel Orientation="Vertical">
+                <GroupBox Header="Nozzle 1(T0)" Width="430">
                     <Grid Margin="0,0,0,0" VerticalAlignment="Top" >
                         <Grid.RowDefinitions>
                             <RowDefinition Height="80"></RowDefinition>
                             <RowDefinition Height="60"></RowDefinition>
                         </Grid.RowDefinitions>
                         <StackPanel Margin="0,10,0,0" VerticalAlignment="Center" Orientation="Horizontal" Grid.Row="0"  Width="952">
-                            <TextBlock Width="85" Margin="50,10,0,0" Text="{DynamicResource materialDesignNozzleType}"/>
-                            <Border   Margin="40,0,14,0" Height="40" BorderBrush="{DynamicResource MaterialDesignTextBoxBorder}" BorderThickness="1 1 1 1" CornerRadius ="4">
+                            <TextBlock Width="60" Margin="0,10,0,0" Text="Nozzle :"/>
+                            <Border   Margin="10,0,14,0" Height="40" BorderBrush="{DynamicResource MaterialDesignTextBoxBorder}" BorderThickness="1 1 1 1" CornerRadius ="4">
                                 <ComboBox 
                                     IsEditable="False" 
                                     Margin="5,0,0,0" 
@@ -52,13 +52,13 @@
                             </Border>
                         </StackPanel>
                         <StackPanel Margin="0,10,0,0" VerticalAlignment="Center" Orientation="Horizontal" Grid.Row="1"  Width="auto">
-                            <TextBlock Width="90" Margin="50,10,0,0" Text="{DynamicResource materialMaterialType}"/>
-                            <Border   Margin="35,0,14,0" Height="40" BorderBrush="{DynamicResource MaterialDesignTextBoxBorder}" BorderThickness="1 1 1 1" CornerRadius ="4">
+                            <TextBlock Width="60" Margin="0,10,0,0" Text="Material :"/>
+                            <Border   Margin="10,0,14,0" Height="40" BorderBrush="{DynamicResource MaterialDesignTextBoxBorder}" BorderThickness="1 1 1 1" CornerRadius ="4">
                                 <ComboBox 
                                     IsEditable="True" 
                                     Margin="5,0,0,0" 
                                     Width="270" 
-                                    ItemsSource="{Binding Materials.Value}"  
+                                    ItemsSource="{Binding NozzleT0MaterialsList}"  
                                     DisplayMemberPath="Name" 
                                     SelectedItem="{Binding SelectedMaterialT0}" 
                                     Text="Select material" >
@@ -67,33 +67,33 @@
                         </StackPanel>
                     </Grid>
                 </GroupBox>
-                <GroupBox Header="Nozzle 2(T1)">
+                <GroupBox Header="Nozzle 2(T1)" Width="430" Margin="0,10,0,0">
                     <Grid Margin="0,0,0,0" VerticalAlignment="Top" >
                         <Grid.RowDefinitions>
                             <RowDefinition Height="80"></RowDefinition>
                             <RowDefinition Height="60"></RowDefinition>
                         </Grid.RowDefinitions>
                         <StackPanel Margin="0,10,0,0" VerticalAlignment="Center" Orientation="Horizontal" Grid.Row="0"  Width="952">
-                            <TextBlock Width="85" Margin="50,10,0,0" Text="{DynamicResource materialDesignNozzleType}"/>
-                            <Border   Margin="40,0,14,0" Height="40" BorderBrush="{DynamicResource MaterialDesignTextBoxBorder}" BorderThickness="1 1 1 1" CornerRadius ="4">
+                            <TextBlock Width="60" Margin="0,10,0,0" Text="Nozzle :"/>
+                            <Border   Margin="10,0,14,0" Height="40" BorderBrush="{DynamicResource MaterialDesignTextBoxBorder}" BorderThickness="1 1 1 1" CornerRadius ="4">
                                 <ComboBox 
                                     IsEditable="False" 
                                     Margin="5,0,0,0" 
                                     Width="270" 
-                                    ItemsSource="{Binding Nozzles.Value}" 
+                                    ItemsSource="{Binding AllNozzleList}" 
                                     DisplayMemberPath="Name" 
                                     SelectedItem="{Binding SelectedNozzleT1}" >
                                 </ComboBox>
                             </Border>
                         </StackPanel>
                         <StackPanel Margin="0,10,0,0" VerticalAlignment="Center" Orientation="Horizontal" Grid.Row="1"  Width="auto">
-                            <TextBlock Width="90" Margin="50,10,0,0" Text="Material :"/>
-                            <Border   Margin="35,0,14,0" Height="40" BorderBrush="{DynamicResource MaterialDesignTextBoxBorder}" BorderThickness="1 1 1 1" CornerRadius ="4">
+                            <TextBlock Width="60" Margin="0,10,0,0" Text="Material :"/>
+                            <Border   Margin="10,0,14,0" Height="40" BorderBrush="{DynamicResource MaterialDesignTextBoxBorder}" BorderThickness="1 1 1 1" CornerRadius ="4">
                                 <ComboBox 
                                     IsEditable="True" 
                                     Margin="5,0,0,0" 
                                     Width="270" 
-                                    ItemsSource="{Binding AllNozzleList}"  
+                                    ItemsSource="{Binding NozzleT1MaterialsList}"  
                                     DisplayMemberPath="Name" 
                                     SelectedItem="{Binding SelectedMaterialT1}" 
                                     Text="Select material" >
@@ -111,30 +111,35 @@
     </UserControl>
     <UserControl x:Key="Dialog_SelectSetupParameters" x:Name="Dialog_SelectSetupParameters">
 
-        <StackPanel>
+        <StackPanel >
             <TextBlock Height="30"
                                Margin="0 4"
                                Text="Please select configuration to use"
                                TextWrapping="Wrap" />
-            <StackPanel Orientation="Horizontal">
-                <GroupBox Header="File Configuration">
-                    <ScrollViewer>
-                        <TextBlock Text="{Binding GcodeHeader}" />
-                    </ScrollViewer>
-                </GroupBox>
-                <GroupBox Header="Material Managment configuration">
-                    <ScrollViewer>
-                        <TextBlock Text="{Binding DatabaseParameters}" />
-                    </ScrollViewer>
-                </GroupBox>
-            </StackPanel>
-            <StackPanel Orientation="Horizontal">
-                <RadioButton GroupName="SelectFileConfiguration"
+            <StackPanel Orientation="Horizontal" Height="250">
+                <GroupBox Header="File Configuration" Margin="3,0,0,0">
+                    <StackPanel>
+                        <RadioButton GroupName="SelectFileConfiguration"
                              IsChecked="{Binding UseFileConfiguration}"
-                             IsEnabled="True" />
-                <RadioButton GroupName="SelectFileConfiguration"
+                             IsEnabled="True" 
+                             Margin="120,0,0,0"/>
+                        <ScrollViewer Width="230" Height="200">
+                            <TextBlock Text="{Binding GcodeHeader}" />
+                        </ScrollViewer>
+                    </StackPanel>
+                </GroupBox>
+                <GroupBox Header="Material Managment configuration" Margin="15,0,0,3">
+                    <StackPanel>
+                        <RadioButton GroupName="SelectFileConfiguration"
                              IsChecked="False"
-                             IsEnabled="True" />
+                             IsEnabled="True" 
+                             Margin="120,0,0,0"/>
+                        <ScrollViewer Width="230"  Height="200">
+                            <TextBlock Text="{Binding DatabaseParameters}" />
+                        </ScrollViewer>
+
+                    </StackPanel>
+                </GroupBox>
             </StackPanel>
             <Button Margin="0 2"
                             Content="Continue"

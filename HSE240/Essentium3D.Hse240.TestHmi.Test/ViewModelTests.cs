@@ -379,10 +379,10 @@ namespace Essentium3D.Hse240.Test.TestHMI
             mockDialogCoordinatort.Setup(m => m.HideMetroDialogAsync(mainViewModel, It.IsAny<BaseMetroDialog>(), null));
 
             var mockNavigation = new Mock<Hse240.TestHMI.Navigation.NavigationServiceEx>();
-            mainViewModel.SetupParameters = new Internal.Domain.Model.SetupParameters();
-            mainViewModel.SetupParameters.Chamber.Add("PreheatTemp",15);
+            mainViewModel.SelectedsetupParameters = new Internal.Domain.Model.SetupParameters();
+            mainViewModel.SelectedsetupParameters.Chamber.Add("PreHeatTemp", 15);
             mainViewModel.navigationServiceEx = mockNavigation.Object;
-            mainViewModel.RunPreHeat.Execute(null);
+            await mainViewModel.StartPreheat(null);
 
             //Act 
             mainViewModel.CancelPreHeat.Execute(null);
@@ -414,14 +414,15 @@ namespace Essentium3D.Hse240.Test.TestHMI
             MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinatort.Object, _resourceDictionary);
 
             mockDialogCoordinatort.Setup(m => m.HideMetroDialogAsync(mainViewModel, It.IsAny<BaseMetroDialog>(), null));
+            mockDialogCoordinatort.Setup(m => m.ShowMetroDialogAsync(mainViewModel, It.IsAny<BaseMetroDialog>(), null));
 
             var mockNavigation = new Mock<Hse240.TestHMI.Navigation.NavigationServiceEx>();
             mainViewModel.navigationServiceEx = mockNavigation.Object;
-            mainViewModel.SetupParameters = new Internal.Domain.Model.SetupParameters();
-            mainViewModel.SetupParameters.Chamber.Add("PreheatTemp", 15);
+            mainViewModel.SelectedsetupParameters = new Internal.Domain.Model.SetupParameters();
+            mainViewModel.SelectedsetupParameters.Chamber.Add("PreHeatTemp", 15);
 
             //Act 
-            mainViewModel.RunPreHeat.Execute(null);
+            await mainViewModel.StartPreheat(null);
 
             //Assert
             mockDialogCoordinatort.Verify(S => S.ShowMetroDialogAsync(mainViewModel, It.IsAny<BaseMetroDialog>(), null), Times.Once());
