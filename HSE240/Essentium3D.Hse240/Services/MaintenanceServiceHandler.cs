@@ -383,8 +383,22 @@ namespace Essentium3D.Hse240.Services
             if (GetCurrentState() != MainState.DISCONNECTED)
                 throw new EssentiumHSE240Exception(70001);
 
-            var hse = (_productBase as IHse240);
-            hse.SetBuildVolumeHeaterTemp(temperature);
+            var hse = (_productBase as IHeatedChamber);
+            hse.SetChamberTemperature(temperature);
+        }
+
+        /// <summary>
+        /// Service Handler for setting Bed Temperature
+        /// </summary>
+        /// <param name="temperature"></param>
+        public void SetBedTemperature(double temperature)
+        {
+            //Check state
+            if (GetCurrentState() != MainState.DISCONNECTED)
+                throw new EssentiumHSE240Exception(70001);
+
+            var hse = (_productBase as IHeatedBed);
+            hse.SetChamberTemperature(temperature);
         }
 
         public int GetCurrentStatus()

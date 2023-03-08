@@ -7,7 +7,7 @@ using Essentium3D.Support.Interfaces;
 namespace Essentium3D.Hse240.Interfaces
 {
     public interface IHse240Peripherals : IPeripherals, ICalibrationSensor, IAutoFilamentSwap, ISwapAxis,
-                                          ISafetyDoor, IWipeStation, IHeatedBuildVolume//, IVacuumBed//, IIOBoardHandler
+                                          ISafetyDoor, IWipeStation, IHeatedChamber, IHeatedBed//, IVacuumBed//, IIOBoardHandler
     {
 
         // Move to IOBoard Interface

@@ -1725,18 +1725,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBedTempManualSet_Click(object sender, EventArgs e)
         {
-            var heater = _product.HaradwareDevices.Single<InnerBedHeater>();
-
-            if (udBedTempManual.Value < 10)
-            {
-                heater.Enable = false;
-            }
-            else
-            {
-                heater.Enable = true;
-            }
-
-            heater.Setpoint = (double)udBedTempManual.Value;
+            _product.SetBedTemperature((double)udBedTempManual.Value);
         }
 
         private void btnBuildVolumeTempScaler_Click(object sender, EventArgs e)
@@ -1756,7 +1745,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBVTempManualSet_Click(object sender, EventArgs e)
         {
-            _product.SetBuildVolumeHeaterTemp((double)udBuildVolumeTempManual.Value);
+            _product.SetChamberTemperature((double)udBuildVolumeTempManual.Value);
         }
 
         private void checkBoxDoor_CheckedChanged(object sender, EventArgs e)

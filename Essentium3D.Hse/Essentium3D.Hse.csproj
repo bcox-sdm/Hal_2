@@ -96,6 +96,7 @@
     <Compile Include="Interfaces\IExtruder.cs" />
     <Compile Include="Interfaces\IFactory.cs" />
     <Compile Include="Interfaces\IAgitoHeater.cs" />
+    <Compile Include="Interfaces\IHeatedBed.cs" />
     <Compile Include="Interfaces\IHse.cs" />
     <Compile Include="Interfaces\IToolStatus.cs" />
     <Compile Include="Interfaces\IMachineStatus.cs" />
@@ -115,7 +116,7 @@
     <Compile Include="Interfaces\IToolheadSettings.cs" />
     <Compile Include="Interfaces\IHSEToolStatus.cs" />
     <Compile Include="Interfaces\ISafetyDoor.cs" />
-    <Compile Include="Interfaces\IHeatedBuildVolume.cs" />
+    <Compile Include="Interfaces\IHeatedChamber.cs" />
     <Compile Include="Interfaces\IVacuumBed.cs" />
     <Compile Include="Interfaces\IWipeStation.cs" />
     <Compile Include="Models\AgitoCncStatusBase.cs" />

@@ -1020,7 +1020,7 @@
             this.tcCanisters.Controls.Add(this.tbCanister4);
             this.tcCanisters.Dock = System.Windows.Forms.DockStyle.Left;
             this.tcCanisters.Location = new System.Drawing.Point(0, 0);
-            this.tcCanisters.Margin = new System.Windows.Forms.Padding(5, 5, 5, 5);
+            this.tcCanisters.Margin = new System.Windows.Forms.Padding(5);
             this.tcCanisters.Name = "tcCanisters";
             this.tcCanisters.SelectedIndex = 0;
             this.tcCanisters.Size = new System.Drawing.Size(1016, 494);
@@ -1033,9 +1033,9 @@
             this.tbCanister1.Controls.Add(this.btnLoadCan1);
             this.tbCanister1.Controls.Add(this.cbMaterial1);
             this.tbCanister1.Location = new System.Drawing.Point(10, 48);
-            this.tbCanister1.Margin = new System.Windows.Forms.Padding(5, 5, 5, 5);
+            this.tbCanister1.Margin = new System.Windows.Forms.Padding(5);
             this.tbCanister1.Name = "tbCanister1";
-            this.tbCanister1.Padding = new System.Windows.Forms.Padding(5, 5, 5, 5);
+            this.tbCanister1.Padding = new System.Windows.Forms.Padding(5);
             this.tbCanister1.Size = new System.Drawing.Size(996, 436);
             this.tbCanister1.TabIndex = 0;
             this.tbCanister1.Text = "Canister 1";
@@ -1067,7 +1067,7 @@
             // 
             this.cbMaterial1.FormattingEnabled = true;
             this.cbMaterial1.Location = new System.Drawing.Point(35, 179);
-            this.cbMaterial1.Margin = new System.Windows.Forms.Padding(5, 5, 5, 5);
+            this.cbMaterial1.Margin = new System.Windows.Forms.Padding(5);
             this.cbMaterial1.Name = "cbMaterial1";
             this.cbMaterial1.Size = new System.Drawing.Size(239, 39);
             this.cbMaterial1.TabIndex = 0;
@@ -1079,9 +1079,9 @@
             this.tbCanister2.Controls.Add(this.btnUnloadCan2);
             this.tbCanister2.Controls.Add(this.btnLoadCan2);
             this.tbCanister2.Location = new System.Drawing.Point(10, 48);
-            this.tbCanister2.Margin = new System.Windows.Forms.Padding(5, 5, 5, 5);
+            this.tbCanister2.Margin = new System.Windows.Forms.Padding(5);
             this.tbCanister2.Name = "tbCanister2";
-            this.tbCanister2.Padding = new System.Windows.Forms.Padding(5, 5, 5, 5);
+            this.tbCanister2.Padding = new System.Windows.Forms.Padding(5);
             this.tbCanister2.Size = new System.Drawing.Size(996, 436);
             this.tbCanister2.TabIndex = 1;
             this.tbCanister2.Text = "Canister 2";
@@ -1125,9 +1125,9 @@
             this.tbCanister3.Controls.Add(this.btnLoadCan3);
             this.tbCanister3.Controls.Add(this.cbMaterial3);
             this.tbCanister3.Location = new System.Drawing.Point(10, 48);
-            this.tbCanister3.Margin = new System.Windows.Forms.Padding(5, 5, 5, 5);
+            this.tbCanister3.Margin = new System.Windows.Forms.Padding(5);
             this.tbCanister3.Name = "tbCanister3";
-            this.tbCanister3.Padding = new System.Windows.Forms.Padding(5, 5, 5, 5);
+            this.tbCanister3.Padding = new System.Windows.Forms.Padding(5);
             this.tbCanister3.Size = new System.Drawing.Size(996, 436);
             this.tbCanister3.TabIndex = 2;
             this.tbCanister3.Text = "Canister 3";
@@ -1159,7 +1159,7 @@
             // 
             this.cbMaterial3.FormattingEnabled = true;
             this.cbMaterial3.Location = new System.Drawing.Point(11, 198);
-            this.cbMaterial3.Margin = new System.Windows.Forms.Padding(5, 5, 5, 5);
+            this.cbMaterial3.Margin = new System.Windows.Forms.Padding(5);
             this.cbMaterial3.Name = "cbMaterial3";
             this.cbMaterial3.Size = new System.Drawing.Size(239, 39);
             this.cbMaterial3.TabIndex = 0;
@@ -1171,9 +1171,9 @@
             this.tbCanister4.Controls.Add(this.btnLoadCan4);
             this.tbCanister4.Controls.Add(this.cbMaterial4);
             this.tbCanister4.Location = new System.Drawing.Point(10, 48);
-            this.tbCanister4.Margin = new System.Windows.Forms.Padding(5, 5, 5, 5);
+            this.tbCanister4.Margin = new System.Windows.Forms.Padding(5);
             this.tbCanister4.Name = "tbCanister4";
-            this.tbCanister4.Padding = new System.Windows.Forms.Padding(5, 5, 5, 5);
+            this.tbCanister4.Padding = new System.Windows.Forms.Padding(5);
             this.tbCanister4.Size = new System.Drawing.Size(996, 436);
             this.tbCanister4.TabIndex = 3;
             this.tbCanister4.Text = "Canister 4";
@@ -1205,7 +1205,7 @@
             // 
             this.cbMaterial4.FormattingEnabled = true;
             this.cbMaterial4.Location = new System.Drawing.Point(21, 184);
-            this.cbMaterial4.Margin = new System.Windows.Forms.Padding(5, 5, 5, 5);
+            this.cbMaterial4.Margin = new System.Windows.Forms.Padding(5);
             this.cbMaterial4.Name = "cbMaterial4";
             this.cbMaterial4.Size = new System.Drawing.Size(239, 39);
             this.cbMaterial4.TabIndex = 0;
@@ -2088,7 +2088,7 @@
             this.tabPage5.Controls.Add(this.tbACFlatInc);
             this.tabPage5.Controls.Add(this.tbACFlatN);
             this.tabPage5.Location = new System.Drawing.Point(10, 48);
-            this.tabPage5.Margin = new System.Windows.Forms.Padding(5, 5, 5, 5);
+            this.tabPage5.Margin = new System.Windows.Forms.Padding(5);
             this.tabPage5.Name = "tabPage5";
             this.tabPage5.Size = new System.Drawing.Size(439, 171);
             this.tabPage5.TabIndex = 2;
@@ -2516,7 +2516,7 @@
             this.richTextBoxConsole.Location = new System.Drawing.Point(59, 52);
             this.richTextBoxConsole.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
             this.richTextBoxConsole.Name = "richTextBoxConsole";
-            this.richTextBoxConsole.Size = new System.Drawing.Size(1892, 165);
+            this.richTextBoxConsole.Size = new System.Drawing.Size(1892, 166);
             this.richTextBoxConsole.TabIndex = 103;
             this.richTextBoxConsole.Text = "";
             this.richTextBoxConsole.MouseClick += new System.Windows.Forms.MouseEventHandler(this.richTextBoxConsole_MouseClick);
@@ -3363,7 +3363,7 @@
             this.splitContainer1.Panel2.Controls.Add(this.panel10);
             this.splitContainer1.Panel2MinSize = 50;
             this.splitContainer1.Size = new System.Drawing.Size(2357, 1173);
-            this.splitContainer1.SplitterDistance = 951;
+            this.splitContainer1.SplitterDistance = 950;
             this.splitContainer1.SplitterWidth = 5;
             this.splitContainer1.TabIndex = 0;
             // 
@@ -3371,7 +3371,7 @@
             // 
             this.panelTabControlBottom.BackColor = System.Drawing.Color.LightGray;
             this.panelTabControlBottom.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.panelTabControlBottom.Location = new System.Drawing.Point(59, 899);
+            this.panelTabControlBottom.Location = new System.Drawing.Point(59, 898);
             this.panelTabControlBottom.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
             this.panelTabControlBottom.Name = "panelTabControlBottom";
             this.panelTabControlBottom.Size = new System.Drawing.Size(2239, 52);
@@ -3384,7 +3384,7 @@
             this.panelTabControlRight.Location = new System.Drawing.Point(2298, 52);
             this.panelTabControlRight.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
             this.panelTabControlRight.Name = "panelTabControlRight";
-            this.panelTabControlRight.Size = new System.Drawing.Size(59, 899);
+            this.panelTabControlRight.Size = new System.Drawing.Size(59, 898);
             this.panelTabControlRight.TabIndex = 116;
             // 
             // panelTabControlLeft
@@ -3394,7 +3394,7 @@
             this.panelTabControlLeft.Location = new System.Drawing.Point(0, 52);
             this.panelTabControlLeft.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
             this.panelTabControlLeft.Name = "panelTabControlLeft";
-            this.panelTabControlLeft.Size = new System.Drawing.Size(59, 899);
+            this.panelTabControlLeft.Size = new System.Drawing.Size(59, 898);
             this.panelTabControlLeft.TabIndex = 112;
             // 
             // tabControl2
@@ -3414,7 +3414,7 @@
             this.tabControl2.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
             this.tabControl2.Name = "tabControl2";
             this.tabControl2.SelectedIndex = 0;
-            this.tabControl2.Size = new System.Drawing.Size(2357, 899);
+            this.tabControl2.Size = new System.Drawing.Size(2357, 898);
             this.tabControl2.TabIndex = 114;
             this.tabControl2.Tag = "";
             // 
@@ -3426,7 +3426,7 @@
             this.tabPage6.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
             this.tabPage6.Name = "tabPage6";
             this.tabPage6.Padding = new System.Windows.Forms.Padding(8, 7, 8, 7);
-            this.tabPage6.Size = new System.Drawing.Size(2337, 841);
+            this.tabPage6.Size = new System.Drawing.Size(2337, 840);
             this.tabPage6.TabIndex = 0;
             this.tabPage6.Text = "tabPage6";
             this.tabPage6.UseVisualStyleBackColor = true;
@@ -3525,7 +3525,7 @@
             this.panel36.Controls.Add(this.rbTouchMode);
             this.panel36.Controls.Add(this.rbPrintMode);
             this.panel36.Location = new System.Drawing.Point(1147, 427);
-            this.panel36.Margin = new System.Windows.Forms.Padding(5, 5, 5, 5);
+            this.panel36.Margin = new System.Windows.Forms.Padding(5);
             this.panel36.Name = "panel36";
             this.panel36.Size = new System.Drawing.Size(283, 48);
             this.panel36.TabIndex = 116;
@@ -3559,7 +3559,7 @@
             this.panel35.Controls.Add(this.rbT0);
             this.panel35.Controls.Add(this.rbT1);
             this.panel35.Location = new System.Drawing.Point(1147, 305);
-            this.panel35.Margin = new System.Windows.Forms.Padding(5, 5, 5, 5);
+            this.panel35.Margin = new System.Windows.Forms.Padding(5);
             this.panel35.Name = "panel35";
             this.panel35.Size = new System.Drawing.Size(232, 48);
             this.panel35.TabIndex = 115;
@@ -3568,7 +3568,7 @@
             // 
             this.rbT0.AutoSize = true;
             this.rbT0.Location = new System.Drawing.Point(5, 7);
-            this.rbT0.Margin = new System.Windows.Forms.Padding(5, 5, 5, 5);
+            this.rbT0.Margin = new System.Windows.Forms.Padding(5);
             this.rbT0.Name = "rbT0";
             this.rbT0.Size = new System.Drawing.Size(84, 36);
             this.rbT0.TabIndex = 113;
@@ -3580,7 +3580,7 @@
             // 
             this.rbT1.AutoSize = true;
             this.rbT1.Location = new System.Drawing.Point(133, 7);
-            this.rbT1.Margin = new System.Windows.Forms.Padding(5, 5, 5, 5);
+            this.rbT1.Margin = new System.Windows.Forms.Padding(5);
             this.rbT1.Name = "rbT1";
             this.rbT1.Size = new System.Drawing.Size(84, 36);
             this.rbT1.TabIndex = 114;
@@ -3928,7 +3928,7 @@
             this.tabPage7.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
             this.tabPage7.Name = "tabPage7";
             this.tabPage7.Padding = new System.Windows.Forms.Padding(8, 7, 8, 7);
-            this.tabPage7.Size = new System.Drawing.Size(2337, 841);
+            this.tabPage7.Size = new System.Drawing.Size(2337, 840);
             this.tabPage7.TabIndex = 1;
             this.tabPage7.Text = "tabPage7";
             this.tabPage7.UseVisualStyleBackColor = true;
@@ -3940,7 +3940,7 @@
             this.tabPage8.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
             this.tabPage8.Name = "tabPage8";
             this.tabPage8.Padding = new System.Windows.Forms.Padding(8, 7, 8, 7);
-            this.tabPage8.Size = new System.Drawing.Size(2337, 841);
+            this.tabPage8.Size = new System.Drawing.Size(2337, 840);
             this.tabPage8.TabIndex = 2;
             this.tabPage8.Text = "tabPage8";
             this.tabPage8.UseVisualStyleBackColor = true;
@@ -3952,7 +3952,7 @@
             this.tabPage9.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
             this.tabPage9.Name = "tabPage9";
             this.tabPage9.Padding = new System.Windows.Forms.Padding(8, 7, 8, 7);
-            this.tabPage9.Size = new System.Drawing.Size(2337, 841);
+            this.tabPage9.Size = new System.Drawing.Size(2337, 840);
             this.tabPage9.TabIndex = 3;
             this.tabPage9.Text = "tabPage9";
             this.tabPage9.UseVisualStyleBackColor = true;
@@ -3964,7 +3964,7 @@
             this.tabPage10.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
             this.tabPage10.Name = "tabPage10";
             this.tabPage10.Padding = new System.Windows.Forms.Padding(8, 7, 8, 7);
-            this.tabPage10.Size = new System.Drawing.Size(2337, 841);
+            this.tabPage10.Size = new System.Drawing.Size(2337, 840);
             this.tabPage10.TabIndex = 4;
             this.tabPage10.Text = "tabPage10";
             this.tabPage10.UseVisualStyleBackColor = true;
@@ -3991,7 +3991,7 @@
             this.tabPage11.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
             this.tabPage11.Name = "tabPage11";
             this.tabPage11.Padding = new System.Windows.Forms.Padding(8, 7, 8, 7);
-            this.tabPage11.Size = new System.Drawing.Size(2337, 841);
+            this.tabPage11.Size = new System.Drawing.Size(2337, 840);
             this.tabPage11.TabIndex = 5;
             this.tabPage11.Text = "tabPage11";
             this.tabPage11.UseVisualStyleBackColor = true;
@@ -4003,7 +4003,7 @@
             this.tabPage12.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
             this.tabPage12.Name = "tabPage12";
             this.tabPage12.Padding = new System.Windows.Forms.Padding(8, 7, 8, 7);
-            this.tabPage12.Size = new System.Drawing.Size(2337, 841);
+            this.tabPage12.Size = new System.Drawing.Size(2337, 840);
             this.tabPage12.TabIndex = 6;
             this.tabPage12.Text = "tabPage12";
             this.tabPage12.UseVisualStyleBackColor = true;
@@ -4024,7 +4024,7 @@
             this.tabPage13.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
             this.tabPage13.Name = "tabPage13";
             this.tabPage13.Padding = new System.Windows.Forms.Padding(8, 7, 8, 7);
-            this.tabPage13.Size = new System.Drawing.Size(2337, 841);
+            this.tabPage13.Size = new System.Drawing.Size(2337, 840);
             this.tabPage13.TabIndex = 7;
             this.tabPage13.Text = "tabPage13";
             this.tabPage13.UseVisualStyleBackColor = true;
@@ -4045,7 +4045,7 @@
             this.tabPage14.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
             this.tabPage14.Name = "tabPage14";
             this.tabPage14.Padding = new System.Windows.Forms.Padding(8, 7, 8, 7);
-            this.tabPage14.Size = new System.Drawing.Size(2337, 841);
+            this.tabPage14.Size = new System.Drawing.Size(2337, 840);
             this.tabPage14.TabIndex = 8;
             this.tabPage14.Text = "tabPage14";
             this.tabPage14.UseVisualStyleBackColor = true;
@@ -4066,7 +4066,7 @@
             this.tabPage15.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
             this.tabPage15.Name = "tabPage15";
             this.tabPage15.Padding = new System.Windows.Forms.Padding(8, 7, 8, 7);
-            this.tabPage15.Size = new System.Drawing.Size(2337, 841);
+            this.tabPage15.Size = new System.Drawing.Size(2337, 840);
             this.tabPage15.TabIndex = 9;
             this.tabPage15.Text = "tabPage15";
             this.tabPage15.UseVisualStyleBackColor = true;
@@ -4109,7 +4109,7 @@
             this.tableLayoutPanel5.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tableLayoutPanel5.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 107F));
             this.tableLayoutPanel5.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 29F));
-            this.tableLayoutPanel5.Size = new System.Drawing.Size(347, 165);
+            this.tableLayoutPanel5.Size = new System.Drawing.Size(347, 166);
             this.tableLayoutPanel5.TabIndex = 114;
             // 
             // panel31
@@ -4119,7 +4119,7 @@
             this.panel31.Location = new System.Drawing.Point(2298, 52);
             this.panel31.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
             this.panel31.Name = "panel31";
-            this.panel31.Size = new System.Drawing.Size(59, 165);
+            this.panel31.Size = new System.Drawing.Size(59, 166);
             this.panel31.TabIndex = 117;
             // 
             // panel3
@@ -4129,7 +4129,7 @@
             this.panel3.Location = new System.Drawing.Point(0, 52);
             this.panel3.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
             this.panel3.Name = "panel3";
-            this.panel3.Size = new System.Drawing.Size(59, 165);
+            this.panel3.Size = new System.Drawing.Size(59, 166);
             this.panel3.TabIndex = 115;
             // 
             // panel10
