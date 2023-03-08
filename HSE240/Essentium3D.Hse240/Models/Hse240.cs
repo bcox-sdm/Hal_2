@@ -39,6 +39,7 @@ using System.Windows.Forms;
 using EnumsNET;
 using Essentium3D.Agito.Core.Keywords;
 using Essentium3D.Gnode;
+using MathNet.Numerics.Integration;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -93,6 +94,8 @@ namespace Essentium3D.Hse240.Models
 
         // Swap Axis Peripheral
         public SwapSettings SwapSettings { get; internal set; }
+
+        // Peripherals
 
         public SoftEnableSettings SoftEnableSettings { get; internal set; }
 
@@ -258,6 +261,48 @@ namespace Essentium3D.Hse240.Models
         #region Methods
 
         #region Public
+
+
+
+        /// <summary>
+        /// Sets temperature for Build Volume Chamber
+        /// </summary>
+        /// <param name="temperature"></param>
+        public void SetBuildVolumeHeaterTemp(double temperature)
+        {
+            var heater1 = HaradwareDevices.Single<OuterBedHeater>();
+            var heater2 = HaradwareDevices.Single<InfraredHeater1>();
+            var heater3 = HaradwareDevices.Single<InfraredHeater2>();
+            var blowerSpeed = BuildVolumeBlowerSettings.AutoOnSpeed;
+            var buildVolumeTempManual = (int)temperature * BuildVolumeHeaterSettings.BuildVolumeTempScaler;
+
+            if (temperature < 10)
+            {
+                heater1.Enable = false;
+                heater2.Enable = false;
+                heater3.Enable = false;
+
+                heater1.Setpoint = buildVolumeTempManual;
+                heater2.Setpoint = buildVolumeTempManual;
+                heater3.Setpoint = buildVolumeTempManual;
+            }
+            else
+            {
+                heater1.Enable = true;
+                heater2.Enable = true;
+                heater3.Enable = true;
+
+                int offset_H1 = BuildVolumeHeaterSettings.BuildVolumeH1Offset;
+                int offset_H2 = BuildVolumeHeaterSettings.BuildVolumeH2Offset;
+                int offset_H3 = BuildVolumeHeaterSettings.BuildVolumeH3Offset;
+
+                heater1.Setpoint = buildVolumeTempManual + offset_H1;
+                heater2.Setpoint = buildVolumeTempManual + offset_H2;
+                heater3.Setpoint = buildVolumeTempManual + offset_H3;
+            }
+
+            SetAllBuildVolumeBlowerFans(blowerSpeed);
+        }
 
         /// <summary>
         /// Returns versions dictionary

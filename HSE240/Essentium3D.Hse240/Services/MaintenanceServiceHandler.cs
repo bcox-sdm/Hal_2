@@ -372,6 +372,21 @@ namespace Essentium3D.Hse240.Services
 
         }
 
+        /// <summary>
+        /// Service Handler for setting Chamber Temperature
+        /// </summary>
+        /// <param name="temperature"></param>
+        /// <exception cref="EssentiumHSE240Exception"></exception>
+        public void SetChamberTemp(double temperature)
+        {
+            //Check state
+            if (GetCurrentState() != MainState.DISCONNECTED)
+                throw new EssentiumHSE240Exception(70001);
+
+            var hse = (_productBase as IHse240);
+            hse.SetBuildVolumeHeaterTemp(temperature);
+        }
+
         public int GetCurrentStatus()
         {
             return (int)_stateMachine.State;
