@@ -36,6 +36,8 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
             builder.Services.AddScoped<MaintenanceService>();
             builder.Services.AddScoped<PrintService>();
             builder.Services.AddScoped<StartupService>();
+            builder.Services.AddScoped<MaterialManagmentService>();
+            
 
 
             _host = InitialConfiguration.GetHost(null, builder);
@@ -153,5 +155,20 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
             obj.Should().NotBeNull();
 
         }
+
+        [Fact]
+        public void ShouldGenerateMaterialManagmentService()
+        {
+            //Arrange 
+
+
+            //Act 
+            var obj = _host.Services.GetRequiredService<MaterialManagmentService>();
+
+            //Assert
+            obj.Should().NotBeNull();
+
+        }
+        
     }
 }

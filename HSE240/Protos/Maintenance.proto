@@ -16,6 +16,7 @@ service MaintenanceService{
 	rpc CloseDoor(google.protobuf.Empty) returns (google.protobuf.Empty);
     rpc SelectFile(SelectFileMsg) returns (google.protobuf.Empty);
     rpc GetMetaData(SelectFileMsg) returns (MachineSetupParameters);
+    rpc StartCalibration(google.protobuf.Empty) returns (google.protobuf.Empty);
 }
 enum MaintenanceModesEnum{
         General = 0;

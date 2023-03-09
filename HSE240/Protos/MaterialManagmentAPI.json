@@ -1,0 +1,1796 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Materials.Api",
+    "version": "1.0"
+  },
+  "paths": {
+    "/api/materials/{materialId}/nozzles/{nozzleId}/dashboard/{dashboardId}": {
+      "get": {
+        "tags": [
+          "MaterialDashboard"
+        ],
+        "parameters": [
+          {
+            "name": "materialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "nozzleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "dashboardId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialDashboardModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MaterialDashboard"
+        ],
+        "parameters": [
+          {
+            "name": "materialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "nozzleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "dashboardId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialDashboardUpdateModel"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialDashboardUpdateModel"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialDashboardUpdateModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/materials/{materialId}/nozzles/{nozzleId}/dashboard": {
+      "post": {
+        "tags": [
+          "MaterialDashboard"
+        ],
+        "parameters": [
+          {
+            "name": "materialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "nozzleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialDashboardCreationModel"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialDashboardCreationModel"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialDashboardCreationModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/materials/{materialId}/nozzles/{nozzleId}/dashboard/{id}/nozzletemperatures": {
+      "patch": {
+        "tags": [
+          "MaterialDashboard"
+        ],
+        "parameters": [
+          {
+            "name": "materialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "nozzleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NozzleTemperatureUpdatesModel"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NozzleTemperatureUpdatesModel"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/NozzleTemperatureUpdatesModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/materials/{materialId}/nozzles/{nozzleId}/dashboard/{id}/bedtemperatures": {
+      "patch": {
+        "tags": [
+          "MaterialDashboard"
+        ],
+        "parameters": [
+          {
+            "name": "materialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "nozzleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BedTemperatureUpdatesModel"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BedTemperatureUpdatesModel"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/BedTemperatureUpdatesModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/materials/{materialId}/nozzles/{nozzleId}/dashboard/{id}/other": {
+      "patch": {
+        "tags": [
+          "MaterialDashboard"
+        ],
+        "parameters": [
+          {
+            "name": "materialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "nozzleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtherUpdatesModel"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtherUpdatesModel"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtherUpdatesModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/materials/{materialId}/nozzles/{nozzleId}/dashboard/{id}/temperature": {
+      "patch": {
+        "tags": [
+          "MaterialDashboard"
+        ],
+        "parameters": [
+          {
+            "name": "materialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "nozzleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemperatureUpdateModel"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemperatureUpdateModel"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemperatureUpdateModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/materials/{materialId}/nozzles/{nozzleId}/dashboard/{id}/chambertemperatures": {
+      "patch": {
+        "tags": [
+          "MaterialDashboard"
+        ],
+        "parameters": [
+          {
+            "name": "materialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "nozzleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChamberTemperatureUpdatesModel"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChamberTemperatureUpdatesModel"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChamberTemperatureUpdatesModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/materials": {
+      "get": {
+        "tags": [
+          "Materials"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MaterialModel"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MaterialModel"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MaterialModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Materials"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialCreationModel"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialCreationModel"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialCreationModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseModel"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseModel"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/materials/{materialId}": {
+      "get": {
+        "tags": [
+          "Materials"
+        ],
+        "parameters": [
+          {
+            "name": "materialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialModel"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialModel"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Materials"
+        ],
+        "parameters": [
+          {
+            "name": "materialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialUpdatesModel"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialUpdatesModel"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialUpdatesModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/materials/dashboards": {
+      "get": {
+        "tags": [
+          "MaterialsDashboards"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MaterialDashboardModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nozzles": {
+      "get": {
+        "tags": [
+          "Nozzles"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NozzleModel"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NozzleModel"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NozzleModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Nozzles"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NozzleCreationModel"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NozzleCreationModel"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/NozzleCreationModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseModel"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseModel"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nozzles/{nozzleId}": {
+      "get": {
+        "tags": [
+          "Nozzles"
+        ],
+        "parameters": [
+          {
+            "name": "nozzleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/NozzleModel"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NozzleModel"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NozzleModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Nozzles"
+        ],
+        "parameters": [
+          {
+            "name": "nozzleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NozzleUpdatesModel"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NozzleUpdatesModel"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/NozzleUpdatesModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/settingsupload": {
+      "post": {
+        "tags": [
+          "SettingsUpload"
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BedTemperatureUpdatesModel": {
+        "type": "object",
+        "properties": {
+          "printBedTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "idleBedTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "postPrintAnealBedTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "postPrintRemovalBedTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChamberTemperatureUpdatesModel": {
+        "type": "object",
+        "properties": {
+          "printChamberTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "idleChamberTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "postPrintAnealChamberTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "postPrintRemovalChamberTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MaterialCreationModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MaterialDashboardCreationModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "printNozzleTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "purgeNozzleTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "wipeNozzleTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "retractNozzleTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "idleNozzleTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "printBedTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "idleBedTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "postPrintAnealBedTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "postPrintRemovalBedTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "printChamberTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "idleChamberTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "postPrintAnealChamberTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "postPrintRemovalChamberTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "loadVel": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "purgeVel": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "purgeLength": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "annealMat": {
+            "type": "boolean"
+          },
+          "materialClass": {
+            "type": "string",
+            "nullable": true
+          },
+          "readonly": {
+            "type": "boolean"
+          },
+          "soakTime": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "annealTime": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "canisterTime": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "dryboxDryingTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "dryboxDryingTime": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "ovenDryingTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "ovenDryingTime": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "purgeLengthShort": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "purgeLengthLong": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MaterialDashboardModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "dateCreated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "materialId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nozzleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "printNozzleTemp": {
+            "type": "number",
+            "format": "double"
+          },
+          "idleNozzleTemp": {
+            "type": "number",
+            "format": "double"
+          },
+          "purgeNozzleTemp": {
+            "type": "number",
+            "format": "double"
+          },
+          "wipeNozzleTemp": {
+            "type": "number",
+            "format": "double"
+          },
+          "retractNozzleTemp": {
+            "type": "number",
+            "format": "double"
+          },
+          "printBedTemp": {
+            "type": "number",
+            "format": "double"
+          },
+          "idleBedTemp": {
+            "type": "number",
+            "format": "double"
+          },
+          "postPrintAnealBedTemp": {
+            "type": "number",
+            "format": "double"
+          },
+          "postPrintRemovalBedTemp": {
+            "type": "number",
+            "format": "double"
+          },
+          "printChamberTemp": {
+            "type": "number",
+            "format": "double"
+          },
+          "idleChamberTemp": {
+            "type": "number",
+            "format": "double"
+          },
+          "postPrintAnealChamberTemp": {
+            "type": "number",
+            "format": "double"
+          },
+          "postPrintRemovalChamberTemp": {
+            "type": "number",
+            "format": "double"
+          },
+          "loadVel": {
+            "type": "number",
+            "format": "double"
+          },
+          "purgeVel": {
+            "type": "number",
+            "format": "double"
+          },
+          "annealMat": {
+            "type": "boolean"
+          },
+          "materialClass": {
+            "type": "string",
+            "nullable": true
+          },
+          "readonly": {
+            "type": "boolean"
+          },
+          "soakTime": {
+            "type": "number",
+            "format": "double"
+          },
+          "annealTime": {
+            "type": "number",
+            "format": "double"
+          },
+          "canisterTime": {
+            "type": "number",
+            "format": "double"
+          },
+          "dryboxDryingTemp": {
+            "type": "number",
+            "format": "double"
+          },
+          "dryboxDryingTime": {
+            "type": "number",
+            "format": "double"
+          },
+          "ovenDryingTemp": {
+            "type": "number",
+            "format": "double"
+          },
+          "ovenDryingTime": {
+            "type": "number",
+            "format": "double"
+          },
+          "purgeLengthShort": {
+            "type": "number",
+            "format": "double"
+          },
+          "purgeLengthLong": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MaterialDashboardUpdateModel": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "printNozzleTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "purgeNozzleTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "wipeNozzleTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "retractNozzleTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "idleNozzleTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "printBedTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "idleBedTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "postPrintAnealBedTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "postPrintRemovalBedTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "printChamberTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "idleChamberTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "postPrintAnealChamberTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "postPrintRemovalChamberTemp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "purgeVel": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "purgeLength": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "annealMat": {
+            "type": "boolean"
+          },
+          "loadVel": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "materialClass": {
+            "type": "string",
+            "nullable": true
+          },
+          "readonly": {
+            "type": "boolean"
+          },
+          "soakTime": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "annealTime": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "canisterTime": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "dryboxDryingTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "dryboxDryingTime": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "ovenDryingTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "ovenDryingTime": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "purgeLengthShort": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "purgeLengthLong": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MaterialModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MaterialUpdatesModel": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NozzleCreationModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NozzleModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NozzleTemperatureUpdatesModel": {
+        "type": "object",
+        "properties": {
+          "printNozzleTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "purgeNozzleTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "wipeNozzleTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "retractNozzleTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "idleNozzleTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NozzleUpdatesModel": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "OtherUpdatesModel": {
+        "type": "object",
+        "properties": {
+          "purgeVel": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "purgeLength": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "annealMat": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "boolean"
+          },
+          "loadVel": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "soakTime": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "annealTime": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "canisterTime": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "dryboxDryingTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "dryboxDryingTime": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "ovenDryingTemp": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "ovenDryingTime": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "purgeLengthShort": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "purgeLengthLong": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": { }
+      },
+      "ResponseModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TemperatureUpdateModel": {
+        "type": "object",
+        "properties": {
+          "temperature": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "metricType": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
