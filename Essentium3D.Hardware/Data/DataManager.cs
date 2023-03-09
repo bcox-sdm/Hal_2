@@ -132,6 +132,13 @@ namespace Essentium3D.Hardware.Data
             return true;
         }
 
+        public void DisconnectIoBoard()
+        {
+            var device = IoBoardV1.Instance;
+
+            device.Disconnect();
+        }
+
         #endregion Public
 
         #region Private

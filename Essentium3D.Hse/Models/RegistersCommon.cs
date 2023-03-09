@@ -18,6 +18,9 @@
 
         #region Properties
 
+        public static string MAJOR { get; } = "AGenData[850]";
+        public static string MINOR { get; } = "AGenData[851]";
+        public static string PATCH { get; } = "AGenData[852]";
         public abstract string TEMPERATURE_REFERENCE_H1 { get; }
         public abstract string TEMPERATURE_REFERENCE_H0 { get; }
         public abstract string TEMPERATURE_H0 { get; }

@@ -7,7 +7,7 @@ namespace Essentium3D.Agito.Domain
         [Description("No homing was done after power on or reset")]
         NoHoming = 0,
         [Description("The homing process has been successfully completed.")]
-        HomeSuccesful = 100,
+        HomeSuccessful = 100,
         [Description("The homing process failed (and aborted) due to wrong parameter at HomingDef[] array parameter (the parameters related to each step are checked when each step starts during the homing process).")]
         Error1 = -1,
         [Description("The homing process failed (and aborted) due to timeout during one of the homing steps. Each step (if relevant) is defined with a timeout. In case this timeout pass and the step has not yet completed, it is an error.")]

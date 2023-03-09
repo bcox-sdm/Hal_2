@@ -49,11 +49,12 @@ namespace Essentium3D.Hse.Models
         protected EventSettingsCommon _eventSettingsCommon;
 
 
+
         #endregion Members
 
         #region Properties
 
-        public abstract string ConfigFilePath { get; }
+        public virtual string ConfigFilePath { get; }
         public virtual bool IsPrintPaused { get; set; }
         public List<IToolAlarm> ToolHeadAlarmsList { get; } = new List<IToolAlarm>();
         public List<IControllerAlarm> ControllerAlarmList { get; } = new List<IControllerAlarm>();
@@ -336,8 +337,8 @@ namespace Essentium3D.Hse.Models
         /// </summary>
         public override void Disconnect()
         {
-            _statusMonitor.Stop();
-            _alarmsMonitor.Stop();
+            _statusMonitor?.Stop();
+            _alarmsMonitor?.Stop();
 
             base.Disconnect();
         }

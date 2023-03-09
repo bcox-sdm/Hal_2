@@ -71,6 +71,30 @@ namespace Essentium3D.Agito.Core.Features
 
         #region Methods
 
+        public Version GetVersion()
+        {
+            try
+            {
+                var _currentUsuerProgramVersion = ProgInfo;
+
+                var currentVersion = default(Version);
+
+                var parseSuccesful = Version.TryParse(_currentUsuerProgramVersion.Split('\r')[8], out currentVersion);
+
+                if (!parseSuccesful)
+                {
+                    currentVersion = new Version("0.0.0.0");
+                }
+
+                return currentVersion;
+
+            }catch
+            {
+                return new Version("0.0.0.0");
+            }
+
+        }
+
         /// <summary>
         /// Halt the execution of all threads
         /// </summary>

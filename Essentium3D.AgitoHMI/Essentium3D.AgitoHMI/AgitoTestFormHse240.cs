@@ -24,15 +24,12 @@ using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Models;
 using Essentium3D.Hse240.Settings;
-using Essentium3D.IOBoard.IOBoardLib;
-using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Extensions;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Support.Enumerations;
 using Essentium3D.Support.Models;
 using Newtonsoft.Json.Linq;
-using Essentium3D.IOBoard.IOBoardLib.POCO;
 using Essentium3D.Hse240.Data;
 using Essentium3D.Support.Forms.Extensions;
 using Essentium3D.Support.Forms.Controls;
@@ -347,35 +344,21 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnHome_Click(object sender, EventArgs e)
         {
-            _product.TopoEnable = TopoState.Disabled;
+           
 
             EnableUIButtons(false);
 
             await Task.Run(() =>
             {
-                _product.HomeAll();
-                while (_product.IsHoming)
-                {
-                    Thread.Sleep(500);
-                }
-                if (!_product.IsHomeSuccessful)
-                {
-                    Logger.WriteLine("Homing Sequence was not successful!");
-                    return;
-                }
+                if (!_product.HomeAll())
+                    MessageBox.Show("Home Routine Not Succesful", "Homing Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+                // reset adjustments
+                lbTotalAdjustment.Text = "0";
+
+                EnableUIButtons(true);
             });
 
-            _product.SetHomePositions(); //Home and SetOffsets
-
-
-            // reset adjustments
-            lbTotalAdjustment.Text = "0";
-
-            _product.EnableAll();
-            DisableAllHozzles();
-            _product.DisableEvents &= ~Hse.Enumerations.Events.SYNC_AXES_ERROR;
-
-            EnableUIButtons(true);
         }
 
         private void btnJog_Click(object sender, EventArgs e)
@@ -682,21 +665,24 @@ namespace Essentium3D.AgitoHMI
         private void btnStartTouch_Click(object sender, EventArgs e)
         {
             _mreEvent.Set();
+
             (_product).SetToolhead(_product.CurrentToolHead.ID, ToolheadMode.TOUCH_MODE);
-            _product.StartTouchRoutine(_product.ActiveToolHeadId);
-            Logger.WriteLine($"Touch Routine on T{_product.ActiveToolHeadId} started");
-            Task t = Task.Run(() =>
+
+            Logger.WriteLine($"Starting Touch Routine on T{_product.ActiveToolHeadId}");
+
+            // Start touch routine and abort if it has failed
+            if (!_product.StartTouchRoutine(_product.ActiveToolHeadId))
             {
-                while (_product.IsTouchActive)
-                {
-                    if (!_mreEvent.WaitOne(300))
-                        return;
-
-                    Logger.WriteLine($"Sensor: {_product.CurrentToolHead.TouchSensor.GetState()}");
-                }
+                _product.AbortCalibrationRoutine();
+                string location = "Start Touch";
+                string message = $"Touch sensor {(_product.ActiveToolHeadId == 0 ? "T0" : "T1")} is stuck";
+                _product.OnCriticalErrorEvent(new HseEventArgs(Essentium3D.Hse.Enumerations.Events.TOUCHSENSOR_ERROR, location, message));
+                return;
+            }
+            else
+            { 
                 Logger.WriteLine($"Sample: {_product.GetTouchSample()}");
-            });
-
+            }
         }
 
         private void btnResetUP_Click(object sender, EventArgs e)
@@ -959,7 +945,6 @@ namespace Essentium3D.AgitoHMI
 
         private void btnStartCalTouch_Click(object sender, EventArgs e)
         {
-
             _mreEvent.Set();
 
             // Disable Topo
@@ -968,19 +953,20 @@ namespace Essentium3D.AgitoHMI
             // Set safe minimum z to bottom trigger
             (_product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
 
-            _product.StartCalibrationTouchRoutine();
-            Logger.WriteLine($"Touch Routine on Calibration Sensor started");
-            Task t = Task.Run(() =>
+            // Start touch routine and abort if it has failed
+            if (!_product.StartCalibrationTouchRoutine(_product.ActiveToolHeadId))
             {
-                while (!_product.IsCalibrationTouchActive)
-                {
-                    if (!_mreEvent.WaitOne(300))
-                        return;
-                    Logger.WriteLine($"Sensor: {_product.CalibrationSensor.GetState()}");
-                }
+                _product.AbortCalibrationRoutine();
+                string location = "Start Calibration Touch";
+                string message = $"Touch sensor {(_product.ActiveToolHeadId == 0 ? "T0" : "T1")} is stuck";
+                _product.OnCriticalErrorEvent(new HseEventArgs(Essentium3D.Hse.Enumerations.Events.TOUCHSENSOR_ERROR, location, message));
+                return;
+            }
+            else
+            {
                 Logger.WriteLine($"Sample: {_product.GetCalibrationTouchSample()}");
                 Logger.WriteLine($"Source: {_product.GetCalibrationTouchSource()}");
-            });
+            }
         }
 
         private void btnStartGridProbe_Click(object sender, EventArgs e)
@@ -2086,9 +2072,7 @@ namespace Essentium3D.AgitoHMI
             }
             if (splitContainer1.Panel2Collapsed || _pauseConsole)
             {
-                // Jarrent doesnt like that the console doesnt display the most recent lines after un-pausing console.
-                // So the result should be to remove the pause functionality altogether
-                // return;
+                return;
             }
             if (_consoleLineBuffer.Count >= maxBufferCount)
             {
@@ -2108,27 +2092,49 @@ namespace Essentium3D.AgitoHMI
 
         private void richTextBoxConsole_MouseClick(object sender, MouseEventArgs e)
         {
-            // Disable pause functionality.
-            return;
+            var clickFunctionality = 1;
 
-            _pauseConsole ^= true; 
-
-            var color = _pauseConsole ? btnAbort.BackColor : Color.Black;
-            var formatting = new string('#', 50);
-
-            if (_pauseConsole)
+            new Dictionary<int, Action>()
             {
-                DebugConsole.Text += $"{Environment.NewLine}";
-                DebugConsole.Text += $"{formatting}{Environment.NewLine}";
-                DebugConsole.Text += $"CONSOLE PAUSED AT {DateTime.Now}";
-                DebugConsole.Text += $"{Environment.NewLine}";
-                DebugConsole.Text += $"{formatting}{Environment.NewLine}";
-                DebugConsole.ScrollToEnd();
+                [0] = PauseConsole,
+                [1] = UpdateConsole,
+            }[clickFunctionality]();
+
+            void UpdateConsole()
+            {
+                // Dump the buffer to console. 
+
+                DebugConsole.TryInvoke(() =>
+                {
+                    DebugConsole.Append(string.Concat(_consoleLineBuffer));
+                });
+
+                _consoleLineBuffer.Clear();
             }
 
-            splitContainer1.Format(4, color);
+            void PauseConsole()
+            {
+                // Suspend updates to console.
 
-            Refresh();
+                _pauseConsole ^= true;
+
+                var color = _pauseConsole ? btnAbort.BackColor : Color.Black;
+                var formatting = new string('#', 50);
+
+                if (_pauseConsole)
+                {
+                    DebugConsole.Text += $"{Environment.NewLine}";
+                    DebugConsole.Text += $"{formatting}{Environment.NewLine}";
+                    DebugConsole.Text += $"CONSOLE PAUSED AT {DateTime.Now}";
+                    DebugConsole.Text += $"{Environment.NewLine}";
+                    DebugConsole.Text += $"{formatting}{Environment.NewLine}";
+                    DebugConsole.ScrollToEnd();
+                }
+
+                splitContainer1.Format(4, color);
+
+                Refresh();
+            }
         }
 
         private void buttonBlowerAutoFanSpeedSet_Click(object sender, EventArgs e)
@@ -2161,6 +2167,11 @@ namespace Essentium3D.AgitoHMI
             {
 
             }
+        }
+
+        private void AgitoTestFormHse240_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            _product.Disconnect();
         }
 
         #endregion Events
@@ -2789,9 +2800,11 @@ namespace Essentium3D.AgitoHMI
 
         public class UserConfig
         {
-            public GainConfig gain;
-            public MuxConfig mux;
-            public InputMap map;
+            // JJF -- Remove dependency on ioboard project completely. Should only come from hardware proj. 
+            // HINT -- dont need to deserialize as entire object. use partial deserialization instead.
+            public Essentium3D.IOBoard.IOBoardLib.POCO.GainConfig gain;
+            public Essentium3D.IOBoard.IOBoardLib.POCO.MuxConfig mux;
+            public Essentium3D.IOBoard.IOBoardLib.POCO.InputMap map;
         }
 
         public static class Helpers

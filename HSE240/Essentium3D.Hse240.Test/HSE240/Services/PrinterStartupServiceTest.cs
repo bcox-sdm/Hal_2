@@ -210,6 +210,34 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         }
 
         [Fact]
+        public void ContinueConnecting_ShouldSetFalseIsPrintDisconnected()
+        {
+            //Arrange 
+            PrinterStartupService obj;
+
+            _mockProductBase.Setup(S => S.Connect());
+            _mockProductBase.Setup(S => S.HomeAll()).Returns(true);
+            _mockProductBase.Setup(S => S.EnableHighVoltage()).Returns(true);
+            _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE)).Returns(true);
+            _stateMachine.Fire(MainTrigger.CONNECT);
+
+            bool value = true;
+            _mockWorkflowFlags.SetupSet(S => S.IsPrintDisconnected).Callback(b=> value=b);
+            _mockWorkflowFlags.SetupGet(S => S.IsPrintDisconnected).Returns(()=> value);
+            var workflags = _mockWorkflowFlags.Object;
+            workflags.IsPrintDisconnected= true;
+            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, workflags, _mockProductBase.Object);
+
+            //Act 
+            obj.ContinueConnecting();
+
+            //Assert
+            workflags.IsPrintDisconnected.Should().BeFalse();
+
+
+        }
+
+        [Fact]
         public void ContinueConnecting_ShouldRiseErrorWrongStateIPrinterStartupService()
         {
             //Arrange 

@@ -15,14 +15,17 @@ namespace Essentium3D.Hse.Interfaces
         /// Returns true if any of the axis is in motion
         /// </summary>
         bool IsMoving { get; }
+
         /// <summary>
         /// Returns true if any of the axis is homing
         /// </summary>
         bool IsHoming { get; }
+
         /// <summary>
         /// Returns true if all controllers are connected
         /// </summary>
         bool IsConnected { get; }
+
         /// <summary>
         /// Returns true if printer aborted and not recovered
         /// </summary>
@@ -65,6 +68,12 @@ namespace Essentium3D.Hse.Interfaces
         /// Return the feedrate of the machine
         /// </summary>
         double Feedrate { get; }
+
+        /// <summary>
+        /// Trigger signal to enable High Votlage
+        /// </summary>
+        bool EnableHighVoltage();
+
         /// <summary>
         /// Performs a system validation and throws an exception in the case of an error
         /// </summary>
@@ -140,5 +149,10 @@ namespace Essentium3D.Hse.Interfaces
         /// Reset the latched axes error flag
         /// </summary>
         void ResetLatchedErrors();
+        /// <summary>
+        /// Download Configuration to the controller
+        
+        /// </summary>
+        bool DownloadConfigurations();
     }
 }
