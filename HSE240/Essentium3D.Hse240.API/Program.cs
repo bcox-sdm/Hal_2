@@ -18,6 +18,7 @@ namespace Essentium3D.Hse240.API
     public static class InitialConfiguration
     {
         private static InitEventProcessor initEventProcessor;
+        private static EventBridge Bridge;
 
         public static IHost GetHost(string[] args, WebApplicationBuilder builder)
         {
@@ -26,7 +27,10 @@ namespace Essentium3D.Hse240.API
 
             initEventProcessor = new InitEventProcessor();          // Use temporarily until event processor set up as a service
 
-            // Configure the HTTP request pipeline.
+            Bridge = new EventBridge("Hse240");
+            Bridge.RestoreSettings();
+ 
+           // Configure the HTTP request pipeline.
             app.AddgRPCServices();
             app.UseCors();
 

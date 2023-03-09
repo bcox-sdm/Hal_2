@@ -38,6 +38,7 @@ namespace Essentium3D.Hse240.TestHMI
         protected readonly log4net.ILog _log;
         public log4net.ILog log { get { return _log; } }
 
+        private static InitEventProcessor initEventProcessor;
 
         public MainWindow()
         {
@@ -48,38 +49,18 @@ namespace Essentium3D.Hse240.TestHMI
             this.navigationServiceEx.Navigated += this.NavigationServiceEx_OnNavigated;
             this.HamburgerMenuControl.Content = this.navigationServiceEx.Frame;
 
-            HardInit();
+            initEventProcessor = new InitEventProcessor();          // Use temporarily until event processor set up as a service
+
+            Bridge = new EventBridge("TestHMI");
+            Bridge.RestoreSettings();
+
+            initEventProcessor.DoSoftInit();
 
             // Navigate to the home page.
             this.Loaded += (sender, args) => this.navigationServiceEx.Navigate(new Uri("Views/InitializingPage.xaml", UriKind.RelativeOrAbsolute));
             ViewModelStorage.MainViewModel = new MainViewModel(DialogCoordinator.Instance,Application.Current.Resources);
             ViewModelStorage.MainViewModel.navigationServiceEx = navigationServiceEx;
             this.DataContext = ViewModelStorage.MainViewModel;
-        }
-
-        private void HardInit()
-        {
-            CommonEvents.InitializeEvents(typeof(CommonEvents));
-            CommonEvents.InitializeEvents(typeof(AppEvents));
-            CommonEvents.DoGuiThreadSoftInit();
-
-            SettingsHandler.OpenSettings("Hse240 Settings");
-
-            CommonEvents.Processor = new EventProcessor() { MaxNumberOfThreads = 15 };
-
-            Bridge = new EventBridge("TestHMI");
-            Bridge.RestoreSettings();
-            DoSoftInit();
-        }
-
-        protected void DoSoftInit()
-        {
-            CommonEvents.Processor.StartEventProcessing(null);     // Start event processing now that all models are declared and subscribed to events that they are interested in
-
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.SoftInit, null,
-                                           new TaskEvent(this, CommonEvents.IOInitComplete, null,
-                                           new TaskEvent(this, CommonEvents.SoftInitComplete, null))));
-                                                                   // Each model needs to gate SoftInitComplete to ensure that Init runs to completion before models move to idle or fail state
         }
 
         public string Describe(string Preface = "") { return Preface + "MainWindow"; }

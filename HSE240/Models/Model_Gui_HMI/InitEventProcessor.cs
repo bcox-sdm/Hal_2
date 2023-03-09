@@ -10,7 +10,6 @@ namespace Model_Event_Bridge
     {
         #region Events
 
-        private EventBridge Bridge;
         protected readonly log4net.ILog _log;
         public log4net.ILog log { get { return _log; } }
 
@@ -29,12 +28,9 @@ namespace Model_Event_Bridge
             CommonEvents.InitializeEvents(typeof(AppEvents));
             CommonEvents.DoGuiThreadSoftInit();
 
-            SettingsHandler.OpenSettings("Hse240 Settings");
+            SettingsHandler.OpenSettings("C:\\Source\\Repos\\Hal_2\\HSE240\\Hse240 Settings.ini");
 
             CommonEvents.Processor = new EventProcessor() { MaxNumberOfThreads = 15 };
-
-            Bridge = new EventBridge("Hse240");
-            Bridge.RestoreSettings();
         }
 
         public void DoSoftInit()
