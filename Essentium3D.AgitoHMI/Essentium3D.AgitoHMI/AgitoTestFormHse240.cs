@@ -347,35 +347,43 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnHome_Click(object sender, EventArgs e)
         {
-            _product.TopoEnable = TopoState.Disabled;
-
-            EnableUIButtons(false);
-
-            await Task.Run(() =>
+            try
             {
-                _product.HomeAll();
-                while (_product.IsHoming)
+                _product.TopoEnable = TopoState.Disabled;
+
+                EnableUIButtons(false);
+
+                await Task.Run(() =>
                 {
-                    Thread.Sleep(500);
-                }
-                if (!_product.IsHomeSuccessful)
+                    _product.HomeAll();
+                    while (_product.IsHoming)
+                    {
+                        Thread.Sleep(500);
+                    }
+                    if (!_product.IsHomeSuccessful)
+                    {
+                        Logger.WriteLine("Homing Sequence was not successful!");
+                        return;
+                    }
+                });
+
+                if (_product.IsHomeSuccessful)
                 {
-                    Logger.WriteLine("Homing Sequence was not successful!");
-                    return;
+                    _product.SetHomePositions();
+
+                    lbTotalAdjustment.Text = "0";
+
+                    _product.EnableAll();
+
+                    DisableAllHozzles();
+
+                    _product.DisableEvents &= ~Hse.Enumerations.Events.SYNC_AXES_ERROR;
                 }
-            });
-
-            _product.SetHomePositions(); //Home and SetOffsets
-
-
-            // reset adjustments
-            lbTotalAdjustment.Text = "0";
-
-            _product.EnableAll();
-            DisableAllHozzles();
-            _product.DisableEvents &= ~Hse.Enumerations.Events.SYNC_AXES_ERROR;
-
-            EnableUIButtons(true);
+            }
+            finally
+            {
+                EnableUIButtons(true);
+            }
         }
 
         private void btnJog_Click(object sender, EventArgs e)
