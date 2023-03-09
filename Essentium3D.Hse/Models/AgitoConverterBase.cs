@@ -36,48 +36,11 @@ namespace Essentium3D.Hse.Models
         public List<CNCSegment> CreateInitialConfigurations()
         {
             List<CNCSegment> configuration = new List<CNCSegment>();
-            Axis axis = (Axis)ToolHeads[0].X;
-            T5SetVectorParams vectorConfiguration = new T5SetVectorParams(_conversionState.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                        axis.ConvertToCounts(_conversionState.CNCParameters.PathAcceleration),
-                                                                        axis.ConvertToCounts(_conversionState.CNCParameters.PathDeceleration),
-                                                                        (int)_conversionState.CNCParameters.PathJerk);
-            CNCSegment vectorParamsSegments = vectorConfiguration.GetSegment();
-            vectorParamsSegments.GcodeSource = ";Initial Vector Params";
-            configuration.Add(vectorParamsSegments);
-
-            /*
-            T6SetCornerParams cornerConfiguration = new T6SetCornerParams(InitialCncConfiguration.Corner.Type, (int)InitialCncConfiguration.Corner.RadiusMethod, (int)InitialCncConfiguration.Corner.RadiusOnError, InitialCncConfiguration.Corner.AxisAcceleration, InitialCncConfiguration.Corner.MinimalAngle, (int)InitialCncConfiguration.Corner.LimitType);
-            configuration.Add(cornerConfiguration.GetSegment());
-
-            */
-
+            configuration.AddRange(GCodeUtilities.GetPathVectorParameters(ToolHeads[0], _conversionState.CNCParameters));
 
             if (_conversionState.CNCParameters.ApplyJumpVelocity)
             {
-                List<AxisMove> auxMoves = new List<AxisMove>();
-
-                foreach (IToolhead toolHead in ToolHeads)
-                {
-                    // AlexiE - This is a patch and needs a larger refactoring
-                    if (toolHead.ID == 0)
-                    {
-                        axis = (Axis)toolHead.X;
-                        auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
-                        axis = (Axis)toolHead.Y;
-                        auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
-                        if (toolHead.ID == 0)
-                        {
-                            axis = (Axis)toolHead.Z;
-                            auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
-                        }
-                    }
-                }
-                T15SetMaximalVelocityJumpParams maximalVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
-                CNCSegment jumpVelocitySegment = maximalVelocityConfiguration.GetSegment();
-                jumpVelocitySegment.GcodeSource = "; Initial JumpVelocity";
-                configuration.Add(jumpVelocitySegment);
-
-                auxMoves.Clear();
+                configuration.AddRange(GCodeUtilities.GetJumpVelocityParameters(ToolHeads[0]));
             }
 
             return configuration;

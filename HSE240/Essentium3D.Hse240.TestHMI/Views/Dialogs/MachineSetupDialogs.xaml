@@ -1,0 +1,151 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl x:Key="Dialog_PreHeatRunning" x:Name="Dialog_PreHeatRunning">
+
+        <StackPanel>
+            <TextBlock Height="30"
+                               Margin="0 4"
+                               Text="Preheat running rigth now please wait :"
+                               TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Height="30"
+                               Margin="0 4"
+                               Text="{Binding RemainingTime}"
+                               TextWrapping="Wrap" />
+                <TextBlock Height="30"
+                               Margin="0 4"
+                               Text=" minutes"
+                               TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Margin="0 2"
+                            Content="Cancel Preheat"
+                            Command="{Binding CancelPreHeat}"
+                            Style="{DynamicResource MahApps.Styles.Button.Dialogs}" />
+
+        </StackPanel>
+    </UserControl>
+    <UserControl x:Key="Dialog_SelectMaterial" x:Name="Dialog_SelectMaterial">
+
+        <StackPanel>
+            <TextBlock Height="30"
+                               Margin="0 4"
+                               Text="We dont Found any Material Specification please select one"
+                               TextWrapping="Wrap" />
+            <StackPanel Orientation="Vertical">
+                <GroupBox Header="Nozzle 1(T0)" Width="430">
+                    <Grid Margin="0,0,0,0" VerticalAlignment="Top" >
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="80"></RowDefinition>
+                            <RowDefinition Height="60"></RowDefinition>
+                        </Grid.RowDefinitions>
+                        <StackPanel Margin="0,10,0,0" VerticalAlignment="Center" Orientation="Horizontal" Grid.Row="0"  Width="952">
+                            <TextBlock Width="60" Margin="0,10,0,0" Text="Nozzle :"/>
+                            <Border   Margin="10,0,14,0" Height="40" BorderBrush="{DynamicResource MaterialDesignTextBoxBorder}" BorderThickness="1 1 1 1" CornerRadius ="4">
+                                <ComboBox 
+                                    IsEditable="False" 
+                                    Margin="5,0,0,0" 
+                                    Width="270" 
+                                    ItemsSource="{Binding AllNozzleList}" 
+                                    DisplayMemberPath="Name" 
+                                    SelectedItem="{Binding SelectedNozzleT0}" >
+                                </ComboBox>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Margin="0,10,0,0" VerticalAlignment="Center" Orientation="Horizontal" Grid.Row="1"  Width="auto">
+                            <TextBlock Width="60" Margin="0,10,0,0" Text="Material :"/>
+                            <Border   Margin="10,0,14,0" Height="40" BorderBrush="{DynamicResource MaterialDesignTextBoxBorder}" BorderThickness="1 1 1 1" CornerRadius ="4">
+                                <ComboBox 
+                                    IsEditable="True" 
+                                    Margin="5,0,0,0" 
+                                    Width="270" 
+                                    ItemsSource="{Binding NozzleT0MaterialsList}"  
+                                    DisplayMemberPath="Name" 
+                                    SelectedItem="{Binding SelectedMaterialT0}" 
+                                    Text="Select material" >
+                                </ComboBox>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </GroupBox>
+                <GroupBox Header="Nozzle 2(T1)" Width="430" Margin="0,10,0,0">
+                    <Grid Margin="0,0,0,0" VerticalAlignment="Top" >
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="80"></RowDefinition>
+                            <RowDefinition Height="60"></RowDefinition>
+                        </Grid.RowDefinitions>
+                        <StackPanel Margin="0,10,0,0" VerticalAlignment="Center" Orientation="Horizontal" Grid.Row="0"  Width="952">
+                            <TextBlock Width="60" Margin="0,10,0,0" Text="Nozzle :"/>
+                            <Border   Margin="10,0,14,0" Height="40" BorderBrush="{DynamicResource MaterialDesignTextBoxBorder}" BorderThickness="1 1 1 1" CornerRadius ="4">
+                                <ComboBox 
+                                    IsEditable="False" 
+                                    Margin="5,0,0,0" 
+                                    Width="270" 
+                                    ItemsSource="{Binding AllNozzleList}" 
+                                    DisplayMemberPath="Name" 
+                                    SelectedItem="{Binding SelectedNozzleT1}" >
+                                </ComboBox>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Margin="0,10,0,0" VerticalAlignment="Center" Orientation="Horizontal" Grid.Row="1"  Width="auto">
+                            <TextBlock Width="60" Margin="0,10,0,0" Text="Material :"/>
+                            <Border   Margin="10,0,14,0" Height="40" BorderBrush="{DynamicResource MaterialDesignTextBoxBorder}" BorderThickness="1 1 1 1" CornerRadius ="4">
+                                <ComboBox 
+                                    IsEditable="True" 
+                                    Margin="5,0,0,0" 
+                                    Width="270" 
+                                    ItemsSource="{Binding NozzleT1MaterialsList}"  
+                                    DisplayMemberPath="Name" 
+                                    SelectedItem="{Binding SelectedMaterialT1}" 
+                                    Text="Select material" >
+                                </ComboBox>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </GroupBox>
+            </StackPanel>
+            <Button Margin="0 2"
+                            Content="Ok"
+                            Command="{Binding CompleteSelectMaterial}"
+                            Style="{DynamicResource MahApps.Styles.Button.Dialogs}" />
+        </StackPanel>
+    </UserControl>
+    <UserControl x:Key="Dialog_SelectSetupParameters" x:Name="Dialog_SelectSetupParameters">
+
+        <StackPanel >
+            <TextBlock Height="30"
+                               Margin="0 4"
+                               Text="Please select configuration to use"
+                               TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Height="250">
+                <GroupBox Header="File Configuration" Margin="3,0,0,0">
+                    <StackPanel>
+                        <RadioButton GroupName="SelectFileConfiguration"
+                             IsChecked="{Binding UseFileConfiguration}"
+                             IsEnabled="True" 
+                             Margin="120,0,0,0"/>
+                        <ScrollViewer Width="230" Height="200">
+                            <TextBlock Text="{Binding GcodeHeader}" />
+                        </ScrollViewer>
+                    </StackPanel>
+                </GroupBox>
+                <GroupBox Header="Material Managment configuration" Margin="15,0,0,3">
+                    <StackPanel>
+                        <RadioButton GroupName="SelectFileConfiguration"
+                             IsChecked="False"
+                             IsEnabled="True" 
+                             Margin="120,0,0,0"/>
+                        <ScrollViewer Width="230"  Height="200">
+                            <TextBlock Text="{Binding DatabaseParameters}" />
+                        </ScrollViewer>
+
+                    </StackPanel>
+                </GroupBox>
+            </StackPanel>
+            <Button Margin="0 2"
+                            Content="Continue"
+                            Command="{Binding CompleteSelectConfiguration}"
+                            Style="{DynamicResource MahApps.Styles.Button.Dialogs}" />
+        </StackPanel>
+    </UserControl>
+
+</ResourceDictionary>

@@ -25,9 +25,8 @@
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Kind="ToolboxSolid" />
             <UniformGrid>
-                <Button Content="Clean Machine" Height="90" Command="{Binding GoToGeneral}"/>
+                <Button Content="Prepare Chamber" Height="80" Command="{Binding GoToGeneral}"/>
                 <Button Content="Change Nozzle"/>
-                <Button Content="Prepare Bed"/>
                 <Button Content="Material Setup"/>
                 <Button Content="Clean Wipe Station"/>
             </UniformGrid>
@@ -41,8 +40,8 @@
 
                 <Button Content="Exit Maintenance" Command="{Binding ExitMaintenance}" Grid.Column="0"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Grid.Column="2" Width="251"  >
-                    <Button Content="Open Door" Command="{Binding CloseDoor}" Margin="0,0,10,0" Width="80"/>
-                    <Button Content="Close Door" Command="{Binding OpenDoor }" Margin="0,0,10,0" Width="80"/>
+                    <Button Content="Open Door" Command="{Binding OpenDoor}" Margin="0,0,10,0" Width="80"/>
+                    <Button Content="Close Door" Command="{Binding CloseDoor }" Margin="0,0,10,0" Width="80"/>
                 </StackPanel>
             </Grid>
             <Separator/>
@@ -50,6 +49,10 @@
                 <Label Content="Safety Status:" HorizontalAlignment="Left"/>
                 <Label Content="{Binding SafetyStatus}" HorizontalAlignment="Left"/>
             </StackPanel>
+            <Separator/>
+            <UniformGrid>
+                <Button Content="Calibrate Machine" Command="{Binding CalibrateMachine}" Height="60" FontSize="18"/>
+            </UniformGrid>
         </StackPanel>
 
     </Grid>

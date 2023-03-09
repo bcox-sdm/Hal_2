@@ -12,6 +12,7 @@ service GeneralService{
 	rpc GetVersion(google.protobuf.Empty) returns (ProductVersion);
 	rpc GetConfigPath(google.protobuf.Empty) returns (ConfigPath);
 	rpc GetIOBoardStatus(google.protobuf.Empty) returns (IOBoardStatus); //TODO: Convert to Stream
+	rpc GetPrinterConfiguration(GetPrinterConfigurationRequest) returns (PrinterModel);
 }
 
 message ProductVersion{
@@ -26,6 +27,10 @@ message ProductVersion{
 
 message ConfigPath{
 	google.protobuf.StringValue Path=1;
+}
+
+message GetPrinterConfigurationRequest{
+	google.protobuf.StringValue PrinterVersion=1;
 }
 
 enum SafetyStatus{
@@ -45,3 +50,23 @@ message IOBoardStatus{
 	double Heater4Temp = 5;
 }
 
+
+message PrinterModel{
+	google.protobuf.StringValue Id = 1;
+	google.protobuf.StringValue Name = 2;
+	repeated NozzleListModel Nozzles = 3;
+	 
+}
+
+message NozzleListModel{
+	google.protobuf.StringValue Id = 1;
+	google.protobuf.StringValue Name = 2;
+	repeated CanisterModel Canisters = 3;
+}
+
+message CanisterModel{
+	google.protobuf.StringValue Id = 1;
+	google.protobuf.StringValue Name = 2;
+	google.protobuf.BoolValue  IsPrimaryBed= 3;
+	google.protobuf.BoolValue  IsPrimaryChamber= 4;
+}

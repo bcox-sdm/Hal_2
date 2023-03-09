@@ -50,5 +50,19 @@ namespace Essentium3D.Hse240.Interfaces
         /// </summary>
         bool IsPowerFail           { get; }
 
+        /// <summary>
+        /// True if Nozzles are matching the Machine Setup
+        /// </summary>
+        bool IsNozzlesOk { get; }
+        /// <summary>
+        /// True if Materials ara matching the Machine Setup
+        /// </summary>
+        bool IsMaterialOk { get; }
+
+        /// <summary>
+        /// True if Bed is matching the Machine setup
+        /// </summary>
+        bool IsBedOk { get; }
+
     }
 }

@@ -128,6 +128,9 @@ namespace Essentium3D.Hse240.Services
                 var token = _cancel.Token;
                 Task task = Task.Run(() =>
                 {
+                    //SD-1411-On Simulation IOBoard is returning 255
+                    if ((int)(_productBase as IHse240).SafetyStatus == 255)
+                        return;
                     while ((_productBase as IHse240).SafetyStatus != IOBoard.IOBoardLib.Enums.SafetyStatus.Normal)
                     {
                         Task.Delay(500);
@@ -285,6 +288,88 @@ namespace Essentium3D.Hse240.Services
                 }
                 return null;
             }
+        }
+
+
+        /// <summary>
+        /// Returns true if calibration is aborted
+        /// </summary>
+        /// <returns></returns>
+        public bool CalibrateMachine()
+        {
+            //Check state
+            if(GetCurrentState() != MainState.STANDBY)
+                throw new EssentiumHSE240Exception(70001);
+
+
+
+            var hse = (_productBase as IHse240);
+
+            //Check conditions
+            if (!hse.IsPreHeated)
+                throw new EssentiumHSE240Exception(70007);
+            if (!hse.IsMaterialOk)
+                throw new EssentiumHSE240Exception(70008);
+            if (!hse.IsNozzlesOk)
+                throw new EssentiumHSE240Exception(70009);
+            if (!hse.IsBedOk)
+                throw new EssentiumHSE240Exception(70010);
+            if (!hse.IsHomed)
+                throw new EssentiumHSE240Exception(70011);
+            if (hse.IsPaused)
+                throw new EssentiumHSE240Exception(70012);
+
+            // Check Machine is not aborted
+            if (hse.IsAborted)
+                return true;
+
+
+            TriggerState(MainTrigger.CALIBRATE);
+
+            // Perform Wipe and check no error
+            if (hse.Wipe(0))
+            {
+                TriggerState(MainTrigger.GO_TO_STANDBY);
+                return true;
+            }
+
+            hse.BedHomeRoughTouch();
+            // Check if routine aborted
+            if (hse.IsAborted)
+            {
+                TriggerState(MainTrigger.GO_TO_STANDBY);
+                return true;
+            }
+
+            hse.StartCalibrationTouchRoutine();
+            // Check if routine aborted
+            if (hse.IsAborted)
+            {
+                TriggerState(MainTrigger.GO_TO_STANDBY);
+                return true;
+            }
+
+            hse.BedMapping(0);
+            // Check if routine aborted
+            if (hse.IsAborted)
+            {
+                TriggerState(MainTrigger.GO_TO_STANDBY);
+                return true;
+            }
+
+            hse.BedMapping(1);
+            // Check if routine aborted
+            if (hse.IsAborted)
+            {
+                TriggerState(MainTrigger.GO_TO_STANDBY);
+                return true;
+            }
+
+            //if all good
+            TriggerState(MainTrigger.GO_TO_STANDBY);
+            hse.IsCalibrated = true;
+            return false;
+
         }
 
         public int GetCurrentStatus()

@@ -1,4 +1,5 @@
 using Essentium3D.Hse240.API;
+using Essentium3D.Hse240.API.Configurations.Automapper;
 using Essentium3D.Hse240.API.Configurations.CorsPolicy;
 using Essentium3D.Hse240.API.Configurations.grpcService;
 using Essentium3D.Hse240.API.Configurations.Logs;
@@ -45,11 +46,11 @@ namespace Essentium3D.Hse240.API
             // Add services to the container.
             builder.Services.AddRealm(builder.Configuration);
             builder.Services.AddgRPCServices();
-            builder.Services.AddPrinterHandlers();
+            builder.Services.AddPrinterHandlers(builder.Configuration);
             builder.Services.AddCorsServices();
             builder.Services.AddObservables();
             builder.Services.AddgSerilog();
-
+            builder.Services.AddAutomapper();
             return builder;
         }
     }
