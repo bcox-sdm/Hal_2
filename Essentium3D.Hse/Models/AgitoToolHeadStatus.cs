@@ -66,10 +66,10 @@ namespace Essentium3D.Hse.Models
             AgitoDigitalInput touchSensor = _toolHead.TouchSensor as AgitoDigitalInput;
             AgitoDigitalInput hozzleSafety = _toolHead.HozzleSafetyStatus as AgitoDigitalInput;
 
-            PositionX = new AgitoStatusItem<double>(_toolHead.X as AgitoMainAxis, "Pos", x => _toolHead.X.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, AppEvents.XPos, new DoubleArgs() { D = x }));
-            PositionY = new AgitoStatusItem<double>(_toolHead.Y as AgitoMainAxis, "Pos", x => _toolHead.Y.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, AppEvents.YPos, new DoubleArgs() { D = x }));
-            PositionZ = new AgitoStatusItem<double>(_toolHead.Z as AgitoMainAxis, "Pos", x => _toolHead.Z.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, AppEvents.ZPos, new DoubleArgs() { D = x }));
-            PositionE = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "Pos", x => _toolHead.Extruder.ConvertToUserUnits(x));
+            PositionX = new AgitoStatusItem<double>(_toolHead.X as AgitoMainAxis, "Pos", x => _toolHead.X.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, AppEvents.PositionX, new DoubleArgs() { D = x }));
+            PositionY = new AgitoStatusItem<double>(_toolHead.Y as AgitoMainAxis, "Pos", x => _toolHead.Y.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, AppEvents.PositionY, new DoubleArgs() { D = x }));
+            PositionZ = new AgitoStatusItem<double>(_toolHead.Z as AgitoMainAxis, "Pos", x => _toolHead.Z.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, AppEvents.PositionZ, new DoubleArgs() { D = x }));
+            PositionE = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "Pos", x => _toolHead.Extruder.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, AppEvents.PositionE, new DoubleArgs() { D = x }));
             VelX = new AgitoStatusItem<double>(_toolHead.X as AgitoMainAxis, "Vel[3]", x => _toolHead.X.ConvertToUserUnits(x));
             VelY = new AgitoStatusItem<double>(_toolHead.Y as AgitoMainAxis, "Vel[3]", x => _toolHead.Y.ConvertToUserUnits(x));
             VelZ = new AgitoStatusItem<double>(_toolHead.Z as AgitoMainAxis, "Vel[3]", x => _toolHead.Z.ConvertToUserUnits(x));

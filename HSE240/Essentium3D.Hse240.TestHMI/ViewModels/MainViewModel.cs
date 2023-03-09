@@ -65,16 +65,52 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _SafetyStatus, value);
         }
 
-        private double _XPos;
-        public double XPos
+        private double _PositionX;
+        public double PositionX
         {
-            get => _XPos;
-            set => SetProperty(ref _XPos, value);
+            get => _PositionX;
+            set => SetProperty(ref _PositionX, value);
         }
 
-        private void XPosHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        private void PositionXHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
         {
-            XPos = args.D;
+            PositionX = args.D;
+        }
+
+        private double _PositionY;
+        public double PositionY
+        {
+            get => _PositionY;
+            set => SetProperty(ref _PositionY, value);
+        }
+
+        private void PositionYHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            PositionY = args.D;
+        }
+
+        private double _PositionZ;
+        public double PositionZ
+        {
+            get => _PositionZ;
+            set => SetProperty(ref _PositionZ, value);
+        }
+
+        private void PositionZHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            PositionZ = args.D;
+        }
+
+        private double _PositionE;
+        public double PositionE
+        {
+            get => _PositionE;
+            set => SetProperty(ref _PositionE, value);
+        }
+
+        private void PositionEHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            PositionE = args.D;
         }
 
         private string _Versions;
@@ -105,7 +141,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary, bool RunTask = true)
         {
-            AppEvents.XPos.Event += XPosHandler;
+            AppEvents.PositionX.Event += PositionXHandler;
+            AppEvents.PositionY.Event += PositionYHandler;
+            AppEvents.PositionZ.Event += PositionZHandler;
+            AppEvents.PositionE.Event += PositionEHandler;
 
             CreateMenuItems();
             _dialogCoordinator = dialogCoordinator;

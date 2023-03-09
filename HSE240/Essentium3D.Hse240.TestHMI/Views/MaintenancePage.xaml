@@ -47,12 +47,24 @@
             <Separator/>
             <StackPanel Orientation="Horizontal">
                 <StackPanel Orientation="Vertical">
-                    <Label Content="Safety Status:" HorizontalAlignment="Left"/>
-                    <Label Content="{Binding SafetyStatus}" HorizontalAlignment="Left"/>
+                    <Label Content="Safety Status" HorizontalAlignment="Center"/>
+                    <Label Content="{Binding SafetyStatus}" HorizontalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Orientation="Vertical">
-                    <Label Content="XPos:" HorizontalAlignment="Left"/>
-                    <Label Content="{Binding XPos}" HorizontalAlignment="Left"/>
+                    <Label Content="PositionE" HorizontalAlignment="Center"/>
+                    <Label Content="{Binding PositionX}" HorizontalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Vertical">
+                    <Label Content="PositionY" HorizontalAlignment="Center"/>
+                    <Label Content="{Binding PositionY}" HorizontalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Vertical">
+                    <Label Content="PositionZ" HorizontalAlignment="Center"/>
+                    <Label Content="{Binding PositionZ}" HorizontalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Vertical">
+                    <Label Content="PositionE" HorizontalAlignment="Center"/>
+                    <Label Content="{Binding PositionE}" HorizontalAlignment="Center"/>
                 </StackPanel>
             </StackPanel>
             <Separator/>

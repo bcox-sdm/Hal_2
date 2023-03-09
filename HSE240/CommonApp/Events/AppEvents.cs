@@ -8,9 +8,10 @@ namespace CommonApp
     {
         // List all GatedEventBase Descendants existing in the application here
 
-        public static GatedEventWithArgs<DoubleArgs>    XPos;                       // Report position
-        public static GatedEventWithArgs<DoubleArgs>    YPos;                       // Report position
-        public static GatedEventWithArgs<DoubleArgs>    ZPos;                       // Report position
+        public static GatedEventWithArgs<DoubleArgs>    PositionX;                  // Report position
+        public static GatedEventWithArgs<DoubleArgs>    PositionY;                  // Report position
+        public static GatedEventWithArgs<DoubleArgs>    PositionZ;                  // Report position
+        public static GatedEventWithArgs<DoubleArgs>    PositionE;                  // Report position
 
 
         // ******************************************************
