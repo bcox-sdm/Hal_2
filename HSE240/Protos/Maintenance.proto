@@ -1,15 +1,54 @@
 syntax = "proto3";
 
-option csharp_namespace = "Essentium3D.Hmi240.API.gRPC";
-package Essentium3D.Hmi240.API;
+option csharp_namespace = "Essentium3D.Hse240.API.gRPC";
+package Essentium3D.Hse240.API;
 
 
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
 
-service StartupService{
-	rpc Connect(google.protobuf.Empty) returns (google.protobuf.Empty);
-	rpc Enablig(google.protobuf.Empty) returns (google.protobuf.Empty);
-	rpc Commutating(google.protobuf.Empty) returns (google.protobuf.Empty);
-	rpc Home(google.protobuf.Empty) returns (google.protobuf.Empty);
+service MaintenanceService{
+	rpc Enter(EnterMode) returns (google.protobuf.Empty);
+	rpc Exit(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc Cancel(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc OpenDoor(google.protobuf.Empty) returns (google.protobuf.Empty);
+	rpc CloseDoor(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc SelectFile(SelectFileMsg) returns (google.protobuf.Empty);
+    rpc GetMetaData(SelectFileMsg) returns (MachineSetupParameters);
+    rpc StartCalibration(google.protobuf.Empty) returns (google.protobuf.Empty);
 }
+enum MaintenanceModesEnum{
+        General = 0;
+        NozzleSwap = 1;
+        MaterialSwap = 2;
+        BedPrepare = 3;
+        WipeStation = 4;
+}
+
+message EnterMode{
+    MaintenanceModesEnum mode= 1;
+}
+
+message SelectFileMsg{
+    google.protobuf.StringValue FileName = 1;
+}
+
+message KeyValue {
+  string key = 1;
+  double value = 2;
+}
+
+message HeadSetup {
+  string Material = 1;
+  string Nozzle = 2;
+  repeated KeyValue Parameters = 3;
+}
+
+message MachineSetupParameters{
+    repeated KeyValue Chamber = 1;
+    repeated KeyValue Bed = 2;
+    repeated HeadSetup Heads = 3;
+}
+
+

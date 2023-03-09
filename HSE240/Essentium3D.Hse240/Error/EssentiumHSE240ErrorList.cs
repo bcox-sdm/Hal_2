@@ -13,6 +13,31 @@ namespace Essentium3D.Hse240.Error
         public static Dictionary<int, string> Errors = new Dictionary<int, string> {
             { 70001,"Invalid action for the current state" },
             { 70002,"Previous session end not properly" },
+            { 70003,"Enter Maintenence Routine Timeout" },
+            { 70004,"Range no valid" },
+            { 70005,"InvalidTargetTemperature" },
+            { 70006,"Door is open" },
+            { 70007,"Machine is not preheated" },
+            { 70008,"Mismatch between loaded material and desired setup" },
+            { 70009,"Mismatch between installed nozzle and desired setup" },
+            { 70010,"Mismatch between installed bed and desired setup" },
+            { 70011,"Machine needs to be homed before calibration" },
+            { 70012,"Calibration is not allowed on Pause state" },
+            
+
+            { 71001,"The combination Nozzle,Material already exist."},
+
+
+            { 80001,"Commutate fail max try number reached" },
+            { 80002,"Error Enabling HV" },
+            { 80003,"Error Homming" },
+
+            { 90001,"File path is not valid" },
+            { 90002,"File name is not valid" },
+
+
+
+
             { 99999,"Unknown Error" },
         };
     }

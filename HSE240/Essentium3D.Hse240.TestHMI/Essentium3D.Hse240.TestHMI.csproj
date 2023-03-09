@@ -6,6 +6,8 @@
     <Nullable>enable</Nullable>
     <UseWPF>true</UseWPF>
     <StartupObject>Essentium3D.Hse240.TestHMI.App</StartupObject>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,6 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="CompareNETObjects" Version="4.79.0" />
     <PackageReference Include="Essentium3D.DesktopApps.Domain" Version="1.0.0" />
     <PackageReference Include="Google.Protobuf" Version="3.21.12" />
     <PackageReference Include="Grpc.Net.ClientFactory" Version="2.51.0" />
@@ -27,10 +30,15 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj" />
     <ProjectReference Include="..\Essentium3D.Hse240.gRPCClient\Essentium3D.Hse240.gRPCClient.csproj" />
+    <ProjectReference Include="..\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Resource Include="Views\HSE240.JPG" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="UserControls\" />
   </ItemGroup>
 
 </Project>

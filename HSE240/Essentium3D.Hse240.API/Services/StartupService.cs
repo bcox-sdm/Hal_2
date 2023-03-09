@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Hse240.API.gRPC;
+using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Model;
 using Google.Protobuf.WellKnownTypes;
@@ -12,14 +13,42 @@ namespace Essentium3D.Hse240.API.Services
     {
         private readonly IPrinterStartupService _printerStartupService;
         private readonly IObservable<StatusUpdate> _observableStatus;
-        public StartupService(IPrinterStartupService printerStartupService, IObservable<StatusUpdate> observableStatus)
+        public StartupService(IPrinterStartupService printerStartupService, ObserversList observableStatus)
         {
             _printerStartupService = printerStartupService;
-            _observableStatus = observableStatus;
+            _observableStatus = observableStatus.GetObservable<StatusUpdate>();
         }
         public async override Task<Empty> Connect(Empty request, ServerCallContext context)
         {
             _printerStartupService.Connect();
+            return new Empty();
+        }
+
+        public async override Task<Empty> ContinueConnecting(Empty request, ServerCallContext context)
+        {
+            _printerStartupService.ContinueConnecting();
+            return new Empty();
+        }
+
+        public async override Task<Empty> EnableHV(AutomaticProcessDecisions request, ServerCallContext context)
+        {
+            if (request.GoToStandBy is null)
+                request.GoToStandBy = false;
+            _printerStartupService.EnableHV(request.GoToStandBy.Value);
+            return new Empty();
+        }
+
+        public async override Task<Empty> Commute(AutomaticProcessDecisions request, ServerCallContext context)
+        {
+            if (request.GoToStandBy is null)
+                request.GoToStandBy = false;
+            _printerStartupService.Commute(request.GoToStandBy.Value);
+            return new Empty();
+        }
+
+        public async override Task<Empty> Home(Empty request, ServerCallContext context)
+        {
+            _printerStartupService.Home();
             return new Empty();
         }
 

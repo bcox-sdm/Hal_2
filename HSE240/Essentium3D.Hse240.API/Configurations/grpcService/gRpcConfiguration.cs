@@ -21,8 +21,10 @@ namespace Essentium3D.Hse240.API.Configurations.grpcService
         {
             
             app.MapGrpcService<StartupService>().RequireCors(OP => OP.AllAccessEnableLocalHost());
-            
-
+            app.MapGrpcService<GeneralService>().RequireCors(OP => OP.AllAccessEnableLocalHost());
+            app.MapGrpcService<MaintenanceService>().RequireCors(OP => OP.AllAccessEnableLocalHost());
+            app.MapGrpcService<PrintService>().RequireCors(OP => OP.AllAccessEnableLocalHost());
+            app.MapGrpcService<MaterialManagmentService>().RequireCors(OP => OP.AllAccessEnableLocalHost());
         }
     }
 }

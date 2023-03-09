@@ -17,9 +17,24 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.0" />
+    <PackageReference Include="Essentium3D.Framework.ModelLibrary" Version="0.3.0" />
+    <PackageReference Include="Essentium3D.IOBoard.IOBoardLib" Version="1.7.4" />
     <PackageReference Include="Grpc.AspNetCore" Version="2.49.0" />
     <PackageReference Include="Grpc.Net.Client.Web" Version="2.49.0" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Client" Version="3.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+    <PackageReference Include="NSwag.ApiDescription.Client" Version="13.0.5">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Serilog" Version="2.12.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="5.0.0" />
     <PackageReference Include="stateless" Version="5.11.0" />
+    <PackageReference Include="System.Reactive" Version="5.0.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -30,6 +45,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Protobuf Include="..\Protos\General.proto" GrpcServices="Server">
+      <Link>Protos\General.proto</Link>
+    </Protobuf>
+    <Protobuf Include="..\Protos\Maintenance.proto" GrpcServices="Server">
+      <Link>Protos\Maintenance.proto</Link>
+    </Protobuf>
+    <Protobuf Include="..\Protos\MaterialManagment.proto" GrpcServices="Server">
+      <Link>Protos\MaterialManagment.proto</Link>
+    </Protobuf>
+    <Protobuf Include="..\Protos\Print.proto" GrpcServices="Server">
+      <Link>Protos\Print.proto</Link>
+    </Protobuf>
     <Protobuf Include="..\Protos\StartupPrinter.proto" GrpcServices="Server">
       <Link>Protos\StartupPrinter.proto</Link>
     </Protobuf>

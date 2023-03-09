@@ -34,10 +34,15 @@ using Essentium3D.Support.Interfaces;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hardware.Interfaces;
 using Newtonsoft.Json.Linq;
+using Essentium3D.IOBoard.IOBoardLib.Enums;
+using System.Windows.Forms;
+using EnumsNET;
+using Essentium3D.Agito.Core.Keywords;
+using Essentium3D.Gnode;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class Hse240 : Hse240Base, IHse240Peripherals, IWorkflowFlags
+    public class Hse240 : Hse240Base, IHse240
     {
         #region Description
         /*
@@ -143,6 +148,96 @@ namespace Essentium3D.Hse240.Models
             set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPrintDisconnection, value);
         }
 
+        public bool IsControlConfigured
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsControlConfigured);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsControlConfigured, value);
+        }
+
+        public bool IsCalibrated
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsCalibrated);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsCalibrated, value);
+        }
+
+        public bool IsPaused
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPaused);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPaused, value);
+        }
+
+        public bool IsPreHeated
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPreHeated);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPreHeated, value);
+        }
+
+        public bool IsPrintAborted
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPrintAborted);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPrintAborted, value);
+        }
+
+        public bool IsPrintDone
+        {
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPrintDone);
+
+            set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPrintDone, value);
+        }
+
+        private const long PowerFailUniqueValue = 0x11223344332211;
+        private bool _IsPowerFail = false;                          // Assume no power failure
+        public bool IsPowerFail
+        {
+            get
+            {
+                long CurrentValue = Messenger101.GetRegister<long>(Registers240.Controller101.IsPowerFail);
+                if (CurrentValue != PowerFailUniqueValue)
+                {
+                    _IsPowerFail = true;
+                    Messenger101.SetRegister<long>(Registers240.Controller101.IsPowerFail, PowerFailUniqueValue);
+                }
+                return _IsPowerFail;
+            }
+        }
+
+        public bool IsHVEnabled =>  !(T0.X as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2) && !(T0.Y as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2) && !(T0.Z as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
+        
+        public bool IsEnabled
+        {
+            get
+            {
+                var enabled = true;
+                Controllers.ForEach(c => enabled &= c.IsEnabled);
+                return enabled;
+            }
+        }
+
+        public bool IsCommutated
+        {
+            get
+            {
+                return T0.X.IsCommutated && T0.Y.IsCommutated;
+            }
+        }
+
+        public bool IsHomed
+        {
+            get
+            {
+                return (T0.X as Axis).IsHomeSuccessful && (T0.Y as Axis).IsHomeSuccessful && (T0.Z as Axis).IsHomeSuccessful;
+            }
+        }
+
+        public bool IsNozzlesOk { get; set; } = true;
+        public bool IsMaterialOk { get; set; } = true;
+        public bool IsBedOk { get; set; } = true;
+
         #endregion Properties
 
         #region Constructor
@@ -163,6 +258,54 @@ namespace Essentium3D.Hse240.Models
         #region Methods
 
         #region Public
+
+        /// <summary>
+        /// Returns versions dictionary
+        /// </summary>
+        /// <returns></returns>
+        public override Dictionary<string, Version> GetVersions()
+        {
+
+            var versions = new Dictionary<string, Version>();
+            if(IsConnected)
+            {
+                versions.Add("Controller", Controller101.FirmwareVersion);
+                versions.Add("EssentiumFunction", GetEssentiumFirmwareVersion());
+                versions.Add("UserPrograms", Controller101.UPManager.GetVersion());
+            }
+            if (DataManager.Instance.IoBoard.IsConnected())
+            {
+                //TODO : Update with IOBoardVersion After FirmWare Update
+                var ioVersion = DataManager.Instance.IoBoard.GetVersion();
+                versions.Add("IOBoard", new Version());
+            }
+
+            return versions;
+
+        }
+
+        /// <summary>
+        /// Get all safety devices 
+        /// </summary>
+        public SafetyStatus SafetyStatus => IoBoardV1.Instance.GetSafetyFlags();
+
+        public IOBoardStatus IOBoardStatus
+        {
+            get
+            {
+                var status = new IOBoardStatus();
+                var isConnected = IoBoardV1.Instance.IsConnected();
+                status.BedInTemperature     = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.InnerBed) : 110;
+                status.BedOutTemperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.OuterBed) : 120;
+                status.IR1Temperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.IR1) : 130 ;
+                status.IR2Temperature       = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.IR2) : 140;
+                return status;
+                
+            }
+        }
+
+        public void OpenDoor() => IoBoardV1.Instance.SetDoorPinState(DoorState.LOW);
+        public void CloseDoor() => IoBoardV1.Instance.SetDoorPinState(DoorState.HIGH);
 
         public override void CreateCommunicationPorts()
         {
@@ -416,7 +559,7 @@ namespace Essentium3D.Hse240.Models
             _alarmsMonitor.UpdateBulkMessage();
 
             _blowerController = new BuildVolumeTemperatureController(this, BuildVolumeBlowerSettings.ControlPeriod);
-            _udpSocketController = new UdpSocketController(this, TimeSpan.FromMilliseconds(100));
+            _udpSocketController = new UdpSocketController(this, TimeSpan.FromMilliseconds(1000));
             _udpSocketController.Start(true);
             _blowerController.Start(true);
         }
@@ -433,20 +576,42 @@ namespace Essentium3D.Hse240.Models
             Controller101.SetRegister(Registers240.Controller101.START_TOUCH_ROUTINE_CAL, false);
         }
 
-        public void StartTouchRoutine(int toolHead = -1)
+        public bool StartTouchRoutine(int toolHead = -1)
         {
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+
+            // Verify active touch sensor state before touch sequence starts
+            if (SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState())
+            {
+                return false;
+            }
 
             SetZLimits();
 
             _toolHeads[ActiveToolHeadId].Extruder.Disable();
+
+            // Enable swap axis to make sure the cam is rigid
+            SwapAxis.Enable();
 
             Logger.WriteLine($"Starting Touch Routine");
             Z0.Enable();
             Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
             Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
             Controller101.SetRegister(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
-            Thread.Sleep(100); //Wait for subroutine to process
+            Thread.Sleep(100);
+            Console.WriteLine("Probing");
+
+            // Monitor if touch routine finishes within a period of time
+            Task task = Task.Run(() =>
+            {
+                while (Controller101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString()))
+                {
+                    Task.Delay(100).Wait();
+                    Logger.WriteLine($"Sensor Value: {SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState()}");
+                }
+            });
+
+            return task.Wait((int)EventSettings.TimeOut_TouchSensor) ? true : false;
         }
 
         public double StartTouchRoutine(double[] startXY, int toolHead = -1)
@@ -454,18 +619,20 @@ namespace Essentium3D.Hse240.Models
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             _toolHeads[ActiveToolHeadId].Extruder.Disable();
+
             TopoEnable = TopoState.Disabled;
             _mre.Set();
 
-            // Move to Z start postion
             _currentToolhead.Z.MoveAbsolute(position: BedSettings.RoughTouchPosition[2], speed: UserSettings.ZSpeed);
+            
             while (_currentToolhead.Z.IsInMotion)
             {
-                if (_mre.WaitOne(100) == false)
+                if (!_mre.WaitOne(100))
+                {
                     return double.NaN;
+                }
             }
 
-            // Set tool to touch mode then disable extruder
             Logger.WriteLine($"Switching to TOUCH MODE");
             SetToolhead((ToolHeadId)ActiveToolHeadId, ToolheadMode.TOUCH_MODE);
             _toolHeads[ActiveToolHeadId].Extruder.Disable();
@@ -473,58 +640,65 @@ namespace Essentium3D.Hse240.Models
 
             // Keep nozzle at constant temp
             Logger.WriteLine($"Tool heating up to reference temp");
+
             var refTemp = UserSettings.ToolheadStandbyTemps[toolHead];
             _toolHeads[ActiveToolHeadId].Heater.SetTemp(refTemp);
             _toolHeads[ActiveToolHeadId].Heater.Enable();
 
-            // Wait for nozzle temp to reach setpoint
             while (Math.Abs(_toolHeads[ActiveToolHeadId].Heater.GetTemp() - _toolHeads[ActiveToolHeadId].Heater.GetSetPoint()) > 10.0)
             {
                 if (!_mre.WaitOne(100))
+                {
                     return double.NaN;
+                }
             }
 
             // Open up negative position limit on Z axis during probe.
             _currentToolhead.Z.SetPositionLimits(BedSettings.MinZ, _currentToolhead.Z.MaxPositionLimit);
 
-            // Move to XY start postion
             _currentToolhead.X.MoveAbsolute(position: startXY[0], speed: BedSettings.RoutineXYSpeed);
             _currentToolhead.Y.MoveAbsolute(position: startXY[1], speed: BedSettings.RoutineXYSpeed);
+
             while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
             {
-                if (_mre.WaitOne(100) == false)
+                if (!_mre.WaitOne(100))
+                {
                     return double.NaN;
+                }
             }
 
-            // Send flag to User Programs to start the touch routine probe
             Logger.WriteLine($"Starting Touch Routine at ({startXY[0]},{startXY[1]})");
             Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
             Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
             Controller101.SetRegister(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
-            Thread.Sleep(100); //Wait for subroutine to process
-
-            // Wait for probing to complete.
+            Thread.Sleep(100); 
+           
             while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
             {
-                if (_mre.WaitOne(100) == false)
+                if (!_mre.WaitOne(100))
+                {
                     return double.NaN;
+                }
+
                 Logger.WriteLine($"Sensor Value: {ActiveToolHeadTrigger}");
             }
-
-            if (_mre.WaitOne(100) == false)
-                return double.NaN;
-
-            // Move back to Z start postion
-            _currentToolhead.Z.MoveAbsolute(position: BedSettings.RoughTouchPosition[2], speed: UserSettings.ZSpeed);
-            while (_currentToolhead.Z.IsInMotion)
+           
+            if (!_mre.WaitOne(100))
             {
-                if (_mre.WaitOne(100) == false)
-                    return double.NaN;
+                return double.NaN;
             }
 
-            // Save result
-            double Zsample = GetTouchSample();
-            return Zsample;
+            _currentToolhead.Z.MoveAbsolute(position: BedSettings.RoughTouchPosition[2], speed: UserSettings.ZSpeed);
+
+            while (_currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                {
+                    return double.NaN;
+                }
+            }
+
+            return GetTouchSample();
         }
 
 
@@ -535,17 +709,41 @@ namespace Essentium3D.Hse240.Models
             Messenger101.SetRegister(Registers240.Controller101.WATCHDOG_ALARM, 0);
         }
 
-        public void StartCalibrationTouchRoutine()
+        public bool StartCalibrationTouchRoutine(int toolHead = -1)
         {
-            Logger.WriteLine($"Starting Cal Touch Routine");
+            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+
+            // Verify active touch sensor state before touch sequence starts
+            if (SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState())
+            {
+                return false;
+            }
 
             _toolHeads[ActiveToolHeadId].Extruder.Disable();
 
+            // Enable swap axis to make sure the cam is rigid
+            SwapAxis.Enable();
+
+            Logger.WriteLine($"Starting Calibration Touch Routine");
             Z0.Enable();
             Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
             Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
             Controller101.SetRegister(Registers240.Controller101.START_TOUCH_ROUTINE_CAL, true);
             Thread.Sleep(100); //Wait for subroutine to process
+            Console.Write("Probing");
+
+            // Monitor if touch routine finishes within a period of time
+            Task task = Task.Run(() =>
+            {
+                // Wait for routine
+                while (!IsCalibrationTouchActive)
+                {
+                    Task.Delay(100).Wait();
+                    Logger.WriteLine($"Sensor: {CalibrationSensor.GetState()}");
+                }
+            });
+
+            return task.Wait((int)EventSettings.TimeOut_TouchSensor) ? true : false;
         }
 
         public bool GetIsTouchActive(int toolHead = -1)
@@ -696,23 +894,14 @@ namespace Essentium3D.Hse240.Models
             if (_mre.WaitOne(100) == false)
                 return;
 
-            if (ActiveToolHeadTrigger)
+            // Start touch routine and abort if it has failed
+            if (!StartTouchRoutine(ActiveToolHeadId))
             {
-                Logger.WriteLine("Sensor is already pressed please check the system");
+                AbortCalibrationRoutine();
+                string location = "Bed Home Rough Touch";
+                string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
                 return;
-            }
-
-            Logger.WriteLine($"Starting Touch Routine");
-
-            // Sets the fast and slow speeds on the controller registers.
-            StartTouchRoutine(ActiveToolHeadId);
-
-            while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
-            {
-                if (_mre.WaitOne(100) == false)
-                    return;
-
-                Logger.WriteLine($"Sensor Value: {ActiveToolHeadTrigger}");
             }
 
             if (_mre.WaitOne(100) == false)
@@ -1640,17 +1829,14 @@ namespace Essentium3D.Hse240.Models
 
                         Logger.WriteLine($"Sample {n} of {numX * numY * nSamples}");
 
-                        StartCalibrationTouchRoutine();
-
-                        Console.Write("Probing");
-
-                        // Wait for routine
-                        while (!IsCalibrationTouchActive)
+                        // Start touch routine and abort if it has failed
+                        if (!StartCalibrationTouchRoutine(toolHead))
                         {
-                            if (!_mre.WaitOne(100))
-                            {
-                                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
-                            }
+                            AbortCalibrationRoutine();
+                            string location = "Grid Probe";
+                            string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                            OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
                         }
 
                         while (currentToolhead.Z.IsInMotion)
@@ -1852,16 +2038,14 @@ namespace Essentium3D.Hse240.Models
 
             CalibrationMinZ = 0; // Maybe look into this but has been working. 
 
-            // Calibrate current toolhead
-            Console.WriteLine($"Starting StartCalibrationTouchRoutine");
-            StartCalibrationTouchRoutine();
-            Console.Write("Finding StartZ");
-
-            // Wait for routine
-            while (!IsCalibrationTouchActive)
+            // Start touch routine and abort if it has failed
+            if (!StartCalibrationTouchRoutine(toolHead))
             {
-                if (!_mre.WaitOne(100))
-                    return (-1, -1, -1);
+                AbortCalibrationRoutine();
+                string location = "Tool Head Flat Auto Calibration";
+                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                return (-1, -1, -1);
             }
 
             // I think this is just an extra cautius check for Z motion, may be redundant. 
@@ -2020,16 +2204,14 @@ namespace Essentium3D.Hse240.Models
                     return (double.NaN, double.NaN);
             }
 
-            // Run Cal Touch in Print Mode.
-            Console.WriteLine("Start CalTouch in PRINT MODE");
-            StartCalibrationTouchRoutine();
-            Console.WriteLine("Probing");
-
-            // Wait for routine to finish.
-            while (!IsCalibrationTouchActive)
+            // Start touch routine and abort if it has failed
+            if (!StartCalibrationTouchRoutine(toolHead))
             {
-                if (!_mre.WaitOne(100))
-                    return (double.NaN, double.NaN);
+                AbortCalibrationRoutine();
+                string location = "Trigger Distance Calibration";
+                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                return (double.NaN, double.NaN);
             }
 
             while (currentToolhead.Z.IsInMotion)
@@ -2084,15 +2266,15 @@ namespace Essentium3D.Hse240.Models
 
             // Run Start Touch in Touch Mode.
             Console.WriteLine("Start Touch in TOUCH MODE");
-            StartTouchRoutine(toolHead);
-            Console.WriteLine("Probing");
 
-            // Wait for routine to finish.
-            while (Controller101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString()))
+            // Start touch routine and abort if it has failed
+            if (!StartTouchRoutine(toolHead))
             {
-                if (_mre.WaitOne(100) == false)
-                    return (double.NaN, double.NaN);
-                Logger.WriteLine($"Sensor Value: {triggerIsActive}");
+                AbortCalibrationRoutine();
+                string location = "Trigger Distance Calibration";
+                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                return (double.NaN, double.NaN);
             }
 
             if (_mre.WaitOne(100) == false)
@@ -2203,16 +2385,14 @@ namespace Essentium3D.Hse240.Models
                     return double.NaN;
             }
 
-            // Start probe 
-            Console.WriteLine("Start Cal Probe");
-            StartCalibrationTouchRoutine();
-            Console.Write("Probing");
-
-            // Wait for routine to run
-            while (!IsCalibrationTouchActive)
+            // Start touch routine and abort if it has failed
+            if (!StartCalibrationTouchRoutine(toolHead))
             {
-                if (!_mre.WaitOne(100))
-                    return double.NaN;
+                AbortCalibrationRoutine();
+                string location = "Lock Distance Calibration";
+                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                return double.NaN;
             }
 
             while (currentToolhead.Z.IsInMotion)
@@ -2242,16 +2422,15 @@ namespace Essentium3D.Hse240.Models
             // Set current tool head to touch mode. 
             SetToolhead(currentToolhead.ID, ToolheadMode.TOUCH_MODE);
 
-            // Start cal routine
-            Console.WriteLine("Start ZPrime Probe");
-            StartCalibrationTouchRoutine();
-            Console.Write("Probing");
-
-            // Wait for routine
-            while (!IsCalibrationTouchActive)
+            // Start touch routine and abort if it has failed
+            Console.WriteLine("Starting ZPrime Probe");
+            if (!StartCalibrationTouchRoutine(toolHead))
             {
-                if (!_mre.WaitOne(100))
-                    return double.NaN;
+                AbortCalibrationRoutine();
+                string location = "Lock Distance Calibration";
+                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                return double.NaN;
             }
 
             while (currentToolhead.Z.IsInMotion)
@@ -2426,16 +2605,14 @@ namespace Essentium3D.Hse240.Models
 
         public override void Disconnect()
         {
-            _udpSocketController?.Stop(true);
-            _blowerController?.Stop(true);
+            Disconnect(true);
 
             base.Disconnect();
         }
 
         public override void StopRefreshData()
         {
-            _udpSocketController?.Stop(true);
-            _blowerController?.Stop(true);
+            Disconnect(false);
 
             base.StopRefreshData();
         }
@@ -2447,10 +2624,12 @@ namespace Essentium3D.Hse240.Models
 
             // start stopwatch on first poll
             if (!trendStopWatch.IsRunning)
+            {
                 trendStopWatch.Start();
+            }
 
-            long ts = trendStopWatch.ElapsedTicks;
-            PrinterStatus im = new PrinterStatus()
+            var ts = trendStopWatch.ElapsedTicks;
+            var prtinterStatus = new PrinterStatus()
             {
                 lightOnOff = false,
                 AbIndex = 0,
@@ -2582,7 +2761,7 @@ namespace Essentium3D.Hse240.Models
                 ZHomeLearnedDone = true // Not sure if agito needs this anymore with the new bed level
             };
 
-            return im;
+            return prtinterStatus;
         }
 
         public void SetSwapAxisParameters()
@@ -2628,8 +2807,11 @@ namespace Essentium3D.Hse240.Models
 
         public override bool HomeAll()
         {
-            DisableEvents |= Events.SYNC_AXES_ERROR;
+
+            TopoEnable = TopoState.Disabled;
             Z0.Home();
+
+            zWasManuallyZeroed = false;
             Thread.Sleep(BedSettings.HomeWait);
             foreach (AgitoMainAxis axis in MainAxes)
             {
@@ -2637,8 +2819,29 @@ namespace Essentium3D.Hse240.Models
                     continue;
                 axis.Home();
             }
-            zWasManuallyZeroed = false;
 
+            Logger.WriteDebug("Waiting for homing to stop");
+            while (ToolHeads[0].IsInMotion)
+            {
+                if (_mre.WaitOne(100) == false)
+                {
+                    Logger.WriteError("In Homing: Cancelled XY Homing");
+                    return false;
+                }
+                Thread.Sleep(500);
+            }
+            if (!ToolHeads[0].IsHomeSuccessful)
+            {
+                Logger.WriteError("In Homing: Homing Sequence was not successful!");
+                return false;
+            }
+
+            SetHomePositions(); //Home and SetOffsets
+
+            EnableAll();
+            ToolHeads.ForEach(t => t.Heater.Disable());
+
+            Logger.WriteLine("Home Successful");
             return IsHomeSuccessful;
         }
 
@@ -2650,17 +2853,10 @@ namespace Essentium3D.Hse240.Models
             //Set Limits
             SetDefaultLimits();
 
-            foreach (AgitoToolheadBase th in _toolHeads)
-            {
-                //th._x.Disable();
-                //th._y.Disable();
-                th.X.SetPosition(th.X.HomePosition);
-                th.Y.SetPosition(th.Y.HomePosition);
-                th.Z.SetPosition(th.Z.HomePosition);
-                //th._x.Enable();
-                //th._y.Enable();
-                //th._z.Enable();
-            }
+            var th = ToolHeads[0];
+            th.X.SetPosition(th.X.HomePosition);
+            th.Y.SetPosition(th.Y.HomePosition);
+            th.Z.SetPosition(th.Z.HomePosition);
 
         }
 
@@ -3524,6 +3720,101 @@ namespace Essentium3D.Hse240.Models
 
         #region Protected
 
+        protected override void CheckAlarms()
+        {
+            var sbMessage = new StringBuilder();
+
+            // General Axes Errors
+            foreach (IToolAlarm thAlarm in ToolHeadAlarmsList)
+            {
+                if (thAlarm.isAxisError)
+                {
+                    if (thAlarm.isAxisCriticalError)
+                    {
+
+                        Events |= Events.AXES_CRITICAL_ERRORS;
+                        Location = $"ToolHead {thAlarm.ID}";
+                        sbMessage.AppendLine(thAlarm.ReportVendorError());
+                        continue;
+                    }
+                    if (thAlarm.isAxisNonCriticalError)
+                    {
+
+                        Events |= Events.AXES_NON_CRITICAL_ERROR;
+                        Location = $"ToolHead {thAlarm.ID}";
+                        sbMessage.AppendLine(thAlarm.ReportVendorError());
+                    }
+                }
+            }
+
+            // General Controller Errors
+            foreach (AgitoControllerAlarms controller in ControllerAlarmList)
+            {
+                if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR)
+                {
+                    Events |= Events.USER_PROGRAM_ERROR;
+                    Location = $"Controller {controller.ID}";
+                    sbMessage.AppendLine($"{controller.ControllerErrorCode}");
+                }
+                if (controller.ControllerErrorCode == ControllerErrorCodes.DISCONNECTION)
+                {
+                    Events |= Events.COMMUNICATION;
+                    Location = $"Controller {controller.ID}";
+                    sbMessage.AppendLine($"{controller.ControllerErrorCode}");
+                }
+                if (controller.BoardTempX.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, X Amplifier";
+                    sbMessage.AppendLine($"X axis amplifier is overheating");
+                }
+                if (controller.BoardTempY.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, Y Amplifier";
+                    sbMessage.AppendLine($"Y axis amplifier is overheating");
+                }
+                if (controller.BoardTempZ.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, Z Amplifier";
+                    sbMessage.AppendLine($"Z axis amplifier is overheating");
+                }
+                if (controller.BoardTempE.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, E Amplifier";
+                    sbMessage.AppendLine($"E axis amplifier is overheating");
+                }
+                if (controller.BoardTempH0.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, H0 Amplifier";
+                    sbMessage.AppendLine($"Hozzle0 axis amplifier is overheating");
+                }
+                if (controller.BoardTempH1.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, H1 Amplifier";
+                    sbMessage.AppendLine($"Hozzle1 axis amplifier is overheating");
+                }
+                if (controller.BoardTempSwap.Value > EventSettings.BoardTempAlert)
+                {
+                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    Location = $"Controller {controller.ID}, Swap Amplifier";
+                    sbMessage.AppendLine($"Hozzle swap axis amplifier is overheating");
+                }
+            }
+
+            EventMessage = sbMessage.ToString();
+            Events &= ~DisableEvents;
+
+            // Trigger Events
+            ClassifyEventAndExecute(Events,
+                () => { OnCriticalErrorEvent(new HseEventArgs(Events, Location, EventMessage)); },
+                () => { OnNonCriticalErrorEvent(new HseEventArgs(Events, Location, EventMessage)); });
+        }
+
         protected override void CheckPeripheralMcodeStatus()
         {
             if (_statusMonitor == null)
@@ -3741,6 +4032,18 @@ namespace Essentium3D.Hse240.Models
         #endregion Protected
 
         #region Private
+
+        private void Disconnect(bool disconnecting)
+        {
+            if (disconnecting)
+            {
+                Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
+                //Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
+            }
+
+            _udpSocketController?.Stop(true);
+            _blowerController?.Stop(true);
+        }
 
         private string GetClearCoreMessage()
         {

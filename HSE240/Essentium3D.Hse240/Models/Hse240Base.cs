@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
@@ -80,8 +81,47 @@ namespace Essentium3D.Hse240.Models
         #endregion Properties
 
         #region Methods
-
+         
         #region Public
+
+        /// <summary>
+        /// Perform Wipe Motion using the CNCB for fluid motion
+        /// </summary>
+        /// <param name="toolHeadId"></param>
+        /// <param name="wipeOptions"></param>
+        /// <returns></returns>
+        public bool Wipe(int toolHeadId, WipeOptions wipeOptions = WipeOptions.Blade)
+        {
+
+            var gCodeUtilites = new GCodeUtilities();
+
+            var feedrate = T0.WipeFeedrate[wipeOptions];
+            var center = T0.WipePosition[wipeOptions];
+            var bladeMotion = T0.WipeMoves[wipeOptions];
+
+            try
+            {
+                var initialParkSegments = gCodeUtilites.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId], 100);
+                initialParkSegments.AddRange(gCodeUtilites.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolHeadId], 100));
+                List<CNCSegment> wipeSegments = gCodeUtilites.GenerateWipeSegments(2, new List<AgitoToolheadBase> { _toolHeads[toolHeadId] });
+                List<CNCSegment> parkSegments = gCodeUtilites.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId]);
+                parkSegments.AddRange(gCodeUtilites.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolHeadId]));
+
+                Controller101.CNCB.PushMultipleSegments(initialParkSegments);
+                Controller101.CNCB.PushMultipleSegments(GCodeUtilities.GetPathVectorParameters(_toolHeads[toolHeadId], CncSettings));
+                Controller101.CNCB.PushMultipleSegments(GCodeUtilities.GetJumpVelocityParameters(_toolHeads[toolHeadId]));
+                Controller101.CNCB.PushMultipleSegments(wipeSegments);
+                Controller101.CNCB.PushMultipleSegments(parkSegments);
+
+                Controller101.CNCB.Start();
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+
+        }
 
         public override void AbortCalibrationRoutine()
         {
@@ -289,11 +329,14 @@ namespace Essentium3D.Hse240.Models
                 return false;
             }
 
-            var count = 0;
+            //Check if simulation
+            if ((T0.X as Axis).MotorType == MotorType.Simulation && (T0.Y as Axis).MotorType == MotorType.Simulation)
+                return true;
+
+                var count = 0;
             var maxTries = 3;
-            var thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
-            var commutaionCompletedX = thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE);
-            var commutaionCompletedY = thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE);
+            var commutaionCompletedX = T0.X.IsCommutated;
+            var commutaionCompletedY = T0.X.IsCommutated;
 
             Thread.Sleep(1000);
 

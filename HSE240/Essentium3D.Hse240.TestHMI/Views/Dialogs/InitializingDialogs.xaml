@@ -1,0 +1,22 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl x:Key="Dialog_ContinueConnectingOrMaintenance" x:Name="Dialog_ContinueConnectingOrMaintenance">
+
+        <StackPanel>
+            <TextBlock Height="30"
+                               Margin="0 4"
+                               Text="The last session ended with errors, do you want to go to Maintenance before continue preparing the printer?"
+                               TextWrapping="Wrap" />
+            <Button Margin="0 2"
+                            Content="Go To Maintenance"
+                            Command="{Binding GoToMaintenanceCommand}"
+                            Style="{DynamicResource MahApps.Styles.Button.Dialogs}" />
+            <Button Margin="0 2"
+                            Command="{Binding ContinueConnectingCommand}"
+                            Content="Continue Connecting"
+                            Style="{DynamicResource MahApps.Styles.Button.Dialogs.Accent}" />
+        </StackPanel>
+    </UserControl>
+
+  
+</ResourceDictionary>

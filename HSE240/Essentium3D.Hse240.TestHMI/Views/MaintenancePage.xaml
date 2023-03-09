@@ -4,6 +4,8 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.Views"
+       xmlns:Dialog="clr-namespace:MahApps.Metro.Controls.Dialogs;assembly=MahApps.Metro"
+                 Dialog:DialogParticipation.Register="{Binding}"
       xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
       xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels"
       mc:Ignorable="d" 
@@ -11,17 +13,47 @@
       d:DesignHeight="450" d:DesignWidth="800"
       Title="MaintenancePage">
 
-    <Page.DataContext >
-        <viewModels:MainViewModel />
-    </Page.DataContext>
+
     <Grid>
-        <iconPacks:PackIconFontAwesome Width="48"
+        <StackPanel Orientation="Vertical">
+            <Label Content="{Binding Status}" FontSize="48" />
+            <iconPacks:PackIconFontAwesome Width="48"
                                        Height="48"
                                        Margin="10"
                                        HorizontalAlignment="Right"
                                        VerticalAlignment="Top"
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Kind="ToolboxSolid" />
+            <UniformGrid>
+                <Button Content="Prepare Chamber" Height="80" Command="{Binding GoToGeneral}"/>
+                <Button Content="Change Nozzle"/>
+                <Button Content="Material Setup"/>
+                <Button Content="Clean Wipe Station"/>
+            </UniformGrid>
+            <Separator/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150"/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="288"/>
+                </Grid.ColumnDefinitions>
+
+                <Button Content="Exit Maintenance" Command="{Binding ExitMaintenance}" Grid.Column="0"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Grid.Column="2" Width="251"  >
+                    <Button Content="Open Door" Command="{Binding OpenDoor}" Margin="0,0,10,0" Width="80"/>
+                    <Button Content="Close Door" Command="{Binding CloseDoor }" Margin="0,0,10,0" Width="80"/>
+                </StackPanel>
+            </Grid>
+            <Separator/>
+            <StackPanel Orientation="Vertical">
+                <Label Content="Safety Status:" HorizontalAlignment="Left"/>
+                <Label Content="{Binding SafetyStatus}" HorizontalAlignment="Left"/>
+            </StackPanel>
+            <Separator/>
+            <UniformGrid>
+                <Button Content="Calibrate Machine" Command="{Binding CalibrateMachine}" Height="60" FontSize="18"/>
+            </UniformGrid>
+        </StackPanel>
 
     </Grid>
 </Page>

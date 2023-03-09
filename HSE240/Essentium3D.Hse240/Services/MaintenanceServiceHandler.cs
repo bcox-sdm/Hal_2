@@ -1,0 +1,380 @@
+﻿using EnumsNET;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse240.Error;
+using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse240.Models.Observers;
+using Essentium3D.Hse240.StateMachine;
+using Essentium3D.Internal.Domain.Enums;
+using Essentium3D.Internal.Domain.Interfaces.Service;
+using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model;
+using Essentium3D.Storage.Model;
+using Essentium3D.Storage.Model.PrinterStatus;
+using MathNet.Numerics.LinearAlgebra.Factorization;
+using MoreLinq.Extensions;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Stateless;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reactive;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Essentium3D.Hse240.Services
+{
+    public class MaintenanceServiceHandler : ServiceValidator, IMaintenanceService
+    {
+
+        private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly IRepository<LastExecutedStatus> _repository;
+        private readonly IRepository<MaintenanceModeTable> _table;
+        private readonly IProductBase _productBase;
+        private readonly IObserver<StatusUpdate> _observer;
+        private readonly IWorkflowFlags _workflowFlags;
+        private CancellationTokenSource _cancel;
+
+        public MaintenanceServiceHandler(IProductBase productBase, StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository, IRepository<MaintenanceModeTable> maintenanceTable, ObserversList observer, IWorkflowFlags workflowFlags) : base(stateMachine, repository, observer)
+        {
+            _stateMachine = stateMachine;
+            _table = maintenanceTable;
+            _repository = repository;
+            _productBase = productBase;
+            _observer = observer.GetObserver<StatusUpdate>();
+            _workflowFlags = workflowFlags;
+        }
+
+        /// <summary>
+        /// Service Handler for Enter Maintenance State
+        /// </summary>
+        /// <param name="mode"></param>
+        /// <returns></returns>
+        /// <exception cref="EssentiumHSE240Exception"></exception>
+        public async Task Enter(MaintenanceModes mode)
+        {
+            if (!CanTriggerState(MainTrigger.GO_TO_MAINTENANCE))
+                throw new EssentiumHSE240Exception(70001);
+
+            var hse = (_productBase as IHse240);
+
+            TriggerState(MainTrigger.GO_TO_MAINTENANCE);
+            try
+            {
+                if (hse.IsHVEnabled && hse.IsCommutated && hse.IsHomed)
+                {
+                    var values = await _table.Single(d => d.MaintenanceModeId == (int)mode);
+                    double x = values.PosX;
+                    double y = values.PosY;
+                    double z = values.PosZ;
+
+                    hse.MoveToPoint(x, y, z, safeZFirst: true);
+
+                    _cancel = new CancellationTokenSource();
+                    var token = _cancel.Token;
+
+                    Task task = Task.Run(() =>
+                    {
+                        while (hse.IsMoving)
+                        {
+                            Task.Delay(500);
+                            if (hse.IsAborted || token.IsCancellationRequested)
+                            {
+                                return;
+                            }
+
+                        }
+                    }, token);
+                    if (!task.Wait(ServiceTimeouts.MaintenanceParkTimeout))
+                    {
+                        hse.AbortAll();
+                        throw new EssentiumHSE240Exception(70003);
+                    }
+
+                }
+                hse.DisableEvents = hse.DisableEvents.CombineFlags(Hse.Enumerations.Events.AXES_CRITICAL_ERRORS);
+                hse.DisableEvents = hse.DisableEvents.CombineFlags(Hse.Enumerations.Events.SAFETY_SYSTEM);
+                hse.OpenDoor();
+            }
+            catch (Exception)
+            {
+                throw new EssentiumHSE240Exception(99999);
+            }
+
+        }
+
+        /// <summary>
+        /// Service Handler for Exit Maintenance State
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="EssentiumHSE240Exception"></exception>
+        public async Task Exit()
+        {
+            var hse = (_productBase as IHse240);
+            if (!CanTriggerState(MainTrigger.EXIT_MAINTENANCE))
+                throw new EssentiumHSE240Exception(70001);
+
+            if (!CanTriggerState(MainTrigger.ENABLE_HV))
+                throw new EssentiumHSE240Exception(70001);
+
+            try
+            {
+                (_productBase as IHse240).CloseDoor();
+
+                _cancel = new CancellationTokenSource();
+                var token = _cancel.Token;
+                Task task = Task.Run(() =>
+                {
+                    //SD-1411-On Simulation IOBoard is returning 255
+                    if ((int)(_productBase as IHse240).SafetyStatus == 255)
+                        return;
+                    while ((_productBase as IHse240).SafetyStatus != IOBoard.IOBoardLib.Enums.SafetyStatus.Normal)
+                    {
+                        Task.Delay(500);
+                        if (token.IsCancellationRequested)
+                        {
+                            return;
+                        }
+
+                    }
+
+                }, token);
+                await task;
+                if (_productBase.EnableHighVoltage())
+                {
+                    hse.DisableEvents = hse.DisableEvents.RemoveFlags(Hse.Enumerations.Events.AXES_CRITICAL_ERRORS);
+                    hse.DisableEvents = hse.DisableEvents.RemoveFlags(Hse.Enumerations.Events.SAFETY_SYSTEM);
+                    if (hse.IsPrintPaused && hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
+                    {
+                        TriggerState(MainTrigger.EXIT_MAINTENANCE);
+                        return;
+                    }
+
+                    if (hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
+                    {
+                        TriggerState(MainTrigger.GO_TO_STANDBY);
+                        return;
+                    }
+                }
+
+                hse.DisableEvents = hse.DisableEvents.RemoveFlags(Hse.Enumerations.Events.AXES_CRITICAL_ERRORS);
+                hse.DisableEvents = hse.DisableEvents.RemoveFlags(Hse.Enumerations.Events.SAFETY_SYSTEM);
+                TriggerState(MainTrigger.ENABLE_HV);
+                return;
+
+            }
+            catch (Exception)
+            {
+                throw new EssentiumHSE240Exception(99999);
+            }
+        }
+
+        /// <summary>
+        /// Service Handler for Cancel Maintenance State
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="EssentiumHSE240Exception"></exception>
+        public void Cancel()
+        {
+            if (GetCurrentState() != MainState.MAINTENANCE)
+                throw new EssentiumHSE240Exception(70001);
+
+            if (_cancel != null)
+            {
+                _cancel.Cancel();
+            }
+        }
+
+        /// <summary>
+        /// Service Handler for Open Door on Maintenance State
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="EssentiumHSE240Exception"></exception>
+        public void OpenDoor()
+        {
+            if (GetCurrentState() != MainState.MAINTENANCE)
+                throw new EssentiumHSE240Exception(70001);
+            (_productBase as IHse240).OpenDoor();
+        }
+        /// <summary>
+        /// Service Handler for CloseDoor on Maintenance State
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="EssentiumHSE240Exception"></exception>
+        public void CloseDoor()
+        {
+            if (GetCurrentState() != MainState.MAINTENANCE)
+                throw new EssentiumHSE240Exception(70001);
+            (_productBase as IHse240).CloseDoor();
+        }
+
+        /// <summary>
+        /// Service Handler to pass a file a get the metainformation extracted
+        /// </summary>
+        /// <param name="filename"></param>
+        /// <returns></returns>
+        public void SelectFile(string fullName)
+        {
+            if (GetCurrentState() != MainState.STANDBY)
+                throw new EssentiumHSE240Exception(70001);
+
+            var filePath = Path.GetDirectoryName(fullName);
+
+            (_productBase as IHse240).FileDirectory = filePath;
+            (_productBase as IHse240).FileName  = Path.GetFileName(fullName);
+        }
+
+        /// <summary>
+        /// Helper function to extract metadata
+        /// </summary>
+        /// <param name="fullName"></param>
+        /// <returns></returns>
+        public SetupParameters ExtractMetaData(string fullName)
+        {
+
+            //TODO: define if move constants to database or settings
+            var header = "START MACHINE SETUP"; 
+            var footer = "END MACHINE SETUP";
+
+            bool findHeader = false;
+            bool findFooter = false;
+            StringBuilder sb = new StringBuilder();
+            using (FileStream fs = File.Open(fullName, FileMode.Open))
+            using (BufferedStream bs = new BufferedStream(fs))
+            using (StreamReader sr = new StreamReader(bs))
+            {
+                string s;
+                while ((s = sr.ReadLine()) != null)
+                {
+                    if (s.Contains(header))
+                    {
+                        findHeader = true;
+                        continue;
+                    }
+                    if (s.Contains(footer))
+                    {
+                        findFooter = true;
+                        continue;
+                    }
+
+                    // Not found on header
+                    if (s.StartsWith("G1") || s.StartsWith("G0"))
+                        return null;
+
+                    if(findHeader && findFooter)
+                    {
+                        // Check is not empty
+                        if (sb.Length == 0)
+                            return  null;
+
+                        try
+                        {
+                            var text = sb.ToString();
+                            var result = JsonConvert.DeserializeObject<SetupParameters>(text);
+                            return result;
+                        }
+                        catch (Exception)
+                        {
+                            return null;
+                        }
+                        
+                    }
+
+                    if (findHeader)
+                        sb.AppendLine(s.Substring(1));
+                }
+                return null;
+            }
+        }
+
+
+        /// <summary>
+        /// Returns true if calibration is aborted
+        /// </summary>
+        /// <returns></returns>
+        public bool CalibrateMachine()
+        {
+            //Check state
+            if(GetCurrentState() != MainState.STANDBY)
+                throw new EssentiumHSE240Exception(70001);
+
+
+
+            var hse = (_productBase as IHse240);
+
+            //Check conditions
+            if (!hse.IsPreHeated)
+                throw new EssentiumHSE240Exception(70007);
+            if (!hse.IsMaterialOk)
+                throw new EssentiumHSE240Exception(70008);
+            if (!hse.IsNozzlesOk)
+                throw new EssentiumHSE240Exception(70009);
+            if (!hse.IsBedOk)
+                throw new EssentiumHSE240Exception(70010);
+            if (!hse.IsHomed)
+                throw new EssentiumHSE240Exception(70011);
+            if (hse.IsPaused)
+                throw new EssentiumHSE240Exception(70012);
+
+            // Check Machine is not aborted
+            if (hse.IsAborted)
+                return true;
+
+
+            TriggerState(MainTrigger.CALIBRATE);
+
+            // Perform Wipe and check no error
+            if (hse.Wipe(0))
+            {
+                TriggerState(MainTrigger.GO_TO_STANDBY);
+                return true;
+            }
+
+            hse.BedHomeRoughTouch();
+            // Check if routine aborted
+            if (hse.IsAborted)
+            {
+                TriggerState(MainTrigger.GO_TO_STANDBY);
+                return true;
+            }
+
+            hse.StartCalibrationTouchRoutine();
+            // Check if routine aborted
+            if (hse.IsAborted)
+            {
+                TriggerState(MainTrigger.GO_TO_STANDBY);
+                return true;
+            }
+
+            hse.BedMapping(0);
+            // Check if routine aborted
+            if (hse.IsAborted)
+            {
+                TriggerState(MainTrigger.GO_TO_STANDBY);
+                return true;
+            }
+
+            hse.BedMapping(1);
+            // Check if routine aborted
+            if (hse.IsAborted)
+            {
+                TriggerState(MainTrigger.GO_TO_STANDBY);
+                return true;
+            }
+
+            //if all good
+            TriggerState(MainTrigger.GO_TO_STANDBY);
+            hse.IsCalibrated = true;
+            return false;
+
+        }
+
+        public int GetCurrentStatus()
+        {
+            return (int)_stateMachine.State;
+        }
+    }
+}

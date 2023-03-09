@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Hse240.Services;
 using Essentium3D.Hse240.StateMachine;
 using Essentium3D.Internal.Domain.Interfaces.Service;
@@ -21,10 +22,9 @@ namespace Essentium3D.Hse240.API.Configurations.Observables
             }
 
 
-            //StatusUpdate
-            var subjectStatusUpdate = new Subject<StatusUpdate>();
-            services.AddSingleton<IObservable<StatusUpdate>>(subjectStatusUpdate);
-            services.AddSingleton<IObserver<StatusUpdate>>(subjectStatusUpdate);
+            ObserversList list = new ObserversList();
+            services.AddSingleton<ObserversList>(list);
+          
 
         }
     }

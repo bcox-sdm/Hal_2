@@ -1,24 +1,72 @@
 syntax = "proto3";
 
-option csharp_namespace = "Essentium3D.Hmi240.API.gRPC";
-package Essentium3D.Hmi240.API.gRPC;
+option csharp_namespace = "Essentium3D.Hse240.API.gRPC";
+package Essentium3D.Hse240.API;
 
 
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
-import "google.protobuf.Timestamp";
+import "google/protobuf/timestamp.proto";
 
 service GeneralService{
-	rpc GetVersion(google.protobuf.Empty) returns (Version);
+	rpc GetVersion(google.protobuf.Empty) returns (ProductVersion);
+	rpc GetConfigPath(google.protobuf.Empty) returns (ConfigPath);
+	rpc GetIOBoardStatus(google.protobuf.Empty) returns (IOBoardStatus); //TODO: Convert to Stream
+	rpc GetPrinterConfiguration(GetPrinterConfigurationRequest) returns (PrinterModel);
 }
 
-message Version{
-	google.protobuf.string HMI=1;
-	google.protobuf.string IOBoard=2; 
-	google.protobuf.string UserPrograms=3; 
-	google.protobuf.string FirmWare=4; 
-	google.protobuf.string FilamentFeed=5; 
-	google.protobuf.string InterfaceBoard=6; 
-	google.protobuf.string MaterialMaster=7; 
+message ProductVersion{
+	google.protobuf.StringValue IOBoard=1; 
+	google.protobuf.StringValue UserPrograms=2; 
+	google.protobuf.StringValue Controller=3; 
+	google.protobuf.StringValue EssentiumFunction=4; 
+	google.protobuf.StringValue FilamentFeed=5; 
+	google.protobuf.StringValue InterfaceBoard=6; 
+	google.protobuf.StringValue MaterialMaster=7; 
 }
 
+message ConfigPath{
+	google.protobuf.StringValue Path=1;
+}
+
+message GetPrinterConfigurationRequest{
+	google.protobuf.StringValue PrinterVersion=1;
+}
+
+enum SafetyStatus{
+        Normal = 0;
+        OpenThermalFuse = 1;
+        OpenThermostat = 2;
+        OpenFrontDoor = 3;
+        OpenLid = 4;
+        OpenEStop = 5;
+}
+
+message IOBoardStatus{
+	SafetyStatus SafetyChecks = 1;
+	double Heater1Temp = 2;
+	double Heater2Temp = 3;
+	double Heater3Temp = 4;
+	double Heater4Temp = 5;
+}
+
+
+message PrinterModel{
+	google.protobuf.StringValue Id = 1;
+	google.protobuf.StringValue Name = 2;
+	repeated NozzleListModel Nozzles = 3;
+	 
+}
+
+message NozzleListModel{
+	google.protobuf.StringValue Id = 1;
+	google.protobuf.StringValue Name = 2;
+	repeated CanisterModel Canisters = 3;
+}
+
+message CanisterModel{
+	google.protobuf.StringValue Id = 1;
+	google.protobuf.StringValue Name = 2;
+	google.protobuf.BoolValue  IsPrimaryBed= 3;
+	google.protobuf.BoolValue  IsPrimaryChamber= 4;
+}

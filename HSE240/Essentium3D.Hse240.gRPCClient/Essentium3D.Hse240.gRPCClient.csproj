@@ -16,6 +16,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Protobuf Include="..\Protos\General.proto" GrpcServices="Client">
+      <Link>Protos\General.proto</Link>
+    </Protobuf>
+    <Protobuf Include="..\Protos\Maintenance.proto" GrpcServices="Client">
+      <Link>Protos\Maintenance.proto</Link>
+    </Protobuf>
+    <Protobuf Include="..\Protos\MaterialManagment.proto" GrpcServices="Client">
+      <Link>Protos\MaterialManagment.proto</Link>
+    </Protobuf>
+    <Protobuf Include="..\Protos\Print.proto" GrpcServices="Client">
+      <Link>Protos\Print.proto</Link>
+    </Protobuf>
     <Protobuf Include="..\Protos\StartupPrinter.proto" GrpcServices="Client">
       <Link>Protos\StartupPrinter.proto</Link>
     </Protobuf>

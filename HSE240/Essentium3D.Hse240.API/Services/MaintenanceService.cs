@@ -1,0 +1,148 @@
+﻿using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse240.Interfaces;
+using Google.Protobuf.WellKnownTypes;
+using Grpc.Core;
+using Newtonsoft.Json.Linq;
+using System.Runtime.CompilerServices;
+using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
+using Essentium3D.Hse240.Models;
+using Essentium3D.Internal.Domain.Interfaces.Service;
+using Essentium3D.Hse240.API.gRPC;
+using Essentium3D.Internal.Domain.Model;
+using Microsoft.AspNetCore.HttpOverrides;
+using System.Xml.Serialization;
+
+namespace Essentium3D.Hse240.API.Services
+{
+    public class MaintenanceService : MaintenanceServiceBase
+    {
+        readonly IMaintenanceService _serviceHandler;
+        public MaintenanceService(IMaintenanceService maintenanceService)
+        {
+            _serviceHandler = maintenanceService;
+        }
+
+        /// <summary>
+        /// Enter Maintenance Service
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public async override Task<Empty> Enter(EnterMode request, ServerCallContext context)
+        {
+            _serviceHandler.Enter((MaintenanceModes)request.Mode);
+            return new Empty();
+
+        }
+
+        /// <summary>
+        /// Exit Maintenance Service
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public async override Task<Empty> Exit(Empty request, ServerCallContext context)
+        {
+            _serviceHandler.Exit();
+            return new Empty();
+        }
+
+        /// <summary>
+        /// Cancel Processes on Maintenance Service
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public async override Task<Empty> Cancel(Empty request, ServerCallContext context)
+        {
+            _serviceHandler.Cancel();
+            return new Empty();
+        }
+
+        /// <summary>
+        /// Close Door on Maintenance Service
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public async override Task<Empty> CloseDoor(Empty request, ServerCallContext context)
+        {
+            _serviceHandler.CloseDoor();
+            return new Empty();
+        }
+
+        /// <summary>
+        /// Open Door on Maintenance Service
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public async override Task<Empty> OpenDoor(Empty request, ServerCallContext context)
+        {
+            _serviceHandler.OpenDoor();
+            return new Empty();
+        }
+
+        /// <summary>
+        /// Set the new file to be printed
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public async override Task<Empty> SelectFile(SelectFileMsg request, ServerCallContext context)
+        {
+            _serviceHandler.SelectFile(request.FileName);
+            return new Empty();
+        }
+
+        /// <summary>
+        /// Extracts the metadata from the desired file
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public async override Task<MachineSetupParameters> GetMetaData(SelectFileMsg request, ServerCallContext context)
+        {
+            SetupParameters setup = _serviceHandler.ExtractMetaData(request.FileName);
+
+            if(setup == null)
+            {
+                return new MachineSetupParameters();
+            }
+
+            var response = new MachineSetupParameters();
+            foreach(var param in setup.Bed)
+            {
+                response.Bed.Add(new KeyValue() { Key = param.Key, Value = param.Value });
+            };
+            foreach (var param in setup.Chamber)
+            {
+                response.Chamber.Add(new KeyValue() { Key = param.Key, Value = param.Value });
+            };
+            foreach (var head in setup.Heads)
+            {
+                
+                response.Heads.Add(new gRPC.HeadSetup()
+                {
+                    Material = head.Material,
+                    Nozzle = head.Nozzle,
+                });
+                foreach (var param in head.Parameters)
+                {
+                    response.Heads.Last().Parameters.Add(new KeyValue() { Key = param.Key, Value = param.Value });
+                };
+            }
+
+            return response;
+        }
+
+
+        public async override Task<Empty> StartCalibration(Empty request, ServerCallContext context)
+        {
+            var task = Task.Run(() => _serviceHandler.CalibrateMachine());
+            await task;
+            return new Empty();
+        }
+    }
+}

@@ -14,6 +14,19 @@ using System.Reflection;
 using System.Windows.Input;
 using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
 using System.Windows;
+using System.Windows.Controls;
+using Essentium3D.Hse240.API.gRPC;
+using static Essentium3D.Hse240.API.gRPC.GeneralService;
+using System.Text.Json.Nodes;
+using System.Text.Json;
+using System.IO;
+using MahApps.Metro.Controls.Dialogs;
+using MahApps.Metro.Controls;
+using Essentium3D.Hse240;
+using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
+using static Essentium3D.Hse240.API.gRPC.PrintService;
+using Essentium3D.Internal.Domain.Enums;
+using static Essentium3D.Hse240.API.gRPC.MaterialManagmentService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -29,6 +42,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _Printer, value);
         }
 
+
+        private String _VersionHMI;
+        public String VersionHMI
+        {
+            get => _VersionHMI;
+            set => SetProperty(ref _VersionHMI, value);
+        }
+
         private string _Status;
         public string Status
         {
@@ -37,99 +58,143 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
 
 
+        private string _SafetyStatus;
+        public string SafetyStatus
+        {
+            get => _SafetyStatus;
+            set => SetProperty(ref _SafetyStatus, value);
+        }
+
+        private string _Versions;
+        public string Versions
+        {
+            get => _Versions;
+            set => SetProperty(ref _Versions, value);
+        }
+
+
+        private ItemCollection _ConfigItems;
+        public ItemCollection ConfigItems
+        {
+            get => _ConfigItems;
+            set => SetProperty(ref _ConfigItems, value);
+        }
+
+
+       
         #endregion
+
+
+        private readonly GrpcChannel _channel = GrpcChannel.ForAddress("http://localhost:6203");
+        private readonly StartupPrinterServiceClient _startupPrinterServiceClient;
+        private readonly GeneralServiceClient _generalServiceClient;
+        private readonly IDialogCoordinator _dialogCoordinator;
+        private readonly ResourceDictionary _resourceDictionary;
+        private readonly MaintenanceServiceClient _maintenanceServiceClient;
+        private readonly PrintServiceClient _printServiceClient;
+        private readonly MaterialManagmentServiceClient _materialManagmentServiceclient;
+
+        
+
+        public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary, bool RunTask = true)
+        {
+
+
+
+            CreateMenuItems();
+            _dialogCoordinator = dialogCoordinator;
+            _resourceDictionary = resourceDictionary;
+
+            //Initialize Commands
+            _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
+            _GoToGeneral = new DelegateCommand(OnGoToGeneral, (object o) => true);
+            _ExitMaintenance = new DelegateCommand(OnExitMaintenance, (object o) => true);
+            _openDoor = new DelegateCommand(OnOpenDoor, (object o) => true);
+            _closeDoor = new DelegateCommand(OnCloseDoor, (object o) => true);
+            
+            ConfigureMachineSetupCommands();
+            _startCalibration = new DelegateCommand(OnStartCalibration, (object o) => true);
+
+
+            //Initializa Dialogs
+            _dialogPreviousSessionContent = (UserControl)_resourceDictionary["Dialog_ContinueConnectingOrMaintenance"];
+            _dialogPreviousSessionContent.DataContext = this;
+            _dialogPreviousSession = new CustomDialog() { Content = _dialogPreviousSessionContent, Title = "Detected wrong close of previous session" };
+
+          
+            ConfigureMachineSetupDialogs();
+
+            //gRpc Client and Connection
+            _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
+            _generalServiceClient = new GeneralServiceClient(_channel);
+            _maintenanceServiceClient = new MaintenanceServiceClient(_channel);
+            _printServiceClient = new PrintServiceClient(_channel);
+            _materialManagmentServiceclient = new MaterialManagmentServiceClient(_channel);
+
+
+            ConfigItems = new TreeView().Items;
+            ConfigItems.Clear();
+
+            //Set Default Path
+            var configPath = @"C:\Essentium\ConfigurationFiles\ConfigurationFiles_HSE240";
+            //Get FilePath and Versions
+            var versions = new ProductVersion();
+            if (_channel.State == ConnectivityState.Ready)
+            {
+                configPath = _generalServiceClient.GetConfigPath(new Google.Protobuf.WellKnownTypes.Empty()).Path;
+                versions = _generalServiceClient.GetVersion(new Google.Protobuf.WellKnownTypes.Empty());
+            }
+
+            VersionHMI = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+
+
+            if (Directory.Exists(configPath))
+                AddDirectoryItems(configPath, ConfigItems);
+
+            Versions = $"HMI: {VersionHMI}\n" + JsonSerializer.Serialize(versions, new JsonSerializerOptions() { WriteIndented = true });
+
+            if (RunTask)
+            {
+                Task.Run(async () =>
+                {
+                    await ProcessStatus();
+
+                });
+            }
+        }
+
+
+        public MainViewModel(MaintenanceServiceClient maintenanceServiceClient, 
+                             GeneralServiceClient generalServiceClient, 
+                             StartupPrinterServiceClient startupPrinterServiceClient,
+                             PrintServiceClient printServiceClient,
+                             MaterialManagmentServiceClient materialManagmentServiceclient,
+                             IDialogCoordinator dialogCoordinator, 
+                             ResourceDictionary resourceDictionary)
+        : this(dialogCoordinator, resourceDictionary, false)
+        {
+            _startupPrinterServiceClient = startupPrinterServiceClient;
+            _generalServiceClient = generalServiceClient;
+            _maintenanceServiceClient = maintenanceServiceClient;
+            _printServiceClient = printServiceClient;
+            _materialManagmentServiceclient = materialManagmentServiceclient;
+        }
+
+
+        public async Task ProcessStatus()
+        {
+            var statusStreeam = _startupPrinterServiceClient.StateChange(new Google.Protobuf.WellKnownTypes.Empty());
+            while (await statusStreeam.ResponseStream.MoveNext())
+            {
+                var eventStatus = statusStreeam.ResponseStream.Current;
+                Status = $"{(MainState)eventStatus.CurrentStatus}";
+            }
+        }
 
         #region Menu    
         public ObservableCollection<MenuItem> Menu { get; } = new();
 
         public ObservableCollection<MenuItem> OptionsMenu { get; } = new();
-
-        #endregion Menu
-
-        private readonly StartupPrinterServiceClient _startupPrinterServiceClient;
-        private readonly GrpcChannel _channel = GrpcChannel.ForAddress("http://localhost:6203");
-
-        
-        public MainViewModel()
-        {
-            CreateMenuItems();
-            
-
-            //Initialize Commands
-            _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
-
-            //gRpc Client and Connection
-             _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
-            
-            
-
-            Task.Run(async () => {
-                await ProcessStatus();
-            });
-        }
-
-
-        public MainViewModel(StartupPrinterServiceClient startupPrinterServiceClient) : this()
-        {
-            _startupPrinterServiceClient = startupPrinterServiceClient;
-        }
-
-
-        public async Task ProcessStatus() {
-            var statusStreeam = _startupPrinterServiceClient.StateChange(new Google.Protobuf.WellKnownTypes.Empty());
-            while (await statusStreeam.ResponseStream.MoveNext()) {
-                var eventStatus = statusStreeam.ResponseStream.Current;
-                string newStatus = string.Empty;
-                //TODO: This Can Change a simpre mapping list or an Enum
-                switch (eventStatus.CurrentStatus) {
-                    case 3:
-                        newStatus = "Connecting ...";
-                        break;
-                    case 5:
-                        newStatus = "Enabling ...";
-                        break;
-                    case 6:
-                        newStatus = "Commutating ...";
-                        break;
-                    case 7:
-                        newStatus = "Homming ...";
-                        break;
-                }
-
-                Status = newStatus; 
-            }
-        }
-
-        public void Connect() {
-
-            Task.Run(async () =>
-            {
-                try
-                {
-                    var result = await _startupPrinterServiceClient.ConnectAsync(new Google.Protobuf.WellKnownTypes.Empty());
-                }catch(RpcException ex)
-                {
-                   var essentiumCode = ex.Trailers.Where(d=> d.Key== "EssentiumCode").Select(D=>int.Parse( D.Value)).FirstOrDefault();
-                    switch (essentiumCode) {
-                        case 70001:
-                            //TODO : DIsplay error
-                            break;
-                        case 70002:
-                            //TODO : DIsplay error and confirmation
-                            break;
-                    }
-
-                }
-            });
-
-        }
-
-        private void CantConnectAlreadyConnect() { }
-
-
-        private void CantConnectErrorPreviousSession() { }
-
-
         private void CreateMenuItems()
         {
             Status = "Initializing...";
@@ -174,22 +239,20 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 Icon = new PackIconFontAwesome() { Kind = PackIconFontAwesomeKind.InfoCircleSolid },
                 Label = "About",
-                NavigationType = typeof(AboutPage),
+                //NavigationType = typeof(AboutPage),
                 NavigationDestination = new Uri("Views/AboutPage.xaml", UriKind.RelativeOrAbsolute)
             });
         }
 
+        public Navigation.NavigationServiceEx navigationServiceEx { get; set; }
+
+        #endregion Menu
+
         public void Dispose()
         {
-            
+
         }
 
-        #region Commands
-        private ICommand _InitializeViewModelCommand;
-        public ICommand InitializeViewModelCommand
-        {
-            get { return _InitializeViewModelCommand ?? (_InitializeViewModelCommand = new DelegateCommand(p => Connect(), o => true)); }
-        }
-        #endregion
+
     }
 }
