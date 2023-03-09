@@ -45,9 +45,15 @@
                 </StackPanel>
             </Grid>
             <Separator/>
-            <StackPanel Orientation="Vertical">
-                <Label Content="Safety Status:" HorizontalAlignment="Left"/>
-                <Label Content="{Binding SafetyStatus}" HorizontalAlignment="Left"/>
+            <StackPanel Orientation="Horizontal">
+                <StackPanel Orientation="Vertical">
+                    <Label Content="Safety Status:" HorizontalAlignment="Left"/>
+                    <Label Content="{Binding SafetyStatus}" HorizontalAlignment="Left"/>
+                </StackPanel>
+                <StackPanel Orientation="Vertical">
+                    <Label Content="XPos:" HorizontalAlignment="Left"/>
+                    <Label Content="{Binding XPos}" HorizontalAlignment="Left"/>
+                </StackPanel>
             </StackPanel>
             <Separator/>
             <UniformGrid>

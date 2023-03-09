@@ -2,8 +2,6 @@
 using Common.Events;
 using Common.GatedEvents;
 
-using Essentium3D.Hse240.API.Events;
-
 namespace CommonApp
 {
     public static class AppEvents
@@ -13,6 +11,11 @@ namespace CommonApp
         public static GatedEventWithArgs<DoubleArgs>    XPos;                       // Report position
         public static GatedEventWithArgs<DoubleArgs>    YPos;                       // Report position
         public static GatedEventWithArgs<DoubleArgs>    ZPos;                       // Report position
+
+
+        // ******************************************************
+        //
+        //  Stuff below here is from Vulcan, not used for 240
 
         // MachineMaker Events
         public static GatedEventWithArgs<String2Args>   LoadModule;                 // Received. Command to load a new module. s = Module Name, eg. LowerModule, s2 = ModuleId

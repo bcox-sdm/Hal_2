@@ -84,15 +84,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _Versions, value);
         }
 
-
         private ItemCollection _ConfigItems;
         public ItemCollection ConfigItems
         {
             get => _ConfigItems;
             set => SetProperty(ref _ConfigItems, value);
         }
-
-
        
         #endregion
 
@@ -105,8 +102,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly MaintenanceServiceClient _maintenanceServiceClient;
         private readonly PrintServiceClient _printServiceClient;
         private readonly MaterialManagmentServiceClient _materialManagmentServiceclient;
-
-        
 
         public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary, bool RunTask = true)
         {
