@@ -7,7 +7,6 @@ using Essentium3D.Hse240.API.Configurations.Observables;
 using Essentium3D.Hse240.API.Configurations.Printer;
 using Essentium3D.Hse240.API.Configurations.RealmDB;
 using Model_Event_Bridge;
-using System.Reflection.PortableExecutable;
 
 IHost app = InitialConfiguration.GetHost(args, InitialConfiguration.GetBuilder(args));
 app.Run();

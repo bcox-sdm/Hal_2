@@ -31,18 +31,15 @@ namespace Essentium3D.Hse240.TestHMI
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
-    public partial class MainWindow : MetroWindow, IDescribe
+    public partial class MainWindow : MetroWindow
     {
         private readonly Navigation.NavigationServiceEx navigationServiceEx;
         private EventBridge Bridge;
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
 
         private static InitEventProcessor initEventProcessor;
 
         public MainWindow()
         {
-            _log = log4net.LogManager.GetLogger(Name);
             this.InitializeComponent();
 
             this.navigationServiceEx = new Navigation.NavigationServiceEx();
@@ -62,8 +59,6 @@ namespace Essentium3D.Hse240.TestHMI
             ViewModelStorage.MainViewModel.navigationServiceEx = navigationServiceEx;
             this.DataContext = ViewModelStorage.MainViewModel;
         }
-
-        public string Describe(string Preface = "") { return Preface + "MainWindow"; }
 
         private void HamburgerMenuControl_OnItemInvoked(object sender, HamburgerMenuItemInvokedEventArgs e)
         {

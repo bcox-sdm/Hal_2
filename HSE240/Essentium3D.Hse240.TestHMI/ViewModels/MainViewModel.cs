@@ -27,11 +27,14 @@ using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
 using static Essentium3D.Hse240.API.gRPC.PrintService;
 using Essentium3D.Internal.Domain.Enums;
 using static Essentium3D.Hse240.API.gRPC.MaterialManagmentService;
+using Common.GatedEvents;
+using Common;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
     public partial class MainViewModel : ViewModelBase, IDisposable
     {
+        //AppEvents.XPos.Event += XPosHandler;
 
         #region Notify Properties
 
@@ -63,6 +66,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             get => _SafetyStatus;
             set => SetProperty(ref _SafetyStatus, value);
+        }
+
+        private double _XPos;
+        public double XPos
+        {
+            get => _XPos;
+            set => SetProperty(ref _XPos, value);
+        }
+
+        private void XPosHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            XPos = args.D;
         }
 
         private string _Versions;
