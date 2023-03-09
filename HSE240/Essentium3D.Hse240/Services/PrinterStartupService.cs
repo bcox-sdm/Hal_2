@@ -114,7 +114,8 @@ namespace Essentium3D.Hse240.Services
 
         private void InternalEnableHV()
         {
-            TriggerState(MainTrigger.ENABLE_HV);
+            if( GetCurrentState() != MainState.ENABLING) 
+                TriggerState(MainTrigger.ENABLE_HV);
             if (_workflowFlags.IsHVEnabled)
                 return;
            var result =  _controller.EnableHighVoltage();
@@ -124,7 +125,8 @@ namespace Essentium3D.Hse240.Services
 
         private void InternalCommutate()
         {
-            TriggerState(MainTrigger.COMMUTATE);
+            if (GetCurrentState() != MainState.COMMUTATING)
+                TriggerState(MainTrigger.COMMUTATE);
             if (_workflowFlags.IsCommutated)
                 return;
             var result = _controller.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE);
@@ -134,7 +136,8 @@ namespace Essentium3D.Hse240.Services
 
         private void InternalHome()
         {
-            TriggerState(MainTrigger.HOME);
+            if (GetCurrentState() != MainState.HOMING)
+                TriggerState(MainTrigger.HOME);
             if (!_workflowFlags.IsHomed)
             {
                 var result = _controller.HomeAll();
@@ -153,7 +156,7 @@ namespace Essentium3D.Hse240.Services
 
         public void ContinueConnecting()
         {
-            if (!CanTriggerState(MainTrigger.ENABLE_HV))
+            if (!CanTriggerState(MainTrigger.ENABLE_HV) && GetCurrentState()!= MainState.ENABLING)
                 throw new EssentiumHSE240Exception(70001);
             _workflowFlags.IsPrintDisconnected = false; 
             AutomaticConnectionRutines(AutomaticConnectionStep.EnableHV);
@@ -161,21 +164,21 @@ namespace Essentium3D.Hse240.Services
 
         public void EnableHV(bool GoToStandBy)
         {
-            if (!CanTriggerState(MainTrigger.ENABLE_HV))
+            if (!CanTriggerState(MainTrigger.ENABLE_HV) && GetCurrentState() != MainState.ENABLING)
                 throw new EssentiumHSE240Exception(70001);
             AutomaticConnectionRutines(AutomaticConnectionStep.EnableHV, GoToStandBy);
         }
 
         public void Commute(bool GoToStandBy)
         {
-            if (!CanTriggerState(MainTrigger.COMMUTATE))
+            if (!CanTriggerState(MainTrigger.COMMUTATE) && GetCurrentState() != MainState.COMMUTATING)
                 throw new EssentiumHSE240Exception(70001);
             AutomaticConnectionRutines(AutomaticConnectionStep.CommutateXY, GoToStandBy);
         }
 
         public void Home()
         {
-            if (!CanTriggerState(MainTrigger.HOME))
+            if (!CanTriggerState(MainTrigger.HOME) && GetCurrentState() != MainState.HOMING )
                 throw new EssentiumHSE240Exception(70001);
             AutomaticConnectionRutines(AutomaticConnectionStep.Home);
         }
