@@ -1,33 +1,38 @@
-﻿using Essentium3D.FilamentBuffer.Enums;
+﻿using ClearCoreStandAlone;
+using Essentium3D.FilamentBuffer.Enums;
 using Essentium3D.FilamentBuffer.Interfaces;
 using Essentium3D.Hardware.Models;
+using System;
+using System.Globalization;
 
 namespace Essentium3D.FilamentBuffer.Models
 {
-    public class BufferClearCore : AutoBufferBase
+    public class SmartFeeder : AutoBufferBase
     {
-        ClearCore _clearcore;
-        string _ipAddress;
-        public BufferClearCore(string ipAddress)
+        ClearCoreClient _clearcore;
+        string clearCoreMessage;
+        public SmartFeeder(string ipAddress)
         {
-            _ipAddress = ipAddress;
-            _clearcore = new ClearCore(ipAddress, 8888, "172.1.1.100", 8889);
-            _clearcore.MessageReceived += _clearcore_MessageReceived;
+            _clearcore = new ClearCoreClient ("172.1.1.8", 8888);
+            _clearcore.Connect();
+            _clearcore.DataReceived += Client_DataReceived;
+
         }
-
-        private void _clearcore_MessageReceived(object sender, string e)
+        private static void Client_DataReceived(object? sender, string e)
         {
-
+            Console.WriteLine(e);
+            
         }
 
         public override Version GetVersion()
         {
-            //FirmwareResponse response = _clearcore.SendMessage(FilamentBufferCommands.GET_VERSION, 100);
+            _clearcore.Send("GETVERSION");
 
-            //if(response.Contains("V")) 
-            //        version = clearcoreMsg.Remove;
+            if (clearCoreMessage.Contains("Version"))
+                return new Version(clearCoreMessage);
 
-            return new Version("0.0.0");
+            return new Version(1,0,0,0);
+
         }
         public bool CanisterLoad(Feeder canisterNum, string canisterMaterial)
         {
@@ -39,7 +44,7 @@ namespace Essentium3D.FilamentBuffer.Models
             throw new NotImplementedException();
         }
 
-        public bool FillamentSwap(Feeder activeCanBeforeSwap)
+        public bool FilamentSwap(Feeder activeCanBeforeSwap)
         {
             throw new NotImplementedException();
         }
