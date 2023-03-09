@@ -27,15 +27,14 @@ using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
 using static Essentium3D.Hse240.API.gRPC.PrintService;
 using Essentium3D.Internal.Domain.Enums;
 using static Essentium3D.Hse240.API.gRPC.MaterialManagmentService;
-using Common.GatedEvents;
 using Common;
+using Common.GatedEvents;
+using CommonApp;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
     public partial class MainViewModel : ViewModelBase, IDisposable
     {
-        //AppEvents.XPos.Event += XPosHandler;
-
         #region Notify Properties
 
         private Hse240gRPC _Printer;
@@ -44,7 +43,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             get => _Printer;
             set => SetProperty(ref _Printer, value);
         }
-
 
         private String _VersionHMI;
         public String VersionHMI
@@ -59,7 +57,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             get => _Status;
             set => SetProperty(ref _Status, value);
         }
-
 
         private string _SafetyStatus;
         public string SafetyStatus
@@ -113,8 +110,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary, bool RunTask = true)
         {
-
-
+            AppEvents.XPos.Event += XPosHandler;
 
             CreateMenuItems();
             _dialogCoordinator = dialogCoordinator;

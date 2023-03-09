@@ -17,7 +17,7 @@
   <ItemGroup>
     <PackageReference Include="CompareNETObjects" Version="4.79.0" />
     <PackageReference Include="Essentium3D.DesktopApps.Domain" Version="1.0.0" />
-    <PackageReference Include="Google.Protobuf" Version="3.22.0" />
+    <PackageReference Include="Google.Protobuf" Version="3.22.1" />
     <PackageReference Include="Grpc.Net.ClientFactory" Version="2.51.0" />
     <PackageReference Include="Grpc.Tools" Version="2.52.0">
       <PrivateAssets>all</PrivateAssets>
@@ -30,6 +30,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj" />
+    <ProjectReference Include="..\CommonApp\CommonApp.csproj" />
     <ProjectReference Include="..\Essentium3D.Hse240.gRPCClient\Essentium3D.Hse240.gRPCClient.csproj" />
     <ProjectReference Include="..\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj" />
     <ProjectReference Include="..\Models\Model_Gui_HMI\Model_Event_Bridge.csproj" />
