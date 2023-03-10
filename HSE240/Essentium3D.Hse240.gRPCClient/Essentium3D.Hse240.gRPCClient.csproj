@@ -33,8 +33,4 @@
     </Protobuf>
   </ItemGroup>
 
-  <Target Name="PreBuild" BeforeTargets="PreBuildEvent">
-    <Exec Command="../../DeleteBinObjFolders.bat" />
-  </Target>
-
 </Project>

@@ -124,11 +124,6 @@ jobs:
       env:
         Configuration: ${{ matrix.configuration }}
     
-    # Restore the application to populate the obj folder with RuntimeIdentifiers
-    - name: Restore the application
-      run: |
-            cd packages
-            echo (dir)
       
     # Compile App
     - name: Compile App
