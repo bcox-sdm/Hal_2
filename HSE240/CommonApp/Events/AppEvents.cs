@@ -12,6 +12,7 @@ namespace CommonApp
         public static GatedEventWithArgs<DoubleArgs>    PositionY;                  // Report position
         public static GatedEventWithArgs<DoubleArgs>    PositionZ;                  // Report position
         public static GatedEventWithArgs<DoubleArgs>    PositionE;                  // Report position
+        public static GatedEventWithArgs<DoubleArgs>    HTemperature;               // Report position
 
 
         // ******************************************************

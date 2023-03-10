@@ -13,4 +13,5 @@ enum EventIDs {
 	PositionY = 2;
 	PositionZ = 3;
 	PositionE = 4;
+	HTemperature = 5;
 }

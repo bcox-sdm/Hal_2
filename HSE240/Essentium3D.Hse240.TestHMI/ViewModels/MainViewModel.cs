@@ -113,6 +113,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             PositionE = args.D;
         }
 
+        private double _HTemperature;
+        public double HTemperature
+        {
+            get => _HTemperature;
+            set => SetProperty(ref _HTemperature, value);
+        }
+
+        private void HTemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            HTemperature = args.D;
+        }
+
         private string _Versions;
         public string Versions
         {
@@ -145,6 +157,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             AppEvents.PositionY.Event += PositionYHandler;
             AppEvents.PositionZ.Event += PositionZHandler;
             AppEvents.PositionE.Event += PositionEHandler;
+            AppEvents.HTemperature.Event += HTemperatureHandler;
 
             CreateMenuItems();
             _dialogCoordinator = dialogCoordinator;

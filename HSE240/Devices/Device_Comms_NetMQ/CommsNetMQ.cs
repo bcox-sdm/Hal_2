@@ -148,8 +148,6 @@ namespace Device_Comms_NetMQ
                         if (data[0] != RawTag)
                             throw new Exception("NetMQMessage missing RawTag: " + HexByteString(data));
 
-                        //T ThisId = (T)data[1];
-                        //netMqSocketEventArgs.Socket.SendFrame(string.Format("Request received for [{0}]", ThisId));
                         int idx = data[1];
                         dynamic Args = EventArgsParsers[idx](data);
                         if (Args == null)
