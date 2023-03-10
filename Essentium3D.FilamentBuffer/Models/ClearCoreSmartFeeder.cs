@@ -52,9 +52,11 @@ namespace Essentium3D.FilamentBuffer.Models
 
         }
 
-        public void SendMessagetoClearCore(string msg)
+        //Always Send Message to the ClearCore with the Cannister Number.
+        public void SendMessage(Message message)
         {
-            _clearcore.Send(command, cannisterNum);
+            string sendMessage = message.command.ToString() + " " + message.cannisterNum.ToString();
+            _clearcore.Send(sendMessage);
         }
         #endregion
 
@@ -128,7 +130,7 @@ namespace Essentium3D.FilamentBuffer.Models
             if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.Load))
                 return false;
 
-            _clearcore.Send("LOAD " + canisterNum.ToString());
+            SendMessage(new Message(ClearCoreCommands.LOAD, canisterNum));
 
             throw new NotImplementedException();
         }
