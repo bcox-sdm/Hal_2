@@ -356,6 +356,7 @@ namespace Essentium3D.AgitoHMI
                 await Task.Run(() =>
                 {
                     _product.HomeAll();
+
                     while (_product.IsHoming)
                     {
                         Thread.Sleep(500);
@@ -363,6 +364,7 @@ namespace Essentium3D.AgitoHMI
                     if (!_product.IsHomeSuccessful)
                     {
                         Logger.WriteLine("Homing Sequence was not successful!");
+
                         return;
                     }
                 });
@@ -844,7 +846,7 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            _product.FeedrateOverride = tbFeedrateOverride.Value;
+            _product.FeedrateOverride = Math.Min(tbFeedrateOverride.Value, 100);
         }
 
         private void btnStopCNC_Click(object sender, EventArgs e)
