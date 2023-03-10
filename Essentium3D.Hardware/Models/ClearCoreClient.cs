@@ -21,7 +21,6 @@ namespace ClearCoreStandAlone
             IpAddress = ipAddress;
             Port = port;
     }
-
     public void Connect()
     {
         client = new TcpClient();
@@ -29,7 +28,7 @@ namespace ClearCoreStandAlone
         stream = client.GetStream();
         StartListening();
     }
-        private async void StartListening()
+    private async void StartListening()
     {
         byte[] buffer = new byte[1024];
         int bytesRead;

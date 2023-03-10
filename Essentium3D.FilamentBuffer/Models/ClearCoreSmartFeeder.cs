@@ -44,6 +44,7 @@ namespace Essentium3D.FilamentBuffer.Models
             _clearcore.Connect();
             _clearcore.DataReceived += Client_DataReceived;
 
+            // We have to wait for the events before setting Preloaded State?
             for (uint i = 0; i < NumberOfCanisters; i++)
             {
                 CanisterState initialState = GetPreloadSensor(i) ? CanisterState.Preloaded : CanisterState.Empty ;
@@ -67,34 +68,34 @@ namespace Essentium3D.FilamentBuffer.Models
             Console.WriteLine(e);
 
 
-            if (true) // TODO: Parse message and check if filamente runout was detected in canister
+            if (e.Equals(ReceivedMessages.RUNOUT.ToString())) 
             {
-                throw new NotImplementedException();
-                int canisterId = 0; // TODO: Replace with detected canister
-                FilamentRunout?.Invoke(this, canisterId);  //Publish event for subscribers to act on it
+                int canisterId = Int32.Parse(e);
+                if (ValidateCanisterInput(canisterId) && _CanisterSM[canisterId].CanFire(CanisterTriggers.Runout))
+                    _CanisterSM[canisterId].Fire(CanisterTriggers.Runout);
+                FilamentRunout?.Invoke(this, canisterId);
             }
 
-            if (true) // TODO: Parse message and check if preload was reported
+            if (e.Contains(ReceivedMessages.PRELOADED.ToString()))
             {
-                throw new NotImplementedException();
-                int canisterId = 0;
-                if (_CanisterSM[canisterId].CanFire(CanisterTriggers.Preload))
+                int canisterId = Int32.Parse(e);
+                if (ValidateCanisterInput(canisterId) && _CanisterSM[canisterId].CanFire(CanisterTriggers.Preload))
                     _CanisterSM[canisterId].Fire(CanisterTriggers.Preload);
             }
 
-            if (true)// TODO: Parse message and check if toolhead loaded was reported
+            if (e.Contains(ReceivedMessages.LOAD.ToString()))
             {
-                throw new NotImplementedException();
+                int canisterId = Int32.Parse(e);
                 var loadingCanister = _CanisterSM.First(c => c.State == CanisterState.Loading);
-                if (loadingCanister.CanFire(CanisterTriggers.StopLoading))
+                if (ValidateCanisterInput(canisterId) && loadingCanister.CanFire(CanisterTriggers.StopLoading))
                     loadingCanister.Fire(CanisterTriggers.StopLoading);
             }
 
-            if (true)// TODO: Parse message and check if toolhead un loaded was reported
+            if (e.Contains(ReceivedMessages.UNLOADED.ToString()))
             {
-                throw new NotImplementedException();
+                int canisterId = Int32.Parse(e);
                 var loadingCanister = _CanisterSM.First(c => c.State == CanisterState.Unload);
-                if (loadingCanister.CanFire(CanisterTriggers.UnloadDone))
+                if (ValidateCanisterInput(canisterId) && loadingCanister.CanFire(CanisterTriggers.UnloadDone))
                     loadingCanister.Fire(CanisterTriggers.UnloadDone);
             }
         }
@@ -189,7 +190,7 @@ namespace Essentium3D.FilamentBuffer.Models
         /// </summary>
         /// <param name="canisterNum"></param>
         /// <returns></returns>
-        private bool ValidateCanisterInput(uint canisterNum) => canisterNum < NumberOfCanisters && canisterNum >= 0;
+        private bool ValidateCanisterInput(int canisterNum) => canisterNum < NumberOfCanisters && canisterNum >= 0;
 
         /// <summary>
         /// Returns true if sensor input is activated

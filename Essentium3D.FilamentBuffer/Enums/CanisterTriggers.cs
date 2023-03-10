@@ -9,6 +9,7 @@
         UnloadDone,
         Preload,
         Abort,
+        Runout,
         StopAuto
     }
 }

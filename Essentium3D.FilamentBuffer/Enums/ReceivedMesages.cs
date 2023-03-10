@@ -3,22 +3,24 @@
     public enum ReceivedMessages
     { 
         VERSION = 0,
-        PRELOAD,
+        PRELOADED,
         LOAD,
         LOADDONE,
-        PRINT,
+        HEADSWITCHPRESSED,
+        UNLOADED,
         RUNOUT
     
     }
     public enum ClearCoreCommands
     {
-        VERSION = 0,
+        GETVERSION = 0,
         PRELOAD,
         LOAD,
         LOADDONE,
-        PRINT,
+        MOVE,
+        STOP,
+        UNLOAD,
         RUNOUT
-
     }
 
     public struct Message
