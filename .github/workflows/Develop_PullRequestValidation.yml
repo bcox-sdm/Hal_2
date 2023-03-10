@@ -142,7 +142,13 @@ jobs:
       if: always()
       with:
        files: |
-         test-results/**/*.xml
-         test-results/**/*.trx  
+         TestResults/**/*.xml
+         TestResults/**/*.trx  
+         HSE240/**/TestResults/**/*.trx
+         HSE240/**/TestResults/**/*.xml
+         TestResults/*.xml
+         TestResults/*.trx  
+         HSE240/**/TestResults/*.trx
+         HSE240/**/TestResults/*.xml
   
 
