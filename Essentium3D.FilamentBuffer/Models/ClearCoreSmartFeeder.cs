@@ -12,14 +12,14 @@ namespace Essentium3D.FilamentBuffer.Models
 {
     public class ClearCoreSmartFeeder : ISmartFeeder
     {
-        const uint _numCanisters = 4;
+        const int _numCanisters = 4;
         ClearCoreClient _clearcore;
         string clearCoreMessage;
         CanisterStateMachine[] _CanisterSM = new CanisterStateMachine[_numCanisters];
 
 
         #region Properties
-        public uint NumberOfCanisters
+        public int NumberOfCanisters
         {
             get
             {
@@ -41,11 +41,9 @@ namespace Essentium3D.FilamentBuffer.Models
         public ClearCoreSmartFeeder(string ipAddress)
         {
             _clearcore = new ClearCoreClient("172.1.1.8", 8888);
-            _clearcore.Connect();
             _clearcore.DataReceived += Client_DataReceived;
-
-            // We have to wait for the events before setting Preloaded State?
-            for (uint i = 0; i < NumberOfCanisters; i++)
+            // We have to wait for the events before setting Preloaded State? Ask Jorge?
+            for (int i = 0; i < NumberOfCanisters; i++)
             {
                 CanisterState initialState = GetPreloadSensor(i) ? CanisterState.Preloaded : CanisterState.Empty ;
                 _CanisterSM[i] = new CanisterStateMachine(initialState, i, GetPreloadSensor, GetToolheadLoadSensor);
@@ -53,10 +51,17 @@ namespace Essentium3D.FilamentBuffer.Models
 
         }
 
+        public void Connect(string ipAddress)
+        {
+            _clearcore.Connect();
+        }
+
         //Always Send Message to the ClearCore with the Cannister Number.
         public void SendMessage(Message message)
         {
-            string sendMessage = message.command.ToString() + " " + message.cannisterNum.ToString();
+            if (!ValidateCanisterInput(message.canisterNum))
+                throw new ArgumentOutOfRangeException();
+            string sendMessage = message.command.ToString() + " " + message.canisterNum.ToString();
             _clearcore.Send(sendMessage);
         }
         #endregion
@@ -106,7 +111,7 @@ namespace Essentium3D.FilamentBuffer.Models
 
         #region Public
 
-        public CanisterState GetState(uint canisterNum)
+        public CanisterState GetState(int canisterNum)
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
@@ -123,7 +128,7 @@ namespace Essentium3D.FilamentBuffer.Models
             return new Version(1, 0, 0, 0);
 
         }
-        public bool Load(uint canisterNum)
+        public bool Load(int canisterNum)
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
@@ -136,7 +141,7 @@ namespace Essentium3D.FilamentBuffer.Models
             throw new NotImplementedException();
         }
 
-        public bool Unload(uint canisterNum)
+        public bool Unload(int canisterNum)
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
@@ -154,7 +159,7 @@ namespace Essentium3D.FilamentBuffer.Models
             throw new NotImplementedException();
         }
 
-        public bool StartAutoFeed(uint canisterNum)
+        public bool StartAutoFeed(int canisterNum)
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
@@ -165,7 +170,7 @@ namespace Essentium3D.FilamentBuffer.Models
             throw new NotImplementedException();
         }
 
-        public bool StopAutoFeed(uint canisterNum)
+        public bool StopAutoFeed(int canisterNum)
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
@@ -173,7 +178,7 @@ namespace Essentium3D.FilamentBuffer.Models
 
             if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.StopAuto))
                 return false;
-            throw new NotImplementedException();
+            throw new NotImplementedException(); 
         }
 
         public void UpdatedExtruderPosition(double newPosition)
@@ -198,7 +203,7 @@ namespace Essentium3D.FilamentBuffer.Models
         /// <param name="canisterNum"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        private bool GetPreloadSensor(uint canisterNum)
+        private bool GetPreloadSensor(int canisterNum)
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
@@ -211,7 +216,7 @@ namespace Essentium3D.FilamentBuffer.Models
         /// <param name="canisterNum"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        private bool GetToolheadLoadSensor(uint canisterNum)
+        private bool GetToolheadLoadSensor(int canisterNum)
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();

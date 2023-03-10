@@ -12,7 +12,7 @@ namespace Essentium3D.FilamentBuffer.Interfaces
         /// <returns></returns>
         Version GetVersion();
 
-        uint NumberOfCanisters { get; }
+        int NumberOfCanisters { get; }
 
         /// <summary>
         /// Returns the state of the canisters
