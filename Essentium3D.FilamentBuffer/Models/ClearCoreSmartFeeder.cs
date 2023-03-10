@@ -2,8 +2,11 @@
 using Essentium3D.FilamentBuffer.Enums;
 using Essentium3D.FilamentBuffer.Interfaces;
 using Essentium3D.Hardware.Models;
+using MathNet.Numerics;
 using System;
 using System.Globalization;
+using System.Net.Sockets;
+using System.Text;
 
 namespace Essentium3D.FilamentBuffer.Models
 {
@@ -48,6 +51,11 @@ namespace Essentium3D.FilamentBuffer.Models
             }
 
         }
+
+        public void SendMessagetoClearCore(string msg)
+        {
+            _clearcore.Send(command, cannisterNum);
+        }
         #endregion
 
         #region EventHandlers
@@ -78,6 +86,14 @@ namespace Essentium3D.FilamentBuffer.Models
                 var loadingCanister = _CanisterSM.First(c => c.State == CanisterState.Loading);
                 if (loadingCanister.CanFire(CanisterTriggers.StopLoading))
                     loadingCanister.Fire(CanisterTriggers.StopLoading);
+            }
+
+            if (true)// TODO: Parse message and check if toolhead un loaded was reported
+            {
+                throw new NotImplementedException();
+                var loadingCanister = _CanisterSM.First(c => c.State == CanisterState.Unload);
+                if (loadingCanister.CanFire(CanisterTriggers.UnloadDone))
+                    loadingCanister.Fire(CanisterTriggers.UnloadDone);
             }
         }
         #endregion
@@ -112,6 +128,8 @@ namespace Essentium3D.FilamentBuffer.Models
             if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.Load))
                 return false;
 
+            _clearcore.Send("LOAD " + canisterNum.ToString());
+
             throw new NotImplementedException();
         }
 
@@ -123,6 +141,8 @@ namespace Essentium3D.FilamentBuffer.Models
 
             if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.Unload))
                 return false;
+
+            _clearcore.Send("UNLOAD");
             throw new NotImplementedException();
         }
 

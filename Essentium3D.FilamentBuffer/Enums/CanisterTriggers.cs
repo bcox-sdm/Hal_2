@@ -6,6 +6,7 @@
         Load,
         StopLoading,
         Unload,
+        UnloadDone,
         Preload,
         Abort,
         StopAuto

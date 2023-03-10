@@ -29,7 +29,7 @@ namespace Essentium3D.FilamentBuffer.Models
 
         public bool IsToolheadLoaded
         {
-            get => _preloadSensor(_canisterNum);
+            get => _toolheadLoadSensor(_canisterNum);
         }
 
 

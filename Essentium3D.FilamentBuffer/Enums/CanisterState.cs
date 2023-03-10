@@ -6,6 +6,8 @@
         Preloaded,
         Empty ,
         Loading,
-        Loaded
+        Loaded,
+        Print,
+        Unload
     }
 }
