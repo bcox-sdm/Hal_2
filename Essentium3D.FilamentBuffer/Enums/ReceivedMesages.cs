@@ -8,6 +8,7 @@
         LOADDONE,
         HEADSWITCHPRESSED,
         UNLOADED,
+        READYTOPRINT,
         RUNOUT
     
     }
@@ -26,15 +27,15 @@
     public struct Message
     {
           
-        public Message(ClearCoreCommands command, uint cannisterNum) :this()
+        public Message(ClearCoreCommands command, int canister) :this()
         {
             this.command = command;
-            this.cannisterNum = cannisterNum;
-            string message = command + cannisterNum.ToString();
+            this.canisterNum = canister;
+            string message = command + canister.ToString();
         }
         
         public ClearCoreCommands command { get; set; }
-        public uint cannisterNum { get; set; }
+        public int canisterNum { get; set; }
             
     }
 }

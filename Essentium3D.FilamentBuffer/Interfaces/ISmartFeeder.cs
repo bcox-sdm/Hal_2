@@ -12,26 +12,26 @@ namespace Essentium3D.FilamentBuffer.Interfaces
         /// <returns></returns>
         Version GetVersion();
 
-        uint NumberOfCanisters { get; }
+        int NumberOfCanisters { get; }
 
         /// <summary>
         /// Returns the state of the canisters
         /// </summary>
-        CanisterState GetState(uint canisterNum);
+        CanisterState GetState(int canisterNum);
 
         /// <summary>
         /// Returns true if loads started correctly
         /// </summary>
         /// <param name="canisterNum"></param>
         /// <returns></returns>
-        bool Load(uint canisterNum);
+        bool Load(int canisterNum);
 
         /// <summary>
         /// Returns true if Unload is finished
         /// </summary>
         /// <param name="canisterNum"></param>
         /// <returns></returns>
-        bool Unload(uint canisterNum);
+        bool Unload(int canisterNum);
 
         /// <summary>
         /// Stops Loading action
@@ -43,14 +43,14 @@ namespace Essentium3D.FilamentBuffer.Interfaces
         /// </summary>
         /// <param name="canisterNum"></param>
         /// <returns></returns>
-        bool StartAutoFeed(uint canisterNum);
+        bool StartAutoFeed(int canisterNum);
 
         /// <summary>
         /// Disable AutoFeed Mode to canister
         /// </summary>
         /// <param name="canisterNum"></param>
         /// <returns></returns>
-        bool StopAutoFeed(uint canisterNum);
+        bool StopAutoFeed(int canisterNum);
 
         /// <summary>
         /// Used to updated internal counter of extrusion
