@@ -39,8 +39,10 @@
 name: HAL_2_CI_Develop_Validations
 
 on:
+  pull_request:
+    branches: [ develop ]
   push:
-    branches: [ Feature/AddActionToRemoveObjAndBinFolderandCICD ]
+    branches: [ develop ]
   workflow_dispatch:
     inputs:
       logLevel:
