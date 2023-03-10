@@ -114,8 +114,8 @@ jobs:
     #    NUGET_AUTH_TOKEN: ${{secrets.AZURE_DEVOPS_NUGET_TOKEN}} 
    
     - run: |
-        rm -f ./nuget.config
-        mv nuget.ci.config nuget.config
+        del /q ./nuget.config
+        move nuget.ci.config nuget.config
         echo $(sed -e "s/\%GITHUB_DEV_USER_NAME%/${{ vars.USER_GITHUB }}/" -e "s@\%GITHUB_DEV_TOKEN%@${{ secrets.TOKEN_GITHUB }}@" -e "s@\%AZURE_DEV_TOKEN%@${{ secrets.AZURE_DEVOPS_NUGET_TOKEN }}@" nuget.config) >nuget.config
      
     # Restore the application to populate the obj folder with RuntimeIdentifiers
