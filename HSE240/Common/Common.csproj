@@ -59,25 +59,17 @@
     <None Include="App.config">
       <SubType>Designer</SubType>
     </None>
-    <Protobuf Include="Events\EventArgs.proto">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Protobuf>
     <None Include="packages.config">
       <SubType>Designer</SubType>
     </None>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="BaseMessage.cs" />
-    <Compile Include="ControlledParameter.cs" />
     <Compile Include="DeviceBase.cs" />
     <Compile Include="Events\BaseArgs.cs" />
     <Compile Include="Events\CommonEvents.cs" />
     <Compile Include="Events\ErrorListUpdateArgs.cs" />
-    <Compile Include="Events\EventArgsHelpers.cs" />
     <Compile Include="Events\EventUpdateArgs.cs" />
-    <Compile Include="Events\IOEventArgs.cs" />
-    <Compile Include="Events\MonitoredInputArgs.cs" />
-    <Compile Include="Events\MonitoredParamArgs.cs" />
     <Compile Include="Events\ResumeArgs.cs" />
     <Compile Include="Events\StartArgs.cs" />
     <Compile Include="FileUtility.cs" />
@@ -89,11 +81,8 @@
     <Compile Include="GatedEvents\IEventStatsViewer.cs" />
     <Compile Include="GatedEvents\TaskEvent.cs" />
     <Compile Include="Events\ErrorEvent.cs" />
-    <Compile Include="Events\IOPointEvent.cs" />
     <Compile Include="GlobalVar.cs" />
     <Compile Include="ModelBase.cs" />
-    <Compile Include="MonitoredInput.cs" />
-    <Compile Include="MonitoredParameter.cs" />
     <Compile Include="PlugInManager.cs" />
     <Compile Include="Resource.Designer.cs">
       <AutoGen>True</AutoGen>

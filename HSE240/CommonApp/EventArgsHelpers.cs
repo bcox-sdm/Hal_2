@@ -5,7 +5,7 @@ using Common;
 using Common.Events;
 using Common.GatedEvents;
 
-namespace Common
+namespace CommonApp
 {
     public sealed partial class NullArgs : BaseMessage
     {

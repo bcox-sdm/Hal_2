@@ -6,7 +6,6 @@ using System.Reflection;
 using System.Xml.Linq;
 
 using Common.Events;
-using Device_Comms_NetMQ;
 
 using Essentium3D.Hse240.API.Events;
 using System.ServiceModel.Channels;

@@ -71,6 +71,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="EventArgsHelpers.cs" />
     <Compile Include="Events\AppEvents.cs" />
     <Compile Include="Events\EStopArgs.cs" />
     <Compile Include="Events\IntIntBool.cs" />
@@ -101,6 +102,13 @@
   <ItemGroup>
     <None Include="app.config" />
     <Protobuf Include="Events.proto">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Protobuf>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
+    <Protobuf Include="..\Protos\EventArgs.proto">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Protobuf>
     <None Include="packages.config" />

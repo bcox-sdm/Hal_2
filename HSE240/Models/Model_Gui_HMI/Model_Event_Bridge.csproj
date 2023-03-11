@@ -112,10 +112,6 @@
       <Name>Common</Name>
       <Private>False</Private>
     </ProjectReference>
-    <ProjectReference Include="..\..\devices\Device_Comms_NetMQ\Device_Comms_NetMQ.csproj">
-      <Project>{be1305c0-c485-4770-bb57-e02590f2c75a}</Project>
-      <Name>Device_Comms_NetMQ</Name>
-    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />

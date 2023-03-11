@@ -1,7 +1,7 @@
 syntax = "proto3";
 
-option csharp_namespace = "Common";
-package Essentium3D.Common;
+option csharp_namespace = "CommonApp";
+package Essentium3D.CommonApp;
 
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
