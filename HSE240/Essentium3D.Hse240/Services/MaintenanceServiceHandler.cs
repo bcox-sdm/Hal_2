@@ -384,7 +384,7 @@ namespace Essentium3D.Hse240.Services
         public void SetChamberTemperature(double temperature)
         {
             //Check state
-            if (GetCurrentState() != MainState.DISCONNECTED)
+            if (GetCurrentState() == MainState.DISCONNECTED)
                 throw new EssentiumHSE240Exception(70001);
 
             var hse = (_productBase as IHeatedChamber);
@@ -398,11 +398,11 @@ namespace Essentium3D.Hse240.Services
         public void SetBedTemperature(double temperature)
         {
             //Check state
-            if (GetCurrentState() != MainState.DISCONNECTED)
+            if (GetCurrentState() == MainState.DISCONNECTED)
                 throw new EssentiumHSE240Exception(70001);
 
             var hse = (_productBase as IHeatedBed);
-            hse.SetChamberTemperature(temperature);
+            hse.SetBedTemperature(temperature);
         }
 
         /// <summary>
@@ -413,7 +413,7 @@ namespace Essentium3D.Hse240.Services
         public void SetNozzleTemperature(double temperature, int toolheadId)
         {
             //Check state
-            if (GetCurrentState() != MainState.DISCONNECTED)
+            if (GetCurrentState() == MainState.DISCONNECTED)
                 throw new EssentiumHSE240Exception(70001);
 
             (_productBase as IHse).ToolHeads[toolheadId].Heater.SetTemp(temperature);

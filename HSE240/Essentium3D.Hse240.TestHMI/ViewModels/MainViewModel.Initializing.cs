@@ -50,7 +50,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #region Methods
 
-        public async Task ConncetAsync() {
+        public async Task ConnectAsync() {
             try
             {
                 var result = await _startupPrinterServiceClient.ConnectAsync(new Google.Protobuf.WellKnownTypes.Empty());
@@ -81,7 +81,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             Task.Run(async () =>
             {
-                await ConncetAsync();
+                await ConnectAsync();
             });
         }
 

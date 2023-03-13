@@ -173,7 +173,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
 
             MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object,mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinatort.Object, _resourceDictionary);
             //Act 
-            await mainViewModel.ConncetAsync();
+            await mainViewModel.ConnectAsync();
 
             //Assert
             mockClient.Verify(S => S.ConnectAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None), Times.Once());
@@ -212,7 +212,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
 
             
             //Act 
-            await mainViewModel.ConncetAsync();
+            await mainViewModel.ConnectAsync();
 
             //Assert
             mockDialogCoordinatort.Verify(S => S.ShowMessageAsync(mainViewModel, "Error", "Please contact Essentium Support", MessageDialogStyle.Affirmative, null), Times.Once());
@@ -249,7 +249,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
 
 
             //Act 
-            await mainViewModel.ConncetAsync();
+            await mainViewModel.ConnectAsync();
 
             //Assert
             mockDialogCoordinatort.Verify(S => S.ShowMessageAsync(mainViewModel, "Error", "You already connect to the printer for that reason you cant connect again", MessageDialogStyle.Affirmative, null), Times.Once());
@@ -283,7 +283,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
             mockDialogCoordinatort.Setup(m => m.ShowMetroDialogAsync(mainViewModel, It.IsAny<BaseMetroDialog>(),null));
 
             //Act 
-            await mainViewModel.ConncetAsync();
+            await mainViewModel.ConnectAsync();
 
             //Assert
             mockDialogCoordinatort.Verify(S => S.ShowMetroDialogAsync(mainViewModel, It.IsAny<BaseMetroDialog>(), null), Times.Once());
