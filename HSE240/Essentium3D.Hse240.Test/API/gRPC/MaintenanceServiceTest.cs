@@ -1,19 +1,8 @@
-﻿using Essentium3D.Hse.Interfaces;
-using Essentium3D.Hse240.API.Services;
-using Essentium3D.Hse240.Interfaces;
+﻿using Essentium3D.Hse240.API.Services;
 using Essentium3D.Internal.Domain.Interfaces.Service;
-using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
-using Essentium3D.Storage.Model.PrinterStatus;
 using FluentAssertions;
-using Google.Protobuf.WellKnownTypes;
 using Moq;
-using Stateless;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Test.API.gRPC
 {
@@ -33,7 +22,6 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             obj.Should().NotBeNull();
 
         }
-
 
         [Fact]
         public async Task Enter_ShouldCallOnEnterMaintenanceService()
@@ -56,8 +44,6 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             mockMaintenanceService.Verify(S=>S.Enter(MaintenanceModes.General), Times.Once());
         }
 
-
-
         [Fact]
         public async Task Exit_ShouldCallOnExitMaintenanceService()
         {
@@ -77,7 +63,6 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             result.Should().NotBeNull();
             mockMaintenanceService.Verify(S => S.Exit(), Times.Once());
         }
-
 
         [Fact]
         public async Task Cancel_ShouldCallOnCancelMaintenanceService()
@@ -99,8 +84,6 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             mockMaintenanceService.Verify(S => S.Cancel(), Times.Once());
         }
 
-
-
         [Fact]
         public async Task OpenDoor_ShouldCallOnOpenDoorMaintenanceService()
         {
@@ -120,7 +103,6 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             result.Should().NotBeNull();
             mockMaintenanceService.Verify(S => S.OpenDoor(), Times.Once());
         }
-
 
         [Fact]
         public async Task CloseDoor_ShouldCallOnCloseDoorMaintenanceService()
@@ -182,8 +164,6 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             mockMaintenanceService.Verify(S => S.ExtractMetaData(""), Times.Once());
         }
 
-
-
         [Fact]
         public async Task Exit_ShouldCallStartCalibrationMaintenanceService()
         {
@@ -204,5 +184,65 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             mockMaintenanceService.Verify(S => S.CalibrateMachine(), Times.Once());
         }
 
+        [Fact]
+        public async Task SetChamberTemp_ShouldCallSetChamberTempMaintenanceService()
+        {
+            //Arrange 
+            MaintenanceService obj;
+            var mockMaintenanceService = new Mock<IMaintenanceService>();
+
+            double temp = 100;
+            mockMaintenanceService.Setup(S => S.SetChamberTemperature(temp));
+            //Act 
+            obj = new MaintenanceService(mockMaintenanceService.Object);
+
+            //Act 
+            var result = await obj.SetChamberTemperature(new Hse240.API.gRPC.TemperatureRequest() { Temperature = temp}, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            mockMaintenanceService.Verify(S => S.SetChamberTemperature(temp), Times.Once());
+        }
+
+        [Fact]
+        public async Task SetBedTemp_ShouldCallSetBedTempMaintenanceService()
+        {
+            //Arrange 
+            MaintenanceService obj;
+            var mockMaintenanceService = new Mock<IMaintenanceService>();
+
+            double temp = 100;
+            mockMaintenanceService.Setup(S => S.SetBedTemperature(temp));
+            //Act 
+            obj = new MaintenanceService(mockMaintenanceService.Object);
+
+            //Act 
+            var result = await obj.SetBedTemperature(new Hse240.API.gRPC.TemperatureRequest() { Temperature = temp }, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            mockMaintenanceService.Verify(S => S.SetBedTemperature(temp), Times.Once());
+        }
+
+        [Fact]
+        public async Task SetNozzleTemp_ShouldCallSetNozzleTempMaintenanceService()
+        {
+            //Arrange 
+            MaintenanceService obj;
+            var mockMaintenanceService = new Mock<IMaintenanceService>();
+
+            double temp = 100;
+            int id = 1;
+            mockMaintenanceService.Setup(S => S.SetNozzleTemperature(temp, id));
+            //Act 
+            obj = new MaintenanceService(mockMaintenanceService.Object);
+
+            //Act 
+            var result = await obj.SetNozzleTemperature(new Hse240.API.gRPC.TemperatureRequest() { Temperature = temp , Id = id}, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            mockMaintenanceService.Verify(S => S.SetNozzleTemperature(temp, id), Times.Once());
+        }
     }
 }

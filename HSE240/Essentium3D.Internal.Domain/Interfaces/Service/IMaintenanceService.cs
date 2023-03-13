@@ -22,5 +22,11 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
         int GetCurrentStatus();
 
         bool CalibrateMachine();
+
+        void SetChamberTemperature(double temperature);
+
+        void SetBedTemperature(double temperature);
+
+        void SetNozzleTemperature(double temperature, int toolheadId);
     }
 }

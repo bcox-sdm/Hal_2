@@ -275,7 +275,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
 
             _mockHse240.Setup(S => S.CloseDoor());
-            
+
             obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
             //Act 
             obj.CloseDoor();
@@ -392,7 +392,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
         }
 
-
         [Fact]
         public async void StartCalibration_ShouldFailOnWrongStateIMaintenanceService()
         {
@@ -400,7 +399,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             MaintenanceServiceHandler obj;
 
             _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.CALIBRATING);
-            
+
             _stateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
 
@@ -412,8 +411,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             Action act = () => obj.CalibrateMachine();
             act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70001);
         }
-
-
 
         [Fact]
         public async void StartCalibration_ShouldFailOnIsPreheatedIMaintenanceService()
@@ -532,7 +529,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70009);
         }
 
-
         [Fact]
         public async void StartCalibration_ShouldFailOnIsBedOkIMaintenanceService()
         {
@@ -571,7 +567,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             Action act = () => obj.CalibrateMachine();
             act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70010);
         }
-
 
         [Fact]
         public async void StartCalibration_ShouldFailOnIsHomedIMaintenanceService()
@@ -612,7 +607,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70011);
         }
 
-
         [Fact]
         public async void StartCalibration_ShouldFailOnIsPausedIMaintenanceService()
         {
@@ -651,6 +645,137 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             Action act = () => obj.CalibrateMachine();
             act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70012);
         }
+
+
+        [Fact]
+        public async void SetChamberTemp_ShouldCallSetChamberTempIMaintenanceService()
+        {
+            //Arrange
+
+            MaintenanceServiceHandler obj;
+
+            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+
+            double temp = 100;
+            _mockHse240.Setup(S => S.SetChamberTemperature(temp));
+
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
+            //Act 
+            obj.SetChamberTemperature(temp);
+            //Assert
+
+            _mockHse240.Verify(S => S.SetChamberTemperature(temp), Times.Once());
+        }
+
+        [Fact]
+        public async void SetChamberTemp_ShouldFailInDisconnectedIMaintenanceService()
+        {
+            //Arrange
+
+            MaintenanceServiceHandler obj;
+
+            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
+
+            double temp = 100;
+            _mockHse240.Setup(S => S.SetChamberTemperature(temp));
+
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
+            //Act 
+            Action act = () => obj.SetChamberTemperature(temp);
+
+            //Asser
+            act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70001);
+        }
+
+        [Fact]
+        public async void SetBedTemp_ShouldCallSetBedTempIMaintenanceService()
+        {
+            //Arrange
+
+            MaintenanceServiceHandler obj;
+
+            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+
+            double temp = 100;
+            _mockHse240.Setup(S => S.SetBedTemperature(temp));
+
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
+            //Act 
+            obj.SetBedTemperature(temp);
+            //Assert
+
+            _mockHse240.Verify(S => S.SetBedTemperature(temp), Times.Once());
+        }
+
+        [Fact]
+        public async void SetBedTemp_ShouldFailInDisconnectedIMaintenanceService()
+        {
+            //Arrange
+
+            MaintenanceServiceHandler obj;
+
+            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
+
+            double temp = 100;
+            _mockHse240.Setup(S => S.SetBedTemperature(temp));
+
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
+            //Act 
+            Action act = () => obj.SetBedTemperature(temp);
+
+            //Asser
+            act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70001);
+        }
+
+
+        [Fact]
+        public async void SetNozzleTemp_ShouldCallSetNozzleTempIMaintenanceService()
+        {
+            //Arrange
+
+            MaintenanceServiceHandler obj;
+
+            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+
+            double temp = 100;
+            int toolhead = 0;
+
+            var _toolhead = new Mock<IToolhead>();
+            _toolhead.Setup(t => t.Heater.SetTemp(temp));
+            _mockHse240.Setup(S => S.ToolHeads).Returns(new List<IToolhead>() { _toolhead.Object, _toolhead.Object});
+
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
+            //Act 
+            obj.SetNozzleTemperature(temp, toolhead);
+            //Assert
+
+            _toolhead.Verify(t => t.Heater.SetTemp(temp), Times.Once());
+        }
+
+        [Fact]
+        public async void SetNozzleTemp_ShouldFailInDisconnectedIMaintenanceService()
+        {
+            //Arrange
+
+            MaintenanceServiceHandler obj;
+
+            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
+
+            double temp = 100;
+            int toolhead = 0;
+
+            var _toolhead = new Mock<IToolhead>();
+            _toolhead.Setup(t => t.Heater.SetTemp(temp));
+            _mockHse240.Setup(S => S.ToolHeads).Returns(new List<IToolhead>() { _toolhead.Object, _toolhead.Object });
+
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
+            //Act 
+            Action act = () => obj.SetNozzleTemperature(temp, toolhead);
+
+            //Asser
+            act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70001);
+        }
+
     }
 
 }

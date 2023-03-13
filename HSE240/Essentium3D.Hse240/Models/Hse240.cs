@@ -39,10 +39,11 @@ using System.Windows.Forms;
 using EnumsNET;
 using Essentium3D.Agito.Core.Keywords;
 using Essentium3D.Gnode;
+using MathNet.Numerics.Integration;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class Hse240 : Hse240Base, IHse240
+    public partial class Hse240 : Hse240Base, IHse240
     {
         #region Description
         /*
@@ -93,6 +94,8 @@ namespace Essentium3D.Hse240.Models
 
         // Swap Axis Peripheral
         public SwapSettings SwapSettings { get; internal set; }
+
+        // Peripherals
 
         public SoftEnableSettings SoftEnableSettings { get; internal set; }
 

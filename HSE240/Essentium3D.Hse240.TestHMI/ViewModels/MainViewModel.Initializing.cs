@@ -56,7 +56,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #region Methods
 
-        public async Task ConncetAsync()
+        public async Task ConnectAsync() 
         {
             try
             {
@@ -88,7 +88,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             Task.Run(async () =>
             {
-                await ConncetAsync();
+                await ConnectAsync();
             });
         }
 
@@ -120,7 +120,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 {
                     case Internal.Domain.Enums.MainState.DISCONNECTED:
                         {
-                            await ConncetAsync();
+                            await ConnectAsync();
                             break;
                         }
                     case Internal.Domain.Enums.MainState.ENABLING:

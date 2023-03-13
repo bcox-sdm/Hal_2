@@ -2,10 +2,12 @@
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.Support.Interfaces;
 
 namespace Essentium3D.Hse240.Interfaces
 {
-    public interface IHse240Peripherals : IPeripherals, ICalibrationSensor, IAutoFilamentSwap, ISwapAxis, ISafetyDoor, IWipeStation//, IVacuumBed//, IIOBoardHandler
+    public interface IHse240Peripherals : IPeripherals, ICalibrationSensor, IAutoFilamentSwap, ISwapAxis,
+                                          ISafetyDoor, IWipeStation, IHeatedChamber, IHeatedBed//, IVacuumBed//, IIOBoardHandler
     {
 
         // Move to IOBoard Interface
@@ -14,5 +16,6 @@ namespace Essentium3D.Hse240.Interfaces
 
         // TODO: JM: Move to Base after refactoring StatusHandler
         // IStatusItem<LoggerState> LoggerState { get; }
+
     }
 }

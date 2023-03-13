@@ -206,6 +206,19 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private SetupParameters _SelectedsetupParameters;
         public SetupParameters SelectedsetupParameters { get => _SelectedsetupParameters; set => _SelectedsetupParameters = value; }
         #endregion
+
+        public void OnSetChamberTemperature(double temperature)
+        {
+            _maintenanceServiceClient.SetChamberTemperature(new TemperatureRequest() { Temperature = temperature, Id = 0 });
+        }
+        public void OnSetBedTemperature(double temperature)
+        {
+            _maintenanceServiceClient.SetBedTemperature(new TemperatureRequest() { Temperature = temperature, Id = 0 });
+        }
+        public void OnSetNozzleTemperature(double temperature, int toolheadId)
+        {
+            _maintenanceServiceClient.SetNozzleTemperature(new TemperatureRequest() { Temperature = temperature, Id = toolheadId });
+        }
         public async Task StartPreheat(object obj)
         {
             cancellationTokenPreheat = new CancellationTokenSource();
@@ -339,8 +352,31 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         await ValidateAndDisplayDiferences(SetupParameters, _SelectedsetupParameters);
                     }
 
+                    //Enable Heaters
+                    if (_SelectedsetupParameters.Bed.ContainsKey("PreHeatTemp"))
+                    {
+                        OnSetBedTemperature(_SelectedsetupParameters.Bed["PreHeatTemp"]);
+                    }
+
+                    if (_SelectedsetupParameters.Chamber.ContainsKey("PreHeatTemp"))
+                    {
+                        OnSetChamberTemperature(_SelectedsetupParameters.Chamber["PreHeatTemp"]);
+                    }
+
+                    int id = 0;
+                    foreach(var tool in _SelectedsetupParameters.Heads)
+                    {
+                        if(tool.Parameters.ContainsKey("PreHeatTemp"))
+                        {
+                            OnSetNozzleTemperature(tool.Parameters["PreHeatTemp"], id);
+                        }
+                        id++;
+                    }
+
+
                     //Setup Preheat
                     await StartPreheat(null);
+                    
                 }
 
             }
@@ -376,6 +412,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
 
         public async Task DisplaySelectMaterialDialog()
+        {
+            var tcs = new TaskCompletionSource<bool>();
+            //var printerConfig = await _generalServiceClient.GetPrinterConfigurationAsync(new GetPrinterConfigurationRequest() { PrinterVersion = "HSE 240" });
+            _dialogSelectMaterialSession.Tag = tcs;
+            await _dialogCoordinator.ShowMetroDialogAsync(this, _dialogSelectMaterialSession);
+            await tcs.Task;
+        }
+
+        public async Task DisplaySelectTempDialog()
         {
             var tcs = new TaskCompletionSource<bool>();
             //var printerConfig = await _generalServiceClient.GetPrinterConfigurationAsync(new GetPrinterConfigurationRequest() { PrinterVersion = "HSE 240" });
