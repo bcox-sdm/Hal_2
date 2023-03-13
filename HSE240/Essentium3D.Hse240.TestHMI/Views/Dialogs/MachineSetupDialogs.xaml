@@ -5,7 +5,7 @@
         <StackPanel>
             <TextBlock Height="30"
                                Margin="0 4"
-                               Text="Preheat running rigth now please wait :"
+                               Text="Preheat running right now please wait :"
                                TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal">
                 <TextBlock Height="30"
