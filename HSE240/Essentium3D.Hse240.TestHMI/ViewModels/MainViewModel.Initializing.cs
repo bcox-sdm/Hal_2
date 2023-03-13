@@ -120,7 +120,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 {
                     case Internal.Domain.Enums.MainState.DISCONNECTED:
                         {
-                            await ConncetAsync();
+                            await ConnectAsync();
                             break;
                         }
                     case Internal.Domain.Enums.MainState.ENABLING:
