@@ -89,6 +89,16 @@ namespace Essentium3D.FilamentBuffer.Models
                     _CanisterSM[canisterId].Fire(CanisterTriggers.Preload);
             }
 
+            if (e.Contains(ReceivedMessages.TQP.ToString()))
+            {
+                //Send it to Consumer Object
+            }
+
+            if (e.Contains(ReceivedMessages.VERSION.ToString()))
+            {
+                //Send it to Consumer Object
+            }
+
             if (e.Contains(ReceivedMessages.LOAD.ToString()))
             {
                 int canisterId = Int32.Parse(e);

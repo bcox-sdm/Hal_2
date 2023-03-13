@@ -36,7 +36,13 @@ namespace Essentium3D.FilamentBuffer.Interfaces
         /// <summary>
         /// Stops Loading action
         /// </summary>
-        void StopLoad();
+        bool StopLoad(int canisterNum);
+
+        /// <summary>
+        /// Stops Loading action
+        /// </summary>
+        bool Print(int canisterNum);
+
 
         /// <summary>
         /// Set Canister to auto feed
@@ -56,7 +62,7 @@ namespace Essentium3D.FilamentBuffer.Interfaces
         /// Used to updated internal counter of extrusion
         /// </summary>
         /// <param name="newPosition"></param>
-        void UpdatedExtruderPosition(double newPosition);
+        bool UpdatedExtruderPosition(int canisterNum, double newPosition);
 
         /// <summary>
         /// Event to signal that a filament runout has been detected, the argument passed is the canister number

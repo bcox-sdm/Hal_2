@@ -3,6 +3,7 @@
     public enum ReceivedMessages
     { 
         VERSION = 0,
+        TQP,
         PRELOADED,
         LOAD,
         LOADDONE,
