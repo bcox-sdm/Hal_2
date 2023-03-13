@@ -12,20 +12,13 @@ namespace Essentium3D.FilamentBuffer.Models
 {
     public class ClearCoreSmartFeeder : ISmartFeeder
     {
-        const int _numCanisters = 4;
         ClearCoreClient _clearcore;
         string clearCoreMessage;
-        CanisterStateMachine[] _CanisterSM = new CanisterStateMachine[_numCanisters];
+        List<CanisterStateMachine> _CanisterSM = new List<CanisterStateMachine>();
 
 
         #region Properties
-        public int NumberOfCanisters
-        {
-            get
-            {
-                return _numCanisters;
-            }
-        }
+        public int NumberOfCanisters { get; }
         #endregion
 
 
@@ -38,10 +31,14 @@ namespace Essentium3D.FilamentBuffer.Models
 
 
         #region Constructors
-        public ClearCoreSmartFeeder(string ipAddress)
+        public ClearCoreSmartFeeder(string ipAddress, int port, int numOfCanisters)
         {
-            _clearcore = new ClearCoreClient("172.1.1.8", 8888);
+
+            _clearcore = new ClearCoreClient(ipAddress, port);
             _clearcore.DataReceived += Client_DataReceived;
+
+            NumberOfCanisters = numOfCanisters;
+
             // We have to wait for the events before setting Preloaded State? Ask Jorge?
             // Synchronous Messaging? Start with GetStates Send Message?
             for (int i = 0; i < NumberOfCanisters; i++)
@@ -122,6 +119,20 @@ namespace Essentium3D.FilamentBuffer.Models
 
         #region Public
 
+        public bool Connect()
+        {
+            try
+            {
+
+                _clearcore.Connect();
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         public CanisterState GetState(int canisterNum)
         {
             if (!ValidateCanisterInput(canisterNum))
@@ -148,6 +159,8 @@ namespace Essentium3D.FilamentBuffer.Models
                 return false;
 
             SendMessage(new Message(ClearCoreCommands.LOAD, canisterNum));
+
+            _CanisterSM[canisterNum].Fire(CanisterTriggers.Load);
             //TODO SendMessage StopLoading after checking EAxis Current from the consumer
             return true;
         }

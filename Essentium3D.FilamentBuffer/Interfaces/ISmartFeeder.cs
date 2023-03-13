@@ -12,6 +12,12 @@ namespace Essentium3D.FilamentBuffer.Interfaces
         /// <returns></returns>
         Version GetVersion();
 
+        /// <summary>
+        /// Connect to device
+        /// </summary>
+        /// <returns></returns>
+        bool Connect();
+
         int NumberOfCanisters { get; }
 
         /// <summary>

@@ -5,11 +5,11 @@ namespace Essentium3D.FilamentBuffer.Models
 {
     public class CanisterStateMachine : StateMachine<CanisterState, CanisterTriggers>
     {
-        private uint _canisterNum;
-        private Func<uint, bool> _preloadSensor;
-        private Func<uint, bool> _toolheadLoadSensor;
+        private int _canisterNum;
+        private Func<int, bool> _preloadSensor;
+        private Func<int, bool> _toolheadLoadSensor;
 
-        public CanisterStateMachine(CanisterState initialState, uint canisterNum, Func<uint, bool> preloadSensor, Func<uint, bool> loadSensor) : base(initialState)
+        public CanisterStateMachine(CanisterState initialState, int canisterNum, Func<int, bool> preloadSensor, Func<int, bool> loadSensor) : base(initialState)
         {
             _preloadSensor = preloadSensor;
             _toolheadLoadSensor = loadSensor;
