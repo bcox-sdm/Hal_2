@@ -2,12 +2,13 @@
 {
     public enum CanisterTriggers
     {
+        Preload,
         StartAuto,
         Load,
         StopLoading,
+        Move,
         Unload,
         UnloadDone,
-        Preload,
         Abort,
         Runout,
         StopAuto

@@ -43,6 +43,7 @@ namespace Essentium3D.FilamentBuffer.Models
             _clearcore = new ClearCoreClient("172.1.1.8", 8888);
             _clearcore.DataReceived += Client_DataReceived;
             // We have to wait for the events before setting Preloaded State? Ask Jorge?
+            // Synchronous Messaging? Start with GetStates Send Message?
             for (int i = 0; i < NumberOfCanisters; i++)
             {
                 CanisterState initialState = GetPreloadSensor(i) ? CanisterState.Preloaded : CanisterState.Empty ;
@@ -56,7 +57,7 @@ namespace Essentium3D.FilamentBuffer.Models
             _clearcore.Connect();
         }
 
-        //Always Send Message to the ClearCore with the Cannister Number.
+        //Always Send Message to the ClearCore with the Canister Number.
         public void SendMessage(Message message)
         {
             if (!ValidateCanisterInput(message.canisterNum))
@@ -137,8 +138,8 @@ namespace Essentium3D.FilamentBuffer.Models
                 return false;
 
             SendMessage(new Message(ClearCoreCommands.LOAD, canisterNum));
-
-            throw new NotImplementedException();
+            //TODO SendMessage StopLoading after checking EAxis Current from the consumer
+            return true;
         }
 
         public bool Unload(int canisterNum)
@@ -154,9 +155,28 @@ namespace Essentium3D.FilamentBuffer.Models
             throw new NotImplementedException();
         }
 
-        public void StopLoad()
+        public bool StopLoad(int canisterNum)
         {
-            throw new NotImplementedException();
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.StopLoading))
+                return false;
+
+            SendMessage(new Message(ClearCoreCommands.STOP, canisterNum));
+            return true;
+        }
+
+        public bool Print(int canisterNum)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.Move))
+                return false;
+
+            SendMessage(new Message(ClearCoreCommands.MOVE, canisterNum));
+            return true;
         }
 
         public bool StartAutoFeed(int canisterNum)
@@ -181,9 +201,16 @@ namespace Essentium3D.FilamentBuffer.Models
             throw new NotImplementedException(); 
         }
 
-        public void UpdatedExtruderPosition(double newPosition)
+        public bool UpdatedExtruderPosition(int canisterNum, double newPosition)
         {
-            throw new NotImplementedException();
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.Move))
+                return false;
+
+            SendMessage(new Message(ClearCoreCommands.MOVE, canisterNum));
+            return true;
         }
         #endregion
 

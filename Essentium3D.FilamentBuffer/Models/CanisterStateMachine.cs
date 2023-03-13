@@ -19,6 +19,7 @@ namespace Essentium3D.FilamentBuffer.Models
             ConfigPreloaded();
             ConfigLoaded();
             ConfigLoading();
+            ConfigPrinting();
             ConfigAutoMode();
         }
 
@@ -60,6 +61,11 @@ namespace Essentium3D.FilamentBuffer.Models
                 .PermitIf(CanisterTriggers.StopLoading, CanisterState.Loaded, () => IsToolheadLoaded);
         }
 
+        private void ConfigPrinting()
+        {
+            this.Configure(CanisterState.Print)
+                .PermitIf(CanisterTriggers.Load, CanisterState.Print);
+        }
 
         private void ConfigAutoMode()
         {
