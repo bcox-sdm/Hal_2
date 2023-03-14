@@ -344,21 +344,45 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnHome_Click(object sender, EventArgs e)
         {
-           
-
-            EnableUIButtons(false);
-
-            await Task.Run(() =>
+            try
             {
-                if (!_product.HomeAll())
-                    MessageBox.Show("Home Routine Not Succesful", "Homing Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _product.TopoEnable = TopoState.Disabled;
 
-                // reset adjustments
-                lbTotalAdjustment.Text = "0";
+                EnableUIButtons(false);
 
+                await Task.Run(() =>
+                {
+                    _product.HomeAll();
+
+                    while (_product.IsHoming)
+                    {
+                        Thread.Sleep(500);
+                    }
+                    if (!_product.IsHomeSuccessful)
+                    {
+                        Logger.WriteLine("Homing Sequence was not successful!");
+
+                        return;
+                    }
+                });
+
+                if (_product.IsHomeSuccessful)
+                {
+                    _product.SetHomePositions();
+
+                    lbTotalAdjustment.Text = "0";
+
+                    _product.EnableAll();
+
+                    DisableAllHozzles();
+
+                    _product.DisableEvents &= ~Hse.Enumerations.Events.SYNC_AXES_ERROR;
+                }
+            }
+            finally
+            {
                 EnableUIButtons(true);
-            });
-
+            }
         }
 
         private void btnJog_Click(object sender, EventArgs e)
@@ -822,7 +846,7 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            _product.FeedrateOverride = tbFeedrateOverride.Value;
+            _product.FeedrateOverride = Math.Min(tbFeedrateOverride.Value, 100);
         }
 
         private void btnStopCNC_Click(object sender, EventArgs e)

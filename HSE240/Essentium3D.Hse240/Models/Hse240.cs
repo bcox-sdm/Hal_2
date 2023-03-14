@@ -2816,10 +2816,12 @@ namespace Essentium3D.Hse240.Models
 
             zWasManuallyZeroed = false;
             Thread.Sleep(BedSettings.HomeWait);
-            foreach (AgitoMainAxis axis in MainAxes)
+
+            foreach (var axis in MainAxes)
             {
                 if (axis == Z0)
                     continue;
+
                 axis.Home();
             }
 
@@ -4271,7 +4273,11 @@ namespace Essentium3D.Hse240.Models
                 _hse = hse ?? throw new Exception($"HSE object cannot be null");
                 _anyEndPoint = new IPEndPoint(IPAddress.Any, 0) as EndPoint;
                 _buffer = new byte[50];
-                _socket.Bind(endPoint);
+
+                if(!IsConnected(_socket))
+                {
+                    _socket.Bind(endPoint);
+                }
             }
 
             #endregion Constructor
@@ -4343,6 +4349,14 @@ namespace Essentium3D.Hse240.Models
                         //Console.WriteLine($"Recieved unhandled clearcore message: {_hse._clearCoreMsg}");
                         break;
                 }
+            }
+
+            private static bool IsConnected(Socket socket)
+            {
+                var isClosed = socket.Poll(1000, SelectMode.SelectRead);
+                var data = socket.Available == 0;
+
+                return socket.Connected || !(isClosed && data);
             }
 
             #endregion Methods

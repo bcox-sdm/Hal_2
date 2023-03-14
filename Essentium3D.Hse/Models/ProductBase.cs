@@ -194,16 +194,16 @@ namespace Essentium3D.Hse.Models
             }
         }
 
-        public virtual bool IsHomeSuccessful
-        {
-            get
-            {
-                var isHomeSuccessful = true;
-                _toolHeads.ForEach(t => isHomeSuccessful &= t.IsHomeSuccessful);
+        public virtual bool IsHomeSuccessful => _toolHeads.All(t => t.IsHomeSuccessful);
+        //{
+        //    get
+        //    {
+        //        var isHomeSuccessful = true;
+        //        _toolHeads.ForEach(t => isHomeSuccessful &= t.IsHomeSuccessful);
 
-                return isHomeSuccessful;
-            }
-        }
+        //        return isHomeSuccessful;
+        //    }
+        //}
 
         #endregion Properties
 
