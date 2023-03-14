@@ -136,9 +136,21 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             get => _SelectedFile;
             set => SetProperty(ref _SelectedFile, value);
         }
+
+        private bool _isBedSetupCalibration;
+        public bool isBedSetupCalibration
+        {
+            get => _isBedSetupCalibration;
+            set => SetProperty(ref _isBedSetupCalibration, value);
+        }
+
+        private bool _isNozzleSetupCalibration;
+        public bool isNozzleSetupCalibration
+        {
+            get => _isNozzleSetupCalibration;
+            set => SetProperty(ref _isNozzleSetupCalibration, value);
+        }
         #endregion
-
-
 
         #region Commands
         private void ConfigureMachineSetupCommands() {
@@ -147,6 +159,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _selectFile = new DelegateCommand(OnSelectFile, (object o) => true);
             _CompleteSelectMaterial = new DelegateCommand(SelectMaterialsDialogOK, (object o) => true);
             _CompleteSelectConfiguration = new DelegateCommand(CompleteSelectConfigurationDialogComplete, (object o) => true);
+            _startCalibration = new DelegateCommand(async p => await OnStartCalibration(p), (object o) => true);
         }
 
         public ICommand RunPreHeat => _RunPreHeat;
@@ -164,7 +177,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private  DelegateCommand _selectFile;
         public ICommand SelectFile => _selectFile;
 
-        
+
+        private DelegateCommand _startCalibration;
+        public ICommand StartCalibration => _startCalibration;
+
 
         #endregion
 
@@ -187,6 +203,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _dialogSelectSetupParametersContent = (UserControl)_resourceDictionary["Dialog_SelectSetupParameters"];
             _dialogSelectSetupParametersContent.DataContext = this;
             _dialogSelectSetupParametersSession = new CustomDialog() { Content = _dialogSelectSetupParametersContent, Title = "Select Configuration" };
+
+            _dialogSetupCheckListCalibrateContent = (UserControl)_resourceDictionary["Dialog_SetupCheckListCalibrate"];
+            _dialogSetupCheckListCalibrateContent.DataContext = this;
+            _dialogSetupCheckListCalibrateSession = new CustomDialog() { Content = _dialogSetupCheckListCalibrateContent, Title = "Setup Check List" };
         }
         private UserControl _dialogPreHeatRunningContent;
         private CustomDialog _dialogPreHeatRunningSession;
@@ -196,6 +216,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private UserControl _dialogSelectSetupParametersContent;
         private CustomDialog _dialogSelectSetupParametersSession;
+
+        private UserControl _dialogSetupCheckListCalibrateContent;
+        private CustomDialog _dialogSetupCheckListCalibrateSession;
         #endregion
 
 
@@ -240,6 +263,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 if (!cancellationTokenPreheat.IsCancellationRequested)
                 {
                     await _dialogCoordinator.HideMetroDialogAsync(this, _dialogPreHeatRunningSession);
+                    await _dialogCoordinator.ShowMetroDialogAsync(this, _dialogSetupCheckListCalibrateSession);
                 }
             }
             catch (RpcException ex)
@@ -487,6 +511,24 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
 
             return setup;
+        }
+
+        public async Task OnStartCalibration(object obj)
+        {
+            try
+            {
+                if (!isBedSetupCalibration || !isNozzleSetupCalibration) {
+                    await _dialogCoordinator.ShowMessageAsync(this, "End Setup", "Please configure Bed and Nozzle Before Continue");
+                    return; 
+                }
+                await _maintenanceServiceClient.StartCalibrationAsync(new Google.Protobuf.WellKnownTypes.Empty());
+            }
+            catch (Exception ex)
+            {
+                await DialogCoordinator.Instance.ShowMessageAsync(this, $"Error on Start Calibration:\n {ex.Message}", "Error message",
+                   settings: new MetroDialogSettings() { DialogMessageFontSize = 5 });
+            }
+
         }
 
         public List<MaterialModelDTO> FillMaterialsByNozzle(NozzleModelDTO nozzle)
