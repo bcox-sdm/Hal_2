@@ -40,7 +40,7 @@ name: HAL_2_CI_Develop_Publish
 
 on:
   push:
-    branches: [ CICD/NewTaskToPublishApp ]
+    branches: [ Develop ]
   workflow_dispatch:
     inputs:
       logLevel:
@@ -138,14 +138,14 @@ jobs:
         Configuration: ${{ matrix.configuration }}
         
     # Execute all unit tests in the solution
-    - name: Publish API
+    - name: Publish Artifact API
       uses: actions/upload-artifact@v3
       if: success()
       with:
         name: Essentium.API ${{env.GITHUB_SHA}}
         path: HSE240\Essentium3D.Hse240.API\bin\Release\net6.0\publish\
 
-    - name: Publish HMI
+    - name: Publish Artifact HMI
       uses: actions/upload-artifact@v3
       if: success()
       with:
