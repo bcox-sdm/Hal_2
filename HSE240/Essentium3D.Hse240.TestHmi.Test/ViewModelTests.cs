@@ -33,6 +33,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
         private readonly UserControl _dialogPreHeatRunningContent;
         private readonly UserControl _dialogSelectMaterial;
         private readonly UserControl _dialogSSelectSetupParameters;
+        private readonly UserControl _dialogSSetupCheckListCalibrate;
         private readonly Mock<StartupPrinterServiceClient>  mockClient = new Mock<StartupPrinterServiceClient>();
         private readonly Mock<GeneralServiceClient>  mockGeneralClient = new Mock<GeneralServiceClient>();
         private readonly Mock<MaintenanceServiceClient>  mockMaintenanceServiceClient = new Mock<MaintenanceServiceClient>();
@@ -47,10 +48,12 @@ namespace Essentium3D.Hse240.Test.TestHMI
             _dialogPreHeatRunningContent = new UserControl();
             _dialogSelectMaterial= new UserControl();
             _dialogSSelectSetupParameters = new UserControl();
+            _dialogSSetupCheckListCalibrate = new UserControl();
             _resourceDictionary.Add("Dialog_ContinueConnectingOrMaintenance", _dialogPreviousSession);
             _resourceDictionary.Add("Dialog_PreHeatRunning", _dialogPreHeatRunningContent);
             _resourceDictionary.Add("Dialog_SelectMaterial", _dialogSelectMaterial);
             _resourceDictionary.Add("Dialog_SelectSetupParameters", _dialogSSelectSetupParameters);
+            _resourceDictionary.Add("Dialog_SetupCheckListCalibrate", _dialogSSetupCheckListCalibrate);
 
             _productVersionFaker = new Faker<ProductVersion>()
                                            .StrictMode(false)
@@ -425,7 +428,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
             await mainViewModel.StartPreheat(null);
 
             //Assert
-            mockDialogCoordinatort.Verify(S => S.ShowMetroDialogAsync(mainViewModel, It.IsAny<BaseMetroDialog>(), null), Times.Once());
+            mockDialogCoordinatort.Verify(S => S.ShowMetroDialogAsync(mainViewModel, It.IsAny<BaseMetroDialog>(), null), Times.Exactly(2));
             mockDialogCoordinatort.Verify(S => S.HideMetroDialogAsync(mainViewModel, It.IsAny<BaseMetroDialog>(), null), Times.Once());
             mockPrintServiceClient.Verify(S => S.PreHeat(Moq.It.IsAny<PreHeatConfiguration>(), null, null, Moq.It.IsAny<CancellationToken>()), Times.Once());
             mainViewModel.RemainingTime.Should().Be(10);
@@ -526,6 +529,50 @@ namespace Essentium3D.Hse240.Test.TestHMI
             mockClient.Verify(S => S.HomeAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None), Times.Once());
         }
 
+
+
+        [StaTheory]
+        [InlineData(true, false)]
+        [InlineData(false, true)]
+        [InlineData(false, false)]
+      
+        public async Task OnStartCalibration_ShouldGenerateErrrorAsync(bool isBedSetupCalibration,bool isNozzleSetupCalibration)
+        {
+            //Arrange 
+            ProductVersion productVersion = _productVersionFaker.Generate();
+            
+            MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinatort.Object, _resourceDictionary);
+            mockDialogCoordinatort.Setup(m => m.ShowMessageAsync(mainViewModel, It.IsAny<string>(), It.IsAny<string>(), MessageDialogStyle.Affirmative, null));
+            mainViewModel.isBedSetupCalibration = isBedSetupCalibration;
+            mainViewModel.isNozzleSetupCalibration = isNozzleSetupCalibration;
+
+            //Act 
+            await mainViewModel.OnStartCalibration(null);
+
+            //Assert
+            mockDialogCoordinatort.Verify(S => S.ShowMessageAsync(mainViewModel, It.IsAny<string>(), It.IsAny<string>(), MessageDialogStyle.Affirmative, null), Times.Once());
+        }
+
+        [StaFact]
+
+        public async Task OnStartCalibration_ShouldCalltheMethodStartCalibration()
+        {
+            //Arrange 
+            ProductVersion productVersion = _productVersionFaker.Generate();
+            
+            var fakeCall = TestCalls.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty>(Task.FromResult(new Google.Protobuf.WellKnownTypes.Empty()), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+            mockMaintenanceServiceClient.Setup(m => m.StartCalibrationAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCall);
+
+            MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinatort.Object, _resourceDictionary);
+            
+            mainViewModel.isBedSetupCalibration = true;
+            mainViewModel.isNozzleSetupCalibration = true;
+            //Act 
+            await mainViewModel.OnStartCalibration(null);
+
+            //Assert
+            mockMaintenanceServiceClient.Verify(S => S.StartCalibrationAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None), Times.Once());
+        }
 
     }
 }
