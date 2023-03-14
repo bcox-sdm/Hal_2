@@ -40,7 +40,7 @@ name: HAL_2_CI_Develop_Publish
 
 on:
   push:
-    branches: [ Develop ]
+    branches: [ develop ]
   workflow_dispatch:
     inputs:
       logLevel:
