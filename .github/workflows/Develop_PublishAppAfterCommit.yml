@@ -36,7 +36,7 @@
 # For a complete CI/CD sample to get started with GitHub Action workflows for Desktop Applications,
 # refer to https://github.com/microsoft/github-actions-for-desktop-apps
 
-name: HAL_2_CI_Develop_Validations
+name: HAL_2_CI_Develop_Publish
 
 on:
   push:
@@ -138,19 +138,6 @@ jobs:
         Configuration: ${{ matrix.configuration }}
         
     # Execute all unit tests in the solution
-    - name: Execute unit tests
-      run: dotnet test --no-build -v=d --collect:"XPlat Code Coverage" -l:trx;
-    
-    - name: Publish Test Results
-      uses: EnricoMi/publish-unit-test-result-action/composite@v2
-      if: always()
-      with:
-       files: |
-         TestResults/**/*.trx  
-         HSE240/**/TestResults/**/*.trx
-         TestResults/*.trx  
-         HSE240/**/TestResults/*.trx
-    
     - name: Publish API
       uses: actions/upload-artifact@v3
       if: success()
