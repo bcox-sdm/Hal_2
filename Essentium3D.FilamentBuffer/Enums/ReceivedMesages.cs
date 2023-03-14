@@ -5,17 +5,17 @@
         VERSION = 0,
         TQP,
         PRELOADED,
-        LOAD,
-        LOADDONE,
+        LOADED,
         HEADSWITCHPRESSED,
         UNLOADED,
         READYTOPRINT,
-        RUNOUT
-    
+        RUNOUT,
+        HEARTBEAT
     }
-    public enum ClearCoreCommands
+    public enum SmartFeederCommands
     {
         GETVERSION = 0,
+        GETPRELOADEDSTATE = 1,
         PRELOAD,
         LOAD,
         LOADDONE,
@@ -28,14 +28,14 @@
     public struct Message
     {
           
-        public Message(ClearCoreCommands command, int canister) :this()
+        public Message(SmartFeederCommands command, int canister) :this()
         {
             this.command = command;
             this.canisterNum = canister;
             string message = command + canister.ToString();
         }
         
-        public ClearCoreCommands command { get; set; }
+        public SmartFeederCommands command { get; set; }
         public int canisterNum { get; set; }
             
     }

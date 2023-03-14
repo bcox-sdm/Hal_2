@@ -5,6 +5,7 @@
         Preload,
         StartAuto,
         Load,
+        LoadDone,
         StopLoading,
         Move,
         Unload,

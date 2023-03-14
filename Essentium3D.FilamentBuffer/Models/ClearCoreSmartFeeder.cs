@@ -1,4 +1,5 @@
 ﻿using ClearCoreStandAlone;
+using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.FilamentBuffer.Enums;
 using Essentium3D.FilamentBuffer.Interfaces;
 using Essentium3D.Hardware.Models;
@@ -36,22 +37,23 @@ namespace Essentium3D.FilamentBuffer.Models
 
             _clearcore = new ClearCoreClient(ipAddress, port);
             _clearcore.DataReceived += Client_DataReceived;
-
+            clearCoreMessage = "";
             NumberOfCanisters = numOfCanisters;
-
-            // We have to wait for the events before setting Preloaded State? Ask Jorge?
-            // Synchronous Messaging? Start with GetStates Send Message?
-            for (int i = 0; i < NumberOfCanisters; i++)
-            {
-                CanisterState initialState = GetPreloadSensor(i) ? CanisterState.Preloaded : CanisterState.Empty ;
-                _CanisterSM[i] = new CanisterStateMachine(initialState, i, GetPreloadSensor, GetToolheadLoadSensor);
-            }
-
         }
 
-        public void Connect(string ipAddress)
+        public bool Connect(string ipAddress)
         {
-            _clearcore.Connect();
+            _clearcore?.Connect();
+            if (_clearcore?.IsConnected ?? false)
+            {
+                for (int i = 0; i < NumberOfCanisters; i++)
+                {
+                    CanisterState initialState = GetPreloadSensor(i) ? CanisterState.Preloaded : CanisterState.Empty;
+                    _CanisterSM[i] = new CanisterStateMachine(initialState, i, GetPreloadSensor, GetToolheadLoadSensor);
+                }
+                return true;
+            }
+            return false;
         }
 
         //Always Send Message to the ClearCore with the Canister Number.
@@ -69,51 +71,80 @@ namespace Essentium3D.FilamentBuffer.Models
         private void Client_DataReceived(object? sender, string e)
         {
             Console.WriteLine(e);
-
-
-            if (e.Equals(ReceivedMessages.RUNOUT.ToString())) 
+            if (string.IsNullOrEmpty(e))
             {
-                int canisterId = Int32.Parse(e);
-                if (ValidateCanisterInput(canisterId) && _CanisterSM[canisterId].CanFire(CanisterTriggers.Runout))
-                    _CanisterSM[canisterId].Fire(CanisterTriggers.Runout);
-                FilamentRunout?.Invoke(this, canisterId);
+                Logger.WriteError("Empty Message Received: ");
+                return;
+            }
+            var messages = e.Split(",");
+            int canisterId = -1;
+            if (!Enum.TryParse<ReceivedMessages>(messages[0], out ReceivedMessages command))
+            {
+                Logger.WriteError("Commands Not Found: " + messages[0]);
+                return;
+            }
+            if (messages.Count() > 1)
+            {
+                if (!Int32.TryParse(messages[1], out canisterId))
+                {
+                    Logger.WriteError("Canister ID Invalid: " + messages[0]);
+                    return;
+                }
+                if (!ValidateCanisterInput(canisterId))
+                {
+                    Logger.WriteError("Canister ID Out OF Range: " + messages[0]);
+                    return;
+                }
+
+                switch (command)
+                {
+                    case ReceivedMessages.PRELOADED:
+                        if (_CanisterSM[canisterId].CanFire(CanisterTriggers.Preload))
+                            _CanisterSM[canisterId].Fire(CanisterTriggers.Preload);
+                        break;
+                    case ReceivedMessages.LOADED:
+                        var loadingCanister = _CanisterSM.First(c => c.State == CanisterState.Loading);
+                        if (loadingCanister.CanFire(CanisterTriggers.LoadDone))
+                            loadingCanister.Fire(CanisterTriggers.LoadDone);
+                        break;
+                    case ReceivedMessages.UNLOADED:
+                        var unloadingCanister = _CanisterSM.First(c => c.State == CanisterState.Unload);
+                        if (unloadingCanister.CanFire(CanisterTriggers.UnloadDone))
+                            unloadingCanister.Fire(CanisterTriggers.UnloadDone);
+                        break;
+                    case ReceivedMessages.READYTOPRINT:
+                        break;
+                    case ReceivedMessages.RUNOUT:
+                        if (_CanisterSM[canisterId].CanFire(CanisterTriggers.Runout))
+                            _CanisterSM[canisterId].Fire(CanisterTriggers.Runout);
+                        FilamentRunout?.Invoke(this, canisterId);
+                        break;
+                    default:
+                        break;
+                }
             }
 
-            if (e.Contains(ReceivedMessages.PRELOADED.ToString()))
+            // These Commands do not have Canister ID
+            else
             {
-                int canisterId = Int32.Parse(e);
-                if (ValidateCanisterInput(canisterId) && _CanisterSM[canisterId].CanFire(CanisterTriggers.Preload))
-                    _CanisterSM[canisterId].Fire(CanisterTriggers.Preload);
-            }
+                if (command == ReceivedMessages.TQP)
+                {
+                    //Send it to Consumer Object
+                }
 
-            if (e.Contains(ReceivedMessages.TQP.ToString()))
-            {
-                //Send it to Consumer Object
-            }
+                if (command == ReceivedMessages.VERSION)
+                {
+                    //Send it to Consumer Object
+                }
 
-            if (e.Contains(ReceivedMessages.VERSION.ToString()))
-            {
-                //Send it to Consumer Object
-            }
-
-            if (e.Contains(ReceivedMessages.LOAD.ToString()))
-            {
-                int canisterId = Int32.Parse(e);
-                var loadingCanister = _CanisterSM.First(c => c.State == CanisterState.Loading);
-                if (ValidateCanisterInput(canisterId) && loadingCanister.CanFire(CanisterTriggers.StopLoading))
-                    loadingCanister.Fire(CanisterTriggers.StopLoading);
-            }
-
-            if (e.Contains(ReceivedMessages.UNLOADED.ToString()))
-            {
-                int canisterId = Int32.Parse(e);
-                var loadingCanister = _CanisterSM.First(c => c.State == CanisterState.Unload);
-                if (ValidateCanisterInput(canisterId) && loadingCanister.CanFire(CanisterTriggers.UnloadDone))
-                    loadingCanister.Fire(CanisterTriggers.UnloadDone);
+                if (command == ReceivedMessages.HEARTBEAT)
+                {
+                    // This will be sent every 10 ms. Need to think of how to consume it effectively.
+                    // Send it to Consumer Object
+                }
             }
         }
         #endregion
-
 
         #region Methods
 
@@ -123,7 +154,6 @@ namespace Essentium3D.FilamentBuffer.Models
         {
             try
             {
-
                 _clearcore.Connect();
                 return true;
             }
@@ -150,6 +180,7 @@ namespace Essentium3D.FilamentBuffer.Models
             return new Version(1, 0, 0, 0);
 
         }
+
         public bool Load(int canisterNum)
         {
             if (!ValidateCanisterInput(canisterNum))
@@ -158,7 +189,7 @@ namespace Essentium3D.FilamentBuffer.Models
             if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.Load))
                 return false;
 
-            SendMessage(new Message(ClearCoreCommands.LOAD, canisterNum));
+            SendMessage(new Message(SmartFeederCommands.LOAD, canisterNum));
 
             _CanisterSM[canisterNum].Fire(CanisterTriggers.Load);
             //TODO SendMessage StopLoading after checking EAxis Current from the consumer
@@ -186,7 +217,7 @@ namespace Essentium3D.FilamentBuffer.Models
             if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.StopLoading))
                 return false;
 
-            SendMessage(new Message(ClearCoreCommands.STOP, canisterNum));
+            SendMessage(new Message(SmartFeederCommands.STOP, canisterNum));
             return true;
         }
 
@@ -198,7 +229,7 @@ namespace Essentium3D.FilamentBuffer.Models
             if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.Move))
                 return false;
 
-            SendMessage(new Message(ClearCoreCommands.MOVE, canisterNum));
+            SendMessage(new Message(SmartFeederCommands.MOVE, canisterNum));
             return true;
         }
 
@@ -232,13 +263,12 @@ namespace Essentium3D.FilamentBuffer.Models
             if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.Move))
                 return false;
 
-            SendMessage(new Message(ClearCoreCommands.MOVE, canisterNum));
+            SendMessage(new Message(SmartFeederCommands.MOVE, canisterNum));
             return true;
         }
         #endregion
 
         #region Private
-
 
         /// <summary>
         /// Returns true if valid

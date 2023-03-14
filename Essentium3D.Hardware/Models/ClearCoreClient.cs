@@ -12,6 +12,8 @@ namespace ClearCoreStandAlone
     {
         #region Properties
         public string IpAddress { get; set; }
+
+        public bool IsConnected => _client.Connected;
         public int Port { get; set; }
         #endregion
 

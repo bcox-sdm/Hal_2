@@ -8,6 +8,7 @@
         Loading,
         Loaded,
         Print,
-        Unload
+        Unload,
+        RunOutError
     }
 }

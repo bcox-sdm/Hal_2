@@ -19,7 +19,6 @@ namespace Essentium3D.FilamentBuffer.Models
             ConfigPreloaded();
             ConfigLoaded();
             ConfigLoading();
-            ConfigPrinting();
             ConfigAutoMode();
         }
 
@@ -51,26 +50,30 @@ namespace Essentium3D.FilamentBuffer.Models
         {
             this.Configure(CanisterState.Loaded)
                 .Permit(CanisterTriggers.Unload, CanisterState.Empty)
+                .Permit(CanisterTriggers.Runout, CanisterState.RunOutError)
                 .PermitIf(CanisterTriggers.StartAuto, CanisterState.AutoMode, () => IsToolheadLoaded);
+        }
+
+        private void ConfigRunOutError()
+        {
+            this.Configure(CanisterState.RunOutError)
+                .Permit(CanisterTriggers.Unload, CanisterState.Empty);
         }
 
 
         private void ConfigLoading()
         {
             this.Configure(CanisterState.Loading)
-                .PermitIf(CanisterTriggers.StopLoading, CanisterState.Loaded, () => IsToolheadLoaded);
+                .PermitIf(CanisterTriggers.StopLoading, CanisterState.Loaded, () => IsToolheadLoaded)
+                .Permit(CanisterTriggers.Runout, CanisterState.RunOutError);
         }
 
-        private void ConfigPrinting()
-        {
-            this.Configure(CanisterState.Print)
-                .PermitIf(CanisterTriggers.Load, CanisterState.Print);
-        }
 
         private void ConfigAutoMode()
         {
             this.Configure(CanisterState.AutoMode)
-                .Permit(CanisterTriggers.StopAuto, CanisterState.Loaded);
+                .Permit(CanisterTriggers.StopAuto, CanisterState.Loaded)
+                .Permit(CanisterTriggers.Runout, CanisterState.RunOutError);
         }
 
 
