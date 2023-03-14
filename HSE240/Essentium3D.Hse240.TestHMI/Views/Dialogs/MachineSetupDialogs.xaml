@@ -157,15 +157,15 @@
                                Margin="0 4"
                                Text="Did you already configure "
                                TextWrapping="Wrap" />
-            <StackPanel Orientation="Horizontal" Height="250">
+            <StackPanel Orientation="Horizontal" >
                 <CheckBox IsChecked="{Binding isBedSetupCalibration}"  />
                 <TextBlock Text="Bed Setup"></TextBlock>
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Height="250">
+            <StackPanel Orientation="Horizontal" >
                 <CheckBox IsChecked="{Binding isNozzleSetupCalibration}"  />
                 <TextBlock Text="Nozzle Setup"></TextBlock>
             </StackPanel>
-            <Button Margin="0 2"
+            <Button Margin="0 10 10 0"
                             Content="Start Calibration"
                             Command="{Binding StartCalibration}"
                             Style="{DynamicResource MahApps.Styles.Button.Dialogs}" />
