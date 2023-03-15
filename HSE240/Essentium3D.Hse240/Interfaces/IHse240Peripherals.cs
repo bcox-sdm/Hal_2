@@ -14,6 +14,8 @@ namespace Essentium3D.Hse240.Interfaces
         SafetyStatus SafetyStatus { get; } //IOBoard Property needs to move to IOBoard Interface
         IOBoardStatus IOBoardStatus { get; } //IOBoard Property needs to move to IOBoard Interface
 
+        void InitializePwmBoard();
+
         // TODO: JM: Move to Base after refactoring StatusHandler
         // IStatusItem<LoggerState> LoggerState { get; }
 

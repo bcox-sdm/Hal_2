@@ -125,7 +125,6 @@ namespace Essentium3D.Hse240.Models
                 heater2.Setpoint = buildVolumeTempManual + offset_H2;
                 heater3.Setpoint = buildVolumeTempManual + offset_H3;
             }
-
             SetAllBuildVolumeBlowerFans(blowerSpeed);
         }
 

@@ -57,6 +57,8 @@ namespace Essentium3D.Hse240.Services
             {
                 _controller.Connect();
                 DownloadConfigurations();
+                _controller.InitializePwmBoard();
+                _controller.SetSwapAxisParameters();
             }
             catch (Exception ex)
             {
