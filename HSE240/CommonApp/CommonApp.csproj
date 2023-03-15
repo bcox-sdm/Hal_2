@@ -97,6 +97,7 @@
     <Compile Include="Events\PowerLevelArgs.cs" />
     <Compile Include="Events\RequestResponseArgs.cs" />
     <Compile Include="Events\SpecMoveArgs.cs" />
+    <Compile Include="InitEventProcessor.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

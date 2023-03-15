@@ -34,6 +34,9 @@ namespace Essentium3D.Hse240.TestHMI
     public partial class MainWindow : MetroWindow
     {
         private readonly Navigation.NavigationServiceEx navigationServiceEx;
+
+        private static InitEventProcessor initEventProcessor;
+
         public MainWindow()
         {
             this.InitializeComponent();
@@ -42,11 +45,15 @@ namespace Essentium3D.Hse240.TestHMI
             this.navigationServiceEx.Navigated += this.NavigationServiceEx_OnNavigated;
             this.HamburgerMenuControl.Content = this.navigationServiceEx.Frame;
 
+            initEventProcessor = new InitEventProcessor();          // Use temporarily until event processor set up as a service
+
             // Navigate to the home page.
             this.Loaded += (sender, args) => this.navigationServiceEx.Navigate(new Uri("Views/InitializingPage.xaml", UriKind.RelativeOrAbsolute));
             ViewModelStorage.MainViewModel = new MainViewModel(DialogCoordinator.Instance,Application.Current.Resources);
             ViewModelStorage.MainViewModel.navigationServiceEx = navigationServiceEx;
             this.DataContext = ViewModelStorage.MainViewModel;
+
+            initEventProcessor.DoSoftInit();
         }
 
         private void HamburgerMenuControl_OnItemInvoked(object sender, HamburgerMenuItemInvokedEventArgs e)

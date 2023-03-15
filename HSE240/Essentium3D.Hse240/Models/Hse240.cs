@@ -86,6 +86,8 @@ namespace Essentium3D.Hse240.Models
         private string resultsDir = "";
         private UdpSocketController _udpSocketController;
 
+        private static InitEventProcessor initEventProcessor;
+
         #endregion Members
 
         #region Properties
@@ -263,7 +265,11 @@ namespace Essentium3D.Hse240.Models
 
             _log = log4net.LogManager.GetLogger(typeof(Hse240).Name);
 
+            initEventProcessor = new InitEventProcessor();
+
             Build();
+
+            initEventProcessor.DoSoftInit();
         }
 
         #endregion Constructor

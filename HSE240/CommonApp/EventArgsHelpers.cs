@@ -19,19 +19,19 @@ namespace CommonApp
 
     public sealed partial class DoubleArgs : BaseMessage
     {
-        partial void OnConstruction()
-        {
-            ArgsId = EventArgsIDs.DoubleArgsId;
-        }
+        //partial void OnConstruction()
+        //{
+        //    ArgsId = EventArgsIDs.DoubleArgsId;
+        //}
 
         public override string Describe(string Preface = "") { return Preface + D; }
     }
     public sealed partial class BoolArgs : BaseMessage
     {
-        partial void OnConstruction()
-        {
-            ArgsId = EventArgsIDs.BoolArgsId;
-        }
+        //partial void OnConstruction()
+        //{
+        //    ArgsId = EventArgsIDs.BoolArgsId;
+        //}
 
         public override string Describe(string Preface = "") { return Preface + B; }
     }

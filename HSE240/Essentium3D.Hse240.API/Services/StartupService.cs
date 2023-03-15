@@ -19,7 +19,6 @@ namespace Essentium3D.Hse240.API.Services
     {
         private readonly IPrinterStartupService _printerStartupService;
         private readonly IObservable<StatusUpdate> _observableStatus;
-        private static InitEventProcessor initEventProcessor;
         private static gRPCEventBridge Bridge;
 
         public StartupService(IPrinterStartupService printerStartupService, ObserversList observableStatus)
@@ -27,12 +26,8 @@ namespace Essentium3D.Hse240.API.Services
             _printerStartupService = printerStartupService;
             _observableStatus = observableStatus.GetObservable<StatusUpdate>();
 
-            initEventProcessor = new InitEventProcessor();
-
             Bridge = new gRPCEventBridge("Hse240");
             Bridge.RestoreSettings();
-
-            initEventProcessor.DoSoftInit();
         }
         public async override Task<Empty> Connect(Empty request, ServerCallContext context)
         {

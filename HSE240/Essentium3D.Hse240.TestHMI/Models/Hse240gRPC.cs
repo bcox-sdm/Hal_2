@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+
 using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
-using Model_gRPC_Event_Bridge;
 using CommonApp;
+using Model_gRPC_Event_Bridge;
 using Grpc.Core;
 using System.Threading;
 
@@ -16,26 +17,19 @@ namespace Essentium3D.Hse240.TestHMI.Models
         StartupPrinterServiceClient Client;
         private gRPCEventBridge Bridge;
 
-        private static InitEventProcessor initEventProcessor;
-
         public Hse240gRPC(StartupPrinterServiceClient client)
         {
             Client = client;
 
-            initEventProcessor = new InitEventProcessor();          // Use temporarily until event processor set up as a service
-
-            Bridge = new gRPCEventBridge("TestHMI");
-            Bridge.RestoreSettings();
-
             InitgRPC();
-
-            initEventProcessor.DoSoftInit();
-
         }
 
         private async void InitgRPC()
         { 
             using var call = Client.EventsStream();
+
+            Bridge = new gRPCEventBridge("TestHMI");
+            Bridge.RestoreSettings();
 
             Console.WriteLine("Starting background task to receive messages");
             var readTask = Task.Run(async () =>
