@@ -207,6 +207,10 @@
       <Project>{D6A62560-4CDC-4493-9043-EAF491C18D00}</Project>
       <Name>Essentium3D.Storage</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj">
+      <Project>{967ec49a-7510-47c0-9e89-91af1f4914aa}</Project>
+      <Name>Model_gRPC_Event_Bridge</Name>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />

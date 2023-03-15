@@ -2,8 +2,9 @@
 using Common.GatedEvents;
 using Common.Events;
 using log4net;
+using CommonApp;
 
-namespace CommonApp
+namespace Model_gRPC_Event_Bridge
 {
     public class InitEventProcessor : IDescribe
     {
@@ -13,6 +14,8 @@ namespace CommonApp
         public log4net.ILog log { get { return _log; } }
 
         #endregion
+
+        public static gRPCEventBridge Bridge;
 
         public InitEventProcessor()
         {

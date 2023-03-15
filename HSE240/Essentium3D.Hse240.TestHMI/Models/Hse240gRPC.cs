@@ -14,27 +14,24 @@ namespace Essentium3D.Hse240.TestHMI.Models
 {
     public class Hse240gRPC
     {
-        StartupPrinterServiceClient Client;
+        AsyncDuplexStreamingCall<EventsMsg, EventsMsg> Call;
         private gRPCEventBridge Bridge;
 
-        public Hse240gRPC(StartupPrinterServiceClient client)
+        public Hse240gRPC(StartupPrinterServiceClient client, gRPCEventBridge bridge)
         {
-            Client = client;
+            Call = client.EventsStream();
+            Bridge = bridge;
 
             InitgRPC();
         }
 
-        private async void InitgRPC()
+        private void InitgRPC()
         { 
-            using var call = Client.EventsStream();
-
-            Bridge = new gRPCEventBridge("TestHMI");
-            Bridge.RestoreSettings();
-
             Console.WriteLine("Starting background task to receive messages");
-            var readTask = Task.Run(async () =>
+
+            var ReadThread = new Thread(async () =>
             {
-                await foreach (var msg in call.ResponseStream.ReadAllAsync())
+                await foreach (var msg in Call.ResponseStream.ReadAllAsync())
                 {
                     if (msg != null)
                     {
@@ -42,19 +39,27 @@ namespace Essentium3D.Hse240.TestHMI.Models
                     }
                 }
             });
+            ReadThread.Name = "HMIReceive";
+            ReadThread.Start();
 
             Console.WriteLine("Starting to send messages");
-            while (!Bridge.EventQueue.IsCompleted)      //todo need to complete blocking queue when exiting
+
+            var WriteThread = new Thread(async () =>
             {
-                EventsMsg Msg = Bridge.EventQueue.Take();           // Blocking method will wait until data available or terminated
+                while (!Bridge.EventQueue.IsCompleted)      //todo need to complete blocking queue when exiting
+                {
+                    EventsMsg Msg = Bridge.EventQueue.Take();           // Blocking method will wait until data available or terminated
 
-                if (Msg != null)
-                    await call.RequestStream.WriteAsync(Msg);
-            }
+                    if (Msg != null)
+                        await Call.RequestStream.WriteAsync(Msg);
+                }
 
-            Console.WriteLine("Disconnecting");
-            await call.RequestStream.CompleteAsync();
-            await readTask;
+                Console.WriteLine("Disconnecting");
+                await Call.RequestStream.CompleteAsync();
+                ReadThread.Join();
+            });
+            WriteThread.Name = "HMISend";
+            WriteThread.Start();
         }
     }
 }

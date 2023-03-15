@@ -43,6 +43,7 @@ using Common;
 using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
+using Model_gRPC_Event_Bridge;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -87,6 +88,7 @@ namespace Essentium3D.Hse240.Models
         private UdpSocketController _udpSocketController;
 
         private static InitEventProcessor initEventProcessor;
+        public static gRPCEventBridge Bridge;
 
         #endregion Members
 
@@ -266,6 +268,9 @@ namespace Essentium3D.Hse240.Models
             _log = log4net.LogManager.GetLogger(typeof(Hse240).Name);
 
             initEventProcessor = new InitEventProcessor();
+
+            Bridge = new gRPCEventBridge("Hse240");
+            Bridge.RestoreSettings();
 
             Build();
 

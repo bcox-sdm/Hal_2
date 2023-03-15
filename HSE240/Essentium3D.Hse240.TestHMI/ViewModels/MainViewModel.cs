@@ -189,7 +189,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _printServiceClient = new PrintServiceClient(_channel);
             _materialManagmentServiceclient = new MaterialManagmentServiceClient(_channel);
 
-            Printer = new Hse240gRPC(_startupPrinterServiceClient);
+            Printer = new Hse240gRPC(_startupPrinterServiceClient, MainWindow.Bridge);
 
             ConfigItems = new TreeView().Items;
             ConfigItems.Clear();

@@ -25,6 +25,7 @@ using Common;
 using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
+using Model_gRPC_Event_Bridge;
 
 namespace Essentium3D.Hse240.TestHMI
 {
@@ -35,7 +36,8 @@ namespace Essentium3D.Hse240.TestHMI
     {
         private readonly Navigation.NavigationServiceEx navigationServiceEx;
 
-        private static InitEventProcessor initEventProcessor;
+        private InitEventProcessor initEventProcessor;
+        public static gRPCEventBridge Bridge;
 
         public MainWindow()
         {
@@ -46,6 +48,9 @@ namespace Essentium3D.Hse240.TestHMI
             this.HamburgerMenuControl.Content = this.navigationServiceEx.Frame;
 
             initEventProcessor = new InitEventProcessor();          // Use temporarily until event processor set up as a service
+
+            Bridge = new gRPCEventBridge("TestHMI");
+            Bridge.RestoreSettings();
 
             // Navigate to the home page.
             this.Loaded += (sender, args) => this.navigationServiceEx.Navigate(new Uri("Views/InitializingPage.xaml", UriKind.RelativeOrAbsolute));
