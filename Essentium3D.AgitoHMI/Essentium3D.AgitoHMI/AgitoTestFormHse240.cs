@@ -300,7 +300,7 @@ namespace Essentium3D.AgitoHMI
                     throw new Exception($"Product is not an agito product.");
                 }
 
-                _product.InitializeFanAndLights();
+                _product.InitializePwmBoard();
 
                 _connected = true;
 
@@ -1145,7 +1145,7 @@ namespace Essentium3D.AgitoHMI
             //File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(_product.CalibrationSettings, Formatting.Indented));
         }
 
-        /// <remarks cref="Essentium3D.Hse240.Models.Hse240.InitializeFanAndLights()"/>
+        /// <remarks cref="Essentium3D.Hse240.Models.Hse240.InitializePwmBoard()"/>
         private void cbVacuumBed_CheckedChanged(object sender, EventArgs e)
         {
             // JJF -- Adding vacuum bed control per SD-901

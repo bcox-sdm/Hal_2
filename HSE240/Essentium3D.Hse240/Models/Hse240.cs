@@ -3598,7 +3598,7 @@ namespace Essentium3D.Hse240.Models
             Hardware.Data.DataManager.Instance.ConnectIoBoard();
         }
 
-        public void InitializeFanAndLights()
+        public void InitializePwmBoard()
         {
             /*
                 Please default the BV Blower PWM Frequency to 8KHz
