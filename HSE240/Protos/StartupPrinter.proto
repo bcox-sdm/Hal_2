@@ -17,16 +17,7 @@ service StartupPrinterService{
 	rpc Home(google.protobuf.Empty) returns (google.protobuf.Empty);
 	rpc PrinterPositions(google.protobuf.Empty) returns (stream PrinterPositionsAndValues);
 	rpc StateChange(google.protobuf.Empty) returns (stream StatusTransicion);
-	rpc EventChannel(stream Events) returns (stream Events);
-}
-
-message Events {
-	int32 EventId = 1;
-	oneof EventArgs{
-		CommonApp.DoubleArgs doubleArgs = 2;
-		CommonApp.IntArgs intArgs = 3;
-		CommonApp.BoolArgs boolArgs = 4;
-	}
+	rpc EventsStream(stream CommonApp.EventsMsg) returns (stream CommonApp.EventsMsg);
 }
 
 message PrinterPositionsAndValues{

@@ -5,7 +5,13 @@ using Essentium3D.Internal.Domain.Model;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Stateless;
+using Model_gRPC_Event_Bridge;
 using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
+using System.Collections.Concurrent;
+
+using Common;
+using CommonApp;
+using System.Diagnostics;
 
 namespace Essentium3D.Hse240.API.Services
 {
@@ -13,10 +19,20 @@ namespace Essentium3D.Hse240.API.Services
     {
         private readonly IPrinterStartupService _printerStartupService;
         private readonly IObservable<StatusUpdate> _observableStatus;
+        private static InitEventProcessor initEventProcessor;
+        private static gRPCEventBridge Bridge;
+
         public StartupService(IPrinterStartupService printerStartupService, ObserversList observableStatus)
         {
             _printerStartupService = printerStartupService;
             _observableStatus = observableStatus.GetObservable<StatusUpdate>();
+
+            initEventProcessor = new InitEventProcessor();
+
+            Bridge = new gRPCEventBridge("Hse240");
+            Bridge.RestoreSettings();
+
+            initEventProcessor.DoSoftInit();
         }
         public async override Task<Empty> Connect(Empty request, ServerCallContext context)
         {
@@ -84,6 +100,29 @@ namespace Essentium3D.Hse240.API.Services
             }
 
             subscription.Dispose();
+        }
+
+        public async override Task EventsStream(IAsyncStreamReader<EventsMsg> requestStream, IServerStreamWriter<EventsMsg> responseStream, ServerCallContext context)
+        {
+            Thread thread = new Thread(() => SendProcess(responseStream, context));
+            thread.Name = "BridgeProcessEvents";
+            thread.Start();
+
+            await foreach (var request in requestStream.ReadAllAsync())
+            {
+                Bridge.Process(request);
+            }
+        }
+
+        private void SendProcess(IServerStreamWriter<EventsMsg> responseStream, ServerCallContext context)
+        {
+            while (!Bridge.EventQueue.IsCompleted && !context.CancellationToken.IsCancellationRequested)
+            {
+                EventsMsg Msg = Bridge.EventQueue.Take();           // Blocking method will wait until data available or terminated
+
+                if (Msg != null)
+                    responseStream.WriteAsync(Msg);
+            }
         }
     }
 }

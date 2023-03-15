@@ -207,10 +207,6 @@
       <Project>{D6A62560-4CDC-4493-9043-EAF491C18D00}</Project>
       <Name>Essentium3D.Storage</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Models\Model_Gui_HMI\Model_Event_Bridge.csproj">
-      <Project>{162e1479-8379-4f9d-ad7f-da0530bf5315}</Project>
-      <Name>Model_Event_Bridge</Name>
-    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />

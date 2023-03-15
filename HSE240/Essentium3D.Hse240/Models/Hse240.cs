@@ -43,7 +43,6 @@ using Common;
 using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
-using Model_Event_Bridge;
 
 namespace Essentium3D.Hse240.Models
 {

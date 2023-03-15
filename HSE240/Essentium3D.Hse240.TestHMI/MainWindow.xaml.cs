@@ -14,7 +14,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using Essentium3D.Agito.Domain.Utilities;
-using Model_Event_Bridge;           // todo convert to service instead of referencing directly here
+using Model_gRPC_Event_Bridge;           // todo convert to service instead of referencing directly here
 
 using MahApps.Metro.Controls;
 
@@ -34,10 +34,6 @@ namespace Essentium3D.Hse240.TestHMI
     public partial class MainWindow : MetroWindow
     {
         private readonly Navigation.NavigationServiceEx navigationServiceEx;
-        private EventBridge Bridge;
-
-        private static InitEventProcessor initEventProcessor;
-
         public MainWindow()
         {
             this.InitializeComponent();
@@ -45,13 +41,6 @@ namespace Essentium3D.Hse240.TestHMI
             this.navigationServiceEx = new Navigation.NavigationServiceEx();
             this.navigationServiceEx.Navigated += this.NavigationServiceEx_OnNavigated;
             this.HamburgerMenuControl.Content = this.navigationServiceEx.Frame;
-
-            initEventProcessor = new InitEventProcessor();          // Use temporarily until event processor set up as a service
-
-            Bridge = new EventBridge("TestHMI");
-            Bridge.RestoreSettings();
-
-            initEventProcessor.DoSoftInit();
 
             // Navigate to the home page.
             this.Loaded += (sender, args) => this.navigationServiceEx.Navigate(new Uri("Views/InitializingPage.xaml", UriKind.RelativeOrAbsolute));

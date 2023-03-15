@@ -16,6 +16,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\CommonApp\CommonApp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Protobuf Include="..\Protos\General.proto" GrpcServices="Client">
       <Link>Protos\General.proto</Link>
     </Protobuf>

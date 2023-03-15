@@ -6,7 +6,6 @@ using Essentium3D.Hse240.API.Configurations.Logs;
 using Essentium3D.Hse240.API.Configurations.Observables;
 using Essentium3D.Hse240.API.Configurations.Printer;
 using Essentium3D.Hse240.API.Configurations.RealmDB;
-using Model_Event_Bridge;
 
 IHost app = InitialConfiguration.GetHost(args, InitialConfiguration.GetBuilder(args));
 app.Run();
@@ -16,24 +15,14 @@ namespace Essentium3D.Hse240.API
 {
     public static class InitialConfiguration
     {
-        private static InitEventProcessor initEventProcessor;
-        private static EventBridge Bridge;
-
         public static IHost GetHost(string[] args, WebApplicationBuilder builder)
         {
 
             var app = builder.Build();
 
-            initEventProcessor = new InitEventProcessor();          // Use temporarily until event processor set up as a service
-
-            Bridge = new EventBridge("Hse240");
-            Bridge.RestoreSettings();
- 
            // Configure the HTTP request pipeline.
             app.AddgRPCServices();
             app.UseCors();
-
-            initEventProcessor.DoSoftInit();
 
             return app;
         }

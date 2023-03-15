@@ -7,11 +7,4 @@ import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
 import "google/protobuf/timestamp.proto";
 
-enum EventIDs {
-	UnknownEvent = 0;
-	PositionX = 1;
-	PositionY = 2;
-	PositionZ = 3;
-	PositionE = 4;
-	HTemperature = 5;
-}
+

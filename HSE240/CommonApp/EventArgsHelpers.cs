@@ -38,10 +38,10 @@ namespace CommonApp
 
     public sealed partial class IntArgs : BaseMessage
     {
-        partial void OnConstruction()
-        {
-            ArgsId = EventArgsIDs.IntArgsId;
-        }
+        //partial void OnConstruction()
+        //{
+        //    ArgsId = EventArgsIDs.IntArgsId;
+        //}
 
         public override string Describe(string Preface = "") { return Preface + I; }
     }

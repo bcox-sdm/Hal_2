@@ -7,6 +7,24 @@ import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
 import "google/protobuf/timestamp.proto";
 
+enum EventIDs {
+	UnknownEvent = 0;
+	PositionX = 1;
+	PositionY = 2;
+	PositionZ = 3;
+	PositionE = 4;
+	HTemperature = 5;
+}
+
+message EventsMsg {
+	int32 EventID = 1;
+	oneof EventArgs{
+		DoubleArgs doubleArgs = 2;
+		IntArgs intArgs = 3;
+		BoolArgs boolArgs = 4;
+	}
+}
+
 enum EventArgsIDs {
 	NullArgsID = 0;
 	DoubleArgsID = 1;
@@ -44,8 +62,6 @@ message BoolArgs
 
 message IntArgs
 {
-	EventArgsIDs ArgsId = 1;
-	int32 EventId = 2;
 	int32 I = 3;
 }
 
