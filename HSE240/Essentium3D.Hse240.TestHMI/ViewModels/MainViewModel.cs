@@ -105,9 +105,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary, bool RunTask = true)
         {
-
-
-
             CreateMenuItems();
             _dialogCoordinator = dialogCoordinator;
             _resourceDictionary = resourceDictionary;

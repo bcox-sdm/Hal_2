@@ -51,7 +51,7 @@
             </StackPanel>
             <Separator/>
             <UniformGrid>
-                <Button Content="Calibrate Machine" Command="{Binding CalibrateMachine}" Height="60" FontSize="18"/>
+                <Button Content="Calibrate Machine" Command="{Binding StartCalibration}" Height="60" FontSize="18"/>
             </UniformGrid>
         </StackPanel>
 

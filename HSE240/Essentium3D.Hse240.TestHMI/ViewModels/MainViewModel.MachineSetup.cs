@@ -406,7 +406,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (Exception ex)
             {
-                await DialogCoordinator.Instance.ShowMessageAsync(this, $"Error on Open Door:\n {ex.Message}", "Error message",
+                await DialogCoordinator.Instance.ShowMessageAsync(this, $"Error on Select File:\n {ex.Message}", "Error message",
                    settings: new MetroDialogSettings() { DialogMessageFontSize = 5 });
             }
         }
