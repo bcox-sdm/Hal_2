@@ -1,5 +1,6 @@
 ﻿using Bogus;
 using Essentium3D.Hse240.API.gRPC;
+using Essentium3D.Hse240.TestHMI.Encapsulate;
 using Essentium3D.Hse240.TestHMI.ViewModels;
 using Essentium3D.Internal.Domain.Enums;
 using FluentAssertions;
@@ -37,7 +38,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
         private readonly Mock<StartupPrinterServiceClient>  mockClient = new Mock<StartupPrinterServiceClient>();
         private readonly Mock<GeneralServiceClient>  mockGeneralClient = new Mock<GeneralServiceClient>();
         private readonly Mock<MaintenanceServiceClient>  mockMaintenanceServiceClient = new Mock<MaintenanceServiceClient>();
-        private readonly Mock<IDialogCoordinator>  mockDialogCoordinatort = new Mock<IDialogCoordinator>();
+        private readonly Mock<IDialogHostEncapsulate>  mockDialogCoordinatort = new Mock<IDialogHostEncapsulate>();
         private readonly Mock<PrintServiceClient> mockPrintServiceClient = new Mock<PrintServiceClient>();
         private readonly Mock<MaterialManagmentServiceClient> mockMaterialManagmentServiceClient = new Mock<MaterialManagmentServiceClient>();
         
@@ -114,7 +115,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
         public void ShouldCreateMainViewModel()
         {
             //Arrange 
-            var mockDialogCoordinatort = new Mock<IDialogCoordinator>();
+            var mockDialogCoordinatort = new Mock<IDialogHostEncapsulate>();
 
             //var mockRepository =  new Mock<IRepository<LastExecutedStatus>>();
 

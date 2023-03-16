@@ -19,32 +19,42 @@ using MahApps.Metro.Controls;
 using MenuItem = Essentium3D.Hse240.TestHMI.ViewModels.MenuItem;
 using Essentium3D.Hse240.TestHMI.ViewModels;
 using MahApps.Metro.Controls.Dialogs;
+using System.Windows.Media.Animation;
+using System.Threading;
+using System.Windows.Threading;
+using Essentium3D.Hse240.TestHMI.Encapsulate;
+using MaterialDesignThemes.Wpf;
 
 namespace Essentium3D.Hse240.TestHMI
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
-    public partial class MainWindow : MetroWindow
+    public partial class MainWindow : Window
     {
         private readonly Navigation.NavigationServiceEx navigationServiceEx;
-       
+
+        private bool _allowDirectNavigation = false;
+        private NavigatingCancelEventArgs _navArgs = null;
+        private Duration _duration = new Duration(TimeSpan.FromSeconds(.2));
+        private double _oldHeight = 0;
 
         public MainWindow()
         {
             this.InitializeComponent();
 
-            this.navigationServiceEx = new Navigation.NavigationServiceEx();
+            /*this.navigationServiceEx = new Navigation.NavigationServiceEx();
             this.navigationServiceEx.Navigated += this.NavigationServiceEx_OnNavigated;
-            this.HamburgerMenuControl.Content = this.navigationServiceEx.Frame;
+           // this.HamburgerMenuControl.Content = this.navigationServiceEx.Frame;
 
             
 
             // Navigate to the home page.
-            this.Loaded += (sender, args) => this.navigationServiceEx.Navigate(new Uri("Views/InitializingPage.xaml", UriKind.RelativeOrAbsolute));
-            ViewModelStorage.MainViewModel = new MainViewModel(DialogCoordinator.Instance,Application.Current.Resources);
-            ViewModelStorage.MainViewModel.navigationServiceEx = navigationServiceEx;
+            this.Loaded += (sender, args) => this.navigationServiceEx.Navigate(new Uri("Views/InitializingPage.xaml", UriKind.RelativeOrAbsolute));*/
+            ViewModelStorage.MainViewModel = new MainViewModel(new DialogHostEncapsulate(), Application.Current.Resources);
+            ViewModelStorage.MainViewModel.navigationServiceEx = this.frm_MainViewNavigator;
             this.DataContext = ViewModelStorage.MainViewModel;
+            
         }
 
         private void HamburgerMenuControl_OnItemInvoked(object sender, HamburgerMenuItemInvokedEventArgs e)
@@ -58,7 +68,7 @@ namespace Essentium3D.Hse240.TestHMI
         private void NavigationServiceEx_OnNavigated(object sender, NavigationEventArgs e)
         {
             // select the menu item
-            this.HamburgerMenuControl.SetCurrentValue(HamburgerMenu.SelectedItemProperty,
+          /*  this.HamburgerMenuControl.SetCurrentValue(HamburgerMenu.SelectedItemProperty,
                 this.HamburgerMenuControl.Items
                     .OfType<MenuItem>()
                     .FirstOrDefault(x => x.NavigationDestination == e.Uri));
@@ -66,7 +76,7 @@ namespace Essentium3D.Hse240.TestHMI
                 this.HamburgerMenuControl
                     .OptionsItems
                     .OfType<MenuItem>()
-                    .FirstOrDefault(x => x.NavigationDestination == e.Uri));
+                    .FirstOrDefault(x => x.NavigationDestination == e.Uri));*/
 
             // or when using the NavigationType on menu item
             // this.HamburgerMenuControl.SelectedItem = this.HamburgerMenuControl
@@ -85,6 +95,69 @@ namespace Essentium3D.Hse240.TestHMI
         private void GoBack_OnClick(object sender, RoutedEventArgs e)
         {
             this.navigationServiceEx.GoBack();
+        }
+
+        private void TabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            TabControl control = sender as TabControl;
+            string uri = (control.SelectedItem as TabItem).Tag.ToString();
+            frm_MainViewNavigator.Navigate(new Uri(uri, UriKind.RelativeOrAbsolute));
+        }
+
+        private void frm_MainViewNavigator_Navigating(object sender, NavigatingCancelEventArgs e)
+        {
+            
+         
+            
+            if (Content != null && !_allowDirectNavigation)
+            {
+                e.Cancel = true;
+
+                _navArgs = e;
+                _oldHeight = 881;
+
+                DoubleAnimation animation0 = new DoubleAnimation();
+                animation0.From = frm_MainViewNavigator.ActualHeight;
+                animation0.To = 0;
+                animation0.Duration = _duration;
+                animation0.Completed += SlideCompleted;
+                frm_MainViewNavigator.BeginAnimation(HeightProperty, animation0);
+            }
+            _allowDirectNavigation = false;
+
+        }
+        private void SlideCompleted(object sender, EventArgs e)
+        {
+
+            _allowDirectNavigation = true;
+            switch (_navArgs.NavigationMode)
+            {
+                case NavigationMode.New:
+                    if (_navArgs.Uri == null)
+                        frm_MainViewNavigator.Navigate(_navArgs.Content);
+                    else
+                        frm_MainViewNavigator.Navigate(_navArgs.Uri);
+                    break;
+                case NavigationMode.Back:
+                    frm_MainViewNavigator.GoBack();
+                    break;
+                case NavigationMode.Forward:
+                    frm_MainViewNavigator.GoForward();
+                    break;
+                case NavigationMode.Refresh:
+                    frm_MainViewNavigator.Refresh();
+                    break;
+            }
+
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded,
+                (ThreadStart)delegate ()
+                {
+                    DoubleAnimation animation0 = new DoubleAnimation();
+                    animation0.From = 0;
+                    animation0.To = _oldHeight;
+                    animation0.Duration = _duration;
+                    frm_MainViewNavigator.BeginAnimation(HeightProperty, animation0);
+                });
         }
     }
 }

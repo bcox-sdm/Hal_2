@@ -1,6 +1,7 @@
 ﻿using Essentium3D.DesktopApps.Domain;
 using Grpc.Core;
 using MahApps.Metro.Controls.Dialogs;
+using MaterialDesignThemes.Wpf;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,7 +24,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private ICommand _InitializeViewModelCommand;
         public ICommand InitializeViewModelCommand
         {
-            get { return _InitializeViewModelCommand ?? (_InitializeViewModelCommand = new DelegateCommand(p => Connect(), o => true)); }
+            get { return _InitializeViewModelCommand ?? (_InitializeViewModelCommand = new DelegateCommand(async p => await Connect(), o => true)); }
         }
 
 
@@ -42,7 +43,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private ICommand _ContinueConnectingOnErrorCommand;
         public ICommand ContinueConnectingOnErrorCommand
         {
-            get { return _ContinueConnectingOnErrorCommand ?? (_ContinueConnectingOnErrorCommand = new DelegateCommand(async p => await ContinueConnectingOnError(), o => true)); }
+            get { return _ContinueConnectingOnErrorCommand ?? (_ContinueConnectingOnErrorCommand = new DelegateCommand(async p => {
+                
+                await ContinueConnectingOnError();
+            }, o => true)); }
         }
 
         private readonly DelegateCommand _testCommand;
@@ -58,6 +62,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public async Task ConnectAsync() 
         {
+           
             try
             {
                 var result = await _startupPrinterServiceClient.ConnectAsync(new Google.Protobuf.WellKnownTypes.Empty());
@@ -70,7 +75,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 switch (essentiumCode)
                 {
                     case 70001:
-                        await _dialogCoordinator.ShowMessageAsync(this, "Error", "You already connect to the printer for that reason you cant connect again");
+                        _dialogCoordinator.ShowError("Error","You already connect to the printer for that reason you cant connect again");
                         break;
                     case 70002:
                         await ShowDialogContinueConnecting();
@@ -83,24 +88,20 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
 
         }
-        public void Connect()
+        public async Task Connect()
         {
-
-            Task.Run(async () =>
-            {
-                await ConnectAsync();
-            });
+             await ConnectAsync();
         }
 
         private UserControl _dialogPreviousSessionContent;
-        private CustomDialog _dialogPreviousSession;
+        
         private async Task ShowDialogContinueConnecting()
         {
-            await _dialogCoordinator.ShowMetroDialogAsync(this, _dialogPreviousSession);
+            await _dialogCoordinator.Show( _dialogPreviousSessionContent);
         }
         private async Task ContinueConnecting()
         {
-            await _dialogCoordinator.HideMetroDialogAsync(this, _dialogPreviousSession);
+            _dialogCoordinator.Close( null);
             try
             {
                 var resultConnecting = await _startupPrinterServiceClient.ContinueConnectingAsync(new Google.Protobuf.WellKnownTypes.Empty());
@@ -149,7 +150,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private async Task GoToMaintenance()
         {
-            await _dialogCoordinator.HideMetroDialogAsync(this, _dialogPreviousSession);
+             _dialogCoordinator.Close( null);
             this.navigationServiceEx.Navigate(new Uri("Views/MaintenancePage.xaml", UriKind.RelativeOrAbsolute));
             try
             {
@@ -165,11 +166,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private async Task ProcessRpcExceptionsGlobal(RpcException ex)
         {
+
+           
+
+
             var essentiumCode = ex.Trailers.Where(d => d.Key == "EssentiumCode").Select(D => int.Parse(D.Value)).FirstOrDefault();
             switch (essentiumCode)
             {
                 default:
-                    await _dialogCoordinator.ShowMessageAsync(this, "Error", "Please contact Essentium Support");
+                        await _dialogCoordinator.Show(new DialogMessage("Please contact Essentium Support", "Error"));
                     break;
             }
 

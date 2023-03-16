@@ -22,6 +22,7 @@ using System.Net.Http.Headers;
 using KellermanSoftware.CompareNetObjects;
 using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra.Factorization;
+using Essentium3D.Hse240.TestHMI.Encapsulate;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -191,34 +192,19 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private void ConfigureMachineSetupDialogs()
         {
-            _dialogPreHeatRunningContent = (UserControl)_resourceDictionary["Dialog_PreHeatRunning"];
-            _dialogPreHeatRunningContent.DataContext = this;
-            _dialogPreHeatRunningSession = new CustomDialog() { Content = _dialogPreHeatRunningContent, Title = "Preheat Status" };
+            _dialogPreHeatRunningContent = _dialogResolver.Resolve("Dialog_PreHeatRunning");
+            
+            _dialogSelectMaterialContent = _dialogResolver.Resolve("Dialog_SelectMaterial");
 
+            _dialogSelectSetupParametersContent = _dialogResolver.Resolve("Dialog_SelectSetupParameters");
 
-            _dialogSelectMaterialContent = (UserControl)_resourceDictionary["Dialog_SelectMaterial"];
-            _dialogSelectMaterialContent.DataContext = this;
-            _dialogSelectMaterialSession = new CustomDialog() { Content = _dialogSelectMaterialContent, Title = "Select Material" };
-
-            _dialogSelectSetupParametersContent = (UserControl)_resourceDictionary["Dialog_SelectSetupParameters"];
-            _dialogSelectSetupParametersContent.DataContext = this;
-            _dialogSelectSetupParametersSession = new CustomDialog() { Content = _dialogSelectSetupParametersContent, Title = "Select Configuration" };
-
-            _dialogSetupCheckListCalibrateContent = (UserControl)_resourceDictionary["Dialog_SetupCheckListCalibrate"];
-            _dialogSetupCheckListCalibrateContent.DataContext = this;
-            _dialogSetupCheckListCalibrateSession = new CustomDialog() { Content = _dialogSetupCheckListCalibrateContent, Title = "Setup Check List" };
+            _dialogSetupCheckListCalibrateContent = _dialogResolver.Resolve("Dialog_SetupCheckListCalibrate");
         }
         private UserControl _dialogPreHeatRunningContent;
-        private CustomDialog _dialogPreHeatRunningSession;
-
         private UserControl _dialogSelectMaterialContent;
-        private CustomDialog _dialogSelectMaterialSession;
-
         private UserControl _dialogSelectSetupParametersContent;
-        private CustomDialog _dialogSelectSetupParametersSession;
-
         private UserControl _dialogSetupCheckListCalibrateContent;
-        private CustomDialog _dialogSetupCheckListCalibrateSession;
+       
         #endregion
 
 
@@ -246,7 +232,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             cancellationTokenPreheat = new CancellationTokenSource();
             var preHeatStream = _printServiceClient.PreHeat(new PreHeatConfiguration() { TargetTemperature = SelectedsetupParameters.Chamber["PreHeatTemp"] }, cancellationToken: cancellationTokenPreheat.Token);
-            await _dialogCoordinator.ShowMetroDialogAsync(this, _dialogPreHeatRunningSession);
+            await _dialogCoordinator.Show( _dialogPreHeatRunningContent);
 
             await ProcessPreHeatStream(preHeatStream);
         }
@@ -262,8 +248,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 }
                 if (!cancellationTokenPreheat.IsCancellationRequested)
                 {
-                    await _dialogCoordinator.HideMetroDialogAsync(this, _dialogPreHeatRunningSession);
-                    await _dialogCoordinator.ShowMetroDialogAsync(this, _dialogSetupCheckListCalibrateSession);
+                     _dialogCoordinator.Close( null);
+                    await _dialogCoordinator.Show( _dialogSetupCheckListCalibrateContent);
                 }
             }
             catch (RpcException ex)
@@ -283,24 +269,24 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private async void CancelPreheat(object obj)
         {
             cancellationTokenPreheat.Cancel();
-            await _dialogCoordinator.HideMetroDialogAsync(this, _dialogPreHeatRunningSession);
+             _dialogCoordinator.Close( null);
         }
 
         private async void SelectMaterialsDialogOK(object obj)
         {
             if (SelectedMaterialT0 is null || SelectedMaterialT1 is null) {
-                await _dialogCoordinator.ShowMessageAsync(this, "Missing Materials", "Please select the material for both toolheads.");
+                _dialogCoordinator.ShowWarning("Missing Materials","Please select the material for both toolheads." );
                 return;
             }
-            await _dialogCoordinator.HideMetroDialogAsync(this, _dialogSelectMaterialSession);
-            var tcs = _dialogSelectMaterialSession.Tag as TaskCompletionSource<bool>;
+             _dialogCoordinator.Close(null);
+            var tcs = _dialogSelectMaterialContent.Tag as TaskCompletionSource<bool>;
             tcs?.TrySetResult(true);
         }
 
         private async void CompleteSelectConfigurationDialogComplete(object obj)
         {
-            await _dialogCoordinator.HideMetroDialogAsync(this, _dialogSelectSetupParametersSession);
-            var tcs = _dialogSelectSetupParametersSession.Tag as TaskCompletionSource<bool>;
+            _dialogCoordinator.Close( null);
+            var tcs = _dialogSelectSetupParametersContent.Tag as TaskCompletionSource<bool>;
             tcs?.TrySetResult(true);
         }
 
@@ -406,8 +392,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (Exception ex)
             {
-                await DialogCoordinator.Instance.ShowMessageAsync(this, $"Error on Select File:\n {ex.Message}", "Error message",
-                   settings: new MetroDialogSettings() { DialogMessageFontSize = 5 });
+                 _dialogCoordinator.ShowError( $"Error on Select File:\n {ex.Message}", "Error message");
             }
         }
 
@@ -421,13 +406,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 GcodeHeader = JsonConvert.SerializeObject(fileParameters, Formatting.Indented);
                 DatabaseParameters = JsonConvert.SerializeObject(dashboardParameters, Formatting.Indented);
                 var tcs = new TaskCompletionSource<bool>();
-                _dialogSelectSetupParametersSession.Tag = tcs;
-                var settings = new MetroDialogSettings()
-                {
-                    MaximumBodyHeight = 300 ,
-
-                };
-                await _dialogCoordinator.ShowMetroDialogAsync(this, _dialogSelectSetupParametersSession, settings);
+                _dialogSelectSetupParametersContent.Tag = tcs;
+               
+                await _dialogCoordinator.Show( _dialogSelectSetupParametersContent);
                 await tcs.Task;
                 if (UseFileConfiguration) { 
                     _SelectedsetupParameters= fileParameters;
@@ -439,8 +420,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             var tcs = new TaskCompletionSource<bool>();
             //var printerConfig = await _generalServiceClient.GetPrinterConfigurationAsync(new GetPrinterConfigurationRequest() { PrinterVersion = "HSE 240" });
-            _dialogSelectMaterialSession.Tag = tcs;
-            await _dialogCoordinator.ShowMetroDialogAsync(this, _dialogSelectMaterialSession);
+            _dialogSelectMaterialContent.Tag = tcs;
+            await _dialogCoordinator.Show(_dialogSelectMaterialContent);
             await tcs.Task;
         }
 
@@ -448,8 +429,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             var tcs = new TaskCompletionSource<bool>();
             //var printerConfig = await _generalServiceClient.GetPrinterConfigurationAsync(new GetPrinterConfigurationRequest() { PrinterVersion = "HSE 240" });
-            _dialogSelectMaterialSession.Tag = tcs;
-            await _dialogCoordinator.ShowMetroDialogAsync(this, _dialogSelectMaterialSession);
+            _dialogSelectMaterialContent.Tag = tcs;
+            await _dialogCoordinator.Show( _dialogSelectMaterialContent);
             await tcs.Task;
         }
 
@@ -518,15 +499,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             try
             {
                 if (!isBedSetupCalibration || !isNozzleSetupCalibration) {
-                    await _dialogCoordinator.ShowMessageAsync(this, "End Setup", "Please configure Bed and Nozzle Before Continue");
+                    _dialogCoordinator.ShowWarning("End Setup", "Please configure Bed and Nozzle Before Continue");
                     return; 
                 }
                 await _maintenanceServiceClient.StartCalibrationAsync(new Google.Protobuf.WellKnownTypes.Empty());
             }
             catch (Exception ex)
             {
-                await DialogCoordinator.Instance.ShowMessageAsync(this, $"Error on Start Calibration:\n {ex.Message}", "Error message",
-                   settings: new MetroDialogSettings() { DialogMessageFontSize = 5 });
+                _dialogCoordinator.ShowError( $"Error on Start Calibration:\n {ex.Message}", "Error message");
             }
 
         }
