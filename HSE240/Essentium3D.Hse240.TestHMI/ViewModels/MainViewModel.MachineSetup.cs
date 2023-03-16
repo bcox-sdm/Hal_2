@@ -176,7 +176,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _CompleteSelectConfiguration = new DelegateCommand(CompleteSelectConfigurationDialogComplete, (object o) => true);
             _startCalibration = new DelegateCommand(async p => await OnStartCalibration(p), (object o) => true);
 
-            MachinSetupMessageQueue = new SnackbarMessageQueue(TimeSpan.FromSeconds(1));
+            MachinSetupMessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(1));
+            MachinSetupMessageQueue.DiscardDuplicates= true;
+            
         }
 
         public ICommand RunPreHeat => _RunPreHeat;
@@ -261,7 +263,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 {
                     var remaining = preHeatStream.ResponseStream.Current;
                     RemainingTime = remaining.RemaningTimeMinutes;
-                    MachinSetupMessageQueue.Enqueue($"Message PreHeat Running Remaining time {remaining} minutes","Cancel",()=> CancelPreheat());
+                    MachinSetupMessageQueue.Enqueue($"Message PreHeat Running Remaining time {RemainingTime} minutes","Cancel",()=> CancelPreheat());
                 }
                 await _dialogCoordinator.Show( _dialogSetupCheckListCalibrateContent);
             }
