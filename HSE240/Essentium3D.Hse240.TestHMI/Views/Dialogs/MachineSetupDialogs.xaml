@@ -104,6 +104,7 @@
                     </Grid>
                 </GroupBox>
             </StackPanel>
+            <TextBlock Text="{Binding SelectMaterialError}"  Foreground="Red"  ></TextBlock>
             <Button Margin="0 2"
                             Content="Ok"
                             Command="{Binding CompleteSelectMaterial}"

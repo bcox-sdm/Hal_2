@@ -20,7 +20,6 @@ namespace Essentium3D.Hse240.StateMachine
             stateMachine.ConfigHoming();
             stateMachine.ConfigMaintenance();
             stateMachine.ConfigJogging();
-            stateMachine.ConfigPreheat();
             stateMachine.ConfigStandBy();
             stateMachine.ConfigCalibrating();
             stateMachine.ConfigPrinting();

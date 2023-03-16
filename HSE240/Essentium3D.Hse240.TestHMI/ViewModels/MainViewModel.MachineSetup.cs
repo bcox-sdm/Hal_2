@@ -23,6 +23,7 @@ using KellermanSoftware.CompareNetObjects;
 using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra.Factorization;
 using Essentium3D.Hse240.TestHMI.Encapsulate;
+using MaterialDesignThemes.Wpf;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -151,16 +152,31 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             get => _isNozzleSetupCalibration;
             set => SetProperty(ref _isNozzleSetupCalibration, value);
         }
+
+        private string _SelectMaterialError;
+        public string SelectMaterialError
+        {
+            get => _SelectMaterialError;
+            set => SetProperty(ref _SelectMaterialError, value);
+        }
+
+        private SnackbarMessageQueue _MachinSetupMessageQueue;
+        public SnackbarMessageQueue MachinSetupMessageQueue
+        {
+            get => _MachinSetupMessageQueue;
+            set => SetProperty(ref _MachinSetupMessageQueue, value);
+        } 
         #endregion
 
         #region Commands
         private void ConfigureMachineSetupCommands() {
             _RunPreHeat = new DelegateCommand(async p => await StartPreheat(p), (object o) => true);
-            _CancelPreHeat = new DelegateCommand(CancelPreheat, (object o) => true);
             _selectFile = new DelegateCommand(OnSelectFile, (object o) => true);
             _CompleteSelectMaterial = new DelegateCommand(SelectMaterialsDialogOK, (object o) => true);
             _CompleteSelectConfiguration = new DelegateCommand(CompleteSelectConfigurationDialogComplete, (object o) => true);
             _startCalibration = new DelegateCommand(async p => await OnStartCalibration(p), (object o) => true);
+
+            MachinSetupMessageQueue = new SnackbarMessageQueue(TimeSpan.FromSeconds(1));
         }
 
         public ICommand RunPreHeat => _RunPreHeat;
@@ -182,7 +198,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private DelegateCommand _startCalibration;
         public ICommand StartCalibration => _startCalibration;
 
-
+     
         #endregion
 
         private CancellationTokenSource cancellationTokenPreheat;
@@ -232,7 +248,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             cancellationTokenPreheat = new CancellationTokenSource();
             var preHeatStream = _printServiceClient.PreHeat(new PreHeatConfiguration() { TargetTemperature = SelectedsetupParameters.Chamber["PreHeatTemp"] }, cancellationToken: cancellationTokenPreheat.Token);
-            await _dialogCoordinator.Show( _dialogPreHeatRunningContent);
+          //  await _dialogCoordinator.Show( _dialogPreHeatRunningContent);
 
             await ProcessPreHeatStream(preHeatStream);
         }
@@ -245,12 +261,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 {
                     var remaining = preHeatStream.ResponseStream.Current;
                     RemainingTime = remaining.RemaningTimeMinutes;
+                    MachinSetupMessageQueue.Enqueue($"Message PreHeat Running Remaining time {remaining} minutes","Cancel",()=> CancelPreheat());
                 }
-                if (!cancellationTokenPreheat.IsCancellationRequested)
-                {
-                     _dialogCoordinator.Close( null);
-                    await _dialogCoordinator.Show( _dialogSetupCheckListCalibrateContent);
-                }
+                await _dialogCoordinator.Show( _dialogSetupCheckListCalibrateContent);
             }
             catch (RpcException ex)
             {
@@ -266,16 +279,17 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
         }
 
-        private async void CancelPreheat(object obj)
+        private void CancelPreheat()
         {
             cancellationTokenPreheat.Cancel();
-             _dialogCoordinator.Close( null);
+            // _dialogCoordinator.Close( null);
         }
 
         private async void SelectMaterialsDialogOK(object obj)
         {
+            SelectMaterialError = string.Empty;
             if (SelectedMaterialT0 is null || SelectedMaterialT1 is null) {
-                _dialogCoordinator.ShowWarning("Missing Materials","Please select the material for both toolheads." );
+                SelectMaterialError= "Please select the material for both toolheads." ;
                 return;
             }
              _dialogCoordinator.Close(null);
