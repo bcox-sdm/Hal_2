@@ -143,14 +143,32 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public bool isBedSetupCalibration
         {
             get => _isBedSetupCalibration;
-            set => SetProperty(ref _isBedSetupCalibration, value);
+            set { 
+                SetProperty(ref _isBedSetupCalibration, value); 
+                _printServiceClient.IsBedOk( new TurnOnOFFFlag() {  IsOn = value});
+            }
+        }
+
+        private bool _isMaterialSetupCalibration;
+        public bool isMaterialSetupCalibration
+        {
+            get => _isMaterialSetupCalibration;
+            set
+            {
+                SetProperty(ref _isMaterialSetupCalibration, value);
+                _printServiceClient.IsMaterialOk(new TurnOnOFFFlag() { IsOn = value });
+            }
         }
 
         private bool _isNozzleSetupCalibration;
         public bool isNozzleSetupCalibration
         {
             get => _isNozzleSetupCalibration;
-            set => SetProperty(ref _isNozzleSetupCalibration, value);
+            set
+            {
+                SetProperty(ref _isNozzleSetupCalibration, value);
+                _printServiceClient.IsNozzlesOk(new TurnOnOFFFlag() { IsOn = value });
+            }
         }
 
         private string _SelectMaterialError;
@@ -281,7 +299,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
         }
 
-        private void CancelPreheat()
+        public void CancelPreheat()
         {
             cancellationTokenPreheat.Cancel();
             // _dialogCoordinator.Close( null);
@@ -408,7 +426,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (Exception ex)
             {
-                 _dialogCoordinator.ShowError( $"Error on Select File:\n {ex.Message}", "Error message");
+                 _dialogCoordinator.ShowError("Error message",$"Error on Select File:\n {ex.Message}" );
             }
         }
 
@@ -514,7 +532,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             try
             {
-                if (!isBedSetupCalibration || !isNozzleSetupCalibration) {
+                if (!isBedSetupCalibration || !isNozzleSetupCalibration || !isMaterialSetupCalibration) {
                     _dialogCoordinator.ShowWarning("End Setup", "Please configure Bed and Nozzle Before Continue");
                     return; 
                 }
@@ -522,7 +540,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (Exception ex)
             {
-                _dialogCoordinator.ShowError( $"Error on Start Calibration:\n {ex.Message}", "Error message");
+                _dialogCoordinator.ShowError(  "Error message", $"Error on Start Calibration:\n {ex.Message}");
             }
 
         }

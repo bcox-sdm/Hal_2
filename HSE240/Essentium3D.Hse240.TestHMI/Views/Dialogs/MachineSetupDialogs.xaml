@@ -166,6 +166,10 @@
                 <CheckBox IsChecked="{Binding isNozzleSetupCalibration}"  />
                 <TextBlock Text="Nozzle Setup"></TextBlock>
             </StackPanel>
+            <StackPanel Orientation="Horizontal" >
+                <CheckBox IsChecked="{Binding isMaterialSetupCalibration}"  />
+                <TextBlock Text="Material Setup"></TextBlock>
+            </StackPanel>
             <Button Margin="0 10 10 0"
                             Content="Start Calibration"
                             Command="{Binding StartCalibration}"

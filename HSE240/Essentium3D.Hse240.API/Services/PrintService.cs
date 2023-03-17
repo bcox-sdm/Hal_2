@@ -39,5 +39,29 @@ namespace Essentium3D.Hse240.API.Services
             await _service.PreHeat(request.TargetTemperature, context.CancellationToken);
             subscription.Dispose();
         }
+        public async override Task<Empty> IsBedOk(TurnOnOFFFlag request, ServerCallContext context)
+        {
+            if (request.IsOn is null)
+                request.IsOn = false;
+            _service.IsBedOk(request.IsOn.Value);
+
+            return new Empty();
+        }
+
+        public async override Task<Empty> IsMaterialOk(TurnOnOFFFlag request, ServerCallContext context)
+        {
+            if (request.IsOn is null)
+                request.IsOn = false;
+            _service.IsMaterialOk(request.IsOn.Value);
+            return new Empty();
+        }
+
+        public async override Task<Empty> IsNozzlesOk(TurnOnOFFFlag request, ServerCallContext context)
+        {
+            if (request.IsOn is null)
+                request.IsOn = false;
+            _service.IsNozzlesOk(request.IsOn.Value);
+            return new Empty();
+        }
     }
 }

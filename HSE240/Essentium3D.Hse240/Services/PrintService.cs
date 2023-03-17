@@ -137,5 +137,20 @@ namespace Essentium3D.Hse240.Services
 
             return MissingTime;
         }
+
+        public void IsMaterialOk(bool value)
+        {
+            _workflowFlags.IsMaterialOk= value;
+        }
+
+        public void IsNozzlesOk(bool value)
+        {
+            _workflowFlags.IsNozzlesOk= value;
+        }
+
+        public void IsBedOk(bool value)
+        {
+            _workflowFlags.IsBedOk= value;
+        }
     }
 }

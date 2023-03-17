@@ -9,5 +9,9 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
     public interface IPrintService
     {
         Task PreHeat(double? TargetTemperature, CancellationToken cancellationToken);
+
+        void IsMaterialOk(bool value);
+        void IsNozzlesOk(bool value);
+        void IsBedOk(bool value);
     }
 }

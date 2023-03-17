@@ -10,6 +10,9 @@ import "google/protobuf/timestamp.proto";
 
 service PrintService{
 	rpc PreHeat(PreHeatConfiguration) returns (stream PreHeatStatus);
+	rpc IsMaterialOk(TurnOnOFFFlag) returns (google.protobuf.Empty);
+	rpc IsNozzlesOk(TurnOnOFFFlag) returns (google.protobuf.Empty);
+	rpc IsBedOk(TurnOnOFFFlag) returns (google.protobuf.Empty);
 }
 
 
@@ -22,4 +25,8 @@ message PreHeatStatus{
 	google.protobuf.Int32Value RemaningTimeMinutes=1;
 	google.protobuf.Timestamp StartTime=2; 
 	google.protobuf.DoubleValue TargetTemperature=3; 
+}
+
+message TurnOnOFFFlag{
+	google.protobuf.BoolValue IsOn=1;
 }
