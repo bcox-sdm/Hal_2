@@ -307,8 +307,8 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        public void OpenDoor() => IoBoardV1.Instance.SetDoorPinState(DoorState.LOW);
-        public void CloseDoor() => IoBoardV1.Instance.SetDoorPinState(DoorState.HIGH);
+        public void OpenDoor() => IoBoardV1.Instance.SetDoorPinState(DoorState.HIGH);
+        public void CloseDoor() => IoBoardV1.Instance.SetDoorPinState(DoorState.LOW);
 
         public override void CreateCommunicationPorts()
         {
