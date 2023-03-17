@@ -7,8 +7,8 @@ namespace Common
     public class FileUtility
         // utilities to make handling files easier
     {
-        private static string CorpName = "Stratasys";
-        private static string ProjName = "Vulcan";
+        private static string CorpName = "Essentium";
+        private static string ProjName = "";
 
         protected readonly log4net.ILog _log;
         public log4net.ILog log { get { return _log; } }
@@ -58,7 +58,6 @@ namespace Common
         {
             string path = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             path = Path.Combine(path, CorpName);
-            // path = Path.Combine(path, "VulcanLabs");
             path = Path.Combine(path, ProjName);
             Directory.CreateDirectory(path);						// Make sure the folder exists
             return path;
@@ -68,7 +67,6 @@ namespace Common
         {
             string path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
             path = Path.Combine(path, CorpName);
-            // path = Path.Combine(path, "VulcanLabs");
             path = Path.Combine(path, ProjName);
             Directory.CreateDirectory(path);						// Make sure the folder exists
             return path;
@@ -78,7 +76,6 @@ namespace Common
         {
             string path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().CodeBase);
             path = Path.Combine(path, CorpName);
-            // path = Path.Combine(path, "VulcanLabs");
             path = Path.Combine(path, ProjName);
             Directory.CreateDirectory(path);						// Make sure the folder exists
             return path;

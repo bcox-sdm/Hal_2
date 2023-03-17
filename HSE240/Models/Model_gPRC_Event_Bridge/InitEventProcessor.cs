@@ -30,19 +30,17 @@ namespace Model_gRPC_Event_Bridge
             CommonEvents.InitializeEvents(typeof(AppEvents));
             CommonEvents.DoGuiThreadSoftInit();
 
-            SettingsHandler.OpenSettings("C:\\Source\\Repos\\Hal_2\\HSE240\\Hse240 Settings.ini");
-
             CommonEvents.Processor = new EventProcessor() { MaxNumberOfThreads = 15 };
         }
 
         public void DoSoftInit()
         {
-            CommonEvents.Processor.StartEventProcessing(null);     // Start event processing now that all models are declared and subscribed to events that they are interested in
+            CommonEvents.Processor.StartEventProcessing(null);      // Start event processing now that all models are declared and subscribed to events that they are interested in
 
             CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.SoftInit, null,
                                            new TaskEvent(this, CommonEvents.IOInitComplete, null,
                                            new TaskEvent(this, CommonEvents.SoftInitComplete, null))));
-            // Each model needs to gate SoftInitComplete to ensure that Init runs to completion before models move to idle or fail state
+                                                                    // Each model needs to gate SoftInitComplete to ensure that Init runs to completion before models move to idle or fail state
         }
 
         public string Describe(string Preface = "") { return Preface + "MainWindow"; }

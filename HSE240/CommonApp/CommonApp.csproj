@@ -101,9 +101,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
-    <Protobuf Include="Events.proto">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Protobuf>
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>

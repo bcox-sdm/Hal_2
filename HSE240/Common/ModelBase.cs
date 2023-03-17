@@ -5,7 +5,7 @@ using Common.GatedEvents;
 
 namespace Common
 {
-    abstract public class ModelBase : IDescribe, IDisposable, ISettingsHandler
+    abstract public class ModelBase : IDescribe, IDisposable
     {
         public string Name;
 
@@ -28,8 +28,6 @@ namespace Common
             CommonEvents.Pause.Event += StateMachine;
             CommonEvents.Resume.Event += StateMachine;
             CommonEvents.Terminate.Event += StateMachine;
-
-            SettingsHandler.Register(this);
         }
 
         public string Describe(string Preface="")					// use to Overflow record of events processed to a log file
@@ -75,10 +73,6 @@ namespace Common
         {
             log.Debug("EnterFaultState()");
         }
-
-        abstract public void SaveSettings(XElement SettingsRoot = null);
-
-        abstract public void RestoreSettings(XElement SettingsRoot = null);
 
         public void Dispose()
         {

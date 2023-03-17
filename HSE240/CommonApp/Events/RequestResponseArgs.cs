@@ -1,6 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using Essentium3D.Hse240.API.Events;
 
 namespace CommonApp
 {

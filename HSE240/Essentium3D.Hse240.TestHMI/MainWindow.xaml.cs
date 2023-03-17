@@ -50,7 +50,6 @@ namespace Essentium3D.Hse240.TestHMI
             initEventProcessor = new InitEventProcessor();          // Use temporarily until event processor set up as a service
 
             Bridge = new gRPCEventBridge("TestHMI");
-            Bridge.RestoreSettings();
 
             // Navigate to the home page.
             this.Loaded += (sender, args) => this.navigationServiceEx.Navigate(new Uri("Views/InitializingPage.xaml", UriKind.RelativeOrAbsolute));

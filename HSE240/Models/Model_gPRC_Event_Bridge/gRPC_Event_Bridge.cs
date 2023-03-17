@@ -7,31 +7,14 @@ using System.Xml.Linq;
 
 using Common.Events;
 
-using Essentium3D.Hse240.API.Events;
-using System.ServiceModel.Channels;
-using Google.Protobuf.WellKnownTypes;
-using System.Threading.Tasks;
 using System.Collections.Concurrent;
-using NetMQ;
 using static CommonApp.EventsMsg;
 
 namespace Model_gRPC_Event_Bridge
 {
     public class gRPCEventBridge : ModelBase
     {
-        private enum ErrorCodes
-        {
-            PlaceHolder = 23000,
-            MissingMessageDeclaration = 23001,
-        }
-
         public override bool Faulted { get { return false; } }      // Model doesn't have a fault state
-
-        private bool _disposed;
-
-        public bool IsServer { get; set; }
-        public string CientConnectionURL { get; set; }
-        public string ServerConnectionURL { get; set; }
 
         public GatedEventBase[] EventsList;
 
@@ -221,18 +204,8 @@ namespace Model_gRPC_Event_Bridge
 
         public void QueueMessage(EventsMsg Msg)
         {
-            if (Msg == null)
-            {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Error, 
-                                                             new ErrorEventArgs(MachineStates.Warning, Name, "", 
-                                                             (uint)ErrorCodes.MissingMessageDeclaration,
-                                                             //Resource.ResourceManager.GetString(ErrorCodes.MissingMessageDeclaration.ToString()) + MsgType.ToString())
-                                                             ""
-                                                             )));
-                return;
-            }
-
-            EventQueue.Add(Msg);
+            if (Msg != null)
+                EventQueue.Add(Msg);
         }
 
         protected override void EnterIdleState()
@@ -249,38 +222,9 @@ namespace Model_gRPC_Event_Bridge
             System.Diagnostics.Debug.WriteLine("SoftInit");
         }
 
-        public override void RestoreSettings(XElement SettingsRoot = null)
-        {
-            bool b;
-            string s;
-
-            XElement ModuleSettings = SettingsHandler.ReturnBranch(Name, SettingsRoot);
-            SettingsHandler.GetValue("IsServer", out b, true, ModuleSettings); IsServer = b;
-            SettingsHandler.GetValue("CientConnectionURL", out s, "tcp://127.0.0.1:3002", ModuleSettings); CientConnectionURL = s;
-            SettingsHandler.GetValue("ServerConnectionURL", out s, "tcp://127.0.0.1:3003", ModuleSettings); ServerConnectionURL = s;
-        }
-
-        public override void SaveSettings(XElement SettingsRoot = null)
-        {
-            XElement ModuleSettings = SettingsHandler.ReturnBranch(Name, SettingsRoot);
-            SettingsHandler.SetValue("IsServer", IsServer, ModuleSettings);
-            SettingsHandler.SetValue("RequesterConnectionURL", CientConnectionURL, ModuleSettings);
-            SettingsHandler.SetValue("SubscriberConnectionURL", ServerConnectionURL, ModuleSettings);
-        }
-
         protected override void Dispose(bool Disposing)
         {
-            if (!_disposed)
-            {
-                if (Disposing)
-                {
-                    //todo
-                    //Comms.Dispose();
-                }
-
-                _disposed = true;
-                base.Dispose();
-            }
+            base.Dispose();
         }
 
     }

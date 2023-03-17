@@ -270,7 +270,6 @@ namespace Essentium3D.Hse240.Models
             initEventProcessor = new InitEventProcessor();
 
             Bridge = new gRPCEventBridge("Hse240");
-            Bridge.RestoreSettings();
 
             Build();
 
