@@ -198,7 +198,9 @@ namespace Essentium3D.Hse240.Services
         /// <exception cref="EssentiumHSE240Exception"></exception>
         public void OpenDoor()
         {
-            if (GetCurrentState() != MainState.MAINTENANCE)
+            if (GetCurrentState() != MainState.MAINTENANCE &&
+                GetCurrentState() != MainState.ENABLING &&
+                GetCurrentState() != MainState.RECOVERING)
                 throw new EssentiumHSE240Exception(70001);
             (_productBase as ISafetyDoor).OpenDoor();
         }
@@ -209,7 +211,9 @@ namespace Essentium3D.Hse240.Services
         /// <exception cref="EssentiumHSE240Exception"></exception>
         public void CloseDoor()
         {
-            if (GetCurrentState() != MainState.MAINTENANCE)
+            if (GetCurrentState() != MainState.MAINTENANCE &&
+                GetCurrentState() != MainState.ENABLING &&
+                GetCurrentState() != MainState.RECOVERING )
                 throw new EssentiumHSE240Exception(70001);
             (_productBase as ISafetyDoor).CloseDoor();
         }
