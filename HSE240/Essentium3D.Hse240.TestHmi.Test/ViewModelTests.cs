@@ -568,6 +568,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
             
             mainViewModel.isBedSetupCalibration = true;
             mainViewModel.isNozzleSetupCalibration = true;
+            mainViewModel.isMaterialSetupCalibration = true;
             //Act 
             await mainViewModel.OnStartCalibration(null);
 
