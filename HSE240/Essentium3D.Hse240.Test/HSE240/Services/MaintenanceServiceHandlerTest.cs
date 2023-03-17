@@ -260,7 +260,35 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
 
         [Fact]
-        public async void Connect_ShouldCallCloseDoorIMaintenanceService()
+        public async void CloseDoor_ShouldFailOnWrongStateIMaintenanceService()
+        {
+            foreach (MainState state in Enum.GetValues(typeof(MainState))
+                            .Cast<MainState>()
+                            .ToList())
+            {
+                if (state == MainState.ENABLING || state == MainState.MAINTENANCE || state == MainState.RECOVERING)
+                    continue;
+                //Arrange 
+                MaintenanceServiceHandler obj;
+
+                _stateMachine = new StateMachine<MainState, MainTrigger>(state);
+                _mockHse240.SetupAllProperties();
+                _mockHse240.Setup(S => S.CloseDoor());
+
+                obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
+                //Act 
+                Action act = () => obj.CloseDoor();
+
+                //Assert
+                act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70001);
+            }
+
+
+        }
+
+
+        [Fact]
+        public async void CloseDoor_ShouldCallCloseDoorIMaintenanceService()
         {
 
             //Arrange 
@@ -286,8 +314,36 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
         }
 
+
         [Fact]
-        public async void Connect_ShouldCallOpenDoorIMaintenanceService()
+        public async void OpenDoor_ShouldFailOnWrongStateIMaintenanceService()
+        {
+            foreach(MainState state in Enum.GetValues(typeof(MainState))
+                            .Cast<MainState>()
+                            .ToList())
+            {
+                if (state == MainState.ENABLING || state == MainState.MAINTENANCE || state == MainState.RECOVERING)
+                    continue;
+                //Arrange 
+                MaintenanceServiceHandler obj;
+
+                _stateMachine = new StateMachine<MainState, MainTrigger>(state);
+                _mockHse240.SetupAllProperties();
+                _mockHse240.Setup(S => S.OpenDoor());
+
+                obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
+                //Act 
+                Action act = () => obj.OpenDoor();
+
+                //Assert
+                act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70001);
+            }
+            
+            
+        }
+
+        [Fact]
+        public async void OpenDoor_ShouldCallOpenDoorIMaintenanceService()
         {
 
             //Arrange 
@@ -311,6 +367,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Verify(S => S.OpenDoor(), Times.Once());
 
         }
+
+
 
         [Fact]
         public async void SelectFile_ShouldSetPropertiesIMaintenanceService()
