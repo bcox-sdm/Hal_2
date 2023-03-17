@@ -8,12 +8,48 @@ namespace CommonApp
     {
         // List all GatedEventBase Descendants existing in the application here
 
-        public static GatedEventWithArgs<DoubleArgs>    PositionX;                  // Report position
-        public static GatedEventWithArgs<DoubleArgs>    PositionY;                  // Report position
-        public static GatedEventWithArgs<DoubleArgs>    PositionZ;                  // Report position
-        public static GatedEventWithArgs<DoubleArgs>    PositionE;                  // Report position
-        public static GatedEventWithArgs<DoubleArgs>    HTemperature;               // Report position
-
+        public static GatedEventWithArgs<DoubleArgs> PositionX;                  // Report position
+        public static GatedEventWithArgs<DoubleArgs> PositionY;                  // Report position
+        public static GatedEventWithArgs<DoubleArgs> PositionZ;                  // Report position
+        public static GatedEventWithArgs<DoubleArgs> PositionE;                  // Report position
+        public static GatedEventWithArgs<DoubleArgs> VelocityX;                  // Report Velocity
+        public static GatedEventWithArgs<DoubleArgs> VelocityY;                  // Report Velocity
+        public static GatedEventWithArgs<DoubleArgs> VelocityZ;                  // Report Velocity
+        public static GatedEventWithArgs<DoubleArgs> VelocityE;                  // Report Velocity
+        public static GatedEventWithArgs<DoubleArgs> HTemperature;               // Report Temperature, Deg C
+        public static GatedEventWithArgs<DoubleArgs> HTargetTemperature;         // Report Temperature, Deg C
+        public static GatedEventWithArgs<BoolArgs>   HeaterEnable;               
+        public static GatedEventWithArgs<IntArgs>    PartFanDuty;                
+        public static GatedEventWithArgs<BoolArgs>   PartFanEnable;
+        public static GatedEventWithArgs<BoolArgs>   TouchSensed;
+        public static GatedEventWithArgs<DoubleArgs> CurrentE;
+        public static GatedEventWithArgs<DoubleArgs> CurrentH;
+        public static GatedEventWithArgs<IntArgs>    HomingStatX;                
+        public static GatedEventWithArgs<IntArgs>    HomingStatY;                
+        public static GatedEventWithArgs<IntArgs>    HomingStatZ;                
+        public static GatedEventWithArgs<IntArgs>    HWProtectBits;                
+        public static GatedEventWithArgs<DoubleArgs> KValue;
+        public static GatedEventWithArgs<IntArgs>    ConFltX;
+        public static GatedEventWithArgs<IntArgs>    ConFltY;
+        public static GatedEventWithArgs<IntArgs>    ConFltZ;
+        public static GatedEventWithArgs<IntArgs>    ConFltE;
+        public static GatedEventWithArgs<IntArgs>    ConFltH;
+        public static GatedEventWithArgs<IntArgs> HWProtectBitsX;
+        public static GatedEventWithArgs<IntArgs> HWProtectBitsY;
+        public static GatedEventWithArgs<IntArgs> HWProtectBitsZ;
+        public static GatedEventWithArgs<IntArgs> HWProtectBitsE;
+        public static GatedEventWithArgs<IntArgs> HWProtectBitsH;
+        public static GatedEventWithArgs<IntArgs> StatRegX;
+        public static GatedEventWithArgs<IntArgs> StatRegY;
+        public static GatedEventWithArgs<IntArgs> StatRegZ;
+        public static GatedEventWithArgs<IntArgs> StatRegE;
+        public static GatedEventWithArgs<IntArgs> StatRegH;
+        public static GatedEventWithArgs<IntArgs> CiStatus_1_X;
+        public static GatedEventWithArgs<IntArgs> CiStatus_1_Y;
+        public static GatedEventWithArgs<IntArgs> CiStatus_1_Z;
+        public static GatedEventWithArgs<IntArgs> CiStatus_1_E;
+        public static GatedEventWithArgs<IntArgs> CiStatus_1_H;
+        public static GatedEventWithArgs<IntArgs> JammingCounter;
 
         // ******************************************************
         //
