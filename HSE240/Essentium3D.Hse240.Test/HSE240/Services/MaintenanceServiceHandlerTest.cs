@@ -258,7 +258,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         }
 
 
-
+        // Testing direct push
         [Fact]
         public async void CloseDoor_ShouldFailOnWrongStateIMaintenanceService()
         {
