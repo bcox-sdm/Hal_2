@@ -300,7 +300,7 @@ namespace Essentium3D.AgitoHMI
                     throw new Exception($"Product is not an agito product.");
                 }
 
-                _product.InitializeFanAndLights();
+                _product.InitializePwmBoard();
 
                 _connected = true;
 
@@ -344,21 +344,45 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnHome_Click(object sender, EventArgs e)
         {
-           
-
-            EnableUIButtons(false);
-
-            await Task.Run(() =>
+            try
             {
-                if (!_product.HomeAll())
-                    MessageBox.Show("Home Routine Not Succesful", "Homing Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _product.TopoEnable = TopoState.Disabled;
 
-                // reset adjustments
-                lbTotalAdjustment.Text = "0";
+                EnableUIButtons(false);
 
+                await Task.Run(() =>
+                {
+                    _product.HomeAll();
+
+                    while (_product.IsHoming)
+                    {
+                        Thread.Sleep(500);
+                    }
+                    if (!_product.IsHomeSuccessful)
+                    {
+                        Logger.WriteLine("Homing Sequence was not successful!");
+
+                        return;
+                    }
+                });
+
+                if (_product.IsHomeSuccessful)
+                {
+                    _product.SetHomePositions();
+
+                    lbTotalAdjustment.Text = "0";
+
+                    _product.EnableAll();
+
+                    DisableAllHozzles();
+
+                    _product.DisableEvents &= ~Hse.Enumerations.Events.SYNC_AXES_ERROR;
+                }
+            }
+            finally
+            {
                 EnableUIButtons(true);
-            });
-
+            }
         }
 
         private void btnJog_Click(object sender, EventArgs e)
@@ -822,7 +846,7 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            _product.FeedrateOverride = tbFeedrateOverride.Value;
+            _product.FeedrateOverride = Math.Min(tbFeedrateOverride.Value, 100);
         }
 
         private void btnStopCNC_Click(object sender, EventArgs e)
@@ -1121,7 +1145,7 @@ namespace Essentium3D.AgitoHMI
             //File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(_product.CalibrationSettings, Formatting.Indented));
         }
 
-        /// <remarks cref="Essentium3D.Hse240.Models.Hse240.InitializeFanAndLights()"/>
+        /// <remarks cref="Essentium3D.Hse240.Models.Hse240.InitializePwmBoard()"/>
         private void cbVacuumBed_CheckedChanged(object sender, EventArgs e)
         {
             // JJF -- Adding vacuum bed control per SD-901
@@ -1725,18 +1749,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBedTempManualSet_Click(object sender, EventArgs e)
         {
-            var heater = _product.HaradwareDevices.Single<InnerBedHeater>();
-
-            if (udBedTempManual.Value < 10)
-            {
-                heater.Enable = false;
-            }
-            else
-            {
-                heater.Enable = true;
-            }
-
-            heater.Setpoint = (double)udBedTempManual.Value;
+            _product.SetBedTemperature((double)udBedTempManual.Value);
         }
 
         private void btnBuildVolumeTempScaler_Click(object sender, EventArgs e)
@@ -1756,38 +1769,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBVTempManualSet_Click(object sender, EventArgs e)
         {
-            var heater1 = _product.HaradwareDevices.Single<OuterBedHeater>();
-            var heater2 = _product.HaradwareDevices.Single<InfraredHeater1>();
-            var heater3 = _product.HaradwareDevices.Single<InfraredHeater2>();
-            var blowerSpeed = _product.BuildVolumeBlowerSettings.AutoOnSpeed;
-            var buildVolumeTempManual = (int)udBuildVolumeTempManual.Value * _product.BuildVolumeHeaterSettings.BuildVolumeTempScaler;
-
-            if (udBuildVolumeTempManual.Value < 10)
-            {
-                heater1.Enable = false;
-                heater2.Enable = false;
-                heater3.Enable = false;
-
-                heater1.Setpoint = buildVolumeTempManual;
-                heater2.Setpoint = buildVolumeTempManual;
-                heater3.Setpoint = buildVolumeTempManual;
-            }
-            else
-            {
-                heater1.Enable = true;
-                heater2.Enable = true;
-                heater3.Enable = true;
-
-                int offset_H1 = _product.BuildVolumeHeaterSettings.BuildVolumeH1Offset;
-                int offset_H2 = _product.BuildVolumeHeaterSettings.BuildVolumeH2Offset;
-                int offset_H3 = _product.BuildVolumeHeaterSettings.BuildVolumeH3Offset;
-
-                heater1.Setpoint = buildVolumeTempManual + offset_H1;
-                heater2.Setpoint = buildVolumeTempManual + offset_H2;
-                heater3.Setpoint = buildVolumeTempManual + offset_H3;
-            }
-
-            _product.SetAllBuildVolumeBlowerFans(blowerSpeed);
+            _product.SetChamberTemperature((double)udBuildVolumeTempManual.Value);
         }
 
         private void checkBoxDoor_CheckedChanged(object sender, EventArgs e)

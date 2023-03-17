@@ -39,6 +39,7 @@ using System.Windows.Forms;
 using EnumsNET;
 using Essentium3D.Agito.Core.Keywords;
 using Essentium3D.Gnode;
+using MathNet.Numerics.Integration;
 using Common;
 using Common.Events;
 using Common.GatedEvents;
@@ -47,7 +48,7 @@ using Model_gRPC_Event_Bridge;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class Hse240 : Hse240Base, IHse240, IDescribe
+    public partial class Hse240 : Hse240Base, IHse240, IDescribe
     {
         #region Description
         /*
@@ -101,6 +102,8 @@ namespace Essentium3D.Hse240.Models
 
         // Swap Axis Peripheral
         public SwapSettings SwapSettings { get; internal set; }
+
+        // Peripherals
 
         public SoftEnableSettings SoftEnableSettings { get; internal set; }
 
@@ -327,8 +330,8 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        public void OpenDoor() => IoBoardV1.Instance.SetDoorPinState(DoorState.LOW);
-        public void CloseDoor() => IoBoardV1.Instance.SetDoorPinState(DoorState.HIGH);
+        public void OpenDoor() => IoBoardV1.Instance.SetDoorPinState(DoorState.HIGH);
+        public void CloseDoor() => IoBoardV1.Instance.SetDoorPinState(DoorState.LOW);
 
         public override void CreateCommunicationPorts()
         {
@@ -2836,10 +2839,12 @@ namespace Essentium3D.Hse240.Models
 
             zWasManuallyZeroed = false;
             Thread.Sleep(BedSettings.HomeWait);
-            foreach (AgitoMainAxis axis in MainAxes)
+
+            foreach (var axis in MainAxes)
             {
                 if (axis == Z0)
                     continue;
+
                 axis.Home();
             }
 
@@ -3616,7 +3621,7 @@ namespace Essentium3D.Hse240.Models
             Hardware.Data.DataManager.Instance.ConnectIoBoard();
         }
 
-        public void InitializeFanAndLights()
+        public void InitializePwmBoard()
         {
             /*
                 Please default the BV Blower PWM Frequency to 8KHz
@@ -4294,7 +4299,11 @@ namespace Essentium3D.Hse240.Models
                 _hse = hse ?? throw new Exception($"HSE object cannot be null");
                 _anyEndPoint = new IPEndPoint(IPAddress.Any, 0) as EndPoint;
                 _buffer = new byte[50];
-                _socket.Bind(endPoint);
+
+                if(!IsConnected(_socket))
+                {
+                    _socket.Bind(endPoint);
+                }
             }
 
             #endregion Constructor
@@ -4366,6 +4375,14 @@ namespace Essentium3D.Hse240.Models
                         //Console.WriteLine($"Recieved unhandled clearcore message: {_hse._clearCoreMsg}");
                         break;
                 }
+            }
+
+            private static bool IsConnected(Socket socket)
+            {
+                var isClosed = socket.Poll(1000, SelectMode.SelectRead);
+                var data = socket.Available == 0;
+
+                return socket.Connected || !(isClosed && data);
             }
 
             #endregion Methods

@@ -137,12 +137,59 @@ namespace Essentium3D.Hse240.API.Services
             return response;
         }
 
-
+        /// <summary>
+        /// Service to Start Calibration routine
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="context"></param>
+        /// <returns></returns>
         public async override Task<Empty> StartCalibration(Empty request, ServerCallContext context)
         {
             var task = Task.Run(() => _serviceHandler.CalibrateMachine());
             await task;
             return new Empty();
         }
+
+        /// <summary>
+        /// Service to set chamber temperature
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public async override Task<Empty> SetChamberTemperature(TemperatureRequest request, ServerCallContext context)
+        {
+            var task = Task.Run(() => _serviceHandler.SetChamberTemperature(request.Temperature));
+            await task;
+            return new Empty();
+        }
+
+
+        /// <summary>
+        /// Service to set bed temperature
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public async override Task<Empty> SetBedTemperature(TemperatureRequest request, ServerCallContext context)
+        {
+            var task = Task.Run(() => _serviceHandler.SetBedTemperature(request.Temperature));
+            await task;
+            return new Empty();
+        }
+
+
+        /// <summary>
+        /// Service to set bed temperature
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public async override Task<Empty> SetNozzleTemperature(TemperatureRequest request, ServerCallContext context)
+        {
+            var task = Task.Run(() => _serviceHandler.SetNozzleTemperature(request.Temperature, request.Id));
+            await task;
+            return new Empty();
+        }
+
     }
 }

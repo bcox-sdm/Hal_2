@@ -58,6 +58,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _Status, value);
         }
 
+        private MainState _StatusId;
+        public MainState StatusId
+        {
+            get => _StatusId;
+            set => SetProperty(ref _StatusId, value);
+        }
+
+
         private string _SafetyStatus;
         public string SafetyStatus
         {
@@ -171,7 +179,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _closeDoor = new DelegateCommand(OnCloseDoor, (object o) => true);
             
             ConfigureMachineSetupCommands();
-            _startCalibration = new DelegateCommand(OnStartCalibration, (object o) => true);
 
 
             //Initializa Dialogs
@@ -247,6 +254,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 var eventStatus = statusStreeam.ResponseStream.Current;
                 Status = $"{(MainState)eventStatus.CurrentStatus}";
+                StatusId= (MainState)eventStatus.CurrentStatus.Value;
             }
         }
 

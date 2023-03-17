@@ -25,6 +25,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{BC83E889-7A39-43A7-B72D-F1BC4CABA036}"
 	ProjectSection(SolutionItems) = preProject
 		.filenesting.json = .filenesting.json
+		DeleteBinObjFolders.bat = DeleteBinObjFolders.bat
 		Libs\Essentium3D.Framework.ModelLibrary.0.1.35.nupkg = Libs\Essentium3D.Framework.ModelLibrary.0.1.35.nupkg
 		Libs\Essentium3D.Framework.ModelLibrary.0.1.40.nupkg = Libs\Essentium3D.Framework.ModelLibrary.0.1.40.nupkg
 		Libs\Essentium3D.Gnode.Debug.0.6.0.nupkg = Libs\Essentium3D.Gnode.Debug.0.6.0.nupkg

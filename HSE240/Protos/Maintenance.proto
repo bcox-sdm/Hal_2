@@ -17,6 +17,9 @@ service MaintenanceService{
     rpc SelectFile(SelectFileMsg) returns (google.protobuf.Empty);
     rpc GetMetaData(SelectFileMsg) returns (MachineSetupParameters);
     rpc StartCalibration(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc SetChamberTemperature(TemperatureRequest) returns (google.protobuf.Empty);
+    rpc SetBedTemperature(TemperatureRequest) returns (google.protobuf.Empty);
+    rpc SetNozzleTemperature(TemperatureRequest) returns (google.protobuf.Empty);
 }
 enum MaintenanceModesEnum{
         General = 0;
@@ -24,6 +27,11 @@ enum MaintenanceModesEnum{
         MaterialSwap = 2;
         BedPrepare = 3;
         WipeStation = 4;
+}
+
+message TemperatureRequest{
+    double temperature = 1;
+    int32 id = 2;
 }
 
 message EnterMode{

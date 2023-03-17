@@ -11,6 +11,7 @@ using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
+using Essentium3D.Support.Interfaces;
 using MathNet.Numerics.LinearAlgebra.Factorization;
 using MoreLinq.Extensions;
 using Newtonsoft.Json;
@@ -97,7 +98,7 @@ namespace Essentium3D.Hse240.Services
                 }
                 hse.DisableEvents = hse.DisableEvents.CombineFlags(Hse.Enumerations.Events.AXES_CRITICAL_ERRORS);
                 hse.DisableEvents = hse.DisableEvents.CombineFlags(Hse.Enumerations.Events.SAFETY_SYSTEM);
-                hse.OpenDoor();
+                (_productBase as ISafetyDoor).OpenDoor();
             }
             catch (Exception)
             {
@@ -113,7 +114,6 @@ namespace Essentium3D.Hse240.Services
         /// <exception cref="EssentiumHSE240Exception"></exception>
         public async Task Exit()
         {
-            var hse = (_productBase as IHse240);
             if (!CanTriggerState(MainTrigger.EXIT_MAINTENANCE))
                 throw new EssentiumHSE240Exception(70001);
 
@@ -122,7 +122,7 @@ namespace Essentium3D.Hse240.Services
 
             try
             {
-                (_productBase as IHse240).CloseDoor();
+                (_productBase as ISafetyDoor).CloseDoor();
 
                 _cancel = new CancellationTokenSource();
                 var token = _cancel.Token;
@@ -143,6 +143,9 @@ namespace Essentium3D.Hse240.Services
 
                 }, token);
                 await task;
+
+
+                var hse = (_productBase as IHse240);
                 if (_productBase.EnableHighVoltage())
                 {
                     hse.DisableEvents = hse.DisableEvents.RemoveFlags(Hse.Enumerations.Events.AXES_CRITICAL_ERRORS);
@@ -195,9 +198,11 @@ namespace Essentium3D.Hse240.Services
         /// <exception cref="EssentiumHSE240Exception"></exception>
         public void OpenDoor()
         {
-            if (GetCurrentState() != MainState.MAINTENANCE)
+            if (GetCurrentState() != MainState.MAINTENANCE &&
+                GetCurrentState() != MainState.ENABLING &&
+                GetCurrentState() != MainState.RECOVERING)
                 throw new EssentiumHSE240Exception(70001);
-            (_productBase as IHse240).OpenDoor();
+            (_productBase as ISafetyDoor).OpenDoor();
         }
         /// <summary>
         /// Service Handler for CloseDoor on Maintenance State
@@ -206,9 +211,11 @@ namespace Essentium3D.Hse240.Services
         /// <exception cref="EssentiumHSE240Exception"></exception>
         public void CloseDoor()
         {
-            if (GetCurrentState() != MainState.MAINTENANCE)
+            if (GetCurrentState() != MainState.MAINTENANCE &&
+                GetCurrentState() != MainState.ENABLING &&
+                GetCurrentState() != MainState.RECOVERING )
                 throw new EssentiumHSE240Exception(70001);
-            (_productBase as IHse240).CloseDoor();
+            (_productBase as ISafetyDoor).CloseDoor();
         }
 
         /// <summary>
@@ -223,8 +230,8 @@ namespace Essentium3D.Hse240.Services
 
             var filePath = Path.GetDirectoryName(fullName);
 
-            (_productBase as IHse240).FileDirectory = filePath;
-            (_productBase as IHse240).FileName  = Path.GetFileName(fullName);
+            (_productBase as IHse).FileDirectory = filePath;
+            (_productBase as IHse).FileName  = Path.GetFileName(fullName);
         }
 
         /// <summary>
@@ -303,22 +310,23 @@ namespace Essentium3D.Hse240.Services
 
 
 
-            var hse = (_productBase as IHse240);
+            var workflowFlags = (_productBase as IWorkflowFlags);
 
             //Check conditions
-            if (!hse.IsPreHeated)
+            if (!workflowFlags.IsPreHeated)
                 throw new EssentiumHSE240Exception(70007);
-            if (!hse.IsMaterialOk)
+            if (!workflowFlags.IsMaterialOk)
                 throw new EssentiumHSE240Exception(70008);
-            if (!hse.IsNozzlesOk)
+            if (!workflowFlags.IsNozzlesOk)
                 throw new EssentiumHSE240Exception(70009);
-            if (!hse.IsBedOk)
+            if (!workflowFlags.IsBedOk)
                 throw new EssentiumHSE240Exception(70010);
-            if (!hse.IsHomed)
+            if (!workflowFlags.IsHomed)
                 throw new EssentiumHSE240Exception(70011);
-            if (hse.IsPaused)
+            if (workflowFlags.IsPaused)
                 throw new EssentiumHSE240Exception(70012);
 
+            var hse = (_productBase as IHse240);
             // Check Machine is not aborted
             if (hse.IsAborted)
                 return true;
@@ -370,6 +378,49 @@ namespace Essentium3D.Hse240.Services
             hse.IsCalibrated = true;
             return false;
 
+        }
+
+        /// <summary>
+        /// Service Handler for setting Chamber Temperature
+        /// </summary>
+        /// <param name="temperature"></param>
+        /// <exception cref="EssentiumHSE240Exception"></exception>
+        public void SetChamberTemperature(double temperature)
+        {
+            //Check state
+            if (GetCurrentState() == MainState.DISCONNECTED)
+                throw new EssentiumHSE240Exception(70001);
+
+            var hse = (_productBase as IHeatedChamber);
+            hse.SetChamberTemperature(temperature);
+        }
+
+        /// <summary>
+        /// Service Handler for setting Bed Temperature
+        /// </summary>
+        /// <param name="temperature"></param>
+        public void SetBedTemperature(double temperature)
+        {
+            //Check state
+            if (GetCurrentState() == MainState.DISCONNECTED)
+                throw new EssentiumHSE240Exception(70001);
+
+            var hse = (_productBase as IHeatedBed);
+            hse.SetBedTemperature(temperature);
+        }
+
+        /// <summary>
+        /// Service Handler to set nozzle tempeature
+        /// </summary>
+        /// <param name="temperature"></param>
+        /// <param name="toolheadId"></param>
+        public void SetNozzleTemperature(double temperature, int toolheadId)
+        {
+            //Check state
+            if (GetCurrentState() == MainState.DISCONNECTED)
+                throw new EssentiumHSE240Exception(70001);
+
+            (_productBase as IHse).ToolHeads[toolheadId].Heater.SetTemp(temperature);
         }
 
         public int GetCurrentStatus()

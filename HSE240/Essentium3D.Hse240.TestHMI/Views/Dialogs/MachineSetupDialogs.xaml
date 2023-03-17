@@ -5,7 +5,7 @@
         <StackPanel>
             <TextBlock Height="30"
                                Margin="0 4"
-                               Text="Preheat running rigth now please wait :"
+                               Text="Preheat running right now please wait :"
                                TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal">
                 <TextBlock Height="30"
@@ -24,6 +24,7 @@
 
         </StackPanel>
     </UserControl>
+    
     <UserControl x:Key="Dialog_SelectMaterial" x:Name="Dialog_SelectMaterial">
 
         <StackPanel>
@@ -109,6 +110,7 @@
                             Style="{DynamicResource MahApps.Styles.Button.Dialogs}" />
         </StackPanel>
     </UserControl>
+   
     <UserControl x:Key="Dialog_SelectSetupParameters" x:Name="Dialog_SelectSetupParameters">
 
         <StackPanel >
@@ -147,5 +149,28 @@
                             Style="{DynamicResource MahApps.Styles.Button.Dialogs}" />
         </StackPanel>
     </UserControl>
+
+    <UserControl x:Key="Dialog_SetupCheckListCalibrate" x:Name="Dialog_SetupCheckListCalibrate">
+
+        <StackPanel >
+            <TextBlock Height="30"
+                               Margin="0 4"
+                               Text="Did you already configure "
+                               TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" >
+                <CheckBox IsChecked="{Binding isBedSetupCalibration}"  />
+                <TextBlock Text="Bed Setup"></TextBlock>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" >
+                <CheckBox IsChecked="{Binding isNozzleSetupCalibration}"  />
+                <TextBlock Text="Nozzle Setup"></TextBlock>
+            </StackPanel>
+            <Button Margin="0 10 10 0"
+                            Content="Start Calibration"
+                            Command="{Binding StartCalibration}"
+                            Style="{DynamicResource MahApps.Styles.Button.Dialogs}" />
+        </StackPanel>
+    </UserControl>
+
 
 </ResourceDictionary>

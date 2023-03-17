@@ -36,7 +36,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private ICommand _ContinueConnectingCommand;
         public ICommand ContinueConnectingCommand
         {
-            get { return _ContinueConnectingCommand ?? (_ContinueConnectingCommand = new DelegateCommand(async p =>await ContinueConnecting(), o => true)); }
+            get { return _ContinueConnectingCommand ?? (_ContinueConnectingCommand = new DelegateCommand(async p => await ContinueConnecting(), o => true)); }
+        }
+
+        private ICommand _ContinueConnectingOnErrorCommand;
+        public ICommand ContinueConnectingOnErrorCommand
+        {
+            get { return _ContinueConnectingOnErrorCommand ?? (_ContinueConnectingOnErrorCommand = new DelegateCommand(async p => await ContinueConnectingOnError(), o => true)); }
         }
 
         private readonly DelegateCommand _testCommand;
@@ -50,7 +56,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #region Methods
 
-        public async Task ConncetAsync() {
+        public async Task ConnectAsync() 
+        {
             try
             {
                 var result = await _startupPrinterServiceClient.ConnectAsync(new Google.Protobuf.WellKnownTypes.Empty());
@@ -59,6 +66,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (RpcException ex)
             {
+                SafetyStatus = _generalServiceClient.GetIOBoardStatus(new Google.Protobuf.WellKnownTypes.Empty()).SafetyChecks.ToString();
                 var essentiumCode = ex.Trailers.Where(d => d.Key == "essentiumcode").Select(D => int.Parse(D.Value)).FirstOrDefault();
                 switch (essentiumCode)
                 {
@@ -81,12 +89,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             Task.Run(async () =>
             {
-                await ConncetAsync();
+                await ConnectAsync();
             });
         }
 
         private UserControl _dialogPreviousSessionContent;
-        private CustomDialog _dialogPreviousSession ;
+        private CustomDialog _dialogPreviousSession;
         private async Task ShowDialogContinueConnecting()
         {
             await _dialogCoordinator.ShowMetroDialogAsync(this, _dialogPreviousSession);
@@ -105,13 +113,50 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
         }
 
-        private async Task GoToMaintenance() {
+        public async Task ContinueConnectingOnError()
+        {
+            try
+            {
+                switch (StatusId)
+                {
+                    case Internal.Domain.Enums.MainState.DISCONNECTED:
+                    case Internal.Domain.Enums.MainState.INITIALIZING:
+                        {
+                            await ConnectAsync();
+                            break;
+                        }
+                    case Internal.Domain.Enums.MainState.ENABLING:
+                        {
+                            await _startupPrinterServiceClient.ContinueConnectingAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                            break;
+                        }
+                    case Internal.Domain.Enums.MainState.COMMUTATING:
+                        {
+                            await _startupPrinterServiceClient.CommuteAsync(new API.gRPC.AutomaticProcessDecisions() { GoToStandBy = false });
+                            break;
+                        }
+                    case Internal.Domain.Enums.MainState.HOMING:
+                        {
+                            await _startupPrinterServiceClient.HomeAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                            break;
+                        }
+                }
+            }
+            catch (RpcException ex)
+            {
+                await ProcessRpcExceptionsGlobal(ex);
+            }
+        }
+
+        private async Task GoToMaintenance()
+        {
             await _dialogCoordinator.HideMetroDialogAsync(this, _dialogPreviousSession);
             this.navigationServiceEx.Navigate(new Uri("Views/MaintenancePage.xaml", UriKind.RelativeOrAbsolute));
             try
             {
                 await _maintenanceServiceClient.EnterAsync(new API.gRPC.EnterMode() { Mode = API.gRPC.MaintenanceModesEnum.General });
-            }catch(RpcException ex)
+            }
+            catch (RpcException ex)
             {
                 await ProcessRpcExceptionsGlobal(ex);
             }
