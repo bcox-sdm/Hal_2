@@ -100,7 +100,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Hse", "Hse", "{F9F7C22E-21A
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Hardware", "Hardware", "{2375694C-6706-4BF2-B308-74B1AEFA9373}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.FilamentBuffer", "Essentium3D.FilamentBuffer\Essentium3D.FilamentBuffer.csproj", "{002390F2-A315-4567-8232-58740A1DBD85}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.FilamentBuffer", "Essentium3D.FilamentBuffer\Essentium3D.FilamentBuffer.csproj", "{002390F2-A315-4567-8232-58740A1DBD85}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.FilamentFeed.StateMachinePrint", "Essentium3D.FilamentFeed.StateMachinePrint\Essentium3D.FilamentFeed.StateMachinePrint.csproj", "{3B449566-82AE-476B-8D48-3E7C91294989}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -220,6 +222,10 @@ Global
 		{002390F2-A315-4567-8232-58740A1DBD85}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{002390F2-A315-4567-8232-58740A1DBD85}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{002390F2-A315-4567-8232-58740A1DBD85}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3B449566-82AE-476B-8D48-3E7C91294989}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3B449566-82AE-476B-8D48-3E7C91294989}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3B449566-82AE-476B-8D48-3E7C91294989}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3B449566-82AE-476B-8D48-3E7C91294989}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -247,6 +253,7 @@ Global
 		{777E5669-30AC-421A-BBBF-4F2DCCDF58E5} = {8399075F-C329-473D-B2C3-2750238C803E}
 		{F597BF0A-999A-4C89-8B12-01C303A327D6} = {8399075F-C329-473D-B2C3-2750238C803E}
 		{002390F2-A315-4567-8232-58740A1DBD85} = {2375694C-6706-4BF2-B308-74B1AEFA9373}
+		{3B449566-82AE-476B-8D48-3E7C91294989} = {2375694C-6706-4BF2-B308-74B1AEFA9373}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {553BB71E-5C24-4FF3-ADE9-B30006176A0A}

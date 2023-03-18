@@ -5,24 +5,20 @@
         VERSION = 0,
         TQP,
         PRELOADED,
-        LOADED,
-        HEADSWITCHPRESSED,
+        LOAD_DONE,
+        HEADSWITCH_PRESSED,
         UNLOADED,
-        READYTOPRINT,
         RUNOUT,
-        HEARTBEAT
+        HEART_BEAT
     }
     public enum SmartFeederCommands
     {
         GETVERSION = 0,
-        GETPRELOADEDSTATE = 1,
-        PRELOAD,
-        LOAD,
-        LOADDONE,
-        MOVE,
-        STOP,
-        UNLOAD,
-        RUNOUT
+        LOAD = 1,
+        STOP_LOAD = 2,
+        START_AUTO_MODE = 3,
+        STOP_AUTO_MODE = 4,
+        UNLOAD = 5
     }
 
     public struct Message

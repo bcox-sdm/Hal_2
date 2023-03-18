@@ -4,14 +4,13 @@
     {
         Preload,
         StartAuto,
+        StopAuto,
         Load,
         LoadDone,
         StopLoading,
-        Move,
         Unload,
         UnloadDone,
         Abort,
         Runout,
-        StopAuto
     }
 }

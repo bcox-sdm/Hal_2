@@ -102,17 +102,15 @@ namespace Essentium3D.FilamentBuffer.Models
                         if (_CanisterSM[canisterId].CanFire(CanisterTriggers.Preload))
                             _CanisterSM[canisterId].Fire(CanisterTriggers.Preload);
                         break;
-                    case ReceivedMessages.LOADED:
+                    case ReceivedMessages.LOAD_DONE:
                         var loadingCanister = _CanisterSM.First(c => c.State == CanisterState.Loading);
                         if (loadingCanister.CanFire(CanisterTriggers.LoadDone))
                             loadingCanister.Fire(CanisterTriggers.LoadDone);
                         break;
                     case ReceivedMessages.UNLOADED:
-                        var unloadingCanister = _CanisterSM.First(c => c.State == CanisterState.Unload);
+                        var unloadingCanister = _CanisterSM.First(c => c.State == CanisterState.Unloading);
                         if (unloadingCanister.CanFire(CanisterTriggers.UnloadDone))
                             unloadingCanister.Fire(CanisterTriggers.UnloadDone);
-                        break;
-                    case ReceivedMessages.READYTOPRINT:
                         break;
                     case ReceivedMessages.RUNOUT:
                         if (_CanisterSM[canisterId].CanFire(CanisterTriggers.Runout))
@@ -123,7 +121,6 @@ namespace Essentium3D.FilamentBuffer.Models
                         break;
                 }
             }
-
             // These Commands do not have Canister ID
             else
             {
@@ -137,7 +134,7 @@ namespace Essentium3D.FilamentBuffer.Models
                     //Send it to Consumer Object
                 }
 
-                if (command == ReceivedMessages.HEARTBEAT)
+                if (command == ReceivedMessages.HEART_BEAT)
                 {
                     // This will be sent every 10 ms. Need to think of how to consume it effectively.
                     // Send it to Consumer Object
@@ -217,19 +214,7 @@ namespace Essentium3D.FilamentBuffer.Models
             if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.StopLoading))
                 return false;
 
-            SendMessage(new Message(SmartFeederCommands.STOP, canisterNum));
-            return true;
-        }
-
-        public bool Print(int canisterNum)
-        {
-            if (!ValidateCanisterInput(canisterNum))
-                throw new ArgumentOutOfRangeException();
-
-            if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.Move))
-                return false;
-
-            SendMessage(new Message(SmartFeederCommands.MOVE, canisterNum));
+            SendMessage(new Message(SmartFeederCommands.STOP_AUTO_MODE, canisterNum));
             return true;
         }
 
@@ -241,6 +226,8 @@ namespace Essentium3D.FilamentBuffer.Models
 
             if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.StartAuto))
                 return false;
+
+            SendMessage(new Message(SmartFeederCommands.START_AUTO_MODE, canisterNum));
             throw new NotImplementedException();
         }
 
@@ -249,21 +236,25 @@ namespace Essentium3D.FilamentBuffer.Models
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
 
-
             if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.StopAuto))
                 return false;
-            throw new NotImplementedException(); 
+
+            //TODO: MISSING TO IMPLEMENT FIRMWARE COMMAND TO STOP AUTO MODE
+            SendMessage(new Message() { canisterNum = canisterNum, command = SmartFeederCommands.STOP_AUTO_MODE });
+            throw new NotImplementedException();
         }
 
         public bool UpdatedExtruderPosition(int canisterNum, double newPosition)
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
+;
+            if (_CanisterSM[canisterNum].State == CanisterState.AutoMode)
+                throw new InvalidOperationException($"Canister is not in Auto Feed Mode");
 
-            if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.Move))
-                return false;
+            //TODO: MISSING TO IMPLEMENT FIRMWARE COMMAND TO SEND THE REQUESTED POSITION
+            throw new NotImplementedException();
 
-            SendMessage(new Message(SmartFeederCommands.MOVE, canisterNum));
             return true;
         }
         #endregion

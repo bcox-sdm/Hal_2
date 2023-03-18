@@ -45,12 +45,6 @@ namespace Essentium3D.FilamentBuffer.Interfaces
         bool StopLoad(int canisterNum);
 
         /// <summary>
-        /// Stops Loading action
-        /// </summary>
-        bool Print(int canisterNum);
-
-
-        /// <summary>
         /// Set Canister to auto feed
         /// </summary>
         /// <param name="canisterNum"></param>

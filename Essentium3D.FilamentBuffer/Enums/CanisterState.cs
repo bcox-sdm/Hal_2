@@ -4,11 +4,10 @@
     {
         AutoMode, 
         Preloaded,
-        Empty ,
+        Empty,
         Loading,
         Loaded,
-        Print,
-        Unload,
+        Unloading,
         RunOutError
     }
 }

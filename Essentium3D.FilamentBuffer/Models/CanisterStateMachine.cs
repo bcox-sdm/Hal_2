@@ -20,6 +20,8 @@ namespace Essentium3D.FilamentBuffer.Models
             ConfigLoaded();
             ConfigLoading();
             ConfigAutoMode();
+            ConfigUnLoading();
+            ConfigRunOutError();
         }
 
         public bool IsPreloaded
@@ -43,13 +45,13 @@ namespace Essentium3D.FilamentBuffer.Models
         {
             this.Configure(CanisterState.Preloaded)
                 .Permit(CanisterTriggers.Unload, CanisterState.Empty)
-                .PermitIf(CanisterTriggers.Load, CanisterState.Loaded, () => !IsToolheadLoaded);
+                .PermitIf(CanisterTriggers.Load, CanisterState.Loading, () => !IsToolheadLoaded);
         }
 
         private void ConfigLoaded()
         {
             this.Configure(CanisterState.Loaded)
-                .Permit(CanisterTriggers.Unload, CanisterState.Empty)
+                .Permit(CanisterTriggers.Unload, CanisterState.Unloading)
                 .Permit(CanisterTriggers.Runout, CanisterState.RunOutError)
                 .PermitIf(CanisterTriggers.StartAuto, CanisterState.AutoMode, () => IsToolheadLoaded);
         }
@@ -57,15 +59,23 @@ namespace Essentium3D.FilamentBuffer.Models
         private void ConfigRunOutError()
         {
             this.Configure(CanisterState.RunOutError)
-                .Permit(CanisterTriggers.Unload, CanisterState.Empty);
+                .Permit(CanisterTriggers.Unload, CanisterState.Unloading);
         }
 
 
         private void ConfigLoading()
         {
             this.Configure(CanisterState.Loading)
-                .PermitIf(CanisterTriggers.StopLoading, CanisterState.Loaded, () => IsToolheadLoaded)
+                .PermitIf(CanisterTriggers.LoadDone, CanisterState.Loaded, () => IsToolheadLoaded)
+                .PermitIf(CanisterTriggers.StopLoading, CanisterState.Loaded)
                 .Permit(CanisterTriggers.Runout, CanisterState.RunOutError);
+        }
+
+
+        private void ConfigUnLoading()
+        {
+            this.Configure(CanisterState.Unloading)
+                .PermitIf(CanisterTriggers.UnloadDone, CanisterState.Empty, () => !IsPreloaded);
         }
 
 
