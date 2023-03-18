@@ -1152,7 +1152,7 @@ namespace Essentium3D.AgitoHMI
             // Referenece: https://essentium3d.atlassian.net.mcas.ms/browse/SD-901
             // PWM is initialized in: Essentium3D.Hse240.Models.Hse240.InitializeFanAndLights()
 
-            var vacuum = _product.HaradwareDevices.Single<PwmFan5>();
+            var vacuum = _product.HardwareDevices.Single<PwmFan5>();
             var dutyCycle = (double)numericUpDownVacuum.Value;
 
             vacuum.DutyCycle = dutyCycle;
@@ -1167,7 +1167,7 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            var vacuum = _product.HaradwareDevices.Single<PwmFan5>();
+            var vacuum = _product.HardwareDevices.Single<PwmFan5>();
             var dutyCycle = (double)numericUpDownVacuum.Value;
 
             if (!vacuum.Enable)
@@ -1779,7 +1779,7 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            var door = _product.HaradwareDevices.Single<BuildVolumeDoor>();
+            var door = _product.HardwareDevices.Single<BuildVolumeDoor>();
             var box = sender as CheckBox;
             var state = box.Checked;
 
@@ -1793,7 +1793,7 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            var dryer = _product.HaradwareDevices.Single<Dryer1>();
+            var dryer = _product.HardwareDevices.Single<Dryer1>();
             var box = sender as CheckBox;
             var state = box.Checked;
 
@@ -1807,7 +1807,7 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            var dryer = _product.HaradwareDevices.Single<Dryer2>();
+            var dryer = _product.HardwareDevices.Single<Dryer2>();
             var box = sender as CheckBox;
             var state = box.Checked;
 
@@ -1821,7 +1821,7 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            var light = _product.HaradwareDevices.Single<RedBuildVolumeLight>();
+            var light = _product.HardwareDevices.Single<RedBuildVolumeLight>();
             var box = sender as CheckBox;
             var state = box.Checked;
 
@@ -1835,7 +1835,7 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            var light = _product.HaradwareDevices.Single<GreenBuildVolumeLight>();
+            var light = _product.HardwareDevices.Single<GreenBuildVolumeLight>();
             var box = sender as CheckBox;
             var state = box.Checked;
 
@@ -1849,7 +1849,7 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            var light = _product.HaradwareDevices.Single<YellowBuildVolumeLight>();
+            var light = _product.HardwareDevices.Single<YellowBuildVolumeLight>();
             var box = sender as CheckBox;
             var state = box.Checked;
 
@@ -1973,7 +1973,7 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
-                _product.HaradwareDevices.Single<IoBoardV1>().SaveConfig();
+                _product.HardwareDevices.Single<IoBoardV1>().SaveConfig();
             }
             catch (Exception ex)
             {
@@ -2601,10 +2601,10 @@ namespace Essentium3D.AgitoHMI
                 lbX0Home.Text = $@"{statusT0.HomingStatX.Value}";
                 lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
                 lbZ1Home.Text = $@"{statusT0.HomingStatZ.Value}";
-                lblBedTempVal.Text = GetTempText(_product.HaradwareDevices.Single<InnerBedHeater>());
-                lblBVH1Val.Text = GetTempText(_product.HaradwareDevices.Single<OuterBedHeater>());
-                lblBVH2Val.Text = GetTempText(_product.HaradwareDevices.Single<InfraredHeater1>());
-                lblBVH3Val.Text = GetTempText(_product.HaradwareDevices.Single<InfraredHeater2>());
+                lblBedTempVal.Text = GetTempText(_product.HardwareDevices.Single<InnerBedHeater>());
+                lblBVH1Val.Text = GetTempText(_product.HardwareDevices.Single<OuterBedHeater>());
+                lblBVH2Val.Text = GetTempText(_product.HardwareDevices.Single<InfraredHeater1>());
+                lblBVH3Val.Text = GetTempText(_product.HardwareDevices.Single<InfraredHeater2>());
                 btnReset.ForeColor = _product.IsAborted ? Color.Red : Color.Black;
                 lbFeedrateOverride.Text = $@"{statusCNC.FeedRateOverride.Value}";
                 lbRelay.Text = $@"{(_product.ToolHeadAlarmsList[_product.ActiveToolHeadId] as IHSEToolAlarms).HozzleSafety.Value}";

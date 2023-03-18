@@ -138,23 +138,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             ConfigItems = new TreeView().Items;
             ConfigItems.Clear();
 
-            //Set Default Path
-            var configPath = @"C:\Essentium\ConfigurationFiles\ConfigurationFiles_HSE240";
-            //Get FilePath and Versions
-            var versions = new ProductVersion();
-            if (_channel.State == ConnectivityState.Ready)
-            {
-                configPath = _generalServiceClient.GetConfigPath(new Google.Protobuf.WellKnownTypes.Empty()).Path;
-                versions = _generalServiceClient.GetVersion(new Google.Protobuf.WellKnownTypes.Empty());
-            }
+            
 
             VersionHMI = Assembly.GetExecutingAssembly().GetName().Version.ToString();
 
 
+            //Set Default Path
+            var configPath = @"C:\Essentium\ConfigurationFiles\ConfigurationFiles_HSE240";
+            //Get FilePath and Versions
             if (Directory.Exists(configPath))
                 AddDirectoryItems(configPath, ConfigItems);
 
-            Versions = $"HMI: {VersionHMI}\n" + JsonSerializer.Serialize(versions, new JsonSerializerOptions() { WriteIndented = true });
+            UpdateVersions();
 
             if (RunTask)
             {

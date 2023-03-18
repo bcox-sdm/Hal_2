@@ -40,6 +40,7 @@ using EnumsNET;
 using Essentium3D.Agito.Core.Keywords;
 using Essentium3D.Gnode;
 using MathNet.Numerics.Integration;
+using Essentium3D.Peripherals.LL.SerialFan;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -65,7 +66,7 @@ namespace Essentium3D.Hse240.Models
 
         #region Properties
 
-
+        public SerialFanDevice InterfaceBoard => SerialPwmDeviceV1.Instance;
         #endregion Properties
 
 
@@ -75,7 +76,7 @@ namespace Essentium3D.Hse240.Models
 
         public void SetBedTemperature(double temperature)
         {
-            var heater = HaradwareDevices.Single<InnerBedHeater>();
+            var heater = HardwareDevices.Single<InnerBedHeater>();
 
             if (temperature < 10)
             {
@@ -95,9 +96,9 @@ namespace Essentium3D.Hse240.Models
         /// <param name="temperature"></param>
         public void SetChamberTemperature(double temperature)
         {
-            var heater1 = HaradwareDevices.Single<OuterBedHeater>();
-            var heater2 = HaradwareDevices.Single<InfraredHeater1>();
-            var heater3 = HaradwareDevices.Single<InfraredHeater2>();
+            var heater1 = HardwareDevices.Single<OuterBedHeater>();
+            var heater2 = HardwareDevices.Single<InfraredHeater1>();
+            var heater3 = HardwareDevices.Single<InfraredHeater2>();
             var blowerSpeed = BuildVolumeBlowerSettings.AutoOnSpeed;
             var buildVolumeTempManual = (int)temperature * BuildVolumeHeaterSettings.BuildVolumeTempScaler;
 

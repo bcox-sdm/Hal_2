@@ -1,6 +1,8 @@
 ﻿using Essentium3D.DesktopApps.Domain;
+using Essentium3D.Hse240.API.gRPC;
 using Essentium3D.Hse240.TestHMI.Models;
 using Google.Protobuf.WellKnownTypes;
+using Grpc.Core;
 using MahApps.Metro.Converters;
 using System;
 using System.Collections.Generic;
@@ -9,6 +11,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -29,6 +32,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         #region Methods
 
         #region Private
+
+        public void UpdateVersions()
+        {
+
+            var versions = new ProductVersion();
+            if (_channel.State == ConnectivityState.Ready)
+            {
+                versions = _generalServiceClient.GetVersion(new Google.Protobuf.WellKnownTypes.Empty());
+            }
+
+            Versions = $"HMI: {VersionHMI}\n" + JsonSerializer.Serialize(versions, new JsonSerializerOptions() { WriteIndented = true });
+        }
 
         private void AddDirectoryItems(string path, ItemCollection parentItems)
         {
