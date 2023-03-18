@@ -294,6 +294,7 @@ namespace Essentium3D.Hse240.Models
             {
                 SendMessagetoClearCore("GETVERSION");
                 Thread.Sleep(5);
+                //TODO: NOT WORKING, MISSING TO FIX
                 versions.Add("FilamentFeed", _clearCoreVersion);
             }
 
