@@ -193,6 +193,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _CompleteSelectMaterial = new DelegateCommand(SelectMaterialsDialogOK, (object o) => true);
             _CompleteSelectConfiguration = new DelegateCommand(CompleteSelectConfigurationDialogComplete, (object o) => true);
             _startCalibration = new DelegateCommand(async p => await OnStartCalibration(p), (object o) => true);
+            _ShowStartCalibration = new DelegateCommand(async p => await OnStartCalibration(p), (object o) => true);
+
 
             MachinSetupMessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(1));
             MachinSetupMessageQueue.DiscardDuplicates= true;
@@ -218,7 +220,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private DelegateCommand _startCalibration;
         public ICommand StartCalibration => _startCalibration;
 
-     
+        private DelegateCommand _ShowStartCalibration;
+        public ICommand ShowStartCalibration => _ShowStartCalibration;
+
+
         #endregion
 
         private CancellationTokenSource cancellationTokenPreheat;
@@ -283,7 +288,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     RemainingTime = remaining.RemaningTimeMinutes;
                     MachinSetupMessageQueue.Enqueue($"Message PreHeat Running Remaining time {RemainingTime} minutes","Cancel",()=> CancelPreheat());
                 }
-                await _dialogCoordinator.Show( _dialogSetupCheckListCalibrateContent);
+               
             }
             catch (RpcException ex)
             {
@@ -528,10 +533,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             return setup;
         }
 
+        public async Task OnShowStartCalibration(object obj) {
+            await _dialogCoordinator.Show(_dialogSetupCheckListCalibrateContent);
+        }
+
         public async Task OnStartCalibration(object obj)
         {
             try
             {
+
                 if (!isBedSetupCalibration || !isNozzleSetupCalibration || !isMaterialSetupCalibration) {
                     _dialogCoordinator.ShowWarning("End Setup", "Please configure Bed and Nozzle Before Continue");
                     return; 
