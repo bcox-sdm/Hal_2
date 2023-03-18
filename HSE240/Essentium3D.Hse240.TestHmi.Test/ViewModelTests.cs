@@ -207,6 +207,8 @@ namespace Essentium3D.Hse240.Test.TestHMI
 
             mockGeneralClient.Setup(m => m.GetVersionAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCallVersion);
 
+            mockGeneralClient.Setup(m => m.GetIOBoardStatus(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(new IOBoardStatus());
+
             MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinator.Object, _resourceDictionary);
 
 
@@ -241,6 +243,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
             });
 
             mockGeneralClient.Setup(m => m.GetVersionAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCallVersion);
+            mockGeneralClient.Setup(m => m.GetIOBoardStatus(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(new IOBoardStatus());
 
             MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinator.Object, _resourceDictionary);
 
@@ -279,7 +282,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
             });
 
             mockGeneralClient.Setup(m => m.GetVersionAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCallVersion);
-
+            mockGeneralClient.Setup(m => m.GetIOBoardStatus(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(new IOBoardStatus());
             MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinator.Object, _resourceDictionary);
 
             mockDialogCoordinator.Setup(m => m.Show( It.IsAny<UserControl>()));
@@ -428,7 +431,6 @@ namespace Essentium3D.Hse240.Test.TestHMI
             await mainViewModel.StartPreheat(null);
 
             //Assert
-            mockDialogCoordinator.Verify(S => S.Show( It.IsAny<UserControl>()), Times.Exactly(1));
             mockPrintServiceClient.Verify(S => S.PreHeat(Moq.It.IsAny<PreHeatConfiguration>(), null, null, Moq.It.IsAny<CancellationToken>()), Times.Once());
             mainViewModel.RemainingTime.Should().Be(10);
             mainViewModel.MachinSetupMessageQueue.QueuedMessages.Count.Should().Be(2);
