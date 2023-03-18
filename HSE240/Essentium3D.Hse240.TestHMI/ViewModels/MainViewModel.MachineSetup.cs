@@ -193,7 +193,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _CompleteSelectMaterial = new DelegateCommand(SelectMaterialsDialogOK, (object o) => true);
             _CompleteSelectConfiguration = new DelegateCommand(CompleteSelectConfigurationDialogComplete, (object o) => true);
             _startCalibration = new DelegateCommand(async p => await OnStartCalibration(p), (object o) => true);
-            _ShowStartCalibration = new DelegateCommand(async p => await OnStartCalibration(p), (object o) => true);
+            _ShowStartCalibration = new DelegateCommand(async p => await OnShowStartCalibration(p), (object o) => true);
 
 
             MachinSetupMessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(1));
@@ -441,12 +441,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
 
             ComparisonResult result = comparer.Compare(fileParameters, dashboardParameters);
+            GcodeHeader = JsonConvert.SerializeObject(fileParameters, Formatting.Indented);
+            DatabaseParameters = JsonConvert.SerializeObject(dashboardParameters, Formatting.Indented);
             if (!result.AreEqual) {
-                GcodeHeader = JsonConvert.SerializeObject(fileParameters, Formatting.Indented);
-                DatabaseParameters = JsonConvert.SerializeObject(dashboardParameters, Formatting.Indented);
+              
                 var tcs = new TaskCompletionSource<bool>();
                 _dialogSelectSetupParametersContent.Tag = tcs;
-               
                 await _dialogCoordinator.Show( _dialogSelectSetupParametersContent);
                 await tcs.Task;
                 if (UseFileConfiguration) { 
