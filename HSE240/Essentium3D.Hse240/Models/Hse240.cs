@@ -281,7 +281,14 @@ namespace Essentium3D.Hse240.Models
             {
                 //TODO : Update with IOBoardVersion After FirmWare Update
                 var ioVersion = DataManager.Instance.IoBoard.GetVersion();
-                versions.Add("IOBoard", new Version(ioVersion));
+                try
+                {
+                    versions.Add("IOBoard", new Version(ioVersion));
+                }
+                catch
+                {
+
+                }
             }
             if (_udpSocketController.IsConnected)
             {
