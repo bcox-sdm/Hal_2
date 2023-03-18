@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl x:Key="Dialog_ContinueConnectingOrMaintenance" x:Name="Dialog_ContinueConnectingOrMaintenance">
 
-        <StackPanel>
+        <StackPanel Margin="16">
             <TextBlock Height="30"
                                Margin="0 4"
                                Text="The last session ended with errors, do you want to go to Maintenance before continue preparing the printer?"
