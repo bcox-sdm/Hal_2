@@ -45,7 +45,7 @@ namespace Essentium3D.Hardware.Models
                 throw new ArgumentOutOfRangeException($"Duty cycle of {dutyCycle} is out of bounds.");
             }
 
-           // _device.SetPWMChannelDutyCycle(_channel, dutyCycle, _boardAddress);
+            _device.SetPWMChannelDutyCycle(_channel, dutyCycle, _boardAddress);
         }
 
         protected override bool GetEnable()
@@ -55,7 +55,7 @@ namespace Essentium3D.Hardware.Models
 
         protected override void SetEnable(bool enable)
         {
-           // _device.SetPWMChannelEnable(_channel, enable, _boardAddress);
+            _device.SetPWMChannelEnable(_channel, enable, _boardAddress);
         }
 
         protected override int GetFrequency()
