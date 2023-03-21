@@ -70,6 +70,7 @@ namespace Essentium3D.Hse240.Models
         private IPEndPoint RemoteEndPoint = new IPEndPoint(IPAddress.Parse("172.1.1.8"), clearCorePort);
         private Socket server = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
         private string _clearCoreMsg = "";
+        private Version _clearCoreVersion = new Version();
         private readonly object _lock = new object();
         private Stopwatch trendStopWatch = new Stopwatch();
         private Stopwatch _buildVolumeFanStopwatch = new Stopwatch();
@@ -136,7 +137,7 @@ namespace Essentium3D.Hse240.Models
 
         public CalibrationSettings CalibrationSettings { get; set; }
 
-        public override HardwareCollection HaradwareDevices { get; } = DataManager.Instance.Peripherals;
+        public override HardwareCollection HardwareDevices { get; } = DataManager.Instance.Peripherals;
 
         public ToolDeflectionSettingsT0 ToolDeflectionSettingsT0 { get; private set; }
 
@@ -280,7 +281,35 @@ namespace Essentium3D.Hse240.Models
             {
                 //TODO : Update with IOBoardVersion After FirmWare Update
                 var ioVersion = DataManager.Instance.IoBoard.GetVersion();
-                versions.Add("IOBoard", new Version());
+                try
+                {
+                    versions.Add("IOBoard", new Version(ioVersion));
+                }
+                catch
+                {
+
+                }
+            }
+            if (_udpSocketController.IsConnected)
+            {
+                SendMessagetoClearCore("GETVERSION");
+                Thread.Sleep(5);
+                //TODO: NOT WORKING, MISSING TO FIX
+                versions.Add("FilamentFeed", _clearCoreVersion);
+            }
+
+
+            if(Hardware.Data.DataManager.Instance.IsPwmBoardConnected())
+            {
+                try
+                {
+                    int mayor = InterfaceBoard?.GetFirmwareRevisionInfo() ?? 0;
+                    versions.Add("InterfaceBoard", new Version($"{mayor}.0.0"));
+                }
+                catch (Exception)
+                {
+
+                }
             }
 
             return versions;
@@ -3625,9 +3654,9 @@ namespace Essentium3D.Hse240.Models
 
             if (connected)
             {
-                HaradwareDevices.All<IPwmBlower>().Select(t => (t as PwmIoDeviceBase).Initialize(8000, 0, false)).ToList();
-                HaradwareDevices.All<IPwmLight>().Select(t => (t as PwmIoDeviceBase).Initialize(10000, 50, true)).ToList();
-                HaradwareDevices.All<IPwmFan>().Select(t => (t as PwmIoDeviceBase).Initialize(4000, 100, false)).ToList();
+                HardwareDevices.All<IPwmBlower>().Select(t => (t as PwmIoDeviceBase).Initialize(8000, 0, false)).ToList();
+                HardwareDevices.All<IPwmLight>().Select(t => (t as PwmIoDeviceBase).Initialize(10000, 50, true)).ToList();
+                HardwareDevices.All<IPwmFan>().Select(t => (t as PwmIoDeviceBase).Initialize(4000, 100, false)).ToList();
 
                 Logger.WriteLine("Fan Board Setup");
             }
@@ -3641,7 +3670,7 @@ namespace Essentium3D.Hse240.Models
             var maxSpeed = BuildVolumeBlowerSettings.MaxSpeed;
             var minSpeed = 0;
 
-            foreach (var device in HaradwareDevices.All<IPwmBlower>())
+            foreach (var device in HardwareDevices.All<IPwmBlower>())
             {
                 device.DutyCycle = dutyCycle.Clamp(minSpeed, maxSpeed);
                 device.Enable = true;
@@ -3650,8 +3679,8 @@ namespace Essentium3D.Hse240.Models
 
         public void SetPartBlowerFans(int fanSpeed, ToolHeadId toolHeadId)
         {
-            var fan2 = HaradwareDevices.Single<PwmFan2>();
-            var fan4 = HaradwareDevices.Single<PwmFan4>();
+            var fan2 = HardwareDevices.Single<PwmFan2>();
+            var fan4 = HardwareDevices.Single<PwmFan4>();
 
             switch (toolHeadId)
             {
@@ -3673,8 +3702,8 @@ namespace Essentium3D.Hse240.Models
 
         public void UpdatePartBlowerFans()
         {
-            var fan2 = HaradwareDevices.Single<PwmFan2>();
-            var fan4 = HaradwareDevices.Single<PwmFan4>();
+            var fan2 = HardwareDevices.Single<PwmFan2>();
+            var fan4 = HardwareDevices.Single<PwmFan4>();
 
             fan2.Enable = _toolHeads[0].PartFan.Enable;
             fan2.DutyCycle = _toolHeads[0].PartFan.DutyCycle;
@@ -3685,8 +3714,8 @@ namespace Essentium3D.Hse240.Models
 
         public void ShutOffPartBlowerFans()
         {
-            var fan2 = HaradwareDevices.Single<PwmFan2>();
-            var fan4 = HaradwareDevices.Single<PwmFan4>();
+            var fan2 = HardwareDevices.Single<PwmFan2>();
+            var fan4 = HardwareDevices.Single<PwmFan4>();
 
             fan2.DutyCycle = (int)ON_OFF.OFF;
             fan4.DutyCycle = (int)ON_OFF.OFF;
@@ -3694,8 +3723,8 @@ namespace Essentium3D.Hse240.Models
 
         public void ControlHeatbreakFan(double h0Temp, double h1Temp)
         {
-            var fan1 = HaradwareDevices.Single<PwmFan1>();
-            var fan3 = HaradwareDevices.Single<PwmFan3>();
+            var fan1 = HardwareDevices.Single<PwmFan1>();
+            var fan3 = HardwareDevices.Single<PwmFan3>();
 
             fan1.Enable = h0Temp > 40.0;
             fan3.Enable = h1Temp > 40.0;
@@ -3703,7 +3732,7 @@ namespace Essentium3D.Hse240.Models
 
         public void SetBuildVolumeLights(bool lightsChecked)
         {
-            foreach (var device in HaradwareDevices.All<IPwmLight>())
+            foreach (var device in HardwareDevices.All<IPwmLight>())
             {
                 device.Enable = lightsChecked;
             }
@@ -3830,9 +3859,9 @@ namespace Essentium3D.Hse240.Models
             //Reset Watchdog
             Messenger101.SetRegister<int>(Registers240.Controller101.WATCHDOG_COUNTER, 0);
 
-            var bvHeater1 = HaradwareDevices.Single<OuterBedHeater>(); // Left RTD and left 3 heater bank
-            var bvHeater2 = HaradwareDevices.Single<InfraredHeater1>(); // Right RTD and right 3 heater bank
-            var bvHeater3 = HaradwareDevices.Single<InfraredHeater2>(); // Back RTD and back heater
+            var bvHeater1 = HardwareDevices.Single<OuterBedHeater>(); // Left RTD and left 3 heater bank
+            var bvHeater2 = HardwareDevices.Single<InfraredHeater1>(); // Right RTD and right 3 heater bank
+            var bvHeater3 = HardwareDevices.Single<InfraredHeater2>(); // Back RTD and back heater
 
             foreach (var mCode in PeripheralMCode)
             {
@@ -3871,7 +3900,7 @@ namespace Essentium3D.Hse240.Models
                         if (mCode.Key == 140)
                         {
                             // Get bed heater object.
-                            var bedHeater = HaradwareDevices.Single<InnerBedHeater>();
+                            var bedHeater = HardwareDevices.Single<InnerBedHeater>();
 
                             // Set and enable commanded bed temp.
                             bedHeater.Setpoint = mcodeSetpoint;
@@ -3907,7 +3936,7 @@ namespace Essentium3D.Hse240.Models
 
                         if (mCode.Key == 190)
                         {
-                            var bedHeater = HaradwareDevices.Single<InnerBedHeater>();
+                            var bedHeater = HardwareDevices.Single<InnerBedHeater>();
 
                             bedHeater.Setpoint = mcodeSetpoint;
                             bedHeater.Enable = true;
@@ -4093,9 +4122,9 @@ namespace Essentium3D.Hse240.Models
 
         private double GetBuildVolumeMaxTemperature()
         {
-            var bvHeater1 = HaradwareDevices.Single<OuterBedHeater>();
-            var bvHeater2 = HaradwareDevices.Single<InfraredHeater1>();
-            var bvHeater3 = HaradwareDevices.Single<InfraredHeater2>();
+            var bvHeater1 = HardwareDevices.Single<OuterBedHeater>();
+            var bvHeater2 = HardwareDevices.Single<InfraredHeater1>();
+            var bvHeater3 = HardwareDevices.Single<InfraredHeater2>();
             var heaters = new List<IHeater>(3)
             {
                 bvHeater1,
@@ -4260,6 +4289,7 @@ namespace Essentium3D.Hse240.Models
             private byte[] _buffer;
             private Hse240 _hse;
 
+            public bool IsConnected => CheckConnection(_socket);
             #endregion Members
 
             #region Constructor
@@ -4274,7 +4304,7 @@ namespace Essentium3D.Hse240.Models
                 _anyEndPoint = new IPEndPoint(IPAddress.Any, 0) as EndPoint;
                 _buffer = new byte[50];
 
-                if(!IsConnected(_socket))
+                if(!IsConnected)
                 {
                     _socket.Bind(endPoint);
                 }
@@ -4340,18 +4370,22 @@ namespace Essentium3D.Hse240.Models
                     case "Feeder4_EmptyState":
                         _hse.UpdateCanisterState(Feeder.FOUR, FeederState.NotLoaded);
                         break;
-
                     case "Received Test":
                         Console.WriteLine("Recieved CC msg: " + message);
                         break;
 
                     default:
+                        if(message.Contains("VERSION"))
+                        {
+                            string version = message.Split(',')[1];
+                            _hse._clearCoreVersion = new Version(version);
+                        }
                         //Console.WriteLine($"Recieved unhandled clearcore message: {_hse._clearCoreMsg}");
                         break;
                 }
             }
 
-            private static bool IsConnected(Socket socket)
+            private static bool CheckConnection(Socket socket)
             {
                 var isClosed = socket.Poll(1000, SelectMode.SelectRead);
                 var data = socket.Available == 0;

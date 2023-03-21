@@ -67,7 +67,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 var result = await _startupPrinterServiceClient.ConnectAsync(new Google.Protobuf.WellKnownTypes.Empty());
                 var versions = await _generalServiceClient.GetVersionAsync(new Google.Protobuf.WellKnownTypes.Empty());
-                Versions = JsonSerializer.Serialize(versions);
+                Versions = JsonSerializer.Serialize(versions, options: new JsonSerializerOptions() { WriteIndented = true});
             }
             catch (RpcException ex)
             {
