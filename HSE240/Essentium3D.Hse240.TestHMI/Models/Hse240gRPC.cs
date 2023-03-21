@@ -20,9 +20,12 @@ namespace Essentium3D.Hse240.TestHMI.Models
         public Hse240gRPC(StartupPrinterServiceClient client, gRPCEventBridge bridge)
         {
             Call = client.EventsStream();
-            Bridge = bridge;
+            if (Call != null)
+            {
+                Bridge = bridge;
 
-            InitgRPC();
+                InitgRPC();
+            }
         }
 
         private void InitgRPC()
@@ -31,8 +34,10 @@ namespace Essentium3D.Hse240.TestHMI.Models
 
             var ReadThread = new Thread(async () =>
             {
+                System.Diagnostics.Debug.WriteLine($"InitgRPC");
                 await foreach (var msg in Call.ResponseStream.ReadAllAsync())
                 {
+                    System.Diagnostics.Debug.WriteLine($"InitgRPC, msg");
                     if (msg != null)
                     {
                         Bridge.Process(msg);

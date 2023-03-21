@@ -270,9 +270,10 @@ namespace Essentium3D.Hse240.Models
 
             _log = log4net.LogManager.GetLogger(typeof(Hse240).Name);
 
-            initEventProcessor = new InitEventProcessor();
+            var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
+            initEventProcessor = new InitEventProcessor(EventContainers);
 
-            Bridge = new gRPCEventBridge("Hse240");
+            Bridge = new gRPCEventBridge("Hse240", EventContainers);
 
             Build();
 

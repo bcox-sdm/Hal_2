@@ -9,6 +9,7 @@ using Common.Events;
 
 using System.Collections.Concurrent;
 using static CommonApp.EventsMsg;
+using System.Collections.Generic;
 
 namespace Model_gRPC_Event_Bridge
 {
@@ -18,10 +19,12 @@ namespace Model_gRPC_Event_Bridge
 
         public GatedEventBase[] EventsList;
 
-        public gRPCEventBridge(string Name) : base(Name)
+        public gRPCEventBridge(string Name, List<Type> EventContainers) : base(Name)
         {
-            SubscribeToEvents(typeof(CommonEvents));
-            SubscribeToEvents(typeof(AppEvents));
+            foreach (var EventContainer in EventContainers)
+            {
+                SubscribeToEvents(EventContainer);
+            }
 
             foreach (EventIDs id in System.Enum.GetValues(typeof(EventIDs)))
             {

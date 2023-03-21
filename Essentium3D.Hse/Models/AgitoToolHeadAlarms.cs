@@ -103,11 +103,11 @@ namespace Essentium3D.Hse.Models
             StatRegE = new AgitoStatusItem<StatReg>(_toolHead.Extruder as AgitoExtruder, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatRegE, new IntArgs() { I = (int)x }));
             StatRegH = new AgitoStatusItem<StatReg>(_toolHead.Heater as AgitoHeater, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatRegH, new IntArgs() { I = (int)x }));
 
-            CiStatus_1_X = new AgitoStatusItem<CiStatus_1>(_toolHead.X as AgitoMainAxis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, AppEvents.CiStatus_1_X, new IntArgs() { I = (int)x }));
-            CiStatus_1_Y = new AgitoStatusItem<CiStatus_1>(_toolHead.Y as AgitoMainAxis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, AppEvents.CiStatus_1_Y, new IntArgs() { I = (int)x }));
-            CiStatus_1_Z = new AgitoStatusItem<CiStatus_1>(_toolHead.Z as AgitoMainAxis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, AppEvents.CiStatus_1_Z, new IntArgs() { I = (int)x }));
-            CiStatus_1_E = new AgitoStatusItem<CiStatus_1>(_toolHead.Extruder as AgitoExtruder, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, AppEvents.CiStatus_1_E, new IntArgs() { I = (int)x }));
-            CiStatus_1_H = new AgitoStatusItem<CiStatus_1>(_toolHead.Heater as AgitoHeater, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, AppEvents.CiStatus_1_H, new IntArgs() { I = (int)x }));
+            CiStatus_1_X = new AgitoStatusItem<CiStatus_1>(_toolHead.X as AgitoMainAxis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, AppEvents.CiStatus1X, new IntArgs() { I = (int)x }));
+            CiStatus_1_Y = new AgitoStatusItem<CiStatus_1>(_toolHead.Y as AgitoMainAxis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, AppEvents.CiStatus1Y, new IntArgs() { I = (int)x }));
+            CiStatus_1_Z = new AgitoStatusItem<CiStatus_1>(_toolHead.Z as AgitoMainAxis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, AppEvents.CiStatus1Z, new IntArgs() { I = (int)x }));
+            CiStatus_1_E = new AgitoStatusItem<CiStatus_1>(_toolHead.Extruder as AgitoExtruder, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, AppEvents.CiStatus1E, new IntArgs() { I = (int)x }));
+            CiStatus_1_H = new AgitoStatusItem<CiStatus_1>(_toolHead.Heater as AgitoHeater, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, AppEvents.CiStatus1H, new IntArgs() { I = (int)x }));
 
             JammingCounter = new AgitoStatusItem<int>(_toolHead.Extruder as AgitoExtruder, (_toolHead.Extruder as AgitoExtruder).JamDetectionCounter.Mnemonic, x => x, x => new TaskEvent(_toolHead, AppEvents.JammingCounter, new IntArgs() { I = x }));
         }

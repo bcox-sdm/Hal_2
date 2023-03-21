@@ -14,7 +14,6 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using Essentium3D.Agito.Domain.Utilities;
-using Model_gRPC_Event_Bridge;           // todo convert to service instead of referencing directly here
 
 using MahApps.Metro.Controls;
 
@@ -25,7 +24,7 @@ using Common;
 using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
-using Model_gRPC_Event_Bridge;
+using Model_gRPC_Event_Bridge;           // todo convert to service instead of referencing directly here
 
 namespace Essentium3D.Hse240.TestHMI
 {
@@ -37,7 +36,7 @@ namespace Essentium3D.Hse240.TestHMI
         private readonly Navigation.NavigationServiceEx navigationServiceEx;
 
         private InitEventProcessor initEventProcessor;
-        public static gRPCEventBridge Bridge;
+        public gRPCEventBridge Bridge;
 
         public MainWindow()
         {
@@ -47,13 +46,14 @@ namespace Essentium3D.Hse240.TestHMI
             this.navigationServiceEx.Navigated += this.NavigationServiceEx_OnNavigated;
             this.HamburgerMenuControl.Content = this.navigationServiceEx.Frame;
 
-            initEventProcessor = new InitEventProcessor();          // Use temporarily until event processor set up as a service
+            var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
+            initEventProcessor = new InitEventProcessor(EventContainers);
 
-            Bridge = new gRPCEventBridge("TestHMI");
+            Bridge = new gRPCEventBridge("TestHMI", EventContainers);
 
             // Navigate to the home page.
             this.Loaded += (sender, args) => this.navigationServiceEx.Navigate(new Uri("Views/InitializingPage.xaml", UriKind.RelativeOrAbsolute));
-            ViewModelStorage.MainViewModel = new MainViewModel(DialogCoordinator.Instance,Application.Current.Resources);
+            ViewModelStorage.MainViewModel = new MainViewModel(DialogCoordinator.Instance,Application.Current.Resources, Bridge);
             ViewModelStorage.MainViewModel.navigationServiceEx = navigationServiceEx;
             this.DataContext = ViewModelStorage.MainViewModel;
 

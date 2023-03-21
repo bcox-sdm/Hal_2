@@ -27,7 +27,6 @@ namespace CommonApp
         public static GatedEventWithArgs<IntArgs>    HomingStatX;                
         public static GatedEventWithArgs<IntArgs>    HomingStatY;                
         public static GatedEventWithArgs<IntArgs>    HomingStatZ;                
-        public static GatedEventWithArgs<IntArgs>    HWProtectBits;                
         public static GatedEventWithArgs<DoubleArgs> KValue;
         public static GatedEventWithArgs<IntArgs>    ConFltX;
         public static GatedEventWithArgs<IntArgs>    ConFltY;
@@ -44,11 +43,11 @@ namespace CommonApp
         public static GatedEventWithArgs<IntArgs> StatRegZ;
         public static GatedEventWithArgs<IntArgs> StatRegE;
         public static GatedEventWithArgs<IntArgs> StatRegH;
-        public static GatedEventWithArgs<IntArgs> CiStatus_1_X;
-        public static GatedEventWithArgs<IntArgs> CiStatus_1_Y;
-        public static GatedEventWithArgs<IntArgs> CiStatus_1_Z;
-        public static GatedEventWithArgs<IntArgs> CiStatus_1_E;
-        public static GatedEventWithArgs<IntArgs> CiStatus_1_H;
+        public static GatedEventWithArgs<IntArgs> CiStatus1X;
+        public static GatedEventWithArgs<IntArgs> CiStatus1Y;
+        public static GatedEventWithArgs<IntArgs> CiStatus1Z;
+        public static GatedEventWithArgs<IntArgs> CiStatus1E;
+        public static GatedEventWithArgs<IntArgs> CiStatus1H;
         public static GatedEventWithArgs<IntArgs> JammingCounter;
 
         // ******************************************************

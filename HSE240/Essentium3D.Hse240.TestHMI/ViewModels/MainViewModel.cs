@@ -30,6 +30,7 @@ using static Essentium3D.Hse240.API.gRPC.MaterialManagmentService;
 using Common;
 using Common.GatedEvents;
 using CommonApp;
+using Model_gRPC_Event_Bridge;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -38,7 +39,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         #region Notify Properties
 
         private Hse240gRPC _Printer;
-        public Hse240gRPC Printer
+        public Hse240gRPC _printer
         {
             get => _Printer;
             set => SetProperty(ref _Printer, value);
@@ -64,7 +65,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             get => _StatusId;
             set => SetProperty(ref _StatusId, value);
         }
-
 
         private string _SafetyStatus;
         public string SafetyStatus
@@ -158,14 +158,21 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly MaintenanceServiceClient _maintenanceServiceClient;
         private readonly PrintServiceClient _printServiceClient;
         private readonly MaterialManagmentServiceClient _materialManagmentServiceclient;
+        private readonly gRPCEventBridge _bridge;
 
-        public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary, bool RunTask = true)
+        public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary, 
+                             gRPCEventBridge bridge, bool RunTask = true)
         {
-            AppEvents.PositionX.Event += PositionXHandler;
-            AppEvents.PositionY.Event += PositionYHandler;
-            AppEvents.PositionZ.Event += PositionZHandler;
-            AppEvents.PositionE.Event += PositionEHandler;
-            AppEvents.HTemperature.Event += HTemperatureHandler;
+            System.Diagnostics.Debug.WriteLine($"mainViewModel");
+
+            if (bridge != null)
+            {
+                AppEvents.PositionX.Event += PositionXHandler;
+                AppEvents.PositionY.Event += PositionYHandler;
+                AppEvents.PositionZ.Event += PositionZHandler;
+                AppEvents.PositionE.Event += PositionEHandler;
+                AppEvents.HTemperature.Event += HTemperatureHandler;
+            }
 
             CreateMenuItems();
             _dialogCoordinator = dialogCoordinator;
@@ -189,14 +196,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
           
             ConfigureMachineSetupDialogs();
 
-            //gRpc Client and Connection
-            _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
-            _generalServiceClient = new GeneralServiceClient(_channel);
-            _maintenanceServiceClient = new MaintenanceServiceClient(_channel);
-            _printServiceClient = new PrintServiceClient(_channel);
-            _materialManagmentServiceclient = new MaterialManagmentServiceClient(_channel);
+            if (RunTask)
+            {
+                //gRpc Client and Connection
+                _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
+                _generalServiceClient = new GeneralServiceClient(_channel);
+                _maintenanceServiceClient = new MaintenanceServiceClient(_channel);
+                _printServiceClient = new PrintServiceClient(_channel);
+                _materialManagmentServiceclient = new MaterialManagmentServiceClient(_channel);
 
-            Printer = new Hse240gRPC(_startupPrinterServiceClient, MainWindow.Bridge);
+                _bridge = bridge;
+                _printer = new Hse240gRPC(_startupPrinterServiceClient, _bridge);
+            }
 
             ConfigItems = new TreeView().Items;
             ConfigItems.Clear();
@@ -236,9 +247,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                              PrintServiceClient printServiceClient,
                              MaterialManagmentServiceClient materialManagmentServiceclient,
                              IDialogCoordinator dialogCoordinator, 
-                             ResourceDictionary resourceDictionary)
-        : this(dialogCoordinator, resourceDictionary, false)
+                             ResourceDictionary resourceDictionary, 
+                             gRPCEventBridge bridge)
+        : this(dialogCoordinator, resourceDictionary, bridge, false)
         {
+            System.Diagnostics.Debug.WriteLine($"MainViewModelAlternate");
             _startupPrinterServiceClient = startupPrinterServiceClient;
             _generalServiceClient = generalServiceClient;
             _maintenanceServiceClient = maintenanceServiceClient;
