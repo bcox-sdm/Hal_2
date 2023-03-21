@@ -209,9 +209,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
             mockGeneralClient.Setup(m => m.GetVersionAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCallVersion);
 
             mockGeneralClient.Setup(m => m.GetIOBoardStatus(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(new IOBoardStatus() { SafetyChecks = SafetyStatus.Normal});
-            MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinatort.Object, _resourceDictionary);
-
-            mockDialogCoordinatort.Setup(m => m.ShowMessageAsync(mainViewModel, "Error", "Please contact Essentium Support",MessageDialogStyle.Affirmative,null));
+            MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinator.Object, _resourceDictionary);
 
             mockDialogCoordinator.Setup(m => m.Show(It.IsAny<DialogMessage>()));
 
