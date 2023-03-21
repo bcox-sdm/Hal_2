@@ -27,6 +27,7 @@ using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
 using static Essentium3D.Hse240.API.gRPC.PrintService;
 using Essentium3D.Internal.Domain.Enums;
 using static Essentium3D.Hse240.API.gRPC.MaterialManagmentService;
+using Essentium3D.Hse240.TestHMI.Encapsulate;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -95,19 +96,20 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly GrpcChannel _channel = GrpcChannel.ForAddress("http://localhost:6203");
         private readonly StartupPrinterServiceClient _startupPrinterServiceClient;
         private readonly GeneralServiceClient _generalServiceClient;
-        private readonly IDialogCoordinator _dialogCoordinator;
         private readonly ResourceDictionary _resourceDictionary;
         private readonly MaintenanceServiceClient _maintenanceServiceClient;
         private readonly PrintServiceClient _printServiceClient;
         private readonly MaterialManagmentServiceClient _materialManagmentServiceclient;
+        private readonly IDialogHostEncapsulate _dialogCoordinator;
+        private readonly DialogResolver _dialogResolver;
 
-        
-
-        public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary, bool RunTask = true)
+        public MainViewModel(IDialogHostEncapsulate dialogCoordinator,ResourceDictionary resourceDictionary, bool RunTask = true)
         {
-            CreateMenuItems();
-            _dialogCoordinator = dialogCoordinator;
+            //CreateMenuItems();
+            
             _resourceDictionary = resourceDictionary;
+            _dialogCoordinator = dialogCoordinator;
+            _dialogResolver  = new DialogResolver(_resourceDictionary, this);
 
             //Initialize Commands
             _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
@@ -118,13 +120,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             
             ConfigureMachineSetupCommands();
 
-
             //Initializa Dialogs
-            _dialogPreviousSessionContent = (UserControl)_resourceDictionary["Dialog_ContinueConnectingOrMaintenance"];
-            _dialogPreviousSessionContent.DataContext = this;
-            _dialogPreviousSession = new CustomDialog() { Content = _dialogPreviousSessionContent, Title = "Detected wrong close of previous session" };
+            _dialogPreviousSessionContent = _dialogResolver.Resolve("Dialog_ContinueConnectingOrMaintenance");
 
-          
             ConfigureMachineSetupDialogs();
 
             //gRpc Client and Connection
@@ -167,9 +165,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                              StartupPrinterServiceClient startupPrinterServiceClient,
                              PrintServiceClient printServiceClient,
                              MaterialManagmentServiceClient materialManagmentServiceclient,
-                             IDialogCoordinator dialogCoordinator, 
+                             IDialogHostEncapsulate dialogCoordinator, 
                              ResourceDictionary resourceDictionary)
-        : this(dialogCoordinator, resourceDictionary, false)
+        : this(dialogCoordinator,resourceDictionary, false)
         {
             _startupPrinterServiceClient = startupPrinterServiceClient;
             _generalServiceClient = generalServiceClient;
@@ -243,7 +241,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             });
         }
 
-        public Navigation.NavigationServiceEx navigationServiceEx { get; set; }
+        public Frame navigationServiceEx { get; set; }
 
         #endregion Menu
 

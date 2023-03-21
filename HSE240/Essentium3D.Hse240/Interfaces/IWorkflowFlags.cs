@@ -53,16 +53,16 @@ namespace Essentium3D.Hse240.Interfaces
         /// <summary>
         /// True if Nozzles are matching the Machine Setup
         /// </summary>
-        bool IsNozzlesOk { get; }
+        bool IsNozzlesOk { get; set; }
         /// <summary>
         /// True if Materials ara matching the Machine Setup
         /// </summary>
-        bool IsMaterialOk { get; }
+        bool IsMaterialOk { get; set; }
 
         /// <summary>
         /// True if Bed is matching the Machine setup
         /// </summary>
-        bool IsBedOk { get; }
+        bool IsBedOk { get; set; }
 
     }
 }

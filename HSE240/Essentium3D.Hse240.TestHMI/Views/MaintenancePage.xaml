@@ -25,10 +25,10 @@
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Kind="ToolboxSolid" />
             <UniformGrid>
-                <Button Content="Prepare Chamber" Height="80" Command="{Binding GoToGeneral}"/>
-                <Button Content="Change Nozzle"/>
-                <Button Content="Material Setup"/>
-                <Button Content="Clean Wipe Station"/>
+                <Button Content="Prepare Chamber" Height="80" Command="{Binding GoToGeneral}" Margin="2"/>
+                <Button Content="Change Nozzle" Height="80" Margin="2"/>
+                <Button Content="Material Setup" Height="80" Margin="2"/>
+                <Button Content="Clean Wipe Station" Height="80" Margin="2"/>
             </UniformGrid>
             <Separator/>
             <Grid>
@@ -51,7 +51,7 @@
             </StackPanel>
             <Separator/>
             <UniformGrid>
-                <Button Content="Calibrate Machine" Command="{Binding StartCalibration}" Height="60" FontSize="18"/>
+                <Button Content="Calibrate Machine" Command="{Binding ShowStartCalibration}" Height="60" FontSize="18"/>
             </UniformGrid>
         </StackPanel>
 

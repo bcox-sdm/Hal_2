@@ -6,18 +6,26 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                
+                <!--MAterial Desing -->
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Light.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Defaults.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignColors;component/Themes/Recommended/Primary/MaterialDesignColor.DeepPurple.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignColors;component/Themes/Recommended/Accent/MaterialDesignColor.Lime.xaml" />
+                
                 <!-- MahApps.Metro resource dictionaries. Make sure that all file names are Case Sensitive! -->
                 
-                <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Controls.xaml" />
-                <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Fonts.xaml" />
+                <!--<ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Controls.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Fonts.xaml" />-->
                 <!-- Theme setting -->
-                <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/Light.Steel.xaml" />
+                <!--<ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/Light.Steel.xaml" />-->
+                
                 <ResourceDictionary Source="pack://application:,,,/Views/Dialogs/InitializingDialogs.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/Views/Dialogs/MachineSetupDialogs.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <FontFamily x:Key="Roboto">pack://application:,,,/Fonts/#Roboto</FontFamily>
             <FontFamily x:Key="RobotoSymbols">pack://application:,,,/Fonts/#Roboto Symbols</FontFamily>
-            <Style x:Key="PageStyle"
+            <!--<Style x:Key="PageStyle"
                    BasedOn="{StaticResource MahApps.Styles.Page}"
                    TargetType="{x:Type Page}">
                 <Setter Property="Background" Value="Transparent" />
@@ -38,7 +46,7 @@
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
-            </Style>
+            </Style>-->
 
         </ResourceDictionary>
 

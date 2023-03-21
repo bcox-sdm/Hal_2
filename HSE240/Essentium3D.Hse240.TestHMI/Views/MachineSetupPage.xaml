@@ -5,13 +5,13 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels"
       xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
-      xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.Views" xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+      xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.Views" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
       mc:Ignorable="d" 
       FontFamily="{StaticResource Roboto}"
       d:DesignHeight="450" d:DesignWidth="800"
       Title="MachineSetupPage">
 
-
+    
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="67"/>
@@ -40,5 +40,6 @@
                 <TextBlock Text="{Binding DatabaseParameters}" />
             </ScrollViewer>
         </UniformGrid>
+        <materialDesign:Snackbar Grid.Row="0"   MessageQueue="{Binding MachinSetupMessageQueue}" />
     </Grid>
 </Page>
