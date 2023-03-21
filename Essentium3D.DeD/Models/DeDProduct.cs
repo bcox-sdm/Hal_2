@@ -43,7 +43,7 @@ namespace Essentium3D.DeD.Models
         public FileWatcherList<GoToPoint> ABLPoints { get; set; } = new FileWatcherList<GoToPoint>();
         public BedLevelPointSettings BedLevelPoints { get; set; }
         public int ABLIndex { get; set; }
-        public override HardwareCollection HaradwareDevices { get; } = DataManager.Instance.Peripherals;
+        public override HardwareCollection HardwareDevices { get; } = DataManager.Instance.Peripherals;
         public double ABLLastSample { get; set; }
 
         #region FOR PRODUCTS WITH SYNC BED 

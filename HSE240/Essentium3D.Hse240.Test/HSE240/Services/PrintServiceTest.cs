@@ -27,7 +27,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly Mock<IRepository<LastExecutedStatus>> _mockRepository;
         private readonly Mock<IHse240Peripherals> _mockPeripherals;
-
+        private readonly Mock<IWorkflowFlags> _mockWorkflowFlags;
         public PrintServiceTest() {
             var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
             _dbContext = Realm.GetInstance(config);
@@ -43,6 +43,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _stateMachine = SMHse240.Create();
             _mockRepository = new Mock<IRepository<LastExecutedStatus>>();
             _mockPeripherals = new Mock<IHse240Peripherals>();
+            _mockWorkflowFlags = new Mock<IWorkflowFlags>();
         }
 
 
@@ -59,7 +60,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             PrintService obj;
           
             var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object);
+            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object);
         
             PreHeatRanges preHeatRange = _dbContext.All<PreHeatRanges>().ToList().FirstOrDefault(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature);
 
@@ -85,7 +86,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             PrintService obj;
 
             var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object);
+            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object);
             PreHeatRanges preHeatRange = _dbContext.All<PreHeatRanges>().ToList().FirstOrDefault(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature);
 
             //Act 
@@ -110,7 +111,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             PrintService obj;
 
             var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object);
+            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object);
             PreHeatRanges preHeatRange = _dbContext.All<PreHeatRanges>().ToList().FirstOrDefault(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature);
 
             //Act 
@@ -140,7 +141,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             PrintService obj;
 
             var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object);
+            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object);
             PreHeatRanges preHeatRange = _dbContext.All<PreHeatRanges>().ToList().FirstOrDefault(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature);
 
             //Act 

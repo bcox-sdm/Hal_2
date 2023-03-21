@@ -2,6 +2,7 @@
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.Peripherals.LL.SerialFan;
 using Essentium3D.Support.Interfaces;
 
 namespace Essentium3D.Hse240.Interfaces
@@ -13,6 +14,8 @@ namespace Essentium3D.Hse240.Interfaces
         // Move to IOBoard Interface
         SafetyStatus SafetyStatus { get; } //IOBoard Property needs to move to IOBoard Interface
         IOBoardStatus IOBoardStatus { get; } //IOBoard Property needs to move to IOBoard Interface
+
+        SerialFanDevice InterfaceBoard { get; }
 
         void InitializePwmBoard();
 

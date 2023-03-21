@@ -26,24 +26,27 @@ namespace Essentium3D.Hse240.Services
         private readonly IObserver<PreHeatStatus> _observer;
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly IHse240Peripherals _ioBoardService;
+        private readonly IWorkflowFlags _workflowFlags;
 
         public PrintService(IRepository<PreHeatRanges> repository,
                ObserversList observersList,
                StateMachine<MainState, MainTrigger> stateMachine,
                IRepository<LastExecutedStatus> repositoryLastExecution,
-               IHse240Peripherals ioBoardService)
+               IHse240Peripherals ioBoardService,
+               IWorkflowFlags workflowFlags)
          : base(stateMachine, repositoryLastExecution, observersList)
         {
             _repository = repository;
             _observer = observersList.GetObserver<PreHeatStatus>();
             _ioBoardService = ioBoardService;
+            _workflowFlags= workflowFlags;
         }
 
 
         public async Task PreHeat(double? TargetTemperature, CancellationToken cancellationToken)
         {
             PreHeatRanges preHeatRange = _repository.All().ToList().Where(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature).FirstOrDefault();
-
+            _workflowFlags.IsPreHeated = false;
             double openDoorMultiplier = preHeatRange.OpenDoorMultiplier;
             double preHeatTime = preHeatRange.PreHeatTime;
 
@@ -59,7 +62,6 @@ namespace Essentium3D.Hse240.Services
             DateTime LastStartTime = DateTime.UtcNow;
             int PreviousElapsedTime = 0;
             List<Tuple<DateTimeOffset, DateTimeOffset?>> openDoorTimes = new List<Tuple<DateTimeOffset, DateTimeOffset?>>();
-            TriggerState(MainTrigger.PREHEAT);
 
             remainingTime = PreHeat_CalculateMissingMinutes(preHeatTime, openDoorMultiplier, StartTime, PreviousElapsedTime, 0);
             bool previousDoorOpen = false;
@@ -68,8 +70,7 @@ namespace Essentium3D.Hse240.Services
                 remainingTime = CalculateRemaningTime(preHeatTime, openDoorMultiplier, TargetTemperature, ref StartTime, PreviousElapsedTime, openDoorTimes, ref previousDoorOpen);
                 await Task.Delay(1000);
             }
-
-            TriggerState(MainTrigger.PREHEAT_DONE);
+            _workflowFlags.IsPreHeated = true;
         }
 
         public int CalculateRemaningTime(double preHeatTime, double openDoorMultiplier, double? TargetTemperature, ref DateTime StartTime, int PreviousElapsedTime, List<Tuple<DateTimeOffset, DateTimeOffset?>> openDoorTimes, ref bool previousDoorOpen)
@@ -135,6 +136,21 @@ namespace Essentium3D.Hse240.Services
                 MissingTime = (int)preHeatTime;
 
             return MissingTime;
+        }
+
+        public void IsMaterialOk(bool value)
+        {
+            _workflowFlags.IsMaterialOk= value;
+        }
+
+        public void IsNozzlesOk(bool value)
+        {
+            _workflowFlags.IsNozzlesOk= value;
+        }
+
+        public void IsBedOk(bool value)
+        {
+            _workflowFlags.IsBedOk= value;
         }
     }
 }

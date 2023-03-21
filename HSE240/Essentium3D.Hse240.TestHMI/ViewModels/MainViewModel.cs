@@ -27,6 +27,7 @@ using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
 using static Essentium3D.Hse240.API.gRPC.PrintService;
 using Essentium3D.Internal.Domain.Enums;
 using static Essentium3D.Hse240.API.gRPC.MaterialManagmentService;
+using Essentium3D.Hse240.TestHMI.Encapsulate;
 using Common;
 using Common.GatedEvents;
 using CommonApp;
@@ -153,14 +154,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly GrpcChannel _channel = GrpcChannel.ForAddress("http://localhost:6203");
         private readonly StartupPrinterServiceClient _startupPrinterServiceClient;
         private readonly GeneralServiceClient _generalServiceClient;
-        private readonly IDialogCoordinator _dialogCoordinator;
         private readonly ResourceDictionary _resourceDictionary;
         private readonly MaintenanceServiceClient _maintenanceServiceClient;
         private readonly PrintServiceClient _printServiceClient;
         private readonly MaterialManagmentServiceClient _materialManagmentServiceclient;
+        private readonly IDialogHostEncapsulate _dialogCoordinator;
+        private readonly DialogResolver _dialogResolver;
         private readonly gRPCEventBridge _bridge;
 
-        public MainViewModel(IDialogCoordinator dialogCoordinator, ResourceDictionary resourceDictionary, 
+        public MainViewModel(IDialogHostEncapsulate dialogCoordinator, ResourceDictionary resourceDictionary, 
                              gRPCEventBridge bridge, bool RunTask = true)
         {
             System.Diagnostics.Debug.WriteLine($"mainViewModel");
@@ -174,9 +176,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.HTemperature.Event += HTemperatureHandler;
             }
 
+            //CreateMenuItems();
             CreateMenuItems();
             _dialogCoordinator = dialogCoordinator;
             _resourceDictionary = resourceDictionary;
+            _dialogCoordinator = dialogCoordinator;
+            _dialogResolver  = new DialogResolver(_resourceDictionary, this);
 
             //Initialize Commands
             _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
@@ -187,13 +192,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             
             ConfigureMachineSetupCommands();
 
-
             //Initializa Dialogs
-            _dialogPreviousSessionContent = (UserControl)_resourceDictionary["Dialog_ContinueConnectingOrMaintenance"];
-            _dialogPreviousSessionContent.DataContext = this;
-            _dialogPreviousSession = new CustomDialog() { Content = _dialogPreviousSessionContent, Title = "Detected wrong close of previous session" };
+            _dialogPreviousSessionContent = _dialogResolver.Resolve("Dialog_ContinueConnectingOrMaintenance");
 
-          
             ConfigureMachineSetupDialogs();
 
             if (RunTask)
@@ -212,23 +213,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             ConfigItems = new TreeView().Items;
             ConfigItems.Clear();
 
-            //Set Default Path
-            var configPath = @"C:\Essentium\ConfigurationFiles\ConfigurationFiles_HSE240";
-            //Get FilePath and Versions
-            var versions = new ProductVersion();
-            if (_channel.State == ConnectivityState.Ready)
-            {
-                configPath = _generalServiceClient.GetConfigPath(new Google.Protobuf.WellKnownTypes.Empty()).Path;
-                versions = _generalServiceClient.GetVersion(new Google.Protobuf.WellKnownTypes.Empty());
-            }
+            
 
             VersionHMI = Assembly.GetExecutingAssembly().GetName().Version.ToString();
 
 
+            //Set Default Path
+            var configPath = @"C:\Essentium\ConfigurationFiles\ConfigurationFiles_HSE240";
+            //Get FilePath and Versions
             if (Directory.Exists(configPath))
                 AddDirectoryItems(configPath, ConfigItems);
 
-            Versions = $"HMI: {VersionHMI}\n" + JsonSerializer.Serialize(versions, new JsonSerializerOptions() { WriteIndented = true });
+            UpdateVersions();
 
             if (RunTask)
             {
@@ -246,7 +242,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                              StartupPrinterServiceClient startupPrinterServiceClient,
                              PrintServiceClient printServiceClient,
                              MaterialManagmentServiceClient materialManagmentServiceclient,
-                             IDialogCoordinator dialogCoordinator, 
+                             IDialogHostEncapsulate dialogCoordinator, 
                              ResourceDictionary resourceDictionary, 
                              gRPCEventBridge bridge)
         : this(dialogCoordinator, resourceDictionary, bridge, false)
@@ -324,7 +320,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             });
         }
 
-        public Navigation.NavigationServiceEx navigationServiceEx { get; set; }
+        public Frame navigationServiceEx { get; set; }
 
         #endregion Menu
 
