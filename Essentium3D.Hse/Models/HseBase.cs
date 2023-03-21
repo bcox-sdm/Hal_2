@@ -570,6 +570,18 @@ namespace Essentium3D.Hse.Models
             }
         }
 
+        public virtual void CalibrateMaxLimit(int axis = -1) { }
+
+        public virtual double GetMaxLimitSample(int axis = -1)
+        {
+            if ((axis < 0) || (axis > 2))
+            {
+                throw new Exception($@"Encountered unsupported axis ID {axis}");
+            }
+            AgitoMainAxis currentAxis = CalibrationAxes[axis];
+            return currentAxis.ConvertToUserUnits(Controller101.GetRegister<int>(currentAxis.Reg_SampleMaxLimit.ToString()));
+        }
+
         #endregion Public
 
         #region Protected

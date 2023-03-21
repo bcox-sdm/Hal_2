@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Extensions;
@@ -12,7 +13,8 @@ namespace Essentium3D.Hse.Models
         public AxisId ID { get; }
         public IDigitalInput HomeSensor { get; }
         public double HomePosition { get; set; }
-
+        public Register Reg_SampleMaxLimit { get; set; }
+        public Register Reg_StartMaxLimitRoutine { get; set; }
 
         /// <summary>
         /// Creates an Agito main axis using the <see cref="AxisId"/> from the specified <see cref="AxisConfiguration"/>.

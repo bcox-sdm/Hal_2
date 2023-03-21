@@ -380,6 +380,14 @@ namespace Essentium3D.Hse240.Models
             E0 = new AgitoExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Backup().Save().Cast(), Messenger101);
             H0 = new AgitoHeater(Settings.H0.Load($"{_axisFilePath}{FileNames.H0}").Backup().Save().Cast(), Messenger101);
             H1 = new AgitoHeater(Settings.H1.Load($"{_axisFilePath}{FileNames.H1}").Backup().Save().Cast(), Messenger101);
+
+            // Create Calibration Axes
+            X.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_X);
+            Y.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Y);
+            Z.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Z);
+            X.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_X);
+            Y.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_Y);
+            Z.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_Z);
         }
 
         public override void CreateAxesList()
@@ -388,6 +396,7 @@ namespace Essentium3D.Hse240.Models
             MainAxes = new List<AgitoMainAxis> { X0, Y0, Z0 };
             Heaters = new List<AgitoHeater> { H0, H1 };
             Extruders = new List<AgitoExtruder> { E0 };
+            CalibrationAxes = new List<AgitoMainAxis> { X, Y, Z };
         }
 
         public override void CreateControllers()
@@ -630,6 +639,9 @@ namespace Essentium3D.Hse240.Models
             Controller101.SetRegister(Registers240.Controller101.START_TOUCH_ROUTINE_T0, false);
             Controller101.SetRegister(Registers240.Controller101.START_TOUCH_ROUTINE_T1, false);
             Controller101.SetRegister(Registers240.Controller101.START_TOUCH_ROUTINE_CAL, false);
+            Controller101.SetRegister(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_X, false);
+            Controller101.SetRegister(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Y, false);
+            Controller101.SetRegister(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Z, false);
         }
 
         public bool StartTouchRoutine(int toolHead = -1)
@@ -3772,6 +3784,77 @@ namespace Essentium3D.Hse240.Models
         public void StopDither()
         {
             CurrentToolHead.Extruder.Stop();
+        }
+
+        public override void CalibrateMaxLimit(int axis = -1)
+        {
+            // Validate value of parameter axis
+            if ((axis < 0) || (axis > 2))
+            {
+                throw new Exception($@"Encountered unsupported axis ID {axis}");
+            }
+
+            _mre.Set();
+
+            // Create an instance of selected axis
+            AgitoMainAxis currentAxis = CalibrationAxes[axis];
+
+            // Initialize axis name
+            string axisName = null;
+            if (axis == 0) axisName = "X";
+            if (axis == 1) axisName = "Y";
+            if (axis == 2) axisName = "Z";
+
+            // Start user program max limit routine
+            Logger.WriteLine($"Starting {axisName} Axis Max Limit Calibration");
+            Controller101.SetRegister(currentAxis.Reg_StartMaxLimitRoutine.ToString(), true);
+            Thread.Sleep(100);
+            Console.WriteLine("Calibrating");
+
+            // Monitor if max limit routine finishes within desired time span
+            Task task = Task.Run(() =>
+            {
+                while (Controller101.GetRegister<bool>(currentAxis.Reg_StartMaxLimitRoutine.ToString()))
+                {
+                    if (!_mre.WaitOne(100)) return;
+                }
+            });
+
+            // Error out if max limit routine has timed out
+            if (!task.Wait((int)EventSettings.TimeOut_AxisCalibration))
+            {
+                AbortCalibrationRoutine();
+                string location = $"{axisName} Axis";
+                string message = "Max limit routine has timed out";
+                OnCriticalErrorEvent(new HseEventArgs(Events.AXES_CALIBRATION_ERROR, location, message));
+                return;
+            }
+
+            // Retrieve sampled max limit position
+            double sample = GetMaxLimitSample(axis);
+
+            // Save sampled position to json file
+            string file = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{HseFilePathCommon.AXES_FOLDER}{axisName}.json";
+            switch (axis)
+            {
+                case 0:
+                    X0 xSettings = Settings.X0.Load(file);
+                    xSettings.MaxPositionLimit = sample;
+                    xSettings.Save();
+                    break;
+
+                case 1:
+                    Y0 ySettings = Settings.Y0.Load(file);
+                    ySettings.MaxPositionLimit = sample;
+                    ySettings.Save();
+                    break;
+
+                case 2:
+                    Z1 zSettings = Settings.Z1.Load(file);
+                    zSettings.MaxPositionLimit = sample;
+                    zSettings.Save();
+                    break;
+            }
         }
 
         public string Describe(string Preface = "") { return Preface + "MainWindow"; }

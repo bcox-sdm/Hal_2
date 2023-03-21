@@ -83,6 +83,21 @@ namespace Essentium3D.Hse.Models
         public ICncStatus CNCStatus { get; protected set; }
 
         /// <summary>
+        /// Main X Axis
+        /// </summary>
+        protected AgitoMainAxis X { get; set; }
+
+        /// <summary>
+        /// Main Y Axis
+        /// </summary>
+        protected AgitoMainAxis Y { get; set; }
+
+        /// <summary>
+        /// Main Z Axis
+        /// </summary>
+        protected AgitoMainAxis Z { get; set; }
+
+        /// <summary>
         /// Main T0 Gantry Axes
         /// </summary>
         protected AgitoMainAxis X0 { get; set; }
@@ -126,6 +141,11 @@ namespace Essentium3D.Hse.Models
         /// Messenger component for Agito controller #0
         /// </summary>
         protected Messenger Messenger101 { get; set; }
+
+        /// <summary>
+        /// List of axes for axis calibration
+        /// </summary>
+        protected List<AgitoMainAxis> CalibrationAxes { get; set; }
 
         /// <summary>
         /// Main Axes
