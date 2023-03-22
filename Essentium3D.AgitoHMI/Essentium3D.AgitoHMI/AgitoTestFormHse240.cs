@@ -261,7 +261,7 @@ namespace Essentium3D.AgitoHMI
 
                     if (_product is IAgitoProduct)
                     {
-                        _product.StopRefreshData();  // I IAgitoProduct is in IHse280. Also this definition is in HSE280iBase but I think should be in a lower class?
+                        _product.StopStatusMonitor();  // I IAgitoProduct is in IHse280. Also this definition is in HSE280iBase but I think should be in a lower class?
                     }
                     else
                     {
@@ -293,7 +293,7 @@ namespace Essentium3D.AgitoHMI
 
                 if (_product is IAgitoProduct)
                 {
-                    _product.StartRefreshData(); // This looks like it has no definition? 
+                    _product.StartStatusMonitor(); // This looks like it has no definition? 
                 }
                 else
                 {

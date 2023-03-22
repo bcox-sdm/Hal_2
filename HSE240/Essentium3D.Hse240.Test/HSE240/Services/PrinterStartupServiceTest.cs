@@ -71,6 +71,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Setup(S => S.HomeAll()).Returns(true);
             _mockProductBase.Setup(S => S.EnableHighVoltage()).Returns(true);
             _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE )).Returns(true);
+            _mockProductBase.SetupGet(s => s.IsConnected).Returns(true);
 
             obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
 
@@ -93,6 +94,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             PrinterStartupService obj;
             _stateMachine.Fire(MainTrigger.CONNECT);
+            _mockProductBase.SetupGet(s => s.IsConnected).Returns(true);
 
             _mockProductBase.Setup(S => S.Connect());
 
@@ -138,6 +140,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             var repository = new GenericRepository<LastExecutedStatus>(_dbContext);
 
             _mockProductBase.Setup(S => S.Connect());
+            _mockProductBase.SetupGet(s => s.IsConnected).Returns(true);
 
             await repository.Add(new LastExecutedStatus { 
                         ExceutionTime = DateTimeOffset.Now ,
@@ -166,6 +169,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         
             _mockProductBase.Setup(S => S.Connect());
             _mockWorkflowFlags.Setup(S=>S.IsPrintDisconnected).Returns(true);
+            _mockProductBase.SetupGet(s => s.IsConnected).Returns(true);
 
 
             obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
@@ -178,6 +182,26 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             //Assert
             _stateMachine.State.Should().Be(MainState.CONNECTING);
+        }
+
+        [Fact]
+        public async void ConnectError_ShouldRiseError70000()
+        {
+            //Arrange 
+            PrinterStartupService obj;
+            var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
+
+            _mockProductBase.Setup(S => S.Connect());
+            _mockProductBase.SetupGet(s => s.IsConnected).Returns(false);
+
+            obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
+            Action act = () => obj.Connect();
+
+            //Act 
+            act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70000);
+
+            //Assert
+            _stateMachine.State.Should().Be(MainState.DISCONNECTED);
         }
 
 
@@ -529,6 +553,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Setup(S => S.HomeAll());
             _mockProductBase.Setup(S => S.EnableHighVoltage()).Returns(true);
             _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE)).Returns(false);
+            _mockProductBase.SetupGet(s => s.IsConnected).Returns(true);
 
             obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
             Action act = () => obj.Connect();
@@ -555,6 +580,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Setup(S => S.HomeAll());
             _mockProductBase.Setup(S => S.EnableHighVoltage()).Returns(false);
             _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE)).Returns(false);
+            _mockProductBase.SetupGet(s => s.IsConnected).Returns(true);
 
             obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
             Action act = () => obj.Connect();

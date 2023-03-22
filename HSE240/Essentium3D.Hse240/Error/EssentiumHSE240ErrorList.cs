@@ -19,6 +19,8 @@ namespace Essentium3D.Hse240.Error
             { 60003,"Calibration Failed on Offset Calibration"},
             { 60004,"Calibration Failed due Invalid Offsets"},
             { 60005,"Calibration Failed on BedMapping"},
+
+            { 70000,"Connection Error, not possible to connect to controller" },
             { 70001,"Invalid action for the current state" },
             { 70002,"Previous session end not properly" },
             { 70003,"Enter Maintenence Routine Timeout" },

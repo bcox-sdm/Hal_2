@@ -929,7 +929,7 @@ namespace Essentium3D.Hse280.Models
         public void LoadUserProgram(string upPath101, string upPath103)
         {
             StopDataLogging();
-            StopRefreshData();
+            StopStatusMonitor();
             Controller101.UPManager.HaltAll();
             Controller103.UPManager.HaltAll();
             AbortAll();
