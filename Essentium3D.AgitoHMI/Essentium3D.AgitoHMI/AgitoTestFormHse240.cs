@@ -2156,17 +2156,17 @@ namespace Essentium3D.AgitoHMI
             _product.Disconnect();
         }
 
-        private async void btnXAxisMaxLimitCalibration_Click_1(object sender, EventArgs e)
+        private async void btnXAxisMaxLimitCalibration_Click(object sender, EventArgs e)
         {
             await Task.Run(() => _product.CalibrateMaxLimit(axis: 0));
         }
 
-        private async void btnYAxisMaxLimitCalibration_Click_1(object sender, EventArgs e)
+        private async void btnYAxisMaxLimitCalibration_Click(object sender, EventArgs e)
         {
             await Task.Run(() => _product.CalibrateMaxLimit(axis: 1));
         }
 
-        private async void btnZAxisMaxLimitCalibration_Click_1(object sender, EventArgs e)
+        private async void btnZAxisMaxLimitCalibration_Click(object sender, EventArgs e)
         {
             await Task.Run(() => _product.CalibrateMaxLimit(axis: 2));
         }

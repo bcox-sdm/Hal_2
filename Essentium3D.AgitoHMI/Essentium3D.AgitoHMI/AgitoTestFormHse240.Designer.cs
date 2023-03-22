@@ -2937,7 +2937,7 @@
             this.btnXAxisMaxLimitCalibration.TabIndex = 107;
             this.btnXAxisMaxLimitCalibration.Text = "Find X Max Limit";
             this.btnXAxisMaxLimitCalibration.UseVisualStyleBackColor = true;
-            this.btnXAxisMaxLimitCalibration.Click += new System.EventHandler(this.btnXAxisMaxLimitCalibration_Click_1);
+            this.btnXAxisMaxLimitCalibration.Click += new System.EventHandler(this.btnXAxisMaxLimitCalibration_Click);
             // 
             // btnYAxisMaxLimitCalibration
             // 
@@ -2948,7 +2948,7 @@
             this.btnYAxisMaxLimitCalibration.TabIndex = 108;
             this.btnYAxisMaxLimitCalibration.Text = "Find Y Max Limit";
             this.btnYAxisMaxLimitCalibration.UseVisualStyleBackColor = true;
-            this.btnYAxisMaxLimitCalibration.Click += new System.EventHandler(this.btnYAxisMaxLimitCalibration_Click_1);
+            this.btnYAxisMaxLimitCalibration.Click += new System.EventHandler(this.btnYAxisMaxLimitCalibration_Click);
             // 
             // btnZAxisMaxLimitCalibration
             // 
@@ -2959,7 +2959,7 @@
             this.btnZAxisMaxLimitCalibration.TabIndex = 109;
             this.btnZAxisMaxLimitCalibration.Text = "Find Z Max Limit";
             this.btnZAxisMaxLimitCalibration.UseVisualStyleBackColor = true;
-            this.btnZAxisMaxLimitCalibration.Click += new System.EventHandler(this.btnZAxisMaxLimitCalibration_Click_1);
+            this.btnZAxisMaxLimitCalibration.Click += new System.EventHandler(this.btnZAxisMaxLimitCalibration_Click);
             // 
             // textBoxLoopIterations
             // 
