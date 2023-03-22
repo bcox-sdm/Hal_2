@@ -382,12 +382,12 @@ namespace Essentium3D.Hse240.Models
             H1 = new AgitoHeater(Settings.H1.Load($"{_axisFilePath}{FileNames.H1}").Backup().Save().Cast(), Messenger101);
 
             // Create Calibration Axes
-            X.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_X);
-            Y.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Y);
-            Z.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Z);
-            X.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_X);
-            Y.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_Y);
-            Z.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_Z);
+            X0.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_X);
+            Y0.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Y);
+            Z0.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Z);
+            X0.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_X);
+            Y0.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_Y);
+            Z0.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_Z);
         }
 
         public override void CreateAxesList()
@@ -396,7 +396,6 @@ namespace Essentium3D.Hse240.Models
             MainAxes = new List<AgitoMainAxis> { X0, Y0, Z0 };
             Heaters = new List<AgitoHeater> { H0, H1 };
             Extruders = new List<AgitoExtruder> { E0 };
-            CalibrationAxes = new List<AgitoMainAxis> { X, Y, Z };
         }
 
         public override void CreateControllers()
@@ -3807,14 +3806,21 @@ namespace Essentium3D.Hse240.Models
 
             // Start user program max limit routine
             Logger.WriteLine($"Starting {axisName} Axis Max Limit Calibration");
-            Controller101.SetRegister(currentAxis.Reg_StartMaxLimitRoutine.ToString(), true);
+            // TODO : Call method StartMaxLimitRoutine here
             Thread.Sleep(100);
             Console.WriteLine("Calibrating");
+
+            //foreach(IMainAxis a in MainAxes)
+            //{
+            //    a.CalibrateMaxLimit((int)EventSettings.TimeOut_AxisCalibration);
+            //    var s = a.GetMaxLimitSample();
+            //    // Update the config file  ConvertToMM
+            //}
 
             // Monitor if max limit routine finishes within desired time span
             Task task = Task.Run(() =>
             {
-                while (Controller101.GetRegister<bool>(currentAxis.Reg_StartMaxLimitRoutine.ToString()))
+                while (true) // TODO : Call method GetMaxLimitRoutineStatus as while loop condition
                 {
                     if (!_mre.WaitOne(100)) return;
                 }
@@ -3830,8 +3836,11 @@ namespace Essentium3D.Hse240.Models
                 return;
             }
 
+
+
             // Retrieve sampled max limit position
-            double sample = GetMaxLimitSample(axis);
+            // TODO : Call method GetMaxLimitSample() here
+            //double sample = GetMaxLimitSample(axis);
 
             // Save sampled position to json file
             string file = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{HseFilePathCommon.AXES_FOLDER}{axisName}.json";

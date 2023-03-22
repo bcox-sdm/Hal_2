@@ -38,6 +38,7 @@ namespace Essentium3D.Hse.Models
 
         protected AgitoHeater _heater;
         protected AgitoExtruder _extruder;
+            
         protected AgitoMainAxis _x;
         protected AgitoMainAxis _y;
         protected AgitoMainAxis _z;

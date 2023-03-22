@@ -7,5 +7,9 @@ namespace Essentium3D.Hse.Interfaces
         double MinPositionLimit { get; }
         bool IsCommutated { get; }
 
+        void StartMaxLimitRoutine();
+        bool GetMaxLimitRoutineStatus();
+        double GetMaxLimitSample();
+
     }
 }

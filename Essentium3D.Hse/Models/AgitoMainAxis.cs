@@ -5,6 +5,8 @@ using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Extensions;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Essentium3D.Hse.Models
 {
@@ -15,6 +17,8 @@ namespace Essentium3D.Hse.Models
         public double HomePosition { get; set; }
         public Register Reg_SampleMaxLimit { get; set; }
         public Register Reg_StartMaxLimitRoutine { get; set; }
+        public Controller Controller101 { get; set; }
+
 
         /// <summary>
         /// Creates an Agito main axis using the <see cref="AxisId"/> from the specified <see cref="AxisConfiguration"/>.
@@ -36,6 +40,24 @@ namespace Essentium3D.Hse.Models
         public void SetPosition(double position)
         {
             base.SetPosition(position);
+        }
+
+        public void StartAxisMaxLimitRoutine()
+        { 
+            Controller101.SetRegister(currentAxis.Reg_StartMaxLimitRoutine.ToString(), true);   
+        }
+
+        public bool GetMaxLimitRoutineStatus()
+        {
+            Messenger.GetRegister<bool>(Reg_StartMaxLimitRoutine.ToString())
+            return true;
+        }
+
+        public double GetMaxLimitSample()
+        {
+            //AgitoMainAxis currentAxis = CalibrationAxes[axis];
+            //return currentAxis.ConvertToUserUnits(Controller101.GetRegister<int>(currentAxis.Reg_SampleMaxLimit.ToString()));
+            return double.NaN;
         }
     }
 }

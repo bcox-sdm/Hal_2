@@ -11,6 +11,6 @@ namespace Essentium3D.Hse.Interfaces
     /// </summary>
     public interface IMachineCalibration
     {
-        void CalibrateMaxLimit(int axis = -1);
+        void CalibrateAxesMaxLimit();
     }
 }
