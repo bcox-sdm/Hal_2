@@ -20,12 +20,14 @@
     <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.0" />
     <PackageReference Include="Essentium3D.Framework.ModelLibrary" Version="0.3.0" />
     <PackageReference Include="Essentium3D.IOBoard.IOBoardLib" Version="1.7.4" />
+    <PackageReference Include="Google.Protobuf" Version="3.22.1" />
     <PackageReference Include="Grpc.AspNetCore" Version="2.49.0" />
     <PackageReference Include="Grpc.Net.Client.Web" Version="2.49.0" />
     <PackageReference Include="Microsoft.Extensions.ApiDescription.Client" Version="3.0.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="log4net" Version="2.0.15" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
     <PackageReference Include="NSwag.ApiDescription.Client" Version="13.0.5">
       <PrivateAssets>all</PrivateAssets>
@@ -39,9 +41,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Essentium3D.Hse\Essentium3D.Hse.csproj" />
+    <ProjectReference Include="..\CommonApp\CommonApp.csproj" />
+    <ProjectReference Include="..\Common\Common.csproj" />
     <ProjectReference Include="..\Essentium3D.Hse240\Essentium3D.Hse240.csproj" />
     <ProjectReference Include="..\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj" />
     <ProjectReference Include="..\Essentium3D.Storage\Essentium3D.Storage.csproj" />
+    <ProjectReference Include="..\Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj" />
   </ItemGroup>
 
   <ItemGroup>
