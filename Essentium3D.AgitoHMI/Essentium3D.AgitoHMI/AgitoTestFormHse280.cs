@@ -255,7 +255,7 @@ namespace Essentium3D.AgitoHMI
 
                     if (_product is IAgitoProduct)
                     {
-                        (_product).StopRefreshData();
+                        (_product).StopStatusMonitor();
                     }
                     else
                     {
@@ -282,7 +282,7 @@ namespace Essentium3D.AgitoHMI
 
                 if (_product is IAgitoProduct)
                 {
-                    (_product).StartRefreshData();
+                    (_product).StartStatusMonitor();
                 }
                 else
                 {
@@ -1575,7 +1575,7 @@ namespace Essentium3D.AgitoHMI
 
                 if (_product is IAgitoProduct)
                 {
-                    (_product).StartRefreshData();
+                    (_product).StartStatusMonitor();
                 }
                 else
                 {

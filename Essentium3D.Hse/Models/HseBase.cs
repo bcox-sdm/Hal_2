@@ -386,7 +386,7 @@ namespace Essentium3D.Hse.Models
         /// <summary>
         /// Stop Timer that refresh machine data
         /// </summary>
-        public virtual void StopRefreshData()
+        public override void StopStatusMonitor()
         {
             _statusMonitor.Stop();
             _alarmsMonitor.Stop();
@@ -396,7 +396,7 @@ namespace Essentium3D.Hse.Models
         /// Starts Timer that refresh machine data
         /// </summary>
         /// <param name="refreshRate"> In milliseconds </param>
-        public virtual void StartRefreshData(int refreshRate = 300)
+        public override void StartStatusMonitor()
         {
             _statusMonitor.Start();
             _alarmsMonitor.Start();

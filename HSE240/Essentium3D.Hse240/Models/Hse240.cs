@@ -758,9 +758,9 @@ namespace Essentium3D.Hse240.Models
         }
 
 
-        public override void StartRefreshData(int refreshRate = 300)
+        public override void StartStatusMonitor()
         {
-            base.StartRefreshData();
+            base.StartStatusMonitor();
             Messenger101.SetRegister(Registers240.Controller101.WATCHDOG_COUNTER, 0);
             Messenger101.SetRegister(Registers240.Controller101.WATCHDOG_ALARM, 0);
         }
@@ -2666,11 +2666,11 @@ namespace Essentium3D.Hse240.Models
             base.Disconnect();
         }
 
-        public override void StopRefreshData()
+        public override void StopStatusMonitor()
         {
             Disconnect(false);
 
-            base.StopRefreshData();
+            base.StopStatusMonitor();
         }
 
         public override dynamic GetStatus()

@@ -56,9 +56,18 @@ namespace Essentium3D.Hse240.Services
             try
             {
                 _controller.Connect();
-                DownloadConfigurations();
-                _controller.InitializePwmBoard();
-                _controller.SetSwapAxisParameters();
+                if(_controller.IsConnected)
+                {
+                    DownloadConfigurations();
+                    _controller.InitializePwmBoard();
+                    _controller.SetSwapAxisParameters();
+                    _controller.StartStatusMonitor();
+                }
+                else
+                {
+                    TriggerState(MainTrigger.CONNECT_ERROR);
+                    throw new EssentiumHSE240Exception(99999);
+                }
             }
             catch (Exception ex)
             {
