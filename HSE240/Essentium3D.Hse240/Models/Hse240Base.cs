@@ -85,7 +85,7 @@ namespace Essentium3D.Hse240.Models
         #region Public
 
         /// <summary>
-        /// Perform Wipe Motion using the CNCB for fluid motion
+        /// Returns true if Routine succesfull, Perform Wipe Motion using the CNCB for fluid motion
         /// </summary>
         /// <param name="toolHeadId"></param>
         /// <param name="wipeOptions"></param>
@@ -101,6 +101,8 @@ namespace Essentium3D.Hse240.Models
 
             try
             {
+                Controller101.CNCB.InvolvedAxes = new List<Axis>() { X0, Y0, Z0 };
+
                 var initialParkSegments = gCodeUtilites.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId], 100);
                 initialParkSegments.AddRange(gCodeUtilites.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolHeadId], 100));
                 List<CNCSegment> wipeSegments = gCodeUtilites.GenerateWipeSegments(2, new List<AgitoToolheadBase> { _toolHeads[toolHeadId] });
