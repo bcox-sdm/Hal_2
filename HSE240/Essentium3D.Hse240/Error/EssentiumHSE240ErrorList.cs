@@ -11,6 +11,14 @@ namespace Essentium3D.Hse240.Error
     public class EssentiumHSE240ErrorList
     {
         public static Dictionary<int, string> Errors = new Dictionary<int, string> {
+
+
+            { 60000,"Calibration Failed on Swap Toolhead"},
+            { 60001,"Calibration Failed on Wipe Toolhead"},
+            { 60002,"Calibration Failed on Find Z Zero"},
+            { 60003,"Calibration Failed on Offset Calibration"},
+            { 60004,"Calibration Failed due Invalid Offsets"},
+            { 60005,"Calibration Failed on BedMapping"},
             { 70001,"Invalid action for the current state" },
             { 70002,"Previous session end not properly" },
             { 70003,"Enter Maintenence Routine Timeout" },
@@ -34,7 +42,6 @@ namespace Essentium3D.Hse240.Error
 
             { 90001,"File path is not valid" },
             { 90002,"File name is not valid" },
-
 
 
 

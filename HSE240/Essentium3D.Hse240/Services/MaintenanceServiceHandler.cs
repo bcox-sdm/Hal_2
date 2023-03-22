@@ -1,6 +1,8 @@
 ﻿using EnumsNET;
+using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
@@ -25,6 +27,7 @@ using System.Reactive;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -213,7 +216,7 @@ namespace Essentium3D.Hse240.Services
         {
             if (GetCurrentState() != MainState.MAINTENANCE &&
                 GetCurrentState() != MainState.ENABLING &&
-                GetCurrentState() != MainState.RECOVERING )
+                GetCurrentState() != MainState.RECOVERING)
                 throw new EssentiumHSE240Exception(70001);
             (_productBase as ISafetyDoor).CloseDoor();
         }
@@ -231,7 +234,7 @@ namespace Essentium3D.Hse240.Services
             var filePath = Path.GetDirectoryName(fullName);
 
             (_productBase as IHse).FileDirectory = filePath;
-            (_productBase as IHse).FileName  = Path.GetFileName(fullName);
+            (_productBase as IHse).FileName = Path.GetFileName(fullName);
         }
 
         /// <summary>
@@ -243,7 +246,7 @@ namespace Essentium3D.Hse240.Services
         {
 
             //TODO: define if move constants to database or settings
-            var header = "START MACHINE SETUP"; 
+            var header = "START MACHINE SETUP";
             var footer = "END MACHINE SETUP";
 
             bool findHeader = false;
@@ -271,11 +274,11 @@ namespace Essentium3D.Hse240.Services
                     if (s.StartsWith("G1") || s.StartsWith("G0"))
                         return null;
 
-                    if(findHeader && findFooter)
+                    if (findHeader && findFooter)
                     {
                         // Check is not empty
                         if (sb.Length == 0)
-                            return  null;
+                            return null;
 
                         try
                         {
@@ -287,7 +290,7 @@ namespace Essentium3D.Hse240.Services
                         {
                             return null;
                         }
-                        
+
                     }
 
                     if (findHeader)
@@ -305,7 +308,7 @@ namespace Essentium3D.Hse240.Services
         public bool CalibrateMachine()
         {
             //Check state
-            if(GetCurrentState() != MainState.STANDBY)
+            if (GetCurrentState() != MainState.STANDBY)
                 throw new EssentiumHSE240Exception(70001);
 
 
@@ -334,11 +337,46 @@ namespace Essentium3D.Hse240.Services
 
             TriggerState(MainTrigger.CALIBRATE);
 
-            // Perform Wipe and check no error
-            if (hse.Wipe(0))
+            // Swap toolhead
+            if (hse is ISwapAxis)
             {
-                TriggerState(MainTrigger.GO_TO_STANDBY);
-                return true;
+                hse.SetToolhead(ToolHeadId.T0, ToolheadMode.PRINT_MODE);
+                if (hse.IsAborted)
+                {
+                    TriggerState(MainTrigger.GO_TO_STANDBY);
+                    throw new EssentiumHSE240Exception(60000);
+                }
+            }
+
+            // Perform Wipe and check no error
+            if (hse is IWipeStation)
+            {
+                if (!hse.Wipe(0))
+                {
+                    TriggerState(MainTrigger.GO_TO_STANDBY);
+                    throw new EssentiumHSE240Exception(60001);
+                }
+            }
+
+            // Swap toolhead
+            if (hse is ISwapAxis)
+            {
+                hse.SetToolhead(ToolHeadId.T1, ToolheadMode.PRINT_MODE);
+                if (hse.IsAborted)
+                {
+                    TriggerState(MainTrigger.GO_TO_STANDBY);
+                    throw new EssentiumHSE240Exception(60000);
+                }
+            }
+
+            // Perform Wipe and check no error
+            if (hse is IWipeStation)
+            {
+                if (!hse.Wipe(1))
+                {
+                    TriggerState(MainTrigger.GO_TO_STANDBY);
+                    throw new EssentiumHSE240Exception(60001);
+                }
             }
 
             hse.BedHomeRoughTouch();
@@ -346,15 +384,20 @@ namespace Essentium3D.Hse240.Services
             if (hse.IsAborted)
             {
                 TriggerState(MainTrigger.GO_TO_STANDBY);
-                return true;
+                throw new EssentiumHSE240Exception(60002);
             }
 
-            hse.StartCalibrationTouchRoutine();
-            // Check if routine aborted
-            if (hse.IsAborted)
+            if(hse is IToolheadCalibration)
             {
-                TriggerState(MainTrigger.GO_TO_STANDBY);
-                return true;
+                var offsets = hse.OffsetsAutoCalibrationRoutine();
+                // Check if routine aborted
+                if (hse.IsAborted)
+                {
+                    TriggerState(MainTrigger.GO_TO_STANDBY);
+                    throw new EssentiumHSE240Exception(60003);
+                }
+                if(double.IsNaN(offsets.Item1) || double.IsNaN(offsets.Item2) || double.IsNaN(offsets.Item3))
+                    throw new EssentiumHSE240Exception(60004);
             }
 
             hse.BedMapping(0);
@@ -362,7 +405,18 @@ namespace Essentium3D.Hse240.Services
             if (hse.IsAborted)
             {
                 TriggerState(MainTrigger.GO_TO_STANDBY);
-                return true;
+                throw new EssentiumHSE240Exception(60005);
+            }
+
+            // Swap toolhead
+            if (hse is ISwapAxis)
+            {
+                hse.SetToolhead(ToolHeadId.T1, ToolheadMode.TOUCH_MODE);
+                if (hse.IsAborted)
+                {
+                    TriggerState(MainTrigger.GO_TO_STANDBY);
+                    throw new EssentiumHSE240Exception(60000);
+                }
             }
 
             hse.BedMapping(1);
@@ -370,7 +424,7 @@ namespace Essentium3D.Hse240.Services
             if (hse.IsAborted)
             {
                 TriggerState(MainTrigger.GO_TO_STANDBY);
-                return true;
+                throw new EssentiumHSE240Exception(60005);
             }
 
             //if all good
