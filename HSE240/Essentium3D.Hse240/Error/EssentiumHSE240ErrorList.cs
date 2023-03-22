@@ -23,7 +23,8 @@ namespace Essentium3D.Hse240.Error
             { 70010,"Mismatch between installed bed and desired setup" },
             { 70011,"Machine needs to be homed before calibration" },
             { 70012,"Calibration is not allowed on Pause state" },
-            
+
+            { 70101,"The file dont exist." },
 
             { 71001,"The combination Nozzle,Material already exist."},
 

@@ -42,6 +42,9 @@ namespace Essentium3D.Hse.Interfaces
         /// Get the current percentage progress through a print
         /// </summary>
         double PrintProgress { get; }
+
+        long PrintTotalLines { get; }
+        long PrintCurrentLine { get; }
         /// <summary>
         /// Enables or disables topo
         /// </summary>
@@ -83,5 +86,7 @@ namespace Essentium3D.Hse.Interfaces
         /// </summary>
         /// <param name="distances"></param>
         void GroupMoveRelative(MoveRelativeCommand distances);
+        
+        bool IsPrinting { get; }
     }
 }

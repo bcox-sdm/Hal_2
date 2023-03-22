@@ -1,4 +1,5 @@
 ﻿using EnumsNET;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
@@ -13,10 +14,12 @@ using Essentium3D.Support.Interfaces;
 using Stateless;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -24,22 +27,28 @@ namespace Essentium3D.Hse240.Services
     {
         private readonly IRepository<PreHeatRanges> _repository;
         private readonly IObserver<PreHeatStatus> _observer;
+        private readonly IObserver<PrintStatus> _observerPrintStatus;
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly IHse240Peripherals _ioBoardService;
         private readonly IWorkflowFlags _workflowFlags;
+        private readonly IHse240 _controller;
+        private readonly IObserver<PreHeatStatus> _observerPrinterStatus;
 
         public PrintService(IRepository<PreHeatRanges> repository,
                ObserversList observersList,
                StateMachine<MainState, MainTrigger> stateMachine,
                IRepository<LastExecutedStatus> repositoryLastExecution,
                IHse240Peripherals ioBoardService,
-               IWorkflowFlags workflowFlags)
+               IWorkflowFlags workflowFlags,
+               IHse240 controller)
          : base(stateMachine, repositoryLastExecution, observersList)
         {
             _repository = repository;
             _observer = observersList.GetObserver<PreHeatStatus>();
+            _observerPrintStatus= observersList.GetObserver<PrintStatus>();
             _ioBoardService = ioBoardService;
             _workflowFlags= workflowFlags;
+            _controller = controller; 
         }
 
 
@@ -152,5 +161,111 @@ namespace Essentium3D.Hse240.Services
         {
             _workflowFlags.IsBedOk= value;
         }
+
+        public async Task StartPrinting(string selectedFile) {
+
+            if (GetCurrentState() == MainState.PRINTING) {
+                await WaitUnitlPrintEnd();
+                return;
+            }
+
+            if (!File.Exists(selectedFile)) {
+                throw new EssentiumHSE240Exception(70101);
+            }
+
+            if (!CanTriggerState(MainTrigger.PRINT)) {
+                throw new EssentiumHSE240Exception(70001);
+            }
+
+            DateTime startTime = DateTime.UtcNow; 
+            TriggerState(MainTrigger.PRINT);
+            try
+            {
+                _controller.ToolHeads[1].Offsets[2] = _controller.DynamicZOffset;
+
+                // set printing position error limit
+                _controller.ToolHeads.ForEach(t => t.Extruder.SetMaxPositionError(t.MaxExtruderErrorMMPrinting));
+            }
+            catch (Exception ex)
+            {
+
+                return;
+            }
+
+            FileInfo file = new FileInfo(selectedFile);
+
+            CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
+
+            Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token,startTime, selectedFile));
+            _controller.StartCNC();
+            await StartPrintingRoutine(); 
+            await WaitUnitlPrintEnd();
+            cancellationTokenSource.Cancel();
+            if (!_controller.IsAborted && !_controller.IsPrintPaused)
+            {
+                _controller.ResetLatchedErrors();
+                if (!_controller.CheckAxesErrors())
+                {
+                    TriggerState(MainTrigger.PRINT_DONE);
+                    TriggerState(MainTrigger.GO_TO_STANDBY);
+                }
+            }
+        }
+
+
+        private async Task  PushPrintStatus(CancellationToken cancellationToken,DateTime startTime,string SelectedFile) {
+
+            while (!cancellationToken.IsCancellationRequested)
+            {
+                _observerPrintStatus.OnNext(new PrintStatus() { 
+                    StartTime= startTime,
+                    ElapsedTime= DateTime.UtcNow- startTime,
+                    CurrentLine= _controller.PrintCurrentLine, 
+                    File = SelectedFile,
+                    Percentage = _controller.PrintProgress,
+                    TotalLines= _controller.PrintTotalLines,
+                });
+                await Task.Delay(1000);
+            }
+        
+        }
+
+        private async Task StartPrintingRoutine() {
+
+            while (!_controller.IsPrinting)
+            {
+                await Task.Delay(200);
+            }
+            _controller.ResetLatchedErrors();
+        }
+
+        private async Task WaitUnitlPrintEnd() {
+
+            bool isPrinting = true;
+            bool segmentsRemain = true;
+            while ( isPrinting)
+            {
+                isPrinting = ProcessSegmentsAndContinuePrinting(ref segmentsRemain);
+                await Task.Delay(_controller.CncSettings.PrintLoopPeriod ?? 100);
+            }
+        }
+
+        public bool ProcessSegmentsAndContinuePrinting(ref bool segmentsRemain) {
+            if (segmentsRemain)
+            {
+                segmentsRemain = _controller.FillBuffer(1000);
+            }
+            
+            if (_controller.IsAborted)
+            {
+                return false;
+            }
+            
+            return _controller.IsPrinting;
+        }
+
+         
+        
+        
     }
 }
