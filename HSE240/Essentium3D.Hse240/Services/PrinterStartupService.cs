@@ -66,8 +66,12 @@ namespace Essentium3D.Hse240.Services
                 else
                 {
                     TriggerState(MainTrigger.CONNECT_ERROR);
-                    throw new EssentiumHSE240Exception(99999);
+                    throw new EssentiumHSE240Exception(70000);
                 }
+            }
+            catch (EssentiumHSE240Exception ex)
+            {
+                throw ex;
             }
             catch (Exception ex)
             {
