@@ -17,7 +17,7 @@ namespace Essentium3D.Hse240.Error
             { 60001,"Calibration Failed on Wipe Toolhead"},
             { 60002,"Calibration Failed on Find Z Zero"},
             { 60003,"Calibration Failed on Offset Calibration"},
-            { 60004,"Calibration Failed due invalid Offsets"},
+            { 60004,"Calibration Failed due Invalid Offsets"},
             { 60005,"Calibration Failed on BedMapping"},
             { 70001,"Invalid action for the current state" },
             { 70002,"Previous session end not properly" },
