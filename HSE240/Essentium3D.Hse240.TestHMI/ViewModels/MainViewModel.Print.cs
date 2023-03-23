@@ -104,6 +104,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 var essentiumCode = ex.Trailers.Where(d => d.Key == "essentiumcode").Select(D => int.Parse(D.Value)).FirstOrDefault();
                 switch (essentiumCode)
                 {
+                    case 70101:
+                        _dialogCoordinator.ShowError("Error", "File Not Found");
+                        break;
                     case 70102:
                         _dialogCoordinator.ShowError("Error", "Please home the machine before print");
                         break;

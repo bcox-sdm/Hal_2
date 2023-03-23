@@ -14,10 +14,11 @@ namespace Essentium3D.Hse240.API.Services
         private readonly IPrintService _service;
         private readonly IObservable<Essentium3D.Internal.Domain.Model.PreHeatStatus> _observablePreHeatStatus;
         private readonly IObservable<Essentium3D.Internal.Domain.Model.PrintStatus> _observablePrintStatus;
-        public PrintService(IPrintService service, ObserversList observableList) {
+        public PrintService(IPrintService service, ObserversList observableList)
+        {
             _service = service;
             _observablePreHeatStatus = observableList.GetObservable<Essentium3D.Internal.Domain.Model.PreHeatStatus>();
-            _observablePrintStatus= observableList.GetObservable<Essentium3D.Internal.Domain.Model.PrintStatus>();
+            _observablePrintStatus = observableList.GetObservable<Essentium3D.Internal.Domain.Model.PrintStatus>();
         }
         public async override Task PreHeat(PreHeatConfiguration request, IServerStreamWriter<PreHeatStatus> responseStream, ServerCallContext context)
         {
@@ -29,12 +30,12 @@ namespace Essentium3D.Hse240.API.Services
                     {
                         await responseStream.WriteAsync(new PreHeatStatus
                         {
-                          RemaningTimeMinutes = s.RemaningTimeMinutes,
-                          StartTime= s.StartTime.ToTimestamp(),
-                          TargetTemperature= s.TargetTemperature,
+                            RemaningTimeMinutes = s.RemaningTimeMinutes,
+                            StartTime = s.StartTime.ToTimestamp(),
+                            TargetTemperature = s.TargetTemperature,
                         });
                     }
-                    catch(Exception ex)
+                    catch (Exception ex)
                     { }
                 }
             });
@@ -70,24 +71,22 @@ namespace Essentium3D.Hse240.API.Services
         {
             var subscription = _observablePrintStatus.Subscribe(async s =>
             {
-                if (!context.CancellationToken.IsCancellationRequested)
-                {
                     try
                     {
                         await responseStream.WriteAsync(new PrintStatus
-                        { 
-                            TotalLines = s.TotalLines, 
-                            CurrentLine= s.CurrentLine,
-                            File= s.File,
-                            Percentage= s.Percentage,
-                            ElapsedTime= s.ElapsedTime.ToDuration(),
+                        {
+                            TotalLines = s.TotalLines,
+                            CurrentLine = s.CurrentLine,
+                            File = s.File,
+                            Percentage = s.Percentage,
+                            ElapsedTime = s.ElapsedTime.ToDuration(),
                             StartTime = s.StartTime.ToTimestamp(),
 
                         });
                     }
                     catch (Exception ex)
                     { }
-                }
+                
             });
             await _service.StartPrinting(request.File);
             subscription.Dispose();

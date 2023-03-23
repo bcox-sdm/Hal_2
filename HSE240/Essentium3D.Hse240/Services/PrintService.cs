@@ -1,5 +1,6 @@
 ﻿using EnumsNET;
 using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
@@ -210,8 +211,8 @@ namespace Essentium3D.Hse240.Services
             _controller.FileName= file.Name;    
 
             _controller.StartCNC();
-            await StartPrintingRoutine();
             Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token, startTime, selectedFile));
+            await StartPrintingRoutine();
             await WaitUnitlPrintEnd();
             cancellationTokenSource.Cancel();
             if (!_controller.IsAborted && !_controller.IsPrintPaused)
@@ -250,6 +251,8 @@ namespace Essentium3D.Hse240.Services
                 await Task.Delay(200);
             }
             _controller.ResetLatchedErrors();
+            await Task.Delay(100);
+            _controller.ResetLatchedErrors();
         }
 
         private async Task WaitUnitlPrintEnd() {
@@ -258,8 +261,14 @@ namespace Essentium3D.Hse240.Services
             bool segmentsRemain = true;
             while ( isPrinting)
             {
-                isPrinting = ProcessSegmentsAndContinuePrinting(ref segmentsRemain);
-                await Task.Delay(_controller.CncSettings.PrintLoopPeriod ?? 100);
+                try
+                {
+                    isPrinting = ProcessSegmentsAndContinuePrinting(ref segmentsRemain);
+                }
+                catch (Exception ex)
+                {
+                    Logger.WriteLine($"Print Loop Exception Caught: {ex} {ex.StackTrace}");
+                }
             }
         }
 
@@ -268,7 +277,7 @@ namespace Essentium3D.Hse240.Services
             {
                 segmentsRemain = _controller.FillBuffer(1000);
             }
-            
+            Thread.Sleep(_controller.CncSettings.PrintLoopPeriod ?? 100);
             if (_controller.IsAborted)
             {
                 return false;
