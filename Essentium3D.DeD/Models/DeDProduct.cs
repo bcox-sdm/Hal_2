@@ -25,7 +25,7 @@ using Essentium3D.Support.Models;
 using Essentium3D.DeD.Data;
 using Essentium3D.Hardware;
 using Essentium3D.Hardware.Enums;
-using Microsoft.AspNetCore.Mvc;
+
 
 namespace Essentium3D.DeD.Models
 {
@@ -397,7 +397,7 @@ namespace Essentium3D.DeD.Models
         {
             IsPrintPaused = false;
             // File Conversion
-            Logger.WriteLine("Converting Gcode...");
+            Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
             _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, LaserSettings, Codes);
 
@@ -405,12 +405,12 @@ namespace Essentium3D.DeD.Models
             // Buffer Preparation
             Controller101.CNCA.Clear();
             Controller101.CNCA.InvolvedAxes.ForEach(a => a.Enable());
-            Logger.WriteLine($"Initial Buffer size: {CNCFreeSpace}, number of GCodeLines = {_gcodeSegmentStreamer.TotalGcodeLines}");
+            Logger.WriteDebug($"Initial Buffer size: {CNCFreeSpace}, number of GCodeLines = {_gcodeSegmentStreamer.TotalGcodeLines}");
             _gcodeTotal = _gcodeSegmentStreamer.TotalGcodeLines;
 
-            Logger.WriteLine($"Downloading Segments...");
+            Logger.WriteDebug($"Downloading Segments...");
             FillBuffer(CncSettings.ComputerBufferSize);
-            Logger.WriteLine($"After Preload Buffer size: {CNCFreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
+            Logger.WriteDebug($"After Preload Buffer size: {CNCFreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
 
             Controller101.CNCA.Start();
         }
@@ -555,7 +555,7 @@ namespace Essentium3D.DeD.Models
                 }
             }
 
-            Logger.WriteLine($"Starting At: {startX} {startY}");
+            Logger.WriteDebug($"Starting At: {startX} {startY}");
 
             currentToolhead.X.MoveAbsolute(startX, routineXYSpeed);
             currentToolhead.Y.MoveAbsolute(startY, routineXYSpeed);
@@ -614,7 +614,7 @@ namespace Essentium3D.DeD.Models
 
                         OnRaiseCalibrationProgressUpdate();
 
-                        Logger.WriteLine($"Sample {n} of {numX * numY * nSamples}");
+                        Logger.WriteDebug($"Sample {n} of {numX * numY * nSamples}");
 
                         StartCalibrationTouchRoutine();
 
@@ -642,7 +642,7 @@ namespace Essentium3D.DeD.Models
                         var sample = GetCalibrationTouchSample();
                         source = GetCalibrationTouchSource();
 
-                        Logger.WriteLine($"Sample @ ({xc:F3} {yc:F3}): {sample:F3} type: {source}");
+                        Logger.WriteDebug($"Sample @ ({xc:F3} {yc:F3}): {sample:F3} type: {source}");
 
                         // add to cumulative sum
                         cumsum += sample;
@@ -737,7 +737,7 @@ namespace Essentium3D.DeD.Models
                 results.WriteLine($"{px:F3},{py:F3},{pz:F3},{s}");
             }
 
-            Logger.WriteLine(results.ToString());
+            Logger.WriteDebug(results.ToString());
 
             if (dumpToCsv)
             {
@@ -811,15 +811,15 @@ namespace Essentium3D.DeD.Models
                 return false;
             }
 
-            Logger.WriteLine(" timer ");
+            Logger.WriteDebug(" timer ");
             bool isBLTouchReady = IsBLTouchReady();
 
-            Logger.WriteLine("Is BLTouch ready? " + isBLTouchReady.ToString());
+            Logger.WriteDebug("Is BLTouch ready? " + isBLTouchReady.ToString());
 
             if (isBLTouchReady)
             {
                 AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-                Logger.WriteLine($"Starting Touch Routine");
+                Logger.WriteDebug($"Starting Touch Routine");
                 Z0.Enable();
                 // Set parameters and start routine
                 Controller101.SetRegister<int>(RegistersDeD.Controller101.Z_SEARCH_SPEED, Z0.ConvertToCounts(zSearchSpeed));
@@ -898,7 +898,7 @@ namespace Essentium3D.DeD.Models
             {
                 if (pos.Length < 3)
                 {
-                    Logger.WriteLine("Auto Bed Level Points must have 3 numbers per line.");
+                    Logger.WriteDebug("Auto Bed Level Points must have 3 numbers per line.");
                     AbortCalibrationRoutine();
                     return;
                 }
@@ -909,7 +909,7 @@ namespace Essentium3D.DeD.Models
                 }
                 catch
                 {
-                    Logger.WriteLine("Auto Bed Level Points parsing issue");
+                    Logger.WriteDebug("Auto Bed Level Points parsing issue");
                     AbortCalibrationRoutine();
                 }
             }
@@ -950,7 +950,7 @@ namespace Essentium3D.DeD.Models
                     if (_mre.WaitOne(100) == false)
                         return;
 
-                    Logger.WriteLine($"Moving to Z:{point.Z}");
+                    Logger.WriteDebug($"Moving to Z:{point.Z}");
                     Z0.MoveAbsolute(position: point.Z, speed: SyncBedParameters.RoutineZSpeed);
                     while (Z0.IsInMotion)
                     {
@@ -962,7 +962,7 @@ namespace Essentium3D.DeD.Models
 
                     Thread.Sleep(100); // Extra sleep for safety
 
-                    Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
+                    Logger.WriteDebug($"Moving to X:{point.X}, Y{point.Y}");
                     _currentToolhead.X.MoveAbsolute(position: point.X, speed: SyncBedParameters.RoutineXYSpeed);
                     _currentToolhead.Y.MoveAbsolute(position: point.Y, speed: SyncBedParameters.RoutineXYSpeed);
                     while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
@@ -977,17 +977,17 @@ namespace Essentium3D.DeD.Models
 
                     if(!IsBLTouchReady())
                     {
-                        Logger.WriteLine("Sensor is already pressed or is in alarm state, please check the BLTouch");
+                        Logger.WriteDebug("Sensor is already pressed or is in alarm state, please check the BLTouch");
                         return;
                     }
 
 
-                    Logger.WriteLine($"Starting Touch Routine");
+                    Logger.WriteDebug($"Starting Touch Routine");
 
                     // Sets the fast and slow speeds on the controller registers.
                     if (!StartTouchRoutine())
                     {
-                        Logger.WriteLine($"Touch Routine is invalid");
+                        Logger.WriteDebug($"Touch Routine is invalid");
                         return;
                     }
 
@@ -1027,7 +1027,7 @@ namespace Essentium3D.DeD.Models
                 if (_mre.WaitOne(100) == false)
                     return;
 
-                Logger.WriteLine("RESULTS = ");
+                Logger.WriteDebug("RESULTS = ");
 
                 BedLeveler bedLeveler = new BedLeveler();
 
@@ -1065,7 +1065,7 @@ namespace Essentium3D.DeD.Models
                 //Helper function for reporting
                 double cntsToMM(int x) => Z2.ConvertToUserUnits(x);
 
-                Logger.WriteLine($"VALUES BEFORE COMPENSATION:");
+                Logger.WriteDebug($"VALUES BEFORE COMPENSATION:");
                 this.ReportZOffsets();
 
                 WriteToABLDebugger($"Original Values = {Z0.Position}," +
@@ -1075,9 +1075,9 @@ namespace Essentium3D.DeD.Models
                 ApplyZOffsets(z_offsets);
 
 
-                Logger.WriteLine($"VALUES AFTER COMPENSATION:");
+                Logger.WriteDebug($"VALUES AFTER COMPENSATION:");
                 this.ReportZOffsets();
-                Logger.WriteLine($"Z Home Changed to : {Z0.HomePosition}");
+                Logger.WriteDebug($"Z Home Changed to : {Z0.HomePosition}");
 
                 WriteToABLDebugger($"Compensated Values = {Z0.Position}," +
                     $" {cntsToMM(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z2))}," +
@@ -1151,9 +1151,9 @@ namespace Essentium3D.DeD.Models
 
         private void ReportZOffsets()
         {
-            Logger.WriteLine($"Z1 Position: {Z0.Position }");
-            Logger.WriteLine($"Z2 Offset: {Z2.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z2))}");
-            Logger.WriteLine($"Z3 Offset: {Z3.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z3))}");
+            Logger.WriteDebug($"Z1 Position: {Z0.Position }");
+            Logger.WriteDebug($"Z2 Offset: {Z2.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z2))}");
+            Logger.WriteDebug($"Z3 Offset: {Z3.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z3))}");
         }
 
         /// <summary>
@@ -1214,7 +1214,7 @@ namespace Essentium3D.DeD.Models
         {
             try
             {
-                Logger.WriteLine("Downloading Parameters..");
+                Logger.WriteDebug("Downloading Parameters..");
 
                 IsChecking = true;
                 MainAxes.ForEach(a => a.Disable());
@@ -1241,7 +1241,7 @@ namespace Essentium3D.DeD.Models
                 BLTouch.AlarmRelease();
 
                 // Close all relays
-                Logger.WriteLine("Recovering Standby Machine Status...");
+                Logger.WriteDebug("Recovering Standby Machine Status...");
                 Recover();
 
                 return true;
@@ -1323,7 +1323,7 @@ namespace Essentium3D.DeD.Models
                 Z0.SetPositionLimits(0, 10000);
                 if (_mre.WaitOne(100) == false)
                 {
-                    Logger.WriteLine("Error in Homing: Set Z Pos Limits");
+                    Logger.WriteError("Error in Homing: Set Z Pos Limits");
                     return false;
                 }
 
@@ -1341,7 +1341,7 @@ namespace Essentium3D.DeD.Models
                 {
                     if (_mre.WaitOne(1) == false)
                     {
-                        Logger.WriteLine("Error in Homing: Z Jogging");
+                        Logger.WriteError("Error in Homing: Z Jogging");
                         return false;
                     }
 
@@ -1351,7 +1351,7 @@ namespace Essentium3D.DeD.Models
 
                     if (z1HomeFlagStatus || z2HomeFlagStatus || z3HomeFlagStatus)
                     {
-                        Logger.WriteLine("Hit flag, Stopped");
+                        Logger.WriteDebug("Hit flag, Stopped");
                         syncedHomeFlag = true;
                         Z0.Stop();
                         while (Z0.IsInMotion)
@@ -1359,12 +1359,12 @@ namespace Essentium3D.DeD.Models
                             i = (i + 1) % 20;
                             if (i == 0)
                             {
-                                Logger.WriteLine("Waiting for Z to stop");
+                                Logger.WriteDebug("Waiting for Z to stop");
                             }
 
                             if (_mre.WaitOne(100) == false)
                             {
-                                Logger.WriteLine("Error in Homing: Z Stop");
+                                Logger.WriteError("Error in Homing: Z Stop");
                                 return false;
                             }
                         }
@@ -1385,11 +1385,11 @@ namespace Essentium3D.DeD.Models
             if (syncedHomeFlag == false && !SyncBedParameters.SkipSyncedHome)
             {
                 string message = "Error on Synced Homing. Home did not complete Homing.";
-                Logger.WriteLine(message);
+                Logger.WriteError(message);
                 return false;
             }
 
-            Logger.WriteLine("Starting De-synced homing sequence.");
+            Logger.WriteDebug("Starting De-synced homing sequence.");
             // De-Synced homing routine.
             DisableEvents |= Events.SYNC_AXES_ERROR;
             SyncAxes_Disable();
@@ -1418,12 +1418,12 @@ namespace Essentium3D.DeD.Models
                 i = (i + 1) % 20;
                 if (i == 0)
                 {
-                    Logger.WriteLine("Waiting for axes to stop");
+                    Logger.WriteDebug("Waiting for axes to stop");
                 }
                 if (_mre.WaitOne(100) == false)
                 {
                     DisableEvents &= ~Events.SYNC_AXES_ERROR;
-                    Logger.WriteLine("Error in Homing: XY Homing");
+                    Logger.WriteError("Error in Homing: XY Homing");
                     return false;
                 }
             }
@@ -1431,7 +1431,7 @@ namespace Essentium3D.DeD.Models
             if (_mre.WaitOne(100) == false)
             {
                 DisableEvents &= ~Events.SYNC_AXES_ERROR;
-                Logger.WriteLine("Error in Homing: After XY Home");
+                Logger.WriteError("Error in Homing: After XY Home");
                 return false;
             }
 
@@ -1543,7 +1543,7 @@ namespace Essentium3D.DeD.Models
         public void SyncAxes_Disable()
         {
             Controller101.SetRegister<ON_OFF>($"{RegistersDeD.Controller101.AXES_SYNCHRONIZE_Z}", ON_OFF.OFF);
-            Logger.WriteLine($"Disabling Sync Axes...");
+            Logger.WriteDebug($"Disabling Sync Axes...");
             SyncAxes_WaitDeSync();
         }
 
@@ -1574,7 +1574,7 @@ namespace Essentium3D.DeD.Models
         {
             Controller101.SetRegister<ON_OFF>($"{RegistersDeD.Controller101.AXES_RESET_Z}", ON_OFF.ON);
             //TODO: Remove while loop
-            Logger.WriteLine($"Resetting Sync Axes...");
+            Logger.WriteDebug($"Resetting Sync Axes...");
             Task task = Task.Run(() =>
             {
                 while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir) | Controller101.GetRegister<bool>($"{RegistersDeD.Controller101.AXES_RESET_Z}"))
@@ -1601,13 +1601,13 @@ namespace Essentium3D.DeD.Models
             //TODO: Replace for configuration files
             Controller101.SetRegister<int>(RegistersDeD.Controller101.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(z2Offset));
             Controller101.SetRegister<int>(RegistersDeD.Controller101.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(z3Offset));
-            Logger.WriteLine($"Applying Sync Axes Offsets...");
+            Logger.WriteDebug($"Applying Sync Axes Offsets...");
             while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir))
             {
                 Thread.Sleep(500);
             }
          
-            Logger.WriteLine($"Done Applying Sync Axes");
+            Logger.WriteDebug($"Done Applying Sync Axes");
         }
 
         public void SyncAxes_Abort()

@@ -88,7 +88,7 @@ namespace Essentium3D.Hse280.Models
                 return false;
             }
 
-            Logger.WriteLine($"Starting Touch Routine");
+            Logger.WriteDebug($"Starting Touch Routine");
             Z0.Enable();
             Controller101.SetRegister<int>(registers.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
             Controller101.SetRegister<int>(registers.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
@@ -102,7 +102,7 @@ namespace Essentium3D.Hse280.Models
                 while (Controller101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString()))
                 {
                     Task.Delay(100).Wait();
-                    Logger.WriteLine($"Sensor Value: {SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState()}");
+                    Logger.WriteDebug($"Sensor Value: {SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState()}");
                 }
             });
 
@@ -119,7 +119,7 @@ namespace Essentium3D.Hse280.Models
                 return false;
             }
 
-            Logger.WriteLine($"Starting Calibration Touch Routine");
+            Logger.WriteDebug($"Starting Calibration Touch Routine");
             Z0.Enable();
             Controller101.SetRegister<int>(registers.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
             Controller101.SetRegister<int>(registers.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
@@ -134,7 +134,7 @@ namespace Essentium3D.Hse280.Models
                 while (!IsCalibrationTouchActive)
                 {
                     Task.Delay(100).Wait();
-                    Logger.WriteLine($"Sensor: {CalibrationSensor.GetState()}");
+                    Logger.WriteDebug($"Sensor: {CalibrationSensor.GetState()}");
                 }
             });
 
@@ -303,7 +303,7 @@ namespace Essentium3D.Hse280.Models
             {
                 if (pos.Length < 3)
                 {
-                    Logger.WriteLine("Auto Bed Level Points must have 3 numbers per line.");
+                    Logger.WriteDebug("Auto Bed Level Points must have 3 numbers per line.");
                     AbortCalibrationRoutine();
                     return;
                 }
@@ -314,7 +314,7 @@ namespace Essentium3D.Hse280.Models
                 }
                 catch
                 {
-                    Logger.WriteLine("Auto Bed Level Points parsing issue");
+                    Logger.WriteDebug("Auto Bed Level Points parsing issue");
                     AbortCalibrationRoutine();
                 }
             }
@@ -352,7 +352,7 @@ namespace Essentium3D.Hse280.Models
                     if (_mre.WaitOne(100) == false)
                         return;
 
-                    Logger.WriteLine($"Moving to Z:{point.Z}");
+                    Logger.WriteDebug($"Moving to Z:{point.Z}");
                     Z0.MoveAbsolute(position: point.Z, speed: SyncBedParameters.RoutineZSpeed);
                     while (Z0.IsInMotion)
                     {
@@ -364,7 +364,7 @@ namespace Essentium3D.Hse280.Models
 
                     Thread.Sleep(100); // Extra sleep for safety
 
-                    Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
+                    Logger.WriteDebug($"Moving to X:{point.X}, Y{point.Y}");
                     _currentToolhead.X.MoveAbsolute(position: point.X, speed: SyncBedParameters.RoutineXYSpeed);
                     _currentToolhead.Y.MoveAbsolute(position: point.Y, speed: SyncBedParameters.RoutineXYSpeed);
                     while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
@@ -410,7 +410,7 @@ namespace Essentium3D.Hse280.Models
                 if (_mre.WaitOne(100) == false)
                     return;
 
-                Logger.WriteLine("RESULTS = ");
+                Logger.WriteDebug("RESULTS = ");
 
                 BedLeveler bedLeveler = new BedLeveler();
 
@@ -440,14 +440,14 @@ namespace Essentium3D.Hse280.Models
                                 Math.Abs(z_offsets[1]) > SyncBedParameters.BedLevelingErrorLimit ||
                                 Math.Abs(z_offsets[2]) > SyncBedParameters.BedLevelingErrorLimit;
 
-                Logger.WriteLine($"VALUES BEFORE COMPENSATION:");
+                Logger.WriteDebug($"VALUES BEFORE COMPENSATION:");
                 this.ReportZOffsets();
 
                 ApplyZOffsets(z_offsets);
 
-                Logger.WriteLine($"VALUES AFTER COMPENSATION:");
+                Logger.WriteDebug($"VALUES AFTER COMPENSATION:");
                 this.ReportZOffsets();
-                Logger.WriteLine($"Z Home Changed to : {Z0.HomePosition}");
+                Logger.WriteDebug($"Z Home Changed to : {Z0.HomePosition}");
 
                 ABLIterations.Values.Add(new Iteration()
                 {
@@ -553,7 +553,7 @@ namespace Essentium3D.Hse280.Models
             {
                 if (pos.Length < 3)
                 {
-                    Logger.WriteLine("Auto Bed Level Points must have 3 numbers per line.");
+                    Logger.WriteDebug("Auto Bed Level Points must have 3 numbers per line.");
                     AbortCalibrationRoutine();
                     return;
                 }
@@ -564,7 +564,7 @@ namespace Essentium3D.Hse280.Models
                 }
                 catch
                 {
-                    Logger.WriteLine("Auto Bed Level Points parsing issue");
+                    Logger.WriteDebug("Auto Bed Level Points parsing issue");
                     AbortCalibrationRoutine();
                 }
             }
@@ -613,7 +613,7 @@ namespace Essentium3D.Hse280.Models
                     if (_mre.WaitOne(100) == false)
                         return;
 
-                    Logger.WriteLine($"Moving to Z:{point[2]}");
+                    Logger.WriteDebug($"Moving to Z:{point[2]}");
                     Z0.MoveAbsolute(position: point[2], speed: SyncBedParameters.RoutineZSpeed);
                     while (Z0.IsInMotion)
                     {
@@ -625,7 +625,7 @@ namespace Essentium3D.Hse280.Models
 
                     Thread.Sleep(100); // Extra sleep for safety
 
-                    Logger.WriteLine($"Moving to X:{point[0]}, Y{point[1]}");
+                    Logger.WriteDebug($"Moving to X:{point[0]}, Y{point[1]}");
                     _currentToolhead.X.MoveAbsolute(position: point[0], speed: SyncBedParameters.RoutineXYSpeed);
                     _currentToolhead.Y.MoveAbsolute(position: point[1], speed: SyncBedParameters.RoutineXYSpeed);
                     while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
@@ -672,7 +672,7 @@ namespace Essentium3D.Hse280.Models
                 if (_mre.WaitOne(100) == false)
                     return;
 
-                Logger.WriteLine("RESULTS = ");
+                Logger.WriteDebug("RESULTS = ");
 
                 BedLeveler bedLeveler = new BedLeveler();
 
@@ -708,14 +708,14 @@ namespace Essentium3D.Hse280.Models
                                 Math.Abs(z_offsets[1]) > SyncBedParameters.BedLevelingErrorLimit ||
                                 Math.Abs(z_offsets[2]) > SyncBedParameters.BedLevelingErrorLimit;
 
-                Logger.WriteLine($"VALUES BEFORE COMPENSATION:");
+                Logger.WriteDebug($"VALUES BEFORE COMPENSATION:");
                 this.ReportZOffsets();
 
                 ApplyZOffsets(z_offsets);
 
-                Logger.WriteLine($"VALUES AFTER COMPENSATION:");
+                Logger.WriteDebug($"VALUES AFTER COMPENSATION:");
                 this.ReportZOffsets();
-                Logger.WriteLine($"Z Home Changed to : {Z0.HomePosition}");
+                Logger.WriteDebug($"Z Home Changed to : {Z0.HomePosition}");
 
 
                 // Reset position limits after successful ABl.
@@ -773,9 +773,9 @@ namespace Essentium3D.Hse280.Models
         /// </summary>
         private void ReportZOffsets()
         {
-            Logger.WriteLine($"Z1 Position: {Z0.Position }");
-            Logger.WriteLine($"Z2 Offset: {Z2.ConvertToUserUnits(Controller103.GetRegister<int>(registers.Controller103.OFFSET_Z2))}");
-            Logger.WriteLine($"Z3 Offset: {Z3.ConvertToUserUnits(Controller103.GetRegister<int>(registers.Controller103.OFFSET_Z3))}");
+            Logger.WriteDebug($"Z1 Position: {Z0.Position }");
+            Logger.WriteDebug($"Z2 Offset: {Z2.ConvertToUserUnits(Controller103.GetRegister<int>(registers.Controller103.OFFSET_Z2))}");
+            Logger.WriteDebug($"Z3 Offset: {Z3.ConvertToUserUnits(Controller103.GetRegister<int>(registers.Controller103.OFFSET_Z3))}");
         }
 
         /// <summary>
@@ -909,7 +909,7 @@ namespace Essentium3D.Hse280.Models
             // Move back to home position before exiting.
             //double xPos = _currentToolhead._x.HomePosition;
             //double yPos = _currentToolhead._y.HomePosition;
-            //Logger.WriteLine($"Moving to X:{xPos}, Y{yPos}");
+            //Logger.WriteDebug($"Moving to X:{xPos}, Y{yPos}");
             //_currentToolhead.X.MoveAbsolute(position: xPos, speed: BedFindParameters.BedLevelingXYSpeed);
             //_currentToolhead.Y.MoveAbsolute(position: yPos, speed: BedFindParameters.BedLevelingXYSpeed);
             //while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
@@ -979,7 +979,7 @@ namespace Essentium3D.Hse280.Models
                 BedMapResults.BedMapResultsT1 = bmResults;
             else
             {
-                Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
+                Logger.WriteDebug("Invalid toolhead input for writing output file. Contact Essentium");
                 return;
             }
 
@@ -1246,7 +1246,7 @@ namespace Essentium3D.Hse280.Models
                 BedMapResults.BedMapResultsT1 = bmResults;
             else
             {
-                Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
+                Logger.WriteError("Invalid toolhead input for writing output file. Contact Essentium");
                 return;
             }
 
@@ -1348,7 +1348,7 @@ namespace Essentium3D.Hse280.Models
             }
             else
             {
-                Logger.WriteLine("Invalid head used for Topo Store Data. Data NOT stored");
+                Logger.WriteError("Invalid head used for Topo Store Data. Data NOT stored");
                 //OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
                 return;
             }
@@ -1364,7 +1364,7 @@ namespace Essentium3D.Hse280.Models
                 tableStartIndex = Map1ZerosStartIndex;
             else
             {
-                Logger.WriteLine("Invalid head chosen for Topo write.");
+                Logger.WriteError("Invalid head chosen for Topo write.");
                 return;
             }
 
@@ -1372,11 +1372,11 @@ namespace Essentium3D.Hse280.Models
             int errMapZerosWriteState = (_currentToolhead.Z as AgitoMainAxis).ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, fullBedMapDataTable, tableStartIndex);
 
             if (errMapZerosWriteState == 0)
-                Logger.WriteLine("In Writing Zeros Error Map data table: number of elements of error map grid do not match the set number of rows and columns for the grid");
+                Logger.WriteError("In Writing Zeros Error Map data table: number of elements of error map grid do not match the set number of rows and columns for the grid");
             if (errMapZerosWriteState == 1)
-                Logger.WriteLine("In Writing Zeros Error Map data table: All values for error map were not properly defined.");
+                Logger.WriteError("In Writing Zeros Error Map data table: All values for error map were not properly defined.");
             if (errMapZerosWriteState == 2)
-                Logger.WriteLine("In Writing Zeros Error Map data table: Axis still in motion when trying to write parameters.");
+                Logger.WriteError("In Writing Zeros Error Map data table: Axis still in motion when trying to write parameters.");
 
 
             // Now write the actual bed map data to controller
@@ -1395,7 +1395,7 @@ namespace Essentium3D.Hse280.Models
             }
             else
             {
-                Logger.WriteLine("Invalid head chosen for Topo write.");
+                Logger.WriteError("Invalid head chosen for Topo write.");
                 return;
             }
 
@@ -1414,11 +1414,11 @@ namespace Essentium3D.Hse280.Models
             // Send the grid values to the controller. 
             int errMapWriteState = (_currentToolhead.Z as AgitoMainAxis).ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, fullBedMapDataTable, tableStartIndex);
             if (errMapWriteState == 0)
-                Logger.WriteLine("In Writing Error Map data table: Number of elements of error map grid do not match the set number of rows and columns for the grid");
+                Logger.WriteError("In Writing Error Map data table: Number of elements of error map grid do not match the set number of rows and columns for the grid");
             if (errMapWriteState == 1)
-                Logger.WriteLine("In Writing Error Map data table: All values for error map were not properly defined.");
+                Logger.WriteError("In Writing Error Map data table: All values for error map were not properly defined.");
             if (errMapWriteState == 2)
-                Logger.WriteLine("In Writing Error Map data table: Axis still in motion when trying to write parameters.");
+                Logger.WriteError("In Writing Error Map data table: Axis still in motion when trying to write parameters.");
         }
 
         /// <summary>
@@ -1552,7 +1552,7 @@ namespace Essentium3D.Hse280.Models
                 }
             }
 
-            Logger.WriteLine($"Starting At: {startX} {startY}");
+            Logger.WriteError($"Starting At: {startX} {startY}");
 
             // Move to first X Y position
             currentToolhead.X.MoveAbsolute(startX, routineXYSpeed);
@@ -1606,7 +1606,7 @@ namespace Essentium3D.Hse280.Models
                         _currentProbeSample = n;
                         OnRaiseCalibrationProgressUpdate();
 
-                        Logger.WriteLine($"Sample {n} of {numX * numY * nSamples}");
+                        Logger.WriteDebug($"Sample {n} of {numX * numY * nSamples}");
 
                         // Start touch routine and abort if it has failed
                         if (!StartCalibrationTouchRoutine(toolHead))
@@ -1629,7 +1629,7 @@ namespace Essentium3D.Hse280.Models
                         double sample = GetCalibrationTouchSample();
                         source = GetCalibrationTouchSource();
 
-                        Logger.WriteLine($"Sample @ ({xc:F3} {yc:F3}): {sample:F3} type: {source}");
+                        Logger.WriteDebug($"Sample @ ({xc:F3} {yc:F3}): {sample:F3} type: {source}");
 
                         // add to cumulative sum
                         cumsum += sample;
@@ -1717,7 +1717,7 @@ namespace Essentium3D.Hse280.Models
                 results.WriteLine($"{px:F3},{py:F3},{pz:F3},{s}");
             }
 
-            Logger.WriteLine(results.ToString());
+            Logger.WriteDebug(results.ToString());
 
             if (dumpToCsv)
             {
@@ -1878,7 +1878,7 @@ namespace Essentium3D.Hse280.Models
             }
             else
             {
-                Logger.WriteLine("Calibration Failed to find sensor edge");
+                Logger.WriteDebug("Calibration Failed to find sensor edge");
                 xc = double.NaN;
                 yc = double.NaN;
             }
@@ -1994,7 +1994,7 @@ namespace Essentium3D.Hse280.Models
                     double T0TriggerDistance = TriggerDistanceCalibration((xT0, yT0, zT0 + 1), minZ: 2, toolHead: 0);
                     if (T0TriggerDistance > 0 && !double.IsNaN(T0TriggerDistance))
                     {
-                        Logger.WriteLine($"Saving T0 Trigger Distance {T0TriggerDistance:F3}");
+                        Logger.WriteDebug($"Saving T0 Trigger Distance {T0TriggerDistance:F3}");
                         _toolHeads[0].TriggerDistance = T0TriggerDistance;
                         SaveTriggerDistance(0, T0TriggerDistance);
                     }
@@ -2010,7 +2010,7 @@ namespace Essentium3D.Hse280.Models
 
                 if (!_mre.WaitOne(100))
                 {
-                    Logger.WriteLine("Aborting");
+                    Logger.WriteError("Aborting");
                     return (-1, -1, -1);
                 }
 
@@ -2043,7 +2043,7 @@ namespace Essentium3D.Hse280.Models
                     double T1TriggerDistance = TriggerDistanceCalibration((xT1, yT1, zT1 + 1), minZ: 2, toolHead: 1);
                     if (T1TriggerDistance > 0 && !double.IsNaN(T1TriggerDistance))
                     {
-                        Logger.WriteLine($"Saving T1 Trigger Distance {T1TriggerDistance:F3}");
+                        Logger.WriteDebug($"Saving T1 Trigger Distance {T1TriggerDistance:F3}");
                         _toolHeads[0].TriggerDistance = T1TriggerDistance;
                         SaveTriggerDistance(1, T1TriggerDistance);
                     }
@@ -2058,7 +2058,7 @@ namespace Essentium3D.Hse280.Models
 
                 if (!_mre.WaitOne(100))
                 {
-                    Logger.WriteLine("Aborting");
+                    Logger.WriteError("Aborting");
                     return (-1, -1, -1);
                 }
 
@@ -2082,8 +2082,8 @@ namespace Essentium3D.Hse280.Models
             }
             catch (Exception ex)
             {
-                Logger.WriteLine($"{ex}");
-                Logger.WriteLine("Error");
+                Logger.WriteError($"{ex}");
+                Logger.WriteError("Error");
                 return (-1, -1, -1);
             }
         }

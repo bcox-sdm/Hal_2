@@ -9,12 +9,14 @@
     <Folder Include="Extensions\" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Essentium3D.Framework.ModelLibrary" Version="0.3.0" />
     <PackageReference Include="Essentium3D.Gnode" Version="1.3.0" />
     <PackageReference Include="Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers" Version="0.4.410601">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Essentium3D.Algorithms.BedLeveling\Essentium3D.Algorithms.BedLeveling.csproj" />
     <ProjectReference Include="..\Essentium3D.BLTouch\Essentium3D.BLTouch.csproj" />
     <ProjectReference Include="..\Essentium3D.Hardware\Essentium3D.Hardware.csproj" />
     <ProjectReference Include="..\Essentium3D.Hse\Essentium3D.Hse.csproj" />

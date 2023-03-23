@@ -1,4 +1,5 @@
-﻿using Essentium3D.Agito.Domain.Configuration;
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Configuration;
 
 namespace Essentium3D.Hse280.Settings
 {
@@ -17,6 +18,6 @@ namespace Essentium3D.Hse280.Settings
         public override double MaxPositionLimit { get; set; } = 521.27;
         public override double JumpVelocity { get; set; } = 7.5;
         public override int HomeSensorInput { get; set; } = 5;
-        public override string ErrorMapType { get; set; } = "NoMapping";
+        public override MapType ErrorMapType { get; set; } = MapType.NoMapping;
     }
 }

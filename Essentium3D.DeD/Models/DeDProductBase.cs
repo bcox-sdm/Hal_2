@@ -5,18 +5,14 @@ using Essentium3D.Hse.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Essentium3D.ModelLibrary;
-using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.DeD.Settings;
 using System.Threading;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Agito.Core;
 using Essentium3D.Hardware.Interfaces;
-using Essentium3D.Hardware;
-using Essentium3D.Hse.Settings;
+using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.ModelLibrary;
 
 namespace Essentium3D.DeD.Models
 {
@@ -142,7 +138,7 @@ namespace Essentium3D.DeD.Models
                 return;
             }
 
-            Logger.WriteLine($"Starting Touch Routine");
+            Logger.WriteDebug($"Starting Touch Routine");
             Z0.Enable();
             Controller101.SetRegister<int>(RegistersDeD.Controller101.Z_SEARCH_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
             Controller101.SetRegister<int>(RegistersDeD.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
@@ -329,7 +325,7 @@ namespace Essentium3D.DeD.Models
             if (isTopoEnabled == 0) return TopoState.Disabled;
             if (isTopoEnabled == 1) return TopoState.Enabled;
 
-            Logger.WriteLine("The error map is reading something other than disabled or 3D map.");
+            Logger.WriteError("The error map is reading something other than disabled or 3D map.");
             TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
             return TopoState.Disabled;
         }
@@ -394,7 +390,7 @@ namespace Essentium3D.DeD.Models
         {
             if (AreHWProtectBitsHigh())
             {
-                Logger.WriteLine("Commutation can not run while power to motor drives is disabled.");
+                Logger.WriteError("Commutation can not run while power to motor drives is disabled.");
 
                 return false;
             }
@@ -423,32 +419,32 @@ namespace Essentium3D.DeD.Models
                 }
 
 
-                Logger.WriteLine("Commutating XY Axes.");
+                Logger.WriteDebug("Commutating XY Axes.");
 
                 while (T0.IsCommutating)
                 {
                     Thread.Sleep(500);
-                    Logger.WriteLine("Waiting for Commutation.");
+                    Logger.WriteDebug("Waiting for Commutation.");
                 }
 
                 bool comtSuccessful = true;
 
                 if (ToolHeads[0].X.IsCommutated)
                 {
-                    Logger.WriteLine($" X0 Commutation Successful");
+                    Logger.WriteDebug($" X0 Commutation Successful");
                 }
                 else
                 {
-                    Logger.WriteLine($" X0 Commutation Failed");
+                    Logger.WriteError($" X0 Commutation Failed");
                     comtSuccessful &= false;
                 }
                 if (ToolHeads[0].Y.IsCommutated)
                 {
-                    Logger.WriteLine($" Y0 Commutation Successful");
+                    Logger.WriteDebug($" Y0 Commutation Successful");
                 }
                 else
                 {
-                    Logger.WriteLine($" Y0 Commutation Failed");
+                    Logger.WriteError($" Y0 Commutation Failed");
                     comtSuccessful &= false;
                 }
 
