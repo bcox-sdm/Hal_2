@@ -3785,84 +3785,75 @@ namespace Essentium3D.Hse240.Models
             CurrentToolHead.Extruder.Stop();
         }
 
-        public override void CalibrateMaxLimit(int axis = -1)
+        public override void CalibrateAxesMaxLimit()
         {
-            // Validate value of parameter axis
-            if ((axis < 0) || (axis > 2))
+            // Only start max limit calibration routine when main axes are homed
+            if (IsHomed)
             {
-                throw new Exception($@"Encountered unsupported axis ID {axis}");
+                string location = "Calibrate Axes Max Limit";
+                string message = "Axes not homed";
+                OnNonCriticalErrorEvent(new HseEventArgs(Events.AXES_NON_CRITICAL_ERROR, location, message));
+                return;
             }
 
             _mre.Set();
 
-            // Create an instance of selected axis
-            AgitoMainAxis currentAxis = CalibrationAxes[axis];
-
-            // Initialize axis name
-            string axisName = null;
-            if (axis == 0) axisName = "X";
-            if (axis == 1) axisName = "Y";
-            if (axis == 2) axisName = "Z";
-
-            // Start user program max limit routine
-            Logger.WriteLine($"Starting {axisName} Axis Max Limit Calibration");
-            // TODO : Call method StartMaxLimitRoutine here
-            Thread.Sleep(100);
-            Console.WriteLine("Calibrating");
-
-            //foreach(IMainAxis a in MainAxes)
-            //{
-            //    a.CalibrateMaxLimit((int)EventSettings.TimeOut_AxisCalibration);
-            //    var s = a.GetMaxLimitSample();
-            //    // Update the config file  ConvertToMM
-            //}
-
-            // Monitor if max limit routine finishes within desired time span
-            Task task = Task.Run(() =>
+            // Iterate through X, Y and Z axes max limit calibration routine
+            foreach (AgitoMainAxis axis in MainAxes)
             {
-                while (true) // TODO : Call method GetMaxLimitRoutineStatus as while loop condition
+                // Initialize axis name
+                string axisName = axis.ToString().Substring(0, 1);
+
+                // Start user program max limit routine
+                Logger.WriteLine($"Starting {axisName} Axis Max Limit Calibration");
+                axis.StartMaxLimitRoutine();
+                Thread.Sleep(100);
+                Console.WriteLine("Calibrating");
+
+                // Monitor if max limit routine finishes within desired time span
+                Task task = Task.Run(() =>
                 {
-                    if (!_mre.WaitOne(100)) return;
+                    while (axis.GetMaxLimitRoutineStatus)
+                    {
+                        if (!_mre.WaitOne(100)) return;
+                    }
+                });
+
+                // Error out if max limit routine has timed out
+                if (!task.Wait((int)EventSettings.TimeOut_AxisCalibration))
+                {
+                    AbortCalibrationRoutine();
+                    string location = $"{axisName} Axis";
+                    string message = "Max limit routine has timed out";
+                    OnCriticalErrorEvent(new HseEventArgs(Events.AXES_CALIBRATION_ERROR, location, message));
+                    return;
                 }
-            });
 
-            // Error out if max limit routine has timed out
-            if (!task.Wait((int)EventSettings.TimeOut_AxisCalibration))
-            {
-                AbortCalibrationRoutine();
-                string location = $"{axisName} Axis";
-                string message = "Max limit routine has timed out";
-                OnCriticalErrorEvent(new HseEventArgs(Events.AXES_CALIBRATION_ERROR, location, message));
-                return;
-            }
+                // Retrieve sampled max limit position
+                double sample = axis.GetMaxLimitSample;
 
+                // Save sampled position to json file
+                string file = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{HseFilePathCommon.AXES_FOLDER}{axisName}.json";
+                switch (axisName)
+                {
+                    case "X":
+                        X0 xSettings = Settings.X0.Load(file);
+                        xSettings.MaxPositionLimit = sample;
+                        xSettings.Save();
+                        break;
 
+                    case "Y":
+                        Y0 ySettings = Settings.Y0.Load(file);
+                        ySettings.MaxPositionLimit = sample;
+                        ySettings.Save();
+                        break;
 
-            // Retrieve sampled max limit position
-            // TODO : Call method GetMaxLimitSample() here
-            //double sample = GetMaxLimitSample(axis);
-
-            // Save sampled position to json file
-            string file = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{HseFilePathCommon.AXES_FOLDER}{axisName}.json";
-            switch (axis)
-            {
-                case 0:
-                    X0 xSettings = Settings.X0.Load(file);
-                    xSettings.MaxPositionLimit = sample;
-                    xSettings.Save();
-                    break;
-
-                case 1:
-                    Y0 ySettings = Settings.Y0.Load(file);
-                    ySettings.MaxPositionLimit = sample;
-                    ySettings.Save();
-                    break;
-
-                case 2:
-                    Z1 zSettings = Settings.Z1.Load(file);
-                    zSettings.MaxPositionLimit = sample;
-                    zSettings.Save();
-                    break;
+                    case "Z":
+                        Z1 zSettings = Settings.Z1.Load(file);
+                        zSettings.MaxPositionLimit = sample;
+                        zSettings.Save();
+                        break;
+                }
             }
         }
 

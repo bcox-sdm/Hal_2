@@ -1642,6 +1642,11 @@ namespace Essentium3D.DeD.Models
             throw new NotImplementedException();
         }
 
+        public override void CalibrateAxesMaxLimit()
+        {
+            throw new NotImplementedException();
+        }
+
         #endregion Synchronize Axes Methods
     }
 }

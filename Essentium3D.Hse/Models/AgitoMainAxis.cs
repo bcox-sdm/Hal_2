@@ -17,7 +17,8 @@ namespace Essentium3D.Hse.Models
         public double HomePosition { get; set; }
         public Register Reg_SampleMaxLimit { get; set; }
         public Register Reg_StartMaxLimitRoutine { get; set; }
-        public Controller Controller101 { get; set; }
+        public bool GetMaxLimitRoutineStatus => Messenger.GetRegister<bool>(Reg_StartMaxLimitRoutine.ToString());
+        public double GetMaxLimitSample => ConvertToUserUnits(Messenger.GetRegister<int>(Reg_SampleMaxLimit.ToString()));
 
 
         /// <summary>
@@ -42,22 +43,10 @@ namespace Essentium3D.Hse.Models
             base.SetPosition(position);
         }
 
-        public void StartAxisMaxLimitRoutine()
+        public void StartMaxLimitRoutine()
         { 
-            Controller101.SetRegister(currentAxis.Reg_StartMaxLimitRoutine.ToString(), true);   
+            Messenger.SetRegister(Reg_StartMaxLimitRoutine.ToString(), true);
         }
 
-        public bool GetMaxLimitRoutineStatus()
-        {
-            Messenger.GetRegister<bool>(Reg_StartMaxLimitRoutine.ToString())
-            return true;
-        }
-
-        public double GetMaxLimitSample()
-        {
-            //AgitoMainAxis currentAxis = CalibrationAxes[axis];
-            //return currentAxis.ConvertToUserUnits(Controller101.GetRegister<int>(currentAxis.Reg_SampleMaxLimit.ToString()));
-            return double.NaN;
-        }
     }
 }

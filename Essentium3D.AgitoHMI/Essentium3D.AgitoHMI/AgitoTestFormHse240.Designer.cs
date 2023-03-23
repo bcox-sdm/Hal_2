@@ -233,9 +233,7 @@
             this.numericUpDownVacuum = new System.Windows.Forms.NumericUpDown();
             this.label58 = new System.Windows.Forms.Label();
             this.panel5 = new System.Windows.Forms.Panel();
-            this.btnXAxisMaxLimitCalibration = new System.Windows.Forms.Button();
-            this.btnYAxisMaxLimitCalibration = new System.Windows.Forms.Button();
-            this.btnZAxisMaxLimitCalibration = new System.Windows.Forms.Button();
+            this.btnFindAxesMaxLimit = new System.Windows.Forms.Button();
             this.textBoxLoopIterations = new System.Windows.Forms.TextBox();
             this.label56 = new System.Windows.Forms.Label();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
@@ -2904,9 +2902,7 @@
             // 
             this.panel5.BackColor = System.Drawing.Color.White;
             this.panel5.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panel5.Controls.Add(this.btnXAxisMaxLimitCalibration);
-            this.panel5.Controls.Add(this.btnYAxisMaxLimitCalibration);
-            this.panel5.Controls.Add(this.btnZAxisMaxLimitCalibration);
+            this.panel5.Controls.Add(this.btnFindAxesMaxLimit);
             this.panel5.Controls.Add(this.textBoxLoopIterations);
             this.panel5.Controls.Add(this.label56);
             this.panel5.Controls.Add(this.groupBox1);
@@ -2928,38 +2924,16 @@
             this.panel5.TabIndex = 110;
             this.panel5.Tag = "center";
             // 
-            // btnXAxisMaxLimitCalibration
+            // btnFindAxesMaxLimit
             // 
-            this.btnXAxisMaxLimitCalibration.Location = new System.Drawing.Point(1600, 35);
-            this.btnXAxisMaxLimitCalibration.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
-            this.btnXAxisMaxLimitCalibration.Name = "btnXAxisMaxLimitCalibration";
-            this.btnXAxisMaxLimitCalibration.Size = new System.Drawing.Size(341, 107);
-            this.btnXAxisMaxLimitCalibration.TabIndex = 107;
-            this.btnXAxisMaxLimitCalibration.Text = "Find X Max Limit";
-            this.btnXAxisMaxLimitCalibration.UseVisualStyleBackColor = true;
-            this.btnXAxisMaxLimitCalibration.Click += new System.EventHandler(this.btnXAxisMaxLimitCalibration_Click);
-            // 
-            // btnYAxisMaxLimitCalibration
-            // 
-            this.btnYAxisMaxLimitCalibration.Location = new System.Drawing.Point(1600, 160);
-            this.btnYAxisMaxLimitCalibration.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
-            this.btnYAxisMaxLimitCalibration.Name = "btnYAxisMaxLimitCalibration";
-            this.btnYAxisMaxLimitCalibration.Size = new System.Drawing.Size(341, 107);
-            this.btnYAxisMaxLimitCalibration.TabIndex = 108;
-            this.btnYAxisMaxLimitCalibration.Text = "Find Y Max Limit";
-            this.btnYAxisMaxLimitCalibration.UseVisualStyleBackColor = true;
-            this.btnYAxisMaxLimitCalibration.Click += new System.EventHandler(this.btnYAxisMaxLimitCalibration_Click);
-            // 
-            // btnZAxisMaxLimitCalibration
-            // 
-            this.btnZAxisMaxLimitCalibration.Location = new System.Drawing.Point(1600, 285);
-            this.btnZAxisMaxLimitCalibration.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
-            this.btnZAxisMaxLimitCalibration.Name = "btnZAxisMaxLimitCalibration";
-            this.btnZAxisMaxLimitCalibration.Size = new System.Drawing.Size(341, 107);
-            this.btnZAxisMaxLimitCalibration.TabIndex = 109;
-            this.btnZAxisMaxLimitCalibration.Text = "Find Z Max Limit";
-            this.btnZAxisMaxLimitCalibration.UseVisualStyleBackColor = true;
-            this.btnZAxisMaxLimitCalibration.Click += new System.EventHandler(this.btnZAxisMaxLimitCalibration_Click);
+            this.btnFindAxesMaxLimit.Location = new System.Drawing.Point(1600, 35);
+            this.btnFindAxesMaxLimit.Margin = new System.Windows.Forms.Padding(8, 7, 8, 7);
+            this.btnFindAxesMaxLimit.Name = "btnFindAxesMaxLimit";
+            this.btnFindAxesMaxLimit.Size = new System.Drawing.Size(341, 107);
+            this.btnFindAxesMaxLimit.TabIndex = 107;
+            this.btnFindAxesMaxLimit.Text = "Find Axes Max Limit";
+            this.btnFindAxesMaxLimit.UseVisualStyleBackColor = true;
+            this.btnFindAxesMaxLimit.Click += new System.EventHandler(this.btnFindAxesMaxLimit_Click);
             // 
             // textBoxLoopIterations
             // 
@@ -5470,9 +5444,7 @@
         private System.Windows.Forms.Label label64;
         private System.Windows.Forms.Label label62;
         private System.Windows.Forms.NumericUpDown nudExtruderCurrent;
-        private System.Windows.Forms.Button btnXAxisMaxLimitCalibration;
-        private System.Windows.Forms.Button btnYAxisMaxLimitCalibration;
-        private System.Windows.Forms.Button btnZAxisMaxLimitCalibration;
+        private System.Windows.Forms.Button btnFindAxesMaxLimit;
     }
 }
 
