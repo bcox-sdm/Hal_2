@@ -176,10 +176,6 @@
       <Project>{592cf0ab-4204-403a-b78d-dc939bc0ee2c}</Project>
       <Name>Essentium3D.Agito.Domain</Name>
     </ProjectReference>
-    <ProjectReference Include="..\..\Essentium3D.HAL.Builder\Essentium3D.HAL.csproj">
-      <Project>{46eaee6b-3f1f-4599-a473-be49814fb030}</Project>
-      <Name>Essentium3D.HAL</Name>
-    </ProjectReference>
     <ProjectReference Include="..\..\Essentium3D.Hardware\Essentium3D.Hardware.csproj">
       <Project>{ca5fb9b0-7fc7-4c25-a54d-05a133d500c9}</Project>
       <Name>Essentium3D.Hardware</Name>

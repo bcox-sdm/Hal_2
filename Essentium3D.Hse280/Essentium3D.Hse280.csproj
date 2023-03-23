@@ -158,10 +158,6 @@
       <Project>{54f5841b-5c83-432d-9962-fa9ee87163ac}</Project>
       <Name>Essentium3D.Algorithms.BedLeveling</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.csproj">
-      <Project>{46eaee6b-3f1f-4599-a473-be49814fb030}</Project>
-      <Name>Essentium3D.HAL</Name>
-    </ProjectReference>
     <ProjectReference Include="..\Essentium3D.Hse\Essentium3D.Hse.csproj">
       <Project>{afff0046-1e05-4524-b8ce-febfdfcc1612}</Project>
       <Name>Essentium3D.Hse</Name>

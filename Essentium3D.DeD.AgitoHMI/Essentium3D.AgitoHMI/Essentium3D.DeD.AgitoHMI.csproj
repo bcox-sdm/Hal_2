@@ -218,10 +218,6 @@
       <Project>{6930e3d1-6ca9-4749-a546-1327e9d8d5a6}</Project>
       <Name>Essentium3D.DeD</Name>
     </ProjectReference>
-    <ProjectReference Include="..\..\Essentium3D.HAL.Builder\Essentium3D.HAL.csproj">
-      <Project>{46EAEE6B-3F1F-4599-A473-BE49814FB030}</Project>
-      <Name>Essentium3D.HAL</Name>
-    </ProjectReference>
     <ProjectReference Include="..\..\Essentium3D.Hardware\Essentium3D.Hardware.csproj">
       <Project>{CA5FB9B0-7FC7-4C25-A54D-05A133D500C9}</Project>
       <Name>Essentium3D.Hardware</Name>

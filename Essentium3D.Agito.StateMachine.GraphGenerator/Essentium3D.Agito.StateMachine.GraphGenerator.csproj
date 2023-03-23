@@ -52,10 +52,6 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Essentium3D.Agito.StateMachine\Essentium3D.Agito.StateMachine.csproj">
-      <Project>{A23DD104-AD06-43B6-94A8-B9AEA53ABBC4}</Project>
-      <Name>Essentium3D.Agito.StateMachine</Name>
-    </ProjectReference>
     <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.csproj">
       <Project>{46EAEE6B-3F1F-4599-A473-BE49814FB030}</Project>
       <Name>Essentium3D.HAL</Name>
