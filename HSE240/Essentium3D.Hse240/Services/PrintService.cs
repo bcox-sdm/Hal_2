@@ -177,6 +177,15 @@ namespace Essentium3D.Hse240.Services
                 throw new EssentiumHSE240Exception(70001);
             }
 
+            if (!_workflowFlags.IsHomed) {
+                throw new EssentiumHSE240Exception(70102);
+            }
+
+            if (!_workflowFlags.IsCalibrated)
+            {
+                throw new EssentiumHSE240Exception(70103);
+            }
+
             DateTime startTime = DateTime.UtcNow; 
             TriggerState(MainTrigger.PRINT);
             try
