@@ -164,18 +164,6 @@
     <Folder Include="Extensions\" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\Essentium3d.Agito.Core.Segments\Essentium3D.Agito.Core.Segments.csproj">
-      <Project>{e7f83692-477e-4cd0-86c0-eda223495a59}</Project>
-      <Name>Essentium3D.Agito.Core.Segments</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">
-      <Project>{6323f103-2b31-4515-bee2-a13a28bf70b3}</Project>
-      <Name>Essentium3D.Agito.Core</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
-      <Project>{592cf0ab-4204-403a-b78d-dc939bc0ee2c}</Project>
-      <Name>Essentium3D.Agito.Domain</Name>
-    </ProjectReference>
     <ProjectReference Include="..\..\Essentium3D.Hardware\Essentium3D.Hardware.csproj">
       <Project>{ca5fb9b0-7fc7-4c25-a54d-05a133d500c9}</Project>
       <Name>Essentium3D.Hardware</Name>
