@@ -1,42 +1,37 @@
-﻿using Essentium3D.DesktopApps.Domain;
-using MahApps.Metro.IconPacks;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Common.GatedEvents;
+using CommonApp;
+using Essentium3D.DesktopApps.Domain;
+using static Essentium3D.Hse240.API.gRPC.GeneralService;
+using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
+using static Essentium3D.Hse240.API.gRPC.MaterialManagmentService;
+using static Essentium3D.Hse240.API.gRPC.PrintService;
+using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
+using Essentium3D.Hse240.TestHMI.Encapsulate;
 using Essentium3D.Hse240.TestHMI.Views;
 using Essentium3D.Hse240.TestHMI.Models;
+using Essentium3D.Internal.Domain.Enums;
 using Grpc.Net.Client;
 using Grpc.Core;
+using MahApps.Metro.IconPacks;
+using Model_gRPC_Event_Bridge;
+using System;
+using System.Collections.ObjectModel;
+using System.Threading.Tasks;
 using System.Reflection;
-using System.Windows.Input;
-using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
 using System.Windows;
 using System.Windows.Controls;
-using Essentium3D.Hse240.API.gRPC;
-using static Essentium3D.Hse240.API.gRPC.GeneralService;
-using System.Text.Json.Nodes;
-using System.Text.Json;
 using System.IO;
-using MahApps.Metro.Controls.Dialogs;
-using MahApps.Metro.Controls;
-using Essentium3D.Hse240;
-using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
-using static Essentium3D.Hse240.API.gRPC.PrintService;
-using Essentium3D.Internal.Domain.Enums;
-using static Essentium3D.Hse240.API.gRPC.MaterialManagmentService;
-using Essentium3D.Hse240.TestHMI.Encapsulate;
-using Common;
-using Common.GatedEvents;
-using CommonApp;
-using Model_gRPC_Event_Bridge;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
     public partial class MainViewModel : ViewModelBase, IDisposable
     {
+        #region SubViewModels
+
+        public AxisViewModel[] Axes { get; set; }
+
+        #endregion SubViewModels
+
         #region Notify Properties
 
         private Hse240gRPC _Printer;
@@ -74,52 +69,24 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _SafetyStatus, value);
         }
 
-        private double _PositionX;
-        public double PositionX
+        private void PositionHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
         {
-            get => _PositionX;
-            set => SetProperty(ref _PositionX, value);
+            Axes[args.I].Position = args.D;
         }
 
-        private void PositionXHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        private void PositionErrorHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
         {
-            PositionX = args.D;
+            Axes[args.I].PositionError = args.D;
         }
 
-        private double _PositionY;
-        public double PositionY
+        private void VelocityHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
         {
-            get => _PositionY;
-            set => SetProperty(ref _PositionY, value);
+            Axes[args.I].Velocity = args.D;
         }
 
-        private void PositionYHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        private void CurrentHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
         {
-            PositionY = args.D;
-        }
-
-        private double _PositionZ;
-        public double PositionZ
-        {
-            get => _PositionZ;
-            set => SetProperty(ref _PositionZ, value);
-        }
-
-        private void PositionZHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
-        {
-            PositionZ = args.D;
-        }
-
-        private double _PositionE;
-        public double PositionE
-        {
-            get => _PositionE;
-            set => SetProperty(ref _PositionE, value);
-        }
-
-        private void PositionEHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
-        {
-            PositionE = args.D;
+            Axes[args.I].Current = args.D;
         }
 
         private double _HTemperature;
@@ -167,12 +134,17 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             System.Diagnostics.Debug.WriteLine($"mainViewModel");
 
+            string[] AxisNames = Enum.GetNames(typeof(AxisID));
+            Axes = new AxisViewModel[AxisNames.Length];
+            for (int i = 0; i < AxisNames.Length; i++)
+                Axes[i] = new AxisViewModel(AxisNames[i]);
+               
             if (bridge != null)
             {
-                AppEvents.PositionX.Event += PositionXHandler;
-                AppEvents.PositionY.Event += PositionYHandler;
-                AppEvents.PositionZ.Event += PositionZHandler;
-                AppEvents.PositionE.Event += PositionEHandler;
+                AppEvents.Position.Event += PositionHandler;
+                AppEvents.Velocity.Event += VelocityHandler;
+                AppEvents.Current.Event += CurrentHandler;
+                AppEvents.PositionError.Event += PositionErrorHandler;
                 AppEvents.HTemperature.Event += HTemperatureHandler;
             }
 

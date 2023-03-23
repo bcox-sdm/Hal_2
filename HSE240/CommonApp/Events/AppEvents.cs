@@ -8,16 +8,12 @@ namespace CommonApp
     {
         // List all GatedEventBase Descendants existing in the application here
 
-        public static GatedEventWithArgs<DoubleArgs> PositionX;                  // Report position
-        public static GatedEventWithArgs<DoubleArgs> PositionY;                  // Report position
-        public static GatedEventWithArgs<DoubleArgs> PositionZ;                  // Report position
-        public static GatedEventWithArgs<DoubleArgs> PositionE;                  // Report position
-        public static GatedEventWithArgs<DoubleArgs> VelocityX;                  // Report Velocity
-        public static GatedEventWithArgs<DoubleArgs> VelocityY;                  // Report Velocity
-        public static GatedEventWithArgs<DoubleArgs> VelocityZ;                  // Report Velocity
-        public static GatedEventWithArgs<DoubleArgs> VelocityE;                  // Report Velocity
-        public static GatedEventWithArgs<DoubleArgs> HTemperature;               // Report Temperature, Deg C
-        public static GatedEventWithArgs<DoubleArgs> HTargetTemperature;         // Report Temperature, Deg C
+        public static GatedEventWithArgs<IntDoubleArgs> Position;               // I: axis number (1-based), D: value)
+        public static GatedEventWithArgs<IntDoubleArgs> Velocity;               // I: axis number (1-based), D: value)
+        public static GatedEventWithArgs<IntDoubleArgs> Current;                // I: axis number (1-based), D: value)
+        public static GatedEventWithArgs<IntDoubleArgs> PositionError;          // I: axis number (1-based), D: value)
+        public static GatedEventWithArgs<DoubleArgs> HTemperature;              // Report Temperature, Deg C
+        public static GatedEventWithArgs<DoubleArgs> HTargetTemperature;        // Report Temperature, Deg C
         public static GatedEventWithArgs<BoolArgs>   HeaterEnable;               
         public static GatedEventWithArgs<IntArgs>    PartFanDuty;                
         public static GatedEventWithArgs<BoolArgs>   PartFanEnable;

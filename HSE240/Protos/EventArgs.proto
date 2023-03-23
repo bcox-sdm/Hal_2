@@ -7,16 +7,17 @@ import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
 import "google/protobuf/timestamp.proto";
 
+enum AxisID {
+	X = 0;
+	Y = 1;
+	Z = 2;
+	E = 3;
+}
+
 enum EventIDs {
 	UnknownEvent = 0;
-	PositionX = 1;
-	PositionY = 2;
-	PositionZ = 3;
-	PositionE = 4;
-	VelocityX = 5;
-	VelocityY = 6;
-	VelocityZ = 7;
-	VelocityE = 8;
+	Position = 1;
+	Velocity = 5;
 	HTemperature = 9;
 	HTargetTemperature = 10;
 	HeaterEnable = 11;
@@ -58,6 +59,8 @@ message EventsMsg {
 		DoubleArgs doubleArgs = 2;
 		IntArgs intArgs = 3;
 		BoolArgs boolArgs = 4;
+		IntDoubleArgs intDoubleArgs = 5;
+		IntBoolArgs intBoolArgs = 6;
 	}
 }
 
@@ -99,8 +102,6 @@ message IntArgs
 
 message IntBoolArgs
 {
-	EventArgsIDs ArgsId = 1;
-	int32 EventId = 2;
 	int32 I = 3;
 	bool B = 4;
 }
@@ -123,10 +124,8 @@ message AnalogOutArgs
 
 message IntDoubleArgs
 {
-	EventArgsIDs ArgsId = 1;
-	int32 EventId = 2;
-	int32 I = 3;
-	double D = 4;
+	int32 I = 1;
+	double D = 2;
 }
 
 message StringArgs
