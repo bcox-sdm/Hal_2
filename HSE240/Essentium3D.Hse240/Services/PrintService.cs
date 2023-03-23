@@ -1,4 +1,5 @@
 ﻿using EnumsNET;
+using Essentium3D.Agito.Core;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
@@ -204,10 +205,13 @@ namespace Essentium3D.Hse240.Services
             FileInfo file = new FileInfo(selectedFile);
 
             CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
+            
+            _controller.FileDirectory = file.DirectoryName;
+            _controller.FileName= file.Name;    
 
-            Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token,startTime, selectedFile));
             _controller.StartCNC();
-            await StartPrintingRoutine(); 
+            await StartPrintingRoutine();
+            Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token, startTime, selectedFile));
             await WaitUnitlPrintEnd();
             cancellationTokenSource.Cancel();
             if (!_controller.IsAborted && !_controller.IsPrintPaused)
