@@ -1,17 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Input;
-using System.Windows;
 using Essentium3D.DesktopApps.Domain;
 using Essentium3D.Hse240.API.gRPC;
-using MahApps.Metro.Controls.Dialogs;
-using Microsoft.Win32;
-using Newtonsoft.Json;
-using System.IO;
-using Essentium3D.Internal.Domain.Model;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {

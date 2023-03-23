@@ -19,21 +19,21 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		NuGet.config = NuGet.config
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Support", "Essentium3D.Support\Essentium3D.Support.csproj", "{3106D38B-384D-4506-94A5-C3C9940118B6}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Support", "Essentium3D.Support\Essentium3D.Support.csproj", "{3106D38B-384D-4506-94A5-C3C9940118B6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Hse", "Essentium3D.Hse\Essentium3D.Hse.csproj", "{AFFF0046-1E05-4524-B8CE-FEBFDFCC1612}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Hse", "Essentium3D.Hse\Essentium3D.Hse.csproj", "{AFFF0046-1E05-4524-B8CE-FEBFDFCC1612}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Hse280", "Essentium3D.Hse280\Essentium3D.Hse280.csproj", "{9E057B10-2136-4BA2-9E84-9AB576C9429A}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.DeD", "Essentium3D.DeD\Essentium3D.DeD.csproj", "{6930E3D1-6CA9-4749-A546-1327E9D8D5A6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Hardware", "Essentium3D.Hardware\Essentium3D.Hardware.csproj", "{CA5FB9B0-7FC7-4C25-A54D-05A133D500C9}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Hardware", "Essentium3D.Hardware\Essentium3D.Hardware.csproj", "{CA5FB9B0-7FC7-4C25-A54D-05A133D500C9}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.BLTouch", "Essentium3D.BLTouch\Essentium3D.BLTouch.csproj", "{F167FB9A-BA58-4DDA-A96E-C9679EAF29E8}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.BLTouch.HMI", "Essentium3D.BLTouch.HMI\Essentium3D.BLTouch.HMI.csproj", "{7D38DCC8-4738-4F66-87BF-BE9DDCD38011}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Support.Forms", "Essentium3D.Support.Forms\Essentium3D.Support.Forms.csproj", "{278887CE-787E-4692-BAD5-2A5E32B63D6A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Support.Forms", "Essentium3D.Support.Forms\Essentium3D.Support.Forms.csproj", "{278887CE-787E-4692-BAD5-2A5E32B63D6A}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.DeD.AgitoHMI", "Essentium3D.DeD.AgitoHMI\Essentium3D.AgitoHMI\Essentium3D.DeD.AgitoHMI.csproj", "{864E3B24-3495-49C5-90DF-0CF9EDF61CAA}"
 EndProject
@@ -60,7 +60,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Hse240.API", "H
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Hse240.Test", "HSE240\Essentium3D.Hse240.Test\Essentium3D.Hse240.Test.csproj", "{7B410F28-B874-4A90-B633-9FD34C7BE7C7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Hse240", "HSE240\Essentium3D.Hse240\Essentium3D.Hse240.csproj", "{3B260F08-6931-4A6F-BDE3-1D6C8EDAC2D3}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Hse240", "HSE240\Essentium3D.Hse240\Essentium3D.Hse240.csproj", "{3B260F08-6931-4A6F-BDE3-1D6C8EDAC2D3}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Storage", "HSE240\Essentium3D.Storage\Essentium3D.Storage.csproj", "{D6A62560-4CDC-4493-9043-EAF491C18D00}"
 EndProject
@@ -83,7 +83,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Agito", "Agito", "{D95158FA
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Hse", "Hse", "{F9F7C22E-21A1-43AB-8F46-5BBACEA02A56}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common", "HSE240\Common\Common.csproj", "{AED91BF4-5812-4C6A-A6FC-FE8200A221AA}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Common", "HSE240\Common\Common.csproj", "{AED91BF4-5812-4C6A-A6FC-FE8200A221AA}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Devices", "Devices", "{B6963233-0042-487E-B058-2DC626094940}"
 EndProject
@@ -91,9 +91,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Models", "Models", "{34604B
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Device_Comms_NetMQ", "HSE240\Devices\Device_Comms_NetMQ\Device_Comms_NetMQ.csproj", "{BE1305C0-C485-4770-BB57-E02590F2C75A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CommonApp", "HSE240\CommonApp\CommonApp.csproj", "{428B467E-A732-4FDB-B202-23502468E9F9}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CommonApp", "HSE240\CommonApp\CommonApp.csproj", "{428B467E-A732-4FDB-B202-23502468E9F9}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Model_gRPC_Event_Bridge", "HSE240\Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj", "{967EC49A-7510-47C0-9E89-91AF1F4914AA}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Model_gRPC_Event_Bridge", "HSE240\Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj", "{967EC49A-7510-47C0-9E89-91AF1F4914AA}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Model_Event_Bridge", "HSE240\Models\Model_Event_Bridge\Model_Event_Bridge.csproj", "{162E1479-8379-4F9D-AD7F-DA0530BF5315}"
 EndProject
@@ -349,14 +349,14 @@ Global
 		{F597BF0A-999A-4C89-8B12-01C303A327D6}.Release|x64.Build.0 = Release|Any CPU
 		{F597BF0A-999A-4C89-8B12-01C303A327D6}.Release|x86.ActiveCfg = Release|Any CPU
 		{F597BF0A-999A-4C89-8B12-01C303A327D6}.Release|x86.Build.0 = Release|Any CPU
-		{AED91BF4-5812-4C6A-A6FC-FE8200A221AA}.Debug|Any CPU.ActiveCfg = Debug|x64
-		{AED91BF4-5812-4C6A-A6FC-FE8200A221AA}.Debug|Any CPU.Build.0 = Debug|x64
+		{AED91BF4-5812-4C6A-A6FC-FE8200A221AA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AED91BF4-5812-4C6A-A6FC-FE8200A221AA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AED91BF4-5812-4C6A-A6FC-FE8200A221AA}.Debug|x64.ActiveCfg = Debug|x64
 		{AED91BF4-5812-4C6A-A6FC-FE8200A221AA}.Debug|x64.Build.0 = Debug|x64
 		{AED91BF4-5812-4C6A-A6FC-FE8200A221AA}.Debug|x86.ActiveCfg = Debug|x86
 		{AED91BF4-5812-4C6A-A6FC-FE8200A221AA}.Debug|x86.Build.0 = Debug|x86
-		{AED91BF4-5812-4C6A-A6FC-FE8200A221AA}.Release|Any CPU.ActiveCfg = Release|x64
-		{AED91BF4-5812-4C6A-A6FC-FE8200A221AA}.Release|Any CPU.Build.0 = Release|x64
+		{AED91BF4-5812-4C6A-A6FC-FE8200A221AA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AED91BF4-5812-4C6A-A6FC-FE8200A221AA}.Release|Any CPU.Build.0 = Release|Any CPU
 		{AED91BF4-5812-4C6A-A6FC-FE8200A221AA}.Release|x64.ActiveCfg = Release|x64
 		{AED91BF4-5812-4C6A-A6FC-FE8200A221AA}.Release|x64.Build.0 = Release|x64
 		{AED91BF4-5812-4C6A-A6FC-FE8200A221AA}.Release|x86.ActiveCfg = Release|x86
@@ -383,19 +383,20 @@ Global
 		{428B467E-A732-4FDB-B202-23502468E9F9}.Release|x64.Build.0 = Release|Any CPU
 		{428B467E-A732-4FDB-B202-23502468E9F9}.Release|x86.ActiveCfg = Release|Any CPU
 		{428B467E-A732-4FDB-B202-23502468E9F9}.Release|x86.Build.0 = Release|Any CPU
-		{967EC49A-7510-47C0-9E89-91AF1F4914AA}.Debug|Any CPU.ActiveCfg = Debug|x64
-		{967EC49A-7510-47C0-9E89-91AF1F4914AA}.Debug|Any CPU.Build.0 = Debug|x64
+		{967EC49A-7510-47C0-9E89-91AF1F4914AA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{967EC49A-7510-47C0-9E89-91AF1F4914AA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{967EC49A-7510-47C0-9E89-91AF1F4914AA}.Debug|x64.ActiveCfg = Debug|x64
 		{967EC49A-7510-47C0-9E89-91AF1F4914AA}.Debug|x64.Build.0 = Debug|x64
 		{967EC49A-7510-47C0-9E89-91AF1F4914AA}.Debug|x86.ActiveCfg = Debug|x86
 		{967EC49A-7510-47C0-9E89-91AF1F4914AA}.Debug|x86.Build.0 = Debug|x86
-		{967EC49A-7510-47C0-9E89-91AF1F4914AA}.Release|Any CPU.ActiveCfg = Release|x64
-		{967EC49A-7510-47C0-9E89-91AF1F4914AA}.Release|Any CPU.Build.0 = Release|x64
+		{967EC49A-7510-47C0-9E89-91AF1F4914AA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{967EC49A-7510-47C0-9E89-91AF1F4914AA}.Release|Any CPU.Build.0 = Release|Any CPU
 		{967EC49A-7510-47C0-9E89-91AF1F4914AA}.Release|x64.ActiveCfg = Release|x64
 		{967EC49A-7510-47C0-9E89-91AF1F4914AA}.Release|x64.Build.0 = Release|x64
 		{967EC49A-7510-47C0-9E89-91AF1F4914AA}.Release|x86.ActiveCfg = Release|x86
 		{967EC49A-7510-47C0-9E89-91AF1F4914AA}.Release|x86.Build.0 = Release|x86
 		{162E1479-8379-4F9D-AD7F-DA0530BF5315}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{162E1479-8379-4F9D-AD7F-DA0530BF5315}.Debug|Any CPU.Build.0 = Debug|x64
 		{162E1479-8379-4F9D-AD7F-DA0530BF5315}.Debug|x64.ActiveCfg = Debug|x64
 		{162E1479-8379-4F9D-AD7F-DA0530BF5315}.Debug|x64.Build.0 = Debug|x64
 		{162E1479-8379-4F9D-AD7F-DA0530BF5315}.Debug|x86.ActiveCfg = Debug|x86

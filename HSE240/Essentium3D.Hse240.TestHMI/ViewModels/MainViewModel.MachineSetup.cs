@@ -13,7 +13,6 @@ using System.Windows.Controls;
 using Grpc.Core;
 using Essentium3D.Internal.Domain.Model;
 using Microsoft.Win32;
-using Newtonsoft.Json;
 using System.IO;
 using PreHeatStatus = Essentium3D.Hse240.API.gRPC.PreHeatStatus;
 using Google.Protobuf.WellKnownTypes;
@@ -24,6 +23,7 @@ using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra.Factorization;
 using Essentium3D.Hse240.TestHMI.Encapsulate;
 using MaterialDesignThemes.Wpf;
+using Newtonsoft.Json;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {

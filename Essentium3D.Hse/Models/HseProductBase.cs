@@ -36,8 +36,8 @@ namespace Essentium3D.Hse.Models
 
         public void Messenger103_MessageErrorEvent(object sender, string error)
         {
-            Logger.WriteLine($"MessageErrorEvent_101: {error}");
-            Logger.WriteLine("-----------------------------");
+            Logger.WriteError($"MessageErrorEvent_101: {error}");
+            Logger.WriteError("-----------------------------");
         }
 
         #endregion Events

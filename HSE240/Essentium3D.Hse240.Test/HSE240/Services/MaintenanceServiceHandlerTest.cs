@@ -427,8 +427,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, Agito.Domain.WipeOptions.Blade)).Returns(true);
-            _mockHse240.Setup(S => S.Wipe(1, Agito.Domain.WipeOptions.Blade)).Returns(true);
+            _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(true);
+            _mockHse240.Setup(S => S.Wipe(1, WipeOptions.Blade)).Returns(true);
             
             _mockHse240.Setup(S => S.BedHomeRoughTouch());
             _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine()).Returns((0, 0, 0));
@@ -450,8 +450,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.VerifySet(s => s.IsCalibrated = true);
             _mockHse240.Verify(s => s.SetToolhead(ToolHeadId.T0, Enumerations.ToolheadMode.PRINT_MODE), Times.Once());
             _mockHse240.Verify(s => s.SetToolhead(ToolHeadId.T1, Enumerations.ToolheadMode.PRINT_MODE), Times.Once());
-            _mockHse240.Verify(s => s.Wipe(0, Agito.Domain.WipeOptions.Blade), Times.Once());
-            _mockHse240.Verify(s => s.Wipe(0, Agito.Domain.WipeOptions.Blade), Times.Once());
+            _mockHse240.Verify(s => s.Wipe(0, WipeOptions.Blade), Times.Once());
+            _mockHse240.Verify(s => s.Wipe(0, WipeOptions.Blade), Times.Once());
             _mockHse240.Verify(s => s.BedHomeRoughTouch(), Times.Once());
             _mockHse240.Verify(s => s.OffsetsAutoCalibrationRoutine(), Times.Once());
             _mockHse240.Verify(s => s.BedMapping(0), Times.Once());
@@ -476,8 +476,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, Agito.Domain.WipeOptions.Blade)).Returns(false);
-            _mockHse240.Setup(S => S.Wipe(1, Agito.Domain.WipeOptions.Blade)).Returns(false);
+            _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
+            _mockHse240.Setup(S => S.Wipe(1, WipeOptions.Blade)).Returns(false);
 
             _mockHse240.Setup(S => S.BedHomeRoughTouch());
             _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine()).Returns((0,0,0));
@@ -515,8 +515,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, Agito.Domain.WipeOptions.Blade)).Returns(true);
-            _mockHse240.Setup(S => S.Wipe(1, Agito.Domain.WipeOptions.Blade)).Returns(true);
+            _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(true);
+            _mockHse240.Setup(S => S.Wipe(1, WipeOptions.Blade)).Returns(true);
 
             _mockHse240.Setup(S => S.BedHomeRoughTouch());
             _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine()).Returns((double.NaN, double.NaN, double.NaN));
@@ -575,7 +575,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, Agito.Domain.WipeOptions.Blade)).Returns(false);
+            _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
 
             _mockHse240.Setup(S => S.BedHomeRoughTouch());
             _mockHse240.Setup(S => S.StartCalibrationTouchRoutine(It.IsAny<int>()));
@@ -614,7 +614,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, Agito.Domain.WipeOptions.Blade)).Returns(false);
+            _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
 
             _mockHse240.Setup(S => S.BedHomeRoughTouch());
             _mockHse240.Setup(S => S.StartCalibrationTouchRoutine(It.IsAny<int>()));
@@ -653,7 +653,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, Agito.Domain.WipeOptions.Blade)).Returns(false);
+            _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
 
             _mockHse240.Setup(S => S.BedHomeRoughTouch());
             _mockHse240.Setup(S => S.StartCalibrationTouchRoutine(It.IsAny<int>()));
@@ -692,7 +692,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, Agito.Domain.WipeOptions.Blade)).Returns(false);
+            _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
 
             _mockHse240.Setup(S => S.BedHomeRoughTouch());
             _mockHse240.Setup(S => S.StartCalibrationTouchRoutine(It.IsAny<int>()));
@@ -731,7 +731,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, Agito.Domain.WipeOptions.Blade)).Returns(false);
+            _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
 
             _mockHse240.Setup(S => S.BedHomeRoughTouch());
             _mockHse240.Setup(S => S.StartCalibrationTouchRoutine(It.IsAny<int>()));
@@ -770,7 +770,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, Agito.Domain.WipeOptions.Blade)).Returns(false);
+            _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
 
             _mockHse240.Setup(S => S.BedHomeRoughTouch());
             _mockHse240.Setup(S => S.StartCalibrationTouchRoutine(It.IsAny<int>()));
