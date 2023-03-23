@@ -20,27 +20,28 @@
         </StackPanel>
         <StackPanel Orientation="Vertical" Grid.Row="1" HorizontalAlignment="Left">
             <Button Content="Begin Print" Command="{Binding StartPrintCommand}" Width="150" Margin="20,0,0,0"/>
-            <Grid Visibility="{Binding ShowPrintProgress}">
-                <Grid.RowDefinitions>
-                    <RowDefinition  Height="40"></RowDefinition>
-                    <RowDefinition  Height="40"></RowDefinition>
-                    <RowDefinition  Height="40"></RowDefinition>
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width=".5*"></ColumnDefinition>
-                    <ColumnDefinition Width=".5*"></ColumnDefinition>
-                </Grid.ColumnDefinitions>
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="Start time:"/>
-                <TextBlock Grid.Row="0" Grid.Column="1" Text="Elapsed time:"/>
-                <TextBlock Grid.Row="1" Grid.Column="0" Text="Current line:"/>
-                <TextBlock Grid.Row="1" Grid.Column="1" Text="Total lines:"/>
-
-                <TextBlock Grid.Row="0" Grid.Column="0" Margin="150 0 0 0" Text="{Binding StartPrintTime}"/>
-                <TextBlock Grid.Row="0" Grid.Column="1" Margin="150 0 0 0" Text="{Binding ElapsedPrintTime}"/>
-                <TextBlock Grid.Row="1" Grid.Column="0" Margin="150 0 0 0" Text="{Binding CurrentLine}"/>
-                <TextBlock Grid.Row="1" Grid.Column="1" Margin="150 0 0 0" Text="{Binding TotalLines}"/>
-                <ProgressBar Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Value="{Binding Percentage}" />
-            </Grid>
+         
         </StackPanel>
+        <Grid Visibility="{Binding ShowPrintProgress}" Grid.Row="2">
+            <Grid.RowDefinitions>
+                <RowDefinition  Height="40"></RowDefinition>
+                <RowDefinition  Height="40"></RowDefinition>
+                <RowDefinition  Height="40"></RowDefinition>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width=".5*"></ColumnDefinition>
+                <ColumnDefinition Width=".5*"></ColumnDefinition>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Start time:"/>
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="Elapsed time:"/>
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Current line:"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="Total lines:"/>
+
+            <TextBlock Grid.Row="0" Grid.Column="0" Margin="150 0 0 0" Text="{Binding StartPrintTime}"/>
+            <TextBlock Grid.Row="0" Grid.Column="1" Margin="150 0 0 0" Text="{Binding ElapsedPrintTime}"/>
+            <TextBlock Grid.Row="1" Grid.Column="0" Margin="150 0 0 0" Text="{Binding CurrentLine}"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" Margin="150 0 0 0" Text="{Binding TotalLines}"/>
+            <ProgressBar Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Value="{Binding Percentage}" />
+        </Grid>
     </Grid>
 </Page>
