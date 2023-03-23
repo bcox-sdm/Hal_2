@@ -139,6 +139,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _SelectedFile, value);
         }
 
+        private string _SelectedFileFullPath;
+      
+
         private bool _isBedSetupCalibration;
         public bool isBedSetupCalibration
         {
@@ -354,6 +357,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     // Get the selected file path
                     string filePath = openFileDialog.FileName;
                     SelectedFile = Path.GetFileName(filePath);
+                    _SelectedFileFullPath = filePath; 
                     _maintenanceServiceClient.SelectFile(new SelectFileMsg() { FileName = filePath });
                     var parameters = await _maintenanceServiceClient.GetMetaDataAsync(new SelectFileMsg() { FileName = filePath });
                     var setup = ParseMachineSetupParameters(parameters);

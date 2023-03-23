@@ -22,7 +22,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _ShowPrintProgress, value);
         }
 
-        private double? _Percentage;
+        private double? _Percentage=0;
         public double? Percentage
         {
             get => _Percentage;
@@ -77,7 +77,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public async Task StartPrint(object obj)
         {
-              var printStream = _printServiceClient.StartPrinting(new API.gRPC.StartPrintingMessage() { File = this.SelectedFile });
+              var printStream = _printServiceClient.StartPrinting(new API.gRPC.StartPrintingMessage() { File = _SelectedFileFullPath });
             await ProcessPrintStream(printStream);
         }
 

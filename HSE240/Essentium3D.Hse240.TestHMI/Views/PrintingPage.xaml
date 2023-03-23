@@ -18,9 +18,8 @@
             <Label Content="{Binding Status}" FontSize="48" />
             <materialDesign:PackIcon Width="48" Height="48" Margin="0,10,10,0" HorizontalAlignment="Right"  Kind="Printer3dNozzle" />
         </StackPanel>
-        <StackPanel Orientation="Vertical" Grid.Row="1">
-            
-            <Button Content="Begin Print" Command="{Binding SelectFile}" Margin="20,0,0,0"/>
+        <StackPanel Orientation="Vertical" Grid.Row="1" HorizontalAlignment="Left">
+            <Button Content="Begin Print" Command="{Binding StartPrintCommand}" Width="150" Margin="20,0,0,0"/>
             <Grid Visibility="{Binding ShowPrintProgress}">
                 <Grid.RowDefinitions>
                     <RowDefinition  Height="40"></RowDefinition>

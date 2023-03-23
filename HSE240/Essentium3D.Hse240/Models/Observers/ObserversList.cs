@@ -21,6 +21,9 @@ namespace Essentium3D.Hse240.Models.Observers
 
             var subjectPreHeatStatus = new Subject<PreHeatStatus>();
             _subjects.Add(subjectPreHeatStatus);
+
+            var subjectPrintStatus = new Subject<PrintStatus>();
+            _subjects.Add(subjectPrintStatus);
         }
 
         public IObserver<T> GetObserver<T>() { 
