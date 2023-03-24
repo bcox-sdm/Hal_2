@@ -551,6 +551,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     return; 
                 }
                 await _maintenanceServiceClient.StartCalibrationAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                _dialogCoordinator.Close(null);
             }
             catch (Exception ex)
             {

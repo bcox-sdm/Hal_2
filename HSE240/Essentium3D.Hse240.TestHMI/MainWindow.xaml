@@ -171,19 +171,19 @@
                         </StackPanel>
                     </TabItem.Header>
                 </TabItem>
-                <TabItem Width="110" Tag="Views/PrintingPage.xaml">
-                    <TabItem.Header>
-                        <StackPanel Width="auto" Height="auto">
-                            <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Printer3d" />
-                            <TextBlock HorizontalAlignment="Center" Text="Build" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </TabItem.Header>
-                </TabItem>
                 <TabItem Width="110" Tag="Views/MaintenancePage.xaml">
                     <TabItem.Header>
                         <StackPanel Width="auto" Height="auto">
                             <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Toolbox" />
                             <TextBlock HorizontalAlignment="Center" Text="Maintenance" />
+                        </StackPanel>
+                    </TabItem.Header>
+                </TabItem>
+                <TabItem Width="110" Tag="Views/PrintingPage.xaml">
+                    <TabItem.Header>
+                        <StackPanel Width="auto" Height="auto">
+                            <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Printer3d" />
+                            <TextBlock HorizontalAlignment="Center" Text="Build" TextWrapping="Wrap" />
                         </StackPanel>
                     </TabItem.Header>
                 </TabItem>
