@@ -54,6 +54,16 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             PrintService obj;
             var mockHse240 = new Mock<IHse240>();
             _MockprintService.Setup(S => S.PreHeat(It.IsAny<double>(), It.IsAny<CancellationToken>()));
+
+            Mock<IObservable<Essentium3D.Internal.Domain.Model.PreHeatStatus>> mockObservable = new Mock<IObservable<Internal.Domain.Model.PreHeatStatus>>();
+
+            Mock<IDisposable> mockDisposed = new Mock<IDisposable>();
+
+            mockObservable.Setup(S => S.Subscribe(It.IsAny<IObserver<Essentium3D.Internal.Domain.Model.PreHeatStatus>>())).Returns(mockDisposed.Object);
+
+            _mockObserversList.Setup(S => S.GetObservable<Essentium3D.Internal.Domain.Model.PreHeatStatus>()).Returns(mockObservable.Object);
+
+
             obj = new PrintService(_MockprintService.Object, _mockObserversList.Object);
 
             CancellationTokenSource source = new CancellationTokenSource();
@@ -195,6 +205,15 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             PrintService obj;
             var mockHse240 = new Mock<IHse240>();
             _MockprintService.Setup(S => S.StartPrinting(It.IsAny<string>()));
+
+            Mock<IObservable<Essentium3D.Internal.Domain.Model.PrintStatus>> mockObservable = new Mock<IObservable<Internal.Domain.Model.PrintStatus>>();
+
+            Mock<IDisposable> mockDisposed = new Mock<IDisposable>();
+
+            mockObservable.Setup(S => S.Subscribe(It.IsAny<IObserver<Essentium3D.Internal.Domain.Model.PrintStatus>>())).Returns(mockDisposed.Object);
+
+            _mockObserversList.Setup(S => S.GetObservable<Essentium3D.Internal.Domain.Model.PrintStatus>()).Returns(mockObservable.Object);
+
             obj = new PrintService(_MockprintService.Object, _mockObserversList.Object);
 
             CancellationTokenSource source = new CancellationTokenSource();
