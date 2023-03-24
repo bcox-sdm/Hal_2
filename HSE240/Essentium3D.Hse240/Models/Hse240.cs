@@ -957,6 +957,7 @@ namespace Essentium3D.Hse240.Models
                 string location = "Bed Home Rough Touch";
                 string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
                 OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
                 return;
             }
 
@@ -971,9 +972,13 @@ namespace Essentium3D.Hse240.Models
                 string message = $"Rough Touch Error: Offset exceeds limit: Z1:{sample:00.00}";
                 OnNonCriticalErrorEvent(new HseEventArgs(Events.NON_CRICITAL_EVENT, message));
 
+                // Open up negative position limit on Z axis during ABL.
+                _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
                 return;
             }
 
+
+            _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
             // Apply the offset
             double zOffsets = -sample;
             ApplyZOffsets(zOffsets);
