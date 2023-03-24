@@ -16,4 +16,8 @@
     <ProjectReference Include="..\Essentium3D.Hardware\Essentium3D.Hardware.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Data\" />
+  </ItemGroup>
+
 </Project>

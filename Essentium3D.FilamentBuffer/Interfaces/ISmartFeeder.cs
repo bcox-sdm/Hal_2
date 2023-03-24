@@ -18,6 +18,9 @@ namespace Essentium3D.FilamentBuffer.Interfaces
         /// <returns></returns>
         bool Connect();
 
+        /// <summary>
+        /// Number of canisters supported on the smart feeder
+        /// </summary>
         int NumberOfCanisters { get; }
 
         /// <summary>
