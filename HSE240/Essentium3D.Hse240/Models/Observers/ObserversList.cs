@@ -21,9 +21,12 @@ namespace Essentium3D.Hse240.Models.Observers
 
             var subjectPreHeatStatus = new Subject<PreHeatStatus>();
             _subjects.Add(subjectPreHeatStatus);
+
+            var subjectPrintStatus = new Subject<PrintStatus>();
+            _subjects.Add(subjectPrintStatus);
         }
 
-        public IObserver<T> GetObserver<T>() { 
+        public virtual IObserver<T> GetObserver<T>() { 
             foreach(var observer in _subjects)
             {
                 Type type = observer.GetType();
@@ -41,7 +44,7 @@ namespace Essentium3D.Hse240.Models.Observers
             return null;
         }
 
-        public IObservable<T> GetObservable<T>()
+        public virtual IObservable<T> GetObservable<T>()
         {
             foreach (var observer in _subjects)
             {

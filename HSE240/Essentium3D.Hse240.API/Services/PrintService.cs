@@ -13,9 +13,12 @@ namespace Essentium3D.Hse240.API.Services
     {
         private readonly IPrintService _service;
         private readonly IObservable<Essentium3D.Internal.Domain.Model.PreHeatStatus> _observablePreHeatStatus;
-        public PrintService(IPrintService service, ObserversList observablePreHeatStatus) {
+        private readonly IObservable<Essentium3D.Internal.Domain.Model.PrintStatus> _observablePrintStatus;
+        public PrintService(IPrintService service, ObserversList observableList)
+        {
             _service = service;
-            _observablePreHeatStatus = observablePreHeatStatus.GetObservable<Essentium3D.Internal.Domain.Model.PreHeatStatus>();
+            _observablePreHeatStatus = observableList.GetObservable<Essentium3D.Internal.Domain.Model.PreHeatStatus>();
+            _observablePrintStatus = observableList.GetObservable<Essentium3D.Internal.Domain.Model.PrintStatus>();
         }
         public async override Task PreHeat(PreHeatConfiguration request, IServerStreamWriter<PreHeatStatus> responseStream, ServerCallContext context)
         {
@@ -27,12 +30,12 @@ namespace Essentium3D.Hse240.API.Services
                     {
                         await responseStream.WriteAsync(new PreHeatStatus
                         {
-                          RemaningTimeMinutes = s.RemaningTimeMinutes,
-                          StartTime= s.StartTime.ToTimestamp(),
-                          TargetTemperature= s.TargetTemperature,
+                            RemaningTimeMinutes = s.RemaningTimeMinutes,
+                            StartTime = s.StartTime.ToTimestamp(),
+                            TargetTemperature = s.TargetTemperature,
                         });
                     }
-                    catch(Exception ex)
+                    catch (Exception ex)
                     { }
                 }
             });
@@ -62,6 +65,31 @@ namespace Essentium3D.Hse240.API.Services
                 request.IsOn = false;
             _service.IsNozzlesOk(request.IsOn.Value);
             return new Empty();
+        }
+
+        public async override Task StartPrinting(StartPrintingMessage request, IServerStreamWriter<PrintStatus> responseStream, ServerCallContext context)
+        {
+            var subscription = _observablePrintStatus.Subscribe(async s =>
+            {
+                    try
+                    {
+                        await responseStream.WriteAsync(new PrintStatus
+                        {
+                            TotalLines = s.TotalLines,
+                            CurrentLine = s.CurrentLine,
+                            File = s.File,
+                            Percentage = s.Percentage,
+                            ElapsedTime = s.ElapsedTime.ToDuration(),
+                            StartTime = s.StartTime.ToTimestamp(),
+
+                        });
+                    }
+                    catch (Exception ex)
+                    { }
+                
+            });
+            await _service.StartPrinting(request.File);
+            subscription.Dispose();
         }
     }
 }

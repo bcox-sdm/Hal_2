@@ -137,6 +137,23 @@ namespace Essentium3D.Hse280.Models
             }
         }
 
+        public override long PrintTotalLines
+        {
+            get
+            {
+                return _gcodeTotal;
+            }
+        }
+
+        public override long PrintCurrentLine
+        {
+            get
+            {
+               
+                return _gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.Value);
+            }
+        }
+
         public bool IsCommutating
         {
             get

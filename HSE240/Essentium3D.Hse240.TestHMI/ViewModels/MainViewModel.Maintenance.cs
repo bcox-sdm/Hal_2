@@ -44,7 +44,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (Exception ex)
             {
-                _dialogCoordinator.ShowError($"Error on Exit Maintenance:\n {ex.Message}", "Error message");
+                _dialogCoordinator.ShowError("Error message",$"Error on Exit Maintenance:\n {ex.Message}" );
             }
         }
 
@@ -59,7 +59,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (Exception ex)
             {
-                _dialogCoordinator.ShowError($"Error on Close Door:\n {ex.Message}", "Error message");
+                _dialogCoordinator.ShowError("Error message",$"Error on Close Door:\n {ex.Message}");
             }
         }
 
@@ -75,7 +75,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (Exception ex)
             {
-                _dialogCoordinator.ShowError($"Error on Open Door:\n {ex.Message}", "Error message");
+                _dialogCoordinator.ShowError("Error message",$"Error on Open Door:\n {ex.Message}" );
             }
         }
 
