@@ -54,6 +54,12 @@ namespace Model_gRPC_Event_Bridge
                 case EventArgsOneofCase.BoolArgs:
                     args = msg.BoolArgs;
                     break;
+                case EventArgsOneofCase.IntBoolArgs:
+                    args = msg.IntBoolArgs;
+                    break;
+                case EventArgsOneofCase.IntDoubleArgs:
+                    args = msg.IntDoubleArgs;
+                    break;
                 default:
                     args = null; 
                     break;
@@ -186,18 +192,31 @@ namespace Model_gRPC_Event_Bridge
         //        };
         //}
 
-        //private void SubscribeToEvent(GatedEventWithArgs<IntBoolArgs> e, int Idx)
-        //{
-        //    e.Event +=
-        //        (sender, @event, args) =>
-        //        {
-        //            if (sender != this)
-        //            {
-        //                EventsMsg msg = new EventsMsg() { EventID = Idx, IntBoolArgs = args };
-        //                QueueMessage(msg);
-        //            }
-        //        };
-        //}
+        private void SubscribeToEvent(GatedEventWithArgs<IntBoolArgs> e, int Idx)
+        {
+            e.Event +=
+                (sender, @event, args) =>
+                {
+                    if (sender != this)
+                    {
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, IntBoolArgs = args };
+                        QueueMessage(msg);
+                    }
+                };
+        }
+
+        private void SubscribeToEvent(GatedEventWithArgs<IntDoubleArgs> e, int Idx)
+        {
+            e.Event +=
+                (sender, @event, args) =>
+                {
+                    if (sender != this)
+                    {
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, IntDoubleArgs = args };
+                        QueueMessage(msg);
+                    }
+                };
+        }
 
         //private void SubscribeToEvent(GatedEventWithArgs<String2Args> e, int Idx)
         //{
