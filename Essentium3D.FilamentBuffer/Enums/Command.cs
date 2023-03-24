@@ -1,0 +1,22 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Essentium3D.FilamentBuffer.Enums
+{
+    public enum Command
+    {
+        // Controller Command
+        GET_VERSION,    
+        TEST,
+        // Canister Commands
+        LOAD,
+        STOP,
+        UNLOAD,
+        MOVE_STEPS,
+        JOG_UP,
+        JOG_DOWN
+    }
+}

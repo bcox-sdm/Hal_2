@@ -4,15 +4,16 @@ namespace Essentium3D.FilamentBuffer.Models
 {
     public struct CommandMessage
     {
+
         /// <summary>
         /// Create message for commands with no parameters
         /// </summary>
         /// <param name="command"></param>
-        /// <param name="canister"></param>
-        public CommandMessage(Commands command, int canister) 
+        /// <param name="moduleId"></param>
+        public CommandMessage(Command command, int moduleId) 
         {
             Command = command;
-            CanisterNum = canister;
+            ModuleId = moduleId;
             Parameters = new List<int>();
         }
 
@@ -22,20 +23,25 @@ namespace Essentium3D.FilamentBuffer.Models
         /// <param name="command"></param>
         /// <param name="canister"></param>
         /// <param name="parameters"></param>
-        public CommandMessage(Commands command, int canister, List<int> parameters) : this(command, canister)
+        public CommandMessage(Command command, int moduleId, List<int> parameters) : this(command, moduleId)
         {
             Parameters = parameters;
         }
 
-        public Commands Command { get; set; }
-        public int CanisterNum { get; set; }
+        public Command Command { get; set; }
+        public int ModuleId { get; set; }
         public List<int> Parameters { get; set; }
+
+        /// <summary>
+        /// Message to be sent, Structure is:
+        /// MODULE_ID,COMMAND[,PARAMETER_1][,PARAMETER_2][,PARAMETER_3] . . . [,PARAMETER_N]
+        /// </summary>
         public string Message
         {
             get
             {
                 string strParam = Parameters.Count() > 0 ? "," + string.Join(',', Parameters.ToArray()) : "";
-                return $"{CanisterNum},{(int)Command}{strParam}";
+                return $"{ModuleId}{Command.ToString()}{strParam}";
             }
         }
 
