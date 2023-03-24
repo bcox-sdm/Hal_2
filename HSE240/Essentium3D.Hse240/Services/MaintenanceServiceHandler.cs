@@ -11,6 +11,7 @@ using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
+using Essentium3D.Internal.Domain.Model.Config;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Support.Interfaces;
@@ -41,8 +42,14 @@ namespace Essentium3D.Hse240.Services
         private readonly IObserver<StatusUpdate> _observer;
         private readonly IWorkflowFlags _workflowFlags;
         private CancellationTokenSource _cancel;
+        private readonly OverrideFlows _overrideFlows;
 
-        public MaintenanceServiceHandler(IProductBase productBase, StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository, IRepository<MaintenanceModeTable> maintenanceTable, ObserversList observer, IWorkflowFlags workflowFlags) : base(stateMachine, repository, observer)
+        public MaintenanceServiceHandler(IProductBase productBase, StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository
+                                                    , IRepository<MaintenanceModeTable> maintenanceTable
+                                                    , ObserversList observer
+                                                    , IWorkflowFlags workflowFlags
+                                                    , OverrideFlows overrideFlows) 
+        : base(stateMachine, repository, observer)
         {
             _stateMachine = stateMachine;
             _table = maintenanceTable;
@@ -50,6 +57,7 @@ namespace Essentium3D.Hse240.Services
             _productBase = productBase;
             _observer = observer.GetObserver<StatusUpdate>();
             _workflowFlags = workflowFlags;
+            _overrideFlows = overrideFlows; 
         }
 
         /// <summary>
@@ -336,6 +344,11 @@ namespace Essentium3D.Hse240.Services
 
 
             TriggerState(MainTrigger.CALIBRATE);
+            if (_overrideFlows.Calibration) {
+                TriggerState(MainTrigger.GO_TO_STANDBY);
+                hse.IsCalibrated = true;
+                return false;
+            }
 
             // Swap toolhead
             if (hse is ISwapAxis)
