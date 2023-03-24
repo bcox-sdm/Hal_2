@@ -1,5 +1,9 @@
-﻿using Essentium3D.Hse240.Error;
+﻿using Bogus;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse240.Models;
 using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Hse240.Services;
 using Essentium3D.Hse240.StateMachine;
@@ -45,12 +49,34 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             });
 
             _mockObserversList = new Mock<ObserversList>();
+
+            Mock<IObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>> mockObservable = new Mock<IObserver<Internal.Domain.Model.StatusUpdate>>();
+            _mockObserversList.Setup(S => S.GetObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>()).Returns(mockObservable.Object);
+
+            Mock<IObserver<Essentium3D.Internal.Domain.Model.PrintStatus>> mockObservablePrintStatus = new Mock<IObserver<Internal.Domain.Model.PrintStatus>>();
+            _mockObserversList.Setup(S => S.GetObserver<Essentium3D.Internal.Domain.Model.PrintStatus>()).Returns(mockObservablePrintStatus.Object);
+
             _stateMachine = SMHse240.Create();
             _mockRepository = new Mock<IRepository<LastExecutedStatus>>();
             _mockPeripherals = new Mock<IHse240Peripherals>();
             _mockWorkflowFlags = new Mock<IWorkflowFlags>();
             _mockHse240 = new Mock<IHse240>();
+
+            MockToolHeadProperty();
+
             _filePath = AppDomain.CurrentDomain.SetupInformation.ApplicationBase + "Assets\\Bracket_v1_160C_120min.gcode";
+
+        }
+
+        private void MockToolHeadProperty() {
+            var faker = new Faker("en");
+            Mock<IToolhead> mock = new Mock<IToolhead>();
+            Mock<IExtruder> mockExtruder = new Mock<IExtruder>();
+            mock.SetupGet(s => s.Offsets).Returns( new double[]{ faker.Random.Double(), faker.Random.Double() , faker.Random.Double() });
+
+            mock.SetupGet(s => s.Extruder).Returns(mockExtruder.Object);
+
+            _mockHse240.SetupGet(s => s.ToolHeads).Returns(new List<IToolhead>() { mock.Object, mock.Object });
 
         }
 
@@ -446,6 +472,91 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Assert
             _mockHse240.Verify(s => s.ResetLatchedErrors(), Times.Exactly(2));
 
+        }
+
+        [Fact]
+        public async Task StartPrinting_WillCallStartCNC()
+        {
+            //Arrange 
+
+            PrintService obj;
+            GoToStandByState();
+            _mockWorkflowFlags.SetupGet(s => s.IsHomed).Returns(true);
+            _mockWorkflowFlags.SetupGet(s => s.IsCalibrated).Returns(true);
+
+            _mockHse240.Setup(s => s.FillBuffer(It.IsAny<int>())).Returns(true);
+
+            
+            _mockHse240.Setup(s => s.ResetLatchedErrors());
+            _mockHse240.Setup(s => s.StartCNC());
+            _mockHse240.SetupGet(s => s.CncSettings).Returns(new Hse.Settings.CncSettingsCommon() { PrintLoopPeriod = 1 });
+            _mockHse240.SetupGet(s => s.IsAborted).Returns(false);
+            
+            int count = 0;
+
+            _mockHse240.SetupGet(s => s.IsPrinting).Returns(() => {
+                count++;
+                if (count <= 2 || count>=7)
+                    return false;
+                return true;
+            });
+
+
+            var repository = new GenericRepository<PreHeatRanges>(_dbContext);
+            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object);
+
+            bool segmentsRemain = true;
+            //Act 
+            await obj.StartPrinting(_filePath);
+
+            //Assert
+            _mockHse240.Verify(s => s.StartCNC(), Times.Exactly(1));
+            _stateMachine.State.Should().Be(MainState.STANDBY);
+
+        }
+
+
+        [Fact]
+        public async Task StartPrinting_WontCallStartCNCBecauseIsAlreadyPrinting()
+        {
+            //Arrange 
+
+            
+            PrintService obj;
+            GoToStandByState();
+            _stateMachine.Fire(MainTrigger.PRINT);
+            _mockWorkflowFlags.SetupGet(s => s.IsHomed).Returns(true);
+            _mockWorkflowFlags.SetupGet(s => s.IsCalibrated).Returns(true);
+
+            _mockHse240.Setup(s => s.FillBuffer(It.IsAny<int>())).Returns(true);
+
+
+            _mockHse240.Setup(s => s.ResetLatchedErrors());
+            _mockHse240.Setup(s => s.StartCNC());
+            _mockHse240.SetupGet(s => s.CncSettings).Returns(new Hse.Settings.CncSettingsCommon() { PrintLoopPeriod = 1 });
+            _mockHse240.SetupGet(s => s.IsAborted).Returns(false);
+
+            int count = 0;
+
+            _mockHse240.SetupGet(s => s.IsPrinting).Returns(() => {
+                count++;
+                if (count <= 2 || count >= 7)
+                    return false;
+                return true;
+            });
+
+
+            var repository = new GenericRepository<PreHeatRanges>(_dbContext);
+            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object);
+
+            bool segmentsRemain = true;
+            //Act 
+            await obj.StartPrinting(_filePath);
+
+            //Assert
+            _mockHse240.Verify(s => s.StartCNC(), Times.Exactly(0));
+            //The main execution process is the one to change the status this only sleep to keep the connection open and the stream to the observer running
+            _stateMachine.State.Should().Be(MainState.PRINTING);
         }
 
 
