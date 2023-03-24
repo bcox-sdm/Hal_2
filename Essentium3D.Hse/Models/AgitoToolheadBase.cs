@@ -6,10 +6,12 @@ using System.Collections.Generic;
 using System.Linq;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using Common.GatedEvents;
+using Common.Events;
 
 namespace Essentium3D.Hse.Models
 {
-    public abstract class AgitoToolheadBase : IToolhead
+    public abstract class AgitoToolheadBase : IToolhead, IDescribe
     {
         public ToolHeadId ID { get; }
         public IAgitoHeater Heater => _heater;
@@ -142,5 +144,17 @@ namespace Essentium3D.Hse.Models
         {
             return (int)ID;
         }
+
+        #region IDescribe
+        public log4net.ILog log { get { return CommonEvents.log; } }
+
+        /// <summary>
+        /// return a string describing this model
+        /// </summary>
+        /// <param name="Preface"></param>
+        /// <returns></returns>
+        public string Describe(string Preface = "") { return $"{Preface} AgitoToolhead"; }
+
+        #endregion
     }
 }

@@ -40,10 +40,15 @@ using EnumsNET;
 using Essentium3D.Agito.Core.Keywords;
 using Essentium3D.Gnode;
 using MathNet.Numerics.Integration;
+using Common;
+using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using Model_gRPC_Event_Bridge;
 
 namespace Essentium3D.Hse240.Models
 {
-    public partial class Hse240 : Hse240Base, IHse240
+    public partial class Hse240 : Hse240Base, IHse240, IDescribe
     {
         #region Description
         /*
@@ -83,6 +88,9 @@ namespace Essentium3D.Hse240.Models
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
         private UdpSocketController _udpSocketController;
+
+        private static InitEventProcessor initEventProcessor;
+        public static gRPCEventBridge Bridge;
 
         #endregion Members
 
@@ -246,6 +254,13 @@ namespace Essentium3D.Hse240.Models
 
         #region Constructor
 
+        #region Events
+
+        protected readonly log4net.ILog _log;
+        public log4net.ILog log { get { return _log; } }
+
+        #endregion
+
         public Hse240()
         {
             _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}");
@@ -254,7 +269,16 @@ namespace Essentium3D.Hse240.Models
             MinUserProgramVersion = Versions.MinUp;
             MinFirmwareVersion = Versions.MinFw;
 
+            _log = log4net.LogManager.GetLogger(typeof(Hse240).Name);
+
+            var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
+            initEventProcessor = new InitEventProcessor(EventContainers);
+
+            Bridge = new gRPCEventBridge("Hse240", EventContainers);
+
             Build();
+
+            initEventProcessor.DoSoftInit();
         }
 
         #endregion Constructor
@@ -734,9 +758,9 @@ namespace Essentium3D.Hse240.Models
         }
 
 
-        public override void StartRefreshData(int refreshRate = 300)
+        public override void StartStatusMonitor()
         {
-            base.StartRefreshData();
+            base.StartStatusMonitor();
             Messenger101.SetRegister(Registers240.Controller101.WATCHDOG_COUNTER, 0);
             Messenger101.SetRegister(Registers240.Controller101.WATCHDOG_ALARM, 0);
         }
@@ -2642,11 +2666,11 @@ namespace Essentium3D.Hse240.Models
             base.Disconnect();
         }
 
-        public override void StopRefreshData()
+        public override void StopStatusMonitor()
         {
             Disconnect(false);
 
-            base.StopRefreshData();
+            base.StopStatusMonitor();
         }
 
         public override dynamic GetStatus()
@@ -3750,9 +3774,12 @@ namespace Essentium3D.Hse240.Models
             CurrentToolHead.Extruder.Stop();
         }
 
+        public string Describe(string Preface = "") { return Preface + "MainWindow"; }
+
         #endregion Public
 
         #region Protected
+
 
         protected override void CheckAlarms()
         {

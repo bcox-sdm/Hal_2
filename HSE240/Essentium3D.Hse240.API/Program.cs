@@ -6,7 +6,6 @@ using Essentium3D.Hse240.API.Configurations.Logs;
 using Essentium3D.Hse240.API.Configurations.Observables;
 using Essentium3D.Hse240.API.Configurations.Printer;
 using Essentium3D.Hse240.API.Configurations.RealmDB;
-using System.Reflection.PortableExecutable;
 
 IHost app = InitialConfiguration.GetHost(args, InitialConfiguration.GetBuilder(args));
 app.Run();
@@ -21,10 +20,10 @@ namespace Essentium3D.Hse240.API
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+           // Configure the HTTP request pipeline.
             app.AddgRPCServices();
             app.UseCors();
-            
+
             return app;
         }
 

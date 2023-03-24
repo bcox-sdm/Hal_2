@@ -429,10 +429,11 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, Agito.Domain.WipeOptions.Blade)).Returns(false);
-
+            _mockHse240.Setup(S => S.Wipe(0, Agito.Domain.WipeOptions.Blade)).Returns(true);
+            _mockHse240.Setup(S => S.Wipe(1, Agito.Domain.WipeOptions.Blade)).Returns(true);
+            
             _mockHse240.Setup(S => S.BedHomeRoughTouch());
-            _mockHse240.Setup(S => S.StartCalibrationTouchRoutine(It.IsAny<int>()));
+            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine()).Returns((0, 0, 0));
             _mockHse240.Setup(S => S.BedMapping(0));
 
             _stateMachine.Configure(MainState.CALIBRATING)
@@ -449,6 +450,92 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Assert
             _stateMachine.State.Should().Be(MainState.STANDBY);
             _mockHse240.VerifySet(s => s.IsCalibrated = true);
+            _mockHse240.Verify(s => s.SetToolhead(ToolHeadId.T0, Enumerations.ToolheadMode.PRINT_MODE), Times.Once());
+            _mockHse240.Verify(s => s.SetToolhead(ToolHeadId.T1, Enumerations.ToolheadMode.PRINT_MODE), Times.Once());
+            _mockHse240.Verify(s => s.Wipe(0, Agito.Domain.WipeOptions.Blade), Times.Once());
+            _mockHse240.Verify(s => s.Wipe(0, Agito.Domain.WipeOptions.Blade), Times.Once());
+            _mockHse240.Verify(s => s.BedHomeRoughTouch(), Times.Once());
+            _mockHse240.Verify(s => s.OffsetsAutoCalibrationRoutine(), Times.Once());
+            _mockHse240.Verify(s => s.BedMapping(0), Times.Once());
+            _mockHse240.Verify(s => s.BedMapping(1), Times.Once());
+
+        }
+        
+        [Fact]
+        public async void StartCalibration_ShouldFailOnWipeErrorIMaintenanceService()
+        {
+            //Arrange 
+            MaintenanceServiceHandler obj;
+
+            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+            _mockHse240.SetupGet(S => S.IsPreHeated).Returns(true);
+            _mockHse240.SetupGet(S => S.IsMaterialOk).Returns(true);
+            _mockHse240.SetupGet(S => S.IsNozzlesOk).Returns(true);
+            _mockHse240.SetupGet(S => S.IsBedOk).Returns(true);
+            _mockHse240.SetupGet(S => S.IsHomed).Returns(true);
+            _mockHse240.SetupGet(S => S.IsPaused).Returns(false);
+            _mockHse240.SetupGet(S => S.IsAborted).Returns(false);
+            _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
+
+
+            _mockHse240.Setup(S => S.Wipe(0, Agito.Domain.WipeOptions.Blade)).Returns(false);
+            _mockHse240.Setup(S => S.Wipe(1, Agito.Domain.WipeOptions.Blade)).Returns(false);
+
+            _mockHse240.Setup(S => S.BedHomeRoughTouch());
+            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine()).Returns((0,0,0));
+            _mockHse240.Setup(S => S.BedMapping(0));
+
+            _stateMachine.Configure(MainState.CALIBRATING)
+                .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
+
+            _stateMachine.Configure(MainState.STANDBY)
+                .Permit(MainTrigger.CALIBRATE, MainState.CALIBRATING);
+
+
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
+            //Act 
+            //Assert
+            Action act = () => obj.CalibrateMachine();
+            act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(60001);
+
+        }
+
+        [Fact]
+        public async void StartCalibration_ShouldFailOnInvalidOffsetIMaintenanceService()
+        {
+            //Arrange 
+            MaintenanceServiceHandler obj;
+
+            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.STANDBY);
+            _mockHse240.SetupGet(S => S.IsPreHeated).Returns(true);
+            _mockHse240.SetupGet(S => S.IsMaterialOk).Returns(true);
+            _mockHse240.SetupGet(S => S.IsNozzlesOk).Returns(true);
+            _mockHse240.SetupGet(S => S.IsBedOk).Returns(true);
+            _mockHse240.SetupGet(S => S.IsHomed).Returns(true);
+            _mockHse240.SetupGet(S => S.IsPaused).Returns(false);
+            _mockHse240.SetupGet(S => S.IsAborted).Returns(false);
+            _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
+
+
+            _mockHse240.Setup(S => S.Wipe(0, Agito.Domain.WipeOptions.Blade)).Returns(true);
+            _mockHse240.Setup(S => S.Wipe(1, Agito.Domain.WipeOptions.Blade)).Returns(true);
+
+            _mockHse240.Setup(S => S.BedHomeRoughTouch());
+            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine()).Returns((double.NaN, double.NaN, double.NaN));
+            _mockHse240.Setup(S => S.BedMapping(0));
+
+            _stateMachine.Configure(MainState.CALIBRATING)
+                .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
+
+            _stateMachine.Configure(MainState.STANDBY)
+                .Permit(MainTrigger.CALIBRATE, MainState.CALIBRATING);
+
+
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object);
+            //Act 
+            //Assert
+            Action act = () => obj.CalibrateMachine();
+            act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(60004);
 
         }
 

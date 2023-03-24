@@ -337,7 +337,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
 
         public static void StartRefreshData(this IHse hseBase)
         {
-            (hseBase as IAgitoProduct)?.StartRefreshData();
+            hseBase.StartStatusMonitor();
         }
     }
 }

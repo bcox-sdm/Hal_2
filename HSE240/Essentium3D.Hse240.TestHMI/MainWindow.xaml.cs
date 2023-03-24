@@ -14,6 +14,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using Essentium3D.Agito.Domain.Utilities;
+
 using MahApps.Metro.Controls;
 
 using MenuItem = Essentium3D.Hse240.TestHMI.ViewModels.MenuItem;
@@ -24,6 +25,11 @@ using System.Threading;
 using System.Windows.Threading;
 using Essentium3D.Hse240.TestHMI.Encapsulate;
 using MaterialDesignThemes.Wpf;
+using Common;
+using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using Model_gRPC_Event_Bridge;           // todo convert to service instead of referencing directly here
 
 namespace Essentium3D.Hse240.TestHMI
 {
@@ -34,6 +40,8 @@ namespace Essentium3D.Hse240.TestHMI
     {
         private readonly Navigation.NavigationServiceEx navigationServiceEx;
 
+        private InitEventProcessor initEventProcessor;
+        public gRPCEventBridge Bridge;
         private bool _allowDirectNavigation = false;
         private NavigatingCancelEventArgs _navArgs = null;
         private Duration _duration = new Duration(TimeSpan.FromSeconds(.2));
@@ -47,14 +55,18 @@ namespace Essentium3D.Hse240.TestHMI
             this.navigationServiceEx.Navigated += this.NavigationServiceEx_OnNavigated;
            // this.HamburgerMenuControl.Content = this.navigationServiceEx.Frame;
 
-            
 
             // Navigate to the home page.
             this.Loaded += (sender, args) => this.navigationServiceEx.Navigate(new Uri("Views/InitializingPage.xaml", UriKind.RelativeOrAbsolute));*/
-            ViewModelStorage.MainViewModel = new MainViewModel(new DialogHostEncapsulate(), Application.Current.Resources);
+            var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
+            initEventProcessor = new InitEventProcessor(EventContainers);
+
+            Bridge = new gRPCEventBridge("TestHMI", EventContainers);
+            ViewModelStorage.MainViewModel = new MainViewModel(new DialogHostEncapsulate(), Application.Current.Resources, Bridge);
             ViewModelStorage.MainViewModel.navigationServiceEx = this.frm_MainViewNavigator;
             this.DataContext = ViewModelStorage.MainViewModel;
             
+            initEventProcessor.DoSoftInit();
         }
 
         private void HamburgerMenuControl_OnItemInvoked(object sender, HamburgerMenuItemInvokedEventArgs e)

@@ -5,7 +5,13 @@ using Essentium3D.Internal.Domain.Model;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Stateless;
+using Model_gRPC_Event_Bridge;
 using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
+using System.Collections.Concurrent;
+
+using Common;
+using CommonApp;
+using System.Diagnostics;
 
 namespace Essentium3D.Hse240.API.Services
 {
@@ -13,6 +19,7 @@ namespace Essentium3D.Hse240.API.Services
     {
         private readonly IPrinterStartupService _printerStartupService;
         private readonly IObservable<StatusUpdate> _observableStatus;
+
         public StartupService(IPrinterStartupService printerStartupService, ObserversList observableStatus)
         {
             _printerStartupService = printerStartupService;
@@ -84,6 +91,30 @@ namespace Essentium3D.Hse240.API.Services
             }
 
             subscription.Dispose();
+        }
+
+        public async override Task EventsStream(IAsyncStreamReader<EventsMsg> requestStream, IServerStreamWriter<EventsMsg> responseStream, ServerCallContext context)
+        {
+            Thread thread = new Thread(() => SendProcess(responseStream, context));
+            thread.Name = "BridgeProcessEvents";
+            thread.Start();
+
+            await foreach (var request in requestStream.ReadAllAsync())
+            {
+                Hse240.Models.Hse240.Bridge.Process(request);
+            }
+        }
+
+        private void SendProcess(IServerStreamWriter<EventsMsg> responseStream, ServerCallContext context)
+        {
+            while (!Hse240.Models.Hse240.Bridge.EventQueue.IsCompleted && !context.CancellationToken.IsCancellationRequested)
+            {
+                EventsMsg Msg = Hse240.Models.Hse240.Bridge.EventQueue.Take();
+                                                                    // Blocking method will wait until data available or terminated
+
+                if (Msg != null)
+                    responseStream.WriteAsync(Msg);
+            }
         }
     }
 }

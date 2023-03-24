@@ -1,0 +1,155 @@
+syntax = "proto3";
+
+option csharp_namespace = "CommonApp";
+package Essentium3D.CommonApp;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
+
+enum EventIDs {
+	UnknownEvent = 0;
+	PositionX = 1;
+	PositionY = 2;
+	PositionZ = 3;
+	PositionE = 4;
+	VelocityX = 5;
+	VelocityY = 6;
+	VelocityZ = 7;
+	VelocityE = 8;
+	HTemperature = 9;
+	HTargetTemperature = 10;
+	HeaterEnable = 11;
+	PartFanDuty = 12;                
+	PartFanEnable = 13;                
+	TouchSensed = 14;                
+	CurrentE = 15;                
+	CurrentH = 16;                
+	HomingStatX = 17;                
+	HomingStatY = 18;                
+	HomingStatZ = 19;                
+	KValue = 20;
+	ConFltX = 21;
+	ConFltY = 22;
+	ConFltZ = 23;
+	ConFltE = 24;
+	ConFltH = 25;
+	HWProtectBitsX = 26;
+	HWProtectBitsY = 27;
+	HWProtectBitsZ = 28;
+	HWProtectBitsE = 29;
+	HWProtectBitsH = 30;
+	StatRegX = 31;
+    StatRegY = 32;
+    StatRegZ = 33;
+    StatRegE = 34;
+    StatRegH = 35;
+    CiStatus_1_X = 36;
+    CiStatus_1_Y = 37;
+    CiStatus_1_Z = 38;
+    CiStatus_1_E = 39;
+    CiStatus_1_H = 40;
+    JammingCounter = 41;
+}
+
+message EventsMsg {
+	int32 EventID = 1;
+	oneof EventArgs{
+		DoubleArgs doubleArgs = 2;
+		IntArgs intArgs = 3;
+		BoolArgs boolArgs = 4;
+	}
+}
+
+enum EventArgsIDs {
+	NullArgsID = 0;
+	DoubleArgsID = 1;
+	BoolArgsID = 2;
+	IntArgsID = 3;
+	IntBoolArgsID = 4;
+	IntIntBoolArgsID = 5;
+	DigitalOutArgsId = 6;
+	AnalogOutArgsID = 7;
+	IntDoubleArgsID = 9;
+	String2ArgsID = 10;
+	BoolStringArgsID = 11;
+	StringArgsID = 12;
+}
+
+message NullArgs
+{
+	EventArgsIDs ArgsId = 1;
+	int32 EventId = 2;
+}
+
+message DoubleArgs
+{
+	double D = 1;
+}
+
+message BoolArgs
+{
+	bool B = 1;
+}
+
+message IntArgs
+{
+	int32 I = 3;
+}
+
+message IntBoolArgs
+{
+	EventArgsIDs ArgsId = 1;
+	int32 EventId = 2;
+	int32 I = 3;
+	bool B = 4;
+}
+
+message DigitalOutArgs
+{
+	EventArgsIDs ArgsId = 1;
+	int32 EventId = 2;
+	bool On = 3;
+	bool ChangeCompleted = 4;
+}
+
+message AnalogOutArgs
+{
+	EventArgsIDs ArgsId = 1;
+	int32 EventId = 2;
+	double D = 3;
+	bool ChangeCompleted = 4;
+}
+
+message IntDoubleArgs
+{
+	EventArgsIDs ArgsId = 1;
+	int32 EventId = 2;
+	int32 I = 3;
+	double D = 4;
+}
+
+message StringArgs
+{
+	EventArgsIDs ArgsId = 1;
+	int32 EventId = 2;
+	string S = 3;
+}
+
+message String2Args
+{
+	EventArgsIDs ArgsId = 1;
+	int32 EventId = 2;
+	string S = 3;
+	string S2 = 4;
+}
+
+message BoolStringArgs
+{
+	EventArgsIDs ArgsId = 1;
+	int32 EventId = 2;
+	bool B = 3;
+	string S = 4;
+}
+
+
