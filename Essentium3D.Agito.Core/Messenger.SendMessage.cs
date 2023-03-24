@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Net.NetworkInformation;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -112,6 +113,31 @@ namespace Essentium3D.Agito.Core
                             DisconnectUnlock = true; // unlock
                             return RetrySendReceive(response);
                         }
+
+                        // Try to ping the controller to see if it's up.
+                        using (Ping ping = new Ping())
+                        {
+                            try
+                            {
+                                string remoteIp = this.IpAddress;
+                                int timeoutMillis = 1000;
+
+                                PingReply reply = ping.Send(remoteIp, timeoutMillis);
+                                if (reply != null && reply.Status == IPStatus.Success)
+                                {
+                                    Logger.WriteLine($"ICMP ping to {reply.Address} succeeded. Roundtrip {reply.RoundtripTime} ms");
+                                }
+                                else
+                                {
+                                    Logger.WriteLine($"ICMP ping to {reply.Address} failed. Check network connection.");
+                                }
+                            }
+                            catch (PingException)
+                            {
+                                Logger.WriteLine($"ICMP ping threw an exception.");
+                            }
+                        }
+
                         Thread.Sleep(10 * i);
                     }
                     DisconnectUnlock = true; // unlock
