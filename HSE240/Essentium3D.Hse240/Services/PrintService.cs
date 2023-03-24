@@ -244,7 +244,7 @@ namespace Essentium3D.Hse240.Services
         
         }
 
-        private async Task StartPrintingRoutine() {
+        public async Task StartPrintingRoutine() {
 
             while (!_controller.IsPrinting)
             {
@@ -255,7 +255,7 @@ namespace Essentium3D.Hse240.Services
             _controller.ResetLatchedErrors();
         }
 
-        private async Task WaitUnitlPrintEnd() {
+        public async Task WaitUnitlPrintEnd() {
 
             bool isPrinting = true;
             bool segmentsRemain = true;
