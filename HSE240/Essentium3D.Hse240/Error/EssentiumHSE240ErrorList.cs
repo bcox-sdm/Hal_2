@@ -11,6 +11,16 @@ namespace Essentium3D.Hse240.Error
     public class EssentiumHSE240ErrorList
     {
         public static Dictionary<int, string> Errors = new Dictionary<int, string> {
+
+
+            { 60000,"Calibration Failed on Swap Toolhead"},
+            { 60001,"Calibration Failed on Wipe Toolhead"},
+            { 60002,"Calibration Failed on Find Z Zero"},
+            { 60003,"Calibration Failed on Offset Calibration"},
+            { 60004,"Calibration Failed due Invalid Offsets"},
+            { 60005,"Calibration Failed on BedMapping"},
+
+            { 70000,"Connection Error, not possible to connect to controller" },
             { 70001,"Invalid action for the current state" },
             { 70002,"Previous session end not properly" },
             { 70003,"Enter Maintenence Routine Timeout" },
@@ -23,8 +33,10 @@ namespace Essentium3D.Hse240.Error
             { 70010,"Mismatch between installed bed and desired setup" },
             { 70011,"Machine needs to be homed before calibration" },
             { 70012,"Calibration is not allowed on Pause state" },
-            
 
+            { 70101,"The file dont exist." },
+            { 70102,"Machine needs to be homed before print" },
+            { 70103,"Machine needs to be Calibrated before print" },
             { 71001,"The combination Nozzle,Material already exist."},
 
 
@@ -34,7 +46,6 @@ namespace Essentium3D.Hse240.Error
 
             { 90001,"File path is not valid" },
             { 90002,"File name is not valid" },
-
 
 
 

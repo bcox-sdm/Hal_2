@@ -163,6 +163,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _closeDoor = new DelegateCommand(OnCloseDoor, (object o) => true);
             
             ConfigureMachineSetupCommands();
+            ConfigureBuildCommands();
 
             //Initializa Dialogs
             _dialogPreviousSessionContent = _dialogResolver.Resolve("Dialog_ContinueConnectingOrMaintenance");

@@ -44,4 +44,10 @@
     <ProjectReference Include="..\Essentium3D.Storage\Essentium3D.Storage.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Assets\Bracket_v1_160C_120min.gcode">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

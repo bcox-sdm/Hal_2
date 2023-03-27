@@ -21,6 +21,7 @@ namespace Essentium3D.Hse.Interfaces
         /// Open Loggind Data File
         /// </summary>
         void OpenLatestDataLog();
+       
 
     }
 }

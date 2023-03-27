@@ -71,6 +71,10 @@ namespace Essentium3D.DeD.Models
         #region Laser
 
         private LaserSettings LaserSettings { get; set; }
+
+        public override long PrintTotalLines => throw new NotImplementedException();
+
+        public override long PrintCurrentLine => throw new NotImplementedException();
         #endregion
 
         #region Events

@@ -10,5 +10,7 @@ namespace Essentium3D.Hse240.Interfaces
     public interface IHse240 : IHse, IWorkflowFlags, IHse240Peripherals, IToolheadCalibration//, IProductCnc, IToolheadCalibration, IAgitoProduct, IProductDepricated
     {
         bool CommutateMainAxes(ComtMode comtMode);
+        bool FillBuffer(int initialLoadCount = 0);
+        void StartCNC();
     }
 }

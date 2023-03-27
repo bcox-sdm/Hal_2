@@ -229,6 +229,8 @@ namespace Essentium3D.Hse.Models
         #region Methods
 
         #region Public
+        public abstract void StartStatusMonitor();
+        public abstract void StopStatusMonitor();
 
         public abstract Dictionary<string, Version> GetVersions();
 

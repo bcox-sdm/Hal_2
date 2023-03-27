@@ -123,7 +123,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
             //var mockRepository =  new Mock<IRepository<LastExecutedStatus>>();
 
             //Act 
-            object obj1 = new MainViewModel(mockDialogCoordinatort.Object, _resourceDictionary, null);
+            object obj1 = new MainViewModel(mockDialogCoordinatort.Object, _resourceDictionary, null,false);
 
             //Assert
             obj1.Should().NotBeNull();
