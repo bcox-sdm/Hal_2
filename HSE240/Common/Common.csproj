@@ -79,6 +79,7 @@
     <Compile Include="GatedEvents\GatedEventWithArgs.cs" />
     <Compile Include="GatedEvents\GUIThreadEvent.cs" />
     <Compile Include="GatedEvents\IEventStatsViewer.cs" />
+    <Compile Include="GatedEvents\InitEventProcessor.cs" />
     <Compile Include="GatedEvents\TaskEvent.cs" />
     <Compile Include="Events\ErrorEvent.cs" />
     <Compile Include="GlobalVar.cs" />

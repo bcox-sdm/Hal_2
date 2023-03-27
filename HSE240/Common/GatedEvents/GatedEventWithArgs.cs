@@ -31,7 +31,7 @@ namespace Common.GatedEvents
             }
             else                                                    // Have subscribers
             {
-                if (Gate != null)                               // Only process gates if someone signed up to gate this event
+                if (Gate != null)                                   // Only process gates if someone signed up to gate this event
                 {
                     if (LogThis)
                         CommonEvents.DebugLog(obj, "Gate request: " + Describe() + ((Args != null) ? ", Args: " + Args.Describe() : "") + ", Gate List: " + GateList);
@@ -42,14 +42,14 @@ namespace Common.GatedEvents
                     {
                         HadToWait = true;
                         CommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(),"Gates: "+ GateList, "Event: "+Describe()), null, false));
-                        WaitingForGate.WaitOne();           // Suspend calling thread until gate is cleared or terminate is called and gate is released
+                        WaitingForGate.WaitOne();                   // Suspend calling thread until gate is cleared or terminate is called and gate is released
                         if (TerminateFlag || Aborting)
                         {
                             CommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(), "", "Event: "+Describe()), null, false));
                             return false;
                         }
                     }
-                    if (HadToWait)                              // Clear out gate list once done
+                    if (HadToWait)                                  // Clear out gate list once done
                         CommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(), "", "Event: "+Describe()), null, false));
                     CloseGates();
                 }
@@ -60,7 +60,7 @@ namespace Common.GatedEvents
                 if (ProcessOnUIThread)
                 {
                     CommonEvents.uiFactory.StartNew(() => Event(obj, this, (TArgs) Args));
-                                                                // Make this happen on the UI thread now that the gate checking and waiting is over
+                                                                    // Make this happen on the UI thread now that the gate checking and waiting is over
                 }
                 else if (Event != null)
                 {

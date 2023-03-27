@@ -11,11 +11,10 @@ using FluentAssertions;
 using Common.Events;
 using CommonApp;
 using Common.GatedEvents;
-using System.Runtime.CompilerServices;
 
 namespace Essentium3D.Hse240.Test.EventProcessor
 {
-    public class EventProcessorTest
+    public class EventProcessorTest: IDescribe
     {
         [Fact]
         public void InitEventProcessorShouldBuild()
@@ -27,6 +26,78 @@ namespace Essentium3D.Hse240.Test.EventProcessor
 
             //Assert
             InitEventProcessor.Should().NotBeNull();
+        }
+
+        [Fact]
+        public void TaskEventOnlyOneEventInstanceAtATime()
+        {
+            //Arrange 
+            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
+            GatedEventWithArgs<BoolArgs> TestEvent = new GatedEventWithArgs<BoolArgs>("TestEvent");
+            AutoResetEvent WaitForEvent = new AutoResetEvent(false);
+
+            //Act
+            var task = new TaskEvent(this, TestEventDispatchEvent, new WaitForEventArgs(WaitForEvent));
+
+            //Assert
+            Assert.True(task.StartProcessing());                    // Should be available to process right now
+            Assert.False(task.StartProcessing());                   // Should no longer be available to process since one is already processing
+            task.EndProcessing();
+            Assert.True(task.StartProcessing());                    // Should now be available again
+        }
+
+        [Fact]
+        public void TaskEventProcessFunctionShouldDispatchEvent()
+        {
+            //Arrange 
+            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
+            var initEventProcessor = new InitEventProcessor(new List<Type>() { typeof(CommonEvents) });
+
+            AutoResetEvent WaitForEvent = new AutoResetEvent(false);
+            TestEventDispatchEvent.Event += TestEventDispatchEventHandler;
+
+            //Act
+            var task = new TaskEvent(this, TestEventDispatchEvent, new WaitForEventArgs(WaitForEvent), null, false);
+            task.Process();
+
+            //Assert
+            Assert.True(WaitForEvent.WaitOne(100));                 // Wait with timeout for event to return
+        }
+
+        [Fact]
+        public void TaskEventProcessFunctionGate()
+        {
+            //Arrange 
+            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
+            AutoResetEvent WaitForEvent = new AutoResetEvent(false);
+
+            var initEventProcessor = new InitEventProcessor(new List<Type>() { typeof(CommonEvents) });
+                                           
+            TestEventDispatchEvent.Event += TestEventDispatchEventHandler;
+            TestEventDispatchEvent.RegisterEventGate(this, TestEventDispatchGateHandler);
+
+            //Act
+            var task = new TaskEvent(this, TestEventDispatchEvent, new WaitForEventArgs(WaitForEvent), null, false);
+            Task.Run(() => task.Process());                         // Must run in separate task because this is a blocking method and won't return until event processing is done
+
+            //Assert
+            Assert.False(WaitForEvent.WaitOne(100));                // Should timeout since gate is closed at start
+
+            TestEventDispatchEvent.ReleaseEvent(this);              
+
+            Assert.True(WaitForEvent.WaitOne(100));                 // This should process normally since gate is now open
+        }
+
+        [Fact]
+        public void EventProcessorShouldBuild()
+        {
+            //Arrange 
+
+            //Act 
+            var InitEventProcessor = new InitEventProcessor(new List<Type>());
+
+            //Assert
+            CommonEvents.Processor.Should().NotBeNull();
         }
 
         public static GatedEventWithArgs<BoolArgs> TestBoolEvent;   // Used in unit test(s) below
@@ -45,16 +116,59 @@ namespace Essentium3D.Hse240.Test.EventProcessor
         }
 
         [Fact]
-        public void EventProcessorShouldBuild()
+        public void EventsShouldNotProcess()
         {
             //Arrange 
+            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
+            AutoResetEvent WaitForEvent = new AutoResetEvent(false);
+            var InitEventProcessor = new InitEventProcessor(new List<Type>());
+            TestEventDispatchEvent.Event += TestEventDispatchEventHandler;
 
             //Act 
-            var InitEventProcessor = new InitEventProcessor(new List<Type>());
+            CommonEvents.Processor.AddTask(new TaskEvent(this, TestEventDispatchEvent, new WaitForEventArgs(WaitForEvent)));
 
             //Assert
-            CommonEvents.Processor.Should().NotBeNull();
+            Assert.False(WaitForEvent.WaitOne(100));                 // Wait with timeout for event to return
         }
+
+        [Fact]
+        public void EventsShouldProcess()
+        {
+            //Arrange 
+            GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
+            AutoResetEvent WaitForEvent = new AutoResetEvent(false);
+            var InitEventProcessor = new InitEventProcessor(new List<Type>());
+            TestEventDispatchEvent.Event += TestEventDispatchEventHandler;
+
+            //Act
+            CommonEvents.Processor.StartEventProcessing(null);
+            CommonEvents.Processor.AddTask(new TaskEvent(this, TestEventDispatchEvent, new WaitForEventArgs(WaitForEvent)));
+
+            //Assert
+            Assert.True(WaitForEvent.WaitOne(100));                 // Wait with timeout for event to return
+        }
+
+        private void TestEventDispatchEventHandler(IDescribe Sender, GatedEventBase Event, WaitForEventArgs Args)
+        {
+            Args.AutoResetEvent.Set();
+        }
+
+        private void TestEventDispatchGateHandler(IDescribe Sender, GatedEventBase Event, WaitForEventArgs Args)
+        {
+            // do nothing.  Release gate in unit test
+        }
+
+        #region IDescribe
+        public log4net.ILog log { get { return CommonEvents.log; } }
+
+        /// <summary>
+        /// return a string describing this model
+        /// </summary>
+        /// <param name="Preface"></param>
+        /// <returns></returns>
+        public string Describe(string Preface = "") { return $"{Preface} AgitoToolhead"; }
+
+        #endregion
 
     }
 }

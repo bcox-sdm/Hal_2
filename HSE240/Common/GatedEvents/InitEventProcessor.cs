@@ -1,12 +1,9 @@
 ﻿using System;
-using Common;
-using Common.GatedEvents;
 using Common.Events;
 using log4net;
-using CommonApp;
 using System.Collections.Generic;
 
-namespace Model_gRPC_Event_Bridge
+namespace Common.GatedEvents
 {
     public class InitEventProcessor : IDescribe
     {
