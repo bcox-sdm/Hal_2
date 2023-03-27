@@ -3787,22 +3787,16 @@ namespace Essentium3D.Hse240.Models
 
         public override void CalibrateAxesMaxLimit()
         {
-            // Only start max limit calibration routine when main axes are homed
-            if (IsHomed)
-            {
-                string location = "Calibrate Axes Max Limit";
-                string message = "Axes not homed";
-                OnNonCriticalErrorEvent(new HseEventArgs(Events.AXES_NON_CRITICAL_ERROR, location, message));
-                return;
-            }
-
             _mre.Set();
 
-            // Iterate through X, Y and Z axes max limit calibration routine
-            foreach (AgitoMainAxis axis in MainAxes)
+            // Iterate through X, Y and Z axis max limit calibration routine
+            foreach (var axis in MainAxes)
             {
                 // Initialize axis name
-                string axisName = axis.ToString().Substring(0, 1);
+                string axisName = null;
+                if (axis == X0) axisName = "X";
+                if (axis == Y0) axisName = "Y";
+                if (axis == Z0) axisName = "Z";
 
                 // Start user program max limit routine
                 Logger.WriteLine($"Starting {axisName} Axis Max Limit Calibration");
@@ -3854,6 +3848,8 @@ namespace Essentium3D.Hse240.Models
                         zSettings.Save();
                         break;
                 }
+
+                Console.WriteLine("Done");
             }
         }
 
