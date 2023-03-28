@@ -51,29 +51,12 @@
                     <Label Content="Safety Status" HorizontalAlignment="Center"/>
                     <Label Content="{Binding SafetyStatus}" HorizontalAlignment="Center"/>
                 </StackPanel>
-                <StackPanel Orientation="Vertical">
-                    <Label Content="PositionE" HorizontalAlignment="Center"/>
-                    <Label Content="{Binding PositionX}" HorizontalAlignment="Center"/>
-                </StackPanel>
-                <StackPanel Orientation="Vertical">
-                    <Label Content="PositionY" HorizontalAlignment="Center"/>
-                    <Label Content="{Binding PositionY}" HorizontalAlignment="Center"/>
-                </StackPanel>
-                <StackPanel Orientation="Vertical">
-                    <Label Content="PositionZ" HorizontalAlignment="Center"/>
-                    <Label Content="{Binding PositionZ}" HorizontalAlignment="Center"/>
-                </StackPanel>
-                <StackPanel Orientation="Vertical">
-                    <Label Content="PositionE" HorizontalAlignment="Center"/>
-                    <Label Content="{Binding PositionE}" HorizontalAlignment="Center"/>
-                </StackPanel>
             </StackPanel>
             <Separator/>
             <UniformGrid>
                 <Button Content="Calibrate Machine" Command="{Binding ShowStartCalibration}" Height="60" FontSize="18"/>
             </UniformGrid>
-            <Controls:AxesStatusView Content="{Binding Axes}" />
+            <Controls:AxesStatusView x:Name="StatusView"/>
         </StackPanel>
-
     </Grid>
 </Page>
