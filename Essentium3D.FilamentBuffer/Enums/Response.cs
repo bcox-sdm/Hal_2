@@ -8,13 +8,28 @@ namespace Essentium3D.FilamentBuffer.Enums
 {
     public enum Response
     {
+        // General
         VERSION,
         TQP,
+        HEART_BEAT,
+        // Events
         PRELOADED,
-        LOAD_DONE,
         HEADSWITCH_PRESSED,
-        UNLOADED,
         RUNOUT,
-        HEART_BEAT
+        //Load Command Responses
+        LOADING,
+        LOAD_DONE,
+        INVALID_LOAD,
+        //Unload Command Responses
+        UNLOADING,
+        UNLOAD_DONE,
+        INVALID_UNLOAD,
+        // Move Steps Responses
+        INVALID_MOVE_STEPS,
+        //Stop Command Responses
+        STOPPED,
+        // Timeouts
+        LOAD_TIMEOUT,
+        UNLOAD_TIMEOUT
     }
 }

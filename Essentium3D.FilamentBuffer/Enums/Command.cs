@@ -16,6 +16,7 @@ namespace Essentium3D.FilamentBuffer.Enums
         STOP,
         UNLOAD,
         MOVE_STEPS,
+        // Advance Commands
         JOG_UP,
         JOG_DOWN
     }

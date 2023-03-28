@@ -7,7 +7,7 @@
         StopAuto,
         Load,
         LoadDone,
-        StopLoading,
+        Stop,
         Unload,
         UnloadDone,
         Abort,

@@ -2,8 +2,11 @@
 
 namespace Essentium3D.FilamentBuffer.Models
 {
-    public struct CommandMessage
+    public class CommandMessage 
     {
+        public Command Command { get; set; }
+        public int ModuleId { get; set; }
+        public List<int> Parameters { get; set; }
 
         /// <summary>
         /// Create message for commands with no parameters
@@ -27,10 +30,6 @@ namespace Essentium3D.FilamentBuffer.Models
         {
             Parameters = parameters;
         }
-
-        public Command Command { get; set; }
-        public int ModuleId { get; set; }
-        public List<int> Parameters { get; set; }
 
         /// <summary>
         /// Message to be sent, Structure is:

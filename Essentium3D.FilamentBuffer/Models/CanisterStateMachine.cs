@@ -67,7 +67,7 @@ namespace Essentium3D.FilamentBuffer.Models
         {
             this.Configure(CanisterState.Loading)
                 .PermitIf(CanisterTriggers.LoadDone, CanisterState.Loaded, () => IsToolheadLoaded)
-                .PermitIf(CanisterTriggers.StopLoading, CanisterState.Loaded)
+                .PermitIf(CanisterTriggers.Stop, CanisterState.Loaded)
                 .Permit(CanisterTriggers.Runout, CanisterState.RunOutError);
         }
 
