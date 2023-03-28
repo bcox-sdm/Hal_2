@@ -1,7 +1,11 @@
-﻿using Essentium3D.Hse240.Error;
+﻿using AutoMapper;
+using Essentium3D.Hse240.Error;
 using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Service;
+using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model.DTO;
 using Essentium3D.Storage.ExternalServices;
+using Essentium3D.Storage.Model.MaterialManagment;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,140 +14,62 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Services
 {
-    public interface IMaterialManagmentService
-    {
-        Task CopyMaterialDashboard(NozzleModel Nozzle, MaterialModel Material, MaterialDashboardCreationModel model);
-        Task<ICollection<MaterialModel>> GetAllMaterials();
-        Task<ICollection<NozzleModel>> GetAllNozzles();
-        Task<ICollection<MaterialModel>> GetMaterialsByNozzle(Guid Nozzle);
-        Task<MaterialDashboardModel> GetMaterialSpecification(Guid Nozzle, Guid Material, Guid? Dashboard = null);
-        Task ProcessCSV();
-        Task UpdateMaterialDashboard(Guid Material, Guid Nozzle, MaterialDashboardModel model);
-    }
-
     public class MaterialManagmentService : IMaterialManagmentService
     {
-        private readonly MaterialManagmentAPI _materialManagmentAPI;
-        public MaterialManagmentService(MaterialManagmentAPI materialManagmentAPI)
+        private readonly IRepository<BedSetup> _repositoryBedSetup;
+        private readonly IRepository<ChamberSetup> _repositoryChamberSetup;
+        private readonly IRepository<HeadSetup> _repositoryHeadSetup;
+        private readonly IRepository<Nozzle> _repositoryNozzle;
+        private readonly IRepository<Material> _repositoryMaterial;
+        private readonly IMapper _mapper;
+
+        public MaterialManagmentService(IRepository<BedSetup> repositoryBedSetup,
+                                        IRepository<ChamberSetup> repositoryChamberSetup,
+                                        IRepository<HeadSetup> repositoryHeadSetup,
+                                        IRepository<Nozzle> repositoryNozzle,
+                                        IRepository<Material> repositoryMaterial,
+                                        IMapper mapper)
         {
-            _materialManagmentAPI = materialManagmentAPI;
-        }
-        public async Task<ICollection<NozzleModel>> GetAllNozzles()
-        {
-            return await _materialManagmentAPI.NozzlesAllAsync();
+            _repositoryBedSetup = repositoryBedSetup;
+            _repositoryChamberSetup = repositoryChamberSetup;
+            _repositoryHeadSetup = repositoryHeadSetup;
+            _repositoryNozzle = repositoryNozzle;
+            _repositoryMaterial = repositoryMaterial;
+            _mapper = mapper;
         }
 
-        public async Task<ICollection<MaterialModel>> GetMaterialsByNozzle(Guid Nozzle)
+        public async Task<ICollection<MaterialDTO>> GetAllMaterials()
         {
-            var Materials = await _materialManagmentAPI.MaterialsAllAsync();
-            ICollection<MaterialDashboardModel> dashboards = await _materialManagmentAPI.DashboardsAsync();
-            return dashboards.Where(D => D.NozzleId == Nozzle).Join(Materials, D => D.MaterialId, N => N.Id, (D, M) => new { Material = M, Dashboard = D }).Where(W => W.Dashboard.MaterialId == W.Material.Id).Select(N => N.Material).ToList();
+            var materials = _repositoryMaterial.All().ToList();
+            return _mapper.Map<List<MaterialDTO>>(materials);
         }
-        public async Task<ICollection<MaterialModel>> GetAllMaterials()
+
+        public async Task<ICollection<NozzleDTO>> GetAllNozzles()
         {
-            return await _materialManagmentAPI.MaterialsAllAsync();
+            var nozzles = _repositoryNozzle.All().ToList();
+            return _mapper.Map<List<NozzleDTO>>(nozzles);
         }
 
 
-        public async Task ProcessCSV()
+
+        public async Task<ICollection<MaterialDTO>> GetMaterialsByNozzle(string Nozzle)
         {
-            await _materialManagmentAPI.SettingsuploadAsync();
-        }
-        public async Task<MaterialDashboardModel> GetMaterialSpecification(Guid Nozzle, Guid Material, Guid? Dashboard = null)
-        {
-            if (!(Dashboard is null))
-            {
-                return await GetMaterialSpecificationWithDashBoard(Nozzle, Material, Dashboard.Value);
-            }
-            return await GetMaterialSpecificationWithoutDashBoard(Nozzle, Material);
+            var materials = _repositoryHeadSetup.All().Where(D=>D.Nozzle.Name == Nozzle).Select(S=>S.Material).ToList();
+            return _mapper.Map<List<MaterialDTO>>(materials);
         }
 
-        private async Task<MaterialDashboardModel> GetMaterialSpecificationWithDashBoard(Guid Nozzle, Guid Material, Guid Dashboard)
+        public async Task<MaterialSpecificationDTO> GetMaterialSpecification(string Nozzle, string Material)
         {
-            return await _materialManagmentAPI.DashboardAsync(Material, Nozzle, Dashboard);
-        }
+            var headSetup = _repositoryHeadSetup.All().Where(D=>D.Material.Name == Material && D.Nozzle.Name == Nozzle).FirstOrDefault();
+            var BedSetup = _repositoryBedSetup.All().Where(D => D.Material.Name == Material ).FirstOrDefault();
+            var ChamberSetup = _repositoryChamberSetup.All().Where(D => D.Material.Name == Material).FirstOrDefault();
 
-        private async Task<MaterialDashboardModel> GetMaterialSpecificationWithoutDashBoard(Guid Nozzle, Guid Material)
-        {
-            ICollection<MaterialDashboardModel> dashboards = await _materialManagmentAPI.DashboardsAsync();
-            return dashboards.Where(D => D.MaterialId == Material && D.NozzleId == Nozzle).FirstOrDefault();
-        }
-        public async Task UpdateMaterialDashboard(Guid Material, Guid Nozzle, MaterialDashboardModel model)
-        {
-            var dashBoardModel = await GetMaterialSpecificationWithoutDashBoard(Nozzle, Material);
-            MaterialDashboardUpdateModel updateModel = new MaterialDashboardUpdateModel()
-            {
-                AnnealMat = model.AnnealMat,
-                AnnealTime = model.AnnealTime,
-                CanisterTime = model.CanisterTime,
-                DryboxDryingTemp = model.DryboxDryingTemp,
-                DryboxDryingTime = model.DryboxDryingTime,
-                IdleBedTemp = model.IdleBedTemp,
-                IdleChamberTemp = model.IdleChamberTemp,
-                IdleNozzleTemp = model.IdleNozzleTemp,
-                LoadVel = model.LoadVel,
-                MaterialClass = model.MaterialClass,
-                Name = model.Name,
-                OvenDryingTemp = model.OvenDryingTemp,
-                OvenDryingTime = model.OvenDryingTime,
-                PostPrintAnealBedTemp = model.PostPrintAnealBedTemp,
-                PostPrintAnealChamberTemp = model.PostPrintAnealChamberTemp,
-                PostPrintRemovalBedTemp = model.PostPrintRemovalBedTemp,
-                PostPrintRemovalChamberTemp = model.PostPrintRemovalChamberTemp,
-                PrintBedTemp = model.PrintBedTemp,
-                PrintChamberTemp = model.PrintChamberTemp,
-                PrintNozzleTemp = model.PrintNozzleTemp,
-                PurgeLength = model.PurgeLengthShort,
-                PurgeLengthLong = model.PurgeLengthLong,
-                PurgeLengthShort = model.PurgeLengthShort,
-                PurgeNozzleTemp = model.PurgeNozzleTemp,
-                PurgeVel = model.PurgeVel,
-                Readonly = model.Readonly,
-                RetractNozzleTemp = model.RetractNozzleTemp,
-                SoakTime = model.SoakTime,
-                WipeNozzleTemp = model.WipeNozzleTemp,
-            };
-            await _materialManagmentAPI.Dashboard2Async(Material, Nozzle, dashBoardModel.Id, updateModel);
-        }
-        public async Task CopyMaterialDashboard(NozzleModel Nozzle, MaterialModel Material, MaterialDashboardCreationModel model)
-        {
-            if (Nozzle.Id == Guid.Empty)
-            {
-                var listNozzle = await _materialManagmentAPI.NozzlesAllAsync();
-                var existingNozzle = listNozzle.Where(D => D.Name.ToLower() == Nozzle.Name.ToLower()).FirstOrDefault();
-                if (existingNozzle is null)
-                {
-                    var result = await _materialManagmentAPI.NozzlesAsync(new NozzleCreationModel() { Id = Guid.NewGuid(), Name = Nozzle.Name });
-                    Nozzle.Id = result.Id;
-                }
-                else
-                {
-                    Nozzle.Id = existingNozzle.Id;
-                }
-            }
+            MaterialSpecificationDTO result = new MaterialSpecificationDTO();
+            result.HeadSetup = _mapper.Map<HeadSetupDTO>(headSetup);
+            result.ChamberSetup = _mapper.Map<ChamberDTO>(headSetup);
+            result.BedSetup = _mapper.Map<BedDTO>(headSetup);
 
-            if (Material.Id == Guid.Empty)
-            {
-                var listMaterials = await _materialManagmentAPI.MaterialsAllAsync();
-                var existingMaterial = listMaterials.Where(D => D.Name.ToLower() == Material.Name.ToLower()).FirstOrDefault();
-                if (existingMaterial is null)
-                {
-                    var resultMaterial = await _materialManagmentAPI.MaterialsAsync(new MaterialCreationModel() { Id = Guid.NewGuid(), Name = Material.Name });
-                    Material.Id = resultMaterial.Id;
-                }
-                else
-                {
-                    Material.Id = existingMaterial.Id;
-                }
-            }
-
-            var dashBoardModel = await GetMaterialSpecificationWithoutDashBoard(Nozzle.Id, Material.Id);
-            if (!(dashBoardModel is null))
-            {
-                throw new EssentiumHSE240Exception(71001);
-            }
-            model.Name = $"{Material.Name}-{Nozzle.Name}";
-            await _materialManagmentAPI.Dashboard3Async(Material.Id, Nozzle.Id, model);
+            return result; 
         }
     }
 }

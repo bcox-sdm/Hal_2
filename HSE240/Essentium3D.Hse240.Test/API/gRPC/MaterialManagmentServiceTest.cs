@@ -63,7 +63,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             obj.Should().NotBeNull();
         }
 
-
+        /*
         [Fact]
         public async Task CopyMaterialDashboard_ShouldCallCopyMaterialDashboardMaintenanceService()
         {
@@ -208,6 +208,6 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             result.Should().NotBeNull();
             _mockMaterialManagmentService.Verify(D => D.UpdateMaterialDashboard( idMaterial, idNozzle, It.IsAny<MaterialDashboardModel>()), Times.Once());
             
-        }
+        }*/
     }
 }
