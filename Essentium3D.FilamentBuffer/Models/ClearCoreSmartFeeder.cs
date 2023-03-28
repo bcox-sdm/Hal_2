@@ -275,6 +275,15 @@ namespace Essentium3D.FilamentBuffer.Models
                 throw new ArgumentOutOfRangeException();
             throw new NotImplementedException();
         }
+
+        /// <summary>
+        /// Wraps Send method from clearcore device to use <paramref name="command"/>
+        /// </summary>
+        /// <param name="command"></param>
+        private void SendCommand(CommandMessage command)
+        {
+            _clearcore.Send(command.Message);
+        }
         #endregion
 
         #endregion
