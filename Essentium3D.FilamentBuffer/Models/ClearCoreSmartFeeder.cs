@@ -17,10 +17,16 @@ namespace Essentium3D.FilamentBuffer.Models
         ClearCoreClient _clearcore;
         string clearCoreMessage;
         List<CanisterStateMachine> _CanisterSM = new List<CanisterStateMachine>();
-        Version _version = new Version("0.0.0");
+        
 
         #region Properties
         public int NumberOfCanisters { get; }
+
+        public virtual Version FirmwareVersion { get; set; } = new Version("0.0.0");
+
+        public virtual ResponseMessage Response { get; set; }
+
+        public virtual int[] Torque { get; set; }
         #endregion
 
 
@@ -29,8 +35,7 @@ namespace Essentium3D.FilamentBuffer.Models
         public event EventHandler<int> FilamentRunout;
 
         #endregion Events
-
-
+        
 
         #region Constructors
         public ClearCoreSmartFeeder(string ipAddress, int port, int numOfCanisters)
