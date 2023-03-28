@@ -1,4 +1,5 @@
-﻿using Essentium3D.FilamentBuffer.Enums;
+﻿using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.FilamentBuffer.Enums;
 using Stateless;
 
 namespace Essentium3D.FilamentBuffer.Models
@@ -8,12 +9,14 @@ namespace Essentium3D.FilamentBuffer.Models
         private int _canisterNum;
         private Func<int, bool> _preloadSensor;
         private Func<int, bool> _toolheadLoadSensor;
+        private CanisterState _reportState;
 
-        public CanisterStateMachine(CanisterState initialState, int canisterNum, Func<int, bool> preloadSensor, Func<int, bool> loadSensor) : base(initialState)
+        public CanisterStateMachine(int canisterNum, Func<int, bool> preloadSensor, Func<int, bool> loadSensor, ref CanisterState reportState) : base(reportState)
         {
             _preloadSensor = preloadSensor;
             _toolheadLoadSensor = loadSensor;
             _canisterNum = canisterNum;
+            _reportState = reportState;
 
             ConfigEmpty();
             ConfigPreloaded();
@@ -22,6 +25,13 @@ namespace Essentium3D.FilamentBuffer.Models
             ConfigAutoMode();
             ConfigUnLoading();
             ConfigRunOutError();
+            OnTransitioned(OnCanisterStateTransition);
+        }
+
+        private void OnCanisterStateTransition(Transition obj)
+        {
+            Logger.WriteDebug($"Canister {_canisterNum} State Transition| Source:{obj.Source}| Trigger:{obj.Trigger} | Destination:{obj.Destination}");
+            _reportState = obj.Destination;
         }
 
         public bool IsPreloaded
