@@ -128,6 +128,11 @@ namespace Essentium3D.Hse.Models
         protected Messenger Messenger101 { get; set; }
 
         /// <summary>
+        /// List of axes for axis calibration
+        /// </summary>
+        protected List<AgitoMainAxis> CalibrationAxes { get; set; }
+
+        /// <summary>
         /// Main Axes
         /// </summary>
         protected List<AgitoMainAxis> MainAxes { get; set; }

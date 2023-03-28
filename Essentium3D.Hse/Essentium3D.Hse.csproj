@@ -119,6 +119,7 @@
     <Compile Include="Interfaces\IAgitoHeater.cs" />
     <Compile Include="Interfaces\IHeatedBed.cs" />
     <Compile Include="Interfaces\IHse.cs" />
+    <Compile Include="Interfaces\IMachineCalibration.cs" />
     <Compile Include="Interfaces\IToolStatus.cs" />
     <Compile Include="Interfaces\IMachineStatus.cs" />
     <Compile Include="Interfaces\IMainAxis.cs" />

@@ -10,6 +10,7 @@ namespace Essentium3D.Hse280.Models
 {
     public partial class Hse280iProduct
     {
+
         public override void Park(ParkOptions parkOption = ParkOptions.Purge, bool retractExtruder = false)
         {
             if (!IsSynchronized)
@@ -382,6 +383,11 @@ namespace Essentium3D.Hse280.Models
                     }
                 }
             }
+        }
+
+        public override void CalibrateAxesMaxLimit()
+        {
+            throw new NotImplementedException();
         }
     }
 }
