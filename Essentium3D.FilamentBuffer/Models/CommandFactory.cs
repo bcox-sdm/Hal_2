@@ -30,62 +30,62 @@ namespace Essentium3D.FilamentBuffer.Models
         /// <summary>
         /// Returns Load command
         /// </summary>
-        /// <param name="moduleId"></param>
+        /// <param name="canisterId"></param>
         /// <returns></returns>
-        public static CommandMessage Load(int moduleId)
+        public static CommandMessage Load(int canisterId)
         {
-            return new CommandMessage(Enums.Command.LOAD, moduleId);
+            return new CommandMessage(Enums.Command.LOAD, canisterId);
         }
 
         /// <summary>
         /// Returns Unload Command
         /// </summary>
-        /// <param name="moduleId"></param>
+        /// <param name="canisterId"></param>
         /// <returns></returns>
-        public static CommandMessage Unload(int moduleId)
+        public static CommandMessage Unload(int canisterId)
         {
-            return new CommandMessage(Enums.Command.UNLOAD, moduleId);
+            return new CommandMessage(Enums.Command.UNLOAD, canisterId);
         }
 
         /// <summary>
         /// Returns Stop Command
         /// </summary>
-        /// <param name="moduleId"></param>
+        /// <param name="canisterId"></param>
         /// <returns></returns>
-        public static CommandMessage Stop(int moduleId)
+        public static CommandMessage Stop(int canisterId)
         {
-            return new CommandMessage(Enums.Command.STOP, moduleId);
+            return new CommandMessage(Enums.Command.STOP, canisterId);
         }
 
         /// <summary>
         /// Returns Move steps command
         /// </summary>
-        /// <param name="moduleId"></param>
+        /// <param name="canisterId"></param>
         /// <param name="steps"></param>
         /// <returns></returns>
-        public static CommandMessage MoveSteps(int moduleId, int steps)
+        public static CommandMessage MoveSteps(int canisterId, int steps)
         {
-            return new CommandMessage(Enums.Command.MOVE_STEPS, moduleId, new List<int>() { steps});
+            return new CommandMessage(Enums.Command.MOVE_STEPS, canisterId, new List<int>() { steps});
         }
 
         /// <summary>
         /// Returns Jog Up command
         /// </summary>
-        /// <param name="moduleId"></param>
+        /// <param name="canisterId"></param>
         /// <returns></returns>
-        public static CommandMessage JogUp(int moduleId)
+        public static CommandMessage JogUp(int canisterId)
         {
-            return new CommandMessage(Enums.Command.JOG_UP, moduleId);
+            return new CommandMessage(Enums.Command.JOG_UP, canisterId);
         }
 
         /// <summary>
         /// Returns Jog Down Command
         /// </summary>
-        /// <param name="moduleId"></param>
+        /// <param name="canisterId"></param>
         /// <returns></returns>
-        public static CommandMessage JogDown(int moduleId)
+        public static CommandMessage JogDown(int canisterId)
         {
-            return new CommandMessage(Enums.Command.JOG_DOWN, moduleId);
+            return new CommandMessage(Enums.Command.JOG_DOWN, canisterId);
         }
     }
 }

@@ -17,14 +17,15 @@ namespace Essentium3D.FilamentBuffer.Models
         ClearCoreClient _clearcore;
         string clearCoreMessage;
         List<CanisterStateMachine> _CanisterSM = new List<CanisterStateMachine>();
-        
+        double[] _oldPosition;
+
+        double stepsPerMilimeter = 10; //steps for 1 milimeter
+
 
         #region Properties
         public int NumberOfCanisters { get; }
 
         public virtual Version FirmwareVersion { get; set; } = new Version("0.0.0");
-
-        public virtual ResponseMessage Response { get; set; }
 
         public virtual int[] Torque { get; set; }
         #endregion
@@ -47,28 +48,6 @@ namespace Essentium3D.FilamentBuffer.Models
             NumberOfCanisters = numOfCanisters;
         }
 
-        public bool Connect(string ipAddress)
-        {
-            _clearcore?.Connect();
-            if (_clearcore?.IsConnected ?? false)
-            {
-                for (int i = 0; i < NumberOfCanisters; i++)
-                {
-                    CanisterState initialState = GetPreloadSensor(i) ? CanisterState.Preloaded : CanisterState.Empty;
-                    _CanisterSM[i] = new CanisterStateMachine(initialState, i, GetPreloadSensor, GetToolheadLoadSensor);
-                }
-                return true;
-            }
-            return false;
-        }
-
-        //Always Send Message to the ClearCore with the Canister Number.
-        public void SendMessage(CommandMessage command)
-        {
-            if (!ValidateModuleId(command.ModuleId))
-                throw new ArgumentOutOfRangeException();
-            _clearcore.Send(command.Message);
-        }
         #endregion
 
         #region EventHandlers
@@ -80,12 +59,11 @@ namespace Essentium3D.FilamentBuffer.Models
             var responseMsg = ResponseMessage.ValidResponseMessage(msg, ValidateModuleId);
             if (responseMsg == null)
                 return;
-
-
+            
             switch (responseMsg.Response)
             {
                 case Response.VERSION:
-                    _version = new Version(responseMsg.Parameters[0], responseMsg.Parameters[1], responseMsg.Parameters[2]);
+                    FirmwareVersion = new Version(responseMsg.Parameters[0], responseMsg.Parameters[1], responseMsg.Parameters[2]);
                     break;
                 case Response.TQP:
                     break;
@@ -126,20 +104,32 @@ namespace Essentium3D.FilamentBuffer.Models
         #region Methods
 
         #region Public
-
+        /// <summary>
+        /// Connects to Filament Feed
+        /// </summary>
+        /// <param name="ipAddress"></param>
+        /// <returns></returns>
         public bool Connect()
         {
-            try
+            _clearcore?.Connect();
+            if (_clearcore?.IsConnected ?? false)
             {
-                _clearcore.Connect();
+                for (int i = 0; i < NumberOfCanisters; i++)
+                {
+                    CanisterState initialState = GetPreloadSensor(i) ? CanisterState.Preloaded : CanisterState.Empty;
+                    _CanisterSM[i] = new CanisterStateMachine(initialState, i, GetPreloadSensor, GetToolheadLoadSensor);
+                }
                 return true;
             }
-            catch
-            {
-                return false;
-            }
+            return false;
         }
 
+        /// <summary>
+        /// Returns Canister State
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentOutOfRangeException"></exception>
         public CanisterState GetState(int canisterNum)
         {
             if (!ValidateCanisterInput(canisterNum))
@@ -147,17 +137,23 @@ namespace Essentium3D.FilamentBuffer.Models
             return _CanisterSM[canisterNum].State;
         }
 
+        /// <summary>
+        /// Returns Firmware Version
+        /// </summary>
+        /// <returns></returns>
         public Version GetVersion()
         {
-            _clearcore.Send("GETVERSION");
-
-            if (clearCoreMessage.Contains("Version"))
-                return new Version(clearCoreMessage);
-
-            return new Version(1, 0, 0, 0);
-
+            SendCommand(CommandFactory.Version());
+            Thread.Sleep(10);
+            return FirmwareVersion;
         }
 
+        /// <summary>
+        /// Commands Load
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentOutOfRangeException"></exception>
         public bool Load(int canisterNum)
         {
             if (!ValidateCanisterInput(canisterNum))
@@ -166,10 +162,9 @@ namespace Essentium3D.FilamentBuffer.Models
             if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.Load))
                 return false;
 
-            SendMessage(new CommandMessage(Command.LOAD, canisterNum));
+            SendCommand(CommandFactory.Load(canisterNum));
 
             _CanisterSM[canisterNum].Fire(CanisterTriggers.Load);
-            //TODO SendMessage StopLoading after checking EAxis Current from the consumer
             return true;
         }
 
@@ -182,8 +177,10 @@ namespace Essentium3D.FilamentBuffer.Models
             if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.Unload))
                 return false;
 
-            _clearcore.Send("UNLOAD");
-            throw new NotImplementedException();
+            SendCommand(CommandFactory.Load(canisterNum));
+
+            _CanisterSM[canisterNum].Fire(CanisterTriggers.Unload);
+            return true;
         }
 
         public bool Stop(int canisterNum)
@@ -194,7 +191,9 @@ namespace Essentium3D.FilamentBuffer.Models
             if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.Stop))
                 return false;
 
-            SendMessage(new CommandMessage(Command.STOP, canisterNum));
+            SendCommand(new CommandMessage(Command.STOP, canisterNum));
+
+            _CanisterSM[canisterNum].Fire(CanisterTriggers.Stop);
             return true;
         }
 
@@ -223,7 +222,15 @@ namespace Essentium3D.FilamentBuffer.Models
             return true;
         }
 
-        public bool UpdatedExtruderPosition(int canisterNum, double newPosition)
+        /// <summary>
+        /// Move filament of canister <paramref name="canisterNum"/> by requested  <paramref name="distance"/> in milimiters
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <param name="distance"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentOutOfRangeException"></exception>
+        /// <exception cref="InvalidOperationException"></exception>
+        public bool MoveFilament(int canisterNum, double distance)
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
@@ -231,9 +238,12 @@ namespace Essentium3D.FilamentBuffer.Models
             if (_CanisterSM[canisterNum].State == CanisterState.AutoMode)
                 throw new InvalidOperationException($"Canister is not in Auto Feed Mode");
 
-            //TODO: MISSING TO IMPLEMENT FIRMWARE COMMAND TO SEND THE REQUESTED POSITION
-            throw new NotImplementedException();
 
+            // Calculate Distance to Steps
+
+            int steps = (int)(distance * stepsPerMilimeter);
+            // Command Steps
+            SendCommand(CommandFactory.MoveSteps(canisterNum, steps));
             return true;
         }
         #endregion
@@ -281,12 +291,16 @@ namespace Essentium3D.FilamentBuffer.Models
             throw new NotImplementedException();
         }
 
+
+
         /// <summary>
         /// Wraps Send method from clearcore device to use <paramref name="command"/>
         /// </summary>
         /// <param name="command"></param>
         private void SendCommand(CommandMessage command)
         {
+            if (!ValidateModuleId(command.ModuleId))
+                throw new ArgumentOutOfRangeException();
             _clearcore.Send(command.Message);
         }
         #endregion

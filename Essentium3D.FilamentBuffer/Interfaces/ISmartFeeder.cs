@@ -65,7 +65,7 @@ namespace Essentium3D.FilamentBuffer.Interfaces
         /// Used to updated internal counter of extrusion
         /// </summary>
         /// <param name="newPosition"></param>
-        bool UpdatedExtruderPosition(int canisterNum, double newPosition);
+        bool MoveFilament(int canisterNum, double newPosition);
 
         /// <summary>
         /// Event to signal that a filament runout has been detected, the argument passed is the canister number
