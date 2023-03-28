@@ -29,6 +29,11 @@ namespace Essentium3D.FilamentBuffer.Interfaces
         CanisterState GetState(int canisterNum);
 
         /// <summary>
+        /// Status report of Canister States
+        /// </summary>
+        CanisterState[] CanisterStates { get; set; }
+
+        /// <summary>
         /// Returns true if loads started correctly
         /// </summary>
         /// <param name="canisterNum"></param>

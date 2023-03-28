@@ -22,7 +22,6 @@ namespace Essentium3D.FilamentBuffer.Models
 
         double stepsPerMilimeter = 10; //steps for 1 milimeter
 
-
         #region Properties
         public int NumberOfCanisters { get; }
 
@@ -33,15 +32,12 @@ namespace Essentium3D.FilamentBuffer.Models
         public virtual CanisterState[] CanisterStates { get; set; }
         #endregion
 
-
         #region Events
 
         public event EventHandler<int> FilamentRunout;
 
         #endregion Events
         
-
-
         #region Constructors
         public ClearCoreSmartFeeder(string ipAddress, int port, int numOfCanisters)
         {

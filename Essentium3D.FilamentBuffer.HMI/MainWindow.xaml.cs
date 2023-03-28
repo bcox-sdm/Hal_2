@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Essentium3D.FilamentBuffer.HMI.ViewModel;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -23,6 +24,7 @@ namespace Essentium3D.FilamentBuffer.HMI
         public MainWindow()
         {
             InitializeComponent();
+            DataContext = new SmartFeederVM();
         }
     }
 }

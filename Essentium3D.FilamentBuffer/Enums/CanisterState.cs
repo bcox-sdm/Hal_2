@@ -2,9 +2,9 @@
 {
     public enum CanisterState
     {
+        Empty,
         AutoMode, 
         Preloaded,
-        Empty,
         Loading,
         Loaded,
         Unloading,

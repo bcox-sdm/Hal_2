@@ -6,7 +6,57 @@
         xmlns:local="clr-namespace:Essentium3D.FilamentBuffer.HMI"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
-    <Grid>
 
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="9*"/>
+            <ColumnDefinition Width="23*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="26*"/>
+            <RowDefinition Height="73*"/>
+            <RowDefinition Height="118*"/>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Grid.ColumnSpan="2">
+            <Button Content="Connect" Command="{Binding Connect}" Width="96"/>
+        </StackPanel>
+        <StackPanel Orientation="Vertical" Grid.Column="0" Margin="0,11,0,0" Grid.Row="1">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton Content="Canister T0-A" GroupName="Canisters" IsChecked="{Binding Path=CanisterArray[0], Mode=TwoWay}"/>
+                <Label Content="{Binding SmartFeeder.CanisterStates[0]}" />
+                <Label Content="{Binding SmartFeeder.Torque[0]}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <RadioButton Content="Canister T0-B" GroupName="Canisters" IsChecked="{Binding Path=CanisterArray[1], Mode=TwoWay}"/>
+                <Label Content="{Binding SmartFeeder.CanisterStates[1]}" />
+                <Label Content="{Binding SmartFeeder.Torque[1]}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <RadioButton Content="Canister T1-A" GroupName="Canisters" IsChecked="{Binding Path=CanisterArray[2], Mode=TwoWay}"/>
+                <Label Content="{Binding SmartFeeder.CanisterStates[2]}" VerticalAlignment="Top"  />
+                <Label Content="{Binding SmartFeeder.Torque[2]}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <RadioButton Content="Canister T1-B" GroupName="Canisters" IsChecked="{Binding Path=CanisterArray[3], Mode=TwoWay}"/>
+                <Label Content="{Binding SmartFeeder.CanisterStates[3]}" />
+                <Label Content="{Binding SmartFeeder.Torque[3]}" />
+            </StackPanel>
+        </StackPanel>
+        <Grid Grid.Column="1" Margin="0,11,0,0" Grid.Row="1">
+            <UniformGrid>
+                <Button Content="Load" Command="{Binding Load}"/>
+                <Button Content="Unload" Command="{Binding UnLoad}"/>
+                <Button Content="Stop" Command="{Binding Stop}"/>
+                <Button Content="Start Auto" Command="{Binding StartAuto}"/>
+                <Button Content="Stop Auto" Command="{Binding StopAuto}"/>
+            </UniformGrid>
+        </Grid>
+        <StackPanel Grid.Column="0" Grid.Row="2">
+            <StackPanel Orientation="Horizontal">
+                <Label Content="Version:"/>
+                <Label Content="{Binding SmartFeeder.FirmwareVersion}"/>
+            </StackPanel>
+        </StackPanel>
     </Grid>
 </Window>
