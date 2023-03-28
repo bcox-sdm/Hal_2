@@ -54,7 +54,7 @@ namespace Essentium3D.Hse240.Services
 
         public async Task<ICollection<MaterialDTO>> GetMaterialsByNozzle(string Nozzle)
         {
-            var materials = _repositoryHeadSetup.All().Where(D=>D.Nozzle.Name == Nozzle).Select(S=>S.Material).ToList();
+            var materials = _repositoryHeadSetup.All().Where(D=>D.Nozzle.Name == Nozzle).ToList().Select(S=>S.Material).ToList();
             return _mapper.Map<List<MaterialDTO>>(materials);
         }
 
