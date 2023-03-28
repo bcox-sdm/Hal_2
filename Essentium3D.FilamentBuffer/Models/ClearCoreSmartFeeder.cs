@@ -133,6 +133,7 @@ namespace Essentium3D.FilamentBuffer.Models
             _clearcore?.Connect();
             if (_clearcore?.IsConnected ?? false)
             {
+                GetVersion();
                 CanisterStates = new CanisterState[NumberOfCanisters];
                 for (int i = 0; i < NumberOfCanisters; i++)
                 {

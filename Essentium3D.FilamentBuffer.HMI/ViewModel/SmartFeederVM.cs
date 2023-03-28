@@ -102,8 +102,8 @@ namespace Essentium3D.FilamentBuffer.HMI.ViewModel
         #region Constructor
         public SmartFeederVM()
         {
-            SmartFeeder = new ClearCoreSmartFeeder("172.1.1.50", 8888, 4);
-            SmartFeeder.CanisterStates = new Enums.CanisterState[4];
+            SmartFeeder = new ClearCoreSmartFeeder(Properties.Settings.Default.IPAddress, Properties.Settings.Default.Port, Properties.Settings.Default.NumberOfCanisters);
+            SmartFeeder.CanisterStates = new Enums.CanisterState[Properties.Settings.Default.NumberOfCanisters];
         }
 
 
