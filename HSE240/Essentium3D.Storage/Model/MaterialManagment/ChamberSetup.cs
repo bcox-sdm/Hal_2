@@ -15,7 +15,7 @@ namespace Essentium3D.Storage.Model.MaterialManagment
         public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
         [MapTo("_Material")]
         public Material Material { get; set; }
-        [MapTo("Parameters")]
+        [MapTo("_Parameters")]
         public IList<ChamberSetupParameter> Parameters { get; }
     }
 }
