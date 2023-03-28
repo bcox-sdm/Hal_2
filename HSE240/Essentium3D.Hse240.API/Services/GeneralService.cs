@@ -10,7 +10,6 @@ using Realms.Sync.ErrorHandling;
 using System.Runtime.CompilerServices;
 using static Essentium3D.Hse240.API.gRPC.GeneralService;
 using PrinterModel = Essentium3D.Hse240.API.gRPC.PrinterModel;
-using PrinterModelDB = Essentium3D.Storage.Model.PrinterModel;
 
 namespace Essentium3D.Hse240.API.Services
 {
@@ -18,12 +17,11 @@ namespace Essentium3D.Hse240.API.Services
     {
         readonly IProduct _hse240;
         private readonly IMapper _mapper;
-        private readonly IRepository<PrinterModelDB> _repository;
-        public GeneralService(IProduct hse240, IMapper mapper, IRepository<PrinterModelDB> repository)
+        
+        public GeneralService(IProduct hse240, IMapper mapper)
         {
             _hse240 = hse240;
             _mapper= mapper;
-            _repository = repository;
         }
 
         /// <summary>
@@ -95,10 +93,6 @@ namespace Essentium3D.Hse240.API.Services
             };
         }
 
-        public async override Task<PrinterModel> GetPrinterConfiguration(GetPrinterConfigurationRequest request, ServerCallContext context)
-        {
-            PrinterModelDB printer = _repository.All().Where(D => D.Name == request.PrinterVersion).FirstOrDefault();
-            return _mapper.Map< PrinterModel>(printer);
-        }
+      
     }
 }

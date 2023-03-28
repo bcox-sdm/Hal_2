@@ -5,21 +5,17 @@ using System;
 using System.Collections.Generic;
 using Realms;
 
-namespace Essentium3D.Storage.Model
+namespace Essentium3D.Storage.Model.MaterialManagment
 {
     public class Nozzle : RealmObject
     {
         [PrimaryKey]
         [Required]
-        [MapTo("_id")]
-        public string Id { get; set; }
-
-        [Required]
+        [MapTo("_Name")]
         public string Name { get; set; }
 
-        [MapTo("_Canisters")]
-        public IList<Canister> Canisters { get; }
-
-        public long ToolHeadID { get; set; }
+        [Required]
+        [MapTo("_Description")]
+        public string Description { get; set; }
     }
 }

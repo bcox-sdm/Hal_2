@@ -7,14 +7,14 @@ package Essentium3D.Hse240.API;
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
 import "google/protobuf/timestamp.proto";
+import "Maintenance.proto";
 
 service MaterialManagmentService{
 	rpc GetAllNozzles(google.protobuf.Empty) returns (GetAllNozzlesResponse);
-	rpc GetMaterialsByNozzle(GetNozzle) returns (MaterialsList);
 	rpc GetAllMaterials(google.protobuf.Empty) returns (MaterialsList);
-	rpc GetMaterialSpecification(GetMaterialSpecificationRequest) returns (MaterialDashboardModelDTO);
-	rpc UpdateMaterialDashboard(MaterialDashboardModelDTO) returns (google.protobuf.Empty);
-	rpc CopyMaterialDashboard(MaterialDashboardModelDTO) returns (google.protobuf.Empty);
+	rpc GetMaterialsByNozzle(GetNozzle) returns (MaterialsList);
+	rpc GetMaterialSpecification(GetMaterialSpecificationRequest) returns (MachineSetupParameters);
+
 }
 message GetAllNozzlesResponse{
     repeated NozzleModelDTO Nozzles=1;
@@ -26,8 +26,8 @@ message MaterialsList{
 
 
 message NozzleModelDTO{
-	google.protobuf.StringValue  id=1;
-	google.protobuf.StringValue Name=2; 
+	google.protobuf.StringValue Name=1; 
+    google.protobuf.StringValue Description=2; 
 }
 
 message GetNozzle{
@@ -35,49 +35,14 @@ message GetNozzle{
 }
 
 message MaterialModelDTO{
-	google.protobuf.StringValue  id=1;
-	google.protobuf.StringValue Name=2; 
+	google.protobuf.StringValue Name=1; 
+    google.protobuf.StringValue Description=2; 
 }
 
 message GetMaterialSpecificationRequest{
 	google.protobuf.StringValue  Nozzle=1;
 	google.protobuf.StringValue Material=2; 
-	google.protobuf.StringValue Dashboard=3; 
 }
 
-message MaterialDashboardModelDTO {
-    google.protobuf.StringValue id = 1;
-    google.protobuf.StringValue name = 2;
-    google.protobuf.DoubleValue printNozzleTemp = 3;
-    google.protobuf.DoubleValue purgeNozzleTemp = 4;
-    google.protobuf.DoubleValue wipeNozzleTemp = 5;
-    google.protobuf.DoubleValue retractNozzleTemp = 6;
-    google.protobuf.DoubleValue idleNozzleTemp = 7;
-    google.protobuf.DoubleValue printBedTemp = 8;
-    google.protobuf.DoubleValue idleBedTemp = 9;
-    google.protobuf.DoubleValue postPrintAnealBedTemp = 10;
-    google.protobuf.DoubleValue postPrintRemovalBedTemp = 11;
-    google.protobuf.DoubleValue printChamberTemp = 12;
-    google.protobuf.DoubleValue idleChamberTemp = 13;
-    google.protobuf.DoubleValue postPrintAnealChamberTemp = 14;
-    google.protobuf.DoubleValue postPrintRemovalChamberTemp = 15;
-    google.protobuf.DoubleValue loadVel = 16;
-    google.protobuf.DoubleValue purgeVel = 17;
-    google.protobuf.DoubleValue purgeLength = 18;
-    google.protobuf.BoolValue   annealMat = 19;
-    google.protobuf.StringValue materialClass = 20;
-    google.protobuf.BoolValue   readonly = 21;
-    google.protobuf.DoubleValue soakTime = 22;
-    google.protobuf.DoubleValue annealTime = 23;
-    google.protobuf.DoubleValue canisterTime = 24;
-    google.protobuf.DoubleValue dryboxDryingTemp = 25;
-    google.protobuf.DoubleValue dryboxDryingTime = 26;
-    google.protobuf.DoubleValue ovenDryingTemp = 27;
-    google.protobuf.DoubleValue ovenDryingTime = 28;
-    google.protobuf.DoubleValue purgeLengthShort = 29;
-    google.protobuf.DoubleValue purgeLengthLong = 30;
-    google.protobuf.StringValue materialId = 31;
-    google.protobuf.StringValue nozzleId = 32;
-    google.protobuf.Timestamp dateCreated = 33;
-}
+
 

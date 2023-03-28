@@ -5,20 +5,17 @@ using System;
 using System.Collections.Generic;
 using Realms;
 
-namespace Essentium3D.Storage.Model
+namespace Essentium3D.Storage.Model.MaterialManagment
 {
-    public class Canister : RealmObject
+    public class BedType : RealmObject
     {
         [PrimaryKey]
         [Required]
-        [MapTo("_id")]
-        public string Id { get; set; }
+        [MapTo("_Type")]
+        public string Type { get; set; }
 
         [Required]
-        public string Name { get; set; }
-
-        public bool IsPrimaryBed { get; set; }
-
-        public bool IsPrimaryChamber { get; set; }
+        [MapTo("_Description")]
+        public string Description { get; set; }
     }
 }

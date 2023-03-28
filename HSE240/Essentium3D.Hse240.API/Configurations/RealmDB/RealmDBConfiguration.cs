@@ -8,6 +8,7 @@ using Realms;
 using Realms.Exceptions;
 using System.Diagnostics;
 using System.Text;
+using Essentium3D.Storage.Model.MaterialManagment;
 
 namespace Essentium3D.Hse240.API.Configurations.RealmDB
 {
@@ -28,7 +29,7 @@ namespace Essentium3D.Hse240.API.Configurations.RealmDB
                 var config = new RealmConfiguration(files[0])
                 {
                     EncryptionKey = byteKey,
-                    SchemaVersion = 21
+                    SchemaVersion = 40
                    
                     
                 };
@@ -39,7 +40,11 @@ namespace Essentium3D.Hse240.API.Configurations.RealmDB
             services.AddTransient<IRepository<LastExecutedStatus>, GenericRepository<LastExecutedStatus>>();
             services.AddTransient<IRepository<MaintenanceModeTable>, GenericRepository<MaintenanceModeTable>>();
             services.AddTransient<IRepository<PreHeatRanges>, GenericRepository<PreHeatRanges>>();
-            services.AddTransient<IRepository<PrinterModel>, GenericRepository<PrinterModel>>();
+            services.AddTransient<IRepository<BedSetup>, GenericRepository<BedSetup>>();
+            services.AddTransient<IRepository<ChamberSetup>, GenericRepository<ChamberSetup>>();
+            services.AddTransient<IRepository<HeadSetup>, GenericRepository<HeadSetup>>();
+            services.AddTransient<IRepository<Nozzle>, GenericRepository<Nozzle>>();
+            services.AddTransient<IRepository<Material>, GenericRepository<Material>>();
         }
     }
 }
