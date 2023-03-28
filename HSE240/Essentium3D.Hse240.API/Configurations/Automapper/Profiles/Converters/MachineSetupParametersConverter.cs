@@ -8,6 +8,7 @@ namespace Essentium3D.Hse240.API.Configurations.Automapper.Profiles.Converters
     {
         public MachineSetupParameters Convert(MaterialSpecificationDTO source, MachineSetupParameters destination, ResolutionContext context)
         {
+            destination = new MachineSetupParameters();
             destination.Chamber.AddRange(context.Mapper.Map<List<KeyValue>>(source.ChamberSetup.Parameters));
             destination.Bed.AddRange(context.Mapper.Map<List<KeyValue>>(source.BedSetup.Parameters));
 

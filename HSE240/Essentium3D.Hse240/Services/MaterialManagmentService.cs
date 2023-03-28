@@ -54,20 +54,20 @@ namespace Essentium3D.Hse240.Services
 
         public async Task<ICollection<MaterialDTO>> GetMaterialsByNozzle(string Nozzle)
         {
-            var materials = _repositoryHeadSetup.All().Where(D=>D.Nozzle.Name == Nozzle).ToList().Select(S=>S.Material).ToList();
+            var materials = _repositoryHeadSetup.All().ToList().Where(D => D.Nozzle.Name == Nozzle).Select(S=>S.Material).ToList();
             return _mapper.Map<List<MaterialDTO>>(materials);
         }
 
         public async Task<MaterialSpecificationDTO> GetMaterialSpecification(string Nozzle, string Material)
         {
-            var headSetup = _repositoryHeadSetup.All().Where(D=>D.Material.Name == Material && D.Nozzle.Name == Nozzle).FirstOrDefault();
-            var BedSetup = _repositoryBedSetup.All().Where(D => D.Material.Name == Material ).FirstOrDefault();
-            var ChamberSetup = _repositoryChamberSetup.All().Where(D => D.Material.Name == Material).FirstOrDefault();
+            var headSetup = _repositoryHeadSetup.All().ToList().Where(D=>D.Material.Name == Material && D.Nozzle.Name == Nozzle).FirstOrDefault();
+            var BedSetup = _repositoryBedSetup.All().ToList().Where(D => D.Material.Name == Material ).FirstOrDefault();
+            var ChamberSetup = _repositoryChamberSetup.All().ToList().Where(D => D.Material.Name == Material).FirstOrDefault();
 
             MaterialSpecificationDTO result = new MaterialSpecificationDTO();
             result.HeadSetup = _mapper.Map<HeadSetupDTO>(headSetup);
-            result.ChamberSetup = _mapper.Map<ChamberDTO>(headSetup);
-            result.BedSetup = _mapper.Map<BedDTO>(headSetup);
+            result.ChamberSetup = _mapper.Map<ChamberDTO>(ChamberSetup);
+            result.BedSetup = _mapper.Map<BedDTO>(BedSetup);
 
             return result; 
         }
