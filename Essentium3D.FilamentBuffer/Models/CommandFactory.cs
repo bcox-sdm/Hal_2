@@ -87,5 +87,25 @@ namespace Essentium3D.FilamentBuffer.Models
         {
             return new CommandMessage(Enums.Command.JOG_DOWN, canisterId);
         }
+
+        /// <summary>
+        /// Retruns Get Preload Sensor command
+        /// </summary>
+        /// <param name="canisterId"></param>
+        /// <returns></returns>
+        public static CommandMessage GetPreloadSensor(int canisterId)
+        {
+            return new CommandMessage(Enums.Command.GET_PRELOAD, canisterId);
+        }
+
+        /// <summary>
+        /// Retruns Get HeadSwitch Sensor command
+        /// </summary>
+        /// <param name="canisterId"></param>
+        /// <returns></returns>
+        public static CommandMessage GetHeadSwitch(int canisterId)
+        {
+            return new CommandMessage(Enums.Command.GET_HEADSWITCH, canisterId);
+        }
     }
 }

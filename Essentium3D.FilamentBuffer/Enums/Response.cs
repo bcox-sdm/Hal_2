@@ -30,6 +30,9 @@ namespace Essentium3D.FilamentBuffer.Enums
         STOPPED,
         // Timeouts
         LOAD_TIMEOUT,
-        UNLOAD_TIMEOUT
+        UNLOAD_TIMEOUT,
+        // Sensors
+        PRELOAD_SENSOR,
+        HEADSWITCH,
     }
 }

@@ -18,6 +18,9 @@ namespace Essentium3D.FilamentBuffer.Enums
         MOVE_STEPS,
         // Advance Commands
         JOG_UP,
-        JOG_DOWN
+        JOG_DOWN,
+        // Sensor Reading
+        GET_PRELOAD,
+        GET_HEADSWITCH,
     }
 }

@@ -78,6 +78,20 @@ namespace Essentium3D.FilamentBuffer.Models
                         return null;
                     }
                     break;
+                case Response.PRELOAD_SENSOR:
+                    if (messages.Count() < 3)
+                    {
+                        Logger.WriteError($"Invalid number of Parameters on Preload Sensor Response: " + msg);
+                        return null;
+                    }
+                    break;
+                case Response.HEADSWITCH:
+                    if (messages.Count() < 3)
+                    {
+                        Logger.WriteError($"Invalid number of Parameters on HeadSwitch Response: " + msg);
+                        return null;
+                    }
+                    break;
                 default:
                     break;
             }

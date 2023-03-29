@@ -30,6 +30,10 @@ namespace Essentium3D.FilamentBuffer.Models
         public virtual int[] Torque { get; set; }
 
         public virtual CanisterState[] CanisterStates { get; set; }
+
+        public virtual bool[] PreloadSensors { get; set; } = new bool[] { false, false, false, false };
+
+        public virtual bool[] ToolheadSensors { get; set; } = new bool[] { false, false };
         #endregion
 
         #region Events
@@ -43,7 +47,7 @@ namespace Essentium3D.FilamentBuffer.Models
         {
 
             _clearcore = new ClearCoreClient(ipAddress, port);
-            _clearcore.DataReceived += Client_DataReceived;
+            _clearcore.DataReceived += DataReceived;
             clearCoreMessage = "";
             NumberOfCanisters = numOfCanisters;
         }
@@ -52,14 +56,14 @@ namespace Essentium3D.FilamentBuffer.Models
 
         #region EventHandlers
 
-        private void Client_DataReceived(object? sender, string msg)
+        private void DataReceived(object? sender, string msg)
         {
             Logger.WriteDebug(msg);
             // Validate message
             var responseMsg = ResponseMessage.ValidResponseMessage(msg, ValidateModuleId);
             if (responseMsg == null)
                 return;
-            
+
             switch (responseMsg.Response)
             {
                 case Response.VERSION:
@@ -71,12 +75,13 @@ namespace Essentium3D.FilamentBuffer.Models
                 case Response.HEART_BEAT:
                     break;
                 case Response.PRELOADED:
-                    if(_CanisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.Preload))
+                    if (_CanisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.Preload))
                     {
                         _CanisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Preload);
                     }
                     break;
                 case Response.HEADSWITCH_PRESSED:
+                    Logger.WriteDebug($"HeadSwitch Pressed: {responseMsg.ModuleId}");
                     break;
                 case Response.RUNOUT:
                     FilamentRunout.Invoke(this, responseMsg.ModuleId);
@@ -114,6 +119,12 @@ namespace Essentium3D.FilamentBuffer.Models
                     _CanisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
                     Logger.WriteError($"Unload Timeout on canister: {responseMsg.ModuleId}");
                     break;
+                case Response.PRELOAD_SENSOR:
+                    PreloadSensors[responseMsg.ModuleId] = responseMsg.Parameters[0] > 0;
+                    break;
+                case Response.HEADSWITCH:
+                    ToolheadSensors[(int)(responseMsg.ModuleId/2)] = responseMsg.Parameters[0] > 0;
+                    break;
                 default:
                     break;
             }
@@ -137,7 +148,9 @@ namespace Essentium3D.FilamentBuffer.Models
                 CanisterStates = new CanisterState[NumberOfCanisters];
                 for (int i = 0; i < NumberOfCanisters; i++)
                 {
-                    CanisterStates[i] = GetPreloadSensor(i) ? CanisterState.Preloaded : CanisterState.Empty;
+                    ToolheadSensors[(int)(i / 2)] = GetToolheadLoadSensor(i);
+                    PreloadSensors[i] = GetPreloadSensor(i);
+                    CanisterStates[i] = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
                     _CanisterSM[i] = new CanisterStateMachine(i, GetPreloadSensor, GetToolheadLoadSensor, ref CanisterStates[i]);
  
                 }
@@ -294,7 +307,11 @@ namespace Essentium3D.FilamentBuffer.Models
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
-            throw new NotImplementedException();
+
+            SendCommand(CommandFactory.GetPreloadSensor(canisterNum));
+            Thread.Sleep(50);
+            return PreloadSensors[canisterNum];
+
         }
 
         /// <summary>
@@ -307,7 +324,10 @@ namespace Essentium3D.FilamentBuffer.Models
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
-            throw new NotImplementedException();
+
+            SendCommand(CommandFactory.GetHeadSwitch(canisterNum));
+            Thread.Sleep(50);
+            return ToolheadSensors[(int)(canisterNum / 2)];
         }
 
 
