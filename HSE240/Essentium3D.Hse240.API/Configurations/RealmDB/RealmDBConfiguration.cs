@@ -22,7 +22,7 @@ namespace Essentium3D.Hse240.API.Configurations.RealmDB
             }
 
            
-            services.AddTransient<Realm>(S => {
+            services.AddScoped<Realm>(S => {
                 string key = configuration.GetValue<string>("Realm:EncryptKey");
                 var byteKey = Encoding.ASCII.GetBytes(key);
                 var files = Directory.GetFiles(Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName), "db.realm");
@@ -37,14 +37,14 @@ namespace Essentium3D.Hse240.API.Configurations.RealmDB
             });
 
             //Repositories
-            services.AddTransient<IRepository<LastExecutedStatus>, GenericRepository<LastExecutedStatus>>();
-            services.AddTransient<IRepository<MaintenanceModeTable>, GenericRepository<MaintenanceModeTable>>();
-            services.AddTransient<IRepository<PreHeatRanges>, GenericRepository<PreHeatRanges>>();
-            services.AddTransient<IRepository<BedSetup>, GenericRepository<BedSetup>>();
-            services.AddTransient<IRepository<ChamberSetup>, GenericRepository<ChamberSetup>>();
-            services.AddTransient<IRepository<HeadSetup>, GenericRepository<HeadSetup>>();
-            services.AddTransient<IRepository<Nozzle>, GenericRepository<Nozzle>>();
-            services.AddTransient<IRepository<Material>, GenericRepository<Material>>();
+            services.AddScoped<IRepository<LastExecutedStatus>, GenericRepository<LastExecutedStatus>>();
+            services.AddScoped<IRepository<MaintenanceModeTable>, GenericRepository<MaintenanceModeTable>>();
+            services.AddScoped<IRepository<PreHeatRanges>, GenericRepository<PreHeatRanges>>();
+            services.AddScoped<IRepository<BedSetup>, GenericRepository<BedSetup>>();
+            services.AddScoped<IRepository<ChamberSetup>, GenericRepository<ChamberSetup>>();
+            services.AddScoped<IRepository<HeadSetup>, GenericRepository<HeadSetup>>();
+            services.AddScoped<IRepository<Nozzle>, GenericRepository<Nozzle>>();
+            services.AddScoped<IRepository<Material>, GenericRepository<Material>>();
         }
     }
 }

@@ -6,7 +6,7 @@ using Essentium3D.Storage.ExternalServices;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.MaterialManagment;
 using Google.Protobuf.WellKnownTypes;
-using PrinterModel = Essentium3D.Hse240.API.gRPC.PrinterModel;
+
 
 
 namespace Essentium3D.Hse240.API.Configurations.Automapper.Profiles
@@ -47,6 +47,18 @@ namespace Essentium3D.Hse240.API.Configurations.Automapper.Profiles
                       .ForMember(D => D.Parameters, opt => opt.MapFrom(O => O.Parameters))
                       .ForMember(D => D.BedTypeID, opt => opt.MapFrom(O => O.BedType.Type))
                       .ForMember(D => D.BedType, opt => opt.MapFrom(O => O.BedType.Description));
+
+
+            CreateMap<Essentium3D.Storage.Model.MaterialManagment.Canister, CanisterDTO>()
+                      .ForMember(D => D.Material, opt => opt.MapFrom(O => O.Material == null ? null : O.Material.Name));
+
+            CreateMap<Essentium3D.Storage.Model.MaterialManagment.ToolHead, ToolHeadDTO>()
+                       .ForMember(D => D.Nozzle, opt => opt.MapFrom(O => O.Nozzle == null ? null : O.Nozzle.Name));
+
+
+            CreateMap<Essentium3D.Storage.Model.MaterialManagment.PrinterModel, PrinterModelDTO>()
+                      .ForMember(D => D.BedTypeID, opt => opt.MapFrom(O => O.BedType == null ? null : O.BedType.Type))
+                      .ForMember(D => D.BedType, opt => opt.MapFrom(O => O.BedType == null ? null : O.BedType.Description));
         }
     }
 }

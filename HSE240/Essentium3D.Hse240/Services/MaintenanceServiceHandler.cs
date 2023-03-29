@@ -78,7 +78,7 @@ namespace Essentium3D.Hse240.Services
             {
                 if (hse.IsHVEnabled && hse.IsCommutated && hse.IsHomed)
                 {
-                    var values = await _table.Single(d => d.MaintenanceModeId == (int)mode);
+                    var values = _table.Single(d => d.MaintenanceModeId == (int)mode);
                     double x = values.PosX;
                     double y = values.PosY;
                     double z = values.PosZ;

@@ -144,7 +144,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Setup(S => S.Connect());
             _mockProductBase.SetupGet(s => s.IsConnected).Returns(true);
 
-            await repository.Add(new LastExecutedStatus { 
+            repository.Add(new LastExecutedStatus { 
                         ExceutionTime = DateTimeOffset.Now ,
                         LastStatus=12
             }); ;

@@ -8,13 +8,13 @@ namespace Essentium3D.Internal.Domain.Interfaces.Storage
 {
     public interface IRepository<T> where T : class, new ()
     {
-        Task Delete(Expression<Func<T, bool>> expression) ;
-        Task Delete(T item) ;
-        Task Update(Action updateSentence);
-        Task DeleteAll() ;
-        Task<T> Single(Expression<Func<T, bool>> expression) ;
+        void Delete(Expression<Func<T, bool>> expression) ;
+        void Delete(T item) ;
+        void Update(Action updateSentence);
+        void DeleteAll() ;
+        T Single(Expression<Func<T, bool>> expression) ;
         System.Linq.IQueryable<T> All() ;
-        Task Add(T item) ;
-        Task Add(IEnumerable<T> items);
+        void Add(T item) ;
+        void Add(IEnumerable<T> items);
     }
 }
