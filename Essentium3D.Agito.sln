@@ -106,6 +106,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.SmartFeeder.Sta
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.SmartFeeder.HMI", "Essentium3D.FilamentBuffer.HMI\Essentium3D.SmartFeeder.HMI.csproj", "{BD0B6C2A-C35B-4405-94EE-CE8E363F84ED}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.SmartFeeder.ServerTester", "Essentium3D.SmartFeeder.ServerTester\Essentium3D.SmartFeeder.ServerTester.csproj", "{367024D6-B447-4BA3-89F5-B8060247A152}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -232,6 +234,10 @@ Global
 		{BD0B6C2A-C35B-4405-94EE-CE8E363F84ED}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BD0B6C2A-C35B-4405-94EE-CE8E363F84ED}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BD0B6C2A-C35B-4405-94EE-CE8E363F84ED}.Release|Any CPU.Build.0 = Release|Any CPU
+		{367024D6-B447-4BA3-89F5-B8060247A152}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{367024D6-B447-4BA3-89F5-B8060247A152}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{367024D6-B447-4BA3-89F5-B8060247A152}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{367024D6-B447-4BA3-89F5-B8060247A152}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -261,6 +267,7 @@ Global
 		{002390F2-A315-4567-8232-58740A1DBD85} = {2375694C-6706-4BF2-B308-74B1AEFA9373}
 		{3B449566-82AE-476B-8D48-3E7C91294989} = {2375694C-6706-4BF2-B308-74B1AEFA9373}
 		{BD0B6C2A-C35B-4405-94EE-CE8E363F84ED} = {2375694C-6706-4BF2-B308-74B1AEFA9373}
+		{367024D6-B447-4BA3-89F5-B8060247A152} = {2375694C-6706-4BF2-B308-74B1AEFA9373}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {553BB71E-5C24-4FF3-ADE9-B30006176A0A}
