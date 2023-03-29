@@ -366,7 +366,10 @@ namespace Essentium3D.SmartFeeder.Models
             if (!ValidateModuleId(command.ModuleId))
                 throw new ArgumentOutOfRangeException();
             if (_clearcore.IsConnected)
+            {
                 _clearcore.Send(command.Message);
+                Thread.Sleep(100);
+            }
             else
                 Logger.WriteError("ClearCore Disconnected, Message not sent: " + command.Message);
         }
