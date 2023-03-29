@@ -13,7 +13,7 @@ namespace ClearCoreStandAlone
         #region Properties
         public string IpAddress { get; set; }
 
-        public bool IsConnected => _client.Connected;
+        public bool IsConnected => _client?.Connected ?? false;
         public int Port { get; set; }
         #endregion
 
@@ -72,6 +72,7 @@ namespace ClearCoreStandAlone
         {
             _client.Close();
         }
+
     }
 
 }

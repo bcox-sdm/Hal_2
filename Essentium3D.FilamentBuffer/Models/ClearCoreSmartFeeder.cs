@@ -28,13 +28,13 @@ namespace Essentium3D.SmartFeeder.Models
 
         public virtual Version FirmwareVersion { get; set; } = new Version("0.0.0");
 
-        public virtual int[] Torque { get; set; }
+        public virtual int[] Torques { get; set; } 
 
-        public virtual CanisterState[] CanisterStates { get; set; }
+        public virtual CanisterState[] CanisterStates { get; set; } 
 
-        public virtual bool[] PreloadSensors { get; set; } = new bool[] { false, false, false, false };
+        public virtual bool[] PreloadSensors { get; set; } 
 
-        public virtual bool[] ToolheadSensors { get; set; } = new bool[] { false, false };
+        public virtual bool[] ToolheadSensors { get; set; } 
         #endregion
 
         #region Events
@@ -52,10 +52,29 @@ namespace Essentium3D.SmartFeeder.Models
             clearCoreMessage = "";
             _ignoreHeadSwitch = ignoreHeadswitch;
             NumberOfCanisters = numOfCanisters;
-            _canisterSM.ForEach(c => c.IgnoreHeadSwitch = ignoreHeadswitch);
-            CanisterStates = new CanisterState[4];
-            Torque = new int[4];
 
+            // Initialize Statuses
+            CanisterStates = new CanisterState[NumberOfCanisters];
+            Torques = new int[4];
+            PreloadSensors = new bool[] { false, false, false, false };
+            ToolheadSensors = new bool[] { false, false };
+            
+            InitializeCanistersSM();
+            _canisterSM.ForEach(c => c.IgnoreHeadSwitch = ignoreHeadswitch);
+
+        }
+
+        private void InitializeCanistersSM()
+        {
+            _canisterSM = new List<CanisterStateMachine>();
+            for (int i = 0; i < NumberOfCanisters; i++)
+            {
+                ToolheadSensors[i / 2] = GetToolheadLoadSensor(i);
+                PreloadSensors[i] = GetPreloadSensor(i);
+                CanisterStates[i] = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
+                _canisterSM.Add(new CanisterStateMachine(i, GetPreloadSensor, GetToolheadLoadSensor, ref CanisterStates[i]));
+
+            }
         }
 
         #endregion
@@ -76,7 +95,7 @@ namespace Essentium3D.SmartFeeder.Models
                     FirmwareVersion = new Version(responseMsg.Parameters[0], responseMsg.Parameters[1], responseMsg.Parameters[2]);
                     break;
                 case Response.TQP:
-                    Torque[responseMsg.ModuleId] = responseMsg.Parameters[0];
+                    Torques[responseMsg.ModuleId] = responseMsg.Parameters[0];
                     break;
                 case Response.HEART_BEAT:
                     break;
@@ -151,18 +170,16 @@ namespace Essentium3D.SmartFeeder.Models
             if (_clearcore?.IsConnected ?? false)
             {
                 GetVersion();
-                CanisterStates = new CanisterState[NumberOfCanisters];
-                for (int i = 0; i < NumberOfCanisters; i++)
-                {
-                    ToolheadSensors[i / 2] = GetToolheadLoadSensor(i);
-                    PreloadSensors[i] = GetPreloadSensor(i);
-                    CanisterStates[i] = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
-                    _canisterSM[i] = new CanisterStateMachine(i, GetPreloadSensor, GetToolheadLoadSensor, ref CanisterStates[i]);
-
-                }
+                InitializeCanistersSM();
                 return true;
             }
             return false;
+        }
+
+        public void Disconnect()
+        {
+
+            _clearcore?.Close();
         }
 
         /// <summary>
@@ -200,8 +217,10 @@ namespace Essentium3D.SmartFeeder.Models
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
 
+
             if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Load))
                 return false;
+
 
             SendCommand(CommandFactory.Load(canisterNum));
 
@@ -346,7 +365,10 @@ namespace Essentium3D.SmartFeeder.Models
         {
             if (!ValidateModuleId(command.ModuleId))
                 throw new ArgumentOutOfRangeException();
-            _clearcore.Send(command.Message);
+            if (_clearcore.IsConnected)
+                _clearcore.Send(command.Message);
+            else
+                Logger.WriteError("ClearCore Disconnected, Message not sent: " + command.Message);
         }
         #endregion
 

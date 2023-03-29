@@ -14,7 +14,7 @@ namespace Essentium3D.SmartFeeder.Interfaces
         bool[] PreloadSensors { get; set; }
 
         bool[] ToolheadSensors { get; set; }
-        int[] Torque { get; set; }
+        int[] Torques { get; set; }
 
         /// <summary>
         /// Status report of Canister States
@@ -77,6 +77,7 @@ namespace Essentium3D.SmartFeeder.Interfaces
         /// </summary>
         /// <param name="newPosition"></param>
         bool MoveFilament(int canisterNum, double newPosition);
+        void Disconnect();
 
         /// <summary>
         /// Event to signal that a filament runout has been detected, the argument passed is the canister number

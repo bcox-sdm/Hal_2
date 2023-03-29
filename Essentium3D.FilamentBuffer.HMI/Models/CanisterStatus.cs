@@ -1,4 +1,5 @@
-﻿using Essentium3D.SmartFeeder.Enums;
+﻿using Essentium3D.DesktopApps.Domain;
+using Essentium3D.SmartFeeder.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,11 +8,37 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.SmartFeeder.HMI.Models
 {
-    public class CanisterStatus
+    public class CanisterStatus : ViewModelBase
     {
-        public string CanisterID { get; set; }
-        public CanisterState State { get; set; }
-        public bool PreloadSensor { get; set; }
-        public int Torque { get; set; }
+
+        private string _CanisterId;
+        public string CanisterId
+        {
+            get => _CanisterId;
+            set => SetProperty(ref _CanisterId, value);
+        }
+
+        private CanisterState _State;
+        public CanisterState State
+        {
+            get => _State;
+            set => SetProperty(ref _State, value);
+        }
+
+
+        private bool _PreloadSensor;
+        public bool PreloadSensor
+        {
+            get => _PreloadSensor;
+            set => SetProperty(ref _PreloadSensor, value);
+        }
+
+
+        private int _Torque;
+        public int Torque
+        {
+            get => _Torque;
+            set => SetProperty(ref _Torque, value);
+        }
     }
 }

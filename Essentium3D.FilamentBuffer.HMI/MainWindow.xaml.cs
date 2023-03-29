@@ -24,7 +24,7 @@ namespace Essentium3D.SmartFeeder.HMI
         public MainWindow()
         {
             InitializeComponent();
-            DataContext = new SmartFeederVM();
+            DataContext = new MainWindowVM();
         }
     }
 }

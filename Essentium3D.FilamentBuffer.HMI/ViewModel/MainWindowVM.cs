@@ -10,13 +10,17 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using System.Timers;
+using System.Windows.Controls;
+using System.Runtime.CompilerServices;
+using System.Windows.Threading;
 
 namespace Essentium3D.SmartFeeder.HMI.ViewModel
 {
     /// <summary>
     /// Smart Feeder View Model
     /// </summary>
-    public class SmartFeederVM : ViewModelBase
+    public class MainWindowVM : ViewModelBase, IDisposable
     {
         #region Description
         /*
@@ -33,7 +37,7 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         #endregion Description
 
         #region Members
-
+        private DispatcherTimer _dispatcherTimer;
 
 
         #endregion Members
@@ -54,9 +58,11 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
             get { return _canisterArray; }
         }
 
-        public int SelectedCanister
+        private Canisters _SelectedCanister;
+        public Canisters SelectedCanister
         {
-            get { return Array.IndexOf(_canisterArray, true); }
+            get => _SelectedCanister;
+            set => SetProperty(ref _SelectedCanister, value);
         }
 
         private ObservableCollection<CanisterStatus> _canisterStatuses = new ObservableCollection<CanisterStatus>();
@@ -81,43 +87,52 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         private ICommand _Load;
         public ICommand Load
         {
-            get { return _Load ?? (_Load = new DelegateCommand(p => SmartFeeder.Load(SelectedCanister), o => true)); }
+            get { return _Load ?? (_Load = new DelegateCommand(p => SmartFeeder.Load((int)SelectedCanister), o => true)); }
         }
 
         private ICommand _Unload;
         public ICommand UnLoad
         {
-            get { return _Unload ?? (_Unload = new DelegateCommand(p => SmartFeeder.Unload(SelectedCanister), o => true)); }
+            get { return _Unload ?? (_Unload = new DelegateCommand(p => SmartFeeder.Unload((int)SelectedCanister), o => true)); }
         }
 
 
         private ICommand _Stop;
         public ICommand Stop
         {
-            get { return _Stop ?? (_Stop = new DelegateCommand(p => SmartFeeder.Stop(SelectedCanister), o => true)); }
+            get { return _Stop ?? (_Stop = new DelegateCommand(p => SmartFeeder.Stop((int)SelectedCanister), o => true)); }
         }
 
         private ICommand _StartAuto;
         public ICommand StartAuto
         {
-            get { return _StartAuto ?? (_StartAuto = new DelegateCommand(p => SmartFeeder.StartAutoFeed(SelectedCanister), o => true)); }
+            get { return _StartAuto ?? (_StartAuto = new DelegateCommand(p => SmartFeeder.StartAutoFeed((int)SelectedCanister), o => true)); }
         }
 
         private ICommand _StopAuto;
         public ICommand StopAuto
         {
-            get { return _StopAuto ?? (_StopAuto = new DelegateCommand(p => SmartFeeder.StopAutoFeed(SelectedCanister), o => true)); }
+            get { return _StopAuto ?? (_StopAuto = new DelegateCommand(p => SmartFeeder.StopAutoFeed((int)SelectedCanister), o => true)); }
         }
 
         #endregion Commands
 
         #region Constructor
-        public SmartFeederVM()
+        public MainWindowVM()
         {
             SmartFeeder = new ClearCoreSmartFeeder(Properties.Settings.Default.IPAddress,
                                                    Properties.Settings.Default.Port,
                                                    Properties.Settings.Default.NumberOfCanisters,
                                                    Properties.Settings.Default.IgnoreHeadSwitch);
+            
+            _dispatcherTimer = new DispatcherTimer { Interval = new TimeSpan(0, 0, 0, 0, 300) };
+            _dispatcherTimer.Tick += DispatcherTimer_Tick;
+            _dispatcherTimer.Start();
+        }
+
+        private void UpdateCanisterStatuses()
+        {
+            CanisterStatuses = new ObservableCollection<CanisterStatus>();
             for (int i = 0; i < SmartFeeder.NumberOfCanisters; i++)
             {
                 var canisterID = "Canister ";
@@ -140,14 +155,28 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
                 }
                 CanisterStatuses.Add(new CanisterStatus()
                 {
-                    CanisterID = canisterID,
+                    CanisterId = canisterID,
                     PreloadSensor = SmartFeeder.PreloadSensors[i],
                     State = SmartFeeder.CanisterStates[i],
-                    Torque = SmartFeeder.Torque[i],
+                    Torque = SmartFeeder.Torques[i],
                 });
+
             }
+           
         }
 
+        private void DispatcherTimer_Tick(object? sender, EventArgs e)
+        {
+
+            UpdateCanisterStatuses();
+        }
+
+
+        public void Dispose()
+        {
+            SmartFeeder.Disconnect();
+            _dispatcherTimer.Stop();
+        }
 
         #endregion Constructor
 
