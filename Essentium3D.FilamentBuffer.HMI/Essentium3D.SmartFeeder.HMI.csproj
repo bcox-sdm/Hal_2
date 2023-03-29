@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Essentium3D.FilamentBuffer\Essentium3D.FilamentBuffer.csproj" />
+    <ProjectReference Include="..\Essentium3D.FilamentBuffer\Essentium3D.SmartFeeder.csproj" />
   </ItemGroup>
 
   <ItemGroup>

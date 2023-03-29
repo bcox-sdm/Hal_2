@@ -1,10 +1,11 @@
 ﻿// See https://aka.ms/new-console-template for more information
-using Essentium3D.FilamentBuffer.Enums;
-using Essentium3D.FilamentBuffer.Models;
+using Essentium3D.SmartFeeder.Models;
+using Essentium3D.SmartFeeder.Enums;
 using Stateless.Graph;
 
 Console.WriteLine("http://www.webgraphviz.com/");
 
-Console.WriteLine($"{UmlDotGraph.Format(new CanisterStateMachine(CanisterState.Empty, 0, (s) => true, (s) => true).GetInfo())}");
+CanisterState ReportState = CanisterState.Empty;
+Console.WriteLine($"{UmlDotGraph.Format(new CanisterStateMachine(0, (s) => true, (s) => true, ref ReportState).GetInfo())}");
 
 Console.ReadKey();

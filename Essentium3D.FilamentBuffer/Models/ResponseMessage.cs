@@ -1,8 +1,8 @@
 ﻿using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.FilamentBuffer.Enums;
+using Essentium3D.SmartFeeder.Enums;
 using System.Diagnostics;
 
-namespace Essentium3D.FilamentBuffer.Models
+namespace Essentium3D.SmartFeeder.Models
 {
     public class ResponseMessage
     {
@@ -16,7 +16,7 @@ namespace Essentium3D.FilamentBuffer.Models
         /// </summary>
         /// <param name="msg"></param>
         /// <returns></returns>
-        public static ResponseMessage ValidResponseMessage(string msg, Func<int,bool> validateModuleId)
+        public static ResponseMessage ValidResponseMessage(string msg, Func<int, bool> validateModuleId)
         {
 
             // check for not emptu
@@ -49,7 +49,7 @@ namespace Essentium3D.FilamentBuffer.Models
             }
 
             // Check valid response 
-            if(!Enum.TryParse<Response>(messages[1], out Response response))
+            if (!Enum.TryParse(messages[1], out Response response))
             {
                 Logger.WriteError($"Invalid Response: " + msg);
                 return null;

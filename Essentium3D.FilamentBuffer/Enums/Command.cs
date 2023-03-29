@@ -4,12 +4,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.FilamentBuffer.Enums
+namespace Essentium3D.SmartFeeder.Enums
 {
     public enum Command
     {
         // Controller Command
-        GET_VERSION,    
+        GET_VERSION,
         TEST,
         // Canister Commands
         LOAD,

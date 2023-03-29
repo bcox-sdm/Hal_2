@@ -1,4 +1,4 @@
-﻿namespace Essentium3D.FilamentBuffer.Enums
+﻿namespace Essentium3D.SmartFeeder.Enums
 {
     public enum CanisterTriggers
     {

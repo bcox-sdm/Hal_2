@@ -1,10 +1,11 @@
-﻿using System;
+﻿using Essentium3D.SmartFeeder.Enums;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.FilamentBuffer.Models
+namespace Essentium3D.SmartFeeder.Models
 {
     public static class CommandFactory
     {
@@ -15,7 +16,7 @@ namespace Essentium3D.FilamentBuffer.Models
         /// <returns></returns>
         public static CommandMessage Version()
         {
-            return new CommandMessage(Enums.Command.GET_VERSION, 100);
+            return new CommandMessage(Command.GET_VERSION, 100);
         }
 
         /// <summary>
@@ -24,7 +25,7 @@ namespace Essentium3D.FilamentBuffer.Models
         /// <returns></returns>
         public static CommandMessage Test()
         {
-            return new CommandMessage(Enums.Command.TEST, 100);
+            return new CommandMessage(Command.TEST, 100);
         }
 
         /// <summary>
@@ -34,7 +35,7 @@ namespace Essentium3D.FilamentBuffer.Models
         /// <returns></returns>
         public static CommandMessage Load(int canisterId)
         {
-            return new CommandMessage(Enums.Command.LOAD, canisterId);
+            return new CommandMessage(Command.LOAD, canisterId);
         }
 
         /// <summary>
@@ -44,7 +45,7 @@ namespace Essentium3D.FilamentBuffer.Models
         /// <returns></returns>
         public static CommandMessage Unload(int canisterId)
         {
-            return new CommandMessage(Enums.Command.UNLOAD, canisterId);
+            return new CommandMessage(Command.UNLOAD, canisterId);
         }
 
         /// <summary>
@@ -54,7 +55,7 @@ namespace Essentium3D.FilamentBuffer.Models
         /// <returns></returns>
         public static CommandMessage Stop(int canisterId)
         {
-            return new CommandMessage(Enums.Command.STOP, canisterId);
+            return new CommandMessage(Command.STOP, canisterId);
         }
 
         /// <summary>
@@ -65,7 +66,7 @@ namespace Essentium3D.FilamentBuffer.Models
         /// <returns></returns>
         public static CommandMessage MoveSteps(int canisterId, int steps)
         {
-            return new CommandMessage(Enums.Command.MOVE_STEPS, canisterId, new List<int>() { steps});
+            return new CommandMessage(Command.MOVE_STEPS, canisterId, new List<int>() { steps });
         }
 
         /// <summary>
@@ -75,7 +76,7 @@ namespace Essentium3D.FilamentBuffer.Models
         /// <returns></returns>
         public static CommandMessage JogUp(int canisterId)
         {
-            return new CommandMessage(Enums.Command.JOG_UP, canisterId);
+            return new CommandMessage(Command.JOG_UP, canisterId);
         }
 
         /// <summary>
@@ -85,7 +86,7 @@ namespace Essentium3D.FilamentBuffer.Models
         /// <returns></returns>
         public static CommandMessage JogDown(int canisterId)
         {
-            return new CommandMessage(Enums.Command.JOG_DOWN, canisterId);
+            return new CommandMessage(Command.JOG_DOWN, canisterId);
         }
 
         /// <summary>
@@ -95,7 +96,7 @@ namespace Essentium3D.FilamentBuffer.Models
         /// <returns></returns>
         public static CommandMessage GetPreloadSensor(int canisterId)
         {
-            return new CommandMessage(Enums.Command.GET_PRELOAD, canisterId);
+            return new CommandMessage(Command.GET_PRELOAD, canisterId);
         }
 
         /// <summary>
@@ -105,7 +106,7 @@ namespace Essentium3D.FilamentBuffer.Models
         /// <returns></returns>
         public static CommandMessage GetHeadSwitch(int canisterId)
         {
-            return new CommandMessage(Enums.Command.GET_HEADSWITCH, canisterId);
+            return new CommandMessage(Command.GET_HEADSWITCH, canisterId);
         }
     }
 }

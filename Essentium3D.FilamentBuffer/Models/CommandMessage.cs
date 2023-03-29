@@ -1,8 +1,8 @@
-﻿using Essentium3D.FilamentBuffer.Enums;
+﻿using Essentium3D.SmartFeeder.Enums;
 
-namespace Essentium3D.FilamentBuffer.Models
+namespace Essentium3D.SmartFeeder.Models
 {
-    public class CommandMessage 
+    public class CommandMessage
     {
         public Command Command { get; set; }
         public int ModuleId { get; set; }
@@ -13,7 +13,7 @@ namespace Essentium3D.FilamentBuffer.Models
         /// </summary>
         /// <param name="command"></param>
         /// <param name="moduleId"></param>
-        public CommandMessage(Command command, int moduleId) 
+        public CommandMessage(Command command, int moduleId)
         {
             Command = command;
             ModuleId = moduleId;

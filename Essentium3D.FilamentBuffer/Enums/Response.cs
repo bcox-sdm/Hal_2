@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.FilamentBuffer.Enums
+namespace Essentium3D.SmartFeeder.Enums
 {
     public enum Response
     {

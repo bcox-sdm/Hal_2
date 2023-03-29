@@ -8,7 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace Essentium3D.FilamentBuffer.HMI.Properties {
+namespace Essentium3D.SmartFeeder.HMI.Properties {
     
     
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]

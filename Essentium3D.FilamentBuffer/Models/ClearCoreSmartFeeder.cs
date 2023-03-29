@@ -1,8 +1,8 @@
 ﻿using ClearCoreStandAlone;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.FilamentBuffer.Enums;
-using Essentium3D.FilamentBuffer.Interfaces;
 using Essentium3D.Hardware.Models;
+using Essentium3D.SmartFeeder.Enums;
+using Essentium3D.SmartFeeder.Interfaces;
 using MathNet.Numerics;
 using Newtonsoft.Json.Linq;
 using Stateless;
@@ -11,7 +11,7 @@ using System.Globalization;
 using System.Net.Sockets;
 using System.Text;
 
-namespace Essentium3D.FilamentBuffer.Models
+namespace Essentium3D.SmartFeeder.Models
 {
     public class ClearCoreSmartFeeder : ISmartFeeder
     {
@@ -42,7 +42,7 @@ namespace Essentium3D.FilamentBuffer.Models
         public event EventHandler<int> FilamentRunout;
 
         #endregion Events
-        
+
         #region Constructors
         public ClearCoreSmartFeeder(string ipAddress, int port, int numOfCanisters, bool ignoreHeadswitch = false)
         {
@@ -52,8 +52,10 @@ namespace Essentium3D.FilamentBuffer.Models
             clearCoreMessage = "";
             _ignoreHeadSwitch = ignoreHeadswitch;
             NumberOfCanisters = numOfCanisters;
-            _canisterSM.ForEach(c => c.IgnoreHeadSwitch = ignoreHeadswitch)
-            
+            _canisterSM.ForEach(c => c.IgnoreHeadSwitch = ignoreHeadswitch);
+            CanisterStates = new CanisterState[4];
+            Torque = new int[4];
+
         }
 
         #endregion
@@ -127,7 +129,7 @@ namespace Essentium3D.FilamentBuffer.Models
                     PreloadSensors[responseMsg.ModuleId] = responseMsg.Parameters[0] > 0;
                     break;
                 case Response.HEADSWITCH:
-                    ToolheadSensors[(int)(responseMsg.ModuleId/2)] = responseMsg.Parameters[0] > 0;
+                    ToolheadSensors[responseMsg.ModuleId / 2] = responseMsg.Parameters[0] > 0;
                     break;
                 default:
                     break;
@@ -152,11 +154,11 @@ namespace Essentium3D.FilamentBuffer.Models
                 CanisterStates = new CanisterState[NumberOfCanisters];
                 for (int i = 0; i < NumberOfCanisters; i++)
                 {
-                    ToolheadSensors[(int)(i / 2)] = GetToolheadLoadSensor(i);
+                    ToolheadSensors[i / 2] = GetToolheadLoadSensor(i);
                     PreloadSensors[i] = GetPreloadSensor(i);
                     CanisterStates[i] = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
                     _canisterSM[i] = new CanisterStateMachine(i, GetPreloadSensor, GetToolheadLoadSensor, ref CanisterStates[i]);
- 
+
                 }
                 return true;
             }
@@ -270,7 +272,7 @@ namespace Essentium3D.FilamentBuffer.Models
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
-;
+            ;
             if (_canisterSM[canisterNum].State == CanisterState.AutoMode)
                 throw new InvalidOperationException($"Canister is not in Auto Feed Mode");
 
@@ -300,7 +302,7 @@ namespace Essentium3D.FilamentBuffer.Models
         /// <returns></returns>
         private bool ValidateModuleId(int moduleId) => ValidateCanisterInput(moduleId) || Enum.IsDefined(typeof(ModuleIds), moduleId);
 
-        
+
         /// <summary>
         /// Returns true if sensor input is activated
         /// </summary>
@@ -331,7 +333,7 @@ namespace Essentium3D.FilamentBuffer.Models
 
             SendCommand(CommandFactory.GetHeadSwitch(canisterNum));
             Thread.Sleep(50);
-            return ToolheadSensors[(int)(canisterNum / 2)];
+            return ToolheadSensors[canisterNum / 2];
         }
 
 

@@ -100,11 +100,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Hse", "Hse", "{F9F7C22E-21A
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Hardware", "Hardware", "{2375694C-6706-4BF2-B308-74B1AEFA9373}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.FilamentBuffer", "Essentium3D.FilamentBuffer\Essentium3D.FilamentBuffer.csproj", "{002390F2-A315-4567-8232-58740A1DBD85}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.SmartFeeder", "Essentium3D.FilamentBuffer\Essentium3D.SmartFeeder.csproj", "{002390F2-A315-4567-8232-58740A1DBD85}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.FilamentFeed.StateMachinePrint", "Essentium3D.FilamentFeed.StateMachinePrint\Essentium3D.FilamentFeed.StateMachinePrint.csproj", "{3B449566-82AE-476B-8D48-3E7C91294989}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.SmartFeeder.StateMachinePrint", "Essentium3D.FilamentFeed.StateMachinePrint\Essentium3D.SmartFeeder.StateMachinePrint.csproj", "{3B449566-82AE-476B-8D48-3E7C91294989}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.FilamentBuffer.HMI", "Essentium3D.FilamentBuffer.HMI\Essentium3D.FilamentBuffer.HMI.csproj", "{BD0B6C2A-C35B-4405-94EE-CE8E363F84ED}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.SmartFeeder.HMI", "Essentium3D.FilamentBuffer.HMI\Essentium3D.SmartFeeder.HMI.csproj", "{BD0B6C2A-C35B-4405-94EE-CE8E363F84ED}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

@@ -6,7 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 
-namespace Essentium3D.FilamentBuffer.HMI
+namespace Essentium3D.SmartFeeder.HMI
 {
     /// <summary>
     /// Interaction logic for App.xaml

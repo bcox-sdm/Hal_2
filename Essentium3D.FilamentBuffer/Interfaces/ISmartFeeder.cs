@@ -1,11 +1,26 @@
-﻿using Essentium3D.FilamentBuffer.Enums;
-using Essentium3D.FilamentBuffer.Models;
+﻿using Essentium3D.SmartFeeder.Models;
+using Essentium3D.SmartFeeder.Enums;
 using System.Data.SqlTypes;
 
-namespace Essentium3D.FilamentBuffer.Interfaces
+namespace Essentium3D.SmartFeeder.Interfaces
 {
     public interface ISmartFeeder
     {
+
+        /// <summary>
+        /// Number of canisters supported on the smart feeder
+        /// </summary>
+        int NumberOfCanisters { get; }
+        bool[] PreloadSensors { get; set; }
+
+        bool[] ToolheadSensors { get; set; }
+        int[] Torque { get; set; }
+
+        /// <summary>
+        /// Status report of Canister States
+        /// </summary>
+        CanisterState[] CanisterStates { get; set; }
+
         /// <summary>
         /// Returns Version of device
         /// </summary>
@@ -18,20 +33,11 @@ namespace Essentium3D.FilamentBuffer.Interfaces
         /// <returns></returns>
         bool Connect();
 
-        /// <summary>
-        /// Number of canisters supported on the smart feeder
-        /// </summary>
-        int NumberOfCanisters { get; }
 
         /// <summary>
         /// Returns the state of the canisters
         /// </summary>
         CanisterState GetState(int canisterNum);
-
-        /// <summary>
-        /// Status report of Canister States
-        /// </summary>
-        CanisterState[] CanisterStates { get; set; }
 
         /// <summary>
         /// Returns true if loads started correctly

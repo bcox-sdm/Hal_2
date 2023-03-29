@@ -1,8 +1,8 @@
 ﻿using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.FilamentBuffer.Enums;
+using Essentium3D.SmartFeeder.Enums;
 using Stateless;
 
-namespace Essentium3D.FilamentBuffer.Models
+namespace Essentium3D.SmartFeeder.Models
 {
     public class CanisterStateMachine : StateMachine<CanisterState, CanisterTriggers>
     {
@@ -52,20 +52,20 @@ namespace Essentium3D.FilamentBuffer.Models
 
         private void ConfigEmpty()
         {
-            this.Configure(CanisterState.Empty)
+            Configure(CanisterState.Empty)
                 .PermitIf(CanisterTriggers.Preload, CanisterState.Preloaded, () => IsPreloaded);
         }
 
         private void ConfigPreloaded()
         {
-            this.Configure(CanisterState.Preloaded)
+            Configure(CanisterState.Preloaded)
                 .Permit(CanisterTriggers.Unload, CanisterState.Empty)
                 .PermitIf(CanisterTriggers.Load, CanisterState.Loading, () => !IsToolheadLoaded || IgnoreHeadSwitch);
         }
 
         private void ConfigLoaded()
         {
-            this.Configure(CanisterState.Loaded)
+            Configure(CanisterState.Loaded)
                 .Permit(CanisterTriggers.Unload, CanisterState.Unloading)
                 .Permit(CanisterTriggers.Runout, CanisterState.RunOutError)
                 .PermitIf(CanisterTriggers.StartAuto, CanisterState.AutoMode, () => IsToolheadLoaded);
@@ -73,14 +73,14 @@ namespace Essentium3D.FilamentBuffer.Models
 
         private void ConfigRunOutError()
         {
-            this.Configure(CanisterState.RunOutError)
+            Configure(CanisterState.RunOutError)
                 .Permit(CanisterTriggers.Unload, CanisterState.Unloading);
         }
 
 
         private void ConfigLoading()
         {
-            this.Configure(CanisterState.Loading)
+            Configure(CanisterState.Loading)
                 .PermitIf(CanisterTriggers.LoadDone, CanisterState.Loaded, () => IsToolheadLoaded || IgnoreHeadSwitch)
                 .PermitIf(CanisterTriggers.Stop, CanisterState.Loaded)
                 .Permit(CanisterTriggers.Runout, CanisterState.RunOutError);
@@ -89,14 +89,14 @@ namespace Essentium3D.FilamentBuffer.Models
 
         private void ConfigUnLoading()
         {
-            this.Configure(CanisterState.Unloading)
+            Configure(CanisterState.Unloading)
                 .PermitIf(CanisterTriggers.UnloadDone, CanisterState.Empty, () => !IsPreloaded);
         }
 
 
         private void ConfigAutoMode()
         {
-            this.Configure(CanisterState.AutoMode)
+            Configure(CanisterState.AutoMode)
                 .Permit(CanisterTriggers.StopAuto, CanisterState.Loaded)
                 .Permit(CanisterTriggers.Runout, CanisterState.RunOutError);
         }
