@@ -40,7 +40,7 @@ namespace Essentium3D.FilamentBuffer.Models
             get
             {
                 string strParam = Parameters.Count() > 0 ? "," + string.Join(',', Parameters.ToArray()) : "";
-                return $"{ModuleId}{Command.ToString()}{strParam}";
+                return $"{ModuleId},{Command.ToString()}{strParam}";
             }
         }
 
