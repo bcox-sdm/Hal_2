@@ -71,22 +71,26 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private void PositionHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
         {
-            Axes[args.I].Position = args.D;
+            if (args.I >=0 && args.I < Axes.Length)
+                Axes[args.I].Position = args.D;
         }
 
         private void PositionErrorHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
         {
-            Axes[args.I].PositionError = args.D;
+            if (args.I >= 0 && args.I < Axes.Length)
+                Axes[args.I].PositionError = args.D;
         }
 
         private void VelocityHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
         {
-            Axes[args.I].Velocity = args.D;
+            if (args.I >= 0 && args.I < Axes.Length)
+                Axes[args.I].Velocity = args.D;
         }
 
         private void CurrentHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
         {
-            Axes[args.I].Current = args.D;
+            if (args.I >= 0 && args.I < Axes.Length)
+                Axes[args.I].Current = args.D;
         }
 
         private double _HTemperature;
@@ -99,6 +103,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private void HTemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
         {
             HTemperature = args.D;
+        }
+
+        private void ControllerFaultHandler(IDescribe Sender, GatedEventBase Event, IntString2Args args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].FaultStr = args.S;
+                Axes[args.I].FaultLongStr = args.S2;
+            }
         }
 
         private string _Versions;
@@ -146,6 +159,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.Current.Event += CurrentHandler;
                 AppEvents.PositionError.Event += PositionErrorHandler;
                 AppEvents.HTemperature.Event += HTemperatureHandler;
+                AppEvents.ControllerFault.Event += ControllerFaultHandler;
             }
 
             //CreateMenuItems();

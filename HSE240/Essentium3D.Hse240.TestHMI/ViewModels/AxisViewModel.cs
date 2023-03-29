@@ -61,6 +61,20 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _Current, value);
         }
 
+        private string _FaultStr;
+        public string FaultStr
+        {
+            get => _FaultStr;
+            set => SetProperty(ref _FaultStr, value);
+        }
+
+        private string _FaultLongStr;
+        public string FaultLongStr
+        {
+            get => _FaultLongStr;
+            set => SetProperty(ref _FaultLongStr, value);
+        }
+
         #endregion Properties
 
         #region INotifyPropertyChanged Members

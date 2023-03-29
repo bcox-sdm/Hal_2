@@ -12,45 +12,28 @@ enum AxisID {
 	Y = 1;
 	Z = 2;
 	E = 3;
+	H = 4;
 }
 
 enum EventIDs {
 	UnknownEvent = 0;
 	Position = 1;
-	Velocity = 5;
-	HTemperature = 9;
-	HTargetTemperature = 10;
-	HeaterEnable = 11;
-	PartFanDuty = 12;                
-	PartFanEnable = 13;                
-	TouchSensed = 14;                
-	CurrentE = 15;                
-	CurrentH = 16;                
-	HomingStatX = 17;                
-	HomingStatY = 18;                
-	HomingStatZ = 19;                
-	KValue = 20;
-	ConFltX = 21;
-	ConFltY = 22;
-	ConFltZ = 23;
-	ConFltE = 24;
-	ConFltH = 25;
-	HWProtectBitsX = 26;
-	HWProtectBitsY = 27;
-	HWProtectBitsZ = 28;
-	HWProtectBitsE = 29;
-	HWProtectBitsH = 30;
-	StatRegX = 31;
-    StatRegY = 32;
-    StatRegZ = 33;
-    StatRegE = 34;
-    StatRegH = 35;
-    CiStatus_1_X = 36;
-    CiStatus_1_Y = 37;
-    CiStatus_1_Z = 38;
-    CiStatus_1_E = 39;
-    CiStatus_1_H = 40;
-    JammingCounter = 41;
+	Velocity = 2;
+	HTemperature = 3;
+	HTargetTemperature = 4;
+	HeaterEnable = 5;
+	PartFanDuty = 6;                
+	PartFanEnable = 7;                
+	TouchSensed = 8;                
+	CurrentE = 9;                
+	CurrentH = 10;                
+	HomingStatus = 11;                
+	KValue = 12;
+	ControllerFault = 13;
+	HWProtectBits = 14;
+	StatusRegisters = 15;
+    CiStatus_1 = 16;
+    JammingCounter = 17;
 }
 
 message EventsMsg {
@@ -61,6 +44,7 @@ message EventsMsg {
 		BoolArgs boolArgs = 4;
 		IntDoubleArgs intDoubleArgs = 5;
 		IntBoolArgs intBoolArgs = 6;
+		IntString2Args intString2Args = 7;
 	}
 }
 
@@ -126,6 +110,13 @@ message IntDoubleArgs
 {
 	int32 I = 1;
 	double D = 2;
+}
+
+message IntString2Args
+{
+	int32 I = 1;
+	string S = 2;
+	string S2 = 3;
 }
 
 message StringArgs

@@ -24,11 +24,7 @@ namespace CommonApp
         public static GatedEventWithArgs<IntArgs>    HomingStatY;                
         public static GatedEventWithArgs<IntArgs>    HomingStatZ;                
         public static GatedEventWithArgs<DoubleArgs> KValue;
-        public static GatedEventWithArgs<IntArgs>    ConFltX;
-        public static GatedEventWithArgs<IntArgs>    ConFltY;
-        public static GatedEventWithArgs<IntArgs>    ConFltZ;
-        public static GatedEventWithArgs<IntArgs>    ConFltE;
-        public static GatedEventWithArgs<IntArgs>    ConFltH;
+        public static GatedEventWithArgs<IntString2Args> ControllerFault;
         public static GatedEventWithArgs<IntArgs> HWProtectBitsX;
         public static GatedEventWithArgs<IntArgs> HWProtectBitsY;
         public static GatedEventWithArgs<IntArgs> HWProtectBitsZ;

@@ -30,6 +30,9 @@
                 <RowDefinition />
                 <RowDefinition />
                 <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
             </Grid.RowDefinitions>
             <Label Grid.Row="0" Content="Axis" />
             <Label Grid.Row="1" Content="Position" />
@@ -37,6 +40,9 @@
             <Label Grid.Row="3" Content="Position Error" />
             <Label Grid.Row="4" Content="Velocity" />
             <Label Grid.Row="5" Content="Current (A)" />
+            <Label Grid.Row="6" Content="Motor" />
+            <Label Grid.Row="7" Content="Motion" />
+            <Label Grid.Row="8" Content="Fault" />
         </Grid>
         <local:AxisView DataContext="{Binding Axes[0]}" Grid.Column="1" />
         <local:AxisView DataContext="{Binding Axes[1]}" Grid.Column="2" />

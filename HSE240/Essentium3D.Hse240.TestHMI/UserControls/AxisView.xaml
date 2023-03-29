@@ -17,12 +17,17 @@
             <RowDefinition />
             <RowDefinition />
             <RowDefinition />
+            <RowDefinition />
+            <RowDefinition />
         </Grid.RowDefinitions>
-        <TextBlock Grid.Row="0" Text="{Binding Description}" />
+        <TextBlock Grid.Row="0" Text="{Binding Description}" FontWeight="Bold"/>
         <TextBlock Grid.Row="1" Text="{Binding Position, StringFormat=F1}" />
-        <TextBlock Grid.Row="2" Text="{Binding ErrorMapping}" />
-        <TextBlock Grid.Row="3" Text="{Binding PositionError, StringFormat=F1}" />
+        <TextBlock Grid.Row="2" Text="{Binding IsErrorMappedStr}" />
+        <TextBlock Grid.Row="3" Text="{Binding PositionError, StringFormat=F3}" />
         <TextBlock Grid.Row="4" Text="{Binding Velocity, StringFormat=F1}" />
-        <TextBlock Grid.Row="5" Text="{Binding Current, StringFormat=F1}" />
+        <TextBlock Grid.Row="5" Text="{Binding Current}" />
+        <TextBlock Grid.Row="6" Text="{Binding Motor}" />
+        <TextBlock Grid.Row="7" Text="{Binding Motion}" />
+        <TextBlock Grid.Row="8" Text="{Binding FaultStr}" ToolTip="{Binding FaultLongStr}"/>
     </Grid>
 </UserControl>

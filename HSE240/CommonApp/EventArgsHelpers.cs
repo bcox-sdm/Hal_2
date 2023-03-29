@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Common;
 using Common.Events;
 using Common.GatedEvents;
+using Google.Protobuf.WellKnownTypes;
 
 namespace CommonApp
 {
@@ -59,6 +61,21 @@ namespace CommonApp
     public sealed partial class IntDoubleArgs : BaseMessage
     {
         public override string Describe(string Preface = "") { return $"{Preface} IntDoubleArgs, int: {I}, double: {D}"; }
+    }
+
+    public sealed partial class IntString2Args : BaseMessage
+    {
+        public IntString2Args(System.Enum enumValue)
+        {
+            S = enumValue.ToString();
+            var field = enumValue.GetType().GetField(S);
+            if (Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is DescriptionAttribute attribute)
+            {
+                S2 = attribute.Description;
+            }
+        }
+
+        public override string Describe(string Preface = "") { return $"{Preface} IntString2Args, int: {I}, s: {S}, s2: {S2}"; }
     }
 
     public sealed partial class StringArgs : BaseMessage
