@@ -11,6 +11,11 @@ namespace Essentium3D.FilamentBuffer.Models
         private Func<int, bool> _toolheadLoadSensor;
         private CanisterState _reportState;
 
+        /// <summary>
+        /// If set to true, all permitIf dependant of the HeadSwitch will be permitted
+        /// </summary>
+        internal bool IgnoreHeadSwitch { get; set; }
+
         public CanisterStateMachine(int canisterNum, Func<int, bool> preloadSensor, Func<int, bool> loadSensor, ref CanisterState reportState) : base(reportState)
         {
             _preloadSensor = preloadSensor;
@@ -55,7 +60,7 @@ namespace Essentium3D.FilamentBuffer.Models
         {
             this.Configure(CanisterState.Preloaded)
                 .Permit(CanisterTriggers.Unload, CanisterState.Empty)
-                .PermitIf(CanisterTriggers.Load, CanisterState.Loading, () => !IsToolheadLoaded);
+                .PermitIf(CanisterTriggers.Load, CanisterState.Loading, () => !IsToolheadLoaded || IgnoreHeadSwitch);
         }
 
         private void ConfigLoaded()
@@ -76,7 +81,7 @@ namespace Essentium3D.FilamentBuffer.Models
         private void ConfigLoading()
         {
             this.Configure(CanisterState.Loading)
-                .PermitIf(CanisterTriggers.LoadDone, CanisterState.Loaded, () => IsToolheadLoaded)
+                .PermitIf(CanisterTriggers.LoadDone, CanisterState.Loaded, () => IsToolheadLoaded || IgnoreHeadSwitch)
                 .PermitIf(CanisterTriggers.Stop, CanisterState.Loaded)
                 .Permit(CanisterTriggers.Runout, CanisterState.RunOutError);
         }

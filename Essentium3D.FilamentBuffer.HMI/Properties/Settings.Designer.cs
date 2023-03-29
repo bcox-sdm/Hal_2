@@ -49,5 +49,14 @@ namespace Essentium3D.FilamentBuffer.HMI.Properties {
                 return ((int)(this["NumberOfCanisters"]));
             }
         }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool IgnoreHeadSwitch {
+            get {
+                return ((bool)(this["IgnoreHeadSwitch"]));
+            }
+        }
     }
 }

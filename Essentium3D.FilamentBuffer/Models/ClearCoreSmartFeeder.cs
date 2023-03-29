@@ -15,9 +15,10 @@ namespace Essentium3D.FilamentBuffer.Models
 {
     public class ClearCoreSmartFeeder : ISmartFeeder
     {
+        bool _ignoreHeadSwitch;
         ClearCoreClient _clearcore;
         string clearCoreMessage;
-        List<CanisterStateMachine> _CanisterSM = new List<CanisterStateMachine>();
+        List<CanisterStateMachine> _canisterSM = new List<CanisterStateMachine>();
         double[] _oldPosition;
 
         double stepsPerMilimeter = 10; //steps for 1 milimeter
@@ -43,13 +44,16 @@ namespace Essentium3D.FilamentBuffer.Models
         #endregion Events
         
         #region Constructors
-        public ClearCoreSmartFeeder(string ipAddress, int port, int numOfCanisters)
+        public ClearCoreSmartFeeder(string ipAddress, int port, int numOfCanisters, bool ignoreHeadswitch = false)
         {
 
             _clearcore = new ClearCoreClient(ipAddress, port);
             _clearcore.DataReceived += DataReceived;
             clearCoreMessage = "";
+            _ignoreHeadSwitch = ignoreHeadswitch;
             NumberOfCanisters = numOfCanisters;
+            _canisterSM.ForEach(c => c.IgnoreHeadSwitch = ignoreHeadswitch)
+            
         }
 
         #endregion
@@ -75,9 +79,9 @@ namespace Essentium3D.FilamentBuffer.Models
                 case Response.HEART_BEAT:
                     break;
                 case Response.PRELOADED:
-                    if (_CanisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.Preload))
+                    if (_canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.Preload))
                     {
-                        _CanisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Preload);
+                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Preload);
                     }
                     break;
                 case Response.HEADSWITCH_PRESSED:
@@ -85,22 +89,22 @@ namespace Essentium3D.FilamentBuffer.Models
                     break;
                 case Response.RUNOUT:
                     FilamentRunout.Invoke(this, responseMsg.ModuleId);
-                    _CanisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Runout);
+                    _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Runout);
                     break;
                 case Response.LOADING:
-                    _CanisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Load);
+                    _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Load);
                     break;
                 case Response.LOAD_DONE:
-                    _CanisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.LoadDone);
+                    _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.LoadDone);
                     break;
                 case Response.INVALID_LOAD:
                     Logger.WriteError($"Invalid Load command to canister: {responseMsg.ModuleId}");
                     break;
                 case Response.UNLOADING:
-                    _CanisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Unload);
+                    _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Unload);
                     break;
                 case Response.UNLOAD_DONE:
-                    _CanisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.UnloadDone);
+                    _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.UnloadDone);
                     break;
                 case Response.INVALID_UNLOAD:
                     Logger.WriteError($"Invalid Unload command to canister: {responseMsg.ModuleId}");
@@ -109,14 +113,14 @@ namespace Essentium3D.FilamentBuffer.Models
                     Logger.WriteError($"Invalid Move Steps command to canister: {responseMsg.ModuleId}");
                     break;
                 case Response.STOPPED:
-                    _CanisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Stop);
+                    _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Stop);
                     break;
                 case Response.LOAD_TIMEOUT:
-                    _CanisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
+                    _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
                     Logger.WriteError($"Load Timeout on canister: {responseMsg.ModuleId}");
                     break;
                 case Response.UNLOAD_TIMEOUT:
-                    _CanisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
+                    _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
                     Logger.WriteError($"Unload Timeout on canister: {responseMsg.ModuleId}");
                     break;
                 case Response.PRELOAD_SENSOR:
@@ -151,7 +155,7 @@ namespace Essentium3D.FilamentBuffer.Models
                     ToolheadSensors[(int)(i / 2)] = GetToolheadLoadSensor(i);
                     PreloadSensors[i] = GetPreloadSensor(i);
                     CanisterStates[i] = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
-                    _CanisterSM[i] = new CanisterStateMachine(i, GetPreloadSensor, GetToolheadLoadSensor, ref CanisterStates[i]);
+                    _canisterSM[i] = new CanisterStateMachine(i, GetPreloadSensor, GetToolheadLoadSensor, ref CanisterStates[i]);
  
                 }
                 return true;
@@ -169,7 +173,7 @@ namespace Essentium3D.FilamentBuffer.Models
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
-            return _CanisterSM[canisterNum].State;
+            return _canisterSM[canisterNum].State;
         }
 
         /// <summary>
@@ -194,7 +198,7 @@ namespace Essentium3D.FilamentBuffer.Models
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
 
-            if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.Load))
+            if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Load))
                 return false;
 
             SendCommand(CommandFactory.Load(canisterNum));
@@ -208,7 +212,7 @@ namespace Essentium3D.FilamentBuffer.Models
                 throw new ArgumentOutOfRangeException();
 
 
-            if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.Unload))
+            if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Unload))
                 return false;
 
             SendCommand(CommandFactory.Load(canisterNum));
@@ -221,7 +225,7 @@ namespace Essentium3D.FilamentBuffer.Models
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
 
-            if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.Stop))
+            if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Stop))
                 return false;
 
             SendCommand(new CommandMessage(Command.STOP, canisterNum));
@@ -235,10 +239,10 @@ namespace Essentium3D.FilamentBuffer.Models
                 throw new ArgumentOutOfRangeException();
 
 
-            if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.StartAuto))
+            if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.StartAuto))
                 return false;
 
-            _CanisterSM[canisterNum].Fire(CanisterTriggers.StartAuto);
+            _canisterSM[canisterNum].Fire(CanisterTriggers.StartAuto);
             return true;
         }
 
@@ -247,10 +251,10 @@ namespace Essentium3D.FilamentBuffer.Models
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
 
-            if (!_CanisterSM[canisterNum].CanFire(CanisterTriggers.StopAuto))
+            if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.StopAuto))
                 return false;
 
-            _CanisterSM[canisterNum].Fire(CanisterTriggers.StopAuto);
+            _canisterSM[canisterNum].Fire(CanisterTriggers.StopAuto);
             return true;
         }
 
@@ -267,7 +271,7 @@ namespace Essentium3D.FilamentBuffer.Models
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
 ;
-            if (_CanisterSM[canisterNum].State == CanisterState.AutoMode)
+            if (_canisterSM[canisterNum].State == CanisterState.AutoMode)
                 throw new InvalidOperationException($"Canister is not in Auto Feed Mode");
 
 
