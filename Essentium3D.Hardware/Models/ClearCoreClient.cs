@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
 using System.Net.Sockets;
@@ -50,7 +51,7 @@ namespace ClearCoreStandAlone
             // Keep reading from the stream until it's closed
             while ((bytesRead = await _stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
             {
-                string data = System.Text.Encoding.UTF8.GetString(buffer, 0, bytesRead);
+                string data = System.Text.Encoding.ASCII.GetString(buffer, 0, bytesRead);
                 DataReceived?.Invoke(this, data);
             }
         }
@@ -61,8 +62,15 @@ namespace ClearCoreStandAlone
         /// <param name="data"></param>        
         public void Send(string data)
         {
-            byte[] buffer = System.Text.Encoding.UTF8.GetBytes(data);
-            _stream.Write(buffer, 0, buffer.Length);
+            try
+            {
+                byte[] buffer = System.Text.Encoding.ASCII.GetBytes(data);
+                _stream.Write(buffer, 0, buffer.Length);
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
         }
 
         /// <summary>
