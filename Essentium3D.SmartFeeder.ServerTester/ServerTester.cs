@@ -104,7 +104,7 @@ namespace MyTcpServer
 
                                     if(response.Response != Response.RUNOUT)
                                     {
-                                        await writer.WriteLineAsync(response.Message);
+                                        await writer.WriteAsync(response.Message);
                                         Console.WriteLine($"[Server] Sending response {response.Message}");
                                     }
 
