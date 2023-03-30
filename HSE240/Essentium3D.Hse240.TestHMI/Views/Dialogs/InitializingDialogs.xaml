@@ -10,11 +10,11 @@
             <Button Margin="0 2"
                             Content="Go To Maintenance"
                             Command="{Binding GoToMaintenanceCommand}"
-                            Style="{DynamicResource MahApps.Styles.Button.Dialogs}" />
+                            Style="{DynamicResource MaterialDesignFlatButton}" />
             <Button Margin="0 2"
                             Command="{Binding ContinueConnectingCommand}"
                             Content="Continue Connecting"
-                            Style="{DynamicResource MahApps.Styles.Button.Dialogs.Accent}" />
+                            Style="{DynamicResource MaterialDesignFlatButton}" />
         </StackPanel>
     </UserControl>
 
@@ -35,7 +35,8 @@
                                     ItemsSource="{Binding BedTypes}" 
                                     DisplayMemberPath="Description" 
                                     SelectedValuePath="Type" 
-                                    SelectedValue="{Binding PrinterMaterialSetupConfiguration.BedTypeID}" >
+                                    SelectedValue="{Binding PrinterMaterialSetupConfiguration.BedTypeID}"
+                                    Text="Select Bed Type">
                 </ComboBox>
             </StackPanel>
             <ListBox x:Name="MyList" ItemsSource="{Binding PrinterMaterialSetupConfiguration.ToolHeads}" HorizontalContentAlignment="Stretch">
@@ -50,11 +51,11 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-
-            <Button Margin="0 2"
-                            Command="{Binding ContinueConnectingCommand}"
+            <TextBlock Width="60" Margin="0 2 2 0" Text="{Binding PrinterMaterialSetupConfigurationErrorMessage}" Foreground="Red"/>
+            <Button Margin="150 4 15 4 "
+                            Command="{Binding SetPrinterMaterialSetupConfiguration}"
                             Content="OK"
-                            Style="{DynamicResource MahApps.Styles.Button.Dialogs.Accent}" />
+                            Style="{DynamicResource MaterialDesignFlatButton}" />
         </StackPanel>
     </UserControl>
 </ResourceDictionary>

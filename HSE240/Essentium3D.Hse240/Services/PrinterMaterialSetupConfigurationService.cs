@@ -65,10 +65,12 @@ namespace Essentium3D.Hse240.Services
                 }
             });
 
-            if (string.IsNullOrEmpty(printerModelDTO.ToolHeads[0].Nozzle))
-            {
-                throw new EssentiumHSE240Exception(70013);
-            }
+            printerModelDTO.ToolHeads.ForEach(N => {
+                if (string.IsNullOrEmpty(N.Nozzle)) { 
+                 throw new EssentiumHSE240Exception(70013);
+                }
+            
+            });
 
             if (string.IsNullOrEmpty(printerModelDTO.ToolHeads[0].Canisters[0].Material))
             {

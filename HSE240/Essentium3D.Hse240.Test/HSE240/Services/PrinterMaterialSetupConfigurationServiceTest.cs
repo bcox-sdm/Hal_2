@@ -165,6 +165,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             if (IndexComplex >= 3)
             {
                 toolHead.Nozzle = "GEN_V_0.8_Error";
+                toolHead2.Nozzle = "GEN_V_0.8_Error3";
             }
 
             if (IndexComplex >= 4)

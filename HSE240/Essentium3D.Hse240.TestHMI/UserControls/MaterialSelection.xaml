@@ -46,7 +46,8 @@
                                     ItemsSource="{Binding DataContext.AllNozzleList,RelativeSource={ RelativeSource Mode=FindAncestor, AncestorType={x:Type local:MainWindow}}}" 
                                     DisplayMemberPath="Description" 
                                     SelectedValuePath="Name" 
-                                    SelectedValue="{Binding Nozzle}" >
+                                    SelectedValue="{Binding Nozzle}"
+                                    Text="Select Nozzle">
                 </ComboBox>
             </StackPanel>
             <ListBox x:Name="MyList" ItemsSource="{Binding Canisters}" Grid.Row="1">

@@ -1,5 +1,6 @@
 ﻿using Essentium3D.DesktopApps.Domain;
 using Essentium3D.Hse240.API.gRPC;
+using Essentium3D.Internal.Domain.Model.DTO;
 using Grpc.Core;
 using MahApps.Metro.Controls.Dialogs;
 using MaterialDesignThemes.Wpf;
@@ -26,6 +27,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             get => _PrinterMaterialSetupConfiguration;
             set => SetProperty(ref _PrinterMaterialSetupConfiguration, value);
+        }
+        private string _PrinterMaterialSetupConfigurationErrorMessage;
+        public string PrinterMaterialSetupConfigurationErrorMessage
+        {
+            get => _PrinterMaterialSetupConfigurationErrorMessage;
+            set => SetProperty(ref _PrinterMaterialSetupConfigurationErrorMessage, value);
         }
 
 
@@ -96,8 +103,43 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public async Task SavePrinterMaterialSetupConfiguration(object p)
         {
-            PrinterMaterialSetupConfiguration = await _generalServiceClient.StorePrinterMaterialSetupConfigurationAsync(PrinterMaterialSetupConfiguration);
-            _IsPrinterMaterialSetupConfigurationConfigured = true;
+            if (string.IsNullOrEmpty(PrinterMaterialSetupConfiguration.BedTypeID))
+            {
+                PrinterMaterialSetupConfigurationErrorMessage = "Please select the Bed Type";
+                return;
+            }
+
+            PrinterMaterialSetupConfiguration.ToolHeads.ToList().ForEach(N => {
+                if (string.IsNullOrEmpty(N.Nozzle))
+                {
+                    PrinterMaterialSetupConfigurationErrorMessage = "Please select All the Nozzle";
+                    return;
+                }
+            });
+
+            if (string.IsNullOrEmpty(PrinterMaterialSetupConfiguration.ToolHeads[0].Canisters[0].Material))
+            {
+                PrinterMaterialSetupConfigurationErrorMessage = "Please select at least one material";
+                return;
+            }
+
+            try
+            {
+                PrinterMaterialSetupConfiguration = await _generalServiceClient.StorePrinterMaterialSetupConfigurationAsync(PrinterMaterialSetupConfiguration);
+                _IsPrinterMaterialSetupConfigurationConfigured = true;
+            }
+            catch (RpcException ex)
+            {
+                SafetyStatus = _generalServiceClient.GetIOBoardStatus(new Google.Protobuf.WellKnownTypes.Empty()).SafetyChecks.ToString();
+                var essentiumCode = ex.Trailers.Where(d => d.Key == "essentiumcode").Select(D => int.Parse(D.Value)).FirstOrDefault();
+                switch (essentiumCode)
+                {
+                    default:
+                        await ProcessRpcExceptionsGlobal(ex);
+                        break;
+                }
+
+            }
             _dialogCoordinator.Close(null);
         }
 
@@ -255,7 +297,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
 
 
-       
+
         #endregion Methods
 
 
