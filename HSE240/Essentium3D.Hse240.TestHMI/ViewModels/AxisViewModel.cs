@@ -1,6 +1,7 @@
 ﻿using Essentium3D.DesktopApps.Domain;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Windows.Controls;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels  
 {
@@ -73,6 +74,20 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             get => _FaultLongStr;
             set => SetProperty(ref _FaultLongStr, value);
+        }
+
+        private bool _LimitsChecked;
+        public bool LimitsChecked
+        {
+            get => _LimitsChecked;
+            set => SetProperty(ref _LimitsChecked, value);
+        }
+
+        private string _LimitsStr;
+        public string LimitsStr
+        {
+            get => _LimitsStr;
+            set => SetProperty(ref _LimitsStr, value);
         }
 
         #endregion Properties

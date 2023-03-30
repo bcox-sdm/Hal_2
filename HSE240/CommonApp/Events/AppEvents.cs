@@ -30,11 +30,7 @@ namespace CommonApp
         public static GatedEventWithArgs<IntArgs> HWProtectBitsZ;
         public static GatedEventWithArgs<IntArgs> HWProtectBitsE;
         public static GatedEventWithArgs<IntArgs> HWProtectBitsH;
-        public static GatedEventWithArgs<IntArgs> StatRegX;
-        public static GatedEventWithArgs<IntArgs> StatRegY;
-        public static GatedEventWithArgs<IntArgs> StatRegZ;
-        public static GatedEventWithArgs<IntArgs> StatRegE;
-        public static GatedEventWithArgs<IntArgs> StatRegH;
+        public static GatedEventWithArgs<Int2String2Args> StatusRegister;
         public static GatedEventWithArgs<IntArgs> CiStatus1X;
         public static GatedEventWithArgs<IntArgs> CiStatus1Y;
         public static GatedEventWithArgs<IntArgs> CiStatus1Z;

@@ -114,6 +114,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
         }
 
+        private void StatusRegisterHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].LimitsChecked = args.I2 != 0;
+                Axes[args.I].LimitsStr = args.S2;
+            }
+        }
+
         private string _Versions;
         public string Versions
         {
@@ -160,6 +169,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.PositionError.Event += PositionErrorHandler;
                 AppEvents.HTemperature.Event += HTemperatureHandler;
                 AppEvents.ControllerFault.Event += ControllerFaultHandler;
+                AppEvents.StatusRegister.Event += StatusRegisterHandler;
             }
 
             //CreateMenuItems();

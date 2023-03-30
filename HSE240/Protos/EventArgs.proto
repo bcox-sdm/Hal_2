@@ -32,7 +32,7 @@ enum EventIDs {
 	KValue = 12;
 	ControllerFault = 13;
 	HWProtectBits = 14;
-	StatusRegisters = 15;
+	StatusRegister = 15;
     CiStatus_1 = 16;
     JammingCounter = 17;
 }

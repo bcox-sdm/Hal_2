@@ -19,6 +19,10 @@
             <RowDefinition />
             <RowDefinition />
             <RowDefinition />
+            <RowDefinition />
+            <RowDefinition />
+            <RowDefinition />
+            <RowDefinition />
         </Grid.RowDefinitions>
         <TextBlock Grid.Row="0" Text="{Binding Description}" FontWeight="Bold"/>
         <TextBlock Grid.Row="1" Text="{Binding Position, StringFormat=F1}" />
@@ -29,5 +33,16 @@
         <TextBlock Grid.Row="6" Text="{Binding Motor}" />
         <TextBlock Grid.Row="7" Text="{Binding Motion}" />
         <TextBlock Grid.Row="8" Text="{Binding FaultStr}" ToolTip="{Binding FaultLongStr}"/>
+        <TextBlock Grid.Row="9" Text="{Binding MotionEnded}" />
+        <StackPanel Grid.Row="10" Orientation="Horizontal" >
+            <CheckBox Content="{Binding LimitsChecked}" ToolTip="{Binding LimitsStr}" IsHitTestVisible="False" Focusable="False" />
+            <Label Content=" / " />
+            <CheckBox Content= "{Binding I2LimitChecked}" ToolTip="{Binding I2LimitStr}" IsHitTestVisible="False" Focusable="False" />
+        </StackPanel>
+        <StackPanel Grid.Row="11" Orientation="Horizontal" >
+            <CheckBox Content="{Binding WarningsChecked}" ToolTip="{Binding WarningsStr}" IsHitTestVisible="False" Focusable="False" />
+            <Label Content=" / " />
+            <CheckBox Content= "{Binding SaturationChecked}" ToolTip="{Binding SaturationStr}" IsHitTestVisible="False" Focusable="False" />
+        </StackPanel>
     </Grid>
 </UserControl>

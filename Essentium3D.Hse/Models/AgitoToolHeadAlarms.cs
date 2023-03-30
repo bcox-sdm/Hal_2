@@ -96,11 +96,11 @@ namespace Essentium3D.Hse.Models
 
             HozzleSafety = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(_toolHead, AppEvents.TouchSensed, new BoolArgs() { B = x }));
 
-            StatRegX = new AgitoStatusItem<StatReg>(_toolHead.X as AgitoMainAxis, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatRegX, new IntArgs() { I = (int)x }));
-            StatRegY = new AgitoStatusItem<StatReg>(_toolHead.Y as AgitoMainAxis, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatRegY, new IntArgs() { I = (int)x }));
-            StatRegZ = new AgitoStatusItem<StatReg>(_toolHead.Z as AgitoMainAxis, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatRegZ, new IntArgs() { I = (int)x }));
-            StatRegE = new AgitoStatusItem<StatReg>(_toolHead.Extruder as AgitoExtruder, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatRegE, new IntArgs() { I = (int)x }));
-            StatRegH = new AgitoStatusItem<StatReg>(_toolHead.Heater as AgitoHeater, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatRegH, new IntArgs() { I = (int)x }));
+            StatRegX = new AgitoStatusItem<StatReg>(_toolHead.X as AgitoMainAxis, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatusRegister, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }));
+            StatRegY = new AgitoStatusItem<StatReg>(_toolHead.Y as AgitoMainAxis, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatusRegister, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }));
+            StatRegZ = new AgitoStatusItem<StatReg>(_toolHead.Z as AgitoMainAxis, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatusRegister, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }));
+            StatRegE = new AgitoStatusItem<StatReg>(_toolHead.Extruder as AgitoExtruder, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatusRegister, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }));
+            StatRegH = new AgitoStatusItem<StatReg>(_toolHead.Heater as AgitoHeater, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatusRegister, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }));
 
             CiStatus_1_X = new AgitoStatusItem<CiStatus_1>(_toolHead.X as AgitoMainAxis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, AppEvents.CiStatus1X, new IntArgs() { I = (int)x }));
             CiStatus_1_Y = new AgitoStatusItem<CiStatus_1>(_toolHead.Y as AgitoMainAxis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, AppEvents.CiStatus1Y, new IntArgs() { I = (int)x }));
