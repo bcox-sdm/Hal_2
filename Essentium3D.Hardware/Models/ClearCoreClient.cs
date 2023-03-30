@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Net.Sockets;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace ClearCoreStandAlone
@@ -48,11 +49,23 @@ namespace ClearCoreStandAlone
         {
             byte[] buffer = new byte[1024];
             int bytesRead;
-            // Keep reading from the stream until it's closed
-            while ((bytesRead = await _stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+            if(IsConnected)
             {
-                string data = System.Text.Encoding.ASCII.GetString(buffer, 0, bytesRead);
-                DataReceived?.Invoke(this, data);
+                // Keep reading from the stream until it's closed
+                try
+                {
+                    while ((bytesRead = await _stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+                    {
+                        string data = System.Text.Encoding.ASCII.GetString(buffer, 0, bytesRead);
+                        DataReceived?.Invoke(this, data);
+                        buffer = new byte[1024];
+                    }
+                }
+                catch
+                {
+                    this.Close();
+                };
+
             }
         }
 

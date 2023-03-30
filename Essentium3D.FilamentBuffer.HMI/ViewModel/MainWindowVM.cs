@@ -14,6 +14,9 @@ using System.Timers;
 using System.Windows.Controls;
 using System.Runtime.CompilerServices;
 using System.Windows.Threading;
+using System.Net.Sockets;
+using System.Windows;
+using System.Net.NetworkInformation;
 
 namespace Essentium3D.SmartFeeder.HMI.ViewModel
 {
@@ -89,6 +92,12 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
             get { return _Connect ?? (_Connect = new DelegateCommand(p => SmartFeeder.Connect(), o => true)); }
         }
 
+        private ICommand _Disconnect;
+        public ICommand Disconnect
+        {
+            get { return _Disconnect ?? (_Disconnect = new DelegateCommand(p => SmartFeeder.Disconnect(), o => true)); }
+        }
+
 
 
         private ICommand _Load;
@@ -122,15 +131,52 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
             get { return _StopAuto ?? (_StopAuto = new DelegateCommand(p => SmartFeeder.StopAutoFeed((int)SelectedCanister), o => true)); }
         }
 
+
+        private ICommand _GetVersion;
+        public ICommand GetVersion
+        {
+            get { return _GetVersion ?? (_GetVersion = new DelegateCommand(p => SmartFeeder.GetVersion(), o => true)); }
+        }
+
+        private ICommand _GetPreload;
+        public ICommand GetPreload
+        {
+            get { return _GetPreload ?? (_GetPreload = new DelegateCommand(p => SmartFeeder.GetPreloadSensor((int)SelectedCanister), o => true)); }
+        }
+
+        private ICommand _GetHeadSwitch;
+        public ICommand GetHeadSwitch
+        {
+            get { return _GetHeadSwitch ?? (_GetHeadSwitch = new DelegateCommand(p => SmartFeeder.GetHeadSwitch((int)SelectedCanister), o => true)); }
+        }
         #endregion Commands
 
         #region Constructor
         public MainWindowVM()
         {
-            SmartFeeder = new ClearCoreSmartFeeder(Properties.Settings.Default.IPAddress,
-                                                   Properties.Settings.Default.Port,
-                                                   Properties.Settings.Default.NumberOfCanisters,
-                                                   Properties.Settings.Default.IgnoreHeadSwitch);
+            Ping myPing = new Ping();
+            PingReply reply = myPing.Send(Properties.Settings.Default.IPAddress,Properties.Settings.Default.Port);
+            if (reply != null && reply.Status == IPStatus.Success)
+            {
+
+                SmartFeeder = new ClearCoreSmartFeeder(Properties.Settings.Default.IPAddress,
+                                                       Properties.Settings.Default.Port,
+                                                       Properties.Settings.Default.NumberOfCanisters,
+                                                       Properties.Settings.Default.IgnoreHeadSwitch);
+            }
+            else
+            {
+                var result = MessageBox.Show("Feeder not found, Do you want to work with simulator?", "Feeder not connected", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                if (result == MessageBoxResult.Yes)
+                {
+                    SmartFeeder = new ClearCoreSmartFeeder(Properties.Settings.Default.localhost,
+                                                           Properties.Settings.Default.Port,
+                                                           Properties.Settings.Default.NumberOfCanisters,
+                                                           Properties.Settings.Default.IgnoreHeadSwitch);
+                }
+                else
+                    throw new Exception("Not possible to run without connection");
+            }
 
             this.Version = SmartFeeder.FirmwareVersion.ToString();
             
@@ -138,6 +184,7 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
             _dispatcherTimer.Tick += DispatcherTimer_Tick;
             _dispatcherTimer.Start();
         }
+
 
         private void UpdateCanisterStatuses()
         {
@@ -166,7 +213,7 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
                 {
                     CanisterId = canisterID,
                     PreloadSensor = SmartFeeder.PreloadSensors[i],
-                    State = SmartFeeder.CanisterStates[i],
+                    State = SmartFeeder.GetState(i),
                     Torque = SmartFeeder.Torques[i],
                 });
 

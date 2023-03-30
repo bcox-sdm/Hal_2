@@ -41,6 +41,7 @@ namespace MyTcpServer
 
                     try
                     {
+                        int nullCounter = 0;
                         Console.WriteLine("[Server] Client has connected");
                         using (var networkStream = tcpClient.GetStream())
                         using (var reader = new StreamReader(networkStream))
@@ -50,68 +51,84 @@ namespace MyTcpServer
                             {
                                 var buffer = new byte[4096];
                                 Console.WriteLine("[Server] Reading from client");
-                                var request = await reader.ReadLineAsync();
-
-                                var command = CommandMessage.ValidCommandMessage(request, validateModuleId);
-
-                                string.Format(string.Format("[Server] Client wrote '{0}'", request));
-
-                                Console.WriteLine($"[Server] Received Msg {request}");
-                                if (command!= null)
+                                try
                                 {
-                                    ResponseMessage response = new ResponseMessage()
+
+                                    var request = await reader.ReadLineAsync();
+
+                                    if (string.IsNullOrEmpty(request))
                                     {
-                                        Response = Response.RUNOUT,
-                                        ModuleId = command.ModuleId,
-                                        Parameters = new List<int>()
-                                 
-                                    };
-                                    switch (command.Command)
-                                    {
-                                        case Command.GET_VERSION:
-                                            response.Response = Response.VERSION;
-                                            response.Parameters = new List<int> { 2, 0, 0 };
+                                        if (nullCounter++ > 5)
                                             break;
-                                        case Command.TEST:
-                                            break;
-                                        case Command.LOAD:
-                                            response.Response = Response.LOADING;
-                                            break;
-                                        case Command.STOP:
-                                            response.Response = Response.STOPPED;
-                                            break;
-                                        case Command.UNLOAD:
-                                            response.Response = Response.UNLOADING;
-                                            break;
-                                        case Command.MOVE_STEPS:
-                                            response.Response = Response.INVALID_MOVE_STEPS;
-                                            break;
-                                        case Command.JOG_UP:
-                                            break;
-                                        case Command.JOG_DOWN:
-                                            break;
-                                        case Command.GET_PRELOAD:
-                                            response.Response = Response.PRELOAD_SENSOR;
-                                            response.Parameters = new List<int> { 1};
-                                            break;
-                                        case Command.GET_HEADSWITCH:
-                                            response.Response = Response.HEADSWITCH;
-                                            response.Parameters = new List<int> { 0 };
-                                            break;
-                                        default:
-                                            break;
+                                        else
+                                            continue;
                                     }
 
-                                    if(response.Response != Response.RUNOUT)
-                                    {
-                                        await writer.WriteAsync(response.Message);
-                                        Console.WriteLine($"[Server] Sending response {response.Message}");
-                                    }
+                                    nullCounter = 0;
 
+                                    var command = CommandMessage.ValidCommandMessage(request, validateModuleId);
+
+                                    
+                                    Console.WriteLine($"[Server] Client wrote: {request}");
+                                    if (command != null)
+                                    {
+                                        ResponseMessage response = new ResponseMessage()
+                                        {
+                                            Response = Response.RUNOUT,
+                                            ModuleId = command.ModuleId,
+                                            Parameters = new List<int>()
+
+                                        };
+                                        bool isSupported = true;
+                                        switch (command.Command)
+                                        {
+                                            case Command.GET_VERSION:
+                                                response.Response = Response.VERSION;
+                                                response.Parameters = new List<int> { 2, 0, 0 };
+                                                break;
+                                            case Command.TEST:
+                                                break;
+                                            case Command.LOAD:
+                                                response.Response = Response.LOADING;
+                                                break;
+                                            case Command.STOP:
+                                                response.Response = Response.STOPPED;
+                                                break;
+                                            case Command.UNLOAD:
+                                                response.Response = Response.UNLOADING;
+                                                break;
+                                            case Command.MOVE_STEPS:
+                                                response.Response = Response.INVALID_MOVE_STEPS;
+                                                break;
+                                            case Command.GET_PRELOAD:
+                                                response.Response = Response.PRELOAD_SENSOR;
+                                                response.Parameters = new List<int> { 1 };
+                                                break;
+                                            case Command.GET_HEADSWITCH:
+                                                response.Response = Response.HEADSWITCH;
+                                                response.Parameters = new List<int> { 0 };
+                                                break;
+                                            default:
+                                                isSupported = false;
+                                                break;
+                                        }
+
+                                        if(isSupported)
+                                        {
+                                            await writer.WriteAsync(response.Message);
+                                            Console.WriteLine($"[Server] Sending response {response.Message}");
+                                        }
+
+                                    }
+                                    else
+                                    {
+                                        Console.WriteLine($"[Server] Invalid command, is null");
+                                        continue;
+                                    }
                                 }
-                                else
+                                catch
                                 {
-
+                                    
                                 }
 
 

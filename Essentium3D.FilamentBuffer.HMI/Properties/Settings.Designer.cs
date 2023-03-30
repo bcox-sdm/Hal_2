@@ -25,7 +25,7 @@ namespace Essentium3D.SmartFeeder.HMI.Properties {
         
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("172.1.1.8")]
+        [global::System.Configuration.DefaultSettingValueAttribute("172.1.1.108")]
         public string IPAddress {
             get {
                 return ((string)(this["IPAddress"]));
@@ -56,6 +56,15 @@ namespace Essentium3D.SmartFeeder.HMI.Properties {
         public bool IgnoreHeadSwitch {
             get {
                 return ((bool)(this["IgnoreHeadSwitch"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("127.0.0.1")]
+        public string localhost {
+            get {
+                return ((string)(this["localhost"]));
             }
         }
     }

@@ -79,6 +79,8 @@ namespace Essentium3D.SmartFeeder.Interfaces
         /// <param name="newPosition"></param>
         bool MoveFilament(int canisterNum, double newPosition);
         void Disconnect();
+        bool GetPreloadSensor(int canisterNum);
+        bool GetHeadSwitch(int canisterNum);
 
         /// <summary>
         /// Event to signal that a filament runout has been detected, the argument passed is the canister number
