@@ -12,7 +12,8 @@ enum AxisID {
 	Y = 1;
 	Z = 2;
 	E = 3;
-	H = 4;
+	H0 = 4;
+	H1 = 5;
 }
 
 enum EventIDs {
@@ -44,7 +45,7 @@ message EventsMsg {
 		BoolArgs boolArgs = 4;
 		IntDoubleArgs intDoubleArgs = 5;
 		IntBoolArgs intBoolArgs = 6;
-		IntString2Args intString2Args = 7;
+		Int2String2Args Int2String2Args = 7;
 	}
 }
 
@@ -112,11 +113,12 @@ message IntDoubleArgs
 	double D = 2;
 }
 
-message IntString2Args
+message Int2String2Args
 {
 	int32 I = 1;
-	string S = 2;
-	string S2 = 3;
+	int32 I2 = 2;
+	string S = 3;
+	string S2 = 4;
 }
 
 message StringArgs

@@ -105,7 +105,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             HTemperature = args.D;
         }
 
-        private void ControllerFaultHandler(IDescribe Sender, GatedEventBase Event, IntString2Args args)
+        private void ControllerFaultHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
         {
             if (args.I >= 0 && args.I < Axes.Length)
             {

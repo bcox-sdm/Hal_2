@@ -16,6 +16,7 @@
             <ColumnDefinition />
             <ColumnDefinition />
             <ColumnDefinition />
+            <ColumnDefinition />
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition />
@@ -50,5 +51,6 @@
         <local:AxisView DataContext="{Binding Axes[3]}" Grid.Column="4" />
         <local:AxisView DataContext="{Binding Axes[4]}" Grid.Column="5" />
         <local:AxisView DataContext="{Binding Axes[5]}" Grid.Column="6" />
+        <local:AxisView DataContext="{Binding Axes[6]}" Grid.Column="7" />
     </Grid>
 </UserControl>

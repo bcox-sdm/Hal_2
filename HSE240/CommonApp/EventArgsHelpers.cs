@@ -63,9 +63,9 @@ namespace CommonApp
         public override string Describe(string Preface = "") { return $"{Preface} IntDoubleArgs, int: {I}, double: {D}"; }
     }
 
-    public sealed partial class IntString2Args : BaseMessage
+    public sealed partial class Int2String2Args : BaseMessage
     {
-        public IntString2Args(System.Enum enumValue)
+        public Int2String2Args(System.Enum enumValue) 
         {
             S = enumValue.ToString();
             var field = enumValue.GetType().GetField(S);
@@ -75,7 +75,7 @@ namespace CommonApp
             }
         }
 
-        public override string Describe(string Preface = "") { return $"{Preface} IntString2Args, int: {I}, s: {S}, s2: {S2}"; }
+        public override string Describe(string Preface = "") { return $"{Preface} Int2String2Args, int: {I}, {I2}, s: {S}, s2: {S2}"; }
     }
 
     public sealed partial class StringArgs : BaseMessage

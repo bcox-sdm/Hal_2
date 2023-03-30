@@ -80,11 +80,11 @@ namespace Essentium3D.Hse.Models
 
         internal void InitializeItems()
         {
-            ConFltX = new AgitoStatusItem<ConFlt>(_toolHead.X as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, AppEvents.ControllerFault, new IntString2Args(x) { I = (int)AxisID.X }));
-            ConFltY = new AgitoStatusItem<ConFlt>(_toolHead.Y as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, AppEvents.ControllerFault, new IntString2Args(x) { I = (int)AxisID.Y }));
-            ConFltZ = new AgitoStatusItem<ConFlt>(_toolHead.Z as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, AppEvents.ControllerFault, new IntString2Args(x) { I = (int)AxisID.Z }));
-            ConFltE = new AgitoStatusItem<ConFlt>(_toolHead.Extruder as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, AppEvents.ControllerFault, new IntString2Args(x) { I = (int)AxisID.E }));
-            ConFltH = new AgitoStatusItem<ConFlt>(_toolHead.Heater as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, AppEvents.ControllerFault, new IntString2Args(x) { I = (int)AxisID.H }));
+            ConFltX = new AgitoStatusItem<ConFlt>(_toolHead.X as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }));
+            ConFltY = new AgitoStatusItem<ConFlt>(_toolHead.Y as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)x }));
+            ConFltZ = new AgitoStatusItem<ConFlt>(_toolHead.Z as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.Z, I2 = (int)x }));
+            ConFltE = new AgitoStatusItem<ConFlt>(_toolHead.Extruder as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.E, I2 = (int)x }));
+            ConFltH = new AgitoStatusItem<ConFlt>(_toolHead.Heater as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.H0, I2 = (int)x }));
 
             HWProtectBitsX = new AgitoStatusItem<HWProtectBits>(_toolHead.X as Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(_toolHead, AppEvents.HWProtectBitsX, new IntArgs() { I = (int)x }));
             HWProtectBitsY = new AgitoStatusItem<HWProtectBits>(_toolHead.Y as Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(_toolHead, AppEvents.HWProtectBitsY, new IntArgs() { I = (int)x }));
