@@ -78,7 +78,7 @@ namespace Essentium3D.Hse240.Services
             }
 
             var printerModelDB = _repository.All().FirstOrDefault();
-            var bedType = _repositoryBedType.Single(D => D.Type == printerModelDTO.BedType);
+            var bedType = _repositoryBedType.Single(D => D.Type == printerModelDTO.BedTypeID);
 
             if (bedType is null)
             {

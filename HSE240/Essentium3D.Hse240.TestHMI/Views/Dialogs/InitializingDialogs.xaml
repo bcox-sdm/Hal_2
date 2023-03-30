@@ -51,8 +51,8 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-            <TextBlock Width="60" Margin="0 2 2 0" Text="{Binding PrinterMaterialSetupConfigurationErrorMessage}" Foreground="Red"/>
-            <Button Margin="150 4 15 4 "
+            <TextBlock  Margin="15 2 2 0" Text="{Binding PrinterMaterialSetupConfigurationErrorMessage}" Foreground="Red"/>
+            <Button Margin="450 4 15 4 "
                             Command="{Binding SetPrinterMaterialSetupConfiguration}"
                             Content="OK"
                             Style="{DynamicResource MaterialDesignFlatButton}" />

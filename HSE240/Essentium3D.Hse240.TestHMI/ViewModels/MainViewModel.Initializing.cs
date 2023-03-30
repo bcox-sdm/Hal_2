@@ -103,19 +103,26 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public async Task SavePrinterMaterialSetupConfiguration(object p)
         {
+            PrinterMaterialSetupConfigurationErrorMessage = string.Empty;
             if (string.IsNullOrEmpty(PrinterMaterialSetupConfiguration.BedTypeID))
             {
                 PrinterMaterialSetupConfigurationErrorMessage = "Please select the Bed Type";
-                return;
+                return; 
             }
 
-            PrinterMaterialSetupConfiguration.ToolHeads.ToList().ForEach(N => {
+            PrinterMaterialSetupConfiguration.ToolHeads.ToList().ForEach(N =>
+            {
                 if (string.IsNullOrEmpty(N.Nozzle))
                 {
                     PrinterMaterialSetupConfigurationErrorMessage = "Please select All the Nozzle";
-                    return;
+
                 }
             });
+
+            if (!string.IsNullOrEmpty(PrinterMaterialSetupConfigurationErrorMessage))
+            {
+                return;
+            }
 
             if (string.IsNullOrEmpty(PrinterMaterialSetupConfiguration.ToolHeads[0].Canisters[0].Material))
             {
