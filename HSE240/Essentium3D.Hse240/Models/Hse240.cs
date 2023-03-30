@@ -369,6 +369,14 @@ namespace Essentium3D.Hse240.Models
             E0 = new AgitoExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Backup().Save().Cast(), Messenger101);
             H0 = new AgitoHeater(Settings.H0.Load($"{_axisFilePath}{FileNames.H0}").Backup().Save().Cast(), Messenger101);
             H1 = new AgitoHeater(Settings.H1.Load($"{_axisFilePath}{FileNames.H1}").Backup().Save().Cast(), Messenger101);
+
+            // Create Calibration Axes
+            X0.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_X);
+            Y0.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Y);
+            Z0.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Z);
+            X0.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_X);
+            Y0.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_Y);
+            Z0.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_Z);
         }
 
         public override void CreateAxesList()
@@ -619,6 +627,9 @@ namespace Essentium3D.Hse240.Models
             Controller101.SetRegister(Registers240.Controller101.START_TOUCH_ROUTINE_T0, false);
             Controller101.SetRegister(Registers240.Controller101.START_TOUCH_ROUTINE_T1, false);
             Controller101.SetRegister(Registers240.Controller101.START_TOUCH_ROUTINE_CAL, false);
+            Controller101.SetRegister(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_X, false);
+            Controller101.SetRegister(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Y, false);
+            Controller101.SetRegister(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Z, false);
         }
 
         public bool StartTouchRoutine(int toolHead = -1)
@@ -946,6 +957,7 @@ namespace Essentium3D.Hse240.Models
                 string location = "Bed Home Rough Touch";
                 string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
                 OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
                 return;
             }
 
@@ -960,9 +972,13 @@ namespace Essentium3D.Hse240.Models
                 string message = $"Rough Touch Error: Offset exceeds limit: Z1:{sample:00.00}";
                 OnNonCriticalErrorEvent(new HseEventArgs(Events.NON_CRICITAL_EVENT, message));
 
+                // Open up negative position limit on Z axis during ABL.
+                _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
                 return;
             }
 
+
+            _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
             // Apply the offset
             double zOffsets = -sample;
             ApplyZOffsets(zOffsets);
@@ -3761,6 +3777,74 @@ namespace Essentium3D.Hse240.Models
         public void StopDither()
         {
             CurrentToolHead.Extruder.Stop();
+        }
+
+        public override void CalibrateAxesMaxLimit()
+        {
+            _mre.Set();
+
+            // Iterate through X, Y and Z axis max limit calibration routine
+            foreach (var axis in MainAxes)
+            {
+                // Initialize axis name
+                string axisName = null;
+                if (axis == X0) axisName = "X";
+                if (axis == Y0) axisName = "Y";
+                if (axis == Z0) axisName = "Z";
+
+                // Start user program max limit routine
+                Logger.WriteLine($"Starting {axisName} Axis Max Limit Calibration");
+                axis.StartMaxLimitRoutine();
+                Thread.Sleep(100);
+                Console.WriteLine("Calibrating");
+
+                // Monitor if max limit routine finishes within desired time span
+                Task task = Task.Run(() =>
+                {
+                    while (axis.GetMaxLimitRoutineStatus)
+                    {
+                        if (!_mre.WaitOne(100)) return;
+                    }
+                });
+
+                // Error out if max limit routine has timed out
+                if (!task.Wait((int)EventSettings.TimeOut_AxisCalibration))
+                {
+                    AbortCalibrationRoutine();
+                    string location = $"{axisName} Axis";
+                    string message = "Max limit routine has timed out";
+                    OnCriticalErrorEvent(new HseEventArgs(Events.AXES_CALIBRATION_ERROR, location, message));
+                    return;
+                }
+
+                // Retrieve sampled max limit position
+                double sample = axis.GetMaxLimitSample;
+
+                // Save sampled position to json file
+                string file = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{HseFilePathCommon.AXES_FOLDER}{axisName}.json";
+                switch (axisName)
+                {
+                    case "X":
+                        X0 xSettings = Settings.X0.Load(file);
+                        xSettings.MaxPositionLimit = sample;
+                        xSettings.Save();
+                        break;
+
+                    case "Y":
+                        Y0 ySettings = Settings.Y0.Load(file);
+                        ySettings.MaxPositionLimit = sample;
+                        ySettings.Save();
+                        break;
+
+                    case "Z":
+                        Z1 zSettings = Settings.Z1.Load(file);
+                        zSettings.MaxPositionLimit = sample;
+                        zSettings.Save();
+                        break;
+                }
+
+                Console.WriteLine("Done");
+            }
         }
 
         public string Describe(string Preface = "") { return Preface + "MainWindow"; }

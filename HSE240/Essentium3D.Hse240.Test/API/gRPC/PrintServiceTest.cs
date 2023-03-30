@@ -14,6 +14,7 @@ using Realms;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reactive.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -53,6 +54,16 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             PrintService obj;
             var mockHse240 = new Mock<IHse240>();
             _MockprintService.Setup(S => S.PreHeat(It.IsAny<double>(), It.IsAny<CancellationToken>()));
+
+            Mock<IObservable<Essentium3D.Internal.Domain.Model.PreHeatStatus>> mockObservable = new Mock<IObservable<Internal.Domain.Model.PreHeatStatus>>();
+
+            Mock<IDisposable> mockDisposed = new Mock<IDisposable>();
+
+            mockObservable.Setup(S => S.Subscribe(It.IsAny<IObserver<Essentium3D.Internal.Domain.Model.PreHeatStatus>>())).Returns(mockDisposed.Object);
+
+            _mockObserversList.Setup(S => S.GetObservable<Essentium3D.Internal.Domain.Model.PreHeatStatus>()).Returns(mockObservable.Object);
+
+
             obj = new PrintService(_MockprintService.Object, _mockObserversList.Object);
 
             CancellationTokenSource source = new CancellationTokenSource();
@@ -184,6 +195,92 @@ namespace Essentium3D.Hse240.Test.API.gRPC
 
             //Assert
             _MockprintService.Verify(S => S.IsNozzlesOk(false), Times.Once());
+
+        }
+
+        [Fact]
+        public async Task StartPrinting_ShouldCallPrintServiceStartPrintingMethod()
+        {
+            //Arrange 
+            PrintService obj;
+            var mockHse240 = new Mock<IHse240>();
+            _MockprintService.Setup(S => S.StartPrinting(It.IsAny<string>()));
+
+            Mock<IObservable<Essentium3D.Internal.Domain.Model.PrintStatus>> mockObservable = new Mock<IObservable<Internal.Domain.Model.PrintStatus>>();
+
+            Mock<IDisposable> mockDisposed = new Mock<IDisposable>();
+
+            mockObservable.Setup(S => S.Subscribe(It.IsAny<IObserver<Essentium3D.Internal.Domain.Model.PrintStatus>>())).Returns(mockDisposed.Object);
+
+            _mockObserversList.Setup(S => S.GetObservable<Essentium3D.Internal.Domain.Model.PrintStatus>()).Returns(mockObservable.Object);
+
+            obj = new PrintService(_MockprintService.Object, _mockObserversList.Object);
+
+            CancellationTokenSource source = new CancellationTokenSource();
+            CancellationToken token = source.Token;
+            source.Cancel();
+            var context = TestServerCallContext.Create(
+                                                                                                                                       method: nameof(PrintService.PreHeat)
+                                                                                                                                       , host: "localhost"
+                                                                                                                                       , deadline: DateTime.Now.AddMinutes(30)
+                                                                                                                                       , requestHeaders: new Metadata()
+                                                                                                                                       , cancellationToken: token
+                                                                                                                                       , peer: "10.0.0.25:5001"
+                                                                                                                                       , authContext: null
+                                                                                                                                       , contextPropagationToken: null
+                                                                                                                                       , writeHeadersFunc: (metadata) => Task.CompletedTask
+                                                                                                                                       , writeOptionsGetter: () => new WriteOptions()
+                                                                                                                                       , writeOptionsSetter: (writeOptions) => { });
+            var requestFaker = new Faker<Hse240.API.gRPC.StartPrintingMessage>()
+                                       .RuleFor(f => f.File, r => r.Random.String2(15));
+            var request = requestFaker.Generate();
+            //Act 
+            await obj.StartPrinting(request, null, context);
+
+            //Assert
+            _MockprintService.Verify(S => S.StartPrinting(request.File));
+
+        }
+
+        [Fact]
+        public async Task StartPrinting_ShouldSubscribe()
+        {
+            //Arrange 
+            PrintService obj;
+            var mockHse240 = new Mock<IHse240>();
+            _MockprintService.Setup(S => S.StartPrinting(It.IsAny<string>()));
+            Mock<IObservable<Essentium3D.Internal.Domain.Model.PrintStatus>> mockObservable = new Mock<IObservable<Internal.Domain.Model.PrintStatus>>();
+
+            Mock<IDisposable> mockDisposed = new Mock<IDisposable>();
+
+            mockObservable.Setup(S => S.Subscribe(It.IsAny<IObserver<Essentium3D.Internal.Domain.Model.PrintStatus>>())).Returns(mockDisposed.Object);
+
+            _mockObserversList.Setup(S => S.GetObservable<Essentium3D.Internal.Domain.Model.PrintStatus>()).Returns(mockObservable.Object);
+            obj = new PrintService(_MockprintService.Object, _mockObserversList.Object);
+
+            CancellationTokenSource source = new CancellationTokenSource();
+            CancellationToken token = source.Token;
+            source.Cancel();
+            var context = TestServerCallContext.Create(
+                                                                                                                                       method: nameof(PrintService.StartPrinting)
+                                                                                                                                       , host: "localhost"
+                                                                                                                                       , deadline: DateTime.Now.AddMinutes(30)
+                                                                                                                                       , requestHeaders: new Metadata()
+                                                                                                                                       , cancellationToken: token
+                                                                                                                                       , peer: "10.0.0.25:5001"
+                                                                                                                                       , authContext: null
+                                                                                                                                       , contextPropagationToken: null
+                                                                                                                                       , writeHeadersFunc: (metadata) => Task.CompletedTask
+                                                                                                                                       , writeOptionsGetter: () => new WriteOptions()
+                                                                                                                                       , writeOptionsSetter: (writeOptions) => { });
+            var requestFaker = new Faker<Hse240.API.gRPC.StartPrintingMessage>()
+                                        .RuleFor(f => f.File, r => r.Random.String2(15));
+            var request = requestFaker.Generate();
+            //Act 
+            await obj.StartPrinting(request, null, context);
+
+            //Assert
+            mockObservable.Verify(s=>s.Subscribe(It.IsAny<IObserver<Essentium3D.Internal.Domain.Model.PrintStatus>>()), Times.Once());
 
         }
 

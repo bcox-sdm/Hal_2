@@ -44,6 +44,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockObserver = new Mock<IObserver<StatusUpdate>>();
             _mockWorkflowFlags = new Mock<IWorkflowFlags>();
             _mockObserversList = new Mock<ObserversList>();
+            Mock<IObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>> mockObservable = new Mock<IObserver<Internal.Domain.Model.StatusUpdate>>();
+            _mockObserversList.Setup(S => S.GetObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>()).Returns(mockObservable.Object);
             _stateMachine.Fire(MainTrigger.INITIALIZED);
         }
 

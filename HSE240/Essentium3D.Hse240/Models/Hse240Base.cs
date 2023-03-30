@@ -60,7 +60,11 @@ namespace Essentium3D.Hse240.Models
         public IStatusItem<bool> CalibrationSensorStatus { get; protected set; }
 
 
-        public override double PrintProgress { get; }
+        public override double PrintProgress { get=> _gcodeTotal!=0?_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.Value) / (double)_gcodeTotal * 100.0:0; }
+
+        public override long PrintTotalLines { get => _gcodeTotal; }
+
+        public override long PrintCurrentLine { get => _gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.Value); }
 
         public override bool IsPrintPaused { get => Messenger101.GetRegister<bool>(Registers240.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(Registers240.Controller101.PRINT_PAUSED, value); }
 

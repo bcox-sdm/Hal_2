@@ -6,18 +6,16 @@ using System.Collections.Generic;
 using Realms;
 using MongoDB.Bson;
 
-namespace Essentium3D.Storage.Model
+namespace Essentium3D.Storage.Model.MaterialManagment
 {
-    public class PrinterModel : RealmObject
+    public class ChamberSetup : RealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
         public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
-
-        [Required]
-        public string Name { get; set; }
-
-        [MapTo("_Nozzles")]
-        public IList<Nozzle> Nozzles { get; }
+        [MapTo("_Material")]
+        public Material Material { get; set; }
+        [MapTo("_Parameters")]
+        public IList<ChamberSetupParameter> Parameters { get; }
     }
 }

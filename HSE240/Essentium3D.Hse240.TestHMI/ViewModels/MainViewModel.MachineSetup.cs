@@ -139,6 +139,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _SelectedFile, value);
         }
 
+        private string _SelectedFileFullPath;
+      
+
         private bool _isBedSetupCalibration;
         public bool isBedSetupCalibration
         {
@@ -354,6 +357,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     // Get the selected file path
                     string filePath = openFileDialog.FileName;
                     SelectedFile = Path.GetFileName(filePath);
+                    _SelectedFileFullPath = filePath; 
                     _maintenanceServiceClient.SelectFile(new SelectFileMsg() { FileName = filePath });
                     var parameters = await _maintenanceServiceClient.GetMetaDataAsync(new SelectFileMsg() { FileName = filePath });
                     var setup = ParseMachineSetupParameters(parameters);
@@ -367,10 +371,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         SelectedMaterialT0 = AllMaterialsList.Where(D => D.Name == SetupParameters.Heads[0].Material).FirstOrDefault();
                         SelectedMaterialT1 = AllMaterialsList.Where(D => D.Name == SetupParameters.Heads[1].Material).FirstOrDefault();
 
-                        SetupParameters.Heads[0].Nozzle = SelectedNozzleT0.Id;
-                        SetupParameters.Heads[1].Nozzle = SelectedNozzleT1.Id;
-                        SetupParameters.Heads[0].Material = SelectedMaterialT0.Id;
-                        SetupParameters.Heads[1].Material = SelectedMaterialT1.Id;
+                        SetupParameters.Heads[0].Nozzle = SelectedNozzleT0.Name;
+                        SetupParameters.Heads[1].Nozzle = SelectedNozzleT1.Name;
+                        SetupParameters.Heads[0].Material = SelectedMaterialT0.Name;
+                        SetupParameters.Heads[1].Material = SelectedMaterialT1.Name;
                     }
 
                     if (!SetupParameters.isHeadsConfigured)
@@ -380,17 +384,17 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
                     var dashboardTO = await _materialManagmentServiceclient.GetMaterialSpecificationAsync(new GetMaterialSpecificationRequest()
                     {
-                        Material = SelectedMaterialT0.Id,
-                        Nozzle = SelectedNozzleT0.Id
+                        Material = SelectedMaterialT0.Name,
+                        Nozzle = SelectedNozzleT0.Name
                     });
 
                     var dashboardT1 = await _materialManagmentServiceclient.GetMaterialSpecificationAsync(new GetMaterialSpecificationRequest()
                     {
-                        Material = SelectedMaterialT1.Id,
-                        Nozzle = SelectedNozzleT1.Id
+                        Material = SelectedMaterialT1.Name,
+                        Nozzle = SelectedNozzleT1.Name
                     });
-                    var NozzleT0Setup = ParseMaterialDashboardModelDTO(dashboardTO);
-                    var NozzleT1Setup = ParseMaterialDashboardModelDTO(dashboardT1);
+                    var NozzleT0Setup = ParseMachineSetupParameters(dashboardTO);
+                    var NozzleT1Setup = ParseMachineSetupParameters(dashboardT1);
                     //Add Head1 to setup
                     NozzleT0Setup.Heads.Add(NozzleT1Setup.Heads.FirstOrDefault());
 
@@ -458,7 +462,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public async Task DisplaySelectMaterialDialog()
         {
             var tcs = new TaskCompletionSource<bool>();
-            //var printerConfig = await _generalServiceClient.GetPrinterConfigurationAsync(new GetPrinterConfigurationRequest() { PrinterVersion = "HSE 240" });
             _dialogSelectMaterialContent.Tag = tcs;
             await _dialogCoordinator.Show(_dialogSelectMaterialContent);
             await tcs.Task;
@@ -467,7 +470,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public async Task DisplaySelectTempDialog()
         {
             var tcs = new TaskCompletionSource<bool>();
-            //var printerConfig = await _generalServiceClient.GetPrinterConfigurationAsync(new GetPrinterConfigurationRequest() { PrinterVersion = "HSE 240" });
             _dialogSelectMaterialContent.Tag = tcs;
             await _dialogCoordinator.Show( _dialogSelectMaterialContent);
             await tcs.Task;
@@ -500,38 +502,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
 
 
-        public SetupParameters ParseMaterialDashboardModelDTO(MaterialDashboardModelDTO dashboardModelDTO)
-        {
-            var setup = new SetupParameters();
-
-            setup.Chamber.Add("PreHeatTemp", dashboardModelDTO.IdleChamberTemp.GetValueOrDefault());
-            setup.Chamber.Add("AnnealingTemp", dashboardModelDTO.PostPrintAnealChamberTemp.GetValueOrDefault());
-
-            setup.Bed.Add("PreHeatTemp", dashboardModelDTO.IdleBedTemp.GetValueOrDefault());
-            setup.Bed.Add("AnnealingTemp", dashboardModelDTO.PostPrintAnealBedTemp.GetValueOrDefault());
-
-            setup.Heads.Add(new Internal.Domain.Model.HeadSetup()
-            {
-                Material = dashboardModelDTO.MaterialId,
-                Nozzle = dashboardModelDTO.NozzleId
-
-            });
-
-            setup.Heads[0].Parameters.Add("StandbyTemp", dashboardModelDTO.IdleNozzleTemp.GetValueOrDefault());
-            setup.Heads[0].Parameters.Add("CalibrationTemp", dashboardModelDTO.IdleNozzleTemp.GetValueOrDefault());
-            setup.Heads[0].Parameters.Add("PurgeTemp", dashboardModelDTO.PurgeNozzleTemp.GetValueOrDefault());
-            setup.Heads[0].Parameters.Add("PurgeVelocity", dashboardModelDTO.PurgeVel.GetValueOrDefault());
-            setup.Heads[0].Parameters.Add("PurgeLength", dashboardModelDTO.PurgeLength.GetValueOrDefault());
-            setup.Heads[0].Parameters.Add("UnloadTemp", dashboardModelDTO.WipeNozzleTemp.GetValueOrDefault());
-            //setup.Heads[0].Parameters.Add("UnloadCurrent", dashboardModelDTO.IdleNozzleTemp.Value);
-            //setup.Heads[0].Parameters.Add("UnloadVelocity", dashboardModelDTO.IdleNozzleTemp.Value);
-            setup.Heads[0].Parameters.Add("WipeTemp", dashboardModelDTO.WipeNozzleTemp.GetValueOrDefault());
-            //setup.Heads[0].Parameters.Add("BrushTemp", dashboardModelDTO.IdleNozzleTemp.Value);
-            //setup.Heads[0].Parameters.Add("MaxExtruderCurrent", dashboardModelDTO.IdleNozzleTemp.Value);
-
-
-            return setup;
-        }
+       
 
         public async Task OnShowStartCalibration(object obj) {
             await _dialogCoordinator.Show(_dialogSetupCheckListCalibrateContent);
@@ -547,6 +518,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     return; 
                 }
                 await _maintenanceServiceClient.StartCalibrationAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                _dialogCoordinator.Close(null);
             }
             catch (Exception ex)
             {
@@ -561,7 +533,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 return null;
             }
-            var material = _materialManagmentServiceclient.GetMaterialsByNozzle(new GetNozzle() { Id = nozzle.Id });
+            var material = _materialManagmentServiceclient.GetMaterialsByNozzle(new GetNozzle() { Id = nozzle.Name });
             return material.Materials.ToList();
         }
 

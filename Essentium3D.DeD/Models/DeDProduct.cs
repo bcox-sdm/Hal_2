@@ -72,6 +72,10 @@ namespace Essentium3D.DeD.Models
         #region Laser
 
         private LaserSettings LaserSettings { get; set; }
+
+        public override long PrintTotalLines => throw new NotImplementedException();
+
+        public override long PrintCurrentLine => throw new NotImplementedException();
         #endregion
 
         #region Events
@@ -1639,6 +1643,11 @@ namespace Essentium3D.DeD.Models
         }
 
         public override Dictionary<string, Version> GetVersions()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void CalibrateAxesMaxLimit()
         {
             throw new NotImplementedException();
         }

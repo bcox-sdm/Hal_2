@@ -14,6 +14,7 @@
     <None Remove="Protos\**" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="12.0.1" />
     <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.0" />
     <PackageReference Include="Essentium3D.Framework.ModelLibrary" Version="0.3.0" />
     <PackageReference Include="Essentium3D.IOBoard.IOBoardLib" Version="1.7.4" />

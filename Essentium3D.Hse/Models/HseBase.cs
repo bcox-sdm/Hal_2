@@ -570,6 +570,8 @@ namespace Essentium3D.Hse.Models
             }
         }
 
+        public abstract void CalibrateAxesMaxLimit();
+
         #endregion Public
 
         #region Protected

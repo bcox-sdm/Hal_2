@@ -14,6 +14,7 @@ using Stateless;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reactive.Linq;
 using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Threading.Tasks;
@@ -92,6 +93,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         {
             //Arrange 
             ServiceValidator obj;
+
+            Mock<IObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>> mockObservable = new Mock<IObserver<Internal.Domain.Model.StatusUpdate>>();
+            _mockObserversList.Setup(S => S.GetObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>()).Returns(mockObservable.Object);
+
             var mockObserver = new Mock<IObserver<StatusUpdate>>();
             var stateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
             stateMachine.Configure(MainState.INITIALIZING)
@@ -142,6 +147,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public void ShouldGetLastStoredStateReturnDISCONNECTED()
         {
             //Arrange 
+            Mock<IObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>> mockObservable = new Mock<IObserver<Internal.Domain.Model.StatusUpdate>>();
+            _mockObserversList.Setup(S => S.GetObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>()).Returns(mockObservable.Object);
             var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
             _dbContext = Realm.GetInstance(config);
             ServiceValidator obj;

@@ -2157,6 +2157,11 @@ namespace Essentium3D.AgitoHMI
             _product.Disconnect();
         }
 
+        private async void btnFindAxesMaxLimit_Click(object sender, EventArgs e)
+        {
+            await Task.Run(() => _product.CalibrateAxesMaxLimit());
+        }
+
         #endregion Events
 
         #region Methods
@@ -2822,6 +2827,7 @@ namespace Essentium3D.AgitoHMI
                 }
             }
         }
+
 
         #endregion Nested
     }

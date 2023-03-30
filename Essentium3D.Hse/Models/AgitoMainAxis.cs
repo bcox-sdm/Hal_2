@@ -1,9 +1,12 @@
 ﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Extensions;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Essentium3D.Hse.Models
 {
@@ -12,6 +15,10 @@ namespace Essentium3D.Hse.Models
         public AxisId ID { get; }
         public IDigitalInput HomeSensor { get; }
         public double HomePosition { get; set; }
+        public Register Reg_SampleMaxLimit { get; set; }
+        public Register Reg_StartMaxLimitRoutine { get; set; }
+        public bool GetMaxLimitRoutineStatus => Messenger.GetRegister<bool>(Reg_StartMaxLimitRoutine.ToString());
+        public double GetMaxLimitSample => ConvertToUserUnits(Messenger.GetRegister<int>(Reg_SampleMaxLimit.ToString()));
 
 
         /// <summary>
@@ -35,5 +42,11 @@ namespace Essentium3D.Hse.Models
         {
             base.SetPosition(position);
         }
+
+        public void StartMaxLimitRoutine()
+        { 
+            Messenger.SetRegister(Reg_StartMaxLimitRoutine.ToString(), true);
+        }
+
     }
 }

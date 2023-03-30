@@ -51,11 +51,11 @@ namespace Essentium3D.Hse240.TestHMI.Encapsulate
             => DialogHost.GetDialogSession(dialogIdentifier);
 
         public void ShowError(string Title, string Message) 
-            => DialogHost.OpenDialogCommand.Execute(new DialogMessage(Message, Title, MessageType.Error), null);
+            => DialogHost.Show(new DialogMessage(Message, Title, MessageType.Error));
         public void ShowWarning(string Title, string Message) 
-            => DialogHost.OpenDialogCommand.Execute(new DialogMessage(Message, Title, MessageType.Warning), null);
+            => DialogHost.Show(new DialogMessage(Message, Title, MessageType.Warning));
 
         public void ShowInformation(string Title, string Message)
-          => DialogHost.OpenDialogCommand.Execute(new DialogMessage(Message, Title, MessageType.Information), null);
+          => DialogHost.Show(new DialogMessage(Message, Title, MessageType.Information));
     }
 }

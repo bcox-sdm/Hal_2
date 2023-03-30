@@ -15,6 +15,8 @@ namespace Essentium3D.Hse.Models
         public IBedMapSettings BedMapSettings { get; set; }
         public IBedMapResultSettings BedMapResults { get; set; }
         public abstract double PrintProgress { get; }
+        public abstract long PrintTotalLines { get; }
+        public abstract long PrintCurrentLine { get; }
         public abstract TopoState TopoEnable { get; set; }
         public abstract double DynamicZOffset { get; set; }
         public abstract double TopoDisipationDistance { get; set; }

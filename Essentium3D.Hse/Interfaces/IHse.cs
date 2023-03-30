@@ -3,7 +3,7 @@
 namespace Essentium3D.Hse.Interfaces
 {
     /// <remarks> This is FFF printing</remarks>
-    public interface IHse : IProduct, IEventHandling
+    public interface IHse : IProduct, IEventHandling, IMachineCalibration
     {
         /// <summary>
         /// Is the printer paused during a print
@@ -21,6 +21,7 @@ namespace Essentium3D.Hse.Interfaces
         /// Open Loggind Data File
         /// </summary>
         void OpenLatestDataLog();
+       
 
     }
 }
