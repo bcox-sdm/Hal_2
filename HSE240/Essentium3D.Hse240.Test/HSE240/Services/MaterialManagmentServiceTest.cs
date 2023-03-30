@@ -165,5 +165,24 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             result.BedSetup.Name.Should().Be("BedName");
         }
 
+        [Fact]
+        public async Task GetAllBedTypes_ReturnAllElements()
+        {
+            //Arrange 
+            var obj = GenerateObj();
+
+
+            //Act 
+            var result = await obj.GetAllBedTypes();
+
+            //Assert
+            result.Count.Should().Be(DbContextGeneration.GeneratedBedTypes);
+            result.Should().AllSatisfy(x =>
+            {
+                x.Type.Should().NotBeNullOrEmpty();
+                x.Description.Should().NotBeNullOrEmpty();
+            });
+        }
+
     }
 }

@@ -6,7 +6,7 @@ namespace Essentium3D.Internal.Domain.Model.DTO
 {
     public class BedTypeDTO
     {
-        string Type { get; set; }
-        string Description { get; set; }
+        public string Type { get; set; }
+        public string Description { get; set; }
     }
 }
