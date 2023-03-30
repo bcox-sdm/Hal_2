@@ -177,7 +177,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             if (IndexComplex >= 5)
             {
-                printerModelDTO.BedType = _dbGenerator.GeneratedBedType[_rnd.Next(0, DbContextGeneration.GeneratedBedTypes)].Type;
+                printerModelDTO.BedTypeID = _dbGenerator.GeneratedBedType[_rnd.Next(0, DbContextGeneration.GeneratedBedTypes)].Type;
             }
 
             if (IndexComplex >= 6)
