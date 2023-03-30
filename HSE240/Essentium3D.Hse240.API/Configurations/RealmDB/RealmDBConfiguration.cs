@@ -46,6 +46,8 @@ namespace Essentium3D.Hse240.API.Configurations.RealmDB
             services.AddScoped<IRepository<Nozzle>, GenericRepository<Nozzle>>();
             services.AddScoped<IRepository<Material>, GenericRepository<Material>>();
             services.AddScoped<IRepository<BedType>, GenericRepository<BedType>>();
+            services.AddScoped<IRepository<PrinterModel>, GenericRepository<PrinterModel>>();
+            
         }
     }
 }

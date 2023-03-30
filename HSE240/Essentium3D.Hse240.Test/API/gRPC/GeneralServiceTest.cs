@@ -35,6 +35,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
         
         public GeneralServiceTest() {
             _mapper= new Mock<IMapper>();
+            _MockPrinterMaterialSetupConfigurationService = new Mock<IPrinterMaterialSetupConfigurationService>();
             var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
             _dbContext = Realm.GetInstance(config);
         }
