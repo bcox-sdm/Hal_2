@@ -4,15 +4,14 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes" 
-             xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels"
+             xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI"
              mc:Ignorable="d" 
-             d:DesignWidth="410"
              d:Height="280"
              >
    
     <GroupBox 
         Width="380"
-        Margin="16,16,-16,16"
+        Margin="0"
         Header="{Binding Name}"
         Style="{StaticResource MaterialDesignCardGroupBox}" >
         <GroupBox.HeaderTemplate>
@@ -35,16 +34,16 @@
         <Grid Margin="0,0,0,0" VerticalAlignment="Top" >
             <Grid.RowDefinitions>
                 <RowDefinition Height="60"></RowDefinition>
-                <RowDefinition Height="60"></RowDefinition>
+                <RowDefinition Height="auto"></RowDefinition>
             </Grid.RowDefinitions>
 
-            <!--<StackPanel Margin="0,10,0,0" VerticalAlignment="Center" Orientation="Horizontal" Grid.Row="0"  Width="952">
+            <StackPanel Margin="0,10,0,0" VerticalAlignment="Center" Orientation="Horizontal" Grid.Row="0"  Width="952">
                 <TextBlock Width="60" Margin="0,10,0,0" Text="Nozzle :"/>
                 <ComboBox 
                                     IsEditable="False" 
                                     Margin="5,0,0,0" 
                                     Width="270" 
-                                    ItemsSource="{Binding AllNozzleList,RelativeSource={ RelativeSource Mode=FindAncestor, AncestorType={x:Type local:MainViewModel}}}" 
+                                    ItemsSource="{Binding DataContext.AllNozzleList,RelativeSource={ RelativeSource Mode=FindAncestor, AncestorType={x:Type local:MainWindow}}}" 
                                     DisplayMemberPath="Description" 
                                     SelectedValuePath="Name" 
                                     SelectedValue="{Binding Nozzle}" >
@@ -54,19 +53,15 @@
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <GroupBox
+                            Header="{Binding NameIdentification}"
                             Margin="3">
-                            --><!--<GroupBox.Header>
-                                <MultiBinding StringFormat="Canister - {0}">
-                                    <Binding Path="Index"/>
-                                </MultiBinding>
-                            </GroupBox.Header>--><!--
                             <StackPanel Margin="0,10,0,0" VerticalAlignment="Center" Orientation="Horizontal"   Width="auto">
                                 <TextBlock Width="60" Margin="0,10,0,0" Text="Material :"/>
                                 <ComboBox 
                                         IsEditable="True" 
                                         Margin="5,0,0,0" 
-                                        Width="270" 
-                                        ItemsSource="{Binding AllMaterialsList,RelativeSource={ RelativeSource Mode=FindAncestor, AncestorType={x:Type local:MainViewModel}}}"  
+                                        Width="250" 
+                                        ItemsSource="{Binding DataContext.AllMaterialsList,RelativeSource={ RelativeSource Mode=FindAncestor, AncestorType={x:Type local:MainWindow}}}"  
                                         DisplayMemberPath="Description" 
                                         SelectedValuePath="Name" 
                                         SelectedValue="{Binding Material}"
@@ -76,8 +71,7 @@
                         </GroupBox>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
-            </ListBox>-->
-
+            </ListBox>
         </Grid>
     </GroupBox>
 </UserControl>
