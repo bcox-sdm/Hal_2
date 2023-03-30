@@ -49,6 +49,14 @@ namespace Essentium3D.Hse240.API.Services
             return _mapper.Map<MachineSetupParameters>(result);
         }
 
-      
+        public async override Task<BedTypeList> GetAllBedTypes(Empty request, ServerCallContext context)
+        {
+            var list = await _service.GetAllBedTypes();
+            BedTypeList result = new BedTypeList();
+            result.BedTypes.AddRange(_mapper.Map<List<BedTypeModelDTO>>(list));
+            return result;
+        }
+
+
     }
 }

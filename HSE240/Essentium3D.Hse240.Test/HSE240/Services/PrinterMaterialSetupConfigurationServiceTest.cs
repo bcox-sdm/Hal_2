@@ -407,9 +407,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
 
-            
-
-
             PrinterModelDTO parameter = GetPrinterModelDTO(7);
             var expectedResult = obj.Save(parameter);
 

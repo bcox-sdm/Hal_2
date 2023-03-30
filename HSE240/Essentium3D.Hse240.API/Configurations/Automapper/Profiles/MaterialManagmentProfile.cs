@@ -18,6 +18,8 @@ namespace Essentium3D.Hse240.API.Configurations.Automapper.Profiles
             CreateMap<MaterialModel, MaterialModelDTO>();
             CreateMap<NozzleModel, NozzleModelDTO>();
 
+            CreateMap<BedTypeDTO, BedTypeModelDTO>();
+            CreateMap<BedType, BedTypeDTO>();
 
             CreateMap<MaterialDTO, MaterialModelDTO>();
             CreateMap<NozzleDTO, NozzleModelDTO>();
@@ -59,6 +61,17 @@ namespace Essentium3D.Hse240.API.Configurations.Automapper.Profiles
             CreateMap<Essentium3D.Storage.Model.MaterialManagment.PrinterModel, PrinterModelDTO>()
                       .ForMember(D => D.BedTypeID, opt => opt.MapFrom(O => O.BedType == null ? null : O.BedType.Type))
                       .ForMember(D => D.BedType, opt => opt.MapFrom(O => O.BedType == null ? null : O.BedType.Description));
+
+            CreateMap<CanisterModel, CanisterDTO>();
+            CreateMap<CanisterDTO, CanisterModel>();
+
+            CreateMap<ToolHeadModel, ToolHeadDTO>();
+            CreateMap<ToolHeadDTO, ToolHeadModel>();
+
+            CreateMap<PrinterMaterialSetupConfiguration, PrinterModelDTO>();
+            CreateMap<PrinterModelDTO, PrinterMaterialSetupConfiguration>();
+
+
         }
     }
 }

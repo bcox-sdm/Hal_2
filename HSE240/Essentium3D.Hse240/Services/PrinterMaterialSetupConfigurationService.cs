@@ -2,6 +2,7 @@
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hse240.Error;
+using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model.DTO;
 using Essentium3D.Storage.Model.MaterialManagment;
@@ -13,7 +14,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Services
 {
-    public class PrinterMaterialSetupConfigurationService
+    public class PrinterMaterialSetupConfigurationService : IPrinterMaterialSetupConfigurationService
     {
         private readonly IRepository<PrinterModel> _repository;
         private readonly IRepository<BedType> _repositoryBedType;
@@ -85,7 +86,7 @@ namespace Essentium3D.Hse240.Services
             _repository.Update(() =>
             {
                 printerModelDB.BedType = bedType;
-                
+
                 printerModelDTO.ToolHeads.ForEach(tl =>
                 {
                     var nozzle = _repositoryNozzle.Single(D => D.Name == tl.Nozzle);
@@ -94,7 +95,7 @@ namespace Essentium3D.Hse240.Services
                     {
                         throw new EssentiumHSE240Exception(70016);
                     }
-                    var toolHead  = printerModelDB.ToolHeads.FirstOrDefault(D => D.Index == tl.Index.ToString());
+                    var toolHead = printerModelDB.ToolHeads.FirstOrDefault(D => D.Index == tl.Index.ToString());
                     toolHead.Nozzle = nozzle;
                     tl.Canisters.ForEach(cn =>
                     {
@@ -109,8 +110,9 @@ namespace Essentium3D.Hse240.Services
                             }
                             canister.Material = material;
                         }
-                        else {
-                            canister.Material = null; 
+                        else
+                        {
+                            canister.Material = null;
                         }
                     });
                 });

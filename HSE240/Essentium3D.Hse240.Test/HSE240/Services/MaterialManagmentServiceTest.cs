@@ -28,6 +28,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         private readonly IRepository<HeadSetup> _repositoryHeadSetup;
         private readonly IRepository<Nozzle> _repositoryNozzle;
         private readonly IRepository<Material> _repositoryMaterial;
+        private readonly IRepository<BedType> _repositoryBedType;
         private readonly IMapper _mapper;
 
         private readonly DbContextGeneration _dbGenerator;
@@ -43,6 +44,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _repositoryHeadSetup = new GenericRepository<HeadSetup>(_dbContext);
             _repositoryNozzle = new GenericRepository<Nozzle>(_dbContext);
             _repositoryMaterial = new GenericRepository<Material>(_dbContext);
+            _repositoryBedType = new GenericRepository<BedType>(_dbContext);
 
             var configMapper = new MapperConfiguration(cfg =>
             {
@@ -55,7 +57,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             
         }
 
-        
+        private MaterialManagmentService GenerateObj() {
+           return  new MaterialManagmentService(_repositoryBedSetup, _repositoryChamberSetup, _repositoryHeadSetup, _repositoryNozzle, _repositoryMaterial, _repositoryBedType, _mapper);
+        }
+
 
         [Fact]
         public void ShouldCreateTheObject()
@@ -63,7 +68,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
 
             //Act 
-            var obj = new MaterialManagmentService(_repositoryBedSetup, _repositoryChamberSetup, _repositoryHeadSetup, _repositoryNozzle, _repositoryMaterial, _mapper);
+            var obj = GenerateObj();
 
             //Assert
             obj.Should().NotBeNull();
@@ -73,7 +78,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public async Task GetAllNozzles_ReturnAllElements()
         {
             //Arrange 
-            var obj = new MaterialManagmentService(_repositoryBedSetup, _repositoryChamberSetup, _repositoryHeadSetup, _repositoryNozzle, _repositoryMaterial, _mapper);
+            var obj = GenerateObj();
 
 
             //Act 
@@ -93,7 +98,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public async Task GetAllMaterials_ReturnAllElements()
         {
             //Arrange 
-            var obj = new MaterialManagmentService(_repositoryBedSetup, _repositoryChamberSetup, _repositoryHeadSetup, _repositoryNozzle, _repositoryMaterial, _mapper);
+            var obj = GenerateObj();
 
 
             //Act 
@@ -113,7 +118,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public async Task GetMaterialsByNozzle_ReturnProperNozzle()
         {
             //Arrange 
-            var obj = new MaterialManagmentService(_repositoryBedSetup, _repositoryChamberSetup, _repositoryHeadSetup, _repositoryNozzle, _repositoryMaterial, _mapper);
+            var obj = GenerateObj();
 
 
             //Act 
@@ -132,7 +137,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public async Task GetMaterialsByNozzle_ReturnEmpty()
         {
             //Arrange 
-            var obj = new MaterialManagmentService(_repositoryBedSetup, _repositoryChamberSetup, _repositoryHeadSetup, _repositoryNozzle, _repositoryMaterial, _mapper);
+            var obj = GenerateObj();
 
 
             //Act 
@@ -147,7 +152,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public async Task GetMaterialSpecification_ReturnProperNozzle()
         {
             //Arrange 
-            var obj = new MaterialManagmentService(_repositoryBedSetup, _repositoryChamberSetup, _repositoryHeadSetup, _repositoryNozzle, _repositoryMaterial, _mapper);
+            var obj = GenerateObj();
 
 
             //Act 

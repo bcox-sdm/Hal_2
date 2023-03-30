@@ -29,7 +29,7 @@ namespace Essentium3D.Hse240.API.Configurations.RealmDB
                 var config = new RealmConfiguration(files[0])
                 {
                     EncryptionKey = byteKey,
-                    SchemaVersion = 40
+                    SchemaVersion = 53
                    
                     
                 };
@@ -45,6 +45,7 @@ namespace Essentium3D.Hse240.API.Configurations.RealmDB
             services.AddScoped<IRepository<HeadSetup>, GenericRepository<HeadSetup>>();
             services.AddScoped<IRepository<Nozzle>, GenericRepository<Nozzle>>();
             services.AddScoped<IRepository<Material>, GenericRepository<Material>>();
+            services.AddScoped<IRepository<BedType>, GenericRepository<BedType>>();
         }
     }
 }

@@ -29,7 +29,8 @@ namespace Essentium3D.Hse240.Test.API.gRPC
     public class GeneralServiceTest
     {
         private readonly Mock<IMapper> _mapper;
-        
+        private readonly Mock<IPrinterMaterialSetupConfigurationService> _MockPrinterMaterialSetupConfigurationService;
+
         private readonly Realm _dbContext;
         
         public GeneralServiceTest() {
@@ -46,7 +47,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             var mockHse240 = new Mock<IHse240>();
 
             //Act 
-            obj = new GeneralService(mockHse240.Object, _mapper.Object);
+            obj = new GeneralService(mockHse240.Object, _mapper.Object, _MockPrinterMaterialSetupConfigurationService.Object);
 
             //Assert
             obj.Should().NotBeNull();
@@ -61,7 +62,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             GeneralService obj;
             var hse240 = new Mock<IProduct>();
             hse240.Setup(m => m.GetVersions()).Returns(new Dictionary<string, Version>());
-            obj = new GeneralService(hse240.Object, _mapper.Object);
+            obj = new GeneralService(hse240.Object, _mapper.Object, _MockPrinterMaterialSetupConfigurationService.Object);
 
             //Act 
             var result = await obj.GetVersion(null,null);
@@ -84,7 +85,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             var hse240 = new Mock<IProduct>();
             var path = @"C:\Essentium\ConfigurationFiles";
             hse240.Setup(m => m.ConfigFilePath).Returns(path);
-            obj = new GeneralService(hse240.Object, _mapper.Object);
+            obj = new GeneralService(hse240.Object, _mapper.Object, _MockPrinterMaterialSetupConfigurationService.Object);
 
             //Act 
             var result = await obj.GetConfigPath(null, null);

@@ -10,6 +10,7 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
     {
         Task<ICollection<NozzleDTO>> GetAllNozzles();
         Task<ICollection<MaterialDTO>> GetAllMaterials();
+        Task<ICollection<BedTypeDTO>> GetAllBedTypes();
         Task<ICollection<MaterialDTO>> GetMaterialsByNozzle(string Nozzle);
         Task<MaterialSpecificationDTO> GetMaterialSpecification(string Nozzle, string Material);
     }
