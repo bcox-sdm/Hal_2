@@ -139,7 +139,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             });
             await Connect();
-            await FillBedTypes();
+            await FillCatalogs();
             await GetStorePrinterMaterialSetupConfiguration();
         }
 
@@ -153,8 +153,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             await _dialogCoordinator.Show(_dialogPrinterMaterialSetupConfiguration);
         }
 
-        public async Task FillBedTypes()
+        public async Task FillCatalogs()
         {
+            var nozzle = await _materialManagmentServiceclient.GetAllNozzlesAsync(new Google.Protobuf.WellKnownTypes.Empty());
+            var materials = await _materialManagmentServiceclient.GetAllMaterialsAsync(new Google.Protobuf.WellKnownTypes.Empty());
+            AllMaterialsList = materials.Materials.ToList();
+            AllNozzleList = nozzle.Nozzles.ToList();
             var result = await _materialManagmentServiceclient.GetAllBedTypesAsync(new Google.Protobuf.WellKnownTypes.Empty());
             BedTypes = result.BedTypes.ToList();
         }
