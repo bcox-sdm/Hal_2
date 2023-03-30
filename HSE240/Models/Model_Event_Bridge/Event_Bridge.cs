@@ -87,7 +87,7 @@ namespace Model_Event_Bridge
                 {
                     if (sender != this)
                     {
-                        var Args = new NullArgs() { EventId = Idx };
+                        var Args = new NullArgs();
                         QueueMessage(Args);
                     }
                 };

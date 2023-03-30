@@ -45,10 +45,12 @@ message EventsMsg {
 		BoolArgs boolArgs = 4;
 		IntDoubleArgs intDoubleArgs = 5;
 		IntBoolArgs intBoolArgs = 6;
-		Int2String2Args Int2String2Args = 7;
+		Int2String2Args int2String2Args = 7;
+		IntIntArgs	intIntArgs = 8;
 	}
 }
 
+// Note that this enum is not used with the gRPCEventBridge and may not be complete
 enum EventArgsIDs {
 	NullArgsID = 0;
 	DoubleArgsID = 1;
@@ -62,12 +64,11 @@ enum EventArgsIDs {
 	String2ArgsID = 10;
 	BoolStringArgsID = 11;
 	StringArgsID = 12;
+
 }
 
 message NullArgs
 {
-	EventArgsIDs ArgsId = 1;
-	int32 EventId = 2;
 }
 
 message DoubleArgs
@@ -93,16 +94,12 @@ message IntBoolArgs
 
 message DigitalOutArgs
 {
-	EventArgsIDs ArgsId = 1;
-	int32 EventId = 2;
 	bool On = 3;
 	bool ChangeCompleted = 4;
 }
 
 message AnalogOutArgs
 {
-	EventArgsIDs ArgsId = 1;
-	int32 EventId = 2;
 	double D = 3;
 	bool ChangeCompleted = 4;
 }
@@ -121,25 +118,25 @@ message Int2String2Args
 	string S2 = 4;
 }
 
+message IntIntArgs
+{
+	int32 I = 1;
+	int32 I2 = 2;
+}
+
 message StringArgs
 {
-	EventArgsIDs ArgsId = 1;
-	int32 EventId = 2;
 	string S = 3;
 }
 
 message String2Args
 {
-	EventArgsIDs ArgsId = 1;
-	int32 EventId = 2;
 	string S = 3;
 	string S2 = 4;
 }
 
 message BoolStringArgs
 {
-	EventArgsIDs ArgsId = 1;
-	int32 EventId = 2;
 	bool B = 3;
 	string S = 4;
 }

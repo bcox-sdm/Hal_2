@@ -1,5 +1,6 @@
 ﻿using Common.GatedEvents;
 using CommonApp;
+using Essentium3D.Agito.Domain;
 using Essentium3D.DesktopApps.Domain;
 using static Essentium3D.Hse240.API.gRPC.GeneralService;
 using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
@@ -114,12 +115,20 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
         }
 
-        private void StatusRegisterHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
+        private void StatusRegisterHandler(IDescribe Sender, GatedEventBase Event, IntIntArgs args)
         {
             if (args.I >= 0 && args.I < Axes.Length)
             {
-                Axes[args.I].LimitsChecked = args.I2 != 0;
-                Axes[args.I].LimitsStr = args.S2;
+                try
+                {
+                    StatReg StatusValue = (StatReg) args.I2;
+                    Axes[args.I].ProcessStatusRegister(StatusValue);
+                }
+                catch
+                {
+                    // todo handle more appropriately
+                    throw new NotImplementedException($"Status Value: {args.I2} not defined");
+                }
             }
         }
 

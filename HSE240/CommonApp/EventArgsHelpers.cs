@@ -11,11 +11,6 @@ namespace CommonApp
 {
     public sealed partial class NullArgs : BaseMessage
     {
-        partial void OnConstruction()
-        {
-            ArgsId = EventArgsIDs.NullArgsId;
-        }
-
         public override string Describe(string Preface = "") { return Preface + typeof(NullArgs).Name; }
     }
 
@@ -76,6 +71,11 @@ namespace CommonApp
         }
 
         public override string Describe(string Preface = "") { return $"{Preface} Int2String2Args, int: {I}, {I2}, s: {S}, s2: {S2}"; }
+    }
+
+    public sealed partial class IntIntArgs : BaseMessage
+    {
+        public override string Describe(string Preface = "") { return $"{Preface} IntIntArgs, int: {I}, {I2}"; }
     }
 
     public sealed partial class StringArgs : BaseMessage
