@@ -55,7 +55,7 @@
         <StackPanel Grid.Column="0" Grid.Row="2" Margin="0,10,0,0">
             <StackPanel Orientation="Horizontal">
                 <Label Content="Version:"/>
-                <Label Content="{Binding SmartFeeder.FirmwareVersion}"/>
+                <Label Content="{Binding Version}"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal">
                 <Label Content="SelectedCanister:"/>

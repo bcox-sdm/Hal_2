@@ -45,6 +45,13 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         #region Properties
 
 
+        private string _Version;
+        public string Version
+        {
+            get => _Version;
+            set => SetProperty(ref _Version, value);
+        }
+
         private ISmartFeeder _SmartFeeder;
         public ISmartFeeder SmartFeeder
         {
@@ -124,6 +131,8 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
                                                    Properties.Settings.Default.Port,
                                                    Properties.Settings.Default.NumberOfCanisters,
                                                    Properties.Settings.Default.IgnoreHeadSwitch);
+
+            this.Version = SmartFeeder.FirmwareVersion.ToString();
             
             _dispatcherTimer = new DispatcherTimer { Interval = new TimeSpan(0, 0, 0, 0, 300) };
             _dispatcherTimer.Tick += DispatcherTimer_Tick;
@@ -161,8 +170,9 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
                     Torque = SmartFeeder.Torques[i],
                 });
 
+                this.Version = SmartFeeder.FirmwareVersion.ToString();
             }
-           
+            
         }
 
         private void DispatcherTimer_Tick(object? sender, EventArgs e)

@@ -1,4 +1,5 @@
-﻿using Essentium3D.SmartFeeder.Enums;
+﻿using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.SmartFeeder.Enums;
 
 namespace Essentium3D.SmartFeeder.Models
 {
@@ -40,8 +41,85 @@ namespace Essentium3D.SmartFeeder.Models
             get
             {
                 string strParam = Parameters.Count() > 0 ? "," + string.Join(',', Parameters.ToArray()) : "";
-                return $"{ModuleId},{Command.ToString()}{strParam}\n";
+                return $"{ModuleId},{Command.ToString()}{strParam}";
             }
+        }
+
+
+        /// <summary>
+        /// Returns true if <paramref name="msg"/> is a valid Response Msg
+        /// </summary>
+        /// <param name="msg"></param>
+        /// <returns></returns>
+        public static CommandMessage ValidCommandMessage(string msg, Func<int, bool> validateModuleId)
+        {
+
+            // check for not emptu
+            if (string.IsNullOrEmpty(msg))
+            {
+                Logger.WriteError("Empty Message Received: ");
+                return null;
+            }
+
+            var messages = msg.Split(",");
+            // Check minimum syntax Module_ID,Response
+            if (messages.Count() < 2)
+            {
+                Logger.WriteError("Invalid Message Syntax on Response: " + msg);
+                return null;
+            }
+
+            // Check Valid Module_ID Syntax
+            if (!int.TryParse(messages[0], out int moduleId))
+            {
+                Logger.WriteError("Invalid ModuleID Syntax on Response: " + msg);
+                return null;
+            }
+
+            // Check Valid Module_ID
+            if (!validateModuleId(moduleId))
+            {
+                Logger.WriteError($"Invalid ModuleID on Response: " + msg);
+                return null;
+            }
+
+            // Check valid response 
+            if (!Enum.TryParse(messages[1], out Command command))
+            {
+                Logger.WriteError($"Invalid Response: " + msg);
+                return null;
+            }
+
+            var commandMsg = new CommandMessage(command, moduleId);
+
+            switch (command)
+            {
+                case Command.MOVE_STEPS:
+                    if (messages.Count() < 3)
+                    {
+                        Logger.WriteError($"Invalid number of Parameters on {command.ToString()} Command: " + msg);
+                        return null;
+                    }
+                    break;
+                default:
+                    break;  
+            }
+
+            // Get Parameters
+            for (int i = 2; i < messages.Count(); i++)
+            {
+                if (int.TryParse(messages[i], out int result))
+                {
+                    commandMsg.Parameters.Add(result);
+                }
+                else
+                {
+                    Logger.WriteError($"Invalid Parameter on Response: " + msg);
+                    return null;
+                }
+            }
+
+            return commandMsg;
         }
 
     }

@@ -1,4 +1,6 @@
 ﻿// *** Server
+using Essentium3D.SmartFeeder.Enums;
+using Essentium3D.SmartFeeder.Models;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -13,9 +15,11 @@ namespace MyTcpServer
     {
         static int Main(string[] args)
         {
+
+            int NumberOfCanisters = 4;
             try
             {
-                StartListener(8888).Wait();
+                StartListener(8888, (int moduleId) => (moduleId < NumberOfCanisters && moduleId >= 0) || Enum.IsDefined(typeof(ModuleIds), moduleId)).Wait();
                 return 0;
             }
             catch (Exception ex)
@@ -25,7 +29,7 @@ namespace MyTcpServer
             }
         }
 
-        private static async Task StartListener(int port)
+        private static async Task StartListener(int port, Func<int,bool> validateModuleId)
         {
             var tcpListener = TcpListener.Create(port);
             tcpListener.Start();
@@ -34,6 +38,7 @@ namespace MyTcpServer
                 Console.WriteLine("[Server] waiting for clients...");
                 using (var tcpClient = await tcpListener.AcceptTcpClientAsync())
                 {
+
                     try
                     {
                         Console.WriteLine("[Server] Client has connected");
@@ -41,12 +46,76 @@ namespace MyTcpServer
                         using (var reader = new StreamReader(networkStream))
                         using (var writer = new StreamWriter(networkStream) { AutoFlush = true })
                         {
-                            var buffer = new byte[4096];
-                            Console.WriteLine("[Server] Reading from client");
-                            var request = await reader.ReadLineAsync();
-                            string.Format(string.Format("[Server] Client wrote '{0}'", request));
+                            while(tcpClient.Connected)
+                            {
+                                var buffer = new byte[4096];
+                                Console.WriteLine("[Server] Reading from client");
+                                var request = await reader.ReadLineAsync();
 
-                            await writer.WriteLineAsync($"[Server] to Client {request}");
+                                var command = CommandMessage.ValidCommandMessage(request, validateModuleId);
+
+                                string.Format(string.Format("[Server] Client wrote '{0}'", request));
+
+                                Console.WriteLine($"[Server] Received Msg {request}");
+                                if (command!= null)
+                                {
+                                    ResponseMessage response = new ResponseMessage()
+                                    {
+                                        Response = Response.RUNOUT,
+                                        ModuleId = command.ModuleId,
+                                        Parameters = new List<int>()
+                                 
+                                    };
+                                    switch (command.Command)
+                                    {
+                                        case Command.GET_VERSION:
+                                            response.Response = Response.VERSION;
+                                            response.Parameters = new List<int> { 2, 0, 0 };
+                                            break;
+                                        case Command.TEST:
+                                            break;
+                                        case Command.LOAD:
+                                            response.Response = Response.LOADING;
+                                            break;
+                                        case Command.STOP:
+                                            response.Response = Response.STOPPED;
+                                            break;
+                                        case Command.UNLOAD:
+                                            response.Response = Response.UNLOADING;
+                                            break;
+                                        case Command.MOVE_STEPS:
+                                            response.Response = Response.INVALID_MOVE_STEPS;
+                                            break;
+                                        case Command.JOG_UP:
+                                            break;
+                                        case Command.JOG_DOWN:
+                                            break;
+                                        case Command.GET_PRELOAD:
+                                            response.Response = Response.PRELOAD_SENSOR;
+                                            response.Parameters = new List<int> { 1};
+                                            break;
+                                        case Command.GET_HEADSWITCH:
+                                            response.Response = Response.HEADSWITCH;
+                                            response.Parameters = new List<int> { 0 };
+                                            break;
+                                        default:
+                                            break;
+                                    }
+
+                                    if(response.Response != Response.RUNOUT)
+                                    {
+                                        await writer.WriteLineAsync(response.Message);
+                                        Console.WriteLine($"[Server] Sending response {response.Message}");
+                                    }
+
+                                }
+                                else
+                                {
+
+                                }
+
+
+                            }
                             //for (int i = 0; i < 5; i++)
                             //{
                             //    await writer.WriteLineAsync("I am the server! HAHAHA!");
@@ -62,7 +131,11 @@ namespace MyTcpServer
                 }
             }
         }
+
+
     }
+
+
 }
 
 

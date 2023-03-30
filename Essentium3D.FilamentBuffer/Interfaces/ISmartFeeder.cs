@@ -20,6 +20,7 @@ namespace Essentium3D.SmartFeeder.Interfaces
         /// Status report of Canister States
         /// </summary>
         CanisterState[] CanisterStates { get; set; }
+        Version FirmwareVersion { get; set; }
 
         /// <summary>
         /// Returns Version of device

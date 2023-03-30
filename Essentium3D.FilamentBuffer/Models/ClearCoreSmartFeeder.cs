@@ -167,6 +167,7 @@ namespace Essentium3D.SmartFeeder.Models
         public bool Connect()
         {
             _clearcore?.Connect();
+            Thread.Sleep(100);
             if (_clearcore?.IsConnected ?? false)
             {
                 GetVersion();

@@ -113,8 +113,18 @@ namespace Essentium3D.SmartFeeder.Models
             return responseMsg;
         }
 
-
-
+        /// <summary>
+        /// Message to be sent, Structure is:
+        /// MODULE_ID,RESPONSE[,PARAMETER_1][,PARAMETER_2][,PARAMETER_3] . . . [,PARAMETER_N]
+        /// </summary>
+        public string Message
+        {
+            get
+            {
+                string strParam = Parameters.Count() > 0 ? "," + string.Join(',', Parameters.ToArray()) : "";
+                return $"{ModuleId},{Response.ToString()}{strParam}";
+            }
+        }
 
 
     }
