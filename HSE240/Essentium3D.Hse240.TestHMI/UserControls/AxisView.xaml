@@ -4,8 +4,15 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.UserControls"
-             mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="100">
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+             TextElement.FontWeight="Regular"
+             TextElement.FontSize="13"
+             TextOptions.TextFormattingMode="Ideal"
+             TextOptions.TextRenderingMode="Auto"
+             Background="{DynamicResource MaterialDesignPaper}"
+             FontFamily="{DynamicResource MaterialDesignFont}"
+             mc:Ignorable="d" >
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition />
@@ -24,25 +31,25 @@
             <RowDefinition />
             <RowDefinition />
         </Grid.RowDefinitions>
-        <TextBlock Grid.Row="0" Text="{Binding Description}" FontWeight="Bold"/>
-        <TextBlock Grid.Row="1" Text="{Binding Position, StringFormat=F1}" />
-        <TextBlock Grid.Row="2" Text="{Binding IsErrorMappedStr}" />
-        <TextBlock Grid.Row="3" Text="{Binding PositionError, StringFormat=F3}" />
-        <TextBlock Grid.Row="4" Text="{Binding Velocity, StringFormat=F1}" />
-        <TextBlock Grid.Row="5" Text="{Binding Current}" />
-        <TextBlock Grid.Row="6" Text="{Binding Motor}" />
-        <TextBlock Grid.Row="7" Text="{Binding Motion}" />
-        <TextBlock Grid.Row="8" Text="{Binding FaultStr}" ToolTip="{Binding FaultLongStr}"/>
-        <TextBlock Grid.Row="9" Text="{Binding MotionEnded}" />
-        <StackPanel Grid.Row="10" Orientation="Horizontal" >
-            <CheckBox Content="{Binding LimitsChecked}" ToolTip="{Binding LimitsStr}" IsHitTestVisible="False" Focusable="False" />
-            <Label Content=" / " />
-            <CheckBox Content= "{Binding I2LimitChecked}" ToolTip="{Binding I2LimitStr}" IsHitTestVisible="False" Focusable="False" />
+        <TextBlock Grid.Row="0" Text="{Binding Description}" FontWeight="Bold" HorizontalAlignment="Center"/>
+        <TextBlock Grid.Row="1" Text="{Binding Position, StringFormat=F1}" HorizontalAlignment="Center"/>
+        <TextBlock Grid.Row="2" Text="{Binding IsErrorMappedStr}" HorizontalAlignment="Center"/>
+        <TextBlock Grid.Row="3" Text="{Binding PositionError, StringFormat=F3}" HorizontalAlignment="Center"/>
+        <TextBlock Grid.Row="4" Text="{Binding Velocity, StringFormat=F1}" HorizontalAlignment="Center"/>
+        <TextBlock Grid.Row="5" Text="{Binding Current}" HorizontalAlignment="Center"/>
+        <TextBlock Grid.Row="6" Text="{Binding Motor}" HorizontalAlignment="Center"/>
+        <TextBlock Grid.Row="7" Text="{Binding Motion}" HorizontalAlignment="Center"/>
+        <TextBlock Grid.Row="8" Text="{Binding FaultStr}" ToolTip="{Binding FaultLongStr}" HorizontalAlignment="Center"/>
+        <TextBlock Grid.Row="9" Text="{Binding MotionEnded}" HorizontalAlignment="Center"/>
+        <StackPanel Grid.Row="10" Orientation="Horizontal" Margin="0" HorizontalAlignment="Center">
+            <CheckBox IsChecked="{Binding LimitsChecked, Mode=OneWay}" ToolTip="{Binding LimitsStr}" Focusable="False" Content=""/>
+            <Label Content="/" />
+            <CheckBox IsChecked= "{Binding I2LimitChecked, Mode=OneWay}" Focusable="False" Content=""/>
         </StackPanel>
-        <StackPanel Grid.Row="11" Orientation="Horizontal" >
-            <CheckBox Content="{Binding WarningsChecked}" ToolTip="{Binding WarningsStr}" IsHitTestVisible="False" Focusable="False" />
-            <Label Content=" / " />
-            <CheckBox Content= "{Binding SaturationChecked}" ToolTip="{Binding SaturationStr}" IsHitTestVisible="False" Focusable="False" />
+        <StackPanel Grid.Row="11" Orientation="Horizontal" Margin="0" HorizontalAlignment="Center">
+            <CheckBox IsChecked="{Binding WarningsChecked, Mode=OneWay}" Focusable="False" Content=""/>
+            <Label Content="/" />
+            <CheckBox IsChecked="{Binding SaturationChecked, Mode=OneWay}" ToolTip="{Binding SaturationStr}" Focusable="False" Content=""/>
         </StackPanel>
     </Grid>
 </UserControl>

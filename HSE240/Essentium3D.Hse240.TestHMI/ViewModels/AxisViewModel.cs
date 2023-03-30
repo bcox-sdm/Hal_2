@@ -77,21 +77,20 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _FaultLongStr, value);
         }
 
-        private bool _LimitsChecked;
-        public bool LimitsChecked
-        {
-            get => _LimitsChecked;
-            set => SetProperty(ref _LimitsChecked, value);
-        }
+        private StatReg LastLimitsValue = StatReg.NO_STATUS;
+        public bool LimitsChecked => (LastLimitsValue != StatReg.NO_STATUS);
+        public string LimitsStr => (LimitsChecked ? LastLimitsValue.ToString() : "None");
 
-        private string _LimitsStr = "";
-        public string LimitsStr
-        {
-            get => _LimitsStr;
-            set => SetProperty(ref _LimitsStr, value);
-        }
+        private StatReg LastI2TLimitValue = StatReg.NO_STATUS;
+        public bool I2LimitChecked => (LastI2TLimitValue & StatReg.I2T_CURR_LIMIT) != StatReg.NO_STATUS;
 
-        private StatReg LastLimitsValue = 0;
+        private StatReg LastWarningsChecked = StatReg.NO_STATUS;
+        public bool WarningsChecked => (LastWarningsChecked & StatReg.OTHER_WARNING_1) != StatReg.NO_STATUS;
+
+        private StatReg LastSaturationValue = StatReg.NO_STATUS;
+        public bool SaturationChecked => (LastSaturationValue != StatReg.NO_STATUS);
+        public string SaturationStr => (SaturationChecked ? LastSaturationValue.ToString() : "None");
+
         public void ProcessStatusRegister(StatReg value)
         {
             StatReg newValue = value & (StatReg.REV_LIMIT | 
@@ -101,21 +100,34 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             if (newValue != LastLimitsValue)
             {
                 LastLimitsValue = newValue;
-                LimitsChecked = (newValue != 0);
-                LimitsStr = newValue.ToString();
+                NotifyPropertyChanged(nameof(LimitsChecked));
+                NotifyPropertyChanged(nameof(LimitsStr));
             }
 
+            newValue = value & StatReg.I2T_CURR_LIMIT;
+            if (newValue != LastI2TLimitValue)
+            {
+                LastI2TLimitValue = newValue;
+                NotifyPropertyChanged(nameof(I2LimitChecked));
+            }
+
+            newValue = value & StatReg.OTHER_WARNING_1;
+            if (newValue != LastWarningsChecked)
+            {
+                LastI2TLimitValue = newValue;
+                NotifyPropertyChanged(nameof(WarningsChecked));
+            }
+
+            newValue = value & (StatReg.SATURATION_LOW_WARNING | 
+                                StatReg.SATURATION_MID_WARNING | 
+                                StatReg.SATURATION_HI_WARNING);
+            if (newValue != LastSaturationValue)
+            {
+                LastSaturationValue = newValue;
+                NotifyPropertyChanged(nameof(SaturationChecked));
+                NotifyPropertyChanged(nameof(SaturationStr));
+            }
         }
-        //<StackPanel Grid.Row="10" Orientation= "Horizontal" >
-        //    < CheckBox Content= "{Binding LimitsChecked}" ToolTip= "{Binding LimitsStr}" IsHitTestVisible= "False" Focusable= "False" />
-        //    < Label Content= " / " />
-        //    < CheckBox Content= "{Binding I2LimitChecked}" ToolTip= "{Binding I2LimitStr}" IsHitTestVisible= "False" Focusable= "False" />
-        //</ StackPanel >
-        //< StackPanel Grid.Row= "11" Orientation= "Horizontal" >
-        //    < CheckBox Content= "{Binding WarningsChecked}" ToolTip= "{Binding WarningsStr}" IsHitTestVisible= "False" Focusable= "False" />
-        //    < Label Content= " / " />
-        //    < CheckBox Content= "{Binding SaturationChecked}" ToolTip= "{Binding SaturationStr}" IsHitTestVisible= "False" Focusable= "False" />
-        //</ StackPanel >
 
         #endregion Properties
 
