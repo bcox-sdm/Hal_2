@@ -19,6 +19,7 @@
     <ProjectReference Include="..\Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="12.0.1" />
     <PackageReference Include="Enums.NET" Version="4.0.1" />
     <PackageReference Include="Essentium3D.Framework.ModelLibrary">
       <Version>0.2.0</Version>

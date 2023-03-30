@@ -1,4 +1,5 @@
-﻿using Essentium3D.Hse240.Error;
+﻿using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Internal.Domain.Enums;
@@ -14,7 +15,6 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -260,7 +260,7 @@ namespace Essentium3D.Hse240.Services
                 }
                 catch (Exception ex)
                 {
-                    Logger.WriteLine($"Print Loop Exception Caught: {ex} {ex.StackTrace}");
+                    Logger.WriteError($"Print Loop Exception Caught: {ex} {ex.StackTrace}");
                 }
             }
         }

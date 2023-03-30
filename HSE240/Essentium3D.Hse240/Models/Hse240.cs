@@ -3793,7 +3793,7 @@ namespace Essentium3D.Hse240.Models
                 if (axis == Z0) axisName = "Z";
 
                 // Start user program max limit routine
-                Logger.WriteLine($"Starting {axisName} Axis Max Limit Calibration");
+                Logger.WriteDebug($"Starting {axisName} Axis Max Limit Calibration");
                 axis.StartMaxLimitRoutine();
                 Thread.Sleep(100);
                 Console.WriteLine("Calibrating");
