@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Support.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -7,7 +8,6 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Common.GatedEvents;
 using Common.Events;
-using AgitoDomain=Essentium3D.Agito.Domain;
 
 namespace Essentium3D.Hse.Models
 {
@@ -45,12 +45,12 @@ namespace Essentium3D.Hse.Models
         protected AgitoSlowPwm _partFan;
 
         protected IAnalogInput RTD_101 { get; private set; }
-        public AgitoDomain.Register Reg_TouchSample { get; set; }
-        public AgitoDomain.Register Reg_StartTouchRoutine { get; set; }
-        public AgitoDomain.Register Reg_TouchDone { get; set; }
-        public AgitoDomain.Register Reg_HozzleCTE_Num { get; set; }
-        public AgitoDomain.Register Reg_HozzleCTE_Den { get; set; }
-        public AgitoDomain.Register Reg_RefTemp { get; set; }
+        public Register Reg_TouchSample { get; set; }
+        public Register Reg_StartTouchRoutine { get; set; }
+        public Register Reg_TouchDone { get; set; }
+        public Register Reg_HozzleCTE_Num { get; set; }
+        public Register Reg_HozzleCTE_Den { get; set; }
+        public Register Reg_RefTemp { get; set; }
         public int HozzleCTE_Num { get; set; }
         public int HozzleCTE_Den { get; set; }
         public Dictionary<WipeOptions, double[]> WipePosition { get; set; }
