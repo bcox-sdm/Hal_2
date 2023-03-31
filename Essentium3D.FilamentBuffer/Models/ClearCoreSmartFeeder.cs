@@ -159,7 +159,7 @@ namespace Essentium3D.SmartFeeder.Models
                     case Response.PRELOAD_SENSOR:
                         PreloadSensors[responseMsg.ModuleId] = responseMsg.Parameters[0] > 0;
                         var state = _canisterSM[responseMsg.ModuleId].State;
-                        if (_canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.Preload))
+                        if (PreloadSensors[responseMsg.ModuleId] && _canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.Preload))
                         {
                             _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Preload);
                         }
