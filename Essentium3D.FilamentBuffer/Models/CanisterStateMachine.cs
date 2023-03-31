@@ -30,8 +30,10 @@ namespace Essentium3D.SmartFeeder.Models
             ConfigAutoMode();
             ConfigUnLoading();
             ConfigRunOutError();
+            ConfigJogging();
             OnTransitioned(OnCanisterStateTransition);
         }
+
 
         private void OnCanisterStateTransition(Transition obj)
         {
@@ -53,6 +55,7 @@ namespace Essentium3D.SmartFeeder.Models
         private void ConfigEmpty()
         {
             Configure(CanisterState.Empty)
+                .Permit(CanisterTriggers.Jog, CanisterState.Jogging)
                 .PermitIf(CanisterTriggers.Preload, CanisterState.Preloaded, () => IsPreloaded);
         }
 
@@ -61,6 +64,7 @@ namespace Essentium3D.SmartFeeder.Models
             Configure(CanisterState.Preloaded)
                 .Permit(CanisterTriggers.Unload, CanisterState.Empty)
                 .PermitReentry(CanisterTriggers.Preload)
+                .Permit(CanisterTriggers.Jog, CanisterState.Jogging)
                 .PermitIf(CanisterTriggers.Load, CanisterState.Loading, () => !IsToolheadLoaded || IgnoreHeadSwitch);
         }
 
@@ -69,6 +73,7 @@ namespace Essentium3D.SmartFeeder.Models
             Configure(CanisterState.Loaded)
                 .Permit(CanisterTriggers.Unload, CanisterState.Unloading)
                 .Permit(CanisterTriggers.Runout, CanisterState.RunOutError)
+                .Permit(CanisterTriggers.Jog, CanisterState.Jogging)
                 .PermitIf(CanisterTriggers.StartAuto, CanisterState.AutoMode, () => IsToolheadLoaded);
         }
 
@@ -105,6 +110,14 @@ namespace Essentium3D.SmartFeeder.Models
                 .Permit(CanisterTriggers.Runout, CanisterState.RunOutError);
         }
 
+        private void ConfigJogging()
+        {
+            Configure(CanisterState.Jogging)
+                .PermitIf(CanisterTriggers.Stop, CanisterState.Loaded, () => IsPreloaded && IsToolheadLoaded || IgnoreHeadSwitch)
+                .PermitIf(CanisterTriggers.Stop, CanisterState.Preloaded, () => IsPreloaded)
+                .PermitIf(CanisterTriggers.Stop, CanisterState.Empty, () => !IsPreloaded);
+
+        }
 
     }
 }

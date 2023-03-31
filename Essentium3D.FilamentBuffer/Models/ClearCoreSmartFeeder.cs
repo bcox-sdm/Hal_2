@@ -167,6 +167,9 @@ namespace Essentium3D.SmartFeeder.Models
                     case Response.HEADSWITCH:
                         ToolheadSensors[responseMsg.ModuleId / 2] = responseMsg.Parameters[0] > 0;
                         break;
+                    case Response.JOGGING:
+                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Jog);
+                        break;
                     default:
                         break;
                 }
@@ -312,7 +315,7 @@ namespace Essentium3D.SmartFeeder.Models
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
             ;
-            if (_canisterSM[canisterNum].State == CanisterState.AutoMode)
+            if (_canisterSM[canisterNum].State != CanisterState.AutoMode)
                 throw new InvalidOperationException($"Canister is not in Auto Feed Mode");
 
 
@@ -356,6 +359,30 @@ namespace Essentium3D.SmartFeeder.Models
             Thread.Sleep(50);
             return ToolheadSensors[canisterNum / 2];
         }
+
+        /// <summary>
+        /// Returns true if canister is valid
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <param name="speed"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public bool Jog(int canisterNum, int speed)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+            
+            if (_canisterSM[canisterNum].State == CanisterState.AutoMode)
+                throw new InvalidOperationException($"Canister is in Auto Feed Mode");
+
+
+            // Calculate Distance to Steps
+            if(speed > 0)
+                SendCommand(CommandFactory.JogUp(canisterNum, Math.Abs(speed)));
+            else
+                SendCommand(CommandFactory.JogDown(canisterNum, Math.Abs(speed)));
+            return true;
+        }
         #endregion
 
         #region Private
@@ -389,6 +416,8 @@ namespace Essentium3D.SmartFeeder.Models
             else
                 Logger.WriteError("ClearCore Disconnected, Message not sent: " + command.Message);
         }
+
+        
         #endregion
 
         #endregion

@@ -108,6 +108,10 @@ namespace MyTcpServer
                                                 response.Response = Response.HEADSWITCH;
                                                 response.Parameters = new List<int> { 0 };
                                                 break;
+                                            case Command.JOG_DOWN:
+                                            case Command.JOG_UP:
+                                                response.Response = Response.JOGGING;
+                                                break;
                                             default:
                                                 isSupported = false;
                                                 break;

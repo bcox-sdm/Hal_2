@@ -12,5 +12,6 @@
         UnloadDone,
         Abort,
         Runout,
+        Jog,
     }
 }

@@ -74,9 +74,9 @@ namespace Essentium3D.SmartFeeder.Models
         /// </summary>
         /// <param name="canisterId"></param>
         /// <returns></returns>
-        public static CommandMessage JogUp(int canisterId)
+        public static CommandMessage JogUp(int canisterId, int speed)
         {
-            return new CommandMessage(Command.JOG_UP, canisterId);
+            return new CommandMessage(Command.JOG_UP, canisterId, new List<int>() { speed });
         }
 
         /// <summary>
@@ -84,9 +84,9 @@ namespace Essentium3D.SmartFeeder.Models
         /// </summary>
         /// <param name="canisterId"></param>
         /// <returns></returns>
-        public static CommandMessage JogDown(int canisterId)
+        public static CommandMessage JogDown(int canisterId, int speed)
         {
-            return new CommandMessage(Command.JOG_DOWN, canisterId);
+            return new CommandMessage(Command.JOG_DOWN, canisterId, new List<int>() { speed });
         }
 
         /// <summary>

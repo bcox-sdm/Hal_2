@@ -74,6 +74,14 @@ namespace Essentium3D.SmartFeeder.Interfaces
         bool StopAutoFeed(int canisterNum);
 
         /// <summary>
+        /// Advance control to Jog
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        bool Jog(int canisterNum, int speed);
+
+
+        /// <summary>
         /// Used to updated internal counter of extrusion
         /// </summary>
         /// <param name="newPosition"></param>

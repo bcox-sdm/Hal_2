@@ -48,6 +48,13 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         #region Properties
 
 
+        private int _JogSpeed;
+        public int JogSpeed
+        {
+            get => _JogSpeed;
+            set => SetProperty(ref _JogSpeed, value);
+        }
+
         private string _Version;
         public string Version
         {
@@ -144,6 +151,20 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
             get { return _GetPreload ?? (_GetPreload = new DelegateCommand(p => SmartFeeder.GetPreloadSensor((int)SelectedCanister), o => true)); }
         }
 
+        private ICommand _JogUp;
+        public ICommand JogUp
+        {
+            get { return _JogUp ?? (_JogUp = new DelegateCommand(p => SmartFeeder.Jog((int)SelectedCanister, JogSpeed), o => true)); }
+        }
+
+        private ICommand _JogDown;
+        public ICommand JogDown
+        {
+            get { return _JogDown ?? (_JogDown = new DelegateCommand(p => SmartFeeder.Jog((int)SelectedCanister, -JogSpeed), o => true)); }
+        }
+
+
+
         private ICommand _GetHeadSwitch;
         public ICommand GetHeadSwitch
         {
@@ -183,6 +204,8 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
             _dispatcherTimer = new DispatcherTimer { Interval = new TimeSpan(0, 0, 0, 0, 300) };
             _dispatcherTimer.Tick += DispatcherTimer_Tick;
             _dispatcherTimer.Start();
+
+            JogSpeed = 1250;
         }
 
 

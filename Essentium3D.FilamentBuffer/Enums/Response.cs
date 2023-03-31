@@ -34,5 +34,7 @@ namespace Essentium3D.SmartFeeder.Enums
         // Sensors
         PRELOAD_SENSOR,
         HEADSWITCH,
+        // Advanced
+        JOGGING,
     }
 }

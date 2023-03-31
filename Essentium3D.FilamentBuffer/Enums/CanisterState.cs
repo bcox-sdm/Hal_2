@@ -8,6 +8,7 @@
         Loading,
         Loaded,
         Unloading,
-        RunOutError
+        RunOutError,
+        Jogging
     }
 }

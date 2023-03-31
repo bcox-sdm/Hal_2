@@ -48,13 +48,19 @@
             <StackPanel Orientation="Vertical">
 
                 <Label Content="State Commands" FontSize="14" FontWeight="Bold" />
-                <UniformGrid Margin="0,10,0,10" Height="129">
+                <UniformGrid Margin="0,10,0,10" Height="106">
                     <Button Content="Load" Command="{Binding Load}"/>
                     <Button Content="Unload" Command="{Binding UnLoad}"/>
                     <Button Content="Stop" Command="{Binding Stop}"/>
                     <Button Content="Start Auto" Command="{Binding StartAuto}"/>
                     <Button Content="Stop Auto" Command="{Binding StopAuto}"/>
                 </UniformGrid>
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Jog Up" Command="{Binding JogUp}" Width="80" Margin="10,0,0,0"/>
+                    <Button Content="Jog Down" Command="{Binding JogDown}" Width="80" Margin="10,0,0,0"/>
+                    <Slider Maximum="1500" Minimum="1000" Value="{Binding JogSpeed}" Width="299" Margin="10,0,0,0"/>
+                    <Label Content="{Binding JogSpeed}" IsEnabled="false" Width="35"/>
+                </StackPanel>
             </StackPanel>
         </Grid>
         <StackPanel Grid.Column="0" Grid.Row="2" Margin="0,10,0,0">

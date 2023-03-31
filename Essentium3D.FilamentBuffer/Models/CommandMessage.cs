@@ -101,6 +101,14 @@ namespace Essentium3D.SmartFeeder.Models
                         return null;
                     }
                     break;
+                case Command.JOG_UP:
+                case Command.JOG_DOWN:
+                    if (messages.Count() < 3)
+                    {
+                        Logger.WriteError($"Invalid number of Parameters on {command.ToString()} Command: " + msg);
+                        return null;
+                    }
+                    break;
                 default:
                     break;  
             }
