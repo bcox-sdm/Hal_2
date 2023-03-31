@@ -9,6 +9,7 @@ using Essentium3D.Hse240.Services;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
+using Essentium3D.Internal.Domain.Model.DTO;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
@@ -29,13 +30,23 @@ namespace Essentium3D.Hse240.Test.API.gRPC
     public class GeneralServiceTest
     {
         private readonly Mock<IMapper> _mapper;
-        
+        private readonly Mock<IPrinterMaterialSetupConfigurationService> _MockPrinterMaterialSetupConfigurationService;
+
         private readonly Realm _dbContext;
-        
+        private readonly Faker<PrinterModelDTO> _fakerPrinterModelDTO;
+
+
         public GeneralServiceTest() {
             _mapper= new Mock<IMapper>();
+            _MockPrinterMaterialSetupConfigurationService = new Mock<IPrinterMaterialSetupConfigurationService>();
             var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
             _dbContext = Realm.GetInstance(config);
+
+            _fakerPrinterModelDTO = new Faker<PrinterModelDTO>()
+                                        .RuleFor(D=>D.Model,f=>f.Random.String2(20))
+                                        .RuleFor(D => D.Description, f => f.Random.String2(20))
+                                        .RuleFor(D => D.BedTypeID, f => f.Random.String2(20))
+                                        .RuleFor(D => D.BedType, f => f.Random.String2(20));
         }
         
         [Fact]
@@ -46,7 +57,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             var mockHse240 = new Mock<IHse240>();
 
             //Act 
-            obj = new GeneralService(mockHse240.Object, _mapper.Object);
+            obj = new GeneralService(mockHse240.Object, _mapper.Object, _MockPrinterMaterialSetupConfigurationService.Object);
 
             //Assert
             obj.Should().NotBeNull();
@@ -61,7 +72,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             GeneralService obj;
             var hse240 = new Mock<IProduct>();
             hse240.Setup(m => m.GetVersions()).Returns(new Dictionary<string, Version>());
-            obj = new GeneralService(hse240.Object, _mapper.Object);
+            obj = new GeneralService(hse240.Object, _mapper.Object, _MockPrinterMaterialSetupConfigurationService.Object);
 
             //Act 
             var result = await obj.GetVersion(null,null);
@@ -84,7 +95,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             var hse240 = new Mock<IProduct>();
             var path = @"C:\Essentium\ConfigurationFiles";
             hse240.Setup(m => m.ConfigFilePath).Returns(path);
-            obj = new GeneralService(hse240.Object, _mapper.Object);
+            obj = new GeneralService(hse240.Object, _mapper.Object, _MockPrinterMaterialSetupConfigurationService.Object);
 
             //Act 
             var result = await obj.GetConfigPath(null, null);
@@ -93,6 +104,40 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             result.Should().NotBeNull();
             result.Path.Should().Be(path);
         }
-       
+
+
+        [Fact]
+        public async Task GetStorePrinterMaterialSetupConfiguration_ShouldCallGetService()
+        {
+            //Arrange 
+            GeneralService obj;
+            var hse240 = new Mock<IProduct>();
+            _MockPrinterMaterialSetupConfigurationService.Setup(m => m.Get()).Returns(_fakerPrinterModelDTO.Generate());
+            obj = new GeneralService(hse240.Object, _mapper.Object, _MockPrinterMaterialSetupConfigurationService.Object);
+
+            //Act 
+            var result = await obj.GetStorePrinterMaterialSetupConfiguration(null, null);
+
+            //Assert
+            _MockPrinterMaterialSetupConfigurationService.Verify(m => m.Get(), Times.Once());
+        }
+
+
+        [Fact]
+        public async Task StorePrinterMaterialSetupConfiguration_ShouldCallSaveService()
+        {
+            //Arrange 
+            GeneralService obj;
+            var hse240 = new Mock<IProduct>();
+            _MockPrinterMaterialSetupConfigurationService.Setup(m => m.Save(It.IsAny<PrinterModelDTO>())).Returns(_fakerPrinterModelDTO.Generate());
+            obj = new GeneralService(hse240.Object, _mapper.Object, _MockPrinterMaterialSetupConfigurationService.Object);
+
+            //Act 
+            var result = await obj.StorePrinterMaterialSetupConfiguration(null, null);
+
+            //Assert
+            _MockPrinterMaterialSetupConfigurationService.Verify(m => m.Save(It.IsAny<PrinterModelDTO>()), Times.Once());
+        }
+
     }
 }

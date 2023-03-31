@@ -12,6 +12,7 @@ import "Maintenance.proto";
 service MaterialManagmentService{
 	rpc GetAllNozzles(google.protobuf.Empty) returns (GetAllNozzlesResponse);
 	rpc GetAllMaterials(google.protobuf.Empty) returns (MaterialsList);
+	rpc GetAllBedTypes(google.protobuf.Empty) returns (BedTypeList);
 	rpc GetMaterialsByNozzle(GetNozzle) returns (MaterialsList);
 	rpc GetMaterialSpecification(GetMaterialSpecificationRequest) returns (MachineSetupParameters);
 
@@ -24,6 +25,14 @@ message MaterialsList{
    repeated MaterialModelDTO Materials=1;
 }
 
+message BedTypeList{
+   repeated BedTypeModelDTO BedTypes=1;
+}
+
+message BedTypeModelDTO{
+	google.protobuf.StringValue Type=1; 
+    google.protobuf.StringValue Description=2; 
+}
 
 message NozzleModelDTO{
 	google.protobuf.StringValue Name=1; 

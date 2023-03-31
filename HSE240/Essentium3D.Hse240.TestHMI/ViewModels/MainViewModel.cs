@@ -32,6 +32,7 @@ using Common;
 using Common.GatedEvents;
 using CommonApp;
 using Model_gRPC_Event_Bridge;
+using System.Threading;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -161,6 +162,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly IDialogHostEncapsulate _dialogCoordinator;
         private readonly DialogResolver _dialogResolver;
         private readonly gRPCEventBridge _bridge;
+        private readonly SynchronizationContext  _syncContext = SynchronizationContext.Current;
+        private bool _IsPrinterMaterialSetupConfigurationConfigured = false;
 
         public MainViewModel(IDialogHostEncapsulate dialogCoordinator, ResourceDictionary resourceDictionary, 
                              gRPCEventBridge bridge, bool RunTask = true)
@@ -192,11 +195,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             
             ConfigureMachineSetupCommands();
             ConfigureBuildCommands();
+            ConfigureInitializingCommands();
 
             //Initializa Dialogs
             _dialogPreviousSessionContent = _dialogResolver.Resolve("Dialog_ContinueConnectingOrMaintenance");
 
             ConfigureMachineSetupDialogs();
+            ConfigureInitializingDialogs();
 
             if (RunTask)
             {
@@ -229,11 +234,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             if (RunTask)
             {
-                Task.Run(async () =>
-                {
-                    await ProcessStatus();
-
-                });
+              
             }
         }
 
@@ -265,6 +266,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 var eventStatus = statusStreeam.ResponseStream.Current;
                 Status = $"{(MainState)eventStatus.CurrentStatus}";
                 StatusId= (MainState)eventStatus.CurrentStatus.Value;
+                switch (StatusId)
+                {
+                    case MainState.STANDBY:
+                        HandleStandByEvent();
+                        break; 
+
+                }
+
             }
         }
 
@@ -330,6 +339,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         }
 
+        public void HandleStandByEvent()
+        {
+            if (!_IsPrinterMaterialSetupConfigurationConfigured) {
+                _syncContext.Post(delegate {
+                    ShowStorePrinterMaterialSetupConfiguration();
+                }, null);
+            }
+        }
 
     }
 }

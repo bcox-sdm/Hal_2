@@ -21,6 +21,7 @@ namespace Essentium3D.Hse240.Services
         private readonly IRepository<HeadSetup> _repositoryHeadSetup;
         private readonly IRepository<Nozzle> _repositoryNozzle;
         private readonly IRepository<Material> _repositoryMaterial;
+        private readonly IRepository<BedType> _repositoryBedType;
         private readonly IMapper _mapper;
 
         public MaterialManagmentService(IRepository<BedSetup> repositoryBedSetup,
@@ -28,6 +29,7 @@ namespace Essentium3D.Hse240.Services
                                         IRepository<HeadSetup> repositoryHeadSetup,
                                         IRepository<Nozzle> repositoryNozzle,
                                         IRepository<Material> repositoryMaterial,
+                                        IRepository<BedType> repositoryBedType,
                                         IMapper mapper)
         {
             _repositoryBedSetup = repositoryBedSetup;
@@ -35,7 +37,14 @@ namespace Essentium3D.Hse240.Services
             _repositoryHeadSetup = repositoryHeadSetup;
             _repositoryNozzle = repositoryNozzle;
             _repositoryMaterial = repositoryMaterial;
+            _repositoryBedType = repositoryBedType;
             _mapper = mapper;
+        }
+
+        public async Task<ICollection<BedTypeDTO>> GetAllBedTypes()
+        {
+            var bedTypes = _repositoryBedType.All().ToList();
+            return _mapper.Map<List<BedTypeDTO>>(bedTypes);
         }
 
         public async Task<ICollection<MaterialDTO>> GetAllMaterials()

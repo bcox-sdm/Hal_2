@@ -12,6 +12,8 @@ service GeneralService{
 	rpc GetVersion(google.protobuf.Empty) returns (ProductVersion);
 	rpc GetConfigPath(google.protobuf.Empty) returns (ConfigPath);
 	rpc GetIOBoardStatus(google.protobuf.Empty) returns (IOBoardStatus); //TODO: Convert to Stream
+	rpc GetStorePrinterMaterialSetupConfiguration(google.protobuf.Empty) returns (PrinterMaterialSetupConfiguration);
+	rpc StorePrinterMaterialSetupConfiguration(PrinterMaterialSetupConfiguration) returns (PrinterMaterialSetupConfiguration);
 }
 
 message ProductVersion{
@@ -46,23 +48,26 @@ message IOBoardStatus{
 	double Heater4Temp = 5;
 }
 
-
-message PrinterModel{
-	google.protobuf.StringValue Id = 1;
-	google.protobuf.StringValue Name = 2;
-	repeated NozzleListModel Nozzles = 3;
-	 
-}
-
-message NozzleListModel{
-	google.protobuf.StringValue Id = 1;
-	google.protobuf.StringValue Name = 2;
-	repeated CanisterModel Canisters = 3;
-}
-
 message CanisterModel{
-	google.protobuf.StringValue Id = 1;
+	google.protobuf.Int64Value Index = 1;
+	google.protobuf.StringValue NameIdentification = 2;
+	google.protobuf.StringValue  Material= 3;
+}
+
+
+message ToolHeadModel {
+	google.protobuf.StringValue ID = 1;
 	google.protobuf.StringValue Name = 2;
-	google.protobuf.BoolValue  IsPrimaryBed= 3;
-	google.protobuf.BoolValue  IsPrimaryChamber= 4;
+	google.protobuf.Int64Value Index = 3;
+	google.protobuf.StringValue NameIdentification = 4;
+	google.protobuf.StringValue Nozzle = 5;
+	repeated CanisterModel Canisters = 6;
+}
+
+message PrinterMaterialSetupConfiguration {
+	google.protobuf.StringValue Model = 1;
+	google.protobuf.StringValue Description = 2;
+	google.protobuf.StringValue BedTypeID = 3;
+	google.protobuf.StringValue BedType = 4;
+	repeated ToolHeadModel ToolHeads = 5;
 }
