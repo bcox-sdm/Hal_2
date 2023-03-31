@@ -118,15 +118,29 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 NotifyPropertyChanged(nameof(WarningsChecked));
             }
 
-            newValue = value & (StatReg.SATURATION_LOW_WARNING | 
-                                StatReg.SATURATION_MID_WARNING | 
-                                StatReg.SATURATION_HI_WARNING);
+            newValue = value & (StatReg.CURR_SATURATION_ACTIVE | 
+                                StatReg.VEL_SATURATION_ACTIVE | 
+                                StatReg.VOL_SATURATION_ACTIVE);
             if (newValue != LastSaturationValue)
             {
                 LastSaturationValue = newValue;
                 NotifyPropertyChanged(nameof(SaturationChecked));
                 NotifyPropertyChanged(nameof(SaturationStr));
             }
+        }
+
+        private string _MotionReasonStr = "";
+        public string MotionReasonStr
+        {
+            get => _MotionReasonStr;
+            set => SetProperty(ref _MotionReasonStr, value);
+        }
+
+        private string _MotionReasonLongStr = "";
+        public string MotionReasonLongStr
+        {
+            get => _MotionReasonLongStr;
+            set => SetProperty(ref _MotionReasonLongStr, value);
         }
 
         #endregion Properties

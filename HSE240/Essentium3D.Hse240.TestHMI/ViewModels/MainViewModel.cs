@@ -132,6 +132,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
         }
 
+        private void MotionReasonHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].MotionReasonStr = args.S;
+                Axes[args.I].MotionReasonLongStr = args.S2;
+            }
+        }
+
         private string _Versions;
         public string Versions
         {
@@ -179,6 +188,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.HTemperature.Event += HTemperatureHandler;
                 AppEvents.ControllerFault.Event += ControllerFaultHandler;
                 AppEvents.StatusRegister.Event += StatusRegisterHandler;
+                AppEvents.MotionReason.Event += MotionReasonHandler;
             }
 
             //CreateMenuItems();
