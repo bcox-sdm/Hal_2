@@ -8,36 +8,36 @@ namespace CommonApp
     {
         // List all GatedEventBase Descendants existing in the application here
 
-        public static GatedEventWithArgs<IntDoubleArgs> Position;               // I: axis number (1-based), D: value)
-        public static GatedEventWithArgs<IntDoubleArgs> Velocity;               // I: axis number (1-based), D: value)
-        public static GatedEventWithArgs<IntDoubleArgs> Current;                // I: axis number (1-based), D: value)
-        public static GatedEventWithArgs<IntDoubleArgs> PositionError;          // I: axis number (1-based), D: value)
-        public static GatedEventWithArgs<DoubleArgs> HTemperature;              // Report Temperature, Deg C
-        public static GatedEventWithArgs<DoubleArgs> HTargetTemperature;        // Report Temperature, Deg C
-        public static GatedEventWithArgs<BoolArgs>   HeaterEnable;               
-        public static GatedEventWithArgs<IntArgs>    PartFanDuty;                
-        public static GatedEventWithArgs<BoolArgs>   PartFanEnable;
-        public static GatedEventWithArgs<BoolArgs>   TouchSensed;
-        public static GatedEventWithArgs<DoubleArgs> CurrentE;
-        public static GatedEventWithArgs<DoubleArgs> CurrentH;
-        public static GatedEventWithArgs<IntArgs>    HomingStatX;                
-        public static GatedEventWithArgs<IntArgs>    HomingStatY;                
-        public static GatedEventWithArgs<IntArgs>    HomingStatZ;                
-        public static GatedEventWithArgs<DoubleArgs> KValue;
-        public static GatedEventWithArgs<Int2String2Args> ControllerFault;
-        public static GatedEventWithArgs<IntArgs> HWProtectBitsX;
-        public static GatedEventWithArgs<IntArgs> HWProtectBitsY;
-        public static GatedEventWithArgs<IntArgs> HWProtectBitsZ;
-        public static GatedEventWithArgs<IntArgs> HWProtectBitsE;
-        public static GatedEventWithArgs<IntArgs> HWProtectBitsH;
-        public static GatedEventWithArgs<IntIntArgs> StatusRegister;
-        public static GatedEventWithArgs<IntArgs> CiStatus1X;
-        public static GatedEventWithArgs<IntArgs> CiStatus1Y;
-        public static GatedEventWithArgs<IntArgs> CiStatus1Z;
-        public static GatedEventWithArgs<IntArgs> CiStatus1E;
-        public static GatedEventWithArgs<IntArgs> CiStatus1H;
-        public static GatedEventWithArgs<IntArgs> JammingCounter;
-        public static GatedEventWithArgs<Int2String2Args> MotionReason;
+        public static GatedEventWithArgs<IntDoubleArgs>     Position;               // I: axis number (1-based), D: value)
+        public static GatedEventWithArgs<IntDoubleArgs>     Velocity;               // I: axis number (1-based), D: value)
+        public static GatedEventWithArgs<IntDoubleArgs>     Current;                // I: axis number (1-based), D: value)
+        public static GatedEventWithArgs<IntDoubleArgs>     PositionError;          // I: axis number (1-based), D: value)
+        public static GatedEventWithArgs<DoubleArgs>        HTemperature;           // Report Temperature, Deg C
+        public static GatedEventWithArgs<DoubleArgs>        HTargetTemperature;     // Report Temperature, Deg C
+        public static GatedEventWithArgs<Int2String2Args>   MotorOn;               
+        public static GatedEventWithArgs<IntArgs>           PartFanDuty;                
+        public static GatedEventWithArgs<BoolArgs>          PartFanEnable;
+        public static GatedEventWithArgs<BoolArgs>          TouchSensed;
+        public static GatedEventWithArgs<DoubleArgs>        CurrentE;
+        public static GatedEventWithArgs<DoubleArgs>        CurrentH;
+        public static GatedEventWithArgs<IntArgs>           HomingStatX;                
+        public static GatedEventWithArgs<IntArgs>           HomingStatY;                
+        public static GatedEventWithArgs<IntArgs>           HomingStatZ;                
+        public static GatedEventWithArgs<DoubleArgs>        KValue;
+        public static GatedEventWithArgs<Int2String2Args>   ControllerFault;
+        public static GatedEventWithArgs<IntArgs>           HWProtectBitsX;
+        public static GatedEventWithArgs<IntArgs>           HWProtectBitsY;
+        public static GatedEventWithArgs<IntArgs>           HWProtectBitsZ;
+        public static GatedEventWithArgs<IntArgs>           HWProtectBitsE;
+        public static GatedEventWithArgs<IntArgs>           HWProtectBitsH;
+        public static GatedEventWithArgs<IntIntArgs>        StatusRegister;
+        public static GatedEventWithArgs<IntArgs>           CiStatus1X;
+        public static GatedEventWithArgs<IntArgs>           CiStatus1Y;
+        public static GatedEventWithArgs<IntArgs>           CiStatus1Z;
+        public static GatedEventWithArgs<IntArgs>           CiStatus1E;
+        public static GatedEventWithArgs<IntArgs>           CiStatus1H;
+        public static GatedEventWithArgs<IntArgs>           JammingCounter;
+        public static GatedEventWithArgs<Int2String2Args>   MotionReason;
 
         // ******************************************************
         //

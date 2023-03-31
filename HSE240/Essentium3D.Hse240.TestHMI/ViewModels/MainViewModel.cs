@@ -106,6 +106,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             HTemperature = args.D;
         }
 
+        private void MotorOnHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].MotorOnStr = args.S;
+            }
+        }
+
         private void ControllerFaultHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
         {
             if (args.I >= 0 && args.I < Axes.Length)
@@ -186,6 +194,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.Current.Event += CurrentHandler;
                 AppEvents.PositionError.Event += PositionErrorHandler;
                 AppEvents.HTemperature.Event += HTemperatureHandler;
+                AppEvents.MotorOn.Event += MotorOnHandler;
                 AppEvents.ControllerFault.Event += ControllerFaultHandler;
                 AppEvents.StatusRegister.Event += StatusRegisterHandler;
                 AppEvents.MotionReason.Event += MotionReasonHandler;

@@ -63,6 +63,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _Current, value);
         }
 
+        private string _MotorOnStr = "";
+        public string MotorOnStr
+        {
+            get => _MotorOnStr;
+            set => SetProperty(ref _MotorOnStr, value);
+        }
+
         private string _FaultStr = "";
         public string FaultStr
         {

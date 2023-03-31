@@ -36,6 +36,7 @@ enum EventIDs {
     CiStatus_1 = 16;
     JammingCounter = 17;
 	MotionReason = 18;
+	MotorOn = 19;
 }
 
 message EventsMsg {
