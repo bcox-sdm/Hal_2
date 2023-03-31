@@ -2,7 +2,7 @@
 using Essentium3D.Agito.Core.Keywords;
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
-using Essentium3D.Agito.Domain;
+using AgitoDomain=Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Settings;
@@ -58,7 +58,7 @@ namespace Essentium3D.Hse.Models
         /// <param name="registerExtRatio"></param>
         /// <param name="eRatio"></param>
         /// <param name="toolHeadId"></param>
-        public void SetERatio(List<CNCSegment> result, Register registerExtRatio, int eRatio, int toolHeadId, IConversionState conversionState)
+        public void SetERatio(List<CNCSegment> result, AgitoDomain.Register registerExtRatio, int eRatio, int toolHeadId, IConversionState conversionState)
         {
             if (conversionState.LastEratio[toolHeadId] != eRatio) //Check if E ratio is different from 0
             {
@@ -79,9 +79,9 @@ namespace Essentium3D.Hse.Models
             Axis yAxis = (Axis)toolHead.Y;
             int feedrate = xAxis.ConvertToCounts(feedrateOverride ?? toolHead.ParkParameters[park][(int)ParkArgs.XYSpeed]);
 
-            List<AxisMove> axisMotions = new List<AxisMove>();
-            axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(toolHead.ParkParameters[park][(int)ParkArgs.X]) });
-            axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkParameters[park][(int)ParkArgs.Y]) });
+            List<AgitoDomain.AxisMove> axisMotions = new List<AgitoDomain.AxisMove>();
+            axisMotions.Add(new AgitoDomain.AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(toolHead.ParkParameters[park][(int)ParkArgs.X]) });
+            axisMotions.Add(new AgitoDomain.AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkParameters[park][(int)ParkArgs.Y]) });
             T1LinearMove newSegment = new T1LinearMove(axisMotions, feedrate, 0);
 
             result.Add(newSegment.GetSegment());
@@ -139,14 +139,14 @@ namespace Essentium3D.Hse.Models
 
             for (int i = 0; i < tools[0].WipeMoves[(WipeOptions)wipeID].Count; ++i)
             {
-                List<AxisMove> axisMotions = new List<AxisMove>();
+                List<AgitoDomain.AxisMove> axisMotions = new List<AgitoDomain.AxisMove>();
 
                 foreach (AgitoToolheadBase toolHead in tools)
                 {
                     WipeParameters wp = GetWipeParameters(wipeID, toolHead);
 
                     AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
-                    Register registerExtRatio = eAxis.CncRatio;
+                    AgitoDomain.Register registerExtRatio = eAxis.CncRatio;
                     //SetERatio(result, registerExtRatio, 0, toolHead.getId());
                     Axis xAxis = (Axis)toolHead.X;
                     Axis yAxis = (Axis)toolHead.Y;
@@ -154,8 +154,8 @@ namespace Essentium3D.Hse.Models
                     double[] wipePosition = wp.wipePosition;
                     double[] wipeMove = wp.wipeMoves[i];
 
-                    axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wipePosition[0] + wipeMove[0]) });
-                    axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wipePosition[1] + wipeMove[1]) });
+                    axisMotions.Add(new AgitoDomain.AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wipePosition[0] + wipeMove[0]) });
+                    axisMotions.Add(new AgitoDomain.AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wipePosition[1] + wipeMove[1]) });
                 }
 
                 T1LinearMove newSegment = new T1LinearMove(axisMotions, wipeFeedrateCounts, wipeFeedrateCounts);
@@ -201,18 +201,18 @@ namespace Essentium3D.Hse.Models
         {
             // Initialize auxiliary lists
             List<CNCSegment> configuration = new List<CNCSegment>();
-            List<AxisMove> auxMoves = new List<AxisMove>();
+            List<AgitoDomain.AxisMove> auxMoves = new List<AgitoDomain.AxisMove>();
 
             // Get Jump Velocities from the Axis information
             Axis axis = (Axis)toolHead.X;
-            auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+            auxMoves.Add(new AgitoDomain.AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
             axis = (Axis)toolHead.Y;
-            auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+            auxMoves.Add(new AgitoDomain.AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
             axis = (Axis)toolHead.Z;
-            auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+            auxMoves.Add(new AgitoDomain.AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
 
             //Create Segment and return
-            T15SetMaximalVelocityJumpParams jumpVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
+            T15SetMaximalVelocityJumpParams jumpVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, AgitoDomain.VelocityJumpMode.ApplyJumpMode);
             CNCSegment jumpVelocitySegment = jumpVelocityConfiguration.GetSegment();
             jumpVelocitySegment.GcodeSource = "; Jump Velocity ";
             configuration.Add(jumpVelocitySegment);
