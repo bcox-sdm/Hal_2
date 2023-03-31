@@ -149,6 +149,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
         }
 
+        private void MotionStatusHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].MotionStatusStr = args.S;
+                Axes[args.I].MotionStatusLongStr = args.S2;
+            }
+        }
+
         private string _Versions;
         public string Versions
         {
@@ -198,6 +207,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.ControllerFault.Event += ControllerFaultHandler;
                 AppEvents.StatusRegister.Event += StatusRegisterHandler;
                 AppEvents.MotionReason.Event += MotionReasonHandler;
+                AppEvents.MotionStatus.Event += MotionStatusHandler;
             }
 
             //CreateMenuItems();

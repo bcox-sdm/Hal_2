@@ -251,7 +251,7 @@ namespace Essentium3D.Agito.Core
                 axis.StatusParams.MotionSamples[0] = axisData.MotionSamples_1;
                 axis.StatusParams.MotionSamples[1] = axisData.MotionSamples_2;
                 axis.StatusParams.MotionSamples[2] = axisData.MotionSamples_3;
-                axis.StatusParams.MotionStat = (MotionStatType)axisData.MotionStat;
+                axis.StatusParams.MotionStat = (MotionStatusType)axisData.MotionStat;
                 axis.StatusParams.MotorOn = (ON_OFF)axisData.MotorOn;
                 axis.StatusParams.MotorTemp = axisData.MotorTemp;
                 axis.StatusParams.PwrTemp = axisData.PwrTemp;

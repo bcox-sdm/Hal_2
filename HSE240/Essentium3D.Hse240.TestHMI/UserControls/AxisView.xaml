@@ -38,7 +38,7 @@
         <TextBlock Grid.Row="4" Text="{Binding Velocity, StringFormat=F1}" HorizontalAlignment="Center"/>
         <TextBlock Grid.Row="5" Text="{Binding Current}" HorizontalAlignment="Center"/>
         <TextBlock Grid.Row="6" Text="{Binding MotorOnStr}" HorizontalAlignment="Center"/>
-        <TextBlock Grid.Row="7" Text="{Binding Motion}" HorizontalAlignment="Center"/>
+        <TextBlock Grid.Row="7" Text="{Binding MotionStatusStr}" ToolTip="{Binding MotionStatusLongStr}" HorizontalAlignment="Center"/>
         <TextBlock Grid.Row="8" Text="{Binding FaultStr}" ToolTip="{Binding FaultLongStr}" HorizontalAlignment="Center"/>
         <TextBlock Grid.Row="9" Text="{Binding MotionReasonStr}" ToolTip="{Binding MotionReasonLongStr}" HorizontalAlignment="Center"/>
         <StackPanel Grid.Row="10" Orientation="Horizontal" Margin="0" HorizontalAlignment="Center">

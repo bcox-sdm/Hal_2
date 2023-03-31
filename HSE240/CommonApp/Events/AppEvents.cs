@@ -38,6 +38,7 @@ namespace CommonApp
         public static GatedEventWithArgs<IntArgs>           CiStatus1H;
         public static GatedEventWithArgs<IntArgs>           JammingCounter;
         public static GatedEventWithArgs<Int2String2Args>   MotionReason;
+        public static GatedEventWithArgs<Int2String2Args>   MotionStatus;
 
         // ******************************************************
         //

@@ -62,6 +62,11 @@ namespace Essentium3D.Hse.Models
         public IStatusItem<MotionReasonType> MotionReasonZ { get; private set; }
         public IStatusItem<MotionReasonType> MotionReasonE { get; private set; }
 
+        public IStatusItem<MotionStatusType> MotionStatusX { get; private set; }
+        public IStatusItem<MotionStatusType> MotionStatusY { get; private set; }
+        public IStatusItem<MotionStatusType> MotionStatusZ { get; private set; }
+        public IStatusItem<MotionStatusType> MotionStatusE { get; private set; }
+
         private readonly AgitoToolheadBase _toolHead;
 
         public AgitoToolheadStatus(AgitoToolheadBase toolhead)
@@ -99,10 +104,14 @@ namespace Essentium3D.Hse.Models
             HomingStatY = new AgitoStatusItem<HomingStatType>(_toolHead.Y as AgitoMainAxis, "HomingStat", x => (HomingStatType)x, x => new TaskEvent(_toolHead, AppEvents.HomingStatY, new IntArgs() { I = (int)x }));
             HomingStatZ = new AgitoStatusItem<HomingStatType>(_toolHead.Z as AgitoMainAxis, "HomingStat", x => (HomingStatType)x, x => new TaskEvent(_toolHead, AppEvents.HomingStatZ, new IntArgs() { I = (int)x }));
             KValue = new AgitoStatusItem<double>((_toolHead.Extruder as AgitoExtruder).Messenger, (_toolHead.Extruder as AgitoExtruder).CncKValue.ToString(), x => x / (double)AuxiliaryConstants.K_VALUE_MULTIPLIER, x => new TaskEvent(_toolHead, AppEvents.KValue, new DoubleArgs() { D = x }));
-            MotionReasonX = new AgitoStatusItem<MotionReasonType>(_toolHead.X as AgitoMainAxis, "MotionReason", x => (MotionReasonType) (x), x => new TaskEvent(_toolHead, AppEvents.MotionReason, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }));
-            MotionReasonY = new AgitoStatusItem<MotionReasonType>(_toolHead.Y as AgitoMainAxis, "MotionReason", x => (MotionReasonType) (x), x => new TaskEvent(_toolHead, AppEvents.MotionReason, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)x }));
-            MotionReasonZ = new AgitoStatusItem<MotionReasonType>(_toolHead.Z as AgitoMainAxis, "MotionReason", x => (MotionReasonType) (x), x => new TaskEvent(_toolHead, AppEvents.MotionReason, new Int2String2Args(x) { I = (int)AxisID.Z, I2 = (int)x }));
-            MotionReasonE = new AgitoStatusItem<MotionReasonType>(_toolHead.Extruder as AgitoExtruder, "MotionReason", x => (MotionReasonType) (x), x => new TaskEvent(_toolHead, AppEvents.MotionReason, new Int2String2Args(x) { I = (int)AxisID.E, I2 = (int)x }));
+            MotionStatusX = new AgitoStatusItem<MotionStatusType>(_toolHead.X as AgitoMainAxis, "MotionStatus", x => (MotionStatusType)(x), x => new TaskEvent(_toolHead, AppEvents.MotionStatus, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }));
+            MotionStatusY = new AgitoStatusItem<MotionStatusType>(_toolHead.Y as AgitoMainAxis, "MotionStatus", x => (MotionStatusType)(x), x => new TaskEvent(_toolHead, AppEvents.MotionStatus, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)x }));
+            MotionStatusZ = new AgitoStatusItem<MotionStatusType>(_toolHead.Z as AgitoMainAxis, "MotionStatus", x => (MotionStatusType)(x), x => new TaskEvent(_toolHead, AppEvents.MotionStatus, new Int2String2Args(x) { I = (int)AxisID.Z, I2 = (int)x }));
+            MotionStatusE = new AgitoStatusItem<MotionStatusType>(_toolHead.Extruder as AgitoExtruder, "MotionStatus", x => (MotionStatusType)(x), x => new TaskEvent(_toolHead, AppEvents.MotionStatus, new Int2String2Args(x) { I = (int)AxisID.E, I2 = (int)x }));
+            MotionReasonX = new AgitoStatusItem<MotionReasonType>(_toolHead.X as AgitoMainAxis, "MotionReason", x => (MotionReasonType)(x), x => new TaskEvent(_toolHead, AppEvents.MotionReason, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }));
+            MotionReasonY = new AgitoStatusItem<MotionReasonType>(_toolHead.Y as AgitoMainAxis, "MotionReason", x => (MotionReasonType)(x), x => new TaskEvent(_toolHead, AppEvents.MotionReason, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)x }));
+            MotionReasonZ = new AgitoStatusItem<MotionReasonType>(_toolHead.Z as AgitoMainAxis, "MotionReason", x => (MotionReasonType)(x), x => new TaskEvent(_toolHead, AppEvents.MotionReason, new Int2String2Args(x) { I = (int)AxisID.Z, I2 = (int)x }));
+            MotionReasonE = new AgitoStatusItem<MotionReasonType>(_toolHead.Extruder as AgitoExtruder, "MotionReason", x => (MotionReasonType)(x), x => new TaskEvent(_toolHead, AppEvents.MotionReason, new Int2String2Args(x) { I = (int)AxisID.E, I2 = (int)x }));
             List<IStatusItem> statusItems = new List<IStatusItem>
             {
                 PositionX,
@@ -129,6 +138,10 @@ namespace Essentium3D.Hse.Models
                 MotionReasonY,
                 MotionReasonZ,
                 MotionReasonE,
+                MotionStatusX,
+                MotionStatusY,
+                MotionStatusZ,
+                MotionStatusE,
             };
             return statusItems;
         }

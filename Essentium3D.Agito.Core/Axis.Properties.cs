@@ -83,7 +83,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Returns true if in Motion
         /// </summary>
-        public bool IsInMotion => MotionStatus != MotionStatType.NotInMotion;
+        public bool IsInMotion => MotionStatus != MotionStatusType.NotInMotion;
 
         public bool IsInTarget => InTargetStat == InTargetStatType.TARGET_REACHED;
 
@@ -400,7 +400,7 @@ namespace Essentium3D.Agito.Core
         /// <summary> 
         /// MotionStat reports the status of the current motion. Each bit in MotionStat represents a motion state. It is possible that more than one bit will be on in certain cases. When the motor is not in motion MotionStat = 0. 
         /// </summary>
-        private MotionStatType MotionStatus => (MotionStatType)Messenger.GetParameter<int>("MotionStat", this.PortIdChar);
+        private MotionStatusType MotionStatus => (MotionStatusType)Messenger.GetParameter<int>("MotionStat", this.PortIdChar);
 
         /// <summary>
         /// InTargetStat reports if a motor is in position, defined by two other parameters, InTargetTol and IntargetTime. Also reports if motor is on/off or in motion.

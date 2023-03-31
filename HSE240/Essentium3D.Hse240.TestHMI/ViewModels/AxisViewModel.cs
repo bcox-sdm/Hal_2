@@ -150,6 +150,20 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _MotionReasonLongStr, value);
         }
 
+        private string _MotionStatusStr = "";
+        public string MotionStatusStr
+        {
+            get => _MotionStatusStr;
+            set => SetProperty(ref _MotionStatusStr, value);
+        }
+
+        private string _MotionStatusLongStr = "";
+        public string MotionStatusLongStr
+        {
+            get => _MotionStatusLongStr;
+            set => SetProperty(ref _MotionStatusLongStr, value);
+        }
+
         #endregion Properties
 
         #region INotifyPropertyChanged Members

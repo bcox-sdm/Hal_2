@@ -66,7 +66,7 @@ namespace Essentium3D.Agito.Domain.Keywords
         /// <summary> 
         /// MotionStat reports the status of the current motion. Each bit in MotionStat represents a motion state. It is possible that more than one bit will be on in certain cases. When the motor is not in motion MotionStat = 0. 
         /// </summary> 
-        public MotionStatType MotionStat { get; internal set; }
+        public MotionStatusType MotionStat { get; internal set; }
 
         /// <summary> 
         /// MotorOn: Enable/ Disable the motor.

@@ -37,6 +37,7 @@ enum EventIDs {
     JammingCounter = 17;
 	MotionReason = 18;
 	MotorOn = 19;
+	MotionStatus = 20;
 }
 
 message EventsMsg {
@@ -66,7 +67,6 @@ enum EventArgsIDs {
 	String2ArgsID = 10;
 	BoolStringArgsID = 11;
 	StringArgsID = 12;
-
 }
 
 message NullArgs
