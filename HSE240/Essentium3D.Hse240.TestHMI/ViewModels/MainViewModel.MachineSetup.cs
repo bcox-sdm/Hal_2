@@ -67,6 +67,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _AllMaterialsList, value);
         }
 
+        private List<BedTypeModelDTO> _BedTypes;
+        public List<BedTypeModelDTO> BedTypes
+        {
+            get => _BedTypes;
+            set => SetProperty(ref _BedTypes, value);
+        }
+
         private NozzleModelDTO _SelectedNozzleT0;
         public NozzleModelDTO SelectedNozzleT0
         {
@@ -186,7 +193,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             get => _MachinSetupMessageQueue;
             set => SetProperty(ref _MachinSetupMessageQueue, value);
-        } 
+        }
+
+       
+        
+
         #endregion
 
         #region Commands
@@ -338,10 +349,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             SetupParameters = null;
             UseFileConfiguration = true;
             _SelectedsetupParameters = null;
-            var nozzle = await _materialManagmentServiceclient.GetAllNozzlesAsync(new Google.Protobuf.WellKnownTypes.Empty());
-            var materials = await _materialManagmentServiceclient.GetAllMaterialsAsync(new Google.Protobuf.WellKnownTypes.Empty());
-            AllMaterialsList = materials.Materials.ToList();
-            AllNozzleList = nozzle.Nozzles.ToList();
+            
             try
             {
                 var openFileDialog = new OpenFileDialog();

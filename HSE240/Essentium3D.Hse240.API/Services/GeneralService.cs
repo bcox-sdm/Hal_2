@@ -2,26 +2,30 @@
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.API.gRPC;
 using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model.DTO;
 using Essentium3D.Storage.Model;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Realms.Sync.ErrorHandling;
 using System.Runtime.CompilerServices;
 using static Essentium3D.Hse240.API.gRPC.GeneralService;
-using PrinterModel = Essentium3D.Hse240.API.gRPC.PrinterModel;
+
 
 namespace Essentium3D.Hse240.API.Services
 {
     public class GeneralService : GeneralServiceBase
     {
-        readonly IProduct _hse240;
+        private readonly IProduct _hse240;
         private readonly IMapper _mapper;
-        
-        public GeneralService(IProduct hse240, IMapper mapper)
+        private readonly IPrinterMaterialSetupConfigurationService _printerMaterialSetupConfigurationService;
+
+        public GeneralService(IProduct hse240, IMapper mapper, IPrinterMaterialSetupConfigurationService printerMaterialSetupConfigurationService)
         {
             _hse240 = hse240;
             _mapper= mapper;
+            _printerMaterialSetupConfigurationService = printerMaterialSetupConfigurationService;
         }
 
         /// <summary>
@@ -93,6 +97,17 @@ namespace Essentium3D.Hse240.API.Services
             };
         }
 
-      
+        public async override Task<PrinterMaterialSetupConfiguration> GetStorePrinterMaterialSetupConfiguration(Empty request, ServerCallContext context)
+        {
+            var result = _printerMaterialSetupConfigurationService.Get();
+            return _mapper.Map<PrinterMaterialSetupConfiguration>(result);
+        }
+
+        public async override Task<PrinterMaterialSetupConfiguration> StorePrinterMaterialSetupConfiguration(PrinterMaterialSetupConfiguration request, ServerCallContext context)
+        {
+            var result = _printerMaterialSetupConfigurationService.Save(_mapper.Map<PrinterModelDTO>(request));
+            return _mapper.Map<PrinterMaterialSetupConfiguration>(result);
+        }
+
     }
 }

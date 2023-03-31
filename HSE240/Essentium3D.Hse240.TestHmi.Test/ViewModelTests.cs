@@ -26,7 +26,7 @@ using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
 
 namespace Essentium3D.Hse240.Test.TestHMI
 {
-    public class ViewModelTests
+    public partial class ViewModelTests
     {
 
 

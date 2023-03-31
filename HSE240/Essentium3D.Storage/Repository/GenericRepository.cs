@@ -16,7 +16,7 @@ namespace Essentium3D.Storage.Repository
         {
             _dbContext = dbContext;
         }
-        public async Task Add(T item)
+        public void  Add(T item)
         {
             _dbContext.Write(() =>
             {
@@ -24,7 +24,7 @@ namespace Essentium3D.Storage.Repository
             });
         }
 
-        public async Task Add(IEnumerable<T> items)
+        public void Add(IEnumerable<T> items)
         {
             _dbContext.Write(() =>
             {
@@ -38,7 +38,7 @@ namespace Essentium3D.Storage.Repository
         }
 
 
-        public async Task Delete(Expression<Func<T, bool>> expression)
+        public void Delete(Expression<Func<T, bool>> expression)
         {
             var toDelete = _dbContext.All<T>().Where(expression).ToList();
             _dbContext.Write(() =>
@@ -47,7 +47,7 @@ namespace Essentium3D.Storage.Repository
             });
         }
 
-        public async Task Delete(T item)
+        public void Delete(T item)
         {
             _dbContext.Write(() =>
             {
@@ -55,7 +55,7 @@ namespace Essentium3D.Storage.Repository
             });
         }
 
-        public async Task DeleteAll()
+        public void DeleteAll()
         {
             _dbContext.Write(() =>
             {
@@ -64,16 +64,16 @@ namespace Essentium3D.Storage.Repository
         }
 
 
-        public async Task<T> Single(Expression<Func<T, bool>> expression)
+        public T Single(Expression<Func<T, bool>> expression)
         {
             return _dbContext.All<T>().Where(expression).FirstOrDefault();
         }
 
-        public async Task Update(Action updateSentence)
+        public void Update( Action updateSentence)
         {
             _dbContext.Write(() =>
             {
-                updateSentence();
+                 updateSentence();
             });
         }
     }
