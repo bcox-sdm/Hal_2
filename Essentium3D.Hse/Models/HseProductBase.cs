@@ -1,5 +1,4 @@
 ﻿using Essentium3D.Agito.Domain.Utilities;
-using AgitoDomain= Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using System.Collections.Generic;
@@ -26,7 +25,7 @@ namespace Essentium3D.Hse.Models
         public abstract void AbortCalibrationRoutine();
         public abstract void BedHomeRoughTouch();
         public abstract void BedMapping(int toolHead = 0);
-        public abstract List<double> CreateBedMapDataTable(AgitoDomain.ErrorMapInputs ErrMapEncoder1, AgitoDomain.ErrorMapInputs ErrMapEncoder2, List<double> bedMapData, bool decayThirdDim = true);
+        public abstract List<double> CreateBedMapDataTable(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, List<double> bedMapData, bool decayThirdDim = true);
         public abstract void CloseSafetyRelay();
         public abstract void OpenSafetyRelay();
         public abstract void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false);
