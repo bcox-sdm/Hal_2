@@ -45,14 +45,14 @@ namespace Essentium3D.SmartFeeder.Interfaces
         /// </summary>
         /// <param name="canisterNum"></param>
         /// <returns></returns>
-        bool Load(int canisterNum);
+        bool Load(int canisterNum, int speed);
 
         /// <summary>
         /// Returns true if Unload is finished
         /// </summary>
         /// <param name="canisterNum"></param>
         /// <returns></returns>
-        bool Unload(int canisterNum);
+        bool Unload(int canisterNum, int speed);
 
         /// <summary>
         /// Stops Canister motion
@@ -85,7 +85,7 @@ namespace Essentium3D.SmartFeeder.Interfaces
         /// Used to updated internal counter of extrusion
         /// </summary>
         /// <param name="newPosition"></param>
-        bool MoveFilament(int canisterNum, double newPosition);
+        bool MoveFilament(int canisterNum, int distance, int speed);
         void Disconnect();
         bool GetPreloadSensor(int canisterNum);
         bool GetHeadSwitch(int canisterNum);

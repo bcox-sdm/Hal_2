@@ -110,13 +110,13 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         private ICommand _Load;
         public ICommand Load
         {
-            get { return _Load ?? (_Load = new DelegateCommand(p => SmartFeeder.Load((int)SelectedCanister), o => true)); }
+            get { return _Load ?? (_Load = new DelegateCommand(p => SmartFeeder.Load((int)SelectedCanister, JogSpeed), o => true)); }
         }
 
         private ICommand _Unload;
         public ICommand UnLoad
         {
-            get { return _Unload ?? (_Unload = new DelegateCommand(p => SmartFeeder.Unload((int)SelectedCanister), o => true)); }
+            get { return _Unload ?? (_Unload = new DelegateCommand(p => SmartFeeder.Unload((int)SelectedCanister, JogSpeed), o => true)); }
         }
 
 

@@ -95,7 +95,7 @@ namespace Essentium3D.SmartFeeder.Models
             switch (command)
             {
                 case Command.MOVE_STEPS:
-                    if (messages.Count() < 3)
+                    if (messages.Count() < 4)
                     {
                         Logger.WriteError($"Invalid number of Parameters on {command.ToString()} Command: " + msg);
                         return null;
@@ -103,6 +103,8 @@ namespace Essentium3D.SmartFeeder.Models
                     break;
                 case Command.JOG_UP:
                 case Command.JOG_DOWN:
+                case Command.LOAD:
+                case Command.UNLOAD:
                     if (messages.Count() < 3)
                     {
                         Logger.WriteError($"Invalid number of Parameters on {command.ToString()} Command: " + msg);

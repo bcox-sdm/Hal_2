@@ -33,9 +33,9 @@ namespace Essentium3D.SmartFeeder.Models
         /// </summary>
         /// <param name="canisterId"></param>
         /// <returns></returns>
-        public static CommandMessage Load(int canisterId)
+        public static CommandMessage Load(int canisterId, int speed)
         {
-            return new CommandMessage(Command.LOAD, canisterId);
+            return new CommandMessage(Command.LOAD, canisterId, new List<int>() { speed });
         }
 
         /// <summary>
@@ -43,9 +43,9 @@ namespace Essentium3D.SmartFeeder.Models
         /// </summary>
         /// <param name="canisterId"></param>
         /// <returns></returns>
-        public static CommandMessage Unload(int canisterId)
+        public static CommandMessage Unload(int canisterId, int speed)
         {
-            return new CommandMessage(Command.UNLOAD, canisterId);
+            return new CommandMessage(Command.UNLOAD, canisterId, new List<int>() { speed });
         }
 
         /// <summary>
@@ -64,9 +64,9 @@ namespace Essentium3D.SmartFeeder.Models
         /// <param name="canisterId"></param>
         /// <param name="steps"></param>
         /// <returns></returns>
-        public static CommandMessage MoveSteps(int canisterId, int steps)
+        public static CommandMessage MoveSteps(int canisterId, int steps, int speed)
         {
-            return new CommandMessage(Command.MOVE_STEPS, canisterId, new List<int>() { steps });
+            return new CommandMessage(Command.MOVE_STEPS, canisterId, new List<int>() { steps, speed });
         }
 
         /// <summary>

@@ -29,13 +29,13 @@ namespace Essentium3D.SmartFeeder.Models
 
         public virtual Version FirmwareVersion { get; set; } = new Version("0.0.0");
 
-        public virtual int[] Torques { get; set; } 
+        public virtual int[] Torques { get; set; }
 
-        public virtual CanisterState[] CanisterStates { get; set; } 
+        public virtual CanisterState[] CanisterStates { get; set; }
 
-        public virtual bool[] PreloadSensors { get; set; } 
+        public virtual bool[] PreloadSensors { get; set; }
 
-        public virtual bool[] ToolheadSensors { get; set; } 
+        public virtual bool[] ToolheadSensors { get; set; }
         #endregion
 
         #region Events
@@ -59,7 +59,7 @@ namespace Essentium3D.SmartFeeder.Models
             Torques = new int[4];
             PreloadSensors = new bool[] { false, false, false, false };
             ToolheadSensors = new bool[] { false, false };
-            
+
             InitializeCanistersSM();
             _canisterSM.ForEach(c => c.IgnoreHeadSwitch = ignoreHeadswitch);
 
@@ -70,12 +70,12 @@ namespace Essentium3D.SmartFeeder.Models
             _canisterSM = new List<CanisterStateMachine>();
             for (int i = 0; i < NumberOfCanisters; i++)
             {
-                UpdateHeadSwitch(i);
-                UpdatePreloadSensor(i);
+                GetHeadSwitch(i);
+                GetPreloadSensor(i);
                 CanisterStates[i] = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
                 _canisterSM.Add(new CanisterStateMachine(i, GetPreloadSensor, GetHeadSwitch, ref CanisterStates[i]));
-                
-            }   
+
+            }
         }
 
         #endregion
@@ -121,7 +121,7 @@ namespace Essentium3D.SmartFeeder.Models
                         Logger.WriteDebug($"HeadSwitch Pressed: {responseMsg.ModuleId}");
                         break;
                     case Response.RUNOUT:
-                        FilamentRunout.Invoke(this, responseMsg.ModuleId);
+                        FilamentRunout?.Invoke(this, responseMsg.ModuleId);
                         _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Runout);
                         break;
                     case Response.LOADING:
@@ -198,7 +198,7 @@ namespace Essentium3D.SmartFeeder.Models
             }
             return false;
         }
-        
+
         public void Disconnect()
         {
 
@@ -235,7 +235,7 @@ namespace Essentium3D.SmartFeeder.Models
         /// <param name="canisterNum"></param>
         /// <returns></returns>
         /// <exception cref="ArgumentOutOfRangeException"></exception>
-        public bool Load(int canisterNum)
+        public bool Load(int canisterNum, int speed)
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
@@ -245,12 +245,12 @@ namespace Essentium3D.SmartFeeder.Models
                 return false;
 
 
-            SendCommand(CommandFactory.Load(canisterNum));
+            SendCommand(CommandFactory.Load(canisterNum, speed));
 
             return true;
         }
 
-        public bool Unload(int canisterNum)
+        public bool Unload(int canisterNum, int speed)
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
@@ -259,7 +259,7 @@ namespace Essentium3D.SmartFeeder.Models
             if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Unload))
                 return false;
 
-            SendCommand(CommandFactory.Unload(canisterNum));
+            SendCommand(CommandFactory.Unload(canisterNum, speed));
 
             return true;
         }
@@ -310,7 +310,7 @@ namespace Essentium3D.SmartFeeder.Models
         /// <returns></returns>
         /// <exception cref="ArgumentOutOfRangeException"></exception>
         /// <exception cref="InvalidOperationException"></exception>
-        public bool MoveFilament(int canisterNum, double distance)
+        public bool MoveFilament(int canisterNum, int distance, int speed)
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
@@ -323,7 +323,7 @@ namespace Essentium3D.SmartFeeder.Models
 
             int steps = (int)(distance * stepsPerMilimeter);
             // Command Steps
-            SendCommand(CommandFactory.MoveSteps(canisterNum, steps));
+            SendCommand(CommandFactory.MoveSteps(canisterNum, steps, speed));
             return true;
         }
 
@@ -332,7 +332,15 @@ namespace Essentium3D.SmartFeeder.Models
         /// </summary>
         /// <param name="canisterNum"></param>
         /// <returns></returns>
-        public bool GetPreloadSensor(int canisterNum) => PreloadSensors[canisterNum];
+        public bool GetPreloadSensor(int canisterNum)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            SendCommand(CommandFactory.GetPreloadSensor(canisterNum));
+            Task.Delay(50);
+            return PreloadSensors[canisterNum];
+        }
 
         /// <summary>
         /// Returns true if sensor input is activated
@@ -355,8 +363,19 @@ namespace Essentium3D.SmartFeeder.Models
         /// <param name="canisterNum"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        public bool GetHeadSwitch(int canisterNum) => _ignoreHeadSwitch ? false : ToolheadSensors[canisterNum / 2];
-        
+        public bool GetHeadSwitch(int canisterNum)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            if (!_ignoreHeadSwitch)
+            {
+                SendCommand(CommandFactory.GetHeadSwitch(canisterNum));
+                Task.Delay(50);
+            }
+
+            return _ignoreHeadSwitch ? false : ToolheadSensors[canisterNum / 2];
+        }
 
         /// <summary>
         /// Returns true if sensor input is activated
@@ -433,7 +452,7 @@ namespace Essentium3D.SmartFeeder.Models
                 Logger.WriteError("ClearCore Disconnected, Message not sent: " + command.Message);
         }
 
-        
+
         #endregion
 
         #endregion
