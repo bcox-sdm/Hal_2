@@ -70,8 +70,8 @@ namespace Essentium3D.SmartFeeder.Models
             _canisterSM = new List<CanisterStateMachine>();
             for (int i = 0; i < NumberOfCanisters; i++)
             {
-                ToolheadSensors[i / 2] = GetHeadSwitch(i);
-                PreloadSensors[i] = GetPreloadSensor(i);
+                UpdateHeadSwitch(i);
+                UpdatePreloadSensor(i);
                 CanisterStates[i] = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
                 _canisterSM.Add(new CanisterStateMachine(i, GetPreloadSensor, GetHeadSwitch, ref CanisterStates[i]));
                 
@@ -328,21 +328,11 @@ namespace Essentium3D.SmartFeeder.Models
         }
 
         /// <summary>
-        /// Returns true if sensor input is activated
+        /// Returns the Preload Sensor State
         /// </summary>
         /// <param name="canisterNum"></param>
         /// <returns></returns>
-        /// <exception cref="NotImplementedException"></exception>
-        public bool GetPreloadSensor(int canisterNum)
-        {
-            if (!ValidateCanisterInput(canisterNum))
-                throw new ArgumentOutOfRangeException();
-
-            SendCommand(CommandFactory.GetPreloadSensor(canisterNum));
-            Thread.Sleep(50);
-            return PreloadSensors[canisterNum];
-
-        }
+        public bool GetPreloadSensor(int canisterNum) => PreloadSensors[canisterNum];
 
         /// <summary>
         /// Returns true if sensor input is activated
@@ -350,14 +340,41 @@ namespace Essentium3D.SmartFeeder.Models
         /// <param name="canisterNum"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        public bool GetHeadSwitch(int canisterNum)
+        public void UpdatePreloadSensor(int canisterNum)
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
 
-            SendCommand(CommandFactory.GetHeadSwitch(canisterNum));
-            Thread.Sleep(50);
-            return ToolheadSensors[canisterNum / 2];
+            SendCommand(CommandFactory.GetPreloadSensor(canisterNum));
+            Task.Delay(50);
+        }
+
+        /// <summary>
+        /// Returns the value of the head switch
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public bool GetHeadSwitch(int canisterNum) => _ignoreHeadSwitch ? false : ToolheadSensors[canisterNum / 2];
+        
+
+        /// <summary>
+        /// Returns true if sensor input is activated
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public void UpdateHeadSwitch(int canisterNum)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            if (!_ignoreHeadSwitch)
+            {
+                SendCommand(CommandFactory.GetHeadSwitch(canisterNum));
+                Task.Delay(50);
+            }
+
         }
 
         /// <summary>
