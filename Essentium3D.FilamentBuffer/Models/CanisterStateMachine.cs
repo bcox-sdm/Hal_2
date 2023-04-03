@@ -115,8 +115,8 @@ namespace Essentium3D.SmartFeeder.Models
         private void ConfigJogging()
         {
             Configure(CanisterState.Jogging)
-                .PermitIf(CanisterTriggers.Stop, CanisterState.Loaded, () => IgnoreHeadSwitch || (IsPreloaded && IsToolheadLoaded) )
-                .PermitIf(CanisterTriggers.Stop, CanisterState.Preloaded, () => IsPreloaded)
+                .PermitIf(CanisterTriggers.Stop, CanisterState.Loaded, () => IsPreloaded && (IgnoreHeadSwitch || IsToolheadLoaded) )
+                .PermitIf(CanisterTriggers.Stop, CanisterState.Preloaded, () => IsPreloaded && !IsToolheadLoaded)
                 .PermitIf(CanisterTriggers.Stop, CanisterState.Empty, () => !IsPreloaded);
 
         }
