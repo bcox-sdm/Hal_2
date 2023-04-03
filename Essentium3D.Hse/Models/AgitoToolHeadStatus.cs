@@ -1,11 +1,10 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using Common.GatedEvents;
+using CommonApp;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Interfaces;
 using System;
 using System.Collections.Generic;
 
-using Common;
-using Common.GatedEvents;
-using CommonApp;
 
 namespace Essentium3D.Hse.Models
 {

@@ -119,6 +119,7 @@
     <Compile Include="Models\Hse240Product.cs" />
     <Compile Include="Models\FileNames.cs" />
     <Compile Include="Models\FilePaths.cs" />
+    <Compile Include="Models\Hse240ToolheadStatus.cs" />
     <Compile Include="Models\Observers\ObserversList.cs" />
     <Compile Include="Models\Versions.cs" />
     <Compile Include="Models\Registers.cs" />
@@ -228,6 +229,9 @@
     </PackageReference>
     <PackageReference Include="Essentium3D.IOBoard.IOBoardLib">
       <Version>1.7.3</Version>
+    </PackageReference>
+    <PackageReference Include="Google.Protobuf">
+      <Version>3.22.1</Version>
     </PackageReference>
     <PackageReference Include="log4net">
       <Version>2.0.15</Version>
