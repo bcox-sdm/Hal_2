@@ -18,7 +18,7 @@ namespace Essentium3D.Hse280.Models
         {
             IsPrintPaused = false;
             // File Conversion
-            Logger.WriteLine("Converting Gcode...");
+            Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
             _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads.ToList<AgitoToolheadBase>(), CncSettings, BedSettings, Codes); // JJF -- TAG-MCODE_TEST Codes is null error. CreateGcodes() not called yet in ProductBase
 
@@ -26,12 +26,12 @@ namespace Essentium3D.Hse280.Models
             Controller101.CNCA.Clear();
             Controller101.CNCA.InvolvedAxes.ForEach(a => a.Enable());
             _toolHeads.ForEach(t => t.Extruder.Enable());
-            Logger.WriteLine($"Initial Buffer size: {Controller101.CNCA.FreeSpace}, number of GCodeLines = {_gcodeSegmentStreamer.TotalGcodeLines}");
+            Logger.WriteDebug($"Initial Buffer size: {Controller101.CNCA.FreeSpace}, number of GCodeLines = {_gcodeSegmentStreamer.TotalGcodeLines}");
             _gcodeTotal = _gcodeSegmentStreamer.TotalGcodeLines;
 
-            Logger.WriteLine($"Downloading Segments...");
+            Logger.WriteDebug($"Downloading Segments...");
             FillBuffer(CncSettings.ComputerBufferSize);
-            Logger.WriteLine($"After Preload Buffer size: {Controller101.CNCA.FreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
+            Logger.WriteDebug($"After Preload Buffer size: {Controller101.CNCA.FreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
             _toolHeads.ForEach(t => (t.Extruder as AgitoExtruder).ResetJamCounter());
             Controller101.CNCA.Start();
             Controller101.CNCA.Unpause();
@@ -101,7 +101,7 @@ namespace Essentium3D.Hse280.Models
                 t.X.MoveAbsolute(xPos, XYSpeed);
                 t.Y.MoveAbsolute(yPos, XYSpeed);
 
-                Logger.WriteLine($"Restored {t.ID}: X{xPos} Y{yPos} H{hSet}");
+                Logger.WriteDebug($"Restored {t.ID}: X{xPos} Y{yPos} H{hSet}");
             }
 
             // Wait for everything

@@ -1,0 +1,421 @@
+﻿using AutoMapper;
+using Bogus;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse240.API.Configurations.Automapper.Profiles;
+using Essentium3D.Hse240.Error;
+using Essentium3D.Hse240.Services;
+using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model.DTO;
+using Essentium3D.Storage.Model.MaterialManagment;
+using Essentium3D.Storage.Repository;
+using FluentAssertions;
+using Realms;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Policy;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Essentium3D.Hse240.Test.HSE240.Services
+{
+    public class PrinterMaterialSetupConfigurationServiceTest
+    {
+        private readonly Realm _dbContext;
+        private readonly IMapper _mapper;
+        private readonly IRepository<PrinterModel> _repository;
+        private readonly IRepository<BedType> _repositoryBedType;
+        private readonly IRepository<Material> _repositoryMaterial;
+        private readonly IRepository<Nozzle> _repositoryNozzle;
+
+        private readonly DbContextGeneration _dbGenerator;
+        private readonly Random _rnd;
+        public PrinterMaterialSetupConfigurationServiceTest()
+        {
+
+            var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
+            _dbContext = Realm.GetInstance(config);
+            var configMapper = new MapperConfiguration(cfg => {
+                cfg.AddProfile<MaterialManagmentProfile>();
+            });
+            _mapper = configMapper.CreateMapper();
+            _repository = new GenericRepository<PrinterModel>(_dbContext);
+            _repositoryBedType = new GenericRepository<BedType>(_dbContext);
+            _repositoryMaterial = new GenericRepository<Material>(_dbContext);
+            _repositoryNozzle = new GenericRepository<Nozzle>(_dbContext);
+            _dbGenerator = new DbContextGeneration();
+            _dbGenerator.SeedDB(_dbContext);
+            _rnd = new Random();
+        }
+
+        [Fact]
+        public void ShouldCreateTheObject()
+        {
+            //Arrange 
+
+            //Act 
+            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle,  _mapper);
+
+            //Assert
+            obj.Should().NotBeNull();
+        }
+
+
+        [Fact]
+        public void Save_ShouldRise_ArgumentNullException_printerModelDTO()
+        {
+            //Arrange 
+            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+
+            PrinterModelDTO parameter = null;
+            var action = new Action(() => obj.Save(parameter));
+            //Act 
+
+            action.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("printerModelDTO");
+
+            //Assert
+
+        }
+
+        [Fact]
+        public void Save_ShouldRise_ArgumentNullException_ToolHeads()
+        {
+            //Arrange 
+            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+
+            PrinterModelDTO parameter = new PrinterModelDTO();
+            var action = new Action(() => obj.Save(parameter));
+            //Act 
+
+            action.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("ToolHeads");
+
+            //Assert
+
+        }
+
+        [Fact]
+        public void Save_ShouldRise_ArgumentNullException_ToolHeads_WithEmptyArray()
+        {
+            //Arrange 
+            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+
+            PrinterModelDTO parameter = new PrinterModelDTO();
+            parameter.ToolHeads = new List<ToolHeadDTO>();
+            var action = new Action(() => obj.Save(parameter));
+            //Act 
+
+            action.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("ToolHeads");
+
+            //Assert
+
+        }
+
+        private PrinterModelDTO GetPrinterModelDTO(int IndexComplex)
+        {
+            
+            var toolHead = new ToolHeadDTO()
+            {
+                ID = "ToolHead0_240",
+                Name = "ToolHead 1 (T0)",
+                Index = 0,
+                
+            };
+            var toolHead2 = new ToolHeadDTO()
+            {
+                ID = "ToolHead1_240",
+                Name = "ToolHead 2 (T1)",
+                Index = 1,
+            };
+
+            if (IndexComplex >= 1) {
+                toolHead.Canisters = new List<CanisterDTO>();
+                toolHead2.Canisters = new List<CanisterDTO>();
+            }
+
+            if (IndexComplex >= 2)
+            {
+                toolHead.Canisters = new List<CanisterDTO>()
+                {
+                    new CanisterDTO()
+                    {
+                        Index=0,
+                        NameIdentification="Canister0ToolHead0"
+                    },
+                    new CanisterDTO()
+                    {
+                        Index=1,
+                        NameIdentification="Canister1ToolHead0"
+                    }
+                };
+                toolHead2.Canisters = new List<CanisterDTO>()
+                {
+                    new CanisterDTO()
+                    {
+                        Index=0,
+                        NameIdentification="Canister0ToolHead1"
+                    },
+                    new CanisterDTO()
+                    {
+                        Index=1,
+                        NameIdentification="Canister1ToolHead1"
+                    }
+                };
+            }
+
+            if (IndexComplex >= 3)
+            {
+                toolHead.Nozzle = "GEN_V_0.8_Error";
+                toolHead2.Nozzle = "GEN_V_0.8_Error3";
+            }
+
+            if (IndexComplex >= 4)
+            {
+                toolHead.Canisters[0].Material = "HTN_CF_Error";
+            }
+
+            var printerModelDTO = new PrinterModelDTO();
+
+            if (IndexComplex >= 5)
+            {
+                printerModelDTO.BedTypeID = _dbGenerator.GeneratedBedType[_rnd.Next(0, DbContextGeneration.GeneratedBedTypes)].Type;
+            }
+
+            if (IndexComplex >= 6)
+            {
+                toolHead.Nozzle= _dbGenerator.GeneratedNozzle[_rnd.Next(0, DbContextGeneration.GeneratedNozzles)].Name;
+                toolHead2.Nozzle = _dbGenerator.GeneratedNozzle[_rnd.Next(0, DbContextGeneration.GeneratedNozzles)].Name;
+              
+
+            }
+
+            if (IndexComplex >= 7)
+            {
+                toolHead.Canisters[0].Material = _dbGenerator.GeneratedMaterial[_rnd.Next(0, DbContextGeneration.GeneratedMaterials)].Name;
+                toolHead.Canisters[1].Material = _dbGenerator.GeneratedMaterial[_rnd.Next(0, DbContextGeneration.GeneratedMaterials)].Name;
+                toolHead2.Canisters[0].Material = _dbGenerator.GeneratedMaterial[_rnd.Next(0, DbContextGeneration.GeneratedMaterials)].Name;
+                toolHead2.Canisters[1].Material = _dbGenerator.GeneratedMaterial[_rnd.Next(0, DbContextGeneration.GeneratedMaterials)].Name;
+
+
+            }
+
+            if (IndexComplex >= 8)
+            {
+                toolHead.Canisters[0].Material = _dbGenerator.GeneratedMaterial[_rnd.Next(0, DbContextGeneration.GeneratedMaterials)].Name;
+                toolHead.Canisters[1].Material = string.Empty;
+                toolHead2.Canisters[0].Material = _dbGenerator.GeneratedMaterial[_rnd.Next(0, DbContextGeneration.GeneratedMaterials)].Name;
+                toolHead2.Canisters[1].Material = null;
+
+
+            }
+
+
+            printerModelDTO.ToolHeads = new List<ToolHeadDTO>
+            {
+                toolHead,
+                toolHead2
+            };
+
+            return printerModelDTO; 
+        }
+
+        [Fact]
+        public void Save_ShouldRise_ArgumentNullException_Canisters()
+        {
+            //Arrange 
+            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+
+            PrinterModelDTO parameter = GetPrinterModelDTO(0);
+
+            var action = new Action(() => obj.Save(parameter));
+            //Act 
+
+            action.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("Canisters");
+
+            //Assert
+
+        }
+
+        [Fact]
+        public void Save_ShouldRise_ArgumentNullException_Canisters_WithEmptyArray()
+        {
+            //Arrange 
+            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+
+            PrinterModelDTO parameter = GetPrinterModelDTO(1);
+
+            var action = new Action(() => obj.Save(parameter));
+            //Act 
+
+            action.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("Canisters");
+
+            //Assert
+
+        }
+
+        [Fact]
+        public void Save_ShouldRise_ArgumentNullException_70013()
+        {
+            //Arrange 
+            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+
+            PrinterModelDTO parameter = GetPrinterModelDTO(2);
+
+            var action = new Action(() => obj.Save(parameter));
+            //Act 
+
+            action.Should().Throw<EssentiumHSE240Exception>().Which.ErrorCode.Should().Be(70013);
+
+            //Assert
+
+        }
+
+        [Fact]
+        public void Save_ShouldRise_ArgumentNullException_70014()
+        {
+            //Arrange 
+            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+
+            PrinterModelDTO parameter = GetPrinterModelDTO(3);
+
+            var action = new Action(() => obj.Save(parameter));
+            //Act 
+
+            action.Should().Throw<EssentiumHSE240Exception>().Which.ErrorCode.Should().Be(70014);
+
+            //Assert
+
+        }
+
+        [Fact]
+        public void Save_ShouldRise_ArgumentNullException_70015()
+        {
+            //Arrange 
+            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+
+            PrinterModelDTO parameter = GetPrinterModelDTO(4);
+
+            var action = new Action(() => obj.Save(parameter));
+            //Act 
+
+            action.Should().Throw<EssentiumHSE240Exception>().Which.ErrorCode.Should().Be(70015);
+
+            //Assert
+
+        }
+
+        [Fact]
+        public void Save_ShouldRise_ArgumentNullException_70016()
+        {
+            //Arrange 
+            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+
+            PrinterModelDTO parameter = GetPrinterModelDTO(5);
+
+            var action = new Action(() => obj.Save(parameter));
+            //Act 
+
+            action.Should().Throw<EssentiumHSE240Exception>().Which.ErrorCode.Should().Be(70016);
+
+            //Assert
+
+        }
+
+        [Fact]
+        public void Save_ShouldRise_ArgumentNullException_70017()
+        {
+            //Arrange 
+            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+
+            PrinterModelDTO parameter = GetPrinterModelDTO(6);
+
+            var action = new Action(() => obj.Save(parameter));
+            //Act 
+
+            action.Should().Throw<EssentiumHSE240Exception>().Which.ErrorCode.Should().Be(70017);
+
+            //Assert
+
+        }
+
+
+        [Fact]
+        public void Save_WorkProperly()
+        {
+            //Arrange 
+            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+
+            PrinterModelDTO expectedResult = GetPrinterModelDTO(7);
+            expectedResult.Model = "240";
+            expectedResult.Description = "HSE 240";
+          
+           
+            PrinterModelDTO parameter = GetPrinterModelDTO(7);
+            
+            //Act 
+            var result = obj.Save(parameter);
+
+            //Assert
+            result.Model.Should().Be("240");
+            result.Description.Should().Be("HSE 240");
+
+            result.BedType.Should().Be(result.BedType);
+
+            result.ToolHeads[0].Nozzle.Should().Be(result.ToolHeads[0].Nozzle);
+            result.ToolHeads[1].Nozzle.Should().Be(result.ToolHeads[1].Nozzle);
+
+            result.ToolHeads[0].Canisters[0].Material.Should().Be(result.ToolHeads[0].Canisters[0].Material);
+            result.ToolHeads[0].Canisters[1].Material.Should().Be(result.ToolHeads[0].Canisters[1].Material);
+            result.ToolHeads[1].Canisters[0].Material.Should().Be(result.ToolHeads[1].Canisters[0].Material);
+            result.ToolHeads[1].Canisters[1].Material.Should().Be(result.ToolHeads[1].Canisters[1].Material);
+        }
+
+        [Fact]
+        public void Save_WorkProperly_WithSomeMateriaslOnNullValue()
+        {
+            //Arrange 
+            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+
+            PrinterModelDTO expectedResult = GetPrinterModelDTO(7);
+            expectedResult.Model = "240";
+            expectedResult.Description = "HSE 240";
+
+
+            PrinterModelDTO parameter = GetPrinterModelDTO(8);
+
+            //Act 
+            var result = obj.Save(parameter);
+
+            //Assert
+            result.Model.Should().Be("240");
+            result.Description.Should().Be("HSE 240");
+
+            result.BedType.Should().Be(result.BedType);
+
+            result.ToolHeads[0].Nozzle.Should().Be(result.ToolHeads[0].Nozzle);
+            result.ToolHeads[1].Nozzle.Should().Be(result.ToolHeads[1].Nozzle);
+
+            result.ToolHeads[0].Canisters[0].Material.Should().Be(result.ToolHeads[0].Canisters[0].Material);
+            result.ToolHeads[0].Canisters[1].Material.Should().BeNull();
+            result.ToolHeads[1].Canisters[0].Material.Should().Be(result.ToolHeads[1].Canisters[0].Material);
+            result.ToolHeads[1].Canisters[1].Material.Should().BeNull();
+        }
+
+
+
+        [Fact]
+        public void Get()
+        {
+            //Arrange 
+            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+
+            PrinterModelDTO parameter = GetPrinterModelDTO(7);
+            var expectedResult = obj.Save(parameter);
+
+            //Act 
+            var result = obj.Get();
+
+            //Assert
+            result.Should().BeEquivalentTo(expectedResult);
+        }
+    }
+}

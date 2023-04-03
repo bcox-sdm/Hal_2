@@ -21,11 +21,6 @@ namespace Essentium3D.Hse240.Interfaces
         bool IsCommutated { get; }
 
         /// <summary>
-        /// Returns true if all axes for all controllers are enabled
-        /// </summary>
-        bool IsEnabled { get; }
-
-        /// <summary>
         /// Returns true if all axes for all controllers are homed
         /// </summary>
         bool IsHomed { get; }

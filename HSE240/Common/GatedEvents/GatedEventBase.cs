@@ -24,7 +24,7 @@ namespace Common.GatedEvents
     /// <param name="sender"></param>
     /// <param name="ThisEvent"></param>
     /// <param name="e"></param>
-    public delegate void EventHandler<TEventArgs>(IDescribe sender, GatedEventBase ThisEvent, TEventArgs e);
+    public delegate void GatedEventHandler<TEventArgs>(IDescribe sender, GatedEventBase ThisEvent, TEventArgs e);
 
     /* ********************************************************************************************
     

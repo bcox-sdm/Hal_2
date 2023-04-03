@@ -6,6 +6,7 @@ using Essentium3D.Hse240.StateMachine;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model.Config;
 using Essentium3D.Storage.ExternalServices;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
@@ -41,11 +42,16 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
             services.AddScoped<IMaintenanceService, MaintenanceServiceHandler>();
             services.AddScoped<IPrintService, PrintService>();
             services.AddScoped<IMaterialManagmentService, MaterialManagmentService>();
-            
+            services.AddScoped<IPrinterMaterialSetupConfigurationService, PrinterMaterialSetupConfigurationService>();
+
             //Material Managment Service
             string MaterialManagmentAPIURL = configuration.GetValue<string>("MaterialManagment:URLBase");
             services.AddScoped<System.Net.Http.HttpClient>();
             services.AddScoped<MaterialManagmentAPI>(x => new MaterialManagmentAPI(MaterialManagmentAPIURL, x.GetRequiredService<System.Net.Http.HttpClient>()));
+
+
+            //Override FLows
+            services.AddSingleton<OverrideFlows>();
         }
     }
 }

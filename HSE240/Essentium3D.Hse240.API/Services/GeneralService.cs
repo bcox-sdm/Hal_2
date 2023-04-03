@@ -2,28 +2,30 @@
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.API.gRPC;
 using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model.DTO;
 using Essentium3D.Storage.Model;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Realms.Sync.ErrorHandling;
 using System.Runtime.CompilerServices;
 using static Essentium3D.Hse240.API.gRPC.GeneralService;
-using PrinterModel = Essentium3D.Hse240.API.gRPC.PrinterModel;
-using PrinterModelDB = Essentium3D.Storage.Model.PrinterModel;
+
 
 namespace Essentium3D.Hse240.API.Services
 {
     public class GeneralService : GeneralServiceBase
     {
-        readonly IProduct _hse240;
+        private readonly IProduct _hse240;
         private readonly IMapper _mapper;
-        private readonly IRepository<PrinterModelDB> _repository;
-        public GeneralService(IProduct hse240, IMapper mapper, IRepository<PrinterModelDB> repository)
+        private readonly IPrinterMaterialSetupConfigurationService _printerMaterialSetupConfigurationService;
+
+        public GeneralService(IProduct hse240, IMapper mapper, IPrinterMaterialSetupConfigurationService printerMaterialSetupConfigurationService)
         {
             _hse240 = hse240;
             _mapper= mapper;
-            _repository = repository;
+            _printerMaterialSetupConfigurationService = printerMaterialSetupConfigurationService;
         }
 
         /// <summary>
@@ -95,10 +97,17 @@ namespace Essentium3D.Hse240.API.Services
             };
         }
 
-        public async override Task<PrinterModel> GetPrinterConfiguration(GetPrinterConfigurationRequest request, ServerCallContext context)
+        public async override Task<PrinterMaterialSetupConfiguration> GetStorePrinterMaterialSetupConfiguration(Empty request, ServerCallContext context)
         {
-            PrinterModelDB printer = _repository.All().Where(D => D.Name == request.PrinterVersion).FirstOrDefault();
-            return _mapper.Map< PrinterModel>(printer);
+            var result = _printerMaterialSetupConfigurationService.Get();
+            return _mapper.Map<PrinterMaterialSetupConfiguration>(result);
         }
+
+        public async override Task<PrinterMaterialSetupConfiguration> StorePrinterMaterialSetupConfiguration(PrinterMaterialSetupConfiguration request, ServerCallContext context)
+        {
+            var result = _printerMaterialSetupConfigurationService.Save(_mapper.Map<PrinterModelDTO>(request));
+            return _mapper.Map<PrinterMaterialSetupConfiguration>(result);
+        }
+
     }
 }

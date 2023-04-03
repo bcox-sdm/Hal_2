@@ -99,20 +99,6 @@ jobs:
     - name: Setup MSBuild.exe
       uses: microsoft/setup-msbuild@v1.0.2
       
-    #Configure NugetUrls
-    #- name: Configure NugetPackage
-    #  uses: actions/setup-dotnet@v3
-    #  with:
-    #    source-url: https://essentiumhse.pkgs.visualstudio.com/Essentium3D.Framework/_packaging/Essentium3D/nuget/v3/index.json
-    #  env:
-    #    NUGET_AUTH_TOKEN: ${{secrets.AZURE_DEVOPS_NUGET_TOKEN}} 
-        
-    #- uses: actions/setup-dotnet@v3
-    #  with:
-    #    source-url: https://essentiumhse.pkgs.visualstudio.com/Essentium3D.IOBoard/_packaging/IOBoard/nuget/v3/index.json
-    #  env:
-    #    NUGET_AUTH_TOKEN: ${{secrets.AZURE_DEVOPS_NUGET_TOKEN}} 
-   
     - run: |
         RD ./nuget.config
         move nuget.ci.config nuget.config

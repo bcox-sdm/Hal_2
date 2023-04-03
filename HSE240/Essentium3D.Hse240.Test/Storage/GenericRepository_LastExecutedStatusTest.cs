@@ -55,7 +55,7 @@ namespace Essentium3D.Hse240.Test.Storage
             var items = new LastExecutedStatus[] { _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate()};
 
             //Act 
-            await repository.Add(items[0]);
+            repository.Add(items[0]);
 
 
 
@@ -78,7 +78,7 @@ namespace Essentium3D.Hse240.Test.Storage
             var items = new LastExecutedStatus[] { _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate() };
 
             //Act 
-            await repository.Add(items);
+             repository.Add(items);
 
             //Assert
             var list = _dbContext.All<LastExecutedStatus>().ToList();
@@ -143,7 +143,7 @@ namespace Essentium3D.Hse240.Test.Storage
 
 
             //Act 
-            await repository.Delete(items[1]);
+             repository.Delete(items[1]);
 
 
             //Assert
@@ -165,7 +165,7 @@ namespace Essentium3D.Hse240.Test.Storage
             var queryTerm = items[1].Id;
 
             //Act 
-            await repository.Delete(f=>f.Id == queryTerm);
+             repository.Delete(f=>f.Id == queryTerm);
 
 
             //Assert
@@ -187,7 +187,7 @@ namespace Essentium3D.Hse240.Test.Storage
             });
 
             //Act 
-            await repository.DeleteAll();
+             repository.DeleteAll();
 
 
             //Assert
@@ -210,7 +210,7 @@ namespace Essentium3D.Hse240.Test.Storage
             var queryTerm = items[1].Id;
 
             //Act 
-            var result = await repository.Single(f=>f.Id== queryTerm);
+            var result =  repository.Single(f=>f.Id== queryTerm);
 
 
             //Assert
@@ -237,7 +237,7 @@ namespace Essentium3D.Hse240.Test.Storage
             var itemToUpdate = _dbContext.All<LastExecutedStatus>().Where(f => f.Id == queryTerm).FirstOrDefault();
 
             //Act 
-            await repository.Update( () => {
+            repository.Update( () => {
                 itemToUpdate.LastStatus = GenericRepository_LastExecutedStatusConst.NEWSTATUS;
 
             });

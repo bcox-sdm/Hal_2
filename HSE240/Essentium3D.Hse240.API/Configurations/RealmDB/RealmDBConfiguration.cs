@@ -8,6 +8,7 @@ using Realms;
 using Realms.Exceptions;
 using System.Diagnostics;
 using System.Text;
+using Essentium3D.Storage.Model.MaterialManagment;
 
 namespace Essentium3D.Hse240.API.Configurations.RealmDB
 {
@@ -21,14 +22,14 @@ namespace Essentium3D.Hse240.API.Configurations.RealmDB
             }
 
            
-            services.AddTransient<Realm>(S => {
+            services.AddScoped<Realm>(S => {
                 string key = configuration.GetValue<string>("Realm:EncryptKey");
                 var byteKey = Encoding.ASCII.GetBytes(key);
                 var files = Directory.GetFiles(Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName), "db.realm");
                 var config = new RealmConfiguration(files[0])
                 {
                     EncryptionKey = byteKey,
-                    SchemaVersion = 21
+                    SchemaVersion = 53
                    
                     
                 };
@@ -36,10 +37,17 @@ namespace Essentium3D.Hse240.API.Configurations.RealmDB
             });
 
             //Repositories
-            services.AddTransient<IRepository<LastExecutedStatus>, GenericRepository<LastExecutedStatus>>();
-            services.AddTransient<IRepository<MaintenanceModeTable>, GenericRepository<MaintenanceModeTable>>();
-            services.AddTransient<IRepository<PreHeatRanges>, GenericRepository<PreHeatRanges>>();
-            services.AddTransient<IRepository<PrinterModel>, GenericRepository<PrinterModel>>();
+            services.AddScoped<IRepository<LastExecutedStatus>, GenericRepository<LastExecutedStatus>>();
+            services.AddScoped<IRepository<MaintenanceModeTable>, GenericRepository<MaintenanceModeTable>>();
+            services.AddScoped<IRepository<PreHeatRanges>, GenericRepository<PreHeatRanges>>();
+            services.AddScoped<IRepository<BedSetup>, GenericRepository<BedSetup>>();
+            services.AddScoped<IRepository<ChamberSetup>, GenericRepository<ChamberSetup>>();
+            services.AddScoped<IRepository<HeadSetup>, GenericRepository<HeadSetup>>();
+            services.AddScoped<IRepository<Nozzle>, GenericRepository<Nozzle>>();
+            services.AddScoped<IRepository<Material>, GenericRepository<Material>>();
+            services.AddScoped<IRepository<BedType>, GenericRepository<BedType>>();
+            services.AddScoped<IRepository<PrinterModel>, GenericRepository<PrinterModel>>();
+            
         }
     }
 }

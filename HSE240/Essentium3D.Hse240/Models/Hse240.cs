@@ -34,6 +34,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
+
 namespace Essentium3D.Hse240.Models
 {
     public partial class Hse240 : Hse240Base, IHse240, IDescribe
@@ -208,16 +209,6 @@ namespace Essentium3D.Hse240.Models
 
         public bool IsHVEnabled =>  !(T0.X as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2) && !(T0.Y as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2) && !(T0.Z as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
         
-        public bool IsEnabled
-        {
-            get
-            {
-                var enabled = true;
-                Controllers.ForEach(c => enabled &= c.IsEnabled);
-                return enabled;
-            }
-        }
-
         public bool IsCommutated
         {
             get
@@ -368,6 +359,14 @@ namespace Essentium3D.Hse240.Models
             E0 = new AgitoExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Backup().Save().Cast(), Messenger101);
             H0 = new AgitoHeater(Settings.H0.Load($"{_axisFilePath}{FileNames.H0}").Backup().Save().Cast(), Messenger101);
             H1 = new AgitoHeater(Settings.H1.Load($"{_axisFilePath}{FileNames.H1}").Backup().Save().Cast(), Messenger101);
+
+            // Create Calibration Axes
+            X0.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_X);
+            Y0.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Y);
+            Z0.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Z);
+            X0.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_X);
+            Y0.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_Y);
+            Z0.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_Z);
         }
 
         public override void CreateAxesList()
@@ -579,10 +578,10 @@ namespace Essentium3D.Hse240.Models
             _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
 
             //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
-            var toolHeadAlarms = new Hse240ToolheadAlarms(_toolHeads);
+//            var toolHeadAlarms = new Hse240ToolheadAlarms(_toolHeads);
 
-            ToolHeadAlarmsList.Add(toolHeadAlarms);
-            _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
+//            ToolHeadAlarmsList.Add(toolHeadAlarms);
+ //           _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
 
             // Add all product specific Status
             CNCStatus = new AgitoCncStatus(Controller101);
@@ -612,6 +611,9 @@ namespace Essentium3D.Hse240.Models
             Controller101.SetRegister(Registers240.Controller101.START_TOUCH_ROUTINE_T0, false);
             Controller101.SetRegister(Registers240.Controller101.START_TOUCH_ROUTINE_T1, false);
             Controller101.SetRegister(Registers240.Controller101.START_TOUCH_ROUTINE_CAL, false);
+            Controller101.SetRegister(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_X, false);
+            Controller101.SetRegister(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Y, false);
+            Controller101.SetRegister(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Z, false);
         }
 
         public bool StartTouchRoutine(int toolHead = -1)
@@ -631,7 +633,7 @@ namespace Essentium3D.Hse240.Models
             // Enable swap axis to make sure the cam is rigid
             SwapAxis.Enable();
 
-            Logger.WriteLine($"Starting Touch Routine");
+            Logger.WriteInfo($"Starting Touch Routine");
             Z0.Enable();
             Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
             Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
@@ -645,7 +647,7 @@ namespace Essentium3D.Hse240.Models
                 while (Controller101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString()))
                 {
                     Task.Delay(100).Wait();
-                    Logger.WriteLine($"Sensor Value: {SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState()}");
+                    Logger.WriteInfo($"Sensor Value: {SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState()}");
                 }
             });
 
@@ -671,13 +673,13 @@ namespace Essentium3D.Hse240.Models
                 }
             }
 
-            Logger.WriteLine($"Switching to TOUCH MODE");
+            Logger.WriteDebug($"Switching to TOUCH MODE");
             SetToolhead((ToolHeadId)ActiveToolHeadId, ToolheadMode.TOUCH_MODE);
             _toolHeads[ActiveToolHeadId].Extruder.Disable();
-            Logger.WriteLine($"Tool now in TOUCH MODE");
+            Logger.WriteDebug($"Tool now in TOUCH MODE");
 
             // Keep nozzle at constant temp
-            Logger.WriteLine($"Tool heating up to reference temp");
+            Logger.WriteDebug($"Tool heating up to reference temp");
 
             var refTemp = UserSettings.ToolheadStandbyTemps[toolHead];
             _toolHeads[ActiveToolHeadId].Heater.SetTemp(refTemp);
@@ -705,7 +707,7 @@ namespace Essentium3D.Hse240.Models
                 }
             }
 
-            Logger.WriteLine($"Starting Touch Routine at ({startXY[0]},{startXY[1]})");
+            Logger.WriteDebug($"Starting Touch Routine at ({startXY[0]},{startXY[1]})");
             Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
             Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
             Controller101.SetRegister(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
@@ -718,7 +720,7 @@ namespace Essentium3D.Hse240.Models
                     return double.NaN;
                 }
 
-                Logger.WriteLine($"Sensor Value: {ActiveToolHeadTrigger}");
+                Logger.WriteDebug($"Sensor Value: {ActiveToolHeadTrigger}");
             }
            
             if (!_mre.WaitOne(100))
@@ -762,7 +764,7 @@ namespace Essentium3D.Hse240.Models
             // Enable swap axis to make sure the cam is rigid
             SwapAxis.Enable();
 
-            Logger.WriteLine($"Starting Calibration Touch Routine");
+            Logger.WriteDebug($"Starting Calibration Touch Routine");
             Z0.Enable();
             Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
             Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
@@ -777,7 +779,7 @@ namespace Essentium3D.Hse240.Models
                 while (!IsCalibrationTouchActive)
                 {
                     Task.Delay(100).Wait();
-                    Logger.WriteLine($"Sensor: {CalibrationSensor.GetState()}");
+                    Logger.WriteDebug($"Sensor: {CalibrationSensor.GetState()}");
                 }
             });
 
@@ -809,16 +811,16 @@ namespace Essentium3D.Hse240.Models
             var pitch = (BedSettings as BedSettings).AdjustmentScrewPitch;
             var tolerance = (BedSettings as BedSettings).BedLevelTolerance;
 
-            Logger.WriteLine($"Starting manual bed level routine.");
+            Logger.WriteDebug($"Starting manual bed level routine.");
 
             var Z1 = StartTouchRoutine(bedSupportLeft);
             var Z2 = StartTouchRoutine(bedSupportCenter);
             var Z3 = StartTouchRoutine(bedSupportRight);
 
-            Logger.WriteLine($"Done probing bed.");
-            Logger.WriteLine($"Z1: {Z1} [mm].");
-            Logger.WriteLine($"Z2: {Z2} [mm].");
-            Logger.WriteLine($"Z3: {Z3} [mm].");
+            Logger.WriteDebug($"Done probing bed.");
+            Logger.WriteDebug($"Z1: {Z1} [mm].");
+            Logger.WriteDebug($"Z2: {Z2} [mm].");
+            Logger.WriteDebug($"Z3: {Z3} [mm].");
 
             // Calculate number of screw turns to plane bed.
             var Z1Turns = (Z2 - Z1) / pitch;
@@ -827,13 +829,13 @@ namespace Essentium3D.Hse240.Models
 
             if (range <= tolerance)
             {
-                Logger.WriteLine($"Bed Z points range of {range} [mm] is within spec of {tolerance} [mm]. No need to adjust.");
+                Logger.WriteDebug($"Bed Z points range of {range} [mm] is within spec of {tolerance} [mm]. No need to adjust.");
             }
             else
             {
-                Logger.WriteLine($"Bed Z points range of {range} [mm] is outside the spec {tolerance} [mm]. Please adjust bed and try again until bed within spec.");
-                Logger.WriteLine($"Adjust front left support by {Z1Turns} turns (Negative: CW, Positive: CCW).");
-                Logger.WriteLine($"Adjust front right support by {Z3Turns} turns (Negative: CW, Positive: CCW).");
+                Logger.WriteDebug($"Bed Z points range of {range} [mm] is outside the spec {tolerance} [mm]. Please adjust bed and try again until bed within spec.");
+                Logger.WriteDebug($"Adjust front left support by {Z1Turns} turns (Negative: CW, Positive: CCW).");
+                Logger.WriteDebug($"Adjust front right support by {Z3Turns} turns (Negative: CW, Positive: CCW).");
             }
         }
 
@@ -870,20 +872,20 @@ namespace Essentium3D.Hse240.Models
             //throw new NotImplementedException();
             if (zWasManuallyZeroed)
             {
-                Logger.WriteLine("You must home before performing Find Z Zero because you manually zeroed the bed.");
+                Logger.WriteDebug("You must home before performing Find Z Zero because you manually zeroed the bed.");
                 return;
             }
 
             _mre.Set();
             SetToolhead((ToolHeadId)ActiveToolHeadId, ToolheadMode.TOUCH_MODE);
 
-            Logger.WriteLine($"Tool now in touch mode");
+            Logger.WriteDebug($"Tool now in touch mode");
 
             _currentToolhead.X.Enable();
             _currentToolhead.Y.Enable();
             _currentToolhead.Z.Enable();
 
-            Logger.WriteLine($"X, Y, and Z motors enabled");
+            Logger.WriteDebug($"X, Y, and Z motors enabled");
 
             double refTemp = UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()];
             // heat hozzle to reference temp to account for thermal expansion
@@ -891,7 +893,7 @@ namespace Essentium3D.Hse240.Models
             _toolHeads[ActiveToolHeadId].Heater.Enable();
             _toolHeads[ActiveToolHeadId].Extruder.Disable();
 
-            Logger.WriteLine($"Tool heating up");
+            Logger.WriteDebug($"Tool heating up");
 
             // wait for hozzle heat up or cool down
             while (Math.Abs(_toolHeads[ActiveToolHeadId].Heater.GetTemp() - _toolHeads[0].Heater.GetSetPoint()) > 10.0)
@@ -905,7 +907,7 @@ namespace Essentium3D.Hse240.Models
             // Make sure mapping isnt applied while sampling
             TopoEnable = TopoState.Disabled;
 
-            Logger.WriteLine($"Topo Disabled");
+            Logger.WriteDebug($"Topo Disabled");
 
             // Open up negative position limit on Z axis during ABL.
             _currentToolhead.Z.SetPositionLimits(BedSettings.MinZ, _currentToolhead.Z.MaxPositionLimit);
@@ -1124,7 +1126,7 @@ namespace Essentium3D.Hse240.Models
                 }
                 else
                 {
-                    Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
+                    Logger.WriteDebug("Invalid toolhead input for writing output file. Contact Essentium");
 
                     return;
                 }
@@ -1271,7 +1273,7 @@ namespace Essentium3D.Hse240.Models
             }
             else
             {
-                Logger.WriteLine("Invalid head used for Topo Store Data. Data NOT stored");
+                Logger.WriteError("Invalid head used for Topo Store Data. Data NOT stored");
                 //OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
                 return;
             }
@@ -1287,7 +1289,7 @@ namespace Essentium3D.Hse240.Models
                 tableStartIndex = Map1ZerosStartIndex;
             else
             {
-                Logger.WriteLine("Invalid head chosen for Topo write.");
+                Logger.WriteError("Invalid head chosen for Topo write.");
                 return;
             }
 
@@ -1297,11 +1299,11 @@ namespace Essentium3D.Hse240.Models
             int errMapZerosWriteState = (_currentToolhead.Z as AgitoMainAxis).ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, fullBedMapDataTable, tableStartIndex, decayThirdDimension, forTopo);
 
             if (errMapZerosWriteState == 0)
-                Logger.WriteLine("In Writing Zeros Error Map data table: number of elements of error map grid do not match the set number of rows and columns for the grid");
+                Logger.WriteError("In Writing Zeros Error Map data table: number of elements of error map grid do not match the set number of rows and columns for the grid");
             if (errMapZerosWriteState == 1)
-                Logger.WriteLine("In Writing Zeros Error Map data table: All values for error map were not properly defined.");
+                Logger.WriteError("In Writing Zeros Error Map data table: All values for error map were not properly defined.");
             if (errMapZerosWriteState == 2)
-                Logger.WriteLine("In Writing Zeros Error Map data table: Axis still in motion when trying to write parameters.");
+                Logger.WriteError("In Writing Zeros Error Map data table: Axis still in motion when trying to write parameters.");
 
 
             // Now write the actual bed map data to controller
@@ -1320,7 +1322,7 @@ namespace Essentium3D.Hse240.Models
             }
             else
             {
-                Logger.WriteLine("Invalid head chosen for Topo write.");
+                Logger.WriteError("Invalid head chosen for Topo write.");
                 return;
             }
 
@@ -1339,11 +1341,11 @@ namespace Essentium3D.Hse240.Models
             // Send the grid values to the controller. 
             int errMapWriteState = (_currentToolhead.Z as AgitoMainAxis).ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, fullBedMapDataTable, tableStartIndex, decayThirdDimension, forTopo);
             if (errMapWriteState == 0)
-                Logger.WriteLine("In Writing Error Map data table: Number of elements of error map grid do not match the set number of rows and columns for the grid");
+                Logger.WriteError("In Writing Error Map data table: Number of elements of error map grid do not match the set number of rows and columns for the grid");
             if (errMapWriteState == 1)
-                Logger.WriteLine("In Writing Error Map data table: All values for error map were not properly defined.");
+                Logger.WriteError("In Writing Error Map data table: All values for error map were not properly defined.");
             if (errMapWriteState == 2)
-                Logger.WriteLine("In Writing Error Map data table: Axis still in motion when trying to write parameters.");
+                Logger.WriteError("In Writing Error Map data table: Axis still in motion when trying to write parameters.");
 
         }
 
@@ -1383,7 +1385,7 @@ namespace Essentium3D.Hse240.Models
             if (isTopoEnabled == 0) return TopoState.Disabled;
             if (isTopoEnabled == 1) return TopoState.Enabled;
 
-            Logger.WriteLine("The error map is reading something other than disabled or 3D map.");
+            Logger.WriteError("The error map is reading something other than disabled or 3D map.");
             TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
             return TopoState.Disabled;
         }
@@ -1470,18 +1472,18 @@ namespace Essentium3D.Hse240.Models
                 if (!double.IsNaN(xT0) && !double.IsNaN(yT0) && !double.IsNaN(zT0) && xT0 != -1 && yT0 != -1 && zT0 != -1)
                 {
                     (double T0Zsample, double T0TriggerDistance) = TriggerDistanceCalibration((xT0, yT0, zT0 - lockAndTrigMinZ), minZ: lockAndTrigMinZ, toolHead: 0);
-                    Logger.WriteLine("T0 Trigger Distance: " + T0TriggerDistance.ToString());
+                    Logger.WriteDebug("T0 Trigger Distance: " + T0TriggerDistance.ToString());
 
                     var fullTriggerOffset = T0TriggerDistance + ToolDeflectionSettingsT0.DeflectionConstant;
 
                     if (fullTriggerOffset <= 0 || double.IsNaN(fullTriggerOffset))
                     {
-                        Logger.WriteLine("T0 Trigger Distance was calculated as less than 0 or NAN. Exiting Cal routine.");
+                        Logger.WriteError("T0 Trigger Distance was calculated as less than 0 or NAN. Exiting Cal routine.");
 
                         return (-1, -1, -1);
                     }
 
-                    Logger.WriteLine($"Trigger distance T0 {T0TriggerDistance} + deflection constant {ToolDeflectionSettingsT0.DeflectionConstant} = {fullTriggerOffset}");
+                    Logger.WriteDebug($"Trigger distance T0 {T0TriggerDistance} + deflection constant {ToolDeflectionSettingsT0.DeflectionConstant} = {fullTriggerOffset}");
 
                     _toolHeads[0].TriggerDistance = fullTriggerOffset;
                     SaveTriggerDistance(0, fullTriggerOffset);
@@ -1495,7 +1497,7 @@ namespace Essentium3D.Hse240.Models
                 // Wait for T0 to cool before moving to T1
                 if (!_mre.WaitOne(100))
                 {
-                    Logger.WriteLine("Aborting");
+                    Logger.WriteError("Aborting");
                     return (-1, -1, -1);
                 }
 
@@ -1544,17 +1546,17 @@ namespace Essentium3D.Hse240.Models
                 if (!double.IsNaN(xT1) && !double.IsNaN(yT1) && !double.IsNaN(zT1) && xT1 != -1 && yT1 != -1 && zT1 != -1)
                 {
                     (double T1Zsample, double T1TriggerDistance) = TriggerDistanceCalibration((xT1, yT1, zT1 - lockAndTrigMinZ), minZ: lockAndTrigMinZ, toolHead: 1);
-                    Logger.WriteLine("T1 Trigger Distance: " + T1TriggerDistance.ToString());
+                    Logger.WriteDebug("T1 Trigger Distance: " + T1TriggerDistance.ToString());
 
                     var fullTriggerOffset = T1TriggerDistance + ToolDeflectionSettingsT1.DeflectionConstant;
 
                     if (fullTriggerOffset <= 0 || double.IsNaN(fullTriggerOffset))
                     {
-                        Logger.WriteLine("T1 Trigger Distance was calculated as less than 0 or NAN. Exiting Cal routine.");
+                        Logger.WriteError("T1 Trigger Distance was calculated as less than 0 or NAN. Exiting Cal routine.");
                         return (-1, -1, -1);
                     }
 
-                    Logger.WriteLine($"Trigger distance T1 {T1TriggerDistance} + deflection constant {ToolDeflectionSettingsT1.DeflectionConstant} = {fullTriggerOffset}");
+                    Logger.WriteError($"Trigger distance T1 {T1TriggerDistance} + deflection constant {ToolDeflectionSettingsT1.DeflectionConstant} = {fullTriggerOffset}");
 
                     _toolHeads[1].TriggerDistance = fullTriggerOffset;
                     SaveTriggerDistance(1, fullTriggerOffset);
@@ -1568,7 +1570,7 @@ namespace Essentium3D.Hse240.Models
                 // Wait for heater to cool.
                 if (!_mre.WaitOne(100))
                 {
-                    Logger.WriteLine("Aborting");
+                    Logger.WriteDebug("Aborting");
                     return (-1, -1, -1);
                 }
 
@@ -1627,8 +1629,8 @@ namespace Essentium3D.Hse240.Models
             }
             catch (Exception ex)
             {
-                Logger.WriteLine($"{ex}");
-                Logger.WriteLine("Error");
+                Logger.WriteError($"{ex}");
+                Logger.WriteError("Error");
                 return (-1, -1, -1);
             }
         }
@@ -1811,7 +1813,7 @@ namespace Essentium3D.Hse240.Models
                 }
             }
 
-            Logger.WriteLine($"Starting At: {startX} {startY}");
+            Logger.WriteDebug($"Starting At: {startX} {startY}");
 
             currentToolhead.X.MoveAbsolute(startX, routineXYSpeed);
             currentToolhead.Y.MoveAbsolute(startY, routineXYSpeed);
@@ -1870,7 +1872,7 @@ namespace Essentium3D.Hse240.Models
 
                         OnRaiseCalibrationProgressUpdate();
 
-                        Logger.WriteLine($"Sample {n} of {numX * numY * nSamples}");
+                        Logger.WriteDebug($"Sample {n} of {numX * numY * nSamples}");
 
                         // Start touch routine and abort if it has failed
                         if (!StartCalibrationTouchRoutine(toolHead))
@@ -1895,7 +1897,7 @@ namespace Essentium3D.Hse240.Models
                         var sample = GetCalibrationTouchSample();
                         source = GetCalibrationTouchSource();
 
-                        Logger.WriteLine($"Sample @ ({xc:F3} {yc:F3}): {sample:F3} type: {source}");
+                        Logger.WriteDebug($"Sample @ ({xc:F3} {yc:F3}): {sample:F3} type: {source}");
 
                         // add to cumulative sum
                         cumsum += sample;
@@ -1990,7 +1992,7 @@ namespace Essentium3D.Hse240.Models
                 results.WriteLine($"{px:F3},{py:F3},{pz:F3},{s}");
             }
 
-            Logger.WriteLine(results.ToString());
+            Logger.WriteDebug(results.ToString());
 
             if (dumpToCsv)
             {
@@ -2008,7 +2010,7 @@ namespace Essentium3D.Hse240.Models
                 }
             }
 
-            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = false };
+            return new Hse.Models.GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = false };
         }
 
         /// <summary>
@@ -2165,7 +2167,7 @@ namespace Essentium3D.Hse240.Models
             }
             else
             {
-                Logger.WriteLine("Calibration Failed to find sensor edge");
+                Logger.WriteError("Calibration Failed to find sensor edge");
                 xc = double.NaN;
                 yc = double.NaN;
             }
@@ -2303,7 +2305,7 @@ namespace Essentium3D.Hse240.Models
 
             if (triggerIsActive.ToLogicalState())
             {
-                Logger.WriteLine("Sensor is already pressed please check the system");
+                Logger.WriteError("Sensor is already pressed please check the system");
                 return (double.NaN, double.NaN);
             }
 
@@ -2568,7 +2570,7 @@ namespace Essentium3D.Hse240.Models
             SetToolhead(_currentToolhead.ID, ToolheadMode.PRINT_MODE);
             IsPrintPaused = false;
             // File Conversion
-            Logger.WriteLine("Converting Gcode...");
+            Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
             _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, Codes);
 
@@ -2576,12 +2578,12 @@ namespace Essentium3D.Hse240.Models
             // Buffer Preparation
             Controller101.CNCA.Clear();
             Controller101.CNCA.InvolvedAxes.ForEach(a => a.Enable());
-            Logger.WriteLine($"Initial Buffer size: {CNCFreeSpace}, number of GCodeLines = {_gcodeSegmentStreamer.TotalGcodeLines}");
+            Logger.WriteDebug($"Initial Buffer size: {CNCFreeSpace}, number of GCodeLines = {_gcodeSegmentStreamer.TotalGcodeLines}");
             _gcodeTotal = _gcodeSegmentStreamer.TotalGcodeLines;
 
-            Logger.WriteLine($"Downloading Segments...");
+            Logger.WriteDebug($"Downloading Segments...");
             FillBuffer(CncSettings.ComputerBufferSize);
-            Logger.WriteLine($"After Preload Buffer size: {CNCFreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
+            Logger.WriteDebug($"After Preload Buffer size: {CNCFreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
 
             _toolHeads.ForEach(t => (t.Extruder as Axis).RptWait = SwapSettings.DitherWait);
 
@@ -2823,7 +2825,7 @@ namespace Essentium3D.Hse240.Models
         public void SetToolhead(ToolHeadId toolHeadID, ToolheadMode mode)
         {
             int currentTool = SwapAxis.ActiveHead;
-            Logger.WriteLine($"Changing toolhead from {currentTool} to {toolHeadID}, {mode}");
+            Logger.WriteDebug($"Changing toolhead from {currentTool} to {toolHeadID}, {mode}");
 
             switch (mode)
             {
@@ -2841,11 +2843,11 @@ namespace Essentium3D.Hse240.Models
 
             while (ToolHeadToggling)
             {
-                Logger.WriteLine("Waiting for swap to finish.");
+                Logger.WriteDebug("Waiting for swap to finish.");
             }
             CurrentToolHead.Extruder.Stop();
 
-            Logger.WriteLine("Tool Swap Complete!");
+            Logger.WriteDebug("Tool Swap Complete!");
         }
 
         public override bool HomeAll()
@@ -2886,7 +2888,7 @@ namespace Essentium3D.Hse240.Models
             EnableAll();
             ToolHeads.ForEach(t => t.Heater.Disable());
 
-            Logger.WriteLine("Home Successful");
+            Logger.WriteDebug("Home Successful");
             return IsHomeSuccessful;
         }
 
@@ -3118,7 +3120,7 @@ namespace Essentium3D.Hse240.Models
                 canRunout = Feeder.FOUR;
             else
             {
-                Logger.WriteLine("Invalid canister read from clear core.");
+                Logger.WriteError("Invalid canister read from clear core.");
                 return false;
             }
             Console.WriteLine("At 1");
@@ -3151,7 +3153,7 @@ namespace Essentium3D.Hse240.Models
                 }
                 else
                 {
-                    Logger.WriteLine("The canister to load from is not in the preload state");
+                    Logger.WriteError("The canister to load from is not in the preload state");
                     return false;
                 }
             }
@@ -3165,7 +3167,7 @@ namespace Essentium3D.Hse240.Models
                 }
                 else
                 {
-                    Logger.WriteLine("The canister to load from is not in the preload state");
+                    Logger.WriteError("The canister to load from is not in the preload state");
                     return false;
                 }
             }
@@ -3179,7 +3181,7 @@ namespace Essentium3D.Hse240.Models
                 }
                 else
                 {
-                    Logger.WriteLine("The canister to load from is not in the preload state");
+                    Logger.WriteError("The canister to load from is not in the preload state");
                     return false;
                 }
             }
@@ -3193,13 +3195,13 @@ namespace Essentium3D.Hse240.Models
                 }
                 else
                 {
-                    Logger.WriteLine("The canister to load from is not in the preload state");
+                    Logger.WriteError("The canister to load from is not in the preload state");
                     return false;
                 }
             }
             else
             {
-                Logger.WriteLine("Invalid canister passed into to swap filament function.");
+                Logger.WriteError("Invalid canister passed into to swap filament function.");
                 return false;
             }
 
@@ -3212,7 +3214,7 @@ namespace Essentium3D.Hse240.Models
             }
             else
             {
-                Logger.WriteLine("Swap Aborted. Unload was not succesful.");
+                Logger.WriteError("Swap Aborted. Unload was not succesful.");
                 return false;
             }
             return false;
@@ -3227,7 +3229,7 @@ namespace Essentium3D.Hse240.Models
             if (canisterMaterial == "None")
             {
 
-                Logger.WriteLine($"Canister {canisterName} has no material selected.");
+                Logger.WriteError($"Canister {canisterName} has no material selected.");
                 return false;
             }
             try
@@ -3235,7 +3237,7 @@ namespace Essentium3D.Hse240.Models
                 _mre.Set();
 
                 // Writes the active canister to the ClearCore. 
-                Logger.WriteLine("Sending Active canister " + canisterName + "To CleareCore");
+                Logger.WriteError("Sending Active canister " + canisterName + "To CleareCore");
                 SendMessagetoClearCore(((int)canisterNum).ToString());
 
                 double EPurgeVel = 5;
@@ -3343,7 +3345,7 @@ namespace Essentium3D.Hse240.Models
                     }
 
                     ECurrentSmoothed = ECurrentSmoothed / instancesToAverage;
-                    Logger.WriteLine("Smoothed Current: " + ECurrentSmoothed.ToString());
+                    Logger.WriteDebug("Smoothed Current: " + ECurrentSmoothed.ToString());
 
                     // If current is higher than threshold marking load, exit loop with filamentLoaded true.
                     if (ECurrentSmoothed > ECurrentThreshold)
@@ -3376,7 +3378,7 @@ namespace Essentium3D.Hse240.Models
                         if (!_mre.WaitOne(100))
                         {
                             LoadUnloadAbort(canisterNum, thID);
-                            Logger.WriteLine("Fillament succesfully loaded but failed during purge.");
+                            Logger.WriteError("Fillament succesfully loaded but failed during purge.");
                             return true;
                         }
                     }
@@ -3392,18 +3394,18 @@ namespace Essentium3D.Hse240.Models
                         if (!_mre.WaitOne(100))
                         {
                             LoadUnloadAbort(canisterNum, thID);
-                            Logger.WriteLine("Fillament succesfully loaded but failed during purge.");
+                            Logger.WriteError("Fillament succesfully loaded but failed during purge.");
                             return true;
                         }
                     }
                     ToolHeads[(int)thID].Extruder.Stop();
-                    Logger.WriteLine("Fillament succesfully loaded and purged.");
+                    Logger.WriteDebug("Fillament succesfully loaded and purged.");
                     SetFeederTorque(canisterMaterial, MaterialKeys.PRINTTORQUE);
                 }
                 else
                 {
                     LoadUnloadAbort(canisterNum, thID);
-                    Logger.WriteLine("Fillament did NOT load correctly. Do something different...");
+                    Logger.WriteError("Fillament did NOT load correctly. Do something different...");
                     return false;
                 }
 
@@ -3419,7 +3421,7 @@ namespace Essentium3D.Hse240.Models
             catch (Exception ex)
             {
                 LoadUnloadAbort(canisterNum, thID);
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
                 return false;
             }
         }
@@ -3432,7 +3434,7 @@ namespace Essentium3D.Hse240.Models
             string canisterName = Enum.GetName(typeof(Feeder), canisterNum);
             if (canisterMaterial == "None")
             {
-                Logger.WriteLine($"Canister {canisterName} has no material selected.");
+                Logger.WriteError($"Canister {canisterName} has no material selected.");
                 return false;
             }
 
@@ -3543,7 +3545,7 @@ namespace Essentium3D.Hse240.Models
                         filamentUnloaded = true;
                         UpdateCanisterState(canisterNum, FeederState.NotLoaded);
                         _clearCoreMsg = ""; // Reset CC message.
-                        Logger.WriteLine("Filament Successfully Unloaded.");
+                        Logger.WriteDebug("Filament Successfully Unloaded.");
                         break;
                     }
 
@@ -3562,7 +3564,7 @@ namespace Essentium3D.Hse240.Models
                 if (!filamentUnloaded)
                 {
                     LoadUnloadAbort(canisterNum, thID);
-                    Logger.WriteLine("Filament did NOT unload. Check system and try again.");
+                    Logger.WriteError("Filament did NOT unload. Check system and try again.");
                     return false;
                 }
 
@@ -3571,7 +3573,7 @@ namespace Essentium3D.Hse240.Models
             catch (Exception ex)
             {
                 LoadUnloadAbort(canisterNum, thID);
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
                 return false;
             }
         }
@@ -3669,7 +3671,7 @@ namespace Essentium3D.Hse240.Models
                 HardwareDevices.All<IPwmLight>().Select(t => (t as PwmIoDeviceBase).Initialize(10000, 50, true)).ToList();
                 HardwareDevices.All<IPwmFan>().Select(t => (t as PwmIoDeviceBase).Initialize(4000, 100, false)).ToList();
 
-                Logger.WriteLine("Fan Board Setup");
+                Logger.WriteInfo("Fan Board Setup");
             }
         }
 
@@ -3748,7 +3750,7 @@ namespace Essentium3D.Hse240.Models
                 device.Enable = lightsChecked;
             }
 
-            Logger.WriteLine($"Build Volume Lights {(lightsChecked ? "Enabled" : "Disabled")}");
+            Logger.WriteInfo($"Build Volume Lights {(lightsChecked ? "Enabled" : "Disabled")}");
         }
 
         public void StartDither(ToolHeadId toolHeadID)
@@ -3759,6 +3761,74 @@ namespace Essentium3D.Hse240.Models
         public void StopDither()
         {
             CurrentToolHead.Extruder.Stop();
+        }
+
+        public override void CalibrateAxesMaxLimit()
+        {
+            _mre.Set();
+
+            // Iterate through X, Y and Z axis max limit calibration routine
+            foreach (var axis in MainAxes)
+            {
+                // Initialize axis name
+                string axisName = null;
+                if (axis == X0) axisName = "X";
+                if (axis == Y0) axisName = "Y";
+                if (axis == Z0) axisName = "Z";
+
+                // Start user program max limit routine
+                Logger.WriteDebug($"Starting {axisName} Axis Max Limit Calibration");
+                axis.StartMaxLimitRoutine();
+                Thread.Sleep(100);
+                Console.WriteLine("Calibrating");
+
+                // Monitor if max limit routine finishes within desired time span
+                Task task = Task.Run(() =>
+                {
+                    while (axis.GetMaxLimitRoutineStatus)
+                    {
+                        if (!_mre.WaitOne(100)) return;
+                    }
+                });
+
+                // Error out if max limit routine has timed out
+                if (!task.Wait((int)EventSettings.TimeOut_AxisCalibration))
+                {
+                    AbortCalibrationRoutine();
+                    string location = $"{axisName} Axis";
+                    string message = "Max limit routine has timed out";
+                    OnCriticalErrorEvent(new HseEventArgs(Events.AXES_CALIBRATION_ERROR, location, message));
+                    return;
+                }
+
+                // Retrieve sampled max limit position
+                double sample = axis.GetMaxLimitSample;
+
+                // Save sampled position to json file
+                string file = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{HseFilePathCommon.AXES_FOLDER}{axisName}.json";
+                switch (axisName)
+                {
+                    case "X":
+                        X0 xSettings = Settings.X0.Load(file);
+                        xSettings.MaxPositionLimit = sample;
+                        xSettings.Save();
+                        break;
+
+                    case "Y":
+                        Y0 ySettings = Settings.Y0.Load(file);
+                        ySettings.MaxPositionLimit = sample;
+                        ySettings.Save();
+                        break;
+
+                    case "Z":
+                        Z1 zSettings = Settings.Z1.Load(file);
+                        zSettings.MaxPositionLimit = sample;
+                        zSettings.Save();
+                        break;
+                }
+
+                Console.WriteLine("Done");
+            }
         }
 
         public string Describe(string Preface = "") { return Preface + "MainWindow"; }

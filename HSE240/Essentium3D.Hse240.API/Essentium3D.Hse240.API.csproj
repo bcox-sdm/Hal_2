@@ -1,5 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
-
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <Nullable>enable</Nullable>
@@ -7,16 +6,16 @@
     <EnableNETAnalyzers>True</EnableNETAnalyzers>
     <EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
     <AnalysisLevel>6.0-recommended</AnalysisLevel>
+    <Platforms>AnyCPU;x64;x86</Platforms>
   </PropertyGroup>
-
   <ItemGroup>
     <Compile Remove="Protos\**" />
     <Content Remove="Protos\**" />
     <EmbeddedResource Remove="Protos\**" />
     <None Remove="Protos\**" />
   </ItemGroup>
-
   <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="12.0.1" />
     <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.0" />
     <PackageReference Include="Essentium3D.Framework.ModelLibrary" Version="0.3.0" />
     <PackageReference Include="Essentium3D.IOBoard.IOBoardLib" Version="1.7.4" />
@@ -28,7 +27,6 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="log4net" Version="2.0.15" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
     <PackageReference Include="NSwag.ApiDescription.Client" Version="13.0.5">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -37,8 +35,11 @@
     <PackageReference Include="Serilog.Sinks.File" Version="5.0.0" />
     <PackageReference Include="stateless" Version="5.11.0" />
     <PackageReference Include="System.Reactive" Version="5.0.0" />
+    <PackageReference Include="Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers" Version="0.4.410601">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="6.0.15" />
   </ItemGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\..\Essentium3D.Hse\Essentium3D.Hse.csproj" />
     <ProjectReference Include="..\CommonApp\CommonApp.csproj" />
@@ -48,7 +49,6 @@
     <ProjectReference Include="..\Essentium3D.Storage\Essentium3D.Storage.csproj" />
     <ProjectReference Include="..\Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <Protobuf Include="..\Protos\General.proto" GrpcServices="Server">
       <Link>Protos\General.proto</Link>
@@ -66,11 +66,9 @@
       <Link>Protos\StartupPrinter.proto</Link>
     </Protobuf>
   </ItemGroup>
-
   <ItemGroup>
     <None Update="db.realm">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
-
 </Project>

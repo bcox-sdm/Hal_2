@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Settings;
 using Essentium3D.Hse240.Interfaces;
 using System.Collections.Generic;
@@ -47,9 +48,9 @@ namespace Essentium3D.Hse240.Settings
 
         public override double MaxExtruderErrorMMPrinting { get; set; } = 130;
 
-        public override int Hozzle_CTE_Num { get; set; } = 1;
+        public override int Hozzle_CTE_Num { get; set; } = 5;
 
-        public override int Hozzle_CTE_Den { get; set; } = 2;
+        public override int Hozzle_CTE_Den { get; set; } = 10000;
 
         public override double TriggerDistance { get; set; } = .3;
 

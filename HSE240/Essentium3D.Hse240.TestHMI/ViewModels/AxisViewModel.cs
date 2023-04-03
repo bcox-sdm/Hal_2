@@ -2,7 +2,6 @@
 using Essentium3D.DesktopApps.Domain;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Windows.Controls;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels  
 {

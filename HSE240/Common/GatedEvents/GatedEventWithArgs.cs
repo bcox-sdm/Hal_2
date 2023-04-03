@@ -12,10 +12,10 @@ namespace Common.GatedEvents
         {
         }
 
-        public event EventHandler<TArgs> Event;
-        private event EventHandler<TArgs> Gate;
+        public event GatedEventHandler<TArgs> Event;
+        private event GatedEventHandler<TArgs> Gate;
 
-        public void RegisterEventGate(IDescribe obj, EventHandler<TArgs> Handler)
+        public void RegisterEventGate(IDescribe obj, GatedEventHandler<TArgs> Handler)
         {
             RegisterEventGateObject(obj);
             Gate += Handler;

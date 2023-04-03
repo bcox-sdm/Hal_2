@@ -136,7 +136,7 @@ namespace Essentium3D.Hse.Models
                 {
                     string line = await reader.ReadLineAsync();
                     lineNo++;
-                    // Logger.WriteLine("Read line {0}", lineNo);
+                    // Logger.WriteError("Read line {0}", lineNo);
                     try
                     {
                         if (line.Length == 0 || line[0] == ';')
@@ -155,7 +155,7 @@ namespace Essentium3D.Hse.Models
                                 //int bufferAvalible = InitialCncConfiguration.ComputerBufferSize > Controllers[0].CNC.FreeSpace ? InitialCncConfiguration.ComputerBufferSize : InitialCncConfiguration.ComputerBufferSize; 
                                 if (window.Count > ComputerBufferSize)
                                 {
-                                    //Logger.WriteLine("SendPackage");
+                                    //Logger.WriteError("SendPackage");
                                     await target.SendAsync(window);
                                     window.Clear();
                                 }
@@ -203,7 +203,7 @@ namespace Essentium3D.Hse.Models
                 while ((line = sr.ReadLine()) != null)
                 {
                     lineNo++;
-                    // Logger.WriteLine("Read line {0}", lineNo);
+                    // Logger.WriteError("Read line {0}", lineNo);
                     try
                     {
                         if (line.Length == 0 || line[0] == ';')
