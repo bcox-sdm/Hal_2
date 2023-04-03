@@ -48,6 +48,12 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         #region Properties
 
 
+        private int _DistanceSteps;
+        public int DistanceSteps
+        {
+            get => _DistanceSteps;
+            set => SetProperty(ref _DistanceSteps, value);
+        }
         private int _JogSpeed;
         public int JogSpeed
         {
@@ -170,6 +176,13 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         {
             get { return _GetHeadSwitch ?? (_GetHeadSwitch = new DelegateCommand(p => SmartFeeder.GetHeadSwitch((int)SelectedCanister), o => true)); }
         }
+
+
+        private ICommand _MoveRelative;
+        public ICommand MoveRelative
+        {
+            get { return _MoveRelative ?? (_MoveRelative = new DelegateCommand(p => SmartFeeder.MoveRelative((int)SelectedCanister, DistanceSteps, JogSpeed), o => true)); }
+        }
         #endregion Commands
 
         #region Constructor
@@ -206,6 +219,7 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
             _dispatcherTimer.Start();
 
             JogSpeed = 1250;
+            DistanceSteps = 50;
         }
 
 

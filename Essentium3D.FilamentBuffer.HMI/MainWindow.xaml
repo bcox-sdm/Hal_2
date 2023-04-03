@@ -19,8 +19,8 @@
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="52*"/>
-            <RowDefinition Height="197*"/>
-            <RowDefinition Height="185*"/>
+            <RowDefinition Height="235*"/>
+            <RowDefinition Height="147*"/>
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0" Orientation="Horizontal" Grid.ColumnSpan="2">
             <Button Content="Connect" Command="{Binding Connect}" Width="96"/>
@@ -46,15 +46,19 @@
         </StackPanel>
         <Grid Grid.Column="1" Margin="0,11,0,0" Grid.Row="1">
             <StackPanel Orientation="Vertical">
-
                 <Label Content="State Commands" FontSize="14" FontWeight="Bold" />
-                <UniformGrid Margin="0,10,0,10" Height="106">
+                <UniformGrid Height="100" Margin="0,0,0,10" Columns="3">
                     <Button Content="Load" Command="{Binding Load}"/>
                     <Button Content="Unload" Command="{Binding UnLoad}"/>
                     <Button Content="Stop" Command="{Binding Stop}"/>
                     <Button Content="Start Auto" Command="{Binding StartAuto}"/>
                     <Button Content="Stop Auto" Command="{Binding StopAuto}"/>
+                    <Button Content="Move Steps" Command="{Binding MoveRelative}"/>
                 </UniformGrid>
+                <StackPanel Orientation="Horizontal" Margin="10,0,0,10">
+                    <Label Content="Steps:" />
+                    <TextBox Text="{Binding DistanceSteps}" Width="64"/>
+                </StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <Button Content="Jog Up" Command="{Binding JogUp}" Width="80" Margin="10,0,0,0"/>
                     <Button Content="Jog Down" Command="{Binding JogDown}" Width="80" Margin="10,0,0,0"/>

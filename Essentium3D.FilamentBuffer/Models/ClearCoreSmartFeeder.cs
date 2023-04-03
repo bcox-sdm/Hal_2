@@ -61,7 +61,6 @@ namespace Essentium3D.SmartFeeder.Models
             ToolheadSensors = new bool[] { false, false };
 
             InitializeCanistersSM();
-            _canisterSM.ForEach(c => c.IgnoreHeadSwitch = ignoreHeadswitch);
 
         }
 
@@ -74,8 +73,9 @@ namespace Essentium3D.SmartFeeder.Models
                 GetPreloadSensor(i);
                 CanisterStates[i] = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
                 _canisterSM.Add(new CanisterStateMachine(i, GetPreloadSensor, GetHeadSwitch, ref CanisterStates[i]));
-
+                _canisterSM[i].IgnoreHeadSwitch = _ignoreHeadSwitch;
             }
+
         }
 
         #endregion
@@ -282,8 +282,10 @@ namespace Essentium3D.SmartFeeder.Models
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
 
-
-            if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.StartAuto))
+            var state = _canisterSM[canisterNum].State;
+            var isPossible = _canisterSM[canisterNum].IgnoreHeadSwitch;
+            var canFireAuto = _canisterSM[canisterNum].CanFire(CanisterTriggers.StartAuto);
+            if (!canFireAuto)
                 return false;
 
             _canisterSM[canisterNum].Fire(CanisterTriggers.StartAuto);
@@ -310,13 +312,16 @@ namespace Essentium3D.SmartFeeder.Models
         /// <returns></returns>
         /// <exception cref="ArgumentOutOfRangeException"></exception>
         /// <exception cref="InvalidOperationException"></exception>
-        public bool MoveFilament(int canisterNum, int distance, int speed)
+        public bool MoveRelative(int canisterNum, int distance, int speed)
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
             ;
             if (_canisterSM[canisterNum].State != CanisterState.AutoMode)
-                throw new InvalidOperationException($"Canister is not in Auto Feed Mode");
+            {
+                Logger.WriteError($"Canister {canisterNum} is not in Auto Feed Mode");
+                return false;
+            }
 
 
             // Calculate Distance to Steps

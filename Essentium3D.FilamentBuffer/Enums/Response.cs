@@ -36,5 +36,6 @@ namespace Essentium3D.SmartFeeder.Enums
         HEADSWITCH,
         // Advanced
         JOGGING,
+        MOVING,
     }
 }

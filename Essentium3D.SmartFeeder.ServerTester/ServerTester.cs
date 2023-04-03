@@ -98,7 +98,7 @@ namespace MyTcpServer
                                                 response.Response = Response.UNLOADING;
                                                 break;
                                             case Command.MOVE_STEPS:
-                                                response.Response = Response.INVALID_MOVE_STEPS;
+                                                response.Response = Response.MOVING;
                                                 break;
                                             case Command.GET_PRELOAD:
                                                 response.Response = Response.PRELOAD_SENSOR;

@@ -66,7 +66,7 @@ namespace Essentium3D.SmartFeeder.Models
                 .Permit(CanisterTriggers.Runout, CanisterState.Empty)
                 .PermitReentry(CanisterTriggers.Preload)
                 .Permit(CanisterTriggers.Jog, CanisterState.Jogging)
-                .PermitIf(CanisterTriggers.Load, CanisterState.Loading, () => !IsToolheadLoaded || IgnoreHeadSwitch);
+                .PermitIf(CanisterTriggers.Load, CanisterState.Loading, () => IgnoreHeadSwitch || !IsToolheadLoaded );
         }
 
         private void ConfigLoaded()
@@ -75,7 +75,7 @@ namespace Essentium3D.SmartFeeder.Models
                 .Permit(CanisterTriggers.Unload, CanisterState.Unloading)
                 .Permit(CanisterTriggers.Runout, CanisterState.RunOutError)
                 .Permit(CanisterTriggers.Jog, CanisterState.Jogging)
-                .PermitIf(CanisterTriggers.StartAuto, CanisterState.AutoMode, () => IsToolheadLoaded);
+                .PermitIf(CanisterTriggers.StartAuto, CanisterState.AutoMode, () => IgnoreHeadSwitch || IsToolheadLoaded);
         }
 
         private void ConfigRunOutError()
@@ -88,7 +88,7 @@ namespace Essentium3D.SmartFeeder.Models
         private void ConfigLoading()
         {
             Configure(CanisterState.Loading)
-                .PermitIf(CanisterTriggers.LoadDone, CanisterState.Loaded, () => IsToolheadLoaded || IgnoreHeadSwitch)
+                .PermitIf(CanisterTriggers.LoadDone, CanisterState.Loaded, () => IgnoreHeadSwitch || IsToolheadLoaded)
                 .PermitIf(CanisterTriggers.Stop, CanisterState.Loaded)
                 .Permit(CanisterTriggers.Runout, CanisterState.RunOutError);
         }
@@ -115,7 +115,7 @@ namespace Essentium3D.SmartFeeder.Models
         private void ConfigJogging()
         {
             Configure(CanisterState.Jogging)
-                .PermitIf(CanisterTriggers.Stop, CanisterState.Loaded, () => IsPreloaded && IsToolheadLoaded || IgnoreHeadSwitch)
+                .PermitIf(CanisterTriggers.Stop, CanisterState.Loaded, () => IgnoreHeadSwitch || (IsPreloaded && IsToolheadLoaded) )
                 .PermitIf(CanisterTriggers.Stop, CanisterState.Preloaded, () => IsPreloaded)
                 .PermitIf(CanisterTriggers.Stop, CanisterState.Empty, () => !IsPreloaded);
 
