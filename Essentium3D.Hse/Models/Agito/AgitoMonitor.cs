@@ -151,7 +151,7 @@ namespace Essentium3D.Hse.Models
             }
             catch (Exception ex)
             {
-                Logger.WriteLine("Error on Update Status: " + ex.Message);
+                Logger.WriteError("Error on Update Status: " + ex.Message);
             }
         }
     }

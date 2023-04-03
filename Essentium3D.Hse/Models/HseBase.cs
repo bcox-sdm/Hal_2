@@ -248,7 +248,7 @@ namespace Essentium3D.Hse.Models
             {
                 if (EventSettings.EnableVersionCheck)
                 {
-                    Logger.WriteLine("\n***** Checking Versions ****");
+                    Logger.WriteInfo("\n***** Checking Versions ****");
                     ValidateVersions();
                 }
             }
@@ -479,7 +479,7 @@ namespace Essentium3D.Hse.Models
                         if (counter++ > 100)
                         {
                             counter = 0;
-                            Logger.WriteLine(
+                            Logger.WriteInfo(
                                 $"Buffer Free Memory: {freeMemory}, Remaining GCode Lines:{_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
                         }
                         Thread.Sleep(5);
@@ -487,7 +487,7 @@ namespace Essentium3D.Hse.Models
                 }
                 catch (Exception ex)
                 {
-                    Logger.WriteLine($"Error downloading segments: \n{ex.Message}");
+                    Logger.WriteError($"Error downloading segments: \n{ex.Message}");
                 }
             }
 
@@ -523,7 +523,7 @@ namespace Essentium3D.Hse.Models
                 _axesPrintPositions.Enqueue(t.Y.Position);
                 _axesPrintPositions.Enqueue(GetHeaterSetPoint(t.GetId()));
                 t.Extruder.PushRegisters();
-                Logger.WriteLine($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z0.Position} H{GetHeaterSetPoint((int)t.ID)}");
+                Logger.WriteInfo($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z0.Position} H{GetHeaterSetPoint((int)t.ID)}");
             }
 
             // Save bed position
@@ -593,23 +593,23 @@ namespace Essentium3D.Hse.Models
         {
             for (int i = 0; i < ControllerAlarmList.Count; i++)
             {
-                Logger.WriteLine($"Checking Controller with IP: {ControllerAlarmList[i].ID} ");
+                Logger.WriteInfo($"Checking Controller with IP: {ControllerAlarmList[i].ID} ");
                 if (ControllerAlarmList[i].CheckFirmwareVersion() < 0)
                 {
                     OnNonCriticalErrorEvent(new HseEventArgs(Events.SOFTWARE_ERROR,
                         $"Controller {ControllerAlarmList[i].ID}",
                         $"Firmware needs to be upgraded to {MinFirmwareVersion}"));
-                    Logger.WriteLine("Firmware Version: Older than expected or error parsing version");
+                    Logger.WriteError("Firmware Version: Older than expected or error parsing version");
                 }
                 else
                 {
                     if (ControllerAlarmList[i].CheckFirmwareVersion() == 0)
                     {
-                        Logger.WriteLine("Firmware Version: OK");
+                        Logger.WriteInfo("Firmware Version: OK");
                     }
                     if (ControllerAlarmList[i].CheckFirmwareVersion() > 0)
                     {
-                        Logger.WriteLine("Firmware Version: Newer than expected");
+                        Logger.WriteInfo("Firmware Version: Newer than expected");
                     }
                 }
                 if (ControllerAlarmList[i].CheckUserProgramVersion() < 0)
@@ -617,17 +617,17 @@ namespace Essentium3D.Hse.Models
                     OnNonCriticalErrorEvent(new HseEventArgs(Events.SOFTWARE_ERROR,
                         $"Controller {ControllerAlarmList[i].ID}",
                         $"UP version needs to be upgraded to {MinUserProgramVersion}"));
-                    Logger.WriteLine("User Program Version: Older than expected or error parsing version");
+                    Logger.WriteError("User Program Version: Older than expected or error parsing version");
                 }
                 else
                 {
                     if (ControllerAlarmList[i].CheckUserProgramVersion() == 0)
                     {
-                        Logger.WriteLine("User Program Version: OK");
+                        Logger.WriteInfo("User Program Version: OK");
                     }
                     if (ControllerAlarmList[i].CheckUserProgramVersion() > 0)
                     {
-                        Logger.WriteLine("User Program Version: Newer than expected");
+                        Logger.WriteInfo("User Program Version: Newer than expected");
                     }
                 }
             }

@@ -330,7 +330,7 @@ namespace Essentium3D.Hse240.Models
 
             if (AreHWProtectBitsHigh())
             {
-                Logger.WriteLine("Commutation can not run while power to motor drives is disabled.");
+                Logger.WriteError("Commutation can not run while power to motor drives is disabled.");
 
                 return false;
             }
@@ -390,7 +390,7 @@ namespace Essentium3D.Hse240.Models
 
                 do
                 {
-                    Logger.WriteLine("Waiting for Commutation...");
+                    Logger.WriteDebug("Waiting for Commutation...");
 
                     Thread.Sleep(500);
 
@@ -399,8 +399,8 @@ namespace Essentium3D.Hse240.Models
                 var xComplete = ToolHeads[0].X.IsCommutated;
                 var yComplete = ToolHeads[0].Y.IsCommutated;
 
-                Logger.WriteLine(xComplete ? $" X0 Commutation Successful" : $"X0 Commutation Failed");
-                Logger.WriteLine(yComplete ? $" Y0 Commutation Successful" : $"Y0 Commutation Failed");
+                Logger.WriteDebug(xComplete ? $" X0 Commutation Successful" : $"X0 Commutation Failed");
+                Logger.WriteDebug(yComplete ? $" Y0 Commutation Successful" : $"Y0 Commutation Failed");
 
                 return xComplete && yComplete;
             }
@@ -408,7 +408,7 @@ namespace Essentium3D.Hse240.Models
 
         public sealed override bool DownloadConfigurations()
         {
-            Logger.WriteLine("Downloading Parameters..");
+            Logger.WriteDebug("Downloading Parameters..");
 
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
@@ -417,7 +417,7 @@ namespace Essentium3D.Hse240.Models
 
             _toolHeads.ForEach(th => th.ConfigureRTD());
 
-            Logger.WriteLine("Resetting Hozzle Safetty Relay...");
+            Logger.WriteDebug("Resetting Hozzle Safetty Relay...");
 
             _toolHeads.ForEach(t =>
             {
@@ -438,17 +438,17 @@ namespace Essentium3D.Hse240.Models
 
         public sealed override bool EnableHighVoltage()
         {
-            Logger.WriteLine("Starting Enable");
+            Logger.WriteDebug("Starting Enable");
 
             var isPowerEnabled = SoftwarePowerEnable();
 
             if (isPowerEnabled)
             {
-                Logger.WriteLine("Power was successfully enabled to motor drives");
+                Logger.WriteDebug("Power was successfully enabled to motor drives");
             }
             else
             {
-                Logger.WriteLine("Could not enable power to motor drives. Prepare machine failed.");
+                Logger.WriteError("Could not enable power to motor drives. Prepare machine failed.");
             }
 
             return isPowerEnabled;
@@ -465,7 +465,7 @@ namespace Essentium3D.Hse240.Models
 
             SetDefaultLimits();
 
-            Logger.WriteLine("Recovering Standby Machine Status...");
+            Logger.WriteDebug("Recovering Standby Machine Status...");
 
             Recover();
 

@@ -18,6 +18,7 @@ namespace Essentium3D.AgitoHMI
         static void Main()
         {
             Application.EnableVisualStyles();
+            Application.SetHighDpiMode(HighDpiMode.SystemAware);
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new AgitoTestFormHse240() as Form);
         }

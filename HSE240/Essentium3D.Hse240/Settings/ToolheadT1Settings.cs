@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Settings;
 using Essentium3D.Hse240.Interfaces;
 using System.Collections.Generic;

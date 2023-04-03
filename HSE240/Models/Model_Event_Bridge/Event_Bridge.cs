@@ -7,8 +7,9 @@ using System.Xml.Linq;
 
 using Common.Events;
 
-using Essentium3D.Hse240.API.Events;
+
 using System.ServiceModel.Channels;
+using Device_Comms_NetMQ;
 
 namespace Model_Event_Bridge
 {

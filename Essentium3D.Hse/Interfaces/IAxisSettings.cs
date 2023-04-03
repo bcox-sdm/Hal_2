@@ -1,10 +1,12 @@
-﻿namespace Essentium3D.Hse.Interfaces
+﻿using Essentium3D.Agito.Domain;
+
+namespace Essentium3D.Hse.Interfaces
 {
     public interface IAxisSettings
     {
         string CNCName { get; set; }
         int EmergencyDeceleration { get; set; }
-        string ErrorMapType { get; set; }
+        MapType ErrorMapType { get; set; }
         double HomePosition { get; set; }
         int HomeSensorInput { get; set; }
         double JumpVelocity { get; set; }

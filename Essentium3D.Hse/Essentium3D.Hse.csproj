@@ -1,277 +1,44 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{AFFF0046-1E05-4524-B8CE-FEBFDFCC1612}</ProjectGuid>
     <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Essentium3D.Hse</RootNamespace>
-    <AssemblyName>Essentium3D.Hse</AssemblyName>
-    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <Deterministic>true</Deterministic>
-    <NuGetPackageImportStamp>
-    </NuGetPackageImportStamp>
+    <Platforms>AnyCPU;x64;x86</Platforms>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
-  <ItemGroup>
-    <Reference Include="AAComm, Version=4.9.5.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Agito.AAComm.4.9.5\lib\net46\AAComm.dll</HintPath>
-    </Reference>
-    <Reference Include="Essentium3D.AMC, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.1.3.0\lib\netstandard2.0\Essentium3D.AMC.dll</HintPath>
-    </Reference>
-    <Reference Include="Essentium3D.Domain, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.1.3.0\lib\netstandard2.0\Essentium3D.Domain.dll</HintPath>
-    </Reference>
-    <Reference Include="Essentium3D.GcodeParser, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.1.3.0\lib\netstandard2.0\Essentium3D.GcodeParser.dll</HintPath>
-    </Reference>
-    <Reference Include="Essentium3D.Gnode, Version=1.3.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.1.3.0\lib\netstandard2.0\Essentium3D.Gnode.dll</HintPath>
-    </Reference>
-    <Reference Include="Google.Protobuf, Version=3.22.1.0, Culture=neutral, PublicKeyToken=a7d26565bac4d604, processorArchitecture=MSIL">
-      <HintPath>..\packages\Google.Protobuf.3.22.1\lib\net45\Google.Protobuf.dll</HintPath>
-    </Reference>
-    <Reference Include="log4net, Version=2.0.15.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
-      <HintPath>..\packages\log4net.2.0.15\lib\net45\log4net.dll</HintPath>
-    </Reference>
-    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
-    </Reference>
-    <Reference Include="System" />
-    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Configuration" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Management" />
-    <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Numerics" />
-    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.6.0.0\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Threading.Tasks.Dataflow, Version=5.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Threading.Tasks.Dataflow.5.0.0\lib\net461\System.Threading.Tasks.Dataflow.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Web" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Net.Http" />
-    <Reference Include="System.Xml" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Include="Data\ConfigurationFileManager.cs" />
-    <Compile Include="Enumerations\AxisId.cs" />
-    <Compile Include="Enumerations\Events.cs" />
-    <Compile Include="Enumerations\HeaterId.cs" />
-    <Compile Include="Enumerations\ToolHeadId.cs" />
-    <Compile Include="Enumerations\PrintModeHse.cs" />
-    <Compile Include="Enumerations\ControllerWareVersions.cs" />
-    <Compile Include="Enumerations\TopoState.cs" />
-    <Compile Include="Extensions\AxisErrorCodes.cs" />
-    <Compile Include="Extensions\ControllerErrorCodes.cs" />
-    <Compile Include="Extensions\MachineRegisters.cs" />
-    <Compile Include="Interfaces\IAgitoProduct.cs" />
-    <Compile Include="Interfaces\IAgitoStatusItem.cs" />
-    <Compile Include="Interfaces\IAlarm.cs" />
-    <Compile Include="Interfaces\IAxis.cs" />
-    <Compile Include="Interfaces\IAxisSettings.cs" />
-    <Compile Include="Interfaces\IBedMapResultSettings.cs" />
-    <Compile Include="Interfaces\IBedMapSettings.cs" />
-    <Compile Include="Interfaces\IBedSettings.cs" />
-    <Compile Include="Interfaces\IBuilder.cs" />
-    <Compile Include="Interfaces\IBuildVolumeLights.cs" />
-    <Compile Include="Interfaces\ICalibrationSensor.cs" />
-    <Compile Include="Interfaces\ICalibrationSettings.cs" />
-    <Compile Include="Interfaces\ICncStatus.cs" />
-    <Compile Include="Interfaces\ICode.cs" />
-    <Compile Include="Interfaces\IControllerAlarm.cs" />
-    <Compile Include="Interfaces\IConversionState.cs" />
-    <Compile Include="Interfaces\IEventHandling.cs" />
-    <Compile Include="Interfaces\IExtruder.cs" />
-    <Compile Include="Interfaces\IFactory.cs" />
-    <Compile Include="Interfaces\IAgitoHeater.cs" />
-    <Compile Include="Interfaces\IHeatedBed.cs" />
-    <Compile Include="Interfaces\IHse.cs" />
-    <Compile Include="Interfaces\IMachineCalibration.cs" />
-    <Compile Include="Interfaces\IToolStatus.cs" />
-    <Compile Include="Interfaces\IMachineStatus.cs" />
-    <Compile Include="Interfaces\IMainAxis.cs" />
-    <Compile Include="Interfaces\IMonitor.cs" />
-    <Compile Include="Interfaces\IPeripherals.cs" />
-    <Compile Include="Interfaces\IProductBase.cs" />
-    <Compile Include="Interfaces\IProductCnc.cs" />
-    <Compile Include="Interfaces\IProduct_DEPRICATED.cs" />
-    <Compile Include="Interfaces\IProduct.cs" />
-    <Compile Include="Interfaces\IStatus.cs" />
-    <Compile Include="Interfaces\IStatusItem.cs" />
-    <Compile Include="Interfaces\IToolAlarm.cs" />
-    <Compile Include="Interfaces\IHSEToolAlarms.cs" />
-    <Compile Include="Interfaces\IToolheadCalibration.cs" />
-    <Compile Include="Interfaces\IToolhead.cs" />
-    <Compile Include="Interfaces\IToolheadSettings.cs" />
-    <Compile Include="Interfaces\IHSEToolStatus.cs" />
-    <Compile Include="Interfaces\ISafetyDoor.cs" />
-    <Compile Include="Interfaces\IHeatedChamber.cs" />
-    <Compile Include="Interfaces\IVacuumBed.cs" />
-    <Compile Include="Interfaces\IWipeStation.cs" />
-    <Compile Include="Models\AgitoCncStatusBase.cs" />
-    <Compile Include="Models\AgitoConverterBase.cs" />
-    <Compile Include="Models\AgitoExtruder.cs" />
-    <Compile Include="Models\AgitoHeater.cs" />
-    <Compile Include="Models\AgitoMainAxis.cs" />
-    <Compile Include="Models\AgitoToolheadAlarms.cs" />
-    <Compile Include="Models\AgitoToolheadBase.cs" />
-    <Compile Include="Models\AgitoToolheadStatus.cs" />
-    <Compile Include="Models\Agito\AgitoControllerAlarms.cs" />
-    <Compile Include="Models\Agito\AgitoErrorMapper.cs" />
-    <Compile Include="Models\Agito\AgitoMonitor.cs" />
-    <Compile Include="Models\Agito\AgitoStatusItem.cs" />
-    <Compile Include="Models\Agito\AnalogInput.cs" />
-    <Compile Include="Models\Agito\AgitoDigitalInput.cs" />
-    <Compile Include="Models\Agito\AgitoDigitalOutput.cs" />
-    <Compile Include="Models\Agito\AgitoSlowPwm.cs" />
-    <Compile Include="Models\Agito\IAgitoDigitalOutput.cs" />
-    <Compile Include="Models\ConversionStateBase.cs" />
-    <Compile Include="Models\Factory\AxisFactory.cs" />
-    <Compile Include="Models\Factory\ControllerFactory.cs" />
-    <Compile Include="Models\Factory\ExtruderFactory.cs" />
-    <Compile Include="Models\Factory\HeaterFactory.cs" />
-    <Compile Include="Models\Factory\MainAxisFactory.cs" />
-    <Compile Include="Models\Factory\MessagingFactory.cs" />
-    <Compile Include="Models\Factory\RegisterFactory.cs" />
-    <Compile Include="Models\Gcode\Gcode.cs" />
-    <Compile Include="Models\Gcode\Gcode28.cs" />
-    <Compile Include="Models\Gcode\Gcode4.cs" />
-    <Compile Include="Models\Gcode\Gcode92.cs" />
-    <Compile Include="Models\GcodeSegmentStreamerBase.cs" />
-    <Compile Include="Models\Gcode\GCodeUtilities.cs" />
-    <Compile Include="Models\Gcode\RequestSetParameters.cs" />
-    <Compile Include="Models\HseException.cs" />
-    <Compile Include="Models\HseEventArgs.cs" />
-    <Compile Include="Models\HseBase.cs" />
-    <Compile Include="Models\HseCommon.cs" />
-    <Compile Include="Models\HseFilePathCommon.cs" />
-    <Compile Include="Models\HseProductBase.cs" />
-    <Compile Include="Models\HseSerializableSettings.cs" />
-    <Compile Include="Models\Gcode\Mcode.cs" />
-    <Compile Include="Models\Gcode\Mcode104.cs" />
-    <Compile Include="Models\Gcode\Mcode106.cs" />
-    <Compile Include="Models\Gcode\Mcode109.cs" />
-    <Compile Include="Models\Gcode\Mcode140.cs" />
-    <Compile Include="Models\Gcode\Mcode141.cs" />
-    <Compile Include="Models\Gcode\Mcode142.cs" />
-    <Compile Include="Models\Gcode\Mcode190.cs" />
-    <Compile Include="Models\Gcode\Mcode191.cs" />
-    <Compile Include="Models\Gcode\Mcode192.cs" />
-    <Compile Include="Models\Gcode\Mcode205.cs" />
-    <Compile Include="Models\Gcode\Mcode400.cs" />
-    <Compile Include="Models\Gcode\Mcode420.cs" />
-    <Compile Include="Models\Gcode\Mcode900.cs" />
-    <Compile Include="Models\MoveRelativeCommand.cs" />
-    <Compile Include="Models\ProductBase.cs" />
-    <Compile Include="Models\RegistersCommon.cs" />
-    <Compile Include="Models\RegistersCommon101.cs" />
-    <Compile Include="Models\SwapAxis.cs" />
-    <Compile Include="Models\SwapToolhead.cs" />
-    <Compile Include="Models\Gcode\TCodeBase.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Settings\AgitoSettings.cs" />
-    <Compile Include="Settings\AxisSettingsBase.cs" />
-    <Compile Include="Settings\BedMapResultSettingsBase.cs" />
-    <Compile Include="Settings\BedMapSettingsBase.cs" />
-    <Compile Include="Settings\BedSettingsBase.cs" />
-    <Compile Include="Settings\BuildVolumeLightSettingsBase.cs" />
-    <Compile Include="Settings\BuildVolumeBlowerSettings.cs" />
-    <Compile Include="Settings\CalibrationSensorSettingsBase.cs" />
-    <Compile Include="Settings\CalibrationSettingsBase.cs" />
-    <Compile Include="Settings\CncSettings.cs" />
-    <Compile Include="Settings\EventSettings.cs" />
-    <Compile Include="Settings\Example\ExampleSettingsBase.cs" />
-    <Compile Include="Settings\Example\ExampleSettingsDemo.cs" />
-    <Compile Include="Settings\Example\SpecificSettings1.cs" />
-    <Compile Include="Settings\Example\SpecificSettings2.cs" />
-    <Compile Include="Settings\StatusSettings.cs" />
-    <Compile Include="Settings\ToolheadSettingsBase.cs" />
-    <Compile Include="Settings\UserSettingsCommon.cs" />
-    <Compile Include="Settings\VacuumBedSettingsCommon.cs" />
-  </ItemGroup>
   <ItemGroup>
     <Folder Include="Controllers\" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Essentium3d.Agito.Core.Segments\Essentium3D.Agito.Core.Segments.csproj">
-      <Project>{e7f83692-477e-4cd0-86c0-eda223495a59}</Project>
-      <Name>Essentium3D.Agito.Core.Segments</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">
-      <Project>{6323f103-2b31-4515-bee2-a13a28bf70b3}</Project>
-      <Name>Essentium3D.Agito.Core</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
-      <Project>{592cf0ab-4204-403a-b78d-dc939bc0ee2c}</Project>
-      <Name>Essentium3D.Agito.Domain</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.csproj">
-      <Project>{46eaee6b-3f1f-4599-a473-be49814fb030}</Project>
-      <Name>Essentium3D.HAL</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.Support\Essentium3D.Support.csproj">
-      <Project>{3106d38b-384d-4506-94a5-c3c9940118b6}</Project>
-      <Name>Essentium3D.Support</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\HSE240\CommonApp\CommonApp.csproj">
-      <Project>{428b467e-a732-4fdb-b202-23502468e9f9}</Project>
-      <Name>CommonApp</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\HSE240\Common\Common.csproj">
-      <Project>{aed91bf4-5812-4c6a-a6fc-fe8200a221aa}</Project>
-      <Name>Common</Name>
-    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Hardware\Essentium3D.Hardware.csproj" />
+    <ProjectReference Include="..\Essentium3D.Support\Essentium3D.Support.csproj" />
+    <ProjectReference Include="..\HSE240\CommonApp\CommonApp.csproj" />
+    <ProjectReference Include="..\HSE240\Common\Common.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Documentation\AAComm_Documentation.chm" />
-    <None Include="app.config" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="Agito.AAComm">
-      <Version>4.9.5</Version>
-    </PackageReference>
+    <PackageReference Include="Agito.AAComm" Version="5.5.0" />
+    <PackageReference Include="Essentium3D.Agito.Core" Version="1.3.1" />
+    <PackageReference Include="Essentium3D.Agito.Core.Segments" Version="1.3.1" />
+    <PackageReference Include="Essentium3D.Agito.Domain" Version="1.3.1" />
     <PackageReference Include="Essentium3D.Gnode">
       <Version>1.3.0</Version>
     </PackageReference>
+    <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
     <PackageReference Include="Newtonsoft.Json">
       <Version>13.0.1</Version>
     </PackageReference>
+    <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
+    <PackageReference Include="System.Management" Version="7.0.0" />
     <PackageReference Include="System.Threading.Tasks.Dataflow">
       <Version>5.0.0</Version>
     </PackageReference>
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="5.0.0" />
+    <PackageReference Include="Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers" Version="0.4.410601">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
   </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
 </Project>

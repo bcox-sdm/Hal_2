@@ -1,12 +1,10 @@
 ﻿using EnumsNET;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
-using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
-using Essentium3D.Hse240.StateMachine;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
@@ -14,21 +12,14 @@ using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Internal.Domain.Model.Config;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
-using Essentium3D.Support.Interfaces;
-using MathNet.Numerics.LinearAlgebra.Factorization;
-using MoreLinq.Extensions;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using Stateless;
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Reactive;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Forms;
+using Essentium3D.Hse.Enumerations;
 
 namespace Essentium3D.Hse240.Services
 {
