@@ -9,7 +9,7 @@
     <ProjectReference Include="..\Essentium3D.Support\Essentium3D.Support.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Essentium3D.IOBoard.IOBoardLib" Version="1.7.3" />
+    <PackageReference Include="Essentium3D.IOBoard.IOBoardLib" Version="1.7.4" />
     <PackageReference Include="Essentium3D.Peripherals.LL.SerialFan" Version="1.0.1" />
     <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
     <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
