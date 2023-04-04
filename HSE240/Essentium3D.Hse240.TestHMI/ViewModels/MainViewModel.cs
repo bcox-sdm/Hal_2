@@ -95,16 +95,28 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 Axes[args.I].Current = args.D;
         }
 
-        private double _HTemperature;
-        public double HTemperature
+        private double _H0Temperature;
+        public double H0Temperature
         {
-            get => _HTemperature;
-            set => SetProperty(ref _HTemperature, value);
+            get => _H0Temperature;
+            set => SetProperty(ref _H0Temperature, value);
         }
 
-        private void HTemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        private void H0TemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
         {
-            HTemperature = args.D;
+            H0Temperature = args.D;
+        }
+
+        private double _H1Temperature;
+        public double H1Temperature
+        {
+            get => _H1Temperature;
+            set => SetProperty(ref _H1Temperature, value);
+        }
+
+        private void H1TemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            H1Temperature = args.D;
         }
 
         private void MotorOnHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
@@ -205,7 +217,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.Velocity.Event += VelocityHandler;
                 AppEvents.Current.Event += CurrentHandler;
                 AppEvents.PositionError.Event += PositionErrorHandler;
-                AppEvents.HTemperature.Event += HTemperatureHandler;
+                AppEvents.H0Temperature.Event += H0TemperatureHandler;
+                AppEvents.H1Temperature.Event += H1TemperatureHandler;
                 AppEvents.MotorOn.Event += MotorOnHandler;
                 AppEvents.ControllerFault.Event += ControllerFaultHandler;
                 AppEvents.StatusRegister.Event += StatusRegisterHandler;
@@ -253,13 +266,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             ConfigItems = new TreeView().Items;
             ConfigItems.Clear();
 
-            
-
             VersionHMI = Assembly.GetExecutingAssembly().GetName().Version.ToString();
-
 
             //Set Default Path
             var configPath = @"C:\Essentium\ConfigurationFiles\ConfigurationFiles_HSE240";
+
             //Get FilePath and Versions
             if (Directory.Exists(configPath))
                 AddDirectoryItems(configPath, ConfigItems);

@@ -578,10 +578,10 @@ namespace Essentium3D.Hse240.Models
             _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
 
             //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
-//            var toolHeadAlarms = new Hse240ToolheadAlarms(_toolHeads);
+            var toolHeadAlarms = new Hse240ToolheadAlarms(_toolHeads);
 
-//            ToolHeadAlarmsList.Add(toolHeadAlarms);
- //           _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
+            ToolHeadAlarmsList.Add(toolHeadAlarms);
+            _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
 
             // Add all product specific Status
             CNCStatus = new AgitoCncStatus(Controller101);

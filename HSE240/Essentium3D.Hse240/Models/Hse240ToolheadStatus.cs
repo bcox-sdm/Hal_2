@@ -32,12 +32,12 @@ namespace Essentium3D.Hse240.Models
         {
             List<IStatusItem> statusItems = base.CreateStatusList();
 
-            H1Temperature = new AgitoStatusItem<double>((_toolHead1.X as AgitoMainAxis).Messenger, (_toolHead1.Heater as AgitoHeater).Reg_Temperature.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => new TaskEvent(_toolHead1, AppEvents.HTemperature, new DoubleArgs() { D = x }));
-            H1TargetTemperature = new AgitoStatusItem<double>((_toolHead1.X as AgitoMainAxis).Messenger, (_toolHead1.Heater as AgitoHeater).Reg_TemperatureReference.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => new TaskEvent(_toolHead1, AppEvents.HTargetTemperature, new DoubleArgs() { D = x }));
+            H1Temperature = new AgitoStatusItem<double>((_toolHead1.X as AgitoMainAxis).Messenger, (_toolHead1.Heater as AgitoHeater).Reg_Temperature.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => new TaskEvent(_toolHead1, AppEvents.H1Temperature, new DoubleArgs() { D = x }));
+            H1TargetTemperature = new AgitoStatusItem<double>((_toolHead1.X as AgitoMainAxis).Messenger, (_toolHead1.Heater as AgitoHeater).Reg_TemperatureReference.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => new TaskEvent(_toolHead1, AppEvents.H1TargetTemperature, new DoubleArgs() { D = x }));
             H1Enable = new AgitoStatusItem<ON_OFF>(_toolHead1.Heater as AgitoHeater, "MotorOn", x => (ON_OFF)x, x => new TaskEvent(_toolHead1, AppEvents.MotorOn, new Int2String2Args(x) { I = (int)AxisID.H0, I2 = (int)x }));
-            PartFan1Duty = new AgitoStatusItem<int>((_toolHead1.Extruder as AgitoExtruder).Messenger, (_toolHead1.PartFan as AgitoSlowPwm).getRegDutyCycle().ToString(), x => x, x => new TaskEvent(_toolHead1, AppEvents.PartFanDuty, new IntArgs() { I = x }));
-            PartFan1Enable = new AgitoStatusItem<ON_OFF>((_toolHead1.Extruder as AgitoExtruder).Messenger, (_toolHead1.PartFan as AgitoSlowPwm).getRegEnable().ToString(), x => (ON_OFF)x, x => new TaskEvent(_toolHead1, AppEvents.PartFanEnable, new BoolArgs() { B = (x == ON_OFF.ON) }));
-            H1Current = new AgitoStatusItem<double>(_toolHead1.Heater as AgitoHeater, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => new TaskEvent(_toolHead1, AppEvents.CurrentH, new DoubleArgs() { D = x }));
+            PartFan1Duty = new AgitoStatusItem<int>((_toolHead1.Extruder as AgitoExtruder).Messenger, (_toolHead1.PartFan as AgitoSlowPwm).getRegDutyCycle().ToString(), x => x, x => new TaskEvent(_toolHead1, AppEvents.PartFan1Duty, new IntArgs() { I = x }));
+            PartFan1Enable = new AgitoStatusItem<ON_OFF>((_toolHead1.Extruder as AgitoExtruder).Messenger, (_toolHead1.PartFan as AgitoSlowPwm).getRegEnable().ToString(), x => (ON_OFF)x, x => new TaskEvent(_toolHead1, AppEvents.PartFan1Enable, new Int2String2Args(x) { I = (int)AxisID.H1, I2 = (int)x }));
+            H1Current = new AgitoStatusItem<double>(_toolHead1.Heater as AgitoHeater, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => new TaskEvent(_toolHead1, AppEvents.Current, new IntDoubleArgs() { I = (int)AxisID.H1, D = x }));
 
             statusItems.Add(H1Temperature);
             statusItems.Add(H1TargetTemperature);
