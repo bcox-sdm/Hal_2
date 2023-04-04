@@ -74,11 +74,9 @@ namespace Essentium3D.Hse.Models
 
             _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR | AxisErrorCodes.POSITION_ERROR | AxisErrorCodes.MOTOR_OVERCURRENT | AxisErrorCodes.OVER_CURRENT | AxisErrorCodes.PHASE_OVER_CURRENT;
             InitializeItems();
-
-
         }
 
-        protected void InitializeItems()
+        private void InitializeItems()
         {
             ConFltX = new AgitoStatusItem<ConFlt>(_toolHead.X as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }));
             ConFltY = new AgitoStatusItem<ConFlt>(_toolHead.Y as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)x }));

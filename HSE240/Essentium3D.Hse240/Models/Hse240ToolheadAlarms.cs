@@ -28,12 +28,12 @@ namespace Essentium3D.Hse240.Models
         public Hse240ToolheadAlarms(List<AgitoToolheadBase> toolheads, bool enableZMonitor = true) : base(toolheads[0], enableZMonitor)
         {
             _toolHead1 = toolheads[1];
+
+            InitializeItems();
         }
 
-        protected new void InitializeItems()
+        private void InitializeItems()
         {
-            base.InitializeItems();
-
             ConFltH1 = new AgitoStatusItem<ConFlt>(_toolHead1.Heater as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead1, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.H1, I2 = (int)x }));
 
             HWProtectBitsH1 = new AgitoStatusItem<HWProtectBits>(_toolHead1.Heater as Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(_toolHead1, AppEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.H1, I2 = (int)x }));
