@@ -56,6 +56,7 @@ namespace Essentium3D.SmartFeeder.Models
         {
             Configure(CanisterState.Empty)
                 .Permit(CanisterTriggers.Jog, CanisterState.Jogging)
+                .Ignore(CanisterTriggers.Stop)
                 .PermitIf(CanisterTriggers.Preload, CanisterState.Preloaded, () => IsPreloaded);
         }
 
@@ -64,6 +65,7 @@ namespace Essentium3D.SmartFeeder.Models
             Configure(CanisterState.Preloaded)
                 .Permit(CanisterTriggers.Unload, CanisterState.Empty)
                 .Permit(CanisterTriggers.Runout, CanisterState.Empty)
+                .Ignore(CanisterTriggers.Stop)
                 .PermitReentry(CanisterTriggers.Preload)
                 .Permit(CanisterTriggers.Jog, CanisterState.Jogging)
                 .PermitIf(CanisterTriggers.Load, CanisterState.Loading, () => IgnoreHeadSwitch || !IsToolheadLoaded );
@@ -74,6 +76,7 @@ namespace Essentium3D.SmartFeeder.Models
             Configure(CanisterState.Loaded)
                 .Permit(CanisterTriggers.Unload, CanisterState.Unloading)
                 .Permit(CanisterTriggers.Runout, CanisterState.RunOutError)
+                .Ignore(CanisterTriggers.Stop)
                 .Permit(CanisterTriggers.Jog, CanisterState.Jogging)
                 .PermitIf(CanisterTriggers.StartAuto, CanisterState.AutoMode);
         }
@@ -81,6 +84,7 @@ namespace Essentium3D.SmartFeeder.Models
         private void ConfigRunOutError()
         {
             Configure(CanisterState.RunOutError)
+                .Ignore(CanisterTriggers.Stop)
                 .Permit(CanisterTriggers.Unload, CanisterState.Unloading);
         }
 
@@ -108,6 +112,7 @@ namespace Essentium3D.SmartFeeder.Models
         private void ConfigAutoMode()
         {
             Configure(CanisterState.AutoMode)
+                .Ignore(CanisterTriggers.Stop)
                 .Permit(CanisterTriggers.StopAuto, CanisterState.Loaded)
                 .Permit(CanisterTriggers.Runout, CanisterState.RunOutError);
         }

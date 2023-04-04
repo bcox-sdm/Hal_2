@@ -275,8 +275,8 @@ namespace Essentium3D.SmartFeeder.Models
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
 
-            if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Stop))
-                return false;
+            //if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Stop))
+            //    return false;
 
             SendCommand(new CommandMessage(Command.STOP, canisterNum));
 
