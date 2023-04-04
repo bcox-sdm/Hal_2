@@ -88,7 +88,7 @@ namespace Essentium3D.SmartFeeder.Models
         private void ConfigLoading()
         {
             Configure(CanisterState.Loading)
-                .PermitIf(CanisterTriggers.LoadDone, CanisterState.Loaded, () => IgnoreHeadSwitch || IsToolheadLoaded)
+                .PermitIf(CanisterTriggers.LoadDone, CanisterState.Loaded)
                 .PermitIf(CanisterTriggers.Stop, CanisterState.Loaded)
                 .Permit(CanisterTriggers.Runout, CanisterState.RunOutError);
         }
@@ -99,8 +99,8 @@ namespace Essentium3D.SmartFeeder.Models
             Configure(CanisterState.Unloading)
                 .PermitIf(CanisterTriggers.Stop, CanisterState.Empty, () => !IsPreloaded)
                 .PermitIf(CanisterTriggers.Stop, CanisterState.Preloaded, () => IsPreloaded)
-                .PermitIf(CanisterTriggers.UnloadDone, CanisterState.Empty, () => !IsPreloaded)
-                .PermitIf(CanisterTriggers.Runout, CanisterState.Empty, () => !IsPreloaded);
+                .PermitIf(CanisterTriggers.UnloadDone, CanisterState.Empty)
+                .PermitIf(CanisterTriggers.Runout, CanisterState.Empty);
 
         }
 
