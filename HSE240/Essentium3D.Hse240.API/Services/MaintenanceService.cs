@@ -145,8 +145,7 @@ namespace Essentium3D.Hse240.API.Services
         /// <returns></returns>
         public async override Task<Empty> StartCalibration(Empty request, ServerCallContext context)
         {
-            var task = Task.Run(() => _serviceHandler.CalibrateMachine());
-            await task;
+            _serviceHandler.CalibrateMachine();
             return new Empty();
         }
 
