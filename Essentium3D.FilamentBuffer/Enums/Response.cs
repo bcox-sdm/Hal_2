@@ -10,8 +10,8 @@ namespace Essentium3D.SmartFeeder.Enums
     {
         // General
         VERSION,
-        TQP,
-        HEART_BEAT,
+        TORQUE,
+        STATUS,
         // Events
         PRELOADED,
         HEADSWITCH_PRESSED,

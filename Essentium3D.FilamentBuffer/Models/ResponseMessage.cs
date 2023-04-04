@@ -71,7 +71,7 @@ namespace Essentium3D.SmartFeeder.Models
                         return null;
                     }
                     break;
-                case Response.TQP:
+                case Response.TORQUE:
                     if (messages.Count() < 3)
                     {
                         Logger.WriteError($"Invalid number of Parameters on TQP Response: " + msg);

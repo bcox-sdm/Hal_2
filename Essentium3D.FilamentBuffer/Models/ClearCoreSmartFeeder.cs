@@ -106,10 +106,10 @@ namespace Essentium3D.SmartFeeder.Models
                     case Response.VERSION:
                         FirmwareVersion = new Version(responseMsg.Parameters[0], responseMsg.Parameters[1], responseMsg.Parameters[2]);
                         break;
-                    case Response.TQP:
+                    case Response.TORQUE:
                         Torques[responseMsg.ModuleId] = responseMsg.Parameters[0];
                         break;
-                    case Response.HEART_BEAT:
+                    case Response.STATUS:
                         break;
                     case Response.PRELOADED:
                         if (_canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.Preload))
