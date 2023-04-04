@@ -33,6 +33,8 @@ using Common.GatedEvents;
 using CommonApp;
 using Model_gRPC_Event_Bridge;
 using System.Threading;
+using Essentium3D.Internal.Domain.Interfaces.Service;
+using AutoMapper;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -163,13 +165,16 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly DialogResolver _dialogResolver;
         private readonly gRPCEventBridge _bridge;
         private readonly SynchronizationContext  _syncContext = SynchronizationContext.Current;
-        private bool _IsPrinterMaterialSetupConfigurationConfigured = false;
+        private readonly IMapper _mapper;
 
-        public MainViewModel(IDialogHostEncapsulate dialogCoordinator, ResourceDictionary resourceDictionary, 
-                             gRPCEventBridge bridge, bool RunTask = true)
+        private bool _IsPrinterMaterialSetupConfigurationConfigured = false;
+        
+
+        public MainViewModel(IDialogHostEncapsulate dialogCoordinator, ResourceDictionary resourceDictionary, IMapper mapper
+                             ,gRPCEventBridge bridge, bool RunTask = true)
         {
             System.Diagnostics.Debug.WriteLine($"mainViewModel");
-
+            _mapper = mapper;
             if (bridge != null)
             {
                 AppEvents.PositionX.Event += PositionXHandler;
@@ -231,11 +236,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AddDirectoryItems(configPath, ConfigItems);
 
             UpdateVersions();
-
-            if (RunTask)
-            {
-              
-            }
+                       
         }
 
 
@@ -246,8 +247,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                              MaterialManagmentServiceClient materialManagmentServiceclient,
                              IDialogHostEncapsulate dialogCoordinator, 
                              ResourceDictionary resourceDictionary, 
-                             gRPCEventBridge bridge)
-        : this(dialogCoordinator, resourceDictionary, bridge, false)
+                             gRPCEventBridge bridge,
+                             IMapper maper)
+        : this(dialogCoordinator, resourceDictionary, maper, bridge, false)
         {
             System.Diagnostics.Debug.WriteLine($"MainViewModelAlternate");
             _startupPrinterServiceClient = startupPrinterServiceClient;

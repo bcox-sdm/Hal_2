@@ -1,5 +1,6 @@
 ﻿using Essentium3D.DesktopApps.Domain;
 using Essentium3D.Hse240.API.gRPC;
+using Essentium3D.Hse240.TestHMI.ViewModels.PrinterConfiguration;
 using Essentium3D.Internal.Domain.Model.DTO;
 using Grpc.Core;
 using MahApps.Metro.Controls.Dialogs;
@@ -22,8 +23,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
     {
         #region Notify Properties
 
-        private PrinterMaterialSetupConfiguration _PrinterMaterialSetupConfiguration;
-        public PrinterMaterialSetupConfiguration PrinterMaterialSetupConfiguration
+        private PrinterMaterialSetupConfigurationLocalModel _PrinterMaterialSetupConfiguration;
+        public PrinterMaterialSetupConfigurationLocalModel PrinterMaterialSetupConfiguration
         {
             get => _PrinterMaterialSetupConfiguration;
             set => SetProperty(ref _PrinterMaterialSetupConfiguration, value);
@@ -101,6 +102,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #region Methods
 
+        private async Task CallStorePrinterMaterialSetupConfigurationAsync() {
+            var newConfig = await _generalServiceClient.StorePrinterMaterialSetupConfigurationAsync(_mapper.Map<PrinterMaterialSetupConfiguration>(PrinterMaterialSetupConfiguration));
+            PrinterMaterialSetupConfiguration = _mapper.Map<PrinterMaterialSetupConfigurationLocalModel>(newConfig);
+        }
         public async Task SavePrinterMaterialSetupConfiguration(object p)
         {
             PrinterMaterialSetupConfigurationErrorMessage = string.Empty;
@@ -132,7 +137,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             try
             {
-                PrinterMaterialSetupConfiguration = await _generalServiceClient.StorePrinterMaterialSetupConfigurationAsync(PrinterMaterialSetupConfiguration);
+                await CallStorePrinterMaterialSetupConfigurationAsync();
                 _IsPrinterMaterialSetupConfigurationConfigured = true;
             }
             catch (RpcException ex)
@@ -194,7 +199,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public async Task GetStorePrinterMaterialSetupConfiguration()
         {
-            PrinterMaterialSetupConfiguration = await _generalServiceClient.GetStorePrinterMaterialSetupConfigurationAsync(new Google.Protobuf.WellKnownTypes.Empty());
+            var config = await _generalServiceClient.GetStorePrinterMaterialSetupConfigurationAsync(new Google.Protobuf.WellKnownTypes.Empty());
+            PrinterMaterialSetupConfiguration = _mapper.Map<PrinterMaterialSetupConfigurationLocalModel>(config); 
         }
 
         public async Task ShowStorePrinterMaterialSetupConfiguration()
