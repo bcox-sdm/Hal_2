@@ -75,7 +75,7 @@ namespace Essentium3D.SmartFeeder.Models
                 .Permit(CanisterTriggers.Unload, CanisterState.Unloading)
                 .Permit(CanisterTriggers.Runout, CanisterState.RunOutError)
                 .Permit(CanisterTriggers.Jog, CanisterState.Jogging)
-                .PermitIf(CanisterTriggers.StartAuto, CanisterState.AutoMode, () => IgnoreHeadSwitch || IsToolheadLoaded);
+                .PermitIf(CanisterTriggers.StartAuto, CanisterState.AutoMode);
         }
 
         private void ConfigRunOutError()
