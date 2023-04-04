@@ -170,6 +170,12 @@ namespace Essentium3D.SmartFeeder.Models
                     case Response.JOGGING:
                         _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Jog);
                         break;
+                    case Response.MOTOR_RESET_ERROR:
+                        //_canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
+                        break;
+                    case Response.MOTOR_RESET_OK:
+                        //_canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Reset);
+                        break;
                     default:
                         break;
                 }
@@ -422,6 +428,15 @@ namespace Essentium3D.SmartFeeder.Models
             else
                 SendCommand(CommandFactory.JogDown(canisterNum, Math.Abs(speed)));
             return true;
+        }
+
+        public void ResetMotor(int canisterNum)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            SendCommand(CommandFactory.ResetMotor(canisterNum));
+
         }
         #endregion
 

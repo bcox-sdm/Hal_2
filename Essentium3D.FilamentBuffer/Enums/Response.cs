@@ -37,5 +37,7 @@ namespace Essentium3D.SmartFeeder.Enums
         // Advanced
         JOGGING,
         MOVING,
+        MOTOR_RESET_OK,
+        MOTOR_RESET_ERROR,
     }
 }

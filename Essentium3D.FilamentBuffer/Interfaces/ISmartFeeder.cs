@@ -89,11 +89,15 @@ namespace Essentium3D.SmartFeeder.Interfaces
         void Disconnect();
         bool GetPreloadSensor(int canisterNum);
         bool GetHeadSwitch(int canisterNum);
+        void ResetMotor(int canisterNum);
 
         /// <summary>
         /// Event to signal that a filament runout has been detected, the argument passed is the canister number
         /// </summary>
 
         event EventHandler<int> FilamentRunout;
+
+
+
     }
 }

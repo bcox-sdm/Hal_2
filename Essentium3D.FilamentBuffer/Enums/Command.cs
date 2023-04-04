@@ -22,5 +22,8 @@ namespace Essentium3D.SmartFeeder.Enums
         // Sensor Reading
         GET_PRELOAD,
         GET_HEADSWITCH,
+        // Error Handling
+        RESET_MOTOR,
+
     }
 }

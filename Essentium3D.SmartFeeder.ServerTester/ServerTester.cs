@@ -112,6 +112,9 @@ namespace MyTcpServer
                                             case Command.JOG_UP:
                                                 response.Response = Response.JOGGING;
                                                 break;
+                                            case Command.RESET_MOTOR:
+                                                response.Response = Response.MOTOR_RESET_OK;
+                                                break;
                                             default:
                                                 isSupported = false;
                                                 break;

@@ -13,5 +13,6 @@
         Abort,
         Runout,
         Jog,
+        Reset,
     }
 }

@@ -90,7 +90,7 @@ namespace Essentium3D.SmartFeeder.Models
         }
 
         /// <summary>
-        /// Retruns Get Preload Sensor command
+        /// Returns Get Preload Sensor command
         /// </summary>
         /// <param name="canisterId"></param>
         /// <returns></returns>
@@ -100,13 +100,23 @@ namespace Essentium3D.SmartFeeder.Models
         }
 
         /// <summary>
-        /// Retruns Get HeadSwitch Sensor command
+        /// Returns Get HeadSwitch Sensor command
         /// </summary>
         /// <param name="canisterId"></param>
         /// <returns></returns>
         public static CommandMessage GetHeadSwitch(int canisterId)
         {
             return new CommandMessage(Command.GET_HEADSWITCH, canisterId);
+        }
+
+        /// <summary>
+        /// Returns Reset Motor Command
+        /// </summary>
+        /// <param name="canisterId"></param>
+        /// <returns></returns>
+        public static CommandMessage ResetMotor(int canisterId)
+        {
+            return new CommandMessage(Command.RESET_MOTOR, canisterId);
         }
     }
 }

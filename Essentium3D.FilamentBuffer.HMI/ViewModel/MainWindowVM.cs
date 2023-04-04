@@ -183,6 +183,13 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         {
             get { return _MoveRelative ?? (_MoveRelative = new DelegateCommand(p => SmartFeeder.MoveRelative((int)SelectedCanister, DistanceSteps, JogSpeed), o => true)); }
         }
+
+        private ICommand _ResetMotor;
+
+        public ICommand ResetMotor
+        {
+            get { return _ResetMotor ?? (_ResetMotor = new DelegateCommand(p => SmartFeeder.ResetMotor((int)SelectedCanister), o => true)); }
+        }
         #endregion Commands
 
         #region Constructor
