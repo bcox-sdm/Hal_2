@@ -259,6 +259,7 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
                     PreloadSensor = SmartFeeder.PreloadSensors[i],
                     State = SmartFeeder.GetState(i),
                     Torque = SmartFeeder.Torques[i],
+                    Status = SmartFeeder.Status[i],
                 });
 
                 this.Version = SmartFeeder.FirmwareVersion.ToString();

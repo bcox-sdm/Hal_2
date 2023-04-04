@@ -30,6 +30,7 @@ namespace Essentium3D.SmartFeeder.Models
         public virtual Version FirmwareVersion { get; set; } = new Version("0.0.0");
 
         public virtual int[] Torques { get; set; }
+        public virtual int[] Status { get; set; }
 
         public virtual CanisterState[] CanisterStates { get; set; }
 
