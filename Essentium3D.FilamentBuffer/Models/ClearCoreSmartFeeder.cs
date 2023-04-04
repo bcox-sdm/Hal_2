@@ -57,7 +57,8 @@ namespace Essentium3D.SmartFeeder.Models
 
             // Initialize Statuses
             CanisterStates = new CanisterState[NumberOfCanisters];
-            Torques = new int[4];
+            Torques = new int[NumberOfCanisters];
+            Status = new int[NumberOfCanisters];
             PreloadSensors = new bool[] { false, false, false, false };
             ToolheadSensors = new bool[] { false, false };
 
