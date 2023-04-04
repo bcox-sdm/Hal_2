@@ -123,6 +123,7 @@ namespace Essentium3D.SmartFeeder.Models
                     case Response.RUNOUT:
                         FilamentRunout?.Invoke(this, responseMsg.ModuleId);
                         _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Runout);
+                        PreloadSensors[responseMsg.ModuleId] = false;
                         break;
                     case Response.LOADING:
                         _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Load);
