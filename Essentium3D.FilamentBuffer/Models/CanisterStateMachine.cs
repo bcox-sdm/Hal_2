@@ -57,13 +57,13 @@ namespace Essentium3D.SmartFeeder.Models
             Configure(CanisterState.Empty)
                 .Permit(CanisterTriggers.Jog, CanisterState.Jogging)
                 .Ignore(CanisterTriggers.Stop)
-                .PermitIf(CanisterTriggers.Preload, CanisterState.Preloaded, () => IsPreloaded);
+                .PermitIf(CanisterTriggers.Preload, CanisterState.Preloaded);
         }
 
         private void ConfigPreloaded()
         {
             Configure(CanisterState.Preloaded)
-                .Permit(CanisterTriggers.Unload, CanisterState.Empty)
+                .Permit(CanisterTriggers.Unload, CanisterState.Unloading)
                 .Permit(CanisterTriggers.Runout, CanisterState.Empty)
                 .Ignore(CanisterTriggers.Stop)
                 .PermitReentry(CanisterTriggers.Preload)

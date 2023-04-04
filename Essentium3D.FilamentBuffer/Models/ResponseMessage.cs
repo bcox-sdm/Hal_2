@@ -92,6 +92,9 @@ namespace Essentium3D.SmartFeeder.Models
                         return null;
                     }
                     break;
+                case Response.STATUS:
+                    //TODO Add Status
+                    break;
                 default:
                     break;
             }

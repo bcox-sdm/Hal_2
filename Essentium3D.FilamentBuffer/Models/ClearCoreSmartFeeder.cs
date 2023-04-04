@@ -112,12 +112,17 @@ namespace Essentium3D.SmartFeeder.Models
                         Torques[responseMsg.ModuleId] = responseMsg.Parameters[0];
                         break;
                     case Response.STATUS:
+                        for (int i = 0; i < NumberOfCanisters; i++)
+                        {
+                            Status[i] = responseMsg.Parameters[i];
+                        }
                         break;
                     case Response.PRELOADED:
                         if (_canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.Preload))
                         {
                             _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Preload);
                         }
+                        PreloadSensors[responseMsg.ModuleId] = true;
                         break;
                     case Response.HEADSWITCH_PRESSED:
                         Logger.WriteDebug($"HeadSwitch Pressed: {responseMsg.ModuleId}");
@@ -141,6 +146,7 @@ namespace Essentium3D.SmartFeeder.Models
                         break;
                     case Response.UNLOAD_DONE:
                         _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.UnloadDone);
+                        PreloadSensors[responseMsg.ModuleId] = false;
                         break;
                     case Response.INVALID_UNLOAD:
                         Logger.WriteError($"Invalid Unload command to canister: {responseMsg.ModuleId}");
