@@ -1,0 +1,86 @@
+﻿<Page x:Class="Essentium3D.Hse240.TestHMI.Views.Maintenance.NozzleSwap"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.Views.Maintenance" xmlns:iconPacks="clr-namespace:MahApps.Metro.IconPacks;assembly=MahApps.Metro.IconPacks.Octicons" xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="NozzleSwap">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="73*"/>
+            <RowDefinition Height="377*"/>
+        </Grid.RowDefinitions>
+        <Label Content="{Binding Status}"  FontSize="48" />
+        <materialDesign:PackIcon Grid.Column="1" Grid.Row="0" Width="48" Height="48" Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
+                                       Margin="0,10,10,0" HorizontalAlignment="Right" Kind="SwapHorizontal" />
+        <StackPanel Grid.Row="1" Orientation="Horizontal">
+            <ItemsControl  ItemsSource="{Binding PrinterMaterialSetupConfiguration.ToolHeads}" HorizontalContentAlignment="Stretch">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <GroupBox 
+                                Width="380"
+                                Margin="0"
+                                Header="{Binding Name}"
+                                Style="{StaticResource MaterialDesignCardGroupBox}" >
+                            <StackPanel>
+                                <ItemsControl ItemsSource="{Binding Canisters}">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition  Height="25"></RowDefinition>
+                                            <RowDefinition  Height="25"></RowDefinition>
+                                        </Grid.RowDefinitions>
+                                        <Label Content="Material :"  Grid.Row="0"   />
+                                        <Label Content="{Binding Material}"  Grid.Row="0" Margin="150 0 0 0"  />
+                                        <Label Content="State :"  Grid.Row="1"   />
+                                        <Label Content="{Binding Material}"  Grid.Row="1" Margin="150 0 0 0"  />
+                                    </Grid>
+                                </ItemsControl>
+                            </StackPanel>
+                        </GroupBox>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <materialDesign:Transitioner SelectedIndex="{Binding NozzleSwapTransationIndex}" Margin="15 0 15 10" Grid.Row="1">
+                <Grid x:Name="BeginReplaceSpoon">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="40"></RowDefinition>
+                        <RowDefinition Height="40"></RowDefinition>
+                        <RowDefinition Height="40"></RowDefinition>
+                    </Grid.RowDefinitions>
+                    <Label Content="Select the Canister to replace" Grid.Row="0"></Label>
+                    <ComboBox  IsEditable="False" Margin="5,0,0,0" Width="270" ItemsSource="{Binding PrinterMaterialSetupConfiguration.Canisters}"  Grid.Row="1"
+                                    DisplayMemberPath="Name" SelectedItem="{Binding SelectedCanisterSwap}" Text="Select Canister">
+                    </ComboBox>
+                    <StackPanel Grid.Row="2">
+                    <Button Content="Replace Spool" ></Button>
+                    <Button Content="Load To ToolHead" Grid.Row="2"></Button>
+                    <Button Content="Unload Material" Grid.Row="22"></Button>
+                    </StackPanel>
+                </Grid>
+                <Grid x:Name="SwapNozzleUnload">
+                    <StackPanel>
+                        <Label Content="{Binding UnloadMaterialStatusSwapNozzle}"/>
+                        <ProgressBar Height="10" Value="{Binding UnloadMaterialStatusSwapNozzleStatus}" />
+                    </StackPanel>
+                </Grid>
+                <Grid x:Name="SwapNozzleConfirmation">
+                    <StackPanel>
+                        <Label Content="The CAnister is ready to change, after complete this task plese seletect the new Material"></Label>
+                        <ComboBox   IsEditable="False" 
+                                    Margin="5,0,0,0" 
+                                    Width="270" 
+                                    ItemsSource="{Binding DataContext.AllMaterialsList}" 
+                                    DisplayMemberPath="Description" 
+                                    SelectedValuePath="Name" 
+                                    SelectedValue="{Binding Nozzle}"
+                                    Text="Select Material">
+                        </ComboBox>
+                        <Button Content="Load ToolHead"></Button>
+                    </StackPanel>
+                </Grid>
+            </materialDesign:Transitioner>
+        </StackPanel>
+    </Grid>
+</Page>

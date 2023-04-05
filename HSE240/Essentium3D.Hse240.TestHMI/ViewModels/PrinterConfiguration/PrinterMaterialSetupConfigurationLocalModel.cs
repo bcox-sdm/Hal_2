@@ -15,5 +15,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels.PrinterConfiguration
         public string BedType { get; set; }
 
         public List<ToolHeadLocalModel> ToolHeads { get;set; }
+
+        public List<CanisterLocalModel> Canisters => this.ToolHeads.SelectMany(TH => TH.Canisters).ToList();
     }
 }
