@@ -19,9 +19,9 @@ namespace Essentium3D.Hse240.TestHMI.Views.Maintenance
     /// <summary>
     /// Interaction logic for NozzleSwap.xaml
     /// </summary>
-    public partial class NozzleSwap : Page
+    public partial class ReplaceSpool : Page
     {
-        public NozzleSwap()
+        public ReplaceSpool()
         {
             InitializeComponent();
             this.DataContext = ViewModelStorage.MainViewModel;
