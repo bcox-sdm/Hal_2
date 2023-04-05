@@ -1,7 +1,10 @@
-﻿using Bogus;
+﻿using AutoMapper;
+using Bogus;
 using Essentium3D.Hse240.API.gRPC;
 using Essentium3D.Hse240.TestHMI.Encapsulate;
+using Essentium3D.Hse240.TestHMI.Profiles;
 using Essentium3D.Hse240.TestHMI.ViewModels;
+using Essentium3D.Hse240.TestHMI.ViewModels.PrinterConfiguration;
 using Essentium3D.Internal.Domain.Enums;
 using FluentAssertions;
 using Google.Protobuf.WellKnownTypes;
@@ -37,10 +40,23 @@ namespace Essentium3D.Hse240.Test.TestHMI
         private readonly Mock<PrintServiceClient> mockPrintServiceClient = new Mock<PrintServiceClient>();
         private readonly Mock<MaterialManagmentServiceClient> mockMaterialManagmentServiceClient = new Mock<MaterialManagmentServiceClient>();
         private readonly ResourceDictionary _resourceDictionary;
-        public ViewModelTests_Initializing() {
+        private readonly IMapper _mapper;
+        public ViewModelTests_Initializing()
+        {
             _resourceDictionary = new ResourceDictionary();
             _printerMaterialSetupConfigurationFaker = new Faker<PrinterMaterialSetupConfiguration>();
+            var configuration = new MapperConfiguration(cfg =>
+            {
+                cfg.AddProfile<PrinterConfigurationProfile>();
+            });
+            _mapper = configuration.CreateMapper();
         }
+
+        private MainViewModel createModel()
+        {
+            return new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinator.Object, _resourceDictionary, null, _mapper);
+        }
+
 
         [StaFact]
 
@@ -50,17 +66,17 @@ namespace Essentium3D.Hse240.Test.TestHMI
             var expectedResult = _printerMaterialSetupConfigurationFaker.Generate();
 
             var fakeCall = TestCalls.AsyncUnaryCall<PrinterMaterialSetupConfiguration>(Task.FromResult(expectedResult), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
-            
+
             mockGeneralClient.Setup(m => m.GetStorePrinterMaterialSetupConfigurationAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCall);
 
-            MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinator.Object, _resourceDictionary, null);
+            MainViewModel mainViewModel = createModel();
 
-            
+
             //Act 
             await mainViewModel.GetStorePrinterMaterialSetupConfiguration();
 
             //Assert
-            mainViewModel.PrinterMaterialSetupConfiguration.Should().BeEquivalentTo(expectedResult);
+            mainViewModel.PrinterMaterialSetupConfiguration.Should().BeEquivalentTo(_mapper.Map< PrinterMaterialSetupConfigurationLocalModel>( expectedResult));
         }
 
         [StaFact]
@@ -69,7 +85,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
             //Arrange 
             mockDialogCoordinator.Setup(m => m.Show(It.IsAny<UserControl>()));
 
-            MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinator.Object, _resourceDictionary, null);
+            MainViewModel mainViewModel = createModel();
 
 
             //Act 
@@ -99,7 +115,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
             var fakeCallBedTypes = TestCalls.AsyncUnaryCall<BedTypeList>(Task.FromResult(expectedResulBedTypes), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
             mockMaterialManagmentServiceClient.Setup(m => m.GetAllBedTypesAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCallBedTypes);
 
-            MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinator.Object, _resourceDictionary, null);
+            MainViewModel mainViewModel = createModel();
 
 
             //Act 
@@ -112,9 +128,10 @@ namespace Essentium3D.Hse240.Test.TestHMI
 
         }
 
-        private PrinterMaterialSetupConfiguration generatePrinterMaterialSetupConfiguration(int order) {
+        private PrinterMaterialSetupConfigurationLocalModel generatePrinterMaterialSetupConfiguration(int order)
+        {
             PrinterMaterialSetupConfiguration result = new PrinterMaterialSetupConfiguration();
-            
+
             var toolhead1 = new ToolHeadModel();
             toolhead1.Nozzle = "test Nozzle";
             CanisterModel canister1 = new CanisterModel();
@@ -132,7 +149,8 @@ namespace Essentium3D.Hse240.Test.TestHMI
             result.ToolHeads.Add(toolhead2);
 
 
-            if (order >= 1) {
+            if (order >= 1)
+            {
                 result.BedTypeID = "Bed ID";
             }
 
@@ -151,7 +169,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
                 result.Description = "justToMakeItDistinc";
             }
 
-            return result;
+            return _mapper.Map<PrinterMaterialSetupConfigurationLocalModel>(result);
         }
 
 
@@ -159,9 +177,9 @@ namespace Essentium3D.Hse240.Test.TestHMI
         public async Task SavePrinterMaterialSetupConfiguration_ShouldGenerateErrorForBed()
         {
             //Arrange 
-          
-            MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinator.Object, _resourceDictionary, null);
-            mainViewModel.PrinterMaterialSetupConfiguration=generatePrinterMaterialSetupConfiguration(0);
+
+            MainViewModel mainViewModel = createModel();
+            mainViewModel.PrinterMaterialSetupConfiguration = generatePrinterMaterialSetupConfiguration(0);
 
             //Act 
             await mainViewModel.SavePrinterMaterialSetupConfiguration(null);
@@ -176,7 +194,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
         {
             //Arrange 
 
-            MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinator.Object, _resourceDictionary, null);
+            MainViewModel mainViewModel = createModel();
             mainViewModel.PrinterMaterialSetupConfiguration = generatePrinterMaterialSetupConfiguration(1);
 
             //Act 
@@ -192,7 +210,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
         {
             //Arrange 
 
-            MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinator.Object, _resourceDictionary, null);
+            MainViewModel mainViewModel = createModel();
             mainViewModel.PrinterMaterialSetupConfiguration = generatePrinterMaterialSetupConfiguration(2);
 
             //Act 
@@ -209,11 +227,12 @@ namespace Essentium3D.Hse240.Test.TestHMI
         {
             //Arrange 
             var expectedResult = generatePrinterMaterialSetupConfiguration(4);
-            MainViewModel mainViewModel = new MainViewModel(mockMaintenanceServiceClient.Object, mockGeneralClient.Object, mockClient.Object, mockPrintServiceClient.Object, mockMaterialManagmentServiceClient.Object, mockDialogCoordinator.Object, _resourceDictionary, null);
+            var expectedAPIResult = _mapper.Map<PrinterMaterialSetupConfiguration>(expectedResult);
+            MainViewModel mainViewModel = createModel();
             mainViewModel.PrinterMaterialSetupConfiguration = generatePrinterMaterialSetupConfiguration(3);
 
 
-            var fakeCall = TestCalls.AsyncUnaryCall<PrinterMaterialSetupConfiguration>(Task.FromResult(expectedResult), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+            var fakeCall = TestCalls.AsyncUnaryCall<PrinterMaterialSetupConfiguration>(Task.FromResult(expectedAPIResult), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
 
             mockGeneralClient.Setup(m => m.StorePrinterMaterialSetupConfigurationAsync(It.IsAny<PrinterMaterialSetupConfiguration>(), null, null, CancellationToken.None)).Returns(fakeCall);
 

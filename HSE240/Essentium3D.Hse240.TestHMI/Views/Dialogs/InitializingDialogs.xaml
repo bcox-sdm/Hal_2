@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:uc="clr-namespace:Essentium3D.Hse240.TestHMI.UserControls">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+                    xmlns:uc="clr-namespace:Essentium3D.Hse240.TestHMI.UserControls">
     <UserControl x:Key="Dialog_ContinueConnectingOrMaintenance" x:Name="Dialog_ContinueConnectingOrMaintenance">
 
         <StackPanel Margin="16">
@@ -39,18 +40,18 @@
                                     Text="Select Bed Type">
                 </ComboBox>
             </StackPanel>
-            <ListBox x:Name="MyList" ItemsSource="{Binding PrinterMaterialSetupConfiguration.ToolHeads}" HorizontalContentAlignment="Stretch">
-                <ListBox.ItemsPanel>
+            <ItemsControl  ItemsSource="{Binding PrinterMaterialSetupConfiguration.ToolHeads}" HorizontalContentAlignment="Stretch">
+                <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <StackPanel Orientation="Horizontal"/>
                     </ItemsPanelTemplate>
-                </ListBox.ItemsPanel>
-                <ListBox.ItemTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <uc:MaterialSelection/>
                     </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <TextBlock  Margin="15 2 2 0" Text="{Binding PrinterMaterialSetupConfigurationErrorMessage}" Foreground="Red"/>
             <Button Margin="450 4 15 4 "
                             Command="{Binding SetPrinterMaterialSetupConfiguration}"
