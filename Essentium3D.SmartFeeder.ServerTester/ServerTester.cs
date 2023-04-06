@@ -90,12 +90,42 @@ namespace MyTcpServer
                                                 break;
                                             case Command.LOAD:
                                                 response.Response = Response.LOADING;
+                                                Task.Run(() =>
+                                                {
+                                                    var delayedMsg = new ResponseMessage()
+                                                    {
+                                                        ModuleId = response.ModuleId,
+                                                        Response = Response.HEADSWITCH_PRESSED
+                                                    };
+                                                    Task.Delay(2000).Wait();
+                                                    writer.WriteLine(delayedMsg.Message);
+                                                    Console.WriteLine($"[Server] Sending response {delayedMsg.Message}"); 
+                                                });
                                                 break;
                                             case Command.STOP:
                                                 response.Response = Response.STOPPED;
                                                 break;
                                             case Command.UNLOAD:
                                                 response.Response = Response.UNLOADING;
+                                                Task.Run(() =>
+                                                {
+                                                    var delayedMsg = new ResponseMessage()
+                                                    {
+                                                        ModuleId = response.ModuleId,
+                                                        Response = Response.UNLOAD_DONE
+                                                    };
+                                                    Task.Delay(2000).Wait();
+                                                    writer.WriteLine(delayedMsg.Message);
+                                                    Console.WriteLine($"[Server] Sending response {delayedMsg.Message}");
+                                                    delayedMsg = new ResponseMessage()
+                                                    {
+                                                        ModuleId = response.ModuleId,
+                                                        Response = Response.PRELOADED,
+                                                    };
+                                                    Task.Delay(2000).Wait();
+                                                    writer.WriteLine(delayedMsg.Message);
+                                                    Console.WriteLine($"[Server] Sending response {delayedMsg.Message}");
+                                                });
                                                 break;
                                             case Command.MOVE_STEPS:
                                                 response.Response = Response.MOVING;
@@ -155,8 +185,6 @@ namespace MyTcpServer
                 }
             }
         }
-
-
     }
 
 
