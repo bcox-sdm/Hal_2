@@ -78,108 +78,121 @@ namespace Essentium3D.SmartFeeder.Models
 
         private void DataReceived(object? sender, string dataRead)
         {
-            Console.WriteLine(dataRead);
-
-            if (string.IsNullOrEmpty(dataRead))
-                return;
-
-            // Check case of multiple responses
-            var responses = dataRead.Split('\n').ToList();
-            foreach (var msg in responses)
+            try
             {
 
-                // Validate message
-                var responseMsg = ResponseMessage.ValidResponseMessage(msg, ValidateModuleId);
-                if (responseMsg == null)
+                Console.WriteLine(dataRead);
+
+                if (string.IsNullOrEmpty(dataRead))
                     return;
 
-                switch (responseMsg.Response)
+                // Check case of multiple responses
+                var responses = dataRead.Split('\n').ToList();
+                foreach (var msg in responses)
                 {
-                    case Response.VERSION:
-                        FirmwareVersion = new Version(responseMsg.Parameters[0], responseMsg.Parameters[1], responseMsg.Parameters[2]);
-                        break;
-                    case Response.TORQUE:
-                        Torques[responseMsg.ModuleId] = responseMsg.Parameters[0];
-                        break;
-                    case Response.STATUS:
-                        for (int i = 0; i < NumberOfCanisters; i++)
-                        {
-                            Status[i] = responseMsg.Parameters[i];
-                        }
-                        break;
-                    case Response.PRELOADED:
-                        if (_canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.Preload))
-                        {
-                            _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Preload);
-                        }
-                        PreloadSensors[responseMsg.ModuleId] = true;
-                        break;
-                    case Response.HEADSWITCH_PRESSED:
-                        Console.WriteLine("INFO: " +$"HeadSwitch Pressed: {responseMsg.ModuleId}");
-                        break;
-                    case Response.RUNOUT:
-                        FilamentRunout?.Invoke(this, responseMsg.ModuleId);
-                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Runout);
-                        PreloadSensors[responseMsg.ModuleId] = false;
-                        break;
-                    case Response.LOADING:
-                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Load);
-                        break;
-                    case Response.LOAD_DONE:
-                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.LoadDone);
-                        break;
-                    case Response.INVALID_LOAD:
-                        Console.WriteLine("ERROR: " +$"Invalid Load command to canister: {responseMsg.ModuleId}");
-                        break;
-                    case Response.UNLOADING:
-                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Unload);
-                        break;
-                    case Response.UNLOAD_DONE:
-                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.UnloadDone);
-                        PreloadSensors[responseMsg.ModuleId] = false;
-                        break;
-                    case Response.INVALID_UNLOAD:
-                        Console.WriteLine("ERROR: " +$"Invalid Unload command to canister: {responseMsg.ModuleId}");
-                        break;
-                    case Response.INVALID_MOVE_STEPS:
-                        Console.WriteLine("ERROR: " +$"Invalid Move Steps command to canister: {responseMsg.ModuleId}");
-                        break;
-                    case Response.STOPPED:
-                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Stop);
-                        break;
-                    case Response.LOAD_TIMEOUT:
-                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
-                        Console.WriteLine("ERROR: " +$"Load Timeout on canister: {responseMsg.ModuleId}");
-                        break;
-                    case Response.UNLOAD_TIMEOUT:
-                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
-                        Console.WriteLine("ERROR: " +$"Unload Timeout on canister: {responseMsg.ModuleId}");
-                        break;
-                    case Response.PRELOAD_SENSOR:
-                        PreloadSensors[responseMsg.ModuleId] = responseMsg.Parameters[0] > 0;
-                        var state = _canisterSM[responseMsg.ModuleId].State;
-                        if (PreloadSensors[responseMsg.ModuleId] && _canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.Preload))
-                        {
-                            _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Preload);
-                        }
-                        break;
-                    case Response.HEADSWITCH:
-                        ToolheadSensors[responseMsg.ModuleId / 2] = responseMsg.Parameters[0] > 0;
-                        break;
-                    case Response.JOGGING:
-                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Jog);
-                        break;
-                    case Response.MOTOR_RESET_ERROR:
-                        //_canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
-                        break;
-                    case Response.MOTOR_RESET_OK:
-                        //_canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Reset);
-                        break;
-                    default:
-                        break;
-                }
 
+                    // Validate message
+                    var responseMsg = ResponseMessage.ValidResponseMessage(msg, ValidateModuleId);
+                    if (responseMsg == null)
+                        return;
+
+                    switch (responseMsg.Response)
+                    {
+                        case Response.VERSION:
+                            FirmwareVersion = new Version(responseMsg.Parameters[0], responseMsg.Parameters[1], responseMsg.Parameters[2]);
+                            break;
+                        case Response.TORQUE:
+                            Torques[responseMsg.ModuleId] = responseMsg.Parameters[0];
+                            break;
+                        case Response.STATUS:
+                            for (int i = 0; i < NumberOfCanisters; i++)
+                            {
+                                Status[i] = responseMsg.Parameters[i];
+                            }
+                            break;
+                        case Response.PRELOADED:
+                            if (_canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.Preload))
+                            {
+                                _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Preload);
+                            }
+                            PreloadSensors[responseMsg.ModuleId] = true;
+                            break;
+                        case Response.HEADSWITCH_PRESSED:
+                            if (_canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.LoadDone))
+                            {
+                                _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.LoadDone);
+                            }
+                            ToolheadSensors[responseMsg.ModuleId / 2] = true;
+                            Console.WriteLine("INFO: " + $"HeadSwitch Pressed: {responseMsg.ModuleId}");
+                            break;
+                        case Response.RUNOUT:
+                            FilamentRunout?.Invoke(this, responseMsg.ModuleId);
+                            _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Runout);
+                            PreloadSensors[responseMsg.ModuleId] = false;
+                            break;
+                        case Response.LOADING:
+                            _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Load);
+                            break;
+                        case Response.LOAD_DONE:
+                            _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.LoadDone);
+                            break;
+                        case Response.INVALID_LOAD:
+                            Console.WriteLine("ERROR: " + $"Invalid Load command to canister: {responseMsg.ModuleId}");
+                            break;
+                        case Response.UNLOADING:
+                            _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Unload);
+                            break;
+                        case Response.UNLOAD_DONE:
+                            _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.UnloadDone);
+                            PreloadSensors[responseMsg.ModuleId] = false;
+                            break;
+                        case Response.INVALID_UNLOAD:
+                            Console.WriteLine("ERROR: " + $"Invalid Unload command to canister: {responseMsg.ModuleId}");
+                            break;
+                        case Response.INVALID_MOVE_STEPS:
+                            Console.WriteLine("ERROR: " + $"Invalid Move Steps command to canister: {responseMsg.ModuleId}");
+                            break;
+                        case Response.STOPPED:
+                            _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Stop);
+                            break;
+                        case Response.LOAD_TIMEOUT:
+                            _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
+                            Console.WriteLine("ERROR: " + $"Load Timeout on canister: {responseMsg.ModuleId}");
+                            break;
+                        case Response.UNLOAD_TIMEOUT:
+                            _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
+                            Console.WriteLine("ERROR: " + $"Unload Timeout on canister: {responseMsg.ModuleId}");
+                            break;
+                        case Response.PRELOAD_SENSOR:
+                            PreloadSensors[responseMsg.ModuleId] = responseMsg.Parameters[0] > 0;
+                            var state = _canisterSM[responseMsg.ModuleId].State;
+                            if (PreloadSensors[responseMsg.ModuleId] && _canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.Preload))
+                            {
+                                _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Preload);
+                            }
+                            break;
+                        case Response.HEADSWITCH:
+                            ToolheadSensors[responseMsg.ModuleId / 2] = responseMsg.Parameters[0] != 0;
+                            break;
+                        case Response.JOGGING:
+                            _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Jog);
+                            break;
+                        case Response.MOTOR_RESET_ERROR:
+                            //_canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
+                            break;
+                        case Response.MOTOR_RESET_OK:
+                            //_canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Reset);
+                            break;
+                        default:
+                            break;
+                    }
+
+                }
             }
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }  
 
         }
         #endregion
