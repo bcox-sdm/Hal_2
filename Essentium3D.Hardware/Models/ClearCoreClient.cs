@@ -1,0 +1,99 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data.SqlClient;
+using System.IO;
+using System.Linq;
+using System.Net.Sockets;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace ClearCoreStandAlone
+{
+    public class ClearCoreClient
+    {
+        #region Properties
+        public string IpAddress { get; set; }
+
+        public bool IsConnected => _client?.Connected ?? false;
+        public int Port { get; set; }
+        #endregion
+
+        #region Private Members
+        private TcpClient _client;
+        private NetworkStream _stream;
+        #endregion
+
+
+        // Event declaration for when data is received
+        public event EventHandler<string> DataReceived;
+
+        public ClearCoreClient(string ipAddress, int port)
+        {
+            IpAddress = ipAddress;
+            Port = port;
+        }
+
+        public void Connect()
+        {
+            _client = new TcpClient();
+            _client.Connect(IpAddress, Port);
+            _stream = _client.GetStream();
+            StartListening();
+        }
+
+        /// <summary>
+        /// Reading incoming data from ethernet server
+        /// </summary>
+        private async void StartListening()
+        {
+            byte[] buffer = new byte[1024];
+            int bytesRead;
+            if(IsConnected)
+            {
+                // Keep reading from the stream until it's closed
+                try
+                {
+                    while ((bytesRead = await _stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+                    {
+                        string data = System.Text.Encoding.ASCII.GetString(buffer, 0, bytesRead);
+                        DataReceived?.Invoke(this, data);
+                        buffer = new byte[1024];
+                    }
+                }
+                catch
+                {
+                    this.Close();
+                };
+
+            }
+        }
+
+        /// <summary>
+        /// Send data to the server
+        /// </summary>
+        /// <param name="data"></param>        
+        public void Send(string data)
+        {
+            try
+            {
+                byte[] buffer = System.Text.Encoding.ASCII.GetBytes(data);
+                _stream.Write(buffer, 0, buffer.Length);
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Close the connection
+        /// </summary>
+        public void Close()
+        {
+            _client.Close();
+        }
+
+    }
+
+}

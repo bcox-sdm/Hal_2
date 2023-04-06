@@ -1,0 +1,493 @@
+﻿using ClearCoreStandAlone;
+using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Hardware.Models;
+using Essentium3D.SmartFeeder.Enums;
+using Essentium3D.SmartFeeder.Interfaces;
+using MathNet.Numerics;
+using Newtonsoft.Json.Linq;
+using Stateless;
+using System;
+using System.Globalization;
+using System.Net.Http.Headers;
+using System.Net.Sockets;
+using System.Text;
+
+namespace Essentium3D.SmartFeeder.Models
+{
+    public class ClearCoreSmartFeeder : ISmartFeeder
+    {
+        bool _ignoreHeadSwitch;
+        ClearCoreClient _clearcore;
+        string clearCoreMessage;
+        List<CanisterStateMachine> _canisterSM = new List<CanisterStateMachine>();
+        double[] _oldPosition;
+
+        double stepsPerMilimeter = 10; //steps for 1 milimeter
+
+        #region Properties
+        public int NumberOfCanisters { get; }
+
+        public virtual Version FirmwareVersion { get; set; } = new Version("0.0.0");
+
+        public virtual int[] Torques { get; set; }
+        public virtual int[] Status { get; set; }
+
+        public virtual CanisterState[] CanisterStates { get; set; }
+
+        public virtual bool[] PreloadSensors { get; set; }
+
+        public virtual bool[] ToolheadSensors { get; set; }
+        #endregion
+
+        #region Events
+
+        public event EventHandler<int> FilamentRunout;
+
+        #endregion Events
+
+        #region Constructors
+        public ClearCoreSmartFeeder(string ipAddress, int port, int numOfCanisters, bool ignoreHeadswitch = false)
+        {
+
+            _clearcore = new ClearCoreClient(ipAddress, port);
+            _clearcore.DataReceived += DataReceived;
+            clearCoreMessage = "";
+            _ignoreHeadSwitch = ignoreHeadswitch;
+            NumberOfCanisters = numOfCanisters;
+
+            // Initialize Statuses
+            CanisterStates = new CanisterState[NumberOfCanisters];
+            Torques = new int[NumberOfCanisters];
+            Status = new int[NumberOfCanisters];
+            PreloadSensors = new bool[] { false, false, false, false };
+            ToolheadSensors = new bool[] { false, false };
+
+            InitializeCanistersSM();
+
+        }
+
+        private void InitializeCanistersSM()
+        {
+            _canisterSM = new List<CanisterStateMachine>();
+            for (int i = 0; i < NumberOfCanisters; i++)
+            {
+                GetHeadSwitch(i);
+                GetPreloadSensor(i);
+                CanisterStates[i] = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
+                _canisterSM.Add(new CanisterStateMachine(i, GetPreloadSensor, GetHeadSwitch, ref CanisterStates[i]));
+                _canisterSM[i].IgnoreHeadSwitch = _ignoreHeadSwitch;
+            }
+
+        }
+
+        #endregion
+
+        #region EventHandlers
+
+        Queue<string> _receivedMessages = new Queue<string>();
+
+        private void DataReceived(object? sender, string dataRead)
+        {
+            Console.WriteLine(dataRead);
+
+            if (string.IsNullOrEmpty(dataRead))
+                return;
+
+            // Check case of multiple responses
+            var responses = dataRead.Split('\n').ToList();
+            foreach (var msg in responses)
+            {
+
+                // Validate message
+                var responseMsg = ResponseMessage.ValidResponseMessage(msg, ValidateModuleId);
+                if (responseMsg == null)
+                    return;
+
+                switch (responseMsg.Response)
+                {
+                    case Response.VERSION:
+                        FirmwareVersion = new Version(responseMsg.Parameters[0], responseMsg.Parameters[1], responseMsg.Parameters[2]);
+                        break;
+                    case Response.TORQUE:
+                        Torques[responseMsg.ModuleId] = responseMsg.Parameters[0];
+                        break;
+                    case Response.STATUS:
+                        for (int i = 0; i < NumberOfCanisters; i++)
+                        {
+                            Status[i] = responseMsg.Parameters[i];
+                        }
+                        break;
+                    case Response.PRELOADED:
+                        if (_canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.Preload))
+                        {
+                            _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Preload);
+                        }
+                        PreloadSensors[responseMsg.ModuleId] = true;
+                        break;
+                    case Response.HEADSWITCH_PRESSED:
+                        Logger.WriteDebug($"HeadSwitch Pressed: {responseMsg.ModuleId}");
+                        break;
+                    case Response.RUNOUT:
+                        FilamentRunout?.Invoke(this, responseMsg.ModuleId);
+                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Runout);
+                        PreloadSensors[responseMsg.ModuleId] = false;
+                        break;
+                    case Response.LOADING:
+                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Load);
+                        break;
+                    case Response.LOAD_DONE:
+                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.LoadDone);
+                        break;
+                    case Response.INVALID_LOAD:
+                        Logger.WriteError($"Invalid Load command to canister: {responseMsg.ModuleId}");
+                        break;
+                    case Response.UNLOADING:
+                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Unload);
+                        break;
+                    case Response.UNLOAD_DONE:
+                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.UnloadDone);
+                        PreloadSensors[responseMsg.ModuleId] = false;
+                        break;
+                    case Response.INVALID_UNLOAD:
+                        Logger.WriteError($"Invalid Unload command to canister: {responseMsg.ModuleId}");
+                        break;
+                    case Response.INVALID_MOVE_STEPS:
+                        Logger.WriteError($"Invalid Move Steps command to canister: {responseMsg.ModuleId}");
+                        break;
+                    case Response.STOPPED:
+                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Stop);
+                        break;
+                    case Response.LOAD_TIMEOUT:
+                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
+                        Logger.WriteError($"Load Timeout on canister: {responseMsg.ModuleId}");
+                        break;
+                    case Response.UNLOAD_TIMEOUT:
+                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
+                        Logger.WriteError($"Unload Timeout on canister: {responseMsg.ModuleId}");
+                        break;
+                    case Response.PRELOAD_SENSOR:
+                        PreloadSensors[responseMsg.ModuleId] = responseMsg.Parameters[0] > 0;
+                        var state = _canisterSM[responseMsg.ModuleId].State;
+                        if (PreloadSensors[responseMsg.ModuleId] && _canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.Preload))
+                        {
+                            _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Preload);
+                        }
+                        break;
+                    case Response.HEADSWITCH:
+                        ToolheadSensors[responseMsg.ModuleId / 2] = responseMsg.Parameters[0] > 0;
+                        break;
+                    case Response.JOGGING:
+                        _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Jog);
+                        break;
+                    case Response.MOTOR_RESET_ERROR:
+                        //_canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
+                        break;
+                    case Response.MOTOR_RESET_OK:
+                        //_canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Reset);
+                        break;
+                    default:
+                        break;
+                }
+
+            }
+
+        }
+        #endregion
+
+        #region Methods
+
+        #region Public
+        /// <summary>
+        /// Connects to Filament Feed
+        /// </summary>
+        /// <param name="ipAddress"></param>
+        /// <returns></returns>
+        public bool Connect()
+        {
+            _clearcore?.Connect();
+            if (_clearcore?.IsConnected ?? false)
+            {
+                GetVersion();
+                InitializeCanistersSM();
+                return true;
+            }
+            return false;
+        }
+
+        public void Disconnect()
+        {
+
+            _clearcore?.Close();
+        }
+
+        /// <summary>
+        /// Returns Canister State
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentOutOfRangeException"></exception>
+        public CanisterState GetState(int canisterNum)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+            return _canisterSM[canisterNum].State;
+        }
+
+        /// <summary>
+        /// Returns Firmware Version
+        /// </summary>
+        /// <returns></returns>
+        public Version GetVersion()
+        {
+            SendCommand(CommandFactory.Version());
+            Thread.Sleep(10);
+            return FirmwareVersion;
+        }
+
+        /// <summary>
+        /// Commands Load
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentOutOfRangeException"></exception>
+        public bool Load(int canisterNum, int speed)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+
+            if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Load))
+                return false;
+
+
+            SendCommand(CommandFactory.Load(canisterNum, speed));
+
+            return true;
+        }
+
+        public bool Unload(int canisterNum, int speed)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+
+            if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Unload))
+                return false;
+
+            SendCommand(CommandFactory.Unload(canisterNum, speed));
+
+            return true;
+        }
+
+        public bool Stop(int canisterNum)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            //if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Stop))
+            //    return false;
+
+            SendCommand(new CommandMessage(Command.STOP, canisterNum));
+
+            return true;
+        }
+
+        public bool StartAutoFeed(int canisterNum)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            var state = _canisterSM[canisterNum].State;
+            var isPossible = _canisterSM[canisterNum].IgnoreHeadSwitch;
+            var canFireAuto = _canisterSM[canisterNum].CanFire(CanisterTriggers.StartAuto);
+            if (!canFireAuto)
+                return false;
+
+            _canisterSM[canisterNum].Fire(CanisterTriggers.StartAuto);
+            return true;
+        }
+
+        public bool StopAutoFeed(int canisterNum)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.StopAuto))
+                return false;
+
+            _canisterSM[canisterNum].Fire(CanisterTriggers.StopAuto);
+            return true;
+        }
+
+        /// <summary>
+        /// Move filament of canister <paramref name="canisterNum"/> by requested  <paramref name="distance"/> in milimiters
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <param name="distance"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentOutOfRangeException"></exception>
+        /// <exception cref="InvalidOperationException"></exception>
+        public bool MoveRelative(int canisterNum, int distance, int speed)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+            ;
+            if (_canisterSM[canisterNum].State != CanisterState.AutoMode)
+            {
+                Logger.WriteError($"Canister {canisterNum} is not in Auto Feed Mode");
+                return false;
+            }
+
+
+            // Calculate Distance to Steps
+
+            int steps = (int)(distance * stepsPerMilimeter);
+            // Command Steps
+            SendCommand(CommandFactory.MoveSteps(canisterNum, steps, speed));
+            return true;
+        }
+
+        /// <summary>
+        /// Returns the Preload Sensor State
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        public bool GetPreloadSensor(int canisterNum)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            SendCommand(CommandFactory.GetPreloadSensor(canisterNum));
+            Task.Delay(50);
+            return PreloadSensors[canisterNum];
+        }
+
+        /// <summary>
+        /// Returns true if sensor input is activated
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public void UpdatePreloadSensor(int canisterNum)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            SendCommand(CommandFactory.GetPreloadSensor(canisterNum));
+            Task.Delay(50);
+        }
+
+        /// <summary>
+        /// Returns the value of the head switch
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public bool GetHeadSwitch(int canisterNum)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            if (!_ignoreHeadSwitch)
+            {
+                SendCommand(CommandFactory.GetHeadSwitch(canisterNum));
+                Task.Delay(50);
+            }
+
+            return _ignoreHeadSwitch ? false : ToolheadSensors[canisterNum / 2];
+        }
+
+        /// <summary>
+        /// Returns true if sensor input is activated
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public void UpdateHeadSwitch(int canisterNum)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            if (!_ignoreHeadSwitch)
+            {
+                SendCommand(CommandFactory.GetHeadSwitch(canisterNum));
+                Task.Delay(50);
+            }
+
+        }
+
+        /// <summary>
+        /// Returns true if canister is valid
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <param name="speed"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public bool Jog(int canisterNum, int speed)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Jog))
+                return false;
+
+            // Calculate Distance to Steps
+            if (speed > 0)
+                SendCommand(CommandFactory.JogUp(canisterNum, Math.Abs(speed)));
+            else
+                SendCommand(CommandFactory.JogDown(canisterNum, Math.Abs(speed)));
+            return true;
+        }
+
+        public void ResetMotor(int canisterNum)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            SendCommand(CommandFactory.ResetMotor(canisterNum));
+
+        }
+        #endregion
+
+        #region Private
+
+        /// <summary>
+        /// Returns true if valid
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        private bool ValidateCanisterInput(int canisterNum) => canisterNum < NumberOfCanisters && canisterNum >= 0;
+
+        /// <summary>
+        /// Returns true if <paramref name="moduleId"/> is valid
+        /// </summary>
+        /// <param name="moduleId"></param>
+        /// <returns></returns>
+        private bool ValidateModuleId(int moduleId) => ValidateCanisterInput(moduleId) || Enum.IsDefined(typeof(ModuleIds), moduleId);
+
+        /// <summary>
+        /// Wraps Send method from clearcore device to use <paramref name="command"/>
+        /// </summary>
+        /// <param name="command"></param>
+        private void SendCommand(CommandMessage command)
+        {
+            if (!ValidateModuleId(command.ModuleId))
+                throw new ArgumentOutOfRangeException();
+            if (_clearcore.IsConnected)
+            {
+                _clearcore.Send(command.Message);
+            }
+            else
+                Logger.WriteError("ClearCore Disconnected, Message not sent: " + command.Message);
+        }
+
+
+        #endregion
+
+        #endregion
+
+    }
+
+
+
+}
