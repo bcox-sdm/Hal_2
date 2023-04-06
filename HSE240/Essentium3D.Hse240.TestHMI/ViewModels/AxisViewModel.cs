@@ -163,6 +163,41 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _MotionStatusLongStr, value);
         }
 
+        //  Note that we could define a separate view model for heater properties, but a lot are shared between the axis and heater
+        //  and processing is easier this way for a small penalty in memory used by properties not shared
+
+        #region Heater Properties
+
+        private double _Temperature;
+        public double Temperature
+        {
+            get => _Temperature;
+            set => SetProperty(ref _Temperature, value);
+        }
+
+        private double _TargetTemperature;
+        public double TargetTemperature
+        {
+            get => _TargetTemperature;
+            set => SetProperty(ref _TargetTemperature, value);
+        }
+
+        private int _PartFanDuty;
+        public int PartFanDuty
+        {
+            get => _PartFanDuty;
+            set => SetProperty(ref _PartFanDuty, value);
+        }
+
+        private string _PartFanEnableStr = "";
+        public string PartFanEnableStr
+        {
+            get => _PartFanEnableStr;
+            set => SetProperty(ref _PartFanEnableStr, value);
+        }
+
+        #endregion Heater Properties
+
         #endregion Properties
 
         #region INotifyPropertyChanged Members

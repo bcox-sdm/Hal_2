@@ -96,30 +96,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 Axes[args.I].Current = args.D;
         }
 
-        private double _H0Temperature;
-        public double H0Temperature
-        {
-            get => _H0Temperature;
-            set => SetProperty(ref _H0Temperature, value);
-        }
-
-        private void H0TemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
-        {
-            H0Temperature = args.D;
-        }
-
-        private double _H1Temperature;
-        public double H1Temperature
-        {
-            get => _H1Temperature;
-            set => SetProperty(ref _H1Temperature, value);
-        }
-
-        private void H1TemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
-        {
-            H1Temperature = args.D;
-        }
-
         private void MotorOnHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
         {
             if (args.I >= 0 && args.I < Axes.Length)
@@ -169,6 +145,50 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 Axes[args.I].MotionStatusStr = args.S;
                 Axes[args.I].MotionStatusLongStr = args.S2;
+            }
+        }
+
+        private void TemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            if (Event == AppEvents.H0Temperature)
+            {
+                Axes[(int)AxisID.H0].Temperature = args.D;
+            }
+            else if (Event == AppEvents.H1Temperature)
+            {
+                Axes[(int)AxisID.H1].Temperature = args.D;
+            }
+        }
+
+        private void TargetTemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            if (Event == AppEvents.H0TargetTemperature)
+            {
+                Axes[(int)AxisID.H0].TargetTemperature = args.D;
+            }
+            else if (Event == AppEvents.H1TargetTemperature)
+            {
+                Axes[(int)AxisID.H1].TargetTemperature = args.D;
+            }
+        }
+
+        private void PartFanEnableHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].PartFanEnableStr = args.S;
+            }
+        }
+
+        private void PartFanDutyHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
+        {
+            if (Event == AppEvents.PartFanDuty)
+            {
+                Axes[(int) AxisID.H0].PartFanDuty = args.I;
+            }
+            else if (Event == AppEvents.PartFan1Duty)
+            {
+                Axes[(int) AxisID.H1].PartFanDuty = args.I;
             }
         }
 
@@ -224,13 +244,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.Velocity.Event += VelocityHandler;
                 AppEvents.Current.Event += CurrentHandler;
                 AppEvents.PositionError.Event += PositionErrorHandler;
-                AppEvents.H0Temperature.Event += H0TemperatureHandler;
-                AppEvents.H1Temperature.Event += H1TemperatureHandler;
                 AppEvents.MotorOn.Event += MotorOnHandler;
                 AppEvents.ControllerFault.Event += ControllerFaultHandler;
                 AppEvents.StatusRegister.Event += StatusRegisterHandler;
                 AppEvents.MotionReason.Event += MotionReasonHandler;
                 AppEvents.MotionStatus.Event += MotionStatusHandler;
+                AppEvents.H0Temperature.Event += TemperatureHandler;
+                AppEvents.H1Temperature.Event += TemperatureHandler;
+                AppEvents.H0TargetTemperature.Event += TargetTemperatureHandler;
+                AppEvents.H1TargetTemperature.Event += TargetTemperatureHandler;
+                AppEvents.PartFanEnable.Event += PartFanEnableHandler;
+                AppEvents.PartFanDuty.Event += PartFanDutyHandler;
+                AppEvents.PartFan1Duty.Event += PartFanDutyHandler;
             }
 
             //CreateMenuItems();
