@@ -20,7 +20,7 @@
             <ColumnDefinition />
             <ColumnDefinition />
             <ColumnDefinition />
-            <ColumnDefinition />
+            <ColumnDefinition Width="140" />
             <ColumnDefinition />
             <ColumnDefinition />
             <ColumnDefinition />
@@ -43,7 +43,7 @@
                 <RowDefinition />
                 <RowDefinition />
             </Grid.RowDefinitions>
-            <Label Grid.Row="0" Content="Axis" />
+            <Label Grid.Row="0" Content="Axis" FontWeight="Bold" />
             <Label Grid.Row="1" Content="Position" />
             <Label Grid.Row="2" Content="Error Mapping" />
             <Label Grid.Row="3" Content="Position Error" />
@@ -75,17 +75,17 @@
                 <RowDefinition />
                 <RowDefinition />
             </Grid.RowDefinitions>
-            <Label Grid.Row="0" Content="Axis" />
+            <Label Grid.Row="0" Content="Heater" FontWeight="Bold" />
             <Label Grid.Row="1" Content="Temperature" />
             <Label Grid.Row="2" Content="Target Temperature" />
-            <Label Grid.Row="3" Content="Current" />
+            <Label Grid.Row="3" Content="Current (A)" />
             <Label Grid.Row="4" Content="Heater Enable" />
-            <Label Grid.Row="5" Content="Current (A)" />
-            <Label Grid.Row="6" Content="Part Fan Enable" />
-            <Label Grid.Row="7" Content="Part Fan Duty Cycle" />
-            <Label Grid.Row="8" Content="Fault" />
-            <Label Grid.Row="10" Content="Limits/I²T Limits" />
-            <Label Grid.Row="11" Content="Warnings/Saturations" />
+            <Label Grid.Row="5" Content="Fault" />
+            <Label Grid.Row="6" Content="Limits/I²T Limits" />
+            <Label Grid.Row="7" Content="Warnings/Saturations" />
+            <Label Grid.Row="9" Content="Part Fan" FontWeight="Bold" />
+            <Label Grid.Row="10" Content="Enable" />
+            <Label Grid.Row="11" Content="Duty Cycle" />
         </Grid>
         <local:HeaterView DataContext="{Binding Axes[4]}" Grid.Column="6" />
         <local:HeaterView DataContext="{Binding Axes[5]}" Grid.Column="7" />
