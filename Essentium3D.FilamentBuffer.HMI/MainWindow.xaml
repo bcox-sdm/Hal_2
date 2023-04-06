@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:Essentium3D.SmartFeeder.HMI"
         xmlns:converter ="clr-namespace:Essentium3D.SmartFeeder.HMI.Converters"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="MainWindow" Height="513" Width="818">
 
     <Window.Resources>
         <converter:EnumMatchToBooleanConverter x:Key="enumConverter" />

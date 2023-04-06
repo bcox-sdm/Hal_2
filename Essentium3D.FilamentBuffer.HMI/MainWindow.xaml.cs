@@ -31,7 +31,7 @@ namespace Essentium3D.SmartFeeder.HMI
             DataContext = new MainWindowVM();
 
             // Create a FileStream with mode CreateNew  
-            FileStream stream = new FileStream("StateMachineDiagram.txt", FileMode.CreateNew);
+            FileStream stream = new FileStream("StateMachineDiagram.txt", FileMode.Create);
             // Create a StreamWriter from FileStream  
             using (StreamWriter writer = new StreamWriter(stream))
             {
