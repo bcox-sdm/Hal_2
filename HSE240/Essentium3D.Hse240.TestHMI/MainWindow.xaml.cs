@@ -29,6 +29,8 @@ using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
 using Model_gRPC_Event_Bridge;           // todo convert to service instead of referencing directly here
+using AutoMapper;
+using Essentium3D.Hse240.TestHMI.Profiles;
 
 namespace Essentium3D.Hse240.TestHMI
 {
@@ -57,15 +59,26 @@ namespace Essentium3D.Hse240.TestHMI
 
             // Navigate to the home page.
             this.Loaded += (sender, args) => this.navigationServiceEx.Navigate(new Uri("Views/InitializingPage.xaml", UriKind.RelativeOrAbsolute));*/
+
+
+
+
             var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
             initEventProcessor = new InitEventProcessor(EventContainers);
 
             Bridge = new gRPCEventBridge("TestHMI", EventContainers);
-            ViewModelStorage.MainViewModel = new MainViewModel(new DialogHostEncapsulate(), Application.Current.Resources, Bridge);
+            ViewModelStorage.MainViewModel = new MainViewModel(new DialogHostEncapsulate(), Application.Current.Resources, createMapper(), Bridge);
             ViewModelStorage.MainViewModel.navigationServiceEx = this.frm_MainViewNavigator;
             this.DataContext = ViewModelStorage.MainViewModel;
             
             initEventProcessor.DoSoftInit();
+        }
+
+        private IMapper createMapper() {
+            var configuration = new MapperConfiguration(cfg => {
+                cfg.AddProfile<PrinterConfigurationProfile>();
+            });
+            return configuration.CreateMapper();
         }
 
         private void HamburgerMenuControl_OnItemInvoked(object sender, HamburgerMenuItemInvokedEventArgs e)
