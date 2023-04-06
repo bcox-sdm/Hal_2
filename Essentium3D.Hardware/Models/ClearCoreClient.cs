@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace ClearCoreStandAlone
+namespace Essentium3D.Hardware.Models
 {
     public class ClearCoreClient
     {

@@ -1,16 +1,6 @@
-﻿using ClearCoreStandAlone;
-using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.Hardware.Models;
+﻿using Essentium3D.Hardware.Models;
 using Essentium3D.SmartFeeder.Enums;
 using Essentium3D.SmartFeeder.Interfaces;
-using MathNet.Numerics;
-using Newtonsoft.Json.Linq;
-using Stateless;
-using System;
-using System.Globalization;
-using System.Net.Http.Headers;
-using System.Net.Sockets;
-using System.Text;
 
 namespace Essentium3D.SmartFeeder.Models
 {
@@ -125,7 +115,7 @@ namespace Essentium3D.SmartFeeder.Models
                         PreloadSensors[responseMsg.ModuleId] = true;
                         break;
                     case Response.HEADSWITCH_PRESSED:
-                        Logger.WriteDebug($"HeadSwitch Pressed: {responseMsg.ModuleId}");
+                        Console.WriteLine("INFO: " +$"HeadSwitch Pressed: {responseMsg.ModuleId}");
                         break;
                     case Response.RUNOUT:
                         FilamentRunout?.Invoke(this, responseMsg.ModuleId);
@@ -139,7 +129,7 @@ namespace Essentium3D.SmartFeeder.Models
                         _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.LoadDone);
                         break;
                     case Response.INVALID_LOAD:
-                        Logger.WriteError($"Invalid Load command to canister: {responseMsg.ModuleId}");
+                        Console.WriteLine("ERROR: " +$"Invalid Load command to canister: {responseMsg.ModuleId}");
                         break;
                     case Response.UNLOADING:
                         _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Unload);
@@ -149,21 +139,21 @@ namespace Essentium3D.SmartFeeder.Models
                         PreloadSensors[responseMsg.ModuleId] = false;
                         break;
                     case Response.INVALID_UNLOAD:
-                        Logger.WriteError($"Invalid Unload command to canister: {responseMsg.ModuleId}");
+                        Console.WriteLine("ERROR: " +$"Invalid Unload command to canister: {responseMsg.ModuleId}");
                         break;
                     case Response.INVALID_MOVE_STEPS:
-                        Logger.WriteError($"Invalid Move Steps command to canister: {responseMsg.ModuleId}");
+                        Console.WriteLine("ERROR: " +$"Invalid Move Steps command to canister: {responseMsg.ModuleId}");
                         break;
                     case Response.STOPPED:
                         _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Stop);
                         break;
                     case Response.LOAD_TIMEOUT:
                         _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
-                        Logger.WriteError($"Load Timeout on canister: {responseMsg.ModuleId}");
+                        Console.WriteLine("ERROR: " +$"Load Timeout on canister: {responseMsg.ModuleId}");
                         break;
                     case Response.UNLOAD_TIMEOUT:
                         _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
-                        Logger.WriteError($"Unload Timeout on canister: {responseMsg.ModuleId}");
+                        Console.WriteLine("ERROR: " +$"Unload Timeout on canister: {responseMsg.ModuleId}");
                         break;
                     case Response.PRELOAD_SENSOR:
                         PreloadSensors[responseMsg.ModuleId] = responseMsg.Parameters[0] > 0;
@@ -334,7 +324,7 @@ namespace Essentium3D.SmartFeeder.Models
             ;
             if (_canisterSM[canisterNum].State != CanisterState.AutoMode)
             {
-                Logger.WriteError($"Canister {canisterNum} is not in Auto Feed Mode");
+                Console.WriteLine("ERROR: " +$"Canister {canisterNum} is not in Auto Feed Mode");
                 return false;
             }
 
@@ -478,7 +468,7 @@ namespace Essentium3D.SmartFeeder.Models
                 _clearcore.Send(command.Message);
             }
             else
-                Logger.WriteError("ClearCore Disconnected, Message not sent: " + command.Message);
+                Console.WriteLine("ERROR: " +"ClearCore Disconnected, Message not sent: " + command.Message);
         }
 
 

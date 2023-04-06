@@ -1,11 +1,4 @@
-﻿using Essentium3D.Agito.Core;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Essentium3D.SmartFeeder.Enums
+﻿namespace Essentium3D.SmartFeeder.Enums
 {
     public enum ModuleIds
     {

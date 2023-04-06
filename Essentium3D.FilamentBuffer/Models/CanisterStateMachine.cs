@@ -1,5 +1,4 @@
-﻿using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.SmartFeeder.Enums;
+﻿using Essentium3D.SmartFeeder.Enums;
 using Stateless;
 
 namespace Essentium3D.SmartFeeder.Models
@@ -37,7 +36,7 @@ namespace Essentium3D.SmartFeeder.Models
 
         private void OnCanisterStateTransition(Transition obj)
         {
-            Logger.WriteDebug($"Canister {_canisterNum} State Transition| Source:{obj.Source}| Trigger:{obj.Trigger} | Destination:{obj.Destination}");
+            Console.WriteLine($"Canister {_canisterNum} State Transition| Source:{obj.Source}| Trigger:{obj.Trigger} | Destination:{obj.Destination}");
             _reportState = obj.Destination;
         }
 

@@ -1,5 +1,4 @@
-﻿using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.SmartFeeder.Enums;
+﻿using Essentium3D.SmartFeeder.Enums;
 using System.Diagnostics;
 
 namespace Essentium3D.SmartFeeder.Models
@@ -22,7 +21,7 @@ namespace Essentium3D.SmartFeeder.Models
             // check for not emptu
             if (string.IsNullOrEmpty(msg))
             {
-                Logger.WriteError("Empty Message Received: ");
+                Console.WriteLine("ERROR: " +"Empty Message Received: ");
                 return null;
             }
 
@@ -30,28 +29,28 @@ namespace Essentium3D.SmartFeeder.Models
             // Check minimum syntax Module_ID,Response
             if (messages.Count() < 2)
             {
-                Logger.WriteError("Invalid Message Syntax on Response: " + msg);
+                Console.WriteLine("ERROR: " +"Invalid Message Syntax on Response: " + msg);
                 return null;
             }
 
             // Check Valid Module_ID Syntax
             if (!int.TryParse(messages[0], out int moduleId))
             {
-                Logger.WriteError("Invalid ModuleID Syntax on Response: " + msg);
+                Console.WriteLine("ERROR: " +"Invalid ModuleID Syntax on Response: " + msg);
                 return null;
             }
 
             // Check Valid Module_ID
             if (!validateModuleId(moduleId))
             {
-                Logger.WriteError($"Invalid ModuleID on Response: " + msg);
+                Console.WriteLine("ERROR: " +$"Invalid ModuleID on Response: " + msg);
                 return null;
             }
 
             // Check valid response 
             if (!Enum.TryParse(messages[1], out Response response))
             {
-                Logger.WriteError($"Invalid Response: " + msg);
+                Console.WriteLine("ERROR: " +$"Invalid Response: " + msg);
                 return null;
             }
 
@@ -67,28 +66,28 @@ namespace Essentium3D.SmartFeeder.Models
                 case Response.VERSION:
                     if (messages.Count() < 5)
                     {
-                        Logger.WriteError($"Invalid number of Parameters on VERSION Response: " + msg);
+                        Console.WriteLine("ERROR: " +$"Invalid number of Parameters on VERSION Response: " + msg);
                         return null;
                     }
                     break;
                 case Response.TORQUE:
                     if (messages.Count() < 3)
                     {
-                        Logger.WriteError($"Invalid number of Parameters on TQP Response: " + msg);
+                        Console.WriteLine("ERROR: " +$"Invalid number of Parameters on TQP Response: " + msg);
                         return null;
                     }
                     break;
                 case Response.PRELOAD_SENSOR:
                     if (messages.Count() < 3)
                     {
-                        Logger.WriteError($"Invalid number of Parameters on Preload Sensor Response: " + msg);
+                        Console.WriteLine("ERROR: " +$"Invalid number of Parameters on Preload Sensor Response: " + msg);
                         return null;
                     }
                     break;
                 case Response.HEADSWITCH:
                     if (messages.Count() < 3)
                     {
-                        Logger.WriteError($"Invalid number of Parameters on HeadSwitch Response: " + msg);
+                        Console.WriteLine("ERROR: " +$"Invalid number of Parameters on HeadSwitch Response: " + msg);
                         return null;
                     }
                     break;
@@ -108,7 +107,7 @@ namespace Essentium3D.SmartFeeder.Models
                 }
                 else
                 {
-                    Logger.WriteError($"Invalid Parameter on Response: " + msg);
+                    Console.WriteLine("ERROR: " +$"Invalid Parameter on Response: " + msg);
                     return null;
                 }
             }
