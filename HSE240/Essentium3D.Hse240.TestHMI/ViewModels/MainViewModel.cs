@@ -1,4 +1,5 @@
-﻿using Common.GatedEvents;
+﻿using AutoMapper;
+using Common.GatedEvents;
 using CommonApp;
 using Essentium3D.Agito.Domain;
 using Essentium3D.DesktopApps.Domain;
@@ -204,8 +205,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private bool _IsPrinterMaterialSetupConfigurationConfigured = false;
         
 
-        public MainViewModel(IDialogHostEncapsulate dialogCoordinator, ResourceDictionary resourceDictionary, IMapper mapper
-                             ,gRPCEventBridge bridge, bool RunTask = true)
+        public MainViewModel(IDialogHostEncapsulate dialogCoordinator, ResourceDictionary resourceDictionary
+                            , IMapper mapper
+                            ,gRPCEventBridge bridge
+                            , bool RunTask = true)
         {
             System.Diagnostics.Debug.WriteLine($"mainViewModel");
             _mapper = mapper;
