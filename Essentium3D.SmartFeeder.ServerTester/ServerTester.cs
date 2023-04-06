@@ -13,10 +13,9 @@ namespace MyTcpServer
 {
     class Program
     {
+        const int NumberOfCanisters = 4;
         static int Main(string[] args)
         {
-
-            int NumberOfCanisters = 4;
             try
             {
                 StartListener(8888, (int moduleId) => (moduleId < NumberOfCanisters && moduleId >= 0) || Enum.IsDefined(typeof(ModuleIds), moduleId)).Wait();
@@ -31,6 +30,8 @@ namespace MyTcpServer
 
         private static async Task StartListener(int port, Func<int,bool> validateModuleId)
         {
+            var headSwitches = new bool[2] {false, false};
+            var preloadSwitches = new bool[NumberOfCanisters] { true, true, true, true };
             var tcpListener = TcpListener.Create(port);
             tcpListener.Start();
             for (; ; )
@@ -98,6 +99,7 @@ namespace MyTcpServer
                                                         Response = Response.HEADSWITCH_PRESSED
                                                     };
                                                     Task.Delay(2000).Wait();
+                                                    headSwitches[response.ModuleId / 2] = true;
                                                     writer.WriteLine(delayedMsg.Message);
                                                     Console.WriteLine($"[Server] Sending response {delayedMsg.Message}"); 
                                                 });
@@ -112,9 +114,21 @@ namespace MyTcpServer
                                                     var delayedMsg = new ResponseMessage()
                                                     {
                                                         ModuleId = response.ModuleId,
-                                                        Response = Response.UNLOAD_DONE
+                                                        Response = Response.HEADSWITCH,
+                                                        Parameters = new List<int>() { 0}
+                                                        
+                                                    };
+                                                    Task.Delay(1000).Wait();
+                                                    headSwitches[response.ModuleId / 2] = false;
+                                                    writer.WriteLine(delayedMsg.Message);
+                                                    Console.WriteLine($"[Server] Sending response {delayedMsg.Message}"); 
+                                                    delayedMsg = new ResponseMessage()
+                                                    {
+                                                        ModuleId = response.ModuleId,
+                                                        Response = Response.UNLOAD_DONE,
                                                     };
                                                     Task.Delay(2000).Wait();
+                                                    preloadSwitches[response.ModuleId] = false;
                                                     writer.WriteLine(delayedMsg.Message);
                                                     Console.WriteLine($"[Server] Sending response {delayedMsg.Message}");
                                                     delayedMsg = new ResponseMessage()
@@ -123,6 +137,7 @@ namespace MyTcpServer
                                                         Response = Response.PRELOADED,
                                                     };
                                                     Task.Delay(2000).Wait();
+                                                    preloadSwitches[response.ModuleId] = true;
                                                     writer.WriteLine(delayedMsg.Message);
                                                     Console.WriteLine($"[Server] Sending response {delayedMsg.Message}");
                                                 });
@@ -132,11 +147,11 @@ namespace MyTcpServer
                                                 break;
                                             case Command.GET_PRELOAD:
                                                 response.Response = Response.PRELOAD_SENSOR;
-                                                response.Parameters = new List<int> { 1 };
+                                                response.Parameters = new List<int> { preloadSwitches[response.ModuleId] ? 1: 0};
                                                 break;
                                             case Command.GET_HEADSWITCH:
                                                 response.Response = Response.HEADSWITCH;
-                                                response.Parameters = new List<int> { 0 };
+                                                response.Parameters = new List<int> { headSwitches[response.ModuleId/2] ? 1 : 0 };
                                                 break;
                                             case Command.JOG_DOWN:
                                             case Command.JOG_UP:

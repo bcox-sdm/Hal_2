@@ -48,5 +48,12 @@ namespace Essentium3D.SmartFeeder.HMI.Models
             get => _Status;
             set => SetProperty(ref _Status, value);
         }
+
+        private bool _HeadSwitch;
+        public bool HeadSwitch
+        {
+            get => _HeadSwitch;
+            set => SetProperty(ref _HeadSwitch, value);
+        }
     }
 }
