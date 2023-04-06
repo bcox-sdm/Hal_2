@@ -6,7 +6,6 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Essentium3D.Hse240.Models
 {

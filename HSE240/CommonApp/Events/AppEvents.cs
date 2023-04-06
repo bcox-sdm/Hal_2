@@ -13,14 +13,13 @@ namespace CommonApp
         public static GatedEventWithArgs<IntDoubleArgs>     Current;                // I: axis number (1-based), D: value)
         public static GatedEventWithArgs<IntDoubleArgs>     PositionError;          // I: axis number (1-based), D: value)
         public static GatedEventWithArgs<DoubleArgs>        H0Temperature;           // Report Temperature, Deg C
-        public static GatedEventWithArgs<DoubleArgs>        HTargetTemperature;     // Report Temperature, Deg C
+        public static GatedEventWithArgs<DoubleArgs>        H0TargetTemperature;     // Report Temperature, Deg C
         public static GatedEventWithArgs<DoubleArgs>        H1Temperature;           // Report Temperature, Deg C
         public static GatedEventWithArgs<DoubleArgs>        H1TargetTemperature;     // Report Temperature, Deg C
         public static GatedEventWithArgs<Int2String2Args>   MotorOn;               
         public static GatedEventWithArgs<IntArgs>           PartFanDuty;                
         public static GatedEventWithArgs<IntArgs>           PartFan1Duty;                
         public static GatedEventWithArgs<Int2String2Args>   PartFanEnable;
-        public static GatedEventWithArgs<Int2String2Args>   PartFan1Enable;
         public static GatedEventWithArgs<BoolArgs>          TouchSensed;
         public static GatedEventWithArgs<IntArgs>           HomingStatX;                
         public static GatedEventWithArgs<IntArgs>           HomingStatY;                
