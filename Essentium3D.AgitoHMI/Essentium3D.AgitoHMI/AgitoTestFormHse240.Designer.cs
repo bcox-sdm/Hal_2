@@ -3938,7 +3938,7 @@
             this.tabPage7.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.tabPage7.Name = "tabPage7";
             this.tabPage7.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.tabPage7.Size = new System.Drawing.Size(1447, 402);
+            this.tabPage7.Size = new System.Drawing.Size(1083, 304);
             this.tabPage7.TabIndex = 1;
             this.tabPage7.Text = "tabPage7";
             this.tabPage7.UseVisualStyleBackColor = true;
@@ -3950,7 +3950,7 @@
             this.tabPage8.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.tabPage8.Name = "tabPage8";
             this.tabPage8.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.tabPage8.Size = new System.Drawing.Size(1447, 402);
+            this.tabPage8.Size = new System.Drawing.Size(1083, 304);
             this.tabPage8.TabIndex = 2;
             this.tabPage8.Text = "tabPage8";
             this.tabPage8.UseVisualStyleBackColor = true;
@@ -3962,7 +3962,7 @@
             this.tabPage9.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.tabPage9.Name = "tabPage9";
             this.tabPage9.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.tabPage9.Size = new System.Drawing.Size(1447, 402);
+            this.tabPage9.Size = new System.Drawing.Size(1083, 304);
             this.tabPage9.TabIndex = 3;
             this.tabPage9.Text = "tabPage9";
             this.tabPage9.UseVisualStyleBackColor = true;
@@ -3974,7 +3974,7 @@
             this.tabPage10.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.tabPage10.Name = "tabPage10";
             this.tabPage10.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.tabPage10.Size = new System.Drawing.Size(1447, 402);
+            this.tabPage10.Size = new System.Drawing.Size(1083, 304);
             this.tabPage10.TabIndex = 4;
             this.tabPage10.Text = "tabPage10";
             this.tabPage10.UseVisualStyleBackColor = true;
@@ -4001,7 +4001,7 @@
             this.tabPage11.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.tabPage11.Name = "tabPage11";
             this.tabPage11.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.tabPage11.Size = new System.Drawing.Size(1447, 402);
+            this.tabPage11.Size = new System.Drawing.Size(1083, 304);
             this.tabPage11.TabIndex = 5;
             this.tabPage11.Text = "tabPage11";
             this.tabPage11.UseVisualStyleBackColor = true;
@@ -4013,7 +4013,7 @@
             this.tabPage12.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.tabPage12.Name = "tabPage12";
             this.tabPage12.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.tabPage12.Size = new System.Drawing.Size(1447, 402);
+            this.tabPage12.Size = new System.Drawing.Size(1083, 304);
             this.tabPage12.TabIndex = 6;
             this.tabPage12.Text = "tabPage12";
             this.tabPage12.UseVisualStyleBackColor = true;
@@ -4034,7 +4034,7 @@
             this.tabPage13.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.tabPage13.Name = "tabPage13";
             this.tabPage13.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.tabPage13.Size = new System.Drawing.Size(1447, 402);
+            this.tabPage13.Size = new System.Drawing.Size(1083, 304);
             this.tabPage13.TabIndex = 7;
             this.tabPage13.Text = "tabPage13";
             this.tabPage13.UseVisualStyleBackColor = true;
@@ -4055,7 +4055,7 @@
             this.tabPage14.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.tabPage14.Name = "tabPage14";
             this.tabPage14.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.tabPage14.Size = new System.Drawing.Size(1447, 402);
+            this.tabPage14.Size = new System.Drawing.Size(1083, 304);
             this.tabPage14.TabIndex = 8;
             this.tabPage14.Text = "tabPage14";
             this.tabPage14.UseVisualStyleBackColor = true;
@@ -4076,7 +4076,7 @@
             this.tabPage15.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.tabPage15.Name = "tabPage15";
             this.tabPage15.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.tabPage15.Size = new System.Drawing.Size(1447, 402);
+            this.tabPage15.Size = new System.Drawing.Size(1083, 304);
             this.tabPage15.TabIndex = 9;
             this.tabPage15.Text = "tabPage15";
             this.tabPage15.UseVisualStyleBackColor = true;
