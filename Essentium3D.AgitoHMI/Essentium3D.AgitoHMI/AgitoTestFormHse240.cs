@@ -2660,6 +2660,7 @@ namespace Essentium3D.AgitoHMI
 
         #region Nested
 
+        //
         public class FormTextWriter : TextWriter
         {
             #region Members
