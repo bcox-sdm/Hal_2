@@ -1,0 +1,104 @@
+﻿using Essentium3D.SmartFeeder.Models;
+using Essentium3D.SmartFeeder.Enums;
+using System.Data.SqlTypes;
+
+namespace Essentium3D.SmartFeeder.Interfaces
+{
+    public interface ISmartFeeder
+    {
+
+        /// <summary>
+        /// Number of canisters supported on the smart feeder
+        /// </summary>
+        int NumberOfCanisters { get; }
+        bool[] PreloadSensors { get; set; }
+
+        bool[] ToolheadSensors { get; set; }
+        int[] Torques { get; set; }
+        int[] Status { get; set; }
+
+        /// <summary>
+        /// Status report of Canister States
+        /// </summary>
+        CanisterState[] CanisterStates { get; set; }
+        Version FirmwareVersion { get; set; }
+
+        /// <summary>
+        /// Returns Version of device
+        /// </summary>
+        /// <returns></returns>
+        Version GetVersion();
+
+        /// <summary>
+        /// Connect to device
+        /// </summary>
+        /// <returns></returns>
+        bool Connect();
+
+
+        /// <summary>
+        /// Returns the state of the canisters
+        /// </summary>
+        CanisterState GetState(int canisterNum);
+
+        /// <summary>
+        /// Returns true if loads started correctly
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        bool Load(int canisterNum, int speed);
+
+        /// <summary>
+        /// Returns true if Unload is finished
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        bool Unload(int canisterNum, int speed);
+
+        /// <summary>
+        /// Stops Canister motion
+        /// </summary>
+        bool Stop(int canisterNum);
+
+        /// <summary>
+        /// Set Canister to auto feed
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        bool StartAutoFeed(int canisterNum);
+
+        /// <summary>
+        /// Disable AutoFeed Mode to canister
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        bool StopAutoFeed(int canisterNum);
+
+        /// <summary>
+        /// Advance control to Jog
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        bool Jog(int canisterNum, int speed);
+
+
+        /// <summary>
+        /// Used to updated internal counter of extrusion
+        /// </summary>
+        /// <param name="newPosition"></param>
+        bool MoveRelative(int canisterNum, int distance, int speed);
+        void Disconnect();
+        bool GetPreloadSensor(int canisterNum);
+        bool GetHeadSwitch(int canisterNum);
+        void ResetMotor(int canisterNum);
+
+        /// <summary>
+        /// Event to signal that a filament runout has been detected, the argument passed is the canister number
+        /// </summary>
+
+        event EventHandler<int> FilamentRunout;
+
+
+
+    }
+}
