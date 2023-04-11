@@ -190,5 +190,28 @@ namespace Essentium3D.Hse240.API.Services
             return new Empty();
         }
 
+        public async override Task SwapNozzlePrepareToolHead(SwapNozzlePrepareToolHeadMessage request, IServerStreamWriter<SwapNozzlePrepareToolHeadStatusMessage> responseStream, ServerCallContext context)
+        {
+            await responseStream.WriteAsync(new SwapNozzlePrepareToolHeadStatusMessage() { Status = "Unload Filament" , Percentage=0 });
+            await Task.Delay(4700);
+            await responseStream.WriteAsync(new SwapNozzlePrepareToolHeadStatusMessage() { Status = "Preparing ToolHead", Percentage = 33.3 });
+            await Task.Delay(4700);
+            await responseStream.WriteAsync(new SwapNozzlePrepareToolHeadStatusMessage() { Status = "Disable Relay", Percentage = 66.66 });
+            await Task.Delay(4700);
+            await responseStream.WriteAsync(new SwapNozzlePrepareToolHeadStatusMessage() { Status = "Ready", Percentage = 100 });
+        }
+
+        public async override Task<Empty> EndSwapNozzleToolHead(SwapNozzlePrepareToolHeadMessage request, ServerCallContext context)
+        {
+            await Task.Delay(4700);
+            return new Empty();
+        }
+
+        public async override Task<Empty> CloseRelayToolHead(SwapNozzlePrepareToolHeadMessage request, ServerCallContext context)
+        {
+            await Task.Delay(4700);
+            return new Empty();
+        }
+
     }
 }

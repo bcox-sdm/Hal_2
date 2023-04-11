@@ -7,15 +7,15 @@
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       Title="NozzleSwap">
-    <Grid>
+    <Grid Margin="10 0 0 10">
         <Grid.RowDefinitions>
             <RowDefinition Height="73*"/>
-            <RowDefinition Height="377*"/>
+            <RowDefinition Height="337*"/>
         </Grid.RowDefinitions>
         <Label Content="{Binding Status}"  FontSize="48" />
         <materialDesign:PackIcon Grid.Column="1" Grid.Row="0" Width="48" Height="48" Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Margin="0,10,10,0" HorizontalAlignment="Right" Kind="Printer3dNozzleAlertOutline" />
-        <StackPanel Grid.Row="1" Orientation="Horizontal">
+        <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="0 0 0 10">
             <ItemsControl  ItemsSource="{Binding PrinterMaterialSetupConfiguration.ToolHeads}" HorizontalContentAlignment="Stretch">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -38,41 +38,46 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <materialDesign:Transitioner SelectedIndex="{Binding NozzleSwapTransationIndex}" Margin="15 0 15 10" Grid.Row="1">
-                <Grid x:Name="BeginSwapNozzle">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="40"></RowDefinition>
-                        <RowDefinition Height="40"></RowDefinition>
-                        <RowDefinition Height="40"></RowDefinition>
-                    </Grid.RowDefinitions>
-                    <Label Content="Select the Toolhead to swap nozzle" Grid.Row="0"></Label>
-                    <ComboBox  IsEditable="False" Margin="5,0,0,0" Width="270" ItemsSource="{Binding PrinterMaterialSetupConfiguration.ToolHeads}"  Grid.Row="1"
+            <materialDesign:Card Margin="5 0 15 10" Grid.Row="1" Height="205">
+                <materialDesign:Transitioner SelectedIndex="{Binding NozzleSwapTransationIndex}" Margin="5" >
+                    <Grid x:Name="BeginSwapNozzle">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="40"></RowDefinition>
+                            <RowDefinition Height="40"></RowDefinition>
+                            <RowDefinition Height="45"></RowDefinition>
+                        </Grid.RowDefinitions>
+                        <Label Content="Select the Toolhead to swap nozzle" Grid.Row="0"></Label>
+                        <ComboBox  IsEditable="False" Margin="5,0,0,0" Width="270" ItemsSource="{Binding PrinterMaterialSetupConfiguration.ToolHeads}"  Grid.Row="1"
                                     DisplayMemberPath="Name" SelectedItem="{Binding SelectedToolHeadSwapNozzle}" Text="Select ToolHead">
-                    </ComboBox>
-                    <Button Content="Swap Nozzle"></Button>
-                </Grid>
-                <Grid x:Name="SwapNozzleUnload">
-                    <StackPanel>
-                        <Label Content="{Binding UnloadMaterialStatusSwapNozzle}"/>
-                        <ProgressBar Height="10" Value="{Binding UnloadMaterialStatusSwapNozzleStatus}" />
-                    </StackPanel>
-                </Grid>
-                <Grid x:Name="SwapNozzleConfirmation">
-                    <StackPanel>
-                        <Label Content="The Nozzle is ready to change, after complete this task plese seletect the new nozzle"></Label>
-                        <ComboBox   IsEditable="False" 
+                        </ComboBox>
+                        <Button Grid.Row="2" Margin="150 3 150 0" Content="Swap Nozzle" Command="{Binding BeginSwapNozzle}"></Button>
+                    </Grid>
+                    <Grid x:Name="SwapNozzleUnload">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <ProgressBar IsIndeterminate="True" Style="{StaticResource MaterialDesignCircularProgressBar}" Value="0" />
+                                <Label Content="{Binding UnloadMaterialStatusSwapNozzle}"/>
+                            </StackPanel>
+                            <ProgressBar Height="10" Value="{Binding UnloadMaterialStatusSwapNozzleStatus}"  />
+                        </StackPanel>
+                    </Grid>
+                    <Grid x:Name="SwapNozzleConfirmation">
+                        <StackPanel>
+                            <Label Content="The Nozzle is ready to change, after complete this task plese select the new nozzle"></Label>
+                            <ComboBox   IsEditable="False" 
                                     Margin="5,0,0,0" 
                                     Width="270" 
-                                    ItemsSource="{Binding DataContext.AllNozzleList}" 
+                                    ItemsSource="{Binding AllNozzleList}" 
                                     DisplayMemberPath="Description" 
                                     SelectedValuePath="Name" 
-                                    SelectedValue="{Binding Nozzle}"
+                                    SelectedValue="{Binding SelectedToolHeadSwapNozzle.Nozzle, Mode=TwoWay}"
                                     Text="Select Nozzle">
-                        </ComboBox>
-                        <Button Content="Swap Nozzle is done"></Button>
-                    </StackPanel>
-                </Grid>
-            </materialDesign:Transitioner>
+                            </ComboBox>
+                            <Button Content="Swap Nozzle is done" Margin="150 3 150 0"></Button>
+                        </StackPanel>
+                    </Grid>
+                </materialDesign:Transitioner>
+            </materialDesign:Card>
         </StackPanel>
     </Grid>
 </Page>

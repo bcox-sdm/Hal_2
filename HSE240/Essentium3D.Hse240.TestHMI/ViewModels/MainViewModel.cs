@@ -201,6 +201,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             ConfigureMachineSetupCommands();
             ConfigureBuildCommands();
             ConfigureInitializingCommands();
+            ConfigureMaintenanceNozzleSwapCommands();
 
             //Initializa Dialogs
             _dialogPreviousSessionContent = _dialogResolver.Resolve("Dialog_ContinueConnectingOrMaintenance");
