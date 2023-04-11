@@ -33,6 +33,7 @@ namespace Essentium3D.Hse.Models
         public Register TouchDistance_Reg { get; set; }
         public Register JamRecover_Reg { get; set; }
         public Register Dither_Reg { get; set; }
+        public Register StartFlagRaise_Reg { get; set; }
         public AgitoDigitalInput TouchSensor { get; set; }
 
         public int PrintPosition
@@ -75,6 +76,7 @@ namespace Essentium3D.Hse.Models
         public void JamRecover() => _messenger.SetRegister(JamRecover_Reg.ToString(), 1);
         public void Dither() => _messenger.SetRegister(Dither_Reg.ToString(), 1);
         public void Home() => _messenger.SetRegister(StartHome_Reg.ToString(), 1);
+        public void RaiseFlag() => _messenger.SetRegister(StartFlagRaise_Reg.ToString(), 1);
 
         #endregion Public
 

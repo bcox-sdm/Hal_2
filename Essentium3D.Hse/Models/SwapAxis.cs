@@ -40,6 +40,8 @@ namespace Essentium3D.Hse.Models
 
         public Register SwapMaxTries_Reg { get; set; }
 
+        public Register SlowFlagRaise_Reg { get; set; }
+
         public List<SwapToolhead> SwapToolHeadList { get; }
 
         public int FastHome
@@ -118,6 +120,12 @@ namespace Essentium3D.Hse.Models
         {
             get => Messenger.GetRegister<int>(SwapMaxTries_Reg.ToString());
             set => Messenger.SetRegister(SwapMaxTries_Reg.ToString(), value);
+        }
+
+        public double SlowFlagRaise
+        {
+            get => Messenger.GetRegister<double>(SlowFlagRaise_Reg.ToString());
+            set => Messenger.SetRegister(SlowFlagRaise_Reg.ToString(), value);
         }
 
         #endregion Properties
