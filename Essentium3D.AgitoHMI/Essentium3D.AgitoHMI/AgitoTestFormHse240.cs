@@ -111,13 +111,15 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                if (!IsDesktopMode)
-                {
-                    var message = $"Please resolve\n{ex.Message}\n{ex.InnerException?.Message}";
-                    var title = $"Loading Exception";
+                var message = "An error occurred:";
 
-                    MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                while (ex != null)
+                {
+                    message += "\n\n" + ex.Message;
+                    ex = ex.InnerException;
                 }
+
+                MessageBox.Show(message, "Loading Exception", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
 
             Format();

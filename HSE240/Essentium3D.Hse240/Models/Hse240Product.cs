@@ -37,7 +37,7 @@ namespace Essentium3D.Hse240.Models
 
         #region Constructor
 
-        public Hse240Product()
+        public Hse240Product() : base()
         {
             // JJF -- Remove after using 240 to test. 
             // DryerFan = CreateDryerFan().Start();
