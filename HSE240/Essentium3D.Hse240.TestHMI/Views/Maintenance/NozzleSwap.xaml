@@ -10,12 +10,13 @@
     <Grid Margin="10 0 0 10">
         <Grid.RowDefinitions>
             <RowDefinition Height="73*"/>
+            <RowDefinition Height="73*"/>
             <RowDefinition Height="337*"/>
         </Grid.RowDefinitions>
         <Label Content="{Binding Status}"  FontSize="48" />
         <materialDesign:PackIcon Grid.Column="1" Grid.Row="0" Width="48" Height="48" Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Margin="0,10,10,0" HorizontalAlignment="Right" Kind="Printer3dNozzleAlertOutline" />
-        <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="0 0 0 10">
+        <StackPanel Grid.Row="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="0 0 0 10">
             <ItemsControl  ItemsSource="{Binding PrinterMaterialSetupConfiguration.ToolHeads}" HorizontalContentAlignment="Stretch">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -79,5 +80,7 @@
                 </materialDesign:Transitioner>
             </materialDesign:Card>
         </StackPanel>
+
+        <Button Content="Exit Maintenance" Command="{Binding ExitMaintenance}" Grid.Row="1"/>
     </Grid>
 </Page>

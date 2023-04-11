@@ -49,7 +49,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             _GoToNozzleSwap = new DelegateCommand(async p => await BeginNozzleSwap(p), (object o) => true);
             _BeginSwapNozzle = new DelegateCommand(async p => await PrepareToolHead(p), (object o) => true);
-
+            _CloseRelayToolHead = new DelegateCommand(async p => await CloseRelayToolHeadMethod(p), (object o) => true);
         }
 
         public ICommand GoToNozzleSwap => _GoToNozzleSwap;
@@ -57,6 +57,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public ICommand BeginSwapNozzle => _BeginSwapNozzle;
         private DelegateCommand _BeginSwapNozzle;
+
+        public ICommand CloseRelayToolHead => _CloseRelayToolHead;
+        private DelegateCommand _CloseRelayToolHead;
 
         #endregion
 
@@ -72,7 +75,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (Exception ex)
             {
-                _dialogCoordinator.ShowError($"Error on Enter Maintenance General:\n {ex.Message}", "Error message");
+                _dialogCoordinator.ShowError($"Error on Enter Maintenance Swap Nozzle:\n {ex.Message}", "Error message");
             }
         }
 
@@ -87,7 +90,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (Exception ex)
             {
-                _dialogCoordinator.ShowError($"Error on Enter Maintenance General:\n {ex.Message}", "Error message");
+                _dialogCoordinator.ShowError($"Error on Prepare Tool Head:\n {ex.Message}", "Error message");
             }
         }
 
@@ -105,6 +108,21 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             catch (RpcException ex)
             {
                 await ProcessRpcExceptionsGlobal(ex);
+            }
+        }
+
+        public async Task CloseRelayToolHeadMethod(object obj)
+        {
+            try
+            {
+                await _maintenanceServiceClient.CloseRelayToolHeadAsync(new SwapNozzlePrepareToolHeadMessage() { ToolHead = SelectedToolHeadSwapNozzle.Index });
+                NozzleSwapTransationIndex = 0;
+            }
+            catch (Exception ex)
+            {
+                //TODO: CHECK error if is wrong Relay Move to execute again PrepareToolHead
+
+                _dialogCoordinator.ShowError($"Error on Close Relay:\n {ex.Message}", "Error message");
             }
         }
 
