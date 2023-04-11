@@ -377,7 +377,6 @@ namespace Essentium3D.SmartFeeder.Models
                 throw new ArgumentOutOfRangeException();
 
             SendCommand(CommandFactory.GetPreloadSensor(canisterNum));
-            Task.Delay(50);
         }
 
         /// <summary>
@@ -394,7 +393,6 @@ namespace Essentium3D.SmartFeeder.Models
             if (!_ignoreHeadSwitch)
             {
                 SendCommand(CommandFactory.GetHeadSwitch(canisterNum));
-                Task.Delay(50);
             }
 
             return _ignoreHeadSwitch ? false : ToolheadSensors[canisterNum / 2];
