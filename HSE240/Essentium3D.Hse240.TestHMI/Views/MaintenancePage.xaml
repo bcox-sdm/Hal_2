@@ -26,7 +26,7 @@
                                        Kind="ToolboxSolid" />
             <UniformGrid>
                 <Button Content="Prepare Chamber" Height="80" Command="{Binding GoToGeneral}" Margin="2"/>
-                <Button Content="Change Nozzle" Height="80" Margin="2"/>
+                <Button Content="Change Nozzle" Height="80" Command="{Binding GoToNozzleSwap}" Margin="2"/>
                 <Button Content="Material Setup" Height="80" Margin="2"/>
                 <Button Content="Clean Wipe Station" Height="80" Margin="2"/>
             </UniformGrid>

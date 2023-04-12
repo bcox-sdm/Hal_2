@@ -20,6 +20,9 @@ service MaintenanceService{
     rpc SetChamberTemperature(TemperatureRequest) returns (google.protobuf.Empty);
     rpc SetBedTemperature(TemperatureRequest) returns (google.protobuf.Empty);
     rpc SetNozzleTemperature(TemperatureRequest) returns (google.protobuf.Empty);
+    rpc SwapNozzlePrepareToolHead(SwapNozzlePrepareToolHeadMessage) returns (stream SwapNozzlePrepareToolHeadStatusMessage);
+    rpc CloseRelayToolHead(SwapNozzlePrepareToolHeadMessage) returns (google.protobuf.Empty);
+    rpc EndSwapNozzleToolHead(SwapNozzlePrepareToolHeadMessage) returns (google.protobuf.Empty);
 }
 enum MaintenanceModesEnum{
         General = 0;
@@ -58,5 +61,16 @@ message MachineSetupParameters{
     repeated KeyValue Bed = 2;
     repeated HeadSetup Heads = 3;
 }
+
+message SwapNozzlePrepareToolHeadMessage{
+    double ToolHead = 1;
+}
+
+
+message SwapNozzlePrepareToolHeadStatusMessage{
+    double Percentage = 1;
+    string Status = 2;
+}
+
 
 
