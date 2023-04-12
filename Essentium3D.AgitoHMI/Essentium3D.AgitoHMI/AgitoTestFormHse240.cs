@@ -39,7 +39,7 @@ using Essentium3D.Hardware.Enums;
 
 namespace Essentium3D.AgitoHMI
 {
-    public partial class AgitoTestFormHse240 : Form 
+    public partial class AgitoTestFormHse240 : Form
     {
         #region Members
 
@@ -329,10 +329,10 @@ namespace Essentium3D.AgitoHMI
                 nudExtruderCurrent.Maximum = (_product.CurrentToolHead.Extruder as Axis).MaxMotorCurrent - 1500;
                 nudExtruderCurrent.Value = (_product.CurrentToolHead.Extruder as Axis).PeakCurrent;
 
-                if(_product.IsPrintDisconnected)
+                if (_product.IsPrintDisconnected)
                 {
                     var response = MessageBox.Show("Print Disconnection detected!!! \n Do you want to abort the machine?", "Print Disconnection Detected", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-                    if(response == DialogResult.Yes)
+                    if (response == DialogResult.Yes)
                     {
                         _product.AbortAll();
                     }
@@ -707,7 +707,7 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
             else
-            { 
+            {
                 Logger.WriteInfo($"Sample: {_product.GetTouchSample()}");
             }
         }
@@ -2586,21 +2586,19 @@ namespace Essentium3D.AgitoHMI
             }
             try
             {
-                var statusT0 = _product.ToolHeadStatusList[0] as IHSEToolStatus;
-                var statusT1 = _product.ToolHeadStatusList[1] as IHSEToolStatus;
+                var statusT0 = _product.ToolHeadStatusList[0] as Hse240ToolheadStatus;
                 var statusCNC = _product.CNCStatus;
-                var alarmsT0 = _product.ToolHeadAlarmsList[0] as IHSEToolAlarms;
-                var alarmsT1 = _product.ToolHeadAlarmsList[1] as IHSEToolAlarms;
+                var alarmsT0 = _product.ToolHeadAlarmsList[0] as Hse240ToolheadAlarms;
                 var alarmsController101 = _product.ControllerAlarmList[0];
 
-                X1Val.Text = $@"{statusT1.PositionX.Value}";
-                Y1Val.Text = $@"{statusT1.PositionY.Value}";
-                Z1Val.Text = $@"{statusT1.PositionZ.Value}";
-                E1Val.Text = $@"{statusT1.PositionE.Value:00.00}/{statusT1.ECurrent.Value:00.00}";
-                T1Val.Text = $@"{statusT1.HTemperature.Value}/{statusT1.HTargetTemperature.Value} {(statusT1.HEnable.Value)}";
-                lbX1Home.Text = $@"{statusT1.HomingStatX.Value}";
-                lbX1Home.Text = $@"{statusT1.HomingStatX.Value}";
-                lbY1Home.Text = $@"{statusT1.HomingStatY.Value}";
+                X1Val.Text = $@"{statusT0.PositionX.Value}";
+                Y1Val.Text = $@"{statusT0.PositionY.Value}";
+                Z1Val.Text = $@"{statusT0.PositionZ.Value}";
+                E1Val.Text = $@"{statusT0.PositionE.Value:00.00}/{statusT0.ECurrent.Value:00.00}";
+                T1Val.Text = $@"{statusT0.HTemperature.Value}/{statusT0.HTargetTemperature.Value} {(statusT0.HEnable.Value)}";
+                lbX1Home.Text = $@"{statusT0.HomingStatX.Value}";
+                lbX1Home.Text = $@"{statusT0.HomingStatX.Value}";
+                lbY1Home.Text = $@"{statusT0.HomingStatY.Value}";
                 X0Val.Text = $@"{statusT0.PositionX.Value}";
                 Y0Val.Text = $@"{statusT0.PositionY.Value}";
                 Z0Val.Text = $@"{statusT0.PositionZ.Value}";
@@ -2617,7 +2615,7 @@ namespace Essentium3D.AgitoHMI
                 lbFeedrateOverride.Text = $@"{statusCNC.FeedRateOverride.Value}";
                 lbRelay.Text = $@"{(_product.ToolHeadAlarmsList[_product.ActiveToolHeadId] as IHSEToolAlarms).HozzleSafety.Value}";
                 Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
-                Touch1Val.Text = $"{statusT1.TouchSensor.Value}";
+                Touch1Val.Text = $"{statusT0.TouchSensor.Value}";
                 lbCalVal.Text = $@"{_product.CalibrationSensorStatus.Value}";
 
                 if (statusCNC.IsPrinting.Value)
@@ -2645,7 +2643,7 @@ namespace Essentium3D.AgitoHMI
                     }
                 }
 
-                _product.ControlHeatbreakFan(statusT0.HTemperature.Value, statusT1.HTemperature.Value);
+                _product.ControlHeatbreakFan(statusT0.HTemperature.Value, statusT0.HTemperature.Value);
             }
             catch (AgitoException ex)
             {
