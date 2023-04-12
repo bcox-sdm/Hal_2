@@ -237,9 +237,13 @@ namespace Essentium3D.Hse240.Models
 
         public sealed override void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false)
         {
-            var X = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.X];
-            var Y = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Y];
-            var Z = _currentToolhead.Z.Position + _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Z];
+            var parkX = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.X];
+            var parkY = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Y];
+            var parkZ = _currentToolhead.G27_P0_1_Z;
+
+            _currentToolhead.X.Enable();
+            _currentToolhead.Y.Enable();
+            _currentToolhead.Z.Enable();
 
             if (retractExtruder)
             {
@@ -254,8 +258,21 @@ namespace Essentium3D.Hse240.Models
             XYSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.XYSpeed];
             ZSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.ZSpeed];
 
-            MoveToPoint(X, Y, Z, true);
 
+            if (CurrentToolHead.Z.Position < parkZ)
+            {
+                _currentToolhead.Z.MoveAbsolute(parkZ, ZSpeed);
+                while (_currentToolhead.Z.IsInMotion)
+                {
+                    Thread.Sleep(50);
+                    if (IsAborted)
+                    {
+                        return;
+                    }
+                }
+            }
+
+            MoveToPoint(parkX, parkY, CurrentToolHead.Z.Position);
             XYSpeed = prevXYSpeed;
             ZSpeed = prevZSpeed;
         }
