@@ -31,6 +31,9 @@
     <PackageReference Include="Essentium3D.IOBoard.IOBoardLib">
       <Version>1.7.4</Version>
     </PackageReference>
+    <PackageReference Include="Google.Protobuf">
+      <Version>3.22.1</Version>
+    </PackageReference>
     <PackageReference Include="log4net">
       <Version>2.0.15</Version>
     </PackageReference>

@@ -1,45 +1,40 @@
-﻿using Essentium3D.DesktopApps.Domain;
-using MahApps.Metro.IconPacks;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Essentium3D.Hse240.TestHMI.Views;
-using Essentium3D.Hse240.TestHMI.Models;
-using Grpc.Net.Client;
-using Grpc.Core;
-using System.Reflection;
-using System.Windows.Input;
-using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
-using System.Windows;
-using System.Windows.Controls;
-using Essentium3D.Hse240.API.gRPC;
-using static Essentium3D.Hse240.API.gRPC.GeneralService;
-using System.Text.Json.Nodes;
-using System.Text.Json;
-using System.IO;
-using MahApps.Metro.Controls.Dialogs;
-using MahApps.Metro.Controls;
-using Essentium3D.Hse240;
-using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
-using static Essentium3D.Hse240.API.gRPC.PrintService;
-using Essentium3D.Internal.Domain.Enums;
-using static Essentium3D.Hse240.API.gRPC.MaterialManagmentService;
-using Essentium3D.Hse240.TestHMI.Encapsulate;
-using Common;
+﻿using AutoMapper;
 using Common.GatedEvents;
 using CommonApp;
+using Essentium3D.Agito.Domain;
+using Essentium3D.DesktopApps.Domain;
+using static Essentium3D.Hse240.API.gRPC.GeneralService;
+using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
+using static Essentium3D.Hse240.API.gRPC.MaterialManagmentService;
+using static Essentium3D.Hse240.API.gRPC.PrintService;
+using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
+using Essentium3D.Hse240.TestHMI.Encapsulate;
+using Essentium3D.Hse240.TestHMI.Views;
+using Essentium3D.Hse240.TestHMI.Models;
+using Essentium3D.Internal.Domain.Enums;
+using Grpc.Net.Client;
+using Grpc.Core;
+using MahApps.Metro.IconPacks;
 using Model_gRPC_Event_Bridge;
+using System;
+using System.Collections.ObjectModel;
 using System.Threading;
-using Essentium3D.Internal.Domain.Interfaces.Service;
-using AutoMapper;
+using System.Threading.Tasks;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.IO;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
     public partial class MainViewModel : ViewModelBase, IDisposable
     {
+        #region SubViewModels
+
+        public AxisViewModel[] Axes { get; set; }
+
+        #endregion SubViewModels
+
         #region Notify Properties
 
         private Hse240gRPC _Printer;
@@ -77,64 +72,124 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _SafetyStatus, value);
         }
 
-        private double _PositionX;
-        public double PositionX
+        private void PositionHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
         {
-            get => _PositionX;
-            set => SetProperty(ref _PositionX, value);
+            if (args.I >=0 && args.I < Axes.Length)
+                Axes[args.I].Position = args.D;
         }
 
-        private void PositionXHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        private void PositionErrorHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
         {
-            PositionX = args.D;
+            if (args.I >= 0 && args.I < Axes.Length)
+                Axes[args.I].PositionError = args.D;
         }
 
-        private double _PositionY;
-        public double PositionY
+        private void VelocityHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
         {
-            get => _PositionY;
-            set => SetProperty(ref _PositionY, value);
+            if (args.I >= 0 && args.I < Axes.Length)
+                Axes[args.I].Velocity = args.D;
         }
 
-        private void PositionYHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        private void CurrentHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
         {
-            PositionY = args.D;
+            if (args.I >= 0 && args.I < Axes.Length)
+                Axes[args.I].Current = args.D;
         }
 
-        private double _PositionZ;
-        public double PositionZ
+        private void MotorOnHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
         {
-            get => _PositionZ;
-            set => SetProperty(ref _PositionZ, value);
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].MotorOnStr = args.S;
+            }
         }
 
-        private void PositionZHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        private void ControllerFaultHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
         {
-            PositionZ = args.D;
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].FaultStr = args.S;
+                Axes[args.I].FaultLongStr = args.S2;
+            }
         }
 
-        private double _PositionE;
-        public double PositionE
+        private void StatusRegisterHandler(IDescribe Sender, GatedEventBase Event, IntIntArgs args)
         {
-            get => _PositionE;
-            set => SetProperty(ref _PositionE, value);
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                try
+                {
+                    StatReg StatusValue = (StatReg) args.I2;
+                    Axes[args.I].ProcessStatusRegister(StatusValue);
+                }
+                catch
+                {
+                    // todo handle more appropriately
+                    throw new NotImplementedException($"Status Value: {args.I2} not defined");
+                }
+            }
         }
 
-        private void PositionEHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        private void MotionReasonHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
         {
-            PositionE = args.D;
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].MotionReasonStr = args.S;
+                Axes[args.I].MotionReasonLongStr = args.S2;
+            }
         }
 
-        private double _HTemperature;
-        public double HTemperature
+        private void MotionStatusHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
         {
-            get => _HTemperature;
-            set => SetProperty(ref _HTemperature, value);
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].MotionStatusStr = args.S;
+                Axes[args.I].MotionStatusLongStr = args.S2;
+            }
         }
 
-        private void HTemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        private void TemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
         {
-            HTemperature = args.D;
+            if (Event == AppEvents.H0Temperature)
+            {
+                Axes[(int)AxisID.H0].Temperature = args.D;
+            }
+            else if (Event == AppEvents.H1Temperature)
+            {
+                Axes[(int)AxisID.H1].Temperature = args.D;
+            }
+        }
+
+        private void TargetTemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            if (Event == AppEvents.H0TargetTemperature)
+            {
+                Axes[(int)AxisID.H0].TargetTemperature = args.D;
+            }
+            else if (Event == AppEvents.H1TargetTemperature)
+            {
+                Axes[(int)AxisID.H1].TargetTemperature = args.D;
+            }
+        }
+
+        private void PartFanEnableHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].PartFanEnableStr = args.S;
+            }
+        }
+
+        private void PartFanDutyHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
+        {
+            if (Event == AppEvents.PartFanDuty)
+            {
+                Axes[(int) AxisID.H0].PartFanDuty = args.I;
+            }
+            else if (Event == AppEvents.PartFan1Duty)
+            {
+                Axes[(int) AxisID.H1].PartFanDuty = args.I;
+            }
         }
 
         private string _Versions;
@@ -170,18 +225,37 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private bool _IsPrinterMaterialSetupConfigurationConfigured = false;
         
 
-        public MainViewModel(IDialogHostEncapsulate dialogCoordinator, ResourceDictionary resourceDictionary, IMapper mapper
-                             ,gRPCEventBridge bridge, bool RunTask = true)
+        public MainViewModel(IDialogHostEncapsulate dialogCoordinator, ResourceDictionary resourceDictionary
+                            , IMapper mapper
+                            ,gRPCEventBridge bridge
+                            , bool RunTask = true)
         {
             System.Diagnostics.Debug.WriteLine($"mainViewModel");
             _mapper = mapper;
+
+            string[] AxisNames = Enum.GetNames(typeof(AxisID));
+            Axes = new AxisViewModel[AxisNames.Length];
+            for (int i = 0; i < AxisNames.Length; i++)
+                Axes[i] = new AxisViewModel(AxisNames[i]);
+               
             if (bridge != null)
             {
-                AppEvents.PositionX.Event += PositionXHandler;
-                AppEvents.PositionY.Event += PositionYHandler;
-                AppEvents.PositionZ.Event += PositionZHandler;
-                AppEvents.PositionE.Event += PositionEHandler;
-                AppEvents.HTemperature.Event += HTemperatureHandler;
+                AppEvents.Position.Event += PositionHandler;
+                AppEvents.Velocity.Event += VelocityHandler;
+                AppEvents.Current.Event += CurrentHandler;
+                AppEvents.PositionError.Event += PositionErrorHandler;
+                AppEvents.MotorOn.Event += MotorOnHandler;
+                AppEvents.ControllerFault.Event += ControllerFaultHandler;
+                AppEvents.StatusRegister.Event += StatusRegisterHandler;
+                AppEvents.MotionReason.Event += MotionReasonHandler;
+                AppEvents.MotionStatus.Event += MotionStatusHandler;
+                AppEvents.H0Temperature.Event += TemperatureHandler;
+                AppEvents.H1Temperature.Event += TemperatureHandler;
+                AppEvents.H0TargetTemperature.Event += TargetTemperatureHandler;
+                AppEvents.H1TargetTemperature.Event += TargetTemperatureHandler;
+                AppEvents.PartFanEnable.Event += PartFanEnableHandler;
+                AppEvents.PartFanDuty.Event += PartFanDutyHandler;
+                AppEvents.PartFan1Duty.Event += PartFanDutyHandler;
             }
 
             //CreateMenuItems();
@@ -225,13 +299,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             ConfigItems = new TreeView().Items;
             ConfigItems.Clear();
 
-            
-
             VersionHMI = Assembly.GetExecutingAssembly().GetName().Version.ToString();
-
 
             //Set Default Path
             var configPath = @"C:\Essentium\ConfigurationFiles\ConfigurationFiles_HSE240";
+
             //Get FilePath and Versions
             if (Directory.Exists(configPath))
                 AddDirectoryItems(configPath, ConfigItems);

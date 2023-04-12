@@ -10,6 +10,7 @@ using Common.Events;
 using System.Collections.Concurrent;
 using static CommonApp.EventsMsg;
 using System.Collections.Generic;
+using System.Windows.Markup;
 
 namespace Model_gRPC_Event_Bridge
 {
@@ -53,6 +54,15 @@ namespace Model_gRPC_Event_Bridge
                 case EventArgsOneofCase.BoolArgs:
                     args = msg.BoolArgs;
                     break;
+                case EventArgsOneofCase.IntBoolArgs:
+                    args = msg.IntBoolArgs;
+                    break;
+                case EventArgsOneofCase.IntDoubleArgs:
+                    args = msg.IntDoubleArgs;
+                    break;
+                case EventArgsOneofCase.Int2String2Args:
+                    args = msg.Int2String2Args;
+                    break;
                 default:
                     args = null; 
                     break;
@@ -64,10 +74,21 @@ namespace Model_gRPC_Event_Bridge
 
         public void SubscribeToEvents(System.Type EventContainer)
         {
-            string[] EventNames = System.Enum.GetNames(typeof(EventIDs));
-            for (int i=0; i<EventNames.Length; i++)
-                EventNames[i] = EventNames[i].ToUpper();
-            EventsList = new GatedEventBase[EventNames.Length];
+            int[] values = (int[]) Enum.GetValues(typeof(EventIDs));
+            int max = 0;
+            foreach(int value in values)
+                if (value > max)
+                    max = value;
+            
+            string[] EventNameSource = System.Enum.GetNames(typeof(EventIDs));
+            string[] EventNames = new string[max+1];
+            for (int i = 0; i < EventNameSource.Length; i++)
+            {
+                int idx = values[i];
+                EventNames[idx] = EventNameSource[i].ToUpper();
+            }
+
+            EventsList = new GatedEventBase[max+1];
             FieldInfo[] Fields = EventContainer.GetFields();
             foreach (FieldInfo Field in Fields)
             {
@@ -174,18 +195,44 @@ namespace Model_gRPC_Event_Bridge
         //        };
         //}
 
-        //private void SubscribeToEvent(GatedEventWithArgs<IntBoolArgs> e, int Idx)
-        //{
-        //    e.Event +=
-        //        (sender, @event, args) =>
-        //        {
-        //            if (sender != this)
-        //            {
-        //                EventsMsg msg = new EventsMsg() { EventID = Idx, IntBoolArgs = args };
-        //                QueueMessage(msg);
-        //            }
-        //        };
-        //}
+        private void SubscribeToEvent(GatedEventWithArgs<IntBoolArgs> e, int Idx)
+        {
+            e.Event +=
+                (sender, @event, args) =>
+                {
+                    if (sender != this)
+                    {
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, IntBoolArgs = args };
+                        QueueMessage(msg);
+                    }
+                };
+        }
+
+        private void SubscribeToEvent(GatedEventWithArgs<IntDoubleArgs> e, int Idx)
+        {
+            e.Event +=
+                (sender, @event, args) =>
+                {
+                    if (sender != this)
+                    {
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, IntDoubleArgs = args };
+                        QueueMessage(msg);
+                    }
+                };
+        }
+
+        private void SubscribeToEvent(GatedEventWithArgs<Int2String2Args> e, int Idx)
+        {
+            e.Event +=
+                (sender, @event, args) =>
+                {
+                    if (sender != this)
+                    {
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, Int2String2Args = args };
+                        QueueMessage(msg);
+                    }
+                };
+        }
 
         //private void SubscribeToEvent(GatedEventWithArgs<String2Args> e, int Idx)
         //{
