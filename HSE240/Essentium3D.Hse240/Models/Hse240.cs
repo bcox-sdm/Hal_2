@@ -1,15 +1,28 @@
-﻿using Essentium3D.Agito.Core;
-using Essentium3D.Agito.Core.Segments;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
+using Essentium3D.Hardware.Models;
+using Essentium3D.Hardware.Interfaces;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Settings;
+using Essentium3D.Hse240.Enumerations;
+using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse240.Settings;
+using Essentium3D.Hse240.Data;
+using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.Support.Extensions;
-using MathNet.Numerics.LinearAlgebra;
+using Essentium3D.Support.Models;
+using Essentium3D.Support.Interfaces;
 using MathNet.Numerics.LinearAlgebra.Double;
-using Newtonsoft.Json;
+using Model_gRPC_Event_Bridge;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -17,32 +30,9 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
-using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Essentium3D.Support.Models;
-using Essentium3D.Hse240.Enumerations;
-using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse240.Interfaces;
-using Essentium3D.Hse.Models;
-using Essentium3D.Hse.Settings;
-using Essentium3D.Hse240.Settings;
-using Essentium3D.Hse.Interfaces;
-using Essentium3D.Hse240.Data;
-using Essentium3D.Support.Interfaces;
-using Essentium3D.Hardware.Models;
-using Essentium3D.Hardware.Interfaces;
-using Newtonsoft.Json.Linq;
-using Essentium3D.IOBoard.IOBoardLib.Enums;
-using Essentium3D.Agito.Core.Keywords;
-using Essentium3D.Gnode;
-using MathNet.Numerics.Integration;
-using Common;
-using Common.Events;
-using Common.GatedEvents;
-using CommonApp;
-using Model_gRPC_Event_Bridge;
 
 
 namespace Essentium3D.Hse240.Models
@@ -584,22 +574,16 @@ namespace Essentium3D.Hse240.Models
             // Instiate
             ToolHeadStatusList = new List<IToolStatus>();
 
-            foreach (var toolHead in _toolHeads)
-            {
-                var toolHeadStatus = new AgitoToolheadStatus(toolHead);
+            var toolHeadStatus = new Hse240ToolheadStatus(_toolHeads);
 
-                ToolHeadStatusList.Add(toolHeadStatus);
-                _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
-            }
+            ToolHeadStatusList.Add(toolHeadStatus);
+            _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
 
-            foreach (var toolHead in _toolHeads)
-            {
-                //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
-                var toolHeadAlarms = new AgitoToolheadAlarms(toolHead, toolHead.ID == ToolHeadId.T0);
+            //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
+            var toolHeadAlarms = new Hse240ToolheadAlarms(_toolHeads);
 
-                ToolHeadAlarmsList.Add(toolHeadAlarms);
-                _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
-            }
+            ToolHeadAlarmsList.Add(toolHeadAlarms);
+            _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
 
             // Add all product specific Status
             CNCStatus = new AgitoCncStatus(Controller101);

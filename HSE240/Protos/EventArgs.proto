@@ -7,49 +7,37 @@ import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
 import "google/protobuf/timestamp.proto";
 
+enum AxisID {
+	X = 0;
+	Y = 1;
+	Z = 2;
+	E = 3;
+	H0 = 4;
+	H1 = 5;
+}
+
 enum EventIDs {
 	UnknownEvent = 0;
-	PositionX = 1;
-	PositionY = 2;
-	PositionZ = 3;
-	PositionE = 4;
-	VelocityX = 5;
-	VelocityY = 6;
-	VelocityZ = 7;
-	VelocityE = 8;
-	HTemperature = 9;
-	HTargetTemperature = 10;
-	HeaterEnable = 11;
-	PartFanDuty = 12;                
-	PartFanEnable = 13;                
-	TouchSensed = 14;                
-	CurrentE = 15;                
-	CurrentH = 16;                
-	HomingStatX = 17;                
-	HomingStatY = 18;                
-	HomingStatZ = 19;                
-	KValue = 20;
-	ConFltX = 21;
-	ConFltY = 22;
-	ConFltZ = 23;
-	ConFltE = 24;
-	ConFltH = 25;
-	HWProtectBitsX = 26;
-	HWProtectBitsY = 27;
-	HWProtectBitsZ = 28;
-	HWProtectBitsE = 29;
-	HWProtectBitsH = 30;
-	StatRegX = 31;
-    StatRegY = 32;
-    StatRegZ = 33;
-    StatRegE = 34;
-    StatRegH = 35;
-    CiStatus_1_X = 36;
-    CiStatus_1_Y = 37;
-    CiStatus_1_Z = 38;
-    CiStatus_1_E = 39;
-    CiStatus_1_H = 40;
-    JammingCounter = 41;
+	Position = 1;
+	Velocity = 2;
+	HTemperature = 3;
+	HTargetTemperature = 4;
+	HeaterEnable = 5;
+	PartFanDuty = 6;                
+	PartFanEnable = 7;                
+	TouchSensed = 8;                
+	CurrentE = 9;                
+	CurrentH = 10;                
+	HomingStatus = 11;                
+	KValue = 12;
+	ControllerFault = 13;
+	HWProtectBits = 14;
+	StatusRegister = 15;
+    CiStatus_1 = 16;
+    JammingCounter = 17;
+	MotionReason = 18;
+	MotorOn = 19;
+	MotionStatus = 20;
 }
 
 message EventsMsg {
@@ -58,9 +46,14 @@ message EventsMsg {
 		DoubleArgs doubleArgs = 2;
 		IntArgs intArgs = 3;
 		BoolArgs boolArgs = 4;
+		IntDoubleArgs intDoubleArgs = 5;
+		IntBoolArgs intBoolArgs = 6;
+		Int2String2Args int2String2Args = 7;
+		IntIntArgs	intIntArgs = 8;
 	}
 }
 
+// Note that this enum is not used with the gRPCEventBridge and may not be complete
 enum EventArgsIDs {
 	NullArgsID = 0;
 	DoubleArgsID = 1;
@@ -78,8 +71,6 @@ enum EventArgsIDs {
 
 message NullArgs
 {
-	EventArgsIDs ArgsId = 1;
-	int32 EventId = 2;
 }
 
 message DoubleArgs
@@ -99,55 +90,55 @@ message IntArgs
 
 message IntBoolArgs
 {
-	EventArgsIDs ArgsId = 1;
-	int32 EventId = 2;
 	int32 I = 3;
 	bool B = 4;
 }
 
 message DigitalOutArgs
 {
-	EventArgsIDs ArgsId = 1;
-	int32 EventId = 2;
 	bool On = 3;
 	bool ChangeCompleted = 4;
 }
 
 message AnalogOutArgs
 {
-	EventArgsIDs ArgsId = 1;
-	int32 EventId = 2;
 	double D = 3;
 	bool ChangeCompleted = 4;
 }
 
 message IntDoubleArgs
 {
-	EventArgsIDs ArgsId = 1;
-	int32 EventId = 2;
-	int32 I = 3;
-	double D = 4;
+	int32 I = 1;
+	double D = 2;
+}
+
+message Int2String2Args
+{
+	int32 I = 1;
+	int32 I2 = 2;
+	string S = 3;
+	string S2 = 4;
+}
+
+message IntIntArgs
+{
+	int32 I = 1;
+	int32 I2 = 2;
 }
 
 message StringArgs
 {
-	EventArgsIDs ArgsId = 1;
-	int32 EventId = 2;
 	string S = 3;
 }
 
 message String2Args
 {
-	EventArgsIDs ArgsId = 1;
-	int32 EventId = 2;
 	string S = 3;
 	string S2 = 4;
 }
 
 message BoolStringArgs
 {
-	EventArgsIDs ArgsId = 1;
-	int32 EventId = 2;
 	bool B = 3;
 	string S = 4;
 }

@@ -1,19 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Common;
 using Common.Events;
 using Common.GatedEvents;
+using Google.Protobuf.WellKnownTypes;
 
 namespace CommonApp
 {
     public sealed partial class NullArgs : BaseMessage
     {
-        partial void OnConstruction()
-        {
-            ArgsId = EventArgsIDs.NullArgsId;
-        }
-
         public override string Describe(string Preface = "") { return Preface + typeof(NullArgs).Name; }
     }
 
@@ -59,6 +56,26 @@ namespace CommonApp
     public sealed partial class IntDoubleArgs : BaseMessage
     {
         public override string Describe(string Preface = "") { return $"{Preface} IntDoubleArgs, int: {I}, double: {D}"; }
+    }
+
+    public sealed partial class Int2String2Args : BaseMessage
+    {
+        public Int2String2Args(System.Enum enumValue) 
+        {
+            S = enumValue.ToString();
+            var field = enumValue.GetType().GetField(S);
+            if (Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is DescriptionAttribute attribute)
+            {
+                S2 = attribute.Description;
+            }
+        }
+
+        public override string Describe(string Preface = "") { return $"{Preface} Int2String2Args, int: {I}, {I2}, s: {S}, s2: {S2}"; }
+    }
+
+    public sealed partial class IntIntArgs : BaseMessage
+    {
+        public override string Describe(string Preface = "") { return $"{Preface} IntIntArgs, int: {I}, {I2}"; }
     }
 
     public sealed partial class StringArgs : BaseMessage

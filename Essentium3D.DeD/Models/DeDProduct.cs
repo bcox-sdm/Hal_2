@@ -263,8 +263,6 @@ namespace Essentium3D.DeD.Models
         {
             base.CreateStatus();
 
-           
-
             foreach (var toolHead in _toolHeads)
             {
                 var toolHeadStatus = new AgitoDEDToolStatus(toolHead);

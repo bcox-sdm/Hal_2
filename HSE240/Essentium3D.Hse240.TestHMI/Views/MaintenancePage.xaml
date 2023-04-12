@@ -2,7 +2,8 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:Controls="clr-namespace:Essentium3D.Hse240.TestHMI.UserControls"
       xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.Views"
        xmlns:Dialog="clr-namespace:MahApps.Metro.Controls.Dialogs;assembly=MahApps.Metro"
                  Dialog:DialogParticipation.Register="{Binding}"
@@ -26,7 +27,7 @@
                                        Kind="ToolboxSolid" />
             <UniformGrid>
                 <Button Content="Prepare Chamber" Height="80" Command="{Binding GoToGeneral}" Margin="2"/>
-                <Button Content="Change Nozzle" Height="80" Margin="2"/>
+                <Button Content="Change Nozzle" Height="80" Command="{Binding GoToNozzleSwap}" Margin="2"/>
                 <Button Content="Material Setup" Height="80" Margin="2"/>
                 <Button Content="Clean Wipe Station" Height="80" Margin="2"/>
             </UniformGrid>
@@ -50,28 +51,12 @@
                     <Label Content="Safety Status" HorizontalAlignment="Center"/>
                     <Label Content="{Binding SafetyStatus}" HorizontalAlignment="Center"/>
                 </StackPanel>
-                <StackPanel Orientation="Vertical">
-                    <Label Content="PositionE" HorizontalAlignment="Center"/>
-                    <Label Content="{Binding PositionX}" HorizontalAlignment="Center"/>
-                </StackPanel>
-                <StackPanel Orientation="Vertical">
-                    <Label Content="PositionY" HorizontalAlignment="Center"/>
-                    <Label Content="{Binding PositionY}" HorizontalAlignment="Center"/>
-                </StackPanel>
-                <StackPanel Orientation="Vertical">
-                    <Label Content="PositionZ" HorizontalAlignment="Center"/>
-                    <Label Content="{Binding PositionZ}" HorizontalAlignment="Center"/>
-                </StackPanel>
-                <StackPanel Orientation="Vertical">
-                    <Label Content="PositionE" HorizontalAlignment="Center"/>
-                    <Label Content="{Binding PositionE}" HorizontalAlignment="Center"/>
-                </StackPanel>
             </StackPanel>
             <Separator/>
             <UniformGrid>
-                <Button Content="Calibrate Machine" Command="{Binding ShowStartCalibration}" Height="60" FontSize="18"/>
+                <Button Content="Calibrate Machine" Command="{Binding ShowStartCalibration}" Margin="0,10" Height="60" FontSize="18"/>
             </UniformGrid>
+            <Controls:AxesStatusView x:Name="StatusView"/>
         </StackPanel>
-
     </Grid>
 </Page>
