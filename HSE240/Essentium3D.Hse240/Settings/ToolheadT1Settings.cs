@@ -16,7 +16,7 @@ namespace Essentium3D.Hse240.Settings
 
         public override Dictionary<ParkOptions, double[]> ParkParameters { get; set; } = GetParkParameters();
 
-        public override double G27_P0_1_Z { get; set; } = 3.0;
+        public override double G27_P0_1_Z { get; set; } = 8.0;
 
         public override int HozzleSafetyInputNum { get; set; } = 5;
 
