@@ -807,6 +807,7 @@ namespace Essentium3D.Hse240.Models
 
         public void StartABL()
         {
+            Park();
             var bedSupportLeft = (BedSettings as BedSettings).BedSupportLeft;
             var bedSupportCenter = (BedSettings as BedSettings).BedSupportCenter;
             var bedSupportRight = (BedSettings as BedSettings).BedSupportRight;
@@ -879,6 +880,11 @@ namespace Essentium3D.Hse240.Models
             }
 
             _mre.Set();
+
+
+            // Park before entering
+            Park();
+
             SetToolhead((ToolHeadId)ActiveToolHeadId, ToolheadMode.TOUCH_MODE);
 
             Logger.WriteDebug($"Tool now in touch mode");
@@ -990,6 +996,9 @@ namespace Essentium3D.Hse240.Models
         public override void BedMapping(int toolHead = 0)
         {
             _mre.Set();
+
+            // Park before entering
+            Park();
 
             SetToolhead((ToolHeadId)toolHead, ToolheadMode.TOUCH_MODE);
 
@@ -1413,6 +1422,8 @@ namespace Essentium3D.Hse240.Models
                 // Start stopwatch so we can time calibration routine
                 Stopwatch sw = new Stopwatch();
                 sw.Start();
+
+                Park();
 
                 resultsDir = $"offcal{DateTime.Now:yyyy-MM-dd_HH-mm}";
                 _totalHeadsCalibrating = 2;
