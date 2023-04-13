@@ -1,4 +1,5 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using CommonApp.Events;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Algorithms.BedLeveling;
 using Essentium3D.ModelLibrary;
@@ -163,7 +164,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Z Home Rough Touch";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -222,7 +223,7 @@ namespace Essentium3D.Hse280.Models
                 AbortCalibrationRoutine();
                 string location = "Bed Home Rough Touch";
                 string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                 return;
             }
 
@@ -244,7 +245,7 @@ namespace Essentium3D.Hse280.Models
             {
                 AbortCalibrationRoutine();
                 string message = $"Rough Touch Error: Offset exceeds limit: Z1:{sample:00.00}";
-                OnNonCriticalErrorEvent(new HseEventArgs(Events.NON_CRICITAL_EVENT, message));
+                OnNonCriticalErrorEvent(new HseEventArgs(HseEvents.NON_CRICITAL_EVENT, message));
                 return;
             }
 
@@ -263,7 +264,7 @@ namespace Essentium3D.Hse280.Models
                 AbortCalibrationRoutine();
                 string location = "Auto Bed Level";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -381,7 +382,7 @@ namespace Essentium3D.Hse280.Models
                         AbortCalibrationRoutine();
                         string location = "Start ABL";
                         string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                        OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                        OnCriticalErrorEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                         return;
                     }
 
@@ -431,7 +432,7 @@ namespace Essentium3D.Hse280.Models
                 {
                     AbortCalibrationRoutine();
                     string message = $"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
-                    OnNonCriticalErrorEvent(new HseEventArgs(Events.ABL_ITERATIONS, message));
+                    OnNonCriticalErrorEvent(new HseEventArgs(HseEvents.ABL_ITERATIONS, message));
                     return;
                 }
 
@@ -462,7 +463,7 @@ namespace Essentium3D.Hse280.Models
                 if (isIterLimitExceeded)
                 {
                     string message = "Auto Bed Leveling Iteration Limit Exceeded. If issue persists, contact Essentium";
-                    OnNonCriticalErrorEvent(new HseEventArgs(Events.ABL_ITERATIONS, message));
+                    OnNonCriticalErrorEvent(new HseEventArgs(HseEvents.ABL_ITERATIONS, message));
                 }
             }
 
@@ -507,7 +508,7 @@ namespace Essentium3D.Hse280.Models
                 AbortCalibrationRoutine();
                 string location = "Auto Bed Level";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -642,7 +643,7 @@ namespace Essentium3D.Hse280.Models
                         AbortCalibrationRoutine();
                         string location = "Auto Bed Level";
                         string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                        OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                        OnCriticalErrorEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                         return;
                     }
 
@@ -699,7 +700,7 @@ namespace Essentium3D.Hse280.Models
                 {
                     AbortCalibrationRoutine();
                     string message = $"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
-                    OnNonCriticalErrorEvent(new HseEventArgs(Events.ABL_ITERATIONS, message));
+                    OnNonCriticalErrorEvent(new HseEventArgs(HseEvents.ABL_ITERATIONS, message));
                     return;
                 }
 
@@ -733,7 +734,7 @@ namespace Essentium3D.Hse280.Models
                 if (isIterLimitExceeded)
                 {
                     string message = "Auto Bed Leveling Iteration Limit Exceeded. If issue persists, contact Essentium";
-                    OnNonCriticalErrorEvent(new HseEventArgs(Events.ABL_ITERATIONS, message));
+                    OnNonCriticalErrorEvent(new HseEventArgs(HseEvents.ABL_ITERATIONS, message));
                 }
 
                 if (runOnce)
@@ -824,7 +825,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Bed Mapping";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -948,7 +949,7 @@ namespace Essentium3D.Hse280.Models
                 {
                     AbortCalibrationRoutine();
                     string message = $"Bed Leveling Error in Combined Map/ABL Routine: Calculated offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
-                    OnNonCriticalErrorEvent(new HseEventArgs(Events.ABL_ITERATIONS, message)); // Alexi - do we need to make an HSE event for each specific error.
+                    OnNonCriticalErrorEvent(new HseEventArgs(HseEvents.ABL_ITERATIONS, message)); // Alexi - do we need to make an HSE event for each specific error.
                     return;
                 }
 
@@ -1132,7 +1133,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Bed Mapping";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -1488,7 +1489,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Grid Probe";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
             }
 
@@ -1614,7 +1615,7 @@ namespace Essentium3D.Hse280.Models
                             AbortCalibrationRoutine();
                             string location = "Grid Probe";
                             string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                            OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                            OnCriticalErrorEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
                         }
 
@@ -1801,7 +1802,7 @@ namespace Essentium3D.Hse280.Models
                 AbortCalibrationRoutine();
                 string location = "Tool Head Flat Auto Calibration";
                 string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                 return (-1, -1, -1);
             }
 
@@ -1916,7 +1917,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Auto Cal Routine";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return (-1, -1, -1);
             }
 
@@ -2231,7 +2232,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Trigger Distance Calibration";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return 0;
             }
 
@@ -2315,7 +2316,7 @@ namespace Essentium3D.Hse280.Models
                 AbortCalibrationRoutine();
                 string location = "Trigger Distance Calibration";
                 string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                 return double.NaN;
             }
 
@@ -2352,7 +2353,7 @@ namespace Essentium3D.Hse280.Models
                 AbortCalibrationRoutine();
                 string location = "Trigger Distance Calibration";
                 string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                 return double.NaN;
             }
 
@@ -2418,7 +2419,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Trigger Distance Calibration";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return 0;
             }
 

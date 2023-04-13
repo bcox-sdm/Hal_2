@@ -1,4 +1,5 @@
-﻿using Essentium3D.Agito.Core;
+﻿using CommonApp.Events;
+using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
@@ -353,7 +354,7 @@ namespace Essentium3D.Hse240.Models
 
             try
             {
-                DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
+                DisableEvents |= HseEvents.AXES_NON_CRITICAL_ERROR;
 
                 do
                 {
@@ -370,7 +371,7 @@ namespace Essentium3D.Hse240.Models
             }
             finally
             {
-                DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
+                DisableEvents &= ~HseEvents.AXES_NON_CRITICAL_ERROR;
             }
 
             return false;

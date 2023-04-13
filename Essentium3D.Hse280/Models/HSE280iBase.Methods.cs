@@ -1,4 +1,5 @@
-﻿using Essentium3D.Agito.Core;
+﻿using CommonApp.Events;
+using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
@@ -118,7 +119,7 @@ namespace Essentium3D.Hse280.Models
                 return;
             else
             {
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, "SyncAxes Reset", "Timeout"));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, "SyncAxes Reset", "Timeout"));
                 return;
             }
         }
@@ -163,7 +164,7 @@ namespace Essentium3D.Hse280.Models
                 return false;
             else
             {
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, "SyncAxes Wait_Desync", "Timeout"));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, "SyncAxes Wait_Desync", "Timeout"));
                 return true;
             }
         }
@@ -331,7 +332,7 @@ namespace Essentium3D.Hse280.Models
             {
                 string location = "Homing";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return false;
             }
 
@@ -416,7 +417,7 @@ namespace Essentium3D.Hse280.Models
 
             Logger.WriteDebug("Starting De-synced homing sequence.");
             // De-Synced homing routine.
-            DisableEvents |= Events.SYNC_AXES_ERROR;
+            DisableEvents |= HseEvents.SYNC_AXES_ERROR;
             SyncAxes_Disable();
             SyncAxes_Home();
             Z0.Home();
@@ -443,21 +444,21 @@ namespace Essentium3D.Hse280.Models
                 }
                 if (_mre.WaitOne(100) == false)
                 {
-                    DisableEvents &= ~Events.SYNC_AXES_ERROR;
+                    DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
                     return false;
                 }
             }
 
             if (_mre.WaitOne(100) == false)
             {
-                DisableEvents &= ~Events.SYNC_AXES_ERROR;
+                DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
                 return false;
             }
 
 
             // If home is not succesful, make sure to reset sync the Z axes to avoid tilt.
             SyncAxes_Reset();
-            DisableEvents &= ~Events.SYNC_AXES_ERROR;
+            DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
 
             // This sets the max limit to the home position + offset, no matter the max limit was before. 
             // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
@@ -497,7 +498,7 @@ namespace Essentium3D.Hse280.Models
                 th.Y.Enable();
             }
 
-            DisableEvents |= Events.SYNC_AXES_ERROR;
+            DisableEvents |= HseEvents.SYNC_AXES_ERROR;
             SyncAxes_Disable();
 
             // Disable motors so SetPosition behaves well
@@ -519,7 +520,7 @@ namespace Essentium3D.Hse280.Models
             Z3.Enable();
 
             SyncAxes_Reset();
-            DisableEvents &= ~Events.SYNC_AXES_ERROR;
+            DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
             SyncAxes_SetOffsets(SyncBedParameters.PhaseZ2, SyncBedParameters.PhaseZ3);
         }
 
@@ -630,7 +631,7 @@ namespace Essentium3D.Hse280.Models
             Heaters.ForEach(h => h.Reset());
             Heaters.ForEach(h => h.Disable());
             IsAborted = false;
-            DisableEvents &= ~Events.SYNC_AXES_ERROR;
+            DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
             IsChecking = false;
         }
 
@@ -648,7 +649,7 @@ namespace Essentium3D.Hse280.Models
                 Extruders.ForEach(a => a.Jerk = JerkType.No_Jerk); // Need this line because E axis can not operate with Jerk. 
                 MainAxes.ForEach(a => a.Acceleration = (a.InitialConfiguration.MaxAcceleration));
                 MainAxes.ForEach(a => a.Deceleration = (a.InitialConfiguration.MaxAcceleration));
-                DisableEvents |= Events.SYNC_AXES_ERROR;
+                DisableEvents |= HseEvents.SYNC_AXES_ERROR;
                 SyncAxes_Abort();
                 //Wait For SyncAxes Desync
                 if (SyncAxes_WaitDeSync())
@@ -897,7 +898,7 @@ namespace Essentium3D.Hse280.Models
 
         public bool CommutateMainAxes(ComtMode mode)
         {
-            this.DisableEvents |= Events.AXES_CRITICAL_ERRORS;
+            this.DisableEvents |= HseEvents.AXES_CRITICAL_ERRORS;
             foreach (AgitoToolheadBase th in _toolHeads)
             {
                 (th.X as AgitoMainAxis).CommutationMode = mode;
@@ -915,13 +916,13 @@ namespace Essentium3D.Hse280.Models
             });
             if (task.Wait(TimeSpan.FromMilliseconds((EventSettings as EventSettings).TimeOut_ResetPrograms)))
             {
-                this.DisableEvents &= ~Events.AXES_CRITICAL_ERRORS;
+                this.DisableEvents &= ~HseEvents.AXES_CRITICAL_ERRORS;
                 return true;
             }
             else
             {
-                OnCriticalErrorEvent(new HseEventArgs(Events.AXES_NON_CRITICAL_ERROR, "Main Axis Commutation", "Timeout"));
-                this.DisableEvents &= ~Events.AXES_CRITICAL_ERRORS;
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.AXES_NON_CRITICAL_ERROR, "Main Axis Commutation", "Timeout"));
+                this.DisableEvents &= ~HseEvents.AXES_CRITICAL_ERRORS;
                 return false;
             }
         }

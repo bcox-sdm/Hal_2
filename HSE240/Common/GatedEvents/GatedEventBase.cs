@@ -256,6 +256,11 @@ namespace Common.GatedEvents
             }
         }
 
+        public virtual void QueueUp(IDescribe Sender, BaseArgs Args)
+        {
+            CommonEvents.Processor.AddTask(new TaskEvent(Sender, this, Args));
+        }
+
         public void Terminate()
         {
             TerminateFlag = true;

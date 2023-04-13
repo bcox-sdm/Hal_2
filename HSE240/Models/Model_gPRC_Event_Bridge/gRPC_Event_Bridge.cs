@@ -11,6 +11,7 @@ using System.Collections.Concurrent;
 using static CommonApp.EventsMsg;
 using System.Collections.Generic;
 using System.Windows.Markup;
+using CommonApp.Events;
 
 namespace Model_gRPC_Event_Bridge
 {
@@ -42,7 +43,7 @@ namespace Model_gRPC_Event_Bridge
 
         public void Process(EventsMsg msg)
         {
-            BaseMessage args;
+            BaseArgs args;
             switch (msg.EventArgsCase)
             {
                 case EventArgsOneofCase.DoubleArgs:
@@ -67,7 +68,8 @@ namespace Model_gRPC_Event_Bridge
                     args = null; 
                     break;
             }
-            CommonEvents.Processor.AddTask(new TaskEvent(this, EventsList[msg.EventID], args));
+
+            EventsList[msg.EventID].QueueUp(this, args);
         }
 
         #endregion
@@ -229,6 +231,20 @@ namespace Model_gRPC_Event_Bridge
                     if (sender != this)
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, Int2String2Args = args };
+                        QueueMessage(msg);
+                    }
+                };
+        }
+
+        private void SubscribeToEvent(GatedEventWithArgs<HseEventArgs> e, int Idx)
+        {
+            e.Event +=
+                (sender, @event, args) =>
+                {
+                    if (sender != this)
+                    {
+                        var NewArgs = new Int2String2Args() { I = (int) args.HseEvent, S = args.Location, S2 = args.Message };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, Int2String2Args = NewArgs };
                         QueueMessage(msg);
                     }
                 };

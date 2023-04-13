@@ -28,6 +28,7 @@ using Essentium3D.Algorithms.BedLeveling;
 using Essentium3D.DeD.Settings;
 using Essentium3D.Agito.Core;
 using Essentium3D.Hardware.Enums;
+using CommonApp.Events;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -132,7 +133,7 @@ namespace Essentium3D.AgitoHMI
                 $"Please resolve\n" +
                 $"LOCATION: {e.Location}\n" +
                 $"DESCRIPTION: \n {e.Message}";
-            string title = $"Non Critical Event: {e.Event}";
+            string title = $"Non Critical Event: {e.HseEvent}";
             DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
             if (result == DialogResult.OK)
             {
@@ -162,7 +163,7 @@ namespace Essentium3D.AgitoHMI
                 $"Please resolve and Press Reset Latched Errors\n" +
                 $"LOCATION: {e.Location}\n" +
                 $"DESCRIPTION: \n {e.Message}";
-            string title = $"Critical Event: {e.Event}";
+            string title = $"Critical Event: {e.HseEvent}";
 
             DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
             if (result == DialogResult.OK)
@@ -311,7 +312,7 @@ namespace Essentium3D.AgitoHMI
 
                 btnConnect.Text = "Disconnect";
 
-                _product.DisableEvents |= Hse.Enumerations.Events.EXTRUDER_CURRENT_SATURATION;
+                _product.DisableEvents |= HseEvents.EXTRUDER_CURRENT_SATURATION;
 
                 _product.Laser.Disable();
                 cbEnableLaser.Checked = false;
@@ -376,7 +377,7 @@ namespace Essentium3D.AgitoHMI
 
             _product.EnableAll();
             DisableAllHozzles();
-            _product.DisableEvents &= ~Hse.Enumerations.Events.SYNC_AXES_ERROR;
+            _product.DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
 
             EnableUIButtons(true);
         }

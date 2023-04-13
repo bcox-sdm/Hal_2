@@ -1,4 +1,5 @@
-﻿using Essentium3D.Agito.Core;
+﻿using CommonApp.Events;
+using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.DeD.Settings;
@@ -487,7 +488,7 @@ namespace Essentium3D.DeD.Models
                 var location = "Grid Probe";
                 var message = $"Z axis not syncronized.";
 
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
 
                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
             }
@@ -809,7 +810,7 @@ namespace Essentium3D.DeD.Models
 
                 string location = "Start Touch Routine";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return false;
             }
 
@@ -867,7 +868,7 @@ namespace Essentium3D.DeD.Models
 
                 string location = "Auto Bed Level";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -1055,7 +1056,7 @@ namespace Essentium3D.DeD.Models
                 {
                     AbortCalibrationRoutine();
                     string message = $"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
-                    OnNonCriticalErrorEvent(new HseEventArgs(Events.ABL_ITERATIONS, message));
+                    OnNonCriticalErrorEvent(new HseEventArgs(HseEvents.ABL_ITERATIONS, message));
                     return;
                 }
 
@@ -1100,7 +1101,7 @@ namespace Essentium3D.DeD.Models
                 if (isIterLimitExceeded)
                 {
                     string message = "Auto Bed Leveling Iteration Limit Exceeded. If issue persists, contact Essentium";
-                    OnNonCriticalErrorEvent(new HseEventArgs(Events.ABL_ITERATIONS, message));
+                    OnNonCriticalErrorEvent(new HseEventArgs(HseEvents.ABL_ITERATIONS, message));
                 }
             }
 
@@ -1224,7 +1225,7 @@ namespace Essentium3D.DeD.Models
                 Extruders.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
                 Extruders.ForEach(a => a.Jerk = JerkType.No_Jerk); // Need this line because E axis can not operate with Jerk. 
 
-                DisableEvents |= Events.SYNC_AXES_ERROR;
+                DisableEvents |= HseEvents.SYNC_AXES_ERROR;
                 SyncAxes_Abort();
                 
                 //Wait For SyncAxes Desync
@@ -1312,7 +1313,7 @@ namespace Essentium3D.DeD.Models
             {
                 string location = "Homing";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return false;
             }
 
@@ -1393,7 +1394,7 @@ namespace Essentium3D.DeD.Models
 
             Logger.WriteDebug("Starting De-synced homing sequence.");
             // De-Synced homing routine.
-            DisableEvents |= Events.SYNC_AXES_ERROR;
+            DisableEvents |= HseEvents.SYNC_AXES_ERROR;
             SyncAxes_Disable();
 
             // Set Jerk to 0 as a workaround for Agito Bug on Homing Buffer
@@ -1424,7 +1425,7 @@ namespace Essentium3D.DeD.Models
                 }
                 if (_mre.WaitOne(100) == false)
                 {
-                    DisableEvents &= ~Events.SYNC_AXES_ERROR;
+                    DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
                     Logger.WriteError("Error in Homing: XY Homing");
                     return false;
                 }
@@ -1432,7 +1433,7 @@ namespace Essentium3D.DeD.Models
 
             if (_mre.WaitOne(100) == false)
             {
-                DisableEvents &= ~Events.SYNC_AXES_ERROR;
+                DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
                 Logger.WriteError("Error in Homing: After XY Home");
                 return false;
             }
@@ -1445,7 +1446,7 @@ namespace Essentium3D.DeD.Models
 
             // If home is not succesful, make sure to reset sync the Z axes to avoid tilt.
             SyncAxes_Reset();
-            DisableEvents &= ~Events.SYNC_AXES_ERROR;
+            DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
 
             // This sets the max limit to the home position + offset, no matter the max limit was before. 
             // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
@@ -1465,7 +1466,7 @@ namespace Essentium3D.DeD.Models
             {
                 string location = "Home All Sequence";
                 string message = "One or more Axes have error during homing";
-                OnCriticalErrorEvent(new HseEventArgs(Events.HOME_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.HOME_ERROR, location, message));
             }
             return IsHomeSuccessful;
         }
@@ -1505,7 +1506,7 @@ namespace Essentium3D.DeD.Models
         /// <param name="position"> mm </param>
         public void SetSyncAxesPosition(double position)
         {
-            DisableEvents |= Events.SYNC_AXES_ERROR;
+            DisableEvents |= HseEvents.SYNC_AXES_ERROR;
             SyncAxes_Disable();
 
             // Disable motors so SetPosition behaves well
@@ -1531,7 +1532,7 @@ namespace Essentium3D.DeD.Models
             Z3.Enable();
 
             SyncAxes_Reset();
-            DisableEvents &= ~Events.SYNC_AXES_ERROR;
+            DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
         }
         #region Synchronize Axes Methods
 
@@ -1566,7 +1567,7 @@ namespace Essentium3D.DeD.Models
             //Heaters.ForEach(h => h.Reset());
             //Heaters.ForEach(h => h.Disable());
             IsAborted = false;
-            DisableEvents &= ~Events.SYNC_AXES_ERROR;
+            DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
             IsChecking = false;
         }
         /// <summary>
@@ -1588,7 +1589,7 @@ namespace Essentium3D.DeD.Models
                 return;
             else
             {
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, "SyncAxes Reset", "Timeout"));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, "SyncAxes Reset", "Timeout"));
                 return;
             }
         }
@@ -1635,7 +1636,7 @@ namespace Essentium3D.DeD.Models
                 return false;
             else
             {
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, "SyncAxes Wait_Desync", "Timeout"));
+                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, "SyncAxes Wait_Desync", "Timeout"));
                 return true;
             }
         }

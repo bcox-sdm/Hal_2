@@ -15,7 +15,7 @@ namespace CommonApp
         Optical = 8
     };
 
-    public class EStopArgs : BaseArgs, IDescribe
+    public class EStopArgs : BaseArgs
     {
         public EStops EStopsPressed;
 
@@ -28,6 +28,6 @@ namespace CommonApp
             this.EStopsPressed = EStopsPressed;
         }
 
-        public string Describe(string Preface = "") { return Preface + " EStops Pressed: " + EStopsPressed; }
+        public override string Describe(string Preface = "") { return Preface + " EStops Pressed: " + EStopsPressed; }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Essentium3D.Hse.Enumerations;
+﻿using CommonApp.Events;
+using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Models;
 using System;
 using System.Collections.Generic;
@@ -8,9 +9,9 @@ namespace Essentium3D.Hse.Interfaces
 {
     public interface IEventHandling
     {
-        event EventHandler<HseEventArgs> NonCriticalEvent;
+        //event EventHandler<HseEventArgs> NonCriticalEvent;
 
-        event EventHandler<HseEventArgs> CriticalEvent;
+        //event EventHandler<HseEventArgs> CriticalEvent;
 
         List<IToolAlarm> ToolHeadAlarmsList { get; }
 
@@ -18,9 +19,9 @@ namespace Essentium3D.Hse.Interfaces
 
         //EventSettings1 EventSettings { get; set; } // JJF -- Machine specific settings shouldnt be in interface
 
-        Events Events { get; set; }
+        HseEvents HseEvents { get; set; }
 
-        Events DisableEvents { get; set; }
+        HseEvents DisableEvents { get; set; }
 
         string Location { get; set; }
 
@@ -28,8 +29,8 @@ namespace Essentium3D.Hse.Interfaces
 
         string ReportVendorSpecificError();
 
-        void OnCriticalErrorEvent(HseEventArgs args);
+        //void OnCriticalErrorEvent(HseEventArgs args);
 
-        void OnNonCriticalErrorEvent(HseEventArgs args);
+        //void OnNonCriticalErrorEvent(HseEventArgs args);
     }
 }

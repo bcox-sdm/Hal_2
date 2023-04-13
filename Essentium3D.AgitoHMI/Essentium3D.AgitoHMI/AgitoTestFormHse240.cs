@@ -36,6 +36,7 @@ using Essentium3D.Support.Forms.Controls;
 using Essentium3D.Hse.Settings;
 using Essentium3D.Agito.Core;
 using Essentium3D.Hardware.Enums;
+using CommonApp.Events;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -136,7 +137,7 @@ namespace Essentium3D.AgitoHMI
                 $"Please resolve\n" +
                 $"LOCATION: {e.Location}\n" +
                 $"DESCRIPTION: \n {e.Message}";
-            string title = $"Non Critical Event: {e.Event}";
+            string title = $"Non Critical Event: {e.HseEvent}";
             DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
             if (result == DialogResult.OK)
             {
@@ -151,7 +152,7 @@ namespace Essentium3D.AgitoHMI
                 $"Please resolve and Press Reset Latched Errors\n" +
                 $"LOCATION: {e.Location}\n" +
                 $"DESCRIPTION: \n {e.Message}";
-            string title = $"Critical Event: {e.Event}";
+            string title = $"Critical Event: {e.HseEvent}";
 
             DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
             if (result == DialogResult.OK)
@@ -322,7 +323,7 @@ namespace Essentium3D.AgitoHMI
                 // Initialize the Z offset variables
                 //dynamicAdjust = _product.DynamicZOffset;
 
-                _product.DisableEvents |= Hse.Enumerations.Events.EXTRUDER_CURRENT_SATURATION;
+                _product.DisableEvents |= HseEvents.EXTRUDER_CURRENT_SATURATION;
                 //Logger.WriteInfo("Connected");
 
                 nudExtruderCurrent.Minimum = (_product.CurrentToolHead.Extruder as Axis).ContinuousCurrent + 100;
@@ -379,7 +380,7 @@ namespace Essentium3D.AgitoHMI
 
                     DisableAllHozzles();
 
-                    _product.DisableEvents &= ~Hse.Enumerations.Events.SYNC_AXES_ERROR;
+                    _product.DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
                 }
             }
             finally
@@ -703,7 +704,7 @@ namespace Essentium3D.AgitoHMI
                 _product.AbortCalibrationRoutine();
                 string location = "Start Touch";
                 string message = $"Touch sensor {(_product.ActiveToolHeadId == 0 ? "T0" : "T1")} is stuck";
-                _product.OnCriticalErrorEvent(new HseEventArgs(Essentium3D.Hse.Enumerations.Events.TOUCHSENSOR_ERROR, location, message));
+                _product.OnCriticalErrorEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                 return;
             }
             else
@@ -986,7 +987,7 @@ namespace Essentium3D.AgitoHMI
                 _product.AbortCalibrationRoutine();
                 string location = "Start Calibration Touch";
                 string message = $"Touch sensor {(_product.ActiveToolHeadId == 0 ? "T0" : "T1")} is stuck";
-                _product.OnCriticalErrorEvent(new HseEventArgs(Essentium3D.Hse.Enumerations.Events.TOUCHSENSOR_ERROR, location, message));
+                _product.OnCriticalErrorEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                 return;
             }
             else

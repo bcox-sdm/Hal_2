@@ -3,7 +3,7 @@ using Common.GatedEvents;
 
 namespace CommonApp
 {
-    public class MovementArgs : BaseArgs, IDescribe
+    public class MovementArgs : BaseArgs
     {
         public double Position;      // Displacement of move or absolute position to move to (mm)
         public bool IsRelativeMove; // Type of move
@@ -14,6 +14,6 @@ namespace CommonApp
             IsRelativeMove = _IsRelativeMove;
         }
 
-        public string Describe(string Preface = "") { return Preface + " Position: " + Position + ", IsRelativeMove:" + IsRelativeMove; }
+        public override string Describe(string Preface = "") { return Preface + " Position: " + Position + ", IsRelativeMove:" + IsRelativeMove; }
     }
 }
