@@ -654,7 +654,7 @@ namespace Essentium3D.Hse240.Models
             return task.Wait((int)EventSettings.TimeOut_TouchSensor) ? true : false;
         }
 
-        public double StartTouchRoutine(double[] startXY, int toolHead = -1)
+        public double SampleBedPoint(double[] startXY, int toolHead = -1)
         {
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
@@ -814,9 +814,9 @@ namespace Essentium3D.Hse240.Models
 
             Logger.WriteDebug($"Starting manual bed level routine.");
 
-            var Z1 = StartTouchRoutine(bedSupportLeft);
-            var Z2 = StartTouchRoutine(bedSupportCenter);
-            var Z3 = StartTouchRoutine(bedSupportRight);
+            var Z1 = SampleBedPoint(bedSupportLeft);
+            var Z2 = SampleBedPoint(bedSupportCenter);
+            var Z3 = SampleBedPoint(bedSupportRight);
 
             Logger.WriteDebug($"Done probing bed.");
             Logger.WriteDebug($"Z1: {Z1} [mm].");
