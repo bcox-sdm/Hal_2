@@ -195,8 +195,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _MachinSetupMessageQueue, value);
         }
 
-       
-        
+        private SnackbarMessageQueue _MaintenanceMessageQueue;
+        public SnackbarMessageQueue MaintenanceMessageQueue
+        {
+            get => _MaintenanceMessageQueue;
+            set => SetProperty(ref _MaintenanceMessageQueue, value);
+        }
+
 
         #endregion
 
@@ -212,7 +217,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             MachinSetupMessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(1));
             MachinSetupMessageQueue.DiscardDuplicates= true;
-            
+
+            MaintenanceMessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(3));
+
+
         }
 
         public ICommand RunPreHeat => _RunPreHeat;
