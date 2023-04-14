@@ -135,7 +135,7 @@ namespace Essentium3D.DeD.Models
 
                 string location = "Start Cal Touch Routine";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -250,16 +250,6 @@ namespace Essentium3D.DeD.Models
         public override dynamic GetStatus()
         {
             throw new NotImplementedException();
-        }
-
-        public override void OnCriticalErrorEvent(HseEventArgs args)
-        {
-            base.OnCriticalErrorEvent(args);
-        }
-
-        public override void OnNonCriticalErrorEvent(HseEventArgs args)
-        {
-            base.OnNonCriticalErrorEvent(args);
         }
 
         public override void OpenLatestDataLog()

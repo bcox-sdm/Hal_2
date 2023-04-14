@@ -1,17 +1,15 @@
 ﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
+using CommonApp.Events;
 using System;
 using System.Reflection;
-using System.Xml.Linq;
 
-using Common.Events;
 
 using System.Collections.Concurrent;
-using static CommonApp.EventsMsg;
 using System.Collections.Generic;
 using System.Windows.Markup;
-using CommonApp.Events;
 
 namespace Model_gRPC_Event_Bridge
 {
@@ -46,22 +44,22 @@ namespace Model_gRPC_Event_Bridge
             BaseArgs args;
             switch (msg.EventArgsCase)
             {
-                case EventArgsOneofCase.DoubleArgs:
+                case EventsMsg.EventArgsOneofCase.DoubleArgs:
                     args = msg.DoubleArgs;
                     break;
-                case EventArgsOneofCase.IntArgs:
+                case EventsMsg.EventArgsOneofCase.IntArgs:
                     args = msg.IntArgs;
                     break;
-                case EventArgsOneofCase.BoolArgs:
+                case EventsMsg.EventArgsOneofCase.BoolArgs:
                     args = msg.BoolArgs;
                     break;
-                case EventArgsOneofCase.IntBoolArgs:
+                case EventsMsg.EventArgsOneofCase.IntBoolArgs:
                     args = msg.IntBoolArgs;
                     break;
-                case EventArgsOneofCase.IntDoubleArgs:
+                case EventsMsg.EventArgsOneofCase.IntDoubleArgs:
                     args = msg.IntDoubleArgs;
                     break;
-                case EventArgsOneofCase.Int2String2Args:
+                case EventsMsg.EventArgsOneofCase.Int2String2Args:
                     args = msg.Int2String2Args;
                     break;
                 default:

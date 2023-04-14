@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Common.GatedEvents;
 using CommonApp;
+using CommonApp.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.DesktopApps.Domain;
 using static Essentium3D.Hse240.API.gRPC.GeneralService;

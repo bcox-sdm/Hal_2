@@ -59,9 +59,12 @@ namespace CommonApp
         {
             S = enumValue.ToString();
             var field = enumValue.GetType().GetField(S);
-            if (Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is DescriptionAttribute attribute)
+            if (field != null)
             {
-                S2 = attribute.Description;
+                if (Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is DescriptionAttribute attribute)
+                {
+                    S2 = attribute.Description;
+                }
             }
         }
 

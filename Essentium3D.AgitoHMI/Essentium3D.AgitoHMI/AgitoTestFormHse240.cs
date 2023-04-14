@@ -37,6 +37,7 @@ using Essentium3D.Hse.Settings;
 using Essentium3D.Agito.Core;
 using Essentium3D.Hardware.Enums;
 using CommonApp.Events;
+using Common.GatedEvents;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -90,8 +91,10 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product = new Hse240Product();
-                _product.CriticalEvent += HAL_EventHandler_CriticalEvent;
-                _product.NonCriticalEvent += HAL_EventHandler_NonCriticalEvent;
+
+                AppEvents.HseEventWarning.Event += HseEventWarningHandler;
+                AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
+
                 _statusBarTimer.Interval = 300;
                 _generalTimer.Interval = 500;
 
@@ -131,13 +134,13 @@ namespace Essentium3D.AgitoHMI
             Console.SetOut(_formTextWriter);
         }
 
-        private void HAL_EventHandler_NonCriticalEvent(object sender, HseEventArgs e)
+        private void HseEventWarningHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
             string message = $"No Action!\n " +
                 $"Please resolve\n" +
-                $"LOCATION: {e.Location}\n" +
-                $"DESCRIPTION: \n {e.Message}";
-            string title = $"Non Critical Event: {e.HseEvent}";
+                $"LOCATION: {args.Location}\n" +
+                $"DESCRIPTION: \n {args.Message}";
+            string title = $"Non Critical Event: {args.HseEvent}";
             DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
             if (result == DialogResult.OK)
             {
@@ -145,14 +148,14 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void HAL_EventHandler_CriticalEvent(object sender, HseEventArgs e)
+        private void HseEventCriticalHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
             _product.AbortAll();
             string message = $"MACHINE ABORTED!\n " +
                 $"Please resolve and Press Reset Latched Errors\n" +
-                $"LOCATION: {e.Location}\n" +
-                $"DESCRIPTION: \n {e.Message}";
-            string title = $"Critical Event: {e.HseEvent}";
+                $"LOCATION: {args.Location}\n" +
+                $"DESCRIPTION: \n {args.Message}";
+            string title = $"Critical Event: {args.HseEvent}";
 
             DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
             if (result == DialogResult.OK)
@@ -704,7 +707,7 @@ namespace Essentium3D.AgitoHMI
                 _product.AbortCalibrationRoutine();
                 string location = "Start Touch";
                 string message = $"Touch sensor {(_product.ActiveToolHeadId == 0 ? "T0" : "T1")} is stuck";
-                _product.OnCriticalErrorEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
+                _product.RaiseHseCriticalEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                 return;
             }
             else
@@ -987,7 +990,7 @@ namespace Essentium3D.AgitoHMI
                 _product.AbortCalibrationRoutine();
                 string location = "Start Calibration Touch";
                 string message = $"Touch sensor {(_product.ActiveToolHeadId == 0 ? "T0" : "T1")} is stuck";
-                _product.OnCriticalErrorEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
+                _product.RaiseHseCriticalEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                 return;
             }
             else

@@ -6,6 +6,8 @@ using Essentium3D.Hse280.Settings;
 using Essentium3D.Hse.Models;
 using System;
 using System.Threading;
+using Common.Events;
+using Common.GatedEvents;
 
 namespace Essentium3D.Hse280.Models
 {
@@ -18,7 +20,7 @@ namespace Essentium3D.Hse280.Models
             {
                 string location = "Park";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -64,7 +66,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Auto Bed Level";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -144,7 +146,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Z Home Rough Touch";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -196,7 +198,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Auto Bed Level";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -250,7 +252,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Bed Mapping";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -305,7 +307,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Bed Mapping";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 

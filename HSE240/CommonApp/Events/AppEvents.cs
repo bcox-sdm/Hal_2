@@ -1,9 +1,6 @@
-﻿using Common;
-using Common.Events;
-using Common.GatedEvents;
-using CommonApp.Events;
+﻿using Common.GatedEvents;
 
-namespace CommonApp
+namespace CommonApp.Events
 {
     public static class AppEvents
     {

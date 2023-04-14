@@ -941,7 +941,7 @@ namespace Essentium3D.Hse240.Models
                 AbortCalibrationRoutine();
                 string location = "Bed Home Rough Touch";
                 string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                 _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
                 return;
             }
@@ -955,7 +955,7 @@ namespace Essentium3D.Hse240.Models
             {
                 AbortCalibrationRoutine();
                 string message = $"Rough Touch Error: Offset exceeds limit: Z1:{sample:00.00}";
-                OnNonCriticalErrorEvent(new HseEventArgs(HseEvents.NON_CRICITAL_EVENT, message));
+                RaiseHseWarning(new HseEventArgs(HseEvents.NON_CRICITAL_EVENT, message));
 
                 // Open up negative position limit on Z axis during ABL.
                 _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
@@ -1025,7 +1025,7 @@ namespace Essentium3D.Hse240.Models
                 AbortCalibrationRoutine();
                 string location = "Bed Mapping";
                 string message = $"Number of points in map exceeds 500. Must be less than 500.";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.CRITICAL_EVENT, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.CRITICAL_EVENT, location, message));
                 return;
             }
 
@@ -1220,7 +1220,7 @@ namespace Essentium3D.Hse240.Models
                 AbortCalibrationRoutine();
                 string location = "Topo Data Write";
                 string message = $"Number of points in map exceeds 500. Must be less than 500.";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.CRITICAL_EVENT, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.CRITICAL_EVENT, location, message));
                 return;
             }
             int Map0ZerosStartIndex = BedMapSettings.ErrMapStartIndexes[0] + mapCount;
@@ -1275,7 +1275,7 @@ namespace Essentium3D.Hse240.Models
             else
             {
                 Logger.WriteError("Invalid head used for Topo Store Data. Data NOT stored");
-                //OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
+                //RaiseHseWarning(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
                 return;
             }
 
@@ -1744,7 +1744,7 @@ namespace Essentium3D.Hse240.Models
                 var location = "Grid Probe";
                 var message = $"Z axis not syncronized.";
 
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
 
                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
             }
@@ -1881,7 +1881,7 @@ namespace Essentium3D.Hse240.Models
                             AbortCalibrationRoutine();
                             string location = "Grid Probe";
                             string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                            OnCriticalErrorEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
+                            RaiseHseCriticalEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
                         }
 
@@ -2090,7 +2090,7 @@ namespace Essentium3D.Hse240.Models
                 AbortCalibrationRoutine();
                 string location = "Tool Head Flat Auto Calibration";
                 string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                 return (-1, -1, -1);
             }
 
@@ -2256,7 +2256,7 @@ namespace Essentium3D.Hse240.Models
                 AbortCalibrationRoutine();
                 string location = "Trigger Distance Calibration";
                 string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                 return (double.NaN, double.NaN);
             }
 
@@ -2319,7 +2319,7 @@ namespace Essentium3D.Hse240.Models
                 AbortCalibrationRoutine();
                 string location = "Trigger Distance Calibration";
                 string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                 return (double.NaN, double.NaN);
             }
 
@@ -2437,7 +2437,7 @@ namespace Essentium3D.Hse240.Models
                 AbortCalibrationRoutine();
                 string location = "Lock Distance Calibration";
                 string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                 return double.NaN;
             }
 
@@ -2475,7 +2475,7 @@ namespace Essentium3D.Hse240.Models
                 AbortCalibrationRoutine();
                 string location = "Lock Distance Calibration";
                 string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                 return double.NaN;
             }
 
@@ -3798,7 +3798,7 @@ namespace Essentium3D.Hse240.Models
                     AbortCalibrationRoutine();
                     string location = $"{axisName} Axis";
                     string message = "Max limit routine has timed out";
-                    OnCriticalErrorEvent(new HseEventArgs(HseEvents.AXES_CALIBRATION_ERROR, location, message));
+                    RaiseHseCriticalEvent(new HseEventArgs(HseEvents.AXES_CALIBRATION_ERROR, location, message));
                     return;
                 }
 
@@ -3929,9 +3929,18 @@ namespace Essentium3D.Hse240.Models
             HseEvents &= ~DisableEvents;
 
             // Trigger Events
-            ClassifyEventAndExecute(HseEvents,
-                () => { OnCriticalErrorEvent(new HseEventArgs(HseEvents, Location, EventMessage)); },
-                () => { OnNonCriticalErrorEvent(new HseEventArgs(HseEvents, Location, EventMessage)); });
+            if (HseEvents != HseEvents.NO_EVENT)
+            {
+                var args = new HseEventArgs(HseEvents, Location, EventMessage);
+                if ((HseEvents & HseEvents.CRITICAL_EVENT) != HseEvents.NO_EVENT)
+                {
+                    RaiseHseCriticalEvent(args);
+                }
+                else if ((HseEvents & HseEvents.NON_CRICITAL_EVENT) != HseEvents.NO_EVENT)
+                {
+                    RaiseHseWarning(args);
+                }
+            }
         }
 
         protected override void CheckPeripheralMcodeStatus()

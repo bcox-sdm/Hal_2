@@ -1,7 +1,6 @@
 ﻿using Common.Events;
-using Common.GatedEvents;
 
-namespace CommonApp
+namespace CommonApp.Events
 {
     public class RequestResponseArgs : BaseArgs
     {

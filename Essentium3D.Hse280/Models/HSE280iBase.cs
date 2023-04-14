@@ -213,9 +213,18 @@ namespace Essentium3D.Hse280.Models
             HseEvents &= ~DisableEvents;
 
             // Trigger Events
-            ClassifyEventAndExecute(HseEvents,
-                () => { OnCriticalErrorEvent(new HseEventArgs(HseEvents, Location, EventMessage)); },
-                () => { OnNonCriticalErrorEvent(new HseEventArgs(HseEvents, Location, EventMessage)); });
+            if (HseEvents != HseEvents.NO_EVENT)
+            {
+                var args = new HseEventArgs(HseEvents, Location, EventMessage);
+                if ((HseEvents & HseEvents.CRITICAL_EVENT) != HseEvents.NO_EVENT)
+                {
+                    RaiseHseCriticalEvent(args);
+                }
+                else if ((HseEvents & HseEvents.NON_CRICITAL_EVENT) != HseEvents.NO_EVENT)
+                {
+                    RaiseHseWarning(args);
+                }
+            }
         }
 
         /// <summary>

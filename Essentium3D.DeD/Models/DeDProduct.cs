@@ -169,7 +169,7 @@ namespace Essentium3D.DeD.Models
             CalibrationSensor = new AgitoDigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
 
-            BLTouch = new TouchSensor(OnCriticalErrorEvent, BLTouchSettings.Load($"{_featuresPath}{FileNames.BLTOUCH}").Backup().Save());//BlTouchDeviceBase();
+            BLTouch = new TouchSensor(RaiseHseCriticalEvent, BLTouchSettings.Load($"{_featuresPath}{FileNames.BLTOUCH}").Backup().Save());//BlTouchDeviceBase();
             CreateLaser();
 
         }
@@ -488,7 +488,7 @@ namespace Essentium3D.DeD.Models
                 var location = "Grid Probe";
                 var message = $"Z axis not syncronized.";
 
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
 
                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
             }
@@ -810,7 +810,7 @@ namespace Essentium3D.DeD.Models
 
                 string location = "Start Touch Routine";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return false;
             }
 
@@ -868,7 +868,7 @@ namespace Essentium3D.DeD.Models
 
                 string location = "Auto Bed Level";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -1056,7 +1056,7 @@ namespace Essentium3D.DeD.Models
                 {
                     AbortCalibrationRoutine();
                     string message = $"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
-                    OnNonCriticalErrorEvent(new HseEventArgs(HseEvents.ABL_ITERATIONS, message));
+                    RaiseHseWarning(new HseEventArgs(HseEvents.ABL_ITERATIONS, message));
                     return;
                 }
 
@@ -1101,7 +1101,7 @@ namespace Essentium3D.DeD.Models
                 if (isIterLimitExceeded)
                 {
                     string message = "Auto Bed Leveling Iteration Limit Exceeded. If issue persists, contact Essentium";
-                    OnNonCriticalErrorEvent(new HseEventArgs(HseEvents.ABL_ITERATIONS, message));
+                    RaiseHseWarning(new HseEventArgs(HseEvents.ABL_ITERATIONS, message));
                 }
             }
 
@@ -1313,7 +1313,7 @@ namespace Essentium3D.DeD.Models
             {
                 string location = "Homing";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
                 return false;
             }
 
@@ -1466,7 +1466,7 @@ namespace Essentium3D.DeD.Models
             {
                 string location = "Home All Sequence";
                 string message = "One or more Axes have error during homing";
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.HOME_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.HOME_ERROR, location, message));
             }
             return IsHomeSuccessful;
         }
@@ -1589,7 +1589,7 @@ namespace Essentium3D.DeD.Models
                 return;
             else
             {
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, "SyncAxes Reset", "Timeout"));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, "SyncAxes Reset", "Timeout"));
                 return;
             }
         }
@@ -1636,7 +1636,7 @@ namespace Essentium3D.DeD.Models
                 return false;
             else
             {
-                OnCriticalErrorEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, "SyncAxes Wait_Desync", "Timeout"));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, "SyncAxes Wait_Desync", "Timeout"));
                 return true;
             }
         }

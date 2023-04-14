@@ -9,10 +9,6 @@ namespace Essentium3D.Hse.Interfaces
 {
     public interface IEventHandling
     {
-        //event EventHandler<HseEventArgs> NonCriticalEvent;
-
-        //event EventHandler<HseEventArgs> CriticalEvent;
-
         List<IToolAlarm> ToolHeadAlarmsList { get; }
 
         List<IControllerAlarm> ControllerAlarmList { get; }
@@ -28,9 +24,5 @@ namespace Essentium3D.Hse.Interfaces
         string EventMessage { get; set; }
 
         string ReportVendorSpecificError();
-
-        //void OnCriticalErrorEvent(HseEventArgs args);
-
-        //void OnNonCriticalErrorEvent(HseEventArgs args);
     }
 }

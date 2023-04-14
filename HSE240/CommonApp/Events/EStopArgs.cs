@@ -1,17 +1,16 @@
-﻿using System;
+﻿using Common.Events;
+using System;
 
-using Common.Events;
-using Common.GatedEvents;
-
-namespace CommonApp
+namespace CommonApp.Events
 {
+
     [Flags]
     public enum EStops
     {
         None = 0,
-        UpperChamber = 1, 
-        Laser1 = 2, 
-        Laser2 = 4, 
+        UpperChamber = 1,
+        Laser1 = 2,
+        Laser2 = 4,
         Optical = 8
     };
 
