@@ -3815,6 +3815,9 @@ namespace Essentium3D.Hse240.Models
                 // Retrieve sampled max limit position
                 double sample = axis.GetMaxLimitSample;
 
+                axis.MoveAbsolute(sample - 1, axisName == "Z" ? ZSpeed : XYSpeed);
+                axis.MaxPositionLimit = sample;
+
                 // Save sampled position to json file
                 string file = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{HseFilePathCommon.AXES_FOLDER}{axisName}.json";
                 switch (axisName)
@@ -3838,7 +3841,7 @@ namespace Essentium3D.Hse240.Models
                         break;
                 }
 
-                Console.WriteLine("Done");
+                Console.WriteLine($"Axis {axisName} Max Limit  = {sample}");
             }
         }
 
