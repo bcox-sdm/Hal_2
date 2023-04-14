@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Enumerations;
 
 // JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
 namespace Essentium3D.Hse.Interfaces
@@ -14,7 +15,7 @@ namespace Essentium3D.Hse.Interfaces
         /// Initialize Touch Routine
         /// </summary>
         /// <param name="mre"></param>
-        bool StartTouchRoutine(int toolHead = -1);
+        TouchRoutineResult StartTouchRoutine(int toolHead = -1);
         /// <summary>
         /// Initialize Touch Routine for calibration sensor
         /// </summary>

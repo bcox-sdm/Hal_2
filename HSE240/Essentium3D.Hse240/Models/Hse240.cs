@@ -616,14 +616,14 @@ namespace Essentium3D.Hse240.Models
             Controller101.SetRegister(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Z, false);
         }
 
-        public bool StartTouchRoutine(int toolHead = -1)
+        public TouchRoutineResult StartTouchRoutine(int toolHead = -1)
         {
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // Verify active touch sensor state before touch sequence starts
             if (SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState())
             {
-                return false;
+                return TouchRoutineResult.SensorStuckError;
             }
 
             SetZLimits();
@@ -651,7 +651,7 @@ namespace Essentium3D.Hse240.Models
                 }
             });
 
-            return task.Wait((int)EventSettings.TimeOut_TouchSensor) ? true : false;
+            return task.Wait((int)EventSettings.TimeOut_TouchSensor) ? TouchRoutineResult.Successful : TouchRoutineResult.TimeoutError;
         }
 
         public double SampleBedPoint(double[] startXY, int toolHead = -1)
@@ -941,14 +941,23 @@ namespace Essentium3D.Hse240.Models
                 return;
 
             // Start touch routine and abort if it has failed
-            if (!StartTouchRoutine(ActiveToolHeadId))
+
+            var result = StartTouchRoutine(ActiveToolHeadId);
+            switch (result)
             {
-                AbortCalibrationRoutine();
-                string location = "Bed Home Rough Touch";
-                string message = $"Touch sensor {(_currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
-                _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
-                return;
+                case TouchRoutineResult.Successful:
+                    Logger.WriteInfo($"Sample: {GetTouchSample()}");
+                    break;
+                case TouchRoutineResult.NotSuccessful:
+                case TouchRoutineResult.TimeoutError:
+                case TouchRoutineResult.SensorStuckError:
+                default:
+                    AbortCalibrationRoutine();
+                    var message = $"Touch Routine T{ActiveToolHeadId} {result.ToString()}";
+                    string location = "Bed Home Rough Touch";
+                    OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                    _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
+                    return;
             }
 
             if (_mre.WaitOne(100) == false)
@@ -2324,13 +2333,22 @@ namespace Essentium3D.Hse240.Models
             Console.WriteLine("Start Touch in TOUCH MODE");
 
             // Start touch routine and abort if it has failed
-            if (!StartTouchRoutine(toolHead))
+            var result = StartTouchRoutine(toolHead);
+            switch (result)
             {
-                AbortCalibrationRoutine();
-                string location = "Trigger Distance Calibration";
-                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
-                return (double.NaN, double.NaN);
+                case TouchRoutineResult.Successful:
+                    Logger.WriteInfo($"Sample: {GetTouchSample()}");
+                    break;
+                case TouchRoutineResult.NotSuccessful:
+                case TouchRoutineResult.TimeoutError:
+                case TouchRoutineResult.SensorStuckError:
+                default:
+                    AbortCalibrationRoutine();
+                    var message = $"Touch Routine T{ActiveToolHeadId} {result.ToString()}";
+                    string location = "Trigger Distance Calibration";
+                    OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                    _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
+                    return (double.NaN, double.NaN); 
             }
 
             if (_mre.WaitOne(100) == false)
