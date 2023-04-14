@@ -34,7 +34,6 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-
 namespace Essentium3D.Hse240.Models
 {
     public partial class Hse240 : Hse240Base, IHse240, IDescribe
@@ -68,7 +67,6 @@ namespace Essentium3D.Hse240.Models
         private readonly object _lock = new object();
         private Stopwatch trendStopWatch = new Stopwatch();
         private Stopwatch _buildVolumeFanStopwatch = new Stopwatch();
-        private BuildVolumeTemperatureController _blowerController;
         private double _totalProbeSamples;
         private double _currentProbeSample = 0;
         private double _totalCalibrationStages = 1;
@@ -76,7 +74,6 @@ namespace Essentium3D.Hse240.Models
         private double _totalHeadsCalibrating = 1;
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
-        private UdpSocketController _udpSocketController;
 
         private static InitEventProcessor initEventProcessor;
         public static gRPCEventBridge Bridge;
@@ -193,6 +190,8 @@ namespace Essentium3D.Hse240.Models
 
         private const long PowerFailUniqueValue = 0x11223344332211;
         private bool _IsPowerFail = false;                          // Assume no power failure
+        private PeripheralsMonitor _peripheralsController;
+
         public bool IsPowerFail
         {
             get
@@ -293,7 +292,7 @@ namespace Essentium3D.Hse240.Models
 
                 }
             }
-            if (_udpSocketController.IsConnected)
+            if (_peripheralsController.GetClient<UdpSocketClient>().IsConnected)
             {
                 SendMessagetoClearCore("GETVERSION");
                 Thread.Sleep(5);
@@ -595,10 +594,14 @@ namespace Essentium3D.Hse240.Models
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
 
-            _blowerController = new BuildVolumeTemperatureController(this, BuildVolumeBlowerSettings.ControlPeriod);
-            _udpSocketController = new UdpSocketController(this, TimeSpan.FromMilliseconds(1000));
-            _udpSocketController.Start(true);
-            _blowerController.Start(true);
+            _peripheralsController = new PeripheralsMonitor(new List<IMonitorClient>()
+            {
+                new UdpSocketClient(this, TimeSpan.FromMilliseconds(1000)),
+                new BuildVolumeTemperatureClient(this, BuildVolumeBlowerSettings.ControlPeriod),
+                new CanisterWatchdogClient(this, TimeSpan.FromMilliseconds(1000)),
+            });
+
+            _peripheralsController.Start(true);
         }
 
         public override void AbortCalibrationRoutine()
@@ -4170,8 +4173,7 @@ namespace Essentium3D.Hse240.Models
                 //Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
             }
 
-            _udpSocketController?.Stop(true);
-            _blowerController?.Stop(true);
+            _peripheralsController?.Stop(true);
         }
 
         private string GetClearCoreMessage()
@@ -4236,10 +4238,23 @@ namespace Essentium3D.Hse240.Models
 
         #region Nested
 
+        public class PeripheralsMonitor : MultiClientController
+        {
+            public PeripheralsMonitor(IEnumerable<IMonitorClient> clients) : base(clients)
+            {
+
+            }
+
+            public PeripheralsMonitor(IMonitorClient client) : base(client)
+            {
+
+            }
+        }
+
         /// <summary>
         /// Basic temperature control of the build volume. 
         /// </summary>
-        public class BuildVolumeTemperatureController : MonitorControllerBase
+        public class BuildVolumeTemperatureClient : MonitorClientBase
         {
             #region Description
             /*
@@ -4267,94 +4282,90 @@ namespace Essentium3D.Hse240.Models
 
             #region Constructor
 
-            public BuildVolumeTemperatureController(Hse240 hse, TimeSpan period) : base(period)
+            public BuildVolumeTemperatureClient(Hse240 hse, TimeSpan period) : base(period)
             {
                 _hse = hse ?? throw new Exception("Settings cannot be null");
                 _state = ControlState.Off;
+
+                Callback = StateController;
+                Stop = Stopped;
             }
 
             #endregion Constructor
 
             #region Methods
 
-            protected override void StatePolling(int interval = 0)
-            {
-                try
-                {
-                    StateController();
-                }
-                catch (Exception ex) { }
-
-                base.StatePolling((int)_hse.BuildVolumeBlowerSettings.ControlPeriod.TotalMilliseconds);
-            }
-
-            protected override void StateStopped()
+            protected void Stopped()
             {
                 _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
                 _state = ControlState.Unknown;
                 _sw.Reset();
-
-                base.StateStopped();
             }
 
             private void StateController()
             {
-                var settings = _hse.BuildVolumeBlowerSettings;
-
-                if (_state != ControlState.Idle)
+                try
                 {
-                    if (settings.DisableTemperatureMonitoring)
+                    var settings = _hse.BuildVolumeBlowerSettings;
+
+                    if (_state != ControlState.Idle)
                     {
-                        _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
-                        _state = ControlState.Idle;
-                        _sw.Restart();
+                        if (settings.DisableTemperatureMonitoring)
+                        {
+                            _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
+                            _state = ControlState.Idle;
+                            _sw.Restart();
+                        }
                     }
+
+                    switch (_state)
+                    {
+                        case ControlState.Idle:
+                            {
+                                if (!settings.DisableTemperatureMonitoring)
+                                {
+                                    _state = ControlState.Off;
+                                }
+
+                                break;
+                            }
+                        case ControlState.Off:
+                            {
+                                var temperature = _hse.GetBuildVolumeMaxTemperature();
+
+                                if (temperature > settings.AutoOnTemperature)
+                                {
+                                    var speed = Math.Max(settings.AutoOnSpeed, settings.OverrideSpeed);
+
+                                    _hse.SetAllBuildVolumeBlowerFans(speed);
+                                    _state = ControlState.On;
+                                    _sw.Restart();
+                                }
+
+                                break;
+                            }
+                        case ControlState.On:
+                            {
+                                if (_sw.Elapsed.TotalMinutes > settings.AutoOnTimeMinutes)
+                                {
+                                    _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
+                                    _state = ControlState.Off;
+                                    _sw.Reset();
+                                }
+
+                                break;
+                            }
+                        default:
+                            {
+                                Console.WriteLine($"Encountered an unhandled state {_state} in {nameof(BuildVolumeTemperatureClient)}.");
+
+                                break;
+                            }
+                    }
+
+                    Period = _hse.BuildVolumeBlowerSettings.ControlPeriod;
                 }
-
-                switch (_state)
-                {
-                    case ControlState.Idle:
-                        {
-                            if (!settings.DisableTemperatureMonitoring)
-                            {
-                                _state = ControlState.Off;
-                            }
-
-                            break;
-                        }
-                    case ControlState.Off:
-                        {
-                            var temperature = _hse.GetBuildVolumeMaxTemperature();
-
-                            if (temperature > settings.AutoOnTemperature)
-                            {
-                                var speed = Math.Max(settings.AutoOnSpeed, settings.OverrideSpeed);
-
-                                _hse.SetAllBuildVolumeBlowerFans(speed);
-                                _state = ControlState.On;
-                                _sw.Restart();
-                            }
-
-                            break;
-                        }
-                    case ControlState.On:
-                        {
-                            if (_sw.Elapsed.TotalMinutes > settings.AutoOnTimeMinutes)
-                            {
-                                _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
-                                _state = ControlState.Off;
-                                _sw.Reset();
-                            }
-
-                            break;
-                        }
-                    default:
-                        {
-                            Console.WriteLine($"Encountered an unhandled state {_state} in {nameof(BuildVolumeTemperatureController)}.");
-
-                            break;
-                        }
-                }
+                catch (Exception ex) { }
             }
 
             #endregion Methods
@@ -4375,7 +4386,7 @@ namespace Essentium3D.Hse240.Models
         /// <summary>
         /// Controller to monitor udp socket for clearcore
         /// </summary>
-        public class UdpSocketController : MonitorControllerBase
+        public class UdpSocketClient : MonitorClientBase
         {
             #region Members
 
@@ -4385,11 +4396,12 @@ namespace Essentium3D.Hse240.Models
             private Hse240 _hse;
 
             public bool IsConnected => CheckConnection(_socket);
+
             #endregion Members
 
             #region Constructor
 
-            public UdpSocketController(Hse240 hse, TimeSpan interval) : base(interval)
+            public UdpSocketClient(Hse240 hse, TimeSpan interval) : base(interval)
             {
                 var endPoint = new IPEndPoint(IPAddress.Parse("172.1.1.100"), 8889);
 
@@ -4399,7 +4411,11 @@ namespace Essentium3D.Hse240.Models
                 _anyEndPoint = new IPEndPoint(IPAddress.Any, 0) as EndPoint;
                 _buffer = new byte[50];
 
-                if(!IsConnected)
+                Stop = new Action(() => { });
+                Callback = HandleUdp;
+                Period = interval;
+
+                if (!IsConnected)
                 {
                     _socket.Bind(endPoint);
                 }
@@ -4409,77 +4425,6 @@ namespace Essentium3D.Hse240.Models
 
             #region Methods
 
-            protected override void StatePolling(int interval = 0)
-            {
-                try
-                {
-                    if (_socket.IsBound)
-                    {
-                        HandleUdp();
-                    }
-                }
-                catch (Exception ex) { }
-
-                base.StatePolling(interval);
-            }
-
-            private void HandleUdp()
-            {
-                Array.Clear(_buffer, 0, _buffer.Length);
-
-                var byteCount = _socket.ReceiveFrom(_buffer, ref _anyEndPoint);
-                var message = Encoding.ASCII.GetString(_buffer, 0, byteCount);
-
-                _hse._clearCoreMsg = message;
-
-                switch (_hse._clearCoreMsg)
-                {
-                    case "Feeder1_ReadyState":
-                        _hse.UpdateCanisterState(Feeder.ONE, FeederState.Preloaded);
-                        break;
-
-                    case "Feeder2_ReadyState":
-                        _hse.UpdateCanisterState(Feeder.TWO, FeederState.Preloaded);
-                        break;
-
-                    case "Feeder3_ReadyState":
-                        _hse.UpdateCanisterState(Feeder.THREE, FeederState.Preloaded);
-                        break;
-
-                    case "Feeder4_ReadyState":
-                        _hse.UpdateCanisterState(Feeder.FOUR, FeederState.Preloaded);
-                        break;
-
-                    case "Feeder1_EmptyState":
-                        _hse.UpdateCanisterState(Feeder.ONE, FeederState.NotLoaded);
-                        break;
-
-                    case "Feeder2_EmptyState":
-                        _hse.UpdateCanisterState(Feeder.TWO, FeederState.NotLoaded);
-                        break;
-
-                    case "Feeder3_EmptyState":
-                        _hse.UpdateCanisterState(Feeder.THREE, FeederState.NotLoaded);
-                        break;
-
-                    case "Feeder4_EmptyState":
-                        _hse.UpdateCanisterState(Feeder.FOUR, FeederState.NotLoaded);
-                        break;
-                    case "Received Test":
-                        Console.WriteLine("Recieved CC msg: " + message);
-                        break;
-
-                    default:
-                        if(message.Contains("VERSION"))
-                        {
-                            string version = message.Split(',')[1];
-                            _hse._clearCoreVersion = new Version(version);
-                        }
-                        //Console.WriteLine($"Recieved unhandled clearcore message: {_hse._clearCoreMsg}");
-                        break;
-                }
-            }
-
             private static bool CheckConnection(Socket socket)
             {
                 var isClosed = socket.Poll(1000, SelectMode.SelectRead);
@@ -4488,7 +4433,149 @@ namespace Essentium3D.Hse240.Models
                 return socket.Connected || !(isClosed && data);
             }
 
+            private void HandleUdp()
+            {
+                try
+                {
+                    if (!_socket.IsBound)
+                    {
+                        return;
+                    }
+
+                    Array.Clear(_buffer, 0, _buffer.Length);
+
+                    var byteCount = _socket.ReceiveFrom(_buffer, ref _anyEndPoint);
+                    var message = Encoding.ASCII.GetString(_buffer, 0, byteCount);
+
+                    _hse._clearCoreMsg = message;
+
+                    switch (_hse._clearCoreMsg)
+                    {
+                        case "Feeder1_ReadyState":
+                            _hse.UpdateCanisterState(Feeder.ONE, FeederState.Preloaded);
+                            break;
+
+                        case "Feeder2_ReadyState":
+                            _hse.UpdateCanisterState(Feeder.TWO, FeederState.Preloaded);
+                            break;
+
+                        case "Feeder3_ReadyState":
+                            _hse.UpdateCanisterState(Feeder.THREE, FeederState.Preloaded);
+                            break;
+
+                        case "Feeder4_ReadyState":
+                            _hse.UpdateCanisterState(Feeder.FOUR, FeederState.Preloaded);
+                            break;
+
+                        case "Feeder1_EmptyState":
+                            _hse.UpdateCanisterState(Feeder.ONE, FeederState.NotLoaded);
+                            break;
+
+                        case "Feeder2_EmptyState":
+                            _hse.UpdateCanisterState(Feeder.TWO, FeederState.NotLoaded);
+                            break;
+
+                        case "Feeder3_EmptyState":
+                            _hse.UpdateCanisterState(Feeder.THREE, FeederState.NotLoaded);
+                            break;
+
+                        case "Feeder4_EmptyState":
+                            _hse.UpdateCanisterState(Feeder.FOUR, FeederState.NotLoaded);
+                            break;
+                        case "Received Test":
+                            Console.WriteLine("Recieved CC msg: " + message);
+                            break;
+
+                        default:
+                            if (message.Contains("VERSION"))
+                            {
+                                string version = message.Split(',')[1];
+                                _hse._clearCoreVersion = new Version(version);
+                            }
+                            //Console.WriteLine($"Recieved unhandled clearcore message: {_hse._clearCoreMsg}");
+                            break;
+                    }
+                }
+                catch (Exception ex) { }
+            }
+
             #endregion Methods
+        }
+
+        public class CanisterWatchdogClient : MonitorClientBase
+        {
+            public event EventHandler<Canister> CanisterOpen;
+
+            private static Support.Enumerations.DigitalState Closed = Support.Enumerations.DigitalState.Low;
+            private static Support.Enumerations.DigitalState Open = Support.Enumerations.DigitalState.High;
+            private Dictionary<Canister, Support.Enumerations.DigitalState> _canisters;
+            private Hse240Base _hse;
+
+            public CanisterWatchdogClient(Hse240Base hse, TimeSpan interval) : base(interval)
+            {
+                _canisters = hse.HardwareDevices.All<Canister>().ToDictionary(t => t, t => t.State);
+                _hse = hse ?? throw new Exception("Hse object cannot be null");
+
+                Stop = new Action(() => { });
+                Callback = StateController;
+                Period = interval;
+            }
+
+            private void StateController()
+            {
+                try
+                {
+                    var openCanister = _canisters.FirstOrDefault(t => t.Key.State == Open && t.Value == Open).Key;
+
+                    foreach (var canister in _canisters.Keys)
+                    {
+                        _canisters[canister] = canister.State;
+                    }
+
+                    OnCanisterOpen(openCanister);
+                }
+                catch { }
+            }
+
+            private void OnCanisterOpen(Canister canister)
+            {
+                // JJF -- Raise a non-critical event to avoid propogating specific event to UI. 
+
+                if (canister != null)
+                {
+                    return;
+                }
+
+                var args = new HseEventArgs(Events.NON_CRICITAL_EVENT, "Canister Assembly", "Canister Open");
+
+                _hse.OnNonCriticalErrorEvent(args);
+
+                CanisterOpen?.Invoke(this, canister);
+            }
+        }
+
+        public abstract class MonitorClientBase : IMonitorClient
+        {
+            private static int _id;
+
+            public Action Callback { get; set; }
+            public TimeSpan Period { get; set; }
+            public Action Stop { get; set; }
+            public int Id { get; } = _id++;
+
+            public MonitorClientBase(TimeSpan period)
+            {
+                Callback = new Action(() => { });
+                Stop = new Action(() => { });
+                Period = period;
+            }
+
+            protected MonitorClientBase(TimeSpan period, Action callback, Action stop)
+            {
+                Callback = callback ?? throw new ArgumentNullException(nameof(callback));
+                Stop = stop ?? throw new ArgumentNullException(nameof(stop));
+                Period = period;
+            }
         }
 
         #endregion Nested
