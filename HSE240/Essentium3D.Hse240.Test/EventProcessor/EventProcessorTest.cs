@@ -40,10 +40,10 @@ namespace Essentium3D.Hse240.Test.EventProcessor
             var task = new TaskEvent(this, TestEventDispatchEvent, new WaitForEventArgs(WaitForEvent));
 
             //Assert
-            Assert.True(task.StartProcessing());                    // Should be available to process right now
-            Assert.False(task.StartProcessing());                   // Should no longer be available to process since one is already processing
+            Assert.True(task.CanProcess());                    // Should be available to process right now
+            Assert.False(task.CanProcess());                   // Should no longer be available to process since one is already processing
             task.EndProcessing();
-            Assert.True(task.StartProcessing());                    // Should now be available again
+            Assert.True(task.CanProcess());                    // Should now be available again
         }
 
         [Fact]
@@ -108,7 +108,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
             //Arrange 
 
             //Act 
-            var InitEventProcessor = new InitEventProcessor(new List<Type>() {typeof(EventProcessorTest)});
+            CommonEvents.InitializeEvents(typeof(EventProcessorTest));
 
             //Assert
             TestBoolEvent.Should().NotBeNull();

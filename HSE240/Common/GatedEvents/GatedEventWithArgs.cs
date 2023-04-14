@@ -27,12 +27,13 @@ namespace Common.GatedEvents
             {
                 if (LogThis)
                     CommonEvents.DebugLog(obj, "No subscribers for Task: " + Describe());
-                return true;
+                return false;
             }
             else                                                    // Have subscribers
             {
                 if (Gate != null)                                   // Only process gates if someone signed up to gate this event
                 {
+                    CloseGates();
                     if (LogThis)
                         CommonEvents.DebugLog(obj, "Gate request: " + Describe() + ((Args != null) ? ", Args: " + Args.Describe() : "") + ", Gate List: " + GateList);
                     Gate(obj, this, (TArgs) Args);
@@ -43,15 +44,14 @@ namespace Common.GatedEvents
                         HadToWait = true;
                         CommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(),"Gates: "+ GateList, "Event: "+Describe()), null, false));
                         WaitingForGate.WaitOne();                   // Suspend calling thread until gate is cleared or terminate is called and gate is released
-                        if (TerminateFlag || Aborting)
+                        if (TerminateFlag || CancellingEvent)
                         {
                             CommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(), "", "Event: "+Describe()), null, false));
-                            return false;
+                            return true;
                         }
                     }
                     if (HadToWait)                                  // Clear out gate list once done
                         CommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(), "", "Event: "+Describe()), null, false));
-                    CloseGates();
                 }
 
                 if (LogThis)
@@ -71,7 +71,7 @@ namespace Common.GatedEvents
                     log.Debug("No Subscribers for event:" + Name);
                 }
 
-                return true;
+                return false;
             }
         }
     }

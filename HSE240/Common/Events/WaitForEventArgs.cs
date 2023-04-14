@@ -1,8 +1,6 @@
-﻿using Common.Events;
-using Common.GatedEvents;
-using System.Threading;
+﻿using System.Threading;
 
-namespace CommonApp
+namespace Common.Events
 {
     public class WaitForEventArgs : BaseArgs
     {
