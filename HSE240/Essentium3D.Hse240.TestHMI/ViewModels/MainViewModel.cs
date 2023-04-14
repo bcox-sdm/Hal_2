@@ -72,6 +72,30 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             get => _SafetyStatus;
             set => SetProperty(ref _SafetyStatus, value);
         }
+        
+        private string _HseEventWarning;
+        public string HseEventWarning
+        {
+            get => _HseEventWarning;
+            set => SetProperty(ref _HseEventWarning, value);
+        }
+
+        private void HseEventWarningHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
+        {
+            HseEventWarning = Args.Message;
+        }
+
+        private string _HseEventCritical;
+        public string HseEventCritical
+        {
+            get => _HseEventCritical;
+            set => SetProperty(ref _HseEventCritical, value);
+        }
+
+        private void HseEventCriticalHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
+        {
+            HseEventCritical = Args.Message;
+        }
 
         private void PositionHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
         {
@@ -257,6 +281,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.PartFanEnable.Event += PartFanEnableHandler;
                 AppEvents.PartFanDuty.Event += PartFanDutyHandler;
                 AppEvents.PartFan1Duty.Event += PartFanDutyHandler;
+                AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
+                AppEvents.HseEventWarning.Event += HseEventWarningHandler;
             }
 
             //CreateMenuItems();
