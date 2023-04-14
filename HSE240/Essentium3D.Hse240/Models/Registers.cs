@@ -58,32 +58,37 @@ namespace Essentium3D.Hse240.Models
             public string BLOCKING_MCODE_REQUEST_BV_HEATER3 { get; } = "AGenData[622]";
             public string BLOCKING_MCODE_SETPOINT_BV_HEATER3 { get; } = "AGenData[623]";
             // ---------------------- Swap Axis Registers -------------------------//
-            public string T0_StartPrintMode { get; } = "GUserParam[1]";
-            public string T0_StartTouchMode { get; } = "GUserParam[2]";
-            public string T0_StartHome { get; } = "GUserParam[3]";
-            public string T0_PrintPosition { get; } = "GUserParam[4]";
-            public string T0_TouchDistance { get; } = "GUserParam[5]";
-            public string T1_StartPrintMode { get; } = "GUserParam[11]";
-            public string T1_StartTouchMode { get; } = "GUserParam[12]";
-            public string T1_StartHome { get; } = "GUserParam[13]";
-            public string T1_PrintPosition { get; } = "GUserParam[14]";
-            public string T1_TouchDistance { get; } = "GUserParam[15]";
-            public string FastHome { get; } = "GUserParam[31]";
-            public string SlowHome { get; } = "GUserParam[32]";
-            public string SwapSpeed { get; } = "GUserParam[33]";
-            public string T0ToReference { get; } = "GUserParam[34]";
-            public string T0_JamRecover { get; } = "GUserParam[41]";
-            public string T1_JamRecover { get; } = "GUserParam[44]";
-            public string Dither { get; } = "GUserParam[6]";
-            public string T1ToReference { get; } = "GUserParam[36]";
-            public string JamRecoverSpeed { get; } = "GUserParam[42]";
-            public string T0_JamRecoverDistance { get; } = "GUserParam[43]";
-            public string T1_JamRecoverDistance { get; } = "GUserParam[45]";
-            public string DitherRate_Reg { get; } = "GUserParam[46]";
-            public string DitherAmplitude_Reg { get; } = "GUserParam[47]";
-            public string DitherWait_Reg { get; } = "GUserParam[48]";
-            public string SwapMaxTries_Reg { get; } = "GUserParam[49]";
 
+            // T0 Constants
+            public string T0_StartPrintMode         {get; } = "GUserParam[1]";
+            public string T0_StartTouchMode         {get; } = "GUserParam[2]";
+            public string T0_StartHome				{get; } = "GUserParam[3]";
+            public string T0_PrintAngle			    {get; } = "GUserParam[4]";
+            public string T0_PreloadAngle  	        {get; } = "GUserParam[5]"; 
+            public string Dither           		    {get; } = "GUserParam[6]";
+            public string Tries           	    	{get; } = "GUserParam[7]";
+            public string MaxTries           	    {get; } = "GUserParam[8]";  
+            public string T1_StartPrintMode		    {get; } = "GUserParam[11]";
+            public string T1_StartTouchMode		    {get; } = "GUserParam[12]";
+            public string T1_StartHome				{get; } = "GUserParam[13]";
+            public string T1_PrintAngle		        {get; } = "GUserParam[14]";
+            public string T1_PreloadAngle			{get; } = "GUserParam[15]"; 
+            public string FastHome					{get; } = "GUserParam[31]";
+            public string SlowHome					{get; } = "GUserParam[32]";
+            public string SwapSpeed				    {get; } = "GUserParam[33]";
+            public string SwapBacklashCompensation  {get; } = "GUserParam[37]";
+            public string T0_JamRecover	            {get; } = "GUserParam[41]";
+            public string JamRecoverSpeed	        {get; } = "GUserParam[42]";
+            public string T0_JamRecoverDistance     {get; } = "GUserParam[43]";
+            public string T1_JamRecover	            {get; } = "GUserParam[44]";
+            public string T1_JamRecoverDistance     {get; } = "GUserParam[45]";
+            public string DitherSpeed               {get; } = "GUserParam[46]";
+            public string DitherAmplitude           {get; } = "GUserParam[47]";
+            public string DitherWait                {get; } = "GUserParam[48]";
+            public string SwapMaxTries              {get; } = "GUserParam[49]";
+
+
+            // ------------------------Workflow Flags ------------------------------//
             public string IsPrintDisconnection { get; } = "AGenData[651]";
             public string IsControlConfigured { get; } = "AGenData[652]";
             public string IsPowerFail { get; } = "AGenData[653]";

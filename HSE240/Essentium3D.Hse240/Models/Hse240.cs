@@ -2820,6 +2820,18 @@ namespace Essentium3D.Hse240.Models
             return prtinterStatus;
         }
 
+        /// <summary>
+        /// Download parameters to controllers and peripherals
+        /// </summary>
+        /// <returns></returns>
+        public override bool DownloadConfigurations()
+        {
+            base.DownloadConfigurations();
+            SetSwapAxisParameters();
+
+            return true;
+        }
+
         public void SetSwapAxisParameters()
         {
             // Set the swap axis registers from configs: TODO: Move this somehwhere more legit. 

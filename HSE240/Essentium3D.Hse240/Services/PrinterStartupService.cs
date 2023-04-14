@@ -60,7 +60,6 @@ namespace Essentium3D.Hse240.Services
                 {
                     DownloadConfigurations();
                     _controller.InitializePwmBoard();
-                    _controller.SetSwapAxisParameters();
                     _controller.StartStatusMonitor();
                 }
                 else
@@ -124,6 +123,7 @@ namespace Essentium3D.Hse240.Services
             if (_workflowFlags.IsControlConfigured)
                 return;
             _controller.DownloadConfigurations();
+
             _workflowFlags.IsControlConfigured = true;
         }
 
