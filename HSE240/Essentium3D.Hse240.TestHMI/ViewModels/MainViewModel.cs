@@ -283,6 +283,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             ConfigureMachineSetupDialogs();
             ConfigureInitializingDialogs();
+            ConfigureMaintenanceDialogs();
 
             if (RunTask)
             {

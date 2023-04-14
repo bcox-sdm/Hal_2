@@ -9,10 +9,34 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels.PrinterConfiguration
 {
     public class PrinterMaterialSetupConfigurationLocalModel : ViewModelBase
     {
-        public string Model {  get; set; }
-        public string Desciption { get;set; }
-        public string BedTypeID { get; set; }
-        public string BedType { get; set; }
+        private string _Model;
+        public string Model
+        {
+            get => _Model;
+            set => SetProperty(ref _Model, value);
+        }
+
+        private string _Desciption;
+        public string Desciption
+        {
+            get => _Desciption;
+            set => SetProperty(ref _Desciption, value);
+
+        }
+        private string _BedTypeID;
+        public string BedTypeID
+        {
+            get => _BedTypeID;
+            set => SetProperty(ref _BedTypeID, value);
+
+        }
+        private string _BedType;
+        public string BedType
+        {
+            get => _BedType;
+            set => SetProperty(ref _BedType, value);
+
+        }
 
         public List<ToolHeadLocalModel> ToolHeads { get;set; }
 
