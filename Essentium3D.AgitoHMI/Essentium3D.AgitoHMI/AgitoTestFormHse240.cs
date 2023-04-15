@@ -704,9 +704,6 @@ namespace Essentium3D.AgitoHMI
                 case TouchRoutineResult.Successful:
                     Logger.WriteInfo($"Sample: {_product.GetTouchSample()}");
                     break;
-                case TouchRoutineResult.NotSuccessful:
-                case TouchRoutineResult.TimeoutError:
-                case TouchRoutineResult.SensorStuckError:
                 default:
                     _product.AbortCalibrationRoutine();
                     var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";

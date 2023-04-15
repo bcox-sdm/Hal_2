@@ -639,7 +639,7 @@ namespace Essentium3D.Hse240.Models
             Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
             Controller101.SetRegister(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100);
-            Console.WriteLine("Probing");
+            Logger.WriteInfo("Probing");
 
             // Monitor if touch routine finishes within a period of time
             Task task = Task.Run(() =>
@@ -651,7 +651,27 @@ namespace Essentium3D.Hse240.Models
                 }
             });
 
-            return task.Wait((int)EventSettings.TimeOut_TouchSensor) ? TouchRoutineResult.Successful : TouchRoutineResult.TimeoutError;
+            if(!task.Wait((int)EventSettings.TimeOut_TouchSensor))
+            {
+                return TouchRoutineResult.TimeoutError;
+            }
+
+            TriggerSourceType touchSource = GetCalibrationTouchSource();
+            Logger.WriteInfo($" Source: {touchSource}");
+
+            switch (touchSource)
+            {
+                case TriggerSourceType.SOURCE_T0:
+                case TriggerSourceType.SOURCE_T1:
+                case TriggerSourceType.SOURCE_CALIBRATION:
+                    break;
+                case TriggerSourceType.SOURCE_ZMIN:
+                    return TouchRoutineResult.LimitError;
+                default:
+                    return TouchRoutineResult.NotSuccessful;
+            }
+
+            return TouchRoutineResult.Successful;
         }
 
         public double SampleBedPoint(double[] startXY, int toolHead = -1)
@@ -948,9 +968,6 @@ namespace Essentium3D.Hse240.Models
                 case TouchRoutineResult.Successful:
                     Logger.WriteInfo($"Sample: {GetTouchSample()}");
                     break;
-                case TouchRoutineResult.NotSuccessful:
-                case TouchRoutineResult.TimeoutError:
-                case TouchRoutineResult.SensorStuckError:
                 default:
                     AbortCalibrationRoutine();
                     var message = $"Touch Routine T{ActiveToolHeadId} {result.ToString()}";
@@ -2339,9 +2356,6 @@ namespace Essentium3D.Hse240.Models
                 case TouchRoutineResult.Successful:
                     Logger.WriteInfo($"Sample: {GetTouchSample()}");
                     break;
-                case TouchRoutineResult.NotSuccessful:
-                case TouchRoutineResult.TimeoutError:
-                case TouchRoutineResult.SensorStuckError:
                 default:
                     AbortCalibrationRoutine();
                     var message = $"Touch Routine T{ActiveToolHeadId} {result.ToString()}";

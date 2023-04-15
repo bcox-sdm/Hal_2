@@ -11,6 +11,7 @@ namespace Essentium3D.Hse.Enumerations
         Successful = 1,
         NotSuccessful = 0,
         TimeoutError = -1,
-        SensorStuckError = -2
+        SensorStuckError = -2,
+        LimitError = -3
     }
 }
