@@ -12,15 +12,11 @@ namespace Essentium3D.Hse.Interfaces
         // CalibrationSettingsBase CalibrationParameters { get; set; } // JJF -- This is product specific. 
 
         /// <summary>
-        /// Initialize Touch Routine
+        /// Initialize Touch Routine or Calibration routine
         /// </summary>
         /// <param name="mre"></param>
-        TouchRoutineResult StartTouchRoutine(int toolHead = -1);
-        /// <summary>
-        /// Initialize Touch Routine for calibration sensor
-        /// </summary>
-        /// <param name="mre"></param>
-        bool StartCalibrationTouchRoutine(int toolHead = -1);
+        TouchRoutineResult StartTouchRoutine(int toolHead = -1, bool isCalibration = false);
+
         /// <summary>
         /// Returns the last sample value from the active toolhead
         /// </summary>
