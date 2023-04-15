@@ -3567,6 +3567,9 @@ namespace Essentium3D.Hse240.Models
             var maxSpeed = BuildVolumeBlowerSettings.MaxSpeed;
             var minSpeed = 0;
 
+            if (!InterfaceBoard.IsConnected())
+                return;
+
             foreach (var device in HardwareDevices.All<IPwmBlower>())
             {
                 device.DutyCycle = dutyCycle.Clamp(minSpeed, maxSpeed);
@@ -4257,6 +4260,7 @@ namespace Essentium3D.Hse240.Models
 
             protected override void StateStopped()
             {
+
                 _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
                 _state = ControlState.Unknown;
                 _sw.Reset();
