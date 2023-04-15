@@ -1667,7 +1667,7 @@ namespace Essentium3D.Hse240.Models
 
             if (isBedMapping)
             {
-                CalibrationMinZ = minZ;
+                Z0.MinPositionLimit = minZ; // Touch Routine stops in Reverse Limit + 500 counts
                 safeDistance = BedMapSettings.SafeDistance;
                 routineXYSpeed = BedMapSettings.RoutineXYSpeed;
                 routineZSpeed = BedMapSettings.RoutineZSpeed;
@@ -1675,6 +1675,7 @@ namespace Essentium3D.Hse240.Models
             else
             {
                 CalibrationMinZ = startZ + minZ;
+                Z0.MinPositionLimit = Math.Min(CalibrationMinZ - 0.5, 0); // Give some room for the routine to overshoot and do not allow to reach 0 mm
                 safeDistance = CalibrationSettings.SafeDistance;
                 routineXYSpeed = CalibrationSettings.RoutineXYSpeed;
                 routineZSpeed = CalibrationSettings.RoutineZSpeed;
