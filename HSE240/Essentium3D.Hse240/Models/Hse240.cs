@@ -462,11 +462,11 @@ namespace Essentium3D.Hse240.Models
 
             var swapT0 = new SwapToolhead(Messenger101)
             {
-                PrintPosition_Reg = new Register(Registers240.Controller101.T0_PrintPosition),
+                PrintAngle_Reg = new Register(Registers240.Controller101.T0_PrintAngle),
                 StartHome_Reg = new Register(Registers240.Controller101.T0_StartHome),
                 StartPrintMode_Reg = new Register(Registers240.Controller101.T0_StartPrintMode),
                 StartTouchMode_Reg = new Register(Registers240.Controller101.T0_StartTouchMode),
-                TouchDistance_Reg = new Register(Registers240.Controller101.T0_TouchDistance),
+                PreloadAngle_Reg = new Register(Registers240.Controller101.T0_PreloadAngle),
                 JamRecover_Reg = new Register(Registers240.Controller101.T0_JamRecover),
                 Dither_Reg = new Register(Registers240.Controller101.Dither),
                 //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
@@ -474,11 +474,11 @@ namespace Essentium3D.Hse240.Models
 
             var swapT1 = new SwapToolhead(Messenger101)
             {
-                PrintPosition_Reg = new Register(Registers240.Controller101.T1_PrintPosition),
+                PrintAngle_Reg = new Register(Registers240.Controller101.T1_PrintAngle),
                 StartHome_Reg = new Register(Registers240.Controller101.T1_StartHome),
                 StartPrintMode_Reg = new Register(Registers240.Controller101.T1_StartPrintMode),
                 StartTouchMode_Reg = new Register(Registers240.Controller101.T1_StartTouchMode),
-                TouchDistance_Reg = new Register(Registers240.Controller101.T1_TouchDistance),
+                PreloadAngle_Reg = new Register(Registers240.Controller101.T1_PreloadAngle),
                 JamRecover_Reg = new Register(Registers240.Controller101.T1_JamRecover),
                 Dither_Reg = new Register(Registers240.Controller101.Dither),
                 //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Settings.TouchSensorPort.ToString()), Messenger101), T1.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
@@ -489,16 +489,15 @@ namespace Essentium3D.Hse240.Models
                 FastHome_Reg = new Register(Registers240.Controller101.FastHome),
                 SlowHome_Reg = new Register(Registers240.Controller101.SlowHome),
                 SwapSpeed_Reg = new Register(Registers240.Controller101.SwapSpeed),
-                T0ToReference_Reg = new Register(Registers240.Controller101.T0ToReference),
-                T1ToReference_Reg = new Register(Registers240.Controller101.T1ToReference),
+                BackLashCompensation_Reg = new Register(Registers240.Controller101.SwapBacklashCompensation),
                 ActiveHead_Reg = new Register(Registers240.Controller101.ACTIVE_TOOL_HEAD),
                 JamRecoverSpeed_Reg = new Register(Registers240.Controller101.JamRecoverSpeed),
                 T0_JamRecoverDistance_Reg = new Register(Registers240.Controller101.T0_JamRecoverDistance),
                 T1_JamRecoverDistance_Reg = new Register(Registers240.Controller101.T1_JamRecoverDistance),
-                DitherRate_Reg = new Register(Registers240.Controller101.DitherRate_Reg),
-                DitherAmplitude_Reg = new Register(Registers240.Controller101.DitherAmplitude_Reg),
-                DitherWait_Reg = new Register(Registers240.Controller101.DitherWait_Reg),
-                SwapMaxTries_Reg = new Register(Registers240.Controller101.SwapMaxTries_Reg)
+                DitherSpeed_Reg = new Register(Registers240.Controller101.DitherSpeed),
+                DitherAmplitude_Reg = new Register(Registers240.Controller101.DitherAmplitude),
+                DitherWait_Reg = new Register(Registers240.Controller101.DitherWait),
+                SwapMaxTries_Reg = new Register(Registers240.Controller101.SwapMaxTries)
             };
 
             var partFanT0 = new AgitoSlowPwm(Messenger101, new Register(Registers240.Controller101.PART_FAN_T0_ENABLE), new Register(Registers240.Controller101.PART_FAN_T0_DUTY));
@@ -2835,10 +2834,14 @@ namespace Essentium3D.Hse240.Models
         public void SetSwapAxisParameters()
         {
             // Set the swap axis registers from configs: TODO: Move this somehwhere more legit. 
-            SwapAxis.SwapToolHeadList[0].TouchDistance = SwapSettings.TouchDistance_T0;
-            SwapAxis.SwapToolHeadList[1].TouchDistance = SwapSettings.TouchDistance_T1;
-            SwapAxis.T0ToReference = SwapSettings.RefDistance_T0;
-            SwapAxis.T1ToReference = SwapSettings.RefDistance_T1;
+            for (int i = 0; i < SwapAxis.SwapToolHeadList.Count; i++)
+            {
+                SwapAxis.SwapToolHeadList[i].PreloadAngle = SwapSettings.PreloadSteps[i];
+                SwapAxis.SwapToolHeadList[i].PrintAngle = SwapSettings.PrintSteps[i];
+            }
+            
+            SwapAxis.SwapSpeed = SwapSettings.SwapSpeed;
+
             SwapAxis.DitherRate = SwapSettings.DitherRate;
             SwapAxis.DitherAmplitude = SwapSettings.DitherAmplitude;
             SwapAxis.DitherWait = SwapSettings.DitherWait;

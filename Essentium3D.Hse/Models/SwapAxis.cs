@@ -20,11 +20,8 @@ namespace Essentium3D.Hse.Models
 
         public Register SwapSpeed_Reg { get; set; }
 
-        public Register T0ToReference_Reg { get; set; }
-
-        public Register T1ToReference_Reg { get; set; }
-
         public Register ActiveHead_Reg { get; set; }
+        public Register BackLashCompensation_Reg { get; set; }
 
         public Register JamRecoverSpeed_Reg { get; set; }
 
@@ -32,7 +29,7 @@ namespace Essentium3D.Hse.Models
 
         public Register T1_JamRecoverDistance_Reg { get; set; }
 
-        public Register DitherRate_Reg { get; set; }
+        public Register DitherSpeed_Reg { get; set; }
 
         public Register DitherAmplitude_Reg { get; set; }
 
@@ -60,17 +57,12 @@ namespace Essentium3D.Hse.Models
             set => Messenger.SetRegister(SwapSpeed_Reg.ToString(), value);
         }
 
-        public int T0ToReference
+        public int BacklashCompensation
         {
-            get => Messenger.GetRegister<int>(T0ToReference_Reg.ToString());
-            set => Messenger.SetRegister(T0ToReference_Reg.ToString(), value);
+            get => Messenger.GetRegister<int>(BackLashCompensation_Reg.ToString());
+            set => Messenger.SetRegister(BackLashCompensation_Reg.ToString(), value);
         }
 
-        public int T1ToReference
-        {
-            get => Messenger.GetRegister<int>(T1ToReference_Reg.ToString());
-            set => Messenger.SetRegister(T1ToReference_Reg.ToString(), value);
-        }
 
         public int ActiveHead
         {
@@ -98,8 +90,8 @@ namespace Essentium3D.Hse.Models
 
         public double DitherRate
         {
-            get => Messenger.GetRegister<double>(DitherRate_Reg.ToString());
-            set => Messenger.SetRegister(DitherRate_Reg.ToString(), value);
+            get => Messenger.GetRegister<double>(DitherSpeed_Reg.ToString());
+            set => Messenger.SetRegister(DitherSpeed_Reg.ToString(), value);
         }
 
         public double DitherAmplitude
