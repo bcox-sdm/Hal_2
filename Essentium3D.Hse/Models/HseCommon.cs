@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Models;
@@ -77,6 +78,26 @@ namespace Essentium3D.Hse.Models
         #endregion Public
 
         #region Private
+        /// <summary>
+        /// Returns true if error is found on routine result
+        /// </summary>
+        /// <param name="result"></param>
+        /// <param name="location"></param>
+        protected bool CheckTouchSensorError(TouchRoutineResult result, string location)
+        {
+            switch (result)
+            {
+                case TouchRoutineResult.Successful:
+                    Logger.WriteInfo($"Sample: {GetTouchSample()}");
+                    return false;
+                default:
+                    AbortCalibrationRoutine();
+                    var message = $"Touch Routine T{ActiveToolHeadId} {result.ToString()}";
+                    OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                    Z0.MinPositionLimit = Z0.InitialConfiguration.MinPositionLimit;
+                    return true;
+            }
+        }
 
         #endregion Private
 

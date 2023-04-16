@@ -275,6 +275,10 @@ namespace Essentium3D.Hse240.Models
             MoveToPoint(parkX, parkY, CurrentToolHead.Z.Position);
             XYSpeed = prevXYSpeed;
             ZSpeed = prevZSpeed;
+
+            while(_currentToolhead.IsInMotion)
+            {
+            }
         }
 
         /// <summary>
