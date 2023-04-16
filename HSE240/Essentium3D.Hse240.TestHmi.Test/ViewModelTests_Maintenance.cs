@@ -22,6 +22,7 @@ using System.Windows;
 using Essentium3D.Hse240.TestHMI.Profiles;
 using System.Threading;
 using FluentAssertions;
+using System.Windows.Controls;
 
 namespace Essentium3D.Hse240.TestHmi.Test
 {
@@ -72,6 +73,69 @@ namespace Essentium3D.Hse240.TestHmi.Test
             mockMaintenanceServiceClient.Verify(S => S.EnterAsync(It.Is<EnterMode>(d => d.Mode == MaintenanceModesEnum.WipeStation), null, null, CancellationToken.None), Times.Once());
             mainViewModel.MaintenanceMessageQueue.QueuedMessages.Count.Should().Be(1);
             mainViewModel.MaintenanceMessageQueue.QueuedMessages.First().Content.Should().Be("Please Remove, Empty, and Replace the Filament Purge Bucket");
+        }
+
+        [StaFact]
+        public async Task ShowBedTypeDialogn_ShouldDisplayDialog()
+        {
+            //Arrange 
+            mockDialogCoordinator.Setup(m => m.Show(It.IsAny<UserControl>()));
+
+            MainViewModel mainViewModel = createModel();
+            mainViewModel.PrinterMaterialSetupConfiguration = new TestHMI.ViewModels.PrinterConfiguration.PrinterMaterialSetupConfigurationLocalModel();
+
+            //Act 
+            await mainViewModel.ShowBedTypeDialog(null);
+
+            //Assert
+            mockDialogCoordinator.Verify(S => S.Show(It.IsAny<UserControl>()), Times.Once());
+
+        }
+
+
+        [StaFact]
+        public async Task CancelBedTypeDialog_ShouldCloseDialog()
+        {
+            //Arrange 
+            mockDialogCoordinator.Setup(m => m.Close(null));
+
+            MainViewModel mainViewModel = createModel();
+            mainViewModel.PrinterMaterialSetupConfiguration = new TestHMI.ViewModels.PrinterConfiguration.PrinterMaterialSetupConfigurationLocalModel();
+            mainViewModel.PrinterMaterialSetupConfiguration.BedTypeID = "testID";
+            await mainViewModel.ShowBedTypeDialog(null);
+            mainViewModel.PrinterMaterialSetupConfiguration.BedTypeID = "testDD";
+            //Act 
+            mainViewModel.CancelBedTypeDialog(null);
+
+            //Assert
+            mockDialogCoordinator.Verify(S => S.Close(null), Times.Once());
+            mainViewModel.PrinterMaterialSetupConfiguration.BedTypeID.Should().Be("testID");
+
+        }
+
+
+        [StaFact]
+        public async Task SaveBedTypeDialog_ShouldCloseDialogAndStoreTheNewData()
+        {
+            //Arrange 
+            var expectedResult = _printerMaterialSetupConfigurationFaker.Generate();
+            mockDialogCoordinator.Setup(m => m.Close(null));
+            MainViewModel mainViewModel = createModel();
+            mainViewModel.PrinterMaterialSetupConfiguration = new TestHMI.ViewModels.PrinterConfiguration.PrinterMaterialSetupConfigurationLocalModel();
+            mainViewModel.PrinterMaterialSetupConfiguration.BedTypeID = "testID";
+            await mainViewModel.ShowBedTypeDialog(null);
+            mainViewModel.PrinterMaterialSetupConfiguration.BedTypeID = "testDD";
+            var fakeCall = TestCalls.AsyncUnaryCall<PrinterMaterialSetupConfiguration>(Task.FromResult(expectedResult), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+            mockGeneralClient.Setup(m => m.StorePrinterMaterialSetupConfigurationAsync(Moq.It.IsAny<PrinterMaterialSetupConfiguration>(), null, null, CancellationToken.None)).Returns(fakeCall);
+
+            //Act 
+            await mainViewModel.SaveBedTypeDialog(null);
+
+            //Assert
+            mockGeneralClient.Verify(S => S.StorePrinterMaterialSetupConfigurationAsync(Moq.It.IsAny<PrinterMaterialSetupConfiguration>(), null, null, CancellationToken.None), Times.Once());
+            mockDialogCoordinator.Verify(S => S.Close(null), Times.Once());
+            mainViewModel.PrinterMaterialSetupConfiguration.BedTypeID.Should().Be(expectedResult.BedTypeID);
+
         }
     }
 }

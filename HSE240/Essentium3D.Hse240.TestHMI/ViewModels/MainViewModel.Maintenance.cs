@@ -1,9 +1,12 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Navigation;
 using Essentium3D.DesktopApps.Domain;
 using Essentium3D.Hse240.API.gRPC;
+using Grpc.Core;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -14,11 +17,22 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private void ConfigureMaintenanceCommands()
         {
             _CleanWipeStation = new DelegateCommand(async p => await CleanWipeStationMethod(p), (object o) => true);
-          
+            _ShowUpdateBedType = new DelegateCommand(async p => await ShowBedTypeDialog(p), (object o) => true);
+            _CancelShowUpdateBedType = new DelegateCommand( p =>  CancelBedTypeDialog(p), (object o) => true);
+            _SaveShowUpdateBedType = new DelegateCommand(async p => await SaveBedTypeDialog(p), (object o) => true);
         }
 
         public ICommand CleanWipeStation => _CleanWipeStation;
         private DelegateCommand _CleanWipeStation;
+
+        public ICommand ShowUpdateBedType => _ShowUpdateBedType;
+        private DelegateCommand _ShowUpdateBedType;
+
+        public ICommand CancelShowUpdateBedType => _CancelShowUpdateBedType;
+        private DelegateCommand _CancelShowUpdateBedType;
+
+        public ICommand SaveShowUpdateBedType => _SaveShowUpdateBedType;
+        private DelegateCommand _SaveShowUpdateBedType;
 
         private readonly DelegateCommand _GoToGeneral;
         public ICommand GoToGeneral => _GoToGeneral;
@@ -40,6 +54,17 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
 
         #endregion
+
+        #region Dialogs 
+        private void ConfigureMaintenanceDialogs()
+        {
+            _dialogConfigureBedType = _dialogResolver.Resolve("Dialog_BedTypeSelect");
+        }
+        
+        private UserControl _dialogConfigureBedType;
+
+        #endregion
+
         private async void OnOpenDoor(object obj)
         {
             try
@@ -97,5 +122,39 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             await _maintenanceServiceClient.EnterAsync(new EnterMode() { Mode = MaintenanceModesEnum.WipeStation });
             MaintenanceMessageQueue.Enqueue("Please Remove, Empty, and Replace the Filament Purge Bucket", "Complete", (S) => MaintenanceMessageQueue.Clear(),null,true,false, TimeSpan.FromDays(15));
         }
+
+        private string PreviusBedTypeID = string.Empty;
+        public async Task ShowBedTypeDialog(object arg)
+        {
+            PreviusBedTypeID = PrinterMaterialSetupConfiguration.BedTypeID;
+            await _dialogCoordinator.Show(_dialogConfigureBedType);
+        }
+
+        public void CancelBedTypeDialog(object arg)
+        {
+            PrinterMaterialSetupConfiguration.BedTypeID = PreviusBedTypeID;
+            _dialogCoordinator.Close(null);
+        }
+
+        public async Task SaveBedTypeDialog(object arg)
+        {
+            try
+            {
+                await CallStorePrinterMaterialSetupConfigurationAsync();
+            }
+            catch (RpcException ex)
+            {
+                var essentiumCode = ex.Trailers.Where(d => d.Key == "essentiumcode").Select(D => int.Parse(D.Value)).FirstOrDefault();
+                switch (essentiumCode)
+                {
+                    default:
+                        await ProcessRpcExceptionsGlobal(ex);
+                        break;
+                }
+
+            }
+            _dialogCoordinator.Close(null);
+        }
+
     }
 }

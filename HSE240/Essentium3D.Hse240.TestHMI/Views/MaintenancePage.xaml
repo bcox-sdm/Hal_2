@@ -41,13 +41,14 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="150"/>
                     <ColumnDefinition/>
-                    <ColumnDefinition Width="288"/>
+                    <ColumnDefinition Width="408"/>
                 </Grid.ColumnDefinitions>
 
                 <Button Content="Exit Maintenance" Command="{Binding ExitMaintenance}" Grid.Column="0"/>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Grid.Column="2" Width="251"  >
-                    <Button Content="Open Door" Command="{Binding OpenDoor}" Margin="0,0,10,0" Width="80"/>
-                    <Button Content="Close Door" Command="{Binding CloseDoor }" Margin="0,0,10,0" Width="80"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Grid.Column="2" Width="400"  >
+                    <Button Content="Update Bed Type" Command="{Binding ShowUpdateBedType}" Margin="0,0,10,0" Width="150"/>
+                    <Button Content="Open Door" Command="{Binding OpenDoor}" Margin="0,0,10,0" Width="110"/>
+                    <Button Content="Close Door" Command="{Binding CloseDoor }" Margin="0,0,10,0" Width="110"/>
                 </StackPanel>
             </Grid>
             <Separator/>
