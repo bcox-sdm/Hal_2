@@ -4158,7 +4158,7 @@ namespace Essentium3D.Hse240.Models
             }
 
             Logger.WriteDebug($"Switching to TOUCH MODE");
-            SetToolhead((ToolHeadId)ActiveToolHeadId, ToolheadMode.TOUCH_MODE);
+            SwapToolhead((ToolHeadId)ActiveToolHeadId, SwapToolheadMode.TOUCH_MODE);
             _toolHeads[ActiveToolHeadId].Extruder.Disable();
             Logger.WriteDebug($"Tool now in TOUCH MODE");
 
