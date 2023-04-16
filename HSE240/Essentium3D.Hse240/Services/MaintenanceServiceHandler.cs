@@ -20,6 +20,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces.Peripherals;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -342,9 +343,9 @@ namespace Essentium3D.Hse240.Services
             }
 
             // Swap toolhead
-            if (hse is ISwapAxis)
+            if (hse is IDexToolhead)
             {
-                hse.SetToolhead(ToolHeadId.T0, ToolheadMode.PRINT_MODE);
+                hse.SwapToolhead(ToolHeadId.T0, SwapToolheadMode.PRINT_MODE);
                 if (hse.IsAborted)
                 {
                     TriggerState(MainTrigger.GO_TO_STANDBY);
@@ -365,7 +366,7 @@ namespace Essentium3D.Hse240.Services
             // Swap toolhead
             if (hse is ISwapAxis)
             {
-                hse.SetToolhead(ToolHeadId.T1, ToolheadMode.PRINT_MODE);
+                hse.SwapToolhead(ToolHeadId.T1, SwapToolheadMode.PRINT_MODE);
                 if (hse.IsAborted)
                 {
                     TriggerState(MainTrigger.GO_TO_STANDBY);
@@ -415,7 +416,7 @@ namespace Essentium3D.Hse240.Services
             // Swap toolhead
             if (hse is ISwapAxis)
             {
-                hse.SetToolhead(ToolHeadId.T1, ToolheadMode.TOUCH_MODE);
+                hse.SwapToolhead(ToolHeadId.T1, SwapToolheadMode.TOUCH_MODE);
                 if (hse.IsAborted)
                 {
                     TriggerState(MainTrigger.GO_TO_STANDBY);

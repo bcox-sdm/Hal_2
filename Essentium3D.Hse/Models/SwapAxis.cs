@@ -1,7 +1,8 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
-
+using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.Hse.Interfaces.Peripherals;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Models
@@ -10,7 +11,7 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// Contains all the properties and information needed for a swap axis controller by Agito
     /// </summary>
-    public class SwapAxis : Axis
+    public class SwapAxis : Axis, ISwapAxis
     {
         #region Properties
 
@@ -22,7 +23,7 @@ namespace Essentium3D.Hse.Models
 
         public Register ActiveHead_Reg { get; set; }
         public Register BackLashCompensation_Reg { get; set; }
-
+        public Register Dither_Reg { get; set; }
         public Register JamRecoverSpeed_Reg { get; set; }
 
         public Register T0_JamRecoverDistance_Reg { get; set; }
@@ -37,7 +38,7 @@ namespace Essentium3D.Hse.Models
 
         public Register SwapMaxTries_Reg { get; set; }
 
-        public List<SwapToolhead> SwapToolHeadList { get; }
+        public List<ISwapToolhead> SwapToolHeadList { get; }
 
         public int FastHome
         {
@@ -63,7 +64,6 @@ namespace Essentium3D.Hse.Models
             set => Messenger.SetRegister(BackLashCompensation_Reg.ToString(), value);
         }
 
-
         public int ActiveHead
         {
             get => Messenger.GetRegister<int>(ActiveHead_Reg.ToString());
@@ -74,18 +74,6 @@ namespace Essentium3D.Hse.Models
         {
             get => Messenger.GetRegister<int>(JamRecoverSpeed_Reg.ToString());
             set => Messenger.SetRegister(JamRecoverSpeed_Reg.ToString(), value);
-        }
-
-        public int T0_JamRecoverDistance
-        {
-            get => Messenger.GetRegister<int>(T0_JamRecoverDistance_Reg.ToString());
-            set => Messenger.SetRegister(T0_JamRecoverDistance_Reg.ToString(), value);
-        }
-
-        public int T1_JamRecoverDistance
-        {
-            get => Messenger.GetRegister<int>(T1_JamRecoverDistance_Reg.ToString());
-            set => Messenger.SetRegister(T1_JamRecoverDistance_Reg.ToString(), value);
         }
 
         public double DitherRate
@@ -115,20 +103,24 @@ namespace Essentium3D.Hse.Models
         #endregion Properties
 
         #region Constructor
-        public SwapAxis(PortId portId, Messenger messenger, List<SwapToolhead> swapToolHeads) : base(portId, messenger)
+        public SwapAxis(PortId portId, Messenger messenger, List<ISwapToolhead> swapToolHeads) : base(portId, messenger)
         {
             SwapToolHeadList = swapToolHeads;
         }
-        public SwapAxis(AxisConfiguration configuration, Messenger messenger, List<SwapToolhead> swapToolHeads) : base(configuration, messenger)
+        public SwapAxis(AxisConfiguration configuration, Messenger messenger, List<ISwapToolhead> swapToolHeads) : base(configuration, messenger)
         {
             SwapToolHeadList = swapToolHeads;
         }
 
-        public SwapAxis(Messenger messenger, List<SwapToolhead> swapToolHeads) : base(messenger)
+        public SwapAxis(Messenger messenger, List<ISwapToolhead> swapToolHeads) : base(messenger)
         {
             SwapToolHeadList = swapToolHeads;
         }
 
         #endregion Constructor
+
+        #region Methods
+        public void StartDither() => Messenger.SetRegister(Dither_Reg.ToString(), 1);
+        #endregion Methods
     }
 }
