@@ -698,18 +698,21 @@ namespace Essentium3D.AgitoHMI
             Logger.WriteInfo($"Starting Touch Routine on T{_product.ActiveToolHeadId}");
 
             // Start touch routine and abort if it has failed
-            if (!_product.StartTouchRoutine(_product.ActiveToolHeadId))
+            var result = _product.StartTouchRoutine(_product.ActiveToolHeadId);
+            switch (result)
             {
-                _product.AbortCalibrationRoutine();
-                string location = "Start Touch";
-                string message = $"Touch sensor {(_product.ActiveToolHeadId == 0 ? "T0" : "T1")} is stuck";
-                _product.OnCriticalErrorEvent(new HseEventArgs(Essentium3D.Hse.Enumerations.Events.TOUCHSENSOR_ERROR, location, message));
-                return;
+                case TouchRoutineResult.Successful:
+                    Logger.WriteInfo($"Sample: {_product.GetTouchSample()}");
+                    break;
+                default:
+                    _product.AbortCalibrationRoutine();
+                    var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
+                    string location = "test HMI Button Touch Routine";
+                    _product.OnCriticalErrorEvent(new HseEventArgs(Essentium3D.Hse.Enumerations.Events.TOUCHSENSOR_ERROR, location, message));
+                    break;
             }
-            else
-            {
-                Logger.WriteInfo($"Sample: {_product.GetTouchSample()}");
-            }
+
+
         }
 
         private void btnResetUP_Click(object sender, EventArgs e)
@@ -981,19 +984,21 @@ namespace Essentium3D.AgitoHMI
             (_product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
 
             // Start touch routine and abort if it has failed
-            if (!_product.StartCalibrationTouchRoutine(_product.ActiveToolHeadId))
+            var result = _product.StartTouchRoutine(_product.ActiveToolHeadId, isCalibration: true);
+            switch (result)
             {
-                _product.AbortCalibrationRoutine();
-                string location = "Start Calibration Touch";
-                string message = $"Touch sensor {(_product.ActiveToolHeadId == 0 ? "T0" : "T1")} is stuck";
-                _product.OnCriticalErrorEvent(new HseEventArgs(Essentium3D.Hse.Enumerations.Events.TOUCHSENSOR_ERROR, location, message));
-                return;
+                case TouchRoutineResult.Successful:
+                    Logger.WriteInfo($"Sample: {_product.GetCalibrationTouchSample()}");
+                    Logger.WriteInfo($"Source: {_product.GetCalibrationTouchSource()}");
+                    break;
+                default:
+                    _product.AbortCalibrationRoutine();
+                    var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
+                    string location = "Start Calibration Touch, Test HMI";
+                    _product.OnCriticalErrorEvent(new HseEventArgs(Essentium3D.Hse.Enumerations.Events.TOUCHSENSOR_ERROR, location, message));
+                    break;
             }
-            else
-            {
-                Logger.WriteInfo($"Sample: {_product.GetCalibrationTouchSample()}");
-                Logger.WriteInfo($"Source: {_product.GetCalibrationTouchSource()}");
-            }
+
         }
 
         private void btnStartGridProbe_Click(object sender, EventArgs e)
