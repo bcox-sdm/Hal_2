@@ -79,7 +79,6 @@ namespace Essentium3D.Hse240.Models
         private string resultsDir = "";
         private UdpSocketController _udpSocketController;
 
-        private static InitEventProcessor initEventProcessor;
         public static gRPCEventBridge Bridge;
 
         #endregion Members
@@ -234,13 +233,6 @@ namespace Essentium3D.Hse240.Models
 
         #region Constructor
 
-        #region Events
-
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
-
-        #endregion
-
         public Hse240()
         {
             _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}");
@@ -248,11 +240,6 @@ namespace Essentium3D.Hse240.Models
 
             MinUserProgramVersion = Versions.MinUp;
             MinFirmwareVersion = Versions.MinFw;
-
-            _log = log4net.LogManager.GetLogger(typeof(Hse240).Name);
-
-            var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
-            initEventProcessor = new InitEventProcessor(EventContainers);
 
             Bridge = new gRPCEventBridge("Hse240", EventContainers);
 

@@ -15,7 +15,6 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Xml.Linq;
 
 namespace Essentium3D.Hse.Models
 {
@@ -50,7 +49,8 @@ namespace Essentium3D.Hse.Models
         protected StatusSettings _statusSettings;
         protected EventSettingsCommon _eventSettingsCommon;
 
-
+        protected InitEventProcessor initEventProcessor;
+        public List<Type> EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
 
         #endregion Members
 
@@ -78,6 +78,9 @@ namespace Essentium3D.Hse.Models
         public HseBase()
         {
             _log = log4net.LogManager.GetLogger(Describe());
+
+            var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
+            initEventProcessor = new InitEventProcessor(EventContainers);
 
             AppEvents.HseEventWarning.RegisterEventGate(this, HseEventWarningGateHandler);
             AppEvents.HseEventCritical.RegisterEventGate(this, HseEventCriticalGateHandler);
