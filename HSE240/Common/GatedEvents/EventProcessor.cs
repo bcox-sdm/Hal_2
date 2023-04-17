@@ -193,9 +193,9 @@ namespace Common.GatedEvents
                     CurrentTask.EndProcessing();
                     WaitForChangeInTasks.Set();
 
-                    if (CurrentTask.TaskToRunWhenDone != null)
+                    CurrentTask = CurrentTask.TaskToRunWhenDone;
+                    if (CurrentTask != null)
                     {
-                        CurrentTask = CurrentTask.TaskToRunWhenDone;
                         while (!CurrentTask.CanProcess())
                         {
                             WaitForChangeInTasks.WaitOne(1000);
