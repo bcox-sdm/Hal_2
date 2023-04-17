@@ -364,7 +364,7 @@ namespace Essentium3D.Hse240.Services
             }
 
             // Swap toolhead
-            if (hse is ISwapAxis)
+            if (hse is IDexToolhead)
             {
                 hse.SwapToolhead(ToolHeadId.T1, SwapToolheadMode.PRINT_MODE);
                 if (hse.IsAborted)
@@ -414,7 +414,7 @@ namespace Essentium3D.Hse240.Services
             }
 
             // Swap toolhead
-            if (hse is ISwapAxis)
+            if (hse is IDexToolhead)
             {
                 hse.SwapToolhead(ToolHeadId.T1, SwapToolheadMode.TOUCH_MODE);
                 if (hse.IsAborted)
