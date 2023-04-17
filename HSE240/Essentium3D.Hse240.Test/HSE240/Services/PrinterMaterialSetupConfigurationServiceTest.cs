@@ -4,6 +4,7 @@ using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.API.Configurations.Automapper.Profiles;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Services;
+using Essentium3D.Hse240.Test.Attributes;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model.DTO;
 using Essentium3D.Storage.Model.MaterialManagment;
@@ -19,6 +20,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Test.HSE240.Services
 {
+    [RealmDBCleanUpAttribute]
     public class PrinterMaterialSetupConfigurationServiceTest
     {
         private readonly Realm _dbContext;

@@ -1,4 +1,5 @@
 ﻿using Bogus;
+using Essentium3D.Hse240.Test.Attributes;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Repository;
 using FluentAssertions;
@@ -11,6 +12,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Test.Storage
 {
+    [RealmDBCleanUpAttribute]
     public class GenericRepository_PreHeatRangesTest
     {
         private readonly Realm _dbContext;

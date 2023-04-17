@@ -293,6 +293,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
         public async Task StartPreheat(object obj)
         {
+            //check if exist a previous preheat running
+            if (cancellationTokenPreheat is not null) {
+                cancellationTokenPreheat.Cancel();
+            }
             cancellationTokenPreheat = new CancellationTokenSource();
             var preHeatStream = _printServiceClient.PreHeat(new PreHeatConfiguration() { TargetTemperature = SelectedsetupParameters.Chamber["PreHeatTemp"] }, cancellationToken: cancellationTokenPreheat.Token);
           //  await _dialogCoordinator.Show( _dialogPreHeatRunningContent);
@@ -329,6 +333,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public void CancelPreheat()
         {
             cancellationTokenPreheat.Cancel();
+            cancellationTokenPreheat = null; 
             MachinSetupMessageQueue.Clear();
             // _dialogCoordinator.Close( null);
         }

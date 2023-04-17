@@ -6,6 +6,7 @@ using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models;
 using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Hse240.Services;
+using Essentium3D.Hse240.Test.Attributes;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
@@ -20,6 +21,7 @@ using Stateless;
 
 namespace Essentium3D.Hse240.Test.HSE240.Services
 {
+    [RealmDBCleanUpAttribute]
     public class MaintenanceServiceHandlerTest
     {
 
