@@ -427,7 +427,7 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        public sealed override bool DownloadConfigurations()
+        public override bool DownloadConfigurations()
         {
             Logger.WriteDebug("Downloading Parameters..");
 

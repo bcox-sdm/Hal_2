@@ -315,7 +315,6 @@ namespace Essentium3D.AgitoHMI
 
                 // Initialize topo buttons to current topo if disabled or for T0 or T1
                 CheckTopoState();
-                _product.SetSwapAxisParameters();
 
                 btnConnect.Text = "Disconnect";
 
@@ -693,7 +692,7 @@ namespace Essentium3D.AgitoHMI
         {
             _mreEvent.Set();
 
-            (_product).SetToolhead(_product.CurrentToolHead.ID, ToolheadMode.TOUCH_MODE);
+            (_product).SwapToolhead(_product.CurrentToolHead.ID, SwapToolheadMode.TOUCH_MODE);
 
             Logger.WriteInfo($"Starting Touch Routine on T{_product.ActiveToolHeadId}");
 
@@ -1339,7 +1338,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                _product.StartDither(_product.CurrentToolHead.ID);
+                _product.StartDither();
             }
             catch (Exception ex)
             {
@@ -1366,14 +1365,14 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
-                    ToolheadMode thMode = ToolheadMode.PRINT_MODE;
+                    SwapToolheadMode thMode = SwapToolheadMode.PRINT_MODE;
                     if (rbTouchMode.Checked)
                     {
-                        thMode = ToolheadMode.TOUCH_MODE;
+                        thMode = SwapToolheadMode.TOUCH_MODE;
                     }
                     if (rbPrintMode.Checked)
                     {
-                        thMode = ToolheadMode.PRINT_MODE;
+                        thMode = SwapToolheadMode.PRINT_MODE;
                     }
                     ToolHeadId thSelected = ToolHeadId.T0;
                     if (rbT0.Checked)
@@ -1384,7 +1383,7 @@ namespace Essentium3D.AgitoHMI
                     {
                         thSelected = ToolHeadId.T1;
                     }
-                    (_product).SetToolhead(thSelected, thMode);
+                    (_product).SwapToolhead(thSelected, thMode);
 
                 }
                 catch (Exception ex)
@@ -1483,16 +1482,16 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
-                    var print = ToolheadMode.PRINT_MODE;
+                    var print = SwapToolheadMode.PRINT_MODE;
                     var t0 = ToolHeadId.T0;
                     var t1 = ToolHeadId.T1;
                     var iterations = int.Parse(textBoxLoopIterations.Text);
 
                     for (var i = 0; i < iterations; i++)
                     {
-                        (_product).SetToolhead(t0, print);
+                        (_product).SwapToolhead(t0, print);
                         Thread.Sleep(1000);
-                        (_product).SetToolhead(t1, print);
+                        (_product).SwapToolhead(t1, print);
                         Thread.Sleep(1000);
                     }
                 }
