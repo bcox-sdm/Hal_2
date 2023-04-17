@@ -564,6 +564,20 @@ namespace Essentium3D.Hse240.Models
             BuildVolumeBlowerSettings = BuildVolumeBlowerSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_BLOWER_CONFIG}").Backup().Save();
         }
 
+        public override void Connect()
+        {
+            base.Connect();
+
+            _peripheralsController = new PeripheralsMonitor(new List<IMonitorClient>()
+            {
+                new UdpSocketClient(this, TimeSpan.FromMilliseconds(1000)),
+                new BuildVolumeTemperatureClient(this, BuildVolumeBlowerSettings.ControlPeriod),
+                new CanisterWatchdogClient(this, TimeSpan.FromMilliseconds(1000)),
+            });
+
+            _peripheralsController.Start(true);
+        }
+
         public override void CreateStatus()
         {
             base.CreateStatus();
@@ -594,14 +608,7 @@ namespace Essentium3D.Hse240.Models
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
 
-            _peripheralsController = new PeripheralsMonitor(new List<IMonitorClient>()
-            {
-                new UdpSocketClient(this, TimeSpan.FromMilliseconds(1000)),
-                new BuildVolumeTemperatureClient(this, BuildVolumeBlowerSettings.ControlPeriod),
-                new CanisterWatchdogClient(this, TimeSpan.FromMilliseconds(1000)),
-            });
-
-            _peripheralsController.Start(true);
+            
         }
 
         public override void AbortCalibrationRoutine()
@@ -2662,6 +2669,8 @@ namespace Essentium3D.Hse240.Models
             SpinWait.SpinUntil(() => !Z0.IsInMotion, 60 * 1000);
         }
 
+
+
         public override void Disconnect()
         {
             Disconnect(true);
@@ -4412,7 +4421,7 @@ namespace Essentium3D.Hse240.Models
                 _buffer = new byte[50];
 
                 Stop = new Action(() => { });
-                Callback = HandleUdp;
+                Callback = StateController;
                 Period = interval;
 
                 if (!IsConnected)
@@ -4433,7 +4442,7 @@ namespace Essentium3D.Hse240.Models
                 return socket.Connected || !(isClosed && data);
             }
 
-            private void HandleUdp()
+            private void StateController()
             {
                 try
                 {
@@ -4532,15 +4541,16 @@ namespace Essentium3D.Hse240.Models
                         _canisters[canister] = canister.State;
                     }
 
-                    OnCanisterOpen(openCanister);
+                    if (openCanister != null)
+                    {
+                        OnCanisterOpen(openCanister);
+                    }
                 }
-                catch { }
+                catch (Exception ex){ }
             }
 
             private void OnCanisterOpen(Canister canister)
             {
-                // JJF -- Raise a non-critical event to avoid propogating specific event to UI. 
-
                 if (canister != null)
                 {
                     return;

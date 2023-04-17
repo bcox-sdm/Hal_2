@@ -126,10 +126,19 @@ namespace Essentium3D.Support.Models
 
                     if (ms >= client.Period.TotalMilliseconds)
                     {
-                        client.Callback();
+                        try
+                        {
+                            client.Callback();
+                        }
+                        catch (Exception ex) { }
+
                         client.Stopwatch.Restart();
                     }
                 }
+            }
+            catch(Exception ex)
+            {
+                ;
             }
             finally
             {
@@ -145,7 +154,12 @@ namespace Essentium3D.Support.Models
             {
                 foreach (var client in _clients.Cast<MonitorClientInternal>())
                 {
-                    client.Stop();
+                    try
+                    {
+                        client.Stop();
+                    }
+                    catch (Exception ex) { }
+
                     client.Stopwatch.Stop();
                 }
             }
