@@ -41,7 +41,7 @@ using Common.GatedEvents;
 
 namespace Essentium3D.AgitoHMI
 {
-    public partial class AgitoTestFormHse240 : Form 
+    public partial class AgitoTestFormHse240 : Form
     {
         #region Members
 
@@ -319,7 +319,6 @@ namespace Essentium3D.AgitoHMI
 
                 // Initialize topo buttons to current topo if disabled or for T0 or T1
                 CheckTopoState();
-                _product.SetSwapAxisParameters();
 
                 btnConnect.Text = "Disconnect";
 
@@ -333,10 +332,10 @@ namespace Essentium3D.AgitoHMI
                 nudExtruderCurrent.Maximum = (_product.CurrentToolHead.Extruder as Axis).MaxMotorCurrent - 1500;
                 nudExtruderCurrent.Value = (_product.CurrentToolHead.Extruder as Axis).PeakCurrent;
 
-                if(_product.IsPrintDisconnected)
+                if (_product.IsPrintDisconnected)
                 {
                     var response = MessageBox.Show("Print Disconnection detected!!! \n Do you want to abort the machine?", "Print Disconnection Detected", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-                    if(response == DialogResult.Yes)
+                    if (response == DialogResult.Yes)
                     {
                         _product.AbortAll();
                     }
@@ -697,23 +696,26 @@ namespace Essentium3D.AgitoHMI
         {
             _mreEvent.Set();
 
-            (_product).SetToolhead(_product.CurrentToolHead.ID, ToolheadMode.TOUCH_MODE);
+            (_product).SwapToolhead(_product.CurrentToolHead.ID, SwapToolheadMode.TOUCH_MODE);
 
             Logger.WriteInfo($"Starting Touch Routine on T{_product.ActiveToolHeadId}");
 
             // Start touch routine and abort if it has failed
-            if (!_product.StartTouchRoutine(_product.ActiveToolHeadId))
+            var result = _product.StartTouchRoutine(_product.ActiveToolHeadId);
+            switch (result)
             {
-                _product.AbortCalibrationRoutine();
-                string location = "Start Touch";
-                string message = $"Touch sensor {(_product.ActiveToolHeadId == 0 ? "T0" : "T1")} is stuck";
-                _product.RaiseHseCriticalEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
-                return;
+                case TouchRoutineResult.Successful:
+                    Logger.WriteInfo($"Sample: {_product.GetTouchSample()}");
+                    break;
+                default:
+                    _product.AbortCalibrationRoutine();
+                    var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
+                    string location = "test HMI Button Touch Routine";
+                    _product.RaiseHseCriticalEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
+                    break;
             }
-            else
-            { 
-                Logger.WriteInfo($"Sample: {_product.GetTouchSample()}");
-            }
+
+
         }
 
         private void btnResetUP_Click(object sender, EventArgs e)
@@ -985,19 +987,21 @@ namespace Essentium3D.AgitoHMI
             (_product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
 
             // Start touch routine and abort if it has failed
-            if (!_product.StartCalibrationTouchRoutine(_product.ActiveToolHeadId))
+            var result = _product.StartTouchRoutine(_product.ActiveToolHeadId, isCalibration: true);
+            switch (result)
             {
-                _product.AbortCalibrationRoutine();
-                string location = "Start Calibration Touch";
-                string message = $"Touch sensor {(_product.ActiveToolHeadId == 0 ? "T0" : "T1")} is stuck";
-                _product.RaiseHseCriticalEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
-                return;
+                case TouchRoutineResult.Successful:
+                    Logger.WriteInfo($"Sample: {_product.GetCalibrationTouchSample()}");
+                    Logger.WriteInfo($"Source: {_product.GetCalibrationTouchSource()}");
+                    break;
+                default:
+                    _product.AbortCalibrationRoutine();
+                    var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
+                    string location = "Start Calibration Touch, Test HMI";
+                    _product.RaiseHseCriticalEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
+                    break;
             }
-            else
-            {
-                Logger.WriteInfo($"Sample: {_product.GetCalibrationTouchSample()}");
-                Logger.WriteInfo($"Source: {_product.GetCalibrationTouchSource()}");
-            }
+
         }
 
         private void btnStartGridProbe_Click(object sender, EventArgs e)
@@ -1338,7 +1342,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                _product.StartDither(_product.CurrentToolHead.ID);
+                _product.StartDither();
             }
             catch (Exception ex)
             {
@@ -1365,14 +1369,14 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
-                    ToolheadMode thMode = ToolheadMode.PRINT_MODE;
+                    SwapToolheadMode thMode = SwapToolheadMode.PRINT_MODE;
                     if (rbTouchMode.Checked)
                     {
-                        thMode = ToolheadMode.TOUCH_MODE;
+                        thMode = SwapToolheadMode.TOUCH_MODE;
                     }
                     if (rbPrintMode.Checked)
                     {
-                        thMode = ToolheadMode.PRINT_MODE;
+                        thMode = SwapToolheadMode.PRINT_MODE;
                     }
                     ToolHeadId thSelected = ToolHeadId.T0;
                     if (rbT0.Checked)
@@ -1383,7 +1387,7 @@ namespace Essentium3D.AgitoHMI
                     {
                         thSelected = ToolHeadId.T1;
                     }
-                    (_product).SetToolhead(thSelected, thMode);
+                    (_product).SwapToolhead(thSelected, thMode);
 
                 }
                 catch (Exception ex)
@@ -1482,16 +1486,16 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
-                    var print = ToolheadMode.PRINT_MODE;
+                    var print = SwapToolheadMode.PRINT_MODE;
                     var t0 = ToolHeadId.T0;
                     var t1 = ToolHeadId.T1;
                     var iterations = int.Parse(textBoxLoopIterations.Text);
 
                     for (var i = 0; i < iterations; i++)
                     {
-                        (_product).SetToolhead(t0, print);
+                        (_product).SwapToolhead(t0, print);
                         Thread.Sleep(1000);
-                        (_product).SetToolhead(t1, print);
+                        (_product).SwapToolhead(t1, print);
                         Thread.Sleep(1000);
                     }
                 }
@@ -2590,21 +2594,19 @@ namespace Essentium3D.AgitoHMI
             }
             try
             {
-                var statusT0 = _product.ToolHeadStatusList[0] as IHSEToolStatus;
-                var statusT1 = _product.ToolHeadStatusList[1] as IHSEToolStatus;
+                var statusT0 = _product.ToolHeadStatusList[0] as Hse240ToolheadStatus;
                 var statusCNC = _product.CNCStatus;
-                var alarmsT0 = _product.ToolHeadAlarmsList[0] as IHSEToolAlarms;
-                var alarmsT1 = _product.ToolHeadAlarmsList[1] as IHSEToolAlarms;
+                var alarmsT0 = _product.ToolHeadAlarmsList[0] as Hse240ToolheadAlarms;
                 var alarmsController101 = _product.ControllerAlarmList[0];
 
-                X1Val.Text = $@"{statusT1.PositionX.Value}";
-                Y1Val.Text = $@"{statusT1.PositionY.Value}";
-                Z1Val.Text = $@"{statusT1.PositionZ.Value}";
-                E1Val.Text = $@"{statusT1.PositionE.Value:00.00}/{statusT1.ECurrent.Value:00.00}";
-                T1Val.Text = $@"{statusT1.HTemperature.Value}/{statusT1.HTargetTemperature.Value} {(statusT1.HEnable.Value)}";
-                lbX1Home.Text = $@"{statusT1.HomingStatX.Value}";
-                lbX1Home.Text = $@"{statusT1.HomingStatX.Value}";
-                lbY1Home.Text = $@"{statusT1.HomingStatY.Value}";
+                X1Val.Text = $@"{statusT0.PositionX.Value}";
+                Y1Val.Text = $@"{statusT0.PositionY.Value}";
+                Z1Val.Text = $@"{statusT0.PositionZ.Value}";
+                E1Val.Text = $@"{statusT0.PositionE.Value:00.00}/{statusT0.ECurrent.Value:00.00}";
+                T1Val.Text = $@"{statusT0.HTemperature.Value}/{statusT0.HTargetTemperature.Value} {(statusT0.HEnable.Value)}";
+                lbX1Home.Text = $@"{statusT0.HomingStatX.Value}";
+                lbX1Home.Text = $@"{statusT0.HomingStatX.Value}";
+                lbY1Home.Text = $@"{statusT0.HomingStatY.Value}";
                 X0Val.Text = $@"{statusT0.PositionX.Value}";
                 Y0Val.Text = $@"{statusT0.PositionY.Value}";
                 Z0Val.Text = $@"{statusT0.PositionZ.Value}";
@@ -2621,7 +2623,7 @@ namespace Essentium3D.AgitoHMI
                 lbFeedrateOverride.Text = $@"{statusCNC.FeedRateOverride.Value}";
                 lbRelay.Text = $@"{(_product.ToolHeadAlarmsList[_product.ActiveToolHeadId] as IHSEToolAlarms).HozzleSafety.Value}";
                 Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
-                Touch1Val.Text = $"{statusT1.TouchSensor.Value}";
+                Touch1Val.Text = $"{statusT0.TouchSensor.Value}";
                 lbCalVal.Text = $@"{_product.CalibrationSensorStatus.Value}";
 
                 if (statusCNC.IsPrinting.Value)
@@ -2649,7 +2651,7 @@ namespace Essentium3D.AgitoHMI
                     }
                 }
 
-                _product.ControlHeatbreakFan(statusT0.HTemperature.Value, statusT1.HTemperature.Value);
+                _product.ControlHeatbreakFan(statusT0.HTemperature.Value, statusT0.HTemperature.Value);
             }
             catch (AgitoException ex)
             {

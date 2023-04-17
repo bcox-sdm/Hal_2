@@ -1,9 +1,12 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Peripherals;
+using Essentium3D.Support.Interfaces;
 
 namespace Essentium3D.Hse.Models
 {
-    public class SwapToolhead
+    public class SwapToolhead : ISwapToolhead
     {
         #region Description
         /*
@@ -29,21 +32,21 @@ namespace Essentium3D.Hse.Models
         public Register StartPrintMode_Reg { get; set; }
         public Register StartTouchMode_Reg { get; set; }
         public Register StartHome_Reg { get; set; }
-        public Register PrintPosition_Reg { get; set; }
-        public Register TouchDistance_Reg { get; set; }
+        public Register PrintAngle_Reg { get; set; }
+        public Register PreloadAngle_Reg { get; set; }
         public Register JamRecover_Reg { get; set; }
-        public Register Dither_Reg { get; set; }
-        public AgitoDigitalInput TouchSensor { get; set; }
+        public Register JamRecoverDistance_Reg { get; set; }
+        public IDigitalInput TouchSensor { get; set; }
 
-        public int PrintPosition
+        public int PrintAngle
         {
-            get => _messenger.GetRegister<int>(PrintPosition_Reg.ToString());
-            set => _messenger.SetRegister(PrintPosition_Reg.ToString(), value);
+            get => _messenger.GetRegister<int>(PrintAngle_Reg.ToString());
+            set => _messenger.SetRegister(PrintAngle_Reg.ToString(), value);
         }
-        public int TouchDistance
+        public int PreloadAngle
         {
-            get => _messenger.GetRegister<int>(TouchDistance_Reg.ToString());
-            set => _messenger.SetRegister(TouchDistance_Reg.ToString(), value);
+            get => _messenger.GetRegister<int>(PreloadAngle_Reg.ToString());
+            set => _messenger.SetRegister(PreloadAngle_Reg.ToString(), value);
         }
 
         public bool IsMoving
@@ -54,6 +57,11 @@ namespace Essentium3D.Hse.Models
                     || _messenger.GetRegister<bool>(JamRecover_Reg.ToString());
         }
 
+        public int JamRecoverDistance
+        {
+            get => _messenger.GetRegister<int>(JamRecoverDistance_Reg.ToString());
+            set => _messenger.SetRegister(JamRecoverDistance_Reg.ToString(), value);
+        }
         #endregion Properties
 
         #region Constructor
@@ -73,7 +81,6 @@ namespace Essentium3D.Hse.Models
         public void SetPrintMode() => _messenger.SetRegister(StartPrintMode_Reg.ToString(), 1);
         public void SetTouchMode() => _messenger.SetRegister(StartTouchMode_Reg.ToString(), 1);
         public void JamRecover() => _messenger.SetRegister(JamRecover_Reg.ToString(), 1);
-        public void Dither() => _messenger.SetRegister(Dither_Reg.ToString(), 1);
         public void Home() => _messenger.SetRegister(StartHome_Reg.ToString(), 1);
 
         #endregion Public

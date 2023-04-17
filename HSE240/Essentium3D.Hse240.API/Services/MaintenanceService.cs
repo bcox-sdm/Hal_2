@@ -31,7 +31,7 @@ namespace Essentium3D.Hse240.API.Services
         /// <returns></returns>
         public async override Task<Empty> Enter(EnterMode request, ServerCallContext context)
         {
-            _serviceHandler.Enter((MaintenanceModes)request.Mode);
+            await _serviceHandler.Enter((MaintenanceModes)request.Mode);
             return new Empty();
 
         }
