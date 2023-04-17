@@ -125,6 +125,27 @@ namespace Essentium3D.Hse240.Test.TestHMI
 
         }
 
+        private void ConfigureSecondGenericStreamPreheat(Mock<PrintServiceClient> client)
+        {
+            var asyncStreamReader = new Mock<IAsyncStreamReader<PreHeatStatus>>();
+
+
+            var l = new List<PreHeatStatus>
+            {
+                new PreHeatStatus{ RemaningTimeMinutes=30},
+                new PreHeatStatus{ RemaningTimeMinutes=20}
+            };
+
+            var enumerator = l.GetEnumerator();
+
+            asyncStreamReader.Setup(x => x.MoveNext(It.IsAny<CancellationToken>())).ReturnsAsync(() => enumerator.MoveNext());
+            asyncStreamReader.Setup(x => x.Current).Returns(() => enumerator.Current);
+
+            var fakeCall = TestCalls.AsyncServerStreamingCall<PreHeatStatus>(asyncStreamReader.Object, Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+            client.Setup(m => m.PreHeat(Moq.It.IsAny<PreHeatConfiguration>(), Moq.It.IsAny<Metadata>(), Moq.It.IsAny<DateTime?>(), Moq.It.IsAny<CancellationToken>())).Returns(fakeCall);
+
+        }
+
         [StaFact]
         public void ShouldCreateMainViewModel()
         {
@@ -450,6 +471,49 @@ namespace Essentium3D.Hse240.Test.TestHMI
             mockPrintServiceClient.Verify(S => S.PreHeat(Moq.It.IsAny<PreHeatConfiguration>(), null, null, Moq.It.IsAny<CancellationToken>()), Times.Once());
             mainViewModel.RemainingTime.Should().Be(10);
             mainViewModel.MachinSetupMessageQueue.QueuedMessages.Count.Should().Be(2);
+        }
+
+
+        [StaFact]
+        public async Task StartPreheat_ShouldCancelPreviousPreHeat()
+        {
+            //Arrange 
+            ProductVersion productVersion = _productVersionFaker.Generate();
+
+            ConfigureGenericStream(mockClient);
+            ConfigureGenericStreamPreheat(mockPrintServiceClient);
+
+            var fakeCall = TestCalls.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty>(Task.FromResult(new Google.Protobuf.WellKnownTypes.Empty()), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+            var fakeCallVersion = TestCalls.AsyncUnaryCall<ProductVersion>(Task.FromResult(productVersion), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+
+            mockClient.Setup(m => m.ContinueConnectingAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCall);
+
+            mockGeneralClient.Setup(m => m.GetVersionAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCallVersion);
+
+            mockMaintenanceServiceClient.Setup(m => m.EnterAsync(Moq.It.IsAny<EnterMode>(), null, null, CancellationToken.None)).Returns(fakeCall);
+
+            MainViewModel mainViewModel = createModel();
+
+            mockDialogCoordinator.Setup(m => m.Close(null));
+            mockDialogCoordinator.Setup(m => m.Show(It.IsAny<UserControl>()));
+
+            var mockNavigation = new Mock<Frame>();
+            mainViewModel.navigationServiceEx = mockNavigation.Object;
+            mainViewModel.SelectedsetupParameters = new Internal.Domain.Model.SetupParameters();
+            mainViewModel.SelectedsetupParameters.Chamber.Add("PreHeatTemp", 15);
+            await mainViewModel.StartPreheat(null);
+
+            ConfigureSecondGenericStreamPreheat(mockPrintServiceClient);
+
+            mainViewModel.SelectedsetupParameters = new Internal.Domain.Model.SetupParameters();
+            mainViewModel.SelectedsetupParameters.Chamber.Add("PreHeatTemp", 90);
+            //Act 
+            await mainViewModel.StartPreheat(null);
+
+            //Assert
+            mockPrintServiceClient.Verify(S => S.PreHeat(Moq.It.IsAny<PreHeatConfiguration>(), null, null, Moq.It.IsAny<CancellationToken>()), Times.Exactly(2));
+            mainViewModel.RemainingTime.Should().Be(20);
+            mainViewModel.MachinSetupMessageQueue.QueuedMessages.Count.Should().Be(4);
         }
 
 
