@@ -453,8 +453,9 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Assert
             _stateMachine.State.Should().Be(MainState.STANDBY);
             _mockHse240.VerifySet(s => s.IsCalibrated = true);
-            _mockHse240.Verify(s => s.SetToolhead(ToolHeadId.T0, Enumerations.ToolheadMode.PRINT_MODE), Times.Once());
-            _mockHse240.Verify(s => s.SetToolhead(ToolHeadId.T1, Enumerations.ToolheadMode.PRINT_MODE), Times.Once());
+            _mockHse240.Verify(s => s.SwapToolhead(ToolHeadId.T0, SwapToolheadMode.PRINT_MODE), Times.Once());
+            _mockHse240.Verify(s => s.SwapToolhead(ToolHeadId.T1, SwapToolheadMode.PRINT_MODE), Times.Once());
+            _mockHse240.Verify(s => s.SwapToolhead(ToolHeadId.T1, SwapToolheadMode.TOUCH_MODE), Times.Once());
             _mockHse240.Verify(s => s.Wipe(0, WipeOptions.Blade), Times.Once());
             _mockHse240.Verify(s => s.Wipe(0, WipeOptions.Blade), Times.Once());
             _mockHse240.Verify(s => s.BedHomeRoughTouch(), Times.Once());
@@ -583,7 +584,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
 
             _mockHse240.Setup(S => S.BedHomeRoughTouch());
-            _mockHse240.Setup(S => S.StartCalibrationTouchRoutine(It.IsAny<int>()));
+            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine());
             _mockHse240.Setup(S => S.BedMapping(0));
 
             _stateMachine.Configure(MainState.CALIBRATING)
@@ -622,7 +623,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
 
             _mockHse240.Setup(S => S.BedHomeRoughTouch());
-            _mockHse240.Setup(S => S.StartCalibrationTouchRoutine(It.IsAny<int>()));
+            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine());
             _mockHse240.Setup(S => S.BedMapping(0));
 
             _stateMachine.Configure(MainState.CALIBRATING)
@@ -661,7 +662,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
 
             _mockHse240.Setup(S => S.BedHomeRoughTouch());
-            _mockHse240.Setup(S => S.StartCalibrationTouchRoutine(It.IsAny<int>()));
+            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine());
             _mockHse240.Setup(S => S.BedMapping(0));
 
             _stateMachine.Configure(MainState.CALIBRATING)
@@ -700,7 +701,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
 
             _mockHse240.Setup(S => S.BedHomeRoughTouch());
-            _mockHse240.Setup(S => S.StartCalibrationTouchRoutine(It.IsAny<int>()));
+            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine());
             _mockHse240.Setup(S => S.BedMapping(0));
 
             _stateMachine.Configure(MainState.CALIBRATING)
@@ -739,7 +740,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
 
             _mockHse240.Setup(S => S.BedHomeRoughTouch());
-            _mockHse240.Setup(S => S.StartCalibrationTouchRoutine(It.IsAny<int>()));
+            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine());
             _mockHse240.Setup(S => S.BedMapping(0));
 
             _stateMachine.Configure(MainState.CALIBRATING)
@@ -778,7 +779,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
 
             _mockHse240.Setup(S => S.BedHomeRoughTouch());
-            _mockHse240.Setup(S => S.StartCalibrationTouchRoutine(It.IsAny<int>()));
+            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine());
             _mockHse240.Setup(S => S.BedMapping(0));
 
             _stateMachine.Configure(MainState.CALIBRATING)
