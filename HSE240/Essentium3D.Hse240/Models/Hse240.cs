@@ -2489,7 +2489,7 @@ namespace Essentium3D.Hse240.Models
             double datum = touchModeProbeSample;
             double triggerDistance = touchModeFlagUpProbeSample - printModeProbeSample;
             double tipOffset = printModeProbeSample - touchModeProbeSample;
-            double printSurface = printModeProbeSample + tipOffset + triggerDistance;
+            double printSurface = datum + tipOffset + triggerDistance;
 
             SaveTriggerDistance(toolHead, triggerDistance);
             Console.WriteLine($"Trigger Distance Calibration Done: {touchModeFlagUpProbeSample:F3} - {printModeProbeSample:F3} = {triggerDistance:F3}");
