@@ -469,7 +469,8 @@ namespace Essentium3D.Hse240.Models
                 TouchDistance_Reg = new Register(Registers240.Controller101.T0_TouchDistance),
                 JamRecover_Reg = new Register(Registers240.Controller101.T0_JamRecover),
                 Dither_Reg = new Register(Registers240.Controller101.Dither),
-                StartFlagRaise_Reg = new Register(Registers240.Controller101.T0_StartFlagRaise),
+                StartFlagLift_Reg = new Register(Registers240.Controller101.T0_StartFlagLift),
+                FlagLifted_Reg = new Register(Registers240.Controller101.T0_FlagLifted),
                 //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
@@ -482,7 +483,8 @@ namespace Essentium3D.Hse240.Models
                 TouchDistance_Reg = new Register(Registers240.Controller101.T1_TouchDistance),
                 JamRecover_Reg = new Register(Registers240.Controller101.T1_JamRecover),
                 Dither_Reg = new Register(Registers240.Controller101.Dither),
-                StartFlagRaise_Reg = new Register(Registers240.Controller101.T1_StartFlagRaise),
+                StartFlagLift_Reg = new Register(Registers240.Controller101.T1_StartFlagLift),
+                FlagLifted_Reg = new Register(Registers240.Controller101.T1_FlagLifted),
                 //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Settings.TouchSensorPort.ToString()), Messenger101), T1.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
@@ -756,7 +758,7 @@ namespace Essentium3D.Hse240.Models
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // Verify active touch sensor state before touch sequence starts
-            if (SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState())
+            if (SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState() && !Controller101.GetRegister<bool>(SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].FlagLifted_Reg.ToString()))
             {
                 return false;
             }
@@ -2205,236 +2207,217 @@ namespace Essentium3D.Hse240.Models
 
         public bool TriggerDistanceCalibration((double, double, double) startCord, double minZ = -1, int toolHead = -1)
         {
-            //#region Setup
+            #region Setup
 
-            //_mre.Set();
+            _mre.Set();
 
-            //(double startX, double startY, double startZ) = startCord;
+            (double startX, double startY, double startZ) = startCord;
 
-            //CalibrationMinZ = startZ + minZ; //Possible issue. Calibration MinZ will be equal to the startZ
+            CalibrationMinZ = startZ + minZ; // Open up minimal limit on AGenData[524] minZ_Cal during user program StartCalibrationTouchRoutine //Possible issue. Calibration MinZ will be equal to the startZ
 
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
-            //// Heat hozzle to reference temperature
-            //Console.WriteLine($"Heating T{(int)currentToolhead.ID}");
-            //currentToolhead.Heater.SetTemp(UserSettings.ToolheadStandbyTemps[currentToolhead.GetId()]);
-            //currentToolhead.Heater.Enable();
+            // Heat hozzle to reference temperature
+            Console.WriteLine($"Heating T{(int)currentToolhead.ID}");
+            currentToolhead.Heater.SetTemp(UserSettings.ToolheadStandbyTemps[currentToolhead.GetId()]);
+            currentToolhead.Heater.Enable();
 
-            //// Wait for hozzle to heat up
-            //while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead.Heater.GetSetPoint()) > 10.0)
-            //{
-            //    if (!_mre.WaitOne(100)) return false;
-            //}
+            // Wait for hozzle to heat up
+            while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead.Heater.GetSetPoint()) > 10.0)
+            {
+                if (!_mre.WaitOne(100)) return false;
+            }
 
-            //// Disable Extruder
-            //currentToolhead.Extruder.Disable();
+            // Disable extruder
+            currentToolhead.Extruder.Disable();
 
-            //#endregion Setup
+            #endregion Setup
 
-            //#region Bed Center Touch-up in Touch Mode
+            #region Bed Center Touch-up in Touch Mode
 
-            //// Set current tool head to touch mode 
-            //Console.WriteLine($"Set tool to TOUCH MODE");
-            //SetToolhead(currentToolhead.ID, ToolheadMode.TOUCH_MODE);
+            // Set current tool head to touch mode 
+            Console.WriteLine($"Set tool to TOUCH MODE");
+            SetToolhead(currentToolhead.ID, ToolheadMode.TOUCH_MODE);
 
-            //// Move Z to start position
-            //Console.WriteLine($"Moving Z to start position {BedSettings.RoughTouchPosition[2]:F3}");
-            //currentToolhead.Z.MoveAbsolute(BedSettings.RoughTouchPosition[2], CalibrationSettings.RoutineZSpeed);
+            // Open up negative position limit on Z axis during touch routine
+            currentToolhead.Z.SetPositionLimits(BedSettings.MinZ, currentToolhead.Z.MaxPositionLimit);
 
-            //while (currentToolhead.Z.IsInMotion)
-            //{
-            //    if (!_mre.WaitOne(100)) return false;
-            //}
+            // Move Z to start position
+            Console.WriteLine($"Moving Z to start position {BedSettings.RoughTouchPosition[2]:F3}");
+            currentToolhead.Z.MoveAbsolute(BedSettings.RoughTouchPosition[2], CalibrationSettings.RoutineZSpeed);
 
-            //// Move XY to bed center position
-            //Console.WriteLine($"Moving head to {BedSettings.RoughTouchPosition[0]:F2} {BedSettings.RoughTouchPosition[1]:F2}");
-            //currentToolhead.X.MoveAbsolute(BedSettings.RoughTouchPosition[0], CalibrationSettings.RoutineXYSpeed);
-            //currentToolhead.Y.MoveAbsolute(BedSettings.RoughTouchPosition[1], CalibrationSettings.RoutineXYSpeed);
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return false;
+            }
 
-            //while (currentToolhead.IsInMotion)
-            //{
-            //    if (!_mre.WaitOne(100)) return false;
-            //}
+            // Move XY to bed center position
+            Console.WriteLine($"Moving head to {BedSettings.RoughTouchPosition[0]:F2} {BedSettings.RoughTouchPosition[1]:F2}");
+            currentToolhead.X.MoveAbsolute(BedSettings.RoughTouchPosition[0], CalibrationSettings.RoutineXYSpeed);
+            currentToolhead.Y.MoveAbsolute(BedSettings.RoughTouchPosition[1], CalibrationSettings.RoutineXYSpeed);
 
-            //// Start touch routine and abort if it has failed
-            //if (!StartTouchRoutine(toolHead))
-            //{
-            //    AbortCalibrationRoutine();
-            //    string location = "Trigger Distance Calibration";
-            //    string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-            //    OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
-            //    return false;
-            //}
+            while (currentToolhead.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return false;
+            }
 
-            //if (!_mre.WaitOne(100)) return false;
+            // Start touch routine and abort if it has failed
+            if (!StartTouchRoutine(toolHead))
+            {
+                AbortCalibrationRoutine();
+                string location = "Trigger Distance Calibration";
+                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                return false;
+            }
 
-            //Console.WriteLine("Done");
-            //Thread.Sleep(50);
+            if (!_mre.WaitOne(100)) return false;
 
-            //double bedCenterTouchSample = GetCalibrationTouchSample();
-            //TriggerSourceType bedCenterTouchSource = GetCalibrationTouchSource();
-            //Console.WriteLine($" Source: {bedCenterTouchSource}");
+            // Restore default position limits on z axis
+            currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, currentToolhead.Z.MaxPositionLimit);
 
-            //#endregion Bed Center Touch-up in Touch Mode
+            Console.WriteLine("Done");
+            Thread.Sleep(50);
 
-            //#region XYZ Sensor Touch-up in Print Mode
+            double bedCenterTouchSample = GetTouchSampleWithoutTriggerDist();
+            TriggerSourceType bedCenterTouchSource = GetCalibrationTouchSource();
+            Console.WriteLine($" Source: {bedCenterTouchSource}");
 
-            //// Move Z to safe distance
-            //Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
-            //currentToolhead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
+            #endregion Bed Center Touch-up in Touch Mode
 
-            //while (currentToolhead.Z.IsInMotion)
-            //{
-            //    if (!_mre.WaitOne(100)) return false;
-            //}
+            #region XYZ Sensor Touch-up in Print Mode
 
-            //// Set current tool head to print mode 
-            //Console.WriteLine($"Set tool to PRINT MODE");
-            //SetToolhead(currentToolhead.ID, ToolheadMode.PRINT_MODE);
+            // Move Z to safe distance
+            Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
+            currentToolhead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
 
-            //// Move XYZ to start position
-            //Console.WriteLine($"Moving head to {startX:F2} {startY:F2}");
-            //currentToolhead.X.MoveAbsolute(startX, CalibrationSettings.RoutineXYSpeed);
-            //currentToolhead.Y.MoveAbsolute(startY, CalibrationSettings.RoutineXYSpeed);
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return false;
+            }
 
-            //while (currentToolhead.IsInMotion)
-            //{
-            //    if (!_mre.WaitOne(100)) return false;
-            //}
+            // Set current tool head to print mode 
+            Console.WriteLine($"Set tool to PRINT MODE");
+            SetToolhead(currentToolhead.ID, ToolheadMode.PRINT_MODE);
 
-            //Console.WriteLine($"Moving Z to start position {startZ:F3}");
-            //currentToolhead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
+            // Move XYZ to start position
+            Console.WriteLine($"Moving head to {startX:F2} {startY:F2}");
+            currentToolhead.X.MoveAbsolute(startX, CalibrationSettings.RoutineXYSpeed);
+            currentToolhead.Y.MoveAbsolute(startY, CalibrationSettings.RoutineXYSpeed);
 
-            //while (currentToolhead.Z.IsInMotion)
-            //{
-            //    if (!_mre.WaitOne(100)) return false;
-            //}
+            while (currentToolhead.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return false;
+            }
 
-            //// Start touch routine and abort if it has failed
-            //if (!StartCalibrationTouchRoutine(toolHead))
-            //{
-            //    AbortCalibrationRoutine();
-            //    string location = "Trigger Distance Calibration";
-            //    string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-            //    OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
-            //    return false;
-            //}
+            Console.WriteLine($"Moving Z to start position {startZ:F3}");
+            currentToolhead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
 
-            //while (currentToolhead.Z.IsInMotion)
-            //{
-            //    if (!_mre.WaitOne(100)) return false;
-            //}
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return false;
+            }
 
-            //Console.WriteLine("Done");
-            //Thread.Sleep(50);
+            // Start calibration sensor touch routine and abort if it has failed
+            if (!StartCalibrationTouchRoutine(toolHead))
+            {
+                AbortCalibrationRoutine();
+                string location = "Trigger Distance Calibration";
+                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                return false;
+            }
 
-            //double touchModeProbeSample = GetCalibrationTouchSample();
-            //TriggerSourceType touchModeProbeSource = GetCalibrationTouchSource();
-            //Console.WriteLine($" Source: {touchModeProbeSource}");
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return false;
+            }
 
-            //#endregion XYZ Sensor Touch-up in Print Mode
+            Console.WriteLine("Done");
+            Thread.Sleep(50);
 
-            //#region XYZ Sensor Touch-up in Touch Mode
+            double touchModeProbeSample = GetCalibrationTouchSample();
+            TriggerSourceType touchModeProbeSource = GetCalibrationTouchSource();
+            Console.WriteLine($" Source: {touchModeProbeSource}");
 
-            //// Move Z to safe distance
-            //Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
-            //currentToolhead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
+            #endregion XYZ Sensor Touch-up in Print Mode
 
-            //while (currentToolhead.Z.IsInMotion)
-            //{
-            //    if (!_mre.WaitOne(100)) return false;
-            //}
+            #region XYZ Sensor Touch-up in Touch Mode
 
-            //// Set current tool head to touch mode 
-            //Console.WriteLine($"Set tool to TOUCH MODE");
-            //SetToolhead(currentToolhead.ID, ToolheadMode.TOUCH_MODE);
+            // Move Z to safe distance
+            Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
+            currentToolhead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
 
-            //// Move Z to start position
-            //Console.WriteLine($"Moving Z to start position {startZ:F3}");
-            //currentToolhead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return false;
+            }
 
-            //while (currentToolhead.Z.IsInMotion)
-            //{
-            //    if (!_mre.WaitOne(100)) return false;
-            //}
+            // Set current tool head to touch mode 
+            Console.WriteLine($"Set tool to TOUCH MODE");
+            SetToolhead(currentToolhead.ID, ToolheadMode.TOUCH_MODE);
 
-            //// Start touch routine and abort if it has failed
-            //if (!StartCalibrationTouchRoutine(toolHead))
-            //{
-            //    AbortCalibrationRoutine();
-            //    string location = "Trigger Distance Calibration";
-            //    string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-            //    OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
-            //    return false;
-            //}
+            // Move Z to start position
+            Console.WriteLine($"Moving Z to start position {startZ:F3}");
+            currentToolhead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
 
-            //while (currentToolhead.Z.IsInMotion)
-            //{
-            //    if (!_mre.WaitOne(100)) return false;
-            //}
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return false;
+            }
 
-            //Console.WriteLine("Done");
-            //Thread.Sleep(50);
+            // Start calibration sensor touch routine and abort if it has failed
+            if (!StartCalibrationTouchRoutine(toolHead))
+            {
+                AbortCalibrationRoutine();
+                string location = "Trigger Distance Calibration";
+                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                return false;
+            }
 
-            //double printModeProbeSample = GetCalibrationTouchSample();
-            //TriggerSourceType printModeProbeSource = GetCalibrationTouchSource();
-            //Console.WriteLine($" Source: {printModeProbeSource}");
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return false;
+            }
 
-            //#endregion XYZ Sensor Touch-up in Touch Mode
+            Console.WriteLine("Done");
+            Thread.Sleep(50);
+
+            double printModeProbeSample = GetCalibrationTouchSample();
+            TriggerSourceType printModeProbeSource = GetCalibrationTouchSource();
+            Console.WriteLine($" Source: {printModeProbeSource}");
+
+            #endregion XYZ Sensor Touch-up in Touch Mode
 
             #region XYZ Sensor Touch-up in Touch Mode W/ Flag Raised
 
-            //// Move Z to safe distance
-            //Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
-            //currentToolhead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
+            // Move Z to safe distance
+            Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
+            currentToolhead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
 
-            //while (currentToolhead.Z.IsInMotion)
-            //{
-            //    if (!_mre.WaitOne(100)) return false;
-            //}
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return false;
+            }
 
-            //// Set current tool head to touch mode DELETE WHEN DONE
-            //Console.WriteLine($"Set tool to TOUCH MODE");
-            //SetToolhead(currentToolhead.ID, ToolheadMode.TOUCH_MODE);
-
-            //// Move XYZ to start position DELETE WHEN DONE
-            //Console.WriteLine($"Moving head to {startX:F2} {startY:F2}");
-            //currentToolhead.X.MoveAbsolute(startX, CalibrationSettings.RoutineXYSpeed);
-            //currentToolhead.Y.MoveAbsolute(startY, CalibrationSettings.RoutineXYSpeed);
-
-            //while (currentToolhead.IsInMotion)
-            //{
-            //    if (!_mre.WaitOne(100)) return false;
-            //}
-
-            //// Move Z to start position
-            //Console.WriteLine($"Moving Z to start position {startZ:F3}");
-            //currentToolhead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
-
-            //while (currentToolhead.Z.IsInMotion)
-            //{
-            //    if (!_mre.WaitOne(100)) return false;
-            //}
-
-            // Start flag raise routine
-            Console.WriteLine($"Starting Flag Raise Routine");
-            SwapAxis.SwapToolHeadList[toolHead].RaiseFlag();
+            // Start flag lift routine
+            Console.WriteLine($"Starting Flag Lift Routine");
+            SwapAxis.SwapToolHeadList[toolHead].LiftFlag();
 
             Task task = Task.Run(() =>
             {
-                while (Controller101.GetRegister<bool>(SwapAxis.SwapToolHeadList[toolHead].StartFlagRaise_Reg.ToString()))
+                while (Controller101.GetRegister<bool>(SwapAxis.SwapToolHeadList[toolHead].StartFlagLift_Reg.ToString()))
                 {
                     Task.Delay(100).Wait();
                 }
             });
 
             // Abort and error out if flag raise routine has timed out
-            if (!task.Wait((int)EventSettings.TimeOut_TouchSensor))
+            if (!task.Wait(TimeSpan.FromMilliseconds(8000)/*(int)EventSettings.TimeOut_TouchSensor*/))
             {
-                _mre.Reset();
-                SetDefaultLimits(); // Reset position limits if aborted
-
-                Controller101.SetRegister(SwapAxis.SwapToolHeadList[toolHead].StartFlagRaise_Reg.ToString(), false);
+                Controller101.SetRegister(SwapAxis.SwapToolHeadList[toolHead].StartFlagLift_Reg.ToString(), false);
+                Controller101.SetRegister(SwapAxis.SwapToolHeadList[toolHead].FlagLifted_Reg.ToString(), false); // Reset flag state
                 string location = "Trigger Distance Calibration";
                 string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
                 OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
@@ -2444,51 +2427,75 @@ namespace Essentium3D.Hse240.Models
             Console.WriteLine("Done");
             Thread.Sleep(50);
 
-            //// Start touch routine and abort if it has failed
-            //if (!StartCalibrationTouchRoutine(toolHead))
-            //{
-            //    AbortCalibrationRoutine();
-            //    string location = "Trigger Distance Calibration";
-            //    string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-            //    OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
-            //    return false;
-            //}
+            // Move Z to start position
+            Console.WriteLine($"Moving Z to start position {startZ:F3}");
+            currentToolhead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
 
-            //while (currentToolhead.Z.IsInMotion)
-            //{
-            //    if (!_mre.WaitOne(100)) return false;
-            //}
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return false;
+            }
 
-            //Console.WriteLine("Done");
-            //Thread.Sleep(50);
+            // Start touch routine and abort if it has failed
+            if (!StartCalibrationTouchRoutine(toolHead))
+            {
+                AbortCalibrationRoutine();
+                Controller101.SetRegister(SwapAxis.SwapToolHeadList[toolHead].FlagLifted_Reg.ToString(), false); // Reset flag state
+                string location = "Trigger Distance Calibration";
+                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                return false;
+            }
 
-            //double touchModeFlagUpProbeSample = GetCalibrationTouchSample();
-            //TriggerSourceType touchModeFlagUpProbeSource = GetCalibrationTouchSource();
-            //Console.WriteLine($" Source: {touchModeFlagUpProbeSource}");
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return false;
+            }
 
-            //// Move Z to safe distance
-            //Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
-            //currentToolhead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
+            Console.WriteLine("Done");
+            Thread.Sleep(50);
 
-            //while (currentToolhead.Z.IsInMotion)
-            //{
-            //    if (!_mre.WaitOne(100)) return false;
-            //}
+            // Move Z to safe distance
+            Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
+            currentToolhead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
+
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return false;
+            }
+
+            // Set current tool head to touch mode
+            Console.WriteLine($"Set tool to TOUCH MODE");
+            SetToolhead(currentToolhead.ID, ToolheadMode.TOUCH_MODE);
+            Controller101.SetRegister(SwapAxis.SwapToolHeadList[toolHead].FlagLifted_Reg.ToString(), false); // Reset flag state
+
+            // Verify active touch sensor state
+            if (SwapAxis.SwapToolHeadList[toolHead].TouchSensor.GetState().ToLogicalState())
+            {
+                string location = "Trigger Distance Calibration";
+                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                return false;
+            }
+
+            double touchModeFlagUpProbeSample = GetCalibrationTouchSample();
+            TriggerSourceType touchModeFlagUpProbeSource = GetCalibrationTouchSource();
+            Console.WriteLine($" Source: {touchModeFlagUpProbeSource}");
 
             #endregion XYZ Sensor Touch-up in Touch Mode W/ Flag Raised
 
-            //#region Trigger Distance Calculation
+            #region Trigger Distance Calculation
 
-            //double datum = touchModeProbeSample;
-            //double triggerDistance = touchModeFlagUpProbeSample - printModeProbeSample;
-            //double tipOffset = printModeProbeSample - touchModeProbeSample;
-            //double printSurface = printModeProbeSample + tipOffset + triggerDistance;
+            double datum = touchModeProbeSample;
+            double triggerDistance = touchModeFlagUpProbeSample - printModeProbeSample;
+            double tipOffset = printModeProbeSample - touchModeProbeSample;
+            double printSurface = printModeProbeSample + tipOffset + triggerDistance;
 
-            //SaveTriggerDistance(toolHead, triggerDistance);
-            //Console.WriteLine($"Trigger Distance Calibration Done: {touchModeFlagUpProbeSample:F3} - {printModeProbeSample:F3} = {triggerDistance:F3}");
+            SaveTriggerDistance(toolHead, triggerDistance);
+            Console.WriteLine($"Trigger Distance Calibration Done: {touchModeFlagUpProbeSample:F3} - {printModeProbeSample:F3} = {triggerDistance:F3}");
             return true;
 
-            //#endregion Trigger Distance Calculation
+            #endregion Trigger Distance Calculation
         }
 
         public (double, double) TriggerDistanceCalibration_((double, double, double) startCord, double minZ = -1, int toolHead = -1)

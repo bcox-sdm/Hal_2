@@ -64,13 +64,15 @@ namespace Essentium3D.Hse240.Models
             public string T0_PrintPosition { get; } = "GUserParam[4]";
             public string T0_TouchDistance { get; } = "GUserParam[5]";
             public string Dither { get; } = "GUserParam[6]";
-            public string T0_StartFlagRaise { get; } = "GUserParam[9]";
+            public string T0_StartFlagLift { get; } = "GUserParam[9]";
+            public string T0_FlagLifted { get; } = "GUserParam[10]";
             public string T1_StartPrintMode { get; } = "GUserParam[11]";
             public string T1_StartTouchMode { get; } = "GUserParam[12]";
             public string T1_StartHome { get; } = "GUserParam[13]";
             public string T1_PrintPosition { get; } = "GUserParam[14]";
             public string T1_TouchDistance { get; } = "GUserParam[15]";
-            public string T1_StartFlagRaise { get; } = "GUserParam[16]";
+            public string T1_StartFlagLift { get; } = "GUserParam[16]";
+            public string T1_FlagLifted { get; } = "GUserParam[17]";
             public string FastHome { get; } = "GUserParam[31]";
             public string SlowHome { get; } = "GUserParam[32]";
             public string SwapSpeed { get; } = "GUserParam[33]";
