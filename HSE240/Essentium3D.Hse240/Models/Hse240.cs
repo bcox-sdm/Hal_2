@@ -466,6 +466,7 @@ namespace Essentium3D.Hse240.Models
                 StartTouchMode_Reg = new Register(Registers240.Controller101.T0_StartTouchMode),
                 PreloadAngle_Reg = new Register(Registers240.Controller101.T0_PreloadAngle),
                 JamRecover_Reg = new Register(Registers240.Controller101.T0_JamRecover),
+                JamRecoverDistance_Reg =  new Register(Registers240.Controller101.T0_JamRecoverDistance)
                 //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
@@ -477,6 +478,7 @@ namespace Essentium3D.Hse240.Models
                 StartTouchMode_Reg = new Register(Registers240.Controller101.T1_StartTouchMode),
                 PreloadAngle_Reg = new Register(Registers240.Controller101.T1_PreloadAngle),
                 JamRecover_Reg = new Register(Registers240.Controller101.T1_JamRecover),
+                JamRecoverDistance_Reg = new Register(Registers240.Controller101.T1_JamRecoverDistance)
                 //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Settings.TouchSensorPort.ToString()), Messenger101), T1.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
