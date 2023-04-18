@@ -46,26 +46,25 @@ namespace Common.GatedEvents
                     CommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(), "", "Event: " + Describe()), null, false));
             }
 
-            if (LogThis)
-                CommonEvents.DebugLog(obj, "Processing Task, obj: " + obj.Describe() + ", Event: " + Describe() + ((Args != null) ? ", Args: " + Args.Describe() : ""));
-
             if (Event == null)                                      // No need to do anything if no subscribers
             {
                 if (LogThis)
                     CommonEvents.DebugLog(obj, "No subscribers for Task: " + Describe());
             }
-            else if (ProcessOnUIThread)
-            {
-                CommonEvents.uiFactory.StartNew(() => Event(obj, this, (TArgs)Args));
-                // Make this happen on the UI thread now that the gate checking and waiting is over
-            }
-            else if (Event != null)
-            {
-                Event(obj, this, (TArgs)Args);
-            }
             else
             {
-                log.Debug("No Subscribers for event:" + Name);
+                if (LogThis)
+                    CommonEvents.DebugLog(obj, "Processing Task, obj: " + obj.Describe() + ", Event: " + Describe() + ((Args != null) ? ", Args: " + Args.Describe() : ""));
+
+                if (ProcessOnUIThread)
+                {
+                    CommonEvents.uiFactory.StartNew(() => Event(obj, this, (TArgs)Args));
+                    // Make this happen on the UI thread now that the gate checking and waiting is over
+                }
+                else
+                {
+                    Event(obj, this, (TArgs)Args);
+                }
             }
 
             return false;

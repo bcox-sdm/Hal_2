@@ -225,9 +225,8 @@ namespace Common.GatedEvents
                         return CurrentTask;                         // **** Successful return ****
 
                     TaskList.Add(CurrentTask);                      // Add task back on the queue to get another chance. Remember task order is not guaranteed unless linked in the task itself
-                    Thread.Sleep(10);
                     CurrentTask = TaskList.Take();                  // Should always be at least the one we just put back on
-                    if (CurrentTask == FirstTaskTried)              // Cycled through all tasks for now, wait for a new task or one to be completed
+                    if (CurrentTask.Event == FirstTaskTried.Event)  // Cycled through all tasks for now, wait for a new task or one to be completed
                     {
                         WaitForChangeInTasks.WaitOne();
                     }
