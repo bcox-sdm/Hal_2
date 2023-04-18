@@ -73,12 +73,6 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Hse240.gRPCClient", "HSE240\Essentium3D.Hse240.gRPCClient\Essentium3D.Hse240.gRPCClient.csproj", "{F597BF0A-999A-4C89-8B12-01C303A327D6}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Libs", "Libs", "{B35CE5FE-577A-4D42-8AA7-D315F61E83DD}"
-	ProjectSection(SolutionItems) = preProject
-		Libs\Essentium3D.Agito.Core.1.3.1.nupkg = Libs\Essentium3D.Agito.Core.1.3.1.nupkg
-		Libs\Essentium3D.Agito.Core.Segments.1.3.1.nupkg = Libs\Essentium3D.Agito.Core.Segments.1.3.1.nupkg
-		Libs\Essentium3D.Agito.Domain.1.3.1.nupkg = Libs\Essentium3D.Agito.Domain.1.3.1.nupkg
-		Libs\Essentium3D.DesktopApps.Domain.1.0.0.nupkg = Libs\Essentium3D.DesktopApps.Domain.1.0.0.nupkg
-	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DeD", "DeD", "{350B8471-DBB6-4DD0-B602-76E06D0722B4}"
 EndProject
