@@ -148,13 +148,19 @@ namespace Essentium3D.Hse240.Services
             parameters.Heads.ForEach(Nozzle => {
                 var Nozzle0Validation = ValidateToolHeadNozzle(printerModel.ToolHeads[toolHeadIndex].Nozzle, Nozzle.Nozzle, printerModel.ToolHeads[toolHeadIndex].Name);
                 result.ToolHeadsOk = Nozzle0Validation.Item1 && result.ToolHeadsOk;
-                result.ToolHeadsMessage = result.ToolHeadsMessage  + "\r\n" + Nozzle0Validation.Item2;
+                if (!Nozzle0Validation.Item1)
+                {
+                    result.ToolHeadsMessage = result.ToolHeadsMessage + "\r\n" + Nozzle0Validation.Item2;
+                }
 
                 //material Validation
                 var Canister0Validation = ValidateMaterial(printerModel.ToolHeads[toolHeadIndex].Canisters[0].Material, Nozzle.Material, printerModel.ToolHeads[toolHeadIndex].Canisters[0].NameIdentification,true);
                 var Canister1Validation = ValidateMaterial(printerModel.ToolHeads[toolHeadIndex].Canisters[1].Material, Nozzle.Material, printerModel.ToolHeads[toolHeadIndex].Canisters[0].NameIdentification,false);
                 result.MaterialsOk = Canister0Validation.Item1 && Canister1Validation.Item1 && result.ToolHeadsOk;
-                result.MaterialsMessage = result.MaterialsMessage + "\r\n" + Canister0Validation.Item2 + "\r\n" + Canister1Validation.Item2;
+                if (!Canister0Validation.Item1 || !Canister1Validation.Item1)
+                {
+                    result.MaterialsMessage = result.MaterialsMessage + "\r\n" + Canister0Validation.Item2 + "\r\n" + Canister1Validation.Item2;
+                }
                 toolHeadIndex++;
             });
 

@@ -87,6 +87,27 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _WarnigChangeBedTypeButton, value);
         }
 
+        private string _WarnigToolTipChangeBedTypeButton = string.Empty;
+        public string WarnigToolTipChangeBedTypeButton
+        {
+            get => _WarnigToolTipChangeBedTypeButton;
+            set => SetProperty(ref _WarnigToolTipChangeBedTypeButton, value);
+        }
+
+        private string _WarnigToolTipChangeCanisterButton = string.Empty;
+        public string WarnigToolTipChangeCanisterButton
+        {
+            get => _WarnigToolTipChangeCanisterButton;
+            set => SetProperty(ref _WarnigToolTipChangeCanisterButton, value);
+        }
+
+        private string _WarnigToolTipChangeNozzleButton = string.Empty;
+        public string WarnigToolTipChangeNozzleButton
+        {
+            get => _WarnigToolTipChangeNozzleButton;
+            set => SetProperty(ref _WarnigToolTipChangeNozzleButton, value);
+        }
+
         #endregion
 
         private async void OnOpenDoor(object obj)
@@ -187,6 +208,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             WarnigChangeCanisterButton = !result.MaterialsOk;
             WarnigChangeBedTypeButton = !result.BedTypeOk;
             WarnigChangeNozzleButton = !result.ToolHeadsOk;
+
+            WarnigToolTipChangeBedTypeButton = result.BedTypeMessage;
+            WarnigToolTipChangeCanisterButton = result.MaterialsMessage;
+            WarnigToolTipChangeNozzleButton = result.ToolHeadsMessage;
         }
 
     }
