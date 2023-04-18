@@ -502,7 +502,8 @@ namespace Essentium3D.Hse240.Models
                 DitherRate_Reg = new Register(Registers240.Controller101.DitherRate_Reg),
                 DitherAmplitude_Reg = new Register(Registers240.Controller101.DitherAmplitude_Reg),
                 DitherWait_Reg = new Register(Registers240.Controller101.DitherWait_Reg),
-                SwapMaxTries_Reg = new Register(Registers240.Controller101.SwapMaxTries_Reg)
+                SwapMaxTries_Reg = new Register(Registers240.Controller101.SwapMaxTries_Reg),
+                SlowFlagLift_Reg = new Register(Registers240.Controller101.SlowFlagLift),
             };
 
             var partFanT0 = new AgitoSlowPwm(Messenger101, new Register(Registers240.Controller101.PART_FAN_T0_ENABLE), new Register(Registers240.Controller101.PART_FAN_T0_DUTY));

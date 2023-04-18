@@ -81,6 +81,7 @@ namespace Essentium3D.Hse240.Models
             public string T0_JamRecover { get; } = "GUserParam[41]";
             public string T1_JamRecover { get; } = "GUserParam[44]";
             public string T1ToReference { get; } = "GUserParam[36]";
+            public string SlowFlagLift { get; } = "GUserParam[38]";
             public string JamRecoverSpeed { get; } = "GUserParam[42]";
             public string T0_JamRecoverDistance { get; } = "GUserParam[43]";
             public string T1_JamRecoverDistance { get; } = "GUserParam[45]";
