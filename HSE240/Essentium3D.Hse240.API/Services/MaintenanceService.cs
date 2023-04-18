@@ -112,7 +112,8 @@ namespace Essentium3D.Hse240.API.Services
             }
 
             var response = new MachineSetupParameters();
-            foreach(var param in setup.Bed.Parameters)
+            response.Bed = new gRPC.BedSetup();
+            foreach (var param in setup.Bed.Parameters)
             {
                 response.Bed.Parameters.Add(new KeyValue() { Key = param.Key, Value = param.Value });
             };

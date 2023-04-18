@@ -283,8 +283,13 @@ namespace Essentium3D.Hse240.Services
                         try
                         {
                             var text = sb.ToString();
-                            var result = JsonConvert.DeserializeObject<SetupParameters>(text);
-                            return result;
+                            var result = JsonConvert.DeserializeObject<SetupParametersGCode>(text);
+                            SetupParameters convertedResult = new SetupParameters();
+                            convertedResult.Chamber = result.Chamber;
+                            convertedResult.Bed = new BedSetup();
+                            convertedResult.Bed.Parameters= result.Bed;
+                            convertedResult.Heads = result.Heads;
+                            return convertedResult;
                         }
                         catch (Exception)
                         {

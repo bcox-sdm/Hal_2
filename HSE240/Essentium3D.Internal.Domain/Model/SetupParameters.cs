@@ -31,4 +31,11 @@ namespace Essentium3D.Internal.Domain.Model
         public string Nozzle { get; set; }
         public Dictionary<string, double> Parameters { get; set; } = new Dictionary<string, double>();
     }
+
+    public class SetupParametersGCode
+    {
+        public Dictionary<string, double> Chamber { get; set; } = new Dictionary<string, double>();
+        public Dictionary<string, double> Bed { get; set; } = new Dictionary<string, double>();
+        public List<HeadSetup> Heads { get; set; } = new List<HeadSetup>();
+    }
 }

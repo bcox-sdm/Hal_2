@@ -397,6 +397,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         SetupParameters.Heads[1].Nozzle = SelectedNozzleT1.Name;
                         SetupParameters.Heads[0].Material = SelectedMaterialT0.Name;
                         SetupParameters.Heads[1].Material = SelectedMaterialT1.Name;
+                       
                     }
 
                     if (!SetupParameters.isHeadsConfigured)
@@ -419,7 +420,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     var NozzleT1Setup = ParseMachineSetupParameters(dashboardT1);
                     //Add Head1 to setup
                     NozzleT0Setup.Heads.Add(NozzleT1Setup.Heads.FirstOrDefault());
-
+                    setup.Bed.BedType = NozzleT0Setup.Bed.BedType;
                     _SelectedsetupParameters = NozzleT0Setup;
 
                     if (SetupParameters.isHeadsConfigured)
