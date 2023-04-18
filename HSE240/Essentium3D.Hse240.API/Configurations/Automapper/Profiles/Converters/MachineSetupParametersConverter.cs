@@ -10,7 +10,10 @@ namespace Essentium3D.Hse240.API.Configurations.Automapper.Profiles.Converters
         {
             destination = new MachineSetupParameters();
             destination.Chamber.AddRange(context.Mapper.Map<List<KeyValue>>(source.ChamberSetup.Parameters));
-            destination.Bed.AddRange(context.Mapper.Map<List<KeyValue>>(source.BedSetup.Parameters));
+
+            destination.Bed = new BedSetup();
+            destination.Bed.BedType= source.BedSetup.BedType;
+            destination.Bed.Parameters.AddRange(context.Mapper.Map<List<KeyValue>>(source.BedSetup.Parameters));
 
             HeadSetup headSetup= new HeadSetup();
             headSetup.Material = source.HeadSetup.Material;

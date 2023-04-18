@@ -1,4 +1,5 @@
-﻿using Essentium3D.Internal.Domain.Model.DTO;
+﻿using Essentium3D.Internal.Domain.Model;
+using Essentium3D.Internal.Domain.Model.DTO;
 
 namespace Essentium3D.Internal.Domain.Interfaces.Service
 {
@@ -6,5 +7,6 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
     {
         PrinterModelDTO Get();
         PrinterModelDTO Save(PrinterModelDTO printerModelDTO);
+        ValidateMetaDataResults ValidateMetaData(SetupParameters parameters);
     }
 }

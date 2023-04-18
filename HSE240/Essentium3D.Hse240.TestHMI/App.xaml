@@ -8,10 +8,7 @@
             <ResourceDictionary.MergedDictionaries>
                 
                 <!--MAterial Desing -->
-                <materialDesign:BundledTheme BaseTheme="Inherit"
-                                     ColorAdjustment="{materialDesign:ColorAdjustment}"
-                                     PrimaryColor="Blue"
-                                     SecondaryColor="Green" />
+                <materialDesign:CustomColorTheme BaseTheme="Light" PrimaryColor="#2B6DB6" SecondaryColor="#EFB515" />
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Defaults.xaml" />
 
                 <!-- MahApps.Metro resource dictionaries. Make sure that all file names are Case Sensitive! -->
@@ -51,6 +48,5 @@
             </Style>-->
 
         </ResourceDictionary>
-
     </Application.Resources>
 </Application>

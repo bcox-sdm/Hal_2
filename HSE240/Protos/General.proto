@@ -7,6 +7,7 @@ package Essentium3D.Hse240.API;
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
 import "google/protobuf/timestamp.proto";
+import "Maintenance.proto";
 
 service GeneralService{
 	rpc GetVersion(google.protobuf.Empty) returns (ProductVersion);
@@ -14,6 +15,7 @@ service GeneralService{
 	rpc GetIOBoardStatus(google.protobuf.Empty) returns (IOBoardStatus); //TODO: Convert to Stream
 	rpc GetStorePrinterMaterialSetupConfiguration(google.protobuf.Empty) returns (PrinterMaterialSetupConfiguration);
 	rpc StorePrinterMaterialSetupConfiguration(PrinterMaterialSetupConfiguration) returns (PrinterMaterialSetupConfiguration);
+	rpc ValidateMetaData(MachineSetupParameters) returns (ValidateMetaDataResult);
 }
 
 message ProductVersion{
@@ -70,4 +72,13 @@ message PrinterMaterialSetupConfiguration {
 	google.protobuf.StringValue BedTypeID = 3;
 	google.protobuf.StringValue BedType = 4;
 	repeated ToolHeadModel ToolHeads = 5;
+}
+
+message ValidateMetaDataResult{
+    bool BedTypeOk = 1;
+    string BedTypeMessage = 2;
+    bool ToolHeadsOk = 3;
+    string ToolHeadsMessage = 4;
+    bool MaterialsOk = 5;
+    string MaterialsMessage = 6;
 }

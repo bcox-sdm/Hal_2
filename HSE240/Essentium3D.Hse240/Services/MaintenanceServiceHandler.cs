@@ -19,8 +19,8 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.Peripherals;
+using System.Net.Http.Headers;
 
 namespace Essentium3D.Hse240.Services
 {

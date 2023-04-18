@@ -4,8 +4,10 @@ using Essentium3D.Hardware.Models;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Internal.Domain.Model.DTO;
 using Essentium3D.Storage.Model.MaterialManagment;
+using Remotion.Linq.Parsing.ExpressionVisitors.Transformation.PredefinedTransformations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -65,11 +67,13 @@ namespace Essentium3D.Hse240.Services
                 }
             });
 
-            printerModelDTO.ToolHeads.ForEach(N => {
-                if (string.IsNullOrEmpty(N.Nozzle)) { 
-                 throw new EssentiumHSE240Exception(70013);
+            printerModelDTO.ToolHeads.ForEach(N =>
+            {
+                if (string.IsNullOrEmpty(N.Nozzle))
+                {
+                    throw new EssentiumHSE240Exception(70013);
                 }
-            
+
             });
 
             if (string.IsNullOrEmpty(printerModelDTO.ToolHeads[0].Canisters[0].Material))
@@ -128,6 +132,81 @@ namespace Essentium3D.Hse240.Services
             return _mapper.Map<PrinterModelDTO>(printerModelDB);
         }
 
+
+        public ValidateMetaDataResults ValidateMetaData(SetupParameters parameters)
+        {
+            ValidateMetaDataResults result = new ValidateMetaDataResults();
+            var printerModelDB = _repository.All().FirstOrDefault();
+            var printerModel = _mapper.Map<PrinterModelDTO>(printerModelDB);
+
+            var bedValidation = ValidateBedType(printerModel.BedType, parameters.Bed.BedType);
+            result.BedTypeMessage = bedValidation.Item2;
+            result.BedTypeOk = bedValidation.Item1;
+
+
+            int toolHeadIndex = 0; 
+            parameters.Heads.ForEach(Nozzle => {
+                var Nozzle0Validation = ValidateToolHeadNozzle(printerModel.ToolHeads[toolHeadIndex].Nozzle, Nozzle.Nozzle, printerModel.ToolHeads[toolHeadIndex].Name);
+                result.ToolHeadsOk = Nozzle0Validation.Item1 && result.ToolHeadsOk;
+                result.ToolHeadsMessage = result.ToolHeadsMessage  + "\r\n" + Nozzle0Validation.Item2;
+
+                //material Validation
+                var Canister0Validation = ValidateMaterial(printerModel.ToolHeads[toolHeadIndex].Canisters[0].Material, Nozzle.Material, printerModel.ToolHeads[toolHeadIndex].Canisters[0].NameIdentification,true);
+                var Canister1Validation = ValidateMaterial(printerModel.ToolHeads[toolHeadIndex].Canisters[1].Material, Nozzle.Material, printerModel.ToolHeads[toolHeadIndex].Canisters[0].NameIdentification,false);
+                result.MaterialsOk = Canister0Validation.Item1 && Canister1Validation.Item1 && result.ToolHeadsOk;
+                result.MaterialsMessage = result.MaterialsMessage + "\r\n" + Canister0Validation.Item2 + "\r\n" + Canister1Validation.Item2;
+                toolHeadIndex++;
+            });
+
+            return result;
+        }
+
+        public Tuple<bool, string> ValidateBedType(string MachineSetupBedType, string RecomendedBedType)
+        {
+            if (string.IsNullOrEmpty(RecomendedBedType))
+            {
+                return new Tuple<bool, string>(true, string.Empty);
+            }
+
+            if (RecomendedBedType != MachineSetupBedType)
+            {
+                return new Tuple<bool, string>(false, $"The recommended Bed Type needs to be {RecomendedBedType}");
+            }
+            return new Tuple<bool, string>(true, string.Empty);
+        }
+
+        public Tuple<bool, string> ValidateToolHeadNozzle(string MachineSetupNozzle, string RecomendedNozzle,string ToolHeadID)
+        {
+            if (string.IsNullOrEmpty(RecomendedNozzle))
+            {
+                return new Tuple<bool, string>(true, string.Empty);
+            }
+
+            if (RecomendedNozzle != MachineSetupNozzle)
+            {
+                return new Tuple<bool, string>(false, $"The recommended Nozzle for the ToolHead {ToolHeadID} needs to be {RecomendedNozzle}");
+            }
+            return new Tuple<bool, string>(true, string.Empty);
+        }
+
+        public Tuple<bool, string> ValidateMaterial(string MachineSetupMaterial, string RecomendedMaterial, string CanisterID,bool NeedMaterial)
+        {
+            if (string.IsNullOrEmpty(RecomendedMaterial))
+            {
+                return new Tuple<bool, string>(true, string.Empty);
+            }
+
+            if (string.IsNullOrEmpty(MachineSetupMaterial) && !NeedMaterial)
+            {
+                return new Tuple<bool, string>(true, string.Empty);
+            }
+
+            if (RecomendedMaterial != MachineSetupMaterial)
+            {
+                return new Tuple<bool, string>(false, $"The recommended Nozzle for the ToolHead {CanisterID} needs to be {RecomendedMaterial}");
+            }
+            return new Tuple<bool, string>(true, string.Empty);
+        }
 
     }
 }

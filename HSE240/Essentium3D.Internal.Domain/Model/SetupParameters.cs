@@ -10,13 +10,19 @@ namespace Essentium3D.Internal.Domain.Model
     public class SetupParameters
     {
         public Dictionary<string, double> Chamber { get; set; } = new Dictionary<string, double>();
-        public Dictionary<string, double> Bed { get; set; } = new Dictionary<string, double>();
+        public BedSetup Bed { get; set; } = new BedSetup();
         public List<HeadSetup> Heads { get; set; } = new List<HeadSetup>();
 
-        public bool HadSetup  =>  Heads.Count > 0 || Bed.Count>0 || Heads.Count>0;
+        public bool HadSetup  =>  Heads.Count > 0 || Bed.Parameters.Count>0 || Heads.Count>0;
         public bool isHeadsConfigured => Heads.Count > 0;
-        public bool isBedConfigured => Bed.Count > 0;
+        public bool isBedConfigured => Bed.Parameters.Count > 0;
         public bool isChamberrConfigured => Chamber.Count > 0;
+    }
+
+    public class BedSetup
+    {
+        public string BedType { get; set; }
+        public Dictionary<string, double> Parameters { get; set; } = new Dictionary<string, double>();
     }
 
     public class HeadSetup

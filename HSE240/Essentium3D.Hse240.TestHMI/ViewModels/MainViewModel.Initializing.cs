@@ -106,6 +106,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             var newConfig = await _generalServiceClient.StorePrinterMaterialSetupConfigurationAsync(_mapper.Map<PrinterMaterialSetupConfiguration>(PrinterMaterialSetupConfiguration));
             PrinterMaterialSetupConfiguration = _mapper.Map<PrinterMaterialSetupConfigurationLocalModel>(newConfig);
         }
+
+
+      
         public async Task SavePrinterMaterialSetupConfiguration(object p)
         {
             PrinterMaterialSetupConfigurationErrorMessage = string.Empty;

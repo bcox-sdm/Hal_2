@@ -22,7 +22,7 @@ namespace Essentium3D.Hse240.TestHMI.Profiles
             CreateMap<CanisterLocalModel, CanisterModel>();
             CreateMap<ToolHeadLocalModel, ToolHeadModel>();
             CreateMap<PrinterMaterialSetupConfigurationLocalModel, PrinterMaterialSetupConfiguration>();
-
+            
         }
     }
 }

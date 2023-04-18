@@ -428,9 +428,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     }
 
                     //Enable Heaters
-                    if (_SelectedsetupParameters.Bed.ContainsKey("PreHeatTemp"))
+                    if (_SelectedsetupParameters.Bed.Parameters.ContainsKey("PreHeatTemp"))
                     {
-                        OnSetBedTemperature(_SelectedsetupParameters.Bed["PreHeatTemp"]);
+                        OnSetBedTemperature(_SelectedsetupParameters.Bed.Parameters["PreHeatTemp"]);
                     }
 
                     if (_SelectedsetupParameters.Chamber.ContainsKey("PreHeatTemp"))
@@ -448,6 +448,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         id++;
                     }
 
+
+                    await ValidatePrinterMaterialSetupConfigurationAsync();
 
                     //Setup Preheat
                     await StartPreheat(null);
@@ -500,9 +502,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public SetupParameters ParseMachineSetupParameters(MachineSetupParameters parameters)
         {
             var setup = new SetupParameters();
-            foreach (var item in parameters.Bed)
+            setup.Bed.BedType = parameters.Bed.BedType;
+            foreach (var item in parameters.Bed.Parameters)
             {
-                setup.Bed.Add(item.Key, item.Value);
+                setup.Bed.Parameters.Add(item.Key, item.Value);
             }
             foreach (var item in parameters.Chamber)
             {
