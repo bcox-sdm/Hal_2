@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Models;
 using System.Collections.Generic;
 
@@ -48,7 +49,7 @@ namespace Essentium3D.Hse240.Models
             result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
                        registerMotionMode.ArrayType,
                        registerMotionMode.Index,
-                       5, //ENABLE Mising on enumeration
+                       (int)ExtruderMotionModeType.ENABLE,
                        registerMotionMode.PortId));
             result.Add(CNCSegmentTypes.Get_T12_WaitUsingArray(
                             registerMotionMode.ArrayType,
