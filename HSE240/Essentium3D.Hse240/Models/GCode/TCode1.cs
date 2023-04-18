@@ -47,7 +47,7 @@ namespace Essentium3D.Hse240.Models
             result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
                        registerMotionMode.ArrayType,
                        registerMotionMode.Index,
-                       (int)ExtruderMotionModeType.SYNC,
+                       5, //ENABLE Mising on enumeration
                        registerMotionMode.PortId));
             result.Add(CNCSegmentTypes.Get_T12_WaitUsingArray(
                             registerMotionMode.ArrayType,
