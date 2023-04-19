@@ -15,7 +15,7 @@ namespace Essentium3D.SmartFeeder.Models
         double stepsPerMilimeter = 10; //steps for 1 milimeter
 
         #region Properties
-
+        public bool IsConnected => _clearcore?.IsConnected ?? false;
         public bool IgnoreHeadSwitch { get; }
         public IPAddress IpAddress => IPAddress.Parse(_clearcore?.IpAddress ?? "127.0.0.1");
         public int Port => _clearcore.Port;

@@ -12,6 +12,10 @@ namespace Essentium3D.Hse240.Settings
         public int NumberOfCanisters { get; set; } = 4;
 
         public bool DisableHeadSwitches { get; set; } = false;
+        public int LoadTimeOut { get; set; } = 60;
+
+        public int UnLoadTimeOut { get; set; } = 60;
+
 
     }
 }

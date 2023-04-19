@@ -1,4 +1,5 @@
-﻿using Essentium3D.Hse.Enumerations;
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Enumerations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,6 +14,7 @@ namespace Essentium3D.Hse.Interfaces.Peripherals
         void SwapToolhead(ToolHeadId toolHeadID, SwapToolheadMode mode);
         void StartDither();
         void StopDither();
+        void JogDexExtruder(double velocity, Directions direction);
 
     }
 }

@@ -1,43 +1,37 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using Common.GatedEvents;
+using CommonApp.Events;
+using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
+using Essentium3D.Hardware.Enums;
+using Essentium3D.Hardware.Models;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse240.Data;
+using Essentium3D.Hse240.Models;
+using Essentium3D.Hse240.Settings;
+using Essentium3D.Support.Extensions;
+using Essentium3D.Support.Forms.Controls;
+using Essentium3D.Support.Forms.Extensions;
+using Essentium3D.Support.Interfaces;
+using Essentium3D.Support.Models;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
-using System.IO.Ports;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Net;
-using System.Net.Sockets;
-using System.Collections.Generic;
-using System.Linq;
-using Essentium3D.Hse240.Enumerations;
-using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
-using Essentium3D.Hse.Models;
-using Essentium3D.Hse240.Models;
-using Essentium3D.Hse240.Settings;
-using Essentium3D.Support.Interfaces;
-using Essentium3D.Support.Extensions;
-using Essentium3D.Hardware.Models;
-using Essentium3D.Support.Enumerations;
-using Essentium3D.Support.Models;
-using Newtonsoft.Json.Linq;
-using Essentium3D.Hse240.Data;
-using Essentium3D.Support.Forms.Extensions;
-using Essentium3D.Support.Forms.Controls;
-using Essentium3D.Hse.Settings;
-using Essentium3D.Agito.Core;
-using Essentium3D.Hardware.Enums;
-using CommonApp.Events;
-using Common.GatedEvents;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -64,6 +58,11 @@ namespace Essentium3D.AgitoHMI
         private bool _pauseConsole;
         private bool _connected;
         private bool _helpOpen;
+
+        // In Smart Feeder
+        private bool _swapFilament;
+        private int _swapCanisterNum;
+        int _activeCanister;
 
         #endregion Members
 
@@ -92,16 +91,16 @@ namespace Essentium3D.AgitoHMI
             {
                 _product = new Hse240Product();
 
-                AppEvents.HseEventWarning.Event += HseEventWarningHandler;
-                AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
+                CommonApp.Events.AppEvents.HseEventWarning.Event += HseEventWarningHandler;
+                CommonApp.Events.AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
 
                 _statusBarTimer.Interval = 300;
                 _generalTimer.Interval = 500;
 
-                var materials1 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
-                var materials2 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
-                var materials3 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
-                var materials4 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
+                var materials1 = new List<string>();
+                var materials2 = new List<string>();
+                var materials3 = new List<string>();
+                var materials4 = new List<string>();
 
                 cbMaterial1.DataSource = materials1;
                 cbMaterial2.DataSource = materials2;
@@ -141,10 +140,19 @@ namespace Essentium3D.AgitoHMI
                 $"LOCATION: {args.Location}\n" +
                 $"DESCRIPTION: \n {args.Message}";
             string title = $"Non Critical Event: {args.HseEvent}";
-            DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
-            if (result == DialogResult.OK)
+            if(args.HseEvent == HseEvents.FILAMENT_RUNOUT)
             {
-                _product.ResetLatchedErrors();
+                var canisterNum = args.Location.Split('_').Last();
+                _swapFilament = true;
+                _swapCanisterNum = int.Parse(canisterNum);
+            }
+            else
+            {
+                DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
+                if (result == DialogResult.OK)
+                {
+                    _product.ResetLatchedErrors();
+                }
             }
         }
 
@@ -175,46 +183,19 @@ namespace Essentium3D.AgitoHMI
 
         private void cbMaterial1_SelectedIndexChanged(object sender, EventArgs e)
         {
-            var canisterMaterial = (string)cbMaterial1.SelectedItem;
-            var feederState = _product.AutoFilamentFeederSettings.FeederStates[0];
-            var torqueType = _product.FindFeederTorqueType(feederState);
-
-            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE] = (string)cbMaterial1.SelectedItem;
-            _product.SetFeederTorque(canisterMaterial, torqueType);
-            _product.AutoFilamentFeederSettings.Save();
+             
         }
 
         private void cbMaterial2_SelectedIndexChanged(object sender, EventArgs e)
         {
-            var canisterMaterial = (string)cbMaterial2.SelectedItem;
-            var feederState = _product.AutoFilamentFeederSettings.FeederStates[1];
-            var torqueType = _product.FindFeederTorqueType(feederState);
-
-            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO] = (string)cbMaterial2.SelectedItem;
-            _product.SetFeederTorque(canisterMaterial, torqueType);
-            _product.AutoFilamentFeederSettings.Save();
         }
 
         private void cbMaterial3_SelectedIndexChanged(object sender, EventArgs e)
         {
-            var canisterMaterial = (string)cbMaterial3.SelectedItem;
-            var feederState = _product.AutoFilamentFeederSettings.FeederStates[2];
-            var torqueType = _product.FindFeederTorqueType(feederState);
-
-            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE] = (string)cbMaterial3.SelectedItem;
-            _product.SetFeederTorque(canisterMaterial, torqueType);
-            _product.AutoFilamentFeederSettings.Save();
         }
 
         private void cbMaterial4_SelectedIndexChanged(object sender, EventArgs e)
         {
-            var canisterMaterial = (string)cbMaterial4.SelectedItem;
-            var feederState = _product.AutoFilamentFeederSettings.FeederStates[3];
-            var torqueType = _product.FindFeederTorqueType(feederState);
-
-            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR] = (string)cbMaterial4.SelectedItem;
-            _product.SetFeederTorque(canisterMaterial, torqueType);
-            _product.AutoFilamentFeederSettings.Save();
         }
 
         private void EnableHeater_Click(object sender, EventArgs e)
@@ -479,15 +460,13 @@ namespace Essentium3D.AgitoHMI
                 _product.ActiveToolHeadId = 1;
                 _product.ToolHeads[_product.ActiveToolHeadId].Heater.Enable();
                 _product.ActiveToolHeadId = currentActiveToolhead;
-                _product.PushPrintReadyCansiters();
 
                 Task.Run(() =>
                 {
                     if (cbAutoStartStop.Checked)
                         _product.StartDataLogging();
 
-                    string runoutMsg = "";
-                    bool swapingFilament = false;
+                    _swapFilament = false;
                     while (!_product.IsAborted)
                     {
                         if (_product.IsPrintPaused)
@@ -516,15 +495,7 @@ namespace Essentium3D.AgitoHMI
                                 Logger.WriteInfo($"{_product.ReportPrintProgress()}");
                                 isprinting = _product.IsPrinting;
 
-                                // Use the local runoutMsg variable because each time you
-                                // get the GetClearCoreMessage property you erase the message
-                                runoutMsg = _product.ClearCoreMessage;
-                                if (runoutMsg.Contains("LSR"))
-                                {
-                                    Console.WriteLine(runoutMsg);
-                                    swapingFilament = true;
-                                    break;
-                                }
+                                
 
 
                                 Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
@@ -537,11 +508,11 @@ namespace Essentium3D.AgitoHMI
                             }
                         }
 
-                        if (swapingFilament)
+                        if (_swapFilament)
                         {
-                            swapingFilament = false;
+                            _swapFilament = false;
                             Pause();
-                            bool isSwapSuccessful = _product.InPrintSwap(runoutMsg);
+                            bool isSwapSuccessful = _product.InPrintSwap(_swapCanisterNum);
                             if (!isSwapSuccessful)
                             {
                                 if (cbAutoStartStop.Checked)
@@ -549,6 +520,10 @@ namespace Essentium3D.AgitoHMI
 
                                 _product.AbortAll();
                             }
+                            else 
+                            {
+                                _product.ResumeCNC();
+                            };
                         }
                         else // Put things in here that need to happen on exiting a print.
                         {
@@ -647,22 +622,22 @@ namespace Essentium3D.AgitoHMI
 
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
         {
-            _product.ToolHeadRetract((double)extruderUpDown.Value);
+            _product.JogDexExtruder((double)extruderUpDown.Value, Directions.NEGATIVE);
         }
 
         private void btnRetract_MouseUp(object sender, MouseEventArgs e)
         {
-            _product.ToolHeadStopExtruderPath();
+            _product.CurrentToolHead.Extruder.Stop();
         }
 
         private void btnExtrude_MouseDown(object sender, MouseEventArgs e)
         {
-            _product.ToolHeadExtrude((double)extruderUpDown.Value);
+            _product.JogDexExtruder((double)extruderUpDown.Value, Directions.POSITIVE);
         }
 
         private void btnExtrude_MouseUp(object sender, MouseEventArgs e)
         {
-            _product.ToolHeadStopExtruderPath();
+            _product.CurrentToolHead.Extruder.Stop();
         }
 
         private void Form1_MouseDoubleClick(object sender, MouseEventArgs e)
@@ -810,7 +785,8 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
-                _product.OpenLatestDataLog();
+                Process.Start(_product.UserSettings.DefaultTextEditor, $"{_product.Controller101.DataLogger.LogFilePath}{_product.Controller101.DataLogger.LogFileName}");
+
             }
             catch (Exception ex)
             {
@@ -1391,11 +1367,6 @@ namespace Essentium3D.AgitoHMI
             btnSwapLaneT1.Enabled = enable;
         }
 
-        private void gndrPullDown_Click(object sender, EventArgs e)
-        {
-            //SendMessagetoClearCore("UP");
-            _product.SendMessagetoClearCore("test");
-        }
 
         private void btnLockDistanceCalibration_Click(object sender, EventArgs e)
         {
@@ -1496,32 +1467,14 @@ namespace Essentium3D.AgitoHMI
 
         private void tcCanisterSelect(object sender, EventArgs e)
         {
-            if (IsDesktopMode)
-            {
-                return;
-            }
-            var activeCanisterAxis = tcCanisters.SelectedIndex;
-
-            _product.SendMessagetoClearCore(activeCanisterAxis.ToString());
+            _activeCanister = tcCanisters.SelectedIndex;
         }
 
         private void btnSwapLaneT0_Click(object sender, EventArgs e)
         {
-            //_product.SendMessagetoClearCore("test");
             Task.Run(() =>
             {
-                Feeder activeCanister;
-                if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.PrintReady)
-                    activeCanister = Feeder.ONE;
-                else if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.PrintReady)
-                    activeCanister = Feeder.TWO;
-                else
-                {
-                    Logger.WriteError("No loaded filament in T0 head.");
-                    return;
-                }
-
-                _product.FillamentSwap(activeCanister);
+                _product.CanisterSwap(0);
             });
         }
 
@@ -1529,17 +1482,7 @@ namespace Essentium3D.AgitoHMI
         {
             Task.Run(() =>
             {
-                Feeder activeCanister;
-                if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.THREE] == FeederState.PrintReady)
-                    activeCanister = Feeder.THREE;
-                else if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.FOUR] == FeederState.PrintReady)
-                    activeCanister = Feeder.FOUR;
-                else
-                {
-                    Logger.WriteError("No loaded filament in T0 head.");
-                    return;
-                }
-                _product.FillamentSwap(activeCanister);
+                _product.CanisterSwap(1);
             });
         }
 
@@ -1553,7 +1496,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterLoad(Feeder.ONE, material);
+                    var result = _product.CanisterLoad(0);
                 });
             }
             finally
@@ -1572,7 +1515,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterUnload(Feeder.ONE, material);
+                    var result = _product.CanisterUnload(0);
                 });
             }
             finally
@@ -1590,7 +1533,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterLoad(Feeder.TWO, material);
+                    var result = _product.CanisterLoad(1);
                 });
             }
             finally
@@ -1609,7 +1552,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterUnload(Feeder.TWO, material);
+                    var result = _product.CanisterUnload(1);
                 });
             }
             finally
@@ -1627,7 +1570,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterLoad(Feeder.THREE, material);
+                    var result = _product.CanisterLoad(2);
                 });
             }
             finally
@@ -1646,7 +1589,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterUnload(Feeder.THREE, material);
+                    var result = _product.CanisterUnload(2);
                 });
             }
             finally
@@ -1664,7 +1607,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterLoad(Feeder.FOUR, material);
+                    var result = _product.CanisterLoad(3);
                 });
             }
             finally
@@ -1682,7 +1625,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterUnload(Feeder.FOUR, material);
+                    var result = _product.CanisterUnload(3);
                 });
             }
             finally
@@ -1693,22 +1636,22 @@ namespace Essentium3D.AgitoHMI
 
         private void btnJogUpClick(object sender, EventArgs e)
         {
-            _product.CanisterJogUpClick();
+            _product.CanisterJog(_activeCanister, Directions.POSITIVE);
         }
 
         private void btnJogUpRelease(object sender, EventArgs e)
         {
-            _product.CanisterJogRelease();
+            _product.CanisterStop(_activeCanister);
         }
 
         private void btnJogDownClick(object sender, EventArgs e)
         {
-            _product.CanisterJogDownClick();
+            _product.CanisterJog(_activeCanister, Directions.NEGATIVE);
         }
 
         private void btnJogDownRelease(object sender, EventArgs e)
         {
-            _product.CanisterJogRelease();
+            _product.CanisterStop(_activeCanister);
         }
 
         private void buttonHelp_Click(object sender, EventArgs e)
@@ -2511,17 +2454,16 @@ namespace Essentium3D.AgitoHMI
             tbACFlatN.Text = $"{_product.CalibrationSettings.FlatNumberOfPoints}";
 
             // Initialize canisters materials to what was stored in the canister parameters json
-            cbMaterial1.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE];
-            cbMaterial2.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO];
-            cbMaterial3.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE];
-            cbMaterial4.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR];
+            cbMaterial1.SelectedItem = "None";
+            cbMaterial2.SelectedItem = "None";
+            cbMaterial3.SelectedItem = "None";
+            cbMaterial4.SelectedItem = "None";
 
             udBuildVolumeH1Offset.Value = _product.BuildVolumeHeaterSettings.BuildVolumeH1Offset;
             udBuildVolumeH2Offset.Value = _product.BuildVolumeHeaterSettings.BuildVolumeH2Offset;
             udBuildVolumeH3Offset.Value = _product.BuildVolumeHeaterSettings.BuildVolumeH3Offset;
             udBuildVolumeTempScaler.Value = (decimal)_product.BuildVolumeHeaterSettings.BuildVolumeTempScaler;
 
-            _product.SendMessagetoClearCore(((int)Feeder.ONE).ToString());
 
             EnabelGrinderCntrls(true);
         }

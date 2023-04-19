@@ -26,6 +26,7 @@ namespace Essentium3D.SmartFeeder.Interfaces
         IPAddress IpAddress { get; }
         int Port { get; }
         bool IgnoreHeadSwitch { get; }
+        bool IsConnected { get; }
 
         /// <summary>
         /// Returns Version of device
