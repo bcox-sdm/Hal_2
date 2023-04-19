@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -32,12 +30,13 @@ namespace Essentium3D.Support.Models
         public event EventHandler<StateChangingEventArgs> StateChanging;
         public event EventHandler<StateChangedEventArgs> StateChanged;
         public event EventHandler<int> PollingUpdated;
+
+        private System.Diagnostics.Stopwatch _stopWatch = new System.Diagnostics.Stopwatch();
         private readonly int _pollingIntervalMinimum;
         private readonly object _lock = new object();
         private ControllerState _currentRunState;
         private ControllerState _targetRunState;
         private ControllerSubState SubState;
-        private long _sleepCounter = 0;
         private int _nextInterval;
         private bool _disposed;
 
@@ -45,9 +44,9 @@ namespace Essentium3D.Support.Models
 
         #region Properties
 
-        public int NextPollingInterval { get => GetNextInterval(); set => SetNextInterval(value); }
-
         public ControllerState State { get => GetState(); private set => SetState(value); }
+
+        public int NextPollingInterval { get => GetNextInterval(); set => SetNextInterval(value); }
 
         public int PollingIntervalMinimum => _pollingIntervalMinimum;
 
@@ -78,78 +77,87 @@ namespace Essentium3D.Support.Models
 
         #endregion Constructor
 
+        #region Events
+
+
+
+        #endregion Events
+
         #region Methods
 
         #region Public
 
-        public virtual void Start(bool sync)
+        /// <summary>
+        /// Toggles the start/stop state of the controller. 
+        /// </summary>
+        public virtual void Toggle(bool sync)
         {
             lock (_lock)
             {
-                if (State == ControllerState.Paused)
+                if (State == ControllerState.Polling)
                 {
-                    Resume(sync);
+                    Stop(sync);
 
                     return;
                 }
-                if (State != ControllerState.Stopped)
-                {
-                    return;
-                }
 
-                TransitionTo(ControllerState.Polling);
-                Run();
-
-                if (sync) 
-                {
-                    WaitForStateSynchronized();
-                }
+                Start(sync);
             }
+        }
+
+        public virtual void Start(bool sync)
+        {
+            if (_currentRunState == ControllerState.Paused)
+            {
+                Resume(sync);
+
+                return;
+            }
+            if (_currentRunState != ControllerState.Stopped)
+            {
+                return;
+            }
+
+            TransitionTo(ControllerState.Polling);
+            Run();
+
+            if (sync) WaitForStateSynchronized();
         }
 
         public virtual void Stop(bool sync)
         {
-            if (sync && !(State == ControllerState.Polling || State == ControllerState.Paused))
+            if (sync && !(_currentRunState == ControllerState.Polling || _currentRunState == ControllerState.Paused))
             {
                 return;
             }
 
             TransitionTo(ControllerState.Stopped);
 
-            if (sync)
-            {
-                WaitForStateSynchronized();
-            }
+            if (sync) WaitForStateSynchronized();
         }
 
         public virtual void Pause(bool sync)
         {
-            if (sync && !(State == ControllerState.Polling))
+            if (sync && !(_currentRunState == ControllerState.Polling))
             {
                 return;
             }
 
             TransitionTo(ControllerState.Paused);
 
-            if (sync)
-            {
-                WaitForStateSynchronized();
-            }
+            if (sync) WaitForStateSynchronized();
         }
 
         public virtual void Resume(bool sync)
         {
-            if (sync && State != ControllerState.Paused)
+            if (sync && _currentRunState != ControllerState.Paused)
             {
                 return;
             }
 
             TransitionTo(ControllerState.Polling);
 
-            if (sync)
-            {
-                WaitForStateSynchronized();
-            }
+            if (sync) WaitForStateSynchronized();
         }
 
         /// <summary>
@@ -239,6 +247,9 @@ namespace Essentium3D.Support.Models
                 if (disposing)
                 {
                     // Dispose managed state (managed objects):
+                    // Need to stop the thread in order for the main process to end. 
+                    // Otherwise, we will end up with a ghost process running in the 
+                    // background and preventing the calling application from closing. 
 
                     Stop(true);
                 }
@@ -280,16 +291,26 @@ namespace Essentium3D.Support.Models
                                         }
                                     case ControllerSubState.Sleeping:
                                         {
+                                            var sleepMs = 100;
+                                            var lookaheadMs = 1.5 * sleepMs;
+
                                             LastPollingInterval = Math.Max(NextPollingInterval, PollingIntervalMinimum);
 
-                                            if (LastPollingInterval == 0)
+                                            if (!_stopWatch.IsRunning)
+                                            {
+                                                _stopWatch.Restart();
+                                            }
+
+                                            if (_stopWatch.ElapsedMilliseconds >= LastPollingInterval || LastPollingInterval <= 0)
                                             {
                                                 SubState = ControllerSubState.Invoking;
 
-                                                break;
+                                                _stopWatch.Stop();
                                             }
-
-                                            SubState = SubStateSleep(LastPollingInterval, inturruptSleepPeriod: 5);
+                                            else if (_stopWatch.ElapsedMilliseconds + lookaheadMs < LastPollingInterval)
+                                            {
+                                                Thread.Sleep(sleepMs);
+                                            }
 
                                             break;
                                         }
@@ -332,46 +353,23 @@ namespace Essentium3D.Support.Models
 
                         default:
                             {
-                                throw new Exception($"State {State.ToString()} encountered.");
+                                throw new Exception($"State {State} encountered.");
                             }
                     }
                 }
 
                 lock (_lock)
                 {
-                    State = ControllerState.Stopped;
+                    TransitionTo(ControllerState.Stopped);
 
                     OnPollingTerminated();
                 }
             }).Start();
         }
 
-        private ControllerSubState SubStateSleep(int duration, int inturruptSleepPeriod)
-        {
-            var interval = Math.Min(inturruptSleepPeriod, duration);
-            var remainder = duration.Mod(interval);
-
-            if (_sleepCounter < duration - remainder)
-            {
-                Thread.Sleep(interval);
-
-                _sleepCounter += interval;
-
-                return ControllerSubState.Sleeping;
-            }
-            else
-            {
-                _sleepCounter = 0;
-
-                Thread.Sleep(remainder);
-
-                return ControllerSubState.Invoking;
-            }
-        }
-
         private void TransitionTo(ControllerState state)
         {
-            if (State == state) 
+            if (State == state)
             {
                 return;
             }
@@ -386,10 +384,7 @@ namespace Essentium3D.Support.Models
 
         private void RequestStateChange(ControllerState state)
         {
-            if (State == state)
-            {
-                return;
-            }
+            if (State == state) return;
 
             OnStateChanging(state);
 
@@ -409,9 +404,7 @@ namespace Essentium3D.Support.Models
         private ControllerState GetState()
         {
             lock (_lock)
-            {
                 return _currentRunState;
-            }
         }
 
         private void SetState(ControllerState state)
@@ -428,27 +421,35 @@ namespace Essentium3D.Support.Models
         {
             SubState = ControllerSubState.Invoking;
 
-            _sleepCounter = 0;
+            _stopWatch.Stop();
+            _stopWatch.Reset();
         }
 
         private int GetNextInterval()
         {
             lock (_lock)
-            {
                 return _nextInterval;
-            }
         }
 
         private void SetNextInterval(int interval)
         {
             lock (_lock)
-            {
                 _nextInterval = interval;
-            }
+        }
+
+        private int GetLimit()
+        {
+            lock (_lock)
+                return _pollingIntervalMinimum;
         }
 
         #endregion Private
 
         #endregion Methods
+
+        #region Nested
+
+
+        #endregion Nested
     }
 }
