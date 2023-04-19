@@ -147,12 +147,12 @@
             </StackPanel>
             <StackPanel Margin="10 10 10 10" Orientation="Horizontal">
                 <Button Margin="10 10 10 0"
-                            Content="Start Calibration"
-                            Command="{Binding StartCalibration}"
-                            Style="{DynamicResource MaterialDesignFlatButton}" />
-                <Button Margin="10 10 10 0"
                             Content="Cancel"
                             Command="{Binding HideStartCalibration}"
+                            Style="{DynamicResource MaterialDesignFlatSecondaryLightButton}" />
+                <Button Margin="10 10 10 0"
+                            Content="Start Calibration"
+                            Command="{Binding StartCalibration}"
                             Style="{DynamicResource MaterialDesignFlatButton}" />
             </StackPanel>
         </StackPanel>
