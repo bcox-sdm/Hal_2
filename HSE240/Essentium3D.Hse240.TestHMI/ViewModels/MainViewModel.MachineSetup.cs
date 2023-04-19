@@ -565,8 +565,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     _dialogCoordinator.ShowWarning("End Setup", "Please configure Bed and Nozzle Before Continue");
                     return;
                 }
-                await _maintenanceServiceClient.StartCalibrationAsync(new Google.Protobuf.WellKnownTypes.Empty());
                 _dialogCoordinator.Close(null);
+                await _maintenanceServiceClient.StartCalibrationAsync(new Google.Protobuf.WellKnownTypes.Empty());
             }
             catch (Exception ex)
             {
