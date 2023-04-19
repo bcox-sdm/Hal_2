@@ -166,7 +166,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
         public async Task CleanWipeStationMethod(object arg)
         {
-            var resultConfirmation = await _dialogCoordinator.ShowConfirmation("Wipe Station", "Bed will move up to clear the wipe station bucket, make sure there is no part or object on the bed. Do you want to continue?");
+            var resultConfirmation = await _dialogCoordinator.ShowConfirmation( "Bed will move up to clear the wipe station bucket, make sure there is no part or object on the bed. Do you want to continue?", "Wipe Station");
             if (!resultConfirmation) return;
 
             await _maintenanceServiceClient.EnterAsync(new EnterMode() { Mode = MaintenanceModesEnum.WipeStation });
