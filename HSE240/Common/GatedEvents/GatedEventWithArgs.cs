@@ -21,8 +21,9 @@ namespace Common.GatedEvents
             Gate += Handler;
         }
 
-        public override bool OnEvent(IDescribe obj, IDescribe Args, bool LogThis)
+        public override bool OnEvent(IDescribe obj, IDescribe Args, bool LogThis, bool AlwaysProcess)
         {
+            CancellingEvent = false;
             if (Gate != null)                                       // Only process gates if someone signed up to gate this event
             {
                 CloseGates();
@@ -31,19 +32,20 @@ namespace Common.GatedEvents
                 Gate(obj, this, (TArgs)Args);
 
                 bool HadToWait = false;
-                while (!GateOpen)
+                while (!(GateOpen || TerminateFlag || CancellingEvent))
                 {
                     HadToWait = true;
-                    CommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(), "Gates: " + GateList, "Event: " + Describe()), null, false));
+                    CommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(), "Gates: " + GateList, "Event: " + Describe())) { LogThis = false });
                     WaitingForGate.WaitOne();                       // Suspend calling thread until gate is cleared or terminate is called and gate is released
-                    if (TerminateFlag || CancellingEvent)
-                    {
-                        CommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(), "", "Event: " + Describe()), null, false));
-                        return true;
-                    }
                 }
-                if (HadToWait)                                      // Clear out gate list once done
-                    CommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(), "", "Event: " + Describe()), null, false));
+                if (HadToWait)                                      // Clear out gate list once done if it was displayed
+                    CommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(), "", "Event: " + Describe())) { LogThis = false });
+            }
+
+            if (TerminateFlag || CancellingEvent)
+            {
+                if (!AlwaysProcess)
+                    return true;
             }
 
             if (Event == null)                                      // No need to do anything if no subscribers
@@ -69,5 +71,6 @@ namespace Common.GatedEvents
 
             return false;
         }
+
     }
 }

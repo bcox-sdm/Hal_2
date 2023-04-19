@@ -101,7 +101,7 @@ namespace Common.Events
             Sender.log.Debug(ActionDesc);
             if (IsLogging)
             {
-                Processor.AddTask(new TaskEvent(Sender, EventUpdate, new EventUpdateArgs(Sender.Describe(), ActionDesc), null, false));
+                Processor.AddTask(new TaskEvent(Sender, EventUpdate, new EventUpdateArgs(Sender.Describe(), ActionDesc)) { LogThis = false });
             }
         }
 

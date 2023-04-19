@@ -59,7 +59,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             //Assert
             obj.Should().NotBeNull();
-
         }
 
 
