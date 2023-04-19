@@ -215,7 +215,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _CompleteSelectConfiguration = new DelegateCommand(CompleteSelectConfigurationDialogComplete, (object o) => true);
             _startCalibration = new DelegateCommand(async p => await OnStartCalibration(p), (object o) => true);
             _ShowStartCalibration = new DelegateCommand(async p => await OnShowStartCalibration(p), (object o) => true);
-
+            _HideStartCalibration = new DelegateCommand(async p => await OnHideStartCalibration(p), (object o) => true);
 
             MachinSetupMessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(1));
             MachinSetupMessageQueue.DiscardDuplicates = true;
@@ -246,6 +246,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private DelegateCommand _ShowStartCalibration;
         public ICommand ShowStartCalibration => _ShowStartCalibration;
+
+        private DelegateCommand _HideStartCalibration;
+        public ICommand HideStartCalibration => _HideStartCalibration;
 
 
         #endregion
@@ -542,6 +545,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public async Task OnShowStartCalibration(object obj)
         {
             await _dialogCoordinator.Show(_dialogSetupCheckListCalibrateContent);
+        }
+
+        public async Task OnHideStartCalibration(object obj)
+        {
+            _dialogCoordinator.Close(null);
+            isMaterialSetupCalibration = false;
+            isNozzleSetupCalibration = false;
+            isBedSetupCalibration = false;
         }
 
         public async Task OnStartCalibration(object obj)
