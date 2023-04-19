@@ -275,7 +275,7 @@ namespace Common.GatedEvents
         }
 
         /// <summary>
-        /// Synchronously perform a Task.  Will block until task is done.
+        /// Synchronously perform a Task or linked tasks.  Will block until task is done.
         /// </summary>
         /// <param name="Task"></param>
         public void DoTask(TaskEvent Task)
