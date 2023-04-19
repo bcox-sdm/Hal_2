@@ -7,6 +7,7 @@ using System.Windows.Navigation;
 using Essentium3D.DesktopApps.Domain;
 using Essentium3D.Hse240.API.gRPC;
 using Grpc.Core;
+using MahApps.Metro.Controls.Dialogs;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -18,7 +19,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             _CleanWipeStation = new DelegateCommand(async p => await CleanWipeStationMethod(p), (object o) => true);
             _ShowUpdateBedType = new DelegateCommand(async p => await ShowBedTypeDialog(p), (object o) => true);
-            _CancelShowUpdateBedType = new DelegateCommand( p =>  CancelBedTypeDialog(p), (object o) => true);
+            _CancelShowUpdateBedType = new DelegateCommand(p => CancelBedTypeDialog(p), (object o) => true);
             _SaveShowUpdateBedType = new DelegateCommand(async p => await SaveBedTypeDialog(p), (object o) => true);
         }
 
@@ -37,17 +38,17 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly DelegateCommand _GoToGeneral;
         public ICommand GoToGeneral => _GoToGeneral;
 
-        
+
 
         private readonly DelegateCommand _ExitMaintenance;
         public ICommand ExitMaintenance => _ExitMaintenance;
 
-       
+
 
         private readonly DelegateCommand _closeDoor;
         public ICommand CloseDoor => _closeDoor;
 
-        
+
 
         private readonly DelegateCommand _openDoor;
         public ICommand OpenDoor => _openDoor;
@@ -60,7 +61,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             _dialogConfigureBedType = _dialogResolver.Resolve("Dialog_BedTypeSelect");
         }
-        
+
         private UserControl _dialogConfigureBedType;
 
         #endregion
@@ -119,7 +120,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (Exception ex)
             {
-                _dialogCoordinator.ShowError("Error message",$"Error on Open Door:\n {ex.Message}" );
+                _dialogCoordinator.ShowError("Error message", $"Error on Open Door:\n {ex.Message}");
             }
         }
 
@@ -160,12 +161,16 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (Exception ex)
             {
-                _dialogCoordinator.ShowError($"Error on Enter Maintenance General:\n {ex.Message}", "Error message");
+                _dialogCoordinator.ShowError("Error message", $"Error on Enter Maintenance General:\n {ex.Message}");
             }
         }
-        public async Task CleanWipeStationMethod(object arg) {
+        public async Task CleanWipeStationMethod(object arg)
+        {
+            var resultConfirmation = await _dialogCoordinator.ShowConfirmation("Wipe Station", "Bed will move up to clear the wipe station bucket, make sure there is no part or object on the bed. Do you want to continue?");
+            if (!resultConfirmation) return;
+
             await _maintenanceServiceClient.EnterAsync(new EnterMode() { Mode = MaintenanceModesEnum.WipeStation });
-            MaintenanceMessageQueue.Enqueue("Please Remove, Empty, and Replace the Filament Purge Bucket", "Complete", (S) => MaintenanceMessageQueue.Clear(),null,true,false, TimeSpan.FromDays(15));
+            MaintenanceMessageQueue.Enqueue("Please Remove, Empty, and Replace the Filament Purge Bucket", "Complete", (S) => MaintenanceMessageQueue.Clear(), null, true, false, TimeSpan.FromDays(15));
         }
 
         private string PreviusBedTypeID = string.Empty;
@@ -204,6 +209,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private async Task ValidatePrinterMaterialSetupConfigurationAsync()
         {
+            if (SelectedsetupParameters == null)
+            {
+                return;
+            }
             var result = await _generalServiceClient.ValidateMetaDataAsync(_mapper.Map<MachineSetupParameters>(SelectedsetupParameters));
             WarnigChangeCanisterButton = !result.MaterialsOk;
             WarnigChangeBedTypeButton = !result.BedTypeOk;

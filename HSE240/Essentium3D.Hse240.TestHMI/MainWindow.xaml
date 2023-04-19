@@ -48,6 +48,32 @@
                             Style="{StaticResource MaterialDesignFlatButton}" />
                 </Grid>
             </DataTemplate>
+
+            <DataTemplate DataType="{x:Type DM:ConfirmationMessage}">
+                <Grid Margin="16" MinWidth="250" MinHeight="100">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="20"/>
+                        <RowDefinition Height="1"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="41"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="{Binding  Title}" />
+                    <Border Grid.Row="1"  Height="1" Margin="0,0" Width="{Binding WidthControl, Mode=TwoWay}" BorderThickness="0 1 0 0" BorderBrush="{DynamicResource MaterialDesignDivider}"/>
+                    <TextBlock Grid.Row="2" Margin="15 20 0 0" Text="{Binding  Message}" />
+                    <StackPanel Grid.Row="3" Margin="35,8,8,15" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button  Width="80"  Margin="10,8,8,0"
+                            Command="{Binding Cancel}"
+                            Content="Cancel"
+                            IsDefault="True"
+                            Style="{StaticResource MaterialDesignFlatSecondaryLightButton}" />
+                        <Button  Width="80"  Margin="10,8,8,0"
+                            Command="{Binding Ok}"
+                            Content="Ok"
+                            IsDefault="True"
+                            Style="{StaticResource MaterialDesignFlatButton}" />
+                    </StackPanel>
+                </Grid>
+            </DataTemplate>
         </ResourceDictionary>
     </Window.Resources>
 
