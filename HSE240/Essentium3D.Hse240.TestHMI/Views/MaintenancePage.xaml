@@ -24,7 +24,7 @@
             <RowDefinition Height="67"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-            <materialDesign:Snackbar Grid.Row="1"  MessageQueue="{Binding MaintenanceMessageQueue}" />
+            <materialDesign:Snackbar Grid.Row="0"  MessageQueue="{Binding MaintenanceMessageQueue}" />
             <Label Content="{Binding Status}" FontSize="48" Grid.Row="0"/>
             <iconPacks:PackIconFontAwesome Width="48"
                                        Height="48"
