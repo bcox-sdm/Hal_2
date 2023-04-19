@@ -83,14 +83,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private void HseEventWarningHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
         {
             HseEventWarning = Args.Message;
-
-            string message = $"No Action!\n " +
-                $"Please resolve\n" +
-                $"LOCATION: {Args.Location}\n" +
-                $"DESCRIPTION: \n {Args.Message}";
-            string title = $"Non Critical Event: {Args.HseEvent}";
-            MessageBoxResult result = MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Warning, MessageBoxResult.OK);
-            // todo create event to send back to machine.
         }
 
         private string _HseEventCritical;
@@ -103,15 +95,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private void HseEventCriticalHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
         {
             HseEventCritical = Args.Message;
-
-            string message = $"MACHINE ABORTED!\n " +
-                $"Please resolve and Press Reset Latched Errors\n" +
-                $"LOCATION: {Args.Location}\n" +
-                $"DESCRIPTION: \n {Args.Message}";
-            string title = $"Critical Event: {Args.HseEvent}";
-
-            MessageBoxResult result = MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Error, MessageBoxResult.OK);
-            // todo create event to send back to machine.
         }
 
         private void PositionHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)

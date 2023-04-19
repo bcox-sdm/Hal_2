@@ -1,6 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
@@ -93,8 +92,6 @@ namespace Essentium3D.Hse.Models
             TriggerDistance = settings.TriggerDistance;
             //BedXLimits = settings.BedXLimits;
             //BedYLimits = settings.BedYLimits;
-
-            AppEvents.HseEventCritical.Event += HseEventCriticalhandler;
         }
 
         //[Newtonsoft.Json.JsonConstructor] // JJF -- If this is for deserialization it needs to be explicitly marked. Killing it for now. 
@@ -147,15 +144,6 @@ namespace Essentium3D.Hse.Models
         public int GetId()
         {
             return (int)ID;
-        }
-
-        private void HseEventCriticalhandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
-        {
-            X.Stop();
-            Y.Stop();
-            Z.Stop();
-            Extruder.Stop();
-            Heater.Disable();
         }
 
         #region IDescribe

@@ -175,7 +175,7 @@ namespace Common.GatedEvents
         {
             lock (this)
             {
-                if (Processing || CancellingEvent)
+                if (Processing)
                     return false;
                 Processing = true;
                 return true;
@@ -185,7 +185,6 @@ namespace Common.GatedEvents
         public void EndProcessing()
         {
             Processing = false;
-            CancellingEvent = false;
         }
 
         public string Describe(string Preface = "")
