@@ -24,7 +24,7 @@
             <RowDefinition Height="67"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-            <materialDesign:Snackbar Grid.Row="0"  MessageQueue="{Binding MaintenanceMessageQueue}" />
+            
             <Label Content="{Binding Status}" FontSize="48" Grid.Row="0"/>
             <iconPacks:PackIconFontAwesome Width="48"
                                        Height="48"
@@ -39,7 +39,9 @@
                 <Button Content="Change Nozzle" Height="80" Command="{Binding GoToNozzleSwap}" Margin="2" Style="{Binding WarnigChangeNozzleButton, Converter={StaticResource warningConverter}}" ToolTip="{Binding WarnigToolTipChangeNozzleButton}"/>
                 <Button Content="Material Setup" Height="80" Margin="2" Style="{Binding WarnigChangeCanisterButton, Converter={StaticResource warningConverter}}" ToolTip="{Binding WarnigToolTipChangeCanisterButton}"/>
                 <Button Content="Clean Wipe Station" Height="80" Margin="2"  Command="{Binding CleanWipeStation}"/>
+                
             </UniformGrid>
+            <materialDesign:Snackbar   MessageQueue="{Binding MaintenanceMessageQueue}" />
             <Separator/>
             <Grid>
                 <Grid.ColumnDefinitions>

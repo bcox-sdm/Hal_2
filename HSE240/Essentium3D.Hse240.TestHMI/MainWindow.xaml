@@ -39,7 +39,7 @@
                         <RowDefinition Height="41"/>
                     </Grid.RowDefinitions>
                     <TextBlock Grid.Row="0" Text="{Binding  Title}" />
-                    <Border Grid.Row="1"  Height="1" Margin="0,0" Width="{Binding WidthControl, Mode=TwoWay}" BorderThickness="0 1 0 0" BorderBrush="{DynamicResource MaterialDesignDivider}"/>
+                    <Border Grid.Row="1"  Height="1" Margin="0,0" BorderThickness="0 1 0 0" BorderBrush="{DynamicResource MaterialDesignDivider}"/>
                     <TextBlock Grid.Row="2" Margin="15 20 0 0" Text="{Binding  Message}" />
                     <Button Grid.Row="3" Width="80" HorizontalAlignment="Right" Margin="35,8,0,0"
                             Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}"
@@ -58,7 +58,7 @@
                         <RowDefinition Height="61"/>
                     </Grid.RowDefinitions>
                     <TextBlock Grid.Row="0" Text="{Binding  Title}" />
-                    <Border Grid.Row="1"  Height="1" Margin="0,0" Width="{Binding WidthControl, Mode=TwoWay}" BorderThickness="0 1 0 0" BorderBrush="{DynamicResource MaterialDesignDivider}"/>
+                    <Border Grid.Row="1"  Height="1" Margin="0,0"  BorderThickness="0 1 0 0" BorderBrush="{DynamicResource MaterialDesignDivider}"/>
                     <TextBlock Grid.Row="2" Margin="15 20 0 0" Text="{Binding  Message}" />
                     <StackPanel Grid.Row="3" Margin="35,8,0,15" Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button  Width="80"  Margin="10,0,0,0"
