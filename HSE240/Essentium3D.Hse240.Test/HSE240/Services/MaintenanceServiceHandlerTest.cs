@@ -930,6 +930,53 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70001);
         }
 
+        [Fact]
+        public async void ExtractMetaData_ShouldReturnNullWithEmptyHeaderFile()
+        {
+            //Arrange
+
+            MaintenanceServiceHandler obj;
+
+            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
+
+            double temp = 100;
+            _mockHse240.Setup(S => S.SetBedTemperature(temp));
+
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _overrideFlows);
+            string filePath = AppDomain.CurrentDomain.SetupInformation.ApplicationBase + "Assets\\Bracket_v1NoHeader.gcode";
+
+            //Act 
+            var result = obj.ExtractMetaData(filePath);
+
+            //Assert
+            result.Should().BeNull();
+
+        }
+
+
+        [Fact]
+        public async void ExtractMetaData_ShouldReturnParamsWithHeaderFile()
+        {
+            //Arrange
+
+            MaintenanceServiceHandler obj;
+
+            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
+
+            double temp = 100;
+            _mockHse240.Setup(S => S.SetBedTemperature(temp));
+
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _overrideFlows);
+            string filePath = AppDomain.CurrentDomain.SetupInformation.ApplicationBase + "Assets\\Bracket_v1Header.gcode";
+
+            //Act 
+            var result = obj.ExtractMetaData(filePath);
+
+            //Assert
+            result.Should().NotBeNull();
+
+        }
+
     }
 
 }
