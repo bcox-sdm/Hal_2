@@ -22,6 +22,8 @@
         public static string CALIBRATION_SENSOR_CONFIG = "CalibrationSensorConfig.json";
         public static string SWAP_PARAMS = "SwapParameters.json";
         public static string MACHINE_SOFT_ENABLE_CONFIG = "MachineSoftEnableConfig.json";
+        public static string SMART_FEEDER_PARAMS = "SmartFeederConfig.json";
+
 
         public static string TOOLHEAD_N(int t) => $"T{t}.json";
         public static string TOOLHEAD_0 = "T0.json";

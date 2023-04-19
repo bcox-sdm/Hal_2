@@ -1,6 +1,7 @@
 ﻿using Essentium3D.SmartFeeder.Models;
 using Essentium3D.SmartFeeder.Enums;
 using System.Data.SqlTypes;
+using System.Net;
 
 namespace Essentium3D.SmartFeeder.Interfaces
 {
@@ -22,6 +23,9 @@ namespace Essentium3D.SmartFeeder.Interfaces
         /// </summary>
         CanisterState[] CanisterStates { get; set; }
         Version FirmwareVersion { get; set; }
+        IPAddress IpAddress { get; }
+        int Port { get; }
+        bool IgnoreHeadSwitch { get; }
 
         /// <summary>
         /// Returns Version of device

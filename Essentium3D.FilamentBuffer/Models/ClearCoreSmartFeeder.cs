@@ -1,12 +1,12 @@
 ﻿using Essentium3D.Hardware.Models;
 using Essentium3D.SmartFeeder.Enums;
 using Essentium3D.SmartFeeder.Interfaces;
+using System.Net;
 
 namespace Essentium3D.SmartFeeder.Models
 {
     public class ClearCoreSmartFeeder : ISmartFeeder
     {
-        bool _ignoreHeadSwitch;
         ClearCoreClient _clearcore;
         string clearCoreMessage;
         List<CanisterStateMachine> _canisterSM = new List<CanisterStateMachine>();
@@ -15,6 +15,10 @@ namespace Essentium3D.SmartFeeder.Models
         double stepsPerMilimeter = 10; //steps for 1 milimeter
 
         #region Properties
+
+        public bool IgnoreHeadSwitch { get; }
+        public IPAddress IpAddress => IPAddress.Parse(_clearcore?.IpAddress ?? "127.0.0.1");
+        public int Port => _clearcore.Port;
         public int NumberOfCanisters { get; }
 
         public virtual Version FirmwareVersion { get; set; } = new Version("0.0.0");
@@ -42,7 +46,7 @@ namespace Essentium3D.SmartFeeder.Models
             _clearcore = new ClearCoreClient(ipAddress, port);
             _clearcore.DataReceived += DataReceived;
             clearCoreMessage = "";
-            _ignoreHeadSwitch = ignoreHeadswitch;
+            IgnoreHeadSwitch = ignoreHeadswitch;
             NumberOfCanisters = numOfCanisters;
 
             // Initialize Statuses
@@ -65,7 +69,7 @@ namespace Essentium3D.SmartFeeder.Models
                 GetPreloadSensor(i);
                 CanisterStates[i] = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
                 _canisterSM.Add(new CanisterStateMachine(i, GetPreloadSensor, GetHeadSwitch, ref CanisterStates[i]));
-                _canisterSM[i].IgnoreHeadSwitch = _ignoreHeadSwitch;
+                _canisterSM[i].IgnoreHeadSwitch = IgnoreHeadSwitch;
             }
 
         }
@@ -390,12 +394,12 @@ namespace Essentium3D.SmartFeeder.Models
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
 
-            if (!_ignoreHeadSwitch)
+            if (!IgnoreHeadSwitch)
             {
                 SendCommand(CommandFactory.GetHeadSwitch(canisterNum));
             }
 
-            return _ignoreHeadSwitch ? false : ToolheadSensors[canisterNum / 2];
+            return IgnoreHeadSwitch ? false : ToolheadSensors[canisterNum / 2];
         }
 
         /// <summary>
@@ -409,7 +413,7 @@ namespace Essentium3D.SmartFeeder.Models
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
 
-            if (!_ignoreHeadSwitch)
+            if (!IgnoreHeadSwitch)
             {
                 SendCommand(CommandFactory.GetHeadSwitch(canisterNum));
                 Task.Delay(50);

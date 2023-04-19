@@ -36,6 +36,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.Hse.Interfaces.Peripherals;
 using Microsoft.AspNetCore.Routing;
+using Essentium3D.SmartFeeder.Interfaces;
+using Essentium3D.SmartFeeder.Models;
+using System.Net.NetworkInformation;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -96,6 +99,8 @@ namespace Essentium3D.Hse240.Models
         public SoftEnableSettings SoftEnableSettings { get; internal set; }
 
         protected ISwapAxis SwapAxis { get; set; }
+
+        protected ISmartFeeder SmartFeeder { get; set; }
         public bool ToolHeadToggling => SwapAxis.SwapToolHeadList.Any(th => th.IsMoving);
 
         public bool ActiveToolHeadTrigger => SwapAxis.SwapToolHeadList[(int)_currentToolhead.ID].TouchSensor.GetState().ToLogicalState();
@@ -528,7 +533,9 @@ namespace Essentium3D.Hse240.Models
             _toolHeadTrigger_Reg = new Register(Registers240.Controller101.TOOL_HEAD_TRIGGER);
             _toolHeadState_Reg = new Register(Registers240.Controller101.HEAD_STATE);
 
-            InitializeIOBoard();
+            var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}");
+            SmartFeeder = new ClearCoreSmartFeeder(config.IpAddress, config.port, config.NumberOfCanisters, config.DisableHeadSwitches);
+
         }
 
         public override void CreateParameters()
@@ -583,7 +590,6 @@ namespace Essentium3D.Hse240.Models
             _blowerController = new BuildVolumeTemperatureController(this, BuildVolumeBlowerSettings.ControlPeriod);
             _udpSocketController = new UdpSocketController(this, TimeSpan.FromMilliseconds(1000));
             _udpSocketController.Start(true);
-            _blowerController.Start(true);
         }
 
         public override void AbortCalibrationRoutine()
@@ -3534,12 +3540,20 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        public void InitializeIOBoard()
+        public override void Connect()
         {
-            Hardware.Data.DataManager.Instance.ConnectIoBoard();
+            base.Connect();
+            if(!InitializeSmartFeeder())
+                RaiseHseCriticalEvent( new HseEventArgs(HseEvents.COMMUNICATION, "Connect Smart Feeder", "Smart Feeder Not Possible to Connect"));
+            if(!InitializeIOBoard())
+                RaiseHseCriticalEvent( new HseEventArgs(HseEvents.COMMUNICATION, "Connect IO Board", "IO Board Not Possible to Connect"));
+            if (!InitializePwmBoard())
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.COMMUNICATION, "Connect Interface Board", "Interface Board Not Possible to Connect"));
+            _blowerController.Start(true);
         }
 
-        public void InitializePwmBoard()
+
+        public bool InitializePwmBoard()
         {
             /*
                 Please default the BV Blower PWM Frequency to 8KHz
@@ -3572,6 +3586,7 @@ namespace Essentium3D.Hse240.Models
 
                 Logger.WriteInfo("Fan Board Setup");
             }
+            return connected;
         }
 
         /// <summary>
@@ -4064,6 +4079,41 @@ namespace Essentium3D.Hse240.Models
         #endregion Protected
 
         #region Private
+
+
+        private bool InitializeSmartFeeder()
+        {
+            Ping myPing = new Ping();
+            PingReply reply = myPing.Send(SmartFeeder.IpAddress);
+            if (reply != null && reply.Status == IPStatus.Success)
+            {
+                Logger.WriteDebug("Smart Feeder Server found attempting to connect...");
+            }
+            else
+            {
+                Logger.WriteDebug("Attempting to run smart feeder without connection using server simulator");
+                SmartFeeder = new ClearCoreSmartFeeder("127.0.0.1",
+                                                       SmartFeeder.Port,
+                                                       SmartFeeder.NumberOfCanisters,
+                                                       SmartFeeder.IgnoreHeadSwitch);
+                
+            }
+            try
+            {
+                SmartFeeder.Connect();
+                Logger.WriteDebug($"Smart Feeder connected to {SmartFeeder.IpAddress}:{SmartFeeder.Port}");
+                return true;
+            }
+            catch (Exception)
+            {
+                Logger.WriteError($"Not possible to connect to Smart Feeder {SmartFeeder.IpAddress}:{SmartFeeder.Port}");
+                return false;
+            }
+        }
+        private bool InitializeIOBoard()
+        {
+            return Hardware.Data.DataManager.Instance.ConnectIoBoard();
+        }
 
         private void Disconnect(bool disconnecting)
         {
