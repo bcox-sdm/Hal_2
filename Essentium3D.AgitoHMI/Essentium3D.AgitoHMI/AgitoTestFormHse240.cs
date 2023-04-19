@@ -159,8 +159,8 @@ namespace Essentium3D.AgitoHMI
                 $"Please resolve\n" +
                 $"LOCATION: {e.Location}\n" +
                 $"DESCRIPTION: \n {e.Message}";
-            string title = $"Non Critical Event: {e.HseEvent}";
-            if(e.Event == Events.FILAMENT_RUNOUT)
+            string title = $"Non Critical Event: {e.Event}";
+            if (e.Event == Events.FILAMENT_RUNOUT)
             {
                 var canisterNum = args.Location.Split('_').Last();
                 _swapFilament = true;
