@@ -1,4 +1,5 @@
 ﻿using Bogus;
+using Essentium3D.Hse240.Test.Attributes;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
@@ -13,6 +14,7 @@ using static System.Net.Mime.MediaTypeNames;
 
 namespace Essentium3D.Hse240.Test.Storage
 {
+    [RealmDBCleanUpAttribute]
     public class GenericRepository_MaintenanceModeTableTest : IDisposable
     {
 

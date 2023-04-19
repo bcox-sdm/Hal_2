@@ -40,7 +40,7 @@
                                     Text="Select Bed Type">
                 </ComboBox>
             </StackPanel>
-            <ItemsControl  ItemsSource="{Binding PrinterMaterialSetupConfiguration.ToolHeads}" HorizontalContentAlignment="Stretch">
+            <ItemsControl  ItemsSource="{Binding PrinterMaterialSetupConfiguration.ToolHeads}" HorizontalContentAlignment="Stretch" Margin="10 15 15 10 ">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <StackPanel Orientation="Horizontal"/>
@@ -48,7 +48,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <uc:MaterialSelection/>
+                        <uc:MaterialSelection Margin="5 0 0 0"/>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

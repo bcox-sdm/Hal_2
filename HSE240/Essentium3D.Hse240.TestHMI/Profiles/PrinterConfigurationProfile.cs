@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
 using Essentium3D.Hse240.API.gRPC;
+using Essentium3D.Hse240.TestHMI.Profiles.Converter;
 using Essentium3D.Hse240.TestHMI.ViewModels.PrinterConfiguration;
+using Essentium3D.Internal.Domain.Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,6 +24,8 @@ namespace Essentium3D.Hse240.TestHMI.Profiles
             CreateMap<CanisterLocalModel, CanisterModel>();
             CreateMap<ToolHeadLocalModel, ToolHeadModel>();
             CreateMap<PrinterMaterialSetupConfigurationLocalModel, PrinterMaterialSetupConfiguration>();
+
+            CreateMap< SetupParameters, MachineSetupParameters>().ConvertUsing<MachineSetupParametersConverter>();
 
         }
     }

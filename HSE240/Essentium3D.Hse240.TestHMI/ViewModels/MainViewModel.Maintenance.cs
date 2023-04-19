@@ -65,6 +65,51 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #endregion
 
+        #region Notify Properties 
+        private bool _WarnigChangeNozzleButton;
+        public bool WarnigChangeNozzleButton
+        {
+            get => _WarnigChangeNozzleButton;
+            set => SetProperty(ref _WarnigChangeNozzleButton, value);
+        }
+
+        private bool _WarnigChangeCanisterButton;
+        public bool WarnigChangeCanisterButton
+        {
+            get => _WarnigChangeCanisterButton;
+            set => SetProperty(ref _WarnigChangeCanisterButton, value);
+        }
+
+        private bool _WarnigChangeBedTypeButton = true;
+        public bool WarnigChangeBedTypeButton
+        {
+            get => _WarnigChangeBedTypeButton;
+            set => SetProperty(ref _WarnigChangeBedTypeButton, value);
+        }
+
+        private string _WarnigToolTipChangeBedTypeButton = string.Empty;
+        public string WarnigToolTipChangeBedTypeButton
+        {
+            get => _WarnigToolTipChangeBedTypeButton;
+            set => SetProperty(ref _WarnigToolTipChangeBedTypeButton, value);
+        }
+
+        private string _WarnigToolTipChangeCanisterButton = string.Empty;
+        public string WarnigToolTipChangeCanisterButton
+        {
+            get => _WarnigToolTipChangeCanisterButton;
+            set => SetProperty(ref _WarnigToolTipChangeCanisterButton, value);
+        }
+
+        private string _WarnigToolTipChangeNozzleButton = string.Empty;
+        public string WarnigToolTipChangeNozzleButton
+        {
+            get => _WarnigToolTipChangeNozzleButton;
+            set => SetProperty(ref _WarnigToolTipChangeNozzleButton, value);
+        }
+
+        #endregion
+
         private async void OnOpenDoor(object obj)
         {
             try
@@ -141,6 +186,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             try
             {
                 await CallStorePrinterMaterialSetupConfigurationAsync();
+                await ValidatePrinterMaterialSetupConfigurationAsync();
             }
             catch (RpcException ex)
             {
@@ -154,6 +200,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             }
             _dialogCoordinator.Close(null);
+        }
+
+        private async Task ValidatePrinterMaterialSetupConfigurationAsync()
+        {
+            var result = await _generalServiceClient.ValidateMetaDataAsync(_mapper.Map<MachineSetupParameters>(SelectedsetupParameters));
+            WarnigChangeCanisterButton = !result.MaterialsOk;
+            WarnigChangeBedTypeButton = !result.BedTypeOk;
+            WarnigChangeNozzleButton = !result.ToolHeadsOk;
+
+            WarnigToolTipChangeBedTypeButton = result.BedTypeMessage;
+            WarnigToolTipChangeCanisterButton = result.MaterialsMessage;
+            WarnigToolTipChangeNozzleButton = result.ToolHeadsMessage;
         }
 
     }

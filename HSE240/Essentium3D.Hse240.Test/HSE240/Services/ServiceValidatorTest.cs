@@ -2,6 +2,7 @@
 using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Hse240.Services;
 using Essentium3D.Hse240.StateMachine;
+using Essentium3D.Hse240.Test.Attributes;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
@@ -21,6 +22,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Test.HSE240.Services
 {
+    [RealmDBCleanUpAttribute]
     public class ServiceValidatorTest
     {
         private Realm _dbContext;

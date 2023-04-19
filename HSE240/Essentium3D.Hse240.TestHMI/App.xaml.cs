@@ -22,16 +22,7 @@ namespace Essentium3D.Hse240.TestHMI
         private readonly PaletteHelper _paletteHelper = new();
         public App()
         {
-            Color colorPrimary = Color.FromRgb(34,28,53);
-            Color colorSecondary = Color.FromRgb(43,109,182);
-            var theme = Theme.Create(new MaterialDesignLightTheme(), colorPrimary, colorSecondary);
-            theme.PrimaryLight = new ColorPair(colorPrimary.Lighten());
-            theme.PrimaryMid = new ColorPair(colorPrimary);
-            theme.PrimaryDark = new ColorPair(colorPrimary.Darken());
-            theme.SecondaryLight = new ColorPair(colorSecondary.Lighten());
-            theme.SecondaryMid = new ColorPair(colorSecondary);
-            theme.SecondaryDark = new ColorPair(colorSecondary.Darken());
-            Resources.SetTheme(theme);
+           
         }
     }
 }

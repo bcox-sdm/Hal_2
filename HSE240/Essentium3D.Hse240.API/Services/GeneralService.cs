@@ -4,6 +4,7 @@ using Essentium3D.Hse240.API.gRPC;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Internal.Domain.Model.DTO;
 using Essentium3D.Storage.Model;
 using Google.Protobuf.WellKnownTypes;
@@ -107,6 +108,12 @@ namespace Essentium3D.Hse240.API.Services
         {
             var result = _printerMaterialSetupConfigurationService.Save(_mapper.Map<PrinterModelDTO>(request));
             return _mapper.Map<PrinterMaterialSetupConfiguration>(result);
+        }
+
+        public async override Task<ValidateMetaDataResult> ValidateMetaData(MachineSetupParameters request, ServerCallContext context)
+        {
+            var result = _printerMaterialSetupConfigurationService.ValidateMetaData(_mapper.Map<SetupParameters>(request));
+            return _mapper.Map<ValidateMetaDataResult>(result);
         }
 
     }

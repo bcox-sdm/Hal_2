@@ -12,10 +12,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 {
     public class DbContextGeneration
     {
-        public const  int GeneratedNozzles = 15;
-        public const  int GeneratedMaterials = 18;
-        public const  int GeneratedBedTypes = 5;
-       
+        public const int GeneratedNozzles = 15;
+        public const int GeneratedMaterials = 18;
+        public const int GeneratedBedTypes = 5;
+
         public List<Nozzle> GeneratedNozzle;
         public List<Material> GeneratedMaterial;
         public List<BedType> GeneratedBedType;
@@ -23,7 +23,12 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public List<ToolHead> GeneratedToolHead;
         public PrinterModel GeneratedPrinterModel;
 
-        public void SeedDB(Realm dbContext)
+        private readonly Realm _dbContext;
+
+        public DbContextGeneration(Realm dbContext) {
+            _dbContext = dbContext;
+        }
+        public void SeedDB()
         {
             var fakerNozzle = new Faker<Nozzle>()
                     .RuleFor(D => D.Description, S => S.Name.FullName())
@@ -56,12 +61,12 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
                 },
             };
 
-            GeneratedToolHead = new List<ToolHead>() { 
+            GeneratedToolHead = new List<ToolHead>() {
                  new ToolHead()
                  {
                      ID="ToolHead0_240",
                      Name="ToolHead 1 (T0)",
-                     Index= "0" 
+                     Index= "0"
                  },
                  new ToolHead()
                  {
@@ -80,9 +85,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             GeneratedMaterial = fakerMaterial.Generate(GeneratedMaterials);
             GeneratedBedType = fakerBedType.Generate(GeneratedBedTypes);
 
-            GeneratedPrinterModel = new PrinterModel() { 
-                Model="240",
-                Description= "HSE 240"
+            GeneratedPrinterModel = new PrinterModel()
+            {
+                Model = "240",
+                Description = "HSE 240"
             };
 
             GeneratedPrinterModel.ToolHeads.Add(GeneratedToolHead[0]);
@@ -111,16 +117,16 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             }
             );
 
-            dbContext.Write(() =>
+            _dbContext.Write(() =>
             {
-                dbContext.Add<Nozzle>(GeneratedNozzle);
-                dbContext.Add<Material>(GeneratedMaterial);
-                dbContext.Add<BedType>(GeneratedBedType);
-                dbContext.Add<Canister>(GeneratedCanister);
-                dbContext.Add<ToolHead>(GeneratedToolHead);
-                dbContext.Add<PrinterModel>(GeneratedPrinterModel);
+                _dbContext.Add<Nozzle>(GeneratedNozzle);
+                _dbContext.Add<Material>(GeneratedMaterial);
+                _dbContext.Add<BedType>(GeneratedBedType);
+                _dbContext.Add<Canister>(GeneratedCanister);
+                _dbContext.Add<ToolHead>(GeneratedToolHead);
+                _dbContext.Add<PrinterModel>(GeneratedPrinterModel);
 
-                dbContext.Add<HeadSetup>(new HeadSetup
+                _dbContext.Add<HeadSetup>(new HeadSetup
                 {
                     Description = "Desc1",
                     Material = GeneratedMaterial[0],
@@ -130,7 +136,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
                 });
 
-                dbContext.Add<HeadSetup>(new HeadSetup
+                _dbContext.Add<HeadSetup>(new HeadSetup
                 {
                     Description = "Desc2",
                     Material = GeneratedMaterial[3],
@@ -140,20 +146,20 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
                 });
 
-                dbContext.Add<BedSetup>(new BedSetup
+                _dbContext.Add<BedSetup>(new BedSetup
                 {
                     Description = "BedDesc",
                     Material = GeneratedMaterial[0],
                     Name = "BedName"
                 });
 
-                dbContext.Add<ChamberSetup>(new ChamberSetup
+                _dbContext.Add<ChamberSetup>(new ChamberSetup
                 {
                     Material = GeneratedMaterial[0]
                 });
 
 
-                dbContext.Add<HeadSetup>(new HeadSetup
+                _dbContext.Add<HeadSetup>(new HeadSetup
                 {
                     Description = "Desc3",
                     Material = GeneratedMaterial[0],
@@ -165,6 +171,39 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
 
 
+            });
+        }
+
+        public void SeedDB_MaterialConfiguration()
+        {
+            Random rn = new Random();
+            _dbContext.Write(() =>
+            {
+                GeneratedPrinterModel.BedType= GeneratedBedType.FirstOrDefault();
+                GeneratedToolHead.ForEach(th => { 
+                   
+                    th.Nozzle = GeneratedNozzle.ElementAt(rn.Next(0, GeneratedNozzle.Count()));
+                });
+                int materialIndex = rn.Next(0, GeneratedMaterial.Count());
+                GeneratedCanister.ForEach(cn => {
+                    cn.Material = GeneratedMaterial.ElementAt(materialIndex);
+                });
+            });
+        }
+
+        public void SeedDB_MaterialConfigurationDistinctMaterialOnCanister()
+        {
+            Random rn = new Random();
+            _dbContext.Write(() =>
+            {
+                GeneratedPrinterModel.BedType = GeneratedBedType.FirstOrDefault();
+                GeneratedToolHead.ForEach(th => {
+
+                    th.Nozzle = GeneratedNozzle.ElementAt(rn.Next(0, GeneratedNozzle.Count()));
+                });
+                GeneratedCanister.ForEach(cn => {
+                    cn.Material = GeneratedMaterial.ElementAt(rn.Next(0, GeneratedMaterial.Count()));
+                });
             });
         }
 

@@ -128,6 +128,10 @@ namespace Essentium3D.Hse240.TestHmi.Test
             var fakeCall = TestCalls.AsyncUnaryCall<PrinterMaterialSetupConfiguration>(Task.FromResult(expectedResult), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
             mockGeneralClient.Setup(m => m.StorePrinterMaterialSetupConfigurationAsync(Moq.It.IsAny<PrinterMaterialSetupConfiguration>(), null, null, CancellationToken.None)).Returns(fakeCall);
 
+
+            var fakeCallValidateMetaData = TestCalls.AsyncUnaryCall<ValidateMetaDataResult>(Task.FromResult(new ValidateMetaDataResult() ), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+            mockGeneralClient.Setup(m => m.ValidateMetaDataAsync(Moq.It.IsAny<MachineSetupParameters>(), null, null, CancellationToken.None)).Returns(fakeCallValidateMetaData);
+            
             //Act 
             await mainViewModel.SaveBedTypeDialog(null);
 

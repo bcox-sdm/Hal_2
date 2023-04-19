@@ -8,14 +8,18 @@
        xmlns:Dialog="clr-namespace:MahApps.Metro.Controls.Dialogs;assembly=MahApps.Metro"
                  Dialog:DialogParticipation.Register="{Binding}"
       xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
-      xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels" xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels" xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes" 
+      xmlns:src="clr-namespace:Essentium3D.Hse240.TestHMI.Converters"
       mc:Ignorable="d" 
       FontFamily="{StaticResource Roboto}"
       d:DesignHeight="450" d:DesignWidth="800"
       Title="MaintenancePage">
-
+    <Page.Resources>
+        <src:WarningConverter x:Key="warningConverter"/>
+    </Page.Resources>
 
     <Grid Margin="10 0 0 10">
+        
         <Grid.RowDefinitions>
             <RowDefinition Height="67"/>
             <RowDefinition Height="*"/>
@@ -31,9 +35,9 @@
                                        Kind="ToolboxSolid"  Grid.Row="0"/>
         <StackPanel Grid.Row="1">
             <UniformGrid >
-                <Button Content="Prepare Chamber" Height="80" Command="{Binding GoToGeneral}" Margin="2"/>
-                <Button Content="Change Nozzle" Height="80" Command="{Binding GoToNozzleSwap}" Margin="2"/>
-                <Button Content="Material Setup" Height="80" Margin="2"/>
+                <Button Content="Prepare Chamber" Height="80" Command="{Binding GoToGeneral}"  Margin="2" />
+                <Button Content="Change Nozzle" Height="80" Command="{Binding GoToNozzleSwap}" Margin="2" Style="{Binding WarnigChangeNozzleButton, Converter={StaticResource warningConverter}}" ToolTip="{Binding WarnigToolTipChangeNozzleButton}"/>
+                <Button Content="Material Setup" Height="80" Margin="2" Style="{Binding WarnigChangeCanisterButton, Converter={StaticResource warningConverter}}" ToolTip="{Binding WarnigToolTipChangeCanisterButton}"/>
                 <Button Content="Clean Wipe Station" Height="80" Margin="2"  Command="{Binding CleanWipeStation}"/>
             </UniformGrid>
             <Separator/>
@@ -46,7 +50,7 @@
 
                 <Button Content="Exit Maintenance" Command="{Binding ExitMaintenance}" Grid.Column="0"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Grid.Column="2" Width="400"  >
-                    <Button Content="Update Bed Type" Command="{Binding ShowUpdateBedType}" Margin="0,0,10,0" Width="150"/>
+                    <Button Content="Update Bed Type" Command="{Binding ShowUpdateBedType}" Margin="0,0,10,0" Width="150" Style="{Binding WarnigChangeBedTypeButton, Converter={StaticResource warningConverter}}" ToolTip="{Binding WarnigToolTipChangeBedTypeButton}"/>
                     <Button Content="Open Door" Command="{Binding OpenDoor}" Margin="0,0,10,0" Width="110"/>
                     <Button Content="Close Door" Command="{Binding CloseDoor }" Margin="0,0,10,0" Width="110"/>
                 </StackPanel>

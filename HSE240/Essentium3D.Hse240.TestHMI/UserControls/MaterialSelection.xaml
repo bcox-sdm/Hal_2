@@ -50,8 +50,8 @@
                                     Text="Select Nozzle">
                 </ComboBox>
             </StackPanel>
-            <ListBox x:Name="MyList" ItemsSource="{Binding Canisters}" Grid.Row="1">
-                <ListBox.ItemTemplate>
+            <ItemsControl x:Name="MyList" ItemsSource="{Binding Canisters}" Grid.Row="1">
+                <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <GroupBox
                             Header="{Binding NameIdentification}"
@@ -71,8 +71,8 @@
                             </StackPanel>
                         </GroupBox>
                     </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </Grid>
     </GroupBox>
 </UserControl>
