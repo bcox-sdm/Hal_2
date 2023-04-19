@@ -139,18 +139,19 @@ namespace Common.GatedEvents
         private void DoWork(int ThreadNumber)
         {
             TaskEvent CurrentTask;
-            bool EventCancelled;
+            bool TaskCancelled;
 
             while (!TaskList.IsCompleted && ThreadNumber < MaxNumberOfThreads)
             {
                 // Terminate thread before getting another event to process if user reduces number of allowed threads for processor
                 CurrentTask = GetNextTask(ThreadNumber);            // Call will block.  If TaskList.CompleteAdding() is called, will generate InvalidOperationException
-                EventCancelled = false;
+                TaskCancelled = false;
 
                 while (CurrentTask != null)                         // Will be null when thread is terminated
                 {
                     try
                     {
+                        System.Diagnostics.Debug.WriteLine($"DoWork, Event: {CurrentTask.Event.Name}, CancellingEvent: {CurrentTask.Event.CancellingEvent}, TaskCancelled: {TaskCancelled}");
                         // bdc test if (CurrentEvent.LogThis)
                         //    CurrentEvent.Sender.log.Debug("Continuing Task: " + CurrentEvent.Describe());
                         if (CurrentTask.Stopwatch != null)          // Continuation tasks do not wait in queue after first task completes, so don't count them
@@ -163,9 +164,9 @@ namespace Common.GatedEvents
                             if (StatsViewer != null)
                                 StatsViewer.LastWaitTime = TimeElapsed;
                         }
-                        if (!EventCancelled)
+                        if (!TaskCancelled)
                         {
-                            EventCancelled = CurrentTask.Process();
+                            TaskCancelled = CurrentTask.Process();
                         }
                         else if (CurrentTask.AlwaysProcess)
                         {
@@ -187,7 +188,7 @@ namespace Common.GatedEvents
                         log.Error("Terminating Event Processor Thread " + ThreadNumber + ", Exception: " + s);
                         CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Error, new ErrorEventArgs(MachineStates.Warning, "Processor", (uint)ErrorCodes.EventException,
                                                                      Common.Resource.ResourceManager.GetString(ErrorCodes.EventException.ToString()) + s)));
-                        EventCancelled = true;
+                        TaskCancelled = true;
                     }
 
                     CurrentTask.EndProcessing();

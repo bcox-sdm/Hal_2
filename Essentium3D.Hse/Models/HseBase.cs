@@ -362,6 +362,7 @@ namespace Essentium3D.Hse.Models
             {
                 lock (this)
                 {
+//bdc                    System.Diagnostics.Debug.WriteLine($"HseEventCriticalGateHandler, Event: {ThisEvent.Name}, CancellingEvent: {ThisEvent.CancellingEvent}, _latchCriticalError: {_latchCriticalError}");
                     if (!_latchCriticalError)
                     {
                         _latchCriticalError = true;

@@ -175,7 +175,8 @@ namespace Common.GatedEvents
         {
             lock (this)
             {
-                if (Processing)
+//bdc                System.Diagnostics.Debug.WriteLine($"CanProcess, Event: {this.Name}, CancellingEvent: {CancellingEvent}, Processing: {Processing}");
+                if (Processing || CancellingEvent)
                     return false;
                 Processing = true;
                 return true;
@@ -185,6 +186,7 @@ namespace Common.GatedEvents
         public void EndProcessing()
         {
             Processing = false;
+            CancellingEvent = false;
         }
 
         public string Describe(string Preface = "")
@@ -223,7 +225,7 @@ namespace Common.GatedEvents
             }
         }
 
-        protected bool CancellingEvent;
+        public bool CancellingEvent;
         /// <summary>
         /// Cancel an event
         /// 
@@ -239,6 +241,7 @@ namespace Common.GatedEvents
             {
                 if (Processing)
                 {
+//bdc                    System.Diagnostics.Debug.WriteLine($"CancelEvent, CancellingEvent: {CancellingEvent}");
                     CancellingEvent = true;
                     WaitingForGate.Set();
                     CommonEvents.DebugLog(Requester, $"Event: {Describe()} cancelled");

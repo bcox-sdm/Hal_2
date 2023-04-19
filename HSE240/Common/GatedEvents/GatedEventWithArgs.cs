@@ -44,6 +44,7 @@ namespace Common.GatedEvents
 
             if (TerminateFlag || CancellingEvent)
             {
+//bdc                System.Diagnostics.Debug.WriteLine($"OnEvent, Event: {Name}, CancellingEvent: {CancellingEvent}");
                 if (!AlwaysProcess)
                     return true;
             }
@@ -65,6 +66,7 @@ namespace Common.GatedEvents
                 }
                 else
                 {
+                    System.Diagnostics.Debug.WriteLine($"OnEvent, Processing Event: {Name}, CancellingEvent: {CancellingEvent}");
                     Event(obj, this, (TArgs)Args);
                 }
             }
