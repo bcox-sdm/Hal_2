@@ -155,7 +155,7 @@ namespace Essentium3D.Hse240.Services
 
                 //material Validation
                 var Canister0Validation = ValidateMaterial(printerModel.ToolHeads[toolHeadIndex].Canisters[0].Material, Nozzle.Material, printerModel.ToolHeads[toolHeadIndex].Canisters[0].NameIdentification,true);
-                var Canister1Validation = ValidateMaterial(printerModel.ToolHeads[toolHeadIndex].Canisters[1].Material, Nozzle.Material, printerModel.ToolHeads[toolHeadIndex].Canisters[0].NameIdentification,false);
+                var Canister1Validation = ValidateMaterial(printerModel.ToolHeads[toolHeadIndex].Canisters[1].Material, Nozzle.Material, printerModel.ToolHeads[toolHeadIndex].Canisters[1].NameIdentification,false);
                 result.MaterialsOk = Canister0Validation.Item1 && Canister1Validation.Item1 && result.ToolHeadsOk;
                 if (!Canister0Validation.Item1 || !Canister1Validation.Item1)
                 {
@@ -209,7 +209,7 @@ namespace Essentium3D.Hse240.Services
 
             if (RecomendedMaterial != MachineSetupMaterial)
             {
-                return new Tuple<bool, string>(false, $"The recommended Nozzle for the ToolHead {CanisterID} needs to be {RecomendedMaterial}");
+                return new Tuple<bool, string>(false, $"The recommended Material for the Canister {CanisterID} needs to be {RecomendedMaterial}");
             }
             return new Tuple<bool, string>(true, string.Empty);
         }

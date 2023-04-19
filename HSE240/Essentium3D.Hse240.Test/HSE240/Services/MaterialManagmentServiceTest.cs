@@ -54,8 +54,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             });
             _mapper = configMapper.CreateMapper();
 
-            _dbGenerator = new DbContextGeneration();
-            _dbGenerator.SeedDB(_dbContext); 
+            _dbGenerator = new DbContextGeneration(_dbContext);
+            _dbGenerator.SeedDB(); 
             
         }
 

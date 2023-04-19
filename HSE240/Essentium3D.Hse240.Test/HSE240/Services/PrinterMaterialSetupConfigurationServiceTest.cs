@@ -1,15 +1,18 @@
 ﻿using AutoMapper;
 using Bogus;
+using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.API.Configurations.Automapper.Profiles;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Services;
 using Essentium3D.Hse240.Test.Attributes;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Internal.Domain.Model.DTO;
 using Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Storage.Repository;
 using FluentAssertions;
+using MoreLinq;
 using Realms;
 using System;
 using System.Collections.Generic;
@@ -45,9 +48,13 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _repositoryBedType = new GenericRepository<BedType>(_dbContext);
             _repositoryMaterial = new GenericRepository<Material>(_dbContext);
             _repositoryNozzle = new GenericRepository<Nozzle>(_dbContext);
-            _dbGenerator = new DbContextGeneration();
-            _dbGenerator.SeedDB(_dbContext);
+            _dbGenerator = new DbContextGeneration(_dbContext);
+            _dbGenerator.SeedDB();
             _rnd = new Random();
+        }
+
+        private PrinterMaterialSetupConfigurationService GenerateObject() { 
+            return new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
         }
 
         [Fact]
@@ -56,7 +63,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
 
             //Act 
-            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle,  _mapper);
+            var obj = GenerateObject();
 
             //Assert
             obj.Should().NotBeNull();
@@ -67,7 +74,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public void Save_ShouldRise_ArgumentNullException_printerModelDTO()
         {
             //Arrange 
-            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+            var obj = GenerateObject();
 
             PrinterModelDTO parameter = null;
             var action = new Action(() => obj.Save(parameter));
@@ -83,7 +90,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public void Save_ShouldRise_ArgumentNullException_ToolHeads()
         {
             //Arrange 
-            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+            var obj = GenerateObject();
 
             PrinterModelDTO parameter = new PrinterModelDTO();
             var action = new Action(() => obj.Save(parameter));
@@ -99,7 +106,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public void Save_ShouldRise_ArgumentNullException_ToolHeads_WithEmptyArray()
         {
             //Arrange 
-            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+            var obj = GenerateObject();
 
             PrinterModelDTO parameter = new PrinterModelDTO();
             parameter.ToolHeads = new List<ToolHeadDTO>();
@@ -224,7 +231,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public void Save_ShouldRise_ArgumentNullException_Canisters()
         {
             //Arrange 
-            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+            var obj = GenerateObject();
 
             PrinterModelDTO parameter = GetPrinterModelDTO(0);
 
@@ -241,7 +248,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public void Save_ShouldRise_ArgumentNullException_Canisters_WithEmptyArray()
         {
             //Arrange 
-            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+            var obj = GenerateObject();
 
             PrinterModelDTO parameter = GetPrinterModelDTO(1);
 
@@ -258,7 +265,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public void Save_ShouldRise_ArgumentNullException_70013()
         {
             //Arrange 
-            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+            var obj = GenerateObject();
 
             PrinterModelDTO parameter = GetPrinterModelDTO(2);
 
@@ -275,7 +282,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public void Save_ShouldRise_ArgumentNullException_70014()
         {
             //Arrange 
-            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+            var obj = GenerateObject();
 
             PrinterModelDTO parameter = GetPrinterModelDTO(3);
 
@@ -292,7 +299,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public void Save_ShouldRise_ArgumentNullException_70015()
         {
             //Arrange 
-            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+            var obj = GenerateObject();
 
             PrinterModelDTO parameter = GetPrinterModelDTO(4);
 
@@ -309,7 +316,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public void Save_ShouldRise_ArgumentNullException_70016()
         {
             //Arrange 
-            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+            var obj = GenerateObject();
 
             PrinterModelDTO parameter = GetPrinterModelDTO(5);
 
@@ -326,7 +333,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public void Save_ShouldRise_ArgumentNullException_70017()
         {
             //Arrange 
-            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+            var obj = GenerateObject();
 
             PrinterModelDTO parameter = GetPrinterModelDTO(6);
 
@@ -344,7 +351,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public void Save_WorkProperly()
         {
             //Arrange 
-            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+            var obj = GenerateObject();
 
             PrinterModelDTO expectedResult = GetPrinterModelDTO(7);
             expectedResult.Model = "240";
@@ -375,7 +382,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public void Save_WorkProperly_WithSomeMateriaslOnNullValue()
         {
             //Arrange 
-            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+            var obj = GenerateObject();
 
             PrinterModelDTO expectedResult = GetPrinterModelDTO(7);
             expectedResult.Model = "240";
@@ -408,7 +415,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public void Get()
         {
             //Arrange 
-            var obj = new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
+            var obj = GenerateObject();
 
             PrinterModelDTO parameter = GetPrinterModelDTO(7);
             var expectedResult = obj.Save(parameter);
@@ -418,6 +425,258 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             //Assert
             result.Should().BeEquivalentTo(expectedResult);
+        }
+
+        [Fact]
+        public void ValidateBedType_ReturnTrueWithRecomendedBedType_Empty()
+        {
+            //Arrange 
+            var obj = GenerateObject();
+            string bedType = new Faker().Random.String2(15);
+
+            //Act 
+            var result = obj.ValidateBedType(bedType, string.Empty);
+
+            //Assert
+            result.Item1.Should().BeTrue();
+            result.Item2.Should().Be(string.Empty);
+        }
+
+        [Fact]
+        public void ValidateBedType_ReturnTrueWithRecomendedBedType_SameValue()
+        {
+            //Arrange 
+            var obj = GenerateObject();
+            string bedType = new Faker().Random.String2(15);
+
+            //Act 
+            var result = obj.ValidateBedType(bedType, bedType);
+
+            //Assert
+            result.Item1.Should().BeTrue();
+            result.Item2.Should().Be(string.Empty);
+        }
+
+        [Fact]
+        public void ValidateBedType_ReturnFalseWithRecomendedBedTypeDistinct()
+        {
+            //Arrange 
+            var obj = GenerateObject();
+            string bedType = new Faker().Random.String2(15);
+            string bedTypeRecommended  = new Faker().Random.String2(18);
+            //Act 
+            var result = obj.ValidateBedType(bedType, bedTypeRecommended);
+
+            //Assert
+            result.Item1.Should().BeFalse();
+            result.Item2.Should().Be($"The recommended Bed Type needs to be {bedTypeRecommended}");
+        }
+
+        [Fact]
+        public void ValidateToolHeadNozzle_ReturnTrueWithRecomendedNozzle_Empty()
+        {
+            //Arrange 
+            var obj = GenerateObject();
+            string Nozzle = new Faker().Random.String2(15);
+            string ToolHeadID = new Faker().Random.String2(15);
+
+            //Act 
+            var result = obj.ValidateToolHeadNozzle(Nozzle, string.Empty, ToolHeadID);
+
+            //Assert
+            result.Item1.Should().BeTrue();
+            result.Item2.Should().Be(string.Empty);
+        }
+
+        [Fact]
+        public void ValidateToolHeadNozzle_ReturnTrueWithRecomendedNozzle_SameValue()
+        {
+            //Arrange 
+            var obj = GenerateObject();
+            string Nozzle = new Faker().Random.String2(15);
+            string ToolHeadID = new Faker().Random.String2(18);
+
+            //Act 
+            var result = obj.ValidateToolHeadNozzle(Nozzle, Nozzle, ToolHeadID);
+
+            //Assert
+            result.Item1.Should().BeTrue();
+            result.Item2.Should().Be(string.Empty);
+        }
+
+        [Fact]
+        public void ValidateToolHeadNozzle_ReturnFalseWithRecomendedNozzleDistinct()
+        {
+            //Arrange 
+            var obj = GenerateObject();
+            string Nozzle = new Faker().Random.String2(15);
+            string NozzleRecommended = new Faker().Random.String2(18);
+            string ToolHeadID = new Faker().Random.String2(15);
+            //Act 
+            var result = obj.ValidateToolHeadNozzle(Nozzle, NozzleRecommended, ToolHeadID);
+
+            //Assert
+            result.Item1.Should().BeFalse();
+            result.Item2.Should().Be($"The recommended Nozzle for the ToolHead {ToolHeadID} needs to be {NozzleRecommended}");
+        }
+
+        [Fact]
+        public void ValidateMaterial_ReturnTrueWithRecomendedMaterial_Empty()
+        {
+            //Arrange 
+            var obj = GenerateObject();
+            string Material = new Faker().Random.String2(15);
+            string CanisterID = new Faker().Random.String2(15);
+            bool NeedMaterial = false;
+
+            //Act 
+            var result = obj.ValidateMaterial(Material, string.Empty, CanisterID, NeedMaterial);
+
+            //Assert
+            result.Item1.Should().BeTrue();
+            result.Item2.Should().Be(string.Empty);
+        }
+
+
+        [Fact]
+        public void ValidateMaterial_ReturnTrueWithMaterial_Empty()
+        {
+            //Arrange 
+            var obj = GenerateObject();
+            string Material = new Faker().Random.String2(15);
+            string CanisterID = new Faker().Random.String2(15);
+            bool NeedMaterial = false;
+
+            //Act 
+            var result = obj.ValidateMaterial(string.Empty, Material, CanisterID, NeedMaterial);
+
+            //Assert
+            result.Item1.Should().BeTrue();
+            result.Item2.Should().Be(string.Empty);
+        }
+
+        [Fact]
+        public void ValidateMaterial_ReturnFalseWithMaterial_EmptyAndNeedMaterialTrue()
+        {
+            //Arrange 
+            var obj = GenerateObject();
+            string Material = new Faker().Random.String2(15);
+            string MaterialRecommended = new Faker().Random.String2(18);
+            string CanisterID = new Faker().Random.String2(15);
+            bool NeedMaterial = true;
+
+            //Act 
+            var result = obj.ValidateMaterial(Material, MaterialRecommended, CanisterID, NeedMaterial);
+
+            //Assert
+            result.Item1.Should().BeFalse();
+            result.Item2.Should().Be($"The recommended Material for the Canister {CanisterID} needs to be {MaterialRecommended}");
+        }
+
+        [Fact]
+        public void ValidateMaterial_ReturnTrueWithRecomendedMaterial_SameValue()
+        {
+            //Arrange 
+            var obj = GenerateObject();
+            string Material = new Faker().Random.String2(15);
+            string CanisterID = new Faker().Random.String2(18);
+            bool NeedMaterial = true;
+
+            //Act 
+            var result = obj.ValidateMaterial(Material, Material, CanisterID, NeedMaterial);
+
+            //Assert
+            result.Item1.Should().BeTrue();
+            result.Item2.Should().Be(string.Empty);
+        }
+
+        [Fact]
+        public void ValidateMaterial_ReturnFalseWithRecomendedMaterialDistinct()
+        {
+            //Arrange 
+            var obj = GenerateObject();
+            string Material = new Faker().Random.String2(15);
+            string MaterialRecommended = new Faker().Random.String2(18);
+            string CanisterID = new Faker().Random.String2(15);
+            bool NeedMaterial = true;
+
+            //Act 
+            var result = obj.ValidateMaterial(Material, MaterialRecommended, CanisterID, NeedMaterial);
+
+            //Assert
+            result.Item1.Should().BeFalse();
+            result.Item2.Should().Be($"The recommended Material for the Canister {CanisterID} needs to be {MaterialRecommended}");
+        }
+
+        [Fact]
+        public void ValidateMetaData_ALLSameValues()
+        {
+            //Arrange 
+            _dbGenerator.SeedDB_MaterialConfiguration();
+            var obj = GenerateObject();
+
+            var printerModel= _dbContext.All<PrinterModel>().FirstOrDefault();
+
+            SetupParameters objParam = new SetupParameters();
+            objParam.Bed.BedType = printerModel.BedType.Description;
+            printerModel.ToolHeads.ToList().ForEach(th => {
+                objParam.Heads.Add(new Internal.Domain.Model.HeadSetup() { 
+                     Nozzle = th.Nozzle.Name,
+                     Material = th.Canisters.FirstOrDefault().Material.Name,
+                });
+            });
+
+            //Act 
+            var result = obj.ValidateMetaData(objParam);
+
+            //Assert
+            result.BedTypeOk.Should().BeTrue();
+            result.BedTypeMessage.Should().Be(string.Empty);
+            result.ToolHeadsOk.Should().BeTrue();
+            result.ToolHeadsMessage.Should().Be(string.Empty);
+            result.MaterialsOk.Should().BeTrue();
+            result.MaterialsMessage.Should().Be(string.Empty);
+        }
+
+        [Fact]
+        public void ValidateMetaData_ALLDistinctValues()
+        {
+            //Arrange 
+            _dbGenerator.SeedDB_MaterialConfigurationDistinctMaterialOnCanister();
+            var obj = GenerateObject();
+
+            var printerModel = _dbContext.All<PrinterModel>().FirstOrDefault();
+
+            SetupParameters objParam = new SetupParameters();
+            objParam.Bed.BedType = printerModel.BedType.Description+"1";
+            printerModel.ToolHeads.ToList().ForEach(th => {
+                objParam.Heads.Add(new Internal.Domain.Model.HeadSetup()
+                {
+                    Nozzle = th.Nozzle.Name+"1",
+                    Material = th.Canisters.FirstOrDefault().Material.Name + "1",
+                });
+            });
+
+            StringBuilder expectedMessageError = new StringBuilder();
+            StringBuilder expectedMessageErrorCanister = new StringBuilder();
+            printerModel.ToolHeads.ToList().ForEach(th => {
+                expectedMessageError.Append("\r\n");
+                expectedMessageError.Append($"The recommended Nozzle for the ToolHead {th.Name} needs to be {th.Nozzle.Name+"1"}");
+                th.Canisters.ForEach(cn => {
+                    expectedMessageErrorCanister.Append("\r\n");
+                    expectedMessageErrorCanister.Append($"The recommended Material for the Canister {cn.NameIdentification} needs to be {th.Canisters.FirstOrDefault().Material.Name + "1"}");
+                    
+                });
+            });
+            //Act 
+            var result = obj.ValidateMetaData(objParam);
+
+            //Assert
+            result.BedTypeOk.Should().BeFalse();
+            result.ToolHeadsOk.Should().BeFalse();
+            result.ToolHeadsMessage.Should().Be(expectedMessageError.ToString());
+            result.MaterialsOk.Should().BeFalse();
+            result.MaterialsMessage.Should().Be(expectedMessageErrorCanister.ToString());
         }
     }
 }
