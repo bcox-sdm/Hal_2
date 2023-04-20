@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Threading;
 
 using Common.Events;
@@ -171,7 +170,7 @@ namespace Common.GatedEvents
         }
 
         private bool Processing = false;
-        public bool CanProcess()
+        public bool StartProcessing()
         {
             lock (this)
             {
@@ -187,18 +186,25 @@ namespace Common.GatedEvents
             Processing = false;
         }
 
+        public bool Aborting = false;
+        public void AbortProcessing()
+        {
+            lock (this)
+            {
+                if (Processing)
+                {
+                    Aborting = true;
+                    ControlList.ForEach((ControlListEntry Entry) => Entry.HoldEvent = false);
+                    WaitingForGate.Set();
+                }
+            }
+        }
+
         public string Describe(string Preface = "")
         {
             return Preface + Name;
         }
 
-        /// <summary>
-        /// Process this event
-        /// </summary>
-        /// <param name="obj"></param>
-        /// <param name="Args"></param>
-        /// <param name="LogThis"></param>
-        /// <returns>true if event cancelled, false if processed successfully</returns>
         public abstract bool OnEvent(IDescribe obj, IDescribe Args, bool LogThis);
 
         /// <summary>
@@ -220,22 +226,6 @@ namespace Common.GatedEvents
             }
         }
 
-        public bool CancellingEvent;
-        public void CancelEvent(IDescribe Requester)
-        {
-            lock (this)
-            {
-                if (Processing)
-                {
-                    CancellingEvent = true;
-                    WaitingForGate.Set();
-                    CommonEvents.DebugLog(Requester, $"Event: {Describe()} cancelled");
-                }
-                else
-                    CommonEvents.DebugLog(Requester, $"Can't cancel event {Describe()} if not processing");
-            }
-        }
-
         /// <summary>
         /// To add an entity that wants to gate this event, call the RegisterEventGate method:
         ///            PrintLineEvent.RegisterEventGate(this);
@@ -250,7 +240,6 @@ namespace Common.GatedEvents
             WaitingForGate.Reset();                                 // Wait next time
             foreach (ControlListEntry Entry in ControlList)
                 Entry.HoldEvent = true;
-            CancellingEvent = false;
         }
 
         protected string GateList
@@ -265,11 +254,6 @@ namespace Common.GatedEvents
                 }
                 return (s.Length > 2 ? s.Substring(2) : "");
             }
-        }
-
-        public virtual void QueueUp(IDescribe Sender, BaseArgs Args)
-        {
-            CommonEvents.Processor.AddTask(new TaskEvent(Sender, this, Args));
         }
 
         public void Terminate()

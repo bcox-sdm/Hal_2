@@ -3,7 +3,7 @@ using Common.GatedEvents;
 
 namespace CommonApp
 {
-    public class LaserInfoArgs : BaseArgs
+    public class LaserInfoArgs : BaseArgs, IDescribe
     {
         public int LaserID;         // which laser is targetted - zero based index
         public string ModelNumber;
@@ -23,7 +23,7 @@ namespace CommonApp
             this.MaxPower = MaxPower;
         }
 
-        public override string Describe(string Preface = "")
+        public string Describe(string Preface = "")
         {
             return Preface + " LaserID: " + LaserID + ", ModelNumber: " + ModelNumber + ", SerialNumber: " + SerialNumber + ", MaxPower: " + MaxPower;
         }

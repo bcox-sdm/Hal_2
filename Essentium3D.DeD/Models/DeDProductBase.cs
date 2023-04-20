@@ -13,7 +13,6 @@ using Essentium3D.Agito.Core;
 using Essentium3D.Hardware.Interfaces;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary;
-using CommonApp.Events;
 
 namespace Essentium3D.DeD.Models
 {
@@ -135,7 +134,7 @@ namespace Essentium3D.DeD.Models
 
                 string location = "Start Cal Touch Routine";
                 string message = $"Z axis not syncronized.";
-                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -250,6 +249,16 @@ namespace Essentium3D.DeD.Models
         public override dynamic GetStatus()
         {
             throw new NotImplementedException();
+        }
+
+        public override void OnCriticalErrorEvent(HseEventArgs args)
+        {
+            base.OnCriticalErrorEvent(args);
+        }
+
+        public override void OnNonCriticalErrorEvent(HseEventArgs args)
+        {
+            base.OnNonCriticalErrorEvent(args);
         }
 
         public override void OpenLatestDataLog()
@@ -390,7 +399,7 @@ namespace Essentium3D.DeD.Models
                 // Give time for power to settle before commutating
                 Thread.Sleep(1000);
 
-                DisableEvents |= HseEvents.AXES_NON_CRITICAL_ERROR;
+                DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
 
                 AgitoDEDToolAlarms thAlarm0 = (AgitoDEDToolAlarms)ToolHeadAlarmsList[0];
 
@@ -439,7 +448,7 @@ namespace Essentium3D.DeD.Models
                     comtSuccessful &= false;
                 }
 
-                DisableEvents &= ~HseEvents.AXES_NON_CRITICAL_ERROR;
+                DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
 
                 // Return true if succesfully commutated or false if not. 
                 if (comtSuccessful)
