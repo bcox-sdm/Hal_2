@@ -262,11 +262,11 @@ namespace Essentium3D.SmartFeeder.Models
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
 
+            DisableAutoMode(canisterNum);
 
             if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Load))
                 return false;
-
-
+            
             SendCommand(CommandFactory.Load(canisterNum, speed));
 
             return true;
@@ -277,6 +277,7 @@ namespace Essentium3D.SmartFeeder.Models
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
 
+            DisableAutoMode(canisterNum);
 
             if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Unload))
                 return false;
@@ -286,6 +287,7 @@ namespace Essentium3D.SmartFeeder.Models
             return true;
         }
 
+
         public bool Stop(int canisterNum)
         {
             if (!ValidateCanisterInput(canisterNum))
@@ -293,6 +295,8 @@ namespace Essentium3D.SmartFeeder.Models
 
             //if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Stop))
             //    return false;
+
+            DisableAutoMode(canisterNum);
 
             SendCommand(new CommandMessage(Command.STOP, canisterNum));
 
@@ -433,6 +437,8 @@ namespace Essentium3D.SmartFeeder.Models
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
 
+            DisableAutoMode(canisterNum);
+
             if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Jog))
                 return false;
 
@@ -486,6 +492,15 @@ namespace Essentium3D.SmartFeeder.Models
                 Console.WriteLine("ERROR: " +"ClearCore Disconnected, Message not sent: " + command.Message);
         }
 
+        /// <summary>
+        /// Check if in auto mode and disable if so
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        private void DisableAutoMode(int canisterNum)
+        {
+            if (CanisterStates[canisterNum] == CanisterState.AutoMode)
+                StopAutoFeed(canisterNum);
+        }
 
         #endregion
 
