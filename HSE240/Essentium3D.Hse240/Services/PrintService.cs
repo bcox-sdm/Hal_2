@@ -214,6 +214,7 @@ namespace Essentium3D.Hse240.Services
                 if (!_controller.CheckAxesErrors())
                 {
                     TriggerState(MainTrigger.PRINT_DONE);
+                    await Task.Delay(1000);
                     TriggerState(MainTrigger.GO_TO_STANDBY);
                 }
             }

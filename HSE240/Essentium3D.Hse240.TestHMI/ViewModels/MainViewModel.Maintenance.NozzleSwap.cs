@@ -75,7 +75,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (Exception ex)
             {
-                _dialogCoordinator.ShowError($"Error on Enter Maintenance Swap Nozzle:\n {ex.Message}", "Error message");
+                _dialogCoordinator.ShowError("Error message",$"Error on Enter Maintenance Swap Nozzle:\n {ex.Message}" );
             }
         }
 
@@ -90,7 +90,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (Exception ex)
             {
-                _dialogCoordinator.ShowError($"Error on Prepare Tool Head:\n {ex.Message}", "Error message");
+                _dialogCoordinator.ShowError("Error message",$"Error on Prepare Tool Head:\n {ex.Message}" );
             }
         }
 
@@ -122,7 +122,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 //TODO: CHECK error if is wrong Relay Move to execute again PrepareToolHead
 
-                _dialogCoordinator.ShowError($"Error on Close Relay:\n {ex.Message}", "Error message");
+                _dialogCoordinator.ShowError("Error message",$"Error on Close Relay:\n {ex.Message}" );
             }
         }
 

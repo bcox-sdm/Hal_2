@@ -25,4 +25,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public string Message { get; set; }
         public MessageType Type { get; set; }
     }
+
+    
 }
