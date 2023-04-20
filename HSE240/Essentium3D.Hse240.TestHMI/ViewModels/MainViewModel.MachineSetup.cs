@@ -81,7 +81,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set
             {
                 SetProperty(ref _SelectedNozzleT0, value);
-                SetProperty( ref _NozzleT0MaterialsList, FillMaterialsByNozzle(value), "NozzleT0MaterialsList");
+                SetProperty(ref _NozzleT0MaterialsList, FillMaterialsByNozzle(value), "NozzleT0MaterialsList");
             }
 
         }
@@ -147,15 +147,16 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
 
         private string _SelectedFileFullPath;
-      
+
 
         private bool _isBedSetupCalibration;
         public bool isBedSetupCalibration
         {
             get => _isBedSetupCalibration;
-            set { 
-                SetProperty(ref _isBedSetupCalibration, value); 
-                _printServiceClient.IsBedOk( new TurnOnOFFFlag() {  IsOn = value});
+            set
+            {
+                SetProperty(ref _isBedSetupCalibration, value);
+                _printServiceClient.IsBedOk(new TurnOnOFFFlag() { IsOn = value });
             }
         }
 
@@ -206,17 +207,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         #endregion
 
         #region Commands
-        private void ConfigureMachineSetupCommands() {
+        private void ConfigureMachineSetupCommands()
+        {
             _RunPreHeat = new DelegateCommand(async p => await StartPreheat(p), (object o) => true);
             _selectFile = new DelegateCommand(OnSelectFile, (object o) => true);
             _CompleteSelectMaterial = new DelegateCommand(SelectMaterialsDialogOK, (object o) => true);
             _CompleteSelectConfiguration = new DelegateCommand(CompleteSelectConfigurationDialogComplete, (object o) => true);
             _startCalibration = new DelegateCommand(async p => await OnStartCalibration(p), (object o) => true);
             _ShowStartCalibration = new DelegateCommand(async p => await OnShowStartCalibration(p), (object o) => true);
-
+            _HideStartCalibration = new DelegateCommand(async p => await OnHideStartCalibration(p), (object o) => true);
 
             MachinSetupMessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(1));
-            MachinSetupMessageQueue.DiscardDuplicates= true;
+            MachinSetupMessageQueue.DiscardDuplicates = true;
 
             MaintenanceMessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(3));
 
@@ -224,10 +226,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
 
         public ICommand RunPreHeat => _RunPreHeat;
-        private  DelegateCommand _RunPreHeat;
+        private DelegateCommand _RunPreHeat;
 
         public ICommand CancelPreHeat => _CancelPreHeat;
-        private  DelegateCommand _CancelPreHeat;
+        private DelegateCommand _CancelPreHeat;
 
         public ICommand CompleteSelectMaterial => _CompleteSelectMaterial;
         private DelegateCommand _CompleteSelectMaterial;
@@ -235,7 +237,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public ICommand CompleteSelectConfiguration => _CompleteSelectConfiguration;
         private DelegateCommand _CompleteSelectConfiguration;
 
-        private  DelegateCommand _selectFile;
+        private DelegateCommand _selectFile;
         public ICommand SelectFile => _selectFile;
 
 
@@ -244,6 +246,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private DelegateCommand _ShowStartCalibration;
         public ICommand ShowStartCalibration => _ShowStartCalibration;
+
+        private DelegateCommand _HideStartCalibration;
+        public ICommand HideStartCalibration => _HideStartCalibration;
 
 
         #endregion
@@ -256,7 +261,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private void ConfigureMachineSetupDialogs()
         {
             _dialogPreHeatRunningContent = _dialogResolver.Resolve("Dialog_PreHeatRunning");
-            
+
             _dialogSelectMaterialContent = _dialogResolver.Resolve("Dialog_SelectMaterial");
 
             _dialogSelectSetupParametersContent = _dialogResolver.Resolve("Dialog_SelectSetupParameters");
@@ -267,7 +272,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private UserControl _dialogSelectMaterialContent;
         private UserControl _dialogSelectSetupParametersContent;
         private UserControl _dialogSetupCheckListCalibrateContent;
-       
+
         #endregion
 
 
@@ -294,12 +299,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public async Task StartPreheat(object obj)
         {
             //check if exist a previous preheat running
-            if (cancellationTokenPreheat is not null) {
+            if (cancellationTokenPreheat is not null)
+            {
                 cancellationTokenPreheat.Cancel();
             }
             cancellationTokenPreheat = new CancellationTokenSource();
             var preHeatStream = _printServiceClient.PreHeat(new PreHeatConfiguration() { TargetTemperature = SelectedsetupParameters.Chamber["PreHeatTemp"] }, cancellationToken: cancellationTokenPreheat.Token);
-          //  await _dialogCoordinator.Show( _dialogPreHeatRunningContent);
+            //  await _dialogCoordinator.Show( _dialogPreHeatRunningContent);
 
             await ProcessPreHeatStream(preHeatStream);
         }
@@ -312,9 +318,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 {
                     var remaining = preHeatStream.ResponseStream.Current;
                     RemainingTime = remaining.RemaningTimeMinutes;
-                    MachinSetupMessageQueue.Enqueue($"Message PreHeat Running Remaining time {RemainingTime} minutes","Cancel",()=> CancelPreheat());
+                    MachinSetupMessageQueue.Enqueue($"Message PreHeat Running Remaining time {RemainingTime} minutes", "Cancel", () => CancelPreheat());
                 }
-               
+
             }
             catch (RpcException ex)
             {
@@ -333,7 +339,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public void CancelPreheat()
         {
             cancellationTokenPreheat.Cancel();
-            cancellationTokenPreheat = null; 
+            cancellationTokenPreheat = null;
             MachinSetupMessageQueue.Clear();
             // _dialogCoordinator.Close( null);
         }
@@ -341,29 +347,30 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private async void SelectMaterialsDialogOK(object obj)
         {
             SelectMaterialError = string.Empty;
-            if (SelectedMaterialT0 is null || SelectedMaterialT1 is null) {
-                SelectMaterialError= "Please select the material for both toolheads." ;
+            if (SelectedMaterialT0 is null || SelectedMaterialT1 is null)
+            {
+                SelectMaterialError = "Please select the material for both toolheads.";
                 return;
             }
-             _dialogCoordinator.Close(null);
+            _dialogCoordinator.Close(null);
             var tcs = _dialogSelectMaterialContent.Tag as TaskCompletionSource<bool>;
             tcs?.TrySetResult(true);
         }
 
         private async void CompleteSelectConfigurationDialogComplete(object obj)
         {
-            _dialogCoordinator.Close( null);
+            _dialogCoordinator.Close(null);
             var tcs = _dialogSelectSetupParametersContent.Tag as TaskCompletionSource<bool>;
             tcs?.TrySetResult(true);
         }
 
-        
+
         private async void OnSelectFile(object obj)
         {
             SetupParameters = null;
             UseFileConfiguration = true;
             _SelectedsetupParameters = null;
-            
+
             try
             {
                 var openFileDialog = new OpenFileDialog();
@@ -379,11 +386,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     // Get the selected file path
                     string filePath = openFileDialog.FileName;
                     SelectedFile = Path.GetFileName(filePath);
-                    _SelectedFileFullPath = filePath; 
+                    _SelectedFileFullPath = filePath;
                     _maintenanceServiceClient.SelectFile(new SelectFileMsg() { FileName = filePath });
                     var parameters = await _maintenanceServiceClient.GetMetaDataAsync(new SelectFileMsg() { FileName = filePath });
                     var setup = ParseMachineSetupParameters(parameters);
-                    
+
                     SetupParameters = setup;
 
                     if (SetupParameters.isHeadsConfigured)
@@ -397,7 +404,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         SetupParameters.Heads[1].Nozzle = SelectedNozzleT1.Name;
                         SetupParameters.Heads[0].Material = SelectedMaterialT0.Name;
                         SetupParameters.Heads[1].Material = SelectedMaterialT1.Name;
-                       
+
                     }
 
                     if (!SetupParameters.isHeadsConfigured)
@@ -440,9 +447,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     }
 
                     int id = 0;
-                    foreach(var tool in _SelectedsetupParameters.Heads)
+                    foreach (var tool in _SelectedsetupParameters.Heads)
                     {
-                        if(tool.Parameters.ContainsKey("PreHeatTemp"))
+                        if (tool.Parameters.ContainsKey("PreHeatTemp"))
                         {
                             OnSetNozzleTemperature(tool.Parameters["PreHeatTemp"], id);
                         }
@@ -454,13 +461,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
                     //Setup Preheat
                     await StartPreheat(null);
-                    
+
                 }
 
             }
             catch (Exception ex)
             {
-                 _dialogCoordinator.ShowError("Error message",$"Error on Select File:\n {ex.Message}" );
+                _dialogCoordinator.ShowError("Error message", $"Error on Select File:\n {ex.Message}");
             }
         }
 
@@ -472,14 +479,16 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             ComparisonResult result = comparer.Compare(fileParameters, dashboardParameters);
             GcodeHeader = JsonConvert.SerializeObject(fileParameters, Formatting.Indented);
             DatabaseParameters = JsonConvert.SerializeObject(dashboardParameters, Formatting.Indented);
-            if (!result.AreEqual) {
-              
+            if (!result.AreEqual)
+            {
+
                 var tcs = new TaskCompletionSource<bool>();
                 _dialogSelectSetupParametersContent.Tag = tcs;
-                await _dialogCoordinator.Show( _dialogSelectSetupParametersContent);
+                await _dialogCoordinator.Show(_dialogSelectSetupParametersContent);
                 await tcs.Task;
-                if (UseFileConfiguration) { 
-                    _SelectedsetupParameters= fileParameters;
+                if (UseFileConfiguration)
+                {
+                    _SelectedsetupParameters = fileParameters;
                 }
             }
         }
@@ -496,17 +505,20 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             var tcs = new TaskCompletionSource<bool>();
             _dialogSelectMaterialContent.Tag = tcs;
-            await _dialogCoordinator.Show( _dialogSelectMaterialContent);
+            await _dialogCoordinator.Show(_dialogSelectMaterialContent);
             await tcs.Task;
         }
 
         public SetupParameters ParseMachineSetupParameters(MachineSetupParameters parameters)
         {
             var setup = new SetupParameters();
-            setup.Bed.BedType = parameters.Bed.BedType;
-            foreach (var item in parameters.Bed.Parameters)
+            if (parameters.Bed is not null)
             {
-                setup.Bed.Parameters.Add(item.Key, item.Value);
+                setup.Bed.BedType = parameters.Bed.BedType;
+                foreach (var item in parameters.Bed.Parameters)
+                {
+                    setup.Bed.Parameters.Add(item.Key, item.Value);
+                }
             }
             foreach (var item in parameters.Chamber)
             {
@@ -528,10 +540,19 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
 
 
-       
 
-        public async Task OnShowStartCalibration(object obj) {
+
+        public async Task OnShowStartCalibration(object obj)
+        {
             await _dialogCoordinator.Show(_dialogSetupCheckListCalibrateContent);
+        }
+
+        public async Task OnHideStartCalibration(object obj)
+        {
+            _dialogCoordinator.Close(null);
+            isMaterialSetupCalibration = false;
+            isNozzleSetupCalibration = false;
+            isBedSetupCalibration = false;
         }
 
         public async Task OnStartCalibration(object obj)
@@ -539,16 +560,17 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             try
             {
 
-                if (!isBedSetupCalibration || !isNozzleSetupCalibration || !isMaterialSetupCalibration) {
+                if (!isBedSetupCalibration || !isNozzleSetupCalibration || !isMaterialSetupCalibration)
+                {
                     _dialogCoordinator.ShowWarning("End Setup", "Please configure Bed and Nozzle Before Continue");
-                    return; 
+                    return;
                 }
-                await _maintenanceServiceClient.StartCalibrationAsync(new Google.Protobuf.WellKnownTypes.Empty());
                 _dialogCoordinator.Close(null);
+                await _maintenanceServiceClient.StartCalibrationAsync(new Google.Protobuf.WellKnownTypes.Empty());
             }
             catch (Exception ex)
             {
-                _dialogCoordinator.ShowError(  "Error message", $"Error on Start Calibration:\n {ex.Message}");
+                _dialogCoordinator.ShowError("Error message", $"Error on Start Calibration:\n {ex.Message}");
             }
 
         }

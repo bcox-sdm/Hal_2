@@ -57,5 +57,12 @@ namespace Essentium3D.Hse240.TestHMI.Encapsulate
 
         public void ShowInformation(string Title, string Message)
           => DialogHost.Show(new DialogMessage(Message, Title, MessageType.Information));
+
+        public async Task<bool> ShowConfirmation(string Title, string Message)
+        {
+            ConfirmationMessage message = new ConfirmationMessage(Title, Message,MessageType.Information);
+            await DialogHost.Show(message);
+            return await message.Task.Task;
+        }
     }
 }
