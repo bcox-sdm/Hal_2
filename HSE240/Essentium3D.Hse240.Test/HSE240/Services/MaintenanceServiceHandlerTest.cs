@@ -565,7 +565,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70001);
         }
 
-        [Fact]
+        [Fact(Skip = "Now we Can run the calibration without preheat")]
         public async void StartCalibration_ShouldFailOnIsPreheatedIMaintenanceService()
         {
             //Arrange
