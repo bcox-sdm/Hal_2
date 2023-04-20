@@ -1,4 +1,6 @@
-﻿using Essentium3D.Agito.Core;
+﻿using Common.GatedEvents;
+using CommonApp.Events;
+using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
@@ -89,8 +91,8 @@ namespace Essentium3D.AgitoHMI
             {
                 _product = new Hse240Product();
 
-                CommonApp.Events.AppEvents.HseEventWarning.Event += HseEventWarningHandler;
-                CommonApp.Events.AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
+                AppEvents.HseEventWarning.Event += HseEventWarningHandler;
+                AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
 
                 _statusBarTimer.Interval = 300;
                 _generalTimer.Interval = 500;

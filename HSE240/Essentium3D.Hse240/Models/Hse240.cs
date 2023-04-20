@@ -2890,7 +2890,7 @@ namespace Essentium3D.Hse240.Models
 
         private void SmartFeeder_FilamentRunout(object sender, int canister)
         {
-            OnNonCriticalErrorEvent(new HseEventArgs(Events.FILAMENT_RUNOUT, $"CANISTER_{canister}", $"Filament Runout on Canister {canister}"));
+            RaiseHseCriticalEvent(new HseEventArgs(HseEvents.FILAMENT_RUNOUT, $"CANISTER_{canister}", $"Filament Runout on Canister {canister}"));
         }
         public void JogDexExtruder(double velocity, Directions direction)
         {
@@ -3077,7 +3077,7 @@ namespace Essentium3D.Hse240.Models
             {
                 SmartFeeder.Stop(canisterNum);
                 var error = CanisterGenericError(canisterNum, "Load Timeout");
-                OnNonCriticalErrorEvent(new HseEventArgs(Events.FILAMENT_LOAD_TIMEOUT, "Load Canister", error));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister", error));
                 return false;
             }
 
@@ -3109,7 +3109,7 @@ namespace Essentium3D.Hse240.Models
             {
                 SmartFeeder.Stop(canisterNum);
                 var error = CanisterGenericError(canisterNum, "Unload Timeout");
-                OnNonCriticalErrorEvent(new HseEventArgs(Events.FILAMENT_LOAD_TIMEOUT, "UnLoad Canister", error));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.FILAMENT_LOAD_TIMEOUT, "UnLoad Canister", error));
                 return false;
             }
 
@@ -3141,11 +3141,11 @@ namespace Essentium3D.Hse240.Models
         {
             base.Connect();
             if (!InitializeSmartFeeder())
-                OnCriticalErrorEvent(new HseEventArgs(Events.COMMUNICATION, "Connect Smart Feeder", "Smart Feeder Not Possible to Connect"));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.COMMUNICATION, "Connect Smart Feeder", "Smart Feeder Not Possible to Connect"));
             if (!InitializeIOBoard())
-                OnCriticalErrorEvent(new HseEventArgs(Events.COMMUNICATION, "Connect IO Board", "IO Board Not Possible to Connect"));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.COMMUNICATION, "Connect IO Board", "IO Board Not Possible to Connect"));
             if (!InitializePwmBoard())
-                OnCriticalErrorEvent(new HseEventArgs(Events.COMMUNICATION, "Connect Interface Board", "Interface Board Not Possible to Connect"));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.COMMUNICATION, "Connect Interface Board", "Interface Board Not Possible to Connect"));
             _blowerController.Start(true);
         }
 
