@@ -35,9 +35,6 @@ namespace Common.Events
                                                                             // Models should gate this event until they have completed shutdown or queued up all events necessary to shutdown.
                                                                             // Some models that process events for other models (eg. I/O Expansion) should not shutdown until their Dispose() routine is called
                                                                             // Event processor will be shutdown once this event (and all other events in the queue) are processed
-        public static GatedEventWithArgs<WaitForEventArgs> WaitForThisTaskToFinish;
-                                                                            // Trigger AutoResetEvent specified when event processed
-        public static GatedEventWithArgs<CallBackArgs>  CallBack;           // Execute call back function when event processed
 
         // Event Helper properties and methods
 

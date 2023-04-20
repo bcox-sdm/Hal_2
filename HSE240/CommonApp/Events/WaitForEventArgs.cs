@@ -1,8 +1,10 @@
-﻿using System.Threading;
+﻿using Common.Events;
+using Common.GatedEvents;
+using System.Threading;
 
-namespace Common.Events
+namespace CommonApp
 {
-    public class WaitForEventArgs : BaseArgs
+    public class WaitForEventArgs : IDescribe
     {
         public AutoResetEvent AutoResetEvent;
 
@@ -15,13 +17,14 @@ namespace Common.Events
         }
 
         #region IDescribe
+        public log4net.ILog log { get { return CommonEvents.log; } }
 
         /// <summary>
         /// return a string describing this model
         /// </summary>
         /// <param name="Preface"></param>
         /// <returns></returns>
-        public override string Describe(string Preface = "") { return $"{Preface} WaitForEventArgs"; }
+        public string Describe(string Preface = "") { return $"{Preface} WaitForEventArgs"; }
 
         #endregion
     }

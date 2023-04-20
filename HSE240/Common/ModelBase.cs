@@ -37,7 +37,7 @@ namespace Common
                 return Name;
         }
 
-        protected virtual void StateMachine(Object Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        protected virtual void StateMachine(Object Sender, GatedEventBase ThisEvent, EventArgs Args)
         {
         }
 
@@ -56,7 +56,7 @@ namespace Common
         /// SoftInitHandler - Should reinitialize all device models with exception of subscribing to events and gates 
         ///             Plug-ins should not be reloaded unless not loaded previously, settings should remain as-is
         /// </summary>
-        protected void SoftInitHandler(Object Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        protected void SoftInitHandler(Object Sender, GatedEventBase ThisEvent, EventArgs Args)
         {
             log.Debug("SoftInitHandler");
             SoftInit();

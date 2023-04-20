@@ -2,7 +2,7 @@
 
 namespace Common.Events
 {
-    public class ResumeArgs : BaseArgs
+    public class ResumeArgs : BaseArgs, IDescribe
     {
         public bool DoubleScanCurrentLayerEnable;   // Resume option
         public bool DoubleScanNextLayerEnable;      // Resume option 
@@ -29,7 +29,7 @@ namespace Common.Events
             //this.LowerPlatformEnable = LowerPlatformEnable;
         }
 
-        public override string Describe(string Preface = "")
+        public string Describe(string Preface = "")
         {
             return Preface + "ResumeType: Param=" + Param + ", DoubleScanCurrentLayerEnable: " + DoubleScanCurrentLayerEnable + ", DoubleScanNextLayerEnable: " + DoubleScanNextLayerEnable + ", VacuumBackfill: " + VacuumBackfill; ;
         }

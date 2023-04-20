@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
+
 using Common.Events;
 
 namespace Common.GatedEvents
@@ -11,8 +11,7 @@ namespace Common.GatedEvents
         public GatedEventBase Event;
         public IDescribe Args;
         public TaskEvent TaskToRunWhenDone;
-        public bool AlwaysProcess;
-        public bool LogThis = true;
+        public bool LogThis;
         public Stopwatch Stopwatch;
 
         public log4net.ILog log { get { return CommonEvents.log; } }
@@ -23,27 +22,26 @@ namespace Common.GatedEvents
         /// <param name="Obj">Specify the sender of the event</param>
         /// <param name="Event">Event to which clients have already subscribed</param>
         /// <param name="Args">Arguments specific to this event</param>
-        /// <param name="TaskToRunWhenDone">Task to process after this task is done, guaranteed sequential</param>
-        /// <param name="AlwaysProcess">Always process this task, even if preceeding, linked task is cancelled</param>
+        /// <param name="TaskToRunWhenDone">Event to handle after this task is done, guaranteed sequential</param>
         /// <param name="LogThis">Log Event, defaults to true</param>
-        public TaskEvent(IDescribe Sender, GatedEventBase Event, IDescribe Args = null, TaskEvent TaskToRunWhenDone = null, bool AlwaysProcess = false)
+        public TaskEvent(IDescribe Sender, GatedEventBase Event, IDescribe Args = null, TaskEvent TaskToRunWhenDone = null, bool LogThis = true)
         {
             this.Sender = Sender;
             this.Event = Event;
             this.Args = Args;
             this.TaskToRunWhenDone = TaskToRunWhenDone;
-            this.AlwaysProcess = AlwaysProcess;
+            this.LogThis = LogThis;
         }
 
         /// <summary>
         /// Process this event, return next task to run if there is another one linked to this one
         /// </summary>
-        /// <returns>true if event cancelled, false if processed successfully</returns>
-        public bool Process()
+        /// <returns></returns>
+        public void Process()
         {
             try
             {
-                return Event.OnEvent(Sender, Args, LogThis);
+                Event.OnEvent(Sender, Args, LogThis);
             }
             catch (Exception e)
             {
@@ -52,26 +50,14 @@ namespace Common.GatedEvents
             }
         }
 
-        public bool CanProcess()
+        public bool StartProcessing()
         {
-            return Event.CanProcess();
+            return Event.StartProcessing();
         }
 
         public void EndProcessing()
         {
             Event.EndProcessing();
-        }
-
-        public TaskEvent Add(TaskEvent Task)
-        {
-            var LastTask = Task;
-            while (LastTask.TaskToRunWhenDone != null)
-            {
-                LastTask = LastTask.TaskToRunWhenDone;
-            }
-            LastTask.TaskToRunWhenDone = Task;
-
-            return Task;
         }
 
         public string Describe(string Preface = "")                 // use to dump record of events processed to a log file

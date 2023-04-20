@@ -1,20 +1,21 @@
-﻿using Common.Events;
-using System;
+﻿using System;
 
-namespace CommonApp.Events
+using Common.Events;
+using Common.GatedEvents;
+
+namespace CommonApp
 {
-
     [Flags]
     public enum EStops
     {
         None = 0,
-        UpperChamber = 1,
-        Laser1 = 2,
-        Laser2 = 4,
+        UpperChamber = 1, 
+        Laser1 = 2, 
+        Laser2 = 4, 
         Optical = 8
     };
 
-    public class EStopArgs : BaseArgs
+    public class EStopArgs : BaseArgs, IDescribe
     {
         public EStops EStopsPressed;
 
@@ -27,6 +28,6 @@ namespace CommonApp.Events
             this.EStopsPressed = EStopsPressed;
         }
 
-        public override string Describe(string Preface = "") { return Preface + " EStops Pressed: " + EStopsPressed; }
+        public string Describe(string Preface = "") { return Preface + " EStops Pressed: " + EStopsPressed; }
     }
 }

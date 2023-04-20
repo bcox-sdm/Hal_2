@@ -3,7 +3,7 @@ using Common.GatedEvents;
 
 namespace CommonApp
 {
-    public class LaserPowerStateArgs : BaseArgs
+    public class LaserPowerStateArgs : BaseArgs, IDescribe
     {
         public int LaserId;             // zero-based index of the target laser/scanner system
         public bool PowerOn;
@@ -16,7 +16,7 @@ namespace CommonApp
             this.ChangeCompleted = ChangeCompleted;
         }
 
-        public override string Describe(string Preface = "") { return Preface + " LaserId: " + LaserId + " PowerOn: " + PowerOn + " ChangeCompleted: " + ChangeCompleted; }
+        public string Describe(string Preface = "") { return Preface + " LaserId: " + LaserId + " PowerOn: " + PowerOn + " ChangeCompleted: " + ChangeCompleted; }
     }
 
 }
