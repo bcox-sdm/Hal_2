@@ -191,7 +191,7 @@ namespace Common.GatedEvents
                         TaskCancelled = true;
                     }
 
-                    System.Diagnostics.Debug.WriteLine($"DoWork 194 ({ThreadNumber}), Event: {CurrentTask.Event.Name}, CancellingEvent: {CurrentTask.Event.CancellingEvent}, TaskCancelled: {TaskCancelled}");
+                    //bdc System.Diagnostics.Debug.WriteLine($"DoWork 194 ({ThreadNumber}), Event: {CurrentTask.Event.Name}, CancellingEvent: {CurrentTask.Event.CancellingEvent}, TaskCancelled: {TaskCancelled}");
                     CurrentTask.EndProcessing();
                     WaitForChangeInTasks.Set();
 

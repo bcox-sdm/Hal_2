@@ -81,9 +81,6 @@ namespace Essentium3D.Hse.Models
 
             var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
             initEventProcessor = new InitEventProcessor(EventContainers);
-
-            AppEvents.HseEventWarning.RegisterEventGate(this, HseEventWarningGateHandler);
-            AppEvents.HseEventCritical.RegisterEventGate(this, HseEventCriticalGateHandler);
         }
 
         #endregion Constructor
@@ -323,20 +320,6 @@ namespace Essentium3D.Hse.Models
 
         public void RaiseHseWarning(HseEventArgs args)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEventWarning, args));
-        }
-
-        public void RaiseHseCriticalEvent(HseEventArgs args)
-        {
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEventCritical, args));
-        }
-
-        /// <summary>
-        /// Gate HseEventWarning.  Trap disabled events, latch first critical event received
-        /// </summary>
-        /// <param name="error"></param>
-        private void HseEventWarningGateHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
-        {
             if ((args.HseEvent & ~DisableEvents) != HseEvents.NO_EVENT)
             {
                 lock (this)
@@ -344,36 +327,25 @@ namespace Essentium3D.Hse.Models
                     if (!_latchNonCriticalError)
                     {
                         _latchNonCriticalError = true;
-                        AppEvents.HseEventWarning.ReleaseEvent(this);
-                        return;
+                        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEventWarning, args));
                     }
                 }
             }
-            AppEvents.HseEventWarning.CancelEvent(this);
         }
 
-        /// <summary>
-        /// Gate HseEventWarning.  Trap disabled events, latch first critical event received
-        /// </summary>
-        /// <param name="error"></param>
-        private void HseEventCriticalGateHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
+        public void RaiseHseCriticalEvent(HseEventArgs args)
         {
-            //bdcSystem.Diagnostics.Debug.WriteLine($"HSEEventGateHandler");
             if ((args.HseEvent & ~DisableEvents) != HseEvents.NO_EVENT)
             {
                 lock (this)
                 {
-//bdc                    System.Diagnostics.Debug.WriteLine($"HseEventCriticalGateHandler, Event: {ThisEvent.Name}, CancellingEvent: {ThisEvent.CancellingEvent}, _latchCriticalError: {_latchCriticalError}");
                     if (!_latchCriticalError)
                     {
-                        //bdcSystem.Diagnostics.Debug.WriteLine($"HseEvent Latched");
                         _latchCriticalError = true;
-                        AppEvents.HseEventCritical.ReleaseEvent(this);
-                        return;
+                        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEventCritical, args));
                     }
                 }
             }
-            AppEvents.HseEventCritical.CancelEvent(this);
         }
 
         /// <summary>
