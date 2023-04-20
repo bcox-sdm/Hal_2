@@ -40,8 +40,11 @@ namespace Essentium3D.Hse240.Services
                  NewState= (int)_stateMachine.State,
                  EventDate= DateTime.UtcNow,
             });
-            _repository.DeleteAll();
-            _repository.Add(dbUpdate); 
+            try
+            {
+                _repository.DeleteAll();
+                _repository.Add(dbUpdate);
+            }catch (Exception ex) { }
         }
 
         public MainState GetLastStoredState()
