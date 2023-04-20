@@ -1,6 +1,7 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
+using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
@@ -75,7 +76,6 @@ namespace Essentium3D.Hse240.Models
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
 
-        private static InitEventProcessor initEventProcessor;
         public static gRPCEventBridge Bridge;
 
         #endregion Members
@@ -222,13 +222,6 @@ namespace Essentium3D.Hse240.Models
 
         #region Constructor
 
-        #region Events
-
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
-
-        #endregion
-
         public Hse240()
         {
             _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}");
@@ -236,11 +229,6 @@ namespace Essentium3D.Hse240.Models
 
             MinUserProgramVersion = Versions.MinUp;
             MinFirmwareVersion = Versions.MinFw;
-
-            _log = log4net.LogManager.GetLogger(typeof(Hse240).Name);
-
-            var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
-            initEventProcessor = new InitEventProcessor(EventContainers);
 
             Bridge = new gRPCEventBridge("Hse240", EventContainers);
 
@@ -839,7 +827,7 @@ namespace Essentium3D.Hse240.Models
             {
                 AbortCalibrationRoutine();
                 string message = $"Rough Touch Error: Offset exceeds limit: Z1:{sample:00.00}";
-                OnNonCriticalErrorEvent(new HseEventArgs(Events.NON_CRICITAL_EVENT, message));
+                RaiseHseWarning(new HseEventArgs(HseEvents.NON_CRICITAL_EVENT, message));
 
                 // Open up negative position limit on Z axis during ABL.
                 _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
@@ -912,7 +900,7 @@ namespace Essentium3D.Hse240.Models
                 AbortCalibrationRoutine();
                 string location = "Bed Mapping";
                 string message = $"Number of points in map exceeds 500. Must be less than 500.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.CRITICAL_EVENT, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.CRITICAL_EVENT, location, message));
                 return;
             }
 
@@ -1107,7 +1095,7 @@ namespace Essentium3D.Hse240.Models
                 AbortCalibrationRoutine();
                 string location = "Topo Data Write";
                 string message = $"Number of points in map exceeds 500. Must be less than 500.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.CRITICAL_EVENT, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.CRITICAL_EVENT, location, message));
                 return;
             }
             int Map0ZerosStartIndex = BedMapSettings.ErrMapStartIndexes[0] + mapCount;
@@ -1162,7 +1150,7 @@ namespace Essentium3D.Hse240.Models
             else
             {
                 Logger.WriteError("Invalid head used for Topo Store Data. Data NOT stored");
-                //OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
+                //RaiseHseWarning(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
                 return;
             }
 
@@ -1633,7 +1621,7 @@ namespace Essentium3D.Hse240.Models
                 var location = "Grid Probe";
                 var message = $"Z axis not syncronized.";
 
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
 
                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
             }
@@ -3323,7 +3311,7 @@ namespace Essentium3D.Hse240.Models
                     AbortCalibrationRoutine();
                     string location = $"{axisName} Axis";
                     string message = "Max limit routine has timed out";
-                    OnCriticalErrorEvent(new HseEventArgs(Events.AXES_CALIBRATION_ERROR, location, message));
+                    RaiseHseCriticalEvent(new HseEventArgs(HseEvents.AXES_CALIBRATION_ERROR, location, message));
                     return;
                 }
 
@@ -3379,7 +3367,7 @@ namespace Essentium3D.Hse240.Models
                     if (thAlarm.isAxisCriticalError)
                     {
 
-                        Events |= Events.AXES_CRITICAL_ERRORS;
+                        HseEvents |= HseEvents.AXES_CRITICAL_ERRORS;
                         Location = $"ToolHead {thAlarm.ID}";
                         sbMessage.AppendLine(thAlarm.ReportVendorError());
                         continue;
@@ -3387,7 +3375,7 @@ namespace Essentium3D.Hse240.Models
                     if (thAlarm.isAxisNonCriticalError)
                     {
 
-                        Events |= Events.AXES_NON_CRITICAL_ERROR;
+                        HseEvents |= HseEvents.AXES_NON_CRITICAL_ERROR;
                         Location = $"ToolHead {thAlarm.ID}";
                         sbMessage.AppendLine(thAlarm.ReportVendorError());
                     }
@@ -3399,67 +3387,76 @@ namespace Essentium3D.Hse240.Models
             {
                 if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR)
                 {
-                    Events |= Events.USER_PROGRAM_ERROR;
+                    HseEvents |= HseEvents.USER_PROGRAM_ERROR;
                     Location = $"Controller {controller.ID}";
                     sbMessage.AppendLine($"{controller.ControllerErrorCode}");
                 }
                 if (controller.ControllerErrorCode == ControllerErrorCodes.DISCONNECTION)
                 {
-                    Events |= Events.COMMUNICATION;
+                    HseEvents |= HseEvents.COMMUNICATION;
                     Location = $"Controller {controller.ID}";
                     sbMessage.AppendLine($"{controller.ControllerErrorCode}");
                 }
                 if (controller.BoardTempX.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    HseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, X Amplifier";
                     sbMessage.AppendLine($"X axis amplifier is overheating");
                 }
                 if (controller.BoardTempY.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    HseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, Y Amplifier";
                     sbMessage.AppendLine($"Y axis amplifier is overheating");
                 }
                 if (controller.BoardTempZ.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    HseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, Z Amplifier";
                     sbMessage.AppendLine($"Z axis amplifier is overheating");
                 }
                 if (controller.BoardTempE.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    HseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, E Amplifier";
                     sbMessage.AppendLine($"E axis amplifier is overheating");
                 }
                 if (controller.BoardTempH0.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    HseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, H0 Amplifier";
                     sbMessage.AppendLine($"Hozzle0 axis amplifier is overheating");
                 }
                 if (controller.BoardTempH1.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    HseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, H1 Amplifier";
                     sbMessage.AppendLine($"Hozzle1 axis amplifier is overheating");
                 }
                 if (controller.BoardTempSwap.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    HseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, Swap Amplifier";
                     sbMessage.AppendLine($"Hozzle swap axis amplifier is overheating");
                 }
             }
 
             EventMessage = sbMessage.ToString();
-            Events &= ~DisableEvents;
+            HseEvents &= ~DisableEvents;
 
             // Trigger Events
-            ClassifyEventAndExecute(Events,
-                () => { OnCriticalErrorEvent(new HseEventArgs(Events, Location, EventMessage)); },
-                () => { OnNonCriticalErrorEvent(new HseEventArgs(Events, Location, EventMessage)); });
+            if (HseEvents != HseEvents.NO_EVENT)
+            {
+                var args = new HseEventArgs(HseEvents, Location, EventMessage);
+                if ((HseEvents & HseEvents.CRITICAL_EVENT) != HseEvents.NO_EVENT)
+                {
+                    RaiseHseCriticalEvent(args);
+                }
+                else if ((HseEvents & HseEvents.NON_CRICITAL_EVENT) != HseEvents.NO_EVENT)
+                {
+                    RaiseHseWarning(args);
+                }
+            }
         }
 
         protected override void CheckPeripheralMcodeStatus()

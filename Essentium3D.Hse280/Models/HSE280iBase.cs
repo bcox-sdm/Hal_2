@@ -1,4 +1,5 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using CommonApp.Events;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
@@ -82,7 +83,7 @@ namespace Essentium3D.Hse280.Models
                     if (thAlarm.isAxisCriticalError)
                     {
 
-                        Events |= Events.AXES_CRITICAL_ERRORS;
+                        HseEvents |= HseEvents.AXES_CRITICAL_ERRORS;
                         Location = $"ToolHead {thAlarm.ID}";
                         sbMessage.AppendLine(thAlarm.ReportVendorError());
                         continue;
@@ -90,7 +91,7 @@ namespace Essentium3D.Hse280.Models
                     if (thAlarm.isAxisNonCriticalError)
                     {
 
-                        Events |= Events.AXES_NON_CRITICAL_ERROR;
+                        HseEvents |= HseEvents.AXES_NON_CRITICAL_ERROR;
                         Location = $"ToolHead {thAlarm.ID}";
                         sbMessage.AppendLine(thAlarm.ReportVendorError());
                     }
@@ -98,7 +99,7 @@ namespace Essentium3D.Hse280.Models
 
                 if (thAlarm.HozzleSafety.Value)
                 {
-                    Events |= Events.HOZZLE_SAFETY_BOARD;
+                    HseEvents |= HseEvents.HOZZLE_SAFETY_BOARD;
                     StringBuilder sb = new StringBuilder();
                     sb.Append($"Hozzle {thAlarm.ID}");
                     Location = sb.ToString();
@@ -117,7 +118,7 @@ namespace Essentium3D.Hse280.Models
                     {
                         if (thAlarm.JammingCounter.Value >= BeastModeSettings.JamCounterThreshold)
                         {
-                            Events |= Events.EXTRUDER_JAM_DETECTION;
+                            HseEvents |= HseEvents.EXTRUDER_JAM_DETECTION;
                             StringBuilder sb = new StringBuilder();
                             sb.Append($"Extruder {thAlarm.ID}");
                             Location = sb.ToString();
@@ -134,7 +135,7 @@ namespace Essentium3D.Hse280.Models
 
             if (SyncAxesAlarms.isAxisError)
             {
-                Events |= Events.SYNC_AXES_ERROR;
+                HseEvents |= HseEvents.SYNC_AXES_ERROR;
                 Location = $"{((SyncAxesAlarms.Z2_Errors != AxisErrorCodes.NO_ERROR) ? "" : "Z2 Axis, ")}" +
                     $"{((SyncAxesAlarms.Z3_Errors != AxisErrorCodes.NO_ERROR) ? "" : "Z3 Axis")}";
                 sbMessage.AppendLine(SyncAxesAlarms.ReportVendorError());
@@ -142,7 +143,7 @@ namespace Essentium3D.Hse280.Models
 
             if (!SyncAxesAlarms.IsSynchronized.Value)
             {
-                Events |= Events.SYNC_AXES_ERROR;
+                HseEvents |= HseEvents.SYNC_AXES_ERROR;
                 Location = $"Synchronized Axes";
                 sbMessage.AppendLine("Synchronization is Disabled");
             }
@@ -151,13 +152,13 @@ namespace Essentium3D.Hse280.Models
             {
                 if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR)
                 {
-                    Events |= Events.USER_PROGRAM_ERROR;
+                    HseEvents |= HseEvents.USER_PROGRAM_ERROR;
                     Location = $"Controller {controller.ID}";
                     sbMessage.AppendLine($"{controller.ControllerErrorCode}");
                 }
                 if (controller.ControllerErrorCode == ControllerErrorCodes.DISCONNECTION)
                 {
-                    Events |= Events.COMMUNICATION;
+                    HseEvents |= HseEvents.COMMUNICATION;
                     Location = $"Controller {controller.ID}";
                     sbMessage.AppendLine($"{controller.ControllerErrorCode}");
                 }
@@ -165,28 +166,28 @@ namespace Essentium3D.Hse280.Models
 
             if (VacuumBedStatus.Value && PressureSensorStatus.Value)
             {
-                Events |= Events.VACUUM_BED_PRESSURE;
+                HseEvents |= HseEvents.VACUUM_BED_PRESSURE;
                 Location = $"Vacuum Bed";
                 sbMessage.AppendLine("Low Pressure detected on Vacuum Bed");
             }
 
             if (CheckEStop())
             {
-                Events |= Events.E_STOP;
+                HseEvents |= HseEvents.E_STOP;
                 Location = "E-Stop";
                 sbMessage.AppendLine("E-stop has been pressed");
             }
 
             if (CheckChamberBoard())
             {
-                Events |= Events.FUSE_ERROR;
+                HseEvents |= HseEvents.FUSE_ERROR;
                 Location = "Chamber Board";
                 sbMessage.AppendLine("Check High Voltage Fuse on Chamber board");
             }
 
             if (CheckSafetySystem())
             {
-                Events |= Events.SAFETY_SYSTEM;
+                HseEvents |= HseEvents.SAFETY_SYSTEM;
                 Location = "Lid or Door";
                 sbMessage.AppendLine("Lid or Door has been opened");
             }
@@ -194,7 +195,7 @@ namespace Essentium3D.Hse280.Models
             HighVoltageFuseError fuseError = CheckHighVoltageFuseError();
             if (fuseError != HighVoltageFuseError.NO_FUSE_ERROR)
             {
-                Events |= Events.FUSE_ERROR;
+                HseEvents |= HseEvents.FUSE_ERROR;
                 Location = $"High Voltage Fuse {fuseError}";
                 sbMessage.AppendLine($"Check HV Fuse on {fuseError} ");
             }
@@ -202,19 +203,28 @@ namespace Essentium3D.Hse280.Models
             fuseError = CheckMidVoltageFuseError();
             if (fuseError != HighVoltageFuseError.NO_FUSE_ERROR)
             {
-                Events |= Events.FUSE_ERROR;
+                HseEvents |= HseEvents.FUSE_ERROR;
                 Location = $"Mid Voltage Fuse {fuseError}";
                 sbMessage.AppendLine($"Check Mid Fuse on {fuseError} ");
             }
 
             EventMessage = sbMessage.ToString();
             // Filted DisabledEvents
-            Events &= ~DisableEvents;
+            HseEvents &= ~DisableEvents;
 
             // Trigger Events
-            ClassifyEventAndExecute(Events,
-                () => { OnCriticalErrorEvent(new HseEventArgs(Events, Location, EventMessage)); },
-                () => { OnNonCriticalErrorEvent(new HseEventArgs(Events, Location, EventMessage)); });
+            if (HseEvents != HseEvents.NO_EVENT)
+            {
+                var args = new HseEventArgs(HseEvents, Location, EventMessage);
+                if ((HseEvents & HseEvents.CRITICAL_EVENT) != HseEvents.NO_EVENT)
+                {
+                    RaiseHseCriticalEvent(args);
+                }
+                else if ((HseEvents & HseEvents.NON_CRICITAL_EVENT) != HseEvents.NO_EVENT)
+                {
+                    RaiseHseWarning(args);
+                }
+            }
         }
 
         /// <summary>
