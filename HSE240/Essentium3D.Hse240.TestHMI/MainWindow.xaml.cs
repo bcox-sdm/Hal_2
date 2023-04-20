@@ -28,7 +28,6 @@ using Common;
 using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
-using CommonApp.Events;
 using Model_gRPC_Event_Bridge;           // todo convert to service instead of referencing directly here
 using AutoMapper;
 using Essentium3D.Hse240.TestHMI.Profiles;

@@ -10,6 +10,8 @@ using Common.Events;
 
 namespace Common.GatedEvents
 {
+    public delegate void EventProcessingCompleteCallBack(); 
+
     public class EventProcessor : IDisposable, IDescribe
     {
         private enum ErrorCodes
@@ -32,6 +34,9 @@ namespace Common.GatedEvents
             set { _MaxNumberOfThreads = value; }
         }
 
+        private List<IDescribe> BusyModels = new List<IDescribe>();
+        private Dictionary<IDescribe, EventProcessingCompleteCallBack> CompleteCallbacks = new Dictionary<IDescribe, EventProcessingCompleteCallBack>();
+
         public ThreadState[] ThreadStates
         {
             get
@@ -51,22 +56,6 @@ namespace Common.GatedEvents
         AutoResetEvent WaitingForDone = new AutoResetEvent(false);
 
         public log4net.ILog log { get { return CommonEvents.log; } }
-
-        private static object LockObject = new object();
-        private static bool EventsInitialized = false;
-
-        public EventProcessor()
-        {
-            lock(LockObject)
-            {
-                if (!EventsInitialized)
-                {
-                    EventsInitialized = true;
-                    CommonEvents.WaitForThisTaskToFinish.Event += WaitForThisTaskToFinishHandler;
-                    CommonEvents.CallBack.Event += CallBackHandler;
-                }
-            }
-        }
 
         public void StartEventProcessing(IEventStatsViewer StatsViewer)
         {
@@ -129,7 +118,6 @@ namespace Common.GatedEvents
             }
         }
 
-        static AutoResetEvent WaitForChangeInTasks = new AutoResetEvent(false);
         /// <summary>
         /// DoWork - Working thread for each thread in the event processor
         /// 
@@ -138,99 +126,46 @@ namespace Common.GatedEvents
         /// <param name="ThreadNumber">0 to n-1 for n event processing threads created</param>
         private void DoWork(int ThreadNumber)
         {
-            TaskEvent CurrentTask;
-            bool EventCancelled;
+            TaskEvent CurrentTask = null;
+            IDescribe CurrentSender = null;
 
-            while (!TaskList.IsCompleted && ThreadNumber < MaxNumberOfThreads)
+            try
             {
-                // Terminate thread before getting another event to process if user reduces number of allowed threads for processor
-                CurrentTask = GetNextTask(ThreadNumber);            // Call will block.  If TaskList.CompleteAdding() is called, will generate InvalidOperationException
-                EventCancelled = false;
-
-                while (CurrentTask != null)                         // Will be null when thread is terminated
+                while (!TaskList.IsCompleted && ThreadNumber < MaxNumberOfThreads)
                 {
-                    try
+                    // Terminate thread before getting another event to process if user reduces number of allowed threads for processor
+                    do
+                    {
+                        CurrentTask = TaskList.Take();              // Call will block.  If TaskList.CompleteAdding() is called, will generate InvalidOperationException
+                        if (CurrentTask.StartProcessing())
+                            break;
+                        Thread.Sleep(10);
+                        TaskList.Add(CurrentTask);                  // Add task back on the queue to get another chance. Remember task order is not guaranteed unless linked in the task itself
+                    } while (!TaskList.IsCompleted);
+
+                    CurrentSender = CurrentTask.Sender;
+
+                    while (CurrentTask != null)                     // Will be null when thread is terminated
                     {
                         // bdc test if (CurrentEvent.LogThis)
                         //    CurrentEvent.Sender.log.Debug("Continuing Task: " + CurrentEvent.Describe());
                         if (CurrentTask.Stopwatch != null)          // Continuation tasks do not wait in queue after first task completes, so don't count them
                         {
-                            int TimeElapsed = (int)CurrentTask.Stopwatch.ElapsedMilliseconds;
+                            int TimeElapsed = (int) CurrentTask.Stopwatch.ElapsedMilliseconds;
                             if (TimeElapsed > MaximumWaitTime)
                                 MaximumWaitTime = TimeElapsed;
-                            AverageWaitTime = (AverageWaitTime * (BoxCarAverageSamples - 1) + TimeElapsed) /
+                            AverageWaitTime = (AverageWaitTime*(BoxCarAverageSamples - 1) + TimeElapsed)/
                                               BoxCarAverageSamples;
                             if (StatsViewer != null)
                                 StatsViewer.LastWaitTime = TimeElapsed;
                         }
-                        if (!EventCancelled)
-                        {
-                            EventCancelled = CurrentTask.Process();
-                        }
-                        else if (CurrentTask.AlwaysProcess)
-                        {
-                            CurrentTask.Process();
-                        }
+                        CurrentTask.Process();
+                        CurrentTask.EndProcessing();
+                        CurrentTask = CurrentTask.TaskToRunWhenDone;
                     }
-                    catch (Exception e)
-                    {
-                        string s;
-                        log.Debug("Exception: " + e);
-                        if (e is EventArgsException)
-                        {
-                            EventArgsException ThisException = e as EventArgsException;
-                            s = ThisException.Args.ToString();
-                        }
-                        else
-                            s = e.ToString();
-
-                        log.Error("Terminating Event Processor Thread " + ThreadNumber + ", Exception: " + s);
-                        CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Error, new ErrorEventArgs(MachineStates.Warning, "Processor", (uint)ErrorCodes.EventException,
-                                                                     Common.Resource.ResourceManager.GetString(ErrorCodes.EventException.ToString()) + s)));
-                        EventCancelled = true;
-                    }
-
-                    CurrentTask.EndProcessing();
-                    WaitForChangeInTasks.Set();
-
-                    CurrentTask = CurrentTask.TaskToRunWhenDone;
-                    if (CurrentTask != null)
-                    {
-                        while (!CurrentTask.CanProcess())
-                        {
-                            WaitForChangeInTasks.WaitOne(1000);
-                            if (TaskList.IsCompleted)
-                            {
-                                CurrentTask = null;
-                                break;
-                            }
-                        }
-                    }
+                    if (CurrentSender != null)
+                        ProcessCompleteCallBack(CurrentSender);
                 }
-            }
-
-            log.Debug("Ending Event Processor: " + ThreadNumber);
-            WaitingForDone.Set();
-        }
-
-        private TaskEvent GetNextTask(int ThreadNumber)
-        {
-            try
-            {
-                TaskEvent FirstTaskTried = TaskList.Take();         // Call will block.  If TaskList.CompleteAdding() is called, will generate InvalidOperationException
-                TaskEvent CurrentTask = FirstTaskTried;
-                do
-                {
-                    if (CurrentTask.CanProcess())
-                        return CurrentTask;                         // **** Successful return ****
-
-                    TaskList.Add(CurrentTask);                      // Add task back on the queue to get another chance. Remember task order is not guaranteed unless linked in the task itself
-                    CurrentTask = TaskList.Take();                  // Should always be at least the one we just put back on
-                    if (CurrentTask.Event == FirstTaskTried.Event)  // Cycled through all tasks for now, wait for a new task or one to be completed
-                    {
-                        WaitForChangeInTasks.WaitOne();
-                    }
-                } while (!TaskList.IsCompleted);
             }
             catch (InvalidOperationException e)
             {
@@ -239,16 +174,61 @@ namespace Common.GatedEvents
                 else
                     log.Debug("Terminating Event Processor Thread " + ThreadNumber);
             }
-            return null;
+            catch (Exception e)
+            {
+                string s;
+                log.Debug("Exception: "+e);
+                if (e is EventArgsException)
+                {
+                    EventArgsException ThisException = e as EventArgsException;
+                    s = ThisException.Args.ToString();
+                }
+                else
+                    s = e.ToString();
+                    
+                log.Error("Terminating Event Processor Thread " + ThreadNumber + ", Exception: " + s);
+                CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Error, new ErrorEventArgs(MachineStates.Warning, "Processor", (uint) ErrorCodes.EventException,
+                                                             Common.Resource.ResourceManager.GetString(ErrorCodes.EventException.ToString()) + s)));
+                if (CurrentSender != null)
+                    ProcessCompleteCallBack(CurrentSender);
+            }
+            finally
+            {
+                log.Debug("finally");
+                if (CurrentTask != null)
+                    CurrentTask.EndProcessing();
+            }
+
+            log.Debug("Ending Event Processor: " + ThreadNumber);
+            WaitingForDone.Set();
+        }
+
+        private void ProcessCompleteCallBack(IDescribe Sender)
+        {
+            EventProcessingCompleteCallBack ThisCompleteCallback = null;
+            lock (this)
+            {
+                BusyModels.Remove(Sender);
+                if (CompleteCallbacks.ContainsKey(Sender))
+                {
+                    if (!BusyModels.Contains(Sender))
+                    {
+                        ThisCompleteCallback = CompleteCallbacks[Sender];
+                        CompleteCallbacks.Remove(Sender);
+                    }
+                }
+            }
+            if (ThisCompleteCallback != null)
+                ThisCompleteCallback();
         }
 
         /// <summary>
-        /// AddTask - Queue a new task to be processed
+        /// AddTask - Add a new event to be processed
         /// 
         /// Routine will add new threads if there are fewer threads than the max permitted and the queue is not empty
         /// </summary>
         /// <param name="Task"></param>
-        public void AddTask(TaskEvent Task)
+        public void AddTask(TaskEvent Task, EventProcessingCompleteCallBack ProcessingComplete = null)
         {
             try
             {
@@ -263,10 +243,15 @@ namespace Common.GatedEvents
                 }
 
                 if (Task.LogThis)
-                    Task.Sender.log.Debug("Adding Task: " + Task.Describe());
+                    Task.Sender.log.Debug("Adding Task: " + Task.Describe() + ", Callback: " + (ProcessingComplete != null));
 
+                lock (this)
+                {
+                    BusyModels.Add(Task.Sender);
+                    if (ProcessingComplete != null)
+                        CompleteCallbacks[Task.Sender] = ProcessingComplete;
+                }
                 TaskList.Add(Task);
-                WaitForChangeInTasks.Set();
             }
             catch (InvalidOperationException)                       // Exception will occur if another thread has started closing things down
             {
@@ -274,32 +259,15 @@ namespace Common.GatedEvents
             }
         }
 
-        /// <summary>
-        /// Synchronously perform a Task.  Will block until task is done.
-        /// </summary>
-        /// <param name="Task"></param>
-        public void DoTask(TaskEvent Task)
+        public bool IHaveTasksInQueue(IDescribe Sender)
         {
-            AutoResetEvent DoTaskWait = new AutoResetEvent(false);
-
-            var WaitTask = new TaskEvent(this, CommonEvents.WaitForThisTaskToFinish, new WaitForEventArgs(DoTaskWait));
-            AddTask(Task.Add(WaitTask));
-
-            while (!TaskList.IsCompleted)
-            { 
-                if (DoTaskWait.WaitOne(1000))
-                    break;
+            lock (this)
+            {
+                if (BusyModels.Contains(Sender))
+                    return true;
+                else
+                    return false;
             }
-        }
-
-        private void WaitForThisTaskToFinishHandler(IDescribe Sender, GatedEventBase ThisEvent, WaitForEventArgs Args)
-        {
-            Args.AutoResetEvent.Set();
-        }
-
-        private void CallBackHandler(IDescribe Sender, GatedEventBase ThisEvent, CallBackArgs Args)
-        {
-            Args.CallBackMethod(Args.Parameters);
         }
 
         private const int WaitingTime = 10000;
@@ -313,25 +281,13 @@ namespace Common.GatedEvents
 
             Time.Start();
 
-            while (Time.ElapsedMilliseconds < WaitingTime)
-            {
-                for (int i = 0; i < ThreadList.Count; i++)
-                {
-                    if (!ThreadList[i].IsAlive)
-                        WaitingForDone.WaitOne(200);                // Wait for events to process, limit max time waiting for this round
-                }
-            }
+            while ((BusyModels.Count > 0) && (Time.ElapsedMilliseconds < WaitingTime))
+                WaitingForDone.WaitOne(200);                        // Wait for events to process, limit max time waiting for this round
+                                                                    // When done, may still be linked events processing
 
             Time.Stop();
 
-            bool StillAlive = false;
-            for (int i = 0; i < ThreadList.Count; i++)
-            {
-                if (ThreadList[i].IsAlive)
-                    StillAlive = true;
-            } 
-
-            if (StillAlive)
+            if (BusyModels.Count > 0)
                 log.DebugFormat("EventProcessor still has work to do after waiting time of {0} seconds", WaitingTime);
             else
                 log.Debug("Event queue empty");

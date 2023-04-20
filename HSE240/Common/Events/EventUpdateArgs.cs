@@ -4,7 +4,7 @@ using Common.GatedEvents;
 
 namespace Common.Events
 {
-    public class EventUpdateArgs : BaseArgs
+    public class EventUpdateArgs : BaseArgs, IDescribe
     {
         public DateTime TimeStamp;
         public string ModuleName;
@@ -24,7 +24,7 @@ namespace Common.Events
             return Describe();
         }
 
-        public override string Describe(string Preface = "") { return Preface + ModuleName + " " + EventDesc + " " + ActionDesc; }
+        public string Describe(string Preface = "") { return Preface + ModuleName + " " + EventDesc + " " + ActionDesc; }
     }
 
     public class EventArgsException : Exception

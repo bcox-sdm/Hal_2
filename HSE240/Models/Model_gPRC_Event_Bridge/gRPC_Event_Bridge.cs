@@ -1,13 +1,14 @@
 ﻿using Common;
-using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
-using CommonApp.Events;
 using System;
 using System.Reflection;
+using System.Xml.Linq;
 
+using Common.Events;
 
 using System.Collections.Concurrent;
+using static CommonApp.EventsMsg;
 using System.Collections.Generic;
 using System.Windows.Markup;
 
@@ -41,33 +42,32 @@ namespace Model_gRPC_Event_Bridge
 
         public void Process(EventsMsg msg)
         {
-            BaseArgs args;
+            BaseMessage args;
             switch (msg.EventArgsCase)
             {
-                case EventsMsg.EventArgsOneofCase.DoubleArgs:
+                case EventArgsOneofCase.DoubleArgs:
                     args = msg.DoubleArgs;
                     break;
-                case EventsMsg.EventArgsOneofCase.IntArgs:
+                case EventArgsOneofCase.IntArgs:
                     args = msg.IntArgs;
                     break;
-                case EventsMsg.EventArgsOneofCase.BoolArgs:
+                case EventArgsOneofCase.BoolArgs:
                     args = msg.BoolArgs;
                     break;
-                case EventsMsg.EventArgsOneofCase.IntBoolArgs:
+                case EventArgsOneofCase.IntBoolArgs:
                     args = msg.IntBoolArgs;
                     break;
-                case EventsMsg.EventArgsOneofCase.IntDoubleArgs:
+                case EventArgsOneofCase.IntDoubleArgs:
                     args = msg.IntDoubleArgs;
                     break;
-                case EventsMsg.EventArgsOneofCase.Int2String2Args:
+                case EventArgsOneofCase.Int2String2Args:
                     args = msg.Int2String2Args;
                     break;
                 default:
                     args = null; 
                     break;
             }
-
-            EventsList[msg.EventID].QueueUp(this, args);
+            CommonEvents.Processor.AddTask(new TaskEvent(this, EventsList[msg.EventID], args));
         }
 
         #endregion
@@ -229,20 +229,6 @@ namespace Model_gRPC_Event_Bridge
                     if (sender != this)
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, Int2String2Args = args };
-                        QueueMessage(msg);
-                    }
-                };
-        }
-
-        private void SubscribeToEvent(GatedEventWithArgs<HseEventArgs> e, int Idx)
-        {
-            e.Event +=
-                (sender, @event, args) =>
-                {
-                    if (sender != this)
-                    {
-                        var NewArgs = new Int2String2Args() { I = (int) args.HseEvent, S = args.Location, S2 = args.Message };
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, Int2String2Args = NewArgs };
                         QueueMessage(msg);
                     }
                 };
