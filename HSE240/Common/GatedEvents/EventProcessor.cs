@@ -139,18 +139,19 @@ namespace Common.GatedEvents
         private void DoWork(int ThreadNumber)
         {
             TaskEvent CurrentTask;
-            bool EventCancelled;
+            bool TaskCancelled;
 
             while (!TaskList.IsCompleted && ThreadNumber < MaxNumberOfThreads)
             {
                 // Terminate thread before getting another event to process if user reduces number of allowed threads for processor
                 CurrentTask = GetNextTask(ThreadNumber);            // Call will block.  If TaskList.CompleteAdding() is called, will generate InvalidOperationException
-                EventCancelled = false;
+                TaskCancelled = false;
 
                 while (CurrentTask != null)                         // Will be null when thread is terminated
                 {
                     try
                     {
+                        //bdc System.Diagnostics.Debug.WriteLine($"DoWork 154 ({ThreadNumber}), Event: {CurrentTask.Event.Name}, CancellingEvent: {CurrentTask.Event.CancellingEvent}, TaskCancelled: {TaskCancelled}");
                         // bdc test if (CurrentEvent.LogThis)
                         //    CurrentEvent.Sender.log.Debug("Continuing Task: " + CurrentEvent.Describe());
                         if (CurrentTask.Stopwatch != null)          // Continuation tasks do not wait in queue after first task completes, so don't count them
@@ -163,9 +164,9 @@ namespace Common.GatedEvents
                             if (StatsViewer != null)
                                 StatsViewer.LastWaitTime = TimeElapsed;
                         }
-                        if (!EventCancelled)
+                        if (!TaskCancelled)
                         {
-                            EventCancelled = CurrentTask.Process();
+                            TaskCancelled = CurrentTask.Process();
                         }
                         else if (CurrentTask.AlwaysProcess)
                         {
@@ -187,9 +188,10 @@ namespace Common.GatedEvents
                         log.Error("Terminating Event Processor Thread " + ThreadNumber + ", Exception: " + s);
                         CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Error, new ErrorEventArgs(MachineStates.Warning, "Processor", (uint)ErrorCodes.EventException,
                                                                      Common.Resource.ResourceManager.GetString(ErrorCodes.EventException.ToString()) + s)));
-                        EventCancelled = true;
+                        TaskCancelled = true;
                     }
 
+                    //bdc System.Diagnostics.Debug.WriteLine($"DoWork 194 ({ThreadNumber}), Event: {CurrentTask.Event.Name}, CancellingEvent: {CurrentTask.Event.CancellingEvent}, TaskCancelled: {TaskCancelled}");
                     CurrentTask.EndProcessing();
                     WaitForChangeInTasks.Set();
 
@@ -217,19 +219,16 @@ namespace Common.GatedEvents
         {
             try
             {
-                TaskEvent FirstTaskTried = TaskList.Take();         // Call will block.  If TaskList.CompleteAdding() is called, will generate InvalidOperationException
-                TaskEvent CurrentTask = FirstTaskTried;
                 do
                 {
+                    TaskEvent CurrentTask = TaskList.Take();             // Call will block.  If TaskList.CompleteAdding() is called, will generate InvalidOperationException
                     if (CurrentTask.CanProcess())
-                        return CurrentTask;                         // **** Successful return ****
-
-                    TaskList.Add(CurrentTask);                      // Add task back on the queue to get another chance. Remember task order is not guaranteed unless linked in the task itself
-                    CurrentTask = TaskList.Take();                  // Should always be at least the one we just put back on
-                    if (CurrentTask.Event == FirstTaskTried.Event)  // Cycled through all tasks for now, wait for a new task or one to be completed
                     {
-                        WaitForChangeInTasks.WaitOne();
+                        System.Diagnostics.Debug.WriteLine($"GetNextTask ({ThreadNumber}), event: {CurrentTask.Event}, number of tasks: {TaskList.Count}");
+                        return CurrentTask;                         // **** Successful return ****
                     }
+                    TaskList.Add(CurrentTask);                      // Add task back on the queue to get another chance. Remember task order is not guaranteed unless linked in the task itself
+                    WaitForChangeInTasks.WaitOne();
                 } while (!TaskList.IsCompleted);
             }
             catch (InvalidOperationException e)
@@ -275,7 +274,7 @@ namespace Common.GatedEvents
         }
 
         /// <summary>
-        /// Synchronously perform a Task.  Will block until task is done.
+        /// Synchronously perform a Task or linked tasks.  Will block until task is done.
         /// </summary>
         /// <param name="Task"></param>
         public void DoTask(TaskEvent Task)

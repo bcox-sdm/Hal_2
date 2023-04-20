@@ -43,7 +43,7 @@ namespace Common.GatedEvents
         {
             try
             {
-                return Event.OnEvent(Sender, Args, LogThis);
+                return Event.OnEvent(Sender, Args, LogThis, AlwaysProcess);
             }
             catch (Exception e)
             {

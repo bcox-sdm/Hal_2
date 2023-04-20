@@ -175,7 +175,8 @@ namespace Common.GatedEvents
         {
             lock (this)
             {
-                if (Processing)
+//bdc                System.Diagnostics.Debug.WriteLine($"CanProcess, Event: {this.Name}, CancellingEvent: {CancellingEvent}, Processing: {Processing}");
+                if (Processing || CancellingEvent)
                     return false;
                 Processing = true;
                 return true;
@@ -185,6 +186,7 @@ namespace Common.GatedEvents
         public void EndProcessing()
         {
             Processing = false;
+            CancellingEvent = false;
         }
 
         public string Describe(string Preface = "")
@@ -199,12 +201,15 @@ namespace Common.GatedEvents
         /// <param name="Args"></param>
         /// <param name="LogThis"></param>
         /// <returns>true if event cancelled, false if processed successfully</returns>
-        public abstract bool OnEvent(IDescribe obj, IDescribe Args, bool LogThis);
+        public abstract bool OnEvent(IDescribe obj, IDescribe Args, bool LogThis, bool AlwaysProcess);
 
         /// <summary>
-        /// As soon as the registered entity can permit this event to fire, it should call the ReleaseEvent method:
-        ///            PrintLineEvent.ReleaseEvent(this);
+        /// Release an event for processing
+        /// 
+        /// Note:  This routine must be called from within a gate handler or it may be ignored, for example: PrintLineEvent.ReleaseEvent(this);
+        /// 
         /// </summary>
+        /// <param name="Requester"></param>
         public void ReleaseEvent(IDescribe _obj)
         {
             CommonEvents.DebugLog(_obj, "Gate release: " + Describe());
@@ -221,12 +226,22 @@ namespace Common.GatedEvents
         }
 
         public bool CancellingEvent;
+        /// <summary>
+        /// Cancel an event
+        /// 
+        /// Notes:  
+        ///     1) This routine must be called from within a gate handler or it may be ignored, for example: PrintLineEvent.CancelEvent(this);
+        ///     2) Cancelling an event will cancel this event and all events in linked tasks unless the task AlwaysProcess flag is set.
+        /// 
+        /// </summary>
+        /// <param name="Requester"></param>
         public void CancelEvent(IDescribe Requester)
         {
             lock (this)
             {
                 if (Processing)
                 {
+//bdc                    System.Diagnostics.Debug.WriteLine($"CancelEvent, CancellingEvent: {CancellingEvent}");
                     CancellingEvent = true;
                     WaitingForGate.Set();
                     CommonEvents.DebugLog(Requester, $"Event: {Describe()} cancelled");
@@ -250,7 +265,6 @@ namespace Common.GatedEvents
             WaitingForGate.Reset();                                 // Wait next time
             foreach (ControlListEntry Entry in ControlList)
                 Entry.HoldEvent = true;
-            CancellingEvent = false;
         }
 
         protected string GateList
