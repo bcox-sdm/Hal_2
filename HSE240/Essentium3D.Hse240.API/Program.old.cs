@@ -1,11 +1,13 @@
 using Essentium3D.Hse240.API;
 using Essentium3D.Hse240.API.Configurations.Automapper;
 using Essentium3D.Hse240.API.Configurations.CorsPolicy;
+using Essentium3D.Hse240.API.Configurations.GlobalConfig;
 using Essentium3D.Hse240.API.Configurations.grpcService;
 using Essentium3D.Hse240.API.Configurations.Logs;
 using Essentium3D.Hse240.API.Configurations.Observables;
 using Essentium3D.Hse240.API.Configurations.Printer;
 using Essentium3D.Hse240.API.Configurations.RealmDB;
+
 
 IHost app = InitialConfiguration.GetHost(args, InitialConfiguration.GetBuilder(args));
 app.Run();
@@ -43,6 +45,7 @@ namespace Essentium3D.Hse240.API
             builder.Services.AddObservables();
             builder.Services.AddgSerilog();
             builder.Services.AddAutomapper();
+            builder.Services.AddOverrideFlowsVariable(builder.Configuration);
             return builder;
         }
     }
