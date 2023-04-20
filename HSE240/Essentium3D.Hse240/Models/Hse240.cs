@@ -2902,7 +2902,7 @@ namespace Essentium3D.Hse240.Models
 
         private void SmartFeeder_FilamentRunout(object sender, int canister)
         {
-            RaiseHseWarning(new HseEventArgs(HseEvents.FILAMENT_RUNOUT, $"CANISTER_{canister}", $"Filament Runout on Canister {canister}"));
+            OnCriticalErrorEvent(new HseEventArgs(Events.FILAMENT_RUNOUT, $"CANISTER_{canister}", $"Filament Runout on Canister {canister}"));
         }
         public void JogDexExtruder(double velocity, Directions direction)
         {
@@ -3454,11 +3454,11 @@ namespace Essentium3D.Hse240.Models
         {
             base.Connect();
             if(!InitializeSmartFeeder())
-                RaiseHseCriticalEvent( new HseEventArgs(HseEvents.COMMUNICATION, "Connect Smart Feeder", "Smart Feeder Not Possible to Connect"));
+                OnCriticalErrorEvent( new HseEventArgs(Events.COMMUNICATION, "Connect Smart Feeder", "Smart Feeder Not Possible to Connect"));
             if(!InitializeIOBoard())
-                RaiseHseCriticalEvent( new HseEventArgs(HseEvents.COMMUNICATION, "Connect IO Board", "IO Board Not Possible to Connect"));
+                OnCriticalErrorEvent( new HseEventArgs(Events.COMMUNICATION, "Connect IO Board", "IO Board Not Possible to Connect"));
             if (!InitializePwmBoard())
-                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.COMMUNICATION, "Connect Interface Board", "Interface Board Not Possible to Connect"));
+                OnCriticalErrorEvent(new HseEventArgs(Events.COMMUNICATION, "Connect Interface Board", "Interface Board Not Possible to Connect"));
             _blowerController.Start(true);
         }
 

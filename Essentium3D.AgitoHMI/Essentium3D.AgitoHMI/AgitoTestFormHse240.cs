@@ -1,6 +1,4 @@
-﻿using Common.GatedEvents;
-using CommonApp.Events;
-using Essentium3D.Agito.Core;
+﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
@@ -32,28 +30,6 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Net;
-using System.Net.Sockets;
-using System.Collections.Generic;
-using System.Linq;
-using Essentium3D.Hse240.Enumerations;
-using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
-using Essentium3D.Hse.Models;
-using Essentium3D.Hse240.Models;
-using Essentium3D.Hse240.Settings;
-using Essentium3D.Support.Interfaces;
-using Essentium3D.Support.Extensions;
-using Essentium3D.Hardware.Models;
-using Essentium3D.Support.Enumerations;
-using Essentium3D.Support.Models;
-using Newtonsoft.Json.Linq;
-using Essentium3D.Hse240.Data;
-using Essentium3D.Support.Forms.Extensions;
-using Essentium3D.Support.Forms.Controls;
-using Essentium3D.Hse.Settings;
-using Essentium3D.Agito.Core;
-using Essentium3D.Hardware.Enums;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -160,9 +136,9 @@ namespace Essentium3D.AgitoHMI
                 $"LOCATION: {e.Location}\n" +
                 $"DESCRIPTION: \n {e.Message}";
             string title = $"Non Critical Event: {e.Event}";
-            if (e.Event == Events.FILAMENT_RUNOUT)
+            if (e.Event == Hse.Enumerations.Events.FILAMENT_RUNOUT)
             {
-                var canisterNum = args.Location.Split('_').Last();
+                var canisterNum = e.Location.Split('_').Last();
                 _swapFilament = true;
                 _swapCanisterNum = int.Parse(canisterNum);
             }
