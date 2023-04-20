@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Common.Events;
 
 namespace Common.GatedEvents
 {
-    public class GatedEvent : GatedEventWithArgs<EventArgs>
+    public class GatedEvent : GatedEventWithArgs<BaseArgs>
     {
         public GatedEvent(string Name, bool ProcessOnUIThread) : base(Name, ProcessOnUIThread) { }
         public GatedEvent(string Name) : base(Name, false) {}

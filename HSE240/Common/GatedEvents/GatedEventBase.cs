@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Threading;
 
 using Common.Events;
@@ -170,11 +171,12 @@ namespace Common.GatedEvents
         }
 
         private bool Processing = false;
-        public bool StartProcessing()
+        public bool CanProcess()
         {
             lock (this)
             {
-                if (Processing)
+//bdc                System.Diagnostics.Debug.WriteLine($"CanProcess, Event: {this.Name}, CancellingEvent: {CancellingEvent}, Processing: {Processing}");
+                if (Processing || CancellingEvent)
                     return false;
                 Processing = true;
                 return true;
@@ -184,20 +186,7 @@ namespace Common.GatedEvents
         public void EndProcessing()
         {
             Processing = false;
-        }
-
-        public bool Aborting = false;
-        public void AbortProcessing()
-        {
-            lock (this)
-            {
-                if (Processing)
-                {
-                    Aborting = true;
-                    ControlList.ForEach((ControlListEntry Entry) => Entry.HoldEvent = false);
-                    WaitingForGate.Set();
-                }
-            }
+            CancellingEvent = false;
         }
 
         public string Describe(string Preface = "")
@@ -205,12 +194,22 @@ namespace Common.GatedEvents
             return Preface + Name;
         }
 
-        public abstract bool OnEvent(IDescribe obj, IDescribe Args, bool LogThis);
+        /// <summary>
+        /// Process this event
+        /// </summary>
+        /// <param name="obj"></param>
+        /// <param name="Args"></param>
+        /// <param name="LogThis"></param>
+        /// <returns>true if event cancelled, false if processed successfully</returns>
+        public abstract bool OnEvent(IDescribe obj, IDescribe Args, bool LogThis, bool AlwaysProcess);
 
         /// <summary>
-        /// As soon as the registered entity can permit this event to fire, it should call the ReleaseEvent method:
-        ///            PrintLineEvent.ReleaseEvent(this);
+        /// Release an event for processing
+        /// 
+        /// Note:  This routine must be called from within a gate handler or it may be ignored, for example: PrintLineEvent.ReleaseEvent(this);
+        /// 
         /// </summary>
+        /// <param name="Requester"></param>
         public void ReleaseEvent(IDescribe _obj)
         {
             CommonEvents.DebugLog(_obj, "Gate release: " + Describe());
@@ -223,6 +222,32 @@ namespace Common.GatedEvents
                         WaitingForGate.Set();
                     return; 
                 }
+            }
+        }
+
+        public bool CancellingEvent;
+        /// <summary>
+        /// Cancel an event
+        /// 
+        /// Notes:  
+        ///     1) This routine must be called from within a gate handler or it may be ignored, for example: PrintLineEvent.CancelEvent(this);
+        ///     2) Cancelling an event will cancel this event and all events in linked tasks unless the task AlwaysProcess flag is set.
+        /// 
+        /// </summary>
+        /// <param name="Requester"></param>
+        public void CancelEvent(IDescribe Requester)
+        {
+            lock (this)
+            {
+                if (Processing)
+                {
+//bdc                    System.Diagnostics.Debug.WriteLine($"CancelEvent, CancellingEvent: {CancellingEvent}");
+                    CancellingEvent = true;
+                    WaitingForGate.Set();
+                    CommonEvents.DebugLog(Requester, $"Event: {Describe()} cancelled");
+                }
+                else
+                    CommonEvents.DebugLog(Requester, $"Can't cancel event {Describe()} if not processing");
             }
         }
 
@@ -254,6 +279,11 @@ namespace Common.GatedEvents
                 }
                 return (s.Length > 2 ? s.Substring(2) : "");
             }
+        }
+
+        public virtual void QueueUp(IDescribe Sender, BaseArgs Args)
+        {
+            CommonEvents.Processor.AddTask(new TaskEvent(Sender, this, Args));
         }
 
         public void Terminate()

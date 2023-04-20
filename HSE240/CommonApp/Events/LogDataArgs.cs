@@ -3,7 +3,7 @@ using Common.GatedEvents;
 
 namespace CommonApp
 {
-    public class LogDataArgs : BaseArgs, IDescribe
+    public class LogDataArgs : BaseArgs
     {
         public dynamic EventToLog;   // Event to subscribe to get data to be logged
 
@@ -16,6 +16,6 @@ namespace CommonApp
             this.EventToLog = EventToLog;
         }
 
-        public string Describe(string Preface = "") { return Preface + " Event: " + EventToLog.Name; }
+        public override string Describe(string Preface = "") { return Preface + " Event: " + EventToLog.Name; }
     }
 }

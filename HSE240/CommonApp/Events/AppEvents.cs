@@ -1,8 +1,6 @@
-﻿using Common;
-using Common.Events;
-using Common.GatedEvents;
+﻿using Common.GatedEvents;
 
-namespace CommonApp
+namespace CommonApp.Events
 {
     public static class AppEvents
     {
@@ -32,6 +30,8 @@ namespace CommonApp
         public static GatedEventWithArgs<IntArgs>           JammingCounter;
         public static GatedEventWithArgs<Int2String2Args>   MotionReason;
         public static GatedEventWithArgs<Int2String2Args>   MotionStatus;
+        public static HseEventArgsEvent                     HseEventCritical;
+        public static HseEventArgsEvent                     HseEventWarning;
 
         // ******************************************************
         //

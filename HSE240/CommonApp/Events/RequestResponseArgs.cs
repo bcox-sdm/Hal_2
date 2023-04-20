@@ -1,9 +1,8 @@
 ﻿using Common.Events;
-using Common.GatedEvents;
 
-namespace CommonApp
+namespace CommonApp.Events
 {
-    public class RequestResponseArgs : BaseArgs, IDescribe
+    public class RequestResponseArgs : BaseArgs
     {
         public EventIDs RequestId;
         private string Error;
@@ -14,7 +13,7 @@ namespace CommonApp
             this.Error = Error;
         }
 
-        public string Describe(string Preface = "")
+        public override string Describe(string Preface = "")
         {
             return Preface + " RequestId: " + RequestId + ", Error: " + Error;
         }
