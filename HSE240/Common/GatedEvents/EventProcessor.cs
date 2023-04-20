@@ -151,7 +151,7 @@ namespace Common.GatedEvents
                 {
                     try
                     {
-                        System.Diagnostics.Debug.WriteLine($"DoWork, Event: {CurrentTask.Event.Name}, CancellingEvent: {CurrentTask.Event.CancellingEvent}, TaskCancelled: {TaskCancelled}");
+                        //bdc System.Diagnostics.Debug.WriteLine($"DoWork 154 ({ThreadNumber}), Event: {CurrentTask.Event.Name}, CancellingEvent: {CurrentTask.Event.CancellingEvent}, TaskCancelled: {TaskCancelled}");
                         // bdc test if (CurrentEvent.LogThis)
                         //    CurrentEvent.Sender.log.Debug("Continuing Task: " + CurrentEvent.Describe());
                         if (CurrentTask.Stopwatch != null)          // Continuation tasks do not wait in queue after first task completes, so don't count them
@@ -191,6 +191,7 @@ namespace Common.GatedEvents
                         TaskCancelled = true;
                     }
 
+                    System.Diagnostics.Debug.WriteLine($"DoWork 194 ({ThreadNumber}), Event: {CurrentTask.Event.Name}, CancellingEvent: {CurrentTask.Event.CancellingEvent}, TaskCancelled: {TaskCancelled}");
                     CurrentTask.EndProcessing();
                     WaitForChangeInTasks.Set();
 
@@ -218,19 +219,16 @@ namespace Common.GatedEvents
         {
             try
             {
-                TaskEvent FirstTaskTried = TaskList.Take();         // Call will block.  If TaskList.CompleteAdding() is called, will generate InvalidOperationException
-                TaskEvent CurrentTask = FirstTaskTried;
                 do
                 {
+                    TaskEvent CurrentTask = TaskList.Take();             // Call will block.  If TaskList.CompleteAdding() is called, will generate InvalidOperationException
                     if (CurrentTask.CanProcess())
-                        return CurrentTask;                         // **** Successful return ****
-
-                    TaskList.Add(CurrentTask);                      // Add task back on the queue to get another chance. Remember task order is not guaranteed unless linked in the task itself
-                    CurrentTask = TaskList.Take();                  // Should always be at least the one we just put back on
-                    if (CurrentTask.Event == FirstTaskTried.Event)  // Cycled through all tasks for now, wait for a new task or one to be completed
                     {
-                        WaitForChangeInTasks.WaitOne();
+                        System.Diagnostics.Debug.WriteLine($"GetNextTask ({ThreadNumber}), event: {CurrentTask.Event}, number of tasks: {TaskList.Count}");
+                        return CurrentTask;                         // **** Successful return ****
                     }
+                    TaskList.Add(CurrentTask);                      // Add task back on the queue to get another chance. Remember task order is not guaranteed unless linked in the task itself
+                    WaitForChangeInTasks.WaitOne();
                 } while (!TaskList.IsCompleted);
             }
             catch (InvalidOperationException e)

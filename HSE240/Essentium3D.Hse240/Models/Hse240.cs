@@ -3747,6 +3747,7 @@ namespace Essentium3D.Hse240.Models
         {
             var sbMessage = new StringBuilder();
 
+            HseEvents LocalHseEvents = HseEvents.NO_EVENT;
             // General Axes Errors
             foreach (IToolAlarm thAlarm in ToolHeadAlarmsList)
             {
@@ -3755,7 +3756,7 @@ namespace Essentium3D.Hse240.Models
                     if (thAlarm.isAxisCriticalError)
                     {
 
-                        HseEvents |= HseEvents.AXES_CRITICAL_ERRORS;
+                        LocalHseEvents |= HseEvents.AXES_CRITICAL_ERRORS;
                         Location = $"ToolHead {thAlarm.ID}";
                         sbMessage.AppendLine(thAlarm.ReportVendorError());
                         continue;
@@ -3763,7 +3764,7 @@ namespace Essentium3D.Hse240.Models
                     if (thAlarm.isAxisNonCriticalError)
                     {
 
-                        HseEvents |= HseEvents.AXES_NON_CRITICAL_ERROR;
+                        LocalHseEvents |= HseEvents.AXES_NON_CRITICAL_ERROR;
                         Location = $"ToolHead {thAlarm.ID}";
                         sbMessage.AppendLine(thAlarm.ReportVendorError());
                     }
@@ -3773,78 +3774,80 @@ namespace Essentium3D.Hse240.Models
             // General Controller Errors
             foreach (AgitoControllerAlarms controller in ControllerAlarmList)
             {
+                //bdc System.Diagnostics.Debug.WriteLine($"ControllerErrorCode: {controller.ControllerErrorCode}");
                 if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR)
                 {
-                    HseEvents |= HseEvents.USER_PROGRAM_ERROR;
+                    LocalHseEvents |= HseEvents.USER_PROGRAM_ERROR;
                     Location = $"Controller {controller.ID}";
                     sbMessage.AppendLine($"{controller.ControllerErrorCode}");
                 }
                 if (controller.ControllerErrorCode == ControllerErrorCodes.DISCONNECTION)
                 {
-                    HseEvents |= HseEvents.COMMUNICATION;
+                    LocalHseEvents |= HseEvents.COMMUNICATION;
                     Location = $"Controller {controller.ID}";
                     sbMessage.AppendLine($"{controller.ControllerErrorCode}");
                 }
                 if (controller.BoardTempX.Value > EventSettings.BoardTempAlert)
                 {
-                    HseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
+                    LocalHseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, X Amplifier";
                     sbMessage.AppendLine($"X axis amplifier is overheating");
                 }
                 if (controller.BoardTempY.Value > EventSettings.BoardTempAlert)
                 {
-                    HseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
+                    LocalHseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, Y Amplifier";
                     sbMessage.AppendLine($"Y axis amplifier is overheating");
                 }
                 if (controller.BoardTempZ.Value > EventSettings.BoardTempAlert)
                 {
-                    HseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
+                    LocalHseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, Z Amplifier";
                     sbMessage.AppendLine($"Z axis amplifier is overheating");
                 }
                 if (controller.BoardTempE.Value > EventSettings.BoardTempAlert)
                 {
-                    HseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
+                    LocalHseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, E Amplifier";
                     sbMessage.AppendLine($"E axis amplifier is overheating");
                 }
                 if (controller.BoardTempH0.Value > EventSettings.BoardTempAlert)
                 {
-                    HseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
+                    LocalHseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, H0 Amplifier";
                     sbMessage.AppendLine($"Hozzle0 axis amplifier is overheating");
                 }
                 if (controller.BoardTempH1.Value > EventSettings.BoardTempAlert)
                 {
-                    HseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
+                    LocalHseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, H1 Amplifier";
                     sbMessage.AppendLine($"Hozzle1 axis amplifier is overheating");
                 }
                 if (controller.BoardTempSwap.Value > EventSettings.BoardTempAlert)
                 {
-                    HseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
+                    LocalHseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, Swap Amplifier";
                     sbMessage.AppendLine($"Hozzle swap axis amplifier is overheating");
                 }
             }
 
             EventMessage = sbMessage.ToString();
-            HseEvents &= ~DisableEvents;
+            LocalHseEvents &= ~DisableEvents;
 
             // Trigger Events
-            if (HseEvents != HseEvents.NO_EVENT)
+            if (LocalHseEvents != HseEvents.NO_EVENT)
             {
-                var args = new HseEventArgs(HseEvents, Location, EventMessage);
-                if ((HseEvents & HseEvents.CRITICAL_EVENT) != HseEvents.NO_EVENT)
+                var args = new HseEventArgs(LocalHseEvents, Location, EventMessage);
+                if ((LocalHseEvents & HseEvents.CRITICAL_EVENT) != HseEvents.NO_EVENT)
                 {
                     RaiseHseCriticalEvent(args);
                 }
-                else if ((HseEvents & HseEvents.NON_CRICITAL_EVENT) != HseEvents.NO_EVENT)
+                else if ((LocalHseEvents & HseEvents.NON_CRICITAL_EVENT) != HseEvents.NO_EVENT)
                 {
                     RaiseHseWarning(args);
                 }
             }
+            HseEvents = LocalHseEvents;
         }
 
         protected override void CheckPeripheralMcodeStatus()

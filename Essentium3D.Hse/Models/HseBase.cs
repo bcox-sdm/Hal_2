@@ -358,6 +358,7 @@ namespace Essentium3D.Hse.Models
         /// <param name="error"></param>
         private void HseEventCriticalGateHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
+            //bdcSystem.Diagnostics.Debug.WriteLine($"HSEEventGateHandler");
             if ((args.HseEvent & ~DisableEvents) != HseEvents.NO_EVENT)
             {
                 lock (this)
@@ -365,6 +366,7 @@ namespace Essentium3D.Hse.Models
 //bdc                    System.Diagnostics.Debug.WriteLine($"HseEventCriticalGateHandler, Event: {ThisEvent.Name}, CancellingEvent: {ThisEvent.CancellingEvent}, _latchCriticalError: {_latchCriticalError}");
                     if (!_latchCriticalError)
                     {
+                        //bdcSystem.Diagnostics.Debug.WriteLine($"HseEvent Latched");
                         _latchCriticalError = true;
                         AppEvents.HseEventCritical.ReleaseEvent(this);
                         return;

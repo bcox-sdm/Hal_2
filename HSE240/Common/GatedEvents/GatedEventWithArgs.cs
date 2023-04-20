@@ -35,16 +35,16 @@ namespace Common.GatedEvents
                 while (!(GateOpen || TerminateFlag || CancellingEvent))
                 {
                     HadToWait = true;
-                    CommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(), "Gates: " + GateList, "Event: " + Describe())) { LogThis = false });
+                    //bdcCommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(), "Gates: " + GateList, "Event: " + Describe())) { LogThis = false });
                     WaitingForGate.WaitOne();                       // Suspend calling thread until gate is cleared or terminate is called and gate is released
                 }
-                if (HadToWait)                                      // Clear out gate list once done if it was displayed
-                    CommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(), "", "Event: " + Describe())) { LogThis = false });
+                //bdcif (HadToWait)                                      // Clear out gate list once done if it was displayed
+                    //bdcCommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(), "", "Event: " + Describe())) { LogThis = false });
             }
 
             if (TerminateFlag || CancellingEvent)
             {
-//bdc                System.Diagnostics.Debug.WriteLine($"OnEvent, Event: {Name}, CancellingEvent: {CancellingEvent}");
+                //bdcSystem.Diagnostics.Debug.WriteLine($"OnEvent, Event: {Name}, CancellingEvent: {CancellingEvent}");
                 if (!AlwaysProcess)
                     return true;
             }
