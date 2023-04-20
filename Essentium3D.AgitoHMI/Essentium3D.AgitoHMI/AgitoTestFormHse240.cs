@@ -136,7 +136,7 @@ namespace Essentium3D.AgitoHMI
                 $"LOCATION: {e.Location}\n" +
                 $"DESCRIPTION: \n {e.Message}";
             string title = $"Non Critical Event: {e.Event}";
-            if (e.Event == Hse.Enumerations.Events.FILAMENT_RUNOUT)
+            if (_product.IsPrinting && e.Event == Hse.Enumerations.Events.FILAMENT_RUNOUT)
             {
                 var canisterNum = e.Location.Split('_').Last();
                 _swapFilament = true;
@@ -179,7 +179,7 @@ namespace Essentium3D.AgitoHMI
 
         private void cbMaterial1_SelectedIndexChanged(object sender, EventArgs e)
         {
-             
+
         }
 
         private void cbMaterial2_SelectedIndexChanged(object sender, EventArgs e)
@@ -491,7 +491,7 @@ namespace Essentium3D.AgitoHMI
                                 Logger.WriteInfo($"{_product.ReportPrintProgress()}");
                                 isprinting = _product.IsPrinting;
 
-                                
+
 
 
                                 Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
@@ -516,7 +516,7 @@ namespace Essentium3D.AgitoHMI
 
                                 _product.AbortAll();
                             }
-                            else 
+                            else
                             {
                                 _product.ResumeCNC();
                             };

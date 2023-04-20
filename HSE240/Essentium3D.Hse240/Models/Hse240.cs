@@ -90,7 +90,7 @@ namespace Essentium3D.Hse240.Models
         protected ISwapAxis SwapAxis { get; set; }
 
         protected ISmartFeeder SmartFeeder { get; set; }
-        public int CanisterJogSpeed { get; set; } = 2000; // TODO: Replace with mm/s once the ratio has been stablished
+        public int CanisterJogSpeed { get; set; } = 4000; // TODO: Replace with mm/s once the ratio has been stablished
         public bool ToolHeadToggling => SwapAxis.SwapToolHeadList.Any(th => th.IsMoving);
 
         public bool ActiveToolHeadTrigger => SwapAxis.SwapToolHeadList[(int)_currentToolhead.ID].TouchSensor.GetState().ToLogicalState();
@@ -2902,7 +2902,7 @@ namespace Essentium3D.Hse240.Models
 
         private void SmartFeeder_FilamentRunout(object sender, int canister)
         {
-            OnCriticalErrorEvent(new HseEventArgs(Events.FILAMENT_RUNOUT, $"CANISTER_{canister}", $"Filament Runout on Canister {canister}"));
+            OnNonCriticalErrorEvent(new HseEventArgs(Events.FILAMENT_RUNOUT, $"CANISTER_{canister}", $"Filament Runout on Canister {canister}"));
         }
         public void JogDexExtruder(double velocity, Directions direction)
         {
@@ -3079,14 +3079,17 @@ namespace Essentium3D.Hse240.Models
             // Try to Load canister
             if (!SmartFeeder.Load(canisterNum, CanisterJogSpeed))
             {
-                CanisterGenericError(canisterNum, "Canister could not Load");
+                var error = CanisterGenericError(canisterNum, "Canister could not Load");
+                Logger.WriteError(error);
                 return false;
             }
 
             // Wait for canister to load
             if (!SpinWait.SpinUntil(() => SmartFeeder.CanisterStates[canisterNum] == Essentium3D.SmartFeeder.Enums.CanisterState.Loaded, config.LoadTimeOut * 1000))
             {
-                CanisterGenericError(canisterNum, "Load Timeout");
+                SmartFeeder.Stop(canisterNum);
+                var error = CanisterGenericError(canisterNum, "Load Timeout");
+                OnNonCriticalErrorEvent(new HseEventArgs(Events.FILAMENT_LOAD_TIMEOUT, "Load Canister", error));
                 return false;
             }
 
@@ -3108,14 +3111,17 @@ namespace Essentium3D.Hse240.Models
             // Try to Load canister
             if (!SmartFeeder.Unload(canisterNum, CanisterJogSpeed))
             {
-                CanisterGenericError(canisterNum, "Canister could not Unload");
+                var error = CanisterGenericError(canisterNum, "Canister could not Unload");
+                Logger.WriteError(error);
                 return false;
             }
 
             // Wait for canister to load
             if (!SpinWait.SpinUntil(() => SmartFeeder.CanisterStates[canisterNum] == Essentium3D.SmartFeeder.Enums.CanisterState.Empty, config.UnLoadTimeOut * 1000))
             {
-                CanisterGenericError(canisterNum, "Unload Timeout");
+                SmartFeeder.Stop(canisterNum);
+                var error = CanisterGenericError(canisterNum, "Unload Timeout");
+                OnNonCriticalErrorEvent(new HseEventArgs(Events.FILAMENT_LOAD_TIMEOUT, "UnLoad Canister", error));
                 return false;
             }
 
@@ -3130,7 +3136,7 @@ namespace Essentium3D.Hse240.Models
                     SmartFeeder.Jog(canisterNum, CanisterJogSpeed);
                     break;
                 case Directions.NEGATIVE:
-                    SmartFeeder.Jog(canisterNum, CanisterJogSpeed);
+                    SmartFeeder.Jog(canisterNum, -CanisterJogSpeed);
                     break;
             }
         }
@@ -3869,11 +3875,11 @@ namespace Essentium3D.Hse240.Models
             return canisterNum / 2;
         }
 
-        private void CanisterGenericError(int canisterNum, string invalidAction)
+        private string CanisterGenericError(int canisterNum, string invalidAction)
         {
             bool hsSensor = SmartFeeder.ToolheadSensors[GetToolheadFromCanister(canisterNum)];
             bool pSensor = SmartFeeder.PreloadSensors[canisterNum];
-            Logger.WriteError($"Canister {canisterNum}, {invalidAction}, current state: {SmartFeeder.CanisterStates[canisterNum].ToString()}, HS_Sensor[{hsSensor}], preloadSensor[{pSensor}]");
+            return $"Canister {canisterNum}, {invalidAction}, current state: {SmartFeeder.CanisterStates[canisterNum].ToString()}, HS_Sensor[{hsSensor}], preloadSensor[{pSensor}]";
         }
 
         #endregion Private
