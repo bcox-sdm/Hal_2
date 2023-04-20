@@ -35,10 +35,10 @@
                                        Kind="ToolboxSolid"  Grid.Row="0"/>
         <StackPanel Grid.Row="1">
             <UniformGrid >
-                <Button Content="Prepare Chamber" Height="80" Command="{Binding GoToGeneral}"  Margin="2" />
-                <Button Content="Change Nozzle" Height="80" Command="{Binding GoToNozzleSwap}" Margin="2" Style="{Binding WarnigChangeNozzleButton, Converter={StaticResource warningConverter}}" ToolTip="{Binding WarnigToolTipChangeNozzleButton}"/>
-                <Button Content="Material Setup" Height="80" Margin="2" Style="{Binding WarnigChangeCanisterButton, Converter={StaticResource warningConverter}}" ToolTip="{Binding WarnigToolTipChangeCanisterButton}"/>
-                <Button Content="Clean Wipe Station" Height="80" Margin="2"  Command="{Binding CleanWipeStation}"/>
+                <Button Content="Prepare Chamber" Height="80" Command="{Binding GoToGeneral}"  Margin="2" IsEnabled="{Binding btnPrepareChamberEnable}" />
+                <Button Content="Change Nozzle" Height="80" Command="{Binding GoToNozzleSwap}" Margin="2" IsEnabled="{Binding btnChangeNozzleEnable}" Style="{Binding WarnigChangeNozzleButton, Converter={StaticResource warningConverter}}" ToolTip="{Binding WarnigToolTipChangeNozzleButton}"/>
+                <Button Content="Material Setup" Height="80" Margin="2" IsEnabled="{Binding btnMaterialSetupEnable}" Style="{Binding WarnigChangeCanisterButton, Converter={StaticResource warningConverter}}" ToolTip="{Binding WarnigToolTipChangeCanisterButton}"/>
+                <Button Content="Clean Wipe Station" Height="80" Margin="2"  Command="{Binding CleanWipeStation}" IsEnabled="{Binding btnCleanWipeStationEnable}"/>
                 
             </UniformGrid>
             <materialDesign:Snackbar   MessageQueue="{Binding MaintenanceMessageQueue}" />
@@ -50,11 +50,11 @@
                     <ColumnDefinition Width="408"/>
                 </Grid.ColumnDefinitions>
 
-                <Button Content="Exit Maintenance" Command="{Binding ExitMaintenance}" Grid.Column="0"/>
+                <Button Content="Exit Maintenance" Command="{Binding ExitMaintenance}" Grid.Column="0" IsEnabled="{Binding btnExitMaintenanceEnable}"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Grid.Column="2" Width="400"  >
-                    <Button Content="Update Bed Type" Command="{Binding ShowUpdateBedType}" Margin="0,0,10,0" Width="150" Style="{Binding WarnigChangeBedTypeButton, Converter={StaticResource warningConverter}}" ToolTip="{Binding WarnigToolTipChangeBedTypeButton}"/>
-                    <Button Content="Open Door" Command="{Binding OpenDoor}" Margin="0,0,10,0" Width="110"/>
-                    <Button Content="Close Door" Command="{Binding CloseDoor }" Margin="0,0,10,0" Width="110"/>
+                    <Button Content="Update Bed Type" Command="{Binding ShowUpdateBedType}" Margin="0,0,10,0" Width="150" IsEnabled="{Binding btnUpdateBedTypeEnable}" Style="{Binding WarnigChangeBedTypeButton, Converter={StaticResource warningConverter}}" ToolTip="{Binding WarnigToolTipChangeBedTypeButton}"/>
+                    <Button Content="Open Door" Command="{Binding OpenDoor}" Margin="0,0,10,0" Width="110" IsEnabled="{Binding btnOpenDoorEnable}"/>
+                    <Button Content="Close Door" Command="{Binding CloseDoor }" Margin="0,0,10,0" Width="110" IsEnabled="{Binding btnCloseDoorEnable}"/>
                 </StackPanel>
             </Grid>
             <Separator/>
@@ -66,7 +66,7 @@
             </StackPanel>
             <Separator/>
             <UniformGrid>
-                <Button Content="Calibrate Machine" Command="{Binding ShowStartCalibration}" Margin="0,10" Height="60" FontSize="18"/>
+                <Button Content="Calibrate Machine" Command="{Binding ShowStartCalibration}" Margin="0,10" Height="60" FontSize="18" IsEnabled="{Binding btnCalibrateMachineEnable}"/>
             </UniformGrid>
             <Controls:AxesStatusView x:Name="StatusView"/>
         </StackPanel>
