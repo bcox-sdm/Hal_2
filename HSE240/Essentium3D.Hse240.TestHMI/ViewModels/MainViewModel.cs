@@ -105,6 +105,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             HseEventCritical = Args.Message;
             SelectedIndex = (int)Tabs.Recovery;
+            MessageQueue.Enqueue(Args);
         }
 
         private void PositionHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
