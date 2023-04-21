@@ -45,6 +45,7 @@ namespace Essentium3D.Hse.Models
             get => _messenger.GetRegister<int>(PrintAngle_Reg.ToString());
             set => _messenger.SetRegister(PrintAngle_Reg.ToString(), value);
         }
+
         public int PreloadAngle
         {
             get => _messenger.GetRegister<int>(PreloadAngle_Reg.ToString());
@@ -64,6 +65,17 @@ namespace Essentium3D.Hse.Models
             get => _messenger.GetRegister<int>(JamRecoverDistance_Reg.ToString());
             set => _messenger.SetRegister(JamRecoverDistance_Reg.ToString(), value);
         }
+
+        public bool StartFlagLift { set => _messenger.SetRegister(StartFlagLift_Reg.ToString(), value); }
+        
+        public bool MonitorFlagLift => _messenger.GetRegister<bool>(StartFlagLift_Reg.ToString());
+        
+        public bool FlagLifted
+        {
+            get => _messenger.GetRegister<bool>(FlagLifted_Reg.ToString());
+            set => _messenger.SetRegister(FlagLifted_Reg.ToString(), value);
+        }
+
         #endregion Properties
 
         #region Constructor

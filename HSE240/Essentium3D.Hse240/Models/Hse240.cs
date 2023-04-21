@@ -625,7 +625,7 @@ namespace Essentium3D.Hse240.Models
             var touchRoutine_Reg = isCalibration ? Registers240.Controller101.START_TOUCH_ROUTINE_CAL : currentToolhead.Reg_StartTouchRoutine.ToString();
 
             // Verify active touch sensor state before touch sequence starts
-            if (SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState() && !Controller101.GetRegister<bool>(SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].FlagLifted_Reg.ToString()))
+            if (SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState().ToLogicalState() && !SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].FlagLifted)
             {
                 return TouchRoutineResult.SensorStuckError;
             }
@@ -2202,7 +2202,7 @@ namespace Essentium3D.Hse240.Models
             Console.WriteLine("Done");
             Thread.Sleep(50);
 
-            double touchModeProbeSample = GetCalibrationTouchSample();
+            double printModeProbeSample = GetCalibrationTouchSample();
             TriggerSourceType touchModeProbeSource = GetCalibrationTouchSource();
             Console.WriteLine($" Source: {touchModeProbeSource}");
 
@@ -2244,7 +2244,7 @@ namespace Essentium3D.Hse240.Models
             Console.WriteLine("Done");
             Thread.Sleep(50);
 
-            double printModeProbeSample = GetCalibrationTouchSample();
+            double touchModeProbeSample = GetCalibrationTouchSample();
             TriggerSourceType printModeProbeSource = GetCalibrationTouchSource();
             Console.WriteLine($" Source: {printModeProbeSource}");
 
@@ -2265,22 +2265,14 @@ namespace Essentium3D.Hse240.Models
             Console.WriteLine($"Starting Flag Lift Routine");
             SwapAxis.SwapToolHeadList[toolHead].LiftFlag();
 
-            Task task = Task.Run(() =>
-            {
-                while (Controller101.GetRegister<bool>(SwapAxis.SwapToolHeadList[toolHead].StartFlagLift_Reg.ToString()))
-                {
-                    Task.Delay(100).Wait();
-                }
-            });
-
             // Abort and error out if flag raise routine has timed out
-            if (!task.Wait(TimeSpan.FromMilliseconds(8000)/*(int)EventSettings.TimeOut_TouchSensor*/))
+            if (!SpinWait.SpinUntil(() => !SwapAxis.SwapToolHeadList[toolHead].MonitorFlagLift, 8000))
             {
-                Controller101.SetRegister(SwapAxis.SwapToolHeadList[toolHead].StartFlagLift_Reg.ToString(), false);
-                Controller101.SetRegister(SwapAxis.SwapToolHeadList[toolHead].FlagLifted_Reg.ToString(), false); // Reset flag state
+                SwapAxis.SwapToolHeadList[toolHead].StartFlagLift = false;
+                SwapAxis.SwapToolHeadList[toolHead].FlagLifted = false; // Reset flag state
                 string location = "Trigger Distance Calibration";
                 string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                 return false;
             }
 
@@ -2320,14 +2312,14 @@ namespace Essentium3D.Hse240.Models
             // Set current tool head to touch mode
             Console.WriteLine($"Set tool to TOUCH MODE");
             SwapToolhead(currentToolhead.ID, SwapToolheadMode.TOUCH_MODE);
-            Controller101.SetRegister(SwapAxis.SwapToolHeadList[toolHead].FlagLifted_Reg.ToString(), false); // Reset flag state
+            SwapAxis.SwapToolHeadList[toolHead].FlagLifted = false; // Reset flag state
 
             // Verify active touch sensor state
             if (SwapAxis.SwapToolHeadList[toolHead].TouchSensor.GetState().ToLogicalState())
             {
                 string location = "Trigger Distance Calibration";
                 string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                 return false;
             }
 
@@ -2339,8 +2331,8 @@ namespace Essentium3D.Hse240.Models
 
             #region Trigger Distance Calculation
 
-            double datum = touchModeProbeSample;
-            double triggerDistance = touchModeFlagUpProbeSample - printModeProbeSample;
+            double datum = printModeProbeSample;
+            double triggerDistance = touchModeProbeSample - touchModeFlagUpProbeSample;
             double tipOffset = printModeProbeSample - touchModeProbeSample;
             double printSurface = bedCenterTouchSample + tipOffset + triggerDistance;
 

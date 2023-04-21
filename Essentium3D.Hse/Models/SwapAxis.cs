@@ -119,6 +119,7 @@ namespace Essentium3D.Hse.Models
 
         #region Methods
         public void StartDither() => Messenger.SetRegister(Dither_Reg.ToString(), 1);
+
         #endregion Methods
     }
 }
