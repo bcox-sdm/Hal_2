@@ -1,4 +1,6 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using Common.GatedEvents;
+using CommonApp.Events;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
 using Newtonsoft.Json;
@@ -101,8 +103,9 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product = new DeDProduct();
-                _product.NonCriticalEvent += HAL_EventHandler_NonCriticalEvent;
-                _product.CriticalEvent += HAL_EventHandler_CriticalEvent;
+
+                AppEvents.HseEventWarning.Event += HseEventWarningHandler;
+                AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
 
                 ToolheadDropdown.DataSource = toolheads;
 
@@ -126,13 +129,13 @@ namespace Essentium3D.AgitoHMI
 
         }
 
-        private void HAL_EventHandler_NonCriticalEvent(object sender, HseEventArgs e)
+        private void HseEventWarningHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
             string message = $"No Action!\n " +
                 $"Please resolve\n" +
-                $"LOCATION: {e.Location}\n" +
-                $"DESCRIPTION: \n {e.Message}";
-            string title = $"Non Critical Event: {e.Event}";
+                $"LOCATION: {args.Location}\n" +
+                $"DESCRIPTION: \n {args.Message}";
+            string title = $"Non Critical Event: {args.HseEvent}";
             DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
             if (result == DialogResult.OK)
             {
@@ -140,7 +143,7 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void HAL_EventHandler_CriticalEvent(object sender, HseEventArgs e)
+        private void HseEventCriticalHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
             _product.AbortAll();
 
@@ -160,9 +163,9 @@ namespace Essentium3D.AgitoHMI
 
             string message = $"MACHINE ABORTED!\n " +
                 $"Please resolve and Press Reset Latched Errors\n" +
-                $"LOCATION: {e.Location}\n" +
-                $"DESCRIPTION: \n {e.Message}";
-            string title = $"Critical Event: {e.Event}";
+                $"LOCATION: {args.Location}\n" +
+                $"DESCRIPTION: \n {args.Message}";
+            string title = $"Critical Event: {args.HseEvent}";
 
             DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
             if (result == DialogResult.OK)
@@ -289,14 +292,6 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
 
-                if (_product is IAgitoProduct)
-                {
-                    _product.StartStatusMonitor(); // This looks like it has no definition? 
-                }
-                else
-                {
-                    throw new Exception($"Product is not an agito product.");
-                }
 
                 connected = true;
 
@@ -311,7 +306,7 @@ namespace Essentium3D.AgitoHMI
 
                 btnConnect.Text = "Disconnect";
 
-                _product.DisableEvents |= Hse.Enumerations.Events.EXTRUDER_CURRENT_SATURATION;
+                _product.DisableEvents |= HseEvents.EXTRUDER_CURRENT_SATURATION;
 
                 _product.Laser.Disable();
                 cbEnableLaser.Checked = false;
@@ -376,7 +371,7 @@ namespace Essentium3D.AgitoHMI
 
             _product.EnableAll();
             DisableAllHozzles();
-            _product.DisableEvents &= ~Hse.Enumerations.Events.SYNC_AXES_ERROR;
+            _product.DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
 
             EnableUIButtons(true);
         }

@@ -1,11 +1,8 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using CommonApp.Events;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
-using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Models;
 using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace Essentium3D.Hse.Models
 {
@@ -93,7 +90,7 @@ namespace Essentium3D.Hse.Models
                 default:
                     AbortCalibrationRoutine();
                     var message = $"Touch Routine T{ActiveToolHeadId} {result.ToString()}";
-                    OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
+                    RaiseHseCriticalEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
                     Z0.MinPositionLimit = Z0.InitialConfiguration.MinPositionLimit;
                     return true;
             }

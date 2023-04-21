@@ -1,6 +1,7 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
+using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
@@ -35,6 +36,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.Hse.Interfaces.Peripherals;
 using Microsoft.AspNetCore.Routing;
+using Essentium3D.SmartFeeder.Interfaces;
+using Essentium3D.SmartFeeder.Models;
+using System.Net.NetworkInformation;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -58,14 +62,8 @@ namespace Essentium3D.Hse240.Models
 
         protected string _axisFilePath = $"{HseFilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{HseFilePathCommon.AGITO_FOLDER}{HseFilePathCommon.AXES_FOLDER}";
         protected string LogDataFilePath = $"{HseFilePathCommon.ESSENTIUM_FOLDER}{HseFilePathCommon.LOG_DATA_FOLDER}";
-        protected Register _toolHeadTrigger_Reg;
-        protected Register _toolHeadState_Reg;
         private string _featuresPath = $"{HseFilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{HseFilePathCommon.FEATURES_FOLDER}";
-        private static int clearCorePort = 8888;
-        private IPEndPoint RemoteEndPoint = new IPEndPoint(IPAddress.Parse("172.1.1.8"), clearCorePort);
-        private Socket server = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
-        private string _clearCoreMsg = "";
-        private Version _clearCoreVersion = new Version();
+
         private readonly object _lock = new object();
         private Stopwatch trendStopWatch = new Stopwatch();
         private Stopwatch _buildVolumeFanStopwatch = new Stopwatch();
@@ -77,30 +75,25 @@ namespace Essentium3D.Hse240.Models
         private double _totalHeadsCalibrating = 1;
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
-        private UdpSocketController _udpSocketController;
 
-        private static InitEventProcessor initEventProcessor;
         public static gRPCEventBridge Bridge;
 
         #endregion Members
 
         #region Properties
 
-        // Filament Swap Peripheral
-        public BuildVolumeHeaterSettings BuildVolumeHeaterSettings { get; set; }
-        public AutoFilamentFeederSettings AutoFilamentFeederSettings { get; internal set; }
-        public FilamentSwapSettings FilamentSwapSettings { get; internal set; }
 
         // Peripherals
-
+        public BuildVolumeHeaterSettings BuildVolumeHeaterSettings { get; set; }
         public SoftEnableSettings SoftEnableSettings { get; internal set; }
 
         protected ISwapAxis SwapAxis { get; set; }
+
+        protected ISmartFeeder SmartFeeder { get; set; }
+        public int CanisterJogSpeed { get; set; } = 4000; // TODO: Replace with mm/s once the ratio has been stablished
         public bool ToolHeadToggling => SwapAxis.SwapToolHeadList.Any(th => th.IsMoving);
 
         public bool ActiveToolHeadTrigger => SwapAxis.SwapToolHeadList[(int)_currentToolhead.ID].TouchSensor.GetState().ToLogicalState();
-
-        public SwapToolheadMode ToolHeadMode_Reg => (SwapToolheadMode)((Messenger101.GetRegister<int>(_toolHeadState_Reg.ToString()) & 2) >> 1);
 
         // HSE 240 Properties
 
@@ -128,8 +121,6 @@ namespace Essentium3D.Hse240.Models
 
         public int FeedrateOverride { get { return Controller101.CNCA.Percents; } set { Controller101.CNCA.Percents = value; } }
 
-        public string ClearCoreMessage => GetClearCoreMessage();
-
         public CalibrationSettings CalibrationSettings { get; set; }
 
         public override HardwareCollection HardwareDevices { get; } = DataManager.Instance.Peripherals;
@@ -143,7 +134,7 @@ namespace Essentium3D.Hse240.Models
         public bool IsPrintDisconnected
         {
             get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPrintDisconnection);
-            
+
             set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPrintDisconnection, value);
         }
 
@@ -205,8 +196,8 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        public bool IsHVEnabled =>  !(T0.X as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2) && !(T0.Y as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2) && !(T0.Z as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
-        
+        public bool IsHVEnabled => !(T0.X as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2) && !(T0.Y as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2) && !(T0.Z as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
+
         public bool IsCommutated
         {
             get
@@ -231,13 +222,6 @@ namespace Essentium3D.Hse240.Models
 
         #region Constructor
 
-        #region Events
-
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
-
-        #endregion
-
         public Hse240()
         {
             _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}");
@@ -245,11 +229,6 @@ namespace Essentium3D.Hse240.Models
 
             MinUserProgramVersion = Versions.MinUp;
             MinFirmwareVersion = Versions.MinFw;
-
-            _log = log4net.LogManager.GetLogger(typeof(Hse240).Name);
-
-            var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
-            initEventProcessor = new InitEventProcessor(EventContainers);
 
             Bridge = new gRPCEventBridge("Hse240", EventContainers);
 
@@ -272,7 +251,7 @@ namespace Essentium3D.Hse240.Models
         {
 
             var versions = new Dictionary<string, Version>();
-            if(IsConnected)
+            if (IsConnected)
             {
                 versions.Add("Controller", Controller101.FirmwareVersion);
                 versions.Add("EssentiumFunction", GetEssentiumFirmwareVersion());
@@ -291,16 +270,13 @@ namespace Essentium3D.Hse240.Models
 
                 }
             }
-            if (_udpSocketController.IsConnected)
+            if (SmartFeeder.IsConnected)
             {
-                SendMessagetoClearCore("GETVERSION");
-                Thread.Sleep(5);
-                //TODO: NOT WORKING, MISSING TO FIX
-                versions.Add("FilamentFeed", _clearCoreVersion);
+                versions.Add("FilamentFeed", SmartFeeder.GetVersion());
             }
 
 
-            if(Hardware.Data.DataManager.Instance.IsPwmBoardConnected())
+            if (Hardware.Data.DataManager.Instance.IsPwmBoardConnected())
             {
                 try
                 {
@@ -328,12 +304,12 @@ namespace Essentium3D.Hse240.Models
             {
                 var status = new IOBoardStatus();
                 var isConnected = IoBoardV1.Instance.IsConnected();
-                status.BedInTemperature     = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.InnerBed) : 110;
+                status.BedInTemperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.InnerBed) : 110;
                 status.BedOutTemperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.OuterBed) : 120;
-                status.IR1Temperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.IR1) : 130 ;
-                status.IR2Temperature       = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.IR2) : 140;
+                status.IR1Temperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.IR1) : 130;
+                status.IR2Temperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.IR2) : 140;
                 return status;
-                
+
             }
         }
 
@@ -466,7 +442,7 @@ namespace Essentium3D.Hse240.Models
                 StartTouchMode_Reg = new Register(Registers240.Controller101.T0_StartTouchMode),
                 PreloadAngle_Reg = new Register(Registers240.Controller101.T0_PreloadAngle),
                 JamRecover_Reg = new Register(Registers240.Controller101.T0_JamRecover),
-                JamRecoverDistance_Reg =  new Register(Registers240.Controller101.T0_JamRecoverDistance)
+                JamRecoverDistance_Reg = new Register(Registers240.Controller101.T0_JamRecoverDistance)
                 //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
@@ -537,10 +513,9 @@ namespace Essentium3D.Hse240.Models
             var softEnablePort = Controller101Axes.First(a => a.PortIdChar == SoftEnableSettings.SoftEnablePort);
             SoftEnable = new AgitoDigitalOutput(softEnablePort, SoftEnableSettings.SoftEnableOutput);
 
-            _toolHeadTrigger_Reg = new Register(Registers240.Controller101.TOOL_HEAD_TRIGGER);
-            _toolHeadState_Reg = new Register(Registers240.Controller101.HEAD_STATE);
-
-            InitializeIOBoard();
+            var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}");
+            SmartFeeder = new ClearCoreSmartFeeder(config.IpAddress, config.port, config.NumberOfCanisters, config.DisableHeadSwitches);
+            SmartFeeder.FilamentRunout += SmartFeeder_FilamentRunout;
         }
 
         public override void CreateParameters()
@@ -552,9 +527,7 @@ namespace Essentium3D.Hse240.Models
             UserSettings = UserSettingsCommon.Load($"{ConfigFilePath}{FileNames.USER_PARAMS}").Backup().Save();
             BedSettings = Settings.BedSettings.Load($"{base.ConfigFilePath}{FileNames.BED_PARAMS}").Backup().Save();
             CncSettings = CncSettingsCommon.Load($"{ConfigFilePath}{FileNames.CNC_PARAMS}").Backup().Save();
-            AutoFilamentFeederSettings = AutoFilamentFeederSettings.Load($"{_featuresPath}{FileNames.AUTOFILAMENT_FEEDER_PARAMS}").Backup().Save();
             SoftEnableSettings = SoftEnableSettings.Load($"{_featuresPath}{FileNames.MACHINE_SOFT_ENABLE_CONFIG}").Backup().Save();
-            FilamentSwapSettings = FilamentSwapSettings.Load($"{_featuresPath}{FileNames.FILAMENT_PARAMS}").Backup().Save();
             CalibrationSettings = CalibrationSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_PARAMS}").Backup().Save();
             BuildVolumeHeaterSettings = BuildVolumeHeaterSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_HEATER_CONFIG}").Backup().Save();
             ToolDeflectionSettingsT0 = ToolDeflectionSettingsT0.Load($"{_featuresPath}{FileNames.TriggerDistanceSettingsT0}").Backup().Save();
@@ -593,9 +566,7 @@ namespace Essentium3D.Hse240.Models
             _alarmsMonitor.UpdateBulkMessage();
 
             _blowerController = new BuildVolumeTemperatureController(this, BuildVolumeBlowerSettings.ControlPeriod);
-            _udpSocketController = new UdpSocketController(this, TimeSpan.FromMilliseconds(1000));
-            _udpSocketController.Start(true);
-            _blowerController.Start(true);
+
         }
 
         public override void AbortCalibrationRoutine()
@@ -679,7 +650,7 @@ namespace Essentium3D.Hse240.Models
                 case TriggerSourceType.SOURCE_T0 | TriggerSourceType.SOURCE_T1 | TriggerSourceType.SOURCE_CALIBRATION:
                     break;
                 case TriggerSourceType.SOURCE_ZMIN:
-                    return isCalibration? TouchRoutineResult.Successful : TouchRoutineResult.LimitError;
+                    return isCalibration ? TouchRoutineResult.Successful : TouchRoutineResult.LimitError;
                 default:
                     return TouchRoutineResult.NotSuccessful;
             }
@@ -856,7 +827,7 @@ namespace Essentium3D.Hse240.Models
             {
                 AbortCalibrationRoutine();
                 string message = $"Rough Touch Error: Offset exceeds limit: Z1:{sample:00.00}";
-                OnNonCriticalErrorEvent(new HseEventArgs(Events.NON_CRICITAL_EVENT, message));
+                RaiseHseWarning(new HseEventArgs(HseEvents.NON_CRICITAL_EVENT, message));
 
                 // Open up negative position limit on Z axis during ABL.
                 _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
@@ -929,7 +900,7 @@ namespace Essentium3D.Hse240.Models
                 AbortCalibrationRoutine();
                 string location = "Bed Mapping";
                 string message = $"Number of points in map exceeds 500. Must be less than 500.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.CRITICAL_EVENT, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.CRITICAL_EVENT, location, message));
                 return;
             }
 
@@ -1124,7 +1095,7 @@ namespace Essentium3D.Hse240.Models
                 AbortCalibrationRoutine();
                 string location = "Topo Data Write";
                 string message = $"Number of points in map exceeds 500. Must be less than 500.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.CRITICAL_EVENT, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.CRITICAL_EVENT, location, message));
                 return;
             }
             int Map0ZerosStartIndex = BedMapSettings.ErrMapStartIndexes[0] + mapCount;
@@ -1179,7 +1150,7 @@ namespace Essentium3D.Hse240.Models
             else
             {
                 Logger.WriteError("Invalid head used for Topo Store Data. Data NOT stored");
-                //OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
+                //RaiseHseWarning(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
                 return;
             }
 
@@ -1650,7 +1621,7 @@ namespace Essentium3D.Hse240.Models
                 var location = "Grid Probe";
                 var message = $"Z axis not syncronized.";
 
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
 
                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
             }
@@ -1785,7 +1756,7 @@ namespace Essentium3D.Hse240.Models
                         // Start touch routine and abort if it has failed
                         var result = StartTouchRoutine(toolHead, isCalibration: !isBedMapping);
 
-                        if(CheckTouchSensorError(result, "Grid Probe"))
+                        if (CheckTouchSensorError(result, "Grid Probe"))
                             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
 
 
@@ -1990,7 +1961,7 @@ namespace Essentium3D.Hse240.Models
 
             // Start touch routine and abort if it has failed
             var result = StartTouchRoutine(toolHead, isCalibration: true);
-            if(CheckTouchSensorError(result, "Offset Toolhead Auto Calibration"))
+            if (CheckTouchSensorError(result, "Offset Toolhead Auto Calibration"))
                 return (-1, -1, -1);
 
             // I think this is just an extra cautius check for Z motion, may be redundant. 
@@ -2151,9 +2122,9 @@ namespace Essentium3D.Hse240.Models
 
             // Start touch routine and abort if it has failed
             var result = StartTouchRoutine(toolHead, isCalibration: true);
-            if(CheckTouchSensorError(result, "Trigger Distance Calibration, Print Mode"))
+            if (CheckTouchSensorError(result, "Trigger Distance Calibration, Print Mode"))
                 return (double.NaN, double.NaN);
-           
+
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -2323,7 +2294,7 @@ namespace Essentium3D.Hse240.Models
 
             // Start touch routine and abort if it has failed
             var result = StartTouchRoutine(toolHead, isCalibration: true);
-            if(CheckTouchSensorError(result, "Lock Distance Calibration"))
+            if (CheckTouchSensorError(result, "Lock Distance Calibration"))
                 return double.NaN;
 
             while (currentToolhead.Z.IsInMotion)
@@ -2356,7 +2327,7 @@ namespace Essentium3D.Hse240.Models
             // Start touch routine and abort if it has failed
             Logger.WriteInfo("Starting ZPrime Probe");
             result = StartTouchRoutine(toolHead, isCalibration: true);
-            if(CheckTouchSensorError(result, "Lock Distance Calibration"))
+            if (CheckTouchSensorError(result, "Lock Distance Calibration"))
                 return double.NaN;
 
             while (currentToolhead.Z.IsInMotion)
@@ -2709,7 +2680,7 @@ namespace Essentium3D.Hse240.Models
             {
                 _swapSettings = SwapSettings.Load($"{_featuresPath}{FileNames.SWAP_PARAMS}").Backup().Save();
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 throw new Exception("Swap Parameters loading error", ex);
             }
@@ -2721,7 +2692,7 @@ namespace Essentium3D.Hse240.Models
                 SwapAxis.SwapToolHeadList[i].PrintAngle = _swapSettings.PrintSteps[i];
                 SwapAxis.SwapToolHeadList[i].JamRecoverDistance = _swapSettings.JamRecoverDistance[i];
             }
-            
+
             SwapAxis.SwapSpeed = _swapSettings.SwapSpeed;
             SwapAxis.DitherRate = _swapSettings.DitherRate;
             SwapAxis.DitherAmplitude = _swapSettings.DitherAmplitude;
@@ -2915,100 +2886,32 @@ namespace Essentium3D.Hse240.Models
             Controller101.DataLogger.StopUploadTimer();
         }
 
-        public void OpenLatestDataLog()
+        #region SmartFeeder
+
+        private void SmartFeeder_FilamentRunout(object sender, int canister)
         {
-            // JJF -- The product object should not be responsible for OS operations like this one. 
-            Process.Start(UserSettings.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
+            RaiseHseCriticalEvent(new HseEventArgs(HseEvents.FILAMENT_RUNOUT, $"CANISTER_{canister}", $"Filament Runout on Canister {canister}"));
         }
-
-        public void SendMessagetoClearCore(string msg)
-        {
-            // Send command to load filament to clearcore. 
-            byte[] data = Encoding.ASCII.GetBytes(msg);
-            server.SendTo(data, data.Length, SocketFlags.None, RemoteEndPoint);
-        }
-
-        public void FeederMotionForPrintReadyCanister(FeederMotion feederMotion)
-        {
-            string clearCoreMsg = Enum.GetName(typeof(FeederMotion), feederMotion);
-
-            // Send active canister to clear core based on which canister has filamnet loaded to the head and which head is active. 
-            if (ActiveToolHeadId == 0)
-            {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.PrintReady)
-                    SendMessagetoClearCore(((int)Feeder.ONE).ToString());
-                else if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.PrintReady)
-                    SendMessagetoClearCore(((int)Feeder.TWO).ToString());
-                else
-                    return; // If neither canister has filament in the head, no need to send push command. 
-            }
-            if (ActiveToolHeadId == 1)
-            {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.THREE] == FeederState.PrintReady)
-                    SendMessagetoClearCore(((int)Feeder.THREE).ToString());
-                else if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.FOUR] == FeederState.PrintReady)
-                    SendMessagetoClearCore(((int)Feeder.FOUR).ToString());
-                else
-                    return; // If neither canister has filament in the head, no need to send push command. 
-            }
-
-            // Needed this because I think we were sending two different messages too fast and the second msg was overwriting the first.
-            // TODO: change clearcore socket method to handle this better
-            Thread.Sleep(10);
-
-            SendMessagetoClearCore(clearCoreMsg); // Send motion command to canister.
-        }
-
-        public void ToolHeadExtrude(double velocity)
+        public void JogDexExtruder(double velocity, Directions direction)
         {
             CurrentToolHead.Extruder.SetPosition(0);
-            if (ActiveToolHeadId == 1)
-                CurrentToolHead.Extruder.JogVelocity(Directions.NEGATIVE, velocity);
-            if (ActiveToolHeadId == 0)
-                CurrentToolHead.Extruder.JogVelocity(Directions.POSITIVE, velocity);
-
-            // Command the grinder that has filament in the active head, to push up. 
-            FeederMotionForPrintReadyCanister(FeederMotion.PUSH);
-        }
-
-        public void ToolHeadRetract(double velocity)
-        {
-            CurrentToolHead.Extruder.SetPosition(0);
-            if (ActiveToolHeadId == 1)
-                CurrentToolHead.Extruder.JogVelocity(Directions.POSITIVE, velocity);
-            if (ActiveToolHeadId == 0)
-                CurrentToolHead.Extruder.JogVelocity(Directions.NEGATIVE, velocity);
-
-            // Command the grinder that has filament in the active head, to pull down. 
-            FeederMotionForPrintReadyCanister(FeederMotion.PULL);
-        }
-
-        public void ToolHeadStopExtruderPath()
-        {
-            CurrentToolHead.Extruder.Stop();
-
-            // Command the grinder that has filament in the active head, to stop. 
-            FeederMotionForPrintReadyCanister(FeederMotion.STOP);
-        }
-
-        /// <summary>
-        /// Sends a push command to any print ready canister to
-        /// make sure the last command to the canister was not a zero velocity command 
-        /// </summary>
-        public void PushPrintReadyCansiters()
-        {
-            int feeder = (int)Feeder.ONE;
-            foreach (FeederState fs in AutoFilamentFeederSettings.FeederStates)
+            switch (direction)
             {
-                if (fs == FeederState.PrintReady)
-                {
-                    SendMessagetoClearCore(feeder.ToString());
-                    Thread.Sleep(5);
-                    SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion), FeederMotion.PUSH));
-                    Thread.Sleep(5);
-                }
-                feeder++;
+                case Directions.POSITIVE:
+                    if (ActiveToolHeadId == 1)
+                        CurrentToolHead.Extruder.JogVelocity(Directions.NEGATIVE, velocity);
+                    if (ActiveToolHeadId == 0)
+                        CurrentToolHead.Extruder.JogVelocity(Directions.POSITIVE, velocity);
+                    break;
+                case Directions.NEGATIVE:
+                    if (ActiveToolHeadId == 1)
+                        CurrentToolHead.Extruder.JogVelocity(Directions.POSITIVE, velocity);
+                    if (ActiveToolHeadId == 0)
+                        CurrentToolHead.Extruder.JogVelocity(Directions.NEGATIVE, velocity);
+                    break;
             }
+
+
         }
 
         /// <summary>
@@ -3017,9 +2920,12 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         /// <param name="runOutSensorReleased"></param>
         /// <returns></returns>
-        public bool InPrintSwap(string runOutSensorReleased)
+        public bool InPrintSwap(int canisterNum)
         {
             _mre.Set();
+
+            return false;
+            /*
             Feeder canRunout;
             if (runOutSensorReleased == "LSR_0")
                 canRunout = Feeder.ONE;
@@ -3042,15 +2948,30 @@ namespace Essentium3D.Hse240.Models
                     return false;
             }
             Console.WriteLine("At 2");
-            bool isSwapSuccessful = FillamentSwap(canRunout);
+            bool isSwapSuccessful = CanisterSwap(canRunout);
             // Add wipe
             Console.WriteLine("At 6");
 
             return isSwapSuccessful;
+            */
         }
 
-        public bool FillamentSwap(Feeder activeCanBeforeSwap)
+        public bool CanisterSwap(int toolheadId)
         {
+            throw new NotImplementedException();
+            /*
+            Feeder activeCanister;
+            if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.PrintReady)
+                activeCanister = Feeder.ONE;
+            else if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.PrintReady)
+                activeCanister = Feeder.TWO;
+            else
+            {
+                Logger.WriteError("No loaded filament in T0 head.");
+                return;
+            }
+
+            
             Feeder loadFeeder;
             string loadingMaterial;
             string unLoadingMaterial;
@@ -3129,429 +3050,107 @@ namespace Essentium3D.Hse240.Models
                 return false;
             }
             return false;
+            */
         }
 
-        public bool CanisterLoad(Feeder canisterNum, string canisterMaterial)
+        /// <summary>
+        /// Returns true if Load was successful
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        public bool CanisterLoad(int canisterNum)
         {
-            SetFeederTorque(canisterMaterial, MaterialKeys.LOADUNLOADTORQUE);
+            var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}");
 
-            ToolHeadId thID = ToolHeadId.T0;
-            string canisterName = Enum.GetName(typeof(Feeder), canisterNum);
-            if (canisterMaterial == "None")
+            int thID = GetToolheadFromCanister(canisterNum);
+
+            // Try to Load canister
+            if (!SmartFeeder.Load(canisterNum, CanisterJogSpeed))
             {
-
-                Logger.WriteError($"Canister {canisterName} has no material selected.");
-                return false;
-            }
-            try
-            {
-                _mre.Set();
-
-                // Writes the active canister to the ClearCore. 
-                Logger.WriteError("Sending Active canister " + canisterName + "To CleareCore");
-                SendMessagetoClearCore(((int)canisterNum).ToString());
-
-                double EPurgeVel = 5;
-
-                // set head based on active canister
-                SwapToolheadMode thMode = SwapToolheadMode.PRINT_MODE;
-                if (canisterNum == Feeder.ONE || canisterNum == Feeder.TWO)
-                {
-                    thID = ToolHeadId.T0;
-                }
-                else if (canisterNum == Feeder.THREE || canisterNum == Feeder.FOUR)
-                {
-                    thID = ToolHeadId.T1;
-                }
-                else
-                {
-                    LoadUnloadAbort(canisterNum, thID);
-                    return false;
-                }
-
-                double xPurge = ToolHeads[(int)thID].ParkParameters[ParkOptions.Purge][(int)ParkArgs.X];
-                double yPurge = ToolHeads[(int)thID].ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y];
-
-                // Set temp for hozzle
-                double loadTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.LOADTEMP];
-                ToolHeads[(int)thID].Heater.SetTemp(loadTemp);
-                ToolHeads[(int)thID].Heater.Enable();
-
-
-                // Move Z down before moving XY
-                double relativeZMove = 20;
-                if (ToolHeads[(int)thID].Z.Position < ToolHeads[(int)thID].Z.HomePosition - relativeZMove)
-                {
-                    ToolHeads[(int)thID].Z.MoveRelative(Directions.POSITIVE, relativeZMove, _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.ZSpeed]);
-                    while (ToolHeads[(int)thID].IsInMotion)
-                    {
-                        if (!_mre.WaitOne(100))
-                        {
-                            LoadUnloadAbort(canisterNum, thID);
-                            return false;
-                        }
-                    }
-                }
-
-                // Move hozzle to bucket for perge
-                double purgeXYSpeed = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.XYSpeed];
-                ToolHeads[(int)thID].X.MoveAbsolute(xPurge, purgeXYSpeed);
-                ToolHeads[(int)thID].Y.MoveAbsolute(yPurge, purgeXYSpeed);
-                while (ToolHeads[(int)thID].IsInMotion)
-                {
-                    if (!_mre.WaitOne(100))
-                    {
-                        LoadUnloadAbort(canisterNum, thID);
-                        return false;
-                    }
-                }
-
-                SwapToolhead(thID, thMode);    // Command to swap to proper head.
-
-                // wait for hozzle heat up or cool down
-                while (Math.Abs(ToolHeads[(int)thID].Heater.GetTemp() - ToolHeads[(int)thID].Heater.GetSetPoint()) > 10.0)
-                {
-                    if (!_mre.WaitOne(100))
-                    {
-                        LoadUnloadAbort(canisterNum, thID);
-                        return false;
-                    }
-                }
-
-                // Send command to load filament to clearcore. 
-                SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion), FeederMotion.PUSH));
-
-                ToolHeads[(int)thID].Extruder.Stop();
-                ToolHeads[(int)thID].Extruder.SetPosition(0);
-
-                //Start running the E axis
-                if (thID == ToolHeadId.T1)
-                    ToolHeads[(int)thID].Extruder.JogVelocity(Directions.NEGATIVE, EPurgeVel);
-                if (thID == ToolHeadId.T0)
-                    ToolHeads[(int)thID].Extruder.JogVelocity(Directions.POSITIVE, EPurgeVel);
-
-                // Start timer for max time to complete loading filament.
-                var stopLoadWatch = new Stopwatch();
-                stopLoadWatch.Start();
-
-                var ECurrentThreshold = (_currentToolhead.Settings as IToolhead240Settings).LoadToruqeThreshold;
-                var ECurrentSmoothed = 0.0;
-                var maxTimeThreshold = AutoFilamentFeederSettings.MaxTimeLoadSeconds;
-                var filamentLoaded = false;
-                var instancesToAverage = 10;
-
-                // Check if filament was loaded for set period of time.
-                while (stopLoadWatch.Elapsed.TotalSeconds < maxTimeThreshold)
-                {
-                    // Average the raw current read to avoid peaks.
-                    for (var i = 0; i < instancesToAverage; i++)
-                    {
-                        ECurrentSmoothed += Math.Abs((_toolHeads[(int)thID].Extruder as Axis).MotorCurrent);
-                        Thread.Sleep(5);
-                        if (!_mre.WaitOne(100))
-                        {
-                            LoadUnloadAbort(canisterNum, thID);
-                            return false;
-                        }
-                    }
-
-                    ECurrentSmoothed = ECurrentSmoothed / instancesToAverage;
-                    Logger.WriteDebug("Smoothed Current: " + ECurrentSmoothed.ToString());
-
-                    // If current is higher than threshold marking load, exit loop with filamentLoaded true.
-                    if (ECurrentSmoothed > ECurrentThreshold)
-                    {
-                        filamentLoaded = true;
-                        UpdateCanisterState(canisterNum, FeederState.PrintReady); // Update the state of the canister. 
-                        break;
-                    }
-
-                    ECurrentSmoothed = 0; //reset for average. 
-                    if (!_mre.WaitOne(100))
-                    {
-                        LoadUnloadAbort(canisterNum, thID);
-                        return false;
-                    }
-                }
-
-                ///////////// ----- Change this to a G12 ----------------//////////////////////
-                ///////////////////////////////////////////////////////////////////////////////
-                if (filamentLoaded)
-                {
-                    int purgeTime = AutoFilamentFeederSettings.LoadPurgeTimeSeconds;
-                    double purgeTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.PURGETEMP];
-                    ToolHeads[(int)thID].Heater.SetTemp(purgeTemp);
-
-                    //Start running the E axis
-                    ToolHeads[(int)thID].Extruder.Stop();
-                    while (ToolHeads[(int)thID].Extruder.IsInMotion)
-                    {
-                        if (!_mre.WaitOne(100))
-                        {
-                            LoadUnloadAbort(canisterNum, thID);
-                            Logger.WriteError("Fillament succesfully loaded but failed during purge.");
-                            return true;
-                        }
-                    }
-                    if (thID == ToolHeadId.T1)
-                        ToolHeads[(int)thID].Extruder.JogVelocity(Directions.NEGATIVE, EPurgeVel);
-                    if (thID == ToolHeadId.T0)
-                        ToolHeads[(int)thID].Extruder.JogVelocity(Directions.POSITIVE, EPurgeVel);
-
-                    Stopwatch purgeStopWatch = new Stopwatch();
-                    purgeStopWatch.Start();
-                    while (purgeStopWatch.Elapsed.TotalSeconds < purgeTime)
-                    {
-                        if (!_mre.WaitOne(100))
-                        {
-                            LoadUnloadAbort(canisterNum, thID);
-                            Logger.WriteError("Fillament succesfully loaded but failed during purge.");
-                            return true;
-                        }
-                    }
-                    ToolHeads[(int)thID].Extruder.Stop();
-                    Logger.WriteDebug("Fillament succesfully loaded and purged.");
-                    SetFeederTorque(canisterMaterial, MaterialKeys.PRINTTORQUE);
-                }
-                else
-                {
-                    LoadUnloadAbort(canisterNum, thID);
-                    Logger.WriteError("Fillament did NOT load correctly. Do something different...");
-                    return false;
-                }
-
-                if (filamentLoaded)
-                {
-                    ToolHeads[(int)thID].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()]);
-                    ToolHeads[(int)thID].Extruder.Stop();
-                    return true;
-                }
-                else
-                    return false;
-            }
-            catch (Exception ex)
-            {
-                LoadUnloadAbort(canisterNum, thID);
-                Logger.WriteError(ex.ToString());
-                return false;
-            }
-        }
-
-        public bool CanisterUnload(Feeder canisterNum, string canisterMaterial)
-        {
-            SetFeederTorque(canisterMaterial, MaterialKeys.LOADUNLOADTORQUE);
-
-            ToolHeadId thID = ToolHeadId.T0;
-            string canisterName = Enum.GetName(typeof(Feeder), canisterNum);
-            if (canisterMaterial == "None")
-            {
-                Logger.WriteError($"Canister {canisterName} has no material selected.");
+                var error = CanisterGenericError(canisterNum, "Canister could not Load");
+                Logger.WriteError(error);
                 return false;
             }
 
-            try
+            // Wait for canister to load
+            if (!SpinWait.SpinUntil(() => SmartFeeder.CanisterStates[canisterNum] == Essentium3D.SmartFeeder.Enums.CanisterState.Loaded, config.LoadTimeOut * 1000))
             {
-                _mre.Set();
-
-                // Send unload canister to clear core. 
-                SendMessagetoClearCore(((int)canisterNum).ToString());
-
-                _clearCoreMsg = ""; // Reset CC message before starting routine.
-
-                double EPurgeVel = 5;
-
-
-                // set head based on active canister
-                SwapToolheadMode thMode = SwapToolheadMode.PRINT_MODE;
-                if (canisterNum == Feeder.ONE || canisterNum == Feeder.TWO)
-                {
-                    thID = ToolHeadId.T0;
-                }
-                else if (canisterNum == Feeder.THREE || canisterNum == Feeder.FOUR)
-                {
-                    thID = ToolHeadId.T1;
-                }
-                else
-                {
-                    LoadUnloadAbort(canisterNum, thID);
-                    return false;
-                }
-
-                double xUnload = ToolHeads[(int)thID].ParkParameters[ParkOptions.Purge][(int)ParkArgs.X];
-                double yUnload = ToolHeads[(int)thID].ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y];
-
-                // Set temp for hozzle
-                double unloadTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.UNLOADTEMP];
-                ToolHeads[(int)thID].Heater.SetTemp(unloadTemp);
-                ToolHeads[(int)thID].Heater.Enable();
-
-                // Move Z down before moving XY
-                double relativeZMove = 20;
-                if (ToolHeads[(int)thID].Z.Position < ToolHeads[(int)thID].Z.HomePosition - relativeZMove)
-                {
-                    ToolHeads[(int)thID].Z.MoveRelative(Directions.POSITIVE, relativeZMove, _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.ZSpeed]);
-                    while (ToolHeads[(int)thID].IsInMotion)
-                    {
-                        if (!_mre.WaitOne(100))
-                        {
-                            LoadUnloadAbort(canisterNum, thID);
-                            return false;
-                        }
-                    }
-                }
-
-                // Move hozzle to bucket for perge
-                double purgeXYSpeed = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.XYSpeed];
-                ToolHeads[(int)thID].X.MoveAbsolute(xUnload, purgeXYSpeed);
-                ToolHeads[(int)thID].Y.MoveAbsolute(yUnload, purgeXYSpeed);
-                while (ToolHeads[(int)thID].IsInMotion)
-                {
-                    if (!_mre.WaitOne(100))
-                    {
-                        LoadUnloadAbort(canisterNum, thID);
-                        return false;
-                    }
-                }
-
-                SwapToolhead(thID, thMode);    // Command to swap to proper head.
-
-                // wait for hozzle heat up or cool down
-                while (Math.Abs(ToolHeads[(int)thID].Heater.GetTemp() - ToolHeads[(int)thID].Heater.GetSetPoint()) > 10.0)
-                {
-                    if (!_mre.WaitOne(100))
-                    {
-                        LoadUnloadAbort(canisterNum, thID);
-                        return false;
-                    }
-                }
-
-
-                // Send unload command to clear core
-                SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion), FeederMotion.PULL));
-
-                ToolHeads[(int)thID].Extruder.Stop();
-                ToolHeads[(int)thID].Extruder.SetPosition(0);
-                if (thID == ToolHeadId.T1)
-                    ToolHeads[(int)thID].Extruder.JogVelocity(Directions.POSITIVE, EPurgeVel);
-                if (thID == ToolHeadId.T0)
-                    ToolHeads[(int)thID].Extruder.JogVelocity(Directions.NEGATIVE, EPurgeVel);
-
-                // Start timer for max time to complete loading filament.
-                Stopwatch stopWatch = new Stopwatch();
-                stopWatch.Start();
-
-                int maxTimeThreshold = AutoFilamentFeederSettings.MaxTimeUnloadSeconds;
-                bool filamentUnloaded = false;
-                //int instancesToAverage = 10;
-
-                List<double> currentBuff = new List<double>();
-
-                //int slidingAverageWindow = 5000; // Milliseconds
-                string canUpperSensor = "UPT_" + ((int)canisterNum).ToString(); // Upper triger x, released. 
-                                                                                // Check if filament was loaded for set period of time.
-                while (stopWatch.Elapsed.TotalSeconds < maxTimeThreshold)
-                {
-                    if (_clearCoreMsg == canUpperSensor)
-                    {
-                        filamentUnloaded = true;
-                        UpdateCanisterState(canisterNum, FeederState.NotLoaded);
-                        _clearCoreMsg = ""; // Reset CC message.
-                        Logger.WriteDebug("Filament Successfully Unloaded.");
-                        break;
-                    }
-
-                    // Break out if there is an error
-                    if (!_mre.WaitOne(100))
-                    {
-                        LoadUnloadAbort(canisterNum, thID);
-                        return false;
-                    }
-
-                }
-
-                ToolHeads[(int)thID].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()]);
-                ToolHeads[(int)thID].Extruder.Stop();
-
-                if (!filamentUnloaded)
-                {
-                    LoadUnloadAbort(canisterNum, thID);
-                    Logger.WriteError("Filament did NOT unload. Check system and try again.");
-                    return false;
-                }
-
-                return true;
-            }
-            catch (Exception ex)
-            {
-                LoadUnloadAbort(canisterNum, thID);
-                Logger.WriteError(ex.ToString());
+                SmartFeeder.Stop(canisterNum);
+                var error = CanisterGenericError(canisterNum, "Load Timeout");
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister", error));
                 return false;
             }
+
+            SmartFeeder.StartAutoFeed(canisterNum);
+            return true;
         }
 
-        public void CanisterJogUpClick()
+        /// <summary>
+        /// Returns true if Unload was successful
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        public bool CanisterUnload(int canisterNum)
         {
-            SendMessagetoClearCore("JogUpClick");
-        }
+            var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}");
 
-        public void CanisterJogRelease()
-        {
-            SendMessagetoClearCore("JogRelease");
-        }
+            int thID = GetToolheadFromCanister(canisterNum);
 
-        public void CanisterJogDownClick()
-        {
-            SendMessagetoClearCore("JogDownClick");
-        }
-
-        public MaterialKeys FindFeederTorqueType(FeederState feederState)
-        {
-            switch (feederState)
+            // Try to Load canister
+            if (!SmartFeeder.Unload(canisterNum, CanisterJogSpeed))
             {
-                case FeederState.PrintReady:
-                    {
-                        return MaterialKeys.PRINTTORQUE;
-                    }
-                case FeederState.Preloaded:
-                    {
-                        return MaterialKeys.LOADUNLOADTORQUE;
-                    }
-                case FeederState.NotLoaded:
-                    {
-                        return MaterialKeys.PRELOADTORQUE;
-                    }
-                default:
-                    {
-                        return MaterialKeys.LOADTEMP;
-                    }
+                var error = CanisterGenericError(canisterNum, "Canister could not Unload");
+                Logger.WriteError(error);
+                return false;
+            }
+
+            // Wait for canister to load
+            if (!SpinWait.SpinUntil(() => SmartFeeder.CanisterStates[canisterNum] == Essentium3D.SmartFeeder.Enums.CanisterState.Empty, config.UnLoadTimeOut * 1000))
+            {
+                SmartFeeder.Stop(canisterNum);
+                var error = CanisterGenericError(canisterNum, "Unload Timeout");
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.FILAMENT_LOAD_TIMEOUT, "UnLoad Canister", error));
+                return false;
+            }
+
+            return true;
+        }
+
+        public void CanisterJog(int canisterNum, Directions direction)
+        {
+            switch (direction)
+            {
+                case Directions.POSITIVE:
+                    SmartFeeder.Jog(canisterNum, CanisterJogSpeed);
+                    break;
+                case Directions.NEGATIVE:
+                    SmartFeeder.Jog(canisterNum, -CanisterJogSpeed);
+                    break;
             }
         }
 
-        public void SetFeederTorque(string material, MaterialKeys torqueType)
+        public void CanisterStop(int canisterNum)
         {
-            if (torqueType == MaterialKeys.PRINTTORQUE)
-            {
-                var torque = FilamentSwapSettings.Materials[material][(int)torqueType];
-                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), torqueType) + ":" + torque.ToString());
-            }
-            else if (torqueType == MaterialKeys.LOADUNLOADTORQUE)
-            {
-                var torque = FilamentSwapSettings.Materials[material][(int)torqueType];
-                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), torqueType) + ":" + torque.ToString());
-            }
-            else if (torqueType == MaterialKeys.PRELOADTORQUE)
-            {
-                var torque = FilamentSwapSettings.Materials[material][(int)torqueType];
-                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), torqueType) + ":" + torque.ToString());
-            }
+            SmartFeeder.Stop(canisterNum);
         }
 
-        public void InitializeIOBoard()
+
+        #endregion SmartFeeder
+
+        public override void Connect()
         {
-            Hardware.Data.DataManager.Instance.ConnectIoBoard();
+            base.Connect();
+            if (!InitializeSmartFeeder())
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.COMMUNICATION, "Connect Smart Feeder", "Smart Feeder Not Possible to Connect"));
+            if (!InitializeIOBoard())
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.COMMUNICATION, "Connect IO Board", "IO Board Not Possible to Connect"));
+            if (!InitializePwmBoard())
+                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.COMMUNICATION, "Connect Interface Board", "Interface Board Not Possible to Connect"));
+            _blowerController.Start(true);
         }
 
-        public void InitializePwmBoard()
+
+        public bool InitializePwmBoard()
         {
             /*
                 Please default the BV Blower PWM Frequency to 8KHz
@@ -3584,6 +3183,7 @@ namespace Essentium3D.Hse240.Models
 
                 Logger.WriteInfo("Fan Board Setup");
             }
+            return connected;
         }
 
         /// <summary>
@@ -3711,7 +3311,7 @@ namespace Essentium3D.Hse240.Models
                     AbortCalibrationRoutine();
                     string location = $"{axisName} Axis";
                     string message = "Max limit routine has timed out";
-                    OnCriticalErrorEvent(new HseEventArgs(Events.AXES_CALIBRATION_ERROR, location, message));
+                    RaiseHseCriticalEvent(new HseEventArgs(HseEvents.AXES_CALIBRATION_ERROR, location, message));
                     return;
                 }
 
@@ -3759,6 +3359,7 @@ namespace Essentium3D.Hse240.Models
         {
             var sbMessage = new StringBuilder();
 
+            HseEvents LocalHseEvents = HseEvents.NO_EVENT;
             // General Axes Errors
             foreach (IToolAlarm thAlarm in ToolHeadAlarmsList)
             {
@@ -3767,7 +3368,7 @@ namespace Essentium3D.Hse240.Models
                     if (thAlarm.isAxisCriticalError)
                     {
 
-                        Events |= Events.AXES_CRITICAL_ERRORS;
+                        LocalHseEvents |= HseEvents.AXES_CRITICAL_ERRORS;
                         Location = $"ToolHead {thAlarm.ID}";
                         sbMessage.AppendLine(thAlarm.ReportVendorError());
                         continue;
@@ -3775,7 +3376,7 @@ namespace Essentium3D.Hse240.Models
                     if (thAlarm.isAxisNonCriticalError)
                     {
 
-                        Events |= Events.AXES_NON_CRITICAL_ERROR;
+                        LocalHseEvents |= HseEvents.AXES_NON_CRITICAL_ERROR;
                         Location = $"ToolHead {thAlarm.ID}";
                         sbMessage.AppendLine(thAlarm.ReportVendorError());
                     }
@@ -3785,69 +3386,80 @@ namespace Essentium3D.Hse240.Models
             // General Controller Errors
             foreach (AgitoControllerAlarms controller in ControllerAlarmList)
             {
+                //bdc System.Diagnostics.Debug.WriteLine($"ControllerErrorCode: {controller.ControllerErrorCode}");
                 if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR)
                 {
-                    Events |= Events.USER_PROGRAM_ERROR;
+                    LocalHseEvents |= HseEvents.USER_PROGRAM_ERROR;
                     Location = $"Controller {controller.ID}";
                     sbMessage.AppendLine($"{controller.ControllerErrorCode}");
                 }
                 if (controller.ControllerErrorCode == ControllerErrorCodes.DISCONNECTION)
                 {
-                    Events |= Events.COMMUNICATION;
+                    LocalHseEvents |= HseEvents.COMMUNICATION;
                     Location = $"Controller {controller.ID}";
                     sbMessage.AppendLine($"{controller.ControllerErrorCode}");
                 }
                 if (controller.BoardTempX.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    LocalHseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, X Amplifier";
                     sbMessage.AppendLine($"X axis amplifier is overheating");
                 }
                 if (controller.BoardTempY.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    LocalHseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, Y Amplifier";
                     sbMessage.AppendLine($"Y axis amplifier is overheating");
                 }
                 if (controller.BoardTempZ.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    LocalHseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, Z Amplifier";
                     sbMessage.AppendLine($"Z axis amplifier is overheating");
                 }
                 if (controller.BoardTempE.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    LocalHseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, E Amplifier";
                     sbMessage.AppendLine($"E axis amplifier is overheating");
                 }
                 if (controller.BoardTempH0.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    LocalHseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, H0 Amplifier";
                     sbMessage.AppendLine($"Hozzle0 axis amplifier is overheating");
                 }
                 if (controller.BoardTempH1.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    LocalHseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, H1 Amplifier";
                     sbMessage.AppendLine($"Hozzle1 axis amplifier is overheating");
                 }
                 if (controller.BoardTempSwap.Value > EventSettings.BoardTempAlert)
                 {
-                    Events |= Events.AMPLIFIER_OVERHEAT;
+                    LocalHseEvents |= HseEvents.AMPLIFIER_OVERHEAT;
                     Location = $"Controller {controller.ID}, Swap Amplifier";
                     sbMessage.AppendLine($"Hozzle swap axis amplifier is overheating");
                 }
             }
 
             EventMessage = sbMessage.ToString();
-            Events &= ~DisableEvents;
+            LocalHseEvents &= ~DisableEvents;
 
             // Trigger Events
-            ClassifyEventAndExecute(Events,
-                () => { OnCriticalErrorEvent(new HseEventArgs(Events, Location, EventMessage)); },
-                () => { OnNonCriticalErrorEvent(new HseEventArgs(Events, Location, EventMessage)); });
+            if (LocalHseEvents != HseEvents.NO_EVENT)
+            {
+                var args = new HseEventArgs(LocalHseEvents, Location, EventMessage);
+                if ((LocalHseEvents & HseEvents.CRITICAL_EVENT) != HseEvents.NO_EVENT)
+                {
+                    RaiseHseCriticalEvent(args);
+                }
+                else if ((LocalHseEvents & HseEvents.NON_CRICITAL_EVENT) != HseEvents.NO_EVENT)
+                {
+                    RaiseHseWarning(args);
+                }
+            }
+            HseEvents = LocalHseEvents;
         }
 
         protected override void CheckPeripheralMcodeStatus()
@@ -4068,6 +3680,41 @@ namespace Essentium3D.Hse240.Models
 
         #region Private
 
+
+        private bool InitializeSmartFeeder()
+        {
+            Ping myPing = new Ping();
+            PingReply reply = myPing.Send(SmartFeeder.IpAddress);
+            if (reply != null && reply.Status == IPStatus.Success)
+            {
+                Logger.WriteDebug("Smart Feeder Server found attempting to connect...");
+            }
+            else
+            {
+                Logger.WriteDebug("Attempting to run smart feeder without connection using server simulator");
+                SmartFeeder = new ClearCoreSmartFeeder("127.0.0.1",
+                                                       SmartFeeder.Port,
+                                                       SmartFeeder.NumberOfCanisters,
+                                                       SmartFeeder.IgnoreHeadSwitch);
+
+            }
+            try
+            {
+                SmartFeeder.Connect();
+                Logger.WriteDebug($"Smart Feeder connected to {SmartFeeder.IpAddress}:{SmartFeeder.Port}");
+                return true;
+            }
+            catch (Exception)
+            {
+                Logger.WriteError($"Not possible to connect to Smart Feeder {SmartFeeder.IpAddress}:{SmartFeeder.Port}");
+                return false;
+            }
+        }
+        private bool InitializeIOBoard()
+        {
+            return Hardware.Data.DataManager.Instance.ConnectIoBoard();
+        }
+
         private void Disconnect(bool disconnecting)
         {
             if (disconnecting)
@@ -4076,17 +3723,10 @@ namespace Essentium3D.Hse240.Models
                 //Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
             }
 
-            _udpSocketController?.Stop(true);
+            SmartFeeder.Disconnect();
             _blowerController?.Stop(true);
         }
 
-        private string GetClearCoreMessage()
-        {
-            lock (_lock)
-            {
-                return _clearCoreMsg;
-            }
-        }
 
         private void ReloadBedParameters()
         {
@@ -4105,21 +3745,15 @@ namespace Essentium3D.Hse240.Models
             return axis;
         }
 
-        private void LoadUnloadAbort(Feeder canister, ToolHeadId thID)
+        private void LoadUnloadAbort(int toolhead)
         {
-            UpdateCanisterState(canister, FeederState.Error);
+            SmartFeeder.Stop(toolhead);
+            SmartFeeder.Stop(toolhead + 1);
 
-            ToolHeads[(int)thID].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()]);
-            ToolHeads[(int)thID].Extruder.Stop();
+            ToolHeads[toolhead].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()]);
+            ToolHeads[toolhead].Extruder.Stop();
         }
 
-        private void UpdateCanisterState(Feeder canister, FeederState canState)
-        {
-            AutoFilamentFeederSettings.FeederStates[(int)canister] = canState;
-
-            // serialize JSON directly to a file
-            AutoFilamentFeederSettings.Save();
-        }
 
         private double GetBuildVolumeMaxTemperature()
         {
@@ -4228,6 +3862,24 @@ namespace Essentium3D.Hse240.Models
             }
 
             return GetTouchSample();
+        }
+
+        /// <summary>
+        /// Returns toolhead index 
+        /// 0/2 = 0, 1/2 = 0, 2/2 = 1, 3/2 = 1
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        private static int GetToolheadFromCanister(int canisterNum)
+        {
+            return canisterNum / 2;
+        }
+
+        private string CanisterGenericError(int canisterNum, string invalidAction)
+        {
+            bool hsSensor = SmartFeeder.ToolheadSensors[GetToolheadFromCanister(canisterNum)];
+            bool pSensor = SmartFeeder.PreloadSensors[canisterNum];
+            return $"Canister {canisterNum}, {invalidAction}, current state: {SmartFeeder.CanisterStates[canisterNum].ToString()}, HS_Sensor[{hsSensor}], preloadSensor[{pSensor}]";
         }
 
         #endregion Private
@@ -4373,124 +4025,6 @@ namespace Essentium3D.Hse240.Models
             #endregion Nested
         }
 
-        /// <summary>
-        /// Controller to monitor udp socket for clearcore
-        /// </summary>
-        public class UdpSocketController : MonitorControllerBase
-        {
-            #region Members
-
-            private EndPoint _anyEndPoint;
-            private Socket _socket;
-            private byte[] _buffer;
-            private Hse240 _hse;
-
-            public bool IsConnected => CheckConnection(_socket);
-            #endregion Members
-
-            #region Constructor
-
-            public UdpSocketController(Hse240 hse, TimeSpan interval) : base(interval)
-            {
-                var endPoint = new IPEndPoint(IPAddress.Parse("172.1.1.100"), 8889);
-
-                _socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
-                _socket.ReceiveTimeout = Math.Max(1, (int)(interval.TotalMilliseconds / 2.0));
-                _hse = hse ?? throw new Exception($"HSE object cannot be null");
-                _anyEndPoint = new IPEndPoint(IPAddress.Any, 0) as EndPoint;
-                _buffer = new byte[50];
-
-                if(!IsConnected)
-                {
-                    _socket.Bind(endPoint);
-                }
-            }
-
-            #endregion Constructor
-
-            #region Methods
-
-            protected override void StatePolling(int interval = 0)
-            {
-                try
-                {
-                    if (_socket.IsBound)
-                    {
-                        HandleUdp();
-                    }
-                }
-                catch (Exception ex) { }
-
-                base.StatePolling(interval);
-            }
-
-            private void HandleUdp()
-            {
-                Array.Clear(_buffer, 0, _buffer.Length);
-
-                var byteCount = _socket.ReceiveFrom(_buffer, ref _anyEndPoint);
-                var message = Encoding.ASCII.GetString(_buffer, 0, byteCount);
-
-                _hse._clearCoreMsg = message;
-
-                switch (_hse._clearCoreMsg)
-                {
-                    case "Feeder1_ReadyState":
-                        _hse.UpdateCanisterState(Feeder.ONE, FeederState.Preloaded);
-                        break;
-
-                    case "Feeder2_ReadyState":
-                        _hse.UpdateCanisterState(Feeder.TWO, FeederState.Preloaded);
-                        break;
-
-                    case "Feeder3_ReadyState":
-                        _hse.UpdateCanisterState(Feeder.THREE, FeederState.Preloaded);
-                        break;
-
-                    case "Feeder4_ReadyState":
-                        _hse.UpdateCanisterState(Feeder.FOUR, FeederState.Preloaded);
-                        break;
-
-                    case "Feeder1_EmptyState":
-                        _hse.UpdateCanisterState(Feeder.ONE, FeederState.NotLoaded);
-                        break;
-
-                    case "Feeder2_EmptyState":
-                        _hse.UpdateCanisterState(Feeder.TWO, FeederState.NotLoaded);
-                        break;
-
-                    case "Feeder3_EmptyState":
-                        _hse.UpdateCanisterState(Feeder.THREE, FeederState.NotLoaded);
-                        break;
-
-                    case "Feeder4_EmptyState":
-                        _hse.UpdateCanisterState(Feeder.FOUR, FeederState.NotLoaded);
-                        break;
-                    case "Received Test":
-                        Console.WriteLine("Recieved CC msg: " + message);
-                        break;
-
-                    default:
-                        if(message.Contains("VERSION"))
-                        {
-                            string version = message.Split(',')[1];
-                            _hse._clearCoreVersion = new Version(version);
-                        }
-                        //Console.WriteLine($"Recieved unhandled clearcore message: {_hse._clearCoreMsg}");
-                        break;
-                }
-            }
-
-            private static bool CheckConnection(Socket socket)
-            {
-                var isClosed = socket.Poll(1000, SelectMode.SelectRead);
-                var data = socket.Available == 0;
-
-                return socket.Connected || !(isClosed && data);
-            }
-
-            #endregion Methods
-        }
 
         #endregion Nested
     }
