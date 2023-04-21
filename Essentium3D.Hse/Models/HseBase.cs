@@ -38,8 +38,8 @@ namespace Essentium3D.Hse.Models
 
         protected AgitoMonitor _statusMonitor;
         protected AgitoMonitor _alarmsMonitor;
-        private bool _latchNonCriticalError;
-        private bool _latchCriticalError;
+        private HseEvents _latchNonCriticalError;
+        private HseEvents _latchCriticalError;
         protected List<Messenger> _messengers;
         protected List<Controller> _controllers;
         protected double[] _jamTimerStart = new double[] { 0, 0 };
@@ -320,30 +320,24 @@ namespace Essentium3D.Hse.Models
 
         public void RaiseHseWarning(HseEventArgs args)
         {
-            if ((args.HseEvent & ~DisableEvents) != HseEvents.NO_EVENT)
+            lock (this)
             {
-                lock (this)
+                if ((_latchNonCriticalError ^ args.HseEvent) != HseEvents.NO_EVENT)
                 {
-                    if (!_latchNonCriticalError)
-                    {
-                        _latchNonCriticalError = true;
-                        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEventWarning, args));
-                    }
+                    _latchNonCriticalError = args.HseEvent;
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEventWarning, args));
                 }
             }
         }
 
         public void RaiseHseCriticalEvent(HseEventArgs args)
         {
-            if ((args.HseEvent & ~DisableEvents) != HseEvents.NO_EVENT)
+            lock (this)
             {
-                lock (this)
+                if ((_latchCriticalError ^ args.HseEvent) != HseEvents.NO_EVENT)
                 {
-                    if (!_latchCriticalError)
-                    {
-                        _latchCriticalError = true;
-                        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEventCritical, args));
-                    }
+                    _latchCriticalError = args.HseEvent;
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEventCritical, args));
                 }
             }
         }
@@ -607,8 +601,8 @@ namespace Essentium3D.Hse.Models
         public virtual void ClearLatchedErrors()
         {
             HseEvents = HseEvents.NO_EVENT;
-            _latchNonCriticalError = false;
-            _latchCriticalError = false;
+            _latchNonCriticalError = HseEvents.NO_EVENT;
+            _latchCriticalError = HseEvents.NO_EVENT;
         }
         #endregion Public
 

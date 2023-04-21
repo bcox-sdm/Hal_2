@@ -252,7 +252,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public MainViewModel(IDialogHostEncapsulate dialogCoordinator, ResourceDictionary resourceDictionary
                             , IMapper mapper
-                            ,gRPCEventBridge bridge
+                            , gRPCEventBridge bridge
                             , bool RunTask = true)
         {
             System.Diagnostics.Debug.WriteLine($"mainViewModel");
