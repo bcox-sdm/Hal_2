@@ -384,7 +384,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public enum Tabs
         {
-            InitializingPage = 1,
+            InitializingPage = 0,
             MachineSetup,
             Maintenance,
             Printing,
