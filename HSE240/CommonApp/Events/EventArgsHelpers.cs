@@ -1,34 +1,29 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Runtime.CompilerServices;
-using Common;
 using Common.Events;
-using Common.GatedEvents;
-using Google.Protobuf.WellKnownTypes;
 
 namespace CommonApp
 {
-    public sealed partial class NullArgs : BaseMessage
+    public sealed partial class NullArgs : BaseArgs
     {
         public override string Describe(string Preface = "") { return Preface + typeof(NullArgs).Name; }
     }
 
-    public sealed partial class DoubleArgs : BaseMessage
+    public sealed partial class DoubleArgs : BaseArgs
     {
         public override string Describe(string Preface = "") { return Preface + D; }
     }
-    public sealed partial class BoolArgs : BaseMessage
+    public sealed partial class BoolArgs : BaseArgs
     {
         public override string Describe(string Preface = "") { return Preface + B; }
     }
 
-    public sealed partial class IntArgs : BaseMessage
+    public sealed partial class IntArgs : BaseArgs
     {
         public override string Describe(string Preface = "") { return Preface + I; }
     }
 
-    public sealed partial class IntBoolArgs : BaseMessage
+    public sealed partial class IntBoolArgs : BaseArgs
     {
         public override string Describe(string Preface = "") { return $"{Preface} int: {I}, bool: {B}"; }
     }
@@ -38,7 +33,7 @@ namespace CommonApp
     /// </summary>
     /// <param name="On"> True if to assert output, false otherwise</param>
     /// <param name="ChangeCompleted"> True if output change is completed, false for request to change</param>
-    public sealed partial class DigitalOutArgs : BaseMessage
+    public sealed partial class DigitalOutArgs : BaseArgs
     {
         public override string Describe(string Preface = "") { return $"{Preface} On: {On}, Change: {ChangeCompleted}"; }
     }
@@ -48,42 +43,45 @@ namespace CommonApp
     /// </summary>
     /// <param name="On"> Value to assign to analog output</param>
     /// <param name="ChangeCompleted"> True if output change is completed, false for request to change</param>
-    public sealed partial class AnalogOutArgs : BaseMessage
+    public sealed partial class AnalogOutArgs : BaseArgs
     {
         public override string Describe(string Preface = "") { return $"{Preface} AnalogOutArgs: {D}, Change: {ChangeCompleted}"; }
     }
 
-    public sealed partial class IntDoubleArgs : BaseMessage
+    public sealed partial class IntDoubleArgs : BaseArgs
     {
         public override string Describe(string Preface = "") { return $"{Preface} IntDoubleArgs, int: {I}, double: {D}"; }
     }
 
-    public sealed partial class Int2String2Args : BaseMessage
+    public sealed partial class Int2String2Args : BaseArgs
     {
         public Int2String2Args(System.Enum enumValue) 
         {
             S = enumValue.ToString();
             var field = enumValue.GetType().GetField(S);
-            if (Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is DescriptionAttribute attribute)
+            if (field != null)
             {
-                S2 = attribute.Description;
+                if (Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is DescriptionAttribute attribute)
+                {
+                    S2 = attribute.Description;
+                }
             }
         }
 
         public override string Describe(string Preface = "") { return $"{Preface} Int2String2Args, int: {I}, {I2}, s: {S}, s2: {S2}"; }
     }
 
-    public sealed partial class IntIntArgs : BaseMessage
+    public sealed partial class IntIntArgs : BaseArgs
     {
         public override string Describe(string Preface = "") { return $"{Preface} IntIntArgs, int: {I}, {I2}"; }
     }
 
-    public sealed partial class StringArgs : BaseMessage
+    public sealed partial class StringArgs : BaseArgs
     {
         public override string Describe(string Preface = "") { return $"{Preface} {S}"; }
     }
 
-    public sealed partial class String2Args : BaseMessage
+    public sealed partial class String2Args : BaseArgs
     {
         public override string Describe(string Preface = "") { return $"{Preface} {S}, {S2}"; }
     }

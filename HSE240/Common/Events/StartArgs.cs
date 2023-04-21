@@ -2,7 +2,7 @@
 
 namespace Common.Events
 {
-    public class StartArgs : BaseArgs, IDescribe
+    public class StartArgs : BaseArgs
     {
         public string JobId;                        // JobId to start
         public int StartingLayer;                   // Layer to start build on, 1 is first layer
@@ -26,7 +26,7 @@ namespace Common.Events
             //this.LowerPlatformEnable = LowerPlatformEnable;
         }
 
-        public string Describe(string Preface = "")
+        public override string Describe(string Preface = "")
         {
             //return Preface + "JobId: " + JobId + ", StartingLayer: " + StartingLayer + ", RecoatBeforeScanningEnable: " + RecoatBeforeScanningEnable + ", LowerPlatformEnable: " + LowerPlatformEnable + ", DoubleScanCurrentLayerEnable: " + DoubleScanCurrentLayerEnable + ", DoubleScanNextLayerEnable: " + DoubleScanNextLayerEnable + ", VacuumBackfill: " + VacuumBackfill;
             return Preface + "JobId: " + JobId + 
