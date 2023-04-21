@@ -174,72 +174,75 @@
                             OptionsItemsSource="{Binding OptionsMenu}" 
                             />-->
     <materialDesign:DialogHost DialogTheme="Inherit">
-        <StackPanel Orientation="Horizontal">
-            <TabControl
+        <StackPanel Orientation="Vertical">
+            <StackPanel Orientation="Horizontal">
+                <TabControl
             materialDesign:NavigationRailAssist.ShowSelectionBackground="True"
             SnapsToDevicePixels="True"
             Style="{StaticResource MaterialDesignNavigationRailTabControl}"
             TabStripPlacement="Left"
             SelectionChanged="TabControl_SelectionChanged"
             SelectedIndex="{Binding SelectedIndex}">
-                <TabItem Width="110" Tag="Views/InitializingPage.xaml">
-                    <TabItem.Header>
-                        <StackPanel Width="auto" Height="auto">
-                            <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="WebPlus" />
-                            <TextBlock HorizontalAlignment="Center" Text="Initialize" />
-                        </StackPanel>
-                    </TabItem.Header>
-                </TabItem>
-                <TabItem Width="110" Tag="Views/MachineSetupPage.xaml">
-                    <TabItem.Header>
-                        <StackPanel Width="auto" Height="auto">
-                            <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="PlaylistCheck" />
-                            <TextBlock HorizontalAlignment="Center" Text="Machine Setup" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </TabItem.Header>
-                </TabItem>
-                <TabItem Width="110" Tag="Views/MaintenancePage.xaml">
-                    <TabItem.Header>
-                        <StackPanel Width="auto" Height="auto">
-                            <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Toolbox" />
-                            <TextBlock HorizontalAlignment="Center" Text="Maintenance" />
-                        </StackPanel>
-                    </TabItem.Header>
-                </TabItem>
-                <TabItem Width="110" Tag="Views/PrintingPage.xaml">
-                    <TabItem.Header>
-                        <StackPanel Width="auto" Height="auto">
-                            <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Printer3d" />
-                            <TextBlock HorizontalAlignment="Center" Text="Build" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </TabItem.Header>
-                </TabItem>
-                <TabItem Width="110" Tag="Views/RecoveryPage.xaml">
-                    <TabItem.Header>
-                        <StackPanel Width="auto" Height="auto">
-                            <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="MedicalBag" />
-                            <TextBlock HorizontalAlignment="Center" Text="Recovery" />
-                        </StackPanel>
-                    </TabItem.Header>
-                </TabItem>
-                <TabItem Width="110" Tag="Views/SettingsPage.xaml">
-                    <TabItem.Header>
-                        <StackPanel Width="auto" Height="auto">
-                            <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Cogs" />
-                            <TextBlock HorizontalAlignment="Center" Text="Settings" />
-                        </StackPanel>
-                    </TabItem.Header>
-                </TabItem>
-                <TabItem Width="110" Tag="Views/AboutPage.xaml">
-                    <TabItem.Header >
-                        <StackPanel Width="auto" Height="auto">
-                            <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Information" />
-                            <TextBlock HorizontalAlignment="Center" Text="About" />
-                        </StackPanel>
-                    </TabItem.Header>
-                </TabItem>
-            </TabControl>
-            <Frame Width="880" x:Uid="frm_MainViewNavigator" Name="frm_MainViewNavigator"  Navigating="frm_MainViewNavigator_Navigating" NavigationUIVisibility="Hidden" Height="881"></Frame>
+                    <TabItem Width="110" Tag="Views/InitializingPage.xaml">
+                        <TabItem.Header>
+                            <StackPanel Width="auto" Height="auto">
+                                <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="WebPlus" />
+                                <TextBlock HorizontalAlignment="Center" Text="Initialize" />
+                            </StackPanel>
+                        </TabItem.Header>
+                    </TabItem>
+                    <TabItem Width="110" Tag="Views/MachineSetupPage.xaml">
+                        <TabItem.Header>
+                            <StackPanel Width="auto" Height="auto">
+                                <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="PlaylistCheck" />
+                                <TextBlock HorizontalAlignment="Center" Text="Machine Setup" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </TabItem.Header>
+                    </TabItem>
+                    <TabItem Width="110" Tag="Views/MaintenancePage.xaml">
+                        <TabItem.Header>
+                            <StackPanel Width="auto" Height="auto">
+                                <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Toolbox" />
+                                <TextBlock HorizontalAlignment="Center" Text="Maintenance" />
+                            </StackPanel>
+                        </TabItem.Header>
+                    </TabItem>
+                    <TabItem Width="110" Tag="Views/PrintingPage.xaml">
+                        <TabItem.Header>
+                            <StackPanel Width="auto" Height="auto">
+                                <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Printer3d" />
+                                <TextBlock HorizontalAlignment="Center" Text="Build" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </TabItem.Header>
+                    </TabItem>
+                    <TabItem Width="110" Tag="Views/RecoveryPage.xaml">
+                        <TabItem.Header>
+                            <StackPanel Width="auto" Height="auto">
+                                <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="MedicalBag" />
+                                <TextBlock HorizontalAlignment="Center" Text="Recovery" />
+                            </StackPanel>
+                        </TabItem.Header>
+                    </TabItem>
+                    <TabItem Width="110" Tag="Views/SettingsPage.xaml">
+                        <TabItem.Header>
+                            <StackPanel Width="auto" Height="auto">
+                                <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Cogs" />
+                                <TextBlock HorizontalAlignment="Center" Text="Settings" />
+                            </StackPanel>
+                        </TabItem.Header>
+                    </TabItem>
+                    <TabItem Width="110" Tag="Views/AboutPage.xaml">
+                        <TabItem.Header >
+                            <StackPanel Width="auto" Height="auto">
+                                <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Information" />
+                                <TextBlock HorizontalAlignment="Center" Text="About" />
+                            </StackPanel>
+                        </TabItem.Header>
+                    </TabItem>
+                </TabControl>
+                <Frame Width="880" x:Uid="frm_MainViewNavigator" Name="frm_MainViewNavigator"  Navigating="frm_MainViewNavigator_Navigating" NavigationUIVisibility="Hidden" Height="881"></Frame>
+            </StackPanel>
+            <materialDesign:Snackbar MessageQueue="{Binding MessageQueue}" />
         </StackPanel>
     </materialDesign:DialogHost>
 </Window>

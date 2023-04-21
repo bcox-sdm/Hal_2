@@ -25,6 +25,7 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.IO;
+using MaterialDesignThemes.Wpf;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -72,7 +73,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             get => _SafetyStatus;
             set => SetProperty(ref _SafetyStatus, value);
         }
-        
+
+        private SnackbarMessageQueue _MessageQueue;
+        public SnackbarMessageQueue MessageQueue
+        {
+            get => _MessageQueue;
+            set => SetProperty(ref _MessageQueue, value);
+        }
+
         private string _HseEventWarning;
         public string HseEventWarning
         {
@@ -83,6 +91,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private void HseEventWarningHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
         {
             HseEventWarning = Args.Message;
+            MessageQueue.Enqueue(Args);
         }
 
         private string _HseEventCritical;
@@ -339,7 +348,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AddDirectoryItems(configPath, ConfigItems);
 
             UpdateVersions();
-                       
+
+            MessageQueue = new SnackbarMessageQueue(TimeSpan.FromSeconds(30));
+            MessageQueue.DiscardDuplicates = true;
         }
 
 
