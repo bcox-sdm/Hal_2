@@ -466,9 +466,9 @@ namespace Essentium3D.Hse240.Models
                 StartTouchMode_Reg = new Register(Registers240.Controller101.T0_StartTouchMode),
                 PreloadAngle_Reg = new Register(Registers240.Controller101.T0_PreloadAngle),
                 JamRecover_Reg = new Register(Registers240.Controller101.T0_JamRecover),
-                StartFlagLift_Reg = new Register(Registers240.Controller101.T0_StartFlagLift),
+                JamRecoverDistance_Reg =  new Register(Registers240.Controller101.T0_JamRecoverDistance),
                 FlagLifted_Reg = new Register(Registers240.Controller101.T0_FlagLifted),
-                JamRecoverDistance_Reg =  new Register(Registers240.Controller101.T0_JamRecoverDistance)
+                StartFlagLift_Reg = new Register(Registers240.Controller101.T0_StartFlagLift)
                 //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
@@ -480,9 +480,9 @@ namespace Essentium3D.Hse240.Models
                 StartTouchMode_Reg = new Register(Registers240.Controller101.T1_StartTouchMode),
                 PreloadAngle_Reg = new Register(Registers240.Controller101.T1_PreloadAngle),
                 JamRecover_Reg = new Register(Registers240.Controller101.T1_JamRecover),
-                StartFlagLift_Reg = new Register(Registers240.Controller101.T1_StartFlagLift),
+                JamRecoverDistance_Reg = new Register(Registers240.Controller101.T1_JamRecoverDistance),
                 FlagLifted_Reg = new Register(Registers240.Controller101.T1_FlagLifted),
-                JamRecoverDistance_Reg = new Register(Registers240.Controller101.T1_JamRecoverDistance)
+                StartFlagLift_Reg = new Register(Registers240.Controller101.T1_StartFlagLift)
                 //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Settings.TouchSensorPort.ToString()), Messenger101), T1.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
@@ -2127,7 +2127,7 @@ namespace Essentium3D.Hse240.Models
 
             // Set current tool head to touch mode 
             Console.WriteLine($"Set tool to TOUCH MODE");
-            SetToolhead(currentToolhead.ID, ToolheadMode.TOUCH_MODE);
+            SwapToolhead(currentToolhead.ID, SwapToolheadMode.TOUCH_MODE);
 
             // Open up negative position limit on Z axis during touch routine
             currentToolhead.Z.SetPositionLimits(BedSettings.MinZ, currentToolhead.Z.MaxPositionLimit);
@@ -2152,14 +2152,8 @@ namespace Essentium3D.Hse240.Models
             }
 
             // Start touch routine and abort if it has failed
-            if (!StartTouchRoutine(toolHead))
-            {
-                AbortCalibrationRoutine();
-                string location = "Trigger Distance Calibration";
-                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
-                return false;
-            }
+            var result = StartTouchRoutine(toolHead);
+            if (CheckTouchSensorError(result, "Trigger Distance Calibration, Bed Center Touch in Touch Mode")) return false;
 
             if (!_mre.WaitOne(100)) return false;
 
@@ -2188,7 +2182,7 @@ namespace Essentium3D.Hse240.Models
 
             // Set current tool head to print mode 
             Console.WriteLine($"Set tool to PRINT MODE");
-            SetToolhead(currentToolhead.ID, ToolheadMode.PRINT_MODE);
+            SwapToolhead(currentToolhead.ID, SwapToolheadMode.PRINT_MODE);
 
             // Move XYZ to start position
             Console.WriteLine($"Moving head to {startX:F2} {startY:F2}");
@@ -2209,10 +2203,8 @@ namespace Essentium3D.Hse240.Models
             }
 
             // Start touch routine and abort if it has failed
-            var result = StartTouchRoutine(toolHead, isCalibration: true);
-            if(CheckTouchSensorError(result, "Trigger Distance Calibration, Print Mode"))
-                return false;
-           
+            result = StartTouchRoutine(toolHead, isCalibration: true);
+            if (CheckTouchSensorError(result, "Trigger Distance Calibration, XYZ Sensor Touch in Print Mode")) return false;
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -2252,15 +2244,9 @@ namespace Essentium3D.Hse240.Models
                 if (!_mre.WaitOne(100)) return false;
             }
 
-            // Start calibration sensor touch routine and abort if it has failed
-            if (!StartCalibrationTouchRoutine(toolHead))
-            {
-                AbortCalibrationRoutine();
-                string location = "Trigger Distance Calibration";
-                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                OnCriticalErrorEvent(new HseEventArgs(Events.TOUCHSENSOR_ERROR, location, message));
-                return false;
-            }
+            // Start touch routine and abort if it has failed
+            result = StartTouchRoutine(toolHead, isCalibration: true);
+            if (CheckTouchSensorError(result, "Trigger Distance Calibration, XYZ Sensor Touch in Touch Mode")) return false;
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -2323,9 +2309,8 @@ namespace Essentium3D.Hse240.Models
             }
 
             // Start touch routine and abort if it has failed
-            result = StartTouchRoutine(toolHead);
-            if (CheckTouchSensorError(result, "Trigger Distance Calibration, Touch Mode"))
-                return false;
+            result = StartTouchRoutine(toolHead, isCalibration: true);
+            if (CheckTouchSensorError(result, "Trigger Distance Calibration, XYZ Sensor Touch W/ Flag Lifted in Touch Mode")) return false;
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -2346,7 +2331,7 @@ namespace Essentium3D.Hse240.Models
 
             // Set current tool head to touch mode
             Console.WriteLine($"Set tool to TOUCH MODE");
-            SetToolhead(currentToolhead.ID, ToolheadMode.TOUCH_MODE);
+            SwapToolhead(currentToolhead.ID, SwapToolheadMode.TOUCH_MODE);
             Controller101.SetRegister(SwapAxis.SwapToolHeadList[toolHead].FlagLifted_Reg.ToString(), false); // Reset flag state
 
             // Verify active touch sensor state
@@ -2369,7 +2354,7 @@ namespace Essentium3D.Hse240.Models
             double datum = touchModeProbeSample;
             double triggerDistance = touchModeFlagUpProbeSample - printModeProbeSample;
             double tipOffset = printModeProbeSample - touchModeProbeSample;
-            double printSurface = datum + tipOffset + triggerDistance;
+            double printSurface = bedCenterTouchSample + tipOffset + triggerDistance;
 
             SaveTriggerDistance(toolHead, triggerDistance);
             Console.WriteLine($"Trigger Distance Calibration Done: {touchModeFlagUpProbeSample:F3} - {printModeProbeSample:F3} = {triggerDistance:F3}");
@@ -2861,6 +2846,7 @@ namespace Essentium3D.Hse240.Models
             SwapAxis.SlowHome = _swapSettings.SlowHome;
             SwapAxis.BacklashCompensation = _swapSettings.BacklashCompensation;
             SwapAxis.JamRecoverSpeed = _swapSettings.JamRecoverSpeed;
+            SwapAxis.SlowFlagLift = _swapSettings.SlowFlagLift;
         }
 
         public void SwapToolhead(ToolHeadId toolHeadID, SwapToolheadMode mode)

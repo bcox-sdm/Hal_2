@@ -11,6 +11,7 @@ namespace Essentium3D.Hse.Settings
         public int JamRecoverSpeed { get; set; } = 2000; // steps/s
         public virtual int SwapMaxTries { get; set; } = 5;
         public int SwapSpeed { get; set; } = 2000; // steps/s
+        public int SlowFlagLift { get; set; } = 500; // steps/s
 
         // ****************Dither***********************
 
