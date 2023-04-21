@@ -1,5 +1,6 @@
 ﻿using Common.GatedEvents;
 using CommonApp;
+using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
@@ -72,7 +73,7 @@ namespace Essentium3D.Hse.Models
             _toolHead = toolhead;
             EnableZMonitor = enableZMonitor;
 
-            _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR | AxisErrorCodes.POSITION_ERROR | AxisErrorCodes.MOTOR_OVERCURRENT | AxisErrorCodes.OVER_CURRENT | AxisErrorCodes.PHASE_OVER_CURRENT;
+            _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR | AxisErrorCodes.POSITION_ERROR | AxisErrorCodes.MOTOR_OVERCURRENT | AxisErrorCodes.OVER_CURRENT | AxisErrorCodes.PHASE_OVER_CURRENT | AxisErrorCodes.VELOCITY_ERROR;
             InitializeItems();
         }
 

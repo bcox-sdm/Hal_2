@@ -112,9 +112,10 @@ namespace Essentium3D.Hse240.API.Services
             }
 
             var response = new MachineSetupParameters();
-            foreach(var param in setup.Bed)
+            response.Bed = new gRPC.BedSetup();
+            foreach (var param in setup.Bed.Parameters)
             {
-                response.Bed.Add(new KeyValue() { Key = param.Key, Value = param.Value });
+                response.Bed.Parameters.Add(new KeyValue() { Key = param.Key, Value = param.Value });
             };
             foreach (var param in setup.Chamber)
             {
@@ -212,6 +213,6 @@ namespace Essentium3D.Hse240.API.Services
             await Task.Delay(4700);
             return new Empty();
         }
-
+       
     }
 }

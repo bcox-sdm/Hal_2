@@ -49,6 +49,15 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Assets\Bracket_v1Header.gcode">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Assets\Bracket_v1HeaderSameValues.gcode">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Assets\Bracket_v1NoHeader.gcode">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="Assets\Bracket_v1_160C_120min.gcode">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

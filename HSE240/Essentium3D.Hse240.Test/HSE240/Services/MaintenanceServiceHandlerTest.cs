@@ -1,4 +1,5 @@
-﻿using Essentium3D.Hse.Enumerations;
+﻿using CommonApp.Events;
+using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.API.Services;
 using Essentium3D.Hse240.Error;
@@ -6,6 +7,7 @@ using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models;
 using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Hse240.Services;
+using Essentium3D.Hse240.Test.Attributes;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
@@ -20,6 +22,7 @@ using Stateless;
 
 namespace Essentium3D.Hse240.Test.HSE240.Services
 {
+    [RealmDBCleanUpAttribute]
     public class MaintenanceServiceHandlerTest
     {
 
@@ -103,7 +106,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.OpenDoor());
             _mockHse240.Setup(S => S.MoveToPoint(100, 100, 300, true));
             _mockHse240.SetupGet(S => S.IsMoving).Returns(false);
-            _mockHse240.SetupGet(S => S.DisableEvents).Returns(Events.CRITICAL_EVENT);
+            _mockHse240.SetupGet(S => S.DisableEvents).Returns(HseEvents.CRITICAL_EVENT);
 
             // Act
             obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _overrideFlows);
@@ -111,8 +114,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             obj.Enter(MaintenanceModes.General);
 
             //Assert
-            Assert.True(_mockHse240.Object.DisableEvents.HasFlag(Events.AXES_CRITICAL_ERRORS));
-            Assert.True(_mockHse240.Object.DisableEvents.HasFlag(Events.SAFETY_SYSTEM));
+            Assert.True(_mockHse240.Object.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
+            Assert.True(_mockHse240.Object.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
 
         }
 
@@ -134,7 +137,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _mockHse240.Setup(S => S.CloseDoor());
             _mockHse240.Setup(S => S.EnableHighVoltage()).Returns(true);
-            _mockHse240.SetupGet(S => S.DisableEvents).Returns(Events.NO_EVENT);
+            _mockHse240.SetupGet(S => S.DisableEvents).Returns(HseEvents.NO_EVENT);
             _mockHse240.SetupGet(S => S.IsPrintPaused).Returns(true);
             _mockHse240.SetupGet(S => S.IsHVEnabled).Returns(true);
             _mockHse240.SetupGet(S => S.IsHomed).Returns(true);
@@ -146,8 +149,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             await obj.Exit();
 
             //Assert
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(Events.AXES_CRITICAL_ERRORS));
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(Events.SAFETY_SYSTEM));
+            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
+            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
             _mockHse240.Verify(S => S.CloseDoor(), Times.Once());
             _mockHse240.Verify(S => S.EnableHighVoltage(), Times.Once());
             _stateMachine.State.Should().Be(MainState.PAUSED);
@@ -183,8 +186,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Assert
             var currentState = _stateMachine.State;
 
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(Events.AXES_CRITICAL_ERRORS));
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(Events.SAFETY_SYSTEM));
+            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
+            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
             _mockHse240.Verify(S => S.CloseDoor(), Times.Once());
             _mockHse240.Verify(S => S.EnableHighVoltage(), Times.Once());
             _stateMachine.State.Should().Be(MainState.STANDBY);
@@ -218,8 +221,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             await obj.Exit();
 
             //Assert
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(Events.AXES_CRITICAL_ERRORS));
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(Events.SAFETY_SYSTEM));
+            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
+            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
             var currentState = _stateMachine.State;
             _mockHse240.Verify(S => S.CloseDoor(), Times.Once());
             _mockHse240.Verify(S => S.EnableHighVoltage(), Times.Once());
@@ -253,8 +256,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             //Assert
 
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(Events.AXES_CRITICAL_ERRORS));
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(Events.SAFETY_SYSTEM));
+            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
+            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
             var currentState = _stateMachine.State;
             _mockHse240.Verify(S => S.CloseDoor(), Times.Once());
             _mockHse240.Verify(S => S.EnableHighVoltage(), Times.Once());
@@ -925,6 +928,53 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             //Asser
             act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70001);
+        }
+
+        [Fact]
+        public async void ExtractMetaData_ShouldReturnNullWithEmptyHeaderFile()
+        {
+            //Arrange
+
+            MaintenanceServiceHandler obj;
+
+            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
+
+            double temp = 100;
+            _mockHse240.Setup(S => S.SetBedTemperature(temp));
+
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _overrideFlows);
+            string filePath = AppDomain.CurrentDomain.SetupInformation.ApplicationBase + "Assets\\Bracket_v1NoHeader.gcode";
+
+            //Act 
+            var result = obj.ExtractMetaData(filePath);
+
+            //Assert
+            result.Should().BeNull();
+
+        }
+
+
+        [Fact]
+        public async void ExtractMetaData_ShouldReturnParamsWithHeaderFile()
+        {
+            //Arrange
+
+            MaintenanceServiceHandler obj;
+
+            _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
+
+            double temp = 100;
+            _mockHse240.Setup(S => S.SetBedTemperature(temp));
+
+            obj = new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _overrideFlows);
+            string filePath = AppDomain.CurrentDomain.SetupInformation.ApplicationBase + "Assets\\Bracket_v1Header.gcode";
+
+            //Act 
+            var result = obj.ExtractMetaData(filePath);
+
+            //Assert
+            result.Should().NotBeNull();
+
         }
 
     }

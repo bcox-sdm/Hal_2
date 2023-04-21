@@ -38,6 +38,8 @@ enum EventIDs {
 	MotionReason = 18;
 	MotorOn = 19;
 	MotionStatus = 20;
+	HseEventCritical = 21;
+	HseEventWarning = 22;
 }
 
 message EventsMsg {

@@ -1,4 +1,5 @@
-﻿using EnumsNET;
+﻿using CommonApp.Events;
+using EnumsNET;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Enumerations;
@@ -19,8 +20,8 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.Peripherals;
+using System.Net.Http.Headers;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -99,8 +100,8 @@ namespace Essentium3D.Hse240.Services
                     }
 
                 }
-                hse.DisableEvents = hse.DisableEvents.CombineFlags(Hse.Enumerations.Events.AXES_CRITICAL_ERRORS);
-                hse.DisableEvents = hse.DisableEvents.CombineFlags(Hse.Enumerations.Events.SAFETY_SYSTEM);
+                hse.DisableEvents = hse.DisableEvents.CombineFlags(HseEvents.AXES_CRITICAL_ERRORS);
+                hse.DisableEvents = hse.DisableEvents.CombineFlags(HseEvents.SAFETY_SYSTEM);
                 (_productBase as ISafetyDoor).OpenDoor();
             }
             catch (Exception)
@@ -151,8 +152,8 @@ namespace Essentium3D.Hse240.Services
                 var hse = (_productBase as IHse240);
                 if (_productBase.EnableHighVoltage())
                 {
-                    hse.DisableEvents = hse.DisableEvents.RemoveFlags(Hse.Enumerations.Events.AXES_CRITICAL_ERRORS);
-                    hse.DisableEvents = hse.DisableEvents.RemoveFlags(Hse.Enumerations.Events.SAFETY_SYSTEM);
+                    hse.DisableEvents = hse.DisableEvents.RemoveFlags(HseEvents.AXES_CRITICAL_ERRORS);
+                    hse.DisableEvents = hse.DisableEvents.RemoveFlags(HseEvents.SAFETY_SYSTEM);
                     if (hse.IsPrintPaused && hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
                     {
                         TriggerState(MainTrigger.EXIT_MAINTENANCE);
@@ -166,8 +167,8 @@ namespace Essentium3D.Hse240.Services
                     }
                 }
 
-                hse.DisableEvents = hse.DisableEvents.RemoveFlags(Hse.Enumerations.Events.AXES_CRITICAL_ERRORS);
-                hse.DisableEvents = hse.DisableEvents.RemoveFlags(Hse.Enumerations.Events.SAFETY_SYSTEM);
+                hse.DisableEvents = hse.DisableEvents.RemoveFlags(HseEvents.AXES_CRITICAL_ERRORS);
+                hse.DisableEvents = hse.DisableEvents.RemoveFlags(HseEvents.SAFETY_SYSTEM);
                 TriggerState(MainTrigger.ENABLE_HV);
                 return;
 
@@ -283,8 +284,13 @@ namespace Essentium3D.Hse240.Services
                         try
                         {
                             var text = sb.ToString();
-                            var result = JsonConvert.DeserializeObject<SetupParameters>(text);
-                            return result;
+                            var result = JsonConvert.DeserializeObject<SetupParametersGCode>(text);
+                            SetupParameters convertedResult = new SetupParameters();
+                            convertedResult.Chamber = result.Chamber;
+                            convertedResult.Bed = new BedSetup();
+                            convertedResult.Bed.Parameters= result.Bed;
+                            convertedResult.Heads = result.Heads;
+                            return convertedResult;
                         }
                         catch (Exception)
                         {

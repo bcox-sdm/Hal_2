@@ -23,6 +23,7 @@ service MaintenanceService{
     rpc SwapNozzlePrepareToolHead(SwapNozzlePrepareToolHeadMessage) returns (stream SwapNozzlePrepareToolHeadStatusMessage);
     rpc CloseRelayToolHead(SwapNozzlePrepareToolHeadMessage) returns (google.protobuf.Empty);
     rpc EndSwapNozzleToolHead(SwapNozzlePrepareToolHeadMessage) returns (google.protobuf.Empty);
+  
 }
 enum MaintenanceModesEnum{
         General = 0;
@@ -56,9 +57,14 @@ message HeadSetup {
   repeated KeyValue Parameters = 3;
 }
 
+message BedSetup{
+    string BedType =1;
+    repeated KeyValue Parameters = 2;
+}
+
 message MachineSetupParameters{
     repeated KeyValue Chamber = 1;
-    repeated KeyValue Bed = 2;
+    BedSetup Bed = 2;
     repeated HeadSetup Heads = 3;
 }
 
@@ -71,6 +77,5 @@ message SwapNozzlePrepareToolHeadStatusMessage{
     double Percentage = 1;
     string Status = 2;
 }
-
 
 

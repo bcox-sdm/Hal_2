@@ -21,5 +21,7 @@ namespace Essentium3D.Hse240.TestHMI.Encapsulate
         public void ShowError(string Title, string Message);
         public void ShowWarning(string Title, string Message);
         public void ShowInformation(string Title, string Message);
+        
+        Task<bool> ShowConfirmation(string Title, string Message);
     }
 }

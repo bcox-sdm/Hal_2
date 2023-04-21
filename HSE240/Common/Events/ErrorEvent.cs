@@ -6,7 +6,7 @@ namespace Common.Events
 
     public delegate void ErrorEventHandler(ErrorEventArgs e);
 
-    public class ErrorEventArgs : BaseArgs, IDescribe
+    public class ErrorEventArgs : BaseArgs
     {
         public MachineStates State { get; set; }
         public string Model { get; set; }
@@ -27,7 +27,7 @@ namespace Common.Events
             this.Description = Description;
         }
 
-        public string Describe(string Preface="")
+        public override string Describe(string Preface="")
         {
             return Preface + "ErrorEvent: State="+State+", location: "+Model+"-"+Device+", Desc: "+Code+"-"+Description;
         }

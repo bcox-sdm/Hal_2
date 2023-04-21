@@ -2,6 +2,7 @@
 using Bogus;
 using Essentium3D.Hse240.API.Configurations.Automapper.Profiles;
 using Essentium3D.Hse240.Services;
+using Essentium3D.Hse240.Test.Attributes;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model.Config;
 using Essentium3D.Storage.Model.MaterialManagment;
@@ -20,6 +21,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Test.HSE240.Services
 {
+    [RealmDBCleanUpAttribute]
     public class MaterialManagmentServiceTest
     {
         private readonly Realm _dbContext;
@@ -52,8 +54,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             });
             _mapper = configMapper.CreateMapper();
 
-            _dbGenerator = new DbContextGeneration();
-            _dbGenerator.SeedDB(_dbContext); 
+            _dbGenerator = new DbContextGeneration(_dbContext);
+            _dbGenerator.SeedDB(); 
             
         }
 

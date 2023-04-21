@@ -23,6 +23,7 @@ using Essentium3D.Hse240.TestHMI.Profiles;
 using System.Threading;
 using FluentAssertions;
 using System.Windows.Controls;
+using MahApps.Metro.Controls.Dialogs;
 
 namespace Essentium3D.Hse240.TestHmi.Test
 {
@@ -63,7 +64,7 @@ namespace Essentium3D.Hse240.TestHmi.Test
             var fakeCall = TestCalls.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty>(Task.FromResult(new Google.Protobuf.WellKnownTypes.Empty()), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
 
             mockMaintenanceServiceClient.Setup(m => m.EnterAsync(It.Is<EnterMode>(d=>d.Mode == MaintenanceModesEnum.WipeStation), null, null, CancellationToken.None)).Returns(fakeCall);
-
+            mockDialogCoordinator.Setup(m => m.ShowConfirmation(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(true);
             MainViewModel mainViewModel = createModel();
 
             //Act 
@@ -73,6 +74,26 @@ namespace Essentium3D.Hse240.TestHmi.Test
             mockMaintenanceServiceClient.Verify(S => S.EnterAsync(It.Is<EnterMode>(d => d.Mode == MaintenanceModesEnum.WipeStation), null, null, CancellationToken.None), Times.Once());
             mainViewModel.MaintenanceMessageQueue.QueuedMessages.Count.Should().Be(1);
             mainViewModel.MaintenanceMessageQueue.QueuedMessages.First().Content.Should().Be("Please Remove, Empty, and Replace the Filament Purge Bucket");
+        }
+
+        [StaFact]
+        public async Task CleanWipeStationMethod_ReturnOnCancel()
+        {
+            //Arrange 
+
+
+            var fakeCall = TestCalls.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty>(Task.FromResult(new Google.Protobuf.WellKnownTypes.Empty()), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+
+            mockMaintenanceServiceClient.Setup(m => m.EnterAsync(It.Is<EnterMode>(d => d.Mode == MaintenanceModesEnum.WipeStation), null, null, CancellationToken.None)).Returns(fakeCall);
+            mockDialogCoordinator.Setup(m => m.ShowConfirmation(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(false);
+            MainViewModel mainViewModel = createModel();
+
+            //Act 
+            await mainViewModel.CleanWipeStationMethod(null);
+
+            //Assert
+            mockMaintenanceServiceClient.Verify(S => S.EnterAsync(It.Is<EnterMode>(d => d.Mode == MaintenanceModesEnum.WipeStation), null, null, CancellationToken.None), Times.Never());
+           
         }
 
         [StaFact]
@@ -128,6 +149,10 @@ namespace Essentium3D.Hse240.TestHmi.Test
             var fakeCall = TestCalls.AsyncUnaryCall<PrinterMaterialSetupConfiguration>(Task.FromResult(expectedResult), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
             mockGeneralClient.Setup(m => m.StorePrinterMaterialSetupConfigurationAsync(Moq.It.IsAny<PrinterMaterialSetupConfiguration>(), null, null, CancellationToken.None)).Returns(fakeCall);
 
+
+            var fakeCallValidateMetaData = TestCalls.AsyncUnaryCall<ValidateMetaDataResult>(Task.FromResult(new ValidateMetaDataResult() ), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+            mockGeneralClient.Setup(m => m.ValidateMetaDataAsync(Moq.It.IsAny<MachineSetupParameters>(), null, null, CancellationToken.None)).Returns(fakeCallValidateMetaData);
+            
             //Act 
             await mainViewModel.SaveBedTypeDialog(null);
 
