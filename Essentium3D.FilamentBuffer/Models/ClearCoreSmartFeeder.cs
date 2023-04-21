@@ -138,7 +138,11 @@ namespace Essentium3D.SmartFeeder.Models
                             _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Load);
                             break;
                         case Response.LOAD_DONE:
-                            _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.LoadDone);
+                            if (_canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.LoadDone))  //Check if is unloading
+                            {
+                                _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.LoadDone);
+                                Stop(responseMsg.ModuleId);
+                            }
                             break;
                         case Response.INVALID_LOAD:
                             Console.WriteLine("ERROR: " + $"Invalid Load command to canister: {responseMsg.ModuleId}");
@@ -147,7 +151,17 @@ namespace Essentium3D.SmartFeeder.Models
                             _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Unload);
                             break;
                         case Response.UNLOAD_DONE:
-                            _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.UnloadDone);
+                            if(_canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.UnloadDone))  //Check if is unloading
+                            {
+                                _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.UnloadDone);
+
+                                Task.Run(() =>
+                                {
+                                    Task.Delay(1000).Wait();
+                                    Stop(responseMsg.ModuleId);
+                                });
+                                
+                            }
                             PreloadSensors[responseMsg.ModuleId] = false;
                             break;
                         case Response.INVALID_UNLOAD:
@@ -295,7 +309,8 @@ namespace Essentium3D.SmartFeeder.Models
 
             //if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Stop))
             //    return false;
-
+            GetPreloadSensor(canisterNum);
+            GetHeadSwitch(canisterNum);
             DisableAutoMode(canisterNum);
 
             SendCommand(new CommandMessage(Command.STOP, canisterNum));
