@@ -286,6 +286,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             if (SelectedsetupParameters == null)
             {
+                WarnigChangeCanisterButton = true;
+                WarnigChangeBedTypeButton = true;
+                WarnigChangeNozzleButton = true;
                 return;
             }
             var result = await _generalServiceClient.ValidateMetaDataAsync(_mapper.Map<MachineSetupParameters>(SelectedsetupParameters));

@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <BooleanToVisibilityConverter x:Key="BoolToVis" />
     <UserControl x:Key="Dialog_SelectMaterial" x:Name="Dialog_SelectMaterial">
 
         <StackPanel Margin="16">
@@ -133,15 +134,15 @@
                                Margin="0 4"
                                Text="Did you already configure "
                                TextWrapping="Wrap" />
-            <StackPanel Orientation="Horizontal" >
+            <StackPanel Orientation="Horizontal" Visibility="{Binding WarnigChangeBedTypeButton, Converter={StaticResource BoolToVis}}" >
                 <CheckBox IsChecked="{Binding isBedSetupCalibration}"  />
                 <TextBlock Text="Bed Setup"></TextBlock>
             </StackPanel>
-            <StackPanel Orientation="Horizontal" >
+            <StackPanel Orientation="Horizontal" Visibility="{Binding WarnigChangeNozzleButton, Converter={StaticResource BoolToVis}}">
                 <CheckBox IsChecked="{Binding isNozzleSetupCalibration}"  />
                 <TextBlock Text="Nozzle Setup"></TextBlock>
             </StackPanel>
-            <StackPanel Orientation="Horizontal" >
+            <StackPanel Orientation="Horizontal" Visibility="{Binding WarnigChangeCanisterButton, Converter={StaticResource BoolToVis}}">
                 <CheckBox IsChecked="{Binding isMaterialSetupCalibration}"  />
                 <TextBlock Text="Material Setup"></TextBlock>
             </StackPanel>
