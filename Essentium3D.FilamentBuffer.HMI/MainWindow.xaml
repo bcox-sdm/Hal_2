@@ -62,7 +62,7 @@
                 <StackPanel Orientation="Horizontal">
                     <Button Content="Jog Up" Command="{Binding JogUp}" Width="80" Margin="10,0,0,0"/>
                     <Button Content="Jog Down" Command="{Binding JogDown}" Width="80" Margin="10,0,0,0"/>
-                    <Slider Maximum="1500" Minimum="1000" Value="{Binding JogSpeed}" Width="299" Margin="10,0,0,0"/>
+                    <Slider Maximum="5000" Minimum="1000" Value="{Binding JogSpeed}" Width="299" Margin="10,0,0,0"/>
                     <Label Content="{Binding JogSpeed}" IsEnabled="false" Width="35"/>
                 </StackPanel>
             </StackPanel>

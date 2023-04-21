@@ -11,10 +11,6 @@ namespace Essentium3D.Hse.Interfaces
         List<IToolStatus> ToolHeadStatusList { get; }
         ICncStatus CNCStatus { get; }
 
-        /// <summary>
-        /// Start the status monitoring
-        /// </summary>
-        void StartStatusMonitor();
 
         /// <summary>
         /// Stops the status monitoring

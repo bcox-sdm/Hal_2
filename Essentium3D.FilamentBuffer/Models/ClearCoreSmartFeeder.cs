@@ -1,12 +1,12 @@
 ﻿using Essentium3D.Hardware.Models;
 using Essentium3D.SmartFeeder.Enums;
 using Essentium3D.SmartFeeder.Interfaces;
+using System.Net;
 
 namespace Essentium3D.SmartFeeder.Models
 {
     public class ClearCoreSmartFeeder : ISmartFeeder
     {
-        bool _ignoreHeadSwitch;
         ClearCoreClient _clearcore;
         string clearCoreMessage;
         List<CanisterStateMachine> _canisterSM = new List<CanisterStateMachine>();
@@ -15,6 +15,10 @@ namespace Essentium3D.SmartFeeder.Models
         double stepsPerMilimeter = 10; //steps for 1 milimeter
 
         #region Properties
+        public bool IsConnected => _clearcore?.IsConnected ?? false;
+        public bool IgnoreHeadSwitch { get; }
+        public IPAddress IpAddress => IPAddress.Parse(_clearcore?.IpAddress ?? "127.0.0.1");
+        public int Port => _clearcore.Port;
         public int NumberOfCanisters { get; }
 
         public virtual Version FirmwareVersion { get; set; } = new Version("0.0.0");
@@ -42,7 +46,7 @@ namespace Essentium3D.SmartFeeder.Models
             _clearcore = new ClearCoreClient(ipAddress, port);
             _clearcore.DataReceived += DataReceived;
             clearCoreMessage = "";
-            _ignoreHeadSwitch = ignoreHeadswitch;
+            IgnoreHeadSwitch = ignoreHeadswitch;
             NumberOfCanisters = numOfCanisters;
 
             // Initialize Statuses
@@ -65,7 +69,7 @@ namespace Essentium3D.SmartFeeder.Models
                 GetPreloadSensor(i);
                 CanisterStates[i] = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
                 _canisterSM.Add(new CanisterStateMachine(i, GetPreloadSensor, GetHeadSwitch, ref CanisterStates[i]));
-                _canisterSM[i].IgnoreHeadSwitch = _ignoreHeadSwitch;
+                _canisterSM[i].IgnoreHeadSwitch = IgnoreHeadSwitch;
             }
 
         }
@@ -134,7 +138,11 @@ namespace Essentium3D.SmartFeeder.Models
                             _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Load);
                             break;
                         case Response.LOAD_DONE:
-                            _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.LoadDone);
+                            if (_canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.LoadDone))  //Check if is unloading
+                            {
+                                _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.LoadDone);
+                                Stop(responseMsg.ModuleId);
+                            }
                             break;
                         case Response.INVALID_LOAD:
                             Console.WriteLine("ERROR: " + $"Invalid Load command to canister: {responseMsg.ModuleId}");
@@ -143,7 +151,17 @@ namespace Essentium3D.SmartFeeder.Models
                             _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Unload);
                             break;
                         case Response.UNLOAD_DONE:
-                            _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.UnloadDone);
+                            if(_canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.UnloadDone))  //Check if is unloading
+                            {
+                                _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.UnloadDone);
+
+                                Task.Run(() =>
+                                {
+                                    Task.Delay(1000).Wait();
+                                    Stop(responseMsg.ModuleId);
+                                });
+                                
+                            }
                             PreloadSensors[responseMsg.ModuleId] = false;
                             break;
                         case Response.INVALID_UNLOAD:
@@ -258,11 +276,11 @@ namespace Essentium3D.SmartFeeder.Models
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
 
+            DisableAutoMode(canisterNum);
 
             if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Load))
                 return false;
-
-
+            
             SendCommand(CommandFactory.Load(canisterNum, speed));
 
             return true;
@@ -273,6 +291,7 @@ namespace Essentium3D.SmartFeeder.Models
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
 
+            DisableAutoMode(canisterNum);
 
             if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Unload))
                 return false;
@@ -282,6 +301,7 @@ namespace Essentium3D.SmartFeeder.Models
             return true;
         }
 
+
         public bool Stop(int canisterNum)
         {
             if (!ValidateCanisterInput(canisterNum))
@@ -289,6 +309,9 @@ namespace Essentium3D.SmartFeeder.Models
 
             //if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Stop))
             //    return false;
+            GetPreloadSensor(canisterNum);
+            GetHeadSwitch(canisterNum);
+            DisableAutoMode(canisterNum);
 
             SendCommand(new CommandMessage(Command.STOP, canisterNum));
 
@@ -390,12 +413,12 @@ namespace Essentium3D.SmartFeeder.Models
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
 
-            if (!_ignoreHeadSwitch)
+            if (!IgnoreHeadSwitch)
             {
                 SendCommand(CommandFactory.GetHeadSwitch(canisterNum));
             }
 
-            return _ignoreHeadSwitch ? false : ToolheadSensors[canisterNum / 2];
+            return IgnoreHeadSwitch ? false : ToolheadSensors[canisterNum / 2];
         }
 
         /// <summary>
@@ -409,7 +432,7 @@ namespace Essentium3D.SmartFeeder.Models
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
 
-            if (!_ignoreHeadSwitch)
+            if (!IgnoreHeadSwitch)
             {
                 SendCommand(CommandFactory.GetHeadSwitch(canisterNum));
                 Task.Delay(50);
@@ -428,6 +451,8 @@ namespace Essentium3D.SmartFeeder.Models
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
+
+            DisableAutoMode(canisterNum);
 
             if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Jog))
                 return false;
@@ -482,6 +507,15 @@ namespace Essentium3D.SmartFeeder.Models
                 Console.WriteLine("ERROR: " +"ClearCore Disconnected, Message not sent: " + command.Message);
         }
 
+        /// <summary>
+        /// Check if in auto mode and disable if so
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        private void DisableAutoMode(int canisterNum)
+        {
+            if (CanisterStates[canisterNum] == CanisterState.AutoMode)
+                StopAutoFeed(canisterNum);
+        }
 
         #endregion
 

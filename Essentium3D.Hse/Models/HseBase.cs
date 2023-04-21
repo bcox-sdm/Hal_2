@@ -268,6 +268,7 @@ namespace Essentium3D.Hse.Models
                     Logger.WriteInfo("\n***** Checking Versions ****");
                     ValidateVersions();
                 }
+                StartStatusMonitor();
             }
             else
             {

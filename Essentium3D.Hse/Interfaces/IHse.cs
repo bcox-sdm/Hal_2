@@ -17,11 +17,6 @@ namespace Essentium3D.Hse.Interfaces
         /// Stop Logging Data
         /// </summary>
         void StopDataLogging();
-        /// <summary>
-        /// Open Loggind Data File
-        /// </summary>
-        void OpenLatestDataLog();
-       
 
     }
 }
