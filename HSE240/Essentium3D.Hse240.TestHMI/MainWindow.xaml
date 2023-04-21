@@ -180,7 +180,8 @@
             SnapsToDevicePixels="True"
             Style="{StaticResource MaterialDesignNavigationRailTabControl}"
             TabStripPlacement="Left"
-            SelectionChanged="TabControl_SelectionChanged">
+            SelectionChanged="TabControl_SelectionChanged"
+            SelectedIndex="{Binding SelectedIndex}">
                 <TabItem Width="110" Tag="Views/InitializingPage.xaml">
                     <TabItem.Header>
                         <StackPanel Width="auto" Height="auto">

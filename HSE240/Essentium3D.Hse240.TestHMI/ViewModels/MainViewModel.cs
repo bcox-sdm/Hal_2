@@ -95,6 +95,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private void HseEventCriticalHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
         {
             HseEventCritical = Args.Message;
+            SelectedIndex = (int)Tabs.Recovery;
         }
 
         private void PositionHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
@@ -380,6 +381,25 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             }
         }
+
+        public enum Tabs
+        {
+            InitializingPage = 1,
+            MachineSetup,
+            Maintenance,
+            Printing,
+            Recovery,
+            Settings,
+            About,
+        }
+
+        private int _SelectedIndex = (int)Tabs.InitializingPage;
+        public int SelectedIndex
+        { 
+            get => _SelectedIndex;
+            set => SetProperty(ref _SelectedIndex, value);
+        }
+
 
         #region Menu    
         public ObservableCollection<MenuItem> Menu { get; } = new();
