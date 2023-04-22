@@ -16,27 +16,19 @@ namespace Essentium3D.Hse.Models
         #region Properties
 
         public Register FastHome_Reg { get; set; }
-
         public Register SlowHome_Reg { get; set; }
-
         public Register SwapSpeed_Reg { get; set; }
-
         public Register ActiveHead_Reg { get; set; }
         public Register BackLashCompensation_Reg { get; set; }
         public Register Dither_Reg { get; set; }
         public Register JamRecoverSpeed_Reg { get; set; }
-
         public Register T0_JamRecoverDistance_Reg { get; set; }
-
         public Register T1_JamRecoverDistance_Reg { get; set; }
-
         public Register DitherSpeed_Reg { get; set; }
-
         public Register DitherAmplitude_Reg { get; set; }
-
         public Register DitherWait_Reg { get; set; }
-
         public Register SwapMaxTries_Reg { get; set; }
+        public Register SlowFlagLift_Reg { get; set; }
 
         public List<ISwapToolhead> SwapToolHeadList { get; }
 
@@ -100,6 +92,12 @@ namespace Essentium3D.Hse.Models
             set => Messenger.SetRegister(SwapMaxTries_Reg.ToString(), value);
         }
 
+        public int SlowFlagLift
+        {
+            get => Messenger.GetRegister<int>(SlowFlagLift_Reg.ToString());
+            set => Messenger.SetRegister(SlowFlagLift_Reg.ToString(), value);
+        }
+
         #endregion Properties
 
         #region Constructor
@@ -121,6 +119,7 @@ namespace Essentium3D.Hse.Models
 
         #region Methods
         public void StartDither() => Messenger.SetRegister(Dither_Reg.ToString(), 1);
+
         #endregion Methods
     }
 }

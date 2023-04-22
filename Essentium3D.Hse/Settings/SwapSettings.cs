@@ -11,6 +11,7 @@ namespace Essentium3D.Hse.Settings
         public int JamRecoverSpeed { get; set; } = 2000; // steps/s
         public virtual int SwapMaxTries { get; set; } = 5;
         public int SwapSpeed { get; set; } = 2000; // steps/s
+        public int SlowFlagLift { get; set; } = 500; // steps/s
 
         // ****************Dither***********************
 
@@ -22,7 +23,7 @@ namespace Essentium3D.Hse.Settings
 
 
         // *****************SwapToolhead*******************
-        public virtual int[] PreloadSteps { get; set; } = new int[] { 47, 47 }; // ~1 deg SD-1415
+        public virtual int[] PreloadSteps { get; set; } = new int[] { 42, 42 }; // ~1 deg SD-1415
 
         public virtual int[] PrintSteps { get; set; } = new int[] { 1267, 1267 };   // ~30 deg SD-1415
         public virtual int[] JamRecoverDistance { get; set; } = new int[] { 1000, -1000 }; 
