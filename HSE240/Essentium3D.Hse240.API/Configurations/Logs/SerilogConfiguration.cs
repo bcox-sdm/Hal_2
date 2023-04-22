@@ -13,7 +13,7 @@ namespace Essentium3D.Hse240.API.Configurations.Logs
               .WriteTo.File("Logs\\logfile.log", rollingInterval: RollingInterval.Hour)
               .CreateLogger();
 
-            Logger.ConfigureNlogRecommended(NLog.LogLevel.Info);
+            Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
         }
     }
 }

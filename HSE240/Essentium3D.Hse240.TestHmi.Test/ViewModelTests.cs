@@ -613,7 +613,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
 
 
 
-        [StaTheory]
+        [StaTheory(Skip = "Now we Can run the calibration without preheat")]
         [InlineData(true, false,true)]
         [InlineData(false, true, true)]
         [InlineData(false, false,false)]

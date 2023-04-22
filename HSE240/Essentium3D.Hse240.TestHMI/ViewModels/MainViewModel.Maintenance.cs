@@ -109,8 +109,83 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _WarnigToolTipChangeNozzleButton, value);
         }
 
+        private bool _btnPrepareChamberEnable = true;
+        public bool btnPrepareChamberEnable
+        {
+            get => _btnPrepareChamberEnable;
+            set => SetProperty(ref _btnPrepareChamberEnable, value);
+        }
+
+        private bool _btnChangeNozzleEnable = true;
+        public bool btnChangeNozzleEnable
+        {
+            get => _btnChangeNozzleEnable;
+            set => SetProperty(ref _btnChangeNozzleEnable, value);
+        }
+
+        private bool _btnMaterialSetupEnable = true;
+        public bool btnMaterialSetupEnable
+        {
+            get => _btnMaterialSetupEnable;
+            set => SetProperty(ref _btnMaterialSetupEnable, value);
+        }
+
+        private bool _btnCleanWipeStationEnable = true;
+        public bool btnCleanWipeStationEnable
+        {
+            get => _btnCleanWipeStationEnable;
+            set => SetProperty(ref _btnCleanWipeStationEnable, value);
+        }
+
+        private bool _btnExitMaintenanceEnable = true;
+        public bool btnExitMaintenanceEnable
+        {
+            get => _btnExitMaintenanceEnable;
+            set => SetProperty(ref _btnExitMaintenanceEnable, value);
+        }
+
+        private bool _btnUpdateBedTypeEnable = true;
+        public bool btnUpdateBedTypeEnable
+        {
+            get => _btnUpdateBedTypeEnable;
+            set => SetProperty(ref _btnUpdateBedTypeEnable, value);
+        }
+
+        private bool _btnOpenDoorEnable = true;
+        public bool btnOpenDoorEnable
+        {
+            get => _btnOpenDoorEnable;
+            set => SetProperty(ref _btnOpenDoorEnable, value);
+        }
+
+        private bool _btnCloseDoorEnable = true;
+        public bool btnCloseDoorEnable
+        {
+            get => _btnCloseDoorEnable;
+            set => SetProperty(ref _btnCloseDoorEnable, value);
+        }
+
+        private bool _btnCalibrateMachineEnable = true;
+        public bool btnCalibrateMachineEnable
+        {
+            get => _btnCalibrateMachineEnable;
+            set => SetProperty(ref _btnCalibrateMachineEnable, value);
+        }
+
         #endregion
 
+
+        private void UpdateStatusAllButtons(bool Enable) { 
+            btnCalibrateMachineEnable= Enable;
+            btnChangeNozzleEnable= Enable;
+            btnCleanWipeStationEnable= Enable;
+            btnExitMaintenanceEnable= Enable;
+            btnMaterialSetupEnable= Enable;
+            btnOpenDoorEnable= Enable;
+            btnPrepareChamberEnable= Enable;
+            btnUpdateBedTypeEnable= Enable;
+            btnCloseDoorEnable= Enable;
+        }
         private async void OnOpenDoor(object obj)
         {
             try
@@ -211,6 +286,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             if (SelectedsetupParameters == null)
             {
+                WarnigChangeCanisterButton = true;
+                WarnigChangeBedTypeButton = true;
+                WarnigChangeNozzleButton = true;
                 return;
             }
             var result = await _generalServiceClient.ValidateMetaDataAsync(_mapper.Map<MachineSetupParameters>(SelectedsetupParameters));

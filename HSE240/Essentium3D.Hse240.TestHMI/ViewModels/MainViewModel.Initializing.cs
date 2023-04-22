@@ -142,6 +142,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 await CallStorePrinterMaterialSetupConfigurationAsync();
                 _IsPrinterMaterialSetupConfigurationConfigured = true;
+                await ValidatePrinterMaterialSetupConfigurationAsync();
             }
             catch (RpcException ex)
             {

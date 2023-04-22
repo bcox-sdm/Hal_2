@@ -292,14 +292,6 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
 
-                if (_product is IAgitoProduct)
-                {
-                    _product.StartStatusMonitor(); // This looks like it has no definition? 
-                }
-                else
-                {
-                    throw new Exception($"Product is not an agito product.");
-                }
 
                 connected = true;
 

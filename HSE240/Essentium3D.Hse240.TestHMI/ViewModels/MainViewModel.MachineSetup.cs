@@ -544,6 +544,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public async Task OnShowStartCalibration(object obj)
         {
+            isMaterialSetupCalibration = WarnigChangeCanisterButton;
+            isNozzleSetupCalibration = WarnigChangeNozzleButton;
+            isBedSetupCalibration = WarnigChangeBedTypeButton;
             await _dialogCoordinator.Show(_dialogSetupCheckListCalibrateContent);
         }
 
@@ -559,17 +562,19 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             try
             {
-
-                if (!isBedSetupCalibration || !isNozzleSetupCalibration || !isMaterialSetupCalibration)
+                if ((!isBedSetupCalibration) || !isNozzleSetupCalibration || !isMaterialSetupCalibration)
                 {
                     _dialogCoordinator.ShowWarning("End Setup", "Please configure Bed and Nozzle Before Continue");
                     return;
                 }
                 _dialogCoordinator.Close(null);
+                UpdateStatusAllButtons(false);
                 await _maintenanceServiceClient.StartCalibrationAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                UpdateStatusAllButtons(true);
             }
             catch (Exception ex)
             {
+                UpdateStatusAllButtons(true);
                 _dialogCoordinator.ShowError("Error message", $"Error on Start Calibration:\n {ex.Message}");
             }
 
