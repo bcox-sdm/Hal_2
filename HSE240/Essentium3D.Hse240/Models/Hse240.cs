@@ -2074,7 +2074,7 @@ namespace Essentium3D.Hse240.Models
 
             (double startX, double startY, double startZ) = startCord;
 
-            CalibrationMinZ = startZ + minZ; // Open up minimal limit on AGenData[524] minZ_Cal during user program StartCalibrationTouchRoutine //Possible issue. Calibration MinZ will be equal to the startZ
+            CalibrationMinZ =  minZ; // Open up minimal limit on AGenData[524] minZ_Cal during user program StartCalibrationTouchRoutine //Possible issue. Calibration MinZ will be equal to the startZ
 
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 

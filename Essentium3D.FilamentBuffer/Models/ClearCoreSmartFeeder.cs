@@ -85,7 +85,7 @@ namespace Essentium3D.SmartFeeder.Models
             try
             {
 
-                Console.WriteLine(dataRead);
+                //Console.WriteLine(dataRead);
 
                 if (string.IsNullOrEmpty(dataRead))
                     return;
