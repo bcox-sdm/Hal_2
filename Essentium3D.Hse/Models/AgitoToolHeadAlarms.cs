@@ -204,6 +204,7 @@ namespace Essentium3D.Hse.Models
 
             if (H_Errors != AxisErrorCodes.NO_ERROR)
             {
+                // JJF -- Hozzle 1 or 2? 
                 errorReport += "Heater: ";
                 if (ConFltH.Value != ConFlt.NO_FAULT)
                     errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltH.Value) + "\n";
