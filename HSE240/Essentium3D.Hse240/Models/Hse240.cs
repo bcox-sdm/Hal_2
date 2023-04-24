@@ -826,7 +826,7 @@ namespace Essentium3D.Hse240.Models
             if (_mre.WaitOne(100) == false)
                 return;
 
-            double sample = GetTouchSample() + _currentToolhead.TriggerDistance;
+            double sample = GetTouchSample();
 
             if (Math.Abs(sample) > BedSettings.MaxOffsetCompensationLimit)
             {
