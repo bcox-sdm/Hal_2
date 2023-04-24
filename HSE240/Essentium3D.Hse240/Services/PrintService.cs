@@ -280,8 +280,10 @@ namespace Essentium3D.Hse240.Services
             return _controller.IsPrinting;
         }
 
-         
-        
-        
+        public async Task Abort()
+        {
+            
+            _controller.AbortAll();
+        }
     }
 }
