@@ -44,7 +44,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Essentium3D.Hse240.Models
 {
-    public partial class Hse240 : Hse240Base, IHse240, IDescribe
+    public partial class Hse240 : Hse240Base, IHse240, IDescribe 
     {
         #region Description
         /*
