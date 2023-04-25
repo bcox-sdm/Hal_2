@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -100,7 +98,7 @@ namespace Essentium3D.Support.Models
                 TransitionTo(ControllerState.Polling);
                 Run();
 
-                if (sync) 
+                if (sync)
                 {
                     WaitForStateSynchronized();
                 }
@@ -371,7 +369,7 @@ namespace Essentium3D.Support.Models
 
         private void TransitionTo(ControllerState state)
         {
-            if (State == state) 
+            if (State == state)
             {
                 return;
             }
