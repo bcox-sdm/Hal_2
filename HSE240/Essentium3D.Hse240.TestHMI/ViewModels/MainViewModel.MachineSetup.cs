@@ -562,11 +562,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             try
             {
-                if ((!isBedSetupCalibration) || !isNozzleSetupCalibration || !isMaterialSetupCalibration)
-                {
-                    _dialogCoordinator.ShowWarning("End Setup", "Please configure Bed and Nozzle Before Continue");
-                    return;
-                }
+                //if ((!isBedSetupCalibration) || !isNozzleSetupCalibration || !isMaterialSetupCalibration)
+                //{
+                //    _dialogCoordinator.ShowWarning("End Setup", "Please configure Bed and Nozzle Before Continue");
+                //    return;
+                //}
                 _dialogCoordinator.Close(null);
                 UpdateStatusAllButtons(false);
                 await _maintenanceServiceClient.StartCalibrationAsync(new Google.Protobuf.WellKnownTypes.Empty());
