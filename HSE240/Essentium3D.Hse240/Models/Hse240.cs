@@ -818,7 +818,6 @@ namespace Essentium3D.Hse240.Models
                 return;
 
             // Start touch routine and abort if it has failed
-
             var result = StartTouchRoutine(ActiveToolHeadId);
             if (CheckTouchSensorError(result, "Bed Home Rough Touch"))
                 return;
@@ -834,11 +833,10 @@ namespace Essentium3D.Hse240.Models
                 string message = $"Rough Touch Error: Offset exceeds limit: Z1:{sample:00.00}";
                 RaiseHseWarning(new HseEventArgs(HseEvents.NON_CRICITAL_EVENT, message));
 
-                // Open up negative position limit on Z axis during ABL.
+                // Restore position limits on Z axis before terminating execution
                 _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
                 return;
             }
-
 
             _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
             // Apply the offset
@@ -847,7 +845,6 @@ namespace Essentium3D.Hse240.Models
 
             // Set the ref temp for CTE in the user programs if this routine runs. 
             Controller101.SetRegister(_currentToolhead.Reg_RefTemp.ToString(), (int)refTemp);
-
 
             _currentToolhead.Z.MoveAbsolute(BedSettings.SafeDistance, BedSettings.RoutineZSpeed);// UserParameters.ZSpeed);
             while (_currentToolhead.Z.IsInMotion)
