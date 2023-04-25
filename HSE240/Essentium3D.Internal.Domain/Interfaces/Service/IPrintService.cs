@@ -13,5 +13,7 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
         void IsNozzlesOk(bool value);
         void IsBedOk(bool value);
         Task StartPrinting(string SelectedFile);
+
+        Task Abort();
     }
 }

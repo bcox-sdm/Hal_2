@@ -91,5 +91,11 @@ namespace Essentium3D.Hse240.API.Services
             await _service.StartPrinting(request.File);
             subscription.Dispose();
         }
+
+        public async override Task<Empty> Abort(Empty request, ServerCallContext context)
+        {
+            await _service.Abort();
+            return new Empty();
+        }
     }
 }
