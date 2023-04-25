@@ -11,6 +11,10 @@ namespace Essentium3D.Hardware.Models
 {
     public abstract class IoBoardCanisterBase : DigitalInputBase
     {
+        // The ID will not be exposed since there is no relationship between the ioboard
+        // pin connection and the physical canister order. i.e. pin 4 doesnt necessarily
+        // mean canister 4 at the moment. 
+
         private int _id = int.MinValue;
         private IoBoardV1 _device;
 
