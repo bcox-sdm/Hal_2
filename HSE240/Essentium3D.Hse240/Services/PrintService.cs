@@ -117,8 +117,7 @@ namespace Essentium3D.Hse240.Services
             if (TargetTemperature < 0)
                 throw new EssentiumHSE240Exception(70005);
 
-            if (!CanTriggerState(MainTrigger.PREHEAT))
-                throw new EssentiumHSE240Exception(70001);
+        
         }
 
         public int PreHeat_CalculateMissingMinutes(double preHeatTime, double openDoorMultiplier, DateTimeOffset LastStartTime, int PreviousElapsedTime, int OpenDoorTime) {
@@ -283,8 +282,8 @@ namespace Essentium3D.Hse240.Services
 
         public async Task Abort()
         {
-            _controller.RaiseHseCriticalEvent(new HseEventArgs(HseEvents.USER_ABORT, "Aborted"));
-            _controller.AbortAll();
+            _controller.RaiseHseCriticalEvent(new HseEventArgs(HseEvents.USER_ABORT, "Aborted",string.Empty));
+            //_controller.AbortAll();
         }
     }
 }

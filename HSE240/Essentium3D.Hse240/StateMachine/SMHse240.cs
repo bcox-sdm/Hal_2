@@ -26,7 +26,7 @@ namespace Essentium3D.Hse240.StateMachine
             stateMachine.ConfigPaused();
             stateMachine.ConfigPostPrinting();
             stateMachine.ConfigResuming();
-
+           
             return stateMachine;
         }
 
@@ -60,13 +60,15 @@ namespace Essentium3D.Hse240.StateMachine
             machine.Configure(MainState.ENABLING)
                    .Permit(MainTrigger.COMMUTATE, MainState.COMMUTATING)
                    .Permit(MainTrigger.GO_TO_MAINTENANCE, MainState.MAINTENANCE)
-                   .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
+                   .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY)
+                   .Permit(MainTrigger.GO_TO_RECOVERY, MainState.RECOVERING);
         }
         private static void ConfigCommutating(this StateMachine<MainState, MainTrigger> machine)
         {
             machine.Configure(MainState.COMMUTATING)
                    .Permit(MainTrigger.HOME, MainState.HOMING)
-                   .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
+                   .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY)
+                   .Permit(MainTrigger.GO_TO_RECOVERY, MainState.RECOVERING);
         }
 
         private static void ConfigRecovering(this StateMachine<MainState, MainTrigger> machine)
@@ -81,7 +83,8 @@ namespace Essentium3D.Hse240.StateMachine
         private static void ConfigHoming(this StateMachine<MainState, MainTrigger> machine)
         {
             machine.Configure(MainState.HOMING)
-                   .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
+                   .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY)
+                   .Permit(MainTrigger.GO_TO_RECOVERY, MainState.RECOVERING);
         }
 
         private static void ConfigMaintenance(this StateMachine<MainState, MainTrigger> machine)
@@ -89,21 +92,19 @@ namespace Essentium3D.Hse240.StateMachine
             machine.Configure(MainState.MAINTENANCE)
                    .Permit(MainTrigger.ENABLE_HV, MainState.ENABLING)
                    .Permit(MainTrigger.EXIT_MAINTENANCE, MainState.PAUSED)
-                   .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
+                   .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY)
+                   .Permit(MainTrigger.GO_TO_RECOVERY, MainState.RECOVERING);
         }
 
         private static void ConfigJogging(this StateMachine<MainState, MainTrigger> machine)
         {
             machine.Configure(MainState.JOGGING)
-                   .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
+                   .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY)
+                   .Permit(MainTrigger.GO_TO_RECOVERY, MainState.RECOVERING);
         }
 
 
-        private static void ConfigPreheat(this StateMachine<MainState, MainTrigger> machine)
-        {
-            machine.Configure(MainState.PREHEATING)
-                   .Permit(MainTrigger.PREHEAT_DONE, MainState.STANDBY);
-        }
+     
 
         private static void ConfigStandBy(this StateMachine<MainState, MainTrigger> machine)
         {
@@ -115,20 +116,22 @@ namespace Essentium3D.Hse240.StateMachine
                    .Permit(MainTrigger.CALIBRATE, MainState.CALIBRATING)
                    .Permit(MainTrigger.PRINT, MainState.PRINTING)
                    .Permit(MainTrigger.GO_TO_MAINTENANCE, MainState.MAINTENANCE)
-                   .Permit(MainTrigger.PREHEAT, MainState.PREHEATING);
+                   .Permit(MainTrigger.GO_TO_RECOVERY, MainState.RECOVERING);
         }
 
         private static void ConfigCalibrating(this StateMachine<MainState, MainTrigger> machine)
         {
             machine.Configure(MainState.CALIBRATING)
-                   .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
+                   .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY)
+                   .Permit(MainTrigger.GO_TO_RECOVERY, MainState.RECOVERING);
         }
 
         private static void ConfigPrinting(this StateMachine<MainState, MainTrigger> machine)
         {
             machine.Configure(MainState.PRINTING)
                    .Permit(MainTrigger.PAUSE, MainState.PAUSED)
-                   .Permit(MainTrigger.PRINT_DONE, MainState.POSTPRINTING);
+                   .Permit(MainTrigger.PRINT_DONE, MainState.POSTPRINTING)
+                   .Permit(MainTrigger.GO_TO_RECOVERY, MainState.RECOVERING);
         }
 
         private static void ConfigPaused(this StateMachine<MainState, MainTrigger> machine)
@@ -136,18 +139,22 @@ namespace Essentium3D.Hse240.StateMachine
             machine.Configure(MainState.PAUSED)
                    .Permit(MainTrigger.CANCEL, MainState.STANDBY)
                    .Permit(MainTrigger.RESUME, MainState.RESUMING)
-                   .Permit(MainTrigger.GO_TO_MAINTENANCE, MainState.MAINTENANCE);
+                   .Permit(MainTrigger.GO_TO_MAINTENANCE, MainState.MAINTENANCE)
+                   .Permit(MainTrigger.GO_TO_RECOVERY, MainState.RECOVERING);
         }
 
         private static void ConfigPostPrinting(this StateMachine<MainState, MainTrigger> machine)
         {
             machine.Configure(MainState.POSTPRINTING)
-                   .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
+                   .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY)
+                   .Permit(MainTrigger.GO_TO_RECOVERY, MainState.RECOVERING);
         }
         private static void ConfigResuming(this StateMachine<MainState, MainTrigger> machine)
         {
             machine.Configure(MainState.RESUMING)
-                   .Permit(MainTrigger.RESUME_DONE, MainState.PRINTING);
+                   .Permit(MainTrigger.RESUME_DONE, MainState.PRINTING)
+                   .Permit(MainTrigger.GO_TO_RECOVERY, MainState.RECOVERING);
         }
+      
     }
 }
