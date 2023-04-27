@@ -1725,11 +1725,11 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            var door = _product.HardwareDevices.Single<BuildVolumeDoor>();
             var box = sender as CheckBox;
-            var state = box.Checked;
+            var door = _product.HardwareDevices.Single<BuildVolumeDoor>();
+            var state = DigitalHardwareBase.FromLogicalState(box.Checked);
 
-            door.State = DoorBase.FromLogicalState(state);
+            door.DoorState = door.ToDoorState(state);
         }
 
         private void dryerFan1_CheckedChanged(object sender, EventArgs e)
@@ -2340,24 +2340,41 @@ namespace Essentium3D.AgitoHMI
 
                 if (!_intializeIoBoardValues)
                 {
-                    var yellow = _product.HardwareDevices.Single<YellowBuildVolumeLight>();
-                    var green = _product.HardwareDevices.Single<GreenBuildVolumeLight>();
-                    var red = _product.HardwareDevices.Single<RedBuildVolumeLight>();
-                    var door = _product.HardwareDevices.Single<BuildVolumeDoor>();
-                    var dryer1 = _product.HardwareDevices.Single<Dryer1>();
-                    var dryer2 = _product.HardwareDevices.Single<Dryer2>();
+                    // You can also create a status interface but it will not be dynamic. 
+                    // You will need to manually add and remove io from that interface 
+                    // rather than resolving what's already registered in the data manager. 
 
-                    checkBoxDoor.Checked = door.LogicalState;
-                    greenLight.Checked = device.GetLightState(IOBoard.IOBoardLib.Enums.Light.GreenLight) == IOBoard.IOBoardLib.Enums.LightState.On;
-                    redLight.Checked = device.GetLightState(IOBoard.IOBoardLib.Enums.Light.YellowLight) == IOBoard.IOBoardLib.Enums.LightState.On;
-                    yellowLight.Checked = device.GetLightState(IOBoard.IOBoardLib.Enums.Light.RedLight) == IOBoard.IOBoardLib.Enums.LightState.On;
+                    var map = _product.DataManager.GetHardwareStateMap();
+
+                    if (map.Count <= 0)
+                    {
+                        return;
+                    }
+
+                    checkBoxDoor.Checked = map[nameof(BuildVolumeDoor)].ToLogical();
+                    greenLight.Checked = map[nameof(GreenBuildVolumeLight)].ToLogical();
+                    redLight.Checked = map[nameof(RedBuildVolumeLight)].ToLogical();
+                    yellowLight.Checked = map[nameof(YellowBuildVolumeLight)].ToLogical();
 
                     try
                     {
-                        dryerFan1.Checked = device.GetDryerEnabled(1);
-                        dryerFan2.Checked = device.GetDryerEnabled(2);
+                        dryerFan1.Checked = map[nameof(Dryer1)].ToLogical();
+                        dryerFan2.Checked = map[nameof(Dryer2)].ToLogical();
                     }
                     catch { }
+
+                    //var yellow = _product.HardwareDevices.Single<YellowBuildVolumeLight>();
+                    //var green = _product.HardwareDevices.Single<GreenBuildVolumeLight>();
+                    //var red = _product.HardwareDevices.Single<RedBuildVolumeLight>();
+                    //var door = _product.HardwareDevices.Single<BuildVolumeDoor>();
+                    //var dryer1 = _product.HardwareDevices.Single<Dryer1>();
+                    //var dryer2 = _product.HardwareDevices.Single<Dryer2>();
+
+                    //checkBoxDoor.Checked = door.State.ToLogicalState();
+                    //greenLight.Checked = device.GetLightState(IOBoard.IOBoardLib.Enums.Light.GreenLight) == IOBoard.IOBoardLib.Enums.LightState.On;
+                    //redLight.Checked = device.GetLightState(IOBoard.IOBoardLib.Enums.Light.YellowLight) == IOBoard.IOBoardLib.Enums.LightState.On;
+                    //yellowLight.Checked = device.GetLightState(IOBoard.IOBoardLib.Enums.Light.RedLight) == IOBoard.IOBoardLib.Enums.LightState.On;
+
 
                     //BedInSetpoint_TBox.Text = $@"{device.GetHeaterSetpoint(HeaterChannel.InnerBed)}";
                     //BedOutSetpoint_TBox.Text = $@"{device.GetHeaterSetpoint(HeaterChannel.OuterBed)}";
