@@ -469,13 +469,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public void HandleRecoveryEvent()
         {
-            if (!_IsPrinterMaterialSetupConfigurationConfigured)
-            {
+            
                 _syncContext.Post(delegate
                 {
                     this.navigationServiceEx.Navigate(new Uri("Views/RecoveryPage.xaml", UriKind.RelativeOrAbsolute));
                 }, null);
-            }
         }
 
         public async Task Abort(object obj)

@@ -38,6 +38,9 @@ namespace Essentium3D.Hse240.Services
         public void Process(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
             //for now always go to error state
+            if (!_stateMachine.CanFire(MainTrigger.GO_TO_RECOVERY))
+                return;
+
             _stateMachine.Fire(MainTrigger.GO_TO_RECOVERY);
 
             _observableStatus.OnNext(new StatusUpdate
