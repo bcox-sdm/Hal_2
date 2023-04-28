@@ -52,6 +52,10 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
 
             //Override FLows
             services.AddSingleton<OverrideFlows>();
+
+            //Critical Event Processor
+            services.AddSingleton<CriticalEventProcessor>();
+            
         }
     }
 }

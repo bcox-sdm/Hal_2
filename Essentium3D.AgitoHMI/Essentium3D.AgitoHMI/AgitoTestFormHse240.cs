@@ -94,7 +94,7 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product = new Hse240Product();
-
+                Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
                 AppEvents.HseEventWarning.Event += HseEventWarningHandler;
                 AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
 
