@@ -3565,19 +3565,20 @@ namespace Essentium3D.Hse240.Models
             LocalHseEvents &= ~DisableEvents;
 
             // Trigger Events
-            if (LocalHseEvents != HseEvents.NO_EVENT)
+            if (LocalHseEvents != HseEvents)
             {
                 var args = new HseEventArgs(LocalHseEvents, Location, EventMessage);
-                if ((LocalHseEvents & HseEvents.CRITICAL_EVENT) != HseEvents.NO_EVENT)
+                if (((LocalHseEvents ^  HseEvents) & HseEvents.CRITICAL_EVENT) != HseEvents.NO_EVENT)
                 {
                     RaiseHseCriticalEvent(args);
                 }
-                else if ((LocalHseEvents & HseEvents.NON_CRICITAL_EVENT) != HseEvents.NO_EVENT)
+                else if (((LocalHseEvents  ^  HseEvents) & HseEvents.NON_CRICITAL_EVENT) != HseEvents.NO_EVENT)
                 {
                     RaiseHseWarning(args);
                 }
+
+                HseEvents = LocalHseEvents;
             }
-            HseEvents = LocalHseEvents;
         }
 
         protected override void CheckPeripheralMcodeStatus()

@@ -26,6 +26,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.IO;
 using System.Windows.Input;
+using MaterialDesignThemes.Wpf;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -74,6 +75,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _SafetyStatus, value);
         }
 
+        private SnackbarMessageQueue _MessageQueue;
+        public SnackbarMessageQueue MessageQueue
+        {
+            get => _MessageQueue;
+            set => SetProperty(ref _MessageQueue, value);
+        }
+
         private string _HseEventWarning;
         public string HseEventWarning
         {
@@ -84,6 +92,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private void HseEventWarningHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
         {
             HseEventWarning = Args.Message;
+            MessageQueue.Enqueue(Args);
         }
 
         private string _HseEventCritical;
@@ -96,6 +105,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private void HseEventCriticalHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
         {
             HseEventCritical = Args.Message;
+            SelectedIndex = (int)Tabs.Recovery;
+            MessageQueue.Enqueue(Args);
         }
 
         private void PositionHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
@@ -348,6 +359,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             UpdateVersions();
 
+            MessageQueue = new SnackbarMessageQueue(TimeSpan.FromSeconds(30));
+            MessageQueue.DiscardDuplicates = true;
         }
 
 
@@ -393,6 +406,25 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             }
         }
+
+        public enum Tabs
+        {
+            InitializingPage = 0,
+            MachineSetup,
+            Maintenance,
+            Printing,
+            Recovery,
+            Settings,
+            About,
+        }
+
+        private int _SelectedIndex = (int)Tabs.InitializingPage;
+        public int SelectedIndex
+        { 
+            get => _SelectedIndex;
+            set => SetProperty(ref _SelectedIndex, value);
+        }
+
 
         #region Menu    
         public ObservableCollection<MenuItem> Menu { get; } = new();
