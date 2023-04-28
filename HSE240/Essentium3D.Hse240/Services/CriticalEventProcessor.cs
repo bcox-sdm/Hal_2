@@ -23,10 +23,12 @@ namespace Essentium3D.Hse240.Services
         private readonly IServiceProvider _serviceProvider;
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly IObserver<StatusUpdate> _observableStatus;
+        private readonly IHse240 _controller;
         public CriticalEventProcessor(
                IServiceProvider serviceProvider,
                StateMachine<MainState, MainTrigger> stateMachine,
-               ObserversList observersList
+               ObserversList observersList,
+               IHse240 controller
               )
         { 
             AppEvents.HseEventCritical.Event += Process;
@@ -40,6 +42,9 @@ namespace Essentium3D.Hse240.Services
             //for now always go to error state
             if (!_stateMachine.CanFire(MainTrigger.GO_TO_RECOVERY))
                 return;
+
+            _controller.AbortAll();
+            _controller.DisableAll();
 
             _stateMachine.Fire(MainTrigger.GO_TO_RECOVERY);
 

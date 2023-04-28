@@ -283,7 +283,7 @@ namespace Essentium3D.Hse240.Services
         public async Task Abort()
         {
             _controller.RaiseHseCriticalEvent(new HseEventArgs(HseEvents.USER_ABORT, "Aborted",string.Empty));
-            _controller.AbortAll();
+           
         }
     }
 }
