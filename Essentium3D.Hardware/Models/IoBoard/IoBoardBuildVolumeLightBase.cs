@@ -6,7 +6,7 @@ using Essentium3D.Support.Enumerations;
 
 namespace Essentium3D.Hardware.Models
 {
-    public abstract class IoBoardBuildVolumeLightBase : DigitalOutputBase
+    public abstract class IoBoardBuildVolumeLightBase : DigitalInputOutputBase
     {
         private IoBoardV1 _device;
         private Light _channel;
@@ -22,6 +22,21 @@ namespace Essentium3D.Hardware.Models
             var outputState = state == DigitalState.High ? LightState.On : LightState.Off;
 
             _device.SetLightState(_channel, outputState);
+        }
+
+        public override DigitalState GetState()
+        {
+            var state = _device.GetLightState(_channel);
+
+            switch (state)
+            {
+                case LightState.Off:
+                    return DigitalState.Low;
+                case LightState.On:
+                    return DigitalState.High;
+                default:
+                    throw new System.Exception($"Encountered unhandled state {state}.");
+            }
         }
     }
 }
