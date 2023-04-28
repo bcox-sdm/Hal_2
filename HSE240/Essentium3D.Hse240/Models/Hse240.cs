@@ -39,7 +39,6 @@ using Microsoft.AspNetCore.Routing;
 using Essentium3D.SmartFeeder.Interfaces;
 using Essentium3D.SmartFeeder.Models;
 using System.Net.NetworkInformation;
-//using Essentium3D.Support.Enumerations;
 using Microsoft.Extensions.Logging;
 
 namespace Essentium3D.Hse240.Models
