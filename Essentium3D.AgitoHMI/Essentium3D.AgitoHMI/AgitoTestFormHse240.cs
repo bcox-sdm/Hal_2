@@ -2351,15 +2351,15 @@ namespace Essentium3D.AgitoHMI
                         return;
                     }
 
-                    checkBoxDoor.Checked = map[nameof(BuildVolumeDoor)].ToLogical();
-                    greenLight.Checked = map[nameof(GreenBuildVolumeLight)].ToLogical();
-                    redLight.Checked = map[nameof(RedBuildVolumeLight)].ToLogical();
-                    yellowLight.Checked = map[nameof(YellowBuildVolumeLight)].ToLogical();
+                    checkBoxDoor.Checked = Convert.ToBoolean(map[nameof(BuildVolumeDoor)]);
+                    greenLight.Checked = Convert.ToBoolean(map[nameof(GreenBuildVolumeLight)]);
+                    redLight.Checked = Convert.ToBoolean(map[nameof(RedBuildVolumeLight)]);
+                    yellowLight.Checked = Convert.ToBoolean(map[nameof(YellowBuildVolumeLight)]);
 
                     try
                     {
-                        dryerFan1.Checked = map[nameof(Dryer1)].ToLogical();
-                        dryerFan2.Checked = map[nameof(Dryer2)].ToLogical();
+                        dryerFan1.Checked = Convert.ToBoolean(map[nameof(Dryer1)]);
+                        dryerFan2.Checked = Convert.ToBoolean(map[nameof(Dryer2)]);
                     }
                     catch { }
 
