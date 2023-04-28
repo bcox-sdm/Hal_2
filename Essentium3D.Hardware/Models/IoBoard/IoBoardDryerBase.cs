@@ -9,7 +9,7 @@ using Essentium3D.Support.Extensions;
 
 namespace Essentium3D.Hardware.Models
 {
-    public abstract class IoBoardDryerBase : DigitalOutputBase
+    public abstract class IoBoardDryerBase : DigitalInputOutputBase
     {
         private IoBoardV1 _device;
         private int _id;
@@ -23,6 +23,13 @@ namespace Essentium3D.Hardware.Models
         public sealed override void SetState(DigitalState state)
         {
             _device.SetDryerEnable(_id, state.ToLogicalState());
+        }
+
+        public sealed override DigitalState GetState()
+        {
+            var state = _device.GetDryerEnabled(_id);
+
+            return FromLogicalState(state);
         }
     }
 }

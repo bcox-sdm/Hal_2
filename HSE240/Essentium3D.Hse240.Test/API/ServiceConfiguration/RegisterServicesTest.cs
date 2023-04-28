@@ -1,7 +1,9 @@
-﻿using Essentium3D.Hse.Interfaces;
+﻿using CommonApp.Events;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.API;
 using Essentium3D.Hse240.API.Services;
 using Essentium3D.Hse240.Interfaces;
+using HSe240Service = Essentium3D.Hse240.Services;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using FluentAssertions;
 using Microsoft.AspNetCore;
@@ -32,6 +34,8 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
             var descriptor = new ServiceDescriptor(typeof(IProduct), mockIProduc.Object);
             builder.Services.Replace(descriptor);
 
+            AppEvents.HseEventCritical = new HseEventArgsEvent("");
+
             builder.Services.AddScoped<GeneralService>();
             builder.Services.AddScoped<MaintenanceService>();
             builder.Services.AddScoped<PrintService>();
@@ -41,6 +45,7 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
 
 
             _host = InitialConfiguration.GetHost(null, builder);
+            
         }
 
         [Fact]
@@ -169,6 +174,20 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
             obj.Should().NotBeNull();
 
         }
-        
+
+        [Fact]
+        public void ShouldGenerateCriticalEventProcessor()
+        {
+            //Arrange 
+
+
+            //Act 
+            var obj = _host.Services.GetRequiredService<HSe240Service.CriticalEventProcessor>();
+
+            //Assert
+            obj.Should().NotBeNull();
+
+        }
+
     }
 }

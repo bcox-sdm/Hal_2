@@ -24,7 +24,6 @@ namespace Essentium3D.Internal.Domain.Enums
         POSTPRINTING,
         PAUSED,
         RECOVERING,
-        RESUMING,
-        PREHEATING
+        RESUMING
     }
 }
