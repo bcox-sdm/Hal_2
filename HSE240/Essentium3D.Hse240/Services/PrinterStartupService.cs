@@ -59,8 +59,6 @@ namespace Essentium3D.Hse240.Services
                 if(_controller.IsConnected)
                 {
                     DownloadConfigurations();
-                    _controller.InitializePwmBoard();
-                    _controller.StartStatusMonitor();
                 }
                 else
                 {

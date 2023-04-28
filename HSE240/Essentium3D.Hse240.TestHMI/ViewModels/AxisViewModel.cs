@@ -1,11 +1,12 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.DesktopApps.Domain;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels  
 {
-    public class AxisViewModel : ViewModelBase, INotifyPropertyChanged
+    public class AxisViewModel :  INotifyPropertyChanged
     {
         public AxisViewModel(string axisDescription)
         {
@@ -18,7 +19,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public string Description
         {
             get => _Description;
-            set => SetProperty(ref _Description, value);
+            set { SetProperty(ref _Description, value); 
+            
+            }
         }
 
         private double _Position;
@@ -201,7 +204,17 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         #endregion Properties
 
         #region INotifyPropertyChanged Members
+        protected bool SetProperty<T>(ref T field, T newValue, [CallerMemberName] string propertyName = null)
+        {
+            if (!EqualityComparer<T>.Default.Equals(field, newValue))
+            {
+                field = newValue;
+                this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+                return true;
+            }
 
+            return false;
+        }
         /// <summary>
         /// Raised when a property on this object has a new value.
         /// </summary>

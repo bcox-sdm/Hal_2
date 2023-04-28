@@ -7,7 +7,7 @@
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       Title="ReplaceSpool">
-    <Grid>
+    <Grid Margin="10 0 0 10">
         <Grid.RowDefinitions>
             <RowDefinition Height="73*"/>
             <RowDefinition Height="377*"/>
@@ -26,23 +26,27 @@
                                 Style="{StaticResource MaterialDesignCardGroupBox}" >
                             <StackPanel>
                                 <ItemsControl ItemsSource="{Binding Canisters}">
-                                    <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition  Height="25"></RowDefinition>
-                                            <RowDefinition  Height="25"></RowDefinition>
-                                        </Grid.RowDefinitions>
-                                        <Label Content="Material :"  Grid.Row="0"   />
-                                        <Label Content="{Binding Material}"  Grid.Row="0" Margin="150 0 0 0"  />
-                                        <Label Content="State :"  Grid.Row="1"   />
-                                        <Label Content="{Binding Material}"  Grid.Row="1" Margin="150 0 0 0"  />
-                                    </Grid>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition  Height="25"></RowDefinition>
+                                                    <RowDefinition  Height="25"></RowDefinition>
+                                                </Grid.RowDefinitions>
+                                                <Label Content="Material :"  Grid.Row="0"   />
+                                                <Label Content="{Binding Material}"  Grid.Row="0" Margin="150 0 0 0"  />
+                                                <Label Content="State :"  Grid.Row="1"   />
+                                                <Label Content="{Binding Material}"  Grid.Row="1" Margin="150 0 0 0"  />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </StackPanel>
                         </GroupBox>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <materialDesign:Transitioner SelectedIndex="{Binding NozzleSwapTransationIndex}" Margin="15 0 15 10" Grid.Row="1">
+            <materialDesign:Transitioner SelectedIndex="{Binding ReplaceSpoolTransationIndex}" Margin="15 0 15 10" >
                 <Grid x:Name="BeginReplaceSpoon">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="40"></RowDefinition>
@@ -51,12 +55,12 @@
                     </Grid.RowDefinitions>
                     <Label Content="Select the Canister to replace" Grid.Row="0"></Label>
                     <ComboBox  IsEditable="False" Margin="5,0,0,0" Width="270" ItemsSource="{Binding PrinterMaterialSetupConfiguration.Canisters}"  Grid.Row="1"
-                                    DisplayMemberPath="Name" SelectedItem="{Binding SelectedCanisterSwap}" Text="Select Canister">
+                                    DisplayMemberPath="NameIdentification" SelectedItem="{Binding SelectedCanisterSwap}" Text="Select Canister">
                     </ComboBox>
                     <StackPanel Grid.Row="2">
-                    <Button Content="Replace Spool" ></Button>
-                    <Button Content="Load To ToolHead" Grid.Row="2"></Button>
-                    <Button Content="Unload Material" Grid.Row="22"></Button>
+                        <Button Content="Replace Spool" ></Button>
+                        <Button Content="Load To ToolHead" Grid.Row="2"></Button>
+                        <Button Content="Unload Material" Grid.Row="22"></Button>
                     </StackPanel>
                 </Grid>
                 <Grid x:Name="SwapNozzleUnload">
@@ -67,7 +71,7 @@
                 </Grid>
                 <Grid x:Name="SwapNozzleConfirmation">
                     <StackPanel>
-                        <Label Content="The CAnister is ready to change, after complete this task plese seletect the new Material"></Label>
+                        <Label Content="The Canister is ready to change, after complete this task plese seletect the new Material"></Label>
                         <ComboBox   IsEditable="False" 
                                     Margin="5,0,0,0" 
                                     Width="270" 

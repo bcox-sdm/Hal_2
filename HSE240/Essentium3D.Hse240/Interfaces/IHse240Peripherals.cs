@@ -18,7 +18,6 @@ namespace Essentium3D.Hse240.Interfaces
 
         SerialFanDevice InterfaceBoard { get; }
 
-        void InitializePwmBoard();
 
         // TODO: JM: Move to Base after refactoring StatusHandler
         // IStatusItem<LoggerState> LoggerState { get; }

@@ -29,5 +29,6 @@ namespace Essentium3D.Hse.Interfaces.Peripherals
 
         int SwapMaxTries { get; set; }
 
+        int SlowFlagLift { get; set; }
     }
 }

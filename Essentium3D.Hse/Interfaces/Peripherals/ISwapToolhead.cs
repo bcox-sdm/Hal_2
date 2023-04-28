@@ -11,11 +11,14 @@ namespace Essentium3D.Hse.Interfaces.Peripherals
 
         #region Properties
 
-        IDigitalInput TouchSensor { get; set; }
-        public int JamRecoverDistance { get; set; }
+        bool IsMoving { get; }
         int PrintAngle { get; set; }
         int PreloadAngle { get; set; }
-        bool IsMoving { get; }
+        IDigitalInput TouchSensor { get; set; }
+        public int JamRecoverDistance { get; set; }
+        bool FlagLifted { get; set; }
+        bool MonitorFlagLift { get; }
+        bool StartFlagLift { set; }
 
         #endregion Properties
 
@@ -26,7 +29,7 @@ namespace Essentium3D.Hse.Interfaces.Peripherals
         void SetTouchMode();
         void JamRecover();
         void Home();
-
+        void LiftFlag();
 
         #endregion Methods
 

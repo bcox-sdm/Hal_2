@@ -204,17 +204,27 @@ namespace Essentium3D.Hse.Models
 
             if (H_Errors != AxisErrorCodes.NO_ERROR)
             {
-                errorReport += "Heater: ";
+                var error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegH.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_H.Value);
+
+                errorReport += $"Heater {_toolHead.Heater.HeaterID}: ";
+
                 if (ConFltH.Value != ConFlt.NO_FAULT)
+                {
                     errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltH.Value) + "\n";
-                AxisErrorCodes error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegH.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_H.Value);
+                }
                 if (error != AxisErrorCodes.NO_ERROR)
+                {
                     errorReport += $"{error} \n";
+                }
+
                 noError = false;
             }
 
             if (noError)
+            {
                 errorReport += "No Error";
+            }
+
             return errorReport;
         }
     }
