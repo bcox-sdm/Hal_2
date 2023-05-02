@@ -14,7 +14,7 @@
         TextOptions.TextRenderingMode="Auto"
         Background="{DynamicResource MaterialDesignPaper}"
         FontFamily="{DynamicResource MaterialDesignFont}"
-        Title="Test HMI HSE 240" Width="1000" Height="900" >
+        Title="Test HMI HSE 240" Width="1231" Height="900" >
     <i:Interaction.Triggers>
         <i:EventTrigger EventName="Loaded">
             <i:InvokeCommandAction Command="{Binding InitializeViewModelCommand}"/>
@@ -174,7 +174,7 @@
                             OptionsItemsSource="{Binding OptionsMenu}" 
                             />-->
     <materialDesign:DialogHost DialogTheme="Inherit">
-        <StackPanel Orientation="Horizontal">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
             <TabControl
             materialDesign:NavigationRailAssist.ShowSelectionBackground="True"
             SnapsToDevicePixels="True"
@@ -239,6 +239,7 @@
                 </TabItem>
             </TabControl>
             <Frame Width="880" x:Uid="frm_MainViewNavigator" Name="frm_MainViewNavigator"  Navigating="frm_MainViewNavigator_Navigating" NavigationUIVisibility="Hidden" Height="881"></Frame>
+            <Button Content="Abort" VerticalAlignment="Top" Margin="15 10 0 0" Width="200" Height="80" Background="Red" Command="{Binding AbortCommand}"></Button>
         </StackPanel>
     </materialDesign:DialogHost>
 </Window>

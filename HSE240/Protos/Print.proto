@@ -15,6 +15,7 @@ service PrintService{
 	rpc IsNozzlesOk(TurnOnOFFFlag) returns (google.protobuf.Empty);
 	rpc IsBedOk(TurnOnOFFFlag) returns (google.protobuf.Empty);
 	rpc StartPrinting(StartPrintingMessage) returns (stream PrintStatus);
+	rpc Abort(google.protobuf.Empty) returns (google.protobuf.Empty);
 }
 
 

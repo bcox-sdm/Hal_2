@@ -24,5 +24,9 @@ namespace Essentium3D.Hse.Interfaces
         string EventMessage { get; set; }
 
         string ReportVendorSpecificError();
+
+        void RaiseHseWarning(HseEventArgs args);
+        void RaiseHseCriticalEvent(HseEventArgs args);
+
     }
 }
