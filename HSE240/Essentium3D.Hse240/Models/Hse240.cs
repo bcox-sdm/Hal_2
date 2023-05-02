@@ -2047,6 +2047,9 @@ namespace Essentium3D.Hse240.Models
 
             _mre.Set();
 
+            // Park before entering
+            Park();
+
             (double startX, double startY, double startZ) = startCord;
 
             CalibrationMinZ =  minZ; // Open up minimal limit on AGenData[524] minZ_Cal during user program StartCalibrationTouchRoutine //Possible issue. Calibration MinZ will be equal to the startZ
