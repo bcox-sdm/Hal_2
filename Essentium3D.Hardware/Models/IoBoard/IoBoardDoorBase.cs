@@ -3,6 +3,8 @@ using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.Hardware.Data;
 using Essentium3D.Support.Models;
 using System;
+using System.Collections.Generic;
+using Essentium3D.Support.Enumerations;
 
 namespace Essentium3D.Hardware.Models
 {
@@ -15,19 +17,51 @@ namespace Essentium3D.Hardware.Models
             _device = IoBoardV1.Instance;
         }
 
+        public Support.Enumerations.DoorState ToDoorState(DigitalState state)
+        {
+            return new Dictionary<DigitalState, Support.Enumerations.DoorState>()
+            {
+                [DigitalState.High] = Support.Enumerations.DoorState.Open,
+                [DigitalState.Low] = Support.Enumerations.DoorState.Closed,
+            }[state];
+        }
+
+        public DigitalState FromDoorState(Support.Enumerations.DoorState state)
+        {
+            return new Dictionary<Support.Enumerations.DoorState, DigitalState>()
+            {
+                [Support.Enumerations.DoorState.Open] = DigitalState.High,
+                [Support.Enumerations.DoorState.Closed] = DigitalState.Low,
+            }[state];
+        }
+
+        public override void SetState(DigitalState state)
+        {
+            var ds = ToDoorState(state);
+
+            SetDoorState(ds);
+        }
+
+        public override DigitalState GetState()
+        {
+            var ds = GetDoorState();
+
+            return FromDoorState(ds);
+        }
+
         protected sealed override void SetDoorState(Support.Enumerations.DoorState state)
         {
             switch (state)
             {
                 case Support.Enumerations.DoorState.Open:
                     {
-                        _device.SetDoorPinState(DoorState.HIGH);
+                        _device.SetDoorPinState(IOBoard.IOBoardLib.Enums.DoorState.HIGH);
 
                         break;
                     }
                 case Support.Enumerations.DoorState.Closed:
                     {
-                        _device.SetDoorPinState(DoorState.LOW);
+                        _device.SetDoorPinState(IOBoard.IOBoardLib.Enums.DoorState.LOW);
 
                         break;
                     }
@@ -44,8 +78,8 @@ namespace Essentium3D.Hardware.Models
 
             switch (state)
             {
-                case DoorState.LOW: return Support.Enumerations.DoorState.Closed;
-                case DoorState.HIGH: return Support.Enumerations.DoorState.Open;
+                case IOBoard.IOBoardLib.Enums.DoorState.LOW: return Support.Enumerations.DoorState.Closed;
+                case IOBoard.IOBoardLib.Enums.DoorState.HIGH: return Support.Enumerations.DoorState.Open;
                 default: return Support.Enumerations.DoorState.Unknown;
             }
         }

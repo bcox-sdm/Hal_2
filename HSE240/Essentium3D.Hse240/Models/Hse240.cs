@@ -39,12 +39,11 @@ using Microsoft.AspNetCore.Routing;
 using Essentium3D.SmartFeeder.Interfaces;
 using Essentium3D.SmartFeeder.Models;
 using System.Net.NetworkInformation;
-//using Essentium3D.Support.Enumerations;
 using Microsoft.Extensions.Logging;
 
 namespace Essentium3D.Hse240.Models
 {
-    public partial class Hse240 : Hse240Base, IHse240, IDescribe 
+    public partial class Hse240 : Hse240Base, IHse240, IDescribe
     {
         #region Description
         /*
@@ -127,6 +126,8 @@ namespace Essentium3D.Hse240.Models
         public CalibrationSettings CalibrationSettings { get; set; }
 
         public override HardwareCollection HardwareDevices { get; } = DataManager.Instance.Peripherals;
+
+        public DataManager DataManager => DataManager.Instance;
 
         public BuildVolumeBlowerSettings BuildVolumeBlowerSettings { get; private set; }
 
@@ -241,7 +242,7 @@ namespace Essentium3D.Hse240.Models
         #region Methods
 
         #region Public
-                
+
         /// <summary>
         /// Returns versions dictionary
         /// </summary>
@@ -441,7 +442,7 @@ namespace Essentium3D.Hse240.Models
                 StartTouchMode_Reg = new Register(Registers240.Controller101.T0_StartTouchMode),
                 PreloadAngle_Reg = new Register(Registers240.Controller101.T0_PreloadAngle),
                 JamRecover_Reg = new Register(Registers240.Controller101.T0_JamRecover),
-                JamRecoverDistance_Reg =  new Register(Registers240.Controller101.T0_JamRecoverDistance),
+                JamRecoverDistance_Reg = new Register(Registers240.Controller101.T0_JamRecoverDistance),
                 FlagLifted_Reg = new Register(Registers240.Controller101.T0_FlagLifted),
                 StartFlagLift_Reg = new Register(Registers240.Controller101.T0_StartFlagLift)
                 //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
@@ -2052,7 +2053,7 @@ namespace Essentium3D.Hse240.Models
 
             (double startX, double startY, double startZ) = startCord;
 
-            CalibrationMinZ =  minZ; // Open up minimal limit on AGenData[524] minZ_Cal during user program StartCalibrationTouchRoutine //Possible issue. Calibration MinZ will be equal to the startZ
+            CalibrationMinZ = minZ; // Open up minimal limit on AGenData[524] minZ_Cal during user program StartCalibrationTouchRoutine //Possible issue. Calibration MinZ will be equal to the startZ
 
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
@@ -3495,19 +3496,20 @@ namespace Essentium3D.Hse240.Models
             LocalHseEvents &= ~DisableEvents;
 
             // Trigger Events
-            if (LocalHseEvents != HseEvents.NO_EVENT)
+            if (LocalHseEvents != HseEvents)
             {
                 var args = new HseEventArgs(LocalHseEvents, Location, EventMessage);
-                if ((LocalHseEvents & HseEvents.CRITICAL_EVENT) != HseEvents.NO_EVENT)
+                if (((LocalHseEvents ^  HseEvents) & HseEvents.CRITICAL_EVENT) != HseEvents.NO_EVENT)
                 {
                     RaiseHseCriticalEvent(args);
                 }
-                else if ((LocalHseEvents & HseEvents.NON_CRICITAL_EVENT) != HseEvents.NO_EVENT)
+                else if (((LocalHseEvents  ^  HseEvents) & HseEvents.NON_CRICITAL_EVENT) != HseEvents.NO_EVENT)
                 {
                     RaiseHseWarning(args);
                 }
+
+                HseEvents = LocalHseEvents;
             }
-            HseEvents = LocalHseEvents;
         }
 
         protected override void CheckPeripheralMcodeStatus()
@@ -3938,6 +3940,8 @@ namespace Essentium3D.Hse240.Models
 
         public class PeripheralsMonitor : MultiClientController
         {
+            #region Constructor
+
             public PeripheralsMonitor(IEnumerable<IMonitorClient> clients) : base(clients)
             {
 
@@ -3947,6 +3951,8 @@ namespace Essentium3D.Hse240.Models
             {
 
             }
+
+            #endregion Constructor
         }
 
         /// <summary>
@@ -4083,12 +4089,18 @@ namespace Essentium3D.Hse240.Models
 
         public class CanisterWatchdogClient : MonitorClientBase
         {
+            #region Members
+
             public event EventHandler<Canister> CanisterOpen;
 
             private static Support.Enumerations.DigitalState Closed = Support.Enumerations.DigitalState.Low;
             private static Support.Enumerations.DigitalState Open = Support.Enumerations.DigitalState.High;
             private Dictionary<Canister, Support.Enumerations.DigitalState> _canisters;
             private Hse240Base _hse;
+
+            #endregion Members
+
+            #region Constructor
 
             public CanisterWatchdogClient(Hse240Base hse, TimeSpan interval) : base(interval)
             {
@@ -4099,6 +4111,10 @@ namespace Essentium3D.Hse240.Models
                 Callback = StateController;
                 Period = interval;
             }
+
+            #endregion Constructor
+
+            #region Methods
 
             private void StateController()
             {
@@ -4125,16 +4141,50 @@ namespace Essentium3D.Hse240.Models
 
                 CanisterOpen?.Invoke(this, canister);
             }
+
+            #endregion Methods
+        }
+
+        
+
+        public class IoBoardClient : MonitorClientBase
+        {
+            private Hse240 _hse;
+
+            public IoBoardClient(Hse240 hse, TimeSpan interval) : base(interval)
+            {
+                _hse = hse ?? throw new Exception("Hse object cannot be null");
+
+                Stop = new Action(() => { });
+                Callback = StateController;
+                Period = interval;
+            }
+
+            public void StateController()
+            {
+                // SD-1369 update status
+                //var status = _hse.DataManager.GetHardwareStateMap();
+            }
         }
 
         public abstract class MonitorClientBase : IMonitorClient
         {
+            #region Members
+
             private static int _id;
+
+            #endregion Members
+
+            #region Properties
 
             public Action Callback { get; set; }
             public TimeSpan Period { get; set; }
             public Action Stop { get; set; }
             public int Id { get; } = _id++;
+
+            #endregion Properties
+
+            #region Constructor
 
             public MonitorClientBase(TimeSpan period)
             {
@@ -4143,14 +4193,19 @@ namespace Essentium3D.Hse240.Models
                 Period = period;
             }
 
+            #endregion Constructor
+
+            #region Methods
+
             protected MonitorClientBase(TimeSpan period, Action callback, Action stop)
             {
                 Callback = callback ?? throw new ArgumentNullException(nameof(callback));
                 Stop = stop ?? throw new ArgumentNullException(nameof(stop));
                 Period = period;
             }
-        }
 
+            #endregion Methods
+        }
 
         #endregion Nested
     }

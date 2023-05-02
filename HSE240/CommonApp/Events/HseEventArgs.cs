@@ -66,7 +66,12 @@ namespace CommonApp.Events
         #endregion Constructor
         public override string Describe(string Preface = "")
         {
-            return $"{ Preface} HSAEvent: {HseEvent}, Location: {Location}, Msg: {Message}";
+            return $"{ Preface} HseEvent: {HseEvent}, Location: {Location}, Msg: {Message}";
+        }
+
+        public override string ToString()
+        {
+            return $"HseEvent: {HseEvent} - {Message}";
         }
     }
 }
