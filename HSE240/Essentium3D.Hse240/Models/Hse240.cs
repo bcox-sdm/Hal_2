@@ -524,7 +524,6 @@ namespace Essentium3D.Hse240.Models
 
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}");
             SmartFeeder = new ClearCoreSmartFeeder(config.IpAddress, config.port, config.NumberOfCanisters, config.DisableHeadSwitches);
-            SmartFeeder.FilamentRunout += SmartFeeder_FilamentRunout;
         }
 
         public override void CreateParameters()
@@ -2997,10 +2996,7 @@ namespace Essentium3D.Hse240.Models
 
         #region SmartFeeder
 
-        private void SmartFeeder_FilamentRunout(object sender, int canister)
-        {
-            RaiseHseCriticalEvent(new HseEventArgs(HseEvents.FILAMENT_RUNOUT, $"CANISTER_{canister}", $"Filament Runout on Canister {canister}"));
-        }
+
         public void JogDexExtruder(double velocity, Directions direction)
         {
             CurrentToolHead.Extruder.SetPosition(0);

@@ -2,10 +2,11 @@
 using Essentium3D.SmartFeeder.Enums;
 using System.Data.SqlTypes;
 using System.Net;
+using Common.GatedEvents;
 
 namespace Essentium3D.SmartFeeder.Interfaces
 {
-    public interface ISmartFeeder
+    public interface ISmartFeeder : IDescribe
     {
 
         /// <summary>
@@ -97,11 +98,7 @@ namespace Essentium3D.SmartFeeder.Interfaces
         bool GetHeadSwitch(int canisterNum);
         void ResetMotor(int canisterNum);
 
-        /// <summary>
-        /// Event to signal that a filament runout has been detected, the argument passed is the canister number
-        /// </summary>
 
-        event EventHandler<int> FilamentRunout;
 
 
 

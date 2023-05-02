@@ -12,6 +12,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Hardware\Essentium3D.Hardware.csproj" />
+    <ProjectReference Include="..\HSE240\CommonApp\CommonApp.csproj" />
+    <ProjectReference Include="..\HSE240\Common\Common.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,6 +1,10 @@
-﻿using Essentium3D.Hardware.Models;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp.Events;
+using Essentium3D.Hardware.Models;
 using Essentium3D.SmartFeeder.Enums;
 using Essentium3D.SmartFeeder.Interfaces;
+using log4net;
 using System.Net;
 
 namespace Essentium3D.SmartFeeder.Models
@@ -31,11 +35,12 @@ namespace Essentium3D.SmartFeeder.Models
         public virtual bool[] PreloadSensors { get; set; }
 
         public virtual bool[] ToolheadSensors { get; set; }
+
+        //TODO:  Remove from IDescribe 
+        public ILog log => throw new NotImplementedException();
         #endregion
 
         #region Events
-
-        public event EventHandler<int> FilamentRunout;
 
         #endregion Events
 
@@ -130,7 +135,8 @@ namespace Essentium3D.SmartFeeder.Models
                             Console.WriteLine("INFO: " + $"HeadSwitch Pressed: {responseMsg.ModuleId}");
                             break;
                         case Response.RUNOUT:
-                            FilamentRunout?.Invoke(this, responseMsg.ModuleId);
+                            var args = new HseEventArgs(HseEvents.FILAMENT_RUNOUT, $"CANISTER_{responseMsg.ModuleId}", $"Filament Runout on Canister {responseMsg.ModuleId}");
+                            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEventWarning, args));
                             _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Runout);
                             PreloadSensors[responseMsg.ModuleId] = false;
                             break;
@@ -218,6 +224,15 @@ namespace Essentium3D.SmartFeeder.Models
         #region Methods
 
         #region Public
+        /// <summary>
+        /// Returns the module description
+        /// </summary>
+        /// <param name="Preface"></param>
+        /// <returns></returns>
+        public string Describe(string Preface = "")
+        {
+            return Preface + " Clear Core Smart Feeder";
+        }
         /// <summary>
         /// Connects to Filament Feed
         /// </summary>
@@ -516,6 +531,7 @@ namespace Essentium3D.SmartFeeder.Models
             if (CanisterStates[canisterNum] == CanisterState.AutoMode)
                 StopAutoFeed(canisterNum);
         }
+
 
         #endregion
 
