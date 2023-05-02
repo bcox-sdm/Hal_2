@@ -125,10 +125,6 @@ namespace Essentium3D.Hse240.Models
 
         public override HardwareCollection HardwareDevices { get; } = DataManager.Instance.Peripherals;
 
-        public ToolDeflectionSettingsT0 ToolDeflectionSettingsT0 { get; private set; }
-
-        public ToolDeflectionSettingsT1 ToolDeflectionSettingsT1 { get; private set; }
-
         public BuildVolumeBlowerSettings BuildVolumeBlowerSettings { get; private set; }
 
         public bool IsPrintDisconnected
@@ -535,8 +531,6 @@ namespace Essentium3D.Hse240.Models
             SoftEnableSettings = SoftEnableSettings.Load($"{_featuresPath}{FileNames.MACHINE_SOFT_ENABLE_CONFIG}").Backup().Save();
             CalibrationSettings = CalibrationSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_PARAMS}").Backup().Save();
             BuildVolumeHeaterSettings = BuildVolumeHeaterSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_HEATER_CONFIG}").Backup().Save();
-            ToolDeflectionSettingsT0 = ToolDeflectionSettingsT0.Load($"{_featuresPath}{FileNames.TriggerDistanceSettingsT0}").Backup().Save();
-            ToolDeflectionSettingsT1 = ToolDeflectionSettingsT1.Load($"{_featuresPath}{FileNames.TriggerDistanceSettingsT1}").Backup().Save();
             BuildVolumeBlowerSettings = BuildVolumeBlowerSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_BLOWER_CONFIG}").Backup().Save();
         }
 
@@ -717,30 +711,6 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        //public void ApplyZOffsets(double z_offsets)
-        //{
-        //    Z1 z1Settings = Z1.Load($"{_axisFilePath}{FileNames.Z}");
-
-        //    //Update Machine Parameters
-        //    _currentToolhead.Z.HomePosition += Math.Round(z_offsets, 3);
-        //    double newZmaxLimt = Math.Round(_currentToolhead.Z.HomePosition + BedSettings.MaxLimOffset, 0); // Set Z max limit to ZHome + 1mm.
-        //    _currentToolhead.Z.SetPositionLimits(_currentToolhead.Z.MinPositionLimit, newZmaxLimt);
-
-        //    //z1Settings.HomePosition = _currentToolhead.Z.HomePosition;
-        //    z1Settings.MaxPositionLimit = newZmaxLimt;
-
-        //    // serialize JSON directly to a file
-        //    z1Settings.Save();
-        //    //File.WriteAllText(ZParamsFP, JsonConvert.SerializeObject(Zconfiguration, Formatting.Indented));
-
-        //    // Update limits
-        //    SetDefaultLimits();
-
-        //    _currentToolhead.Z.Disable();
-        //    _currentToolhead.Z.SetPosition(_currentToolhead.Z.Position + z_offsets);
-        //    _currentToolhead.Z.Enable();
-        //}
-
         /// <summary>
         /// Does a single touch in center of bed to update Z zero, home position and limits.
         /// </summary>
@@ -756,7 +726,6 @@ namespace Essentium3D.Hse240.Models
 
             _mre.Set();
 
-
             // Park before entering
             Park();
 
@@ -770,8 +739,8 @@ namespace Essentium3D.Hse240.Models
 
             Logger.WriteDebug($"X, Y, and Z motors enabled");
 
+            // Heat hozzle to reference temp to account for thermal expansion
             double refTemp = UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()];
-            // heat hozzle to reference temp to account for thermal expansion
             _toolHeads[ActiveToolHeadId].Heater.SetTemp(refTemp);
             _toolHeads[ActiveToolHeadId].Heater.Enable();
             _toolHeads[ActiveToolHeadId].Extruder.Disable();
@@ -817,11 +786,12 @@ namespace Essentium3D.Hse240.Models
             if (!_mre.WaitOne(100)) return;
 
             double sample = GetTouchSample();
+            double printSurfaceOffset = sample + _currentToolhead.ToolOffset;
 
-            if (Math.Abs(sample) > BedSettings.MaxOffsetCompensationLimit)
+            if (Math.Abs(printSurfaceOffset) > BedSettings.MaxOffsetCompensationLimit)
             {
                 AbortCalibrationRoutine();
-                string message = $"Rough Touch Error: Offset exceeds limit: Z1:{sample:00.00}";
+                string message = $"Rough Touch Error: Offset exceeds limit: Z1:{printSurfaceOffset:00.00}";
                 RaiseHseWarning(new HseEventArgs(HseEvents.NON_CRICITAL_EVENT, message));
 
                 // Restore position limits on Z axis before terminating execution
@@ -833,11 +803,9 @@ namespace Essentium3D.Hse240.Models
             _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
 
             // Apply the offset
-            double error = sample - _currentToolhead.TriggerDistance - _currentToolhead.ToolOffset;
             _currentToolhead.Z.Disable();
-            _currentToolhead.Z.SetPosition(_currentToolhead.Z.Position + error);
+            _currentToolhead.Z.SetPosition(_currentToolhead.Z.Position - printSurfaceOffset);
             _currentToolhead.Z.Enable();
-            //ApplyZOffsets(zOffsets);
 
             // Set the ref temp for CTE in the user programs if this routine runs. 
             Controller101.SetRegister(_currentToolhead.Reg_RefTemp.ToString(), (int)refTemp);
@@ -2101,52 +2069,6 @@ namespace Essentium3D.Hse240.Models
 
             #endregion Setup
 
-            //#region Bed Center Touch-up in Touch Mode
-
-            //// Set current tool head to touch mode 
-            //Console.WriteLine($"Set tool to TOUCH MODE");
-            //SwapToolhead(currentToolhead.ID, SwapToolheadMode.TOUCH_MODE);
-
-            //// Open up negative position limit on Z axis during touch routine
-            //currentToolhead.Z.SetPositionLimits(BedSettings.MinZ, currentToolhead.Z.MaxPositionLimit);
-
-            //// Move Z to start position
-            //Console.WriteLine($"Moving Z to start position {BedSettings.RoughTouchPosition[2]:F3}");
-            //currentToolhead.Z.MoveAbsolute(BedSettings.RoughTouchPosition[2], CalibrationSettings.RoutineZSpeed);
-
-            //while (currentToolhead.Z.IsInMotion)
-            //{
-            //    if (!_mre.WaitOne(100)) return false;
-            //}
-
-            //// Move XY to bed center position
-            //Console.WriteLine($"Moving head to {BedSettings.RoughTouchPosition[0]:F2} {BedSettings.RoughTouchPosition[1]:F2}");
-            //currentToolhead.X.MoveAbsolute(BedSettings.RoughTouchPosition[0], CalibrationSettings.RoutineXYSpeed);
-            //currentToolhead.Y.MoveAbsolute(BedSettings.RoughTouchPosition[1], CalibrationSettings.RoutineXYSpeed);
-
-            //while (currentToolhead.IsInMotion)
-            //{
-            //    if (!_mre.WaitOne(100)) return false;
-            //}
-
-            //// Start touch routine and abort if it has failed
-            //var result = StartTouchRoutine(toolHead);
-            //if (CheckTouchSensorError(result, "Trigger Distance Calibration, Bed Center Touch in Touch Mode")) return false;
-
-            //if (!_mre.WaitOne(100)) return false;
-
-            //// Restore default position limits on z axis
-            //currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, currentToolhead.Z.MaxPositionLimit);
-
-            //Console.WriteLine("Done");
-            //Thread.Sleep(50);
-
-            //double bedCenterTouchSample = GetTouchSampleWithoutTriggerDist();
-            //TriggerSourceType bedCenterTouchSource = GetCalibrationTouchSource();
-            //Console.WriteLine($" Source: {bedCenterTouchSource}");
-
-            //#endregion Bed Center Touch-up in Touch Mode
-
             #region XYZ Sensor Touch-up in Print Mode
 
             // Move Z to safe distance
@@ -2321,12 +2243,10 @@ namespace Essentium3D.Hse240.Models
 
             #region Trigger Distance Calculation
 
-            //double datum = printModeProbeSample;
             double toolOffset = printModeProbeSample - touchModeProbeSample;
             double triggerDistance = touchModeProbeSample - touchModeFlagUpProbeSample;
-            //double printSurface = bedCenterTouchSample + tipOffset + triggerDistance;
 
-            SaveTriggerDistance(toolHead, toolOffset);
+            SaveToolOffset(toolHead, toolOffset);
             SaveTriggerDistance(toolHead, triggerDistance);
             Console.WriteLine($"Trigger Distance Calibration Done: {touchModeProbeSample:F3} - {touchModeFlagUpProbeSample:F3} = {triggerDistance:F3}");
             return true;
