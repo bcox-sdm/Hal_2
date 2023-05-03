@@ -1,5 +1,7 @@
 ﻿using Common.GatedEvents;
+
 using CommonApp.Events;
+
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
@@ -19,6 +21,7 @@ using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -58,11 +61,12 @@ namespace Essentium3D.AgitoHMI
         private bool _pauseConsole;
         private bool _connected;
         private bool _helpOpen;
+        private bool _intializeIoBoardValues;
 
         // In Smart Feeder
         private bool _swapFilament;
         private int _swapCanisterNum;
-        int _activeCanister;
+        private int _activeCanister;
 
         #endregion Members
 
@@ -90,7 +94,7 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product = new Hse240Product();
-
+                Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
                 AppEvents.HseEventWarning.Event += HseEventWarningHandler;
                 AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
 
@@ -140,7 +144,7 @@ namespace Essentium3D.AgitoHMI
                 $"LOCATION: {args.Location}\n" +
                 $"DESCRIPTION: \n {args.Message}";
             string title = $"Non Critical Event: {args.HseEvent}";
-            if(_product.IsPrinting && args.HseEvent == HseEvents.FILAMENT_RUNOUT)
+            if (_product.IsPrinting && args.HseEvent == HseEvents.FILAMENT_RUNOUT)
             {
                 var canisterNum = args.Location.Split('_').Last();
                 _swapFilament = true;
@@ -1721,11 +1725,11 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            var door = _product.HardwareDevices.Single<BuildVolumeDoor>();
             var box = sender as CheckBox;
-            var state = box.Checked;
+            var door = _product.HardwareDevices.Single<BuildVolumeDoor>();
+            var state = DigitalHardwareBase.FromLogicalState(box.Checked);
 
-            door.State = DoorBase.FromLogicalState(state);
+            door.DoorState = door.ToDoorState(state);
         }
 
         private void dryerFan1_CheckedChanged(object sender, EventArgs e)
@@ -2308,6 +2312,138 @@ namespace Essentium3D.AgitoHMI
         private void generalTimer_Tick(object sender, EventArgs e)
         {
             //Console.WriteLine(new string('~', 10000));
+
+            this.TryInvoke(() => IoBoardTimerTick());
+
+            void IoBoardTimerTick()
+            {
+                var device = DataManager.Instance.IoBoard;// _product.HardwareDevices.Single<IoBoardV1>();
+                var isConnected = device.IsConnected();
+
+                if (!isConnected)
+                {
+                    // BedInSetpoint_TBox.Enabled = isConnected;
+                    // BedOutSetpoint_TBox.Enabled = isConnected;
+                    // IR1Setpoint_TBox.Enabled = isConnected;
+                    // IR2Setpoint_TBox.Enabled = isConnected;
+                    // BedInEnableHeater_ChBox.Enabled = isConnected;
+                    // BedOutEnableHeater_ChBox.Enabled = isConnected;
+                    // IR1EnableHeater_ChBox.Enabled = isConnected;
+                    // IR2EnableHeater_ChBox.Enabled = isConnected;
+                    // DoorPin_ChBox.Enabled = isConnected;
+                    // buttonSetMux.Enabled = isConnected;
+                    // buttonSetGain.Enabled = isConnected;
+                    // buttonSaveConfig.Enabled = isConnected;
+
+                    return;
+                }
+
+                if (!_intializeIoBoardValues)
+                {
+                    // You can also create a status interface but it will not be dynamic. 
+                    // You will need to manually add and remove io from that interface 
+                    // rather than resolving what's already registered in the data manager. 
+
+                    var map = _product.DataManager.GetHardwareStateMap();
+
+                    if (map.Count <= 0)
+                    {
+                        return;
+                    }
+
+                    checkBoxDoor.Checked = Convert.ToBoolean(map[nameof(BuildVolumeDoor)]);
+                    greenLight.Checked = Convert.ToBoolean(map[nameof(GreenBuildVolumeLight)]);
+                    redLight.Checked = Convert.ToBoolean(map[nameof(RedBuildVolumeLight)]);
+                    yellowLight.Checked = Convert.ToBoolean(map[nameof(YellowBuildVolumeLight)]);
+
+                    try
+                    {
+                        dryerFan1.Checked = Convert.ToBoolean(map[nameof(Dryer1)]);
+                        dryerFan2.Checked = Convert.ToBoolean(map[nameof(Dryer2)]);
+                    }
+                    catch { }
+
+                    //var yellow = _product.HardwareDevices.Single<YellowBuildVolumeLight>();
+                    //var green = _product.HardwareDevices.Single<GreenBuildVolumeLight>();
+                    //var red = _product.HardwareDevices.Single<RedBuildVolumeLight>();
+                    //var door = _product.HardwareDevices.Single<BuildVolumeDoor>();
+                    //var dryer1 = _product.HardwareDevices.Single<Dryer1>();
+                    //var dryer2 = _product.HardwareDevices.Single<Dryer2>();
+
+                    //checkBoxDoor.Checked = door.State.ToLogicalState();
+                    //greenLight.Checked = device.GetLightState(IOBoard.IOBoardLib.Enums.Light.GreenLight) == IOBoard.IOBoardLib.Enums.LightState.On;
+                    //redLight.Checked = device.GetLightState(IOBoard.IOBoardLib.Enums.Light.YellowLight) == IOBoard.IOBoardLib.Enums.LightState.On;
+                    //yellowLight.Checked = device.GetLightState(IOBoard.IOBoardLib.Enums.Light.RedLight) == IOBoard.IOBoardLib.Enums.LightState.On;
+
+
+                    //BedInSetpoint_TBox.Text = $@"{device.GetHeaterSetpoint(HeaterChannel.InnerBed)}";
+                    //BedOutSetpoint_TBox.Text = $@"{device.GetHeaterSetpoint(HeaterChannel.OuterBed)}";
+                    //IR1Setpoint_TBox.Text = $@"{device.GetHeaterSetpoint(HeaterChannel.IR1)}";
+                    //IR2Setpoint_TBox.Text = $@"{device.GetHeaterSetpoint(HeaterChannel.IR2)}";
+
+                    //BedInEnableHeater_ChBox.Checked = device.GetHeaterEnabled(HeaterChannel.InnerBed);
+                    //BedOutEnableHeater_ChBox.Checked = device.GetHeaterEnabled(HeaterChannel.OuterBed);
+                    //IR1EnableHeater_ChBox.Checked = device.GetHeaterEnabled(HeaterChannel.IR1);
+                    //IR2EnableHeater_ChBox.Checked = device.GetHeaterEnabled(HeaterChannel.IR2);
+
+                    _intializeIoBoardValues = true;
+                }
+
+                try
+                {
+                    //Port_TBox.Text = device.GetPortName();
+                    //Version_TBox.Text = device.GetVersion();
+
+                    //Button1_ChBox.Checked = device.GetButtonState(1);
+                    //Button2_ChBox.Checked = device.GetButtonState(2);
+                    //Button3_ChBox.Checked = device.GetButtonState(3);
+                    //Button4_ChBox.Checked = device.GetButtonState(4);
+                    //Button5_ChBox.Checked = device.GetButtonState(5);
+                    //Button6_ChBox.Checked = device.GetButtonState(6);
+
+                    //BedInCurrentTemp_TBox.Text = $"{device.GetHeaterTemperature(HeaterChannel.InnerBed)}";
+                    //BedOutCurrentTemp_TBox.Text = $"{device.GetHeaterTemperature(HeaterChannel.OuterBed)}";
+                    //IR1CurrentTemp_TBox.Text = $"{device.GetHeaterTemperature(HeaterChannel.IR1)}";
+                    //IR2CurrentTemp_TBox.Text = $"{device.GetHeaterTemperature(HeaterChannel.IR2)}";
+                }
+                catch { }
+
+                try
+                {
+                    //var ch1State = device.GetHeaterState(HeaterChannel.InnerBed);
+                    //var ch2State = device.GetHeaterState(HeaterChannel.OuterBed);
+                    //var ch3State = device.GetHeaterState(HeaterChannel.IR1);
+                    //var ch4State = device.GetHeaterState(HeaterChannel.IR2);
+                    //var filamentStatus = device.GetFilamentBufferStatus();
+
+                    //BedInCurrentTemp_TBox.BackColor = Convert.ToBoolean(ch1State.valid) ? Color.White : Color.Coral;
+                    //BedOutCurrentTemp_TBox.BackColor = Convert.ToBoolean(ch2State.valid) ? Color.White : Color.Coral;
+                    //IR1CurrentTemp_TBox.BackColor = Convert.ToBoolean(ch3State.valid) ? Color.White : Color.Coral;
+                    //IR2CurrentTemp_TBox.BackColor = Convert.ToBoolean(ch4State.valid) ? Color.White : Color.Coral;
+
+                    //BedInSetpoint_TBox.BackColor = Convert.ToBoolean(ch1State.active) ? Color.LightGreen : Color.White;
+                    //BedOutSetpoint_TBox.BackColor = Convert.ToBoolean(ch2State.active) ? Color.LightGreen : Color.White;
+                    //IR1Setpoint_TBox.BackColor = Convert.ToBoolean(ch3State.active) ? Color.LightGreen : Color.White;
+                    //IR2Setpoint_TBox.BackColor = Convert.ToBoolean(ch4State.active) ? Color.LightGreen : Color.White;
+
+                    //FilaBuff_ChBox.Checked = filamentStatus.HasFlag(FirmwareEnums.FilamentBufferStatus.FILAMENT_BUFFER1_ACTIVE);
+                    //FilaBuff_ChBox2.Checked = filamentStatus.HasFlag(FirmwareEnums.FilamentBufferStatus.FILAMENT_BUFFER2_ACTIVE);
+                }
+                catch (Exception ex) { }
+
+                try
+                {
+                    //var cans = device.GetCanisters();
+
+                    //Can1_ChBox.Checked = cans.HasFlag(CanisterEnum.Canister1);
+                    //Can2_ChBox.Checked = cans.HasFlag(CanisterEnum.Canister2);
+                    //Can3_ChBox.Checked = cans.HasFlag(CanisterEnum.Canister3);
+                    //Can4_ChBox.Checked = cans.HasFlag(CanisterEnum.Canister4);
+                    //Can5_ChBox.Checked = cans.HasFlag(CanisterEnum.Canister5);
+                    //Can6_ChBox.Checked = cans.HasFlag(CanisterEnum.Canister6);
+                }
+                catch { }
+            }
         }
 
         private void FormSizeChanged(object sender, EventArgs e)

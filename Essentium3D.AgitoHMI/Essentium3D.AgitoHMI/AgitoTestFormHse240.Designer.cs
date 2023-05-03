@@ -728,7 +728,7 @@
             this.lblLimitX.Location = new System.Drawing.Point(6, 194);
             this.lblLimitX.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblLimitX.Name = "lblLimitX";
-            this.lblLimitX.Size = new System.Drawing.Size(98, 15);
+            this.lblLimitX.Size = new System.Drawing.Size(99, 15);
             this.lblLimitX.TabIndex = 33;
             this.lblLimitX.Text = "Toolhead X Limit:";
             // 
@@ -862,7 +862,7 @@
             this.label6.Location = new System.Drawing.Point(12, 24);
             this.label6.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(47, 15);
+            this.label6.Size = new System.Drawing.Size(48, 15);
             this.label6.TabIndex = 63;
             this.label6.Text = "Thinner";
             // 
@@ -872,7 +872,7 @@
             this.label7.Location = new System.Drawing.Point(116, 24);
             this.label7.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(45, 15);
+            this.label7.Size = new System.Drawing.Size(46, 15);
             this.label7.TabIndex = 64;
             this.label7.Text = "Thicker";
             // 
@@ -903,7 +903,7 @@
             this.label37.Location = new System.Drawing.Point(33, 75);
             this.label37.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label37.Name = "label37";
-            this.label37.Size = new System.Drawing.Size(72, 15);
+            this.label37.Size = new System.Drawing.Size(73, 15);
             this.label37.TabIndex = 83;
             this.label37.Text = "Total Adjust:";
             // 
@@ -1314,7 +1314,7 @@
             this.lblBVTempManual.Location = new System.Drawing.Point(6, 123);
             this.lblBVTempManual.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblBVTempManual.Name = "lblBVTempManual";
-            this.lblBVTempManual.Size = new System.Drawing.Size(128, 15);
+            this.lblBVTempManual.Size = new System.Drawing.Size(129, 15);
             this.lblBVTempManual.TabIndex = 118;
             this.lblBVTempManual.Text = "Build Volume Temp (C)";
             // 
@@ -1324,7 +1324,7 @@
             this.lblBVTempScaler.Location = new System.Drawing.Point(280, 35);
             this.lblBVTempScaler.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblBVTempScaler.Name = "lblBVTempScaler";
-            this.lblBVTempScaler.Size = new System.Drawing.Size(87, 15);
+            this.lblBVTempScaler.Size = new System.Drawing.Size(88, 15);
             this.lblBVTempScaler.TabIndex = 118;
             this.lblBVTempScaler.Text = "BV Temp Scaler";
             // 
@@ -1488,7 +1488,7 @@
             this.lblBedTempManual.Location = new System.Drawing.Point(6, 92);
             this.lblBedTempManual.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblBedTempManual.Name = "lblBedTempManual";
-            this.lblBedTempManual.Size = new System.Drawing.Size(78, 15);
+            this.lblBedTempManual.Size = new System.Drawing.Size(79, 15);
             this.lblBedTempManual.TabIndex = 105;
             this.lblBedTempManual.Text = "Bed Temp (C)";
             // 
@@ -1839,7 +1839,7 @@
             this.lblRefTemp1.Location = new System.Drawing.Point(245, 170);
             this.lblRefTemp1.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblRefTemp1.Name = "lblRefTemp1";
-            this.lblRefTemp1.Size = new System.Drawing.Size(71, 15);
+            this.lblRefTemp1.Size = new System.Drawing.Size(73, 15);
             this.lblRefTemp1.TabIndex = 98;
             this.lblRefTemp1.Text = "Ref Temp T1";
             // 
@@ -2160,7 +2160,7 @@
             this.lblRefTemp0.Location = new System.Drawing.Point(245, 144);
             this.lblRefTemp0.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblRefTemp0.Name = "lblRefTemp0";
-            this.lblRefTemp0.Size = new System.Drawing.Size(71, 15);
+            this.lblRefTemp0.Size = new System.Drawing.Size(73, 15);
             this.lblRefTemp0.TabIndex = 79;
             this.lblRefTemp0.Text = "Ref Temp T0";
             // 
@@ -2189,7 +2189,7 @@
             this.label27.Location = new System.Drawing.Point(122, 3);
             this.label27.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label27.Name = "label27";
-            this.label27.Size = new System.Drawing.Size(19, 15);
+            this.label27.Size = new System.Drawing.Size(20, 15);
             this.label27.TabIndex = 66;
             this.label27.Text = "T1";
             // 
@@ -2226,7 +2226,7 @@
             this.label26.Location = new System.Drawing.Point(52, 3);
             this.label26.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label26.Name = "label26";
-            this.label26.Size = new System.Drawing.Size(19, 15);
+            this.label26.Size = new System.Drawing.Size(20, 15);
             this.label26.TabIndex = 62;
             this.label26.Text = "T0";
             // 
@@ -2351,7 +2351,7 @@
             this.label34.Location = new System.Drawing.Point(239, 127);
             this.label34.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label34.Name = "label34";
-            this.label34.Size = new System.Drawing.Size(61, 15);
+            this.label34.Size = new System.Drawing.Size(60, 15);
             this.label34.TabIndex = 72;
             this.label34.Text = "CSV Prefix";
             // 
@@ -2418,7 +2418,7 @@
             this.rbtnEnableT0_Topo.Location = new System.Drawing.Point(8, 77);
             this.rbtnEnableT0_Topo.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.rbtnEnableT0_Topo.Name = "rbtnEnableT0_Topo";
-            this.rbtnEnableT0_Topo.Size = new System.Drawing.Size(75, 19);
+            this.rbtnEnableT0_Topo.Size = new System.Drawing.Size(76, 19);
             this.rbtnEnableT0_Topo.TabIndex = 3;
             this.rbtnEnableT0_Topo.Text = "Enable T0";
             this.rbtnEnableT0_Topo.UseVisualStyleBackColor = true;
@@ -2430,7 +2430,7 @@
             this.rbtnEnableT1_Topo.Location = new System.Drawing.Point(7, 104);
             this.rbtnEnableT1_Topo.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.rbtnEnableT1_Topo.Name = "rbtnEnableT1_Topo";
-            this.rbtnEnableT1_Topo.Size = new System.Drawing.Size(75, 19);
+            this.rbtnEnableT1_Topo.Size = new System.Drawing.Size(76, 19);
             this.rbtnEnableT1_Topo.TabIndex = 2;
             this.rbtnEnableT1_Topo.Text = "Enable T1";
             this.rbtnEnableT1_Topo.UseVisualStyleBackColor = true;
@@ -2811,7 +2811,7 @@
             this.panel4.Controls.Add(this.lblBVFans);
             this.panel4.Controls.Add(this.dryerFan1);
             this.panel4.Controls.Add(this.btnSetPartFan);
-            this.panel4.Location = new System.Drawing.Point(177, 28);
+            this.panel4.Location = new System.Drawing.Point(187, 6);
             this.panel4.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.panel4.Name = "panel4";
             this.panel4.Size = new System.Drawing.Size(656, 334);
@@ -3502,7 +3502,7 @@
             this.label62.Location = new System.Drawing.Point(642, 189);
             this.label62.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label62.Name = "label62";
-            this.label62.Size = new System.Drawing.Size(122, 15);
+            this.label62.Size = new System.Drawing.Size(121, 15);
             this.label62.TabIndex = 117;
             this.label62.Text = "Extruder Peak Current";
             // 
@@ -3546,7 +3546,7 @@
             this.rbTouchMode.Location = new System.Drawing.Point(60, 3);
             this.rbTouchMode.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.rbTouchMode.Name = "rbTouchMode";
-            this.rbTouchMode.Size = new System.Drawing.Size(57, 19);
+            this.rbTouchMode.Size = new System.Drawing.Size(58, 19);
             this.rbTouchMode.TabIndex = 2;
             this.rbTouchMode.Text = "Touch";
             this.rbTouchMode.UseVisualStyleBackColor = true;
@@ -3580,7 +3580,7 @@
             this.rbT0.Location = new System.Drawing.Point(2, 3);
             this.rbT0.Margin = new System.Windows.Forms.Padding(2);
             this.rbT0.Name = "rbT0";
-            this.rbT0.Size = new System.Drawing.Size(37, 19);
+            this.rbT0.Size = new System.Drawing.Size(38, 19);
             this.rbT0.TabIndex = 113;
             this.rbT0.TabStop = true;
             this.rbT0.Text = "T0";
@@ -3592,7 +3592,7 @@
             this.rbT1.Location = new System.Drawing.Point(58, 3);
             this.rbT1.Margin = new System.Windows.Forms.Padding(2);
             this.rbT1.Name = "rbT1";
-            this.rbT1.Size = new System.Drawing.Size(37, 19);
+            this.rbT1.Size = new System.Drawing.Size(38, 19);
             this.rbT1.TabIndex = 114;
             this.rbT1.TabStop = true;
             this.rbT1.Text = "T1";
@@ -3604,7 +3604,7 @@
             this.label11.Location = new System.Drawing.Point(6, 135);
             this.label11.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label11.Name = "label11";
-            this.label11.Size = new System.Drawing.Size(62, 15);
+            this.label11.Size = new System.Drawing.Size(63, 15);
             this.label11.TabIndex = 103;
             this.label11.Text = "T1 Offsets:";
             // 
@@ -3614,7 +3614,7 @@
             this.label33.Location = new System.Drawing.Point(500, 189);
             this.label33.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label33.Name = "label33";
-            this.label33.Size = new System.Drawing.Size(89, 15);
+            this.label33.Size = new System.Drawing.Size(90, 15);
             this.label33.TabIndex = 112;
             this.label33.Text = "Toolhead Mode";
             // 
@@ -3635,7 +3635,7 @@
             this.lblSelectToolhead.Location = new System.Drawing.Point(6, 6);
             this.lblSelectToolhead.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblSelectToolhead.Name = "lblSelectToolhead";
-            this.lblSelectToolhead.Size = new System.Drawing.Size(92, 15);
+            this.lblSelectToolhead.Size = new System.Drawing.Size(93, 15);
             this.lblSelectToolhead.TabIndex = 13;
             this.lblSelectToolhead.Text = "Select Toolhead:";
             // 
@@ -3655,7 +3655,7 @@
             this.label13.Location = new System.Drawing.Point(503, 130);
             this.label13.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label13.Name = "label13";
-            this.label13.Size = new System.Drawing.Size(91, 15);
+            this.label13.Size = new System.Drawing.Size(92, 15);
             this.label13.TabIndex = 104;
             this.label13.Text = "Active Toolhead";
             // 
@@ -3729,7 +3729,7 @@
             this.lblExtrusionSpeed.Location = new System.Drawing.Point(6, 48);
             this.lblExtrusionSpeed.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblExtrusionSpeed.Name = "lblExtrusionSpeed";
-            this.lblExtrusionSpeed.Size = new System.Drawing.Size(94, 15);
+            this.lblExtrusionSpeed.Size = new System.Drawing.Size(93, 15);
             this.lblExtrusionSpeed.TabIndex = 42;
             this.lblExtrusionSpeed.Text = "Extrusion Speed:";
             // 
@@ -3781,7 +3781,7 @@
             this.lblEnableSetHozzle.Location = new System.Drawing.Point(6, 91);
             this.lblEnableSetHozzle.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblEnableSetHozzle.Name = "lblEnableSetHozzle";
-            this.lblEnableSetHozzle.Size = new System.Drawing.Size(77, 15);
+            this.lblEnableSetHozzle.Size = new System.Drawing.Size(78, 15);
             this.lblEnableSetHozzle.TabIndex = 16;
             this.lblEnableSetHozzle.Text = "Hozzle Temp:";
             // 
@@ -4303,7 +4303,7 @@
             this.label46.Location = new System.Drawing.Point(4, 9);
             this.label46.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label46.Name = "label46";
-            this.label46.Size = new System.Drawing.Size(59, 15);
+            this.label46.Size = new System.Drawing.Size(60, 15);
             this.label46.TabIndex = 0;
             this.label46.Text = "Bed Temp";
             // 
@@ -4363,7 +4363,7 @@
             this.label57.Location = new System.Drawing.Point(4, 7);
             this.label57.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label57.Name = "label57";
-            this.label57.Size = new System.Drawing.Size(45, 15);
+            this.label57.Size = new System.Drawing.Size(46, 15);
             this.label57.TabIndex = 2;
             this.label57.Text = "Touch: ";
             // 
@@ -4395,7 +4395,7 @@
             this.label61.Location = new System.Drawing.Point(4, 7);
             this.label61.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label61.Name = "label61";
-            this.label61.Size = new System.Drawing.Size(73, 15);
+            this.label61.Size = new System.Drawing.Size(74, 15);
             this.label61.TabIndex = 2;
             this.label61.Text = "Temperature";
             // 
@@ -4566,7 +4566,7 @@
             this.label77.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label77.Name = "label77";
             this.label77.Padding = new System.Windows.Forms.Padding(12);
-            this.label77.Size = new System.Drawing.Size(43, 39);
+            this.label77.Size = new System.Drawing.Size(44, 39);
             this.label77.TabIndex = 0;
             this.label77.Text = "T0";
             // 
@@ -4669,7 +4669,7 @@
             this.label67.Location = new System.Drawing.Point(4, 7);
             this.label67.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label67.Name = "label67";
-            this.label67.Size = new System.Drawing.Size(45, 15);
+            this.label67.Size = new System.Drawing.Size(46, 15);
             this.label67.TabIndex = 2;
             this.label67.Text = "Touch: ";
             // 
@@ -4701,7 +4701,7 @@
             this.label63.Location = new System.Drawing.Point(4, 7);
             this.label63.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label63.Name = "label63";
-            this.label63.Size = new System.Drawing.Size(73, 15);
+            this.label63.Size = new System.Drawing.Size(74, 15);
             this.label63.TabIndex = 2;
             this.label63.Text = "Temperature";
             // 
@@ -4872,7 +4872,7 @@
             this.label44.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label44.Name = "label44";
             this.label44.Padding = new System.Windows.Forms.Padding(12);
-            this.label44.Size = new System.Drawing.Size(43, 39);
+            this.label44.Size = new System.Drawing.Size(44, 39);
             this.label44.TabIndex = 0;
             this.label44.Text = "T1";
             // 

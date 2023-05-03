@@ -1,3 +1,4 @@
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.API;
 using Essentium3D.Hse240.API.Configurations.Automapper;
 using Essentium3D.Hse240.API.Configurations.CorsPolicy;
@@ -11,6 +12,7 @@ using Essentium3D.Hse240.API.Configurations.RealmDB;
 using Essentium3D.Storage.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
+using Essentium3D.Hse240.Services;
 
 
 IHost app = InitialConfiguration.GetHost(args, InitialConfiguration.GetBuilder(args));
@@ -35,6 +37,10 @@ namespace Essentium3D.Hse240.API
             app.AddgRPCServices();
             app.UseCors();
 
+            //create instacen of CriticalEventProcessor
+            app.Services.GetService<IProduct>();
+            app.Services.GetService<CriticalEventProcessor>();
+           
             return app;
         }
 

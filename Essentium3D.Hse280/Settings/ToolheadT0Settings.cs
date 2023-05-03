@@ -52,6 +52,8 @@ namespace Essentium3D.Hse280.Settings
 
         public override int Hozzle_CTE_Den { get; set; } = 10000;
 
+        public override double ToolOffset { get; set; } = 0.313;
+
         public override double TriggerDistance { get; set; } = .3;
 
         /// <summary>

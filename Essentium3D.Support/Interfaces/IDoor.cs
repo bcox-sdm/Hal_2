@@ -4,6 +4,6 @@ namespace Essentium3D.Support.Interfaces
 {
     public interface IDoor : IHardware
     {
-        DoorState State { get; set; }
+        DoorState DoorState { get; set; }
     }
 }

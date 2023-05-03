@@ -3,6 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:Controls="clr-namespace:Essentium3D.Hse240.TestHMI.UserControls"
       xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.Views"
       xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels"
       xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
@@ -20,6 +21,24 @@
                                        VerticalAlignment="Top"
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Kind="BriefcaseMedicalSolid" />
+        <StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <StackPanel Orientation="Vertical">
+                    <Label Content="Safety Status" HorizontalAlignment="Center"/>
+                    <Label Content="{Binding SafetyStatus}" HorizontalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Vertical">
+                    <Label Content="Warning Event" HorizontalAlignment="Center"/>
+                    <Label Content="{Binding HseEventWarning}" HorizontalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Vertical">
+                    <Label Content="Critical Event" HorizontalAlignment="Center"/>
+                    <Label Content="{Binding HseEventCritical}" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+            <Separator/>
+            <Controls:AxesStatusView x:Name="StatusView"/>
+        </StackPanel>
 
     </Grid>
 </Page>
