@@ -52,21 +52,21 @@ namespace Essentium3D.Storage.Context.DataConfig
                    {
                        Id = "Canister_2",
                        NameIdentification = "Canister 2",
-                       Index = 2,
+                       Index = 1,
                        ToolHeadId = "ToolHead0_240"
                    },
                    new Canister()
                    {
                        Id = "Canister_3",
                        NameIdentification = "Canister 3",
-                       Index = 3,
+                       Index = 0,
                        ToolHeadId = "ToolHead1_240"
                    },
                    new Canister()
                    {
                        Id = "Canister_4",
                        NameIdentification = "Canister 4",
-                       Index = 4,
+                       Index = 1,
                        ToolHeadId = "ToolHead1_240"
                    }
                );

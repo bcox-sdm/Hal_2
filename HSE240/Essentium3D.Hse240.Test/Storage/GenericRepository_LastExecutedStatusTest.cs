@@ -4,8 +4,8 @@ using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
 using FluentAssertions;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Realms;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,9 +21,14 @@ namespace Essentium3D.Hse240.Test.Storage
 
         private readonly PrinterDBContext _dbContext;
         private readonly Faker<LastExecutedStatus> _lastExecutedStatusFaker;
+       private string connectionString = $"DataSource={Guid.NewGuid().ToString()};mode=memory;cache=shared";
+        private SqliteConnection keepAliveConnection;
         public GenericRepository_LastExecutedStatusTest()
         {
-            _dbContext = new PrinterDBContext("Data Source=:memory:");
+            keepAliveConnection = new SqliteConnection(connectionString);
+            keepAliveConnection.Open();
+            _dbContext = new PrinterDBContext(connectionString);
+            _dbContext.Database.EnsureCreated();
 
             _lastExecutedStatusFaker = new Faker<LastExecutedStatus>()
                                         .StrictMode(false)
@@ -32,6 +37,7 @@ namespace Essentium3D.Hse240.Test.Storage
         }
         public void Dispose()
         {
+            keepAliveConnection.Close();
             _dbContext.Dispose();
         }
 
@@ -78,25 +84,17 @@ namespace Essentium3D.Hse240.Test.Storage
         {
             //Arrange 
             GenericRepository<LastExecutedStatus> repository = new GenericRepository<LastExecutedStatus>(_dbContext);
-            var items = new LastExecutedStatus[] { _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate() };
+            var items = new LastExecutedStatus[] { _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate() }.OrderBy(D => D.ExceutionTime).ToList();
 
             //Act 
-            repository.Add(items);
+            await repository.Add(items);
 
             //Assert
-            var list = _dbContext.LastExecutedStatus.ToList();
+            var list = _dbContext.LastExecutedStatus.ToList().OrderBy(D => D.ExceutionTime).ToList();
 
-
+            list.Should().Equal(items);
             list.Count.Should().Be(3);
-            int index = 0;
-            list.ForEach(item =>
-            {
-                item.Should().NotBeNull();
-                item.Id.Should().Be(items[index].Id);
-                item.LastStatus.Should().Be(items[index].LastStatus);
-                item.ExceutionTime.Should().Be(items[index].ExceutionTime);
-                index++;
-            });
+
         }
 
 
@@ -105,28 +103,20 @@ namespace Essentium3D.Hse240.Test.Storage
         {
             //Arrange 
             GenericRepository<LastExecutedStatus> repository = new GenericRepository<LastExecutedStatus>(_dbContext);
-            var items = new LastExecutedStatus[] { _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate() };
+            var items = new LastExecutedStatus[] { _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate() }.OrderBy(D => D.ExceutionTime).ToList();
 
 
             await _dbContext.AddRangeAsync(items);
             _dbContext.SaveChanges();
 
             //Act 
-            var list = repository.All().ToList();
+            var list = repository.All().ToList().OrderBy(D => D.ExceutionTime).ToList();
 
 
 
             //Assert
             list.Count.Should().Be(3);
-            int index = 0;
-            list.ForEach(item =>
-            {
-                item.Should().NotBeNull();
-                item.Id.Should().Be(items[index].Id);
-                item.LastStatus.Should().Be(items[index].LastStatus);
-                item.ExceutionTime.Should().Be(items[index].ExceutionTime);
-                index++;
-            });
+            list.Should().Equal(items);
         }
 
 
@@ -141,7 +131,7 @@ namespace Essentium3D.Hse240.Test.Storage
 
 
             //Act 
-            repository.Delete(items[1]);
+            await repository.Delete(items[1]);
 
 
             //Assert
@@ -157,10 +147,12 @@ namespace Essentium3D.Hse240.Test.Storage
             var items = new LastExecutedStatus[] { _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate() };
 
             await _dbContext.AddRangeAsync(items);
+            await _dbContext.SaveChangesAsync();
+
             var queryTerm = items[1].Id;
 
             //Act 
-            repository.Delete(f => f.Id == queryTerm);
+            await repository.Delete(f => f.Id == queryTerm);
 
 
             //Assert
@@ -176,10 +168,10 @@ namespace Essentium3D.Hse240.Test.Storage
             GenericRepository<LastExecutedStatus> repository = new GenericRepository<LastExecutedStatus>(_dbContext);
             var items = new LastExecutedStatus[] { _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate() };
 
-            _dbContext.AddRangeAsync(items);
-
+            await _dbContext.AddRangeAsync(items);
+            await _dbContext.SaveChangesAsync();
             //Act 
-            repository.DeleteAll();
+            await repository.DeleteAll();
 
 
             //Assert
@@ -196,10 +188,11 @@ namespace Essentium3D.Hse240.Test.Storage
             var items = new LastExecutedStatus[] { _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate() };
 
             await _dbContext.AddRangeAsync(items);
+            await _dbContext.SaveChangesAsync();
             var queryTerm = items[1].Id;
 
             //Act 
-            var result =await repository.Single(f => f.Id == queryTerm);
+            var result = await repository.Single(f => f.Id == queryTerm);
 
 
             //Assert
@@ -216,7 +209,8 @@ namespace Essentium3D.Hse240.Test.Storage
             GenericRepository<LastExecutedStatus> repository = new GenericRepository<LastExecutedStatus>(_dbContext);
             var items = new LastExecutedStatus[] { _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate(), _lastExecutedStatusFaker.Generate() };
 
-                _dbContext.AddRangeAsync(items);
+            _dbContext.AddRangeAsync(items);
+            await _dbContext.SaveChangesAsync();
             var queryTerm = items[1].Id;
 
 
@@ -225,7 +219,7 @@ namespace Essentium3D.Hse240.Test.Storage
 
             //Act 
             itemToUpdate.LastStatus = GenericRepository_LastExecutedStatusConst.NEWSTATUS;
-            repository.Update(itemToUpdate);
+            await repository.Update(itemToUpdate);
 
 
 

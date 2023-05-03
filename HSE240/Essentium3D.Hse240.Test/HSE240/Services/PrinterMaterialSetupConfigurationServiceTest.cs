@@ -13,6 +13,8 @@ using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Storage.Repository;
 using FluentAssertions;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using MoreLinq;
 using Realms;
 using System;
@@ -36,11 +38,19 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
         private readonly DbContextGeneration _dbGenerator;
         private readonly Random _rnd;
+       private string connectionString = $"DataSource={Guid.NewGuid().ToString()};mode=memory;cache=shared";
+        private SqliteConnection keepAliveConnection;
         public PrinterMaterialSetupConfigurationServiceTest()
         {
 
-            _dbContext = new PrinterDBContext("Data Source=:memory:");
-            var configMapper = new MapperConfiguration(cfg => {
+            keepAliveConnection = new SqliteConnection(connectionString);
+            keepAliveConnection.Open();
+
+            _dbContext = new PrinterDBContext(connectionString);
+            _dbContext.Database.EnsureCreated();
+
+            var configMapper = new MapperConfiguration(cfg =>
+            {
                 cfg.AddProfile<MaterialManagmentProfile>();
             });
             _mapper = configMapper.CreateMapper();
@@ -48,12 +58,13 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _repositoryBedType = new GenericRepository<BedType>(_dbContext);
             _repositoryMaterial = new GenericRepository<Material>(_dbContext);
             _repositoryNozzle = new GenericRepository<Nozzle>(_dbContext);
-            //_dbGenerator = new DbContextGeneration(_dbContext);
+            _dbGenerator = new DbContextGeneration(_dbContext);
             //_dbGenerator.SeedDB();
             _rnd = new Random();
         }
 
-        private PrinterMaterialSetupConfigurationService GenerateObject() { 
+        private PrinterMaterialSetupConfigurationService GenerateObject()
+        {
             return new PrinterMaterialSetupConfigurationService(_repository, _repositoryBedType, _repositoryMaterial, _repositoryNozzle, _mapper);
         }
 
@@ -71,49 +82,49 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
 
         [Fact]
-        public void Save_ShouldRise_ArgumentNullException_printerModelDTO()
+        public async Task Save_ShouldRise_ArgumentNullException_printerModelDTO()
         {
             //Arrange 
             var obj = GenerateObject();
 
             PrinterModelDTO parameter = null;
-            var action = new Action(() => obj.Save(parameter));
+            var action = new Func<Task>(async () => await obj.Save(parameter));
             //Act 
 
-            action.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("printerModelDTO");
+            (await action.Should().ThrowAsync<ArgumentNullException>()).Which.ParamName.Should().Be("printerModelDTO");
 
             //Assert
 
         }
 
         [Fact]
-        public void Save_ShouldRise_ArgumentNullException_ToolHeads()
+        public async Task Save_ShouldRise_ArgumentNullException_ToolHeads()
         {
             //Arrange 
             var obj = GenerateObject();
 
             PrinterModelDTO parameter = new PrinterModelDTO();
-            var action = new Action(() => obj.Save(parameter));
+            var action = new Func<Task>(async () => await obj.Save(parameter));
             //Act 
 
-            action.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("ToolHeads");
+            (await action.Should().ThrowAsync<ArgumentNullException>()).Which.ParamName.Should().Be("ToolHeads");
 
             //Assert
 
         }
 
         [Fact]
-        public void Save_ShouldRise_ArgumentNullException_ToolHeads_WithEmptyArray()
+        public async Task Save_ShouldRise_ArgumentNullException_ToolHeads_WithEmptyArray()
         {
             //Arrange 
             var obj = GenerateObject();
 
             PrinterModelDTO parameter = new PrinterModelDTO();
             parameter.ToolHeads = new List<ToolHeadDTO>();
-            var action = new Action(() => obj.Save(parameter));
+            var action = new Func<Task>(async () => await obj.Save(parameter));
             //Act 
 
-            action.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("ToolHeads");
+            (await action.Should().ThrowAsync<ArgumentNullException>()).Which.ParamName.Should().Be("ToolHeads");
 
             //Assert
 
@@ -121,13 +132,13 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
         private PrinterModelDTO GetPrinterModelDTO(int IndexComplex)
         {
-            
+
             var toolHead = new ToolHeadDTO()
             {
                 ID = "ToolHead0_240",
                 Name = "ToolHead 1 (T0)",
                 Index = 0,
-                
+
             };
             var toolHead2 = new ToolHeadDTO()
             {
@@ -136,7 +147,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
                 Index = 1,
             };
 
-            if (IndexComplex >= 1) {
+            if (IndexComplex >= 1)
+            {
                 toolHead.Canisters = new List<CanisterDTO>();
                 toolHead2.Canisters = new List<CanisterDTO>();
             }
@@ -186,32 +198,36 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             if (IndexComplex >= 5)
             {
-                printerModelDTO.BedTypeID = _dbGenerator.GeneratedBedType[_rnd.Next(0, DbContextGeneration.GeneratedBedTypes)].Type;
+                var bedTypes = _dbContext.BedTypes.ToList();
+                printerModelDTO.BedTypeID = bedTypes[_rnd.Next(0, bedTypes.Count())].Type;
             }
 
             if (IndexComplex >= 6)
             {
-                toolHead.Nozzle= _dbGenerator.GeneratedNozzle[_rnd.Next(0, DbContextGeneration.GeneratedNozzles)].Name;
-                toolHead2.Nozzle = _dbGenerator.GeneratedNozzle[_rnd.Next(0, DbContextGeneration.GeneratedNozzles)].Name;
-              
+                var nozzles = _dbContext.Nozzles.ToList();
+                toolHead.Nozzle = nozzles[_rnd.Next(0, nozzles.Count())].Name;
+                toolHead2.Nozzle = nozzles[_rnd.Next(0, nozzles.Count())].Name;
+
 
             }
 
             if (IndexComplex >= 7)
             {
-                toolHead.Canisters[0].Material = _dbGenerator.GeneratedMaterial[_rnd.Next(0, DbContextGeneration.GeneratedMaterials)].Name;
-                toolHead.Canisters[1].Material = _dbGenerator.GeneratedMaterial[_rnd.Next(0, DbContextGeneration.GeneratedMaterials)].Name;
-                toolHead2.Canisters[0].Material = _dbGenerator.GeneratedMaterial[_rnd.Next(0, DbContextGeneration.GeneratedMaterials)].Name;
-                toolHead2.Canisters[1].Material = _dbGenerator.GeneratedMaterial[_rnd.Next(0, DbContextGeneration.GeneratedMaterials)].Name;
+                var materials = _dbContext.Materials.ToList();
+                toolHead.Canisters[0].Material = materials[_rnd.Next(0, materials.Count())].Name;
+                toolHead.Canisters[1].Material = materials[_rnd.Next(0, materials.Count())].Name;
+                toolHead2.Canisters[0].Material = materials[_rnd.Next(0, materials.Count())].Name;
+                toolHead2.Canisters[1].Material = materials[_rnd.Next(0, materials.Count())].Name;
 
 
             }
 
             if (IndexComplex >= 8)
             {
-                toolHead.Canisters[0].Material = _dbGenerator.GeneratedMaterial[_rnd.Next(0, DbContextGeneration.GeneratedMaterials)].Name;
+                var materials = _dbContext.Materials.ToList();
+                toolHead.Canisters[0].Material = materials[_rnd.Next(0, materials.Count())].Name;
                 toolHead.Canisters[1].Material = string.Empty;
-                toolHead2.Canisters[0].Material = _dbGenerator.GeneratedMaterial[_rnd.Next(0, DbContextGeneration.GeneratedMaterials)].Name;
+                toolHead2.Canisters[0].Material = materials[_rnd.Next(0, materials.Count())].Name;
                 toolHead2.Canisters[1].Material = null;
 
 
@@ -224,123 +240,123 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
                 toolHead2
             };
 
-            return printerModelDTO; 
+            return printerModelDTO;
         }
 
         [Fact]
-        public void Save_ShouldRise_ArgumentNullException_Canisters()
+        public async Task Save_ShouldRise_ArgumentNullException_Canisters()
         {
             //Arrange 
             var obj = GenerateObject();
 
             PrinterModelDTO parameter = GetPrinterModelDTO(0);
 
-            var action = new Action(() => obj.Save(parameter));
+            var action = new Func<Task>(async () => await obj.Save(parameter));
             //Act 
 
-            action.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("Canisters");
+            (await action.Should().ThrowAsync<ArgumentNullException>()).Which.ParamName.Should().Be("Canisters");
 
             //Assert
 
         }
 
         [Fact]
-        public void Save_ShouldRise_ArgumentNullException_Canisters_WithEmptyArray()
+        public async Task Save_ShouldRise_ArgumentNullException_Canisters_WithEmptyArray()
         {
             //Arrange 
             var obj = GenerateObject();
 
             PrinterModelDTO parameter = GetPrinterModelDTO(1);
 
-            var action = new Action(() => obj.Save(parameter));
+            var action = new Func<Task>(async () => await obj.Save(parameter));
             //Act 
 
-            action.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("Canisters");
+            (await action.Should().ThrowAsync<ArgumentNullException>()).Which.ParamName.Should().Be("Canisters");
 
             //Assert
 
         }
 
         [Fact]
-        public void Save_ShouldRise_ArgumentNullException_70013()
+        public async Task Save_ShouldRise_ArgumentNullException_70013()
         {
             //Arrange 
             var obj = GenerateObject();
 
             PrinterModelDTO parameter = GetPrinterModelDTO(2);
 
-            var action = new Action(() => obj.Save(parameter));
+            var action = new Func<Task>(async () =>  await obj.Save(parameter));
             //Act 
 
-            action.Should().Throw<EssentiumHSE240Exception>().Which.ErrorCode.Should().Be(70013);
+            (await action.Should().ThrowAsync<EssentiumHSE240Exception>()).Which.ErrorCode.Should().Be(70013);
 
             //Assert
 
         }
 
         [Fact]
-        public void Save_ShouldRise_ArgumentNullException_70014()
+        public async Task Save_ShouldRise_ArgumentNullException_70014()
         {
             //Arrange 
             var obj = GenerateObject();
 
             PrinterModelDTO parameter = GetPrinterModelDTO(3);
 
-            var action = new Action(() => obj.Save(parameter));
+            var action = new Func<Task>(async () => await obj.Save(parameter));
             //Act 
 
-            action.Should().Throw<EssentiumHSE240Exception>().Which.ErrorCode.Should().Be(70014);
+            (await action.Should().ThrowAsync<EssentiumHSE240Exception>()).Which.ErrorCode.Should().Be(70014);
 
             //Assert
 
         }
 
         [Fact]
-        public void Save_ShouldRise_ArgumentNullException_70015()
+        public async Task Save_ShouldRise_ArgumentNullException_70015()
         {
             //Arrange 
             var obj = GenerateObject();
 
             PrinterModelDTO parameter = GetPrinterModelDTO(4);
 
-            var action = new Action(() => obj.Save(parameter));
+            var action = new Func<Task>(async () => await obj.Save(parameter));
             //Act 
 
-            action.Should().Throw<EssentiumHSE240Exception>().Which.ErrorCode.Should().Be(70015);
+            (await action.Should().ThrowAsync<EssentiumHSE240Exception>()).Which.ErrorCode.Should().Be(70015);
 
             //Assert
 
         }
 
         [Fact]
-        public void Save_ShouldRise_ArgumentNullException_70016()
+        public async Task Save_ShouldRise_ArgumentNullException_70016()
         {
             //Arrange 
             var obj = GenerateObject();
 
             PrinterModelDTO parameter = GetPrinterModelDTO(5);
 
-            var action = new Action(() => obj.Save(parameter));
+            var action = new Func<Task>(async () => await obj.Save(parameter));
             //Act 
 
-            action.Should().Throw<EssentiumHSE240Exception>().Which.ErrorCode.Should().Be(70016);
+            (await action.Should().ThrowAsync<EssentiumHSE240Exception>()).Which.ErrorCode.Should().Be(70016);
 
             //Assert
 
         }
 
         [Fact]
-        public void Save_ShouldRise_ArgumentNullException_70017()
+        public async Task Save_ShouldRise_ArgumentNullException_70017()
         {
             //Arrange 
             var obj = GenerateObject();
 
             PrinterModelDTO parameter = GetPrinterModelDTO(6);
 
-            var action = new Action(() => obj.Save(parameter));
+            var action = new Func<Task>(async () => await obj.Save(parameter));
             //Act 
 
-            action.Should().Throw<EssentiumHSE240Exception>().Which.ErrorCode.Should().Be(70017);
+            (await action.Should().ThrowAsync<EssentiumHSE240Exception>()).Which.ErrorCode.Should().Be(70017);
 
             //Assert
 
@@ -356,10 +372,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             PrinterModelDTO expectedResult = GetPrinterModelDTO(7);
             expectedResult.Model = "240";
             expectedResult.Description = "HSE 240";
-          
-           
+
+
             PrinterModelDTO parameter = GetPrinterModelDTO(7);
-            
+
             //Act 
             var result = await obj.Save(parameter);
 
@@ -412,16 +428,16 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
 
         [Fact]
-        public void Get()
+        public async void Get()
         {
             //Arrange 
             var obj = GenerateObject();
 
             PrinterModelDTO parameter = GetPrinterModelDTO(7);
-            var expectedResult = obj.Save(parameter);
+            var expectedResult = await obj.Save(parameter);
 
             //Act 
-            var result = obj.Get();
+            var result = await obj.Get();
 
             //Assert
             result.Should().BeEquivalentTo(expectedResult);
@@ -463,7 +479,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             var obj = GenerateObject();
             string bedType = new Faker().Random.String2(15);
-            string bedTypeRecommended  = new Faker().Random.String2(18);
+            string bedTypeRecommended = new Faker().Random.String2(18);
             //Act 
             var result = obj.ValidateBedType(bedType, bedTypeRecommended);
 
@@ -615,14 +631,16 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _dbGenerator.SeedDB_MaterialConfiguration();
             var obj = GenerateObject();
 
-            var printerModel= _dbContext.PrinterModels.FirstOrDefault();
+            var printerModel = _dbContext.PrinterModels.FirstOrDefault();
 
             SetupParameters objParam = new SetupParameters();
             objParam.Bed.BedType = printerModel.BedType.Description;
-            printerModel.ToolHeads.ToList().ForEach(th => {
-                objParam.Heads.Add(new Internal.Domain.Model.HeadSetup() { 
-                     Nozzle = th.Nozzle.Name,
-                     Material = th.Canisters.FirstOrDefault().Material.Name,
+            printerModel.ToolHeads.ToList().ForEach(th =>
+            {
+                objParam.Heads.Add(new Internal.Domain.Model.HeadSetup()
+                {
+                    Nozzle = th.Nozzle.Name,
+                    Material = th.Canisters.FirstOrDefault().Material.Name,
                 });
             });
 
@@ -648,28 +666,31 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             var printerModel = _dbContext.PrinterModels.FirstOrDefault();
 
             SetupParameters objParam = new SetupParameters();
-            objParam.Bed.BedType = printerModel.BedType.Description+"1";
-            printerModel.ToolHeads.ToList().ForEach(th => {
+            objParam.Bed.BedType = printerModel.BedType.Description + "1";
+            printerModel.ToolHeads.ToList().ForEach(th =>
+            {
                 objParam.Heads.Add(new Internal.Domain.Model.HeadSetup()
                 {
-                    Nozzle = th.Nozzle.Name+"1",
+                    Nozzle = th.Nozzle.Name + "1",
                     Material = th.Canisters.FirstOrDefault().Material.Name + "1",
                 });
             });
 
             StringBuilder expectedMessageError = new StringBuilder();
             StringBuilder expectedMessageErrorCanister = new StringBuilder();
-            printerModel.ToolHeads.ToList().ForEach(th => {
+            printerModel.ToolHeads.ToList().ForEach(th =>
+            {
                 expectedMessageError.Append("\r\n");
-                expectedMessageError.Append($"The recommended Nozzle for the ToolHead {th.Name} needs to be {th.Nozzle.Name+"1"}");
-                th.Canisters.ForEach(cn => {
+                expectedMessageError.Append($"The recommended Nozzle for the ToolHead {th.Name} needs to be {th.Nozzle.Name + "1"}");
+                th.Canisters.ForEach(cn =>
+                {
                     expectedMessageErrorCanister.Append("\r\n");
                     expectedMessageErrorCanister.Append($"The recommended Material for the Canister {cn.NameIdentification} needs to be {th.Canisters.FirstOrDefault().Material.Name + "1"}");
-                    
+
                 });
             });
             //Act 
-            var result =await obj.ValidateMetaData(objParam);
+            var result = await obj.ValidateMetaData(objParam);
 
             //Assert
             result.BedTypeOk.Should().BeFalse();

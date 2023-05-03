@@ -16,6 +16,7 @@ using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
 using FluentAssertions;
+using Microsoft.Data.Sqlite;
 using Moq;
 using Realms;
 using Stateless;
@@ -39,16 +40,15 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         private readonly Mock<IHse240> _mockHse240;
         private readonly string _filePath;
 
-
+       private string connectionString = $"DataSource={Guid.NewGuid().ToString()};mode=memory;cache=shared";
+        private SqliteConnection keepAliveConnection;
         public PrintServiceTest()
         {
-            _dbContext = new PrinterDBContext("Data Source=:memory:");
+            keepAliveConnection = new SqliteConnection(connectionString);
+            keepAliveConnection.Open();
 
-            _dbContext.Add<PreHeatRanges>(new PreHeatRanges { MinTemperature = 0, MaxTemperature = 60, PreHeatTime = 15, OpenDoorMultiplier = 1 });
-            _dbContext.Add<PreHeatRanges>(new PreHeatRanges { MinTemperature = 61, MaxTemperature = 100, PreHeatTime = 30, OpenDoorMultiplier = 2 });
-            _dbContext.Add<PreHeatRanges>(new PreHeatRanges { MinTemperature = 101, MaxTemperature = 120, PreHeatTime = 60, OpenDoorMultiplier = 3 });
-            _dbContext.Add<PreHeatRanges>(new PreHeatRanges { MinTemperature = 121, MaxTemperature = 150, PreHeatTime = 90, OpenDoorMultiplier = 3.5 });
-            _dbContext.Add<PreHeatRanges>(new PreHeatRanges { MinTemperature = 151, MaxTemperature = 9999999, PreHeatTime = 120, OpenDoorMultiplier = 4 });
+            _dbContext = new PrinterDBContext(connectionString);
+            _dbContext.Database.EnsureCreated();
 
 
             _mockObserversList = new Mock<ObserversList>();

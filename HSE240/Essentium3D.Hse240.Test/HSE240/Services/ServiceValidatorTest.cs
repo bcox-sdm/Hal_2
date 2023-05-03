@@ -10,6 +10,7 @@ using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
 using FluentAssertions;
+using Microsoft.Data.Sqlite;
 using Moq;
 using Realms;
 using Stateless;
@@ -28,8 +29,11 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
     {
         private PrinterDBContext _dbContext;
         private readonly Mock<ObserversList> _mockObserversList;
-
+       private string connectionString = $"DataSource={Guid.NewGuid().ToString()};mode=memory;cache=shared";
+        private SqliteConnection keepAliveConnection;
         public ServiceValidatorTest() {
+            keepAliveConnection = new SqliteConnection(connectionString);
+            keepAliveConnection.Open();
             _mockObserversList = new Mock<ObserversList>();
         }
 
@@ -127,7 +131,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public void ShouldGetLastStoredStateReturnINITIALIZING()
         {
             //Arrange 
-            _dbContext = new PrinterDBContext("Data Source=:memory:");
+            _dbContext = new PrinterDBContext(connectionString);
+            _dbContext.Database.EnsureCreated();
             ServiceValidator obj;
             var mockObserver = new Mock<IObserver<StatusUpdate>>();
             var stateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
@@ -151,7 +156,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             Mock<IObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>> mockObservable = new Mock<IObserver<Internal.Domain.Model.StatusUpdate>>();
             _mockObserversList.Setup(S => S.GetObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>()).Returns(mockObservable.Object);
-            _dbContext = new PrinterDBContext("Data Source=:memory:");
+            _dbContext = new PrinterDBContext(connectionString);
+            _dbContext.Database.EnsureCreated();
             ServiceValidator obj;
             var mockObserver = new Mock<IObserver<StatusUpdate>>();
             var stateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);

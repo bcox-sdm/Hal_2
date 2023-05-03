@@ -305,21 +305,21 @@ namespace Essentium3D.Storage.Migrations
                         new
                         {
                             Id = "Canister_2",
-                            Index = 2L,
+                            Index = 1L,
                             NameIdentification = "Canister 2",
                             ToolHeadId = "ToolHead0_240"
                         },
                         new
                         {
                             Id = "Canister_3",
-                            Index = 3L,
+                            Index = 0L,
                             NameIdentification = "Canister 3",
                             ToolHeadId = "ToolHead1_240"
                         },
                         new
                         {
                             Id = "Canister_4",
-                            Index = 4L,
+                            Index = 1L,
                             NameIdentification = "Canister 4",
                             ToolHeadId = "ToolHead1_240"
                         });
