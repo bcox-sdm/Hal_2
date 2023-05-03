@@ -27,6 +27,7 @@ namespace Essentium3D.Hse.Interfaces
         Dictionary<ParkOptions, double[]> ParkParameters { get; set; }
         int TouchSensorInputNum { get; set; }
         char TouchSensorPort { get; set; }
+        double ToolOffset { get; set; }
         double TriggerDistance { get; set; }
         Dictionary<WipeOptions, double> WipeFeedrates { get; set; }
         Dictionary<WipeOptions, List<double[]>> WipeMovements { get; set; }

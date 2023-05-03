@@ -33,6 +33,7 @@ namespace Essentium3D.Hse.Settings
         public abstract double MaxExtruderErrorMMPrinting { get; set; }
         public abstract int Hozzle_CTE_Num { get; set; }
         public abstract int Hozzle_CTE_Den { get; set; }
+        public abstract double ToolOffset { get; set; }
         public abstract double TriggerDistance { get; set; }
         public abstract double[] CalibrationStartPoints { get; set; }
     }
