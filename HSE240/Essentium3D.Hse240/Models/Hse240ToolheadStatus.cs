@@ -5,11 +5,13 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Interfaces;
 using System.Collections.Generic;
+using Essentium3D.Storage.Model.MaterialManagment;
 
 namespace Essentium3D.Hse240.Models
 {
     public class Hse240ToolheadStatus : AgitoToolheadStatus
     {
+        Registers _registers240 { get; } = new Registers();
         public IStatusItem<double> H1Temperature { get; private set; }
 
         public IStatusItem<double> H1TargetTemperature { get; private set; }
@@ -22,6 +24,8 @@ namespace Essentium3D.Hse240.Models
 
         public IStatusItem<double> H1Current { get; private set; }
 
+        public IStatusItem<int> ActiveToolhead { get; private set; }
+
         private readonly AgitoToolheadBase _toolHead1;
 
         public Hse240ToolheadStatus(List<AgitoToolheadBase> toolhead) : base(toolhead[0])
@@ -32,7 +36,8 @@ namespace Essentium3D.Hse240.Models
         public List<IStatusItem> CreateStatusList()
         {
             List<IStatusItem> statusItems = base.CreateStatusList();
-
+            ActiveToolhead = new AgitoStatusItem<int>((_toolHead1.Extruder as AgitoExtruder).Messenger, _registers240.Controller101.ACTIVE_TOOL_HEAD, x => x, x=> new TaskEvent(_toolHead1, AppEvents.ActiveToolhead, new IntArgs() { I = x}));
+            PositionE = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "Pos", x => _toolHead.Extruder.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, AppEvents.ExtruderPosition, new IntDoubleArgs() { I = ActiveToolhead.Value, D = x }));
             H1Temperature = new AgitoStatusItem<double>((_toolHead1.X as AgitoMainAxis).Messenger, (_toolHead1.Heater as AgitoHeater).Reg_Temperature.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => new TaskEvent(_toolHead1, AppEvents.H1Temperature, new DoubleArgs() { D = x }));
             H1TargetTemperature = new AgitoStatusItem<double>((_toolHead1.X as AgitoMainAxis).Messenger, (_toolHead1.Heater as AgitoHeater).Reg_TemperatureReference.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => new TaskEvent(_toolHead1, AppEvents.H1TargetTemperature, new DoubleArgs() { D = x }));
             H1Enable = new AgitoStatusItem<ON_OFF>(_toolHead1.Heater as AgitoHeater, "MotorOn", x => (ON_OFF)x, x => new TaskEvent(_toolHead1, AppEvents.MotorOn, new Int2String2Args(x) { I = (int)AxisID.H1, I2 = (int)x }));

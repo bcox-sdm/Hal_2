@@ -17,10 +17,10 @@ namespace Essentium3D.SmartFeeder.Interfaces
 
         bool[] ToolheadSensors { get; set; }
         int[] Torques { get; set; }
-        int[] Status { get; set; }
+        int[] MotorStatus { get; set; }
 
         /// <summary>
-        /// Status report of Canister States
+        /// MotorStatus report of Canister States
         /// </summary>
         CanisterState[] CanisterStates { get; set; }
         Version FirmwareVersion { get; set; }

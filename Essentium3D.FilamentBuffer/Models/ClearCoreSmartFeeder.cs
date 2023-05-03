@@ -1,5 +1,6 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
+using CommonApp;
 using CommonApp.Events;
 using Essentium3D.Hardware.Models;
 using Essentium3D.SmartFeeder.Enums;
@@ -25,10 +26,16 @@ namespace Essentium3D.SmartFeeder.Models
         public int Port => _clearcore.Port;
         public int NumberOfCanisters { get; }
 
+        public virtual double FeedSpeed { get; set; } = 40;
+
+        public int PulsesPerMM_Numerator = 100;
+        public int PulsesPerMM_Denominator = 10;
+        public double IntegralGain = 1;
+
         public virtual Version FirmwareVersion { get; set; } = new Version("0.0.0");
 
         public virtual int[] Torques { get; set; }
-        public virtual int[] Status { get; set; }
+        public virtual int[] MotorStatus { get; set; }
 
         public virtual CanisterState[] CanisterStates { get; set; }
 
@@ -57,9 +64,12 @@ namespace Essentium3D.SmartFeeder.Models
             // Initialize Statuses
             CanisterStates = new CanisterState[NumberOfCanisters];
             Torques = new int[NumberOfCanisters];
-            Status = new int[NumberOfCanisters];
+            MotorStatus = new int[NumberOfCanisters];
             PreloadSensors = new bool[] { false, false, false, false };
             ToolheadSensors = new bool[] { false, false };
+
+            // Subscribe to eventHandler
+            AppEvents.ExtruderPosition.Event += ExtruderPositionHandler;
 
             InitializeCanistersSM();
 
@@ -116,7 +126,7 @@ namespace Essentium3D.SmartFeeder.Models
                         case Response.STATUS:
                             for (int i = 0; i < NumberOfCanisters; i++)
                             {
-                                Status[i] = responseMsg.Parameters[i];
+                                MotorStatus[i] = responseMsg.Parameters[i];
                             }
                             break;
                         case Response.PRELOADED:
@@ -361,7 +371,7 @@ namespace Essentium3D.SmartFeeder.Models
         }
 
         /// <summary>
-        /// Move filament of canister <paramref name="canisterNum"/> by requested  <paramref name="distance"/> in milimiters
+        /// Move filament of canisterNum <paramref name="canisterNum"/> by requested  <paramref name="distance"/> in milimiters
         /// </summary>
         /// <param name="canisterNum"></param>
         /// <param name="distance"></param>
@@ -456,7 +466,7 @@ namespace Essentium3D.SmartFeeder.Models
         }
 
         /// <summary>
-        /// Returns true if canister is valid
+        /// Returns true if canisterNum is valid
         /// </summary>
         /// <param name="canisterNum"></param>
         /// <param name="speed"></param>
@@ -488,6 +498,8 @@ namespace Essentium3D.SmartFeeder.Models
             SendCommand(CommandFactory.ResetMotor(canisterNum));
 
         }
+
+        
         #endregion
 
         #region Private
@@ -531,6 +543,56 @@ namespace Essentium3D.SmartFeeder.Models
             if (CanisterStates[canisterNum] == CanisterState.AutoMode)
                 StopAutoFeed(canisterNum);
         }
+
+
+        private double[] _previousPosition = new double[2];
+        private void ExtruderPositionHandler(IDescribe sender, GatedEventBase thisEvent, IntDoubleArgs args)
+        {
+            int feedrate = ConvertToPulses(FeedSpeed);
+            switch (args.I)
+            {
+                case 0:
+                    var newPosition = args.D;
+                    FeedTorqueControl(0, newPosition);
+                    FeedTorqueControl(1, newPosition);
+                    _previousPosition[0] = args.D;
+                    break;
+                case 1:
+                    newPosition = args.D;
+                    FeedTorqueControl(2, newPosition);
+                    FeedTorqueControl(3, newPosition);
+                    _previousPosition[1] = args.D;
+                    break;
+                default:
+
+                    break;
+            }
+        }
+
+        private double[] integralSteps = new double[4];
+        /// <summary>
+        /// Calculates the pulses needed to maintain filament with no tension or compression
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <param name="newPosition"></param>
+        private void FeedTorqueControl(int canisterNum, double newPosition)
+        {
+            if (CanisterStates[canisterNum] == CanisterState.AutoMode)
+            {
+                int pulses = ConvertToPulses(newPosition - _previousPosition[canisterNum]);
+                integralSteps[canisterNum] += IntegralGain * (Torques[canisterNum] - 50);
+                pulses += (int)(integralSteps[canisterNum]);
+                var feedrate = ConvertToPulses(FeedSpeed);
+                MoveRelative(canisterNum, pulses, feedrate);
+            }
+        }
+
+        /// <summary>
+        /// Returns pulses given the desired <paramref name="millimeters"/>
+        /// </summary>
+        /// <param name="millimeters"></param>
+        /// <returns></returns>
+        private int ConvertToPulses(double millimeters) => (int) millimeters * PulsesPerMM_Numerator / PulsesPerMM_Denominator;
 
 
         #endregion

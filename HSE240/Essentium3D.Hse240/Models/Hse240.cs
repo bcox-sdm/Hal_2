@@ -561,7 +561,7 @@ namespace Essentium3D.Hse240.Models
             ToolHeadAlarmsList.Add(toolHeadAlarms);
             _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
 
-            // Add all product specific Status
+            // Add all product specific MotorStatus
             CNCStatus = new AgitoCncStatus(Controller101);
             _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCncStatus).CreateStatusList());
 

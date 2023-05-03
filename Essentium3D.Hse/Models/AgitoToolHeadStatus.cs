@@ -17,7 +17,7 @@ namespace Essentium3D.Hse.Models
 
         public IStatusItem<double> PositionZ { get; private set; }
 
-        public IStatusItem<double> PositionE { get; private set; }
+        public IStatusItem<double> PositionE { get; protected set; }
 
         public IStatusItem<double> VelX { get; private set; }
 
@@ -67,7 +67,7 @@ namespace Essentium3D.Hse.Models
         public IStatusItem<MotionStatType> MotionStatusZ { get; private set; }
         public IStatusItem<MotionStatType> MotionStatusE { get; private set; }
 
-        private readonly AgitoToolheadBase _toolHead;
+        protected readonly AgitoToolheadBase _toolHead;
 
         public AgitoToolheadStatus(AgitoToolheadBase toolhead)
         {
