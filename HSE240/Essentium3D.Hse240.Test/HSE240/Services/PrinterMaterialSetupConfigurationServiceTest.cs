@@ -9,6 +9,7 @@ using Essentium3D.Hse240.Test.Attributes;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Internal.Domain.Model.DTO;
+using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Storage.Repository;
 using FluentAssertions;
@@ -26,7 +27,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
     [RealmDBCleanUpAttribute]
     public class PrinterMaterialSetupConfigurationServiceTest
     {
-        private readonly Realm _dbContext;
+        private readonly PrinterDBContext _dbContext;
         private readonly IMapper _mapper;
         private readonly IRepository<PrinterModel> _repository;
         private readonly IRepository<BedType> _repositoryBedType;
@@ -38,8 +39,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public PrinterMaterialSetupConfigurationServiceTest()
         {
 
-            var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
-            _dbContext = Realm.GetInstance(config);
+            _dbContext = new PrinterDBContext("Data Source=:memory:");
             var configMapper = new MapperConfiguration(cfg => {
                 cfg.AddProfile<MaterialManagmentProfile>();
             });
@@ -48,8 +48,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _repositoryBedType = new GenericRepository<BedType>(_dbContext);
             _repositoryMaterial = new GenericRepository<Material>(_dbContext);
             _repositoryNozzle = new GenericRepository<Nozzle>(_dbContext);
-            _dbGenerator = new DbContextGeneration(_dbContext);
-            _dbGenerator.SeedDB();
+            //_dbGenerator = new DbContextGeneration(_dbContext);
+            //_dbGenerator.SeedDB();
             _rnd = new Random();
         }
 
@@ -348,7 +348,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
 
         [Fact]
-        public void Save_WorkProperly()
+        public async Task Save_WorkProperly()
         {
             //Arrange 
             var obj = GenerateObject();
@@ -361,7 +361,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             PrinterModelDTO parameter = GetPrinterModelDTO(7);
             
             //Act 
-            var result = obj.Save(parameter);
+            var result = await obj.Save(parameter);
 
             //Assert
             result.Model.Should().Be("240");
@@ -379,7 +379,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         }
 
         [Fact]
-        public void Save_WorkProperly_WithSomeMateriaslOnNullValue()
+        public async Task Save_WorkProperly_WithSomeMateriaslOnNullValue()
         {
             //Arrange 
             var obj = GenerateObject();
@@ -392,7 +392,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             PrinterModelDTO parameter = GetPrinterModelDTO(8);
 
             //Act 
-            var result = obj.Save(parameter);
+            var result = await obj.Save(parameter);
 
             //Assert
             result.Model.Should().Be("240");
@@ -609,13 +609,13 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         }
 
         [Fact]
-        public void ValidateMetaData_ALLSameValues()
+        public async Task ValidateMetaData_ALLSameValues()
         {
             //Arrange 
             _dbGenerator.SeedDB_MaterialConfiguration();
             var obj = GenerateObject();
 
-            var printerModel= _dbContext.All<PrinterModel>().FirstOrDefault();
+            var printerModel= _dbContext.PrinterModels.FirstOrDefault();
 
             SetupParameters objParam = new SetupParameters();
             objParam.Bed.BedType = printerModel.BedType.Description;
@@ -627,7 +627,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             });
 
             //Act 
-            var result = obj.ValidateMetaData(objParam);
+            var result = await obj.ValidateMetaData(objParam);
 
             //Assert
             result.BedTypeOk.Should().BeTrue();
@@ -639,13 +639,13 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         }
 
         [Fact]
-        public void ValidateMetaData_ALLDistinctValues()
+        public async Task ValidateMetaData_ALLDistinctValues()
         {
             //Arrange 
             _dbGenerator.SeedDB_MaterialConfigurationDistinctMaterialOnCanister();
             var obj = GenerateObject();
 
-            var printerModel = _dbContext.All<PrinterModel>().FirstOrDefault();
+            var printerModel = _dbContext.PrinterModels.FirstOrDefault();
 
             SetupParameters objParam = new SetupParameters();
             objParam.Bed.BedType = printerModel.BedType.Description+"1";
@@ -669,7 +669,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
                 });
             });
             //Act 
-            var result = obj.ValidateMetaData(objParam);
+            var result =await obj.ValidateMetaData(objParam);
 
             //Assert
             result.BedTypeOk.Should().BeFalse();

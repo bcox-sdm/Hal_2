@@ -100,19 +100,19 @@ namespace Essentium3D.Hse240.API.Services
 
         public async override Task<PrinterMaterialSetupConfiguration> GetStorePrinterMaterialSetupConfiguration(Empty request, ServerCallContext context)
         {
-            var result = _printerMaterialSetupConfigurationService.Get();
+            var result = await _printerMaterialSetupConfigurationService.Get();
             return _mapper.Map<PrinterMaterialSetupConfiguration>(result);
         }
 
         public async override Task<PrinterMaterialSetupConfiguration> StorePrinterMaterialSetupConfiguration(PrinterMaterialSetupConfiguration request, ServerCallContext context)
         {
-            var result = _printerMaterialSetupConfigurationService.Save(_mapper.Map<PrinterModelDTO>(request));
+            var result = await _printerMaterialSetupConfigurationService.Save(_mapper.Map<PrinterModelDTO>(request));
             return _mapper.Map<PrinterMaterialSetupConfiguration>(result);
         }
 
         public async override Task<ValidateMetaDataResult> ValidateMetaData(MachineSetupParameters request, ServerCallContext context)
         {
-            var result = _printerMaterialSetupConfigurationService.ValidateMetaData(_mapper.Map<SetupParameters>(request));
+            var result = await _printerMaterialSetupConfigurationService.ValidateMetaData(_mapper.Map<SetupParameters>(request));
             return _mapper.Map<ValidateMetaDataResult>(result);
         }
 

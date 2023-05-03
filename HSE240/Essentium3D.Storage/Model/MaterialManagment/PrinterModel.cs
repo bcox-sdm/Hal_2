@@ -3,25 +3,21 @@
 
 using System;
 using System.Collections.Generic;
-using Realms;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Essentium3D.Storage.Model.MaterialManagment
 {
-    public class PrinterModel : RealmObject
+    public class PrinterModel
     {
-        [PrimaryKey]
-        [Required]
-        [MapTo("_PrinterModel")]
+        [Key]
         public string Model { get; set; }
 
-        [Required]
-        [MapTo("_Description")]
         public string Description { get; set; }
 
-        [MapTo("_ToolHeads")]
         public IList<ToolHead> ToolHeads { get; }
-
-        [MapTo("_BedType")]
+        public string BedTypeId { get; set; }
+        [ForeignKey("BedTypeId")]
         public BedType BedType { get; set; }
     }
 }

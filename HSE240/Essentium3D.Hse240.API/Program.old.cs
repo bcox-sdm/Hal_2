@@ -1,15 +1,24 @@
 using Essentium3D.Hse240.API;
 using Essentium3D.Hse240.API.Configurations.Automapper;
 using Essentium3D.Hse240.API.Configurations.CorsPolicy;
+using Essentium3D.Hse240.API.Configurations.DB;
 using Essentium3D.Hse240.API.Configurations.GlobalConfig;
 using Essentium3D.Hse240.API.Configurations.grpcService;
 using Essentium3D.Hse240.API.Configurations.Logs;
 using Essentium3D.Hse240.API.Configurations.Observables;
 using Essentium3D.Hse240.API.Configurations.Printer;
 using Essentium3D.Hse240.API.Configurations.RealmDB;
+using Essentium3D.Storage.Context;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
 
 
 IHost app = InitialConfiguration.GetHost(args, InitialConfiguration.GetBuilder(args));
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<PrinterDBContext>();
+    db.Database.Migrate();
+}
 app.Run();
 
 
@@ -38,7 +47,7 @@ namespace Essentium3D.Hse240.API
             // For instructions on how to configure Kestrel and gRPC clients on macOS, visit https://go.microsoft.com/fwlink/?linkid=2099682
 
             // Add services to the container.
-            builder.Services.AddRealm(builder.Configuration);
+            builder.Services.AddDBContext(builder.Configuration);
             builder.Services.AddgRPCServices();
             builder.Services.AddPrinterHandlers(builder.Configuration);
             builder.Services.AddCorsServices();

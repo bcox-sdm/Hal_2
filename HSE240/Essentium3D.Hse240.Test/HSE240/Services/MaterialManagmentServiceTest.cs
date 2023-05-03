@@ -5,6 +5,7 @@ using Essentium3D.Hse240.Services;
 using Essentium3D.Hse240.Test.Attributes;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model.Config;
+using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
@@ -24,7 +25,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
     [RealmDBCleanUpAttribute]
     public class MaterialManagmentServiceTest
     {
-        private readonly Realm _dbContext;
+        private readonly PrinterDBContext _dbContext;
         private readonly IRepository<BedSetup> _repositoryBedSetup;
         private readonly IRepository<ChamberSetup> _repositoryChamberSetup;
         private readonly IRepository<HeadSetup> _repositoryHeadSetup;
@@ -39,7 +40,9 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public MaterialManagmentServiceTest()
         {
             var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
-            _dbContext = Realm.GetInstance(config);
+            _dbContext = new PrinterDBContext("Data Source=:memory:");
+
+
 
             _repositoryBedSetup = new GenericRepository<BedSetup>(_dbContext);
             _repositoryChamberSetup = new GenericRepository<ChamberSetup>(_dbContext);
@@ -54,8 +57,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             });
             _mapper = configMapper.CreateMapper();
 
-            _dbGenerator = new DbContextGeneration(_dbContext);
-            _dbGenerator.SeedDB(); 
+          //  _dbGenerator = new DbContextGeneration(_dbContext);
+          //  _dbGenerator.SeedDB(); 
             
         }
 

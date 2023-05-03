@@ -1,5 +1,6 @@
 ﻿using Bogus;
 using Essentium3D.Hse240.Test.Attributes;
+using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Repository;
 using FluentAssertions;
@@ -15,12 +16,11 @@ namespace Essentium3D.Hse240.Test.Storage
     [RealmDBCleanUpAttribute]
     public class GenericRepository_PreHeatRangesTest
     {
-        private readonly Realm _dbContext;
+        private readonly PrinterDBContext _dbContext;
         private readonly Faker<PreHeatRanges> _TableFaker;
         public GenericRepository_PreHeatRangesTest()
         {
-            var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
-            _dbContext = Realm.GetInstance(config);
+            _dbContext = new PrinterDBContext("Data Source=:memory:");
 
             _TableFaker = new Faker<PreHeatRanges>()
                                         .StrictMode(false)
@@ -57,12 +57,12 @@ namespace Essentium3D.Hse240.Test.Storage
             var items = new PreHeatRanges[] { _TableFaker.Generate(), _TableFaker.Generate(), _TableFaker.Generate() };
 
             //Act 
-             repository.Add(items[0]);
+            repository.Add(items[0]);
 
 
 
             //Assert
-            var list = _dbContext.All<PreHeatRanges>().ToList();
+            var list = _dbContext.PreHeatRanges.ToList();
             var item = list.FirstOrDefault();
             item.Id.Should().Be(items[0].Id);
             item.MinTemperature.Should().Be(items[0].MinTemperature);
@@ -83,7 +83,7 @@ namespace Essentium3D.Hse240.Test.Storage
             repository.Add(items);
 
             //Assert
-            var list = _dbContext.All<PreHeatRanges>().ToList();
+            var list = _dbContext.PreHeatRanges.ToList();
 
 
             list.Count.Should().Be(3);
@@ -108,10 +108,7 @@ namespace Essentium3D.Hse240.Test.Storage
             GenericRepository<PreHeatRanges> repository = new GenericRepository<PreHeatRanges>(_dbContext);
             var items = new PreHeatRanges[] { _TableFaker.Generate(), _TableFaker.Generate(), _TableFaker.Generate() };
 
-            _dbContext.Write(() =>
-            {
-                _dbContext.Add<PreHeatRanges>(items);
-            });
+            _dbContext.AddRange(items);
 
 
             //Act 
@@ -142,18 +139,15 @@ namespace Essentium3D.Hse240.Test.Storage
             GenericRepository<PreHeatRanges> repository = new GenericRepository<PreHeatRanges>(_dbContext);
             var items = new PreHeatRanges[] { _TableFaker.Generate(), _TableFaker.Generate(), _TableFaker.Generate() };
 
-            _dbContext.Write(() =>
-            {
-                _dbContext.Add<PreHeatRanges>(items);
-            });
+            _dbContext.AddRange(items);
 
 
             //Act 
-             repository.Delete(items[1]);
+            repository.Delete(items[1]);
 
 
             //Assert
-            var list = _dbContext.All<PreHeatRanges>().ToList();
+            var list = _dbContext.PreHeatRanges.ToList();
             list.Count.Should().Be(2);
         }
 
@@ -164,10 +158,7 @@ namespace Essentium3D.Hse240.Test.Storage
             GenericRepository<PreHeatRanges> repository = new GenericRepository<PreHeatRanges>(_dbContext);
             var items = new PreHeatRanges[] { _TableFaker.Generate(), _TableFaker.Generate(), _TableFaker.Generate() };
 
-            _dbContext.Write(() =>
-            {
-                _dbContext.Add<PreHeatRanges>(items);
-            });
+            await _dbContext.AddRangeAsync(items);
             var queryTerm = items[1].Id;
 
             //Act 
@@ -175,7 +166,7 @@ namespace Essentium3D.Hse240.Test.Storage
 
 
             //Assert
-            var list = _dbContext.All<PreHeatRanges>().ToList();
+            var list = _dbContext.PreHeatRanges.ToList();
             list.Count.Should().Be(2);
         }
 
@@ -187,17 +178,14 @@ namespace Essentium3D.Hse240.Test.Storage
             GenericRepository<PreHeatRanges> repository = new GenericRepository<PreHeatRanges>(_dbContext);
             var items = new PreHeatRanges[] { _TableFaker.Generate(), _TableFaker.Generate(), _TableFaker.Generate() };
 
-            _dbContext.Write(() =>
-            {
-                _dbContext.Add<PreHeatRanges>(items);
-            });
+            await _dbContext.AddRangeAsync(items);
 
             //Act 
-             repository.DeleteAll();
+            repository.DeleteAll();
 
 
             //Assert
-            var list = _dbContext.All<PreHeatRanges>().ToList();
+            var list = _dbContext.PreHeatRanges.ToList();
             list.Count.Should().Be(0);
         }
 
@@ -209,14 +197,11 @@ namespace Essentium3D.Hse240.Test.Storage
             GenericRepository<PreHeatRanges> repository = new GenericRepository<PreHeatRanges>(_dbContext);
             var items = new PreHeatRanges[] { _TableFaker.Generate(), _TableFaker.Generate(), _TableFaker.Generate() };
 
-            _dbContext.Write(() =>
-            {
-                _dbContext.Add<PreHeatRanges>(items);
-            });
+            await _dbContext.AddRangeAsync(items);
             var queryTerm = items[1].Id;
 
             //Act 
-            var result =  repository.Single(f => f.Id == queryTerm);
+            var result = await repository.Single(f => f.Id == queryTerm);
 
 
             //Assert
@@ -235,25 +220,21 @@ namespace Essentium3D.Hse240.Test.Storage
             GenericRepository<PreHeatRanges> repository = new GenericRepository<PreHeatRanges>(_dbContext);
             var items = new PreHeatRanges[] { _TableFaker.Generate(), _TableFaker.Generate(), _TableFaker.Generate() };
 
-            _dbContext.Write(() =>
-            {
-                _dbContext.Add<PreHeatRanges>(items);
-            });
+             await   _dbContext.AddRangeAsync(items);
             var queryTerm = items[1].Id;
 
 
-            var itemToUpdate = _dbContext.All<PreHeatRanges>().Where(f => f.Id == queryTerm).FirstOrDefault();
+            var itemToUpdate = _dbContext.PreHeatRanges.Where(f => f.Id == queryTerm).FirstOrDefault();
 
             //Act 
-             repository.Update(() => {
-                itemToUpdate.MinTemperature = 100;
+            itemToUpdate.MinTemperature = 100;
+            await repository.Update(itemToUpdate);
 
-            });
 
 
 
             //Assert
-            var itemToUpdated = _dbContext.All<PreHeatRanges>().Where(f => f.Id == queryTerm).FirstOrDefault();
+            var itemToUpdated = _dbContext.PreHeatRanges.Where(f => f.Id == queryTerm).FirstOrDefault();
             itemToUpdated.Should().NotBeNull();
             itemToUpdated.MinTemperature.Should().Be(100);
 

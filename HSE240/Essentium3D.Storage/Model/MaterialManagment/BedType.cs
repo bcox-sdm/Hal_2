@@ -3,19 +3,15 @@
 
 using System;
 using System.Collections.Generic;
-using Realms;
+using System.ComponentModel.DataAnnotations;
 
 namespace Essentium3D.Storage.Model.MaterialManagment
 {
-    public class BedType : RealmObject
+    public class BedType
     {
-        [PrimaryKey]
-        [Required]
-        [MapTo("_Type")]
+        [Key]
         public string Type { get; set; }
 
-        [Required]
-        [MapTo("_Description")]
         public string Description { get; set; }
     }
 }

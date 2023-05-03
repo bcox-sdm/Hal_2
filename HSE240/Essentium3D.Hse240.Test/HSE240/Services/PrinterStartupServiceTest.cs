@@ -11,6 +11,7 @@ using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
+using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
 using FluentAssertions;
@@ -37,7 +38,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         private readonly Mock<IWorkflowFlags> _mockWorkflowFlags;
         private readonly Mock<ObserversList> _mockObserversList;
 
-        private Realm _dbContext;
+        private PrinterDBContext _dbContext;
         public PrinterStartupServiceTest()
         {
             _mockRepository = new Mock<IRepository<LastExecutedStatus>>();
@@ -138,8 +139,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         {
             //Arrange 
             PrinterStartupService obj;
-            var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
-            _dbContext = Realm.GetInstance(config);
+            _dbContext = new PrinterDBContext("Data Source=:memory:");
             var repository = new GenericRepository<LastExecutedStatus>(_dbContext);
 
             _mockProductBase.Setup(S => S.Connect());

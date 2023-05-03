@@ -6,6 +6,7 @@ using Essentium3D.Hse240.Test.Attributes;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
+using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
 using FluentAssertions;
@@ -25,7 +26,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
     [RealmDBCleanUpAttribute]
     public class ServiceValidatorTest
     {
-        private Realm _dbContext;
+        private PrinterDBContext _dbContext;
         private readonly Mock<ObserversList> _mockObserversList;
 
         public ServiceValidatorTest() {
@@ -126,8 +127,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         public void ShouldGetLastStoredStateReturnINITIALIZING()
         {
             //Arrange 
-            var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
-            _dbContext = Realm.GetInstance(config);
+            _dbContext = new PrinterDBContext("Data Source=:memory:");
             ServiceValidator obj;
             var mockObserver = new Mock<IObserver<StatusUpdate>>();
             var stateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
@@ -151,8 +151,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             Mock<IObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>> mockObservable = new Mock<IObserver<Internal.Domain.Model.StatusUpdate>>();
             _mockObserversList.Setup(S => S.GetObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>()).Returns(mockObservable.Object);
-            var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
-            _dbContext = Realm.GetInstance(config);
+            _dbContext = new PrinterDBContext("Data Source=:memory:");
             ServiceValidator obj;
             var mockObserver = new Mock<IObserver<StatusUpdate>>();
             var stateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);

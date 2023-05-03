@@ -1,27 +1,21 @@
-﻿using MongoDB.Bson;
-using Realms;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 
 namespace Essentium3D.Storage.Model
 {
-    public class PreHeatRanges: RealmObject
+    public class PreHeatRanges
     {
-        [PrimaryKey]
-        [MapTo("_id")]
-        public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
+        [Key]
+        public Guid Id { get; set; } 
 
-        [MapTo("_MinTemperature")]
         public double MinTemperature { get; set; }
 
-        [MapTo("_MaxTemperature")]
         public double MaxTemperature { get; set; }
 
-        [MapTo("_PreHeatTime")]
         public double PreHeatTime { get; set; }
 
-        [MapTo("_OpenDoorMultiplier")]
         public double OpenDoorMultiplier { get; set; }
     }
 }

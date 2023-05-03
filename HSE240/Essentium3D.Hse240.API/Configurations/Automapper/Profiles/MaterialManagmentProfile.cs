@@ -31,8 +31,8 @@ namespace Essentium3D.Hse240.API.Configurations.Automapper.Profiles
 
             CreateMap<Material, MaterialDTO>();
             CreateMap<Nozzle, NozzleDTO>();
-            CreateMap<HeadSetupParameters, ParameterDTO>();
-            CreateMap<BedSetupPArameter, ParameterDTO>();
+            CreateMap<HeadSetupParameter, ParameterDTO>();
+            CreateMap<BedSetupParameter, ParameterDTO>();
             CreateMap<ChamberSetupParameter, ParameterDTO>();
 
             CreateMap<Essentium3D.Storage.Model.MaterialManagment.HeadSetup, HeadSetupDTO>()
