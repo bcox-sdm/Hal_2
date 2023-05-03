@@ -1,5 +1,6 @@
 ﻿using System;
 using System.ComponentModel;
+using System.Text;
 using Common.Events;
 
 namespace CommonApp
@@ -55,17 +56,22 @@ namespace CommonApp
 
     public sealed partial class Int2String2Args : BaseArgs
     {
-        public Int2String2Args(System.Enum enumValue) 
+        public Int2String2Args(System.Enum enumValue)
         {
             S = enumValue.ToString();
-            var field = enumValue.GetType().GetField(S);
-            if (field != null)
+            string[] fields = S.Split(',');
+            StringBuilder S2Build = new StringBuilder();
+            foreach (string s in fields)
             {
+                var field = enumValue.GetType().GetField(s.Trim());
                 if (Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is DescriptionAttribute attribute)
                 {
-                    S2 = attribute.Description;
-                }
+                    if (S2Build.Length > 0)
+                        S2Build.Append(", ");
+                    S2Build.Append(attribute.Description);
+                } 
             }
+            S2 = S2Build.ToString();
         }
 
         public override string Describe(string Preface = "") { return $"{Preface} Int2String2Args, int: {I}, {I2}, s: {S}, s2: {S2}"; }
