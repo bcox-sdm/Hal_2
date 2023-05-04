@@ -67,21 +67,21 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         #endregion
 
         #region Notify Properties 
-        private bool _WarnigChangeNozzleButton;
-        public bool WarnigChangeNozzleButton
+        private bool _WarnigChangeNozzleButton = false;
+        public bool WarnigChangeNozzleButton 
         {
             get => _WarnigChangeNozzleButton;
             set => SetProperty(ref _WarnigChangeNozzleButton, value);
         }
 
-        private bool _WarnigChangeCanisterButton;
+        private bool _WarnigChangeCanisterButton= false;
         public bool WarnigChangeCanisterButton
         {
             get => _WarnigChangeCanisterButton;
             set => SetProperty(ref _WarnigChangeCanisterButton, value);
         }
 
-        private bool _WarnigChangeBedTypeButton = true;
+        private bool _WarnigChangeBedTypeButton = false;
         public bool WarnigChangeBedTypeButton
         {
             get => _WarnigChangeBedTypeButton;
@@ -286,9 +286,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             if (SelectedsetupParameters == null)
             {
-                WarnigChangeCanisterButton = true;
-                WarnigChangeBedTypeButton = true;
-                WarnigChangeNozzleButton = true;
+                WarnigChangeCanisterButton = false;
+                WarnigChangeBedTypeButton = false;
+                WarnigChangeNozzleButton = false;
                 return;
             }
             var result = await _generalServiceClient.ValidateMetaDataAsync(_mapper.Map<MachineSetupParameters>(SelectedsetupParameters));
