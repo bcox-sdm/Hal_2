@@ -95,6 +95,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             MessageQueue.Enqueue(Args);
         }
 
+        private StatusWindow statusWindow;
+        private void DisplayStatusWindowHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            if (statusWindow == null)
+                statusWindow = new StatusWindow(this);
+
+            if (Args.B)
+                statusWindow.Show();
+            else
+                statusWindow.Hide();
+        }
+
         private string _HseEventCritical;
         public string HseEventCritical
         {
@@ -301,6 +313,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.PartFan1Duty.Event += PartFanDutyHandler;
                 AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
                 AppEvents.HseEventWarning.Event += HseEventWarningHandler;
+                AppEvents.DisplayStatusWindow.Event += DisplayStatusWindowHandler;
             }
 
             //CreateMenuItems();
