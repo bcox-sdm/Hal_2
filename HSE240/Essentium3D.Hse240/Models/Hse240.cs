@@ -416,6 +416,9 @@ namespace Essentium3D.Hse240.Models
             // Add machine specific mcodes to dictionary
             Codes.Add("M107", M107);
 
+            // Remove Unsupported MCodes
+            Codes.Remove("M400");
+
             // ------- Create Tcodes --------------//
             // Create insances of machine specific tcode classes
             TCode0 T0 = new TCode0();
