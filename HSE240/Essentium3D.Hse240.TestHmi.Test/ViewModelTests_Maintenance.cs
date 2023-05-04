@@ -72,8 +72,8 @@ namespace Essentium3D.Hse240.TestHmi.Test
 
             //Assert
             mockMaintenanceServiceClient.Verify(S => S.EnterAsync(It.Is<EnterMode>(d => d.Mode == MaintenanceModesEnum.WipeStation), null, null, CancellationToken.None), Times.Once());
-            mainViewModel.MaintenanceMessageQueue.QueuedMessages.Count.Should().Be(1);
-            mainViewModel.MaintenanceMessageQueue.QueuedMessages.First().Content.Should().Be("Please Remove, Empty, and Replace the Filament Purge Bucket");
+            mainViewModel.MessageQueue.QueuedMessages.Count.Should().Be(1);
+            mainViewModel.MessageQueue.QueuedMessages.First().Content.Should().Be("Please Remove, Empty, and Replace the Filament Purge Bucket");
         }
 
         [StaFact]
