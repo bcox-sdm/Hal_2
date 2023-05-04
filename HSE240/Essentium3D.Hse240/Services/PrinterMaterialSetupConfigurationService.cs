@@ -130,7 +130,10 @@ namespace Essentium3D.Hse240.Services
 
         public async Task<PrinterModelDTO> Get()
         {
-            var printerModelDB = await _repository.All().Include(pm => pm.ToolHeads).ThenInclude(tl => tl.Canisters).FirstOrDefaultAsync();
+            var printerModelDB = await _repository.All().Include(pm => pm.BedType)
+                                                        .Include(pm => pm.ToolHeads).ThenInclude(tl=>tl.Nozzle)
+                                                        .Include(pm => pm.ToolHeads).ThenInclude(tl => tl.Canisters)
+                                                        .Include(pm => pm.ToolHeads).ThenInclude(tl => tl.Canisters).ThenInclude(tl => tl.Material).FirstOrDefaultAsync();
             return _mapper.Map<PrinterModelDTO>(printerModelDB);
         }
 
