@@ -5,10 +5,13 @@ using Essentium3D.Hse240.Services;
 using Essentium3D.Hse240.Test.Attributes;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model.Config;
+using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
 using FluentAssertions;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using MoreLinq;
 using Realms;
@@ -22,9 +25,9 @@ using System.Threading.Tasks;
 namespace Essentium3D.Hse240.Test.HSE240.Services
 {
     [RealmDBCleanUpAttribute]
-    public class MaterialManagmentServiceTest
+    public class MaterialManagmentServiceTest : IDisposable
     {
-        private readonly Realm _dbContext;
+        private readonly PrinterDBContext _dbContext;
         private readonly IRepository<BedSetup> _repositoryBedSetup;
         private readonly IRepository<ChamberSetup> _repositoryChamberSetup;
         private readonly IRepository<HeadSetup> _repositoryHeadSetup;
@@ -33,13 +36,18 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         private readonly IRepository<BedType> _repositoryBedType;
         private readonly IMapper _mapper;
 
-        private readonly DbContextGeneration _dbGenerator;
+        
 
-      
+        private string connectionString = $"DataSource={Guid.NewGuid().ToString()};mode=memory;cache=shared";
+        private SqliteConnection keepAliveConnection;
         public MaterialManagmentServiceTest()
         {
-            var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
-            _dbContext = Realm.GetInstance(config);
+            keepAliveConnection = new SqliteConnection(connectionString);
+            keepAliveConnection.Open();
+
+            _dbContext = new PrinterDBContext(connectionString);
+            _dbContext.Database.EnsureCreated();
+
 
             _repositoryBedSetup = new GenericRepository<BedSetup>(_dbContext);
             _repositoryChamberSetup = new GenericRepository<ChamberSetup>(_dbContext);
@@ -53,9 +61,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
                 cfg.AddProfile<MaterialManagmentProfile>();
             });
             _mapper = configMapper.CreateMapper();
-
-            _dbGenerator = new DbContextGeneration(_dbContext);
-            _dbGenerator.SeedDB(); 
             
         }
 
@@ -81,13 +86,13 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         {
             //Arrange 
             var obj = GenerateObj();
-
+            int expectedResult = _dbContext.Nozzles.Count();
 
             //Act 
             var result = await obj.GetAllNozzles();
 
             //Assert
-            result.Count.Should().Be(DbContextGeneration.GeneratedNozzles);
+            result.Count.Should().Be(expectedResult);
             result.Should().AllSatisfy(x =>
             {
                 x.Name.Should().NotBeNullOrEmpty();
@@ -101,13 +106,13 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         {
             //Arrange 
             var obj = GenerateObj();
-
+            int expectedResult = _dbContext.Materials.Count();
 
             //Act 
             var result = await obj.GetAllMaterials();
 
             //Assert
-            result.Count.Should().Be(DbContextGeneration.GeneratedMaterials);
+            result.Count.Should().Be(expectedResult);
             result.Should().AllSatisfy(x =>
             {
                 x.Name.Should().NotBeNullOrEmpty();
@@ -121,13 +126,14 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         {
             //Arrange 
             var obj = GenerateObj();
-
+            string nozzleToSearch = (await _dbContext.Nozzles.FirstOrDefaultAsync()).Name;
+            int totalMaterials = _dbContext.HeadSetups.Where(D => D.NozzleId == nozzleToSearch).Count();
 
             //Act 
-            var result = await obj.GetMaterialsByNozzle(_dbGenerator.GeneratedNozzle[0].Name);
+            var result = await obj.GetMaterialsByNozzle(nozzleToSearch);
 
             //Assert
-            result.Count.Should().Be(2);
+            result.Count.Should().Be(totalMaterials);
             result.Should().AllSatisfy(x =>
             {
                 x.Name.Should().NotBeNullOrEmpty();
@@ -140,10 +146,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         {
             //Arrange 
             var obj = GenerateObj();
-
-
+            var faker = new Faker();
+            var nozzleToSearch = faker.Random.String2(10);
             //Act 
-            var result = await obj.GetMaterialsByNozzle(_dbGenerator.GeneratedNozzle[7].Name);
+            var result = await obj.GetMaterialsByNozzle(nozzleToSearch);
 
             //Assert
             result.Count.Should().Be(0);
@@ -155,16 +161,18 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         {
             //Arrange 
             var obj = GenerateObj();
-
+            string nozzleToSearch = (await _dbContext.Nozzles.FirstOrDefaultAsync()).Name;
+            string materialToSearch = (await _dbContext.Materials.FirstOrDefaultAsync()).Name;
 
             //Act 
-            var result = await obj.GetMaterialSpecification(_dbGenerator.GeneratedNozzle[0].Name, _dbGenerator.GeneratedMaterial[0].Name);
+            var result = await obj.GetMaterialSpecification(nozzleToSearch, materialToSearch);
 
             //Assert
             result.HeadSetup.Should().NotBeNull();
             result.ChamberSetup.Should().NotBeNull();
             result.BedSetup.Should().NotBeNull();
-            result.BedSetup.Name.Should().Be("BedName");
+            result.BedSetup.Name.Should().NotBeNullOrWhiteSpace();
+            result.BedSetup.BedType.Should().NotBeNull();
         }
 
         [Fact]
@@ -173,12 +181,12 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             var obj = GenerateObj();
 
-
+            int expectedResult = _dbContext.BedTypes.Count();
             //Act 
             var result = await obj.GetAllBedTypes();
 
             //Assert
-            result.Count.Should().Be(DbContextGeneration.GeneratedBedTypes);
+            result.Count.Should().Be(expectedResult);
             result.Should().AllSatisfy(x =>
             {
                 x.Type.Should().NotBeNullOrEmpty();
@@ -186,5 +194,11 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             });
         }
 
+        public void Dispose()
+        {
+            keepAliveConnection.Close();
+            keepAliveConnection.Dispose();
+            _dbContext.Dispose();
+        }
     }
 }

@@ -1,80 +1,74 @@
 ﻿using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using Realms;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Net.Http.Headers;
 using System.Threading.Tasks;
 
 namespace Essentium3D.Storage.Repository
 {
-    public class GenericRepository<T> : IRepository<T> where T : class, IRealmObject, new()
+    public class GenericRepository<T> : IRepository<T> where T : class, new()
 
     {
-        private readonly Realm _dbContext;
-        public GenericRepository(Realm dbContext)
+        private readonly DbContext _dbContext;
+        public GenericRepository(DbContext dbContext)
         {
             _dbContext = dbContext;
         }
-        public void  Add(T item)
+        public async Task<T>  Add(T item)
         {
-            _dbContext.Write(() =>
-            {
-                _dbContext.Add<T>(item);
-            });
+            _dbContext.Add<T>(item);
+            await _dbContext.SaveChangesAsync();
+            return item;
         }
 
-        public void Add(IEnumerable<T> items)
+        public async Task Add(IEnumerable<T> items)
         {
-            _dbContext.Write(() =>
-            {
-                _dbContext.Add<T>(items);
-            });
+            await _dbContext.AddRangeAsync(items);
+            await _dbContext.SaveChangesAsync();
         }
 
         public IQueryable<T> All()
         {
-            return _dbContext.All<T>();
+            return _dbContext.Set<T>();
         }
 
 
-        public void Delete(Expression<Func<T, bool>> expression)
+        public async Task Delete(Expression<Func<T, bool>> expression)
         {
-            var toDelete = _dbContext.All<T>().Where(expression).ToList();
-            _dbContext.Write(() =>
-            {
-                toDelete.ForEach(Delete => _dbContext.Remove(Delete));
-            });
+            var toDelete = await _dbContext.Set<T>().Where(expression).ToListAsync();
+            toDelete.ForEach(Delete => _dbContext.Remove<T>(Delete));
+            await _dbContext.SaveChangesAsync();
         }
 
-        public void Delete(T item)
+        public async Task Delete(T item)
         {
-            _dbContext.Write(() =>
-            {
-                _dbContext.Remove(item);
-            });
+            _dbContext.Remove<T>(item);
+            await _dbContext.SaveChangesAsync();
         }
 
-        public void DeleteAll()
+        public async Task DeleteAll()
         {
-            _dbContext.Write(() =>
-            {
-                _dbContext.RemoveAll<T>();
-            });
+            var toDelete = await _dbContext.Set<T>().ToListAsync();
+            toDelete.ForEach(Delete => _dbContext.Remove<T>(Delete));
+            await _dbContext.SaveChangesAsync();
         }
 
 
-        public T Single(Expression<Func<T, bool>> expression)
+        public async Task<T> Single(Expression<Func<T, bool>> expression)
         {
-            return _dbContext.All<T>().Where(expression).FirstOrDefault();
+            return await _dbContext.Set<T>().Where(expression).FirstOrDefaultAsync();
         }
 
-        public void Update( Action updateSentence)
+        public async Task Update(T item)
         {
-            _dbContext.Write(() =>
-            {
-                 updateSentence();
-            });
+            _dbContext.Update<T>(item);
+            await _dbContext.SaveChangesAsync();
+
         }
     }
 }

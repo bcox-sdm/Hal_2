@@ -15,6 +15,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Internal.Domain.Model;
+using Microsoft.Extensions.DependencyInjection;
+using Essentium3D.Storage.Context;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -35,6 +37,7 @@ namespace Essentium3D.Hse240.Services
             _stateMachine = stateMachine;
             _serviceProvider=serviceProvider;
             _observableStatus = observersList.GetObserver<StatusUpdate>();
+            _controller = controller;
         }
 
         public void Process(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
@@ -46,15 +49,32 @@ namespace Essentium3D.Hse240.Services
             _controller.AbortAll();
             _controller.DisableAll();
 
+            int prevState =(int) _stateMachine.State;
+
             _stateMachine.Fire(MainTrigger.GO_TO_RECOVERY);
 
             _observableStatus.OnNext(new StatusUpdate
             {
-                PreviousState = 0,
+                PreviousState = prevState,
                 NewState = (int)_stateMachine.State,
                 EventDate = DateTime.UtcNow,
             });
+
+            var dbUpdate = new LastExecutedStatus()
+            {
+                LastStatus = (int)_stateMachine.State,
+                ExceutionTime = DateTime.UtcNow,
+                PreviousStatus = prevState
+            };
             //create scope to update the DB with the new state
+            using (IServiceScope scope = _serviceProvider.CreateScope())
+            {
+                IRepository<LastExecutedStatus> scopedRepository =
+                    scope.ServiceProvider.GetRequiredService<IRepository<LastExecutedStatus>>();
+
+                scopedRepository.DeleteAll();
+                scopedRepository.Add(dbUpdate);
+            }
         }
     }
 }

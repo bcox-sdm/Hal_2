@@ -1,21 +1,18 @@
-﻿using MongoDB.Bson;
-using Realms;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 
 namespace Essentium3D.Storage.Model.PrinterStatus
 {
-    public class LastExecutedStatus : RealmObject
+    public class LastExecutedStatus 
     {
-        [PrimaryKey]
-        [MapTo("_id")]
-        public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
+        [Key]
+        public Guid Id { get; set; }
+        public int PreviousStatus { get; set; }
 
-        [MapTo("_laststatus")]
         public int LastStatus { get; set; }
 
-        [MapTo("_exceutiontime")]
         public DateTimeOffset ExceutionTime { get; set; }
         
     }

@@ -3,22 +3,22 @@
 
 using System;
 using System.Collections.Generic;
-using Realms;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Essentium3D.Storage.Model.MaterialManagment
 {
-    public class ChamberSetupParameter : RealmObject
+    public class ChamberSetupParameter 
     {
-        [PrimaryKey]
-        [Required]
-        [MapTo("_Id_Combination")]
+        [Key]
         public string Id_Combination { get; set; }
 
-        [Required]
-        [MapTo("_Parameter")]
         public string Parameter { get; set; }
 
-        [MapTo("_Value")]
         public double Value { get; set; }
+
+        public Guid ChamberSetupId { get; set; }
+        [ForeignKey("ChamberSetupId")]
+        public ChamberSetup ChamberSetup { get; set; }
     }
 }
