@@ -6,6 +6,7 @@ using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model.DTO;
 using Essentium3D.Storage.ExternalServices;
 using Essentium3D.Storage.Model.MaterialManagment;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -63,15 +64,15 @@ namespace Essentium3D.Hse240.Services
 
         public async Task<ICollection<MaterialDTO>> GetMaterialsByNozzle(string Nozzle)
         {
-            var materials = _repositoryHeadSetup.All().ToList().Where(D => D.Nozzle.Name == Nozzle).Select(S=>S.Material).ToList();
+            var materials = _repositoryHeadSetup.All().Include(D=>D.Nozzle).Where(D => D.Nozzle.Name == Nozzle).Select(S=>S.Material).ToList();
             return _mapper.Map<List<MaterialDTO>>(materials);
         }
 
         public async Task<MaterialSpecificationDTO> GetMaterialSpecification(string Nozzle, string Material)
         {
-            var headSetup = _repositoryHeadSetup.All().ToList().Where(D=>D.Material.Name == Material && D.Nozzle.Name == Nozzle).FirstOrDefault();
-            var BedSetup = _repositoryBedSetup.All().ToList().Where(D => D.Material.Name == Material ).FirstOrDefault();
-            var ChamberSetup = _repositoryChamberSetup.All().ToList().Where(D => D.Material.Name == Material).FirstOrDefault();
+            var headSetup = _repositoryHeadSetup.All().Include(D => D.Parameters).Include(D => D.Material).Include(D => D.Nozzle).Where(D=>D.Material.Name == Material && D.Nozzle.Name == Nozzle).FirstOrDefault();
+            var BedSetup = _repositoryBedSetup.All().Include(D => D.BedType).Include(D => D.Parameters).Include(D => D.Material).Where(D => D.Material.Name == Material ).FirstOrDefault();
+            var ChamberSetup = _repositoryChamberSetup.All().Include(D => D.Parameters).Include(D => D.Material).Where(D => D.Material.Name == Material).FirstOrDefault();
 
             MaterialSpecificationDTO result = new MaterialSpecificationDTO();
             result.HeadSetup = _mapper.Map<HeadSetupDTO>(headSetup);

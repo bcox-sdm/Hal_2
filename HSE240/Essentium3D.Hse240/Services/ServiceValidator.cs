@@ -34,6 +34,7 @@ namespace Essentium3D.Hse240.Services
             var dbUpdate = new LastExecutedStatus() { 
                 LastStatus = (int)_stateMachine.State,
                 ExceutionTime= DateTime.UtcNow,
+                PreviousStatus = prevState
             };
             _observableStatus.OnNext(new StatusUpdate { 
                  PreviousState= prevState,
