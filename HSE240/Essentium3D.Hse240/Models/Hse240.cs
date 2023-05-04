@@ -807,7 +807,7 @@ namespace Essentium3D.Hse240.Models
             _currentToolhead.Z.HomePosition += Math.Abs(printSurfaceOffset);
             Z1 zSettings = Z1.Load($"{_axisFilePath}{FileNames.Z}");
 
-            if (Math.Abs(zSettings.HomePosition - _currentToolhead.Z.HomePosition) > zSettings.HomePositionTolerance)
+            if (Math.Abs(zSettings.HomePosition - _currentToolhead.Z.HomePosition) > BedSettings.HomePositionTolerance)
             {
                 _currentToolhead.Z.HomePosition -= printSurfaceOffset; // Restore previous home position before erroring out
                 string location = "Bed Home Rough Touch";

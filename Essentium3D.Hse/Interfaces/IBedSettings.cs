@@ -4,7 +4,6 @@
     {
         //double HomePosition { get; set; }
         int HomeWait { get; set; }
-
         double MinPositionOnNonPrint { get; set; }
         double MinPositionOnPrint { get; set; }
         //double MaxLimit { get; set; }
@@ -18,5 +17,7 @@
         double SafeDistance { get; set; }
         double TouchFastSpeed { get; set; }
         double TouchSlowSpeed { get; set; }
+        double HomePositionTolerance { get; set; }
+
     }
 }

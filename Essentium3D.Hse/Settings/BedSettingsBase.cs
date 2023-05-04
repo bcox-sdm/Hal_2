@@ -74,5 +74,10 @@ namespace Essentium3D.Hse.Settings
         public virtual double RoutineZSpeed { get; set; } = 10;
         public double MinPositionOnNonPrint { get; set; } = 0;
         public double MinPositionOnPrint { get; set; } = 0;
+
+        /// <summary>
+        /// The acceptable tolerance of Z axis home position
+        /// </summary>
+        public double HomePositionTolerance { get; set; } = 4.5;
     }
 }

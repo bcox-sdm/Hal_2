@@ -24,7 +24,6 @@ namespace Essentium3D.Hse.Settings
         public abstract double UserUnitsNumerator { get; set; }
         public abstract double UserUnitsDenominator { get; set; }
         public abstract double HomePosition { get; set; }
-        public abstract double HomePositionTolerance { get; set; }
         public abstract double MinPositionLimit { get; set; }
         public abstract double MaxPositionLimit { get; set; }
         public abstract double JumpVelocity { get; set; }
