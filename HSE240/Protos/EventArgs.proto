@@ -20,8 +20,8 @@ enum EventIDs {
 	UnknownEvent = 0;
 	Position = 1;
 	Velocity = 2;
-	HTemperature = 3;
-	HTargetTemperature = 4;
+	H0Temperature = 3;
+	H0TargetTemperature = 4;
 	HeaterEnable = 5;
 	PartFanDuty = 6;                
 	PartFanEnable = 7;                
@@ -40,6 +40,8 @@ enum EventIDs {
 	MotionStatus = 20;
 	HseEventCritical = 21;
 	HseEventWarning = 22;
+	H1Temperature = 23;
+	H1TargetTemperature = 24;
 }
 
 message EventsMsg {
