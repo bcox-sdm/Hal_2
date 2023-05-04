@@ -245,7 +245,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             if (!resultConfirmation) return;
 
             await _maintenanceServiceClient.EnterAsync(new EnterMode() { Mode = MaintenanceModesEnum.WipeStation });
-            MaintenanceMessageQueue.Enqueue("Please Remove, Empty, and Replace the Filament Purge Bucket", "Complete", (S) => MaintenanceMessageQueue.Clear(), null, true, false, TimeSpan.FromDays(15));
+            MessageQueue.Enqueue("Please Remove, Empty, and Replace the Filament Purge Bucket", "Complete", (S) => MessageQueue.Clear(), null, true, false, TimeSpan.FromDays(15));
         }
 
         private string PreviusBedTypeID = string.Empty;

@@ -359,7 +359,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             UpdateVersions();
 
-            MessageQueue = new SnackbarMessageQueue(TimeSpan.FromSeconds(30));
+            MessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(1));
             MessageQueue.DiscardDuplicates = true;
         }
 

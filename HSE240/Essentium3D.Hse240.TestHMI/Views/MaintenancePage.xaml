@@ -41,7 +41,6 @@
                 <Button Content="Clean Wipe Station" Height="80" Margin="2"  Command="{Binding CleanWipeStation}" IsEnabled="{Binding btnCleanWipeStationEnable}"/>
                 
             </UniformGrid>
-            <materialDesign:Snackbar   MessageQueue="{Binding MaintenanceMessageQueue}" />
             <Separator/>
             <Grid>
                 <Grid.ColumnDefinitions>

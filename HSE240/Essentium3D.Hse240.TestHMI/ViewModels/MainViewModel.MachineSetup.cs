@@ -189,20 +189,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _SelectMaterialError, value);
         }
 
-        private SnackbarMessageQueue _MachinSetupMessageQueue;
-        public SnackbarMessageQueue MachinSetupMessageQueue
-        {
-            get => _MachinSetupMessageQueue;
-            set => SetProperty(ref _MachinSetupMessageQueue, value);
-        }
-
-        private SnackbarMessageQueue _MaintenanceMessageQueue;
-        public SnackbarMessageQueue MaintenanceMessageQueue
-        {
-            get => _MaintenanceMessageQueue;
-            set => SetProperty(ref _MaintenanceMessageQueue, value);
-        }
-
+        
 
         #endregion
 
@@ -217,10 +204,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _ShowStartCalibration = new DelegateCommand(async p => await OnShowStartCalibration(p), (object o) => true);
             _HideStartCalibration = new DelegateCommand(async p => await OnHideStartCalibration(p), (object o) => true);
 
-            MachinSetupMessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(1));
-            MachinSetupMessageQueue.DiscardDuplicates = true;
+           
 
-            MaintenanceMessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(3));
+         
 
 
         }
@@ -318,7 +304,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 {
                     var remaining = preHeatStream.ResponseStream.Current;
                     RemainingTime = remaining.RemaningTimeMinutes;
-                    MachinSetupMessageQueue.Enqueue($"Message PreHeat Running Remaining time {RemainingTime} minutes", "Cancel", () => CancelPreheat());
+                    MessageQueue.Enqueue($"Message PreHeat Running Remaining time {RemainingTime} minutes", "Cancel", () => CancelPreheat());
                 }
 
             }
@@ -340,7 +326,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             cancellationTokenPreheat.Cancel();
             cancellationTokenPreheat = null;
-            MachinSetupMessageQueue.Clear();
+            MessageQueue.Clear();
             // _dialogCoordinator.Close( null);
         }
 
