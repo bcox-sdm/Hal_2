@@ -26,9 +26,7 @@ enum EventIDs {
 	PartFanDuty = 6;                
 	PartFanEnable = 7;                
 	TouchSensed = 8;                
-	CurrentE = 9;                
-	CurrentH = 10;                
-	HomingStatus = 11;                
+	Current = 9;                
 	KValue = 12;
 	ControllerFault = 13;
 	HWProtectBits = 14;
