@@ -37,6 +37,7 @@ namespace Essentium3D.Hse240.Services
             _stateMachine = stateMachine;
             _serviceProvider=serviceProvider;
             _observableStatus = observersList.GetObserver<StatusUpdate>();
+            _controller = controller;
         }
 
         public void Process(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
