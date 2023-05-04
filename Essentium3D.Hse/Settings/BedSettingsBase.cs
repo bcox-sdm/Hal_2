@@ -56,7 +56,7 @@ namespace Essentium3D.Hse.Settings
         /// <summary>
         /// Min Limit for Rough Touch routine
         /// </summary>
-        public virtual double MinZ { get; set; } = -4;
+        public virtual double MinZ { get; set; } = -10;
 
         /// <summary>
         /// Bed Safe distance before starting bed routines (Not include Bed Mapping and ABL)
