@@ -56,7 +56,7 @@ namespace Essentium3D.Hse.Settings
         /// <summary>
         /// Min Limit for Rough Touch routine
         /// </summary>
-        public virtual double MinZ { get; set; } = -4;
+        public virtual double MinZ { get; set; } = -10;
 
         /// <summary>
         /// Bed Safe distance before starting bed routines (Not include Bed Mapping and ABL)
@@ -74,5 +74,15 @@ namespace Essentium3D.Hse.Settings
         public virtual double RoutineZSpeed { get; set; } = 10;
         public double MinPositionOnNonPrint { get; set; } = 0;
         public double MinPositionOnPrint { get; set; } = 0;
+
+        /// <summary>
+        /// The default Z axis home position
+        /// </summary>
+        public double HomePositionNominal { get; set; } = 369.5;
+
+        /// <summary>
+        /// The acceptable tolerance of Z axis home position
+        /// </summary>
+        public double HomePositionTolerance { get; set; } = 4.5;
     }
 }

@@ -794,9 +794,9 @@ namespace Essentium3D.Hse240.Models
 
             if (Math.Abs(printSurfaceOffset) > BedSettings.MaxOffsetCompensationLimit)
             {
-                AbortCalibrationRoutine();
-                string message = $"Rough Touch Error: Offset exceeds limit: Z1:{printSurfaceOffset:00.00}";
-                RaiseHseWarning(new HseEventArgs(HseEvents.NON_CRICITAL_EVENT, message));
+                string location = "Bed Home Rough Touch";
+                string message = $"Rough Touch Error: Offset exceeds limit: Z1:{printSurfaceOffset:F2}";
+                RaiseHseWarning(new HseEventArgs(HseEvents.NON_CRICITAL_EVENT, location, message));
 
                 // Restore position limits on Z axis before terminating execution
                 _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
@@ -805,6 +805,22 @@ namespace Essentium3D.Hse240.Models
 
             // Restore position limits on Z axis
             _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
+
+            // Verify new home position
+            _currentToolhead.Z.HomePosition -= printSurfaceOffset;
+            Z1 zSettings = Z1.Load($"{_axisFilePath}{FileNames.Z}");
+
+            if (Math.Abs(BedSettings.HomePositionNominal - _currentToolhead.Z.HomePosition) > BedSettings.HomePositionTolerance)
+            {
+                _currentToolhead.Z.HomePosition += printSurfaceOffset; // Restore previous home position before erroring out
+                string location = "Bed Home Rough Touch";
+                string message = $"Rough Touch Error: Home position out of range: Z1: error = {Math.Abs(zSettings.HomePosition - _currentToolhead.Z.HomePosition):F2}";
+                RaiseHseWarning(new HseEventArgs(HseEvents.NON_CRICITAL_EVENT, location, message));
+            }
+
+            // Save new home position
+            zSettings.HomePosition = _currentToolhead.Z.HomePosition;
+            zSettings.Save();
 
             // Apply the offset
             _currentToolhead.Z.Disable();
