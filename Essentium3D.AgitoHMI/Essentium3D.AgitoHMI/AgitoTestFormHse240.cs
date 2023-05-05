@@ -2669,7 +2669,7 @@ namespace Essentium3D.AgitoHMI
                 Y1Val.Text = $@"{statusT0.PositionY.Value}";
                 Z1Val.Text = $@"{statusT0.PositionZ.Value}";
                 E1Val.Text = $@"{statusT0.PositionE.Value:00.00}/{statusT0.ECurrent.Value:00.00}";
-                T1Val.Text = $@"{statusT0.H1Temperature.Value}/{statusT0.H1TargetTemperature.Value} {(statusT0.H1Enable.Value)}";
+                T1Val.Text = $@"{statusT0.H1Temperature.Value:00}/{statusT0.H1TargetTemperature.Value:00} {(statusT0.H1Enable.Value)}";
                 lbX1Home.Text = $@"{statusT0.HomingStatX.Value}";
                 lbX1Home.Text = $@"{statusT0.HomingStatX.Value}";
                 lbY1Home.Text = $@"{statusT0.HomingStatY.Value}";
@@ -2677,7 +2677,7 @@ namespace Essentium3D.AgitoHMI
                 Y0Val.Text = $@"{statusT0.PositionY.Value}";
                 Z0Val.Text = $@"{statusT0.PositionZ.Value}";
                 E0Val.Text = $@"{statusT0.PositionE.Value:00.00}/{statusT0.ECurrent.Value:00.00}";
-                T0Val.Text = $@"{statusT0.HTemperature.Value}/{statusT0.HTargetTemperature.Value} {(statusT0.HEnable.Value)}";
+                T0Val.Text = $@"{statusT0.HTemperature.Value:00}/{statusT0.HTargetTemperature.Value:00} {(statusT0.HEnable.Value)}";
                 lbX0Home.Text = $@"{statusT0.HomingStatX.Value}";
                 lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
                 lbZ1Home.Text = $@"{statusT0.HomingStatZ.Value}";
