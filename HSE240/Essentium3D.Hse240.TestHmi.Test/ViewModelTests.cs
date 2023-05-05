@@ -470,7 +470,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
             //Assert
             mockPrintServiceClient.Verify(S => S.PreHeat(Moq.It.IsAny<PreHeatConfiguration>(), null, null, Moq.It.IsAny<CancellationToken>()), Times.Once());
             mainViewModel.RemainingTime.Should().Be(10);
-            mainViewModel.MachinSetupMessageQueue.QueuedMessages.Count.Should().Be(2);
+            mainViewModel.MessageQueue.QueuedMessages.Count.Should().Be(2);
         }
 
 
@@ -513,7 +513,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
             //Assert
             mockPrintServiceClient.Verify(S => S.PreHeat(Moq.It.IsAny<PreHeatConfiguration>(), null, null, Moq.It.IsAny<CancellationToken>()), Times.Exactly(2));
             mainViewModel.RemainingTime.Should().Be(20);
-            mainViewModel.MachinSetupMessageQueue.QueuedMessages.Count.Should().Be(4);
+            mainViewModel.MessageQueue.QueuedMessages.Count.Should().Be(4);
         }
 
 

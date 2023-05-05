@@ -3,25 +3,26 @@
 
 using System;
 using System.Collections.Generic;
-using Realms;
-using MongoDB.Bson;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Essentium3D.Storage.Model.MaterialManagment
 {
-    public class Canister : RealmObject
+    public class Canister 
     {
-        [PrimaryKey]
-        [MapTo("_Id")]
-        public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
+        [Key]
+        public string Id { get; set; }
 
-        [MapTo("_Material")]
+        public string MaterialId { get; set; }
+        [ForeignKey("MaterialId")]
         public Material Material { get; set; }
         
-        [MapTo("_Index")]
         public long Index { get; set; }
 
-        [Required]
-        [MapTo("_NameIdentification")]
         public string NameIdentification { get; set; }
+
+        public string ToolHeadId { get; set; }
+        [ForeignKey("ToolHeadId")]
+        public ToolHead ToolHead { get; set; }
     }
 }

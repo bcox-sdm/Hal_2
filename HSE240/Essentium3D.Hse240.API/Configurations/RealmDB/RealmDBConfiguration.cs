@@ -14,6 +14,7 @@ namespace Essentium3D.Hse240.API.Configurations.RealmDB
 {
     public static class RealmDBConfiguration
     {
+        [Obsolete("DB move To SQLite")]
         public static void AddRealm(this IServiceCollection services, IConfiguration configuration)
         {
             if (services == null)

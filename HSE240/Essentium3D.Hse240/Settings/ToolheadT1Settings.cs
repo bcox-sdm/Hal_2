@@ -52,6 +52,8 @@ namespace Essentium3D.Hse240.Settings
 
         public override int Hozzle_CTE_Den { get; set; } = 2;
 
+        public override double ToolOffset { get; set; } = 0.313;
+
         public override double TriggerDistance { get; set; } = .3;
 
         public virtual double LoadToruqeThreshold { get; set; } = .3;

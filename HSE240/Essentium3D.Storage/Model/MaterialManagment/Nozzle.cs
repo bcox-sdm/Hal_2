@@ -3,19 +3,15 @@
 
 using System;
 using System.Collections.Generic;
-using Realms;
+using System.ComponentModel.DataAnnotations;
 
 namespace Essentium3D.Storage.Model.MaterialManagment
 {
-    public class Nozzle : RealmObject
+    public class Nozzle 
     {
-        [PrimaryKey]
-        [Required]
-        [MapTo("_Name")]
+        [Key]
         public string Name { get; set; }
 
-        [Required]
-        [MapTo("_Description")]
         public string Description { get; set; }
     }
 }

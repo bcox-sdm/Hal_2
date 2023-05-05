@@ -52,6 +52,8 @@ namespace Essentium3D.Hse240.Settings
 
         public override int Hozzle_CTE_Den { get; set; } = 10000;
 
+        public override double ToolOffset { get; set; } = 0.313;
+
         public override double TriggerDistance { get; set; } = .3;
 
         public override double[] CalibrationStartPoints { get; set; } = { 142, 346.25, 4.65 };// { 152.25, 372.25, 4.65 }; Commented out only for Alpha machine, I think these are right for betas.

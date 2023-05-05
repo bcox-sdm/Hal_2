@@ -7,6 +7,7 @@ using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Internal.Domain.Model.DTO;
 using Essentium3D.Storage.Model.MaterialManagment;
+using Microsoft.EntityFrameworkCore;
 using Remotion.Linq.Parsing.ExpressionVisitors.Transformation.PredefinedTransformations;
 using System;
 using System.Collections.Generic;
@@ -38,7 +39,7 @@ namespace Essentium3D.Hse240.Services
         }
 
 
-        public PrinterModelDTO Save(PrinterModelDTO printerModelDTO)
+        public async Task<PrinterModelDTO> Save(PrinterModelDTO printerModelDTO)
         {
             if (printerModelDTO is null)
             {
@@ -81,62 +82,69 @@ namespace Essentium3D.Hse240.Services
                 throw new EssentiumHSE240Exception(70014);
             }
 
-            var printerModelDB = _repository.All().FirstOrDefault();
-            var bedType = _repositoryBedType.Single(D => D.Type == printerModelDTO.BedTypeID);
+            var printerModelDB = await _repository.All().Include(pm=> pm.ToolHeads).ThenInclude(tl=>tl.Canisters).FirstOrDefaultAsync();
+            var bedType = await _repositoryBedType.Single(D => D.Type == printerModelDTO.BedTypeID);
 
             if (bedType is null)
             {
                 throw new EssentiumHSE240Exception(70015);
             }
 
-            _repository.Update(() =>
+            printerModelDB.BedTypeId = bedType.Type;
+
+            foreach (ToolHeadDTO tl in  printerModelDTO.ToolHeads)
             {
-                printerModelDB.BedType = bedType;
+                var nozzle =  await _repositoryNozzle.Single(D => D.Name == tl.Nozzle);
 
-                printerModelDTO.ToolHeads.ForEach(tl =>
+                if (nozzle is null)
                 {
-                    var nozzle = _repositoryNozzle.Single(D => D.Name == tl.Nozzle);
-
-                    if (nozzle is null)
+                    throw new EssentiumHSE240Exception(70016);
+                }
+                var toolHead = printerModelDB.ToolHeads.FirstOrDefault(D => D.Index == tl.Index);
+                toolHead.Nozzle = nozzle;
+                foreach (CanisterDTO  cn in tl.Canisters)
+                {
+                    var canister = toolHead.Canisters.FirstOrDefault(D => D.Index == cn.Index);
+                    if (!string.IsNullOrEmpty(cn.Material))
                     {
-                        throw new EssentiumHSE240Exception(70016);
+                        var material = await _repositoryMaterial.Single(D => D.Name == cn.Material);
+
+                        if (material is null)
+                        {
+                            throw new EssentiumHSE240Exception(70017);
+                        }
+                        canister.Material = material;
                     }
-                    var toolHead = printerModelDB.ToolHeads.FirstOrDefault(D => D.Index == tl.Index.ToString());
-                    toolHead.Nozzle = nozzle;
-                    tl.Canisters.ForEach(cn =>
+                    else
                     {
-                        var canister = toolHead.Canisters.FirstOrDefault(D => D.Index == cn.Index);
-                        if (!string.IsNullOrEmpty(cn.Material))
-                        {
-                            var material = _repositoryMaterial.Single(D => D.Name == cn.Material);
+                        canister.Material = null;
+                    }
+                }
+            }
 
-                            if (material is null)
-                            {
-                                throw new EssentiumHSE240Exception(70017);
-                            }
-                            canister.Material = material;
-                        }
-                        else
-                        {
-                            canister.Material = null;
-                        }
-                    });
-                });
-            });
+            await _repository.Update(printerModelDB);
+
+
             return _mapper.Map<PrinterModelDTO>(printerModelDB);
         }
 
-        public PrinterModelDTO Get()
+        public async Task<PrinterModelDTO> Get()
         {
-            var printerModelDB = _repository.All().FirstOrDefault();
+            var printerModelDB = await _repository.All().Include(pm => pm.BedType)
+                                                        .Include(pm => pm.ToolHeads).ThenInclude(tl=>tl.Nozzle)
+                                                        .Include(pm => pm.ToolHeads).ThenInclude(tl => tl.Canisters)
+                                                        .Include(pm => pm.ToolHeads).ThenInclude(tl => tl.Canisters).ThenInclude(tl => tl.Material).FirstOrDefaultAsync();
             return _mapper.Map<PrinterModelDTO>(printerModelDB);
         }
 
 
-        public ValidateMetaDataResults ValidateMetaData(SetupParameters parameters)
+        public async Task<ValidateMetaDataResults> ValidateMetaData(SetupParameters parameters)
         {
             ValidateMetaDataResults result = new ValidateMetaDataResults();
-            var printerModelDB = _repository.All().FirstOrDefault();
+            var printerModelDB = await _repository.All().Include(pm => pm.BedType)
+                                                        .Include(pm => pm.ToolHeads).ThenInclude(tl => tl.Nozzle)
+                                                        .Include(pm => pm.ToolHeads).ThenInclude(tl => tl.Canisters)
+                                                        .Include(pm => pm.ToolHeads).ThenInclude(tl => tl.Canisters).ThenInclude(tl => tl.Material).FirstOrDefaultAsync();
             var printerModel = _mapper.Map<PrinterModelDTO>(printerModelDB);
 
             var bedValidation = ValidateBedType(printerModel.BedType, parameters.Bed.BedType);

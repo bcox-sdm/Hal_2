@@ -34,14 +34,28 @@ namespace Essentium3D.Hse240.TestHMI.Models
 
             var ReadThread = new Thread(async () =>
             {
+               
                 System.Diagnostics.Debug.WriteLine($"InitgRPC");
-                await foreach (var msg in Call.ResponseStream.ReadAllAsync())
+                while (true)
                 {
-                    System.Diagnostics.Debug.WriteLine($"InitgRPC, msg");
-                    if (msg != null)
+                    try
                     {
-                        Bridge.Process(msg);
+                        while (await Call.ResponseStream.MoveNext())
+                        {
+                            var msg = Call.ResponseStream.Current;
+                            System.Diagnostics.Debug.WriteLine($"InitgRPC, msg");
+                            if (msg != null)
+                            {
+                                Bridge.Process(msg);
+                            }
+                        }
+                    }catch(Exception e)
+                    {
+                        await Task.Delay(1000);
+                        //TODO: Log the client error 
+
                     }
+
                 }
             });
             ReadThread.Name = "HMIReceive";

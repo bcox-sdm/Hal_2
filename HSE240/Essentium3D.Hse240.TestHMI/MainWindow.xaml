@@ -174,82 +174,84 @@
                             OptionsItemsSource="{Binding OptionsMenu}" 
                             />-->
     <materialDesign:DialogHost DialogTheme="Inherit">
-        <StackPanel Orientation="Vertical">
-            <StackPanel Orientation="Horizontal">
-                <TabControl
+        <Grid>
+            <StackPanel Orientation="Vertical">
+                <StackPanel Orientation="Horizontal">
+                    <TabControl
             materialDesign:NavigationRailAssist.ShowSelectionBackground="True"
             SnapsToDevicePixels="True"
             Style="{StaticResource MaterialDesignNavigationRailTabControl}"
             TabStripPlacement="Left"
             SelectionChanged="TabControl_SelectionChanged"
             SelectedIndex="{Binding SelectedIndex}">
-                    <TabItem Width="110" Tag="Views/InitializingPage.xaml">
-                        <TabItem.Header>
-                            <StackPanel Width="auto" Height="auto">
-                                <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="WebPlus" />
-                                <TextBlock HorizontalAlignment="Center" Text="Initialize" />
-                            </StackPanel>
-                        </TabItem.Header>
-                    </TabItem>
-                    <TabItem Width="110" Tag="Views/MachineSetupPage.xaml">
-                        <TabItem.Header>
-                            <StackPanel Width="auto" Height="auto">
-                                <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="PlaylistCheck" />
-                                <TextBlock HorizontalAlignment="Center" Text="Machine Setup" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </TabItem.Header>
-                    </TabItem>
-                    <TabItem Width="110" Tag="Views/MaintenancePage.xaml">
-                        <TabItem.Header>
-                            <StackPanel Width="auto" Height="auto">
-                                <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Toolbox" />
-                                <TextBlock HorizontalAlignment="Center" Text="Maintenance" />
-                            </StackPanel>
-                        </TabItem.Header>
-                    </TabItem>
-                    <TabItem Width="110" Tag="Views/PrintingPage.xaml">
-                        <TabItem.Header>
-                            <StackPanel Width="auto" Height="auto">
-                                <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Printer3d" />
-                                <TextBlock HorizontalAlignment="Center" Text="Build" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </TabItem.Header>
-                    </TabItem>
-                    <TabItem Width="110" Tag="Views/RecoveryPage.xaml">
-                        <TabItem.Header>
-                            <StackPanel Width="auto" Height="auto">
-                                <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="MedicalBag" />
-                                <TextBlock HorizontalAlignment="Center" Text="Recovery" />
-                            </StackPanel>
-                        </TabItem.Header>
-                    </TabItem>
-                    <TabItem Width="110" Tag="Views/SettingsPage.xaml">
-                        <TabItem.Header>
-                            <StackPanel Width="auto" Height="auto">
-                                <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Cogs" />
-                                <TextBlock HorizontalAlignment="Center" Text="Settings" />
-                            </StackPanel>
-                        </TabItem.Header>
-                    </TabItem>
-                    <TabItem Width="110" Tag="Views/AboutPage.xaml">
-                        <TabItem.Header >
-                            <StackPanel Width="auto" Height="auto">
-                                <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Information" />
-                                <TextBlock HorizontalAlignment="Center" Text="About" />
-                            </StackPanel>
-                        </TabItem.Header>
-                    </TabItem>
-                </TabControl>
-                <Frame Width="880" x:Uid="frm_MainViewNavigator" Name="frm_MainViewNavigator"  Navigating="frm_MainViewNavigator_Navigating" NavigationUIVisibility="Hidden" Height="881"></Frame>
-                <StackPanel>
-                    <Button Content="Abort" VerticalAlignment="Top" Margin="15 10 0 0" Width="200" Height="80" Background="Red" Command="{Binding AbortCommand}"></Button>
-                    <StackPanel Orientation="Horizontal">
-                        <Label VerticalAlignment="Center" Margin="15 0 0 0">Show Status: </Label>
-                        <ToggleButton Checked="{Binding ShowStatusWindow}" VerticalAlignment="Top"  Margin="15 5 0 0" ></ToggleButton>
+                        <TabItem Width="110" Tag="Views/InitializingPage.xaml">
+                            <TabItem.Header>
+                                <StackPanel Width="auto" Height="auto">
+                                    <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="WebPlus" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Initialize" />
+                                </StackPanel>
+                            </TabItem.Header>
+                        </TabItem>
+                        <TabItem Width="110" Tag="Views/MachineSetupPage.xaml">
+                            <TabItem.Header>
+                                <StackPanel Width="auto" Height="auto">
+                                    <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="PlaylistCheck" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Machine Setup" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </TabItem.Header>
+                        </TabItem>
+                        <TabItem Width="110" Tag="Views/MaintenancePage.xaml">
+                            <TabItem.Header>
+                                <StackPanel Width="auto" Height="auto">
+                                    <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Toolbox" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Maintenance" />
+                                </StackPanel>
+                            </TabItem.Header>
+                        </TabItem>
+                        <TabItem Width="110" Tag="Views/PrintingPage.xaml">
+                            <TabItem.Header>
+                                <StackPanel Width="auto" Height="auto">
+                                    <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Printer3d" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Build" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </TabItem.Header>
+                        </TabItem>
+                        <TabItem Width="110" Tag="Views/RecoveryPage.xaml">
+                            <TabItem.Header>
+                                <StackPanel Width="auto" Height="auto">
+                                    <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="MedicalBag" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Recovery" />
+                                </StackPanel>
+                            </TabItem.Header>
+                        </TabItem>
+                        <TabItem Width="110" Tag="Views/SettingsPage.xaml">
+                            <TabItem.Header>
+                                <StackPanel Width="auto" Height="auto">
+                                    <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Cogs" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Settings" />
+                                </StackPanel>
+                            </TabItem.Header>
+                        </TabItem>
+                        <TabItem Width="110" Tag="Views/AboutPage.xaml">
+                            <TabItem.Header >
+                                <StackPanel Width="auto" Height="auto">
+                                    <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Information" />
+                                    <TextBlock HorizontalAlignment="Center" Text="About" />
+                                </StackPanel>
+                            </TabItem.Header>
+                        </TabItem>
+                    </TabControl>
+                    <Frame Width="880" x:Uid="frm_MainViewNavigator" Name="frm_MainViewNavigator"  Navigating="frm_MainViewNavigator_Navigating" NavigationUIVisibility="Hidden" Height="881"></Frame>
+                    <StackPanel>
+                        <Button Content="Abort" VerticalAlignment="Top" Margin="15 10 0 0" Width="200" Height="80" Background="Red" Command="{Binding AbortCommand}"></Button>
+                        <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                            <Label VerticalAlignment="Center" Margin="15 0 0 0">Show Status:</Label>
+                            <ToggleButton Checked="{Binding ShowStatusWindow}" VerticalAlignment="Top"  Margin="15 5 0 0" ></ToggleButton>
+                        </StackPanel>
                     </StackPanel>
                 </StackPanel>
             </StackPanel>
             <materialDesign:Snackbar MessageQueue="{Binding MessageQueue}" />
-        </StackPanel>
+        </Grid>
     </materialDesign:DialogHost>
 </Window>
