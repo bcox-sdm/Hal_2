@@ -17,6 +17,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Essentium3D.Storage.Context;
 
 namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
 {
@@ -55,7 +56,7 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
 
 
             //Act 
-            var obj = _host.Services.GetRequiredService<Realm>();
+            var obj = _host.Services.GetRequiredService<PrinterDBContext>();
 
             //Assert
             obj.Should().NotBeNull();

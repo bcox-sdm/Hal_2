@@ -3,19 +3,18 @@
 
 using System;
 using System.Collections.Generic;
-using Realms;
-using MongoDB.Bson;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Essentium3D.Storage.Model.MaterialManagment
 {
-    public class ChamberSetup : RealmObject
+    public class ChamberSetup 
     {
-        [PrimaryKey]
-        [MapTo("_id")]
-        public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
-        [MapTo("_Material")]
+        [Key]
+        public Guid Id { get; set; }
+        public string MaterialId { get; set; }
+        [ForeignKey("MaterialId")]
         public Material Material { get; set; }
-        [MapTo("_Parameters")]
         public IList<ChamberSetupParameter> Parameters { get; }
     }
 }
