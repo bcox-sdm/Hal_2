@@ -76,6 +76,11 @@ namespace Essentium3D.Hse.Settings
         public double MinPositionOnPrint { get; set; } = 0;
 
         /// <summary>
+        /// The default Z axis home position
+        /// </summary>
+        public double HomePositionNominal { get; set; } = 369.5;
+
+        /// <summary>
         /// The acceptable tolerance of Z axis home position
         /// </summary>
         public double HomePositionTolerance { get; set; } = 4.5;

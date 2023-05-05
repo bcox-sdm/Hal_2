@@ -17,6 +17,7 @@
         double SafeDistance { get; set; }
         double TouchFastSpeed { get; set; }
         double TouchSlowSpeed { get; set; }
+        double HomePositionNominal { get; set; }
         double HomePositionTolerance { get; set; }
 
     }
