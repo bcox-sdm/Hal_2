@@ -32,6 +32,8 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<Int2String2Args>   MotionStatus;
         public static HseEventArgsEvent                     HseEventCritical;
         public static HseEventArgsEvent                     HseEventWarning;
+        public static GatedEventWithArgs<SelectTabArgs>     SelectTab;
+        public static GatedEventWithArgs<BoolArgs>          DisplayStatusWindow;    // Display Status window if true, Hide otherwise
 
         // ******************************************************
         //

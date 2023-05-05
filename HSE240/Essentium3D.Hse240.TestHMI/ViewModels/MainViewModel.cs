@@ -95,6 +95,36 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             MessageQueue.Enqueue(Args);
         }
 
+        private void SelectTabHandler(IDescribe Sender, GatedEventBase ThisEvent, SelectTabArgs Args)
+        {
+            SelectedIndex = (int) Args.TabToSelect;
+        }
+
+        private bool _ShowStatusWindow = false;
+        public bool ShowStatusWindow
+        {
+            get { return _ShowStatusWindow; }
+            set
+            {
+                if (statusWindow == null)
+                    statusWindow = new StatusWindow(this);
+
+                SetProperty(ref _ShowStatusWindow, value);
+
+                if (_ShowStatusWindow)
+                    statusWindow.Show();
+                else
+                    statusWindow.Hide();
+            }
+        }
+
+        private StatusWindow statusWindow;
+        private void DisplayStatusWindowHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            ShowStatusWindow = Args.B;
+            
+        }
+
         private string _HseEventCritical;
         public string HseEventCritical
         {
@@ -301,6 +331,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.PartFan1Duty.Event += PartFanDutyHandler;
                 AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
                 AppEvents.HseEventWarning.Event += HseEventWarningHandler;
+                AppEvents.DisplayStatusWindow.Event += DisplayStatusWindowHandler;
+                AppEvents.SelectTab.Event += SelectTabHandler;
             }
 
             //CreateMenuItems();
@@ -405,17 +437,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 }
 
             }
-        }
-
-        public enum Tabs
-        {
-            InitializingPage = 0,
-            MachineSetup,
-            Maintenance,
-            Printing,
-            Recovery,
-            Settings,
-            About,
         }
 
         private int _SelectedIndex = (int)Tabs.InitializingPage;
