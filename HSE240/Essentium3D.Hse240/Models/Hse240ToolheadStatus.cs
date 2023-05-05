@@ -5,6 +5,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Interfaces;
 using System.Collections.Generic;
+using Essentium3D.Storage.Model.MaterialManagment;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -22,6 +23,8 @@ namespace Essentium3D.Hse240.Models
 
         public IStatusItem<double> H1Current { get; private set; }
 
+        public IStatusItem<bool> TouchSensor1 { get; private set; }
+
         private readonly AgitoToolheadBase _toolHead1;
 
         public Hse240ToolheadStatus(List<AgitoToolheadBase> toolhead) : base(toolhead[0])
@@ -33,6 +36,10 @@ namespace Essentium3D.Hse240.Models
         {
             List<IStatusItem> statusItems = base.CreateStatusList();
 
+            AgitoDigitalInput touchSensor = _toolHead1.TouchSensor as AgitoDigitalInput;
+
+
+            TouchSensor1 = new AgitoStatusItem<bool>(touchSensor.Axis, "DInPort", x => (x & 1 << touchSensor.InputNum - 1) != 0, x => new TaskEvent(_toolHead1, AppEvents.TouchSensed1, new BoolArgs() { B = x }));
             H1Temperature = new AgitoStatusItem<double>((_toolHead1.X as AgitoMainAxis).Messenger, (_toolHead1.Heater as AgitoHeater).Reg_Temperature.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => new TaskEvent(_toolHead1, AppEvents.H1Temperature, new DoubleArgs() { D = x }));
             H1TargetTemperature = new AgitoStatusItem<double>((_toolHead1.X as AgitoMainAxis).Messenger, (_toolHead1.Heater as AgitoHeater).Reg_TemperatureReference.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => new TaskEvent(_toolHead1, AppEvents.H1TargetTemperature, new DoubleArgs() { D = x }));
             H1Enable = new AgitoStatusItem<ON_OFF>(_toolHead1.Heater as AgitoHeater, "MotorOn", x => (ON_OFF)x, x => new TaskEvent(_toolHead1, AppEvents.MotorOn, new Int2String2Args(x) { I = (int)AxisID.H1, I2 = (int)x }));
@@ -46,6 +53,7 @@ namespace Essentium3D.Hse240.Models
             statusItems.Add(H1Current);
             statusItems.Add(PartFan1Duty);
             statusItems.Add(PartFan1Enable);
+            statusItems.Add(TouchSensor1);
 
             return statusItems;
         }
