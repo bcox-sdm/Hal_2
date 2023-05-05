@@ -53,6 +53,7 @@ namespace Essentium3D.Hse240.Models
             statusItems.Add(H1Current);
             statusItems.Add(PartFan1Duty);
             statusItems.Add(PartFan1Enable);
+            statusItems.Add(TouchSensor1);
 
             return statusItems;
         }
