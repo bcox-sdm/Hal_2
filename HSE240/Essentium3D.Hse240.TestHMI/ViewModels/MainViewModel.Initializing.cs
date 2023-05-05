@@ -167,10 +167,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 var result = await _startupPrinterServiceClient.ConnectAsync(new Google.Protobuf.WellKnownTypes.Empty());
                 var versions = await _generalServiceClient.GetVersionAsync(new Google.Protobuf.WellKnownTypes.Empty());
                 Versions = JsonSerializer.Serialize(versions, options: new JsonSerializerOptions() { WriteIndented = true });
+                SafetyStatus = _generalServiceClient.GetIOBoardStatus(new Google.Protobuf.WellKnownTypes.Empty()).SafetyChecks.ToString();
             }
             catch (RpcException ex)
             {
-                SafetyStatus = _generalServiceClient.GetIOBoardStatus(new Google.Protobuf.WellKnownTypes.Empty()).SafetyChecks.ToString();
+                
                 var essentiumCode = ex.Trailers.Where(d => d.Key == "essentiumcode").Select(D => int.Parse(D.Value)).FirstOrDefault();
                 switch (essentiumCode)
                 {
