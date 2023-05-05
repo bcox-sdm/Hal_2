@@ -2669,7 +2669,7 @@ namespace Essentium3D.AgitoHMI
                 Y1Val.Text = $@"{statusT0.PositionY.Value}";
                 Z1Val.Text = $@"{statusT0.PositionZ.Value}";
                 E1Val.Text = $@"{statusT0.PositionE.Value:00.00}/{statusT0.ECurrent.Value:00.00}";
-                T1Val.Text = $@"{statusT0.HTemperature.Value}/{statusT0.HTargetTemperature.Value} {(statusT0.HEnable.Value)}";
+                T1Val.Text = $@"{statusT0.H1Temperature.Value}/{statusT0.H1TargetTemperature.Value} {(statusT0.H1Enable.Value)}";
                 lbX1Home.Text = $@"{statusT0.HomingStatX.Value}";
                 lbX1Home.Text = $@"{statusT0.HomingStatX.Value}";
                 lbY1Home.Text = $@"{statusT0.HomingStatY.Value}";
@@ -2689,7 +2689,7 @@ namespace Essentium3D.AgitoHMI
                 lbFeedrateOverride.Text = $@"{statusCNC.FeedRateOverride.Value}";
                 lbRelay.Text = $@"{(_product.ToolHeadAlarmsList[_product.ActiveToolHeadId] as IHSEToolAlarms).HozzleSafety.Value}";
                 Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
-                Touch1Val.Text = $"{statusT0.TouchSensor.Value}";
+                Touch1Val.Text = $"{statusT0.TouchSensor1.Value}";
                 lbCalVal.Text = $@"{_product.CalibrationSensorStatus.Value}";
 
                 if (statusCNC.IsPrinting.Value)
