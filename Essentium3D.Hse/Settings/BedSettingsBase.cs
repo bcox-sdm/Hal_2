@@ -78,11 +78,11 @@ namespace Essentium3D.Hse.Settings
         /// <summary>
         /// The default Z axis home position
         /// </summary>
-        public double HomePositionNominal { get; set; } = 369.5;
+        public abstract double HomePositionNominal { get; set; }
 
         /// <summary>
         /// The acceptable tolerance of Z axis home position
         /// </summary>
-        public double HomePositionTolerance { get; set; } = 4.5;
+        public abstract double HomePositionTolerance { get; set; }
     }
 }

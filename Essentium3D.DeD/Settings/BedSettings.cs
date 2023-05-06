@@ -40,9 +40,12 @@ namespace Essentium3D.DeD.Settings
         public virtual double AdjustmentScrewPitch { get; set; } = 0.8;
 
         /// <summary>
-        /// The acceptable tolerance that the 240 bed can be, in terms of planarity. Units [mm].
+        /// The acceptable tolerance that the bed can be, in terms of planarity. Units [mm].
         /// </summary>
         public virtual double BedLevelTolerance { get; set; } = 0.1;
+
+        public override double HomePositionNominal { get; set; } = 300;
+        public override double HomePositionTolerance { get; set; } = 4.5;
 
     }
 }
