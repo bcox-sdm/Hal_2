@@ -1992,11 +1992,11 @@ namespace Essentium3D.Hse240.Models
             }
             else
             {
-                newStartZ = Math.Round(sample + currentToolhead.TriggerDistance + 1.1, 1); // This triger distance is not reliable because its not calibrated. 
-
-                Console.WriteLine($"Hit {source}: Old StartZ: {startZ} New StartZ {newStartZ}");
-
-                startZ = newStartZ;
+                Park();
+                string location = "Tool Head Flat Auto Calibration";
+                string message = $"Incorrect Start Position: Source: {source}";
+                RaiseHseWarning(new HseEventArgs(HseEvents.NON_CRICITAL_EVENT, location, message));
+                return (-1, -1, -1);
             }
             #endregion
 
