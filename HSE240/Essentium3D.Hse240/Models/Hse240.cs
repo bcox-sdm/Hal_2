@@ -1323,6 +1323,7 @@ namespace Essentium3D.Hse240.Models
                 // Run T0 XYZ Calibration.
                 Console.WriteLine("Starting ToolHeadFlatAutoCalibration for T0");
                 (xT0, yT0, zT0) = ToolHeadFlatAutoCalibration(0);
+                if ((xT0, yT0, zT0) == (-1, -1, -1)) return (-1, -1, -1);
                 Console.WriteLine($"Done Calibrating T0 {xT0} {yT0} {zT0}");
 
                 // Run T0 trigger distance routine.
@@ -1388,6 +1389,7 @@ namespace Essentium3D.Hse240.Models
                 // Run T1 XYZ Calibration.
                 Console.WriteLine($"Starting ToolHeadFlatAutoCalibration for T1");
                 (xT1, yT1, zT1) = ToolHeadFlatAutoCalibration(1);
+                if ((xT1, yT1, zT1) == (-1, -1, -1)) return (-1, -1, -1);
                 Console.WriteLine($"Done Calibrating T1 {xT1} {yT1} {zT1}");
 
                 // Run T1 lock trigger distance routine.
