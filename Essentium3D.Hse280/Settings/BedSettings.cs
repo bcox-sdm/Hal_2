@@ -18,5 +18,7 @@ namespace Essentium3D.Hse280.Settings
         /// Default XY Speed for Bed Routines
         /// </summary>
         public override double RoutineXYSpeed { get; set; } = 700;
+        public override double HomePositionNominal { get; set; } = 600;
+        public override double HomePositionTolerance { get; set; } = 4.5;
     }
 }

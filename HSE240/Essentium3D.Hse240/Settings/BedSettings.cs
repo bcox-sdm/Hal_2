@@ -43,6 +43,7 @@ namespace Essentium3D.Hse240.Settings
         /// The acceptable tolerance that the 240 bed can be, in terms of planarity. Units [mm].
         /// </summary>
         public virtual double BedLevelTolerance { get; set; } = 0.1;
-
+        public override double HomePositionNominal { get; set; } =  369.5;
+        public override double HomePositionTolerance { get; set; } = 4.5;
     }
 }
