@@ -42,5 +42,11 @@ namespace Essentium3D.Hse.Settings
         /// Default Z Speed for Calibration routine
         /// </summary>
         public virtual double RoutineZSpeed { get; set; } = 10;
+
+        /// <summary>
+        /// Default Z Search Distance Applied to Z Calibration Touch Sample
+        /// </summary>
+        public virtual double SearchDistance { get; set; } = 0.5;
+
     }
 }
