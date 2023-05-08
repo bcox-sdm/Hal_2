@@ -2,6 +2,7 @@
 using System.ComponentModel;
 using System.Text;
 using Common.Events;
+using log4net.Repository.Hierarchy;
 
 namespace CommonApp
 {
@@ -64,12 +65,19 @@ namespace CommonApp
             foreach (string s in fields)
             {
                 var field = enumValue.GetType().GetField(s.Trim());
-                if (Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is DescriptionAttribute attribute)
+                if (field != null)
                 {
-                    if (S2Build.Length > 0)
-                        S2Build.Append(", ");
-                    S2Build.Append(attribute.Description);
-                } 
+                    if (Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is DescriptionAttribute attribute)
+                    {
+                        if (S2Build.Length > 0)
+                            S2Build.Append(", ");
+                        S2Build.Append(attribute.Description);
+                    }
+                }
+                else
+                {
+                    log.Error($"Unrecognized {s} in enumValue: {enumValue}");
+                }
             }
             S2 = S2Build.ToString();
         }

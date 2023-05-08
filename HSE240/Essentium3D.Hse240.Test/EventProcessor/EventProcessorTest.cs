@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using Common;
 using Essentium3D.Hse240.Services;
 using Moq;
-using Model_gRPC_Event_Bridge;
 using FluentAssertions;
 using Common.Events;
 using CommonApp;
@@ -210,6 +209,9 @@ namespace Essentium3D.Hse240.Test.EventProcessor
             testEnum |= testEnumValuesFlags.Bit2;
             args = new Int2String2Args(testEnum);
             Assert.Equal("Bit Number 0, Bit Number 2", args.S2);
+
+            args = new Int2String2Args((testEnumValuesFlags)0x8);   // Undefined value in enum
+            Assert.Equal("", args.S2);
         }
 
         private void NullHandler(IDescribe Sender, GatedEventBase Event, BaseArgs Args)
