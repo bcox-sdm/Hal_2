@@ -14,6 +14,7 @@ using Essentium3D.Storage.Repository;
 using Essentium3D.Support.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Stateless;
+using Essentium3D.Hse240.API.Emulators;
 
 namespace Essentium3D.Hse240.API.Configurations.Printer
 {
@@ -55,7 +56,14 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
 
             //Critical Event Processor
             services.AddSingleton<CriticalEventProcessor>();
-            
+
+
+            //review if we need to use Emulator
+            bool SerialPwmDeviceV1Emulator=  configuration.GetValue<bool>("OverrideFlows:SerialPwmDeviceV1");
+            if (SerialPwmDeviceV1Emulator) {
+                SerialPwmDeviceV1.ForceCommunicationHandler(new SerialPwmDeviceV1Emulator());
+            }
+
         }
     }
 }
