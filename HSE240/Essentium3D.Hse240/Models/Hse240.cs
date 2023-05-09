@@ -1986,10 +1986,8 @@ namespace Essentium3D.Hse240.Models
             // If the source is not the button its the zprime sensor so need to add a larger offset plus trigger distance. 
             if (source.HasFlag(TriggerSourceType.SOURCE_CALIBRATION))
             {
-                newStartZ = Math.Round(sample + 0.5, 1);
-
-                Console.WriteLine($"Hit Cal Button: Old StartZ: {startZ} New StartZ {newStartZ}");
-
+                newStartZ = Math.Round(sample + CalibrationSettings.SearchDistance, 1);
+                Logger.WriteInfo($"Sampling Z Position = Sample : {sample} + SearchDistance : {CalibrationSettings.SearchDistance} = {newStartZ}");
                 startZ = newStartZ;
             }
             else
