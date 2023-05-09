@@ -107,7 +107,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set
             {
                 if (statusWindow == null)
+                {
                     statusWindow = new StatusWindow(this);
+                }
 
                 SetProperty(ref _ShowStatusWindow, value);
 
@@ -122,7 +124,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private void DisplayStatusWindowHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             ShowStatusWindow = Args.B;
-            
         }
 
         private string _HseEventCritical;
