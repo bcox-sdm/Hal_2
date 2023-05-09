@@ -8,10 +8,19 @@ namespace Essentium3D.Hse240.TestHMI.Views
     /// </summary>
     public partial class StatusWindow : Window
     {
+        private MainViewModel mainViewModel;
+
         public StatusWindow(MainViewModel ViewModel)
         {
+            mainViewModel = ViewModel;
             DataContext = ViewModel;
             InitializeComponent();
+        }
+
+        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            mainViewModel.ShowStatusWindow = false;
+            e.Cancel = true;
         }
     }
 }

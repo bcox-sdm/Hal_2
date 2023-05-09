@@ -21,23 +21,20 @@
                                        VerticalAlignment="Top"
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Kind="BriefcaseMedicalSolid" />
-        <StackPanel>
-            <StackPanel Orientation="Horizontal">
-                <StackPanel Orientation="Vertical">
-                    <Label Content="Safety Status" HorizontalAlignment="Center"/>
-                    <Label Content="{Binding SafetyStatus}" HorizontalAlignment="Center"/>
-                </StackPanel>
-                <StackPanel Orientation="Vertical">
-                    <Label Content="Warning Event" HorizontalAlignment="Center"/>
-                    <Label Content="{Binding HseEventWarning}" HorizontalAlignment="Center"/>
-                </StackPanel>
-                <StackPanel Orientation="Vertical">
-                    <Label Content="Critical Event" HorizontalAlignment="Center"/>
-                    <Label Content="{Binding HseEventCritical}" HorizontalAlignment="Center"/>
-                </StackPanel>
+
+        <StackPanel Orientation="Horizontal">
+            <StackPanel Orientation="Vertical">
+                <Label Content="Safety Status" HorizontalAlignment="Center"/>
+                <Label Content="{Binding SafetyStatus}" HorizontalAlignment="Center"/>
             </StackPanel>
-            <Separator/>
-            <Controls:AxesStatusView x:Name="StatusView"/>
+            <StackPanel Orientation="Vertical">
+                <Label Content="Warning Event" HorizontalAlignment="Center"/>
+                <Label Content="{Binding HseEventWarning}" HorizontalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Orientation="Vertical">
+                <Label Content="Critical Event" HorizontalAlignment="Center"/>
+                <Label Content="{Binding HseEventCritical}" HorizontalAlignment="Center"/>
+            </StackPanel>
         </StackPanel>
 
     </Grid>
