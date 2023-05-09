@@ -75,7 +75,6 @@
             <UniformGrid>
                 <Button Content="Calibrate Machine" Command="{Binding ShowStartCalibration}" Margin="0,10" Height="60" FontSize="18" IsEnabled="{Binding btnCalibrateMachineEnable}"/>
             </UniformGrid>
-            <Controls:AxesStatusView x:Name="StatusView"/>
         </StackPanel>
     </Grid>
 </Page>
