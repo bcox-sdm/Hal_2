@@ -90,7 +90,7 @@ namespace Essentium3D.Hardware.Models
         /// </summary>
         public void Close()
         {
-            _client.Close();
+            _client?.Close();
         }
 
     }
