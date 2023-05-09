@@ -8,7 +8,7 @@ namespace Essentium3D.Hse240.API.Configurations.GlobalConfig
         {
             OverrideFlows config = new OverrideFlows();
             config.Calibration = configuration.GetValue<bool>("OverrideFlows:Calibration");
-
+            config.SerialPwmDeviceV1 = configuration.GetValue<bool>("OverrideFlows:SerialPwmDeviceV1");
             services.AddSingleton(config);
 
         }

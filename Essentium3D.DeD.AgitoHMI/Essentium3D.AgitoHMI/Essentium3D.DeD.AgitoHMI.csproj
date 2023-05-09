@@ -75,7 +75,7 @@
   <ItemGroup>
     <PackageReference Include="Essentium3D.Framework.ModelLibrary" Version="0.3.0" />
     <PackageReference Include="Essentium3D.IOBoard.IOBoardLib" Version="1.7.4" />
-    <PackageReference Include="Essentium3D.Peripherals.LL.SerialFan" Version="1.0.1" />
+    <PackageReference Include="Essentium3D.Peripherals.LL.SerialFan" Version="1.0.2" />
     <PackageReference Include="MathNet.Numerics" Version="5.0.0" />
     <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
