@@ -21,7 +21,7 @@ using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-
+using NLog.Config;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -95,6 +95,10 @@ namespace Essentium3D.AgitoHMI
             {
                 _product = new Hse240Product();
                 Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
+                LoggingConfiguration loggingConfiguration = NLog.LogManager.Configuration;
+                loggingConfiguration.AddRule(target: new NLog.Windows.Forms.RichTextBoxTarget() { TargetForm = this, TargetRichTextBox = DebugConsole }, minLevel: NLog.LogLevel.Trace, maxLevel: NLog.LogLevel.Fatal);
+
+
                 AppEvents.HseEventWarning.Event += HseEventWarningHandler;
                 AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
 
