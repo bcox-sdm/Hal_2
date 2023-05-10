@@ -22,6 +22,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.Hse.Interfaces.Peripherals;
 using System.Net.Http.Headers;
+using DB=Essentium3D.Storage.Model.MaterialManagment;
+
 
 namespace Essentium3D.Hse240.Services
 {
@@ -30,6 +32,7 @@ namespace Essentium3D.Hse240.Services
 
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly IRepository<LastExecutedStatus> _repository;
+        private readonly IRepository<DB.PrinterModel> _repositoryPrinterModel;
         private readonly IRepository<MaintenanceModeTable> _table;
         private readonly IProductBase _productBase;
         private readonly IObserver<StatusUpdate> _observer;
@@ -41,7 +44,8 @@ namespace Essentium3D.Hse240.Services
                                                     , IRepository<MaintenanceModeTable> maintenanceTable
                                                     , ObserversList observer
                                                     , IWorkflowFlags workflowFlags
-                                                    , OverrideFlows overrideFlows) 
+        , OverrideFlows overrideFlows
+                                                    , IRepository<DB.PrinterModel> repositoryPrinterModel) 
         : base(stateMachine, repository, observer)
         {
             _stateMachine = stateMachine;
@@ -50,7 +54,8 @@ namespace Essentium3D.Hse240.Services
             _productBase = productBase;
             _observer = observer.GetObserver<StatusUpdate>();
             _workflowFlags = workflowFlags;
-            _overrideFlows = overrideFlows; 
+            _overrideFlows = overrideFlows;
+            _repositoryPrinterModel = repositoryPrinterModel;
         }
 
         /// <summary>
@@ -491,6 +496,14 @@ namespace Essentium3D.Hse240.Services
         public int GetCurrentStatus()
         {
             return (int)_stateMachine.State;
+        }
+
+        public void UnloadToolHead(int toolheadId)
+        {
+
+
+
+            throw new NotImplementedException();
         }
     }
 }

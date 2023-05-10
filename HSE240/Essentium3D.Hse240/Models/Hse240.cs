@@ -40,6 +40,7 @@ using Essentium3D.SmartFeeder.Interfaces;
 using Essentium3D.SmartFeeder.Models;
 using System.Net.NetworkInformation;
 using Microsoft.Extensions.Logging;
+using System.Speech.Synthesis;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -3015,6 +3016,77 @@ namespace Essentium3D.Hse240.Models
             */
         }
 
+        public override  bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length) {
+            int i = 0;
+            Logger.WriteInfo($"Unload T{toolheadId}, {tempRef}, {speed}, {length}");
+            int timeout = 30000;
+            int threashold = 5;
+            var tokenSource2 = new CancellationTokenSource();
+            CancellationToken ct = tokenSource2.Token;
+
+
+            ToolHeads[toolheadId].Heater.SetTemp(tempRef);
+            ToolHeads[toolheadId].Heater.Enable();
+            var task = Task.Run(() =>
+            {
+                while (ToolHeads[toolheadId].Heater.GetTemp() <= (tempRef - threashold))
+                {
+                    if (ct.IsCancellationRequested)
+                        break;
+                    i = (i + 1) % 5;
+                    if (i == 0)
+                    {
+                        Logger.WriteInfo($" {ToolHeads[toolheadId].Heater.GetTemp()} <= {tempRef + threashold}, {ToolHeads[toolheadId].Heater.GetTemp() <= (tempRef - threashold)}");
+                    }
+                    Task.Delay(1000).Wait();
+
+                };
+                Logger.WriteInfo($"Temp Ok");
+            }, ct);
+
+            if (!task.Wait(TimeSpan.FromMilliseconds(timeout)))
+            {
+                ToolHeads[toolheadId].Heater.Disable();
+                Logger.WriteError($"Thermal-runaway detected on UnLoad Routine: TempRef={tempRef}, Temp={ToolHeads[toolheadId].Heater.GetTemp()}, Timeout={(double)timeout / 1000}");
+                string location = "Unload Routine";
+                string message = $"Thermal - runaway detected on Unload Routine";
+                RaiseHseWarning(new HseEventArgs(CommonApp.Events.HseEvents.THERMAL_RUNAWAY, location, message));
+                tokenSource2.Cancel();
+                return false;
+            }
+
+            Logger.WriteInfo("Starting Extruder Unload");
+            ToolHeads[toolheadId].Extruder.MoveRelative(Directions.NEGATIVE, length, speed);
+
+            Logger.WriteInfo("Unloading...");
+            task = Task.Run(() =>
+            {
+                while (ToolHeads[toolheadId].Extruder.IsInMotion)
+                {
+                    if (ct.IsCancellationRequested)
+                        break;
+                    Task.Delay(500).Wait();
+
+                };
+                Logger.WriteError($"Extruder {toolheadId} motion ended: {(ToolHeads[toolheadId].Extruder as Axis).MotionReason}");
+            }, ct);
+
+
+            if (!task.Wait(TimeSpan.FromMilliseconds(1500 * Math.Abs(length) / Math.Abs(speed))))
+            {
+                ToolHeads[toolheadId].Heater.Disable();
+                Logger.WriteError($"Extruder didn't finish move correctly on Unload Routine");
+                tokenSource2.Cancel();
+                return false;
+            }
+
+            Logger.WriteInfo("Disabling Heater");
+            ToolHeads[toolheadId].Heater.Disable();
+            return true;
+        }
+
+
+
         public bool CanisterSwap(int toolheadId)
         {
             throw new NotImplementedException();
@@ -3950,6 +4022,7 @@ namespace Essentium3D.Hse240.Models
             bool pSensor = SmartFeeder.PreloadSensors[canisterNum];
             return $"Canister {canisterNum}, {invalidAction}, current state: {SmartFeeder.CanisterStates[canisterNum].ToString()}, HS_Sensor[{hsSensor}], preloadSensor[{pSensor}]";
         }
+
 
         #endregion Private
 
