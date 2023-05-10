@@ -1646,8 +1646,8 @@ namespace Essentium3D.Hse240.Models
             }
             else
             {
-                CalibrationMinZ = startZ + minZ;
-                Z0.MinPositionLimit = Math.Min(CalibrationMinZ - 0.5, 0); // Give some room for the routine to overshoot and do not allow to reach 0 mm
+                //CalibrationMinZ = startZ + minZ;
+                //Z0.MinPositionLimit = Math.Min(CalibrationMinZ - 0.5, 0); // Give some room for the routine to overshoot and do not allow to reach 0 mm
                 safeDistance = CalibrationSettings.SafeDistance;
                 routineXYSpeed = CalibrationSettings.RoutineXYSpeed;
                 routineZSpeed = CalibrationSettings.RoutineZSpeed;
@@ -1909,9 +1909,9 @@ namespace Essentium3D.Hse240.Models
             var inc = CalibrationSettings.FlatIncrement;
             var n = CalibrationSettings.FlatNumberOfPoints;
             var minZ = CalibrationSettings.MinZ;
-            var sensorDiameter = CalibrationSettings.FlatButtonDiameter;
+            var buttonDiameter = CalibrationSettings.FlatButtonDiameter;
 
-            return ToolHeadFlatAutoCalibration((startX, startY, startZ), inc, n, sensorDiameter, minZ, toolHead);
+            return ToolHeadFlatAutoCalibration((startX, startY, startZ), inc, n, buttonDiameter, minZ, toolHead);
         }
 
         /// <summary>
@@ -1924,141 +1924,176 @@ namespace Essentium3D.Hse240.Models
         /// <param name="minZ">optional parameter specifying the minimum Z height to probe to</param>
         /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
         /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
-        public (double, double, double) ToolHeadFlatAutoCalibration((double, double, double) startCord, double increment, int n, double sensorDiameter, double minZ = -1, int toolHead = -1)
+        public (double, double, double) ToolHeadFlatAutoCalibration((double, double, double) startCord, double increment, int n, double buttonDiameter, double minZ = -1, int toolHead = -1)
         {
+            #region Setup
+
             (double startX, double startY, double startZ) = startCord;
 
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
-            // Move Z down to a safe distance
-            Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
-            CurrentToolHead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
+            // Move Z down to start
+            Console.WriteLine($"Moving Z to start position {startZ:F2}");
+            CurrentToolHead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
+
             // Wait for Z move to finish
             while (CurrentToolHead.Z.IsInMotion)
             {
-                if (!_mre.WaitOne(100))
-                    return (-1, -1, -1);
+                if (!_mre.WaitOne(100)) return (-1, -1, -1);
             }
 
-            // Set current tool head to touch mode. 
+            // Set current tool head to touch mode
             Console.WriteLine($"Setting tool to TOUCH MODE");
             SwapToolhead(currentToolhead.ID, SwapToolheadMode.TOUCH_MODE);
 
             _totalCalibrationStages = 2;
 
-            // Go to center of button
+            // Move XY to default button center
             Console.WriteLine($"Moving to center of button");
             currentToolhead.X.MoveAbsolute(startX, CalibrationSettings.RoutineXYSpeed);
             currentToolhead.Y.MoveAbsolute(startY, CalibrationSettings.RoutineXYSpeed);
 
-            // Wait for move to finish
+            // Wait for XY move to finish
             while (currentToolhead.IsInMotion)
             {
-                if (!_mre.WaitOne(100))
-                    return (-1, -1, -1);
+                if (!_mre.WaitOne(100)) return (-1, -1, -1);
             }
 
-            // A possible source of problems for calibration routine. 
-            #region Find Starting Z
-            // This is for find a very accurate starting Z so we do not side load button or take too much time. 
+            #endregion Setup
 
-            CalibrationMinZ = 0; // Maybe look into this but has been working. 
+            #region Find Z Grid Probe Start
 
-            // Start touch routine and abort if it has failed
-            var result = StartTouchRoutine(toolHead, isCalibration: true);
-            if (CheckTouchSensorError(result, "Offset Toolhead Auto Calibration"))
-                return (-1, -1, -1);
+            CalibrationMinZ = 0; // Prevent Z axis from moving up to far
 
-            // I think this is just an extra cautius check for Z motion, may be redundant. 
+            // Start calibration touch routine and abort if it has failed
+            var touchResult = StartTouchRoutine(toolHead, isCalibration: true);
+            if (CheckTouchSensorError(touchResult, "Offset Toolhead Auto Calibration")) return (-1, -1, -1);
+
             while (currentToolhead.Z.IsInMotion)
             {
-                if (!_mre.WaitOne(100))
-                    return (-1, -1, -1);
+                if (!_mre.WaitOne(100)) return (-1, -1, -1);
             }
 
             Console.WriteLine("Done");
 
-            double sample = GetCalibrationTouchSample();
-            TriggerSourceType source = GetCalibrationTouchSource();  // Opposite tool head trigger is always pressed, so touch source records that. 
-            double newStartZ = startZ; // I dont think this needed. 
+            double touchSample = GetCalibrationTouchSample();
+            TriggerSourceType touchSource = GetCalibrationTouchSource();  // Opposite tool head trigger is always pressed, so touch source records that. 
+            //double newStartZ = startZ; // I dont think this needed. 
 
             // If the source is the button add 0.5 offset from the button
             // If the source is not the button its the zprime sensor so need to add a larger offset plus trigger distance. 
-            if (source.HasFlag(TriggerSourceType.SOURCE_CALIBRATION))
+            double probeStart;
+
+            if (touchSource.HasFlag(TriggerSourceType.SOURCE_CALIBRATION))
             {
-                newStartZ = Math.Round(sample + CalibrationSettings.SearchDistance, 1);
-                Logger.WriteInfo($"Sampling Z Position = Sample : {sample} + SearchDistance : {CalibrationSettings.SearchDistance} = {newStartZ}");
-                startZ = newStartZ;
+                probeStart = Math.Round(touchSample + CalibrationSettings.ProbeDistance, 1);
+                //newStartZ = Math.Round(sample + CalibrationSettings.SearchDistance, 1);
+                Logger.WriteInfo($"Sampling Z Position = Sample : {touchSample} + ProbeDistance : {CalibrationSettings.ProbeDistance} = {probeStart}");
+                //startZ = newStartZ;
             }
             else
             {
                 Park();
                 string location = "Tool Head Flat Auto Calibration";
-                string message = $"Incorrect Start Position: Source: {source}";
+                string message = $"Incorrect Start Position: Source: {touchSource}";
                 RaiseHseWarning(new HseEventArgs(HseEvents.NON_CRICITAL_EVENT, location, message));
                 return (-1, -1, -1);
             }
-            #endregion
+            
+            #endregion Find Z Grid Probe Start
 
-            #region Find XYZ Center of button
+            #region Find XY Calibration Button Center
+
             Console.WriteLine($"Start XY probing");
+
+            // Update MinZ to avoid angled hozzle contact
+            //minZ = CalibrationSettings.MinZ;
+            CalibrationMinZ = Math.Round(touchSample - CalibrationSettings.ButtonHeight, 1);
+
             // X linear probe
             _currentCalibrationStage = 0;
-
-            // Writing MinZ to be slim to avoid angled hozzle contact. 
-            minZ = CalibrationSettings.MinZ;
-
-            List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX - sensorDiameter, startY, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
-            if (!_mre.WaitOne(100))
-                return (-1, -1, -1);
+            List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX - buttonDiameter, startY, probeStart), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
+            if (!_mre.WaitOne(100)) return (-1, -1, -1);
 
             // Y linear probe
             _currentCalibrationStage = 1;
-
-            List<(double, double, double, TriggerSourceType)> yResult = GridProbe((startX, startY - sensorDiameter, startZ), (0, increment), (1, n), 1, minZ, toolHead, true, "Y").ProbeList;
-            if (!_mre.WaitOne(100))
-                return (-1, -1, -1);
+            List<(double, double, double, TriggerSourceType)> yResult = GridProbe((startX, startY - buttonDiameter, probeStart), (0, increment), (1, n), 1, minZ, toolHead, true, "Y").ProbeList;
+            if (!_mre.WaitOne(100)) return (-1, -1, -1);
 
             // Calculate results
             double xMaxZ = xResult.Select(p => p.Item3).Max();
             double yMaxZ = yResult.Select(p => p.Item3).Max();
-            double maxSample = Math.Max(xMaxZ, yMaxZ); // Defaults furthest from button.Look into what this uses max and not min or average. 
+            //double maxSample = Math.Max(xMaxZ, yMaxZ); // Defaults furthest from button.Look into what this uses max and not min or average. 
 
-            double xc, yc;
-
-            //Search for edges
+            // Search for edges
             List<(double, double, double, TriggerSourceType)> xButtonProbes = xResult.Where(p => p.Item4.HasFlag(TriggerSourceType.SOURCE_CALIBRATION)).ToList();
             List<(double, double, double, TriggerSourceType)> yButtonProbes = yResult.Where(p => p.Item4.HasFlag(TriggerSourceType.SOURCE_CALIBRATION)).ToList();
 
-            // Check if routine found the button.
+            // Verify if button center is located
+            double xButtonCenter, yButtonCenter;
+
             if (xButtonProbes.Count >= 2 && yButtonProbes.Count >= 2)
             {
                 double xWidth = xButtonProbes.Select(p => p.Item1).Max() - xButtonProbes.Select(p => p.Item1).Min();
-                xc = xButtonProbes.Select(p => p.Item1).Min() + xWidth / 2.0;
+                xButtonCenter = xButtonProbes.Select(p => p.Item1).Min() + xWidth / 2.0;
 
                 double yWidth = yButtonProbes.Select(p => p.Item2).Max() - yButtonProbes.Select(p => p.Item2).Min();
-                yc = yButtonProbes.Select(p => p.Item2).Min() + yWidth / 2.0;
+                yButtonCenter = yButtonProbes.Select(p => p.Item2).Min() + yWidth / 2.0;
             }
             else
             {
-                Logger.WriteError("Calibration Failed to find sensor edge");
-                xc = double.NaN;
-                yc = double.NaN;
+                Logger.WriteError("Failed to find calibration button edge");
+                xButtonCenter = double.NaN;
+                yButtonCenter = double.NaN;
             }
 
-            // Move Z down to safe distance
-            Console.WriteLine($"Done probing, moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
-            currentToolhead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
+            #endregion Find XY Calibration Button Center
+
+            #region Find Z Calibration Probe Start
+
+            // Move Z down to start
+            Console.WriteLine($"Moving Z to start position {startZ:F2}");
+            CurrentToolHead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
 
             // Wait for Z move to finish
-            while (currentToolhead.Z.IsInMotion)
+            while (CurrentToolHead.Z.IsInMotion)
             {
-                if (!_mre.WaitOne(100))
-                    return (-1, -1, -1);
+                if (!_mre.WaitOne(100)) return (-1, -1, -1);
             }
 
-            return (xc, yc, maxSample);
-            #endregion
+            // Set current tool head to print mode
+            Console.WriteLine($"Setting tool to PRINT MODE");
+            SwapToolhead(currentToolhead.ID, SwapToolheadMode.PRINT_MODE);
+
+            // Move XY to calibrated button center
+            Console.WriteLine($"Moving XY to calibrated button center");
+            currentToolhead.X.MoveAbsolute(xButtonCenter, CalibrationSettings.RoutineXYSpeed);
+            currentToolhead.Y.MoveAbsolute(yButtonCenter, CalibrationSettings.RoutineXYSpeed);
+
+            // Wait for XY move to finish
+            while (currentToolhead.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return (-1, -1, -1);
+            }
+
+            // Start calibration touch routine and abort if it has failed
+            var printResult = StartTouchRoutine(toolHead, isCalibration: true);
+            if (CheckTouchSensorError(printResult, "Offset Toolhead Auto Calibration")) return (-1, -1, -1);
+
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return (-1, -1, -1);
+            }
+
+            Console.WriteLine("Done");
+
+            double printSample = GetCalibrationTouchSample();
+            double zProbeHeight = printSample;
+            TriggerSourceType printSource = GetCalibrationTouchSource();
+
+            #endregion Find Z Calibration Probe Start
+
+            return (xButtonCenter, yButtonCenter, zProbeHeight);
         }
 
         public bool TriggerDistanceCalibration((double, double, double) startCord, double minZ = -1, int toolHead = -1)
