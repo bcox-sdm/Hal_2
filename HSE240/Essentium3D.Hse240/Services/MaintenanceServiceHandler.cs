@@ -518,12 +518,14 @@ namespace Essentium3D.Hse240.Services
             var status = autoFilamentSwap.GetCanisterState(canisterID);
             var complete = true;
 
-            if (canister.MaterialId is null) {
-                throw new EssentiumHSE240Exception(70014);
-            }
+            
 
             if (status == SmartFeeder.Enums.CanisterState.Loaded)
             {
+                if (canister.MaterialId is null)
+                {
+                    throw new EssentiumHSE240Exception(70014);
+                }
 
                 var materialSpecification = await _materialManagmentService.GetMaterialSpecification(toolHead.NozzleId, canister.MaterialId);
                 var toolHeadID = GetToolHeadID(canister.Id);
@@ -537,7 +539,11 @@ namespace Essentium3D.Hse240.Services
 
             if (complete)
             {
-              var result =  autoFilamentSwap.CanisterUnload(canisterID);
+                status = autoFilamentSwap.GetCanisterState(canisterID);
+                if (status == SmartFeeder.Enums.CanisterState.Preloaded)
+                {
+                    var result = autoFilamentSwap.CanisterUnload(canisterID);
+                }
             }
 
         }
