@@ -31,7 +31,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
         private readonly Mock<IRepository<LastExecutedStatus>> _mockRepository;
         private readonly Mock<IRepository<MaintenanceModeTable>> _mockRepositoryModes;
-        private readonly Mock<IProductBase> _mockProductBase;
         private readonly Mock<IHse240> _mockHse240;
         private StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly Mock<IObserver<StatusUpdate>> _mockObserver;
@@ -45,7 +44,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         {
             _mockRepository = new Mock<IRepository<LastExecutedStatus>>();
             _mockRepositoryModes = new Mock<IRepository<MaintenanceModeTable>>();
-            _mockProductBase = new Mock<IProductBase>();
             _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
             _mockObserver = new Mock<IObserver<StatusUpdate>>();
             _mockWorkflowFlags = new Mock<IWorkflowFlags>();
@@ -56,11 +54,12 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             Mock<IObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>> mockObservable = new Mock<IObserver<Internal.Domain.Model.StatusUpdate>>();
             _mockObserversList.Setup(S => S.GetObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>()).Returns(mockObservable.Object);
             _overrideFlows = new OverrideFlows() { Calibration = false };
+            
         }
 
         private MaintenanceServiceHandler CreateMaintenanceServiceHandler() {
 
-          return  new MaintenanceServiceHandler(_mockProductBase.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _overrideFlows, _repositoryPrinterModel.Object, _materialManagmentService.Object);
+          return  new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _overrideFlows, _repositoryPrinterModel.Object, _materialManagmentService.Object);
         }
 
         [Fact]
