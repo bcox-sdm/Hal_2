@@ -40,6 +40,7 @@ enum EventIDs {
 	HseEventWarning = 22;
 	H1Temperature = 23;
 	H1TargetTemperature = 24;
+	BuildVolumeDoorOpen = 25;
 }
 
 message EventsMsg {

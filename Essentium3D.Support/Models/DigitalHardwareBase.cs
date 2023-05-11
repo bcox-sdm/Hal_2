@@ -1,8 +1,9 @@
 ﻿using Essentium3D.Support.Enumerations;
+using Common.GatedEvents;
 
 namespace Essentium3D.Support.Models
 {
-    public abstract class DigitalHardwareBase
+    public abstract class DigitalHardwareBase : IDescribe
     {
         public static bool ToLogicalState(DigitalState state)
         {
@@ -23,6 +24,18 @@ namespace Essentium3D.Support.Models
                 throw new System.Exception($"Encountered unknown state.");
             }
         }
+
+        #region IDescribe
+
+        protected readonly log4net.ILog _log;
+        public log4net.ILog log { get { return _log; } }
+
+        public string Describe(string Preface = "")
+        {
+            return GetType().ToString();
+        }
+
+        #endregion IDescribe
     }
 }
 

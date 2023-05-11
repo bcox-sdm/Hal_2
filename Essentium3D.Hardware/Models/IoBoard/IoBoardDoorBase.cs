@@ -1,10 +1,10 @@
-﻿using Essentium3D.IOBoard.IOBoardLib;
-using Essentium3D.IOBoard.IOBoardLib.Enums;
-using Essentium3D.Hardware.Data;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using Essentium3D.Support.Enumerations;
 using Essentium3D.Support.Models;
 using System;
 using System.Collections.Generic;
-using Essentium3D.Support.Enumerations;
 
 namespace Essentium3D.Hardware.Models
 {
@@ -12,9 +12,12 @@ namespace Essentium3D.Hardware.Models
     {
         private IoBoardV1 _device;
 
+        protected GatedEventWithArgs<DigitalStateArgs> EventToSend = null;
+
         public IoBoardDoorBase()
         {
             _device = IoBoardV1.Instance;
+            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown }));
         }
 
         public Support.Enumerations.DoorState ToDoorState(DigitalState state)
@@ -40,6 +43,7 @@ namespace Essentium3D.Hardware.Models
             var ds = ToDoorState(state);
 
             SetDoorState(ds);
+            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState) state }));
         }
 
         public override DigitalState GetState()
