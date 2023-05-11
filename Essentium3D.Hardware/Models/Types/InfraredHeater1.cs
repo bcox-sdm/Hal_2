@@ -1,4 +1,5 @@
-﻿using Essentium3D.IOBoard.IOBoardLib.Enums;
+﻿using CommonApp.Events;
+using Essentium3D.IOBoard.IOBoardLib.Enums;
 
 using System.Collections.Generic;
 
@@ -12,6 +13,8 @@ namespace Essentium3D.Hardware.Models
     {
         public InfraredHeater1() : base(0)
         {
+            HeaterEnabledEvent = AppEvents.InfraredHeater1Enabled;
+            HeaterSetpointEvent = AppEvents.InfraredHeater1Setpoint;
         }
     }
 }

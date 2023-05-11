@@ -41,6 +41,14 @@ enum EventIDs {
 	H1Temperature = 23;
 	H1TargetTemperature = 24;
 	BuildVolumeDoorOpen = 25;
+	InnerBedHeaterEnabled = 26;  
+    InnerBedHeaterSetpoint = 27;
+    OuterBedHeaterEnabled = 28;  
+    OuterBedHeaterSetpoint = 29;
+    InfraredHeater1Enabled = 30;  
+    InfraredHeater1Setpoint = 31;
+    InfraredHeater2Enabled = 32;  
+    InfraredHeater2Setpoint = 33;
 }
 
 message EventsMsg {

@@ -36,6 +36,14 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<SelectTabArgs>     SelectTab;
         public static GatedEventWithArgs<BoolArgs>          DisplayStatusWindow;    // Display Status window if true, Hide otherwise
         public static GatedEventWithArgs<DigitalStateArgs>  BuildVolumeDoorOpen;
+        public static GatedEventWithArgs<BoolArgs>          InnerBedHeaterEnabled;  
+        public static GatedEventWithArgs<DoubleArgs>        InnerBedHeaterSetpoint; // Deg C
+        public static GatedEventWithArgs<BoolArgs>          OuterBedHeaterEnabled;  
+        public static GatedEventWithArgs<DoubleArgs>        OuterBedHeaterSetpoint; // Deg C
+        public static GatedEventWithArgs<BoolArgs>          InfraredHeater1Enabled;  
+        public static GatedEventWithArgs<DoubleArgs>        InfraredHeater1Setpoint;// Deg C
+        public static GatedEventWithArgs<BoolArgs>          InfraredHeater2Enabled;  
+        public static GatedEventWithArgs<DoubleArgs>        InfraredHeater2Setpoint;// Deg C
 
         // ******************************************************
         //

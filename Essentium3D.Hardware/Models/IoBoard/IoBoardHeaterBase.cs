@@ -1,7 +1,10 @@
-﻿using Essentium3D.IOBoard.IOBoardLib;
+﻿using Common.GatedEvents;
+using Essentium3D.IOBoard.IOBoardLib;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.Hardware.Data;
 using Essentium3D.Support.Models;
+using CommonApp;
+using Common.Events;
 
 namespace Essentium3D.Hardware.Models
 {
@@ -12,6 +15,9 @@ namespace Essentium3D.Hardware.Models
         private HeaterChannel _channel;
         private bool _enableIr2Follow;
         private IoBoardV1 _device;
+
+        protected GatedEventWithArgs<BoolArgs> HeaterEnabledEvent;
+        protected GatedEventWithArgs<DoubleArgs> HeaterSetpointEvent;
 
         #endregion Members
 
@@ -52,6 +58,7 @@ namespace Essentium3D.Hardware.Models
         protected override void SetEnabled(bool enabled)
         {
             _device.SetHeaterEnabled(_channel, enabled, !_enableIr2Follow);
+            CommonEvents.Processor.AddTask(new TaskEvent(this, HeaterEnabledEvent, new BoolArgs() { B = enabled })); 
         }
 
         protected override void SetSetpoint(double targetTemperature)
@@ -59,6 +66,7 @@ namespace Essentium3D.Hardware.Models
             targetTemperature = targetTemperature < 0? 0 : targetTemperature;
 
             _device.SetHeaterSetpoint(_channel, (ushort)targetTemperature);
+            CommonEvents.Processor.AddTask(new TaskEvent(this, HeaterEnabledEvent, new DoubleArgs() { D = targetTemperature })); 
         }
 
         public void EnableIr2Follow()
