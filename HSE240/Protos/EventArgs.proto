@@ -57,6 +57,16 @@ enum EventIDs {
     SpareLightOn = 39;
     Dryer1On = 40;
     Dryer2On = 41;
+    InnerBedHeaterTemperature = 42;
+    OuterBedHeaterTemperature = 43;
+    InfraredHeater1Temperature = 44;
+    InfraredHeater2Temperature = 45;
+    Canister0Closed = 46;
+    Canister1Closed = 47;
+    Canister2Closed = 48;
+    Canister3Closed = 49;
+    Canister4Closed = 50;
+    Canister5Closed = 51;
 }
 
 message EventsMsg {

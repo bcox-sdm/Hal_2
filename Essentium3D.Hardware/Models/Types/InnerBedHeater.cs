@@ -9,6 +9,7 @@ namespace Essentium3D.Hardware.Models
         {
             HeaterEnabledEvent = AppEvents.InnerBedHeaterEnabled;
             HeaterSetpointEvent = AppEvents.InnerBedHeaterSetpoint;
+            HeaterTemperatureEvent = AppEvents.InnerBedHeaterTemperature;
         }
     }
 }

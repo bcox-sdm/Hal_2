@@ -34,16 +34,20 @@ namespace CommonApp.Events
         public static HseEventArgsEvent                     HseEventCritical;
         public static HseEventArgsEvent                     HseEventWarning;
         public static GatedEventWithArgs<SelectTabArgs>     SelectTab;
-        public static GatedEventWithArgs<BoolArgs>          DisplayStatusWindow;    // Display Status window if true, Hide otherwise
+        public static GatedEventWithArgs<BoolArgs>          DisplayStatusWindow;        // Display Status window if true, Hide otherwise
         public static GatedEventWithArgs<DigitalStateArgs>  BuildVolumeDoorOpen;
         public static GatedEventWithArgs<BoolArgs>          InnerBedHeaterEnabled;  
-        public static GatedEventWithArgs<DoubleArgs>        InnerBedHeaterSetpoint; // Deg C
+        public static GatedEventWithArgs<DoubleArgs>        InnerBedHeaterSetpoint;     // Deg C
+        public static GatedEventWithArgs<DoubleArgs>        InnerBedHeaterTemperature;  // Deg C
         public static GatedEventWithArgs<BoolArgs>          OuterBedHeaterEnabled;  
-        public static GatedEventWithArgs<DoubleArgs>        OuterBedHeaterSetpoint; // Deg C
+        public static GatedEventWithArgs<DoubleArgs>        OuterBedHeaterSetpoint;     // Deg C
+        public static GatedEventWithArgs<DoubleArgs>        OuterBedHeaterTemperature;  // Deg C
         public static GatedEventWithArgs<BoolArgs>          InfraredHeater1Enabled;  
-        public static GatedEventWithArgs<DoubleArgs>        InfraredHeater1Setpoint;// Deg C
+        public static GatedEventWithArgs<DoubleArgs>        InfraredHeater1Setpoint;    // Deg C
+        public static GatedEventWithArgs<DoubleArgs>        InfraredHeater1Temperature; // Deg C
         public static GatedEventWithArgs<BoolArgs>          InfraredHeater2Enabled;  
-        public static GatedEventWithArgs<DoubleArgs>        InfraredHeater2Setpoint;// Deg C
+        public static GatedEventWithArgs<DoubleArgs>        InfraredHeater2Setpoint;    // Deg C
+        public static GatedEventWithArgs<DoubleArgs>        InfraredHeater2Temperature; // Deg C
         public static GatedEventWithArgs<DigitalStateArgs>  RedBuildVolumeLightOn;
         public static GatedEventWithArgs<DigitalStateArgs>  GreenBuildVolumeLightOn;
         public static GatedEventWithArgs<DigitalStateArgs>  YellowBuildVolumeLightOn;
@@ -52,6 +56,12 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DigitalStateArgs>  SpareLightOn;
         public static GatedEventWithArgs<DigitalStateArgs>  Dryer1On;
         public static GatedEventWithArgs<DigitalStateArgs>  Dryer2On;
+        public static GatedEventWithArgs<DigitalStateArgs>  Canister0Closed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Canister1Closed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Canister2Closed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Canister3Closed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Canister4Closed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Canister5Closed;
 
         // ******************************************************
         //

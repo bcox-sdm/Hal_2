@@ -1,11 +1,13 @@
-﻿namespace Essentium3D.Hardware.Models
+﻿using CommonApp.Events;
+
+namespace Essentium3D.Hardware.Models
 {
     [HardwareInstance]
     public sealed class Canister3 : Canister
     {
-        public Canister3() : base(2)
+        public Canister3() : base(3)
         {
-
+            EventToSend = AppEvents.Canister3Closed;
         }
     }
 

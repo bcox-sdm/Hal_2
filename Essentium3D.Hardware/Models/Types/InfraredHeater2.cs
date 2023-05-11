@@ -13,6 +13,7 @@ namespace Essentium3D.Hardware.Models
         {
             HeaterEnabledEvent = AppEvents.InfraredHeater2Enabled;
             HeaterSetpointEvent = AppEvents.InfraredHeater2Setpoint;
+            HeaterSetpointEvent = AppEvents.InfraredHeater2Temperature;
         }
     }
 }

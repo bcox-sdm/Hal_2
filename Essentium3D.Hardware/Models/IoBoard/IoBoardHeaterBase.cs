@@ -1,7 +1,5 @@
 ﻿using Common.GatedEvents;
-using Essentium3D.IOBoard.IOBoardLib;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
-using Essentium3D.Hardware.Data;
 using Essentium3D.Support.Models;
 using CommonApp;
 using Common.Events;
@@ -18,6 +16,7 @@ namespace Essentium3D.Hardware.Models
 
         protected GatedEventWithArgs<BoolArgs> HeaterEnabledEvent;
         protected GatedEventWithArgs<DoubleArgs> HeaterSetpointEvent;
+        protected GatedEventWithArgs<DoubleArgs> HeaterTemperatureEvent;
 
         #endregion Members
 
@@ -52,7 +51,9 @@ namespace Essentium3D.Hardware.Models
 
         protected override double GetTemperature()
         {
-            return _device.GetHeaterTemperature(_channel);
+            double LastValue = _device.GetHeaterTemperature(_channel);
+            CommonEvents.Processor.AddTask(new TaskEvent(this, HeaterTemperatureEvent, new DoubleArgs() { D = LastValue }));
+            return LastValue;
         }
 
         protected override void SetEnabled(bool enabled)
