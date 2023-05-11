@@ -52,23 +52,8 @@ message EventsMsg {
 		IntBoolArgs intBoolArgs = 6;
 		Int2String2Args int2String2Args = 7;
 		IntIntArgs	intIntArgs = 8;
+		DigitalStateArgs DigitalStateArgs = 9;
 	}
-}
-
-// Note that this enum is not used with the gRPCEventBridge and may not be complete
-enum EventArgsIDs {
-	NullArgsID = 0;
-	DoubleArgsID = 1;
-	BoolArgsID = 2;
-	IntArgsID = 3;
-	IntBoolArgsID = 4;
-	IntIntBoolArgsID = 5;
-	DigitalOutArgsId = 6;
-	AnalogOutArgsID = 7;
-	IntDoubleArgsID = 9;
-	String2ArgsID = 10;
-	BoolStringArgsID = 11;
-	StringArgsID = 12;
 }
 
 message NullArgs
@@ -143,6 +128,18 @@ message BoolStringArgs
 {
 	bool B = 3;
 	string S = 4;
+}
+
+enum eDigitalState
+{
+	Unknown = 0;
+	True = 1;
+	False = 2;
+}
+
+message DigitalStateArgs
+{
+	eDigitalState State = 1;
 }
 
 

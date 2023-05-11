@@ -30,6 +30,13 @@ namespace CommonApp
         public override string Describe(string Preface = "") { return $"{Preface} int: {I}, bool: {B}"; }
     }
 
+    public sealed partial class DigitalStateArgs : BaseArgs
+    {
+        public override string Describe(string Preface = "") { return Preface + State; }
+    }
+
+
+
     /// <summary>
     /// Set Digital output
     /// </summary>
