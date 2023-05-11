@@ -17,6 +17,7 @@ namespace Essentium3D.Hardware.Models
             _device = IoBoardV1.Instance;
             _channel = channel;
             CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown }));
+            EventToSend.Event += EventHandler;
         }
 
         public override void SetState(DigitalState state)
@@ -39,6 +40,12 @@ namespace Essentium3D.Hardware.Models
                     return DigitalState.High;
                 default:
                     throw new System.Exception($"Encountered unhandled state {state}.");
+            }
+        private void EventHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            if (Sender != this)
+            {
+                SetState((DigitalState) Args.State);
             }
         }
     }
