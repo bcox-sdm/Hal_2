@@ -300,7 +300,7 @@ namespace Essentium3D.AgitoHMI
 
                 btnConnect.Text = "Disconnect";
 
-                // Initialize the Z offset variables
+                // Initpasswordialize the Z offset variables
                 //dynamicAdjust = _product.DynamicZOffset;
 
                 _product.DisableEvents |= HseEvents.EXTRUDER_CURRENT_SATURATION;

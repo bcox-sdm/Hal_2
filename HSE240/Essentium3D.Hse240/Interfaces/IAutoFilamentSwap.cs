@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse240.Settings;
+using Essentium3D.SmartFeeder.Enums;
 
 namespace Essentium3D.Hse240.Interfaces
 {
@@ -14,5 +15,8 @@ namespace Essentium3D.Hse240.Interfaces
         bool CanisterUnload(int canisterNum);
         bool CanisterSwap(int toolheadId);
         bool InPrintSwap(int canisterNum);
+
+        bool CanisterSetAuto(int canisterNum);
+        CanisterState GetCanisterState(int canisterNum);
     }
 }

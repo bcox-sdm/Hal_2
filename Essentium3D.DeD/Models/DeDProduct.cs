@@ -1651,6 +1651,13 @@ namespace Essentium3D.DeD.Models
             throw new NotImplementedException();
         }
 
+
+
         #endregion Synchronize Axes Methods
+
+        public override bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

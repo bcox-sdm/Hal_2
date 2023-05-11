@@ -23,6 +23,8 @@ service MaintenanceService{
     rpc SwapNozzlePrepareToolHead(SwapNozzlePrepareToolHeadMessage) returns (stream SwapNozzlePrepareToolHeadStatusMessage);
     rpc CloseRelayToolHead(SwapNozzlePrepareToolHeadMessage) returns (google.protobuf.Empty);
     rpc EndSwapNozzleToolHead(SwapNozzlePrepareToolHeadMessage) returns (google.protobuf.Empty);
+
+    rpc UnloadCanister(UnloadCanisterMessage) returns (google.protobuf.Empty);
   
 }
 enum MaintenanceModesEnum{
@@ -78,4 +80,7 @@ message SwapNozzlePrepareToolHeadStatusMessage{
     string Status = 2;
 }
 
-
+message UnloadCanisterMessage{
+    
+    string Canister = 2;
+}
