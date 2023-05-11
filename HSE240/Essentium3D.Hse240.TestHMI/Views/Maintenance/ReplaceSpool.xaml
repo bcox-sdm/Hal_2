@@ -51,22 +51,22 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="40"></RowDefinition>
                         <RowDefinition Height="40"></RowDefinition>
-                        <RowDefinition Height="40"></RowDefinition>
+                        <RowDefinition Height="120"></RowDefinition>
                     </Grid.RowDefinitions>
                     <Label Content="Select the Canister to replace" Grid.Row="0"></Label>
                     <ComboBox  IsEditable="False" Margin="5,0,0,0" Width="270" ItemsSource="{Binding PrinterMaterialSetupConfiguration.Canisters}"  Grid.Row="1"
                                     DisplayMemberPath="NameIdentification" SelectedItem="{Binding SelectedCanisterSwap}" Text="Select Canister">
                     </ComboBox>
                     <StackPanel Grid.Row="2">
-                        <Button Content="Replace Spool" ></Button>
-                        <Button Content="Load To ToolHead" Grid.Row="2"></Button>
-                        <Button Content="Unload Material" Grid.Row="22"></Button>
+                        <Button Content="Replace Spool" Margin="5" ></Button>
+                        <Button Content="Load To ToolHead" Margin="5"></Button>
+                        <Button Content="Unload Material" Margin="5" Command="{Binding UnloadCanister}" ></Button>
                     </StackPanel>
                 </Grid>
                 <Grid x:Name="SwapNozzleUnload">
                     <StackPanel>
-                        <Label Content="{Binding UnloadMaterialStatusSwapNozzle}"/>
-                        <ProgressBar Height="10" Value="{Binding UnloadMaterialStatusSwapNozzleStatus}" />
+                        <Label Content="{Binding MaterialAction}"/>
+                        <ProgressBar Height="10" IsIndeterminate="True" />
                     </StackPanel>
                 </Grid>
                 <Grid x:Name="SwapNozzleConfirmation">
@@ -81,7 +81,7 @@
                                     SelectedValue="{Binding Nozzle}"
                                     Text="Select Material">
                         </ComboBox>
-                        <Button Content="Load ToolHead"></Button>
+                        <Button Content="Ok"></Button>
                     </StackPanel>
                 </Grid>
             </materialDesign:Transitioner>

@@ -41,6 +41,7 @@ using Essentium3D.SmartFeeder.Models;
 using System.Net.NetworkInformation;
 using Microsoft.Extensions.Logging;
 using System.Speech.Synthesis;
+using Essentium3D.SmartFeeder.Enums;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -3265,6 +3266,14 @@ namespace Essentium3D.Hse240.Models
             SmartFeeder.Stop(canisterNum);
         }
 
+        public CanisterState GetCanisterState(int canisterNum) {
+            
+            return SmartFeeder.GetState(canisterNum);
+        }
+
+        public bool CanisterSetAuto(int canisterNum) {
+            return SmartFeeder.StartAutoFeed(canisterNum);
+        }
 
         #endregion SmartFeeder
 

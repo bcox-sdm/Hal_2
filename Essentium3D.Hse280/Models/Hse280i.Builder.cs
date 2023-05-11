@@ -100,5 +100,10 @@ namespace Essentium3D.Hse280.Models
 
             _toolHeads.Add(T1);
         }
+
+        public override bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
