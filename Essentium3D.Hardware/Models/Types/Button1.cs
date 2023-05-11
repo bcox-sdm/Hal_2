@@ -1,4 +1,5 @@
-﻿using Essentium3D.IOBoard.IOBoardLib.Enums;
+﻿using CommonApp.Events;
+using Essentium3D.IOBoard.IOBoardLib.Enums;
 
 using System.Collections.Generic;
 
@@ -9,7 +10,7 @@ namespace Essentium3D.Hardware.Models
     {
         public Button1() : base(0)
         {
-
+            EventToSend = AppEvents.Button1Pressed;
         }
     }
 }

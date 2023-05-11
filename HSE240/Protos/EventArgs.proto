@@ -67,6 +67,12 @@ enum EventIDs {
     Canister3Closed = 49;
     Canister4Closed = 50;
     Canister5Closed = 51;
+    Button1Pressed = 52;
+    Button2Pressed = 53;
+    Button3Pressed = 54;
+    Button4Pressed = 55;
+    Button5Pressed = 56;
+    Button6Pressed = 57;
 }
 
 message EventsMsg {

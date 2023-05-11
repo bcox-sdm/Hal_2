@@ -62,6 +62,12 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DigitalStateArgs>  Canister3Closed;
         public static GatedEventWithArgs<DigitalStateArgs>  Canister4Closed;
         public static GatedEventWithArgs<DigitalStateArgs>  Canister5Closed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Button1Pressed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Button2Pressed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Button3Pressed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Button4Pressed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Button5Pressed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Button6Pressed;
 
         // ******************************************************
         //
