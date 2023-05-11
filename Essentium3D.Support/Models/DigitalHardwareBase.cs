@@ -1,10 +1,14 @@
 ﻿using Essentium3D.Support.Enumerations;
 using Common.GatedEvents;
+using CommonApp;
 
 namespace Essentium3D.Support.Models
 {
     public abstract class DigitalHardwareBase : IDescribe
     {
+        protected GatedEventWithArgs<DigitalStateArgs> EventToSend;
+        protected DigitalState LastValue = DigitalState.Unknown;
+
         public static bool ToLogicalState(DigitalState state)
         {
             ValidOrThrow(state);
@@ -32,7 +36,7 @@ namespace Essentium3D.Support.Models
 
         public string Describe(string Preface = "")
         {
-            return GetType().ToString();
+            return EventToSend.Name;
         }
 
         #endregion IDescribe

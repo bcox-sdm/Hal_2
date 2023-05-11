@@ -6,6 +6,9 @@ using Essentium3D.Support.Models;
 using System;
 using System.Linq;
 using Essentium3D.Support.Extensions;
+using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
 
 namespace Essentium3D.Hardware.Models
 {
@@ -23,6 +26,7 @@ namespace Essentium3D.Hardware.Models
         public sealed override void SetState(DigitalState state)
         {
             _device.SetDryerEnable(_id, state.ToLogicalState());
+            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState)state }));
         }
 
         public sealed override DigitalState GetState()

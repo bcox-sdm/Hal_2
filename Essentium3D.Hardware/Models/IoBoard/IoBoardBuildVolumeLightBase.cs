@@ -12,8 +12,6 @@ namespace Essentium3D.Hardware.Models
         private IoBoardV1 _device;
         private Light _channel;
 
-        protected GatedEventWithArgs<DigitalStateArgs> EventToSend;
-
         protected IoBoardBuildVolumeLightBase(Light channel)
         {
             _device = IoBoardV1.Instance;

@@ -12,8 +12,6 @@ namespace Essentium3D.Hardware.Models
     {
         private IoBoardV1 _device;
 
-        protected GatedEventWithArgs<DigitalStateArgs> EventToSend = null;
-
         public IoBoardDoorBase()
         {
             _device = IoBoardV1.Instance;
@@ -43,7 +41,6 @@ namespace Essentium3D.Hardware.Models
             var ds = ToDoorState(state);
 
             SetDoorState(ds);
-            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState) state }));
         }
 
         public override DigitalState GetState()
@@ -61,12 +58,14 @@ namespace Essentium3D.Hardware.Models
                     {
                         _device.SetDoorPinState(IOBoard.IOBoardLib.Enums.DoorState.HIGH);
 
+                        CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.True }));
                         break;
                     }
                 case Support.Enumerations.DoorState.Closed:
                     {
                         _device.SetDoorPinState(IOBoard.IOBoardLib.Enums.DoorState.LOW);
 
+                        CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.False }));
                         break;
                     }
                 default:

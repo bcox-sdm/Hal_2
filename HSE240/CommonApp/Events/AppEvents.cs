@@ -50,6 +50,8 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DigitalStateArgs>  Alarm1LightOn;
         public static GatedEventWithArgs<DigitalStateArgs>  Alarm2LightOn;
         public static GatedEventWithArgs<DigitalStateArgs>  SpareLightOn;
+        public static GatedEventWithArgs<DigitalStateArgs>  Dryer1On;
+        public static GatedEventWithArgs<DigitalStateArgs>  Dryer2On;
 
         // ******************************************************
         //

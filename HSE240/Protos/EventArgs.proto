@@ -55,6 +55,8 @@ enum EventIDs {
     Alarm1LightOn = 37;
     Alarm2LightOn = 38;
     SpareLightOn = 39;
+    Dryer1On = 40;
+    Dryer2On = 41;
 }
 
 message EventsMsg {
