@@ -1,7 +1,5 @@
-﻿using Essentium3D.Hardware.Enums;
-using Essentium3D.IOBoard.IOBoardLib.Enums;
-
-using System.Collections.Generic;
+﻿using CommonApp.Events;
+using Essentium3D.Hardware.Enums;
 
 namespace Essentium3D.Hardware.Models
 {
@@ -10,7 +8,7 @@ namespace Essentium3D.Hardware.Models
     {
         public GreenBuildVolumeLight() : base(LightColor.Green)
         {
-
+            EventToSend = AppEvents.GreenBuildVolumeLightOn;
         }
     }
 }

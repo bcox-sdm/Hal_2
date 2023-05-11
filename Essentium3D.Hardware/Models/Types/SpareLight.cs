@@ -1,5 +1,4 @@
-﻿using Essentium3D.IOBoard.IOBoardLib.Enums;
-using Essentium3D.Support.Interfaces;
+﻿using CommonApp.Events;
 
 namespace Essentium3D.Hardware.Models
 {
@@ -8,7 +7,7 @@ namespace Essentium3D.Hardware.Models
     {
         public SpareLight() : base(Enums.LightColor.Other)
         {
-
+            EventToSend = AppEvents.SpareLightOn;
         }
     }
 }

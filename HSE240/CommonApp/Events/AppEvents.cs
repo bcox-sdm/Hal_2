@@ -44,6 +44,12 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DoubleArgs>        InfraredHeater1Setpoint;// Deg C
         public static GatedEventWithArgs<BoolArgs>          InfraredHeater2Enabled;  
         public static GatedEventWithArgs<DoubleArgs>        InfraredHeater2Setpoint;// Deg C
+        public static GatedEventWithArgs<DigitalStateArgs>  RedBuildVolumeLightOn;
+        public static GatedEventWithArgs<DigitalStateArgs>  GreenBuildVolumeLightOn;
+        public static GatedEventWithArgs<DigitalStateArgs>  YellowBuildVolumeLightOn;
+        public static GatedEventWithArgs<DigitalStateArgs>  Alarm1LightOn;
+        public static GatedEventWithArgs<DigitalStateArgs>  Alarm2LightOn;
+        public static GatedEventWithArgs<DigitalStateArgs>  SpareLightOn;
 
         // ******************************************************
         //

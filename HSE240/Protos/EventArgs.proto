@@ -49,6 +49,12 @@ enum EventIDs {
     InfraredHeater1Setpoint = 31;
     InfraredHeater2Enabled = 32;  
     InfraredHeater2Setpoint = 33;
+    RedBuildVolumeLightOn = 34;
+    GreenBuildVolumeLightOn = 35;
+    YellowBuildVolumeLightOn = 36;
+    Alarm1LightOn = 37;
+    Alarm2LightOn = 38;
+    SpareLightOn = 39;
 }
 
 message EventsMsg {
@@ -139,7 +145,7 @@ message BoolStringArgs
 	string S = 4;
 }
 
-enum eDigitalState
+enum eDigitalState	// NOTE: These definitions must have the same values as Essentium3D.Support.Enumerations.DigitalState because direct casting is used between these
 {
 	Unknown = 0;
 	True = 1;

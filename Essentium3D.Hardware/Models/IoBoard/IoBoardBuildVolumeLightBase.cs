@@ -1,6 +1,7 @@
-﻿using Essentium3D.IOBoard.IOBoardLib;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
-using Essentium3D.Hardware.Data;
 using Essentium3D.Support.Models;
 using Essentium3D.Support.Enumerations;
 
@@ -11,10 +12,13 @@ namespace Essentium3D.Hardware.Models
         private IoBoardV1 _device;
         private Light _channel;
 
+        protected GatedEventWithArgs<DigitalStateArgs> EventToSend;
+
         protected IoBoardBuildVolumeLightBase(Light channel)
         {
             _device = IoBoardV1.Instance;
             _channel = channel;
+            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown }));
         }
 
         public override void SetState(DigitalState state)
@@ -22,6 +26,7 @@ namespace Essentium3D.Hardware.Models
             var outputState = state == DigitalState.High ? LightState.On : LightState.Off;
 
             _device.SetLightState(_channel, outputState);
+            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState) state }));
         }
 
         public override DigitalState GetState()

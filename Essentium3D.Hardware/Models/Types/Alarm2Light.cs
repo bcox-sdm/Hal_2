@@ -1,4 +1,4 @@
-﻿using Essentium3D.IOBoard.IOBoardLib.Enums;
+﻿using CommonApp.Events;
 
 namespace Essentium3D.Hardware.Models
 {         
@@ -7,7 +7,7 @@ namespace Essentium3D.Hardware.Models
     {
         public Alarm2Light() : base(1)
         {
-
+            EventToSend = AppEvents.Alarm2LightOn;
         }
     }
 }
