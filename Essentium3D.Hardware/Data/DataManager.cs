@@ -1,17 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Essentium3D.IOBoard.IOBoardLib;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Models;
-using System.Reflection;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Essentium3D.Hardware.Data
 {
-    public class DataManager
+    public class DataManager : IDescribe
     {
         #region Description
         /*
@@ -122,6 +122,7 @@ namespace Essentium3D.Hardware.Data
                     {
                         throw new Exception("Could not connect to IOBoard. Check connection");
                     }
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.IOBoardConnected, new BoolArgs() { B = true }));
                 }
             }
             catch (Exception ex)
@@ -139,6 +140,7 @@ namespace Essentium3D.Hardware.Data
             var device = IoBoardV1.Instance;
 
             device.Disconnect();
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.IOBoardConnected, new BoolArgs() { B = false }));
         }
 
         #endregion Public
@@ -174,5 +176,17 @@ namespace Essentium3D.Hardware.Data
         #endregion Private
 
         #endregion Methods
+
+        #region IDescribe
+
+        protected readonly log4net.ILog _log;
+        public log4net.ILog log { get { return _log; } }
+
+        public string Describe(string Preface = "")
+        {
+            return typeof(DataManager).Name;
+        }
+
+        #endregion IDescribe
     }
 }

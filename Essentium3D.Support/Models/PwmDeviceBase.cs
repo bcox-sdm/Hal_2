@@ -40,7 +40,7 @@ namespace Essentium3D.Support.Models
                 if (pos < 0)
                     Name = DutyCycleEvent.Name;
                 else
-                    Name = DutyCycleEvent.Name.Substring(0, pos);
+                    Name = DutyCycleEvent.Name.Substring(0, pos);   // Remove DutyCycle part of event name if it exists
             }
             return Name;
         }

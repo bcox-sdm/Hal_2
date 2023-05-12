@@ -117,6 +117,8 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<BoolArgs>          PwmFan6Enabled;  
         public static GatedEventWithArgs<DoubleArgs>        PwmFan6DutyCycle;
 
+        public static GatedEventWithArgs<BoolArgs>          IOBoardConnected;
+
         // ******************************************************
         //
         //  Stuff below here is from Vulcan, not used for 240
