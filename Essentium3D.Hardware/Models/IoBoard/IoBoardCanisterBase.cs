@@ -22,6 +22,7 @@ namespace Essentium3D.Hardware.Models
         {
             _device = IoBoardV1.Instance;
             mask = (CanisterEnum) CanisterValues[id];
+            CommonEvents.Processor.AddTask(new Common.GatedEvents.TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown }));
         }
 
         public sealed override DigitalState GetState()

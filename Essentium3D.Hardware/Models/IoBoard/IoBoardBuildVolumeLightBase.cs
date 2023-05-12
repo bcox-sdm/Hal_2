@@ -32,15 +32,22 @@ namespace Essentium3D.Hardware.Models
         {
             var state = _device.GetLightState(_channel);
 
+            DigitalState CurrentState;
             switch (state)
             {
                 case LightState.Off:
-                    return DigitalState.Low;
+                    CurrentState = DigitalState.Low;
+                    break;
                 case LightState.On:
-                    return DigitalState.High;
+                    CurrentState = DigitalState.High;
+                    break;
                 default:
                     throw new System.Exception($"Encountered unhandled state {state}.");
             }
+            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState) CurrentState }));
+            return CurrentState;
+        }
+
         private void EventHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             if (Sender != this)
