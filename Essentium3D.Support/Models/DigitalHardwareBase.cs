@@ -1,6 +1,6 @@
-﻿using Essentium3D.Support.Enumerations;
+﻿using CommonApp;
 using Common.GatedEvents;
-using CommonApp;
+using Essentium3D.Support.Enumerations;
 
 namespace Essentium3D.Support.Models
 {
@@ -30,7 +30,7 @@ namespace Essentium3D.Support.Models
 
         #region IDescribe
 
-        protected readonly log4net.ILog _log;
+        protected log4net.ILog _log;
         public log4net.ILog log { get { return _log; } }
 
         public string Describe(string Preface = "")

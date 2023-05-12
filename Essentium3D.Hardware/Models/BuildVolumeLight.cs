@@ -1,4 +1,6 @@
-﻿using Essentium3D.Hardware.Enums;
+﻿using Common.GatedEvents;
+using CommonApp;
+using Essentium3D.Hardware.Enums;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 
 using System.Collections.Generic;
@@ -8,15 +10,11 @@ namespace Essentium3D.Hardware.Models
     [HardwareInstance]
     public class BuildVolumeLight : IoBoardBuildVolumeLightBase
     {
-        public BuildVolumeLight(int id) : base(IdMap(id))
-        {
+        public BuildVolumeLight(int id, GatedEventWithArgs<DigitalStateArgs> EventToSend) : base(IdMap(id), EventToSend)
+        { }
 
-        }
-
-        public BuildVolumeLight(LightColor color) : base(ColorMap(color))
-        {
-
-        }
+        public BuildVolumeLight(LightColor color, GatedEventWithArgs<DigitalStateArgs> EventToSend) : base(ColorMap(color), EventToSend)
+        { }
 
         private static Light ColorMap(LightColor color)
         {

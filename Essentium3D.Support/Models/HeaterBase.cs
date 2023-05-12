@@ -8,7 +8,7 @@ using Essentium3D.Support.Interfaces;
 
 namespace Essentium3D.Support.Models
 {
-    public abstract class HeaterBase : IHeater, IDescribe
+    public abstract class HeaterBase : IHeater
     {
         public double Setpoint { get => GetSetpoint(); set => SetSetpoint(value); }
         public bool Enable { get => GetEnabled(); set => SetEnabled(value); }
@@ -19,19 +19,6 @@ namespace Essentium3D.Support.Models
         protected abstract bool GetEnabled();
         protected abstract void SetEnabled(bool enabled);
         protected abstract double GetTemperature();
-
-        #region IDescribe
-
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
-
-        public string Describe(string Preface = "")
-        {
-            return GetType().ToString();
-        }
-
-        #endregion IDescribe
-
     }
 }
 

@@ -1,11 +1,12 @@
-﻿namespace Essentium3D.Hardware.Models
+﻿using Common.GatedEvents;
+using CommonApp;
+
+namespace Essentium3D.Hardware.Models
 {
     public class Dryer : IoBoardDryerBase
     {
-        public Dryer(int id) : base(id + 1)
-        {
-
-        }
+        public Dryer(int id, GatedEventWithArgs<DigitalStateArgs> eventToSend) : base(id + 1, eventToSend)
+        { }
     }
 
 }

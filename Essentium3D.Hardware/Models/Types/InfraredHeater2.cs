@@ -9,11 +9,7 @@ namespace Essentium3D.Hardware.Models
     [HardwareInstance]
     public sealed class InfraredHeater2 : Heater
     {
-        public InfraredHeater2() : base(1)
-        {
-            HeaterEnabledEvent = AppEvents.InfraredHeater2Enabled;
-            HeaterSetpointEvent = AppEvents.InfraredHeater2Setpoint;
-            HeaterSetpointEvent = AppEvents.InfraredHeater2Temperature;
-        }
+        public InfraredHeater2() : base(1, AppEvents.InfraredHeater2Enabled, AppEvents.InfraredHeater2Setpoint, AppEvents.InfraredHeater2Temperature)
+        { }
     }
 }

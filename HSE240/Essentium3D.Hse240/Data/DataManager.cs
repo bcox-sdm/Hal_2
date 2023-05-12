@@ -41,7 +41,7 @@ namespace Essentium3D.Hse240.Data
         /// <summary>
         /// A list of hardware peripherals implementing <see cref="IHardware"/>.
         /// </summary>
-        public HardwareCollection Peripherals => GetPeripherals();
+        public HardwareCollection Peripherals { get; }
 
         #endregion Properties
 
@@ -49,7 +49,7 @@ namespace Essentium3D.Hse240.Data
 
         private DataManager()
         {
-
+            Peripherals = GetPeripherals();
         }
 
         #endregion Constructor

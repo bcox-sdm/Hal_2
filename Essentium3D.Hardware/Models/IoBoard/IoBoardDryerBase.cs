@@ -1,14 +1,9 @@
-﻿using Essentium3D.IOBoard.IOBoardLib;
-using Essentium3D.Support.Enumerations;
-using Essentium3D.Support.Interfaces;
-using Essentium3D.Hardware.Data;
-using Essentium3D.Support.Models;
-using System;
-using System.Linq;
-using Essentium3D.Support.Extensions;
-using Common.Events;
+﻿using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
+using Essentium3D.Support.Enumerations;
+using Essentium3D.Support.Extensions;
+using Essentium3D.Support.Models;
 
 namespace Essentium3D.Hardware.Models
 {
@@ -17,8 +12,11 @@ namespace Essentium3D.Hardware.Models
         private IoBoardV1 _device;
         private int _id;
 
-        public IoBoardDryerBase(int id)
+        public IoBoardDryerBase(int id, GatedEventWithArgs<DigitalStateArgs> eventToSend)
         {
+            EventToSend = eventToSend;
+            _log = log4net.LogManager.GetLogger(Describe());
+
             _device = IoBoardV1.Instance;
             _id = id;
 

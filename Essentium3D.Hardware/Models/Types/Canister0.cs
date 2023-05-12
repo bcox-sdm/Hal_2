@@ -5,9 +5,7 @@ namespace Essentium3D.Hardware.Models
     [HardwareInstance]
     public sealed class Canister0 : Canister
     {
-        public Canister0() : base(0)
-        {
-            EventToSend = AppEvents.Canister0Closed;
-        }
+        public Canister0() : base(0, AppEvents.Canister0Closed)
+        { }
     }
 }

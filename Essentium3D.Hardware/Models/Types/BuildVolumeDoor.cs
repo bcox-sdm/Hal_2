@@ -7,9 +7,8 @@ namespace Essentium3D.Hardware.Models
     [HardwareInstance]
     public sealed class BuildVolumeDoor : IoBoardDoorBase
     {
-        public BuildVolumeDoor()
+        public BuildVolumeDoor() : base(AppEvents.BuildVolumeDoorOpen)
         {
-            EventToSend = AppEvents.BuildVolumeDoorOpen;
         }
     }
 }

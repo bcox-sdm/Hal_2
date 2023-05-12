@@ -7,7 +7,7 @@ using CommonApp.Events;
 
 namespace Essentium3D.Hardware.Models
 {
-    public abstract class IoBoardHeaterBase : HeaterBase
+    public abstract class IoBoardHeaterBase : HeaterBase, IDescribe
     {
         #region Members
 
@@ -29,8 +29,13 @@ namespace Essentium3D.Hardware.Models
 
         #region Constructor
 
-        public IoBoardHeaterBase(HeaterChannel channel, bool enableIr2Follow = false)
+        public IoBoardHeaterBase(HeaterChannel channel, bool enableIr2Follow, GatedEventWithArgs<BoolArgs> EnabledEvent, GatedEventWithArgs<DoubleArgs> SetpointEvent, GatedEventWithArgs<DoubleArgs> TemperatureEvent)
         {
+            HeaterEnabledEvent = EnabledEvent;
+            HeaterSetpointEvent = SetpointEvent;
+            HeaterTemperatureEvent = TemperatureEvent;
+            _log = log4net.LogManager.GetLogger(Describe());
+
             _enableIr2Follow = enableIr2Follow;
             _device = IoBoardV1.Instance;
             _channel = channel;
@@ -84,5 +89,29 @@ namespace Essentium3D.Hardware.Models
         }
 
         #endregion Methods
+
+        #region IDescribe
+
+        protected log4net.ILog _log;
+        public log4net.ILog log { get { return _log; } }
+
+        private string Name = "";
+        public string Describe(string Preface = "")
+        {
+            if (Name == "")
+            {
+                int pos = HeaterTemperatureEvent.Name.IndexOf("Temperature");
+                if (pos < 0)
+                    Name = HeaterTemperatureEvent.Name;
+                else
+                    Name = HeaterTemperatureEvent.Name.Substring(0, pos);
+                                                                    // Remove Temperature part of event name if it exists
+            }
+
+            return Name;
+        }
+
+        #endregion IDescribe
+
     }
 }

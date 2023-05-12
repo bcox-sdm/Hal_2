@@ -11,7 +11,7 @@ namespace Essentium3D.Hardware.Models
 {
     public abstract class IoBoardCanisterBase : DigitalInputBase
     {
-        protected static int[] CanisterValues = (int[]) Enum.GetValues(typeof(CanisterEnum));
+        protected static CanisterEnum[] CanisterValues = (CanisterEnum[]) Enum.GetValues(typeof(CanisterEnum));
 
         // Note there is no relationship between the ioboard
         // pin connection and the physical canister order. i.e. pin 4 doesnt necessarily
@@ -20,10 +20,13 @@ namespace Essentium3D.Hardware.Models
         private IoBoardV1 _device;
         protected CanisterEnum mask;
 
-        public IoBoardCanisterBase(int id)
+        public IoBoardCanisterBase(int id, GatedEventWithArgs<DigitalStateArgs> eventToSend)
         {
+            EventToSend = eventToSend;
+            _log = log4net.LogManager.GetLogger(Describe());
+
             _device = IoBoardV1.Instance;
-            mask = (CanisterEnum) CanisterValues[id];
+            mask = CanisterValues[id];
             CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown },
                                            new TaskEvent(this, AppEvents.MonitorAction, new MonitorActionArgs(() => GetState()))));
         }

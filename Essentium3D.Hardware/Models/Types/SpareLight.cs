@@ -5,9 +5,7 @@ namespace Essentium3D.Hardware.Models
     [HardwareInstance]
     public sealed class SpareLight : BuildVolumeLight
     {
-        public SpareLight() : base(Enums.LightColor.Other)
-        {
-            EventToSend = AppEvents.SpareLightOn;
-        }
+        public SpareLight() : base(Enums.LightColor.Other, AppEvents.SpareLightOn)
+        { }
     }
 }

@@ -80,7 +80,7 @@ namespace Essentium3D.Hse240.Models
 
         public static gRPCEventBridge Bridge;
 
-        private GeneralMonitor Monitor = new GeneralMonitor();
+        private GeneralMonitor Monitor;
 
         #endregion Members
 
@@ -127,7 +127,7 @@ namespace Essentium3D.Hse240.Models
 
         public CalibrationSettings CalibrationSettings { get; set; }
 
-        public override HardwareCollection HardwareDevices { get; } = DataManager.Instance.Peripherals;
+        public override HardwareCollection HardwareDevices { get; }
 
         public DataManager DataManager => DataManager.Instance;
 
@@ -226,6 +226,9 @@ namespace Essentium3D.Hse240.Models
 
         public Hse240()
         {
+            Monitor = new GeneralMonitor();
+            HardwareDevices = DataManager.Instance.Peripherals;
+
             _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}");
             _statusSettings = StatusSettings.Load($"{ConfigFilePath}{FileNames.STATUS_PARAMS}");
 

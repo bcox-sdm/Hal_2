@@ -9,11 +9,7 @@ namespace Essentium3D.Hardware.Models
     [HardwareInstance]
     public sealed class OuterBedHeater : Heater
     {
-        public OuterBedHeater() : base(3)
-        {
-            HeaterEnabledEvent = AppEvents.OuterBedHeaterEnabled;
-            HeaterSetpointEvent = AppEvents.OuterBedHeaterSetpoint;
-            HeaterTemperatureEvent = AppEvents.OuterBedHeaterTemperature;
-        }
+        public OuterBedHeater() : base(3, AppEvents.OuterBedHeaterEnabled, AppEvents.OuterBedHeaterSetpoint, AppEvents.OuterBedHeaterTemperature)
+        { }
     }
 }

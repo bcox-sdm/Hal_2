@@ -12,8 +12,11 @@ namespace Essentium3D.Hardware.Models
         private IoBoardV1 _device;
         private Light _channel;
 
-        protected IoBoardBuildVolumeLightBase(Light channel)
+        protected IoBoardBuildVolumeLightBase(Light channel, GatedEventWithArgs<DigitalStateArgs> eventToSend)
         {
+            EventToSend = eventToSend;
+            _log = log4net.LogManager.GetLogger(Describe());
+
             _device = IoBoardV1.Instance;
             _channel = channel;
             CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown }));

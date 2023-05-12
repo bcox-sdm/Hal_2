@@ -5,9 +5,7 @@ namespace Essentium3D.Hardware.Models
     [HardwareInstance]
     public sealed class Dryer2 : Dryer
     {
-        public Dryer2() : base(1)
-        {
-            EventToSend = AppEvents.Dryer2On;
-        }
+        public Dryer2() : base(1, AppEvents.Dryer2On)
+        { }
     }
 }

@@ -8,9 +8,7 @@ namespace Essentium3D.Hardware.Models
     [HardwareInstance]
     public sealed class RedBuildVolumeLight : BuildVolumeLight
     {
-        public RedBuildVolumeLight() : base(LightColor.Red)
-        {
-            EventToSend = AppEvents.RedBuildVolumeLightOn;
-        }
+        public RedBuildVolumeLight() : base(LightColor.Red, AppEvents.RedBuildVolumeLightOn)
+        { }
     }
 }

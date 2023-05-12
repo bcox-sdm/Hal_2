@@ -13,8 +13,11 @@ namespace Essentium3D.Hardware.Models
     {
         private IoBoardV1 _device;
 
-        public IoBoardDoorBase()
+        public IoBoardDoorBase(GatedEventWithArgs<DigitalStateArgs> eventToSend)
         {
+            EventToSend = eventToSend;
+            _log = log4net.LogManager.GetLogger(Describe());
+
             _device = IoBoardV1.Instance;
             CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown },
                                            new TaskEvent(this, AppEvents.MonitorAction, new MonitorActionArgs(() => GetState()))));
