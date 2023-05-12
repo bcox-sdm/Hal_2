@@ -48,7 +48,7 @@ namespace Essentium3D.Hardware.Data
 
         private DataManager()
         {
-
+            _log = log4net.LogManager.GetLogger(Describe());
         }
 
         #endregion Constructor
