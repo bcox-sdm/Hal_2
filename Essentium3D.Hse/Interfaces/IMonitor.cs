@@ -12,7 +12,7 @@ namespace Essentium3D.Hse.Interfaces
         /// <summary>
         /// invoked in a separate Task
         /// </summary>
-        Action OnCycleEnded { get; set; }
+        event Action OnCycleEnded;
 
         /// <summary>
         /// Starts Monitoring

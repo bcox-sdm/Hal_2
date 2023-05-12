@@ -3,6 +3,7 @@ using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.Support.Models;
 using CommonApp;
 using Common.Events;
+using CommonApp.Events;
 
 namespace Essentium3D.Hardware.Models
 {
@@ -33,6 +34,8 @@ namespace Essentium3D.Hardware.Models
             _enableIr2Follow = enableIr2Follow;
             _device = IoBoardV1.Instance;
             _channel = channel;
+
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.MonitorAction, new MonitorActionArgs(() => GetTemperature())));
         }
 
         #endregion Constructor
@@ -51,9 +54,9 @@ namespace Essentium3D.Hardware.Models
 
         protected override double GetTemperature()
         {
-            double LastValue = _device.GetHeaterTemperature(_channel);
-            CommonEvents.Processor.AddTask(new TaskEvent(this, HeaterTemperatureEvent, new DoubleArgs() { D = LastValue }));
-            return LastValue;
+            double NewValue = _device.GetHeaterTemperature(_channel);
+            CommonEvents.Processor.AddTask(new TaskEvent(this, HeaterTemperatureEvent, new DoubleArgs() { D = NewValue }));
+            return NewValue;
         }
 
         protected override void SetEnabled(bool enabled)

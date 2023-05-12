@@ -80,6 +80,8 @@ namespace Essentium3D.Hse240.Models
 
         public static gRPCEventBridge Bridge;
 
+        private GeneralMonitor Monitor = new GeneralMonitor();
+
         #endregion Members
 
         #region Properties
@@ -570,6 +572,8 @@ namespace Essentium3D.Hse240.Models
 
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
+
+            _statusMonitor.OnCycleEnded += Monitor.DoMonitorActions;
         }
 
         public override void AbortCalibrationRoutine()

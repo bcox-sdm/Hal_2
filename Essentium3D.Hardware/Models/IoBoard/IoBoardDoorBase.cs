@@ -1,6 +1,7 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
+using CommonApp.Events;
 using Essentium3D.Support.Enumerations;
 using Essentium3D.Support.Models;
 using System;
@@ -15,7 +16,8 @@ namespace Essentium3D.Hardware.Models
         public IoBoardDoorBase()
         {
             _device = IoBoardV1.Instance;
-            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown }));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown },
+                                           new TaskEvent(this, AppEvents.MonitorAction, new MonitorActionArgs(() => GetState()))));
         }
 
         public Support.Enumerations.DoorState ToDoorState(DigitalState state)
@@ -43,11 +45,18 @@ namespace Essentium3D.Hardware.Models
             SetDoorState(ds);
         }
 
+        private DigitalState LastState = DigitalState.Unknown;
         public override DigitalState GetState()
         {
-            var ds = GetDoorState();
+            var ds = FromDoorState(GetDoorState());
 
-            return FromDoorState(ds);
+            if (ds != LastState)
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState)ds }));
+                LastState = ds;
+            }
+
+            return ds;
         }
 
         protected sealed override void SetDoorState(Support.Enumerations.DoorState state)
@@ -58,14 +67,17 @@ namespace Essentium3D.Hardware.Models
                     {
                         _device.SetDoorPinState(IOBoard.IOBoardLib.Enums.DoorState.HIGH);
 
-                        CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.True }));
+                        if (LastState != DigitalState.High)
+                            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.True }));
+
                         break;
                     }
                 case Support.Enumerations.DoorState.Closed:
                     {
                         _device.SetDoorPinState(IOBoard.IOBoardLib.Enums.DoorState.LOW);
 
-                        CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.False }));
+                        if (LastState != DigitalState.Low)
+                            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.False }));
                         break;
                     }
                 default:

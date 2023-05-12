@@ -21,6 +21,8 @@ namespace Essentium3D.Hardware.Models
         {
             _device = IoBoardV1.Instance;
             _id = id;
+
+            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown }));
         }
 
         public sealed override void SetState(DigitalState state)

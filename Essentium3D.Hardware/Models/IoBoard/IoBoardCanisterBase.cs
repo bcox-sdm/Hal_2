@@ -1,5 +1,7 @@
 ﻿using Common.Events;
+using Common.GatedEvents;
 using CommonApp;
+using CommonApp.Events;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.Support.Enumerations;
 using Essentium3D.Support.Models;
@@ -22,9 +24,11 @@ namespace Essentium3D.Hardware.Models
         {
             _device = IoBoardV1.Instance;
             mask = (CanisterEnum) CanisterValues[id];
-            CommonEvents.Processor.AddTask(new Common.GatedEvents.TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown }));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown },
+                                           new TaskEvent(this, AppEvents.MonitorAction, new MonitorActionArgs(() => GetState()))));
         }
 
+        protected DigitalState LastValue = DigitalState.Unknown;
         public sealed override DigitalState GetState()
         {
             var canisters = _device.GetCanisters();
@@ -33,6 +37,7 @@ namespace Essentium3D.Hardware.Models
             if (NewState != LastValue)
             {
                 CommonEvents.Processor.AddTask(new Common.GatedEvents.TaskEvent(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState) NewState }));
+                LastValue = NewState;
             }
 
             return NewState;

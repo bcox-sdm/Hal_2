@@ -1,20 +1,18 @@
-﻿using System;
-
-using Common.Events;
+﻿using Common.Events;
 using Common.GatedEvents;
+using System;
 
 namespace CommonApp
 {
-    public delegate void MonitorAction();
     public class MonitorActionArgs : BaseArgs, IDescribe
     {
-        public MonitorAction Action;
+        public Action Action;
 
         public MonitorActionArgs()
         {
         }
 
-        public MonitorActionArgs(MonitorAction Action)
+        public MonitorActionArgs(Action Action)
         {
             this.Action = Action;
         }

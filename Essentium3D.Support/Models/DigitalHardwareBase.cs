@@ -7,7 +7,6 @@ namespace Essentium3D.Support.Models
     public abstract class DigitalHardwareBase : IDescribe
     {
         protected GatedEventWithArgs<DigitalStateArgs> EventToSend;
-        protected DigitalState LastValue = DigitalState.Unknown;
 
         public static bool ToLogicalState(DigitalState state)
         {

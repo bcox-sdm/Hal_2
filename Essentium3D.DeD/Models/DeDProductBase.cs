@@ -350,21 +350,6 @@ namespace Essentium3D.DeD.Models
             }
         }
 
-        public override string ToString()
-        {
-            return base.ToString();
-        }
-
-        protected override void CheckAlarms()
-        {
-            base.CheckAlarms();
-        }
-
-        protected override void CheckPeripheralMcodeStatus()
-        {
-            base.CheckPeripheralMcodeStatus();
-        }
-
         /// <summary>
         /// True means the X and Y drives are enabled. False means disabled. 
         /// </summary>
