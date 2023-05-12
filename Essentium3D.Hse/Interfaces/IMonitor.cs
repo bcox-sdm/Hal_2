@@ -7,7 +7,7 @@ namespace Essentium3D.Hse.Interfaces
         /// <summary>
         /// Used to establish the period of the monitoring task
         /// </summary>
-        int RefreshCycle { get; set; }
+        int RefreshTime { get; set; }
 
         /// <summary>
         /// invoked in a separate Task

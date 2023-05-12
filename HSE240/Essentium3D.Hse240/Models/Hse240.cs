@@ -575,8 +575,6 @@ namespace Essentium3D.Hse240.Models
 
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
-
-            _statusMonitor.OnCycleEnded += Monitor.DoMonitorActions;
         }
 
         public override void AbortCalibrationRoutine()
@@ -3222,6 +3220,8 @@ namespace Essentium3D.Hse240.Models
             });
 
             _peripheralsController.Start(true);
+
+            _statusMonitor.OnCycleEnded += Monitor.DoMonitorActions;
         }
 
 
@@ -3798,6 +3798,9 @@ namespace Essentium3D.Hse240.Models
                 Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
                 //Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
             }
+
+            _statusMonitor.OnCycleEnded -= Monitor.DoMonitorActions;
+            Thread.Sleep(_statusMonitor.RefreshTime);               // Allow last cycle to complete before disconnect
 
             SmartFeeder.Disconnect();
             _peripheralsController?.Stop(true);
