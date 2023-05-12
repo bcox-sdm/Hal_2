@@ -583,6 +583,8 @@ namespace Essentium3D.Hse.Models
 
         public abstract void CalibrateAxesMaxLimit();
 
+        public abstract bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length);
+
         #endregion Public
 
         #region IDescribe

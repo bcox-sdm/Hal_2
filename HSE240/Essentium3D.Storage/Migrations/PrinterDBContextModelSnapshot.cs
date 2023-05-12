@@ -299,28 +299,28 @@ namespace Essentium3D.Storage.Migrations
                         {
                             Id = "Canister_1",
                             Index = 0L,
-                            NameIdentification = "Canister 1",
+                            NameIdentification = "Canister 0",
                             ToolHeadId = "ToolHead0_240"
                         },
                         new
                         {
                             Id = "Canister_2",
                             Index = 1L,
-                            NameIdentification = "Canister 2",
+                            NameIdentification = "Canister 1",
                             ToolHeadId = "ToolHead0_240"
                         },
                         new
                         {
                             Id = "Canister_3",
                             Index = 0L,
-                            NameIdentification = "Canister 3",
+                            NameIdentification = "Canister 2",
                             ToolHeadId = "ToolHead1_240"
                         },
                         new
                         {
                             Id = "Canister_4",
                             Index = 1L,
-                            NameIdentification = "Canister 4",
+                            NameIdentification = "Canister 3",
                             ToolHeadId = "ToolHead1_240"
                         });
                 });

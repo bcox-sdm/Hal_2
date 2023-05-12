@@ -146,7 +146,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (RpcException ex)
             {
-                SafetyStatus = _generalServiceClient.GetIOBoardStatus(new Google.Protobuf.WellKnownTypes.Empty()).SafetyChecks.ToString();
                 var essentiumCode = ex.Trailers.Where(d => d.Key == "essentiumcode").Select(D => int.Parse(D.Value)).FirstOrDefault();
                 switch (essentiumCode)
                 {

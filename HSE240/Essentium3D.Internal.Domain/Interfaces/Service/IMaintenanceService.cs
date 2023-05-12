@@ -28,6 +28,8 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
         void SetBedTemperature(double temperature);
 
         void SetNozzleTemperature(double temperature, int toolheadId);
+
+        Task UnloadRoutine(string Canister);
        
     }
 }
