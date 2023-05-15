@@ -1,12 +1,14 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>net6.0</TargetFramework>
     <OutputType>Library</OutputType>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <Platforms>AnyCPU;x64;x86</Platforms>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Support\Essentium3D.Support.csproj" />
+    <ProjectReference Include="..\HSE240\CommonApp\CommonApp.csproj" />
+    <ProjectReference Include="..\HSE240\Common\Common.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Essentium3D.IOBoard.IOBoardLib" Version="1.7.4" />

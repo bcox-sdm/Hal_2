@@ -1,4 +1,6 @@
-﻿using Essentium3D.IOBoard.IOBoardLib.Enums;
+﻿using Common.GatedEvents;
+using CommonApp;
+using Essentium3D.IOBoard.IOBoardLib.Enums;
 
 using System.Collections.Generic;
 
@@ -6,10 +8,8 @@ namespace Essentium3D.Hardware.Models
 {
     public class AlarmLight : IoBoardBuildVolumeLightBase
     {
-        public AlarmLight(int id) : base(GetLightFrom(id))
-        {
-
-        }
+        public AlarmLight(int id, GatedEventWithArgs<DigitalStateArgs> EventToSend) : base(GetLightFrom(id), EventToSend)
+        { }
 
         private static Light GetLightFrom(int id)
         {

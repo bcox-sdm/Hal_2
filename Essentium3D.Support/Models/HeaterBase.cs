@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-
+using Common.GatedEvents;
 using Essentium3D.Support.Interfaces;
 
 namespace Essentium3D.Support.Models

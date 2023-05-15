@@ -82,6 +82,8 @@ namespace Essentium3D.Hse240.Models
 
         public static gRPCEventBridge Bridge;
 
+        private GeneralMonitor Monitor;
+
         #endregion Members
 
         #region Properties
@@ -127,7 +129,7 @@ namespace Essentium3D.Hse240.Models
 
         public CalibrationSettings CalibrationSettings { get; set; }
 
-        public override HardwareCollection HardwareDevices { get; } = DataManager.Instance.Peripherals;
+        public override HardwareCollection HardwareDevices { get; }
 
         public DataManager DataManager => DataManager.Instance;
 
@@ -226,6 +228,9 @@ namespace Essentium3D.Hse240.Models
 
         public Hse240()
         {
+            Monitor = new GeneralMonitor();
+            HardwareDevices = DataManager.Instance.Peripherals;
+
             _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}");
             _statusSettings = StatusSettings.Load($"{ConfigFilePath}{FileNames.STATUS_PARAMS}");
 
@@ -3296,6 +3301,8 @@ namespace Essentium3D.Hse240.Models
             });
 
             _peripheralsController.Start(true);
+
+            _statusMonitor.OnCycleEnded += Monitor.DoMonitorActions;
         }
 
 
@@ -3872,6 +3879,9 @@ namespace Essentium3D.Hse240.Models
                 Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
                 //Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
             }
+
+            _statusMonitor.OnCycleEnded -= Monitor.DoMonitorActions;
+            Thread.Sleep(_statusMonitor.RefreshTime);               // Allow last cycle to complete before disconnect
 
             SmartFeeder.Disconnect();
             _peripheralsController?.Stop(true);

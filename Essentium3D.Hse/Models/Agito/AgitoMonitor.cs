@@ -7,15 +7,15 @@ using System.Threading.Tasks;
 using System.Timers;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Interfaces;
-using Essentium3D.Agito.Domain.Interfaces;
 
 namespace Essentium3D.Hse.Models
 {
     public class AgitoMonitor : IMonitor
     {
         // IMonitor Properties
-        public int RefreshCycle { get; set; }
-        public Action OnCycleEnded { get; set; } = () => { };
+        public int RefreshTime { get; set; }                        // milliseconds
+
+        public event Action OnCycleEnded;
 
         // Monitor variables
         private readonly Timer _Timer;
@@ -30,7 +30,8 @@ namespace Essentium3D.Hse.Models
         public AgitoMonitor(List<Messenger> messengers, int refreshTime)
         {
             _messengers = messengers;
-            _Timer = new Timer(refreshTime);
+            RefreshTime = refreshTime;
+            _Timer = new Timer(RefreshTime);
             _Timer.Elapsed += Timer_Elapsed;
         }
 

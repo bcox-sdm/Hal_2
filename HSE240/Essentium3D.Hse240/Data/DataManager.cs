@@ -1,14 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Models;
 using Essentium3D.Hardware.Models;
-using Essentium3D.Support.Enumerations;
 using Essentium3D.Support.Extensions;
-using Essentium3D.Hse.Interfaces;
 
 namespace Essentium3D.Hse240.Data
 {
@@ -46,7 +41,7 @@ namespace Essentium3D.Hse240.Data
         /// <summary>
         /// A list of hardware peripherals implementing <see cref="IHardware"/>.
         /// </summary>
-        public HardwareCollection Peripherals => GetPeripherals();
+        public HardwareCollection Peripherals { get; }
 
         #endregion Properties
 
@@ -54,7 +49,7 @@ namespace Essentium3D.Hse240.Data
 
         private DataManager()
         {
-
+            Peripherals = GetPeripherals();
         }
 
         #endregion Constructor
@@ -132,12 +127,12 @@ namespace Essentium3D.Hse240.Data
                     new Alarm1Light(),
                     new Alarm2Light(),
                     new SpareLight(),
+                    new Canister0(),
                     new Canister1(),
                     new Canister2(),
                     new Canister3(),
                     new Canister4(),
                     new Canister5(),
-                    new Canister6(),
                     new Button1(),
                     new Button2(),
                     new Button3(),

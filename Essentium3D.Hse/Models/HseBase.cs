@@ -223,10 +223,10 @@ namespace Essentium3D.Hse.Models
 
             // create a monitor
             _statusMonitor = new AgitoMonitor(_messengers, _statusSettings.StatusRefreshPeriod);
-            _statusMonitor.OnCycleEnded = CheckPeripheralMcodeStatus;
+            _statusMonitor.OnCycleEnded += CheckPeripheralMcodeStatus;
 
             _alarmsMonitor = new AgitoMonitor(_messengers, _eventSettingsCommon.EventRefreshPeriod);
-            _alarmsMonitor.OnCycleEnded = CheckAlarms;
+            _alarmsMonitor.OnCycleEnded += CheckAlarms;
 
             var controllerWareVersions = new Dictionary<ControllerWareVersions, Version>
             {
