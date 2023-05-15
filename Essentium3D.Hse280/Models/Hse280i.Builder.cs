@@ -105,5 +105,10 @@ namespace Essentium3D.Hse280.Models
         {
             throw new NotImplementedException();
         }
+
+        public override bool LoadToolhead(int toolheadId, double tempRef, double speed, double length)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

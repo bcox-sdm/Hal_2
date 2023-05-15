@@ -25,6 +25,7 @@ using System.Net.Http.Headers;
 using DB = Essentium3D.Storage.Model.MaterialManagment;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
+using Realms.Exceptions;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -503,6 +504,37 @@ namespace Essentium3D.Hse240.Services
             return (int)_stateMachine.State;
         }
 
+
+        public async Task ReplaceSpool(string Canister, string Material)
+        {
+            if (GetCurrentState() != MainState.MAINTENANCE)
+                throw new EssentiumHSE240Exception(70001);
+            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+            var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
+            var canister = toolHead.Canisters.Where(cn => cn.NameIdentification == Canister).FirstOrDefault();
+            canister.MaterialId = Material;
+            IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
+            await _repositoryPrinterModel.Update(printer);
+
+            bool needToLoad = true;
+
+            toolHead.Canisters.ToList().ForEach(cn =>
+            {
+                int canisterID = GetCanisterID(canister.Id);
+                var status = autoFilamentSwap.GetCanisterState(canisterID);
+                if (status == SmartFeeder.Enums.CanisterState.Loaded)
+                {
+                    needToLoad = false;
+                }
+            });
+
+            if (needToLoad)
+            {
+                await LoadRoutine(Canister);
+            }
+
+        }
+
         public async Task UnloadRoutine(string Canister)
         {
             if (GetCurrentState() != MainState.MAINTENANCE)
@@ -518,9 +550,9 @@ namespace Essentium3D.Hse240.Services
             var status = autoFilamentSwap.GetCanisterState(canisterID);
             var complete = true;
 
-            
 
-            if (status == SmartFeeder.Enums.CanisterState.Loaded)
+
+            if (status == SmartFeeder.Enums.CanisterState.Loaded || status == SmartFeeder.Enums.CanisterState.AutoMode)
             {
                 if (canister.MaterialId is null)
                 {
@@ -544,6 +576,67 @@ namespace Essentium3D.Hse240.Services
                 {
                     var result = autoFilamentSwap.CanisterUnload(canisterID);
                 }
+            }
+
+        }
+
+        public async Task LoadRoutine(string Canister)
+        {
+            if (GetCurrentState() != MainState.MAINTENANCE)
+                throw new EssentiumHSE240Exception(70001);
+
+
+
+            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+            var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
+            var canister = toolHead.Canisters.Where(cn => cn.NameIdentification == Canister).FirstOrDefault();
+            int canisterID = GetCanisterID(canister.Id);
+            IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
+            IHse hse = (_productBase as IHse);
+            var complete = false;
+
+            var status = autoFilamentSwap.GetCanisterState(canisterID);
+
+            toolHead.Canisters.ToList().ForEach(cn =>
+            {
+                int validationCanisterID = GetCanisterID(canister.Id);
+                var status = autoFilamentSwap.GetCanisterState(validationCanisterID);
+                if (status == SmartFeeder.Enums.CanisterState.Loaded)
+                {
+                    throw new EssentiumHSE240Exception(70018);
+                }
+            });
+
+            if (status == SmartFeeder.Enums.CanisterState.Preloaded)
+            {
+                var result = autoFilamentSwap.CanisterLoad(canisterID);
+            }
+
+            status = autoFilamentSwap.GetCanisterState(canisterID);
+            var toolHeadID = GetToolHeadID(canister.Id);
+
+            if (status == SmartFeeder.Enums.CanisterState.AutoMode || status == SmartFeeder.Enums.CanisterState.Loaded)
+            {
+                if (canister.MaterialId is null)
+                {
+                    throw new EssentiumHSE240Exception(70014);
+                }
+
+                var materialSpecification = await _materialManagmentService.GetMaterialSpecification(toolHead.NozzleId, canister.MaterialId);
+
+
+                double unloadTemp = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "UnloadTemp").Select(D => D.Value).FirstOrDefault();
+                double unloadVelocity = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "UnloadVelocity").Select(D => D.Value).FirstOrDefault();
+                double purgeLength = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "PurgeLength").Select(D => D.Value).FirstOrDefault();
+                autoFilamentSwap.CanisterSetAuto(canisterID);
+                complete = hse.LoadToolhead(toolHeadID, unloadTemp, unloadVelocity, purgeLength);
+
+            }
+
+            if (complete)
+            {
+                IWipeStation wipeStation = (_productBase as IWipeStation);
+                wipeStation.Wipe(toolHeadID, WipeOptions.Both);
             }
 
         }

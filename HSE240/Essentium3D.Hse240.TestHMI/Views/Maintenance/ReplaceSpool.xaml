@@ -58,8 +58,8 @@
                                     DisplayMemberPath="NameIdentification" SelectedItem="{Binding SelectedCanisterSwap}" Text="Select Canister">
                     </ComboBox>
                     <StackPanel Grid.Row="2">
-                        <Button Content="Replace Spool" Margin="5" ></Button>
-                        <Button Content="Load To ToolHead" Margin="5"></Button>
+                        <Button Content="Replace Spool" Margin="5" Command="{Binding ReplaceSpool}"></Button>
+                        <Button Content="Load To ToolHead" Margin="5" Command="{Binding LoadToolHead}"></Button>
                         <Button Content="Unload Material" Margin="5" Command="{Binding UnloadCanister}" ></Button>
                     </StackPanel>
                 </Grid>
@@ -75,13 +75,13 @@
                         <ComboBox   IsEditable="False" 
                                     Margin="5,0,0,0" 
                                     Width="270" 
-                                    ItemsSource="{Binding DataContext.AllMaterialsList}" 
+                                    ItemsSource="{Binding AllMaterialsList}" 
                                     DisplayMemberPath="Description" 
                                     SelectedValuePath="Name" 
-                                    SelectedValue="{Binding Nozzle}"
+                                    SelectedValue="{Binding NewMaterialSelection}"
                                     Text="Select Material">
                         </ComboBox>
-                        <Button Content="Ok"></Button>
+                        <Button Content="Continue Loading" Command="{Binding ContinueReplaceSpool}"></Button>
                     </StackPanel>
                 </Grid>
             </materialDesign:Transitioner>

@@ -585,6 +585,7 @@ namespace Essentium3D.Hse.Models
 
         public abstract bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length);
 
+        public abstract bool LoadToolhead(int toolheadId, double tempRef, double speed, double length);
         #endregion Public
 
         #region IDescribe

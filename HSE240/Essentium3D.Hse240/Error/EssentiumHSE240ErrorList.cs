@@ -38,6 +38,7 @@ namespace Essentium3D.Hse240.Error
             { 70015,"Invalid Bed Type" },
             { 70016,"Invalid Nozzle Type" },
             { 70017,"Invalid Material Type" },
+            { 70018,"ToolHead already loaded" },
 
 
             { 70101,"The file dont exist." },
