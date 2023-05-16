@@ -74,7 +74,7 @@
                                     SelectedValue="{Binding SelectedToolHeadSwapNozzle.Nozzle, Mode=TwoWay}"
                                     Text="Select Nozzle">
                             </ComboBox>
-                            <Button Content="Swap Nozzle is done" Margin="150 3 150 0"></Button>
+                            <Button Content="Swap Nozzle is done" Margin="150 3 150 0" Command="{Binding EndSwapToolHead}" ></Button>
                         </StackPanel>
                     </Grid>
                 </materialDesign:Transitioner>

@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Hse240.API.Services;
+using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Model;
 using FluentAssertions;
@@ -8,15 +9,27 @@ namespace Essentium3D.Hse240.Test.API.gRPC
 {
     public class MaintenanceServiceTest
     {
+        private readonly Mock<IMaintenanceService> mockMaintenanceService;
+        private readonly ObserversList _observersList;
+        public MaintenanceServiceTest() {
+
+            mockMaintenanceService = new Mock<IMaintenanceService>();
+            _observersList = new ObserversList();
+        }
+
+        private MaintenanceService GenerateObj() {
+
+            return new MaintenanceService(mockMaintenanceService.Object, _observersList);
+        }
+
         [Fact]
         public void ShouldCreateTheObject()
         {
             //Arrange 
             MaintenanceService obj;
-            var mockMaintenanceService = new Mock<IMaintenanceService>();
 
             //Act 
-            obj = new MaintenanceService(mockMaintenanceService.Object) ;
+            obj = GenerateObj();
 
             //Assert
             obj.Should().NotBeNull();
@@ -29,11 +42,10 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             //Arrange 
             //Arrange 
             MaintenanceService obj;
-            var mockMaintenanceService = new Mock<IMaintenanceService>();
 
             mockMaintenanceService.Setup(S => S.Enter(MaintenanceModes.General));
             //Act 
-            obj = new MaintenanceService(mockMaintenanceService.Object);
+            obj = GenerateObj();
 
             //Act 
             var mode = new Hse240.API.gRPC.EnterMode() { Mode = Hse240.API.gRPC.MaintenanceModesEnum.General };
@@ -50,11 +62,10 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             //Arrange 
             //Arrange 
             MaintenanceService obj;
-            var mockMaintenanceService = new Mock<IMaintenanceService>();
 
             mockMaintenanceService.Setup(S => S.Exit());
             //Act 
-            obj = new MaintenanceService(mockMaintenanceService.Object);
+            obj = GenerateObj();
 
             //Act 
             var result = await obj.Exit(null, null);
@@ -70,11 +81,10 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             //Arrange 
             //Arrange 
             MaintenanceService obj;
-            var mockMaintenanceService = new Mock<IMaintenanceService>();
 
             mockMaintenanceService.Setup(S => S.Cancel());
             //Act 
-            obj = new MaintenanceService(mockMaintenanceService.Object);
+            obj = GenerateObj();
 
             //Act 
             var result = await obj.Cancel(null, null);
@@ -90,11 +100,10 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             //Arrange 
             //Arrange 
             MaintenanceService obj;
-            var mockMaintenanceService = new Mock<IMaintenanceService>();
 
             mockMaintenanceService.Setup(S => S.OpenDoor());
             //Act 
-            obj = new MaintenanceService(mockMaintenanceService.Object);
+            obj = GenerateObj();
 
             //Act 
             var result = await obj.OpenDoor(null, null);
@@ -110,11 +119,10 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             //Arrange 
             //Arrange 
             MaintenanceService obj;
-            var mockMaintenanceService = new Mock<IMaintenanceService>();
 
             mockMaintenanceService.Setup(S => S.CloseDoor());
             //Act 
-            obj = new MaintenanceService(mockMaintenanceService.Object);
+            obj = GenerateObj();
 
             //Act 
             var result = await obj.CloseDoor(null, null);
@@ -130,11 +138,10 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             //Arrange 
             //Arrange 
             MaintenanceService obj;
-            var mockMaintenanceService = new Mock<IMaintenanceService>();
 
             mockMaintenanceService.Setup(S => S.SelectFile(""));
             //Act 
-            obj = new MaintenanceService(mockMaintenanceService.Object);
+            obj = GenerateObj();
 
             //Act 
             var result = await obj.SelectFile(new Hse240.API.gRPC.SelectFileMsg() { FileName=""}, null);
@@ -150,11 +157,10 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             //Arrange 
             //Arrange 
             MaintenanceService obj;
-            var mockMaintenanceService = new Mock<IMaintenanceService>();
 
             mockMaintenanceService.Setup(S => S.ExtractMetaData(""));
             //Act 
-            obj = new MaintenanceService(mockMaintenanceService.Object);
+            obj = GenerateObj();
 
             //Act 
             var result = await obj.GetMetaData(new Hse240.API.gRPC.SelectFileMsg() { FileName = "" }, null);
@@ -170,11 +176,10 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             //Arrange 
             //Arrange 
             MaintenanceService obj;
-            var mockMaintenanceService = new Mock<IMaintenanceService>();
 
             mockMaintenanceService.Setup(S => S.CalibrateMachine());
             //Act 
-            obj = new MaintenanceService(mockMaintenanceService.Object);
+            obj = GenerateObj();
 
             //Act 
             var result = await obj.StartCalibration(null, null);
@@ -189,12 +194,11 @@ namespace Essentium3D.Hse240.Test.API.gRPC
         {
             //Arrange 
             MaintenanceService obj;
-            var mockMaintenanceService = new Mock<IMaintenanceService>();
 
             double temp = 100;
             mockMaintenanceService.Setup(S => S.SetChamberTemperature(temp));
             //Act 
-            obj = new MaintenanceService(mockMaintenanceService.Object);
+            obj = GenerateObj();
 
             //Act 
             var result = await obj.SetChamberTemperature(new Hse240.API.gRPC.TemperatureRequest() { Temperature = temp}, null);
@@ -209,12 +213,11 @@ namespace Essentium3D.Hse240.Test.API.gRPC
         {
             //Arrange 
             MaintenanceService obj;
-            var mockMaintenanceService = new Mock<IMaintenanceService>();
 
             double temp = 100;
             mockMaintenanceService.Setup(S => S.SetBedTemperature(temp));
             //Act 
-            obj = new MaintenanceService(mockMaintenanceService.Object);
+            obj = GenerateObj();
 
             //Act 
             var result = await obj.SetBedTemperature(new Hse240.API.gRPC.TemperatureRequest() { Temperature = temp }, null);
@@ -229,13 +232,12 @@ namespace Essentium3D.Hse240.Test.API.gRPC
         {
             //Arrange 
             MaintenanceService obj;
-            var mockMaintenanceService = new Mock<IMaintenanceService>();
 
             double temp = 100;
             int id = 1;
             mockMaintenanceService.Setup(S => S.SetNozzleTemperature(temp, id));
             //Act 
-            obj = new MaintenanceService(mockMaintenanceService.Object);
+            obj =   GenerateObj();
 
             //Act 
             var result = await obj.SetNozzleTemperature(new Hse240.API.gRPC.TemperatureRequest() { Temperature = temp , Id = id}, null);

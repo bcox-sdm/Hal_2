@@ -262,7 +262,7 @@ namespace Common.GatedEvents
                 }
 
                 if (Task.LogThis)
-                    Task.Sender.log.Debug("Adding Task: " + Task.Describe());
+                    Task.Sender.log?.Debug("Adding Task: " + Task.Describe());
 
                 TaskList.Add(Task);
                 WaitForChangeInTasks.Set();
