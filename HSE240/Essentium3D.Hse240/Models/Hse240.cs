@@ -1321,7 +1321,7 @@ namespace Essentium3D.Hse240.Models
 
                 // Run T0 XYZ Calibration
                 Console.WriteLine("Starting ToolHeadFlatAutoCalibration for T0");
-                (xT0, yT0, zT0) = ToolHeadFlatAutoCalibration(0);
+                (xT0, yT0, zT0) = OffsetSamplingRoutine(0);
                 if ((xT0, yT0, zT0) == (-1, -1, -1)) return (-1, -1, -1);
                 Console.WriteLine($"Done Calibrating T0 {xT0} {yT0} {zT0}");
 
@@ -1367,7 +1367,7 @@ namespace Essentium3D.Hse240.Models
 
                 // Run T1 XYZ Calibration.
                 Console.WriteLine($"Starting ToolHeadFlatAutoCalibration for T1");
-                (xT1, yT1, zT1) = ToolHeadFlatAutoCalibration(1);
+                (xT1, yT1, zT1) = OffsetSamplingRoutine(1);
                 if ((xT1, yT1, zT1) == (-1, -1, -1)) return (-1, -1, -1);
                 Console.WriteLine($"Done Calibrating T1 {xT1} {yT1} {zT1}");
 
@@ -1862,7 +1862,7 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
         /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
-        public (double, double, double) ToolHeadFlatAutoCalibration(int toolHead = -1)
+        public (double, double, double) OffsetSamplingRoutine(int toolHead = -1)
         {
             int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
 
@@ -1874,7 +1874,7 @@ namespace Essentium3D.Hse240.Models
             var minZ = CalibrationSettings.MinZ;
             var buttonDiameter = CalibrationSettings.FlatButtonDiameter;
 
-            return ToolHeadFlatAutoCalibration((startX, startY, startZ), inc, n, buttonDiameter, minZ, toolHead);
+            return OffsetSamplingRoutine((startX, startY, startZ), inc, n, buttonDiameter, minZ, toolHead);
         }
 
         /// <summary>
@@ -1887,7 +1887,7 @@ namespace Essentium3D.Hse240.Models
         /// <param name="minZ">optional parameter specifying the minimum Z height to probe to</param>
         /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
         /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
-        public (double, double, double) ToolHeadFlatAutoCalibration((double, double, double) startCord, double increment, int n, double buttonDiameter, double minZ = -1, int toolHead = -1)
+        public (double, double, double) OffsetSamplingRoutine((double, double, double) startCord, double increment, int n, double buttonDiameter, double minZ = -1, int toolHead = -1)
         {
             #region Setup
 
@@ -1928,7 +1928,7 @@ namespace Essentium3D.Hse240.Models
 
             // Start calibration touch routine and abort if it has failed
             var touchResult = StartTouchRoutine(toolHead, isCalibration: true);
-            if (CheckTouchSensorError(touchResult, "Offset Toolhead Auto Calibration")) return (-1, -1, -1);
+            if (CheckTouchSensorError(touchResult, "Offset Sampling Routine")) return (-1, -1, -1);
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -1946,12 +1946,12 @@ namespace Essentium3D.Hse240.Models
             if (touchSource.HasFlag(TriggerSourceType.SOURCE_CALIBRATION))
             {
                 probeStart = Math.Round(touchSample + CalibrationSettings.ProbeDistance, 1);
-                Logger.WriteInfo($"Z Probe Position = Sample : {touchSample} + ProbeDistance : {CalibrationSettings.ProbeDistance} = {probeStart}");
+                Logger.WriteInfo($"Z Probe Start Position = Sample : {touchSample} + ProbeDistance : {CalibrationSettings.ProbeDistance} = {probeStart}");
             }
             else
             {
                 Park();
-                string location = "Tool Head Flat Auto Calibration";
+                string location = "Offset Sampling Routine";
                 string message = $"Incorrect Start Position: Source: {touchSource}";
                 RaiseHseWarning(new HseEventArgs(HseEvents.NON_CRICITAL_EVENT, location, message));
                 return (-1, -1, -1);
@@ -2031,7 +2031,7 @@ namespace Essentium3D.Hse240.Models
 
             // Start calibration touch routine and abort if it has failed
             var printResult = StartTouchRoutine(toolHead, isCalibration: true);
-            if (CheckTouchSensorError(printResult, "Offset Toolhead Auto Calibration")) return (-1, -1, -1);
+            if (CheckTouchSensorError(printResult, "Offset Sampling Routine")) return (-1, -1, -1);
 
             while (currentToolhead.Z.IsInMotion)
             {
