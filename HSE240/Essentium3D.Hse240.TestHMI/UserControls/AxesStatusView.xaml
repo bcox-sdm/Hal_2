@@ -164,23 +164,23 @@
                 <Label Grid.Column="0" Grid.Row="1" >Canisters Closed</Label>
                 <Label Grid.Column="0" Grid.Row="2" >Button Pressed</Label>
                 <Label Grid.Row="0" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center">1</Label>
-                <ToggleButton IsChecked="{Binding Canister0Closed}" Grid.Column="1" Grid.Row="1"/>
-                <ToggleButton IsChecked="{Binding Button1Pressed}" Grid.Column="1" Grid.Row="2"/>
+                <CheckBox IsChecked="{Binding Canister0Closed}" Grid.Column="1" Grid.Row="1" HorizontalAlignment="Center"/>
+                <CheckBox IsChecked="{Binding Button1Pressed}" Grid.Column="1" Grid.Row="2" HorizontalAlignment="Center"/>
                 <Label Grid.Row="0" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center">2</Label>
-                <ToggleButton IsChecked="{Binding Canister1Closed}" Grid.Column="2" Grid.Row="1"/>
-                <ToggleButton IsChecked="{Binding Button2Pressed}" Grid.Column="2" Grid.Row="2"/>
+                <CheckBox IsChecked="{Binding Canister1Closed}" Grid.Column="2" Grid.Row="1" HorizontalAlignment="Center"/>
+                <CheckBox IsChecked="{Binding Button2Pressed}" Grid.Column="2" Grid.Row="2" HorizontalAlignment="Center"/>
                 <Label Grid.Row="0" Grid.Column="3" FontWeight="Bold" HorizontalAlignment="Center">3</Label>
-                <ToggleButton IsChecked="{Binding Canister2Closed}" Grid.Column="3" Grid.Row="1"/>
-                <ToggleButton IsChecked="{Binding Button3Pressed}" Grid.Column="3" Grid.Row="2"/>
+                <CheckBox IsChecked="{Binding Canister2Closed}" Grid.Column="3" Grid.Row="1" HorizontalAlignment="Center"/>
+                <CheckBox IsChecked="{Binding Button3Pressed}" Grid.Column="3" Grid.Row="2" HorizontalAlignment="Center"/>
                 <Label Grid.Row="0" Grid.Column="4" FontWeight="Bold" HorizontalAlignment="Center">4</Label>
-                <ToggleButton IsChecked="{Binding Canister3Closed}" Grid.Column="4" Grid.Row="1"/>
-                <ToggleButton IsChecked="{Binding Button4Pressed}" Grid.Column="4" Grid.Row="2"/>
+                <CheckBox IsChecked="{Binding Canister3Closed}" Grid.Column="4" Grid.Row="1" HorizontalAlignment="Center"/>
+                <CheckBox IsChecked="{Binding Button4Pressed}" Grid.Column="4" Grid.Row="2" HorizontalAlignment="Center"/>
                 <Label Grid.Row="0" Grid.Column="5" FontWeight="Bold" HorizontalAlignment="Center">5</Label>
-                <ToggleButton IsChecked="{Binding Canister4Closed}" Grid.Column="5" Grid.Row="1"/>
-                <ToggleButton IsChecked="{Binding Button5Pressed}" Grid.Column="5" Grid.Row="2"/>
+                <CheckBox IsChecked="{Binding Canister4Closed}" Grid.Column="5" Grid.Row="1" HorizontalAlignment="Center"/>
+                <CheckBox IsChecked="{Binding Button5Pressed}" Grid.Column="5" Grid.Row="2" HorizontalAlignment="Center"/>
                 <Label Grid.Row="0" Grid.Column="6" FontWeight="Bold" HorizontalAlignment="Center">6</Label>
-                <ToggleButton IsChecked="{Binding Canister5Closed}" Grid.Column="6" Grid.Row="1"/>
-                <ToggleButton IsChecked="{Binding Button6Pressed}" Grid.Column="6" Grid.Row="2"/>
+                <CheckBox IsChecked="{Binding Canister5Closed}" Grid.Column="6" Grid.Row="1" HorizontalAlignment="Center"/>
+                <CheckBox IsChecked="{Binding Button6Pressed}" Grid.Column="6" Grid.Row="2" HorizontalAlignment="Center"/>
             </Grid>
         </GroupBox>
     </StackPanel>
