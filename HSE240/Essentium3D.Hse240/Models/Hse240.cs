@@ -1383,7 +1383,7 @@ namespace Essentium3D.Hse240.Models
 
                 #endregion T1 Calibration
 
-                #region Calculate Tool Offset
+                #region Calculate T1 Offset
 
                 // Move Z down to safe distance to avoid crashing
                 Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
@@ -1432,7 +1432,7 @@ namespace Essentium3D.Hse240.Models
 
                 return T1Offsets;
 
-                #endregion Calculate Tool Offset
+                #endregion Calculate T1 Offset
             }
             catch (Exception ex)
             {
