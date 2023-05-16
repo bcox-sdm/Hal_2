@@ -24,7 +24,9 @@ service MaintenanceService{
     rpc CloseRelayToolHead(SwapNozzlePrepareToolHeadMessage) returns (google.protobuf.Empty);
     rpc EndSwapNozzleToolHead(SwapNozzlePrepareToolHeadMessage) returns (google.protobuf.Empty);
 
-    rpc UnloadCanister(UnloadCanisterMessage) returns (google.protobuf.Empty);
+    rpc UnloadCanister(LoadUnloadCanisterMessage) returns (google.protobuf.Empty);
+    rpc LoadCanister(LoadUnloadCanisterMessage) returns (google.protobuf.Empty);
+    rpc ReplaceSpool(ReplaceSpoolMessage) returns (google.protobuf.Empty);
   
 }
 enum MaintenanceModesEnum{
@@ -80,7 +82,15 @@ message SwapNozzlePrepareToolHeadStatusMessage{
     string Status = 2;
 }
 
-message UnloadCanisterMessage{
+message LoadUnloadCanisterMessage{
     
-    string Canister = 2;
+    string Canister = 1;
+}
+
+
+message ReplaceSpoolMessage{
+    
+    string Canister = 1;
+    string Material = 2;
+    bool LoadToolHead = 3;  
 }
