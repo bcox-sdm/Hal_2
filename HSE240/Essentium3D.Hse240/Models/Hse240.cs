@@ -3022,7 +3022,8 @@ namespace Essentium3D.Hse240.Models
             */
         }
 
-        public override  bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length) {
+        public override bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length)
+        {
             int i = 0;
             Logger.WriteInfo($"Unload T{toolheadId}, {tempRef}, {speed}, {length}");
             int timeout = 30000;
@@ -3091,7 +3092,75 @@ namespace Essentium3D.Hse240.Models
             return true;
         }
 
+        public override bool LoadToolhead(int toolheadId, double tempRef, double speed, double length)
+        {
+            int i = 0;
+            Logger.WriteInfo($"Load T{toolheadId}, {tempRef}, {speed}, {length}");
+            int timeout = 30000;
+            int threashold = 5;
+            var tokenSource2 = new CancellationTokenSource();
+            CancellationToken ct = tokenSource2.Token;
 
+
+            ToolHeads[toolheadId].Heater.SetTemp(tempRef);
+            ToolHeads[toolheadId].Heater.Enable();
+            var task = Task.Run(() =>
+            {
+                while (ToolHeads[toolheadId].Heater.GetTemp() <= (tempRef - threashold))
+                {
+                    if (ct.IsCancellationRequested)
+                        break;
+                    i = (i + 1) % 5;
+                    if (i == 0)
+                    {
+                        Logger.WriteInfo($" {ToolHeads[toolheadId].Heater.GetTemp()} <= {tempRef + threashold}, {ToolHeads[toolheadId].Heater.GetTemp() <= (tempRef - threashold)}");
+                    }
+                    Task.Delay(1000).Wait();
+
+                };
+                Logger.WriteInfo($"Temp Ok");
+            }, ct);
+
+            if (!task.Wait(TimeSpan.FromMilliseconds(timeout)))
+            {
+                ToolHeads[toolheadId].Heater.Disable();
+                Logger.WriteError($"Thermal-runaway detected on UnLoad Routine: TempRef={tempRef}, Temp={ToolHeads[toolheadId].Heater.GetTemp()}, Timeout={(double)timeout / 1000}");
+                string location = "Unload Routine";
+                string message = $"Thermal - runaway detected on Unload Routine";
+                RaiseHseWarning(new HseEventArgs(CommonApp.Events.HseEvents.THERMAL_RUNAWAY, location, message));
+                tokenSource2.Cancel();
+                return false;
+            }
+
+            Logger.WriteInfo("Starting Extruder Unload");
+            ToolHeads[toolheadId].Extruder.MoveRelative(Directions.POSITIVE, length, speed);
+
+            Logger.WriteInfo("Unloading...");
+            task = Task.Run(() =>
+            {
+                while (ToolHeads[toolheadId].Extruder.IsInMotion)
+                {
+                    if (ct.IsCancellationRequested)
+                        break;
+                    Task.Delay(500).Wait();
+
+                };
+                Logger.WriteError($"Extruder {toolheadId} motion ended: {(ToolHeads[toolheadId].Extruder as Axis).MotionReason}");
+            }, ct);
+
+
+            if (!task.Wait(TimeSpan.FromMilliseconds(1500 * Math.Abs(length) / Math.Abs(speed))))
+            {
+                ToolHeads[toolheadId].Heater.Disable();
+                Logger.WriteError($"Extruder didn't finish move correctly on Unload Routine");
+                tokenSource2.Cancel();
+                return false;
+            }
+
+            Logger.WriteInfo("Disabling Heater");
+            ToolHeads[toolheadId].Heater.Disable();
+            return true;
+        }
 
         public bool CanisterSwap(int toolheadId)
         {
@@ -3210,16 +3279,27 @@ namespace Essentium3D.Hse240.Models
             }
 
             // Wait for canister to load
-            if (!SpinWait.SpinUntil(() => SmartFeeder.CanisterStates[canisterNum] == Essentium3D.SmartFeeder.Enums.CanisterState.Loaded, config.LoadTimeOut * 1000))
+            var test = Task.Run(async () =>
             {
+                while (GetCanisterState(canisterNum) != Essentium3D.SmartFeeder.Enums.CanisterState.Loaded)
+                {
+                    await Task.Delay(500);
+                }
+            });
+
+            //if (!SpinWait.SpinUntil(() => SmartFeeder.CanisterStates[canisterNum] == Essentium3D.SmartFeeder.Enums.CanisterState.Loaded, config.LoadTimeOut * 1000))
+            if (!test.Wait(config.LoadTimeOut * 1000))
+            {
+
                 SmartFeeder.Stop(canisterNum);
                 var error = CanisterGenericError(canisterNum, "Load Timeout");
                 RaiseHseCriticalEvent(new HseEventArgs(HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister", error));
                 return false;
-            }
 
+            }
             SmartFeeder.StartAutoFeed(canisterNum);
             return true;
+
         }
 
         /// <summary>
@@ -3242,7 +3322,7 @@ namespace Essentium3D.Hse240.Models
             }
 
             // Wait for canister to load
-            if (!SpinWait.SpinUntil(() => SmartFeeder.CanisterStates[canisterNum] == Essentium3D.SmartFeeder.Enums.CanisterState.Empty, config.UnLoadTimeOut * 1000))
+            if (!SpinWait.SpinUntil(() => SmartFeeder.GetState(canisterNum) == Essentium3D.SmartFeeder.Enums.CanisterState.Empty, config.UnLoadTimeOut * 1000))
             {
                 SmartFeeder.Stop(canisterNum);
                 var error = CanisterGenericError(canisterNum, "Unload Timeout");
@@ -3271,12 +3351,14 @@ namespace Essentium3D.Hse240.Models
             SmartFeeder.Stop(canisterNum);
         }
 
-        public CanisterState GetCanisterState(int canisterNum) {
-            
+        public CanisterState GetCanisterState(int canisterNum)
+        {
+
             return SmartFeeder.GetState(canisterNum);
         }
 
-        public bool CanisterSetAuto(int canisterNum) {
+        public bool CanisterSetAuto(int canisterNum)
+        {
             return SmartFeeder.StartAutoFeed(canisterNum);
         }
 
@@ -3606,11 +3688,11 @@ namespace Essentium3D.Hse240.Models
             if (LocalHseEvents != HseEvents)
             {
                 var args = new HseEventArgs(LocalHseEvents, Location, EventMessage);
-                if (((LocalHseEvents ^  HseEvents) & HseEvents.CRITICAL_EVENT) != HseEvents.NO_EVENT)
+                if (((LocalHseEvents ^ HseEvents) & HseEvents.CRITICAL_EVENT) != HseEvents.NO_EVENT)
                 {
                     RaiseHseCriticalEvent(args);
                 }
-                else if (((LocalHseEvents  ^  HseEvents) & HseEvents.NON_CRICITAL_EVENT) != HseEvents.NO_EVENT)
+                else if (((LocalHseEvents ^ HseEvents) & HseEvents.NON_CRICITAL_EVENT) != HseEvents.NO_EVENT)
                 {
                     RaiseHseWarning(args);
                 }
@@ -4039,7 +4121,7 @@ namespace Essentium3D.Hse240.Models
         {
             bool hsSensor = SmartFeeder.ToolheadSensors[GetToolheadFromCanister(canisterNum)];
             bool pSensor = SmartFeeder.PreloadSensors[canisterNum];
-            return $"Canister {canisterNum}, {invalidAction}, current state: {SmartFeeder.CanisterStates[canisterNum].ToString()}, HS_Sensor[{hsSensor}], preloadSensor[{pSensor}]";
+            return $"Canister {canisterNum}, {invalidAction}, current state: {SmartFeeder.GetState(canisterNum).ToString()}, HS_Sensor[{hsSensor}], preloadSensor[{pSensor}]";
         }
 
 
@@ -4256,7 +4338,7 @@ namespace Essentium3D.Hse240.Models
             #endregion Methods
         }
 
-        
+
 
         public class IoBoardClient : MonitorClientBase
         {

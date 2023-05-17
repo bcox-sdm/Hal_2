@@ -98,7 +98,7 @@ namespace Common.Events
         public static void LogEvent(IDescribe Sender, string ActionDesc)
         {
             DateTime time = DateTime.Now;
-            Sender.log.Debug(ActionDesc);
+            Sender.log?.Debug(ActionDesc);
             if (IsLogging)
             {
                 //bdcProcessor.AddTask(new TaskEvent(Sender, EventUpdate, new EventUpdateArgs(Sender.Describe(), ActionDesc)) { LogThis = false });

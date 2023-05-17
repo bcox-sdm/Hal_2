@@ -33,7 +33,7 @@
                                 <Label Content="Nozzle :"  Grid.Row="0"   />
                                 <Label Content="{Binding Nozzle}"  Grid.Row="0" Margin="150 0 0 0"  />
                                 <Label Content="Status :"  Grid.Row="1"   />
-                                <Label Content="{Binding Nozzle}"  Grid.Row="1" Margin="150 0 0 0"  />
+                                <Label Content="{Binding Status}"  Grid.Row="1" Margin="150 0 0 0"  />
                             </Grid>
                         </GroupBox>
                     </DataTemplate>
@@ -74,7 +74,7 @@
                                     SelectedValue="{Binding SelectedToolHeadSwapNozzle.Nozzle, Mode=TwoWay}"
                                     Text="Select Nozzle">
                             </ComboBox>
-                            <Button Content="Swap Nozzle is done" Margin="150 3 150 0"></Button>
+                            <Button Content="Swap Nozzle is done" Margin="150 3 150 0" Command="{Binding EndSwapToolHead}" ></Button>
                         </StackPanel>
                     </Grid>
                 </materialDesign:Transitioner>

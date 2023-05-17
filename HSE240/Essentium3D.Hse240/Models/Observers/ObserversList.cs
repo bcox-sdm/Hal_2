@@ -24,6 +24,9 @@ namespace Essentium3D.Hse240.Models.Observers
 
             var subjectPrintStatus = new Subject<PrintStatus>();
             _subjects.Add(subjectPrintStatus);
+
+            var subjectSwapToolHeadStatus = new Subject<SwapToolHeadStatus>();
+            _subjects.Add(subjectSwapToolHeadStatus);
         }
 
         public virtual IObserver<T> GetObserver<T>() { 
