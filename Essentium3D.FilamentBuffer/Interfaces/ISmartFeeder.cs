@@ -21,7 +21,7 @@ namespace Essentium3D.SmartFeeder.Interfaces
         /// <summary>
         /// Status report of Canister States
         /// </summary>
-        CanisterState[] CanisterStates { get; set; }
+        //CanisterState[] CanisterStates { get; set; }
         Version FirmwareVersion { get; set; }
         IPAddress IpAddress { get; }
         int Port { get; }
