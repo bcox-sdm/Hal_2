@@ -120,8 +120,8 @@ namespace CommonApp.Events
 
         public static GatedEventWithArgs<BoolArgs>          IOBoardConnected;
 
+        public static GatedEventWithArgs<DigitalStateArgs> ToolHead0RelayStatus;
         public static GatedEventWithArgs<DigitalStateArgs> ToolHead1RelayStatus;
-        public static GatedEventWithArgs<DigitalStateArgs> ToolHead2RelayStatus;
 
         // ******************************************************
         //
