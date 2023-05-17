@@ -120,6 +120,9 @@ namespace CommonApp.Events
 
         public static GatedEventWithArgs<BoolArgs>          IOBoardConnected;
 
+        public static GatedEventWithArgs<DigitalStateArgs> ToolHead1RelayStatus;
+        public static GatedEventWithArgs<DigitalStateArgs> ToolHead2RelayStatus;
+
         // ******************************************************
         //
         //  Stuff below here is from Vulcan, not used for 240
