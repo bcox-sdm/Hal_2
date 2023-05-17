@@ -12,8 +12,10 @@
              TextOptions.TextRenderingMode="Auto"
              Background="{DynamicResource MaterialDesignPaper}"
              FontFamily="{DynamicResource MaterialDesignFont}"
+             Width="850"
+             Height="710"
              mc:Ignorable="d" >
-    <StackPanel>
+    <StackPanel Width="850" Height="710">
         <GroupBox Header="Axis Status" >
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -93,7 +95,7 @@
                 <local:HeaterView DataContext="{Binding Axes[5]}" Grid.Column="7" />
             </Grid>
         </GroupBox>
-        <StackPanel DataContext="IOBoardVM">
+        <StackPanel DataContext="{Binding IOBoardVM}">
             <GroupBox Header="Heaters" IsEnabled="{Binding IOBoardConnected}">
                 <Grid>
                     <Grid.ColumnDefinitions>
