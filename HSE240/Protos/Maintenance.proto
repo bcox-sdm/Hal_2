@@ -21,7 +21,6 @@ service MaintenanceService{
     rpc SetBedTemperature(TemperatureRequest) returns (google.protobuf.Empty);
     rpc SetNozzleTemperature(TemperatureRequest) returns (google.protobuf.Empty);
     rpc SwapNozzlePrepareToolHead(SwapNozzlePrepareToolHeadMessage) returns (stream SwapNozzlePrepareToolHeadStatusMessage);
-    rpc CloseRelayToolHead(SwapNozzlePrepareToolHeadMessage) returns (google.protobuf.Empty);
     rpc EndSwapNozzleToolHead(SwapNozzlePrepareToolHeadMessage) returns (google.protobuf.Empty);
 
     rpc UnloadCanister(LoadUnloadCanisterMessage) returns (google.protobuf.Empty);
@@ -73,7 +72,8 @@ message MachineSetupParameters{
 }
 
 message SwapNozzlePrepareToolHeadMessage{
-    double ToolHead = 1;
+    int32 ToolHead = 1;
+    string Nozzle =2; 
 }
 
 

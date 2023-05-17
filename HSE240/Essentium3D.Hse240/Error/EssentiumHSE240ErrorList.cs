@@ -39,13 +39,13 @@ namespace Essentium3D.Hse240.Error
             { 70016,"Invalid Nozzle Type" },
             { 70017,"Invalid Material Type" },
             { 70018,"ToolHead already loaded" },
-
+            { 70019,"ToolHead Safety error" },
 
             { 70101,"The file dont exist." },
             { 70102,"Machine needs to be homed before print" },
             { 70103,"Machine needs to be Calibrated before print" },
             { 71001,"The combination Nozzle,Material already exist."},
-
+            
 
             { 80001,"Commutate fail max try number reached" },
             { 80002,"Error Enabling HV" },
