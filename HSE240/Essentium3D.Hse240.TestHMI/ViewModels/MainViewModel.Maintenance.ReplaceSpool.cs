@@ -43,6 +43,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _NewMaterialSelection, value);
         }
 
+      
+
         #endregion
 
         #region Commands
@@ -223,7 +225,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             try
             {
-                await _maintenanceServiceClient.EnterAsync(new EnterMode() { Mode = MaintenanceModesEnum.MaterialSwap });
+                //Wont enter to maintance mode
+               // await _maintenanceServiceClient.EnterAsync(new EnterMode() { Mode = MaintenanceModesEnum.MaterialSwap });
                 navigationServiceEx.Navigate(new Uri("Views/Maintenance/ReplaceSpool.xaml", UriKind.RelativeOrAbsolute));
                 ReplaceSpoolTransationIndex = 0;
             }

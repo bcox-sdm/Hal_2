@@ -1,4 +1,7 @@
-﻿using CommonApp.Events;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
@@ -225,6 +228,8 @@ namespace Essentium3D.Hse240.Models
             _currentToolhead.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
             Thread.Sleep(100);
             _currentToolhead.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
+            GatedEventWithArgs<DigitalStateArgs> Trigerredevent = _currentToolhead.ID== ToolHeadId.T0 ? AppEvents.ToolHead0RelayStatus : AppEvents.ToolHead1RelayStatus;
+            CommonEvents.Processor.AddTask(new TaskEvent(this, Trigerredevent, new DigitalStateArgs() { State =  eDigitalState.True }));
         }
 
         public sealed override void OpenSafetyRelay()
@@ -234,6 +239,8 @@ namespace Essentium3D.Hse240.Models
             Thread.Sleep(100);
 
             _currentToolhead.HozzleSafetyRelayOpen.SetState(false.ToDigitalState());
+            GatedEventWithArgs<DigitalStateArgs> Trigerredevent = _currentToolhead.ID == ToolHeadId.T0 ? AppEvents.ToolHead0RelayStatus : AppEvents.ToolHead1RelayStatus;
+            CommonEvents.Processor.AddTask(new TaskEvent(this, Trigerredevent, new DigitalStateArgs() { State = eDigitalState.False }));
         }
 
         public sealed override void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false)

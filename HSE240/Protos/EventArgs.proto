@@ -123,6 +123,8 @@ enum EventIDs {
     PwmFan6Frequency = 85;
     PwmFan6Enabled = 86;  
     PwmFan6DutyCycle = 87;
+	ToolHead0RelayStatus=88;
+	ToolHead1RelayStatus=89;
 }
 
 message EventsMsg {
