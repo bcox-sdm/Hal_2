@@ -15,12 +15,12 @@ namespace Essentium3D.SmartFeeder.Models
         /// </summary>
         internal bool IgnoreHeadSwitch { get; set; }
 
-        public CanisterStateMachine(int canisterNum, Func<int, bool> preloadSensor, Func<int, bool> loadSensor, ref CanisterState reportState) : base(reportState)
+        public CanisterStateMachine(int canisterNum, Func<int, bool> preloadSensor, Func<int, bool> loadSensor, ref CanisterState ReportState) : base(ReportState)
         {
             _preloadSensor = preloadSensor;
             _toolheadLoadSensor = loadSensor;
             _canisterNum = canisterNum;
-            _reportState = reportState;
+            
 
             ConfigEmpty();
             ConfigPreloaded();
@@ -37,7 +37,7 @@ namespace Essentium3D.SmartFeeder.Models
         private void OnCanisterStateTransition(Transition obj)
         {
             Console.WriteLine($"Canister {_canisterNum} State Transition| Source:{obj.Source}| Trigger:{obj.Trigger} | Destination:{obj.Destination}");
-            _reportState = obj.Destination;
+           
         }
 
         public bool IsPreloaded
