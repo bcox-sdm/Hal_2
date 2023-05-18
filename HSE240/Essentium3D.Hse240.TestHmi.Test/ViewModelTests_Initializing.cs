@@ -234,8 +234,10 @@ namespace Essentium3D.Hse240.Test.TestHMI
 
             var fakeCall = TestCalls.AsyncUnaryCall<PrinterMaterialSetupConfiguration>(Task.FromResult(expectedAPIResult), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
 
-            mockGeneralClient.Setup(m => m.StorePrinterMaterialSetupConfigurationAsync(It.IsAny<PrinterMaterialSetupConfiguration>(), null, null, CancellationToken.None)).Returns(fakeCall);
+            var fakeCallSave = TestCalls.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty>(Task.FromResult(new Google.Protobuf.WellKnownTypes.Empty()), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
 
+            mockGeneralClient.Setup(m => m.StorePrinterMaterialSetupConfigurationAsync(It.IsAny<PrinterMaterialSetupConfiguration>(), null, null, CancellationToken.None)).Returns(fakeCall);
+            mockMaintenanceServiceClient.Setup(m => m.ConfigureControllerWithPrinterConfigurationAsync(It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCallSave);
 
             //Act 
             await mainViewModel.SavePrinterMaterialSetupConfiguration(null);
