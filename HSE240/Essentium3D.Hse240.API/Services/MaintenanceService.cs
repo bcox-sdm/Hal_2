@@ -242,5 +242,11 @@ namespace Essentium3D.Hse240.API.Services
             return new Empty();
         }
 
+        public async override Task<Empty> ConfigureControllerWithPrinterConfiguration(Empty request, ServerCallContext context)
+        {
+            await _serviceHandler.ConfigureControllerWithPrinterConfiguration();
+            return new Empty();
+        }
+
     }
 }
