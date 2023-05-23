@@ -13,5 +13,10 @@ namespace Essentium3D.Hse240.Settings
         /// Safe distance before starting Calibration routine
         /// </summary>
         public override double SafeDistance { get; set; } = 10;
+
+        /// <summary>
+        /// Height of Calibration Button 
+        /// </summary>
+        public override double ButtonHeight { get; set; } = 0.6;
     }
 }
