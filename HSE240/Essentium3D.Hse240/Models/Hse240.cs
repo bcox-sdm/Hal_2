@@ -1974,10 +1974,6 @@ namespace Essentium3D.Hse240.Models
             List<(double, double, double, TriggerSourceType)> yResult = GridProbe((startX, startY - buttonDiameter, probeStart), (0, increment), (1, n), 1, minZ, toolHead, true, "Y").ProbeList;
             if (!_mre.WaitOne(100)) return (-1, -1, -1);
 
-            // Calculate results
-            double xMaxZ = xResult.Select(p => p.Item3).Max();
-            double yMaxZ = yResult.Select(p => p.Item3).Max();
-
             // Search for edges
             List<(double, double, double, TriggerSourceType)> xButtonProbes = xResult.Where(p => p.Item4.HasFlag(TriggerSourceType.SOURCE_CALIBRATION)).ToList();
             List<(double, double, double, TriggerSourceType)> yButtonProbes = yResult.Where(p => p.Item4.HasFlag(TriggerSourceType.SOURCE_CALIBRATION)).ToList();
