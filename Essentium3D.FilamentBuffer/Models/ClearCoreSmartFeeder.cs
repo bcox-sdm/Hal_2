@@ -2,22 +2,31 @@
 using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
+using Essentium3D.Hardware.Enums.Teknik;
 using Essentium3D.Hardware.Models;
+using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.SmartFeeder.Enums;
 using Essentium3D.SmartFeeder.Interfaces;
 using log4net;
+using System.IO.Pipelines;
 using System.Net;
 
 namespace Essentium3D.SmartFeeder.Models
 {
     public class ClearCoreSmartFeeder : ISmartFeeder
     {
+        #region private members
         ClearCoreClient _clearcore;
         string clearCoreMessage;
         List<CanisterStateMachine> _canisterSM = new List<CanisterStateMachine>();
         double[] _oldPosition;
 
-        double stepsPerMilimeter = 10; //steps for 1 milimeter
+        double _stepsPerMilimeter => PulsesPerMM_Numerator/ PulsesPerMM_Denominator; //steps for 1 milimeter
+
+        double[] _smallpulsesSyncMode; //Pulses accumulator
+        double[] _integralValue; //Pulses accumulator
+
+        #endregion private members
 
         #region Properties
         public bool IsConnected => _clearcore?.IsConnected ?? false;
@@ -28,9 +37,11 @@ namespace Essentium3D.SmartFeeder.Models
 
         public virtual double FeedSpeed { get; set; } = 40;
 
-        public int PulsesPerMM_Numerator = 100;
-        public int PulsesPerMM_Denominator = 10;
-        public double IntegralGain = 1;
+        public double PulsesPerMM_Numerator { get; set; } = 800;
+        public double PulsesPerMM_Denominator { get; set; } = 25.73;
+        public double Ki { get; set; } = 0.2;
+        public double AntiWindupThreashold { get; set; } = 3.0;
+        public double TorqueSetPoint { get; set; } = 2.0;
 
         public virtual Version FirmwareVersion { get; set; } = new Version("0.0.0");
 
@@ -65,8 +76,10 @@ namespace Essentium3D.SmartFeeder.Models
             CanisterStates = new CanisterState[NumberOfCanisters];
             Torques = new int[NumberOfCanisters];
             MotorStatus = new int[NumberOfCanisters];
-            PreloadSensors = new bool[] { false, false, false, false };
-            ToolheadSensors = new bool[] { false, false };
+            PreloadSensors = new bool[NumberOfCanisters];
+            ToolheadSensors = new bool[2];
+            _smallpulsesSyncMode =  new double[NumberOfCanisters]; 
+            _integralValue = new double[NumberOfCanisters];
 
             // Subscribe to eventHandler
             AppEvents.ExtruderPosition.Event += ExtruderPositionHandler;
@@ -392,7 +405,7 @@ namespace Essentium3D.SmartFeeder.Models
 
             // Calculate Distance to Steps
 
-            int steps = (int)(distance * stepsPerMilimeter);
+            int steps = (int)(distance * _stepsPerMilimeter);
             // Command Steps
             SendCommand(CommandFactory.MoveSteps(canisterNum, steps, speed));
             return true;
@@ -549,18 +562,19 @@ namespace Essentium3D.SmartFeeder.Models
         private void ExtruderPositionHandler(IDescribe sender, GatedEventBase thisEvent, IntDoubleArgs args)
         {
             int feedrate = ConvertToPulses(FeedSpeed);
+            var newPosition = args.D;
             switch (args.I)
             {
                 case 0:
-                    var newPosition = args.D;
-                    FeedTorqueControl(0, newPosition);
-                    FeedTorqueControl(1, newPosition);
+                    double EDiff = newPosition - _previousPosition[0];
+                    FeedTorqueControl(0, EDiff);
+                    FeedTorqueControl(1, EDiff);
                     _previousPosition[0] = args.D;
                     break;
                 case 1:
-                    newPosition = args.D;
-                    FeedTorqueControl(2, newPosition);
-                    FeedTorqueControl(3, newPosition);
+                    EDiff = newPosition - _previousPosition[1];
+                    FeedTorqueControl(2, EDiff);
+                    FeedTorqueControl(3, EDiff);
                     _previousPosition[1] = args.D;
                     break;
                 default:
@@ -574,16 +588,55 @@ namespace Essentium3D.SmartFeeder.Models
         /// Calculates the pulses needed to maintain filament with no tension or compression
         /// </summary>
         /// <param name="canisterNum"></param>
-        /// <param name="newPosition"></param>
-        private void FeedTorqueControl(int canisterNum, double newPosition)
+        /// <param name="positionDifference"></param>
+        private void FeedTorqueControl(int canisterNum, double positionDifference)
         {
             if (CanisterStates[canisterNum] == CanisterState.AutoMode)
             {
-                int pulses = ConvertToPulses(newPosition - _previousPosition[canisterNum]);
-                integralSteps[canisterNum] += IntegralGain * (Torques[canisterNum] - 50);
-                pulses += (int)(integralSteps[canisterNum]);
                 var feedrate = ConvertToPulses(FeedSpeed);
-                MoveRelative(canisterNum, pulses, feedrate);
+
+                // Check there is motion
+                // WHY 200?? what happens if is a short motion
+                if(Math.Abs(positionDifference) < 0.1 || Math.Abs(positionDifference) < 200.0 || ((MotorReadyState)MotorStatus[canisterNum]).HasFlag(MotorReadyState.MOTOR_FAULTED))
+                {
+                    return;
+                }
+                else
+                {
+                    double torqueError = TorqueSetPoint - Torques[canisterNum];
+                    if (Math.Abs(torqueError) > AntiWindupThreashold)
+                    {
+                        _integralValue[canisterNum] += (positionDifference < 0 ? -Ki : Ki) * torqueError;
+                    }
+                    else
+                        _integralValue[canisterNum] = 0;
+
+                    double multiplier = _stepsPerMilimeter + _integralValue[canisterNum];
+                    double pulses = (double)positionDifference * multiplier;
+                    // WHY 1000 and why ignore more than that??
+                    if (pulses < 1000)
+                    {
+                        // Control needs more than 2 pulses to work, accumulate small ones until exceds the minimum required
+                        if (Math.Abs(pulses) <= 2.0)
+                        {
+                            _smallpulsesSyncMode[canisterNum] += pulses;
+                            // Check if minimum and send accumulated value
+                            if (_smallpulsesSyncMode[canisterNum] >= 2)
+                            {
+                                pulses = _smallpulsesSyncMode[canisterNum];
+                                _smallpulsesSyncMode[canisterNum] = 0.0; // reset accumulator
+                                MoveRelative(canisterNum, (int)pulses, feedrate);
+                            }
+                        }
+                        else
+                        {
+                            MoveRelative(canisterNum, (int)pulses, feedrate);
+                        }
+
+                    }
+                }
+
+
             }
         }
 
@@ -592,12 +645,12 @@ namespace Essentium3D.SmartFeeder.Models
         /// </summary>
         /// <param name="millimeters"></param>
         /// <returns></returns>
-        private int ConvertToPulses(double millimeters) => (int) millimeters * PulsesPerMM_Numerator / PulsesPerMM_Denominator;
+        private int ConvertToPulses(double millimeters) => (int) (millimeters * _stepsPerMilimeter);
 
 
         #endregion
 
-        #endregion
+        #endregion Methods
 
     }
 
