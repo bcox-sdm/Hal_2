@@ -1,4 +1,5 @@
 ﻿using CommonApp.Events;
+using EnumsNET;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
@@ -34,7 +35,6 @@ namespace Essentium3D.Hse240.Services
         private readonly IWorkflowFlags _workflowFlags;
         private readonly IHse240 _controller;
         private readonly IObserver<PreHeatStatus> _observerPrinterStatus;
-        private readonly IProductBase _productBase;
         private readonly IMaterialManagmentService _materialManagmentService;
         private readonly IRepository<DB.PrinterModel> _repositoryPrinterModel;
 
@@ -45,9 +45,9 @@ namespace Essentium3D.Hse240.Services
                IHse240Peripherals ioBoardService,
                IWorkflowFlags workflowFlags,
                IHse240 controller,
-               IProductBase productBase,
                IMaterialManagmentService materialManagmentService,
-               IRepository<DB.PrinterModel> repositoryPrinterModel)
+               IRepository<DB.PrinterModel> repositoryPrinterModel
+               )
          : base(stateMachine, repositoryLastExecution, observersList)
         {
             _repository = repository;
@@ -56,7 +56,6 @@ namespace Essentium3D.Hse240.Services
             _ioBoardService = ioBoardService;
             _workflowFlags = workflowFlags;
             _controller = controller;
-            _productBase = productBase;
             _materialManagmentService = materialManagmentService;
             _repositoryPrinterModel = repositoryPrinterModel;
         }
@@ -197,6 +196,9 @@ namespace Essentium3D.Hse240.Services
 
             DateTime startTime = DateTime.UtcNow; 
             TriggerState(MainTrigger.PRINT);
+
+            _controller.ToolHeads.ForEach(t => t.Heater.Enable());
+
             try
             {
                 _controller.ToolHeads[1].Offsets[2] = _controller.DynamicZOffset;
@@ -215,8 +217,8 @@ namespace Essentium3D.Hse240.Services
             CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
             
             _controller.FileDirectory = file.DirectoryName;
-            _controller.FileName= file.Name;    
-
+            _controller.FileName= file.Name;
+            
             _controller.StartCNC();
             Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token, startTime, selectedFile));
             await StartPrintingRoutine();
@@ -234,7 +236,53 @@ namespace Essentium3D.Hse240.Services
             }
         }
 
+        public async Task ResumePrinting()
+        {
 
+            if (!CanTriggerState(MainTrigger.RESUME))
+            {
+                throw new EssentiumHSE240Exception(70001);
+            }
+
+
+            TriggerState(MainTrigger.RESUME);
+
+            _controller.ToolHeads.ForEach(t => t.Heater.Enable());
+
+            try
+            {
+                _controller.ToolHeads[1].Offsets[2] = _controller.DynamicZOffset;
+
+                // set printing position error limit
+                _controller.ToolHeads.ForEach(t => t.Extruder.SetMaxPositionError(t.MaxExtruderErrorMMPrinting));
+            }
+            catch (Exception ex)
+            {
+
+                return;
+            }
+
+            var selectedFile = Path.Combine(_controller.FileDirectory, _controller.FileName);
+            DateTime startTime = DateTime.UtcNow;
+            CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
+            _controller.RestartCNC();
+            TriggerState(MainTrigger.RESUME_DONE);
+            await Task.Delay(1000);
+            Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token, startTime, selectedFile));
+            await StartPrintingRoutine();
+            await WaitUnitlPrintEnd();
+            cancellationTokenSource.Cancel();
+            if (!_controller.IsAborted && !_controller.IsPrintPaused)
+            {
+                _controller.ResetLatchedErrors();
+                if (!_controller.CheckAxesErrors())
+                {
+                    TriggerState(MainTrigger.PRINT_DONE);
+                    await Task.Delay(1000);
+                    TriggerState(MainTrigger.GO_TO_STANDBY);
+                }
+            }
+        }
         private async Task  PushPrintStatus(CancellationToken cancellationToken,DateTime startTime,string SelectedFile) {
 
             while (!cancellationToken.IsCancellationRequested)
@@ -327,12 +375,6 @@ namespace Essentium3D.Hse240.Services
 
             Thread.Sleep(500);
 
-            //Generate snapshot to have CNCA and CNCB on the snapshot
-            var errorSnapshot = new List<IStatusItem<int>>();
-            bool errorOk = false;
-
-           
-
             // Park everything after pausing print
 
             SpinWait.SpinUntil(() => !_controller.CurrentToolHead.Z.IsInMotion, 10 * 1000);
@@ -379,6 +421,10 @@ namespace Essentium3D.Hse240.Services
                 _controller.ToolHeads[toolHead.Index].Heater.SetTemp(standbyTemp);
             }
             TriggerState(MainTrigger.PAUSE_DONE);
+        }
+
+        public async Task Cancel() {
+            _controller.IsPrintPaused = false;
         }
     }
 }

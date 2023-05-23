@@ -16,5 +16,6 @@ namespace Essentium3D.Hse240.Interfaces
         void StopCNC();
         void AbortCNC();
         void PushPrintState();
+        void RestartCNC();
     }
 }
