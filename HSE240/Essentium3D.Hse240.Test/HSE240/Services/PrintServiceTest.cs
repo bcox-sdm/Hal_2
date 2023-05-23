@@ -16,6 +16,7 @@ using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
+using Essentium3D.Support.Interfaces;
 using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Moq;
@@ -488,8 +489,18 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockWorkflowFlags.SetupGet(s => s.IsCalibrated).Returns(true);
 
             _mockHse240.Setup(s => s.FillBuffer(It.IsAny<int>())).Returns(true);
+            var mockToolHead = new Mock<IToolhead>();
+            var mockHeater = new Mock<IAgitoHeater>();
+            var mockExtruder = new Mock<IExtruder>();
+            mockToolHead.SetupGet(s => s.Heater).Returns(mockHeater.Object);
+            mockToolHead.SetupGet(s => s.Extruder).Returns(mockExtruder.Object);
 
 
+            mockToolHead.SetupGet(s => s.Offsets).Returns(new double[]{5,5,5 } );
+            var toolheadList = new List<IToolhead>();
+            toolheadList.Add(mockToolHead.Object);
+            toolheadList.Add(mockToolHead.Object);
+            _mockHse240.SetupGet(s => s.ToolHeads).Returns(toolheadList);
             _mockHse240.Setup(s => s.ResetLatchedErrors());
             _mockHse240.Setup(s => s.StartCNC());
             _mockHse240.SetupGet(s => s.CncSettings).Returns(new Hse.Settings.CncSettingsCommon() { PrintLoopPeriod = 1 });
