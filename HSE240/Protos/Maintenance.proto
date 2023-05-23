@@ -26,6 +26,7 @@ service MaintenanceService{
     rpc UnloadCanister(LoadUnloadCanisterMessage) returns (google.protobuf.Empty);
     rpc LoadCanister(LoadUnloadCanisterMessage) returns (google.protobuf.Empty);
     rpc ReplaceSpool(ReplaceSpoolMessage) returns (google.protobuf.Empty);
+    rpc ConfigureControllerWithPrinterConfiguration(google.protobuf.Empty) returns (google.protobuf.Empty);
   
 }
 enum MaintenanceModesEnum{
