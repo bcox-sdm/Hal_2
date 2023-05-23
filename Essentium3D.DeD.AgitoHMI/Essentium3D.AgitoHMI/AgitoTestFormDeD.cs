@@ -31,6 +31,7 @@ using Essentium3D.DeD.Settings;
 using Essentium3D.Agito.Core;
 using Essentium3D.Hardware.Enums;
 using NLog.Config;
+using NLog.Windows.Forms;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -94,7 +95,7 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private RichTextBox DebugConsole => richTextBox1;
+
 
         public AgitoTestFormDeD()
         {
@@ -107,8 +108,7 @@ namespace Essentium3D.AgitoHMI
             {
                 _product = new DeDProduct();
                 Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
-                LoggingConfiguration loggingConfiguration = NLog.LogManager.Configuration;
-                loggingConfiguration.AddRule(target: new NLog.Windows.Forms.RichTextBoxTarget() { TargetForm = this, TargetRichTextBox = DebugConsole }, minLevel: NLog.LogLevel.Trace, maxLevel: NLog.LogLevel.Fatal);
+
 
                 AppEvents.HseEventWarning.Event += HseEventWarningHandler;
                 AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
@@ -132,6 +132,9 @@ namespace Essentium3D.AgitoHMI
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            LoggingConfiguration loggingConfiguration = NLog.LogManager.Configuration;
+            loggingConfiguration.AddRule(target: new NLog.Windows.Forms.RichTextBoxTarget() { TargetForm = this, TargetRichTextBox = richTextBox1 }, minLevel: NLog.LogLevel.Trace, maxLevel: NLog.LogLevel.Fatal);
+            NLog.LogManager.ReconfigExistingLoggers();
 
         }
 
@@ -873,13 +876,13 @@ namespace Essentium3D.AgitoHMI
 
                 string sbText = stringBuilder.ToString();
 
-                if (debugText.Text.Length != sbText.Length)
-                {
-                    string diff = sbText.Substring(debugText.Text.Length);
-                    debugText.AppendText(diff);
-                    debugText.SelectionStart = debugText.Text.Length;
-                    debugText.ScrollToCaret();
-                }
+                //if (debugText.Text.Length != sbText.Length)
+                //{
+                //    string diff = sbText.Substring(debugText.Text.Length);
+                //    debugText.AppendText(diff);
+                //    debugText.SelectionStart = debugText.Text.Length;
+                //    debugText.ScrollToCaret();
+                //}
 
                 if (_product?.ToolHeads?.Count >= 1 && _product.IsConnected)
                 {

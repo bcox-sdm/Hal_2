@@ -217,7 +217,6 @@
             btnResetWire = new System.Windows.Forms.Button();
             CurrentFile = new System.Windows.Forms.Label();
             label32 = new System.Windows.Forms.Label();
-            debugText = new System.Windows.Forms.TextBox();
             richTextBox1 = new System.Windows.Forms.RichTextBox();
             ((System.ComponentModel.ISupportInitialize)HozzleSetTemp).BeginInit();
             ((System.ComponentModel.ISupportInitialize)ToolheadXLimit).BeginInit();
@@ -2247,21 +2246,11 @@
             label32.TabIndex = 100;
             label32.Text = "File name loaded:";
             // 
-            // debugText
-            // 
-            debugText.Location = new System.Drawing.Point(14, 340);
-            debugText.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            debugText.Multiline = true;
-            debugText.Name = "debugText";
-            debugText.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            debugText.Size = new System.Drawing.Size(856, 301);
-            debugText.TabIndex = 13;
-            // 
             // richTextBox1
             // 
-            richTextBox1.Location = new System.Drawing.Point(14, 340);
+            richTextBox1.Location = new System.Drawing.Point(16, 358);
             richTextBox1.Name = "richTextBox1";
-            richTextBox1.Size = new System.Drawing.Size(856, 285);
+            richTextBox1.Size = new System.Drawing.Size(754, 234);
             richTextBox1.TabIndex = 113;
             richTextBox1.Text = "";
             // 
@@ -2327,7 +2316,6 @@
             Controls.Add(ToolheadDropdown);
             Controls.Add(HozzleSetTemp);
             Controls.Add(statusStrip1);
-            Controls.Add(debugText);
             Controls.Add(btnPrint);
             Controls.Add(btnSelectFile);
             Controls.Add(btnZero);
@@ -2563,7 +2551,6 @@
         private System.Windows.Forms.Label label31;
         private System.Windows.Forms.Label CurrentFile;
         private System.Windows.Forms.Label label32;
-        private System.Windows.Forms.TextBox debugText;
         private System.Windows.Forms.RichTextBox richTextBox1;
     }
 }
