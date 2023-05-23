@@ -23,6 +23,7 @@ namespace Essentium3D.Hse240.StateMachine
             stateMachine.ConfigStandBy();
             stateMachine.ConfigCalibrating();
             stateMachine.ConfigPrinting();
+            stateMachine.ConfigPausing();
             stateMachine.ConfigPaused();
             stateMachine.ConfigPostPrinting();
             stateMachine.ConfigResuming();
@@ -129,10 +130,18 @@ namespace Essentium3D.Hse240.StateMachine
         private static void ConfigPrinting(this StateMachine<MainState, MainTrigger> machine)
         {
             machine.Configure(MainState.PRINTING)
-                   .Permit(MainTrigger.PAUSE, MainState.PAUSED)
+                   .Permit(MainTrigger.PAUSE, MainState.PAUSING)
                    .Permit(MainTrigger.PRINT_DONE, MainState.POSTPRINTING)
                    .Permit(MainTrigger.GO_TO_RECOVERY, MainState.RECOVERING);
         }
+
+
+        private static void ConfigPausing(this StateMachine<MainState, MainTrigger> machine)
+        {
+            machine.Configure(MainState.PAUSING)
+                   .Permit(MainTrigger.PAUSE_DONE, MainState.PAUSED);
+        }
+
 
         private static void ConfigPaused(this StateMachine<MainState, MainTrigger> machine)
         {

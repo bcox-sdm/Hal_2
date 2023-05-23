@@ -67,6 +67,12 @@ namespace Essentium3D.Hse240.API.Services
             return new Empty();
         }
 
+        public async override Task<Empty> Pause(Empty request, ServerCallContext context)
+        {
+            await _service.Pause();
+            return new Empty();
+        }
+
         public async override Task StartPrinting(StartPrintingMessage request, IServerStreamWriter<PrintStatus> responseStream, ServerCallContext context)
         {
             var subscription = _observablePrintStatus.Subscribe(async s =>
