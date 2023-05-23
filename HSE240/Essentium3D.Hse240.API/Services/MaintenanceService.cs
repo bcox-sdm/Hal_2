@@ -213,6 +213,12 @@ namespace Essentium3D.Hse240.API.Services
             await Task.Delay(4700);
             return new Empty();
         }
-       
+
+        public async override Task<Empty> UnloadCanister(UnloadCanisterMessage request, ServerCallContext context)
+        {
+            await _serviceHandler.UnloadRoutine(request.Canister);
+            return new Empty();
+        }
+
     }
 }
