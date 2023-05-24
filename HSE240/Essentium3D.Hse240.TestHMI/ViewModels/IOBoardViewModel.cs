@@ -17,6 +17,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             AppEvents.IOBoardConnected.Event += IOBoardConnectedHandler;
             AppEvents.BuildVolumeDoorOpen.Event += BuildVolumeDoorOpenHandler;
+            AppEvents.HozzleSafety.Event += HozzleSafetyHandler;
 
             AppEvents.InnerBedHeaterEnabled.Event += InnerBedHeaterEnabledHandler;
             AppEvents.InnerBedHeaterSetpoint.Event += InnerBedHeaterSetpointHandler;            // Deg C
@@ -68,11 +69,33 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             NotifyPropertyChanged(nameof(IOBoardConnected));
         }
 
-        public eDigitalState BuildVolumeDoorOpen { get; set; } = eDigitalState.Unknown;
+        eDigitalState _BuildVolumeDoorOpen = eDigitalState.Unknown;
+        public eDigitalState BuildVolumeDoorOpen
+        {
+            get { return _BuildVolumeDoorOpen; }
+            set
+            {
+                if (value != _BuildVolumeDoorOpen)
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.BuildVolumeDoorOpen, new DigitalStateArgs() { State = value }));
+                }
+            }
+        }
+
         private void BuildVolumeDoorOpenHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
-            BuildVolumeDoorOpen = Args.State;
-            NotifyPropertyChanged(nameof(BuildVolumeDoorOpen));
+            if (Sender != this)
+            {
+                _BuildVolumeDoorOpen = Args.State;
+                NotifyPropertyChanged(nameof(BuildVolumeDoorOpen));
+            }
+        }
+
+        public bool HozzleSafety { get; set; } = false;
+        private void HozzleSafetyHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            HozzleSafety = Args.B;
+            NotifyPropertyChanged(nameof(HozzleSafety));
         }
 
         public eDigitalState Dryer1On { get; set; } = eDigitalState.Unknown;

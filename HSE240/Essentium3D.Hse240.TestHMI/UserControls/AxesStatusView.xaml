@@ -18,7 +18,7 @@
         <Converters:DigitalStateToBoolConverter x:Key="DigitalStateToBool"/>
     </UserControl.Resources>
 
-    <StackPanel Width="850" Height="765">
+    <StackPanel Width="850" Height="788">
         <GroupBox Header="Axis Status" >
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -103,11 +103,15 @@
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" >
                         <Label VerticalAlignment="Center" Width="175">IO Board Connected:</Label>
-                        <ToggleButton IsChecked="{Binding IOBoardConnected}" ></ToggleButton>
+                        <CheckBox IsChecked="{Binding IOBoardConnected}" ></CheckBox>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" >
                         <Label VerticalAlignment="Center"  Width="175">Build Chamber Door Open:</Label>
                         <ToggleButton IsChecked="{Binding BuildVolumeDoorOpen, Converter={StaticResource DigitalStateToBool}}" ></ToggleButton>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" >
+                        <Label VerticalAlignment="Center"  Width="175">Safety Status:</Label>
+                        <CheckBox IsChecked="{Binding HozzleSafety}" ></CheckBox>
                     </StackPanel>
                     <Grid Margin="0,10,0,0">
                         <Grid.ColumnDefinitions>

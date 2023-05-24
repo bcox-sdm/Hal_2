@@ -131,6 +131,7 @@ enum EventIDs {
 	HomingStatY = 91;
 	HomingStatZ = 92;
 
+	HozzleSafety = 93;
 }
 
 message EventsMsg {
