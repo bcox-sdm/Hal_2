@@ -1743,8 +1743,6 @@ namespace Essentium3D.Hse240.Models
                             }
                         }
 
-                        Console.WriteLine("Done");
-
                         var sample = GetCalibrationTouchSample();
                         source = GetCalibrationTouchSource();
 
