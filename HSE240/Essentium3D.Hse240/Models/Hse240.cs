@@ -3923,6 +3923,13 @@ namespace Essentium3D.Hse240.Models
             {
                 SmartFeeder.Connect();
                 Logger.WriteDebug($"Smart Feeder connected to {SmartFeeder.IpAddress}:{SmartFeeder.Port}");
+                if(SmartFeeder.IpAddress.ToString() != "127.0.0.1")
+                {
+                    var version = SmartFeeder.GetVersion();
+                    if (Versions.SmartFeeder > version)
+                        RaiseHseWarning(new HseEventArgs(HseEvents.SOFTWARE_ERROR, "Smart Feeder",
+                            $"Expected Version: {Versions.SmartFeeder}\n Smart Feeder Version:{version}"));
+                }
                 return true;
             }
             catch (Exception)
