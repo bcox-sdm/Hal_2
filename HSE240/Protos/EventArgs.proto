@@ -124,14 +124,17 @@ enum EventIDs {
     PwmFan6Enabled = 86;  
     PwmFan6DutyCycle = 87;
 
-	IOBoardConnected = 88;
-	TouchSensed1 = 89;
+	ToolHead0RelayStatus=88;
+	ToolHead1RelayStatus=89;
 
-	HomingStatX = 90;
-	HomingStatY = 91;
-	HomingStatZ = 92;
+	IOBoardConnected = 90;
+	TouchSensed1 = 91;
 
-	HozzleSafety = 93;
+	HomingStatX = 92;
+	HomingStatY = 93;
+	HomingStatZ = 94;
+
+	HozzleSafety = 95;
 }
 
 message EventsMsg {

@@ -96,6 +96,21 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             MessageQueue.Enqueue(Args);
         }
 
+
+        private void HseEventToolHead0RelayStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            PrinterMaterialSetupConfiguration.ToolHeads[0].Status = ConvertStatus(Args.State);
+        }
+
+        private void HseEventToolHead1RelayStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            PrinterMaterialSetupConfiguration.ToolHeads[1].Status = ConvertStatus(Args.State);
+        }
+
+        private string ConvertStatus(eDigitalState state) {
+            return state == eDigitalState.True ? "Closed" : "Open";
+        }
+
         private void SelectTabHandler(IDescribe Sender, GatedEventBase ThisEvent, SelectTabArgs Args)
         {
             SelectedIndex = (int) Args.TabToSelect;
@@ -338,6 +353,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.HseEventWarning.Event += HseEventWarningHandler;
                 AppEvents.DisplayStatusWindow.Event += DisplayStatusWindowHandler;
                 AppEvents.SelectTab.Event += SelectTabHandler;
+                AppEvents.ToolHead1RelayStatus.Event += HseEventToolHead1RelayStatusHandler;
+                AppEvents.ToolHead0RelayStatus.Event += HseEventToolHead0RelayStatusHandler;
             }
 
             //CreateMenuItems();
@@ -437,7 +454,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     case MainState.RECOVERING:
                         HandleRecoveryEvent();
                         break;
-
+                    case MainState.PAUSED: 
+                        HandlePauseEvent();
+                        break;
 
                 }
 
@@ -532,6 +551,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 {
                     this.navigationServiceEx.Navigate(new Uri("Views/RecoveryPage.xaml", UriKind.RelativeOrAbsolute));
                 }, null);
+        }
+
+        public void HandlePauseEvent()
+        {
+            ShowCancelAndResume = Visibility.Visible;
+            
         }
 
         public async Task Abort(object obj)

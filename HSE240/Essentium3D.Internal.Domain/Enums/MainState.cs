@@ -22,6 +22,7 @@ namespace Essentium3D.Internal.Domain.Enums
         CALIBRATING,
         PRINTING,
         POSTPRINTING,
+        PAUSING,
         PAUSED,
         RECOVERING,
         RESUMING

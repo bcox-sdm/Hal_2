@@ -25,6 +25,11 @@ using System.Net.Http.Headers;
 using DB = Essentium3D.Storage.Model.MaterialManagment;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
+using Realms.Exceptions;
+using StorageU = Essentium3D.Storage.Model.MaterialManagment;
+using Essentium3D.Support.Enumerations;
+using Acore = Essentium3D.Agito.Core;
+
 
 namespace Essentium3D.Hse240.Services
 {
@@ -37,6 +42,7 @@ namespace Essentium3D.Hse240.Services
         private readonly IRepository<MaintenanceModeTable> _table;
         private readonly IProductBase _productBase;
         private readonly IObserver<StatusUpdate> _observer;
+        private readonly IObserver<SwapToolHeadStatus> _observerSwapToolHeadStatus;
         private readonly IWorkflowFlags _workflowFlags;
         private CancellationTokenSource _cancel;
         private readonly OverrideFlows _overrideFlows;
@@ -56,6 +62,7 @@ namespace Essentium3D.Hse240.Services
             _repository = repository;
             _productBase = productBase;
             _observer = observer.GetObserver<StatusUpdate>();
+            _observerSwapToolHeadStatus = observer.GetObserver<SwapToolHeadStatus>();
             _workflowFlags = workflowFlags;
             _overrideFlows = overrideFlows;
             _repositoryPrinterModel = repositoryPrinterModel;
@@ -182,7 +189,7 @@ namespace Essentium3D.Hse240.Services
                 return;
 
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 throw new EssentiumHSE240Exception(99999);
             }
@@ -296,7 +303,7 @@ namespace Essentium3D.Hse240.Services
                             var result = JsonConvert.DeserializeObject<SetupParametersGCode>(text);
                             SetupParameters convertedResult = new SetupParameters();
                             convertedResult.Chamber = result.Chamber;
-                            convertedResult.Bed = new BedSetup();
+                            convertedResult.Bed = new Internal.Domain.Model.BedSetup();
                             convertedResult.Bed.Parameters = result.Bed;
                             convertedResult.Heads = result.Heads;
                             return convertedResult;
@@ -503,10 +510,64 @@ namespace Essentium3D.Hse240.Services
             return (int)_stateMachine.State;
         }
 
-        public async Task UnloadRoutine(string Canister)
+
+        public async Task ReplaceSpool(string Canister, string Material)
         {
             if (GetCurrentState() != MainState.MAINTENANCE)
                 throw new EssentiumHSE240Exception(70001);
+            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+            var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
+            var canister = toolHead.Canisters.Where(cn => cn.NameIdentification == Canister).FirstOrDefault();
+            canister.MaterialId = Material;
+            IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
+            await _repositoryPrinterModel.Update(printer);
+
+            bool needToLoad = true;
+
+            toolHead.Canisters.ToList().ForEach(cn =>
+            {
+                int canisterID = GetCanisterID(canister.Id);
+                var status = autoFilamentSwap.GetCanisterState(canisterID);
+                if (status == SmartFeeder.Enums.CanisterState.Loaded)
+                {
+                    needToLoad = false;
+                }
+            });
+
+            if (needToLoad)
+            {
+                await LoadRoutine(Canister);
+            }
+
+        }
+
+        public async Task UnloadRoutine(string Canister)
+        {
+
+            IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
+
+
+            var UnloadStatus = await UnloadToolHeadByCanister(Canister);
+
+            int canisterID = UnloadStatus.Item1;
+            bool completeUnload = UnloadStatus.Item2;
+            var status = autoFilamentSwap.GetCanisterState(canisterID);
+
+
+            if (completeUnload)
+            {
+                status = autoFilamentSwap.GetCanisterState(canisterID);
+                if (status == SmartFeeder.Enums.CanisterState.Preloaded)
+                {
+                    var result = autoFilamentSwap.CanisterUnload(canisterID);
+                }
+            }
+
+        }
+
+
+        private async Task<Tuple<int, bool>> UnloadToolHeadByCanister(string Canister)
+        {
 
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
             var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
@@ -518,9 +579,9 @@ namespace Essentium3D.Hse240.Services
             var status = autoFilamentSwap.GetCanisterState(canisterID);
             var complete = true;
 
-            
 
-            if (status == SmartFeeder.Enums.CanisterState.Loaded)
+
+            if (status == SmartFeeder.Enums.CanisterState.Loaded || status == SmartFeeder.Enums.CanisterState.AutoMode)
             {
                 if (canister.MaterialId is null)
                 {
@@ -533,17 +594,125 @@ namespace Essentium3D.Hse240.Services
                 double unloadTemp = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "UnloadTemp").Select(D => D.Value).FirstOrDefault();
                 double unloadVelocity = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "UnloadVelocity").Select(D => D.Value).FirstOrDefault();
                 double purgeLength = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "PurgeLength").Select(D => D.Value).FirstOrDefault();
+                double extruderContinousCurrent = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "ExtruderContinousCurrent").Select(D => D.Value).FirstOrDefault();
+                double extruderPeakCurrent = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "ExtruderPeakCurrent").Select(D => D.Value).FirstOrDefault();
+
+                (_productBase.ToolHeads[toolHeadID].Extruder as Acore.Axis).PeakCurrent = (int)extruderPeakCurrent;
+                (_productBase.ToolHeads[toolHeadID].Extruder as Acore.Axis).ContinuousCurrent = (int)extruderContinousCurrent;
+                (_productBase.ToolHeads[toolHeadID].Extruder as Acore.Axis).MaxMotorCurrent = (int)extruderPeakCurrent + 1500;
                 autoFilamentSwap.CanisterSetAuto(canisterID);
                 complete = hse.UnloadToolhead(toolHeadID, unloadTemp, unloadVelocity, purgeLength);
             }
 
+            return new Tuple<int, bool>(canisterID, complete);
+        }
+
+
+        public async Task ConfigureControllerWithPrinterConfiguration()
+        {
+
+            IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
+
+
+            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+            var canisters = printer.ToolHeads.SelectMany(D => D.Canisters);
+
+            //Configure Currents
+            foreach (StorageU.Canister canister in canisters)
+            {
+                
+                int canisterID = GetCanisterID(canister.Id);
+                var toolHeadID = GetToolHeadID(canister.Id);
+
+                var status = autoFilamentSwap.GetCanisterState(canisterID);
+
+                if (status == SmartFeeder.Enums.CanisterState.AutoMode || status == SmartFeeder.Enums.CanisterState.Loaded)
+                {
+                    if (canister.MaterialId is null)
+                    {
+                        continue;
+                    }
+
+                    var materialSpecification = await _materialManagmentService.GetMaterialSpecification(canister.ToolHead.NozzleId, canister.MaterialId);
+                    if (materialSpecification is null) {
+                        continue;
+                    }
+
+                    double unloadTemp = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "UnloadTemp").Select(D => D.Value).FirstOrDefault();
+                    double unloadVelocity = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "UnloadVelocity").Select(D => D.Value).FirstOrDefault();
+                    double purgeLength = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "PurgeLength").Select(D => D.Value).FirstOrDefault();
+
+                    double extruderContinousCurrent = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "ExtruderContinousCurrent").Select(D => D.Value).FirstOrDefault();
+                    double extruderPeakCurrent = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "ExtruderPeakCurrent").Select(D => D.Value).FirstOrDefault();
+
+                    (_productBase.ToolHeads[toolHeadID].Extruder as Acore.Axis).PeakCurrent = (int)extruderPeakCurrent;
+                    (_productBase.ToolHeads[toolHeadID].Extruder as Acore.Axis).ContinuousCurrent = (int)extruderContinousCurrent;
+                    (_productBase.ToolHeads[toolHeadID].Extruder as Acore.Axis).MaxMotorCurrent = (int)extruderPeakCurrent + 1500;
+                }
+            }
+
+        }
+
+        public async Task LoadRoutine(string Canister)
+        {
+            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+            var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
+            var canister = toolHead.Canisters.Where(cn => cn.NameIdentification == Canister).FirstOrDefault();
+            int canisterID = GetCanisterID(canister.Id);
+            IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
+            IHse hse = (_productBase as IHse);
+            var complete = false;
+
+            var status = autoFilamentSwap.GetCanisterState(canisterID);
+
+            toolHead.Canisters.ToList().ForEach(cn =>
+            {
+                int validationCanisterID = GetCanisterID(canister.Id);
+                var status = autoFilamentSwap.GetCanisterState(validationCanisterID);
+                if (status == SmartFeeder.Enums.CanisterState.Loaded)
+                {
+                    throw new EssentiumHSE240Exception(70018);
+                }
+            });
+
+            if (status == SmartFeeder.Enums.CanisterState.Preloaded)
+            {
+                var result = autoFilamentSwap.CanisterLoad(canisterID);
+            }
+
+            status = autoFilamentSwap.GetCanisterState(canisterID);
+            var toolHeadID = GetToolHeadID(canister.Id);
+
+            if (status == SmartFeeder.Enums.CanisterState.AutoMode || status == SmartFeeder.Enums.CanisterState.Loaded)
+            {
+                if (canister.MaterialId is null)
+                {
+                    throw new EssentiumHSE240Exception(70014);
+                }
+
+                var materialSpecification = await _materialManagmentService.GetMaterialSpecification(toolHead.NozzleId, canister.MaterialId);
+
+
+                double unloadTemp = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "UnloadTemp").Select(D => D.Value).FirstOrDefault();
+                double unloadVelocity = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "UnloadVelocity").Select(D => D.Value).FirstOrDefault();
+                double purgeLength = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "PurgeLength").Select(D => D.Value).FirstOrDefault();
+
+                double extruderContinousCurrent = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "ExtruderContinousCurrent").Select(D => D.Value).FirstOrDefault();
+                double extruderPeakCurrent = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "ExtruderPeakCurrent").Select(D => D.Value).FirstOrDefault();
+
+                (_productBase.ToolHeads[toolHeadID].Extruder as Acore.Axis).PeakCurrent = (int)extruderPeakCurrent;
+                (_productBase.ToolHeads[toolHeadID].Extruder as Acore.Axis).ContinuousCurrent = (int)extruderContinousCurrent;
+                (_productBase.ToolHeads[toolHeadID].Extruder as Acore.Axis).MaxMotorCurrent = (int)extruderPeakCurrent + 1500;
+
+                autoFilamentSwap.CanisterSetAuto(canisterID);
+                complete = hse.LoadToolhead(toolHeadID, unloadTemp, unloadVelocity, purgeLength);
+
+            }
+
             if (complete)
             {
-                status = autoFilamentSwap.GetCanisterState(canisterID);
-                if (status == SmartFeeder.Enums.CanisterState.Preloaded)
-                {
-                    var result = autoFilamentSwap.CanisterUnload(canisterID);
-                }
+                IWipeStation wipeStation = (_productBase as IWipeStation);
+                wipeStation.Wipe(toolHeadID, WipeOptions.Both);
             }
 
         }
@@ -561,6 +730,91 @@ namespace Essentium3D.Hse240.Services
             var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.Id == Canister)).FirstOrDefault();
             var canister = toolHead.Canisters.Where(cn => cn.Id == Canister).FirstOrDefault();
             return (int)((toolHead.Index * 2) + canister.Index);
+        }
+
+        public async Task SwapNozzlePrepareToolHead(int toolHeadID)
+        {
+            if (GetCurrentState() != MainState.MAINTENANCE)
+                throw new EssentiumHSE240Exception(70001);
+
+            _observerSwapToolHeadStatus.OnNext(new SwapToolHeadStatus()
+            {
+                Percentage = 0,
+                Status = "Unload Filament",
+                ToolHeadId = toolHeadID
+            });
+
+            int otherToolHeadIndex = toolHeadID == 0 ? 1 : 0;
+            IHse240 hse = (IHse240)_productBase;
+
+            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+
+            var toolHead = printer.ToolHeads.Where(th => th.Index == toolHeadID).FirstOrDefault();
+
+            //Unload ToolHead
+            foreach (StorageU.Canister cn in toolHead.Canisters)
+            {
+                var result = await UnloadToolHeadByCanister(cn.NameIdentification);
+
+            }
+
+
+            _observerSwapToolHeadStatus.OnNext(new SwapToolHeadStatus()
+            {
+                Percentage = 33.3,
+                Status = "Preparing ToolHead",
+                ToolHeadId = (int)toolHeadID
+            });
+
+
+            hse.SwapToolhead((ToolHeadId)otherToolHeadIndex, SwapToolheadMode.PRINT_MODE);
+
+            _productBase.ActiveToolHeadId = otherToolHeadIndex; //swap to other toolhead
+            _productBase.ToolHeads[toolHeadID].Heater.Disable();
+
+            _observerSwapToolHeadStatus.OnNext(new SwapToolHeadStatus()
+            {
+                Percentage = 66.6,
+                Status = "Disable Relay",
+                ToolHeadId = (int)toolHeadID
+            });
+            hse.OpenSafetyRelay();
+
+            _observerSwapToolHeadStatus.OnNext(new SwapToolHeadStatus()
+            {
+                Percentage = 100,
+                Status = "Ready",
+                ToolHeadId = (int)toolHeadID
+            });
+        }
+
+        public async Task EndSwapNozzlePrepareToolHead(int toolHeadID, string Nozzle)
+        {
+
+
+            if (GetCurrentState() != MainState.MAINTENANCE)
+                throw new EssentiumHSE240Exception(70001);
+
+
+            var hse = (_productBase as IHse240);
+
+            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+            var toolHead = printer.ToolHeads.Where(th => th.Index == toolHeadID).FirstOrDefault();
+            toolHead.NozzleId = Nozzle;
+            await _repositoryPrinterModel.Update(printer);
+
+            hse.IsCalibrated = false;
+            hse.CloseSafetyRelay();
+            int timeOut = 5000;
+
+            await Task.Delay(timeOut);
+
+            var HozzleState = _productBase.CurrentToolHead.HozzleSafetyStatus.GetState();
+            if (HozzleState == DigitalState.High)
+            {
+                throw new EssentiumHSE240Exception(70019);
+            }
+
         }
     }
 }

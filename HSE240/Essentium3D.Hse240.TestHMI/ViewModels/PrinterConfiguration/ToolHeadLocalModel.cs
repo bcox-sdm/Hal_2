@@ -9,6 +9,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels.PrinterConfiguration
 {
     public class ToolHeadLocalModel : ViewModelBase
     {
+        public ToolHeadLocalModel() {
+            Status = "Closed";
+        }
         private string _ID;
         public string ID { get => _ID; set => SetProperty(ref _ID, value); }
         private string _Name;

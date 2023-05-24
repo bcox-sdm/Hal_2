@@ -20,6 +20,7 @@ namespace Essentium3D.Hse.Interfaces
         /// </summary>
         void StopDataLogging();
         bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length);
+        bool LoadToolhead(int toolheadId, double tempRef, double speed, double length);
 
     }
 }
