@@ -1,5 +1,6 @@
-﻿using CommonApp.Events;
+﻿using CommonApp;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
@@ -282,7 +283,7 @@ namespace Essentium3D.Hse240.Services
 
         public async Task Abort()
         {
-            _controller.RaiseHseCriticalEvent(new HseEventArgs(HseEvents.USER_ABORT, "Aborted",string.Empty));
+            _controller.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.USER_ABORT, "Aborted", string.Empty));
            
         }
     }

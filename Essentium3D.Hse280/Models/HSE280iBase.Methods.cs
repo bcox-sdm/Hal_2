@@ -1,4 +1,4 @@
-﻿using CommonApp.Events;
+﻿using CommonApp;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
@@ -119,7 +119,7 @@ namespace Essentium3D.Hse280.Models
                 return;
             else
             {
-                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, "SyncAxes Reset", "Timeout"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, "SyncAxes Reset", "Timeout"));
                 return;
             }
         }
@@ -164,7 +164,7 @@ namespace Essentium3D.Hse280.Models
                 return false;
             else
             {
-                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, "SyncAxes Wait_Desync", "Timeout"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, "SyncAxes Wait_Desync", "Timeout"));
                 return true;
             }
         }
@@ -332,7 +332,7 @@ namespace Essentium3D.Hse280.Models
             {
                 string location = "Homing";
                 string message = $"Z axis not syncronized.";
-                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, location, message));
                 return false;
             }
 
@@ -921,7 +921,7 @@ namespace Essentium3D.Hse280.Models
             }
             else
             {
-                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.AXES_NON_CRITICAL_ERROR, "Main Axis Commutation", "Timeout"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.AXES_NON_CRITICAL_ERROR, "Main Axis Commutation", "Timeout"));
                 this.DisableEvents &= ~HseEvents.AXES_CRITICAL_ERRORS;
                 return false;
             }

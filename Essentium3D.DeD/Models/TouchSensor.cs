@@ -1,9 +1,8 @@
-﻿using Essentium3D.DeD.Settings;
-using Essentium3D.Hse.Models;
-using Essentium3D.Hse.Enumerations;
-using System;
+﻿using CommonApp;
+using Essentium3D.DeD.Settings;
 using Essentium3D.Hardware;
-using CommonApp.Events;
+using Essentium3D.Hse.Models;
+using System;
 
 namespace Essentium3D.DeD.Models
 {
@@ -28,7 +27,7 @@ namespace Essentium3D.DeD.Models
         {
             string location = "BLTouch Communication";
             string message = "Error in communicating with BLTouch, check sensor.";
-            _errorCallback(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
+            _errorCallback(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.TOUCHSENSOR_ERROR, location, message));
         }
     }
 }

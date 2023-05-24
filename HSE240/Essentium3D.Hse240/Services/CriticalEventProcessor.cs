@@ -33,7 +33,7 @@ namespace Essentium3D.Hse240.Services
                IHse240 controller
               )
         { 
-            AppEvents.HseEventCritical.Event += Process;
+            AppEvents.HseEvent.Event += Process;
             _stateMachine = stateMachine;
             _serviceProvider=serviceProvider;
             _observableStatus = observersList.GetObserver<StatusUpdate>();
@@ -42,38 +42,41 @@ namespace Essentium3D.Hse240.Services
 
         public void Process(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
-            //for now always go to error state
-            if (!_stateMachine.CanFire(MainTrigger.GO_TO_RECOVERY))
-                return;
-
-            _controller.AbortAll();
-            _controller.DisableAll();
-
-            int prevState =(int) _stateMachine.State;
-
-            _stateMachine.Fire(MainTrigger.GO_TO_RECOVERY);
-
-            _observableStatus.OnNext(new StatusUpdate
+            if (args.Severity == ErrorSeverity.Critical)
             {
-                PreviousState = prevState,
-                NewState = (int)_stateMachine.State,
-                EventDate = DateTime.UtcNow,
-            });
+                //for now always go to error state
+                if (!_stateMachine.CanFire(MainTrigger.GO_TO_RECOVERY))
+                    return;
 
-            var dbUpdate = new LastExecutedStatus()
-            {
-                LastStatus = (int)_stateMachine.State,
-                ExceutionTime = DateTime.UtcNow,
-                PreviousStatus = prevState
-            };
-            //create scope to update the DB with the new state
-            using (IServiceScope scope = _serviceProvider.CreateScope())
-            {
-                IRepository<LastExecutedStatus> scopedRepository =
-                    scope.ServiceProvider.GetRequiredService<IRepository<LastExecutedStatus>>();
+                _controller.AbortAll();
+                _controller.DisableAll();
 
-                scopedRepository.DeleteAll();
-                scopedRepository.Add(dbUpdate);
+                int prevState = (int)_stateMachine.State;
+
+                _stateMachine.Fire(MainTrigger.GO_TO_RECOVERY);
+
+                _observableStatus.OnNext(new StatusUpdate
+                {
+                    PreviousState = prevState,
+                    NewState = (int)_stateMachine.State,
+                    EventDate = DateTime.UtcNow,
+                });
+
+                var dbUpdate = new LastExecutedStatus()
+                {
+                    LastStatus = (int)_stateMachine.State,
+                    ExceutionTime = DateTime.UtcNow,
+                    PreviousStatus = prevState
+                };
+                //create scope to update the DB with the new state
+                using (IServiceScope scope = _serviceProvider.CreateScope())
+                {
+                    IRepository<LastExecutedStatus> scopedRepository =
+                        scope.ServiceProvider.GetRequiredService<IRepository<LastExecutedStatus>>();
+
+                    scopedRepository.DeleteAll();
+                    scopedRepository.Add(dbUpdate);
+                }
             }
         }
     }
