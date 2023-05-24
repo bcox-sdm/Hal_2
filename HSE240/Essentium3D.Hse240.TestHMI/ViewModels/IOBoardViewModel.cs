@@ -61,28 +61,28 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #region Miscellaneous
 
-        bool IOBoardConnected { get; set; } = false;
+        public bool IOBoardConnected { get; set; } = false;
         private void IOBoardConnectedHandler (IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             IOBoardConnected = Args.B;
             NotifyPropertyChanged(nameof(IOBoardConnected));
         }
 
-        eDigitalState BuildVolumeDoorOpen { get; set; } = eDigitalState.Unknown;
+        public eDigitalState BuildVolumeDoorOpen { get; set; } = eDigitalState.Unknown;
         private void BuildVolumeDoorOpenHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             BuildVolumeDoorOpen = Args.State;
             NotifyPropertyChanged(nameof(BuildVolumeDoorOpen));
         }
 
-        eDigitalState Dryer1On { get; set; } = eDigitalState.Unknown;
+        public eDigitalState Dryer1On { get; set; } = eDigitalState.Unknown;
         private void Dryer1OnHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             Dryer1On = Args.State;
             NotifyPropertyChanged(nameof(Dryer1On));
         }
 
-        eDigitalState Dryer2On { get; set; } = eDigitalState.Unknown;
+        public eDigitalState Dryer2On { get; set; } = eDigitalState.Unknown;
         private void Dryer2OnHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             Dryer2On = Args.State;
@@ -93,21 +93,21 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #region InnerBedHeater
 
-        bool InnerBedHeaterEnabled { get; set; } = false;
+        public bool InnerBedHeaterEnabled { get; set; } = false;
         private void InnerBedHeaterEnabledHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             InnerBedHeaterEnabled = Args.B;
             NotifyPropertyChanged(nameof(InnerBedHeaterEnabled));
         }
 
-        double InnerBedHeaterSetpoint { get; set; }
+        public double InnerBedHeaterSetpoint { get; set; }
         private void InnerBedHeaterSetpointHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             InnerBedHeaterSetpoint = Args.D;
             NotifyPropertyChanged(nameof(InnerBedHeaterSetpoint));
         }
 
-        double InnerBedHeaterTemperature { get; set; }
+        public double InnerBedHeaterTemperature { get; set; }
         private void InnerBedHeaterTemperatureHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             InnerBedHeaterTemperature = Args.D;
@@ -118,21 +118,21 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #region OuterBedHeater
 
-        bool OuterBedHeaterEnabled { get; set; } = false;
+        public bool OuterBedHeaterEnabled { get; set; } = false;
         private void OuterBedHeaterEnabledHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             OuterBedHeaterEnabled = Args.B;
             NotifyPropertyChanged(nameof(OuterBedHeaterEnabled));
         }
 
-        double OuterBedHeaterSetpoint { get; set; }
+        public double OuterBedHeaterSetpoint { get; set; }
         private void OuterBedHeaterSetpointHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             OuterBedHeaterSetpoint = Args.D;
             NotifyPropertyChanged(nameof(OuterBedHeaterSetpoint));
         }
 
-        double OuterBedHeaterTemperature { get; set; }
+        public double OuterBedHeaterTemperature { get; set; }
         private void OuterBedHeaterTemperatureHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             OuterBedHeaterTemperature = Args.D;
@@ -143,21 +143,21 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #region InfraredHeater1
 
-        bool InfraredHeater1Enabled { get; set; } = false;
+        public bool InfraredHeater1Enabled { get; set; } = false;
         private void InfraredHeater1EnabledHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             InfraredHeater1Enabled = Args.B;
             NotifyPropertyChanged(nameof(InfraredHeater1Enabled));
         }
 
-        double InfraredHeater1Setpoint { get; set; }
+        public double InfraredHeater1Setpoint { get; set; }
         private void InfraredHeater1SetpointHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             InfraredHeater1Setpoint = Args.D;
             NotifyPropertyChanged(nameof(InfraredHeater1Setpoint));
         }
 
-        double InfraredHeater1Temperature { get; set; }
+        public double InfraredHeater1Temperature { get; set; }
         private void InfraredHeater1TemperatureHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             InfraredHeater1Temperature = Args.D;
@@ -168,21 +168,21 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #region InfraredHeater2
 
-        bool InfraredHeater2Enabled { get; set; } = false;
+        public bool InfraredHeater2Enabled { get; set; } = false;
         private void InfraredHeater2EnabledHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             InfraredHeater2Enabled = Args.B;
             NotifyPropertyChanged(nameof(InfraredHeater2Enabled));
         }
 
-        double InfraredHeater2Setpoint { get; set; }
+        public double InfraredHeater2Setpoint { get; set; }
         private void InfraredHeater2SetpointHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             InfraredHeater2Setpoint = Args.D;
             NotifyPropertyChanged(nameof(InfraredHeater2Setpoint));
         }
 
-        double InfraredHeater2Temperature { get; set; }
+        public double InfraredHeater2Temperature { get; set; }
         private void InfraredHeater2TemperatureHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             InfraredHeater2Temperature = Args.D;
@@ -329,42 +329,42 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #region Canisters
 
-        eDigitalState Canister0Closed { get; set; } = eDigitalState.Unknown;
+        public eDigitalState Canister0Closed { get; set; } = eDigitalState.Unknown;
         private void Canister0ClosedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             Canister0Closed = Args.State;
             NotifyPropertyChanged(nameof(Canister0Closed));
         }
 
-        eDigitalState Canister1Closed { get; set; } = eDigitalState.Unknown;
+        public eDigitalState Canister1Closed { get; set; } = eDigitalState.Unknown;
         private void Canister1ClosedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             Canister1Closed = Args.State;
             NotifyPropertyChanged(nameof(Canister1Closed));
         }
 
-        eDigitalState Canister2Closed { get; set; } = eDigitalState.Unknown;
+        public eDigitalState Canister2Closed { get; set; } = eDigitalState.Unknown;
         private void Canister2ClosedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             Canister2Closed = Args.State;
             NotifyPropertyChanged(nameof(Canister2Closed));
         }
 
-        eDigitalState Canister3Closed { get; set; } = eDigitalState.Unknown;
+        public eDigitalState Canister3Closed { get; set; } = eDigitalState.Unknown;
         private void Canister3ClosedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             Canister3Closed = Args.State;
             NotifyPropertyChanged(nameof(Canister3Closed));
         }
 
-        eDigitalState Canister4Closed { get; set; } = eDigitalState.Unknown;
+        public eDigitalState Canister4Closed { get; set; } = eDigitalState.Unknown;
         private void Canister4ClosedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             Canister4Closed = Args.State;
             NotifyPropertyChanged(nameof(Canister4Closed));
         }
 
-        eDigitalState Canister5Closed { get; set; } = eDigitalState.Unknown;
+        public eDigitalState Canister5Closed { get; set; } = eDigitalState.Unknown;
         private void Canister5ClosedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             Canister5Closed = Args.State;
@@ -375,42 +375,42 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #region Buttons
 
-        eDigitalState Button1Pressed { get; set; } = eDigitalState.Unknown;
+        public eDigitalState Button1Pressed { get; set; } = eDigitalState.Unknown;
         private void Button1PressedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             Button1Pressed = Args.State;
             NotifyPropertyChanged(nameof(Button1Pressed));
         }
 
-        eDigitalState Button2Pressed { get; set; } = eDigitalState.Unknown;
+        public eDigitalState Button2Pressed { get; set; } = eDigitalState.Unknown;
         private void Button2PressedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             Button2Pressed = Args.State;
             NotifyPropertyChanged(nameof(Button2Pressed));
         }
 
-        eDigitalState Button3Pressed { get; set; } = eDigitalState.Unknown;
+        public eDigitalState Button3Pressed { get; set; } = eDigitalState.Unknown;
         private void Button3PressedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             Button3Pressed = Args.State;
             NotifyPropertyChanged(nameof(Button3Pressed));
         }
 
-        eDigitalState Button4Pressed { get; set; } = eDigitalState.Unknown;
+        public eDigitalState Button4Pressed { get; set; } = eDigitalState.Unknown;
         private void Button4PressedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             Button4Pressed = Args.State;
             NotifyPropertyChanged(nameof(Button4Pressed));
         }
 
-        eDigitalState Button5Pressed { get; set; } = eDigitalState.Unknown;
+        public eDigitalState Button5Pressed { get; set; } = eDigitalState.Unknown;
         private void Button5PressedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             Button5Pressed = Args.State;
             NotifyPropertyChanged(nameof(Button5Pressed));
         }
 
-        eDigitalState Button6Pressed { get; set; } = eDigitalState.Unknown;
+        public eDigitalState Button6Pressed { get; set; } = eDigitalState.Unknown;
         private void Button6PressedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
             Button6Pressed = Args.State;
