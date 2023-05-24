@@ -6,7 +6,8 @@
         xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.Views"
         xmlns:Controls="clr-namespace:Essentium3D.Hse240.TestHMI.UserControls"
         mc:Ignorable="d"
-        Title="Status Window" Height="450" Width="800"
+        Title="Status Window"
+        SizeToContent="WidthAndHeight"
         Closing="Window_Closing">
     <Grid>
         <Controls:AxesStatusView x:Name="StatusView"/>

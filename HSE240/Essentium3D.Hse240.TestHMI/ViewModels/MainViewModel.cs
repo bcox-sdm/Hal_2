@@ -13,20 +13,20 @@ using Essentium3D.Hse240.TestHMI.Encapsulate;
 using Essentium3D.Hse240.TestHMI.Views;
 using Essentium3D.Hse240.TestHMI.Models;
 using Essentium3D.Internal.Domain.Enums;
-using Grpc.Net.Client;
 using Grpc.Core;
+using Grpc.Net.Client;
 using MahApps.Metro.IconPacks;
+using MaterialDesignThemes.Wpf;
 using Model_gRPC_Event_Bridge;
 using System;
 using System.Collections.ObjectModel;
+using System.IO;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
-using System.IO;
 using System.Windows.Input;
-using MaterialDesignThemes.Wpf;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -35,6 +35,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         #region SubViewModels
 
         public AxisViewModel[] Axes { get; set; }
+        public IOBoardViewModel IOBoardVM { get; set; }
 
         #endregion SubViewModels
 
@@ -327,8 +328,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             for (int i = 0; i < AxisNames.Length; i++)
                 Axes[i] = new AxisViewModel(AxisNames[i]);
 
-            if (bridge != null)
+
+            if (bridge != null)                                     // Will be null if instantiated for unit tests
             {
+                IOBoardVM = new IOBoardViewModel();
+
                 AppEvents.Position.Event += PositionHandler;
                 AppEvents.Velocity.Event += VelocityHandler;
                 AppEvents.Current.Event += CurrentHandler;
