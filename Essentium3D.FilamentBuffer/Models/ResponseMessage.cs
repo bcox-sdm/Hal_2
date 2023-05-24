@@ -124,7 +124,7 @@ namespace Essentium3D.SmartFeeder.Models
             get
             {
                 string strParam = Parameters.Count() > 0 ? "," + string.Join(',', Parameters.ToArray()) : "";
-                return $"{ModuleId},{Response.ToString()}{strParam}\n";
+                return $"{ModuleId},{Response.ToString()}{strParam}&";
             }
         }
 
