@@ -11,9 +11,11 @@ using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
+using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
 using FluentAssertions;
+using Microsoft.Data.Sqlite;
 using Moq;
 using Realms;
 using Stateless;
@@ -37,9 +39,17 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         private readonly Mock<IWorkflowFlags> _mockWorkflowFlags;
         private readonly Mock<ObserversList> _mockObserversList;
 
-        private Realm _dbContext;
+        private PrinterDBContext _dbContext;
+       private string connectionString = $"DataSource={Guid.NewGuid().ToString()};mode=memory;cache=shared";
+        private SqliteConnection keepAliveConnection;
+
         public PrinterStartupServiceTest()
         {
+            keepAliveConnection = new SqliteConnection(connectionString);
+            keepAliveConnection.Open();
+
+        
+
             _mockRepository = new Mock<IRepository<LastExecutedStatus>>();
             _mockProductBase = new Mock<IHse240>();
             _stateMachine =  SMHse240.Create();
@@ -138,8 +148,9 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         {
             //Arrange 
             PrinterStartupService obj;
-            var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
-            _dbContext = Realm.GetInstance(config);
+            _dbContext = new PrinterDBContext(connectionString);
+            _dbContext.Database.EnsureCreated();
+
             var repository = new GenericRepository<LastExecutedStatus>(_dbContext);
 
             _mockProductBase.Setup(S => S.Connect());
@@ -167,8 +178,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         {
             //Arrange 
             PrinterStartupService obj;
-            var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
-           
         
             _mockProductBase.Setup(S => S.Connect());
             _mockWorkflowFlags.Setup(S=>S.IsPrintDisconnected).Returns(true);
@@ -192,7 +201,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         {
             //Arrange 
             PrinterStartupService obj;
-            var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
 
             _mockProductBase.Setup(S => S.Connect());
             _mockProductBase.SetupGet(s => s.IsConnected).Returns(false);

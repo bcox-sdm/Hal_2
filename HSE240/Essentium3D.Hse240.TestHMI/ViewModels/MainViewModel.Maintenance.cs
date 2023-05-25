@@ -67,21 +67,21 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         #endregion
 
         #region Notify Properties 
-        private bool _WarnigChangeNozzleButton;
-        public bool WarnigChangeNozzleButton
+        private bool _WarnigChangeNozzleButton = false;
+        public bool WarnigChangeNozzleButton 
         {
             get => _WarnigChangeNozzleButton;
             set => SetProperty(ref _WarnigChangeNozzleButton, value);
         }
 
-        private bool _WarnigChangeCanisterButton;
+        private bool _WarnigChangeCanisterButton= false;
         public bool WarnigChangeCanisterButton
         {
             get => _WarnigChangeCanisterButton;
             set => SetProperty(ref _WarnigChangeCanisterButton, value);
         }
 
-        private bool _WarnigChangeBedTypeButton = true;
+        private bool _WarnigChangeBedTypeButton = false;
         public bool WarnigChangeBedTypeButton
         {
             get => _WarnigChangeBedTypeButton;
@@ -245,7 +245,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             if (!resultConfirmation) return;
 
             await _maintenanceServiceClient.EnterAsync(new EnterMode() { Mode = MaintenanceModesEnum.WipeStation });
-            MaintenanceMessageQueue.Enqueue("Please Remove, Empty, and Replace the Filament Purge Bucket", "Complete", (S) => MaintenanceMessageQueue.Clear(), null, true, false, TimeSpan.FromDays(15));
+            MessageQueue.Enqueue("Please Remove, Empty, and Replace the Filament Purge Bucket", "Complete", (S) => MessageQueue.Clear(), null, true, false, TimeSpan.FromDays(15));
         }
 
         private string PreviusBedTypeID = string.Empty;
@@ -286,9 +286,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             if (SelectedsetupParameters == null)
             {
-                WarnigChangeCanisterButton = true;
-                WarnigChangeBedTypeButton = true;
-                WarnigChangeNozzleButton = true;
+                WarnigChangeCanisterButton = false;
+                WarnigChangeBedTypeButton = false;
+                WarnigChangeNozzleButton = false;
                 return;
             }
             var result = await _generalServiceClient.ValidateMetaDataAsync(_mapper.Map<MachineSetupParameters>(SelectedsetupParameters));

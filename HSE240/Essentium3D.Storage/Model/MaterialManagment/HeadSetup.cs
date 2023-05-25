@@ -3,27 +3,24 @@
 
 using System;
 using System.Collections.Generic;
-using Realms;
-using MongoDB.Bson;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Essentium3D.Storage.Model.MaterialManagment
 {
-    public class HeadSetup : RealmObject
+    public class HeadSetup 
     {
-        [PrimaryKey]
-        [MapTo("_id")]
-        public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
-        [MapTo("_Material")]
+        [Key]
+        public Guid Id { get; set; }
+        public string MaterialId { get; set; }
+        [ForeignKey("MaterialId")]
         public Material Material { get; set; }
-        [MapTo("_Nozzle")]
+        public string NozzleId { get; set; }
+        [ForeignKey("NozzleId")]
         public Nozzle Nozzle { get; set; }
-        [MapTo("_Description")]
         public string Description { get; set; }
 
-        [Required]
-        [MapTo("_Name")]
         public string Name { get; set; }
-        [MapTo("_Parameters")]
-        public IList<HeadSetupParameters> Parameters { get; }
+        public IList<HeadSetupParameter> Parameters { get; }
     }
 }

@@ -21,6 +21,8 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<IntArgs>           PartFan1Duty;                
         public static GatedEventWithArgs<Int2String2Args>   PartFanEnable;
         public static GatedEventWithArgs<BoolArgs>          TouchSensed;
+        public static GatedEventWithArgs<BoolArgs>          TouchSensed1;
+        public static GatedEventWithArgs<BoolArgs>          HozzleSafety;
         public static GatedEventWithArgs<IntArgs>           HomingStatX;                
         public static GatedEventWithArgs<IntArgs>           HomingStatY;                
         public static GatedEventWithArgs<IntArgs>           HomingStatZ;                
@@ -34,6 +36,95 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<Int2String2Args>   MotionStatus;
         public static HseEventArgsEvent                     HseEventCritical;
         public static HseEventArgsEvent                     HseEventWarning;
+        public static GatedEventWithArgs<SelectTabArgs>     SelectTab;
+        public static GatedEventWithArgs<BoolArgs>          DisplayStatusWindow;        // Display Status window if true, Hide otherwise
+        public static GatedEventWithArgs<DigitalStateArgs>  BuildVolumeDoorOpen;
+        public static GatedEventWithArgs<MonitorActionArgs> MonitorAction;              // Register something to be monitored
+
+        public static GatedEventWithArgs<BoolArgs>          InnerBedHeaterEnabled;  
+        public static GatedEventWithArgs<DoubleArgs>        InnerBedHeaterSetpoint;     // Deg C
+        public static GatedEventWithArgs<DoubleArgs>        InnerBedHeaterTemperature;  // Deg C
+
+        public static GatedEventWithArgs<BoolArgs>          OuterBedHeaterEnabled;  
+        public static GatedEventWithArgs<DoubleArgs>        OuterBedHeaterSetpoint;     // Deg C
+        public static GatedEventWithArgs<DoubleArgs>        OuterBedHeaterTemperature;  // Deg C
+
+        public static GatedEventWithArgs<BoolArgs>          InfraredHeater1Enabled;  
+        public static GatedEventWithArgs<DoubleArgs>        InfraredHeater1Setpoint;    // Deg C
+        public static GatedEventWithArgs<DoubleArgs>        InfraredHeater1Temperature; // Deg C
+
+        public static GatedEventWithArgs<BoolArgs>          InfraredHeater2Enabled;  
+        public static GatedEventWithArgs<DoubleArgs>        InfraredHeater2Setpoint;    // Deg C
+        public static GatedEventWithArgs<DoubleArgs>        InfraredHeater2Temperature; // Deg C
+
+        public static GatedEventWithArgs<DigitalStateArgs>  RedBuildVolumeLightOn;
+        public static GatedEventWithArgs<DigitalStateArgs>  GreenBuildVolumeLightOn;
+        public static GatedEventWithArgs<DigitalStateArgs>  YellowBuildVolumeLightOn;
+        public static GatedEventWithArgs<DigitalStateArgs>  Alarm1LightOn;
+        public static GatedEventWithArgs<DigitalStateArgs>  Alarm2LightOn;
+        public static GatedEventWithArgs<DigitalStateArgs>  SpareLightOn;
+
+        public static GatedEventWithArgs<DigitalStateArgs>  Dryer1On;
+        public static GatedEventWithArgs<DigitalStateArgs>  Dryer2On;
+
+        public static GatedEventWithArgs<DigitalStateArgs>  Canister0Closed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Canister1Closed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Canister2Closed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Canister3Closed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Canister4Closed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Canister5Closed;
+
+        public static GatedEventWithArgs<DigitalStateArgs>  Button1Pressed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Button2Pressed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Button3Pressed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Button4Pressed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Button5Pressed;
+        public static GatedEventWithArgs<DigitalStateArgs>  Button6Pressed;
+
+        public static GatedEventWithArgs<IntArgs>           PwmBlower1Frequency;
+        public static GatedEventWithArgs<BoolArgs>          PwmBlower1Enabled;  
+        public static GatedEventWithArgs<DoubleArgs>        PwmBlower1DutyCycle;
+
+        public static GatedEventWithArgs<IntArgs>           PwmBlower2Frequency;
+        public static GatedEventWithArgs<BoolArgs>          PwmBlower2Enabled;  
+        public static GatedEventWithArgs<DoubleArgs>        PwmBlower2DutyCycle;
+
+        public static GatedEventWithArgs<IntArgs>           PwmLight1Frequency;
+        public static GatedEventWithArgs<BoolArgs>          PwmLight1Enabled;  
+        public static GatedEventWithArgs<DoubleArgs>        PwmLight1DutyCycle;
+
+        public static GatedEventWithArgs<IntArgs>           PwmLight2Frequency;
+        public static GatedEventWithArgs<BoolArgs>          PwmLight2Enabled;  
+        public static GatedEventWithArgs<DoubleArgs>        PwmLight2DutyCycle;
+
+        public static GatedEventWithArgs<IntArgs>           PwmFan1Frequency;
+        public static GatedEventWithArgs<BoolArgs>          PwmFan1Enabled;  
+        public static GatedEventWithArgs<DoubleArgs>        PwmFan1DutyCycle;
+
+        public static GatedEventWithArgs<IntArgs>           PwmFan2Frequency;
+        public static GatedEventWithArgs<BoolArgs>          PwmFan2Enabled;  
+        public static GatedEventWithArgs<DoubleArgs>        PwmFan2DutyCycle;
+
+        public static GatedEventWithArgs<IntArgs>           PwmFan3Frequency;
+        public static GatedEventWithArgs<BoolArgs>          PwmFan3Enabled;  
+        public static GatedEventWithArgs<DoubleArgs>        PwmFan3DutyCycle;
+
+        public static GatedEventWithArgs<IntArgs>           PwmFan4Frequency;
+        public static GatedEventWithArgs<BoolArgs>          PwmFan4Enabled;  
+        public static GatedEventWithArgs<DoubleArgs>        PwmFan4DutyCycle;
+
+        public static GatedEventWithArgs<IntArgs>           PwmFan5Frequency;
+        public static GatedEventWithArgs<BoolArgs>          PwmFan5Enabled;  
+        public static GatedEventWithArgs<DoubleArgs>        PwmFan5DutyCycle;
+
+        public static GatedEventWithArgs<IntArgs>           PwmFan6Frequency;
+        public static GatedEventWithArgs<BoolArgs>          PwmFan6Enabled;  
+        public static GatedEventWithArgs<DoubleArgs>        PwmFan6DutyCycle;
+
+        public static GatedEventWithArgs<BoolArgs>          IOBoardConnected;
+
+        public static GatedEventWithArgs<DigitalStateArgs> ToolHead0RelayStatus;
+        public static GatedEventWithArgs<DigitalStateArgs> ToolHead1RelayStatus;
 
         // ******************************************************
         //

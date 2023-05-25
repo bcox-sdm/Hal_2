@@ -1,4 +1,5 @@
-﻿using Essentium3D.DesktopApps.Domain;
+﻿using ControlzEx.Standard;
+using Essentium3D.DesktopApps.Domain;
 using Essentium3D.Hse240.API.gRPC;
 using Essentium3D.Hse240.TestHMI.ViewModels.PrinterConfiguration;
 using Grpc.Core;
@@ -49,7 +50,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             _GoToNozzleSwap = new DelegateCommand(async p => await BeginNozzleSwap(p), (object o) => true);
             _BeginSwapNozzle = new DelegateCommand(async p => await PrepareToolHead(p), (object o) => true);
-            _CloseRelayToolHead = new DelegateCommand(async p => await CloseRelayToolHeadMethod(p), (object o) => true);
+            _EndSwapToolHead = new DelegateCommand(async p => await EndSwapToolHeadMethod(p), (object o) => true);
         }
 
         public ICommand GoToNozzleSwap => _GoToNozzleSwap;
@@ -58,8 +59,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public ICommand BeginSwapNozzle => _BeginSwapNozzle;
         private DelegateCommand _BeginSwapNozzle;
 
-        public ICommand CloseRelayToolHead => _CloseRelayToolHead;
-        private DelegateCommand _CloseRelayToolHead;
+        public ICommand EndSwapToolHead => _EndSwapToolHead;
+        private DelegateCommand _EndSwapToolHead;
 
         #endregion
 
@@ -70,12 +71,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             try
             {
                 await _maintenanceServiceClient.EnterAsync(new EnterMode() { Mode = MaintenanceModesEnum.NozzleSwap });
-                navigationServiceEx.Navigate(new Uri( "Views/Maintenance/NozzleSwap.xaml", UriKind.RelativeOrAbsolute));
+                navigationServiceEx.Navigate(new Uri("Views/Maintenance/NozzleSwap.xaml", UriKind.RelativeOrAbsolute));
                 NozzleSwapTransationIndex = 0;
             }
             catch (Exception ex)
             {
-                _dialogCoordinator.ShowError("Error message",$"Error on Enter Maintenance Swap Nozzle:\n {ex.Message}" );
+                _dialogCoordinator.ShowError("Error message", $"Error on Enter Maintenance Swap Nozzle:\n {ex.Message}");
             }
         }
 
@@ -83,14 +84,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             try
             {
-                var stream = _maintenanceServiceClient.SwapNozzlePrepareToolHead(new SwapNozzlePrepareToolHeadMessage() { ToolHead = SelectedToolHeadSwapNozzle.Index });
+                var stream = _maintenanceServiceClient.SwapNozzlePrepareToolHead(new SwapNozzlePrepareToolHeadMessage() { ToolHead = (int)SelectedToolHeadSwapNozzle.Index });
                 NozzleSwapTransationIndex = 1;
                 await ProcessSwapNozzlePrepareToolHeadResponse(stream);
                 NozzleSwapTransationIndex = 2;
             }
             catch (Exception ex)
             {
-                _dialogCoordinator.ShowError("Error message",$"Error on Prepare Tool Head:\n {ex.Message}" );
+                _dialogCoordinator.ShowError("Error message", $"Error on Prepare Tool Head:\n {ex.Message}");
             }
         }
 
@@ -111,18 +112,44 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
         }
 
-        public async Task CloseRelayToolHeadMethod(object obj)
+        public async Task EndSwapToolHeadMethod(object obj)
         {
             try
             {
-                await _maintenanceServiceClient.CloseRelayToolHeadAsync(new SwapNozzlePrepareToolHeadMessage() { ToolHead = SelectedToolHeadSwapNozzle.Index });
+                NozzleSwapTransationIndex = 1;
+                UnloadMaterialStatusSwapNozzle = "Enabling ToolHead";
+                UnloadMaterialStatusSwapNozzleStatus = 0;
+
+                await _maintenanceServiceClient.EndSwapNozzleToolHeadAsync(new SwapNozzlePrepareToolHeadMessage() { ToolHead = (int)SelectedToolHeadSwapNozzle.Index, Nozzle = SelectedToolHeadSwapNozzle.Nozzle });
+
+
+                await ValidatePrinterMaterialSetupConfigurationAsync();
+
+
+
+
+                if (WarnigToolTipChangeNozzleButton.Contains(SelectedToolHeadSwapNozzle.Name))
+                {
+                    var confirmation = await _dialogCoordinator.ShowConfirmation("Warning", "The Nozzle you install is diferenct to the expected , Do you want to Continue?");
+                    if (!confirmation)
+                    {
+                        NozzleSwapTransationIndex = 2;
+                        return;
+                    }
+                }
+
+                UnloadMaterialStatusSwapNozzle = "Loading ToolHead";
+                UnloadMaterialStatusSwapNozzleStatus = 50;
+
+                var canister = SelectedToolHeadSwapNozzle.Canisters.FirstOrDefault();
+                await _maintenanceServiceClient.LoadCanisterAsync(new LoadUnloadCanisterMessage() { Canister = canister.NameIdentification });
+
                 NozzleSwapTransationIndex = 0;
             }
             catch (Exception ex)
             {
-                //TODO: CHECK error if is wrong Relay Move to execute again PrepareToolHead
-
-                _dialogCoordinator.ShowError("Error message",$"Error on Close Relay:\n {ex.Message}" );
+                NozzleSwapTransationIndex = 2;
+                _dialogCoordinator.ShowError("Error message", $"We have and error enabling the nozzle please review the installation");
             }
         }
 

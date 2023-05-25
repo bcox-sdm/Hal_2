@@ -97,7 +97,10 @@ namespace Essentium3D.Hse.Models
         {
             foreach (Register r in Registers)
             {
-                Messenger.SetRegister(r.ToString(), SavedRegisterValues.Dequeue());
+                if (SavedRegisterValues.Count > 0)
+                {
+                    Messenger.SetRegister(r.ToString(), SavedRegisterValues.Dequeue());
+                }
             }
             if (usePTP)
             {

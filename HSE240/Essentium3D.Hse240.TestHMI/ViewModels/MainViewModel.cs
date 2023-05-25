@@ -13,20 +13,20 @@ using Essentium3D.Hse240.TestHMI.Encapsulate;
 using Essentium3D.Hse240.TestHMI.Views;
 using Essentium3D.Hse240.TestHMI.Models;
 using Essentium3D.Internal.Domain.Enums;
-using Grpc.Net.Client;
 using Grpc.Core;
+using Grpc.Net.Client;
 using MahApps.Metro.IconPacks;
+using MaterialDesignThemes.Wpf;
 using Model_gRPC_Event_Bridge;
 using System;
 using System.Collections.ObjectModel;
+using System.IO;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
-using System.IO;
 using System.Windows.Input;
-using MaterialDesignThemes.Wpf;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -35,6 +35,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         #region SubViewModels
 
         public AxisViewModel[] Axes { get; set; }
+        public IOBoardViewModel IOBoardVM { get; set; }
 
         #endregion SubViewModels
 
@@ -93,6 +94,52 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             HseEventWarning = Args.Message;
             MessageQueue.Enqueue(Args);
+        }
+
+
+        private void HseEventToolHead0RelayStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            PrinterMaterialSetupConfiguration.ToolHeads[0].Status = ConvertStatus(Args.State);
+        }
+
+        private void HseEventToolHead1RelayStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            PrinterMaterialSetupConfiguration.ToolHeads[1].Status = ConvertStatus(Args.State);
+        }
+
+        private string ConvertStatus(eDigitalState state) {
+            return state == eDigitalState.True ? "Closed" : "Open";
+        }
+
+        private void SelectTabHandler(IDescribe Sender, GatedEventBase ThisEvent, SelectTabArgs Args)
+        {
+            SelectedIndex = (int) Args.TabToSelect;
+        }
+
+        private bool _ShowStatusWindow = false;
+        public bool ShowStatusWindow
+        {
+            get { return _ShowStatusWindow; }
+            set
+            {
+                if (statusWindow == null)
+                {
+                    statusWindow = new StatusWindow(this);
+                }
+
+                SetProperty(ref _ShowStatusWindow, value);
+
+                if (_ShowStatusWindow)
+                    statusWindow.Show();
+                else
+                    statusWindow.Hide();
+            }
+        }
+
+        private StatusWindow statusWindow;
+        private void DisplayStatusWindowHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            ShowStatusWindow = Args.B;
         }
 
         private string _HseEventCritical;
@@ -281,8 +328,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             for (int i = 0; i < AxisNames.Length; i++)
                 Axes[i] = new AxisViewModel(AxisNames[i]);
 
-            if (bridge != null)
+
+            if (bridge != null)                                     // Will be null if instantiated for unit tests
             {
+                IOBoardVM = new IOBoardViewModel();
+
                 AppEvents.Position.Event += PositionHandler;
                 AppEvents.Velocity.Event += VelocityHandler;
                 AppEvents.Current.Event += CurrentHandler;
@@ -301,6 +351,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.PartFan1Duty.Event += PartFanDutyHandler;
                 AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
                 AppEvents.HseEventWarning.Event += HseEventWarningHandler;
+                AppEvents.DisplayStatusWindow.Event += DisplayStatusWindowHandler;
+                AppEvents.SelectTab.Event += SelectTabHandler;
+                AppEvents.ToolHead1RelayStatus.Event += HseEventToolHead1RelayStatusHandler;
+                AppEvents.ToolHead0RelayStatus.Event += HseEventToolHead0RelayStatusHandler;
             }
 
             //CreateMenuItems();
@@ -359,7 +413,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             UpdateVersions();
 
-            MessageQueue = new SnackbarMessageQueue(TimeSpan.FromSeconds(30));
+            MessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(1));
             MessageQueue.DiscardDuplicates = true;
         }
 
@@ -400,22 +454,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     case MainState.RECOVERING:
                         HandleRecoveryEvent();
                         break;
-
+                    case MainState.PAUSED: 
+                        HandlePauseEvent();
+                        break;
 
                 }
 
             }
-        }
-
-        public enum Tabs
-        {
-            InitializingPage = 0,
-            MachineSetup,
-            Maintenance,
-            Printing,
-            Recovery,
-            Settings,
-            About,
         }
 
         private int _SelectedIndex = (int)Tabs.InitializingPage;
@@ -506,6 +551,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 {
                     this.navigationServiceEx.Navigate(new Uri("Views/RecoveryPage.xaml", UriKind.RelativeOrAbsolute));
                 }, null);
+        }
+
+        public void HandlePauseEvent()
+        {
+            ShowCancelAndResume = Visibility.Visible;
+            
         }
 
         public async Task Abort(object obj)

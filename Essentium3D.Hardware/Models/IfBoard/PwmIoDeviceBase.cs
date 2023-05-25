@@ -1,4 +1,7 @@
-﻿using Essentium3D.Peripherals.LL.SerialFan;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using Essentium3D.Peripherals.LL.SerialFan;
 using Essentium3D.Support.Models;
 
 using System;
@@ -46,6 +49,7 @@ namespace Essentium3D.Hardware.Models
             }
 
             _device.SetPWMChannelDutyCycle(_channel, dutyCycle, _boardAddress);
+            CommonEvents.Processor.AddTask(new TaskEvent(this, DutyCycleEvent, new DoubleArgs() { D =  dutyCycle }));
         }
 
         protected override bool GetEnable()
@@ -56,6 +60,7 @@ namespace Essentium3D.Hardware.Models
         protected override void SetEnable(bool enable)
         {
             _device.SetPWMChannelEnable(_channel, enable, _boardAddress);
+            CommonEvents.Processor.AddTask(new TaskEvent(this, EnableEvent, new BoolArgs() { B =  enable }));
         }
 
         protected override int GetFrequency()
@@ -66,6 +71,7 @@ namespace Essentium3D.Hardware.Models
         protected override void SetFrequency(int value)
         {
             _device.SetPWMChannelFrequency(_channel, value, _boardAddress);
+            CommonEvents.Processor.AddTask(new TaskEvent(this, FrequencyEvent, new IntArgs() { I =  value }));
         }
     }
 }

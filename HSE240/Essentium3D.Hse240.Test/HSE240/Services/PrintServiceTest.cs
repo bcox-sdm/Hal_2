@@ -9,12 +9,16 @@ using Essentium3D.Hse240.Services;
 using Essentium3D.Hse240.StateMachine;
 using Essentium3D.Hse240.Test.Attributes;
 using Essentium3D.Internal.Domain.Enums;
+using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
+using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
+using Essentium3D.Support.Interfaces;
 using FluentAssertions;
+using Microsoft.Data.Sqlite;
 using Moq;
 using Realms;
 using Stateless;
@@ -23,13 +27,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using DB = Essentium3D.Storage.Model.MaterialManagment;
 
 namespace Essentium3D.Hse240.Test.HSE240.Services
 {
     [RealmDBCleanUpAttribute]
     public class PrintServiceTest
     {
-        private readonly Realm _dbContext;
+        private readonly PrinterDBContext _dbContext;
         private readonly Mock<ObserversList> _mockObserversList;
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly Mock<IRepository<LastExecutedStatus>> _mockRepository;
@@ -37,18 +42,19 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         private readonly Mock<IWorkflowFlags> _mockWorkflowFlags;
         private readonly Mock<IHse240> _mockHse240;
         private readonly string _filePath;
+        private readonly Mock<IRepository<DB.PrinterModel>> _mockRepositoryPrinterModel;
+        private readonly Mock<IMaterialManagmentService> _mockMaterialManagmentService;
+        private readonly GenericRepository<PreHeatRanges>  repository ;
+        private string connectionString = $"DataSource={Guid.NewGuid().ToString()};mode=memory;cache=shared";
+        private SqliteConnection keepAliveConnection;
+        public PrintServiceTest()
+        {
+            keepAliveConnection = new SqliteConnection(connectionString);
+            keepAliveConnection.Open();
 
+            _dbContext = new PrinterDBContext(connectionString);
+            _dbContext.Database.EnsureCreated();
 
-        public PrintServiceTest() {
-            var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
-            _dbContext = Realm.GetInstance(config);
-            _dbContext.Write(() => {
-                _dbContext.Add<PreHeatRanges>(new PreHeatRanges { MinTemperature = 0, MaxTemperature = 60, PreHeatTime = 15, OpenDoorMultiplier = 1 });
-                _dbContext.Add<PreHeatRanges>(new PreHeatRanges { MinTemperature = 61, MaxTemperature = 100, PreHeatTime = 30, OpenDoorMultiplier = 2 });
-                _dbContext.Add<PreHeatRanges>(new PreHeatRanges { MinTemperature = 101, MaxTemperature = 120, PreHeatTime = 60, OpenDoorMultiplier = 3 });
-                _dbContext.Add<PreHeatRanges>(new PreHeatRanges { MinTemperature = 121, MaxTemperature = 150, PreHeatTime = 90, OpenDoorMultiplier = 3.5 });
-                _dbContext.Add<PreHeatRanges>(new PreHeatRanges { MinTemperature = 151, MaxTemperature = 9999999, PreHeatTime = 120, OpenDoorMultiplier = 4 });
-            });
 
             _mockObserversList = new Mock<ObserversList>();
 
@@ -63,18 +69,25 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockPeripherals = new Mock<IHse240Peripherals>();
             _mockWorkflowFlags = new Mock<IWorkflowFlags>();
             _mockHse240 = new Mock<IHse240>();
-
+            _mockRepositoryPrinterModel = new Mock<IRepository<DB.PrinterModel>>();
+            _mockMaterialManagmentService = new Mock<IMaterialManagmentService>();
             MockToolHeadProperty();
 
+            repository = new GenericRepository<PreHeatRanges>(_dbContext);
             _filePath = AppDomain.CurrentDomain.SetupInformation.ApplicationBase + "Assets\\Bracket_v1_160C_120min.gcode";
 
         }
 
-        private void MockToolHeadProperty() {
+        private PrintService CreateObj() {
+            return new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object, _mockMaterialManagmentService.Object, _mockRepositoryPrinterModel.Object);
+        }
+
+        private void MockToolHeadProperty()
+        {
             var faker = new Faker("en");
             Mock<IToolhead> mock = new Mock<IToolhead>();
             Mock<IExtruder> mockExtruder = new Mock<IExtruder>();
-            mock.SetupGet(s => s.Offsets).Returns( new double[]{ faker.Random.Double(), faker.Random.Double() , faker.Random.Double() });
+            mock.SetupGet(s => s.Offsets).Returns(new double[] { faker.Random.Double(), faker.Random.Double(), faker.Random.Double() });
 
             mock.SetupGet(s => s.Extruder).Returns(mockExtruder.Object);
 
@@ -83,7 +96,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         }
 
 
-        private void GoToStandByState() {
+        private void GoToStandByState()
+        {
             _stateMachine.Fire(MainTrigger.INITIALIZED);
             _stateMachine.Fire(MainTrigger.CONNECT);
             _stateMachine.Fire(MainTrigger.ENABLE_HV);
@@ -104,10 +118,9 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             PrintService obj;
 
-            var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object);
+            obj = CreateObj();
 
-            PreHeatRanges preHeatRange = _dbContext.All<PreHeatRanges>().ToList().FirstOrDefault(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature);
+            PreHeatRanges preHeatRange = _dbContext.PreHeatRanges.ToList().FirstOrDefault(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature);
 
             //Act 
             var remaining = obj.PreHeat_CalculateMissingMinutes(preHeatRange.PreHeatTime, preHeatRange.OpenDoorMultiplier, DateTimeOffset.Now, 0, 0);
@@ -130,9 +143,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             PrintService obj;
 
-            var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object);
-            PreHeatRanges preHeatRange = _dbContext.All<PreHeatRanges>().ToList().FirstOrDefault(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature);
+            obj = CreateObj();
+            PreHeatRanges preHeatRange = _dbContext.PreHeatRanges.ToList().FirstOrDefault(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature);
 
             //Act 
             var remaining = obj.PreHeat_CalculateMissingMinutes(preHeatRange.PreHeatTime, preHeatRange.OpenDoorMultiplier, DateTimeOffset.Now.AddMinutes(-1 * ExpectedResult), 0, OpenDoorTime);
@@ -155,9 +167,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             PrintService obj;
 
-            var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object);
-            PreHeatRanges preHeatRange = _dbContext.All<PreHeatRanges>().ToList().FirstOrDefault(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature);
+            obj = CreateObj();
+            PreHeatRanges preHeatRange = _dbContext.PreHeatRanges.ToList().FirstOrDefault(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature);
 
             //Act 
             var remaining = obj.PreHeat_CalculateMissingMinutes(preHeatRange.PreHeatTime, preHeatRange.OpenDoorMultiplier, DateTimeOffset.Now.AddMinutes(-1 * fullTime).AddSeconds(1), 0, OpenDoorTime);
@@ -185,9 +196,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             PrintService obj;
 
-            var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object);
-            PreHeatRanges preHeatRange = _dbContext.All<PreHeatRanges>().ToList().FirstOrDefault(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature);
+            obj = CreateObj();
+            PreHeatRanges preHeatRange = _dbContext.PreHeatRanges.ToList().FirstOrDefault(R => R.MinTemperature <= TargetTemperature && TargetTemperature <= R.MaxTemperature);
 
             //Act 
             var remaining = obj.PreHeat_CalculateMissingMinutes(preHeatRange.PreHeatTime, preHeatRange.OpenDoorMultiplier, DateTimeOffset.Now.AddMinutes(-1 * time).AddSeconds(1), PreviousElapsedTime, OpenDoorTime);
@@ -204,8 +214,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             PrintService obj;
 
-            var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object);
+            obj = CreateObj();
 
             Func<Task> act = async () => await obj.StartPrinting(_filePath + "11");
 
@@ -226,8 +235,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             PrintService obj;
 
-            var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object);
+            obj = CreateObj();
 
             Func<Task> act = async () => await obj.StartPrinting(_filePath);
 
@@ -248,8 +256,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             GoToStandByState();
             _mockWorkflowFlags.SetupGet(s => s.IsHomed).Returns(false);
 
-            var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object);
+            obj = CreateObj();
 
             Func<Task> act = async () => await obj.StartPrinting(_filePath);
 
@@ -271,8 +278,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockWorkflowFlags.SetupGet(s => s.IsHomed).Returns(true);
             _mockWorkflowFlags.SetupGet(s => s.IsCalibrated).Returns(false);
 
-            var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object);
+            obj = CreateObj();
 
             Func<Task> act = async () => await obj.StartPrinting(_filePath);
 
@@ -298,10 +304,9 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockWorkflowFlags.SetupGet(s => s.IsCalibrated).Returns(false);
 
             _mockHse240.Setup(s => s.FillBuffer(It.IsAny<int>())).Returns(RemainingSegment);
-            _mockHse240.SetupGet(s=>s.CncSettings).Returns( new Hse.Settings.CncSettingsCommon() { PrintLoopPeriod=1 } );
+            _mockHse240.SetupGet(s => s.CncSettings).Returns(new Hse.Settings.CncSettingsCommon() { PrintLoopPeriod = 1 });
 
-            var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object);
+            obj = CreateObj();
 
             bool segmentsRemain = true;
             //Act 
@@ -309,7 +314,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             //Assert
             segmentsRemain.Should().Be(RemainingSegment);
-            
+
         }
 
         [Theory]
@@ -327,8 +332,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(s => s.FillBuffer(It.IsAny<int>())).Returns(RemainingSegment);
             _mockHse240.SetupGet(s => s.CncSettings).Returns(new Hse.Settings.CncSettingsCommon() { PrintLoopPeriod = 1 });
 
-            var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object);
+            obj = CreateObj();
 
             bool segmentsRemain = RemainingSegment;
             //Act 
@@ -353,8 +357,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(s => s.CncSettings).Returns(new Hse.Settings.CncSettingsCommon() { PrintLoopPeriod = 1 });
             _mockHse240.SetupGet(s => s.IsAborted).Returns(true);
 
-            var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object);
+            obj = CreateObj();
 
             bool segmentsRemain = false;
             //Act 
@@ -384,8 +387,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(s => s.IsPrinting).Returns(isPrinting);
 
 
-            var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object);
+            obj = CreateObj();
 
             bool segmentsRemain = false;
             //Act 
@@ -413,18 +415,18 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(s => s.FillBuffer(It.IsAny<int>())).Returns(true);
             _mockHse240.SetupGet(s => s.CncSettings).Returns(new Hse.Settings.CncSettingsCommon() { PrintLoopPeriod = 1 });
             _mockHse240.SetupGet(s => s.IsAborted).Returns(false);
-            int count = 0; 
+            int count = 0;
 
-            _mockHse240.SetupGet(s => s.IsPrinting).Returns(() => {
+            _mockHse240.SetupGet(s => s.IsPrinting).Returns(() =>
+            {
                 count++;
                 if (count >= ExecTimes)
                     return false;
-                return true; 
-            } );
+                return true;
+            });
 
 
-            var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object);
+            obj = CreateObj();
 
             bool segmentsRemain = true;
             //Act 
@@ -456,7 +458,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(s => s.IsAborted).Returns(false);
             int count = 0;
 
-            _mockHse240.SetupGet(s => s.IsPrinting).Returns(() => {
+            _mockHse240.SetupGet(s => s.IsPrinting).Returns(() =>
+            {
                 count++;
                 if (count <= ExecTimes)
                     return false;
@@ -464,8 +467,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             });
 
 
-            var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object);
+            obj = CreateObj();
 
             bool segmentsRemain = true;
             //Act 
@@ -487,25 +489,35 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockWorkflowFlags.SetupGet(s => s.IsCalibrated).Returns(true);
 
             _mockHse240.Setup(s => s.FillBuffer(It.IsAny<int>())).Returns(true);
+            var mockToolHead = new Mock<IToolhead>();
+            var mockHeater = new Mock<IAgitoHeater>();
+            var mockExtruder = new Mock<IExtruder>();
+            mockToolHead.SetupGet(s => s.Heater).Returns(mockHeater.Object);
+            mockToolHead.SetupGet(s => s.Extruder).Returns(mockExtruder.Object);
 
-            
+
+            mockToolHead.SetupGet(s => s.Offsets).Returns(new double[]{5,5,5 } );
+            var toolheadList = new List<IToolhead>();
+            toolheadList.Add(mockToolHead.Object);
+            toolheadList.Add(mockToolHead.Object);
+            _mockHse240.SetupGet(s => s.ToolHeads).Returns(toolheadList);
             _mockHse240.Setup(s => s.ResetLatchedErrors());
             _mockHse240.Setup(s => s.StartCNC());
             _mockHse240.SetupGet(s => s.CncSettings).Returns(new Hse.Settings.CncSettingsCommon() { PrintLoopPeriod = 1 });
             _mockHse240.SetupGet(s => s.IsAborted).Returns(false);
-            
+
             int count = 0;
 
-            _mockHse240.SetupGet(s => s.IsPrinting).Returns(() => {
+            _mockHse240.SetupGet(s => s.IsPrinting).Returns(() =>
+            {
                 count++;
-                if (count <= 2 || count>=7)
+                if (count <= 2 || count >= 7)
                     return false;
                 return true;
             });
 
 
-            var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object);
+            obj = CreateObj();
 
             bool segmentsRemain = true;
             //Act 
@@ -523,7 +535,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         {
             //Arrange 
 
-            
+
             PrintService obj;
             GoToStandByState();
             _stateMachine.Fire(MainTrigger.PRINT);
@@ -540,7 +552,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             int count = 0;
 
-            _mockHse240.SetupGet(s => s.IsPrinting).Returns(() => {
+            _mockHse240.SetupGet(s => s.IsPrinting).Returns(() =>
+            {
                 count++;
                 if (count <= 2 || count >= 7)
                     return false;
@@ -548,8 +561,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             });
 
 
-            var repository = new GenericRepository<PreHeatRanges>(_dbContext);
-            obj = new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object);
+            obj = CreateObj();
 
             bool segmentsRemain = true;
             //Act 

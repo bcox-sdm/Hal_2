@@ -9,5 +9,8 @@
         double RoutineXYSpeed { get; set; }
         double RoutineZSpeed { get; set; }
         double SafeDistance { get; set; }
+        double ProbeDistance { get; set; }
+        double ButtonHeight { get; set; }
+
     }
 }

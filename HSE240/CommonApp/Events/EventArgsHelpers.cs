@@ -1,6 +1,8 @@
 ﻿using System;
 using System.ComponentModel;
+using System.Text;
 using Common.Events;
+using log4net.Repository.Hierarchy;
 
 namespace CommonApp
 {
@@ -27,6 +29,13 @@ namespace CommonApp
     {
         public override string Describe(string Preface = "") { return $"{Preface} int: {I}, bool: {B}"; }
     }
+
+    public sealed partial class DigitalStateArgs : BaseArgs
+    {
+        public override string Describe(string Preface = "") { return Preface + State; }
+    }
+
+
 
     /// <summary>
     /// Set Digital output
@@ -55,17 +64,29 @@ namespace CommonApp
 
     public sealed partial class Int2String2Args : BaseArgs
     {
-        public Int2String2Args(System.Enum enumValue) 
+        public Int2String2Args(System.Enum enumValue)
         {
             S = enumValue.ToString();
-            var field = enumValue.GetType().GetField(S);
-            if (field != null)
+            string[] fields = S.Split(',');
+            StringBuilder S2Build = new StringBuilder();
+            foreach (string s in fields)
             {
-                if (Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is DescriptionAttribute attribute)
+                var field = enumValue.GetType().GetField(s.Trim());
+                if (field != null)
                 {
-                    S2 = attribute.Description;
+                    if (Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is DescriptionAttribute attribute)
+                    {
+                        if (S2Build.Length > 0)
+                            S2Build.Append(", ");
+                        S2Build.Append(attribute.Description);
+                    }
+                }
+                else
+                {
+                    log.Error($"Unrecognized {s} in enumValue: {enumValue}");
                 }
             }
+            S2 = S2Build.ToString();
         }
 
         public override string Describe(string Preface = "") { return $"{Preface} Int2String2Args, int: {I}, {I2}, s: {S}, s2: {S2}"; }

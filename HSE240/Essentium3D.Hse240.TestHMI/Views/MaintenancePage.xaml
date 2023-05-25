@@ -41,7 +41,6 @@
                 <Button Content="Clean Wipe Station" Height="80" Margin="2"  Command="{Binding CleanWipeStation}" IsEnabled="{Binding btnCleanWipeStationEnable}"/>
                 
             </UniformGrid>
-            <materialDesign:Snackbar   MessageQueue="{Binding MaintenanceMessageQueue}" />
             <Separator/>
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -76,7 +75,6 @@
             <UniformGrid>
                 <Button Content="Calibrate Machine" Command="{Binding ShowStartCalibration}" Margin="0,10" Height="60" FontSize="18" IsEnabled="{Binding btnCalibrateMachineEnable}"/>
             </UniformGrid>
-            <Controls:AxesStatusView x:Name="StatusView"/>
         </StackPanel>
     </Grid>
 </Page>

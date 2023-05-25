@@ -12,15 +12,18 @@ using Essentium3D.Hse240.API.gRPC;
 using Essentium3D.Internal.Domain.Model;
 using Microsoft.AspNetCore.HttpOverrides;
 using System.Xml.Serialization;
+using Essentium3D.Hse240.Models.Observers;
 
 namespace Essentium3D.Hse240.API.Services
 {
     public class MaintenanceService : MaintenanceServiceBase
     {
         readonly IMaintenanceService _serviceHandler;
-        public MaintenanceService(IMaintenanceService maintenanceService)
+        private readonly IObservable<SwapToolHeadStatus> _observableSwapToolHeadStatus;
+        public MaintenanceService(IMaintenanceService maintenanceService, ObserversList observableStatus)
         {
             _serviceHandler = maintenanceService;
+            _observableSwapToolHeadStatus = observableStatus.GetObservable<SwapToolHeadStatus>();
         }
 
         /// <summary>
@@ -193,26 +196,57 @@ namespace Essentium3D.Hse240.API.Services
 
         public async override Task SwapNozzlePrepareToolHead(SwapNozzlePrepareToolHeadMessage request, IServerStreamWriter<SwapNozzlePrepareToolHeadStatusMessage> responseStream, ServerCallContext context)
         {
-            await responseStream.WriteAsync(new SwapNozzlePrepareToolHeadStatusMessage() { Status = "Unload Filament" , Percentage=0 });
-            await Task.Delay(4700);
-            await responseStream.WriteAsync(new SwapNozzlePrepareToolHeadStatusMessage() { Status = "Preparing ToolHead", Percentage = 33.3 });
-            await Task.Delay(4700);
-            await responseStream.WriteAsync(new SwapNozzlePrepareToolHeadStatusMessage() { Status = "Disable Relay", Percentage = 66.66 });
-            await Task.Delay(4700);
-            await responseStream.WriteAsync(new SwapNozzlePrepareToolHeadStatusMessage() { Status = "Ready", Percentage = 100 });
+            var subscription = _observableSwapToolHeadStatus.Subscribe(async s =>
+            {
+                if (!context.CancellationToken.IsCancellationRequested)
+                {
+                    try
+                    {
+                        await responseStream.WriteAsync(new SwapNozzlePrepareToolHeadStatusMessage
+                        {
+                            Status = s.Status,
+                            Percentage= s.Percentage
+                        });
+                    }
+                    catch { }
+                }
+            });
+
+            await _serviceHandler.SwapNozzlePrepareToolHead(request.ToolHead);
+
+            subscription.Dispose();
         }
 
         public async override Task<Empty> EndSwapNozzleToolHead(SwapNozzlePrepareToolHeadMessage request, ServerCallContext context)
         {
-            await Task.Delay(4700);
+            await _serviceHandler.EndSwapNozzlePrepareToolHead(request.ToolHead, request.Nozzle);
             return new Empty();
         }
 
-        public async override Task<Empty> CloseRelayToolHead(SwapNozzlePrepareToolHeadMessage request, ServerCallContext context)
+       
+        public async override Task<Empty> UnloadCanister(LoadUnloadCanisterMessage request, ServerCallContext context)
         {
-            await Task.Delay(4700);
+            await _serviceHandler.UnloadRoutine(request.Canister);
             return new Empty();
         }
-       
+
+        public async override Task<Empty> LoadCanister(LoadUnloadCanisterMessage request, ServerCallContext context)
+        {
+            await _serviceHandler.LoadRoutine(request.Canister);
+            return new Empty();
+        }
+
+        public async override Task<Empty> ReplaceSpool(ReplaceSpoolMessage request, ServerCallContext context)
+        {
+            await _serviceHandler.ReplaceSpool(request.Canister,request.Material);
+            return new Empty();
+        }
+
+        public async override Task<Empty> ConfigureControllerWithPrinterConfiguration(Empty request, ServerCallContext context)
+        {
+            await _serviceHandler.ConfigureControllerWithPrinterConfiguration();
+            return new Empty();
+        }
+
     }
 }

@@ -205,10 +205,12 @@ namespace Essentium3D.Hse240.Test.TestHMI
 
             var fakeCall = TestCalls.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty>(Task.FromResult(new Google.Protobuf.WellKnownTypes.Empty()), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
             var fakeCallVersion = TestCalls.AsyncUnaryCall<ProductVersion>(Task.FromResult(productVersion), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+            var fakeCallIOBoardStatus = TestCalls.AsyncUnaryCall<IOBoardStatus>(Task.FromResult(new IOBoardStatus()), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
 
             mockClient.Setup(m => m.ConnectAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCall);
 
             mockGeneralClient.Setup(m => m.GetVersionAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCallVersion);
+            mockGeneralClient.Setup(m => m.GetIOBoardStatusAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCallIOBoardStatus);
 
             MainViewModel mainViewModel = createModel();
             //Act 
@@ -470,7 +472,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
             //Assert
             mockPrintServiceClient.Verify(S => S.PreHeat(Moq.It.IsAny<PreHeatConfiguration>(), null, null, Moq.It.IsAny<CancellationToken>()), Times.Once());
             mainViewModel.RemainingTime.Should().Be(10);
-            mainViewModel.MachinSetupMessageQueue.QueuedMessages.Count.Should().Be(2);
+            mainViewModel.MessageQueue.QueuedMessages.Count.Should().Be(2);
         }
 
 
@@ -513,7 +515,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
             //Assert
             mockPrintServiceClient.Verify(S => S.PreHeat(Moq.It.IsAny<PreHeatConfiguration>(), null, null, Moq.It.IsAny<CancellationToken>()), Times.Exactly(2));
             mainViewModel.RemainingTime.Should().Be(20);
-            mainViewModel.MachinSetupMessageQueue.QueuedMessages.Count.Should().Be(4);
+            mainViewModel.MessageQueue.QueuedMessages.Count.Should().Be(4);
         }
 
 
@@ -527,10 +529,13 @@ namespace Essentium3D.Hse240.Test.TestHMI
 
             var fakeCall = TestCalls.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty>(Task.FromResult(new Google.Protobuf.WellKnownTypes.Empty()), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
             var fakeCallVersion = TestCalls.AsyncUnaryCall<ProductVersion>(Task.FromResult(productVersion), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+            var fakeCallIOBoardStatus = TestCalls.AsyncUnaryCall<IOBoardStatus>(Task.FromResult(new IOBoardStatus()), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+            
 
             mockClient.Setup(m => m.ConnectAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCall);
 
             mockGeneralClient.Setup(m => m.GetVersionAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCallVersion);
+            mockGeneralClient.Setup(m => m.GetIOBoardStatusAsync(Moq.It.IsAny<Google.Protobuf.WellKnownTypes.Empty>(), null, null, CancellationToken.None)).Returns(fakeCallIOBoardStatus);
 
             MainViewModel mainViewModel = createModel();
 

@@ -40,6 +40,5 @@
                 <TextBlock Text="{Binding DatabaseParameters}" />
             </ScrollViewer>
         </UniformGrid>
-        <materialDesign:Snackbar Grid.Row="0"   MessageQueue="{Binding MachinSetupMessageQueue}" />
     </Grid>
 </Page>

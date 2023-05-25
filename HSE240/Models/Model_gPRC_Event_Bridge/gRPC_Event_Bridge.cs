@@ -62,6 +62,9 @@ namespace Model_gRPC_Event_Bridge
                 case EventsMsg.EventArgsOneofCase.Int2String2Args:
                     args = msg.Int2String2Args;
                     break;
+                case EventsMsg.EventArgsOneofCase.DigitalStateArgs:
+                    args = msg.DigitalStateArgs;
+                    break;
                 default:
                     args = null; 
                     break;
@@ -243,6 +246,19 @@ namespace Model_gRPC_Event_Bridge
                     {
                         var NewArgs = new Int2String2Args() { I = (int) args.HseEvent, S = args.Location, S2 = args.Message };
                         EventsMsg msg = new EventsMsg() { EventID = Idx, Int2String2Args = NewArgs };
+                        QueueMessage(msg);
+                    }
+                };
+        }
+
+        private void SubscribeToEvent(GatedEventWithArgs<DigitalStateArgs> e, int Idx)
+        {
+            e.Event +=
+                (sender, @event, args) =>
+                {
+                    if (sender != this)
+                    {
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, DigitalStateArgs = args };
                         QueueMessage(msg);
                     }
                 };

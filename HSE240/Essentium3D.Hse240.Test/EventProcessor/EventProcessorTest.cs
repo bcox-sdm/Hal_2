@@ -6,11 +6,11 @@ using System.Threading.Tasks;
 using Common;
 using Essentium3D.Hse240.Services;
 using Moq;
-using Model_gRPC_Event_Bridge;
 using FluentAssertions;
 using Common.Events;
 using CommonApp;
 using Common.GatedEvents;
+using System.ComponentModel;
 
 namespace Essentium3D.Hse240.Test.EventProcessor
 {
@@ -161,6 +161,57 @@ namespace Essentium3D.Hse240.Test.EventProcessor
             EventToCancel.CancelEvent(this);
 
             Assert.True(WaitForEvent.WaitOne(100));                 // This should process normally since first task was cancelled and we checked "AlwaysProcess"
+        }
+
+        [Flags]
+        enum testEnumValuesFlags
+        {
+            [Description("Bit Number 0")]
+            Bit0 = 1,
+            [Description("Bit Number 1")]
+            Bit1 = 2,
+            [Description("Bit Number 2")]
+            Bit2 = 4
+        };
+
+        enum testEnumValues
+        {
+            [Description("Zero")]
+            Value0 = 1,
+            Value1 = 2,
+            [Description("Two")]
+            Value2 = 3
+        };
+
+        [Fact]
+        public void TestEnumWithInt2String2()
+        {
+            testEnumValues testEnum = testEnumValues.Value0;
+            var args = new Int2String2Args(testEnum);
+            Assert.Equal("Zero", args.S2);
+
+            testEnum = testEnumValues.Value1;
+            args = new Int2String2Args(testEnum);
+            Assert.Equal("", args.S2);
+
+            testEnum = testEnumValues.Value2;
+            args = new Int2String2Args(testEnum);
+            Assert.Equal("Two", args.S2);
+        }
+
+        [Fact]
+        public void TestFlagEnumWithInt2String2()
+        {
+            testEnumValuesFlags testEnum = testEnumValuesFlags.Bit0;
+            var args = new Int2String2Args(testEnum);
+            Assert.Equal("Bit Number 0", args.S2);
+
+            testEnum |= testEnumValuesFlags.Bit2;
+            args = new Int2String2Args(testEnum);
+            Assert.Equal("Bit Number 0, Bit Number 2", args.S2);
+
+            args = new Int2String2Args((testEnumValuesFlags)0x8);   // Undefined value in enum
+            Assert.Equal("", args.S2);
         }
 
         private void NullHandler(IDescribe Sender, GatedEventBase Event, BaseArgs Args)

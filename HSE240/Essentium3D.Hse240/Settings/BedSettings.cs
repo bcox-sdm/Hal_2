@@ -12,7 +12,7 @@ namespace Essentium3D.Hse240.Settings
         /// <summary>
         /// X, Y, Z Position for Rough touch Initial Search
         /// </summary>
-        public override double[] RoughTouchPosition { get; set; } = new double[] { 280, 180, 15 };
+        public override double[] RoughTouchPosition { get; set; } = new double[] { 265, 190, 15 };
 
         /// <summary>
         /// Bed Safe distance before starting bed routines (Not include Bed Mapping and ABL)
@@ -43,5 +43,7 @@ namespace Essentium3D.Hse240.Settings
         /// The acceptable tolerance that the 240 bed can be, in terms of planarity. Units [mm].
         /// </summary>
         public virtual double BedLevelTolerance { get; set; } = 0.1;
+        public override double HomePositionNominal { get; set; } =  369.5;
+        public override double HomePositionTolerance { get; set; } = 4.5;
     }
 }

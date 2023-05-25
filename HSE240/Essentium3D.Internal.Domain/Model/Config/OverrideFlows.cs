@@ -7,5 +7,6 @@ namespace Essentium3D.Internal.Domain.Model.Config
     public class OverrideFlows
     {
         public bool Calibration { get; set; }
+        public bool SerialPwmDeviceV1 { get; set; } 
     }
 }

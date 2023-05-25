@@ -1,5 +1,5 @@
-﻿using Essentium3D.Hardware.Interfaces;
-using Essentium3D.Peripherals.LL.SerialFan;
+﻿using CommonApp.Events;
+using Essentium3D.Hardware.Interfaces;
 
 namespace Essentium3D.Hardware.Models
 {
@@ -8,7 +8,9 @@ namespace Essentium3D.Hardware.Models
     {
         public PwmFan6() : base(5)
         {
-
+            FrequencyEvent = AppEvents.PwmFan6Frequency;
+            EnableEvent = AppEvents.PwmFan6Enabled;
+            DutyCycleEvent = AppEvents.PwmFan6DutyCycle;
         }
     }
 }

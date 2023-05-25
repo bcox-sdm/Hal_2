@@ -21,7 +21,7 @@ using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-
+using NLog.Config;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -95,6 +95,10 @@ namespace Essentium3D.AgitoHMI
             {
                 _product = new Hse240Product();
                 Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
+                LoggingConfiguration loggingConfiguration = NLog.LogManager.Configuration;
+                loggingConfiguration.AddRule(target: new NLog.Windows.Forms.RichTextBoxTarget() { TargetForm = this, TargetRichTextBox = DebugConsole }, minLevel: NLog.LogLevel.Trace, maxLevel: NLog.LogLevel.Fatal);
+
+
                 AppEvents.HseEventWarning.Event += HseEventWarningHandler;
                 AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
 
@@ -296,7 +300,7 @@ namespace Essentium3D.AgitoHMI
 
                 btnConnect.Text = "Disconnect";
 
-                // Initialize the Z offset variables
+                // Initpasswordialize the Z offset variables
                 //dynamicAdjust = _product.DynamicZOffset;
 
                 _product.DisableEvents |= HseEvents.EXTRUDER_CURRENT_SATURATION;
@@ -1051,7 +1055,17 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteError($"{ex}");
             }
 
-            Task t = Task.Run(_product.OffsetsAutoCalibrationRoutine);
+            Task t = Task.Run(() =>
+            {
+                var results = _product.OffsetsAutoCalibrationRoutine();
+                if (!(results.Item1 == double.NaN || results.Item2 == double.NaN || results.Item3 == double.NaN))
+                {
+
+                    tbXoffsetT1.Text = $"{results.Item1}";
+                    tbYoffsetT1.Text = $"{results.Item2}";
+                    tbZoffsetT1.Text = $"{results.Item3}";
+                }
+            });
         }
 
         private void btnSetPartFan_Click(object sender, EventArgs e)
@@ -2669,7 +2683,7 @@ namespace Essentium3D.AgitoHMI
                 Y1Val.Text = $@"{statusT0.PositionY.Value}";
                 Z1Val.Text = $@"{statusT0.PositionZ.Value}";
                 E1Val.Text = $@"{statusT0.PositionE.Value:00.00}/{statusT0.ECurrent.Value:00.00}";
-                T1Val.Text = $@"{statusT0.HTemperature.Value}/{statusT0.HTargetTemperature.Value} {(statusT0.HEnable.Value)}";
+                T1Val.Text = $@"{statusT0.H1Temperature.Value:00}/{statusT0.H1TargetTemperature.Value:00} {(statusT0.H1Enable.Value)}";
                 lbX1Home.Text = $@"{statusT0.HomingStatX.Value}";
                 lbX1Home.Text = $@"{statusT0.HomingStatX.Value}";
                 lbY1Home.Text = $@"{statusT0.HomingStatY.Value}";
@@ -2677,7 +2691,7 @@ namespace Essentium3D.AgitoHMI
                 Y0Val.Text = $@"{statusT0.PositionY.Value}";
                 Z0Val.Text = $@"{statusT0.PositionZ.Value}";
                 E0Val.Text = $@"{statusT0.PositionE.Value:00.00}/{statusT0.ECurrent.Value:00.00}";
-                T0Val.Text = $@"{statusT0.HTemperature.Value}/{statusT0.HTargetTemperature.Value} {(statusT0.HEnable.Value)}";
+                T0Val.Text = $@"{statusT0.HTemperature.Value:00}/{statusT0.HTargetTemperature.Value:00} {(statusT0.HEnable.Value)}";
                 lbX0Home.Text = $@"{statusT0.HomingStatX.Value}";
                 lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
                 lbZ1Home.Text = $@"{statusT0.HomingStatZ.Value}";
@@ -2689,7 +2703,7 @@ namespace Essentium3D.AgitoHMI
                 lbFeedrateOverride.Text = $@"{statusCNC.FeedRateOverride.Value}";
                 lbRelay.Text = $@"{(_product.ToolHeadAlarmsList[_product.ActiveToolHeadId] as IHSEToolAlarms).HozzleSafety.Value}";
                 Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
-                Touch1Val.Text = $"{statusT0.TouchSensor.Value}";
+                Touch1Val.Text = $"{statusT0.TouchSensor1.Value}";
                 lbCalVal.Text = $@"{_product.CalibrationSensorStatus.Value}";
 
                 if (statusCNC.IsPrinting.Value)

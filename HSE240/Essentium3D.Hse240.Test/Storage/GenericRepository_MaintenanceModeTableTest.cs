@@ -1,9 +1,12 @@
 ﻿using Bogus;
 using Essentium3D.Hse240.Test.Attributes;
+using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
 using FluentAssertions;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Realms;
 using System;
 using System.Collections.Generic;
@@ -18,22 +21,33 @@ namespace Essentium3D.Hse240.Test.Storage
     public class GenericRepository_MaintenanceModeTableTest : IDisposable
     {
 
-        private readonly Realm _dbContext;
+        private readonly PrinterDBContext _dbContext;
         private readonly Faker<MaintenanceModeTable> _MaintenanceModeFaker;
+
+        private string connectionString = $"DataSource={new Guid().ToString()};mode=memory;cache=shared";
+        private SqliteConnection keepAliveConnection;
+
+
         public GenericRepository_MaintenanceModeTableTest()
         {
-            var config = new InMemoryConfiguration(Guid.NewGuid().ToString());
-            _dbContext = Realm.GetInstance(config);
+            keepAliveConnection = new SqliteConnection(connectionString);
+            keepAliveConnection.Open();
+
+
+            _dbContext = new PrinterDBContext(connectionString);
+            _dbContext.Database.EnsureCreated();
 
             _MaintenanceModeFaker = new Faker<MaintenanceModeTable>()
                                         .StrictMode(false)
-                                        .RuleFor(o => o.MaintenanceModeId, f => f.IndexVariable++)
+                                        .RuleFor(o => o.MaintenanceModeId, f =>15+ f.IndexVariable++)
                                         .RuleFor(o => o.PosX , f => f.Random.Number(300))
                                         .RuleFor(o => o.PosY , f => f.Random.Number(200))
                                         .RuleFor(o => o.PosZ , f => f.Random.Number(300));
         }
         public void Dispose()
         {
+            keepAliveConnection.Close();
+            keepAliveConnection.Dispose();
             _dbContext.Dispose();
         }
 
@@ -60,12 +74,12 @@ namespace Essentium3D.Hse240.Test.Storage
             var items = new MaintenanceModeTable[] { _MaintenanceModeFaker.Generate(), _MaintenanceModeFaker.Generate(), _MaintenanceModeFaker.Generate()};
 
             //Act 
-            repository.Add(items[0]);
+            await repository.Add(items[0]);
 
 
 
             //Assert
-            var list = _dbContext.All<MaintenanceModeTable>().ToList();
+            var list = _dbContext.MaintenanceModeTables.Where(D=>D.MaintenanceModeId== items[0].MaintenanceModeId).ToList();
             var item = list.FirstOrDefault();
             item.Id.Should().Be(items[0].Id);
             item.MaintenanceModeId.Should().Be(items[0].MaintenanceModeId);
@@ -80,27 +94,20 @@ namespace Essentium3D.Hse240.Test.Storage
         {
             //Arrange 
             GenericRepository<MaintenanceModeTable> repository = new GenericRepository<MaintenanceModeTable>(_dbContext);
-            var items = new MaintenanceModeTable[] { _MaintenanceModeFaker.Generate(), _MaintenanceModeFaker.Generate(), _MaintenanceModeFaker.Generate() };
-
+            var items = new MaintenanceModeTable[] { _MaintenanceModeFaker.Generate(), _MaintenanceModeFaker.Generate(), _MaintenanceModeFaker.Generate() }.OrderBy(D=>D.MaintenanceModeId).ToList();
+            var expected = _dbContext.MaintenanceModeTables.Count() + 3;
+            var expecteditems = _dbContext.MaintenanceModeTables.ToList().Union(items).OrderBy(D => D.MaintenanceModeId).ToList();
             //Act 
-            repository.Add(items);
+            await repository.Add(items);
 
             //Assert
-            var list = _dbContext.All<MaintenanceModeTable>().ToList();
+            var list = _dbContext.MaintenanceModeTables.OrderBy(D => D.MaintenanceModeId).ToList();
           
 
-            list.Count.Should().Be(3);
+            list.Count.Should().Be(expected);
             int index = 0;
-            list.ForEach(item =>
-            {
-                item.Should().NotBeNull();
-                item.Id.Should().Be(items[index].Id);
-                item.MaintenanceModeId.Should().Be(items[index].MaintenanceModeId);
-                item.PosX.Should().Be(items[index].PosX);
-                item.PosY.Should().Be(items[index].PosY);
-                item.PosZ.Should().Be(items[index].PosZ);
-                index++;
-            });
+            list.Should().Equal(expecteditems);
+            
         }
 
 
@@ -110,31 +117,19 @@ namespace Essentium3D.Hse240.Test.Storage
             //Arrange 
             GenericRepository<MaintenanceModeTable> repository = new GenericRepository<MaintenanceModeTable>(_dbContext);
             var items = new MaintenanceModeTable[] { _MaintenanceModeFaker.Generate(), _MaintenanceModeFaker.Generate(), _MaintenanceModeFaker.Generate() };
-
-            _dbContext.Write(() =>
-            {
-                _dbContext.Add<MaintenanceModeTable>(items);
-            });
-
-
+            var expected = _dbContext.MaintenanceModeTables.Count() + 3;
+            var expecteditems = _dbContext.MaintenanceModeTables.ToList().Union(items).OrderBy(D => D.MaintenanceModeId).ToList();
+            await  _dbContext.AddRangeAsync(items);
+            await _dbContext.SaveChangesAsync();
             //Act 
-            var list  = repository.All().ToList();
+            var list  = repository.All().OrderBy(D => D.MaintenanceModeId).ToList();
 
 
 
             //Assert
-            list.Count.Should().Be(3);
+            list.Count.Should().Be(expected);
             int index = 0;
-            list.ForEach(item =>
-            {
-                item.Should().NotBeNull();
-                item.Id.Should().Be(items[index].Id);
-                item.MaintenanceModeId.Should().Be(items[index].MaintenanceModeId);
-                item.PosX.Should().Be(items[index].PosX);
-                item.PosY.Should().Be(items[index].PosY);
-                item.PosZ.Should().Be(items[index].PosZ);
-                index++;
-            });
+            list.Should().Equal(expecteditems);
         }
 
 
@@ -144,20 +139,16 @@ namespace Essentium3D.Hse240.Test.Storage
             //Arrange 
             GenericRepository<MaintenanceModeTable> repository = new GenericRepository<MaintenanceModeTable>(_dbContext);
             var items = new MaintenanceModeTable[] { _MaintenanceModeFaker.Generate(), _MaintenanceModeFaker.Generate(), _MaintenanceModeFaker.Generate() };
-
-            _dbContext.Write(() =>
-            {
-                _dbContext.Add<MaintenanceModeTable>(items);
-            });
-
-
+            await _dbContext.AddRangeAsync(items);
+            await _dbContext.SaveChangesAsync();
+            var expected = _dbContext.MaintenanceModeTables.Count() - 1;
             //Act 
             repository.Delete(items[1]);
 
 
             //Assert
-            var list = _dbContext.All<MaintenanceModeTable>().ToList();
-            list.Count.Should().Be(2);
+            var list = _dbContext.MaintenanceModeTables.ToList();
+            list.Count.Should().Be(expected);
         }
 
         [Fact]
@@ -166,11 +157,13 @@ namespace Essentium3D.Hse240.Test.Storage
             //Arrange 
             GenericRepository<MaintenanceModeTable> repository = new GenericRepository<MaintenanceModeTable>(_dbContext);
             var items = new MaintenanceModeTable[] { _MaintenanceModeFaker.Generate(), _MaintenanceModeFaker.Generate(), _MaintenanceModeFaker.Generate() };
+           
+           
+            await _dbContext.AddRangeAsync(items);
+            await _dbContext.SaveChangesAsync();
 
-            _dbContext.Write(() =>
-            {
-                _dbContext.Add<MaintenanceModeTable>(items);
-            });
+            var expected = _dbContext.MaintenanceModeTables.Count() - 1;
+
             var queryTerm = items[1].Id;
 
             //Act 
@@ -178,8 +171,8 @@ namespace Essentium3D.Hse240.Test.Storage
 
 
             //Assert
-            var list = _dbContext.All<MaintenanceModeTable>().ToList();
-            list.Count.Should().Be(2);
+            var list = _dbContext.MaintenanceModeTables.ToList();
+            list.Count.Should().Be(expected);
         }
 
 
@@ -190,17 +183,15 @@ namespace Essentium3D.Hse240.Test.Storage
             GenericRepository<MaintenanceModeTable> repository = new GenericRepository<MaintenanceModeTable>(_dbContext);
             var items = new MaintenanceModeTable[] { _MaintenanceModeFaker.Generate(), _MaintenanceModeFaker.Generate(), _MaintenanceModeFaker.Generate() };
 
-            _dbContext.Write(() =>
-            {
-                _dbContext.Add<MaintenanceModeTable>(items);
-            });
+            await    _dbContext.AddRangeAsync(items);
+            await _dbContext.SaveChangesAsync();
 
             //Act 
-             repository.DeleteAll();
+             await repository.DeleteAll();
 
 
             //Assert
-            var list = _dbContext.All<MaintenanceModeTable>().ToList();
+            var list = _dbContext.MaintenanceModeTables.ToList();
             list.Count.Should().Be(0);
         }
 
@@ -212,14 +203,13 @@ namespace Essentium3D.Hse240.Test.Storage
             GenericRepository<MaintenanceModeTable> repository = new GenericRepository<MaintenanceModeTable>(_dbContext);
             var items = new MaintenanceModeTable[] { _MaintenanceModeFaker.Generate(), _MaintenanceModeFaker.Generate(), _MaintenanceModeFaker.Generate() };
 
-            _dbContext.Write(() =>
-            {
-                _dbContext.Add<MaintenanceModeTable>(items);
-            });
+             await   _dbContext.AddRangeAsync(items);
+            await _dbContext.SaveChangesAsync();
+
             var queryTerm = items[1].Id;
 
             //Act 
-            var result =  repository.Single(f=>f.Id== queryTerm);
+            var result = await repository.Single(f=>f.Id== queryTerm);
 
 
             //Assert
@@ -238,25 +228,21 @@ namespace Essentium3D.Hse240.Test.Storage
             GenericRepository<MaintenanceModeTable> repository = new GenericRepository<MaintenanceModeTable>(_dbContext);
             var items = new MaintenanceModeTable[] { _MaintenanceModeFaker.Generate(), _MaintenanceModeFaker.Generate(), _MaintenanceModeFaker.Generate() };
 
-            _dbContext.Write(() =>
-            {
-                _dbContext.Add<MaintenanceModeTable>(items);
-            });
+             await   _dbContext.AddRangeAsync(items);
+            await _dbContext.SaveChangesAsync();
             var queryTerm = items[1].Id;
 
 
-            var itemToUpdate = _dbContext.All<MaintenanceModeTable>().Where(f => f.Id == queryTerm).FirstOrDefault();
+            var itemToUpdate = _dbContext.MaintenanceModeTables.Where(f => f.Id == queryTerm).FirstOrDefault();
 
             //Act 
-             repository.Update( () => {
-                itemToUpdate.MaintenanceModeId = 100;
-
-            });
+            itemToUpdate.MaintenanceModeId = 100;
+            repository.Update(itemToUpdate);
 
 
 
             //Assert
-            var itemToUpdated = _dbContext.All<MaintenanceModeTable>().Where(f => f.Id == queryTerm).FirstOrDefault();
+            var itemToUpdated = _dbContext.MaintenanceModeTables.Where(f => f.Id == queryTerm).FirstOrDefault();
             itemToUpdated.Should().NotBeNull();
             itemToUpdated.MaintenanceModeId.Should().Be(100);
             
