@@ -23,6 +23,7 @@ namespace Essentium3D.Internal.Domain.Enums
         CALIBRATE,
         PRINT,
         PAUSE,
+        PAUSE_DONE,
         CANCEL,
         RESUME,
         RESUME_DONE,

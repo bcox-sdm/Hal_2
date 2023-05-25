@@ -91,10 +91,10 @@ namespace Essentium3D.SmartFeeder.Models
                     return;
 
                 // Check case of multiple responses
-                var responses = dataRead.Split('\n').ToList();
+                var responses = dataRead.Split('&').ToList();
                 foreach (var msg in responses)
                 {
-
+                    if(string.IsNullOrEmpty(msg)) continue;
                     // Validate message
                     var responseMsg = ResponseMessage.ValidResponseMessage(msg, ValidateModuleId);
                     if (responseMsg == null)

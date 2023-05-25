@@ -454,7 +454,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     case MainState.RECOVERING:
                         HandleRecoveryEvent();
                         break;
-
+                    case MainState.PAUSED: 
+                        HandlePauseEvent();
+                        break;
 
                 }
 
@@ -549,6 +551,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 {
                     this.navigationServiceEx.Navigate(new Uri("Views/RecoveryPage.xaml", UriKind.RelativeOrAbsolute));
                 }, null);
+        }
+
+        public void HandlePauseEvent()
+        {
+            ShowCancelAndResume = Visibility.Visible;
+            
         }
 
         public async Task Abort(object obj)

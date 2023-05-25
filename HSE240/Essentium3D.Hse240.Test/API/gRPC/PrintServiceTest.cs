@@ -24,13 +24,20 @@ namespace Essentium3D.Hse240.Test.API.gRPC
     {
         private readonly Mock<IPrintService> _MockprintService;
         private readonly Mock<ObserversList> _mockObserversList;
+        private readonly Mock<IMaintenanceService> _mockMaintenanceService;
 
 
         public PrintServiceTest()
         {
             _MockprintService = new Mock<IPrintService>();
             _mockObserversList = new Mock<ObserversList>();
+            _mockMaintenanceService = new Mock<IMaintenanceService>();
         }
+
+        private PrintService CreateObj() {
+            return new PrintService(_MockprintService.Object, _mockObserversList.Object, _mockMaintenanceService.Object);
+        }
+
 
         [Fact]
         public void ShouldCreateTheObject()
@@ -40,7 +47,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             var mockHse240 = new Mock<IHse240>();
 
             //Act 
-            obj = new PrintService(_MockprintService.Object, _mockObserversList.Object);
+            obj = CreateObj();
 
             //Assert
             obj.Should().NotBeNull();
@@ -64,7 +71,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             _mockObserversList.Setup(S => S.GetObservable<Essentium3D.Internal.Domain.Model.PreHeatStatus>()).Returns(mockObservable.Object);
 
 
-            obj = new PrintService(_MockprintService.Object, _mockObserversList.Object);
+            obj = CreateObj();
 
             CancellationTokenSource source = new CancellationTokenSource();
             CancellationToken token = source.Token;
@@ -98,7 +105,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             PrintService obj;
             var mockHse240 = new Mock<IHse240>();
             _MockprintService.Setup(S => S.IsBedOk(It.IsAny<bool>()));
-            obj = new PrintService(_MockprintService.Object, _mockObserversList.Object);
+            obj = CreateObj();
            
             //Act 
             await obj.IsBedOk(new Hse240.API.gRPC.TurnOnOFFFlag(){ IsOn= value },null);
@@ -115,7 +122,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             PrintService obj;
             var mockHse240 = new Mock<IHse240>();
             _MockprintService.Setup(S => S.PreHeat(It.IsAny<double>(), It.IsAny<CancellationToken>()));
-            obj = new PrintService(_MockprintService.Object, _mockObserversList.Object);
+            obj = CreateObj();
 
             //Act 
             await obj.IsBedOk(new Hse240.API.gRPC.TurnOnOFFFlag() { IsOn = null }, null);
@@ -135,7 +142,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             PrintService obj;
             var mockHse240 = new Mock<IHse240>();
             _MockprintService.Setup(S => S.IsMaterialOk(It.IsAny<bool>()));
-            obj = new PrintService(_MockprintService.Object, _mockObserversList.Object);
+            obj = CreateObj();
 
             //Act 
             await obj.IsMaterialOk(new Hse240.API.gRPC.TurnOnOFFFlag() { IsOn = value }, null);
@@ -152,7 +159,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             PrintService obj;
             var mockHse240 = new Mock<IHse240>();
             _MockprintService.Setup(S => S.IsMaterialOk(It.IsAny<bool>()));
-            obj = new PrintService(_MockprintService.Object, _mockObserversList.Object);
+            obj = CreateObj();
 
             //Act 
             await obj.IsMaterialOk(new Hse240.API.gRPC.TurnOnOFFFlag() { IsOn = null }, null);
@@ -171,7 +178,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             PrintService obj;
             var mockHse240 = new Mock<IHse240>();
             _MockprintService.Setup(S => S.IsNozzlesOk(It.IsAny<bool>()));
-            obj = new PrintService(_MockprintService.Object, _mockObserversList.Object);
+            obj = CreateObj();
 
             //Act 
             await obj.IsNozzlesOk(new Hse240.API.gRPC.TurnOnOFFFlag() { IsOn = value }, null);
@@ -188,7 +195,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             PrintService obj;
             var mockHse240 = new Mock<IHse240>();
             _MockprintService.Setup(S => S.IsNozzlesOk(It.IsAny<bool>()));
-            obj = new PrintService(_MockprintService.Object, _mockObserversList.Object);
+            obj = CreateObj();
 
             //Act 
             await obj.IsNozzlesOk(new Hse240.API.gRPC.TurnOnOFFFlag() { IsOn = null }, null);
@@ -214,7 +221,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
 
             _mockObserversList.Setup(S => S.GetObservable<Essentium3D.Internal.Domain.Model.PrintStatus>()).Returns(mockObservable.Object);
 
-            obj = new PrintService(_MockprintService.Object, _mockObserversList.Object);
+            obj = CreateObj();
 
             CancellationTokenSource source = new CancellationTokenSource();
             CancellationToken token = source.Token;
@@ -256,7 +263,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             mockObservable.Setup(S => S.Subscribe(It.IsAny<IObserver<Essentium3D.Internal.Domain.Model.PrintStatus>>())).Returns(mockDisposed.Object);
 
             _mockObserversList.Setup(S => S.GetObservable<Essentium3D.Internal.Domain.Model.PrintStatus>()).Returns(mockObservable.Object);
-            obj = new PrintService(_MockprintService.Object, _mockObserversList.Object);
+            obj = CreateObj();
 
             CancellationTokenSource source = new CancellationTokenSource();
             CancellationToken token = source.Token;

@@ -78,7 +78,6 @@ namespace Essentium3D.Hse.Models
         {
 
             AgitoDigitalInput touchSensor = _toolHead.TouchSensor as AgitoDigitalInput;
-            AgitoDigitalInput hozzleSafety = _toolHead.HozzleSafetyStatus as AgitoDigitalInput;
 
             PositionX = new AgitoStatusItem<double>(_toolHead.X as AgitoMainAxis, "Pos", x => _toolHead.X.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, AppEvents.Position, new IntDoubleArgs() { I = (int) AxisID.X, D = x }));
             PositionY = new AgitoStatusItem<double>(_toolHead.Y as AgitoMainAxis, "Pos", x => _toolHead.Y.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, AppEvents.Position, new IntDoubleArgs() { I = (int)AxisID.Y, D = x }));

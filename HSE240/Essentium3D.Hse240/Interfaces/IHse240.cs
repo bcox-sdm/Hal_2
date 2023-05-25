@@ -12,5 +12,10 @@ namespace Essentium3D.Hse240.Interfaces
         bool CommutateMainAxes(ComtMode comtMode);
         bool FillBuffer(int initialLoadCount = 0);
         void StartCNC();
+
+        void StopCNC();
+        void AbortCNC();
+        void PushPrintState();
+        void RestartCNC();
     }
 }

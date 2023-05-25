@@ -3,6 +3,7 @@ using Essentium3D.Hse240.API.gRPC;
 using Grpc.Core;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -56,6 +57,23 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             get => _ElapsedPrintTime;
             set => SetProperty(ref _ElapsedPrintTime, value);
         }
+
+        private Visibility _ShowPause = Visibility.Collapsed;
+        public Visibility ShowPause
+        {
+            get => _ShowPause;
+            set => SetProperty(ref _ShowPause, value);
+        }
+
+        private Visibility _ShowCancelAndResume =  Visibility.Collapsed;
+        public Visibility ShowCancelAndResume
+        {
+            get => _ShowCancelAndResume;
+            set => SetProperty(ref _ShowCancelAndResume, value);
+        }
+
+      
+
         #endregion
 
         #region Commands
@@ -63,9 +81,22 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private void ConfigureBuildCommands()
         {
             _StartPrint = new DelegateCommand(async p => await StartPrint(p), (object o) => true);
+            _PausePrint = new DelegateCommand(async p => await PausePrintMethod(p), (object o) => true);
+            _CancelPrint = new DelegateCommand(async p => await CancelPrintMethod(p), (object o) => true);
+            _ResumePrint = new DelegateCommand(async p => await ResumePrintMethod(p), (object o) => true);
         }
         public ICommand StartPrintCommand => _StartPrint;
         private DelegateCommand _StartPrint;
+
+
+        public ICommand PausePrintCommand => _PausePrint;
+        private DelegateCommand _PausePrint;
+
+        public ICommand CancelPrintCommand => _CancelPrint;
+        private DelegateCommand _CancelPrint;
+
+        public ICommand ResumePrintCommand => _ResumePrint;
+        private DelegateCommand _ResumePrint;
         #endregion
 
         #region Dialogs
@@ -77,7 +108,34 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public async Task StartPrint(object obj)
         {
-              var printStream = _printServiceClient.StartPrinting(new API.gRPC.StartPrintingMessage() { File = _SelectedFileFullPath });
+            ShowPause = Visibility.Visible;
+            ShowCancelAndResume = Visibility.Collapsed;
+            var printStream = _printServiceClient.StartPrinting(new API.gRPC.StartPrintingMessage() { File = _SelectedFileFullPath });
+            await ProcessPrintStream(printStream);
+
+        }
+
+        public async Task PausePrintMethod(object obj)
+        {
+            await _printServiceClient.PauseAsync(new Google.Protobuf.WellKnownTypes.Empty());
+            ShowPause= Visibility.Collapsed;
+        }
+
+        public async Task CancelPrintMethod(object obj)
+        {
+            await _printServiceClient.CancelAsync(new Google.Protobuf.WellKnownTypes.Empty());
+            ShowPause = Visibility.Collapsed;
+            _syncContext.Post(delegate
+            {
+                this.navigationServiceEx.Navigate(new Uri("Views/MachineSetupPage.xaml", UriKind.RelativeOrAbsolute));
+            }, null);
+        }
+
+        public async Task ResumePrintMethod(object obj)
+        {
+            ShowPause = Visibility.Visible;
+            ShowCancelAndResume = Visibility.Collapsed;
+            var printStream = _printServiceClient.ResumePrinting(new Google.Protobuf.WellKnownTypes.Empty());
             await ProcessPrintStream(printStream);
         }
 
@@ -119,6 +177,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 }
             }
             ShowPrintProgress = Visibility.Collapsed;
+            
         }
     }
 }
