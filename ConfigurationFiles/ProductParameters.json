@@ -1,0 +1,9 @@
+{
+  "HomeWaitZ": 3000,
+  "ComputerBufferSize": 10000,
+  "DefaultTextEditor": "notepad.exe",
+  "StreamBufferSize": 50,
+  "StatusRefreshPeriod": 200,
+  "WaitForCooldownOnResume": false,
+  "EnableBeastModeExtrusion": true
+}

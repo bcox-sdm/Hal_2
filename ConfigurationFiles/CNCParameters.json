@@ -1,0 +1,24 @@
+{
+  "PathAcceleration": 10000.0,
+  "PathDeceleration": 10000.0,
+  "PathJerk": 6.0,
+  "VerticalAcceleration": 1000.0,
+  "VerticalDeceleration": 1000.0,
+  "VerticalJerk": 6.0,
+  "AgitoInternalFeedRateOverride": 100,
+  "ApplyJumpVelocity": true,
+  "HomingXYSpeed": 100,
+  "CopyModeXOffset": [
+    0,
+    400
+  ],
+  "UseDecelSmoothing": true,
+  "DecelSmoothingLookBack": 15,
+  "MirrorModeCenter": 450,
+  "UseSmoothLookAhead": true,
+  "AccelRatio_SmoothLookAhead": 0.5,
+  "M109TempThreshold": 2.0,
+  "PathMaxVelocity": 1000.0,
+  "VerticalMaxVelocity": 100.0,
+  "MinimumMoveTime_us": 100
+}

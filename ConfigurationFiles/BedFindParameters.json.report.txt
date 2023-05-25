@@ -1,0 +1,8 @@
+Added:
+"MaxSingleIterationPhase": 8
+"MaxAccumulatedPhaseLimit": 15
+
+Removed:
+"MaxPhaseLimit": 8
+
+Converted:

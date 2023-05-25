@@ -355,6 +355,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.SelectTab.Event += SelectTabHandler;
                 AppEvents.ToolHead1RelayStatus.Event += HseEventToolHead1RelayStatusHandler;
                 AppEvents.ToolHead0RelayStatus.Event += HseEventToolHead0RelayStatusHandler;
+                AppEvents.TriagedEvent.Event += TriagedEventHandler;
             }
 
             //CreateMenuItems();

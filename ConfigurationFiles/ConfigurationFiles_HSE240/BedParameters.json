@@ -1,0 +1,35 @@
+{
+  "MaxLimOffset": 2.0,
+  "RoughTouchPosition": [
+    280.0,
+    180.0,
+    15.0
+  ],
+  "SafeDistance": 3.0,
+  "BedSupportLeft": [
+    122.0,
+    56.0
+  ],
+  "BedSupportCenter": [
+    280.0,
+    300.0
+  ],
+  "BedSupportRight": [
+    435.0,
+    56.0
+  ],
+  "AdjustmentScrewPitch": 0.8,
+  "BedLevelTolerance": 0.1,
+  "HomePositionNominal": 369.5,
+  "HomePositionTolerance": 4.5,
+  "HomeWait": 3000,
+  "TouchFastSpeed": 5.0,
+  "TouchSlowSpeed": 1.0,
+  "MaxOffsetCompensationLimit": 25.0,
+  "MinZ": -4.0,
+  "RoutineXYSpeed": 550.0,
+  "RoutineZSpeed": 10.0,
+  "MinPositionOnNonPrint": 0.0,
+  "MinPositionOnPrint": 0.0,
+  "File": "..\\\\..\\\\ConfigurationFiles\\ConfigurationFiles_HSE240\\BedParameters.json"
+}

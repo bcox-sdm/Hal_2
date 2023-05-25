@@ -1,0 +1,32 @@
+{
+  "T0StartX": 326.5,
+  "T0StartY": 6.02,
+  "T0StartZ": 7,
+
+  "T1StartX": 326.5,
+  "T1StartY": 5.87,
+  "T1StartZ": 7,
+
+  "CoarseIncrement": 1.0,
+  "FineIncrement": 0.1,
+  "CoastGridN": 7,
+  "FineGridN": 11,
+
+  "CoarseIncrementSmall": 0.6,
+  "FineIncrementSmall": 0.3,
+  "CoastGridNSmall": 7,
+  "FineGridNSmall": 11,
+
+  "minZ": 1.5,
+  "refTemp": 100,
+  "refTemp1": 100,
+
+  "T0CalibrationMethod": "FlatSensor",
+  "T1CalibrationMethod": "FlatSensor",
+
+  "FlatIncrement": 0.1,
+  "FlatN": 70,
+
+  "FlatButtonDiameter": 3.0,
+  "HozzleTipDiameter": 2.0
+}

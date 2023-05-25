@@ -350,9 +350,11 @@ namespace Essentium3D.Hse.Models
         {
             lock (this)
             {
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, Args));
+                return; // bdc Need to resolve latching, triaging functions.  for now, send all
                 if (Args.Severity == ErrorSeverity.Critical)
                 {
-                    if (_latchCriticalError != null)
+                    if (_latchCriticalError == null)
                     {
                         _latchCriticalError = Args;
                         CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, Args));
@@ -360,7 +362,7 @@ namespace Essentium3D.Hse.Models
                 }
                 else if (Args.Severity == ErrorSeverity.NonCritical)
                 {
-                    if (_latchNonCriticalError != null)
+                    if (_latchNonCriticalError == null)
                     {
                         _latchNonCriticalError = Args;
                         CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, Args));

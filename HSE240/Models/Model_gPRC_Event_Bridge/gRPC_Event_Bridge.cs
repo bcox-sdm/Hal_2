@@ -65,6 +65,9 @@ namespace Model_gRPC_Event_Bridge
                 case EventsMsg.EventArgsOneofCase.DigitalStateArgs:
                     args = msg.DigitalStateArgs;
                     break;
+                case EventsMsg.EventArgsOneofCase.HseEventArgs:
+                    args = msg.HseEventArgs;
+                    break;
                 default:
                     args = null; 
                     break;
