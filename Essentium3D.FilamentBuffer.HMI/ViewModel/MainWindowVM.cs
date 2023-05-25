@@ -17,13 +17,19 @@ using System.Windows.Threading;
 using System.Net.Sockets;
 using System.Windows;
 using System.Net.NetworkInformation;
+using Common.Events;
+using Common.GatedEvents;
+using CommonApp.Events;
+using CommonApp;
+using log4net;
+using Model_gRPC_Event_Bridge;
 
 namespace Essentium3D.SmartFeeder.HMI.ViewModel
 {
     /// <summary>
     /// Smart Feeder View Model
     /// </summary>
-    public class MainWindowVM : ViewModelBase, IDisposable
+    public class MainWindowVM : ViewModelBase, IDisposable, IDescribe
     {
         #region Description
         /*
@@ -41,7 +47,8 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
 
         #region Members
         private DispatcherTimer _dispatcherTimer;
-
+        private InitEventProcessor initEventProcessor;
+        public  gRPCEventBridge Bridge;
 
         #endregion Members
 
@@ -169,6 +176,18 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
             get { return _JogDown ?? (_JogDown = new DelegateCommand(p => SmartFeeder.Jog((int)SelectedCanister, -JogSpeed), o => true)); }
         }
 
+        private ICommand _AutoUp;
+        public ICommand AutoUp
+        {
+            get { return _AutoUp ?? (_AutoUp = new DelegateCommand(p => CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ExtruderPosition, new IntDoubleArgs() { I = 0, D = 10 })), o => true)); }
+        }
+
+        private ICommand _AutoDown;
+        public ICommand AutoDown
+        {
+            get { return AutoUp ?? (_AutoDown = new DelegateCommand(p => CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ExtruderPosition, new IntDoubleArgs() { I = 0, D = -10 })), o => true)); }
+        }
+
 
 
         private ICommand _GetHeadSwitch;
@@ -190,11 +209,17 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         {
             get { return _ResetMotor ?? (_ResetMotor = new DelegateCommand(p => SmartFeeder.ResetMotor((int)SelectedCanister), o => true)); }
         }
+
+        public ILog log => throw new NotImplementedException();
         #endregion Commands
 
         #region Constructor
         public MainWindowVM()
         {
+            var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
+            initEventProcessor = new InitEventProcessor(EventContainers);
+            Bridge = new gRPCEventBridge("Smart Feeder HMI", EventContainers);
+
             Ping myPing = new Ping();
             PingReply reply = myPing.Send(Properties.Settings.Default.IPAddress,Properties.Settings.Default.Port);
             if (reply != null && reply.Status == IPStatus.Success)
@@ -279,6 +304,11 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         {
             SmartFeeder.Disconnect();
             _dispatcherTimer.Stop();
+        }
+
+        public string Describe(string Preface = "")
+        {
+            return Preface + "Smart Feeder HMI";
         }
 
         #endregion Constructor
