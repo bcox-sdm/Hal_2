@@ -140,13 +140,20 @@ namespace Essentium3D.Hse.Models
             {
                 Parallel.For(0, _messengers.Count, i =>
                 {
-                    string response = _messengers[i].SendBulkMessage(_BulkMessageList[i]);
-                    string[] results = response.Split('>');
-                    List<IStatusItem> items = _messengersItemsList[i];
-
-                    for (int j = 0; j < results.Length; j++)
+                    try
                     {
-                        items[j].Update(int.Parse(results[j]));
+                        string response = _messengers[i].SendBulkMessage(_BulkMessageList[i]);
+                        string[] results = response.Split('>');
+                        List<IStatusItem> items = _messengersItemsList[i];
+
+                        for (int j = 0; j < results.Length; j++)
+                        {
+                            items[j].Update(int.Parse(results[j]));
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.WriteError("Error on Update Status: " + ex.Message);
                     }
                 });
             }

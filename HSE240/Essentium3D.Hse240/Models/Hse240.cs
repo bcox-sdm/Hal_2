@@ -43,6 +43,7 @@ using Microsoft.Extensions.Logging;
 using System.Speech.Synthesis;
 using Essentium3D.SmartFeeder.Enums;
 
+
 namespace Essentium3D.Hse240.Models
 {
     public partial class Hse240 : Hse240Base, IHse240, IDescribe
@@ -1743,8 +1744,6 @@ namespace Essentium3D.Hse240.Models
                             }
                         }
 
-                        Console.WriteLine("Done");
-
                         var sample = GetCalibrationTouchSample();
                         source = GetCalibrationTouchSource();
 
@@ -2491,6 +2490,17 @@ namespace Essentium3D.Hse240.Models
             Controller101.CNCA.Start();
         }
 
+
+        public void StopCNC()
+        {
+            base.StopCNC();
+        }
+
+        public void AbortCNC()
+        {
+            Controller101.CNCA.Abort();
+        }
+
         public override void RestartCNC()
         {
             PopPrintState();
@@ -2547,6 +2557,25 @@ namespace Essentium3D.Hse240.Models
             // Do Z motion last
             Z0.MoveAbsolute(_axesPrintPositions.Dequeue(), ZSpeed);
             SpinWait.SpinUntil(() => !Z0.IsInMotion, 60 * 1000);
+        }
+
+        public void PushPrintState()
+        {
+            //Clear queue so we're the only print state saved
+            _axesPrintPositions.Clear();
+
+            // Save toolhead position
+            foreach (AgitoToolhead t in _toolHeads)
+            {
+                _axesPrintPositions.Enqueue(t.X.Position);
+                _axesPrintPositions.Enqueue(t.Y.Position);
+                _axesPrintPositions.Enqueue(GetHeaterSetPoint((int)t.ID));
+                t.Extruder.PushRegisters();
+                Logger.WriteInfo($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z0.Position} H{GetHeaterSetPoint((int)t.ID)}");
+            }
+
+            // Save bed position
+            _axesPrintPositions.Enqueue(Z0.Position);
         }
 
         public override void Disconnect()
@@ -3925,6 +3954,13 @@ namespace Essentium3D.Hse240.Models
             {
                 SmartFeeder.Connect();
                 Logger.WriteDebug($"Smart Feeder connected to {SmartFeeder.IpAddress}:{SmartFeeder.Port}");
+                if(SmartFeeder.IpAddress.ToString() != "127.0.0.1")
+                {
+                    var version = SmartFeeder.GetVersion();
+                    if (Versions.SmartFeeder > version)
+                        RaiseHseWarning(new HseEventArgs(HseEvents.SOFTWARE_ERROR, "Smart Feeder",
+                            $"Expected Version: {Versions.SmartFeeder}\n Smart Feeder Version:{version}"));
+                }
                 return true;
             }
             catch (Exception)

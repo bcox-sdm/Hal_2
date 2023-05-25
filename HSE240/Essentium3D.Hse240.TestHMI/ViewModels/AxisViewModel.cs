@@ -215,6 +215,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             return false;
         }
+
         /// <summary>
         /// Raised when a property on this object has a new value.
         /// </summary>
