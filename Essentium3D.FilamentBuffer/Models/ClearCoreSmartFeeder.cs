@@ -58,7 +58,7 @@ namespace Essentium3D.SmartFeeder.Models
         public virtual bool[] ToolheadSensors { get; set; }
 
         //TODO:  Remove from IDescribe 
-        public ILog log => throw new NotImplementedException();
+        public ILog log => CommonEvents.log;
         #endregion
 
         #region Events
@@ -603,7 +603,7 @@ namespace Essentium3D.SmartFeeder.Models
         /// <param name="positionDifference"></param>
         private void FeedTorqueControl(int canisterNum, double positionDifference)
         {
-            if (CanisterStates[canisterNum] == CanisterState.AutoMode)
+            if (_canisterSM[canisterNum].State == CanisterState.AutoMode)
             {
                 var feedrate = ConvertToPulses(FeedSpeed);
 

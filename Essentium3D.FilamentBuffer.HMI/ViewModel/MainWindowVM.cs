@@ -23,6 +23,7 @@ using CommonApp.Events;
 using CommonApp;
 using log4net;
 using Model_gRPC_Event_Bridge;
+using Google.Protobuf.WellKnownTypes;
 
 namespace Essentium3D.SmartFeeder.HMI.ViewModel
 {
@@ -179,13 +180,18 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         private ICommand _AutoUp;
         public ICommand AutoUp
         {
-            get { return _AutoUp ?? (_AutoUp = new DelegateCommand(p => CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ExtruderPosition, new IntDoubleArgs() { I = 0, D = 10 })), o => true)); }
+            get { return _AutoUp ?? (_AutoUp = new DelegateCommand(p => SendEventTest(0,10), o => true)); }
+        }
+
+        public void SendEventTest(int toolheadId, int move)
+        {
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ExtruderPosition, new IntDoubleArgs() { I = toolheadId, D = move }));
         }
 
         private ICommand _AutoDown;
         public ICommand AutoDown
         {
-            get { return AutoUp ?? (_AutoDown = new DelegateCommand(p => CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ExtruderPosition, new IntDoubleArgs() { I = 0, D = -10 })), o => true)); }
+            get { return _AutoDown ?? (_AutoDown = new DelegateCommand(p => SendEventTest(0, -10), o => true)); }
         }
 
 
@@ -210,15 +216,12 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
             get { return _ResetMotor ?? (_ResetMotor = new DelegateCommand(p => SmartFeeder.ResetMotor((int)SelectedCanister), o => true)); }
         }
 
-        public ILog log => throw new NotImplementedException();
+        public ILog log => CommonEvents.log;
         #endregion Commands
 
         #region Constructor
         public MainWindowVM()
         {
-            var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
-            initEventProcessor = new InitEventProcessor(EventContainers);
-            Bridge = new gRPCEventBridge("Smart Feeder HMI", EventContainers);
 
             Ping myPing = new Ping();
             PingReply reply = myPing.Send(Properties.Settings.Default.IPAddress,Properties.Settings.Default.Port);
