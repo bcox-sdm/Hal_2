@@ -1,6 +1,8 @@
 ﻿using CommonApp;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
@@ -10,6 +12,7 @@ using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
+using Microsoft.EntityFrameworkCore;
 using Stateless;
 using System;
 using System.Collections.Generic;
@@ -17,6 +20,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using DB = Essentium3D.Storage.Model.MaterialManagment;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -30,6 +34,8 @@ namespace Essentium3D.Hse240.Services
         private readonly IWorkflowFlags _workflowFlags;
         private readonly IHse240 _controller;
         private readonly IObserver<PreHeatStatus> _observerPrinterStatus;
+        private readonly IMaterialManagmentService _materialManagmentService;
+        private readonly IRepository<DB.PrinterModel> _repositoryPrinterModel;
 
         public PrintService(IRepository<PreHeatRanges> repository,
                ObserversList observersList,
@@ -37,15 +43,20 @@ namespace Essentium3D.Hse240.Services
                IRepository<LastExecutedStatus> repositoryLastExecution,
                IHse240Peripherals ioBoardService,
                IWorkflowFlags workflowFlags,
-               IHse240 controller)
+               IHse240 controller,
+               IMaterialManagmentService materialManagmentService,
+               IRepository<DB.PrinterModel> repositoryPrinterModel
+               )
          : base(stateMachine, repositoryLastExecution, observersList)
         {
             _repository = repository;
             _observer = observersList.GetObserver<PreHeatStatus>();
-            _observerPrintStatus= observersList.GetObserver<PrintStatus>();
+            _observerPrintStatus = observersList.GetObserver<PrintStatus>();
             _ioBoardService = ioBoardService;
-            _workflowFlags= workflowFlags;
-            _controller = controller; 
+            _workflowFlags = workflowFlags;
+            _controller = controller;
+            _materialManagmentService = materialManagmentService;
+            _repositoryPrinterModel = repositoryPrinterModel;
         }
 
 
@@ -184,6 +195,9 @@ namespace Essentium3D.Hse240.Services
 
             DateTime startTime = DateTime.UtcNow; 
             TriggerState(MainTrigger.PRINT);
+
+            _controller.ToolHeads.ForEach(t => t.Heater.Enable());
+
             try
             {
                 _controller.ToolHeads[1].Offsets[2] = _controller.DynamicZOffset;
@@ -202,8 +216,8 @@ namespace Essentium3D.Hse240.Services
             CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
             
             _controller.FileDirectory = file.DirectoryName;
-            _controller.FileName= file.Name;    
-
+            _controller.FileName= file.Name;
+            
             _controller.StartCNC();
             Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token, startTime, selectedFile));
             await StartPrintingRoutine();
@@ -221,7 +235,53 @@ namespace Essentium3D.Hse240.Services
             }
         }
 
+        public async Task ResumePrinting()
+        {
 
+            if (!CanTriggerState(MainTrigger.RESUME))
+            {
+                throw new EssentiumHSE240Exception(70001);
+            }
+
+
+            TriggerState(MainTrigger.RESUME);
+
+            _controller.ToolHeads.ForEach(t => t.Heater.Enable());
+
+            try
+            {
+                _controller.ToolHeads[1].Offsets[2] = _controller.DynamicZOffset;
+
+                // set printing position error limit
+                _controller.ToolHeads.ForEach(t => t.Extruder.SetMaxPositionError(t.MaxExtruderErrorMMPrinting));
+            }
+            catch (Exception ex)
+            {
+
+                return;
+            }
+
+            var selectedFile = Path.Combine(_controller.FileDirectory, _controller.FileName);
+            DateTime startTime = DateTime.UtcNow;
+            CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
+            _controller.RestartCNC();
+            TriggerState(MainTrigger.RESUME_DONE);
+            await Task.Delay(1000);
+            Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token, startTime, selectedFile));
+            await StartPrintingRoutine();
+            await WaitUnitlPrintEnd();
+            cancellationTokenSource.Cancel();
+            if (!_controller.IsAborted && !_controller.IsPrintPaused)
+            {
+                _controller.ResetLatchedErrors();
+                if (!_controller.CheckAxesErrors())
+                {
+                    TriggerState(MainTrigger.PRINT_DONE);
+                    await Task.Delay(1000);
+                    TriggerState(MainTrigger.GO_TO_STANDBY);
+                }
+            }
+        }
         private async Task  PushPrintStatus(CancellationToken cancellationToken,DateTime startTime,string SelectedFile) {
 
             while (!cancellationToken.IsCancellationRequested)
@@ -285,6 +345,85 @@ namespace Essentium3D.Hse240.Services
         {
             _controller.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.USER_ABORT, "Aborted", string.Empty));
            
+        }
+
+        public async Task Pause()
+        {
+            if (!CanTriggerState(MainTrigger.PAUSE))
+            {
+                throw new EssentiumHSE240Exception(70001);
+            }
+
+            _controller.StopCNC();
+
+            _controller.IsPrintPaused = true;
+            TriggerState(MainTrigger.PAUSE);
+            bool timedOut = SpinWait.SpinUntil(() => _controller.ToolHeads.All(t => !t.IsInMotion), 30 * 1000);
+            _controller.PushPrintState();
+            // Some sleeps around the stop to settle the motors
+
+            Thread.Sleep(500);
+
+            _controller.StopAll();
+
+            if (!timedOut)
+            {
+                Logger.WriteInfo("Motion Wait TimedOut");
+                _controller.AbortCNC();
+            }
+
+            Thread.Sleep(500);
+
+            // Park everything after pausing print
+
+            SpinWait.SpinUntil(() => !_controller.CurrentToolHead.Z.IsInMotion, 10 * 1000);
+
+            double parkZSpeed = _controller.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.ZSpeed];
+
+            double parkZRelativeMove = _controller.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z] < 5.0 ? 5.0 : _controller.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z];
+
+            _controller.ToolHeads[0].Z.MoveRelative(Directions.POSITIVE, parkZRelativeMove, parkZSpeed);
+
+            SpinWait.SpinUntil(() => !_controller.ToolHeads[0].Z.IsInMotion, 10 * 1000);
+
+            // Sleep here to settle Z axis if we do a small motion
+
+            Thread.Sleep(500);
+
+            _controller.ToolHeads.ForEach(t => t.X.MoveAbsolute(
+                t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X],
+                t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.XYSpeed]));
+
+            SpinWait.SpinUntil(() => _controller.ToolHeads.All(t => !t.IsInMotion), 60 * 1000);
+
+            Thread.Sleep(500);
+
+            _controller.ToolHeads.ForEach(t => t.Y.MoveAbsolute(
+                t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y],
+                t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.XYSpeed]));
+
+            SpinWait.SpinUntil(() => _controller.ToolHeads.All(t => !t.IsInMotion), 60 * 1000);
+
+            Thread.Sleep(500);
+
+            // Lower temps last so we don't cool down then drag the print with a stuck hozzle
+            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+            foreach (DB.ToolHead toolHead in printer.ToolHeads) {
+                var canister = toolHead.Canisters.FirstOrDefault();
+                var materialSpecification = await _materialManagmentService.GetMaterialSpecification(toolHead.NozzleId, canister.MaterialId);
+                if ( materialSpecification == null)
+                {
+                    continue;
+                }
+                double standbyTemp = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "StandbyTemp").Select(D => D.Value).FirstOrDefault();
+
+                _controller.ToolHeads[toolHead.Index].Heater.SetTemp(standbyTemp);
+            }
+            TriggerState(MainTrigger.PAUSE_DONE);
+        }
+
+        public async Task Cancel() {
+            _controller.IsPrintPaused = false;
         }
     }
 }

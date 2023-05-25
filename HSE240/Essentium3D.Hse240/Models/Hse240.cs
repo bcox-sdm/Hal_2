@@ -42,6 +42,7 @@ using Microsoft.Extensions.Logging;
 using System.Speech.Synthesis;
 using Essentium3D.SmartFeeder.Enums;
 
+
 namespace Essentium3D.Hse240.Models
 {
     public partial class Hse240 : Hse240Base, IHse240, IDescribe
@@ -74,7 +75,6 @@ namespace Essentium3D.Hse240.Models
         private double _totalProbeSamples;
         private double _currentProbeSample = 0;
         private double _totalCalibrationStages = 1;
-        private double _currentCalibrationStage = 0;
         private double _totalHeadsCalibrating = 1;
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
@@ -1267,11 +1267,13 @@ namespace Essentium3D.Hse240.Models
 
             try
             {
-                // Initialize values we want calibrated.
+                #region Setup
+
+                // Initialize values we want calibrated
                 double xT0, yT0, zT0;
                 double xT1, yT1, zT1;
 
-                // Start stopwatch so we can time calibration routine
+                // Start stopwatch to time calibration routine
                 Stopwatch sw = new Stopwatch();
                 sw.Start();
 
@@ -1280,9 +1282,10 @@ namespace Essentium3D.Hse240.Models
                 resultsDir = $"offcal{DateTime.Now:yyyy-MM-dd_HH-mm}";
                 _totalHeadsCalibrating = 2;
                 _currentProbeSample = 0;
-                _currentCalibrationStage = 0;
                 _currentHeadCalibrating = 0;
                 OnRaiseCalibrationProgressUpdate();
+
+                #endregion Setup
 
                 #region T0 Calibration 
 
@@ -1293,8 +1296,7 @@ namespace Essentium3D.Hse240.Models
                 // Wait for Z movement to finish
                 while (CurrentToolHead.Z.IsInMotion)
                 {
-                    if (!_mre.WaitOne(100))
-                        return (-1, -1, -1);
+                    if (!_mre.WaitOne(100)) return (-1, -1, -1);
                 }
 
                 // Park Head in X&Y 
@@ -1305,8 +1307,7 @@ namespace Essentium3D.Hse240.Models
                 // Wait for park X&Y movement to finish
                 while (CurrentToolHead.IsInMotion)
                 {
-                    if (!_mre.WaitOne(100))
-                        return (-1, -1, -1);
+                    if (!_mre.WaitOne(100)) return (-1, -1, -1);
                 }
 
                 // Preheat T0 to reference temp to account for thermal expansion
@@ -1322,30 +1323,14 @@ namespace Essentium3D.Hse240.Models
                 // Wait for T0 to reach temp
                 while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0].Heater.GetSetPoint()) > 10.0)
                 {
-                    if (!_mre.WaitOne(100))
-                        return (-1, -1, -1);
+                    if (!_mre.WaitOne(100)) return (-1, -1, -1);
                 }
 
-                // Run T0 XYZ Calibration.
+                // Run T0 XYZ Calibration
                 Console.WriteLine("Starting ToolHeadFlatAutoCalibration for T0");
-                (xT0, yT0, zT0) = ToolHeadFlatAutoCalibration(0);
+                (xT0, yT0, zT0) = OffsetSamplingRoutine(0);
                 if ((xT0, yT0, zT0) == (-1, -1, -1)) return (-1, -1, -1);
                 Console.WriteLine($"Done Calibrating T0 {xT0} {yT0} {zT0}");
-
-                // Run T0 trigger distance routine.
-                if (!double.IsNaN(xT0) && !double.IsNaN(yT0) && !double.IsNaN(zT0) && xT0 != -1 && yT0 != -1 && zT0 != -1)
-                {
-                    double T0TriggerDistance = _toolHeads[0].TriggerDistance;
-                    Logger.WriteDebug("T0 Trigger Distance: " + T0TriggerDistance);
-
-                    if (T0TriggerDistance <= 0 || double.IsNaN(T0TriggerDistance))
-                    {
-                        Logger.WriteError("T0 Trigger Distance was calculated as less than 0 or NAN. Exiting Cal routine.");
-                        return (-1, -1, -1);
-                    }
-
-                    SaveStartingCenter(0, (xT0, yT0, zT0 + T0TriggerDistance));
-                }
 
                 // Disable T0 heater to avoid degredation of material
                 _toolHeads[0].Heater.Disable();
@@ -1361,9 +1346,6 @@ namespace Essentium3D.Hse240.Models
 
                 #region T1 Calibration
 
-                // Start prepping T1 for cal routine
-                _currentHeadCalibrating = 1;
-
                 // Heat T1 to reference temp to account for thermal expansion
                 Console.WriteLine("Heating T1");
                 _toolHeads[1].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[1]);
@@ -1377,8 +1359,7 @@ namespace Essentium3D.Hse240.Models
                 // Wait for Z movement to finish
                 while (CurrentToolHead.Z.IsInMotion)
                 {
-                    if (!_mre.WaitOne(100))
-                        return (-1, -1, -1);
+                    if (!_mre.WaitOne(100)) return (-1, -1, -1);
                 }
 
                 // Set T1 to touch mode 
@@ -1388,31 +1369,14 @@ namespace Essentium3D.Hse240.Models
                 // Wait for T1 to reach temp
                 while (Math.Abs(_toolHeads[1].Heater.GetTemp() - _toolHeads[1].Heater.GetSetPoint()) > 10.0)
                 {
-                    if (!_mre.WaitOne(100))
-                        return (-1, -1, -1);
+                    if (!_mre.WaitOne(100)) return (-1, -1, -1);
                 }
 
                 // Run T1 XYZ Calibration.
                 Console.WriteLine($"Starting ToolHeadFlatAutoCalibration for T1");
-                (xT1, yT1, zT1) = ToolHeadFlatAutoCalibration(1);
+                (xT1, yT1, zT1) = OffsetSamplingRoutine(1);
                 if ((xT1, yT1, zT1) == (-1, -1, -1)) return (-1, -1, -1);
                 Console.WriteLine($"Done Calibrating T1 {xT1} {yT1} {zT1}");
-
-                // Run T1 lock trigger distance routine.
-                Console.WriteLine($"Starting TriggerDistanceCalibration for T1");
-                if (!double.IsNaN(xT1) && !double.IsNaN(yT1) && !double.IsNaN(zT1) && xT1 != -1 && yT1 != -1 && zT1 != -1)
-                {
-                    double T1TriggerDistance = _toolHeads[1].TriggerDistance;
-                    Logger.WriteDebug("T1 Trigger Distance: " + T1TriggerDistance);
-
-                    if (T1TriggerDistance <= 0 || double.IsNaN(T1TriggerDistance))
-                    {
-                        Logger.WriteError("T1 Trigger Distance was calculated as less than 0 or NAN. Exiting Cal routine.");
-                        return (-1, -1, -1);
-                    }
-
-                    SaveStartingCenter(1, (xT1, yT1, zT1 + T1TriggerDistance));
-                }
 
                 // Disable T1 heater to avoid degredation of material.
                 _toolHeads[1].Heater.Disable();
@@ -1426,33 +1390,33 @@ namespace Essentium3D.Hse240.Models
 
                 #endregion T1 Calibration
 
-                // Move Z down to safe distance to avoid crashing.
+                #region Calculate T1 Offset
+
+                // Move Z down to safe distance to avoid crashing
                 Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
                 CurrentToolHead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
 
-                // Wait for Z movement to finish.
+                // Wait for Z movement to finish
                 while (CurrentToolHead.Z.IsInMotion)
                 {
-                    if (!_mre.WaitOne(100))
-                        return (-1, -1, -1);
+                    if (!_mre.WaitOne(100)) return (-1, -1, -1);
                 }
 
-                // Park Head in X&Y.
+                // Park Head in X&Y
                 Console.WriteLine("Routine over, parking head");
                 CurrentToolHead.X.MoveAbsolute(_toolHeads[1].ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.X], _toolHeads[1].ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.XYSpeed]);
                 CurrentToolHead.Y.MoveAbsolute(_toolHeads[1].ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.Y], _toolHeads[1].ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.XYSpeed]);
 
-                // Wait for park X&Y movement to finish.
+                // Wait for park X&Y movement to finish
                 while (CurrentToolHead.IsInMotion)
                 {
-                    if (!_mre.WaitOne(100))
-                        return (-1, -1, -1);
+                    if (!_mre.WaitOne(100)) return (-1, -1, -1);
                 }
 
-                // Stop timer, routine done.
+                // Stop timer when routine is done
                 sw.Stop();
 
-                // Print offset results of calibration routine.
+                // Print offset results of calibration routine
                 Console.WriteLine("Centers:");
                 Console.WriteLine($"T0: {xT0:F3} {yT0:F3}");
                 Console.WriteLine($"T1: {xT1:F3} {yT1:F3}");
@@ -1462,9 +1426,7 @@ namespace Essentium3D.Hse240.Models
                 Console.WriteLine($"z: {zT1 - zT0}");
                 Console.WriteLine($"Time to calibrate: {sw.Elapsed:g}");
 
-                resultsDir = "";
-
-                // Return offsets.
+                // Return offsets
                 var T1Offsets = (xT1 - xT0, yT1 - yT0, zT1 - zT0);
                 _toolHeads[1].Offsets = new[] { xT1 - xT0, yT1 - yT0, zT1 - zT0 };
                 SaveOffsets(T1Offsets);
@@ -1476,6 +1438,8 @@ namespace Essentium3D.Hse240.Models
                 });
 
                 return T1Offsets;
+
+                #endregion Calculate T1 Offset
             }
             catch (Exception ex)
             {
@@ -1652,8 +1616,8 @@ namespace Essentium3D.Hse240.Models
             }
             else
             {
-                CalibrationMinZ = startZ + minZ;
-                Z0.MinPositionLimit = Math.Min(CalibrationMinZ - 0.5, 0); // Give some room for the routine to overshoot and do not allow to reach 0 mm
+                //CalibrationMinZ = startZ + minZ;
+                //Z0.MinPositionLimit = Math.Min(CalibrationMinZ - 0.5, 0); // Give some room for the routine to overshoot and do not allow to reach 0 mm
                 safeDistance = CalibrationSettings.SafeDistance;
                 routineXYSpeed = CalibrationSettings.RoutineXYSpeed;
                 routineZSpeed = CalibrationSettings.RoutineZSpeed;
@@ -1779,8 +1743,6 @@ namespace Essentium3D.Hse240.Models
                             }
                         }
 
-                        Console.WriteLine("Done");
-
                         var sample = GetCalibrationTouchSample();
                         source = GetCalibrationTouchSource();
 
@@ -1905,7 +1867,7 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
         /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
-        public (double, double, double) ToolHeadFlatAutoCalibration(int toolHead = -1)
+        public (double, double, double) OffsetSamplingRoutine(int toolHead = -1)
         {
             int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
 
@@ -1915,9 +1877,9 @@ namespace Essentium3D.Hse240.Models
             var inc = CalibrationSettings.FlatIncrement;
             var n = CalibrationSettings.FlatNumberOfPoints;
             var minZ = CalibrationSettings.MinZ;
-            var sensorDiameter = CalibrationSettings.FlatButtonDiameter;
+            var buttonDiameter = CalibrationSettings.FlatButtonDiameter;
 
-            return ToolHeadFlatAutoCalibration((startX, startY, startZ), inc, n, sensorDiameter, minZ, toolHead);
+            return OffsetSamplingRoutine((startX, startY, startZ), inc, n, buttonDiameter, minZ, toolHead);
         }
 
         /// <summary>
@@ -1930,141 +1892,162 @@ namespace Essentium3D.Hse240.Models
         /// <param name="minZ">optional parameter specifying the minimum Z height to probe to</param>
         /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
         /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
-        public (double, double, double) ToolHeadFlatAutoCalibration((double, double, double) startCord, double increment, int n, double sensorDiameter, double minZ = -1, int toolHead = -1)
+        public (double, double, double) OffsetSamplingRoutine((double, double, double) startCord, double increment, int n, double buttonDiameter, double minZ = -1, int toolHead = -1)
         {
+            #region Setup
+
             (double startX, double startY, double startZ) = startCord;
 
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
-            // Move Z down to a safe distance
-            Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
-            CurrentToolHead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
-            // Wait for Z move to finish
-            while (CurrentToolHead.Z.IsInMotion)
-            {
-                if (!_mre.WaitOne(100))
-                    return (-1, -1, -1);
-            }
-
-            // Set current tool head to touch mode. 
-            Console.WriteLine($"Setting tool to TOUCH MODE");
-            SwapToolhead(currentToolhead.ID, SwapToolheadMode.TOUCH_MODE);
-
-            _totalCalibrationStages = 2;
-
-            // Go to center of button
+            // Move XY to default button center
             Console.WriteLine($"Moving to center of button");
             currentToolhead.X.MoveAbsolute(startX, CalibrationSettings.RoutineXYSpeed);
             currentToolhead.Y.MoveAbsolute(startY, CalibrationSettings.RoutineXYSpeed);
 
-            // Wait for move to finish
+            // Wait for XY move to finish
             while (currentToolhead.IsInMotion)
             {
-                if (!_mre.WaitOne(100))
-                    return (-1, -1, -1);
+                if (!_mre.WaitOne(100)) return (-1, -1, -1);
             }
 
-            // A possible source of problems for calibration routine. 
-            #region Find Starting Z
-            // This is for find a very accurate starting Z so we do not side load button or take too much time. 
+            // Move Z down to start
+            Console.WriteLine($"Moving Z to start position {startZ:F2}");
+            CurrentToolHead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
 
-            CalibrationMinZ = 0; // Maybe look into this but has been working. 
+            // Wait for Z move to finish
+            while (CurrentToolHead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return (-1, -1, -1);
+            }
 
-            // Start touch routine and abort if it has failed
-            var result = StartTouchRoutine(toolHead, isCalibration: true);
-            if (CheckTouchSensorError(result, "Offset Toolhead Auto Calibration"))
-                return (-1, -1, -1);
+            // Set current tool head to touch mode
+            Console.WriteLine($"Setting tool to TOUCH MODE");
+            SwapToolhead(currentToolhead.ID, SwapToolheadMode.TOUCH_MODE);
 
-            // I think this is just an extra cautius check for Z motion, may be redundant. 
+            #endregion Setup
+
+            #region Find Z Grid Probe Start
+
+            CalibrationMinZ = 0; // Prevent Z axis from moving up to far
+
+            // Start calibration touch routine and abort if it has failed
+            var touchResult = StartTouchRoutine(toolHead, isCalibration: true);
+            if (CheckTouchSensorError(touchResult, "Offset Sampling Routine")) return (-1, -1, -1);
+
             while (currentToolhead.Z.IsInMotion)
             {
-                if (!_mre.WaitOne(100))
-                    return (-1, -1, -1);
+                if (!_mre.WaitOne(100)) return (-1, -1, -1);
             }
 
             Console.WriteLine("Done");
 
-            double sample = GetCalibrationTouchSample();
-            TriggerSourceType source = GetCalibrationTouchSource();  // Opposite tool head trigger is always pressed, so touch source records that. 
-            double newStartZ = startZ; // I dont think this needed. 
+            double touchSample = GetCalibrationTouchSample();
+            TriggerSourceType touchSource = GetCalibrationTouchSource();  // Opposite tool head trigger is always pressed, so touch source records that. 
 
-            // If the source is the button add 0.5 offset from the button
-            // If the source is not the button its the zprime sensor so need to add a larger offset plus trigger distance. 
-            if (source.HasFlag(TriggerSourceType.SOURCE_CALIBRATION))
+            // Find Z probe start position
+            double probeStart;
+
+            if (touchSource.HasFlag(TriggerSourceType.SOURCE_CALIBRATION))
             {
-                newStartZ = Math.Round(sample + CalibrationSettings.SearchDistance, 1);
-                Logger.WriteInfo($"Sampling Z Position = Sample : {sample} + SearchDistance : {CalibrationSettings.SearchDistance} = {newStartZ}");
-                startZ = newStartZ;
+                probeStart = Math.Round(touchSample + CalibrationSettings.ProbeDistance, 1);
+                Logger.WriteInfo($"Z Probe Start Position = Sample : {touchSample} + ProbeDistance : {CalibrationSettings.ProbeDistance} = {probeStart}");
             }
             else
             {
                 Park();
-                string location = "Tool Head Flat Auto Calibration";
-                string message = $"Incorrect Start Position: Source: {source}";
+                string location = "Offset Sampling Routine";
+                string message = $"Incorrect Start Position: Source: {touchSource}";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.AXES_NON_CRITICAL_ERROR, location, message));
                 return (-1, -1, -1);
             }
-            #endregion
+            
+            #endregion Find Z Grid Probe Start
 
-            #region Find XYZ Center of button
+            #region Find XY Calibration Button Center
+
             Console.WriteLine($"Start XY probing");
+
+            // Update MinZ to avoid angled hozzle contact
+            CalibrationMinZ = Math.Round(touchSample - CalibrationSettings.ButtonHeight, 2);
+
             // X linear probe
-            _currentCalibrationStage = 0;
-
-            // Writing MinZ to be slim to avoid angled hozzle contact. 
-            minZ = CalibrationSettings.MinZ;
-
-            List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX - sensorDiameter, startY, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
-            if (!_mre.WaitOne(100))
-                return (-1, -1, -1);
+            List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX - buttonDiameter, startY, probeStart), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
+            if (!_mre.WaitOne(100)) return (-1, -1, -1);
 
             // Y linear probe
-            _currentCalibrationStage = 1;
+            List<(double, double, double, TriggerSourceType)> yResult = GridProbe((startX, startY - buttonDiameter, probeStart), (0, increment), (1, n), 1, minZ, toolHead, true, "Y").ProbeList;
+            if (!_mre.WaitOne(100)) return (-1, -1, -1);
 
-            List<(double, double, double, TriggerSourceType)> yResult = GridProbe((startX, startY - sensorDiameter, startZ), (0, increment), (1, n), 1, minZ, toolHead, true, "Y").ProbeList;
-            if (!_mre.WaitOne(100))
-                return (-1, -1, -1);
-
-            // Calculate results
-            double xMaxZ = xResult.Select(p => p.Item3).Max();
-            double yMaxZ = yResult.Select(p => p.Item3).Max();
-            double maxSample = Math.Max(xMaxZ, yMaxZ); // Defaults furthest from button.Look into what this uses max and not min or average. 
-
-            double xc, yc;
-
-            //Search for edges
+            // Search for edges
             List<(double, double, double, TriggerSourceType)> xButtonProbes = xResult.Where(p => p.Item4.HasFlag(TriggerSourceType.SOURCE_CALIBRATION)).ToList();
             List<(double, double, double, TriggerSourceType)> yButtonProbes = yResult.Where(p => p.Item4.HasFlag(TriggerSourceType.SOURCE_CALIBRATION)).ToList();
 
-            // Check if routine found the button.
+            // Verify if button center is located
+            double xButtonCenter, yButtonCenter;
+
             if (xButtonProbes.Count >= 2 && yButtonProbes.Count >= 2)
             {
                 double xWidth = xButtonProbes.Select(p => p.Item1).Max() - xButtonProbes.Select(p => p.Item1).Min();
-                xc = xButtonProbes.Select(p => p.Item1).Min() + xWidth / 2.0;
+                xButtonCenter = xButtonProbes.Select(p => p.Item1).Min() + xWidth / 2.0;
 
                 double yWidth = yButtonProbes.Select(p => p.Item2).Max() - yButtonProbes.Select(p => p.Item2).Min();
-                yc = yButtonProbes.Select(p => p.Item2).Min() + yWidth / 2.0;
+                yButtonCenter = yButtonProbes.Select(p => p.Item2).Min() + yWidth / 2.0;
             }
             else
             {
-                Logger.WriteError("Calibration Failed to find sensor edge");
-                xc = double.NaN;
-                yc = double.NaN;
+                Logger.WriteError("Failed to find calibration button edge");
+                xButtonCenter = double.NaN;
+                yButtonCenter = double.NaN;
             }
 
-            // Move Z down to safe distance
-            Console.WriteLine($"Done probing, moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
-            currentToolhead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
+            #endregion Find XY Calibration Button Center
+
+            #region Find Z Calibration Probe Start
+
+            // Move Z down to start
+            Console.WriteLine($"Moving Z to start position {startZ:F2}");
+            CurrentToolHead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
 
             // Wait for Z move to finish
-            while (currentToolhead.Z.IsInMotion)
+            while (CurrentToolHead.Z.IsInMotion)
             {
-                if (!_mre.WaitOne(100))
-                    return (-1, -1, -1);
+                if (!_mre.WaitOne(100)) return (-1, -1, -1);
             }
 
-            return (xc, yc, maxSample);
-            #endregion
+            // Set current tool head to print mode
+            Console.WriteLine($"Setting tool to PRINT MODE");
+            SwapToolhead(currentToolhead.ID, SwapToolheadMode.PRINT_MODE);
+
+            // Move XY to calibrated button center
+            Console.WriteLine($"Moving XY to calibrated button center");
+            currentToolhead.X.MoveAbsolute(xButtonCenter, CalibrationSettings.RoutineXYSpeed);
+            currentToolhead.Y.MoveAbsolute(yButtonCenter, CalibrationSettings.RoutineXYSpeed);
+
+            // Wait for XY move to finish
+            while (currentToolhead.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return (-1, -1, -1);
+            }
+
+            // Start calibration touch routine and abort if it has failed
+            var printResult = StartTouchRoutine(toolHead, isCalibration: true);
+            if (CheckTouchSensorError(printResult, "Offset Sampling Routine")) return (-1, -1, -1);
+
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return (-1, -1, -1);
+            }
+
+            Console.WriteLine("Done");
+
+            double printSample = GetCalibrationTouchSample();
+            double zProbeHeight = printSample;
+            TriggerSourceType printSource = GetCalibrationTouchSource();
+
+            return (xButtonCenter, yButtonCenter, zProbeHeight);
+
+            #endregion Find Z Calibration Probe Start
         }
 
         public bool TriggerDistanceCalibration((double, double, double) startCord, double minZ = -1, int toolHead = -1)
@@ -2506,6 +2489,17 @@ namespace Essentium3D.Hse240.Models
             Controller101.CNCA.Start();
         }
 
+
+        public void StopCNC()
+        {
+            base.StopCNC();
+        }
+
+        public void AbortCNC()
+        {
+            Controller101.CNCA.Abort();
+        }
+
         public override void RestartCNC()
         {
             PopPrintState();
@@ -2562,6 +2556,25 @@ namespace Essentium3D.Hse240.Models
             // Do Z motion last
             Z0.MoveAbsolute(_axesPrintPositions.Dequeue(), ZSpeed);
             SpinWait.SpinUntil(() => !Z0.IsInMotion, 60 * 1000);
+        }
+
+        public void PushPrintState()
+        {
+            //Clear queue so we're the only print state saved
+            _axesPrintPositions.Clear();
+
+            // Save toolhead position
+            foreach (AgitoToolhead t in _toolHeads)
+            {
+                _axesPrintPositions.Enqueue(t.X.Position);
+                _axesPrintPositions.Enqueue(t.Y.Position);
+                _axesPrintPositions.Enqueue(GetHeaterSetPoint((int)t.ID));
+                t.Extruder.PushRegisters();
+                Logger.WriteInfo($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z0.Position} H{GetHeaterSetPoint((int)t.ID)}");
+            }
+
+            // Save bed position
+            _axesPrintPositions.Enqueue(Z0.Position);
         }
 
         public override void Disconnect()
@@ -3945,6 +3958,14 @@ namespace Essentium3D.Hse240.Models
             {
                 SmartFeeder.Connect();
                 Logger.WriteDebug($"Smart Feeder connected to {SmartFeeder.IpAddress}:{SmartFeeder.Port}");
+                if(SmartFeeder.IpAddress.ToString() != "127.0.0.1")
+                {
+                    var version = SmartFeeder.GetVersion();
+                    if (Versions.SmartFeeder > version)
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.SOFTWARE_ERROR, 
+                                                       "Smart Feeder",
+                                                       $"Expected Version: {Versions.SmartFeeder}\n Smart Feeder Version:{version}"));
+                }
                 return true;
             }
             catch (Exception)

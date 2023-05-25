@@ -12,13 +12,15 @@ namespace Essentium3D.Hse240.API.Services
     public class PrintService : PrintServiceBase
     {
         private readonly IPrintService _service;
+        private readonly IMaintenanceService _MaintenanceserviceHandler;
         private readonly IObservable<Essentium3D.Internal.Domain.Model.PreHeatStatus> _observablePreHeatStatus;
         private readonly IObservable<Essentium3D.Internal.Domain.Model.PrintStatus> _observablePrintStatus;
-        public PrintService(IPrintService service, ObserversList observableList)
+        public PrintService(IPrintService service, ObserversList observableList, IMaintenanceService MaintenanceserviceHandler)
         {
             _service = service;
             _observablePreHeatStatus = observableList.GetObservable<Essentium3D.Internal.Domain.Model.PreHeatStatus>();
             _observablePrintStatus = observableList.GetObservable<Essentium3D.Internal.Domain.Model.PrintStatus>();
+            _MaintenanceserviceHandler = MaintenanceserviceHandler;
         }
         public async override Task PreHeat(PreHeatConfiguration request, IServerStreamWriter<PreHeatStatus> responseStream, ServerCallContext context)
         {
@@ -67,6 +69,12 @@ namespace Essentium3D.Hse240.API.Services
             return new Empty();
         }
 
+        public async override Task<Empty> Pause(Empty request, ServerCallContext context)
+        {
+            await _service.Pause();
+            return new Empty();
+        }
+
         public async override Task StartPrinting(StartPrintingMessage request, IServerStreamWriter<PrintStatus> responseStream, ServerCallContext context)
         {
             var subscription = _observablePrintStatus.Subscribe(async s =>
@@ -96,6 +104,38 @@ namespace Essentium3D.Hse240.API.Services
         {
             await _service.Abort();
             return new Empty();
+        }
+
+        public async override Task<Empty> Cancel(Empty request, ServerCallContext context)
+        {
+            await _MaintenanceserviceHandler.Enter(Internal.Domain.Model.MaintenanceModes.General);
+            await _service.Cancel();
+            return new Empty();
+        }
+
+        public async override Task ResumePrinting(Empty request, IServerStreamWriter<PrintStatus> responseStream, ServerCallContext context)
+        {
+            var subscription = _observablePrintStatus.Subscribe(async s =>
+            {
+                try
+                {
+                    await responseStream.WriteAsync(new PrintStatus
+                    {
+                        TotalLines = s.TotalLines,
+                        CurrentLine = s.CurrentLine,
+                        File = s.File,
+                        Percentage = s.Percentage,
+                        ElapsedTime = s.ElapsedTime.ToDuration(),
+                        StartTime = s.StartTime.ToTimestamp(),
+
+                    });
+                }
+                catch (Exception ex)
+                { }
+
+            });
+            await _service.ResumePrinting();
+            subscription.Dispose();
         }
     }
 }
