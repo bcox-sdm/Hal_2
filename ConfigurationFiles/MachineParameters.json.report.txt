@@ -1,8 +1,0 @@
-Added:
-"TouchAccel": 500
-"TouchDecel": 500
-"ZOffset": 0
-
-Removed:
-
-Converted:

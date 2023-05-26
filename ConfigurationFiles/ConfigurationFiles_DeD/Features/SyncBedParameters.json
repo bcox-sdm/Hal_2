@@ -1,0 +1,38 @@
+{
+  "PhaseZ2": -1.958,
+  "PhaseZ3": -1.14022222,
+  "BedLevelingErrorLimit": 0.5,
+  "MaxBedLevelingIterations": 8.0,
+  "MaxPhaseLimit": 18.0,
+  "MinZ": -5.0,
+  "Z1ScrewCrdnts": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "Z2ScrewCrdnts": [
+    610.0,
+    1001.0,
+    0.0
+  ],
+  "Z3ScrewCrdnts": [
+    1220.0,
+    0.0,
+    0.0
+  ],
+  "T0inScrewCrdnts": [
+    372.5,
+    245.0,
+    0.0
+  ],
+  "ZStartTouchPosition": 25.0,
+  "SafeDistance": 25.0,
+  "RoutineXYSpeed": 100.0,
+  "RoutineZSpeed": 30.0,
+  "SkipSyncedHome": false,
+  "SyncHomeSpeed": 30.0,
+  "TimeOut_ResetAxis": 6000,
+  "TimeOut_Desync": 6000.0,
+  "ExtruderRetractOnABL": 20.0,
+  "File": "c:\\\\Essentium\\\\ConfigurationFiles\\ConfigurationFiles_DED\\Features\\\\SyncBedParameters.json"
+}

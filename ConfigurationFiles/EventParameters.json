@@ -1,9 +1,0 @@
-{
-  "EventRefreshPeriod": 100,
-  "TimeOut_ResetAxis": 6000,
-  "TimeOut_Desync": 6000,
-  "EnableVersionCheck": true,
-  "TimeOut_ResetPrograms": 8000.0,
-  "JamCounterThreshold": 8,
-  "JamTimePeriod": 12000
-}
