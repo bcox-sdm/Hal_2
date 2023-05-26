@@ -4,12 +4,9 @@ using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
 using System;
-using System.Reflection;
-
-
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Windows.Markup;
+using System.Reflection;
 
 namespace Model_gRPC_Event_Bridge
 {
@@ -276,6 +273,20 @@ namespace Model_gRPC_Event_Bridge
         //            }
         //        };
         //}
+
+        private void SubscribeToEvent(GatedEventWithArgs<SafetyStatusArgs> e, int Idx)
+        {
+            e.Event +=
+                (sender, @event, args) =>
+                {
+                    if (sender != this)
+                    {
+                        var NewArgs = new IntArgs() { I = (int)args.SafetyStatus };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, IntArgs = NewArgs };
+                        QueueMessage(msg);
+                    }
+                };
+        }
 
         private void SubscribeToEvent(GatedEventBase e, int Idx)
         {

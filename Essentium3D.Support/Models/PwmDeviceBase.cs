@@ -1,7 +1,6 @@
 ﻿using Common.GatedEvents;
 using CommonApp;
 using Essentium3D.Support.Interfaces;
-using System.Linq;
 
 namespace Essentium3D.Support.Models
 {
