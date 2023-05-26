@@ -113,7 +113,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.OpenDoor());
             _mockHse240.Setup(S => S.MoveToPoint(100, 100, 300, true));
             _mockHse240.SetupGet(S => S.IsMoving).Returns(false);
-            _mockHse240.SetupGet(S => S.DisableEvents).Returns(HseEvents.AXES_CRITICAL_ERRORS);
+            _mockHse240.SetupGet(S => S.DisableEvents).Returns(HseEvents.AXES_CRITICAL_ERRORS | HseEvents.SAFETY_SYSTEM);
 
             // Act
             obj = CreateMaintenanceServiceHandler();

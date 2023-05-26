@@ -27,7 +27,8 @@ namespace Essentium3D.Hse240.Services
                IHse240 controller
               )
         { 
-            AppEvents.HseEvent.Event += Process;
+            if (AppEvents.HseEvent != null)                         // Will be null for unit tests
+                AppEvents.HseEvent.Event += Process;
             _stateMachine = stateMachine;
             _serviceProvider=serviceProvider;
             _observableStatus = observersList.GetObserver<StatusUpdate>();
