@@ -1,0 +1,19 @@
+{
+  "Port": "C",
+  "CNCName": "Z1",
+  "MaxAcceleration": 1000,
+  "MaxDeceleration": 1000,
+  "EmergencyDeceleration": 1000,
+  "MaxJerk": 5,
+  "UserUnitsNumerator": 1.0,
+  "UserUnitsDenominator": 1000.0,
+  "HomePosition": 372.60900000000015,
+  "MinPositionLimit": -1.0,
+  "MaxPositionLimit": 375.0,
+  "JumpVelocity": 0.0,
+  "HomeSensorInput": 4,
+  "ErrorMapType": "NoMapping",
+  "InTargetTol": 10,
+  "InTargetTime": 30,
+  "File": "c:\\\\Essentium\\\\ConfigurationFiles\\ConfigurationFiles_HSE240\\Agito\\\\Axes\\\\Z.json"
+}
