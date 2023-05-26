@@ -110,5 +110,14 @@
     <None Update="MachineConfiguration\Controller\UserPrograms\Controller101.cupb2">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="MachineConfiguration\InterfaceBoard\Default_pattern_w_standby_impl1.jed">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="MachineConfiguration\IOBoard\ioboard_0.0.12.bin">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="MachineConfiguration\SmartFeeder\SmartFeeder_v2.0.1.bin">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 </Project>
