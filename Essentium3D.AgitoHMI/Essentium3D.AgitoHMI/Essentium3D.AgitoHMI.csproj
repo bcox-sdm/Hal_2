@@ -45,6 +45,12 @@
   </PropertyGroup>
   <PropertyGroup>
     <SignManifests>false</SignManifests>
+    <StartupObject>Essentium3D.AgitoHMI.Program</StartupObject>
+    <IsPublishable>True</IsPublishable>
+    <Version>1.1.0.0</Version>
+    <Company>Essentium Inc</Company>
+    <Product>240 Test HMI 1</Product>
+    <Title>240 Test HMI 1.X</Title>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Essentium3D.Algorithms.BedLeveling\Essentium3D.Algorithms.BedLeveling.csproj" />

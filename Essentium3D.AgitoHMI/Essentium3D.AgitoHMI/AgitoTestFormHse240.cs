@@ -1064,10 +1064,15 @@ namespace Essentium3D.AgitoHMI
                 var results = _product.OffsetsAutoCalibrationRoutine();
                 if (!(results.Item1 == double.NaN || results.Item2 == double.NaN || results.Item3 == double.NaN))
                 {
-
-                    tbXoffsetT1.Text = $"{results.Item1}";
-                    tbYoffsetT1.Text = $"{results.Item2}";
-                    tbZoffsetT1.Text = $"{results.Item3}";
+                    tbXoffsetT1.TryInvoke(
+                        () => tbXoffsetT1.Text = $"{results.Item1}"
+                        );
+                    tbYoffsetT1.TryInvoke(
+                        () => tbYoffsetT1.Text = $"{results.Item2}"
+                        );
+                    tbZoffsetT1.TryInvoke(
+                        () => tbZoffsetT1.Text = $"{results.Item3}"
+                        );
                 }
             });
         }
@@ -2624,50 +2629,52 @@ namespace Essentium3D.AgitoHMI
 
         private string GetVersionLabel()
         {
-            if (true)
+#if RELEASE
+            FileVersionInfo versionInfo = FileVersionInfo.GetVersionInfo(System.Reflection.Assembly.GetExecutingAssembly().Location);
+
+            // Extract the build version from the version information
+            string buildVersion = versionInfo.ProductVersion;
+            Version ver = new Version(buildVersion);
+            return string.Format("{4}, Version: {0}.{1}.{2}.{3}", ver.Major, ver.Minor, ver.Build, ver.Revision, Assembly.GetEntryAssembly().GetName().Name);
+
+#else
+            //Based on https://stackoverflow.com/questions/48421697/get-name-of-branch-into-code
+            try
             {
-                var ver = Assembly.GetExecutingAssembly().GetName().Version;
-                return string.Format("{4}, Version: {0}.{1}.{2}.{3}", ver.Major, ver.Minor, ver.Build, ver.Revision, Assembly.GetEntryAssembly().GetName().Name);
+                ProcessStartInfo startInfo = new ProcessStartInfo("git.exe");
+
+                startInfo.UseShellExecute = false;
+                startInfo.WorkingDirectory = ".\\";
+                startInfo.RedirectStandardInput = true;
+                startInfo.RedirectStandardOutput = true;
+                startInfo.Arguments = "rev-parse --abbrev-ref HEAD";
+
+                Process process = new Process();
+                process.StartInfo = startInfo;
+                process.Start();
+
+                string branchname = process.StandardOutput.ReadLine();
+
+                startInfo.Arguments = "rev-parse --short HEAD";
+                process.StartInfo = startInfo;
+                process.Start();
+
+                string commit = process.StandardOutput.ReadLine();
+
+                startInfo.Arguments = $"show -s --format=%ci {commit}";
+                process.StartInfo = startInfo;
+                process.Start();
+
+                string date = process.StandardOutput.ReadLine();
+
+                return string.Format("{3}, Branch: {0}, Commit: {1}, Date: {2}", branchname, commit, date, Assembly.GetEntryAssembly().GetName().Name);
+
             }
-            else
+            catch (Exception)
             {
-                //Based on https://stackoverflow.com/questions/48421697/get-name-of-branch-into-code
-                try
-                {
-                    ProcessStartInfo startInfo = new ProcessStartInfo("git.exe");
-
-                    startInfo.UseShellExecute = false;
-                    startInfo.WorkingDirectory = ".\\";
-                    startInfo.RedirectStandardInput = true;
-                    startInfo.RedirectStandardOutput = true;
-                    startInfo.Arguments = "rev-parse --abbrev-ref HEAD";
-
-                    Process process = new Process();
-                    process.StartInfo = startInfo;
-                    process.Start();
-
-                    string branchname = process.StandardOutput.ReadLine();
-
-                    startInfo.Arguments = "rev-parse --short HEAD";
-                    process.StartInfo = startInfo;
-                    process.Start();
-
-                    string commit = process.StandardOutput.ReadLine();
-
-                    startInfo.Arguments = $"show -s --format=%ci {commit}";
-                    process.StartInfo = startInfo;
-                    process.Start();
-
-                    string date = process.StandardOutput.ReadLine();
-
-                    return string.Format("{3}, Branch: {0}, Commit: {1}, Date: {2}", branchname, commit, date, Assembly.GetEntryAssembly().GetName().Name);
-
-                }
-                catch (Exception)
-                {
-                    return $"{Assembly.GetEntryAssembly().GetName().Name}, Version: 0.0.0.0";
-                }
+                return $"{Assembly.GetEntryAssembly().GetName().Name}, Version: 0.0.0.0";
             }
+#endif
         }
 
         private void UpdateStatusBar()

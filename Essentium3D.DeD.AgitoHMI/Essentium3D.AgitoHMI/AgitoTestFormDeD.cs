@@ -1,36 +1,29 @@
 ﻿using Common.GatedEvents;
+using CommonApp;
 using CommonApp.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
-using Newtonsoft.Json;
+using Essentium3D.Algorithms.BedLeveling;
+using Essentium3D.Agito.Core;
+using Essentium3D.DeD.Models;
+using Essentium3D.Hardware.Enums;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
+using NLog.Config;
 using System;
 using System.ComponentModel;
 using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
-using System.IO.Ports;
 using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Net;
-using System.Net.Sockets;
-using System.Collections.Generic;
 using System.Linq;
-using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
-using Essentium3D.Hse.Models;
-using Essentium3D.IOBoard.IOBoardLib;
-using Essentium3D.IOBoard.IOBoardLib.Enums;
-using Essentium3D.DeD.Models;
-using Essentium3D.Algorithms.BedLeveling;
-using Essentium3D.DeD.Settings;
-using Essentium3D.Agito.Core;
-using Essentium3D.Hardware.Enums;
-using CommonApp;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -94,6 +87,8 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+
+
         public AgitoTestFormDeD()
         {
             InitializeComponent();
@@ -104,6 +99,8 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product = new DeDProduct();
+                Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
+
 
                 AppEvents.HseEvent.Event += HseEventHandler;
 
@@ -126,6 +123,9 @@ namespace Essentium3D.AgitoHMI
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            LoggingConfiguration loggingConfiguration = NLog.LogManager.Configuration;
+            loggingConfiguration.AddRule(target: new NLog.Windows.Forms.RichTextBoxTarget() { TargetForm = this, TargetRichTextBox = richTextBox1 }, minLevel: NLog.LogLevel.Trace, maxLevel: NLog.LogLevel.Fatal);
+            NLog.LogManager.ReconfigExistingLoggers();
 
         }
 
@@ -189,7 +189,7 @@ namespace Essentium3D.AgitoHMI
             tbT0offsetX.Text = $"{_product.ToolHeads[0].Settings.Offsets[0]:F2}";
             tbT0offsetY.Text = $"{_product.ToolHeads[0].Settings.Offsets[1]:F2}";
             tbT0offsetZ.Text = $"{_product.ToolHeads[0].Settings.Offsets[2]:F2}";
-            
+
 
             double[] p00 = new double[] { double.Parse(tbP00x.Text), double.Parse(tbP00y.Text) };
             double[] p11 = new double[] { double.Parse(tbP11x.Text), double.Parse(tbP11y.Text) };
@@ -367,7 +367,7 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
             });
-            
+
             _product.SetHomePositions(); //Home and SetOffsets
 
 
@@ -516,7 +516,7 @@ namespace Essentium3D.AgitoHMI
                         }
 
 
-                        this.Invoke((Action) (() =>
+                        this.Invoke((Action)(() =>
                         {
                             tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
                         }));
@@ -872,13 +872,13 @@ namespace Essentium3D.AgitoHMI
 
                 string sbText = stringBuilder.ToString();
 
-                if (debugText.Text.Length != sbText.Length)
-                {
-                    string diff = sbText.Substring(debugText.Text.Length);
-                    debugText.AppendText(diff);
-                    debugText.SelectionStart = debugText.Text.Length;
-                    debugText.ScrollToCaret();
-                }
+                //if (debugText.Text.Length != sbText.Length)
+                //{
+                //    string diff = sbText.Substring(debugText.Text.Length);
+                //    debugText.AppendText(diff);
+                //    debugText.SelectionStart = debugText.Text.Length;
+                //    debugText.ScrollToCaret();
+                //}
 
                 if (_product?.ToolHeads?.Count >= 1 && _product.IsConnected)
                 {
@@ -1150,7 +1150,7 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
-                if(_product.IsConnected)
+                if (_product.IsConnected)
                 {
                     _product.Laser.GasValveOpen = cbArgonValve.Checked;
                 }
@@ -1396,7 +1396,7 @@ namespace Essentium3D.AgitoHMI
             {
                 int testTime = int.Parse(nudTestTime.Text);
                 _product.Laser.SetPower(tbLaserPower.Value);
-                lbLaserPower.Text = $"{GetWattsFromPercentage(tbLaserPower.Value)}"; 
+                lbLaserPower.Text = $"{GetWattsFromPercentage(tbLaserPower.Value)}";
                 lbVolts.Text = $"{tbLaserPower.Value / 10.0}";
                 _product.Laser.StartLaser();
                 Task.Delay(testTime).Wait();
@@ -1431,7 +1431,7 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.WriteError(ex.Message);
             }
-           
+
         }
 
         private void btnCreateABLPoints_Click(object sender, EventArgs e)
@@ -1462,7 +1462,7 @@ namespace Essentium3D.AgitoHMI
                 {
                     var prevRevPosLimit = z.MinPositionLimit;
                     (z as Axis).MinPositionLimit = -100;
-                    if(_product.StartTouchRoutine())
+                    if (_product.StartTouchRoutine())
                     {
 
                         var currentPosition = z.Position;
@@ -1484,12 +1484,12 @@ namespace Essentium3D.AgitoHMI
                     }
                 });
             }
-            
+
         }
 
         private void btnDeployBLT_Click(object sender, EventArgs e)
         {
-            if(_product.IsConnected)
+            if (_product.IsConnected)
             {
                 _product.BLTouch.DeployTouch();
             }
@@ -1530,10 +1530,10 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                if(_product.IsConnected)
+                if (_product.IsConnected)
                 {
                     _product.Laser.PowerOverride = (uint)tbarLaserOverride.Value;
-                    lbLaserOverride.Text = $"{tbarLaserOverride.Value}" ;
+                    lbLaserOverride.Text = $"{tbarLaserOverride.Value}";
                 }
 
             }

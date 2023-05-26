@@ -5,18 +5,12 @@ using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Model;
-using MongoDB.Bson;
+using Microsoft.Extensions.DependencyInjection;
 using Stateless;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Essentium3D.Internal.Domain.Model;
-using Microsoft.Extensions.DependencyInjection;
-using Essentium3D.Storage.Context;
 
 namespace Essentium3D.Hse240.Services
 {
