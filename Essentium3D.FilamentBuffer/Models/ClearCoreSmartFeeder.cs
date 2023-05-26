@@ -21,8 +21,7 @@ namespace Essentium3D.SmartFeeder.Models
         string clearCoreMessage;
         List<CanisterStateMachine> _canisterSM = new List<CanisterStateMachine>();
         double[] _oldPosition;
-        InitEventProcessor initEventProcessor;
-        gRPCEventBridge Bridge;
+
 
         double _stepsPerMilimeter => PulsesPerMM_Numerator/ PulsesPerMM_Denominator; //steps for 1 milimeter
 
@@ -68,11 +67,6 @@ namespace Essentium3D.SmartFeeder.Models
         #region Constructors
         public ClearCoreSmartFeeder(string ipAddress, int port, int numOfCanisters, bool ignoreHeadswitch = false)
         {
-
-            var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
-            initEventProcessor = new InitEventProcessor(EventContainers);
-            Bridge = new gRPCEventBridge("Clear Core Smart Feeder", EventContainers);
-
             _clearcore = new ClearCoreClient(ipAddress, port);
             _clearcore.DataReceived += DataReceived;
             clearCoreMessage = "";
@@ -89,9 +83,14 @@ namespace Essentium3D.SmartFeeder.Models
             _integralValue = new double[NumberOfCanisters];
 
             // Subscribe to eventHandler
-            if(Bridge != null)
+            if(AppEvents.ExtruderPosition != null)
             {
                 AppEvents.ExtruderPosition.Event += ExtruderPositionHandler;
+                Console.WriteLine("SmartFeeder AppEvents.ExtruderPosition subscription successful");
+            }
+            else
+            {
+                Console.WriteLine("AppEvents.ExtruderPosition is null");
             }
 
             InitializeCanistersSM();

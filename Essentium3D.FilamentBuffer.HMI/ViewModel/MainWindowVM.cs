@@ -55,6 +55,40 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
 
         #region Properties
 
+        private bool _ConnectionStatus;
+
+        public bool ConnectionStatus
+        {
+            get => _ConnectionStatus;
+            set => SetProperty(ref _ConnectionStatus, value);
+        }
+
+
+        private int _SelectedToolhead = 0;
+
+        public int SelectedToolhead
+        {
+            get => _SelectedToolhead;
+            set => SetProperty(ref _SelectedToolhead, value);
+        }
+
+        private int _ExtruderPositionT0 =0;
+
+        public int ExtruderPositionT0
+        {
+            get => _ExtruderPositionT0;
+            set => SetProperty(ref _ExtruderPositionT0, value);
+        }
+
+
+        private int _ExtruderPositionT1 = 0;
+
+        public int ExtruderPositionT1
+        {
+            get => _ExtruderPositionT1;
+            set => SetProperty(ref _ExtruderPositionT1, value);
+        }
+
 
         private int _DistanceSteps;
         public int DistanceSteps
@@ -180,18 +214,31 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         private ICommand _AutoUp;
         public ICommand AutoUp
         {
-            get { return _AutoUp ?? (_AutoUp = new DelegateCommand(p => SendEventTest(0,10), o => true)); }
+            get { return _AutoUp ?? (_AutoUp = new DelegateCommand(p => SendEventTest(10), o => true)); }
         }
 
-        public void SendEventTest(int toolheadId, int move)
+        public void SendEventTest(int move)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ExtruderPosition, new IntDoubleArgs() { I = toolheadId, D = move }));
+            int updatePosition = 0;
+            switch (SelectedToolhead)
+            {
+                case 0:
+                    ExtruderPositionT0 += move;
+                    updatePosition = ExtruderPositionT0;
+                    break;
+                case 1:
+                    ExtruderPositionT1 += move;
+                    updatePosition = ExtruderPositionT1;
+                    break;
+            }
+
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ExtruderPosition, new IntDoubleArgs() { I = SelectedToolhead, D = updatePosition }));
         }
 
         private ICommand _AutoDown;
         public ICommand AutoDown
         {
-            get { return _AutoDown ?? (_AutoDown = new DelegateCommand(p => SendEventTest(0, -10), o => true)); }
+            get { return _AutoDown ?? (_AutoDown = new DelegateCommand(p => SendEventTest(-10), o => true)); }
         }
 
 
@@ -222,6 +269,11 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         #region Constructor
         public MainWindowVM()
         {
+            var EventContainers = new List<System.Type>() { typeof(CommonEvents), typeof(AppEvents) };
+            initEventProcessor = new InitEventProcessor(EventContainers);
+            Bridge = new gRPCEventBridge("Smart Feeder HMI", EventContainers);
+
+            initEventProcessor.DoSoftInit();
 
             Ping myPing = new Ping();
             PingReply reply = myPing.Send(Properties.Settings.Default.IPAddress,Properties.Settings.Default.Port);
@@ -255,6 +307,7 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
 
             JogSpeed = 1250;
             DistanceSteps = 50;
+
         }
 
 
@@ -289,7 +342,10 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
                     Torque = SmartFeeder.Torques[i],
                     Status = SmartFeeder.MotorStatus[i],
                     HeadSwitch = SmartFeeder.ToolheadSensors[(int)i/2]
+
                 }) ;
+
+                ConnectionStatus = SmartFeeder.IsConnected;
 
                 this.Version = SmartFeeder.FirmwareVersion.ToString();
             }
