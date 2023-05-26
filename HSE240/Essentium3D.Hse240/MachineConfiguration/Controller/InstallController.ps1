@@ -1,1 +1,0 @@
-.\Aluminum.exe load .\ 240 --all --reset
