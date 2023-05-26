@@ -1,14 +1,15 @@
-﻿using Microsoft.AspNetCore.Builder;
+﻿using Essentium3D.Hse.Interfaces;
+using System;
 
 namespace Essentium3D.Hse.Models
 {
     public class HseFilePathCommon
     {
-        #if DEBUG
-            public static string CONFIG_BASE_PATH = @"..\\..\\"; // Use Main repository during debugging.  Config files are in repository
-        #else
-            public static string CONFIG_BASE_PATH = @"c:\\Essentium\\"; //  Normal folder c:\essentium
-        #endif
+#if DEBUG
+        public static string CONFIG_BASE_PATH = $"{Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)}\\Essentium\\"; // Use Main repository during debugging.  Config files are in repository
+#else
+            public static string CONFIG_BASE_PATH = @".\MachineConfiguration\"; 
+#endif
         public static string ESSENTIUM_FOLDER = @"c:\\Essentium\\";
         public static string LOG_DATA_FOLDER = @"LoggingData\\";
         public static string AGITO_FOLDER = @"Agito\\";

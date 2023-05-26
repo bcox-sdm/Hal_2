@@ -138,6 +138,7 @@ namespace Essentium3D.AgitoHMI
             buttonSideControl_Click(button1, e);
             button7_Click(sender, e);
             Console.SetOut(_formTextWriter);
+            Console.WriteLine($"Using config folder: {_product.ConfigFilePath}");
         }
 
         private void HseEventHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
