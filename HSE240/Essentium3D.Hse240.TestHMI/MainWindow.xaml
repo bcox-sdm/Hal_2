@@ -6,15 +6,15 @@
         xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI" 
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
         xmlns:DM="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels"
-        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
-        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:notifications="clr-namespace:Essentium3D.Hse240.TestHMI.UserControls.Notifications"
+         TextElement.Foreground="{DynamicResource MaterialDesignBody}"
         TextElement.FontWeight="Regular"
         TextElement.FontSize="13"
         TextOptions.TextFormattingMode="Ideal"
         TextOptions.TextRenderingMode="Auto"
         Background="{DynamicResource MaterialDesignPaper}"
         FontFamily="{DynamicResource MaterialDesignFont}"
-        Title="Test HMI HSE 240" Width="1231" Height="900" >
+        Title="Test HMI HSE 240" Width="1306" Height="900" >
     <i:Interaction.Triggers>
         <i:EventTrigger EventName="Loaded">
             <i:InvokeCommandAction Command="{Binding InitializeViewModelCommand}"/>
@@ -176,7 +176,7 @@
     <materialDesign:DialogHost DialogTheme="Inherit">
         <Grid>
             <StackPanel Orientation="Vertical">
-                <StackPanel Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" Width="1290" Height="881">
                     <TabControl
             materialDesign:NavigationRailAssist.ShowSelectionBackground="True"
             SnapsToDevicePixels="True"
@@ -242,13 +242,16 @@
                         </TabItem>
                     </TabControl>
                     <Frame Width="880" x:Uid="frm_MainViewNavigator" Name="frm_MainViewNavigator"  Navigating="frm_MainViewNavigator_Navigating" NavigationUIVisibility="Hidden" Height="881"></Frame>
-                    <StackPanel>
-                        <Button Content="Abort" VerticalAlignment="Top" Margin="15, 10, 0, 0" Width="200" Height="80" Background="Red" Command="{Binding AbortCommand}"></Button>
-                        <StackPanel Orientation="Horizontal" Margin="0,20,0,0" >
-                            <Label VerticalAlignment="Center" Margin="15, 0, 0, 0">Show Status:</Label>
-                            <ToggleButton IsChecked="{Binding ShowStatusWindow}" VerticalAlignment="Top"  Margin="15, 5, 0, 0" ></ToggleButton>
+                    <Grid>
+                        <StackPanel>
+                            <Button Content="Abort" VerticalAlignment="Top" Margin="15, 10, 0, 0" Width="200" Height="80" Background="Red" Command="{Binding AbortCommand}"></Button>
+                            <StackPanel Orientation="Horizontal" Margin="0,20,0,0" >
+                                <Label VerticalAlignment="Center" Margin="15, 0, 0, 0">Show Status:</Label>
+                                <ToggleButton IsChecked="{Binding ShowStatusWindow}" VerticalAlignment="Top"  Margin="15, 5, 0, 0" ></ToggleButton>
+                            </StackPanel>
                         </StackPanel>
-                    </StackPanel>
+                        <notifications:NotificationContainer Margin="0 150 0 0" Notifications="{Binding Notifications}"></notifications:NotificationContainer>
+                    </Grid>
                 </StackPanel>
             </StackPanel>
             <materialDesign:Snackbar MessageQueue="{Binding MessageQueue}" />

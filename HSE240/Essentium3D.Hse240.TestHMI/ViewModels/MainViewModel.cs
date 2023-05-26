@@ -27,6 +27,9 @@ using System.Windows.Controls;
 using System.IO;
 using System.Windows.Input;
 using MaterialDesignThemes.Wpf;
+using System.Collections.Generic;
+using Essentium3D.Hse240.TestHMI.UserControls.Notifications;
+using System.ComponentModel;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -88,7 +91,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             get => _HseEventWarning;
             set => SetProperty(ref _HseEventWarning, value);
         }
-
+        private ObservableCollection<Notification> _Notifications;
+        public ObservableCollection<Notification> Notifications
+        {
+            get => _Notifications;
+            set => SetProperty(ref _Notifications, value);
+        }
         private void HseEventWarningHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
         {
             HseEventWarning = Args.Message;
@@ -411,6 +419,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             MessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(1));
             MessageQueue.DiscardDuplicates = true;
+
+            //TestNotifications 
+            Notifications = new ObservableCollection<Notification>();
+            Notifications.Add(new Notification() { Type = NotificationType.Information, Text = "TestNOt1" });
+            Notifications.Add(new Notification() { Type = NotificationType.Alert, Text = "TestNOt2" });
+           
         }
 
 
