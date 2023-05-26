@@ -76,6 +76,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _SafetyStatus, value);
         }
 
+        private void SafetyStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, SafetyStatusArgs Args)
+        {
+            SafetyStatus = Args.SafetyStatus.ToString();
+        }
+
         private SnackbarMessageQueue _MessageQueue;
         public SnackbarMessageQueue MessageQueue
         {
@@ -95,7 +100,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             HseEventWarning = Args.Message;
             MessageQueue.Enqueue(Args);
         }
-
 
         private void HseEventToolHead0RelayStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
@@ -333,6 +337,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 IOBoardVM = new IOBoardViewModel();
 
+                AppEvents.SafetyStatus.Event += SafetyStatusHandler;
                 AppEvents.Position.Event += PositionHandler;
                 AppEvents.Velocity.Event += VelocityHandler;
                 AppEvents.Current.Event += CurrentHandler;
