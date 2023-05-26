@@ -123,8 +123,18 @@ enum EventIDs {
     PwmFan6Frequency = 85;
     PwmFan6Enabled = 86;  
     PwmFan6DutyCycle = 87;
+
 	ToolHead0RelayStatus=88;
 	ToolHead1RelayStatus=89;
+
+	IOBoardConnected = 90;
+	TouchSensed1 = 91;
+
+	HomingStatX = 92;
+	HomingStatY = 93;
+	HomingStatZ = 94;
+
+	HozzleSafety = 95;
 }
 
 message EventsMsg {
