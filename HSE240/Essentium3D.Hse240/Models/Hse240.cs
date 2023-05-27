@@ -2969,7 +2969,7 @@ namespace Essentium3D.Hse240.Models
 
         public void JogDexExtruder(double velocity, Directions direction)
         {
-            CurrentToolHead.Extruder.SetPosition(0);
+            //CurrentToolHead.Extruder.SetPosition(0);
             switch (direction)
             {
                 case Directions.POSITIVE:
