@@ -92,7 +92,7 @@ namespace Essentium3D.SmartFeeder.Interfaces
         /// Used to updated internal counter of extrusion
         /// </summary>
         /// <param name="newPosition"></param>
-        bool MoveRelative(int canisterNum, int distance, int speed);
+        bool MoveSteps(int canisterNum, int distance, int speed);
         void Disconnect();
         bool GetPreloadSensor(int canisterNum);
         bool GetHeadSwitch(int canisterNum);

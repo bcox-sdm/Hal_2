@@ -402,7 +402,7 @@ namespace Essentium3D.SmartFeeder.Models
         /// <returns></returns>
         /// <exception cref="ArgumentOutOfRangeException"></exception>
         /// <exception cref="InvalidOperationException"></exception>
-        public bool MoveRelative(int canisterNum, int distance, int speed)
+        public bool MoveSteps(int canisterNum, int distance, int speed)
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
@@ -416,7 +416,7 @@ namespace Essentium3D.SmartFeeder.Models
 
             // Calculate Distance to Steps
 
-            int steps = (int)(distance * _stepsPerMilimeter);
+            int steps = (int)(distance);
             // Command Steps
             SendCommand(CommandFactory.MoveSteps(canisterNum, steps, speed));
             return true;
@@ -608,7 +608,8 @@ namespace Essentium3D.SmartFeeder.Models
 
                 // Check there is motion
                 // WHY 200?? what happens if is a short motion
-                if(Math.Abs(positionDifference) < 0.1 || Math.Abs(positionDifference) < 200.0 || ((MotorReadyState)MotorStatus[canisterNum]).HasFlag(MotorReadyState.MOTOR_FAULTED))
+                MotorReadyState motorStatus = (MotorReadyState)MotorStatus[canisterNum];
+                if(Math.Abs(positionDifference) < 0.1 || Math.Abs(positionDifference) > 200.0 || motorStatus.HasFlag(MotorReadyState.MOTOR_FAULTED) )
                 {
                     return;
                 }
@@ -636,12 +637,12 @@ namespace Essentium3D.SmartFeeder.Models
                             {
                                 pulses = _smallpulsesSyncMode[canisterNum];
                                 _smallpulsesSyncMode[canisterNum] = 0.0; // reset accumulator
-                                MoveRelative(canisterNum, (int)pulses, feedrate);
+                                MoveSteps(canisterNum, (int)pulses, feedrate);
                             }
                         }
                         else
                         {
-                            MoveRelative(canisterNum, (int)pulses, feedrate);
+                            MoveSteps(canisterNum, (int)pulses, feedrate);
                         }
 
                     }
