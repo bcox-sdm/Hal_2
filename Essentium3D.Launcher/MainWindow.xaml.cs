@@ -39,8 +39,18 @@ namespace Essentium3D.Launcher
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
-            Process.Start($"{folderPath240API}\\Essentium3D.Hse240.API.exe");
-            Process.Start($"{folderPath240HMI}\\Essentium3D.Hse240.TestHMI.exe");
+            ProcessStartInfo processStartInfoAPI = new ProcessStartInfo();
+            processStartInfoAPI.FileName = $"{folderPath240API}\\Essentium3D.Hse240.API.exe";
+            processStartInfoAPI.WorkingDirectory = folderPath240API;
+            Process.Start(processStartInfoAPI);
+
+
+
+            ProcessStartInfo processStartInfoHMI = new ProcessStartInfo();
+            processStartInfoHMI.FileName = $"{folderPath240HMI}\\Essentium3D.Hse240.TestHMI.exe";
+            processStartInfoHMI.WorkingDirectory = folderPath240HMI;
+            Process.Start(processStartInfoHMI);
+            
             this.Close();
         }
     }
