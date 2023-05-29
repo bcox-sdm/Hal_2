@@ -1,0 +1,47 @@
+﻿using Microsoft.Extensions.Configuration;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace Essentium3D.Launcher
+{
+    /// <summary>
+    /// Interaction logic for MainWindow.xaml
+    /// </summary>
+    public partial class MainWindow : Window
+    {
+
+        private readonly string folderPath240API;
+        private readonly string folderPath240HMI;
+        public MainWindow()
+        {
+            InitializeComponent();
+            var builder = new ConfigurationBuilder()
+                         .SetBasePath(Directory.GetCurrentDirectory())
+                         .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
+            IConfigurationRoot configuration = builder.Build();
+            folderPath240API = configuration.GetSection("HSE240:API").Value;
+            folderPath240HMI = configuration.GetSection("HSE240:HMI").Value;
+        }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+            Process.Start($"{folderPath240API}\\Essentium3D.Hse240.API.exe");
+            Process.Start($"{folderPath240HMI}\\Essentium3D.Hse240.TestHMI.exe");
+            this.Close();
+        }
+    }
+}
