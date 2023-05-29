@@ -102,8 +102,11 @@ namespace Essentium3D.SmartFeeder.Models
             _canisterSM = new List<CanisterStateMachine>();
             for (int i = 0; i < NumberOfCanisters; i++)
             {
-                GetHeadSwitch(i);
-                GetPreloadSensor(i);
+                if(_clearcore.IsConnected)
+                {
+                    _UpdateHeadSwitch(i).Wait();
+                    _UpdatePreloadSensor(i).Wait();
+                }
                 var state = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
                 _canisterSM.Add(new CanisterStateMachine(i, GetPreloadSensor, GetHeadSwitch,ref state));
                 _canisterSM[i].IgnoreHeadSwitch = IgnoreHeadSwitch;
@@ -274,10 +277,19 @@ namespace Essentium3D.SmartFeeder.Models
         /// <returns></returns>
         public bool Connect()
         {
-            _clearcore?.Connect();
+            try
+            {
+
+                _clearcore?.Connect();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Smart Feeder Connection Error: {ex}");
+                return false;
+            }
             if (_clearcore?.IsConnected ?? false)
             {
-                GetVersion();
+                _UpdateVersion().Wait();
                 InitializeCanistersSM();
                 return true;
             }
@@ -303,16 +315,6 @@ namespace Essentium3D.SmartFeeder.Models
             return _canisterSM[canisterNum].State;
         }
 
-        /// <summary>
-        /// Returns Firmware Version
-        /// </summary>
-        /// <returns></returns>
-        public Version GetVersion()
-        {
-            SendCommand(CommandFactory.Version());
-            Thread.Sleep(10);
-            return FirmwareVersion;
-        }
 
         /// <summary>
         /// Commands Load
@@ -358,8 +360,8 @@ namespace Essentium3D.SmartFeeder.Models
 
             //if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Stop))
             //    return false;
-            GetPreloadSensor(canisterNum);
-            GetHeadSwitch(canisterNum);
+            _UpdatePreloadSensor(canisterNum).Wait();
+            _UpdateHeadSwitch(canisterNum).Wait();
             DisableAutoMode(canisterNum);
 
             SendCommand(new CommandMessage(Command.STOP, canisterNum));
@@ -422,72 +424,8 @@ namespace Essentium3D.SmartFeeder.Models
             return true;
         }
 
-        /// <summary>
-        /// Returns the Preload Sensor State
-        /// </summary>
-        /// <param name="canisterNum"></param>
-        /// <returns></returns>
-        public bool GetPreloadSensor(int canisterNum)
-        {
-            if (!ValidateCanisterInput(canisterNum))
-                throw new ArgumentOutOfRangeException();
+        
 
-            SendCommand(CommandFactory.GetPreloadSensor(canisterNum));
-            Task.Delay(50);
-            return PreloadSensors[canisterNum];
-        }
-
-        /// <summary>
-        /// Returns true if sensor input is activated
-        /// </summary>
-        /// <param name="canisterNum"></param>
-        /// <returns></returns>
-        /// <exception cref="NotImplementedException"></exception>
-        public void UpdatePreloadSensor(int canisterNum)
-        {
-            if (!ValidateCanisterInput(canisterNum))
-                throw new ArgumentOutOfRangeException();
-
-            SendCommand(CommandFactory.GetPreloadSensor(canisterNum));
-        }
-
-        /// <summary>
-        /// Returns the value of the head switch
-        /// </summary>
-        /// <param name="canisterNum"></param>
-        /// <returns></returns>
-        /// <exception cref="NotImplementedException"></exception>
-        public bool GetHeadSwitch(int canisterNum)
-        {
-            if (!ValidateCanisterInput(canisterNum))
-                throw new ArgumentOutOfRangeException();
-
-            if (!IgnoreHeadSwitch)
-            {
-                SendCommand(CommandFactory.GetHeadSwitch(canisterNum));
-            }
-
-            return IgnoreHeadSwitch ? false : ToolheadSensors[canisterNum / 2];
-        }
-
-        /// <summary>
-        /// Returns true if sensor input is activated
-        /// </summary>
-        /// <param name="canisterNum"></param>
-        /// <returns></returns>
-        /// <exception cref="NotImplementedException"></exception>
-        public void UpdateHeadSwitch(int canisterNum)
-        {
-            if (!ValidateCanisterInput(canisterNum))
-                throw new ArgumentOutOfRangeException();
-
-            if (!IgnoreHeadSwitch)
-            {
-                SendCommand(CommandFactory.GetHeadSwitch(canisterNum));
-                Task.Delay(50);
-            }
-
-        }
 
         /// <summary>
         /// Returns true if canisterNum is valid
@@ -523,10 +461,105 @@ namespace Essentium3D.SmartFeeder.Models
 
         }
 
-        
-        #endregion
+        /// <summary>
+        /// Returns Version of Smart Feeder
+        /// </summary>
+        /// <returns></returns>
+        public Version GetVersion()
+        {
+            _UpdateVersion().Wait();
+            return FirmwareVersion;
+        }
+
+        /// <summary>
+        /// Retruns Preload Sensor State
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentOutOfRangeException"></exception>
+        public bool GetPreloadSensor(int canisterNum)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            _UpdatePreloadSensor(canisterNum).Wait();
+            return PreloadSensors[canisterNum];
+        }
+
+        public bool GetHeadSwitch(int canisterNum)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            _UpdateHeadSwitch(canisterNum).Wait();
+            return ToolheadSensors[canisterNum];
+        }
+
+        #endregion Public
 
         #region Private
+
+        /// <summary>
+        /// Request update to firmware version
+        /// </summary>
+        /// <returns></returns>
+        private async Task<Version> _UpdateVersion()
+        {
+            await Task.Run(() =>
+            {
+                SendCommand(CommandFactory.Version());
+                Thread.Sleep(50);
+            });
+
+            Console.WriteLine($"Smart Feeder Version: {FirmwareVersion}");
+            return FirmwareVersion;
+
+
+        }
+
+
+        /// <summary>
+        /// Updates Preload Sensor State
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        private async Task<bool> _UpdatePreloadSensor(int canisterNum)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            await Task.Run(() =>
+            {
+                SendCommand(CommandFactory.GetPreloadSensor(canisterNum));
+                Task.Delay(50).Wait();
+            });
+
+            return PreloadSensors[canisterNum];
+        }
+
+        /// <summary>
+        /// Returns the value of the head switch
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        private async Task<bool> _UpdateHeadSwitch(int canisterNum)
+        {
+            if (!ValidateCanisterInput(canisterNum))
+                throw new ArgumentOutOfRangeException();
+
+            if (!IgnoreHeadSwitch)
+            {
+                await Task.Run(() =>
+                {
+                    SendCommand(CommandFactory.GetHeadSwitch(canisterNum));
+                    Task.Delay(50).Wait();
+                });
+            }
+
+            return IgnoreHeadSwitch ? false : ToolheadSensors[canisterNum / 2];
+        }
+
 
         /// <summary>
         /// Returns true if valid
