@@ -1,0 +1,19 @@
+{
+  "Port": "D",
+  "CNCName": "E0",
+  "MaxAcceleration": 10000,
+  "MaxDeceleration": 10000,
+  "EmergencyDeceleration": 10000,
+  "MaxJerk": 5,
+  "UserUnitsNumerator": 15.43779,
+  "UserUnitsDenominator": 16000.0,
+  "HomePosition": 0.0,
+  "MinPositionLimit": -18399210.0,
+  "MaxPositionLimit": 18399210.0,
+  "JumpVelocity": 0.0,
+  "HomeSensorInput": 0,
+  "ErrorMapType": "NoMapping",
+  "InTargetTol": 10,
+  "InTargetTime": 15,
+  "File": "..\\\\..\\\\ConfigurationFiles\\ConfigurationFiles_HSE240\\Agito\\\\Axes\\\\E.json"
+}

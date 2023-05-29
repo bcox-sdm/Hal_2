@@ -1,4 +1,5 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using CommonApp;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Models;
@@ -13,7 +14,6 @@ using Essentium3D.Agito.Core;
 using Essentium3D.Hardware.Interfaces;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary;
-using CommonApp.Events;
 
 namespace Essentium3D.DeD.Models
 {
@@ -133,9 +133,9 @@ namespace Essentium3D.DeD.Models
             {
                 AbortCalibrationRoutine();
 
-                string location = "Start Cal Touch Routine";
-                string message = $"Z axis not syncronized.";
-                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.SYNC_AXES_ERROR, location, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, 
+                                               "Start Cal Touch Routine", 
+                                               "Z axis not syncronized."));
                 return;
             }
 
@@ -302,12 +302,6 @@ namespace Essentium3D.DeD.Models
             MainAxes.ForEach(a => a.Reset());
             Extruders.ForEach(a => a.Reset());
         }
-
-        public override void ResetLatchedErrors()
-        {
-            base.ResetLatchedErrors();
-        }
-
 
         public override TopoState GetTopoState()
         {

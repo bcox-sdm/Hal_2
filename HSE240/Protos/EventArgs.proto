@@ -36,8 +36,8 @@ enum EventIDs {
 	MotionReason = 18;
 	MotorOn = 19;
 	MotionStatus = 20;
-	HseEventCritical = 21;
-	HseEventWarning = 22;
+	TriagedEvent = 21;
+	HseEvent = 22;
 	H1Temperature = 23;
 	H1TargetTemperature = 24;
 	BuildVolumeDoorOpen = 25;
@@ -148,6 +148,7 @@ message EventsMsg {
 		Int2String2Args int2String2Args = 7;
 		IntIntArgs	intIntArgs = 8;
 		DigitalStateArgs DigitalStateArgs = 9;
+		HseEventArgs HseEventArgs = 10;
 	}
 }
 
@@ -237,4 +238,20 @@ message DigitalStateArgs
 	eDigitalState State = 1;
 }
 
+enum ErrorSeverity
+{
+	Information = 0;
+	NonCritical = 1;
+	Critical = 2;
+	ResolveError = 3;
+	AcknowledgeError = 4;
+}
+
+message HseEventArgs
+{
+	ErrorSeverity Severity = 1;
+	string Model = 2;
+	uint32 ErrorCode = 3;
+	string Message = 4;
+}
 

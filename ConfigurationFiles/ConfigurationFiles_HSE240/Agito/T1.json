@@ -1,0 +1,128 @@
+{
+  "Id": 1,
+  "TouchSensorPort": "G",
+  "TouchSensorInputNum": 2,
+  "ParkParameters": {
+    "G27_M125": [
+      280.0,
+      370.0,
+      0.0,
+      5.0,
+      200.0,
+      30.0,
+      30.0
+    ],
+    "Purge": [
+      290.0,
+      383.0,
+      0.0,
+      5.0,
+      60.0,
+      50.0,
+      30.0
+    ],
+    "Door": [
+      250.0,
+      250.0,
+      250.0,
+      5.0,
+      60.0,
+      50.0,
+      30.0
+    ],
+    "Bellows": [
+      250.0,
+      250.0,
+      250.0,
+      0.0,
+      60.0,
+      30.0,
+      30.0
+    ]
+  },
+  "G27_P0_1_Z": 3.0,
+  "HozzleSafetyInputNum": 5,
+  "HozzleSafetyCloseOutputNum": 1,
+  "HozzleSafetyOpenOutputNum": 2,
+  "OffsetRTD": [
+    -144
+  ],
+  "GainRTD": [
+    1000.0
+  ],
+  "HozzleKp": 250,
+  "HozzleKi": 1000,
+  "HozzleKd": 4,
+  "HozzleFFW": 214,
+  "WipePositions": {
+    "Blade": [
+      290.0,
+      383.0
+    ],
+    "Brush": [
+      290.0,
+      383.0
+    ],
+    "Both": [
+      290.0,
+      383.0
+    ]
+  },
+  "WipeFeedrates": {
+    "Blade": 100.0,
+    "Brush": 100.0,
+    "Both": 100.0
+  },
+  "WipeMovements": {
+    "Blade": [
+      [
+        -43.0,
+        0.0
+      ],
+      [
+        -43.0,
+        -30.0
+      ]
+    ],
+    "Brush": [
+      [
+        -43.0,
+        0.0
+      ],
+      [
+        -43.0,
+        -30.0
+      ]
+    ],
+    "Both": [
+      [
+        -43.0,
+        0.0
+      ],
+      [
+        -43.0,
+        -30.0
+      ]
+    ]
+  },
+  "MappingXStart": 23.0,
+  "MaxExtruderErrorMMDefault": 130.0,
+  "MaxExtruderErrorMMPrinting": 130.0,
+  "Hozzle_CTE_Num": 1,
+  "Hozzle_CTE_Den": 2,
+  "ToolOffset": 0.313,
+  "TriggerDistance": 0.3,
+  "LoadToruqeThreshold": 0.3,
+  "CalibrationStartPoints": [
+    89.5,
+    345.75,
+    5.0
+  ],
+  "Offsets": [
+    "NaN",
+    "NaN",
+    0.0,
+    0.0
+  ],
+  "File": "..\\\\..\\\\ConfigurationFiles\\ConfigurationFiles_HSE240\\Agito\\\\T1.json"
+}

@@ -1,7 +1,7 @@
-﻿using CommonApp.Events;
-using EnumsNET;
+﻿using EnumsNET;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;

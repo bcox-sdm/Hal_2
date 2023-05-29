@@ -1,0 +1,13 @@
+{
+  "MinZ": 0.0,
+  "SafeDistance": 10.0,
+  "TouchSensorXOffset": 47.79,
+  "TouchSensorYOffset": -76.3,
+  "TouchSensorZOffset": 3.11,
+  "FlatNumberOfPoints": 70,
+  "FlatIncrement": 0.1,
+  "FlatButtonDiameter": 3.0,
+  "RoutineXYSpeed": 550.0,
+  "RoutineZSpeed": 10.0,
+  "File": "c:\\\\Essentium\\\\ConfigurationFiles\\ConfigurationFiles_DED\\Features\\\\CalibrationParameters.json"
+}

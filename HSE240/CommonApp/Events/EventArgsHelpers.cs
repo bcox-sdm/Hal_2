@@ -1,8 +1,10 @@
 ﻿using System;
 using System.ComponentModel;
+using System.ServiceModel.Channels;
 using System.Text;
 using Common.Events;
 using log4net.Repository.Hierarchy;
+using static Google.Protobuf.Reflection.SourceCodeInfo.Types;
 
 namespace CommonApp
 {
@@ -105,6 +107,19 @@ namespace CommonApp
     public sealed partial class String2Args : BaseArgs
     {
         public override string Describe(string Preface = "") { return $"{Preface} {S}, {S2}"; }
+    }
+
+    public sealed partial class HseEventArgs : BaseArgs
+    {
+        public HseEventArgs(ErrorSeverity Severity, uint ErrorCode, string Model, string Message) 
+        { 
+            this.Severity = Severity;
+            this.ErrorCode = ErrorCode;
+            this.Model = Model;
+            this.Message = Message;
+        }
+
+        public override string Describe(string Preface = "") { return $"{Preface} ErrorEventArgs: {Model}-{ErrorCode}: {Message}"; }
     }
 
 }

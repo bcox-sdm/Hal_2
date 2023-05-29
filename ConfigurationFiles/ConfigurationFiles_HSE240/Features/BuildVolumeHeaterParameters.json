@@ -1,0 +1,7 @@
+{
+  "BuildVolumeH1Offset": 0,
+  "BuildVolumeH2Offset": 0,
+  "BuildVolumeH3Offset": 0,
+  "BuildVolumeTempScaler": 1.0,
+  "File": "..\\\\..\\\\ConfigurationFiles\\ConfigurationFiles_HSE240\\Features\\\\BuildVolumeHeaterParameters.json"
+}

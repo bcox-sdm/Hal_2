@@ -80,6 +80,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _SafetyStatus, value);
         }
 
+
         private SnackbarMessageQueue _MessageQueue;
         public SnackbarMessageQueue MessageQueue
         {
@@ -104,6 +105,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             HseEventWarning = Args.Message;
             MessageQueue.Enqueue(Args);
         }
+
 
 
         private void HseEventToolHead0RelayStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
@@ -158,10 +160,19 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _HseEventCritical, value);
         }
 
-        private void HseEventCriticalHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
+      
+        private void TriagedEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
         {
-            HseEventCritical = Args.Message;
-            SelectedIndex = (int)Tabs.Recovery;
+            switch (Args.Severity)
+            {
+                case ErrorSeverity.Critical:
+                    HseEventCritical = Args.Message;
+                    SelectedIndex = (int)Tabs.Recovery;
+                    break;
+                case ErrorSeverity.NonCritical:
+                    HseEventWarning = Args.Message;
+                    break;
+            }
             MessageQueue.Enqueue(Args);
         }
 
@@ -358,12 +369,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.PartFanEnable.Event += PartFanEnableHandler;
                 AppEvents.PartFanDuty.Event += PartFanDutyHandler;
                 AppEvents.PartFan1Duty.Event += PartFanDutyHandler;
-                AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
-                AppEvents.HseEventWarning.Event += HseEventWarningHandler;
+                AppEvents.TriagedEvent.Event += TriagedEventHandler;
                 AppEvents.DisplayStatusWindow.Event += DisplayStatusWindowHandler;
                 AppEvents.SelectTab.Event += SelectTabHandler;
                 AppEvents.ToolHead1RelayStatus.Event += HseEventToolHead1RelayStatusHandler;
                 AppEvents.ToolHead0RelayStatus.Event += HseEventToolHead0RelayStatusHandler;
+                AppEvents.TriagedEvent.Event += TriagedEventHandler;
             }
 
             //CreateMenuItems();
