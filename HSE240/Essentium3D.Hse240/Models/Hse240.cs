@@ -527,9 +527,8 @@ namespace Essentium3D.Hse240.Models
             var softEnablePort = Controller101Axes.First(a => a.PortIdChar == SoftEnableSettings.SoftEnablePort);
             SoftEnable = new AgitoDigitalOutput(softEnablePort, SoftEnableSettings.SoftEnableOutput);
 
-            var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}");
+            var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
             SmartFeeder = new ClearCoreSmartFeeder(config.IpAddress, config.port, config.NumberOfCanisters, config.DisableHeadSwitches);
-            SmartFeeder.FilamentRunout += SmartFeeder_FilamentRunout;
         }
 
         public override void CreateParameters()
@@ -565,7 +564,7 @@ namespace Essentium3D.Hse240.Models
             ToolHeadAlarmsList.Add(toolHeadAlarms);
             _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
 
-            // Add all product specific Status
+            // Add all product specific MotorStatus
             CNCStatus = new AgitoCncStatus(Controller101);
             _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCncStatus).CreateStatusList());
 
@@ -2966,13 +2965,15 @@ namespace Essentium3D.Hse240.Models
 
         #region SmartFeeder
 
+
         private void SmartFeeder_FilamentRunout(object sender, int canister)
         {
             RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.FILAMENT_RUNOUT, $"CANISTER_{canister}", $"Filament Runout on Canister {canister}"));
         }
+        
         public void JogDexExtruder(double velocity, Directions direction)
         {
-            CurrentToolHead.Extruder.SetPosition(0);
+            //CurrentToolHead.Extruder.SetPosition(0);
             switch (direction)
             {
                 case Directions.POSITIVE:
@@ -3278,7 +3279,7 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public bool CanisterLoad(int canisterNum)
         {
-            var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}");
+            var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
 
             int thID = GetToolheadFromCanister(canisterNum);
 
