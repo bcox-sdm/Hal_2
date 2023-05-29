@@ -160,20 +160,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _HseEventCritical, value);
         }
 
-        private SnackbarMessageQueue _MessageQueue;
-        public SnackbarMessageQueue MessageQueue
-        {
-            get => _MessageQueue;
-            set => SetProperty(ref _MessageQueue, value);
-        }
-
-        private string _HseEventWarning;
-        public string HseEventWarning
-        {
-            get => _HseEventWarning;
-            set => SetProperty(ref _HseEventWarning, value);
-        }
-
+      
         private void TriagedEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
         {
             switch (Args.Severity)
