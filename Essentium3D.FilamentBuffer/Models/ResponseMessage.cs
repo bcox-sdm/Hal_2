@@ -92,7 +92,7 @@ namespace Essentium3D.SmartFeeder.Models
                     }
                     break;
                 case Response.STATUS:
-                    //TODO Add Status
+                    //TODO Add MotorStatus
                     break;
                 default:
                     break;
