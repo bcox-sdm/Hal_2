@@ -10,7 +10,6 @@
     <Folder Include="Extensions\" />
     <Folder Include="MachineConfiguration\IOBoard\" />
     <Folder Include="MachineConfiguration\InterfaceBoard\" />
-    <Folder Include="MachineConfiguration\SmartFeeder\" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Essentium3D.FilamentBuffer\Essentium3D.SmartFeeder.csproj" />
@@ -116,7 +115,7 @@
     <None Update="MachineConfiguration\IOBoard\ioboard_0.0.12.bin">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="MachineConfiguration\SmartFeeder\SmartFeeder_v2.0.1.bin">
+    <None Update="MachineConfiguration\SmartFeeder\SmarFeeder_v2.0.3.bin">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
