@@ -2926,6 +2926,11 @@ namespace Essentium3D.AgitoHMI
 
 
         #endregion Nested
+
+        private void btnCanisterStop_Click(object sender, EventArgs e)
+        {
+            _product.CanisterStop(_activeCanister);
+        }
     }
 }
 
