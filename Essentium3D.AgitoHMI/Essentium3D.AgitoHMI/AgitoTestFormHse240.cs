@@ -2952,6 +2952,38 @@ namespace Essentium3D.AgitoHMI
         {
             _product.CanisterSetAuto(_activeCanister);
         }
+
+        private void panel25_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void btnExtrudeCanister_MouseDown(object sender, MouseEventArgs e)
+        {
+            _product.JogDexExtruder((double)extruderUpDown.Value, Directions.POSITIVE);
+        }
+
+        private void btnExtrudeCanister_MouseUp(object sender, MouseEventArgs e)
+        {
+            _product.CurrentToolHead.Extruder.Stop();
+        }
+
+        private void btnExtrude_MouseLeave(object sender, EventArgs e)
+        {
+
+            _product.CurrentToolHead.Extruder.Stop();
+        }
+
+        private void btnRetractCanister_MouseDown(object sender, MouseEventArgs e)
+        {
+            _product.JogDexExtruder((double)extruderUpDown.Value, Directions.NEGATIVE);
+        }
+
+        private void btnRetractCanister_MouseUp(object sender, MouseEventArgs e)
+        {
+
+            _product.CurrentToolHead.Extruder.Stop();
+        }
     }
 }
 

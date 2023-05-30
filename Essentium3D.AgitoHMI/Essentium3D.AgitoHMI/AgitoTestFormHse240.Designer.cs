@@ -295,6 +295,8 @@
             this.tabPage9 = (new global::System.Windows.Forms.TabPage());
             this.tabPage10 = (new global::System.Windows.Forms.TabPage());
             this.panel25 = (new global::System.Windows.Forms.Panel());
+            this.btnRetractCanister = (new global::System.Windows.Forms.Button());
+            this.btnExtrudeCanister = (new global::System.Windows.Forms.Button());
             this.btnSetAutoMode = (new global::System.Windows.Forms.Button());
             this.btnCanisterStop = (new global::System.Windows.Forms.Button());
             this.tcCanisters = (new global::System.Windows.Forms.TabControl());
@@ -3396,6 +3398,7 @@
             this.btnExtrude.TabIndex = (40);
             this.btnExtrude.UseVisualStyleBackColor = (true);
             this.btnExtrude.MouseDown += (this.btnExtrude_MouseDown);
+            this.btnExtrude.MouseLeave += (this.btnExtrude_MouseLeave);
             this.btnExtrude.MouseUp += (this.btnExtrude_MouseUp);
             // 
             // lblExtrusionSpeed
@@ -3637,6 +3640,8 @@
             // panel25
             // 
             this.panel25.BorderStyle = (global::System.Windows.Forms.BorderStyle.FixedSingle);
+            this.panel25.Controls.Add(this.btnRetractCanister);
+            this.panel25.Controls.Add(this.btnExtrudeCanister);
             this.panel25.Controls.Add(this.btnSetAutoMode);
             this.panel25.Controls.Add(this.btnCanisterStop);
             this.panel25.Controls.Add(this.tcCanisters);
@@ -3650,6 +3655,31 @@
             this.panel25.Size = (new global::System.Drawing.Size(767, 255));
             this.panel25.TabIndex = (91);
             this.panel25.Tag = ("center");
+            this.panel25.Paint += (this.panel25_Paint);
+            // 
+            // btnRetractCanister
+            // 
+            this.btnRetractCanister.Image = (global::Essentium3D.AgitoHMI.Properties.Resources.up);
+            this.btnRetractCanister.Location = (new global::System.Drawing.Point(691, 125));
+            this.btnRetractCanister.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
+            this.btnRetractCanister.Name = ("btnRetractCanister");
+            this.btnRetractCanister.Size = (new global::System.Drawing.Size(70, 52));
+            this.btnRetractCanister.TabIndex = (92);
+            this.btnRetractCanister.UseVisualStyleBackColor = (true);
+            this.btnRetractCanister.MouseDown += (this.btnRetractCanister_MouseDown);
+            this.btnRetractCanister.MouseUp += (this.btnRetractCanister_MouseUp);
+            // 
+            // btnExtrudeCanister
+            // 
+            this.btnExtrudeCanister.Image = (global::Essentium3D.AgitoHMI.Properties.Resources.down);
+            this.btnExtrudeCanister.Location = (new global::System.Drawing.Point(612, 125));
+            this.btnExtrudeCanister.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
+            this.btnExtrudeCanister.Name = ("btnExtrudeCanister");
+            this.btnExtrudeCanister.Size = (new global::System.Drawing.Size(70, 52));
+            this.btnExtrudeCanister.TabIndex = (93);
+            this.btnExtrudeCanister.UseVisualStyleBackColor = (true);
+            this.btnExtrudeCanister.MouseDown += (this.btnExtrudeCanister_MouseDown);
+            this.btnExtrudeCanister.MouseUp += (this.btnExtrudeCanister_MouseUp);
             // 
             // btnSetAutoMode
             // 
@@ -5547,6 +5577,8 @@
         private global::System.Windows.Forms.Button btnSwapLaneT1;
         private global::System.Windows.Forms.Button btnSwapLaneT0;
         private global::System.Windows.Forms.Button btnSetAutoMode;
+        private global::System.Windows.Forms.Button btnRetractCanister;
+        private global::System.Windows.Forms.Button btnExtrudeCanister;
     }
 }
 
