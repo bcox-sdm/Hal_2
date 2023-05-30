@@ -70,7 +70,7 @@ namespace Essentium3D.Hse240.Models
 
         public override long PrintCurrentLine { get => _gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.Value); }
 
-        public override bool IsPrintPaused { get => Messenger101.GetRegister<bool>(Registers240.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(Registers240.Controller101.PRINT_PAUSED, value); }
+        public override bool IsPrintPaused { get => Messenger101.GetRegister<bool>(Registers240.Controller101.PRINT_PAUSED) && _axesPrintPositions.Count > 0; set => Messenger101.SetRegister(Registers240.Controller101.PRINT_PAUSED, value); }
 
         public override double DynamicZOffset { get; set; }
 
