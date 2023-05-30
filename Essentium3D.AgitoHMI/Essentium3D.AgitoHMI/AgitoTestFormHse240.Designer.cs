@@ -295,6 +295,7 @@
             this.tabPage9 = (new global::System.Windows.Forms.TabPage());
             this.tabPage10 = (new global::System.Windows.Forms.TabPage());
             this.panel25 = (new global::System.Windows.Forms.Panel());
+            this.btnSetAutoMode = (new global::System.Windows.Forms.Button());
             this.btnCanisterStop = (new global::System.Windows.Forms.Button());
             this.tcCanisters = (new global::System.Windows.Forms.TabControl());
             this.tbCanister1 = (new global::System.Windows.Forms.TabPage());
@@ -3636,6 +3637,7 @@
             // panel25
             // 
             this.panel25.BorderStyle = (global::System.Windows.Forms.BorderStyle.FixedSingle);
+            this.panel25.Controls.Add(this.btnSetAutoMode);
             this.panel25.Controls.Add(this.btnCanisterStop);
             this.panel25.Controls.Add(this.tcCanisters);
             this.panel25.Controls.Add(this.btnJogDown);
@@ -3648,6 +3650,17 @@
             this.panel25.Size = (new global::System.Drawing.Size(767, 255));
             this.panel25.TabIndex = (91);
             this.panel25.Tag = ("center");
+            // 
+            // btnSetAutoMode
+            // 
+            this.btnSetAutoMode.Location = (new global::System.Drawing.Point(608, 65));
+            this.btnSetAutoMode.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
+            this.btnSetAutoMode.Name = ("btnSetAutoMode");
+            this.btnSetAutoMode.Size = (new global::System.Drawing.Size(139, 52));
+            this.btnSetAutoMode.TabIndex = (91);
+            this.btnSetAutoMode.Text = ("Set AutoMode");
+            this.btnSetAutoMode.UseVisualStyleBackColor = (true);
+            this.btnSetAutoMode.Click += (this.btnSetAutoMode_Click);
             // 
             // btnCanisterStop
             // 
@@ -5533,6 +5546,7 @@
         private global::System.Windows.Forms.Button btnJogUp;
         private global::System.Windows.Forms.Button btnSwapLaneT1;
         private global::System.Windows.Forms.Button btnSwapLaneT0;
+        private global::System.Windows.Forms.Button btnSetAutoMode;
     }
 }
 

@@ -2948,6 +2948,10 @@ namespace Essentium3D.AgitoHMI
             _product.CanisterStop(_activeCanister);
         }
 
+        private void btnSetAutoMode_Click(object sender, EventArgs e)
+        {
+            _product.CanisterSetAuto(_activeCanister);
+        }
     }
 }
 
