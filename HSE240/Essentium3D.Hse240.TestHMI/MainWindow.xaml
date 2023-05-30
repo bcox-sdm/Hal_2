@@ -14,7 +14,7 @@
         TextOptions.TextRenderingMode="Auto"
         Background="{DynamicResource MaterialDesignPaper}"
         FontFamily="{DynamicResource MaterialDesignFont}"
-        Title="Test HMI HSE 240" Width="1306" Height="900" >
+        Title="Test HMI HSE 240" Width="1288" Height="900" >
     <i:Interaction.Triggers>
         <i:EventTrigger EventName="Loaded">
             <i:InvokeCommandAction Command="{Binding InitializeViewModelCommand}"/>
@@ -31,7 +31,7 @@
 
 
             <DataTemplate DataType="{x:Type DM:DialogMessage}">
-                <Grid Margin="16" MinWidth="250" MinHeight="100">
+                <Grid Margin="16" MinWidth="250" MinHeight="250">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="20"/>
                         <RowDefinition Height="1"/>
@@ -50,7 +50,7 @@
             </DataTemplate>
 
             <DataTemplate DataType="{x:Type DM:ConfirmationMessage}">
-                <Grid Margin="16" MinWidth="250" MinHeight="100">
+                <Grid Margin="16" MinWidth="250" MinHeight="250">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="20"/>
                         <RowDefinition Height="1"/>
@@ -173,10 +173,10 @@
                             OptionsItemTemplate="{StaticResource MenuItemTemplate}"
                             OptionsItemsSource="{Binding OptionsMenu}" 
                             />-->
-    <materialDesign:DialogHost DialogTheme="Inherit">
-        <Grid>
-            <StackPanel Orientation="Vertical">
-                <StackPanel Orientation="Horizontal" Width="1290" Height="881">
+    <materialDesign:DialogHost DialogTheme="Inherit" Margin="0">
+        <Grid Margin="0">
+            <StackPanel Orientation="Vertical" Margin="0">
+                <StackPanel Orientation="Horizontal" Margin="0">
                     <TabControl
             materialDesign:NavigationRailAssist.ShowSelectionBackground="True"
             SnapsToDevicePixels="True"
@@ -250,7 +250,7 @@
                                 <ToggleButton IsChecked="{Binding ShowStatusWindow}" VerticalAlignment="Top"  Margin="15, 5, 0, 0" ></ToggleButton>
                             </StackPanel>
                         </StackPanel>
-                        <notifications:NotificationContainer Margin="0 150 0 0" Notifications="{Binding Notifications}"></notifications:NotificationContainer>
+                        <notifications:NotificationContainer Margin="0 194 0 0" Notifications="{Binding Notifications, Mode=TwoWay}"></notifications:NotificationContainer>
                     </Grid>
                 </StackPanel>
             </StackPanel>

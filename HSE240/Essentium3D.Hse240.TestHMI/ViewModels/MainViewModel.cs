@@ -31,11 +31,16 @@ using MaterialDesignThemes.Wpf;
 using System.Collections.Generic;
 using Essentium3D.Hse240.TestHMI.UserControls.Notifications;
 using System.ComponentModel;
+using System.Linq;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
-    public partial class MainViewModel : ViewModelBase, IDisposable
+    public partial class MainViewModel : ViewModelBase, IDisposable //, INotifyPropertyChanged
     {
+
+        //public event PropertyChangedEventHandler PropertyChanged;
+  
+
         #region SubViewModels
 
         public AxisViewModel[] Axes { get; set; }
@@ -94,8 +99,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             get => _HseEventWarning;
             set => SetProperty(ref _HseEventWarning, value);
         }
-        private ObservableCollection<Notification> _Notifications;
-        public ObservableCollection<Notification> Notifications
+        private List<Notification> _Notifications;
+        public List<Notification> Notifications
         {
             get => _Notifications;
             set => SetProperty(ref _Notifications, value);
@@ -118,13 +123,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             PrinterMaterialSetupConfiguration.ToolHeads[1].Status = ConvertStatus(Args.State);
         }
 
-        private string ConvertStatus(eDigitalState state) {
+        private string ConvertStatus(eDigitalState state)
+        {
             return state == eDigitalState.True ? "Closed" : "Open";
         }
 
         private void SelectTabHandler(IDescribe Sender, GatedEventBase ThisEvent, SelectTabArgs Args)
         {
-            SelectedIndex = (int) Args.TabToSelect;
+            SelectedIndex = (int)Args.TabToSelect;
         }
 
         private bool _ShowStatusWindow = false;
@@ -160,7 +166,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _HseEventCritical, value);
         }
 
-      
+
         private void TriagedEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
         {
             switch (Args.Severity)
@@ -170,10 +176,22 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     SelectedIndex = (int)Tabs.Recovery;
                     break;
                 case ErrorSeverity.NonCritical:
-                    HseEventWarning = Args.Message;
+                    Notifications.Add(new Notification() { Type = NotificationType.Alert, Text = Args.Message });
+                    var aux = Notifications.Select(D => D).ToList();
+                    Notifications = null; // force update
+                    Notifications = aux; // force update
+                    //OnPropertyChanged("Notifications");
+                    break;
+                case ErrorSeverity.Information:
+                    Notifications.Add(new Notification() { Type = NotificationType.Alert, Text = Args.Message });
+                    Notifications = Notifications.Select(D => D).ToList();
+                    var auxInfo = Notifications.Select(D => D).ToList();
+                    Notifications = null; // force update
+                    Notifications = auxInfo; // force update
+                    //OnPropertyChanged("Notifications");
                     break;
             }
-            MessageQueue.Enqueue(Args);
+            
         }
 
         private void PositionHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
@@ -374,7 +392,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.SelectTab.Event += SelectTabHandler;
                 AppEvents.ToolHead1RelayStatus.Event += HseEventToolHead1RelayStatusHandler;
                 AppEvents.ToolHead0RelayStatus.Event += HseEventToolHead0RelayStatusHandler;
-                AppEvents.TriagedEvent.Event += TriagedEventHandler;
+
             }
 
             //CreateMenuItems();
@@ -436,11 +454,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             MessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(1));
             MessageQueue.DiscardDuplicates = true;
 
-            //TestNotifications 
-            Notifications = new ObservableCollection<Notification>();
-            Notifications.Add(new Notification() { Type = NotificationType.Information, Text = "TestNOt1" });
-            Notifications.Add(new Notification() { Type = NotificationType.Alert, Text = "TestNOt2" });
-           
+            Notifications = new List<Notification>();
+
         }
 
 
@@ -480,7 +495,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     case MainState.RECOVERING:
                         HandleRecoveryEvent();
                         break;
-                    case MainState.PAUSED: 
+                    case MainState.PAUSED:
                         HandlePauseEvent();
                         break;
 
@@ -491,7 +506,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private int _SelectedIndex = (int)Tabs.InitializingPage;
         public int SelectedIndex
-        { 
+        {
             get => _SelectedIndex;
             set => SetProperty(ref _SelectedIndex, value);
         }
@@ -572,17 +587,17 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public void HandleRecoveryEvent()
         {
-            
-                _syncContext.Post(delegate
-                {
-                    this.navigationServiceEx.Navigate(new Uri("Views/RecoveryPage.xaml", UriKind.RelativeOrAbsolute));
-                }, null);
+
+            _syncContext.Post(delegate
+            {
+                this.navigationServiceEx.Navigate(new Uri("Views/RecoveryPage.xaml", UriKind.RelativeOrAbsolute));
+            }, null);
         }
 
         public void HandlePauseEvent()
         {
             ShowCancelAndResume = Visibility.Visible;
-            
+
         }
 
         public async Task Abort(object obj)

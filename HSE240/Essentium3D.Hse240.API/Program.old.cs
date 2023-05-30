@@ -39,7 +39,7 @@ namespace Essentium3D.Hse240.API
 
             //create instacen of CriticalEventProcessor
             app.Services.GetService<IProduct>();
-            app.Services.GetService<CriticalEventProcessor>();
+            app.Services.GetService<AllEventsProcessor>();
            
             return app;
         }

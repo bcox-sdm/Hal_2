@@ -183,7 +183,7 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
 
 
             //Act 
-            var obj = _host.Services.GetRequiredService<HSe240Service.CriticalEventProcessor>();
+            var obj = _host.Services.GetRequiredService<HSe240Service.AllEventsProcessor>();
 
             //Assert
             obj.Should().NotBeNull();

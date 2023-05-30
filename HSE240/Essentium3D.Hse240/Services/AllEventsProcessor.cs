@@ -1,0 +1,127 @@
+﻿using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
+using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse240.Models.Observers;
+using Essentium3D.Internal.Domain.Enums;
+using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model;
+using Essentium3D.Storage.Model.PrinterStatus;
+using Essentium3D.Storage.Model;
+using Microsoft.Extensions.DependencyInjection;
+using Stateless;
+using System;
+
+using System.Collections.Generic;
+using Essentium3D.Hse.Models;
+using Common.Events;
+using log4net;
+using Essentium3D.Hse240.Services.EventProcessors;
+using System.Reflection;
+
+namespace Essentium3D.Hse240.Services
+{
+    public class AllEventsProcessor: IDescribe
+    {
+        private readonly IServiceProvider _serviceProvider;
+        private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly IObserver<StatusUpdate> _observableStatus;
+        private readonly IHse240 _controller;
+        public AllEventsProcessor(
+               IServiceProvider serviceProvider,
+               StateMachine<MainState, MainTrigger> stateMachine,
+               ObserversList observersList,
+               IHse240 controller
+              )
+        {
+            if (AppEvents.HseEvent != null)                         // Will be null for unit tests
+                AppEvents.HseEvent.Event += Process;
+            _stateMachine = stateMachine;
+            _serviceProvider = serviceProvider;
+            _observableStatus = observersList.GetObserver<StatusUpdate>();
+            _controller = controller;
+        }
+
+
+        private List<uint> DirectToRecovery { get; set; } = new List<uint>() {
+                                                                               (uint) HseEvents.USER_ABORT
+                                                                             };
+
+        public log4net.ILog log { get { return CommonEvents.log; } }
+
+        private void GoToRecoveryState(HseEventArgs args)
+        {
+            if (!_stateMachine.CanFire(MainTrigger.GO_TO_RECOVERY))
+                return;
+
+            _controller.AbortAll();
+            _controller.DisableAll();
+
+            int prevState = (int)_stateMachine.State;
+
+            _stateMachine.Fire(MainTrigger.GO_TO_RECOVERY);
+
+            _observableStatus.OnNext(new StatusUpdate
+            {
+                PreviousState = prevState,
+                NewState = (int)_stateMachine.State,
+                EventDate = DateTime.UtcNow,
+            });
+
+            var dbUpdate = new LastExecutedStatus()
+            {
+                LastStatus = (int)_stateMachine.State,
+                ExceutionTime = DateTime.UtcNow,
+                PreviousStatus = prevState
+            };
+            //create scope to update the DB with the new state
+            using (IServiceScope scope = _serviceProvider.CreateScope())
+            {
+                IRepository<LastExecutedStatus> scopedRepository =
+                    scope.ServiceProvider.GetRequiredService<IRepository<LastExecutedStatus>>();
+
+                scopedRepository.DeleteAll();
+                scopedRepository.Add(dbUpdate);
+            }
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+        }
+        public void Process(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
+        {
+            if (args.Severity == ErrorSeverity.Critical && DirectToRecovery.Contains(args.ErrorCode))
+            {
+                GoToRecoveryState(args);
+                var aux= args.Clone();
+                aux.Severity = ErrorSeverity.Information;
+                aux.Message= "Critical event received, going to recovery state";
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, aux));
+                return;
+            }
+
+            string processorName = "Essentium3D.Hse240.Services.EventProcessors." + args.Severity.ToString() + "Processor";
+            Type processorType = Type.GetType(processorName);
+
+            if (processorType != null)
+            {
+                using (IServiceScope scope = _serviceProvider.CreateScope())
+                {
+                    List<object> objectArgs = new List<object>();
+                    var contructorInfo = processorType.GetConstructor(BindingFlags.Instance | BindingFlags.Public, null,CallingConventions.Any,new Type[0], null);
+                    var parameters = contructorInfo.GetParameters();
+
+                    foreach( var param in parameters )
+                    {
+                        objectArgs.Add( _serviceProvider.GetRequiredService(param.ParameterType));
+                    }
+
+                    IEventProcessor objProcessor=(IEventProcessor)Activator.CreateInstance(processorType, objectArgs.ToArray());
+                    objProcessor.ProcessEvent(args);
+                }
+            }
+        }
+
+        public string Describe(string Preface = "")
+        {
+            return $"{Preface}_CriticalEventProcessor_Triage";
+        }
+    }
+}
