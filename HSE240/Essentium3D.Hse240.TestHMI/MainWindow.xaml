@@ -250,7 +250,7 @@
                                 <ToggleButton IsChecked="{Binding ShowStatusWindow}" VerticalAlignment="Top"  Margin="15, 5, 0, 0" ></ToggleButton>
                             </StackPanel>
                         </StackPanel>
-                        <notifications:NotificationContainer Margin="0 150 0 0" Notifications="{Binding Notifications}"></notifications:NotificationContainer>
+                        <notifications:NotificationContainer Margin="0 150 0 0" Notifications="{Binding Notifications, Mode=TwoWay}"></notifications:NotificationContainer>
                     </Grid>
                 </StackPanel>
             </StackPanel>

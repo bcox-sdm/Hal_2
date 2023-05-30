@@ -25,7 +25,7 @@ namespace Essentium3D.Hse240.TestHMI.UserControls.Notifications
         public NotificationView()
         {
             InitializeComponent();
-            _OkCommand = new DelegateCommand(async p => await OkMethod(p), (object o) => true);
+            
         }
 
         public static readonly DependencyProperty NotificationProperty = DependencyProperty.Register(
@@ -64,13 +64,17 @@ namespace Essentium3D.Hse240.TestHMI.UserControls.Notifications
 
         public async Task OkMethod(object obj)
         {
+            
+        }
+
+        private void btn_Action_Click(object sender, RoutedEventArgs e)
+        {
             btn_Action.Visibility = Visibility.Collapsed;
             if (this.Notification is null)
             {
                 return;
             }
-            this.Notification.Action();
+            this.Notification?.Action();
         }
-
     }
 }
