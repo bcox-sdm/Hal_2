@@ -2468,6 +2468,22 @@ namespace Essentium3D.AgitoHMI
                 }
                 catch { }
             }
+
+            this.TryInvoke(() =>
+            {
+                var smartFeeder = (_product as Essentium3D.Hse240.Models.Hse240).SmartFeeder;
+
+                lbCanister0Torque.Text = $"{smartFeeder.Torques[0]}";
+                lbCanister0State.Text = $"{smartFeeder.GetState(0)}";
+                lbCanister1Torque.Text = $"{smartFeeder.Torques[1]}";
+                lbCanister1State.Text = $"{smartFeeder.GetState(1)}";
+                lbCanister2Torque.Text = $"{smartFeeder.Torques[2]}";
+                lbCanister2State.Text = $"{smartFeeder.GetState(2)}";
+                lbCanister3Torque.Text = $"{smartFeeder.Torques[3]}";
+                lbCanister3State.Text = $"{smartFeeder.GetState(3)}";
+
+            }
+            );
         }
 
         private void FormSizeChanged(object sender, EventArgs e)
@@ -2930,6 +2946,48 @@ namespace Essentium3D.AgitoHMI
 
 
         #endregion Nested
+
+        private void btnCanisterStop_Click(object sender, EventArgs e)
+        {
+            _product.CanisterStop(_activeCanister);
+        }
+
+        private void btnSetAutoMode_Click(object sender, EventArgs e)
+        {
+            _product.CanisterSetAuto(_activeCanister);
+        }
+
+        private void panel25_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void btnExtrudeCanister_MouseDown(object sender, MouseEventArgs e)
+        {
+            _product.JogDexExtruder((double)extruderUpDown.Value, Directions.POSITIVE);
+        }
+
+        private void btnExtrudeCanister_MouseUp(object sender, MouseEventArgs e)
+        {
+            _product.CurrentToolHead.Extruder.Stop();
+        }
+
+        private void btnExtrude_MouseLeave(object sender, EventArgs e)
+        {
+
+            _product.CurrentToolHead.Extruder.Stop();
+        }
+
+        private void btnRetractCanister_MouseDown(object sender, MouseEventArgs e)
+        {
+            _product.JogDexExtruder((double)extruderUpDown.Value, Directions.NEGATIVE);
+        }
+
+        private void btnRetractCanister_MouseUp(object sender, MouseEventArgs e)
+        {
+
+            _product.CurrentToolHead.Extruder.Stop();
+        }
     }
 }
 

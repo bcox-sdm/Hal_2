@@ -48,17 +48,27 @@ namespace Essentium3D.Hardware.Models
         {
             byte[] buffer = new byte[1024];
             int bytesRead;
-            if(IsConnected)
+            if (IsConnected)
             {
                 // Keep reading from the stream until it's closed
                 try
                 {
-                    while ((bytesRead = await _stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
-                    {
-                        string data = System.Text.Encoding.ASCII.GetString(buffer, 0, bytesRead);
-                        DataReceived?.Invoke(this, data);
-                        buffer = new byte[1024];
-                    }
+
+                    // Create new thread for every event
+                    // https://www.codeproject.com/Articles/5341837/Asynchronous-Events-in-Csharp
+                    await Task.Factory.StartNew(async () =>
+                        {
+                            while ((bytesRead = await _stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+                            {
+
+                                string data = System.Text.Encoding.ASCII.GetString(buffer, 0, bytesRead);
+                                DataReceived?.Invoke(this, data);
+
+
+                                buffer = new byte[1024];
+                            }
+                        }
+                    );
                 }
                 catch
                 {
@@ -79,7 +89,7 @@ namespace Essentium3D.Hardware.Models
                 byte[] buffer = System.Text.Encoding.ASCII.GetBytes(data);
                 _stream.Write(buffer, 0, buffer.Length);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Console.WriteLine(ex.Message);
             }

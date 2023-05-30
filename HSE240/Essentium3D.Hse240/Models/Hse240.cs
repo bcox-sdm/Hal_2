@@ -79,6 +79,9 @@ namespace Essentium3D.Hse240.Models
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
 
+
+        private CancellationTokenSource ctSourceCanister;
+
         public static gRPCEventBridge Bridge;
 
         private GeneralMonitor Monitor;
@@ -88,19 +91,11 @@ namespace Essentium3D.Hse240.Models
         #region Properties
 
 
-        // Peripherals
-        public BuildVolumeHeaterSettings BuildVolumeHeaterSettings { get; set; }
-        public SoftEnableSettings SoftEnableSettings { get; internal set; }
+        // HSE 240 Properties
 
-        protected ISwapAxis SwapAxis { get; set; }
-
-        protected ISmartFeeder SmartFeeder { get; set; }
-        public int CanisterJogSpeed { get; set; } = 4000; // TODO: Replace with mm/s once the ratio has been stablished
         public bool ToolHeadToggling => SwapAxis.SwapToolHeadList.Any(th => th.IsMoving);
 
         public bool ActiveToolHeadTrigger => SwapAxis.SwapToolHeadList[(int)_currentToolhead.ID].TouchSensor.GetState().ToLogicalState();
-
-        // HSE 240 Properties
 
         public bool zWasManuallyZeroed { get; set; }
 
@@ -3279,6 +3274,10 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public bool CanisterLoad(int canisterNum)
         {
+            ctSourceCanister = new CancellationTokenSource();
+
+            var ct = ctSourceCanister.Token;
+
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
 
             int thID = GetToolheadFromCanister(canisterNum);
@@ -3292,16 +3291,22 @@ namespace Essentium3D.Hse240.Models
             }
 
             // Wait for canister to load
-            var test = Task.Run(async () =>
+            var task = Task.Run(async () =>
             {
                 while (GetCanisterState(canisterNum) != Essentium3D.SmartFeeder.Enums.CanisterState.Loaded)
                 {
+                    if (ct.IsCancellationRequested)
+                    {
+                        Logger.WriteDebug("Canister Load Cancelled");
+                        SmartFeeder.Stop(canisterNum);
+                        return;
+                    }
                     await Task.Delay(500);
                 }
-            });
+            }, ct);
 
             //if (!SpinWait.SpinUntil(() => SmartFeeder.CanisterStates[canisterNum] == Essentium3D.SmartFeeder.Enums.CanisterState.Loaded, config.LoadTimeOut * 1000))
-            if (!test.Wait(config.LoadTimeOut * 1000))
+            if (!task.Wait(config.LoadTimeOut * 1000))
             {
 
                 SmartFeeder.Stop(canisterNum);
@@ -3322,9 +3327,16 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public bool CanisterUnload(int canisterNum)
         {
+            ctSourceCanister = new CancellationTokenSource();
+
+
+            var ct = ctSourceCanister.Token;
+
+
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}");
 
             int thID = GetToolheadFromCanister(canisterNum);
+
 
             // Try to Load canister
             if (!SmartFeeder.Unload(canisterNum, CanisterJogSpeed))
@@ -3334,14 +3346,31 @@ namespace Essentium3D.Hse240.Models
                 return false;
             }
 
-            // Wait for canister to load
-            if (!SpinWait.SpinUntil(() => SmartFeeder.GetState(canisterNum) == Essentium3D.SmartFeeder.Enums.CanisterState.Empty, config.UnLoadTimeOut * 1000))
+            // Wait for canister to unload
+            var task = Task.Run(async () =>
             {
+                while (GetCanisterState(canisterNum) != CanisterState.Empty)
+                {
+                    if (ct.IsCancellationRequested)
+                    {
+                        Logger.WriteDebug("Canister UnLoad Cancelled");
+                        SmartFeeder.Stop(canisterNum);
+                        return;
+                    }
+                    await Task.Delay(500);
+                }
+            }, ct);
+
+             if (!task.Wait(config.UnLoadTimeOut * 1000))
+            {
+
                 SmartFeeder.Stop(canisterNum);
                 var error = CanisterGenericError(canisterNum, "Unload Timeout");
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.FILAMENT_LOAD_TIMEOUT, "UnLoad Canister", error));
                 return false;
+
             }
+
 
             return true;
         }
@@ -3361,6 +3390,7 @@ namespace Essentium3D.Hse240.Models
 
         public void CanisterStop(int canisterNum)
         {
+            ctSourceCanister?.Cancel();
             SmartFeeder.Stop(canisterNum);
         }
 

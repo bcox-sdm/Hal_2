@@ -3,6 +3,9 @@ using Essentium3D.Hse.Settings;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Peripherals.LL.SerialFan;
+using Essentium3D.Hse.Interfaces.Peripherals;
+using Essentium3D.SmartFeeder.Interfaces;
+using System.Linq;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -29,6 +32,14 @@ namespace Essentium3D.Hse240.Models
         #region Properties
 
         public SerialFanDevice InterfaceBoard => SerialPwmDeviceV1.Instance;
+        // Peripherals
+        public BuildVolumeHeaterSettings BuildVolumeHeaterSettings { get; set; }
+        public SoftEnableSettings SoftEnableSettings { get; internal set; }
+
+        protected ISwapAxis SwapAxis { get; set; }
+
+        public ISmartFeeder SmartFeeder { get; set; }
+        public int CanisterJogSpeed { get; set; } = 4000; // TODO: Replace with mm/s once the ratio has been stablished
         #endregion Properties
 
 
