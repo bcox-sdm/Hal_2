@@ -74,7 +74,9 @@ namespace Essentium3D.Hse240.TestHMI.UserControls.Notifications
             {
                 return;
             }
-            this.Notification?.Action();
+            if (this.Notification.Action is not null) {
+                this.Notification.Action();
+            }
         }
     }
 }

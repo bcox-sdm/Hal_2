@@ -35,14 +35,11 @@ using System.Linq;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
-    public partial class MainViewModel : ViewModelBase, IDisposable, INotifyPropertyChanged
+    public partial class MainViewModel : ViewModelBase, IDisposable //, INotifyPropertyChanged
     {
 
-        public event PropertyChangedEventHandler PropertyChanged;
-        public void OnPropertyChanged(string name)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-        }
+        //public event PropertyChangedEventHandler PropertyChanged;
+  
 
         #region SubViewModels
 
@@ -180,13 +177,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     break;
                 case ErrorSeverity.NonCritical:
                     Notifications.Add(new Notification() { Type = NotificationType.Alert, Text = Args.Message });
-                    Notifications = Notifications.Select(D => D).ToList();
-                    OnPropertyChanged("Notifications");
+                    var aux = Notifications.Select(D => D).ToList();
+                    Notifications = null; // force update
+                    Notifications = aux; // force update
+                    //OnPropertyChanged("Notifications");
                     break;
                 case ErrorSeverity.Information:
                     Notifications.Add(new Notification() { Type = NotificationType.Alert, Text = Args.Message });
                     Notifications = Notifications.Select(D => D).ToList();
-                    OnPropertyChanged("Notifications");
+                    var auxInfo = Notifications.Select(D => D).ToList();
+                    Notifications = null; // force update
+                    Notifications = auxInfo; // force update
+                    //OnPropertyChanged("Notifications");
                     break;
             }
             
