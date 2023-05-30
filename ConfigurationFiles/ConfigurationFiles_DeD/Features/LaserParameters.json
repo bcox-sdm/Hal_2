@@ -1,0 +1,16 @@
+{
+  "Port": "G",
+  "MinVoltage": 0,
+  "MaxVoltage": 10,
+  "PowerAOut": 1,
+  "EnableDOut": 1,
+  "PulseSignalDOut": 2,
+  "AimingLaserDOut": 3,
+  "GasValveDOut": 4,
+  "WarningSignalDIn": 1,
+  "ErrorSignalDIn": 2,
+  "LaserStatusDIn": 3,
+  "EnableDelay": 2000,
+  "DisableDelay": 500,
+  "File": "c:\\\\Essentium\\\\ConfigurationFiles\\ConfigurationFiles_DED\\Features\\\\LaserParameters.json"
+}

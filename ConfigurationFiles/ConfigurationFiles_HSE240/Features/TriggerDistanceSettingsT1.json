@@ -1,0 +1,7 @@
+{
+  "ToolheadId": 1,
+  "TargetTemperature": -1.0,
+  "ActualTemperature": -1.0,
+  "DeflectionConstant": 0.06,
+  "File": "c:\\\\Essentium\\\\ConfigurationFiles\\ConfigurationFiles_HSE240\\Features\\\\TriggerDistanceSettingsT1.json"
+}

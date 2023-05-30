@@ -1,4 +1,7 @@
-﻿using CommonApp.Events;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
@@ -9,6 +12,7 @@ using Essentium3D.Hse280.Interfaces;
 using System;
 using System.Diagnostics;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace Essentium3D.Hse280.Models
 {
@@ -73,37 +77,39 @@ namespace Essentium3D.Hse280.Models
         /// </summary>
         protected override void CheckAlarms()
         {
-            StringBuilder sbMessage = new StringBuilder();
+            TaskEvent Task = null;
 
             // General Axes Errors
             foreach (IHSEToolAlarms thAlarm in ToolHeadAlarmsList)
             {
                 if (thAlarm.isAxisError)
                 {
-                    if (thAlarm.isAxisCriticalError)
+                    if (thAlarm.isAxisCriticalError &&
+                        ((DisableEvents & HseEvents.AXES_CRITICAL_ERRORS) == 0))
                     {
-
-                        HseEvents |= HseEvents.AXES_CRITICAL_ERRORS;
-                        Location = $"ToolHead {thAlarm.ID}";
-                        sbMessage.AppendLine(thAlarm.ReportVendorError());
+                        Task = new TaskEvent(this, AppEvents.HseEvent,
+                                             new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.AXES_CRITICAL_ERRORS,
+                                             $"ToolHead {thAlarm.ID}",
+                                             thAlarm.ReportVendorError()), Task);
                         continue;
                     }
-                    if (thAlarm.isAxisNonCriticalError)
+                    if (thAlarm.isAxisNonCriticalError &&
+                        ((DisableEvents & HseEvents.AXES_NON_CRITICAL_ERROR) == 0))
                     {
-
-                        HseEvents |= HseEvents.AXES_NON_CRITICAL_ERROR;
-                        Location = $"ToolHead {thAlarm.ID}";
-                        sbMessage.AppendLine(thAlarm.ReportVendorError());
+                        Task = new TaskEvent(this, AppEvents.HseEvent,
+                                             new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.AXES_NON_CRITICAL_ERROR,
+                                                              $"ToolHead {thAlarm.ID}",
+                                                              thAlarm.ReportVendorError()), Task);
                     }
                 }
 
-                if (thAlarm.HozzleSafety.Value)
-                {
-                    HseEvents |= HseEvents.HOZZLE_SAFETY_BOARD;
-                    StringBuilder sb = new StringBuilder();
-                    sb.Append($"Hozzle {thAlarm.ID}");
-                    Location = sb.ToString();
-                    sbMessage.AppendLine("Hozzle Temperature read is out of limits or disconnected");
+                if (thAlarm.HozzleSafety.Value &&
+                    ((DisableEvents & HseEvents.HOZZLE_SAFETY_BOARD) == 0))
+                    {
+                        Task = new TaskEvent(this, AppEvents.HseEvent,
+                                             new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.HOZZLE_SAFETY_BOARD,
+                                             $"Hozzle {thAlarm.ID}",
+                                             "Hozzle Temperature read is out of limits or disconnected"), Task);
                 }
 
                 if (_jamTimerStart[(int)thAlarm.ID] == 0)
@@ -116,14 +122,14 @@ namespace Essentium3D.Hse280.Models
                     double currentTime = DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond;
                     if ((currentTime - _jamTimerStart[(int)thAlarm.ID]) >= BeastModeSettings.JamTimePeriod)
                     {
-                        if (thAlarm.JammingCounter.Value >= BeastModeSettings.JamCounterThreshold)
+                        if ((thAlarm.JammingCounter.Value >= BeastModeSettings.JamCounterThreshold)  &&
+                            ((DisableEvents & HseEvents.EXTRUDER_JAM_DETECTION) == 0))
                         {
-                            HseEvents |= HseEvents.EXTRUDER_JAM_DETECTION;
-                            StringBuilder sb = new StringBuilder();
-                            sb.Append($"Extruder {thAlarm.ID}");
-                            Location = sb.ToString();
+                            Task = new TaskEvent(this, AppEvents.HseEvent,
+                                                 new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.EXTRUDER_JAM_DETECTION,
+                                                 $"Extruder {thAlarm.ID}",
+                                                 "Jam Detected"), Task);
                             ((AgitoToolheadAlarms)thAlarm)._jamCounterActivated = true;
-                            sbMessage.AppendLine("Jam Detected");
                         }
                         //Restart Timer
                         _jamTimerStart[(int)thAlarm.ID] = 0;
@@ -133,97 +139,100 @@ namespace Essentium3D.Hse280.Models
                 }
             }
 
-            if (SyncAxesAlarms.isAxisError)
+            if (SyncAxesAlarms.isAxisError &&
+                ((DisableEvents & HseEvents.SYNC_AXES_ERROR) == 0))
             {
-                HseEvents |= HseEvents.SYNC_AXES_ERROR;
-                Location = $"{((SyncAxesAlarms.Z2_Errors != AxisErrorCodes.NO_ERROR) ? "" : "Z2 Axis, ")}" +
-                    $"{((SyncAxesAlarms.Z3_Errors != AxisErrorCodes.NO_ERROR) ? "" : "Z3 Axis")}";
-                sbMessage.AppendLine(SyncAxesAlarms.ReportVendorError());
+                Task = new TaskEvent(this, AppEvents.HseEvent,
+                                     new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SYNC_AXES_ERROR,
+                                                      $"{((SyncAxesAlarms.Z2_Errors != AxisErrorCodes.NO_ERROR) ? "" : "Z2 Axis, ")}" +
+                                                      $"{((SyncAxesAlarms.Z3_Errors != AxisErrorCodes.NO_ERROR) ? "" : "Z3 Axis")}",
+                                                      SyncAxesAlarms.ReportVendorError()), Task);
             }
 
-            if (!SyncAxesAlarms.IsSynchronized.Value)
+            if (!SyncAxesAlarms.IsSynchronized.Value &&
+                ((DisableEvents & HseEvents.SYNC_AXES_ERROR) == 0))
             {
-                HseEvents |= HseEvents.SYNC_AXES_ERROR;
-                Location = $"Synchronized Axes";
-                sbMessage.AppendLine("Synchronization is Disabled");
+                Task = new TaskEvent(this, AppEvents.HseEvent,
+                                     new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SYNC_AXES_ERROR,
+                                     $"Synchronized Axes",
+                                     "Synchronization is Disabled"), Task);
             }
 
             foreach (IControllerAlarm controller in ControllerAlarmList)
             {
-                if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR)
+                if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR &&
+                    ((DisableEvents & HseEvents.HOZZLE_SAFETY_BOARD) == 0))
                 {
-                    HseEvents |= HseEvents.USER_PROGRAM_ERROR;
-                    Location = $"Controller {controller.ID}";
-                    sbMessage.AppendLine($"{controller.ControllerErrorCode}");
+                    Task = new TaskEvent(this, AppEvents.HseEvent,
+                                         new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.USER_PROGRAM_ERROR,
+                                         $"Controller {controller.ID}",
+                                         $"{controller.ControllerErrorCode}"), Task);
                 }
-                if (controller.ControllerErrorCode == ControllerErrorCodes.DISCONNECTION)
+                if (controller.ControllerErrorCode == ControllerErrorCodes.DISCONNECTION &&
+                    ((DisableEvents & HseEvents.COMMUNICATION) == 0))
                 {
-                    HseEvents |= HseEvents.COMMUNICATION;
-                    Location = $"Controller {controller.ID}";
-                    sbMessage.AppendLine($"{controller.ControllerErrorCode}");
+                    Task = new TaskEvent(this, AppEvents.HseEvent,
+                                         new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.COMMUNICATION,
+                                         $"Controller {controller.ID}",
+                                         $"{controller.ControllerErrorCode}"), Task);
                 }
             }
 
-            if (VacuumBedStatus.Value && PressureSensorStatus.Value)
+            if (VacuumBedStatus.Value && PressureSensorStatus.Value &&
+                ((DisableEvents & HseEvents.VACUUM_BED_PRESSURE) == 0))
             {
-                HseEvents |= HseEvents.VACUUM_BED_PRESSURE;
-                Location = $"Vacuum Bed";
-                sbMessage.AppendLine("Low Pressure detected on Vacuum Bed");
+                Task = new TaskEvent(this, AppEvents.HseEvent,
+                                     new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.VACUUM_BED_PRESSURE,
+                                                      $"Vacuum Bed",
+                                                      "Low Pressure detected on Vacuum Bed"), Task);
             }
 
-            if (CheckEStop())
+            if (CheckEStop() && ((DisableEvents & HseEvents.E_STOP) == 0))
             {
-                HseEvents |= HseEvents.E_STOP;
-                Location = "E-Stop";
-                sbMessage.AppendLine("E-stop has been pressed");
+                Task = new TaskEvent(this, AppEvents.HseEvent,
+                                     new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.E_STOP,
+                                                      "E-Stop", "E-stop has been pressed"), Task);
             }
 
-            if (CheckChamberBoard())
+            if (CheckChamberBoard() &&
+                    ((DisableEvents & HseEvents.FUSE_ERROR) == 0))
             {
-                HseEvents |= HseEvents.FUSE_ERROR;
-                Location = "Chamber Board";
-                sbMessage.AppendLine("Check High Voltage Fuse on Chamber board");
+                Task = new TaskEvent(this, AppEvents.HseEvent,
+                                     new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FUSE_ERROR,
+                                     "Chamber Board", "Check High Voltage Fuse on Chamber board"), Task);
             }
 
-            if (CheckSafetySystem())
+            if (CheckSafetySystem() &&
+                    ((DisableEvents & HseEvents.SAFETY_SYSTEM) == 0))
             {
-                HseEvents |= HseEvents.SAFETY_SYSTEM;
-                Location = "Lid or Door";
-                sbMessage.AppendLine("Lid or Door has been opened");
+                Task = new TaskEvent(this, AppEvents.HseEvent,
+                                     new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SAFETY_SYSTEM,
+                                                      "Lid or Door", "Lid or Door has been opened"), Task);
             }
 
             HighVoltageFuseError fuseError = CheckHighVoltageFuseError();
-            if (fuseError != HighVoltageFuseError.NO_FUSE_ERROR)
+            if (fuseError != HighVoltageFuseError.NO_FUSE_ERROR &&
+                    ((DisableEvents & HseEvents.FUSE_ERROR) == 0))
             {
-                HseEvents |= HseEvents.FUSE_ERROR;
-                Location = $"High Voltage Fuse {fuseError}";
-                sbMessage.AppendLine($"Check HV Fuse on {fuseError} ");
+                Task = new TaskEvent(this, AppEvents.HseEvent,
+                                     new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FUSE_ERROR,
+                                     $"High Voltage Fuse {fuseError}",
+                                     $"Check HV Fuse on {fuseError} "), Task);
             }
 
             fuseError = CheckMidVoltageFuseError();
-            if (fuseError != HighVoltageFuseError.NO_FUSE_ERROR)
+            if (fuseError != HighVoltageFuseError.NO_FUSE_ERROR &&
+                    ((DisableEvents & HseEvents.FUSE_ERROR) == 0))
             {
-                HseEvents |= HseEvents.FUSE_ERROR;
-                Location = $"Mid Voltage Fuse {fuseError}";
-                sbMessage.AppendLine($"Check Mid Fuse on {fuseError} ");
+                Task = new TaskEvent(this, AppEvents.HseEvent,
+                                     new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FUSE_ERROR,
+                                     $"Mid Voltage Fuse {fuseError}",
+                                     $"Check Mid Fuse on {fuseError} "), Task);
             }
 
-            EventMessage = sbMessage.ToString();
-            // Filted DisabledEvents
-            HseEvents &= ~DisableEvents;
-
-            // Trigger Events
-            if (HseEvents != HseEvents.NO_EVENT)
+            if (Task != null)
             {
-                var args = new HseEventArgs(HseEvents, Location, EventMessage);
-                if ((HseEvents & HseEvents.CRITICAL_EVENT) != HseEvents.NO_EVENT)
-                {
-                    RaiseHseCriticalEvent(args);
-                }
-                else if ((HseEvents & HseEvents.NON_CRICITAL_EVENT) != HseEvents.NO_EVENT)
-                {
-                    RaiseHseWarning(args);
-                }
+                CommonEvents.Processor.AddTask(Task);
             }
         }
 

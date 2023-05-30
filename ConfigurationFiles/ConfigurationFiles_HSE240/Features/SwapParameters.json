@@ -1,0 +1,11 @@
+{
+  "DitherAmplitude": 800.0,
+  "DitherRate": 12000.0,
+  "DitherWait": 5,
+  "SwapMaxTries": 5,
+  "TouchDistance_T0": 200,
+  "TouchDistance_T1": 200,
+  "RefDistance_T0": -2400,
+  "RefDistance_T1": 2400,
+  "File": "c:\\\\Essentium\\\\ConfigurationFiles\\ConfigurationFiles_HSE240\\Features\\\\SwapParameters.json"
+}

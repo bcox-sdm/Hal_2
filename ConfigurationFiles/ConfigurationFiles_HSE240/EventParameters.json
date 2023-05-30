@@ -1,0 +1,9 @@
+{
+  "EventRefreshPeriod": 100,
+  "EnableVersionCheck": true,
+  "TimeOut_ResetPrograms": 8000.0,
+  "TimeOut_TouchSensor": 3000.0,
+  "BoardTempAlert": 70,
+  "TimeOut_AxisCalibration": 15000.0,
+  "File": "..\\\\..\\\\ConfigurationFiles\\ConfigurationFiles_HSE240\\EventParameters.json"
+}

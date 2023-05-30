@@ -65,6 +65,9 @@ namespace Model_gRPC_Event_Bridge
                 case EventsMsg.EventArgsOneofCase.DigitalStateArgs:
                     args = msg.DigitalStateArgs;
                     break;
+                case EventsMsg.EventArgsOneofCase.HseEventArgs:
+                    args = msg.HseEventArgs;
+                    break;
                 default:
                     args = null; 
                     break;
@@ -244,8 +247,7 @@ namespace Model_gRPC_Event_Bridge
                 {
                     if (sender != this)
                     {
-                        var NewArgs = new Int2String2Args() { I = (int) args.HseEvent, S = args.Location, S2 = args.Message };
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, Int2String2Args = NewArgs };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, HseEventArgs = args };
                         QueueMessage(msg);
                     }
                 };

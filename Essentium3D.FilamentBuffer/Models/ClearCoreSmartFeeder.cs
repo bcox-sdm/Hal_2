@@ -178,8 +178,8 @@ namespace Essentium3D.SmartFeeder.Models
                                 Console.WriteLine("INFO: " + $"HeadSwitch Pressed: {responseMsg.ModuleId}");
                                 break;
                             case Response.RUNOUT:
-                                var args = new HseEventArgs(HseEvents.FILAMENT_RUNOUT, $"CANISTER_{responseMsg.ModuleId}", $"Filament Runout on Canister {responseMsg.ModuleId}");
-                                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEventWarning, args));
+                                var args = new HseEventArgs(ErrorSeverity.NonCritical, (uint)(1 << 21), $"CANISTER_{responseMsg.ModuleId}", $"Filament Runout on Canister {responseMsg.ModuleId}");
+                                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Runout);
                                 PreloadSensors[responseMsg.ModuleId] = false;
                                 break;
