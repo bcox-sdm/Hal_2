@@ -92,19 +92,11 @@ namespace Essentium3D.Hse240.Models
         #region Properties
 
 
-        // Peripherals
-        public BuildVolumeHeaterSettings BuildVolumeHeaterSettings { get; set; }
-        public SoftEnableSettings SoftEnableSettings { get; internal set; }
+        // HSE 240 Properties
 
-        protected ISwapAxis SwapAxis { get; set; }
-
-        protected ISmartFeeder SmartFeeder { get; set; }
-        public int CanisterJogSpeed { get; set; } = 4000; // TODO: Replace with mm/s once the ratio has been stablished
         public bool ToolHeadToggling => SwapAxis.SwapToolHeadList.Any(th => th.IsMoving);
 
         public bool ActiveToolHeadTrigger => SwapAxis.SwapToolHeadList[(int)_currentToolhead.ID].TouchSensor.GetState().ToLogicalState();
-
-        // HSE 240 Properties
 
         public bool zWasManuallyZeroed { get; set; }
 

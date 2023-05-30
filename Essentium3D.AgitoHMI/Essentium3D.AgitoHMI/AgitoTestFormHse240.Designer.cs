@@ -76,23 +76,6 @@
             this.btnStopDataLogging = (new global::System.Windows.Forms.Button());
             this.btnStartDataLogging = (new global::System.Windows.Forms.Button());
             this.cbAutoStartStop = (new global::System.Windows.Forms.CheckBox());
-            this.tcCanisters = (new global::System.Windows.Forms.TabControl());
-            this.tbCanister1 = (new global::System.Windows.Forms.TabPage());
-            this.btnUnloadCan1 = (new global::System.Windows.Forms.Button());
-            this.btnLoadCan1 = (new global::System.Windows.Forms.Button());
-            this.cbMaterial1 = (new global::System.Windows.Forms.ComboBox());
-            this.tbCanister2 = (new global::System.Windows.Forms.TabPage());
-            this.cbMaterial2 = (new global::System.Windows.Forms.ComboBox());
-            this.btnUnloadCan2 = (new global::System.Windows.Forms.Button());
-            this.btnLoadCan2 = (new global::System.Windows.Forms.Button());
-            this.tbCanister3 = (new global::System.Windows.Forms.TabPage());
-            this.btnUnloadCan3 = (new global::System.Windows.Forms.Button());
-            this.btnLoadCan3 = (new global::System.Windows.Forms.Button());
-            this.cbMaterial3 = (new global::System.Windows.Forms.ComboBox());
-            this.tbCanister4 = (new global::System.Windows.Forms.TabPage());
-            this.btnUnloadCan4 = (new global::System.Windows.Forms.Button());
-            this.btnLoadCan4 = (new global::System.Windows.Forms.Button());
-            this.cbMaterial4 = (new global::System.Windows.Forms.ComboBox());
             this.yellowLight = (new global::System.Windows.Forms.CheckBox());
             this.greenLight = (new global::System.Windows.Forms.CheckBox());
             this.redLight = (new global::System.Windows.Forms.CheckBox());
@@ -204,10 +187,6 @@
             this.rbtnEnableT1_Topo = (new global::System.Windows.Forms.RadioButton());
             this.rbtnEnable_Topo = (new global::System.Windows.Forms.RadioButton());
             this.rbtnDisableTopo = (new global::System.Windows.Forms.RadioButton());
-            this.btnJogDown = (new global::System.Windows.Forms.Button());
-            this.btnJogUp = (new global::System.Windows.Forms.Button());
-            this.btnSwapLaneT1 = (new global::System.Windows.Forms.Button());
-            this.btnSwapLaneT0 = (new global::System.Windows.Forms.Button());
             this.richTextBoxConsole = (new global::System.Windows.Forms.RichTextBox());
             this.textBoxMapSettings = (new global::System.Windows.Forms.TextBox());
             this.textBoxGainSettings = (new global::System.Windows.Forms.TextBox());
@@ -317,6 +296,43 @@
             this.tabPage10 = (new global::System.Windows.Forms.TabPage());
             this.panel25 = (new global::System.Windows.Forms.Panel());
             this.btnCanisterStop = (new global::System.Windows.Forms.Button());
+            this.tcCanisters = (new global::System.Windows.Forms.TabControl());
+            this.tbCanister1 = (new global::System.Windows.Forms.TabPage());
+            this.lbCanister0Torque = (new global::System.Windows.Forms.Label());
+            this.label70 = (new global::System.Windows.Forms.Label());
+            this.lbCanister0State = (new global::System.Windows.Forms.Label());
+            this.label66 = (new global::System.Windows.Forms.Label());
+            this.btnUnloadCan1 = (new global::System.Windows.Forms.Button());
+            this.btnLoadCan1 = (new global::System.Windows.Forms.Button());
+            this.cbMaterial1 = (new global::System.Windows.Forms.ComboBox());
+            this.tbCanister2 = (new global::System.Windows.Forms.TabPage());
+            this.lbCanister1Torque = (new global::System.Windows.Forms.Label());
+            this.label72 = (new global::System.Windows.Forms.Label());
+            this.lbCanister1State = (new global::System.Windows.Forms.Label());
+            this.label76 = (new global::System.Windows.Forms.Label());
+            this.cbMaterial2 = (new global::System.Windows.Forms.ComboBox());
+            this.btnUnloadCan2 = (new global::System.Windows.Forms.Button());
+            this.btnLoadCan2 = (new global::System.Windows.Forms.Button());
+            this.tbCanister3 = (new global::System.Windows.Forms.TabPage());
+            this.lbCanister2Torque = (new global::System.Windows.Forms.Label());
+            this.label74 = (new global::System.Windows.Forms.Label());
+            this.lbCanister2State = (new global::System.Windows.Forms.Label());
+            this.label81 = (new global::System.Windows.Forms.Label());
+            this.btnUnloadCan3 = (new global::System.Windows.Forms.Button());
+            this.btnLoadCan3 = (new global::System.Windows.Forms.Button());
+            this.cbMaterial3 = (new global::System.Windows.Forms.ComboBox());
+            this.tbCanister4 = (new global::System.Windows.Forms.TabPage());
+            this.lbCanister3Torque = (new global::System.Windows.Forms.Label());
+            this.label79 = (new global::System.Windows.Forms.Label());
+            this.lbCanister3State = (new global::System.Windows.Forms.Label());
+            this.label83 = (new global::System.Windows.Forms.Label());
+            this.btnUnloadCan4 = (new global::System.Windows.Forms.Button());
+            this.btnLoadCan4 = (new global::System.Windows.Forms.Button());
+            this.cbMaterial4 = (new global::System.Windows.Forms.ComboBox());
+            this.btnJogDown = (new global::System.Windows.Forms.Button());
+            this.btnJogUp = (new global::System.Windows.Forms.Button());
+            this.btnSwapLaneT1 = (new global::System.Windows.Forms.Button());
+            this.btnSwapLaneT0 = (new global::System.Windows.Forms.Button());
             this.tabPage11 = (new global::System.Windows.Forms.TabPage());
             this.tabPage12 = (new global::System.Windows.Forms.TabPage());
             this.panel26 = (new global::System.Windows.Forms.Panel());
@@ -402,11 +418,6 @@
             this.statusStripWorker = (new global::System.ComponentModel.BackgroundWorker());
             ((global::System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
             ((global::System.ComponentModel.ISupportInitialize)(this.numUDfirstLayer)).BeginInit();
-            this.tcCanisters.SuspendLayout();
-            this.tbCanister1.SuspendLayout();
-            this.tbCanister2.SuspendLayout();
-            this.tbCanister3.SuspendLayout();
-            this.tbCanister4.SuspendLayout();
             ((global::System.ComponentModel.ISupportInitialize)(this.udBuildVolumeTempManual)).BeginInit();
             ((global::System.ComponentModel.ISupportInitialize)(this.udBuildVolumeTempScaler)).BeginInit();
             ((global::System.ComponentModel.ISupportInitialize)(this.udBuildVolumeH3Offset)).BeginInit();
@@ -456,6 +467,11 @@
             this.tabPage9.SuspendLayout();
             this.tabPage10.SuspendLayout();
             this.panel25.SuspendLayout();
+            this.tcCanisters.SuspendLayout();
+            this.tbCanister1.SuspendLayout();
+            this.tbCanister2.SuspendLayout();
+            this.tbCanister3.SuspendLayout();
+            this.tbCanister4.SuspendLayout();
             this.tabPage11.SuspendLayout();
             this.tabPage12.SuspendLayout();
             this.tabPage13.SuspendLayout();
@@ -1001,205 +1017,6 @@
             this.cbAutoStartStop.TabIndex = (54);
             this.cbAutoStartStop.Text = ("Auto Log");
             this.cbAutoStartStop.UseVisualStyleBackColor = (true);
-            // 
-            // tcCanisters
-            // 
-            this.tcCanisters.Controls.Add(this.tbCanister1);
-            this.tcCanisters.Controls.Add(this.tbCanister2);
-            this.tcCanisters.Controls.Add(this.tbCanister3);
-            this.tcCanisters.Controls.Add(this.tbCanister4);
-            this.tcCanisters.Dock = (global::System.Windows.Forms.DockStyle.Left);
-            this.tcCanisters.Location = (new global::System.Drawing.Point(0, 0));
-            this.tcCanisters.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.tcCanisters.Name = ("tcCanisters");
-            this.tcCanisters.SelectedIndex = (0);
-            this.tcCanisters.Size = (new global::System.Drawing.Size(444, 253));
-            this.tcCanisters.TabIndex = (88);
-            this.tcCanisters.SelectedIndexChanged += (this.tcCanisterSelect);
-            // 
-            // tbCanister1
-            // 
-            this.tbCanister1.Controls.Add(this.btnUnloadCan1);
-            this.tbCanister1.Controls.Add(this.btnLoadCan1);
-            this.tbCanister1.Controls.Add(this.cbMaterial1);
-            this.tbCanister1.Location = (new global::System.Drawing.Point(4, 24));
-            this.tbCanister1.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.tbCanister1.Name = ("tbCanister1");
-            this.tbCanister1.Padding = (new global::System.Windows.Forms.Padding(2));
-            this.tbCanister1.Size = (new global::System.Drawing.Size(436, 225));
-            this.tbCanister1.TabIndex = (0);
-            this.tbCanister1.Text = ("Canister 1");
-            this.tbCanister1.UseVisualStyleBackColor = (true);
-            // 
-            // btnUnloadCan1
-            // 
-            this.btnUnloadCan1.Location = (new global::System.Drawing.Point(286, 85));
-            this.btnUnloadCan1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnUnloadCan1.Name = ("btnUnloadCan1");
-            this.btnUnloadCan1.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnUnloadCan1.TabIndex = (4);
-            this.btnUnloadCan1.Text = ("Unload");
-            this.btnUnloadCan1.UseVisualStyleBackColor = (true);
-            this.btnUnloadCan1.Click += (this.btnUnloadCan1_Click);
-            // 
-            // btnLoadCan1
-            // 
-            this.btnLoadCan1.Location = (new global::System.Drawing.Point(130, 85));
-            this.btnLoadCan1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnLoadCan1.Name = ("btnLoadCan1");
-            this.btnLoadCan1.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnLoadCan1.TabIndex = (1);
-            this.btnLoadCan1.Text = ("Load");
-            this.btnLoadCan1.UseVisualStyleBackColor = (true);
-            this.btnLoadCan1.Click += (this.btnLoadCan1_Click);
-            // 
-            // cbMaterial1
-            // 
-            this.cbMaterial1.FormattingEnabled = (true);
-            this.cbMaterial1.Location = (new global::System.Drawing.Point(15, 87));
-            this.cbMaterial1.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.cbMaterial1.Name = ("cbMaterial1");
-            this.cbMaterial1.Size = (new global::System.Drawing.Size(107, 23));
-            this.cbMaterial1.TabIndex = (0);
-            this.cbMaterial1.SelectionChangeCommitted += (this.cbMaterial1_SelectedIndexChanged);
-            // 
-            // tbCanister2
-            // 
-            this.tbCanister2.Controls.Add(this.cbMaterial2);
-            this.tbCanister2.Controls.Add(this.btnUnloadCan2);
-            this.tbCanister2.Controls.Add(this.btnLoadCan2);
-            this.tbCanister2.Location = (new global::System.Drawing.Point(4, 24));
-            this.tbCanister2.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.tbCanister2.Name = ("tbCanister2");
-            this.tbCanister2.Padding = (new global::System.Windows.Forms.Padding(2));
-            this.tbCanister2.Size = (new global::System.Drawing.Size(436, 225));
-            this.tbCanister2.TabIndex = (1);
-            this.tbCanister2.Text = ("Canister 2");
-            this.tbCanister2.UseVisualStyleBackColor = (true);
-            // 
-            // cbMaterial2
-            // 
-            this.cbMaterial2.FormattingEnabled = (true);
-            this.cbMaterial2.Location = (new global::System.Drawing.Point(15, 88));
-            this.cbMaterial2.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.cbMaterial2.Name = ("cbMaterial2");
-            this.cbMaterial2.Size = (new global::System.Drawing.Size(109, 23));
-            this.cbMaterial2.TabIndex = (4);
-            this.cbMaterial2.SelectionChangeCommitted += (this.cbMaterial2_SelectedIndexChanged);
-            // 
-            // btnUnloadCan2
-            // 
-            this.btnUnloadCan2.Location = (new global::System.Drawing.Point(294, 88));
-            this.btnUnloadCan2.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnUnloadCan2.Name = ("btnUnloadCan2");
-            this.btnUnloadCan2.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnUnloadCan2.TabIndex = (3);
-            this.btnUnloadCan2.Text = ("Unload");
-            this.btnUnloadCan2.UseVisualStyleBackColor = (true);
-            this.btnUnloadCan2.Click += (this.btnUnloadCan2_Click);
-            // 
-            // btnLoadCan2
-            // 
-            this.btnLoadCan2.Location = (new global::System.Drawing.Point(132, 88));
-            this.btnLoadCan2.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnLoadCan2.Name = ("btnLoadCan2");
-            this.btnLoadCan2.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnLoadCan2.TabIndex = (2);
-            this.btnLoadCan2.Text = ("Load");
-            this.btnLoadCan2.UseVisualStyleBackColor = (true);
-            this.btnLoadCan2.Click += (this.btnLoadCan2_Click);
-            // 
-            // tbCanister3
-            // 
-            this.tbCanister3.Controls.Add(this.btnUnloadCan3);
-            this.tbCanister3.Controls.Add(this.btnLoadCan3);
-            this.tbCanister3.Controls.Add(this.cbMaterial3);
-            this.tbCanister3.Location = (new global::System.Drawing.Point(4, 24));
-            this.tbCanister3.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.tbCanister3.Name = ("tbCanister3");
-            this.tbCanister3.Padding = (new global::System.Windows.Forms.Padding(2));
-            this.tbCanister3.Size = (new global::System.Drawing.Size(436, 225));
-            this.tbCanister3.TabIndex = (2);
-            this.tbCanister3.Text = ("Canister 3");
-            this.tbCanister3.UseVisualStyleBackColor = (true);
-            // 
-            // btnUnloadCan3
-            // 
-            this.btnUnloadCan3.Location = (new global::System.Drawing.Point(288, 96));
-            this.btnUnloadCan3.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnUnloadCan3.Name = ("btnUnloadCan3");
-            this.btnUnloadCan3.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnUnloadCan3.TabIndex = (5);
-            this.btnUnloadCan3.Text = ("Unload");
-            this.btnUnloadCan3.UseVisualStyleBackColor = (true);
-            this.btnUnloadCan3.Click += (this.btnUnloadCan3_Click);
-            // 
-            // btnLoadCan3
-            // 
-            this.btnLoadCan3.Location = (new global::System.Drawing.Point(127, 96));
-            this.btnLoadCan3.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnLoadCan3.Name = ("btnLoadCan3");
-            this.btnLoadCan3.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnLoadCan3.TabIndex = (4);
-            this.btnLoadCan3.Text = ("Load");
-            this.btnLoadCan3.UseVisualStyleBackColor = (true);
-            this.btnLoadCan3.Click += (this.btnLoadCan3_Click);
-            // 
-            // cbMaterial3
-            // 
-            this.cbMaterial3.FormattingEnabled = (true);
-            this.cbMaterial3.Location = (new global::System.Drawing.Point(5, 96));
-            this.cbMaterial3.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.cbMaterial3.Name = ("cbMaterial3");
-            this.cbMaterial3.Size = (new global::System.Drawing.Size(107, 23));
-            this.cbMaterial3.TabIndex = (0);
-            this.cbMaterial3.SelectionChangeCommitted += (this.cbMaterial3_SelectedIndexChanged);
-            // 
-            // tbCanister4
-            // 
-            this.tbCanister4.Controls.Add(this.btnUnloadCan4);
-            this.tbCanister4.Controls.Add(this.btnLoadCan4);
-            this.tbCanister4.Controls.Add(this.cbMaterial4);
-            this.tbCanister4.Location = (new global::System.Drawing.Point(4, 24));
-            this.tbCanister4.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.tbCanister4.Name = ("tbCanister4");
-            this.tbCanister4.Padding = (new global::System.Windows.Forms.Padding(2));
-            this.tbCanister4.Size = (new global::System.Drawing.Size(436, 225));
-            this.tbCanister4.TabIndex = (3);
-            this.tbCanister4.Text = ("Canister 4");
-            this.tbCanister4.UseVisualStyleBackColor = (true);
-            // 
-            // btnUnloadCan4
-            // 
-            this.btnUnloadCan4.Location = (new global::System.Drawing.Point(279, 84));
-            this.btnUnloadCan4.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnUnloadCan4.Name = ("btnUnloadCan4");
-            this.btnUnloadCan4.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnUnloadCan4.TabIndex = (7);
-            this.btnUnloadCan4.Text = ("Unload");
-            this.btnUnloadCan4.UseVisualStyleBackColor = (true);
-            this.btnUnloadCan4.Click += (this.btnUnloadCan4_Click);
-            // 
-            // btnLoadCan4
-            // 
-            this.btnLoadCan4.Location = (new global::System.Drawing.Point(122, 84));
-            this.btnLoadCan4.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnLoadCan4.Name = ("btnLoadCan4");
-            this.btnLoadCan4.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnLoadCan4.TabIndex = (6);
-            this.btnLoadCan4.Text = ("Load");
-            this.btnLoadCan4.UseVisualStyleBackColor = (true);
-            this.btnLoadCan4.Click += (this.btnLoadCan4_Click);
-            // 
-            // cbMaterial4
-            // 
-            this.cbMaterial4.FormattingEnabled = (true);
-            this.cbMaterial4.Location = (new global::System.Drawing.Point(9, 89));
-            this.cbMaterial4.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.cbMaterial4.Name = ("cbMaterial4");
-            this.cbMaterial4.Size = (new global::System.Drawing.Size(107, 23));
-            this.cbMaterial4.TabIndex = (0);
-            this.cbMaterial4.SelectionChangeCommitted += (this.cbMaterial4_SelectedIndexChanged);
             // 
             // yellowLight
             // 
@@ -2401,52 +2218,6 @@
             this.rbtnDisableTopo.Text = ("Disable");
             this.rbtnDisableTopo.UseVisualStyleBackColor = (true);
             this.rbtnDisableTopo.CheckedChanged += (this.rbtnDisableTopo_CheckedChanged);
-            // 
-            // btnJogDown
-            // 
-            this.btnJogDown.Location = (new global::System.Drawing.Point(450, 66));
-            this.btnJogDown.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnJogDown.Name = ("btnJogDown");
-            this.btnJogDown.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnJogDown.TabIndex = (90);
-            this.btnJogDown.Text = ("Jog Down");
-            this.btnJogDown.UseVisualStyleBackColor = (true);
-            this.btnJogDown.MouseDown += (this.btnJogDownClick);
-            this.btnJogDown.MouseUp += (this.btnJogDownRelease);
-            // 
-            // btnJogUp
-            // 
-            this.btnJogUp.Location = (new global::System.Drawing.Point(450, 7));
-            this.btnJogUp.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnJogUp.Name = ("btnJogUp");
-            this.btnJogUp.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnJogUp.TabIndex = (89);
-            this.btnJogUp.Text = ("Jog Up");
-            this.btnJogUp.UseVisualStyleBackColor = (true);
-            this.btnJogUp.MouseDown += (this.btnJogUpClick);
-            this.btnJogUp.MouseUp += (this.btnJogUpRelease);
-            // 
-            // btnSwapLaneT1
-            // 
-            this.btnSwapLaneT1.Location = (new global::System.Drawing.Point(450, 183));
-            this.btnSwapLaneT1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnSwapLaneT1.Name = ("btnSwapLaneT1");
-            this.btnSwapLaneT1.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnSwapLaneT1.TabIndex = (5);
-            this.btnSwapLaneT1.Text = ("Swap Lanes T1");
-            this.btnSwapLaneT1.UseVisualStyleBackColor = (true);
-            this.btnSwapLaneT1.Click += (this.btnSwapLaneT1_Click);
-            // 
-            // btnSwapLaneT0
-            // 
-            this.btnSwapLaneT0.Location = (new global::System.Drawing.Point(450, 125));
-            this.btnSwapLaneT0.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnSwapLaneT0.Name = ("btnSwapLaneT0");
-            this.btnSwapLaneT0.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnSwapLaneT0.TabIndex = (4);
-            this.btnSwapLaneT0.Text = ("Swap Lanes T0");
-            this.btnSwapLaneT0.UseVisualStyleBackColor = (true);
-            this.btnSwapLaneT0.Click += (this.btnSwapLaneT0_Click);
             // 
             // richTextBoxConsole
             // 
@@ -3889,6 +3660,411 @@
             this.btnCanisterStop.UseVisualStyleBackColor = (true);
             this.btnCanisterStop.Click += (this.btnCanisterStop_Click);
             // 
+            // tcCanisters
+            // 
+            this.tcCanisters.Controls.Add(this.tbCanister1);
+            this.tcCanisters.Controls.Add(this.tbCanister2);
+            this.tcCanisters.Controls.Add(this.tbCanister3);
+            this.tcCanisters.Controls.Add(this.tbCanister4);
+            this.tcCanisters.Dock = (global::System.Windows.Forms.DockStyle.Left);
+            this.tcCanisters.Location = (new global::System.Drawing.Point(0, 0));
+            this.tcCanisters.Margin = (new global::System.Windows.Forms.Padding(2));
+            this.tcCanisters.Name = ("tcCanisters");
+            this.tcCanisters.SelectedIndex = (0);
+            this.tcCanisters.Size = (new global::System.Drawing.Size(444, 253));
+            this.tcCanisters.TabIndex = (88);
+            this.tcCanisters.SelectedIndexChanged += (this.tcCanisterSelect);
+            // 
+            // tbCanister1
+            // 
+            this.tbCanister1.Controls.Add(this.lbCanister0Torque);
+            this.tbCanister1.Controls.Add(this.label70);
+            this.tbCanister1.Controls.Add(this.lbCanister0State);
+            this.tbCanister1.Controls.Add(this.label66);
+            this.tbCanister1.Controls.Add(this.btnUnloadCan1);
+            this.tbCanister1.Controls.Add(this.btnLoadCan1);
+            this.tbCanister1.Controls.Add(this.cbMaterial1);
+            this.tbCanister1.Location = (new global::System.Drawing.Point(4, 24));
+            this.tbCanister1.Margin = (new global::System.Windows.Forms.Padding(2));
+            this.tbCanister1.Name = ("tbCanister1");
+            this.tbCanister1.Padding = (new global::System.Windows.Forms.Padding(2));
+            this.tbCanister1.Size = (new global::System.Drawing.Size(436, 225));
+            this.tbCanister1.TabIndex = (0);
+            this.tbCanister1.Text = ("Canister T0-A");
+            this.tbCanister1.UseVisualStyleBackColor = (true);
+            // 
+            // lbCanister0Torque
+            // 
+            this.lbCanister0Torque.AutoSize = (true);
+            this.lbCanister0Torque.Location = (new global::System.Drawing.Point(66, 42));
+            this.lbCanister0Torque.Name = ("lbCanister0Torque");
+            this.lbCanister0Torque.Size = (new global::System.Drawing.Size(58, 15));
+            this.lbCanister0Torque.TabIndex = (8);
+            this.lbCanister0Torque.Text = ("Unknown");
+            // 
+            // label70
+            // 
+            this.label70.AutoSize = (true);
+            this.label70.Location = (new global::System.Drawing.Point(24, 42));
+            this.label70.Name = ("label70");
+            this.label70.Size = (new global::System.Drawing.Size(44, 15));
+            this.label70.TabIndex = (7);
+            this.label70.Text = ("Torque");
+            // 
+            // lbCanister0State
+            // 
+            this.lbCanister0State.AutoSize = (true);
+            this.lbCanister0State.Location = (new global::System.Drawing.Point(66, 25));
+            this.lbCanister0State.Name = ("lbCanister0State");
+            this.lbCanister0State.Size = (new global::System.Drawing.Size(58, 15));
+            this.lbCanister0State.TabIndex = (6);
+            this.lbCanister0State.Text = ("Unknown");
+            // 
+            // label66
+            // 
+            this.label66.AutoSize = (true);
+            this.label66.Location = (new global::System.Drawing.Point(24, 25));
+            this.label66.Name = ("label66");
+            this.label66.Size = (new global::System.Drawing.Size(36, 15));
+            this.label66.TabIndex = (5);
+            this.label66.Text = ("State:");
+            // 
+            // btnUnloadCan1
+            // 
+            this.btnUnloadCan1.Location = (new global::System.Drawing.Point(286, 85));
+            this.btnUnloadCan1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
+            this.btnUnloadCan1.Name = ("btnUnloadCan1");
+            this.btnUnloadCan1.Size = (new global::System.Drawing.Size(149, 52));
+            this.btnUnloadCan1.TabIndex = (4);
+            this.btnUnloadCan1.Text = ("Unload");
+            this.btnUnloadCan1.UseVisualStyleBackColor = (true);
+            this.btnUnloadCan1.Click += (this.btnUnloadCan1_Click);
+            // 
+            // btnLoadCan1
+            // 
+            this.btnLoadCan1.Location = (new global::System.Drawing.Point(130, 85));
+            this.btnLoadCan1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
+            this.btnLoadCan1.Name = ("btnLoadCan1");
+            this.btnLoadCan1.Size = (new global::System.Drawing.Size(149, 52));
+            this.btnLoadCan1.TabIndex = (1);
+            this.btnLoadCan1.Text = ("Load");
+            this.btnLoadCan1.UseVisualStyleBackColor = (true);
+            this.btnLoadCan1.Click += (this.btnLoadCan1_Click);
+            // 
+            // cbMaterial1
+            // 
+            this.cbMaterial1.FormattingEnabled = (true);
+            this.cbMaterial1.Location = (new global::System.Drawing.Point(15, 87));
+            this.cbMaterial1.Margin = (new global::System.Windows.Forms.Padding(2));
+            this.cbMaterial1.Name = ("cbMaterial1");
+            this.cbMaterial1.Size = (new global::System.Drawing.Size(107, 23));
+            this.cbMaterial1.TabIndex = (0);
+            this.cbMaterial1.SelectionChangeCommitted += (this.cbMaterial1_SelectedIndexChanged);
+            // 
+            // tbCanister2
+            // 
+            this.tbCanister2.Controls.Add(this.lbCanister1Torque);
+            this.tbCanister2.Controls.Add(this.label72);
+            this.tbCanister2.Controls.Add(this.lbCanister1State);
+            this.tbCanister2.Controls.Add(this.label76);
+            this.tbCanister2.Controls.Add(this.cbMaterial2);
+            this.tbCanister2.Controls.Add(this.btnUnloadCan2);
+            this.tbCanister2.Controls.Add(this.btnLoadCan2);
+            this.tbCanister2.Location = (new global::System.Drawing.Point(4, 24));
+            this.tbCanister2.Margin = (new global::System.Windows.Forms.Padding(2));
+            this.tbCanister2.Name = ("tbCanister2");
+            this.tbCanister2.Padding = (new global::System.Windows.Forms.Padding(2));
+            this.tbCanister2.Size = (new global::System.Drawing.Size(436, 225));
+            this.tbCanister2.TabIndex = (1);
+            this.tbCanister2.Text = ("Canister T0-B");
+            this.tbCanister2.UseVisualStyleBackColor = (true);
+            // 
+            // lbCanister1Torque
+            // 
+            this.lbCanister1Torque.AutoSize = (true);
+            this.lbCanister1Torque.Location = (new global::System.Drawing.Point(54, 33));
+            this.lbCanister1Torque.Name = ("lbCanister1Torque");
+            this.lbCanister1Torque.Size = (new global::System.Drawing.Size(58, 15));
+            this.lbCanister1Torque.TabIndex = (99);
+            this.lbCanister1Torque.Text = ("Unknown");
+            // 
+            // label72
+            // 
+            this.label72.AutoSize = (true);
+            this.label72.Location = (new global::System.Drawing.Point(12, 33));
+            this.label72.Name = ("label72");
+            this.label72.Size = (new global::System.Drawing.Size(44, 15));
+            this.label72.TabIndex = (98);
+            this.label72.Text = ("Torque");
+            // 
+            // lbCanister1State
+            // 
+            this.lbCanister1State.AutoSize = (true);
+            this.lbCanister1State.Location = (new global::System.Drawing.Point(54, 16));
+            this.lbCanister1State.Name = ("lbCanister1State");
+            this.lbCanister1State.Size = (new global::System.Drawing.Size(58, 15));
+            this.lbCanister1State.TabIndex = (97);
+            this.lbCanister1State.Text = ("Unknown");
+            // 
+            // label76
+            // 
+            this.label76.AutoSize = (true);
+            this.label76.Location = (new global::System.Drawing.Point(12, 16));
+            this.label76.Name = ("label76");
+            this.label76.Size = (new global::System.Drawing.Size(36, 15));
+            this.label76.TabIndex = (96);
+            this.label76.Text = ("State:");
+            // 
+            // cbMaterial2
+            // 
+            this.cbMaterial2.FormattingEnabled = (true);
+            this.cbMaterial2.Location = (new global::System.Drawing.Point(15, 88));
+            this.cbMaterial2.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
+            this.cbMaterial2.Name = ("cbMaterial2");
+            this.cbMaterial2.Size = (new global::System.Drawing.Size(109, 23));
+            this.cbMaterial2.TabIndex = (4);
+            this.cbMaterial2.SelectionChangeCommitted += (this.cbMaterial2_SelectedIndexChanged);
+            // 
+            // btnUnloadCan2
+            // 
+            this.btnUnloadCan2.Location = (new global::System.Drawing.Point(294, 88));
+            this.btnUnloadCan2.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
+            this.btnUnloadCan2.Name = ("btnUnloadCan2");
+            this.btnUnloadCan2.Size = (new global::System.Drawing.Size(149, 52));
+            this.btnUnloadCan2.TabIndex = (3);
+            this.btnUnloadCan2.Text = ("Unload");
+            this.btnUnloadCan2.UseVisualStyleBackColor = (true);
+            this.btnUnloadCan2.Click += (this.btnUnloadCan2_Click);
+            // 
+            // btnLoadCan2
+            // 
+            this.btnLoadCan2.Location = (new global::System.Drawing.Point(132, 88));
+            this.btnLoadCan2.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
+            this.btnLoadCan2.Name = ("btnLoadCan2");
+            this.btnLoadCan2.Size = (new global::System.Drawing.Size(149, 52));
+            this.btnLoadCan2.TabIndex = (2);
+            this.btnLoadCan2.Text = ("Load");
+            this.btnLoadCan2.UseVisualStyleBackColor = (true);
+            this.btnLoadCan2.Click += (this.btnLoadCan2_Click);
+            // 
+            // tbCanister3
+            // 
+            this.tbCanister3.Controls.Add(this.lbCanister2Torque);
+            this.tbCanister3.Controls.Add(this.label74);
+            this.tbCanister3.Controls.Add(this.lbCanister2State);
+            this.tbCanister3.Controls.Add(this.label81);
+            this.tbCanister3.Controls.Add(this.btnUnloadCan3);
+            this.tbCanister3.Controls.Add(this.btnLoadCan3);
+            this.tbCanister3.Controls.Add(this.cbMaterial3);
+            this.tbCanister3.Location = (new global::System.Drawing.Point(4, 24));
+            this.tbCanister3.Margin = (new global::System.Windows.Forms.Padding(2));
+            this.tbCanister3.Name = ("tbCanister3");
+            this.tbCanister3.Padding = (new global::System.Windows.Forms.Padding(2));
+            this.tbCanister3.Size = (new global::System.Drawing.Size(436, 225));
+            this.tbCanister3.TabIndex = (2);
+            this.tbCanister3.Text = ("Canister T1-A");
+            this.tbCanister3.UseVisualStyleBackColor = (true);
+            // 
+            // lbCanister2Torque
+            // 
+            this.lbCanister2Torque.AutoSize = (true);
+            this.lbCanister2Torque.Location = (new global::System.Drawing.Point(58, 33));
+            this.lbCanister2Torque.Name = ("lbCanister2Torque");
+            this.lbCanister2Torque.Size = (new global::System.Drawing.Size(58, 15));
+            this.lbCanister2Torque.TabIndex = (99);
+            this.lbCanister2Torque.Text = ("Unknown");
+            // 
+            // label74
+            // 
+            this.label74.AutoSize = (true);
+            this.label74.Location = (new global::System.Drawing.Point(16, 33));
+            this.label74.Name = ("label74");
+            this.label74.Size = (new global::System.Drawing.Size(44, 15));
+            this.label74.TabIndex = (98);
+            this.label74.Text = ("Torque");
+            // 
+            // lbCanister2State
+            // 
+            this.lbCanister2State.AutoSize = (true);
+            this.lbCanister2State.Location = (new global::System.Drawing.Point(58, 16));
+            this.lbCanister2State.Name = ("lbCanister2State");
+            this.lbCanister2State.Size = (new global::System.Drawing.Size(58, 15));
+            this.lbCanister2State.TabIndex = (97);
+            this.lbCanister2State.Text = ("Unknown");
+            // 
+            // label81
+            // 
+            this.label81.AutoSize = (true);
+            this.label81.Location = (new global::System.Drawing.Point(16, 16));
+            this.label81.Name = ("label81");
+            this.label81.Size = (new global::System.Drawing.Size(36, 15));
+            this.label81.TabIndex = (96);
+            this.label81.Text = ("State:");
+            // 
+            // btnUnloadCan3
+            // 
+            this.btnUnloadCan3.Location = (new global::System.Drawing.Point(288, 96));
+            this.btnUnloadCan3.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
+            this.btnUnloadCan3.Name = ("btnUnloadCan3");
+            this.btnUnloadCan3.Size = (new global::System.Drawing.Size(149, 52));
+            this.btnUnloadCan3.TabIndex = (5);
+            this.btnUnloadCan3.Text = ("Unload");
+            this.btnUnloadCan3.UseVisualStyleBackColor = (true);
+            this.btnUnloadCan3.Click += (this.btnUnloadCan3_Click);
+            // 
+            // btnLoadCan3
+            // 
+            this.btnLoadCan3.Location = (new global::System.Drawing.Point(127, 96));
+            this.btnLoadCan3.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
+            this.btnLoadCan3.Name = ("btnLoadCan3");
+            this.btnLoadCan3.Size = (new global::System.Drawing.Size(149, 52));
+            this.btnLoadCan3.TabIndex = (4);
+            this.btnLoadCan3.Text = ("Load");
+            this.btnLoadCan3.UseVisualStyleBackColor = (true);
+            this.btnLoadCan3.Click += (this.btnLoadCan3_Click);
+            // 
+            // cbMaterial3
+            // 
+            this.cbMaterial3.FormattingEnabled = (true);
+            this.cbMaterial3.Location = (new global::System.Drawing.Point(5, 96));
+            this.cbMaterial3.Margin = (new global::System.Windows.Forms.Padding(2));
+            this.cbMaterial3.Name = ("cbMaterial3");
+            this.cbMaterial3.Size = (new global::System.Drawing.Size(107, 23));
+            this.cbMaterial3.TabIndex = (0);
+            this.cbMaterial3.SelectionChangeCommitted += (this.cbMaterial3_SelectedIndexChanged);
+            // 
+            // tbCanister4
+            // 
+            this.tbCanister4.Controls.Add(this.lbCanister3Torque);
+            this.tbCanister4.Controls.Add(this.label79);
+            this.tbCanister4.Controls.Add(this.lbCanister3State);
+            this.tbCanister4.Controls.Add(this.label83);
+            this.tbCanister4.Controls.Add(this.btnUnloadCan4);
+            this.tbCanister4.Controls.Add(this.btnLoadCan4);
+            this.tbCanister4.Controls.Add(this.cbMaterial4);
+            this.tbCanister4.Location = (new global::System.Drawing.Point(4, 24));
+            this.tbCanister4.Margin = (new global::System.Windows.Forms.Padding(2));
+            this.tbCanister4.Name = ("tbCanister4");
+            this.tbCanister4.Padding = (new global::System.Windows.Forms.Padding(2));
+            this.tbCanister4.Size = (new global::System.Drawing.Size(436, 225));
+            this.tbCanister4.TabIndex = (3);
+            this.tbCanister4.Text = ("Canister T1-B");
+            this.tbCanister4.UseVisualStyleBackColor = (true);
+            // 
+            // lbCanister3Torque
+            // 
+            this.lbCanister3Torque.AutoSize = (true);
+            this.lbCanister3Torque.Location = (new global::System.Drawing.Point(58, 33));
+            this.lbCanister3Torque.Name = ("lbCanister3Torque");
+            this.lbCanister3Torque.Size = (new global::System.Drawing.Size(58, 15));
+            this.lbCanister3Torque.TabIndex = (99);
+            this.lbCanister3Torque.Text = ("Unknown");
+            // 
+            // label79
+            // 
+            this.label79.AutoSize = (true);
+            this.label79.Location = (new global::System.Drawing.Point(16, 33));
+            this.label79.Name = ("label79");
+            this.label79.Size = (new global::System.Drawing.Size(44, 15));
+            this.label79.TabIndex = (98);
+            this.label79.Text = ("Torque");
+            // 
+            // lbCanister3State
+            // 
+            this.lbCanister3State.AutoSize = (true);
+            this.lbCanister3State.Location = (new global::System.Drawing.Point(58, 16));
+            this.lbCanister3State.Name = ("lbCanister3State");
+            this.lbCanister3State.Size = (new global::System.Drawing.Size(58, 15));
+            this.lbCanister3State.TabIndex = (97);
+            this.lbCanister3State.Text = ("Unknown");
+            // 
+            // label83
+            // 
+            this.label83.AutoSize = (true);
+            this.label83.Location = (new global::System.Drawing.Point(16, 16));
+            this.label83.Name = ("label83");
+            this.label83.Size = (new global::System.Drawing.Size(36, 15));
+            this.label83.TabIndex = (96);
+            this.label83.Text = ("State:");
+            // 
+            // btnUnloadCan4
+            // 
+            this.btnUnloadCan4.Location = (new global::System.Drawing.Point(279, 84));
+            this.btnUnloadCan4.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
+            this.btnUnloadCan4.Name = ("btnUnloadCan4");
+            this.btnUnloadCan4.Size = (new global::System.Drawing.Size(149, 52));
+            this.btnUnloadCan4.TabIndex = (7);
+            this.btnUnloadCan4.Text = ("Unload");
+            this.btnUnloadCan4.UseVisualStyleBackColor = (true);
+            this.btnUnloadCan4.Click += (this.btnUnloadCan4_Click);
+            // 
+            // btnLoadCan4
+            // 
+            this.btnLoadCan4.Location = (new global::System.Drawing.Point(122, 84));
+            this.btnLoadCan4.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
+            this.btnLoadCan4.Name = ("btnLoadCan4");
+            this.btnLoadCan4.Size = (new global::System.Drawing.Size(149, 52));
+            this.btnLoadCan4.TabIndex = (6);
+            this.btnLoadCan4.Text = ("Load");
+            this.btnLoadCan4.UseVisualStyleBackColor = (true);
+            this.btnLoadCan4.Click += (this.btnLoadCan4_Click);
+            // 
+            // cbMaterial4
+            // 
+            this.cbMaterial4.FormattingEnabled = (true);
+            this.cbMaterial4.Location = (new global::System.Drawing.Point(9, 89));
+            this.cbMaterial4.Margin = (new global::System.Windows.Forms.Padding(2));
+            this.cbMaterial4.Name = ("cbMaterial4");
+            this.cbMaterial4.Size = (new global::System.Drawing.Size(107, 23));
+            this.cbMaterial4.TabIndex = (0);
+            this.cbMaterial4.SelectionChangeCommitted += (this.cbMaterial4_SelectedIndexChanged);
+            // 
+            // btnJogDown
+            // 
+            this.btnJogDown.Location = (new global::System.Drawing.Point(450, 66));
+            this.btnJogDown.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
+            this.btnJogDown.Name = ("btnJogDown");
+            this.btnJogDown.Size = (new global::System.Drawing.Size(149, 52));
+            this.btnJogDown.TabIndex = (90);
+            this.btnJogDown.Text = ("Jog Down");
+            this.btnJogDown.UseVisualStyleBackColor = (true);
+            this.btnJogDown.MouseDown += (this.btnJogDownClick);
+            this.btnJogDown.MouseUp += (this.btnJogDownRelease);
+            // 
+            // btnJogUp
+            // 
+            this.btnJogUp.Location = (new global::System.Drawing.Point(450, 7));
+            this.btnJogUp.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
+            this.btnJogUp.Name = ("btnJogUp");
+            this.btnJogUp.Size = (new global::System.Drawing.Size(149, 52));
+            this.btnJogUp.TabIndex = (89);
+            this.btnJogUp.Text = ("Jog Up");
+            this.btnJogUp.UseVisualStyleBackColor = (true);
+            this.btnJogUp.MouseDown += (this.btnJogUpClick);
+            this.btnJogUp.MouseUp += (this.btnJogUpRelease);
+            // 
+            // btnSwapLaneT1
+            // 
+            this.btnSwapLaneT1.Location = (new global::System.Drawing.Point(450, 183));
+            this.btnSwapLaneT1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
+            this.btnSwapLaneT1.Name = ("btnSwapLaneT1");
+            this.btnSwapLaneT1.Size = (new global::System.Drawing.Size(149, 52));
+            this.btnSwapLaneT1.TabIndex = (5);
+            this.btnSwapLaneT1.Text = ("Swap Lanes T1");
+            this.btnSwapLaneT1.UseVisualStyleBackColor = (true);
+            this.btnSwapLaneT1.Click += (this.btnSwapLaneT1_Click);
+            // 
+            // btnSwapLaneT0
+            // 
+            this.btnSwapLaneT0.Location = (new global::System.Drawing.Point(450, 125));
+            this.btnSwapLaneT0.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
+            this.btnSwapLaneT0.Name = ("btnSwapLaneT0");
+            this.btnSwapLaneT0.Size = (new global::System.Drawing.Size(149, 52));
+            this.btnSwapLaneT0.TabIndex = (4);
+            this.btnSwapLaneT0.Text = ("Swap Lanes T0");
+            this.btnSwapLaneT0.UseVisualStyleBackColor = (true);
+            this.btnSwapLaneT0.Click += (this.btnSwapLaneT0_Click);
+            // 
             // tabPage11
             // 
             this.tabPage11.Controls.Add(this.panel5);
@@ -4851,11 +5027,6 @@
             this.MouseDoubleClick += (this.Form1_MouseDoubleClick);
             ((global::System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).EndInit();
             ((global::System.ComponentModel.ISupportInitialize)(this.numUDfirstLayer)).EndInit();
-            this.tcCanisters.ResumeLayout(false);
-            this.tbCanister1.ResumeLayout(false);
-            this.tbCanister2.ResumeLayout(false);
-            this.tbCanister3.ResumeLayout(false);
-            this.tbCanister4.ResumeLayout(false);
             ((global::System.ComponentModel.ISupportInitialize)(this.udBuildVolumeTempManual)).EndInit();
             ((global::System.ComponentModel.ISupportInitialize)(this.udBuildVolumeTempScaler)).EndInit();
             ((global::System.ComponentModel.ISupportInitialize)(this.udBuildVolumeH3Offset)).EndInit();
@@ -4919,6 +5090,15 @@
             this.tabPage9.ResumeLayout(false);
             this.tabPage10.ResumeLayout(false);
             this.panel25.ResumeLayout(false);
+            this.tcCanisters.ResumeLayout(false);
+            this.tbCanister1.ResumeLayout(false);
+            this.tbCanister1.PerformLayout();
+            this.tbCanister2.ResumeLayout(false);
+            this.tbCanister2.PerformLayout();
+            this.tbCanister3.ResumeLayout(false);
+            this.tbCanister3.PerformLayout();
+            this.tbCanister4.ResumeLayout(false);
+            this.tbCanister4.PerformLayout();
             this.tabPage11.ResumeLayout(false);
             this.tabPage12.ResumeLayout(false);
             this.tabPage13.ResumeLayout(false);
@@ -5094,33 +5274,12 @@
         private System.Windows.Forms.Button btnTriggerDistanceCalibration;
         private System.Windows.Forms.CheckBox cbBVLights;
         private System.Windows.Forms.Button btnPark;
-        private System.Windows.Forms.Button btnSwapLaneT1;
-        private System.Windows.Forms.Button btnSwapLaneT0;
         private System.Windows.Forms.TextBox tbAutoRefTemp1;
         private System.Windows.Forms.Label lblRefTemp1;
         private System.Windows.Forms.Button btnLockDistanceCalibration;
-        private System.Windows.Forms.TabControl tcCanisters;
-        private System.Windows.Forms.TabPage tbCanister1;
-        private System.Windows.Forms.ComboBox cbMaterial1;
-        private System.Windows.Forms.TabPage tbCanister2;
-        private System.Windows.Forms.TabPage tbCanister3;
-        private System.Windows.Forms.ComboBox cbMaterial3;
-        private System.Windows.Forms.TabPage tbCanister4;
-        private System.Windows.Forms.ComboBox cbMaterial4;
-        private System.Windows.Forms.Button btnUnloadCan1;
-        private System.Windows.Forms.Button btnLoadCan1;
-        private System.Windows.Forms.Button btnUnloadCan2;
-        private System.Windows.Forms.Button btnLoadCan2;
-        private System.Windows.Forms.Button btnUnloadCan3;
-        private System.Windows.Forms.Button btnLoadCan3;
-        private System.Windows.Forms.Button btnUnloadCan4;
-        private System.Windows.Forms.Button btnLoadCan4;
         private System.Windows.Forms.RadioButton rbtnEnableT0_Topo;
         private System.Windows.Forms.Button btnBedLevel;
         private System.Windows.Forms.CheckBox cbAutoStartStop;
-        private System.Windows.Forms.Button btnJogDown;
-        private System.Windows.Forms.Button btnJogUp;
-        private System.Windows.Forms.ComboBox cbMaterial2;
         private System.Windows.Forms.Button btnSetBVFans;
         private System.Windows.Forms.Label lblBVFans;
         private System.Windows.Forms.NumericUpDown buildVolumeFanUpDown;
@@ -5169,7 +5328,6 @@
         private System.Windows.Forms.TabPage tabPage7;
         private System.Windows.Forms.TabPage tabPage8;
         private System.Windows.Forms.TabPage tabPage9;
-        private System.Windows.Forms.TabPage tabPage10;
         private System.Windows.Forms.TabPage tabPage11;
         private System.Windows.Forms.TabPage tabPage12;
         private System.Windows.Forms.TabPage tabPage13;
@@ -5248,7 +5406,6 @@
         private System.Windows.Forms.Panel panelTabControlRight;
         private System.Windows.Forms.Panel panelTabControlBottom;
         private System.Windows.Forms.Panel panelTabControlLeft;
-        private System.Windows.Forms.Panel panel25;
         private System.Windows.Forms.Panel panel27;
         private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.Panel panel3;
@@ -5336,7 +5493,46 @@
         private System.Windows.Forms.Label label62;
         private System.Windows.Forms.NumericUpDown nudExtruderCurrent;
         private System.Windows.Forms.Button btnFindAxesMaxLimit;
+        private global::System.Windows.Forms.TabPage tabPage10;
+        private global::System.Windows.Forms.Panel panel25;
         private global::System.Windows.Forms.Button btnCanisterStop;
+        private global::System.Windows.Forms.TabControl tcCanisters;
+        private global::System.Windows.Forms.TabPage tbCanister1;
+        private global::System.Windows.Forms.Label lbCanister0Torque;
+        private global::System.Windows.Forms.Label label70;
+        private global::System.Windows.Forms.Label lbCanister0State;
+        private global::System.Windows.Forms.Label label66;
+        private global::System.Windows.Forms.Button btnUnloadCan1;
+        private global::System.Windows.Forms.Button btnLoadCan1;
+        private global::System.Windows.Forms.ComboBox cbMaterial1;
+        private global::System.Windows.Forms.TabPage tbCanister2;
+        private global::System.Windows.Forms.Label lbCanister1Torque;
+        private global::System.Windows.Forms.Label label72;
+        private global::System.Windows.Forms.Label lbCanister1State;
+        private global::System.Windows.Forms.Label label76;
+        private global::System.Windows.Forms.ComboBox cbMaterial2;
+        private global::System.Windows.Forms.Button btnUnloadCan2;
+        private global::System.Windows.Forms.Button btnLoadCan2;
+        private global::System.Windows.Forms.TabPage tbCanister3;
+        private global::System.Windows.Forms.Label lbCanister2Torque;
+        private global::System.Windows.Forms.Label label74;
+        private global::System.Windows.Forms.Label lbCanister2State;
+        private global::System.Windows.Forms.Label label81;
+        private global::System.Windows.Forms.Button btnUnloadCan3;
+        private global::System.Windows.Forms.Button btnLoadCan3;
+        private global::System.Windows.Forms.ComboBox cbMaterial3;
+        private global::System.Windows.Forms.TabPage tbCanister4;
+        private global::System.Windows.Forms.Label lbCanister3Torque;
+        private global::System.Windows.Forms.Label label79;
+        private global::System.Windows.Forms.Label lbCanister3State;
+        private global::System.Windows.Forms.Label label83;
+        private global::System.Windows.Forms.Button btnUnloadCan4;
+        private global::System.Windows.Forms.Button btnLoadCan4;
+        private global::System.Windows.Forms.ComboBox cbMaterial4;
+        private global::System.Windows.Forms.Button btnJogDown;
+        private global::System.Windows.Forms.Button btnJogUp;
+        private global::System.Windows.Forms.Button btnSwapLaneT1;
+        private global::System.Windows.Forms.Button btnSwapLaneT0;
     }
 }
 

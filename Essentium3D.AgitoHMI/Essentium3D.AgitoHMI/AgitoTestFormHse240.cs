@@ -2464,6 +2464,22 @@ namespace Essentium3D.AgitoHMI
                 }
                 catch { }
             }
+
+            this.TryInvoke(() =>
+            {
+                var smartFeeder = (_product as Essentium3D.Hse240.Models.Hse240).SmartFeeder;
+
+                lbCanister0Torque.Text = $"{smartFeeder.Torques[0]}";
+                lbCanister0State.Text = $"{smartFeeder.GetState(0)}";
+                lbCanister1Torque.Text = $"{smartFeeder.Torques[1]}";
+                lbCanister1State.Text = $"{smartFeeder.GetState(1)}";
+                lbCanister2Torque.Text = $"{smartFeeder.Torques[2]}";
+                lbCanister2State.Text = $"{smartFeeder.GetState(2)}";
+                lbCanister3Torque.Text = $"{smartFeeder.Torques[3]}";
+                lbCanister3State.Text = $"{smartFeeder.GetState(3)}";
+
+            }
+            );
         }
 
         private void FormSizeChanged(object sender, EventArgs e)
@@ -2931,6 +2947,7 @@ namespace Essentium3D.AgitoHMI
         {
             _product.CanisterStop(_activeCanister);
         }
+
     }
 }
 
