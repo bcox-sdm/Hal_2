@@ -33,8 +33,16 @@ namespace Essentium3D.Launcher
                          .SetBasePath(Directory.GetCurrentDirectory())
                          .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
             IConfigurationRoot configuration = builder.Build();
-            folderPath240API = configuration.GetSection("HSE240:API").Value;
-            folderPath240HMI = configuration.GetSection("HSE240:HMI").Value;
+
+
+
+            folderPath240API = Environment.GetEnvironmentVariable("Essentium3D_HSE240_API");
+            folderPath240HMI = Environment.GetEnvironmentVariable("Essentium3D_HSE240_HMI");
+#if DEBUG
+            string path = System.IO.Path.GetDirectoryName(typeof(MainWindow).Assembly.Location) + "\\..\\..\\..\\..";
+            folderPath240API = $"{path}\\HSE240\\Essentium3D.Hse240.API\\bin\\Debug\\net6.0\\";
+            folderPath240HMI = $"{path}\\HSE240\\Essentium3D.Hse240.TestHMI\\bin\\Debug\\net6.0-windows\\";
+#endif
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
