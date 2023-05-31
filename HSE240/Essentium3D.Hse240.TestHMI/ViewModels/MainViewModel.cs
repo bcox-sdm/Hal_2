@@ -39,7 +39,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
     {
 
         //public event PropertyChangedEventHandler PropertyChanged;
-  
+
 
         #region SubViewModels
 
@@ -191,7 +191,20 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     //OnPropertyChanged("Notifications");
                     break;
             }
-            
+
+        }
+
+        private void CanisterStatusHandler(IDescribe Sender, GatedEventBase Event, IntIntArgs args)
+        {
+            if (_PrinterMaterialSetupConfiguration is null)
+            {
+                return;
+            }
+            int toolHead = args.I / 2;
+            int CanisterId = args.I - (toolHead * 2);
+            _PrinterMaterialSetupConfiguration.ToolHeads[toolHead].Canisters[CanisterId].Status =((CanisterState)args.I2).ToString();
+
+
         }
 
         private void PositionHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
@@ -237,6 +250,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private void StatusRegisterHandler(IDescribe Sender, GatedEventBase Event, IntIntArgs args)
         {
+            if (args is null) {
+                return; 
+            }
             if (args.I >= 0 && args.I < Axes.Length)
             {
                 try
@@ -392,6 +408,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.SelectTab.Event += SelectTabHandler;
                 AppEvents.ToolHead1RelayStatus.Event += HseEventToolHead1RelayStatusHandler;
                 AppEvents.ToolHead0RelayStatus.Event += HseEventToolHead0RelayStatusHandler;
+                AppEvents.CanisterStatus.Event += CanisterStatusHandler;
 
             }
 
