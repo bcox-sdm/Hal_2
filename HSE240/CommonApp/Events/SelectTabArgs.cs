@@ -6,7 +6,7 @@ namespace CommonApp.Events
 {
     public enum Tabs
     {
-        InitializingPage = 1,
+        InitializingPage = 0,
         MachineSetup,
         Maintenance,
         Printing,

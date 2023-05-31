@@ -1,4 +1,5 @@
 ﻿using CommonApp;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Support.Models;
@@ -36,6 +37,7 @@ namespace Essentium3D.Hse.Models
 
         public override TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
         public abstract HardwareCollection HardwareDevices { get; }
+
 
         #endregion Properties
 

@@ -2,6 +2,7 @@
 using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.SmartFeeder.Enums;
+using System.Collections.Generic;
 
 namespace Essentium3D.Hse240.Interfaces
 {
@@ -18,5 +19,7 @@ namespace Essentium3D.Hse240.Interfaces
 
         bool CanisterSetAuto(int canisterNum);
         CanisterState GetCanisterState(int canisterNum);
+
+        bool ValidateCanistersReadyToPrint(List<int> involvedToolheads);
     }
 }

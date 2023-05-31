@@ -515,6 +515,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     case MainState.PAUSED:
                         HandlePauseEvent();
                         break;
+                    case MainState.POSTPRINTING:
+                        HandlePostPrintEvent();
+                        break;
 
                 }
 
@@ -617,6 +620,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         }
 
+
+        public void HandlePostPrintEvent()
+        {
+            ShowPauseSecction = Visibility.Collapsed;
+
+        }
         public async Task Abort(object obj)
         {
             await _printServiceClient.AbortAsync(new Google.Protobuf.WellKnownTypes.Empty());

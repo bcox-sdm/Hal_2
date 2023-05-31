@@ -151,7 +151,7 @@ namespace Essentium3D.AgitoHMI
                         $"LOCATION: {args.Model}\n" +
                         $"DESCRIPTION: \n {args.Message}";
                     string title = $"Non Critical Event: {args.Model}-{args.ErrorCode}";
-                    if (_product.IsPrinting && args.ErrorCode == (uint) HseEvents.FILAMENT_RUNOUT)
+                    if (_product.IsPrinting && args.ErrorCode == (uint)HseEvents.FILAMENT_RUNOUT)
                     {
                         var canisterNum = args.Model.Split('_').Last();
                         _swapFilament = true;
@@ -464,6 +464,14 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
 
+
+                var involvedToolheads = _product.GetInvolvedToolheadsOnGcode(Path.Combine(_product.FileDirectory, _product.FileName));
+                if (!_product.ValidateCanistersReadyToPrint(involvedToolheads))
+                {
+                    MessageBox.Show("Canisters are not ready to print");
+                    return;
+                }
+
                 _product.StepMode = ON_OFF.OFF;
                 _product.FeedrateOverride = 100;
 
@@ -688,7 +696,7 @@ namespace Essentium3D.AgitoHMI
                     _product.AbortCalibrationRoutine();
                     var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
                     string location = "test HMI Button Touch Routine";
-                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.TOUCHSENSOR_ERROR, location, message));
+                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, location, message));
                     break;
             }
 
@@ -976,7 +984,7 @@ namespace Essentium3D.AgitoHMI
                     _product.AbortCalibrationRoutine();
                     var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
                     string location = "Start Calibration Touch, Test HMI";
-                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.TOUCHSENSOR_ERROR, location, message));
+                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, location, message));
                     break;
             }
 

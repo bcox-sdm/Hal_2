@@ -509,7 +509,7 @@ namespace Essentium3D.SmartFeeder.Models
                 throw new ArgumentOutOfRangeException();
 
             _UpdateHeadSwitch(canisterNum);
-            return ToolheadSensors[canisterNum];
+            return ToolheadSensors[canisterNum / 2];
         }
 
         #endregion Public

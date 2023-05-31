@@ -63,6 +63,13 @@ namespace Essentium3D.Hse240.Models
 
         public IStatusItem<bool> CalibrationSensorStatus { get; protected set; }
 
+        protected AgitoHeater H1 { get; set; }
+
+        protected AgitoToolheadBase T1 { get; set; }
+        public override ON_OFF StepMode { get { return Controller101.CNCA.StepMode; } set { Controller101.CNCA.StepMode = value; } }
+
+        public override int FeedrateOverride { get { return Controller101.CNCA.Percents; } set { Controller101.CNCA.Percents = value; } }
+
 
         public override double PrintProgress { get=> _gcodeTotal!=0?_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.Value) / (double)_gcodeTotal * 100.0:0; }
 
@@ -70,7 +77,7 @@ namespace Essentium3D.Hse240.Models
 
         public override long PrintCurrentLine { get => _gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.Value); }
 
-        public override bool IsPrintPaused { get => Messenger101.GetRegister<bool>(Registers240.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(Registers240.Controller101.PRINT_PAUSED, value); }
+        public override bool IsPrintPaused { get => Messenger101.GetRegister<bool>(Registers240.Controller101.PRINT_PAUSED) && _axesPrintPositions.Count > 0; set => Messenger101.SetRegister(Registers240.Controller101.PRINT_PAUSED, value); }
 
         public override double DynamicZOffset { get; set; }
 
