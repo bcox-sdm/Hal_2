@@ -268,3 +268,5 @@ __pycache__/
 /EssentiumAPI/GcodeAgitoConverterTester
 
 *.gcode.txt
+/HSE240/Essentium3D.Hse240/Essentium3D - Backup.Hse240.csproj
+/Essentium3D.Hse/Essentium3D - Backup.Hse.csproj
