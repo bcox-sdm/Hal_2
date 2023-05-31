@@ -38,8 +38,6 @@ namespace Essentium3D.Hse.Models
         public override TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
         public abstract HardwareCollection HardwareDevices { get; }
 
-        public abstract ON_OFF StepMode { get; set; }
-        public abstract int FeedrateOverride { get; set; }
 
         #endregion Properties
 
