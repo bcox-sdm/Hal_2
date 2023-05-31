@@ -489,6 +489,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockWorkflowFlags.SetupGet(s => s.IsCalibrated).Returns(true);
 
             _mockHse240.Setup(s => s.FillBuffer(It.IsAny<int>())).Returns(true);
+            _mockHse240.Setup(s => s.ValidateCanistersReadyToPrint(It.IsAny<List<int>>())).Returns(true);
             var mockToolHead = new Mock<IToolhead>();
             var mockHeater = new Mock<IAgitoHeater>();
             var mockExtruder = new Mock<IExtruder>();
@@ -529,6 +530,28 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
         }
 
+        [Fact]
+        public async Task StartPrinting_WontCallStartCNCBecauseCanistersAreNotReady()
+        {
+            //Arrange 
+
+            PrintService obj;
+            GoToStandByState();
+            _mockWorkflowFlags.SetupGet(s => s.IsHomed).Returns(true);
+            _mockWorkflowFlags.SetupGet(s => s.IsCalibrated).Returns(true);
+            _mockHse240.Setup(s => s.ValidateCanistersReadyToPrint(It.IsAny<List<int>>())).Returns(false);
+            obj = CreateObj();
+
+            Func<Task> act = async () => await obj.StartPrinting(_filePath);
+
+
+
+            //Act 
+            (await act.Should().ThrowAsync<EssentiumHSE240Exception>()).Which.ErrorCode.Should().Be(70104);
+
+            //Assert
+
+        }
 
         [Fact]
         public async Task StartPrinting_WontCallStartCNCBecauseIsAlreadyPrinting()
