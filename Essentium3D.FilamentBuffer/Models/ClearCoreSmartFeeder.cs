@@ -59,6 +59,8 @@ namespace Essentium3D.SmartFeeder.Models
 
         //TODO:  Remove from IDescribe 
         public ILog log => CommonEvents.log;
+
+        public int TorqueThreashold { get; set; } = 8; // In percentage of max torque
         #endregion
 
         #region Events
@@ -153,6 +155,13 @@ namespace Essentium3D.SmartFeeder.Models
                                 break;
                             case Response.TORQUE:
                                 Torques[responseMsg.ModuleId] = responseMsg.Parameters[0];
+                                int torque = Torques[responseMsg.ModuleId];
+                                if (torque >= TorqueThreashold)
+                                {
+                                    Stop(responseMsg.ModuleId);
+                                    HseEventArgs torqueErrorInfo = new HseEventArgs(ErrorSeverity.Critical, (uint)(1 << 25), $"CANISTER_{responseMsg.ModuleId}", $"Canister {responseMsg.ModuleId} torque has exceeded threashold {TorqueThreashold}%");
+                                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, torqueErrorInfo));
+                                }
                                 break;
                             case Response.STATUS:
                                 for (int i = 0; i < NumberOfCanisters; i++)
