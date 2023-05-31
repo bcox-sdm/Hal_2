@@ -44,6 +44,7 @@ namespace Essentium3D.Hse240.Error
             { 70101,"The file dont exist." },
             { 70102,"Machine needs to be homed before print" },
             { 70103,"Machine needs to be Calibrated before print" },
+            { 70104,"Canisters are not loaded" },
             { 71001,"The combination Nozzle,Material already exist."},
             
 
