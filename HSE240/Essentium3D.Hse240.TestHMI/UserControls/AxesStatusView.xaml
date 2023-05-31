@@ -106,7 +106,7 @@
                             <Label VerticalAlignment="Center" DockPanel.Dock="Left" Width="175">IO Board Connected:</Label>
                             <CheckBox IsChecked="{Binding IOBoardConnected}" DockPanel.Dock="Left" ></CheckBox>
                         </StackPanel>
-                        <Label Content="{Binding IOBoardStatus, Mode=OneWay}" DockPanel.Dock="Right" Width="60"></Label>
+                        <Label Content="{Binding SafetyStatusStr, Mode=OneWay}" DockPanel.Dock="Right" Width="60"></Label>
                         <Label VerticalAlignment="Center" DockPanel.Dock="Right">IO Board Safety Status:</Label>
                         <Label/>
                     </DockPanel>
