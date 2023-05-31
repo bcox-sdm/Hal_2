@@ -2487,6 +2487,7 @@ namespace Essentium3D.Hse240.Models
         public void StopCNC()
         {
             base.StopCNC();
+
         }
 
         public void AbortCNC()
