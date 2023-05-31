@@ -12,6 +12,7 @@ using Essentium3D.Hse.Settings;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -100,7 +101,8 @@ namespace Essentium3D.Hse.Models
         public Dictionary<int, PeripheralRegister> PeripheralMcodeRegisters { get; set; } // DEPRICATED, replaced by PeripheralMCode used in the HAL. TODO: delete references.
         public Version MinFirmwareVersion { get; set; }
         public Version MinUserProgramVersion { get; set; }
-
+        public abstract ON_OFF StepMode { get; set; }
+        public abstract int FeedrateOverride { get; set; }
         #endregion Properties
 
         #region Constructor
@@ -475,6 +477,40 @@ namespace Essentium3D.Hse.Models
         public abstract void StartCNC();
 
         public abstract void RestartCNC();
+
+
+        /// <summary>
+        /// Returns involved toolheads on a gcode file
+        /// </summary>
+        /// <param name="fileName"></param>
+        /// <returns></returns>
+        public List<int> GetInvolvedToolheadsOnGcode(string gcode)
+        {
+            var involvedToolheads = new List<int>();
+
+            if (!File.Exists(gcode))
+                return involvedToolheads;
+
+            using (FileStream fs = File.Open(gcode, FileMode.Open))
+            using (BufferedStream bs = new BufferedStream(fs))
+            using (StreamReader sr = new StreamReader(bs))
+            {
+                string s;
+                while ((s = sr.ReadLine()) != null)
+                {
+                    s = s.Trim();
+                    if (s.StartsWith(";"))
+                        continue;
+                    if (s.StartsWith("T0") && !involvedToolheads.Contains(0))
+                        involvedToolheads.Add(0);
+                    if (s.StartsWith("T1") && !involvedToolheads.Contains(1))
+                        involvedToolheads.Add(1);
+
+                }
+            }
+            return involvedToolheads;
+
+        }
 
         /// <summary>
         /// Fills buffer at maximum. Returns true if there are missing Gcodes to send.

@@ -193,15 +193,25 @@ namespace Essentium3D.Hse240.Services
                 throw new EssentiumHSE240Exception(70103);
             }
 
+            // Check that involved toolheads have canisters on automode
+            var involvedToolheads = _controller.GetInvolvedToolheadsOnGcode(selectedFile);
+            if (!_controller.ValidateCanistersReadyToPrint(involvedToolheads))
+            {
+                throw new EssentiumHSE240Exception(70104);
+            }
+
+            // Reset CNC controls
+            _controller.StepMode = ON_OFF.OFF;
+            _controller.FeedrateOverride = 100;
+
+            // Enable heaters
+            _controller.ToolHeads.ForEach(t => t.Heater.Enable());
+
             DateTime startTime = DateTime.UtcNow; 
             TriggerState(MainTrigger.PRINT);
 
-            _controller.ToolHeads.ForEach(t => t.Heater.Enable());
-
             try
             {
-                _controller.ToolHeads[1].Offsets[2] = _controller.DynamicZOffset;
-
                 // set printing position error limit
                 _controller.ToolHeads.ForEach(t => t.Extruder.SetMaxPositionError(t.MaxExtruderErrorMMPrinting));
             }

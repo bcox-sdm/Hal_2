@@ -109,17 +109,11 @@ namespace Essentium3D.Hse240.Models
 
         public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(Registers240.Controller101.TOUCH_DONE_CAL);
 
-        protected AgitoHeater H1 { get; set; }
-
-        protected AgitoToolheadBase T1 { get; set; }
-
         public double CalibrationMinZ { get => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Registers240.Controller101.MIN_Z_CAL)); set => Controller101.SetRegister(Registers240.Controller101.MIN_Z_CAL, Z0.ConvertToCounts(value)); }
 
         public double CalibrationProbeSource { get => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Registers240.Controller101.PROBE_SOURCE_CAL)); }
 
-        public ON_OFF StepMode { get { return Controller101.CNCA.StepMode; } set { Controller101.CNCA.StepMode = value; } }
 
-        public int FeedrateOverride { get { return Controller101.CNCA.Percents; } set { Controller101.CNCA.Percents = value; } }
 
         public CalibrationSettings CalibrationSettings { get; set; }
 
@@ -2461,6 +2455,7 @@ namespace Essentium3D.Hse240.Models
         public override void StartCNC()
         {
             SwapToolhead(_currentToolhead.ID, SwapToolheadMode.PRINT_MODE);
+            
             IsPrintPaused = false;
             // File Conversion
             Logger.WriteDebug("Converting Gcode...");
@@ -2483,6 +2478,23 @@ namespace Essentium3D.Hse240.Models
             Controller101.CNCA.Start();
         }
 
+        public bool ValidateCanistersReadyToPrint(List<int> involvedToolheads)
+        {
+            bool allOk = true;
+            foreach (var th in involvedToolheads)
+            {
+                for (int i = 0; i < 2; i++)  // 2 canisters per toolhead
+                {
+                    if (SmartFeeder.GetState(th * 2 + i) == CanisterState.Loaded)
+                        SmartFeeder.StartAutoFeed(th * 2 + i);
+                }
+                
+                allOk &= SmartFeeder.GetState(th * 2) == CanisterState.AutoMode || SmartFeeder.GetState(th * 2 + 1) == CanisterState.AutoMode ;
+            }
+
+            return allOk;
+
+        }
 
         public void StopCNC()
         {

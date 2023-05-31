@@ -97,6 +97,10 @@ namespace Essentium3D.Hse240.Services
                 return;
             }
 
+            //Workaround while missing the Triage business rules
+            if (args.Severity == ErrorSeverity.Critical)
+                return;
+
             string processorName = "Essentium3D.Hse240.Services.EventProcessors." + args.Severity.ToString() + "Processor";
             Type processorType = Type.GetType(processorName);
 
