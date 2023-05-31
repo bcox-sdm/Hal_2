@@ -104,7 +104,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private void SafetyStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, SafetyStatusArgs Args)
         {
             SafetyStatus = Args.SafetyStatus;
-            switch(SafetyStatus)
+            switch (SafetyStatus)
             {
                 case eSafetyStatus.Normal:
                     SafetyStatusStr = "Normal";

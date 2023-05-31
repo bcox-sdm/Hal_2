@@ -6,7 +6,7 @@ namespace CommonApp.Events
     {
         // List all GatedEventBase Descendants existing in the application here
 
-        public static GatedEventWithArgs<SafetyStatusArgs>  SafetyStatus;
+        public static SafetyStatusEvent                     SafetyStatus;
         public static GatedEventWithArgs<IntDoubleArgs>     Position;               // I: axis number (1-based), D: value)
         public static GatedEventWithArgs<IntDoubleArgs>     Velocity;               // I: axis number (1-based), D: value)
         public static GatedEventWithArgs<IntDoubleArgs>     Current;                // I: axis number (1-based), D: value)

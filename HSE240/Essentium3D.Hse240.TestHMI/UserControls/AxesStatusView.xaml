@@ -106,14 +106,14 @@
                             <Label VerticalAlignment="Center" DockPanel.Dock="Left" Width="175">IO Board Connected:</Label>
                             <CheckBox IsChecked="{Binding IOBoardConnected}" DockPanel.Dock="Left" ></CheckBox>
                         </StackPanel>
-                        <Label Content="{Binding SafetyStatusStr, Mode=OneWay}" DockPanel.Dock="Right" Width="60"></Label>
+                        <Label Content="{Binding SafetyStatusStr, Mode=OneWay}" DockPanel.Dock="Right" Width="120"></Label>
                         <Label VerticalAlignment="Center" DockPanel.Dock="Right">IO Board Safety Status:</Label>
                         <Label/>
                     </DockPanel>
                     <DockPanel>
                         <Label VerticalAlignment="Center" DockPanel.Dock="Left" Width="175">Build Chamber Door Open:</Label>
                         <ToggleButton IsChecked="{Binding BuildVolumeDoorOpen, Converter={StaticResource DigitalStateToBool}}" DockPanel.Dock="Left" ></ToggleButton>
-                        <CheckBox IsChecked="{Binding HozzleSafety}" DockPanel.Dock="Right" IsHitTestVisible="False" Focusable="False" Width="60"></CheckBox>
+                        <CheckBox IsChecked="{Binding HozzleSafety}" DockPanel.Dock="Right" IsHitTestVisible="False" Focusable="False" Width="115" Margin="5,0,0,0"></CheckBox>
                         <Label VerticalAlignment="Center" DockPanel.Dock="Right">Hozzle Safety Status:</Label>
                         <Label/>
                     </DockPanel>

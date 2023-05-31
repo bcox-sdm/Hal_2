@@ -3,7 +3,7 @@ using Common.GatedEvents;
 
 namespace CommonApp.Events
 {
-    public class HseEventArgsEvent : GatedEventWithArgs<HseEventArgs>
+    public partial class HseEventArgsEvent : GatedEventWithArgs<HseEventArgs>
     {
         public HseEventArgsEvent(string Name) : base(Name)
         { }
@@ -19,9 +19,9 @@ namespace CommonApp.Events
         }
     }
 
-    partial class SafetyStatus : GatedEventWithArgs<SafetyStatusArgs>
+    public partial class SafetyStatusEvent : GatedEventWithArgs<SafetyStatusArgs>
     {
-        public SafetyStatus(string Name) : base(Name) 
+        public SafetyStatusEvent(string Name) : base(Name) 
         { }
 
         public override void QueueUp(IDescribe Sender, BaseArgs Args)
