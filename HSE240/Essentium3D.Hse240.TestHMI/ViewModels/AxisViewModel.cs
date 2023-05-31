@@ -13,7 +13,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             Description = axisDescription;
         }
 
-        #region Properties
+        #region Axis Properties
 
         private string _Description = "";
         public string Description
@@ -169,6 +169,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         //  Note that we could define a separate view model for heater properties, but a lot are shared between the axis and heater
         //  and processing is easier this way for a small penalty in memory used by properties not shared
 
+        #endregion Axis Properties
+
         #region Heater Properties
 
         private double _Temperature;
@@ -200,8 +202,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
 
         #endregion Heater Properties
-
-        #endregion Properties
 
         #region INotifyPropertyChanged Members
         protected bool SetProperty<T>(ref T field, T newValue, [CallerMemberName] string propertyName = null)
