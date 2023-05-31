@@ -28,6 +28,7 @@ namespace Essentium3D.SmartFeeder.Models
 
         double[] _smallpulsesSyncMode; //Pulses accumulator
         double[] _integralValue; //Pulses accumulator
+        private CancellationTokenSource ctSourceCanister;
 
         #endregion private members
 
@@ -60,7 +61,7 @@ namespace Essentium3D.SmartFeeder.Models
         //TODO:  Remove from IDescribe 
         public ILog log => CommonEvents.log;
 
-        public int TorqueThreashold { get; set; } = 8; // In percentage of max torque
+        public int TorqueThreshold { get; set; } = 8; // In percentage of max torque
         #endregion
 
         #region Events
@@ -155,11 +156,11 @@ namespace Essentium3D.SmartFeeder.Models
                                 break;
                             case Response.TORQUE:
                                 Torques[responseMsg.ModuleId] = responseMsg.Parameters[0];
-                                int torque = Torques[responseMsg.ModuleId];
-                                if (torque >= TorqueThreashold)
+                                if (Torques[responseMsg.ModuleId] >= TorqueThreshold)
                                 {
+                                    ctSourceCanister?.Cancel();
                                     Stop(responseMsg.ModuleId);
-                                    HseEventArgs torqueErrorInfo = new HseEventArgs(ErrorSeverity.Critical, (uint)(1 << 25), $"CANISTER_{responseMsg.ModuleId}", $"Canister {responseMsg.ModuleId} torque has exceeded threashold {TorqueThreashold}%");
+                                    HseEventArgs torqueErrorInfo = new HseEventArgs(ErrorSeverity.NonCritical, (uint)(1 << 25), $"CANISTER_{responseMsg.ModuleId}", $"Canister {responseMsg.ModuleId} torque has exceeded threshold {TorqueThreshold}%");
                                     CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, torqueErrorInfo));
                                 }
                                 break;
