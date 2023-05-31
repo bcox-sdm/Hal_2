@@ -27,7 +27,6 @@
                 <RowDefinition  Height="40"></RowDefinition>
                 <RowDefinition  Height="40"></RowDefinition>
                 <RowDefinition  Height="40"></RowDefinition>
-                <RowDefinition  Height="45"></RowDefinition>
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width=".5*"></ColumnDefinition>
@@ -43,7 +42,10 @@
             <TextBlock Grid.Row="1" Grid.Column="0" Margin="150 0 0 0" Text="{Binding CurrentLine}"/>
             <TextBlock Grid.Row="1" Grid.Column="1" Margin="150 0 0 0" Text="{Binding TotalLines}"/>
             <ProgressBar Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Value="{Binding Percentage}" />
-            <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Orientation="Horizontal" >
+            
+        </Grid>
+        <Grid Grid.Row="2" Visibility="{Binding ShowPauseSecction}" VerticalAlignment="Top" Margin="5 130 5 5">
+            <StackPanel Orientation="Horizontal"  Margin="0">
                 <Button Margin="5" Visibility="{Binding ShowPause}"  Style="{StaticResource MaterialDesignFlatSecondaryDarkBgButton}" Command="{Binding PausePrintCommand}">Pause</Button>
                 <Button Margin="5" Visibility="{Binding ShowCancelAndResume}"  Background="DarkRed" Command="{Binding CancelPrintCommand}">Cancel</Button>
                 <Button Margin="5" Visibility="{Binding ShowCancelAndResume}" Command="{Binding ResumePrintCommand}">Resume</Button>

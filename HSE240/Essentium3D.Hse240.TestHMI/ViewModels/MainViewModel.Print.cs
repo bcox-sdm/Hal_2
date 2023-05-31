@@ -71,8 +71,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             get => _ShowCancelAndResume;
             set => SetProperty(ref _ShowCancelAndResume, value);
         }
+        private Visibility _ShowPauseSecction = Visibility.Collapsed;
+        public Visibility ShowPauseSecction
+        {
+            get => _ShowPauseSecction;
+            set => SetProperty(ref _ShowPauseSecction, value);
+        }
 
-      
 
         #endregion
 
@@ -119,6 +124,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             await _printServiceClient.PauseAsync(new Google.Protobuf.WellKnownTypes.Empty());
             ShowPause= Visibility.Collapsed;
+            ShowCancelAndResume = Visibility.Visible;
         }
 
         public async Task CancelPrintMethod(object obj)
@@ -144,6 +150,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             try
             {
                 ShowPrintProgress = Visibility.Visible;
+                ShowPauseSecction = Visibility.Visible;
                 while (await preHeatStream.ResponseStream.MoveNext())
                 {
                     var current = preHeatStream.ResponseStream.Current;
