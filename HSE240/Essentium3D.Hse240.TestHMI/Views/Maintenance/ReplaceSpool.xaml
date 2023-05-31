@@ -36,7 +36,7 @@
                                                 <Label Content="Material :"  Grid.Row="0"   />
                                                 <Label Content="{Binding Material}"  Grid.Row="0" Margin="150 0 0 0"  />
                                                 <Label Content="State :"  Grid.Row="1"   />
-                                                <Label Content="{Binding Material}"  Grid.Row="1" Margin="150 0 0 0"  />
+                                                <Label Content="{Binding Status}"  Grid.Row="1" Margin="150 0 0 0"  />
                                             </Grid>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -59,7 +59,7 @@
                     </ComboBox>
                     <StackPanel Grid.Row="2">
                         <Button Content="Replace Spool" Margin="5" Command="{Binding ReplaceSpool}"></Button>
-                        <Button Content="Load To ToolHead" Margin="5" Command="{Binding LoadToolHead}"></Button>
+                        <Button Content="Load ToolHead" Margin="5" Command="{Binding LoadToolHead}"></Button>
                         <Button Content="Unload Material" Margin="5" Command="{Binding UnloadCanister}" ></Button>
                     </StackPanel>
                 </Grid>
