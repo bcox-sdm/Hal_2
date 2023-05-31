@@ -18,7 +18,7 @@
         <Converters:DigitalStateToBoolConverter x:Key="DigitalStateToBool"/>
     </UserControl.Resources>
 
-    <StackPanel Width="850" Height="788">
+    <StackPanel Width="850" Height="765">
         <GroupBox Header="Axis Status" >
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -101,18 +101,22 @@
         <StackPanel DataContext="{Binding IOBoardVM}">
             <GroupBox Header="Inputs" IsEnabled="{Binding IOBoardConnected}" >
                 <StackPanel>
-                    <StackPanel Orientation="Horizontal" >
-                        <Label VerticalAlignment="Center" Width="175">IO Board Connected:</Label>
-                        <CheckBox IsChecked="{Binding IOBoardConnected}" ></CheckBox>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" >
-                        <Label VerticalAlignment="Center"  Width="175">Build Chamber Door Open:</Label>
-                        <ToggleButton IsChecked="{Binding BuildVolumeDoorOpen, Converter={StaticResource DigitalStateToBool}}" ></ToggleButton>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" >
-                        <Label VerticalAlignment="Center"  Width="175">Safety Status:</Label>
-                        <CheckBox IsChecked="{Binding HozzleSafety}" ></CheckBox>
-                    </StackPanel>
+                    <DockPanel>
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                            <Label VerticalAlignment="Center" DockPanel.Dock="Left" Width="175">IO Board Connected:</Label>
+                            <CheckBox IsChecked="{Binding IOBoardConnected}" DockPanel.Dock="Left" ></CheckBox>
+                        </StackPanel>
+                        <Label Content="{Binding IOBoardStatus, Mode=OneWay}" DockPanel.Dock="Right" Width="60"></Label>
+                        <Label VerticalAlignment="Center" DockPanel.Dock="Right">IO Board Safety Status:</Label>
+                        <Label/>
+                    </DockPanel>
+                    <DockPanel>
+                        <Label VerticalAlignment="Center" DockPanel.Dock="Left" Width="175">Build Chamber Door Open:</Label>
+                        <ToggleButton IsChecked="{Binding BuildVolumeDoorOpen, Converter={StaticResource DigitalStateToBool}}" DockPanel.Dock="Left" ></ToggleButton>
+                        <CheckBox IsChecked="{Binding HozzleSafety}" DockPanel.Dock="Right" IsHitTestVisible="False" Focusable="False" Width="60"></CheckBox>
+                        <Label VerticalAlignment="Center" DockPanel.Dock="Right">Hozzle Safety Status:</Label>
+                        <Label/>
+                    </DockPanel>
                     <Grid Margin="0,10,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="130"/>
