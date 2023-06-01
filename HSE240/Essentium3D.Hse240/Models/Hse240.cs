@@ -3379,7 +3379,7 @@ namespace Essentium3D.Hse240.Models
                 }
             }, ct);
 
-             if (!task.Wait(config.UnLoadTimeOut * 1000))
+            if (!task.Wait(config.UnLoadTimeOut * 1000))
             {
                 SmartFeeder.Stop(canisterNum);
                 var error = CanisterGenericError(canisterNum, "Unload Timeout");
@@ -3405,7 +3405,7 @@ namespace Essentium3D.Hse240.Models
 
         public void CanisterStop(int canisterNum)
         {
-            ctSourceCanister?.Cancel();
+            ctSourceCanister[canisterNum]?.Cancel();
             SmartFeeder.Stop(canisterNum);
         }
 
