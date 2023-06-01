@@ -100,7 +100,7 @@ namespace Essentium3D.SmartFeeder.Interfaces
         bool GetHeadSwitch(int canisterNum);
         void ResetMotor(int canisterNum);
 
-
+        event EventHandler TorqueErrorDetected;
 
 
 

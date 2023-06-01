@@ -66,6 +66,8 @@ namespace Essentium3D.SmartFeeder.Models
 
         #region Events
 
+        public event EventHandler TorqueErrorDetected;
+
         #endregion Events
 
         #region Constructors
@@ -158,7 +160,7 @@ namespace Essentium3D.SmartFeeder.Models
                                 Torques[responseMsg.ModuleId] = responseMsg.Parameters[0];
                                 if (Torques[responseMsg.ModuleId] >= TorqueThreshold)
                                 {
-                                    ctSourceCanister?.Cancel();
+                                    OnTorqueErrorDetected(EventArgs.Empty);
                                     Stop(responseMsg.ModuleId);
                                     HseEventArgs torqueErrorInfo = new HseEventArgs(ErrorSeverity.NonCritical, (uint)(1 << 25), $"CANISTER_{responseMsg.ModuleId}", $"Canister {responseMsg.ModuleId} torque has exceeded threshold {TorqueThreshold}%");
                                     CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, torqueErrorInfo));
@@ -705,6 +707,12 @@ namespace Essentium3D.SmartFeeder.Models
 
 
         #endregion
+
+        protected virtual void OnTorqueErrorDetected(EventArgs e)
+        {
+            TorqueErrorDetected?.Invoke(this, e);
+        }
+
 
         #endregion Methods
 

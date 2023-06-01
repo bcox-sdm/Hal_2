@@ -3280,6 +3280,11 @@ namespace Essentium3D.Hse240.Models
             */
         }
 
+        public void FireCancellationToken(object sender, EventArgs e)
+        {
+            ctSourceCanister?.Cancel();
+        }
+
         /// <summary>
         /// Returns true if Load was successful
         /// </summary>
@@ -3290,6 +3295,8 @@ namespace Essentium3D.Hse240.Models
             ctSourceCanister = new CancellationTokenSource();
 
             var ct = ctSourceCanister.Token;
+
+            SmartFeeder.TorqueErrorDetected += FireCancellationToken;
 
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
 
@@ -3342,9 +3349,9 @@ namespace Essentium3D.Hse240.Models
         {
             ctSourceCanister = new CancellationTokenSource();
 
-
             var ct = ctSourceCanister.Token;
 
+            SmartFeeder.TorqueErrorDetected += FireCancellationToken;
 
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}");
 
