@@ -9,6 +9,11 @@ namespace Essentium3D.Hardware.Models
 {
     public class SafetyStatusMonitor : IHardware, IDescribe
     {
+        private enum ErrorCodes
+        {
+            Unsafe = 100,
+        }
+
         public eSafetyStatus LastStatus = eSafetyStatus.Unknown;
 
         public SafetyStatusMonitor()
@@ -50,7 +55,21 @@ namespace Essentium3D.Hardware.Models
 
             if (safetyStatus != LastStatus)
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.SafetyStatus, new SafetyStatusArgs(safetyStatus)));
+                TaskEvent Task = new TaskEvent(this, AppEvents.SafetyStatus, new SafetyStatusArgs(safetyStatus));
+
+                if (LastStatus == eSafetyStatus.Normal && safetyStatus != eSafetyStatus.Unknown)
+                {                                                   // Transition from normal to a new critical error
+                                                                    // Ignore unknown, likely temporary disconnection, dealt with elsewhere
+                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.Critical, (uint) ErrorCodes.Unsafe, 
+                                                                                    Describe(), "Machine safety issue"), Task);
+                }
+                else if (safetyStatus == eSafetyStatus.Normal && LastStatus != eSafetyStatus.Unknown)
+                {                                                   // Transition from critical error to normal
+                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint) ErrorCodes.Unsafe, 
+                                                                                    Describe(), ""), Task);
+                }
+
+                CommonEvents.Processor.AddTask(Task);
             }
         }
 
