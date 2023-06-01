@@ -16,6 +16,5 @@ namespace Essentium3D.Hse240.Settings
 
         public int UnLoadTimeOut { get; set; } = 120;
 
-
     }
 }
