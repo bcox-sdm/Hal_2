@@ -1,0 +1,21 @@
+{
+  "PathMaxVelocity": 1000.0,
+  "PathAcceleration": 1000.0,
+  "PathDeceleration": 1000.0,
+  "PathJerk": 6.0,
+  "VerticalAcceleration": 300.0,
+  "VerticalDeceleration": 300.0,
+  "VerticalJerk": 6.0,
+  "VerticalMaxVelocity": 30.0,
+  "HomingXYSpeed": 100.0,
+  "ApplyJumpVelocity": true,
+  "AgitoInternalFeedRateOverride": 100,
+  "UseDecelSmoothing": true,
+  "DecelSmoothingLookBack": 15,
+  "UseSmoothLookAhead": true,
+  "AccelRatio_SmoothLookAhead": 0.5,
+  "PrintLoopPeriod": 100,
+  "ComputerBufferSize": 10000,
+  "StreamBufferSize": 50,
+  "File": "c:\\\\Essentium\\\\ConfigurationFiles\\ConfigurationFiles_DED\\CNCParameters.json"
+}

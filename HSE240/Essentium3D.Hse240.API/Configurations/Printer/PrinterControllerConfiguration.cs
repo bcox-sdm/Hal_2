@@ -55,7 +55,7 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
             services.AddSingleton<OverrideFlows>();
 
             //Critical Event Processor
-            services.AddSingleton<CriticalEventProcessor>();
+            services.AddSingleton<AllEventsProcessor>();
 
 
             //review if we need to use Emulator

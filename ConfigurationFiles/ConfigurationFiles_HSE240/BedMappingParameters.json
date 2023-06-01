@@ -1,0 +1,20 @@
+{
+  "MappingGridStartY": 10.0,
+  "MappingGridStartZ": 2.0,
+  "IncrementX": 59.0,
+  "IncrementY": 23.0,
+  "GridNxM": [
+    8,
+    15
+  ],
+  "SafeDistance": 3.0,
+  "ZTopoDisipationPosition": 10.0,
+  "MinZ": -4.0,
+  "ErrMapStartIndexes": [
+    1,
+    1000
+  ],
+  "RoutineXYSpeed": 550.0,
+  "RoutineZSpeed": 10.0,
+  "File": "..\\\\..\\\\ConfigurationFiles\\ConfigurationFiles_HSE240\\BedMappingParameters.json"
+}

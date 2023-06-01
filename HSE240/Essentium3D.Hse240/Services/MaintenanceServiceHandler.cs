@@ -1,7 +1,7 @@
-﻿using CommonApp.Events;
-using EnumsNET;
+﻿using EnumsNET;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
@@ -29,11 +29,17 @@ using Realms.Exceptions;
 using StorageU = Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Support.Enumerations;
 using Acore = Essentium3D.Agito.Core;
-
+using Essentium3D.Storage.Model.MaterialManagment;
+using Essentium3D.IOBoard.IOBoardLib.Enums;
+using CommonApp.Events;
+using Common.GatedEvents;
+using Common.Events;
+using CommonApp;
+using log4net;
 
 namespace Essentium3D.Hse240.Services
 {
-    public class MaintenanceServiceHandler : ServiceValidator, IMaintenanceService
+    public class MaintenanceServiceHandler : ServiceValidator, IMaintenanceService , IDescribe
     {
 
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
@@ -47,6 +53,8 @@ namespace Essentium3D.Hse240.Services
         private CancellationTokenSource _cancel;
         private readonly OverrideFlows _overrideFlows;
         private readonly IMaterialManagmentService _materialManagmentService;
+
+        public ILog log => CommonEvents.log;
 
         public MaintenanceServiceHandler(IProductBase productBase, StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository
                                                     , IRepository<MaintenanceModeTable> maintenanceTable
@@ -511,10 +519,24 @@ namespace Essentium3D.Hse240.Services
         }
 
 
+        public async Task PushCanisterStatus()
+        {
+            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+            IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
+            printer.ToolHeads.ToList().ForEach(toolHead =>
+            {
+                toolHead.Canisters.ToList().ForEach(cn =>
+                {
+                    int canisterID = GetCanisterID(cn.Id);
+                    var status = autoFilamentSwap.GetCanisterState(canisterID);
+                    GatedEventWithArgs<IntIntArgs> Trigerredevent = AppEvents.CanisterStatus;
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, Trigerredevent, new IntIntArgs() { I = canisterID, I2 = (int)status }));
+                });
+            });
+        }
+
         public async Task ReplaceSpool(string Canister, string Material)
         {
-            if (GetCurrentState() != MainState.MAINTENANCE)
-                throw new EssentiumHSE240Exception(70001);
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
             var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
             var canister = toolHead.Canisters.Where(cn => cn.NameIdentification == Canister).FirstOrDefault();
@@ -620,7 +642,7 @@ namespace Essentium3D.Hse240.Services
             //Configure Currents
             foreach (StorageU.Canister canister in canisters)
             {
-                
+
                 int canisterID = GetCanisterID(canister.Id);
                 var toolHeadID = GetToolHeadID(canister.Id);
 
@@ -634,7 +656,8 @@ namespace Essentium3D.Hse240.Services
                     }
 
                     var materialSpecification = await _materialManagmentService.GetMaterialSpecification(canister.ToolHead.NozzleId, canister.MaterialId);
-                    if (materialSpecification is null) {
+                    if (materialSpecification is null)
+                    {
                         continue;
                     }
 
@@ -815,6 +838,11 @@ namespace Essentium3D.Hse240.Services
                 throw new EssentiumHSE240Exception(70019);
             }
 
+        }
+
+        public string Describe(string Preface = "")
+        {
+            return "MaintenanceServiceHandler";
         }
     }
 }

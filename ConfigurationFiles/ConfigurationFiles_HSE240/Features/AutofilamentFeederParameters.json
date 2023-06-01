@@ -1,0 +1,18 @@
+{
+  "FeederStates": [
+    "NotLoaded",
+    "NotLoaded",
+    "NotLoaded",
+    "NotLoaded"
+  ],
+  "FeederMaterials": [
+    "None",
+    "None",
+    "None",
+    "None"
+  ],
+  "MaxTimeLoadSeconds": 60,
+  "MaxTimeUnloadSeconds": 60,
+  "LoadPurgeTimeSeconds": 25,
+  "File": "c:\\\\Essentium\\\\ConfigurationFiles\\ConfigurationFiles_HSE240\\Features\\\\AutofilamentFeederParameters.json"
+}

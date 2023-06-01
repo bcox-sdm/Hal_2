@@ -27,11 +27,20 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using MaterialDesignThemes.Wpf;
+using System.Collections.Generic;
+using Essentium3D.Hse240.TestHMI.UserControls.Notifications;
+using System.ComponentModel;
+using System.Linq;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
-    public partial class MainViewModel : ViewModelBase, IDisposable
+    public partial class MainViewModel : ViewModelBase, IDisposable //, INotifyPropertyChanged
     {
+
+        //public event PropertyChangedEventHandler PropertyChanged;
+
+
         #region SubViewModels
 
         public AxisViewModel[] Axes { get; set; }
@@ -94,7 +103,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             get => _HseEventWarning;
             set => SetProperty(ref _HseEventWarning, value);
         }
-
+        private List<Notification> _Notifications;
+        public List<Notification> Notifications
+        {
+            get => _Notifications;
+            set => SetProperty(ref _Notifications, value);
+        }
         private void HseEventWarningHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
         {
             HseEventWarning = Args.Message;
@@ -111,13 +125,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             PrinterMaterialSetupConfiguration.ToolHeads[1].Status = ConvertStatus(Args.State);
         }
 
-        private string ConvertStatus(eDigitalState state) {
+        private string ConvertStatus(eDigitalState state)
+        {
             return state == eDigitalState.True ? "Closed" : "Open";
         }
 
         private void SelectTabHandler(IDescribe Sender, GatedEventBase ThisEvent, SelectTabArgs Args)
         {
-            SelectedIndex = (int) Args.TabToSelect;
+            SelectedIndex = (int)Args.TabToSelect;
         }
 
         private bool _ShowStatusWindow = false;
@@ -153,11 +168,45 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _HseEventCritical, value);
         }
 
-        private void HseEventCriticalHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
+
+        private void TriagedEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
         {
-            HseEventCritical = Args.Message;
-            SelectedIndex = (int)Tabs.Recovery;
-            MessageQueue.Enqueue(Args);
+            switch (Args.Severity)
+            {
+                case ErrorSeverity.Critical:
+                    HseEventCritical = Args.Message;
+                    SelectedIndex = (int)Tabs.Recovery;
+                    break;
+                case ErrorSeverity.NonCritical:
+                    Notifications.Add(new Notification() { Type = NotificationType.Alert, Text = Args.Message });
+                    var aux = Notifications.Select(D => D).ToList();
+                    Notifications = null; // force update
+                    Notifications = aux; // force update
+                    //OnPropertyChanged("Notifications");
+                    break;
+                case ErrorSeverity.Information:
+                    Notifications.Add(new Notification() { Type = NotificationType.Alert, Text = Args.Message });
+                    Notifications = Notifications.Select(D => D).ToList();
+                    var auxInfo = Notifications.Select(D => D).ToList();
+                    Notifications = null; // force update
+                    Notifications = auxInfo; // force update
+                    //OnPropertyChanged("Notifications");
+                    break;
+            }
+
+        }
+
+        private void CanisterStatusHandler(IDescribe Sender, GatedEventBase Event, IntIntArgs args)
+        {
+            if (_PrinterMaterialSetupConfiguration is null)
+            {
+                return;
+            }
+            int toolHead = args.I / 2;
+            int CanisterId = args.I - (toolHead * 2);
+            _PrinterMaterialSetupConfiguration.ToolHeads[toolHead].Canisters[CanisterId].Status =((CanisterState)args.I2).ToString();
+
+
         }
 
         private void PositionHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
@@ -203,6 +252,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private void StatusRegisterHandler(IDescribe Sender, GatedEventBase Event, IntIntArgs args)
         {
+            if (args is null) {
+                return; 
+            }
             if (args.I >= 0 && args.I < Axes.Length)
             {
                 try
@@ -354,12 +406,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.PartFanEnable.Event += PartFanEnableHandler;
                 AppEvents.PartFanDuty.Event += PartFanDutyHandler;
                 AppEvents.PartFan1Duty.Event += PartFanDutyHandler;
-                AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
-                AppEvents.HseEventWarning.Event += HseEventWarningHandler;
+                AppEvents.TriagedEvent.Event += TriagedEventHandler;
                 AppEvents.DisplayStatusWindow.Event += DisplayStatusWindowHandler;
                 AppEvents.SelectTab.Event += SelectTabHandler;
                 AppEvents.ToolHead1RelayStatus.Event += HseEventToolHead1RelayStatusHandler;
                 AppEvents.ToolHead0RelayStatus.Event += HseEventToolHead0RelayStatusHandler;
+                AppEvents.CanisterStatus.Event += CanisterStatusHandler;
+
             }
 
             //CreateMenuItems();
@@ -420,6 +473,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             MessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(1));
             MessageQueue.DiscardDuplicates = true;
+
+            Notifications = new List<Notification>();
+
         }
 
 
@@ -459,8 +515,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     case MainState.RECOVERING:
                         HandleRecoveryEvent();
                         break;
-                    case MainState.PAUSED: 
+                    case MainState.PAUSED:
                         HandlePauseEvent();
+                        break;
+                    case MainState.POSTPRINTING:
+                        HandlePostPrintEvent();
                         break;
 
                 }
@@ -470,7 +529,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private int _SelectedIndex = (int)Tabs.InitializingPage;
         public int SelectedIndex
-        { 
+        {
             get => _SelectedIndex;
             set => SetProperty(ref _SelectedIndex, value);
         }
@@ -551,19 +610,25 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public void HandleRecoveryEvent()
         {
-            
-                _syncContext.Post(delegate
-                {
-                    this.navigationServiceEx.Navigate(new Uri("Views/RecoveryPage.xaml", UriKind.RelativeOrAbsolute));
-                }, null);
+
+            _syncContext.Post(delegate
+            {
+                this.navigationServiceEx.Navigate(new Uri("Views/RecoveryPage.xaml", UriKind.RelativeOrAbsolute));
+            }, null);
         }
 
         public void HandlePauseEvent()
         {
             ShowCancelAndResume = Visibility.Visible;
-            
+
         }
 
+
+        public void HandlePostPrintEvent()
+        {
+            ShowPauseSecction = Visibility.Collapsed;
+
+        }
         public async Task Abort(object obj)
         {
             await _printServiceClient.AbortAsync(new Google.Protobuf.WellKnownTypes.Empty());

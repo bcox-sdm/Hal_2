@@ -1,0 +1,12 @@
+{
+  "MinZ": -1.0,
+  "SafeDistance": 10.0,
+  "ButtonHeight": 0.6,
+  "FlatNumberOfPoints": 70,
+  "FlatIncrement": 0.1,
+  "FlatButtonDiameter": 3.0,
+  "RoutineXYSpeed": 550.0,
+  "RoutineZSpeed": 10.0,
+  "ProbeDistance": 0.5,
+  "File": "..\\\\..\\\\ConfigurationFiles\\ConfigurationFiles_HSE240\\Features\\\\CalibrationParameters.json"
+}

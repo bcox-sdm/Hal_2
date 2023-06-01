@@ -11,6 +11,7 @@ namespace Essentium3D.Hse240.Models
 {
     public class Hse240ToolheadStatus : AgitoToolheadStatus
     {
+        Registers _registers240 { get; } = new Registers();
         public IStatusItem<double> H1Temperature { get; private set; }
 
         public IStatusItem<double> H1TargetTemperature { get; private set; }
@@ -22,6 +23,8 @@ namespace Essentium3D.Hse240.Models
         public IStatusItem<ON_OFF> PartFan1Enable { get; private set; }
 
         public IStatusItem<double> H1Current { get; private set; }
+
+        public IStatusItem<int> ActiveToolhead { get; private set; }
 
         public IStatusItem<bool> TouchSensor1 { get; private set; }
 
@@ -35,10 +38,9 @@ namespace Essentium3D.Hse240.Models
         public List<IStatusItem> CreateStatusList()
         {
             List<IStatusItem> statusItems = base.CreateStatusList();
-
+            ActiveToolhead = new AgitoStatusItem<int>((_toolHead1.Extruder as AgitoExtruder).Messenger, _registers240.Controller101.ACTIVE_TOOL_HEAD, x => x, x=> new TaskEvent(_toolHead1, AppEvents.ActiveToolhead, new IntArgs() { I = x}));
+            PositionE = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "Pos", x => _toolHead.Extruder.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, AppEvents.ExtruderPosition, new IntDoubleArgs() { I = ActiveToolhead.Value, D = x }));
             AgitoDigitalInput touchSensor = _toolHead1.TouchSensor as AgitoDigitalInput;
-
-
             TouchSensor1 = new AgitoStatusItem<bool>(touchSensor.Axis, "DInPort", x => (x & 1 << touchSensor.InputNum - 1) != 0, x => new TaskEvent(_toolHead1, AppEvents.TouchSensed1, new BoolArgs() { B = x }));
             H1Temperature = new AgitoStatusItem<double>((_toolHead1.X as AgitoMainAxis).Messenger, (_toolHead1.Heater as AgitoHeater).Reg_Temperature.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => new TaskEvent(_toolHead1, AppEvents.H1Temperature, new DoubleArgs() { D = x }));
             H1TargetTemperature = new AgitoStatusItem<double>((_toolHead1.X as AgitoMainAxis).Messenger, (_toolHead1.Heater as AgitoHeater).Reg_TemperatureReference.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => new TaskEvent(_toolHead1, AppEvents.H1TargetTemperature, new DoubleArgs() { D = x }));
@@ -54,6 +56,10 @@ namespace Essentium3D.Hse240.Models
             statusItems.Add(PartFan1Duty);
             statusItems.Add(PartFan1Enable);
             statusItems.Add(TouchSensor1);
+            statusItems.Add(ActiveToolhead);
+            if(statusItems.Contains(PositionE))
+                statusItems.Remove(PositionE);
+            statusItems.Add(PositionE);
 
             return statusItems;
         }

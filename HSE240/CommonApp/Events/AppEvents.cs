@@ -8,6 +8,7 @@ namespace CommonApp.Events
 
         public static SafetyStatusEvent                     SafetyStatus;
         public static GatedEventWithArgs<IntDoubleArgs>     Position;               // I: axis number (1-based), D: value)
+        public static GatedEventWithArgs<IntDoubleArgs>     ExtruderPosition;       // I: toolhead number (0-based), D: value)
         public static GatedEventWithArgs<IntDoubleArgs>     Velocity;               // I: axis number (1-based), D: value)
         public static GatedEventWithArgs<IntDoubleArgs>     Current;                // I: axis number (1-based), D: value)
         public static GatedEventWithArgs<IntDoubleArgs>     PositionError;          // I: axis number (1-based), D: value)
@@ -16,6 +17,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DoubleArgs>        H1Temperature;           // Report Temperature, Deg C
         public static GatedEventWithArgs<DoubleArgs>        H1TargetTemperature;     // Report Temperature, Deg C
         public static GatedEventWithArgs<Int2String2Args>   MotorOn;               
+        public static GatedEventWithArgs<IntArgs>           ActiveToolhead;                
         public static GatedEventWithArgs<IntArgs>           PartFanDuty;                
         public static GatedEventWithArgs<IntArgs>           PartFan1Duty;                
         public static GatedEventWithArgs<Int2String2Args>   PartFanEnable;
@@ -33,8 +35,8 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<IntArgs>           JammingCounter;
         public static GatedEventWithArgs<Int2String2Args>   MotionReason;
         public static GatedEventWithArgs<Int2String2Args>   MotionStatus;
-        public static HseEventArgsEvent                     HseEventCritical;
-        public static HseEventArgsEvent                     HseEventWarning;
+        public static GatedEventWithArgs<HseEventArgs>      HseEvent;
+        public static GatedEventWithArgs<HseEventArgs>      TriagedEvent;
         public static GatedEventWithArgs<SelectTabArgs>     SelectTab;
         public static GatedEventWithArgs<BoolArgs>          DisplayStatusWindow;        // Display Status window if true, Hide otherwise
         public static GatedEventWithArgs<DigitalStateArgs>  BuildVolumeDoorOpen;
@@ -125,6 +127,8 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DigitalStateArgs> ToolHead0RelayStatus;
         public static GatedEventWithArgs<DigitalStateArgs> ToolHead1RelayStatus;
 
+        public static GatedEventWithArgs<IntIntArgs> CanisterStatus;
+        
         // ******************************************************
         //
         //  Stuff below here is from Vulcan, not used for 240

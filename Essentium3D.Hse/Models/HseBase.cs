@@ -1,5 +1,6 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
+using CommonApp;
 using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
@@ -11,6 +12,7 @@ using Essentium3D.Hse.Settings;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -18,6 +20,35 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Hse.Models
 {
+    [Flags]
+    public enum HseEvents
+    {
+        NO_EVENT = (1 << 0),
+        USER_ABORT = (1 << 1),
+        E_STOP = (1 << 2),
+        SAFETY_SYSTEM = (1 << 3),
+        FUSE_ERROR = (1 << 4),
+        HOZZLE_SAFETY_BOARD = (1 << 5),
+        ABL_TOUCH_SENSOR = (1 << 6),
+        ABL_ITERATIONS = (1 << 7),
+        COMMUNICATION = (1 << 8),
+        VACUUM_BED_PRESSURE = (1 << 9),
+        AXES_CRITICAL_ERRORS = (1 << 10),
+        AXES_NON_CRITICAL_ERROR = (1 << 11),
+        SOFTWARE_ERROR = (1 << 12),
+        SYNC_AXES_ERROR = (1 << 13),
+        USER_PROGRAM_ERROR = (1 << 14),
+        EXTRUDER_CURRENT_SATURATION = (1 << 15),
+        EXTRUDER_JAM_DETECTION = (1 << 16),
+        HOME_ERROR = (1 << 17),
+        TOUCHSENSOR_ERROR = (1 << 18),
+        AMPLIFIER_OVERHEAT = (1 << 19),
+        AXES_CALIBRATION_ERROR = (1 << 20),
+        FILAMENT_RUNOUT = (1 << 21),
+        FILAMENT_LOAD_TIMEOUT = (1 << 22),
+        FILAMENT_UNLOAD_TIMEOUT = (1 << 23),
+        THERMAL_RUNAWAY = (1 << 24),
+    }
     public abstract class HseBase : HseProductBase, IHse, IDescribe
     {
         #region Description
@@ -38,8 +69,8 @@ namespace Essentium3D.Hse.Models
 
         protected AgitoMonitor _statusMonitor;
         protected AgitoMonitor _alarmsMonitor;
-        private HseEvents _latchNonCriticalError;
-        private HseEvents _latchCriticalError;
+        private HseEventArgs _latchNonCriticalError;
+        private HseEventArgs _latchCriticalError;
         protected List<Messenger> _messengers;
         protected List<Controller> _controllers;
         protected double[] _jamTimerStart = new double[] { 0, 0 };
@@ -61,7 +92,7 @@ namespace Essentium3D.Hse.Models
         public List<IToolAlarm> ToolHeadAlarmsList { get; } = new List<IToolAlarm>();
         public List<IControllerAlarm> ControllerAlarmList { get; } = new List<IControllerAlarm>();
         public EventSettingsCommon EventSettings { get; set; }
-        public HseEvents HseEvents { get; set; }
+        //public HseEvents HseEvents { get; set; }
         public HseEvents DisableEvents { get; set; }
         public string Location { get; set; }
         public string EventMessage { get; set; }
@@ -70,7 +101,8 @@ namespace Essentium3D.Hse.Models
         public Dictionary<int, PeripheralRegister> PeripheralMcodeRegisters { get; set; } // DEPRICATED, replaced by PeripheralMCode used in the HAL. TODO: delete references.
         public Version MinFirmwareVersion { get; set; }
         public Version MinUserProgramVersion { get; set; }
-
+        public abstract ON_OFF StepMode { get; set; }
+        public abstract int FeedrateOverride { get; set; }
         #endregion Properties
 
         #region Constructor
@@ -81,6 +113,8 @@ namespace Essentium3D.Hse.Models
 
             var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
             initEventProcessor = new InitEventProcessor(EventContainers);
+
+           
         }
 
         #endregion Constructor
@@ -149,62 +183,57 @@ namespace Essentium3D.Hse.Models
         /// </summary>
         protected virtual void CheckAlarms()
         {
-            var sbMessage = new StringBuilder();
+            TaskEvent Task = null;
 
             // General Axes Errors
             foreach (IToolAlarm thAlarm in ToolHeadAlarmsList)
             {
                 if (thAlarm.isAxisError)
                 {
-                    if (thAlarm.isAxisCriticalError)
+                    if ((DisableEvents & HseEvents.AXES_CRITICAL_ERRORS) == 0)
                     {
-
-                        HseEvents |= HseEvents.AXES_CRITICAL_ERRORS;
-                        Location = $"ToolHead {thAlarm.ID}";
-                        sbMessage.AppendLine(thAlarm.ReportVendorError());
-                        continue;
-                    }
-                    if (thAlarm.isAxisNonCriticalError)
-                    {
-
-                        HseEvents |= HseEvents.AXES_NON_CRITICAL_ERROR;
-                        Location = $"ToolHead {thAlarm.ID}";
-                        sbMessage.AppendLine(thAlarm.ReportVendorError());
+                        if (thAlarm.isAxisCriticalError)
+                        {
+                            Task = new TaskEvent(this, AppEvents.HseEvent,
+                                                 new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS,
+                                                                  $"ToolHead {thAlarm.ID}",
+                                                                  thAlarm.ReportVendorError()), Task);
+                            continue;
+                        }
+                        if (thAlarm.isAxisNonCriticalError)
+                        {
+                            Task = new TaskEvent(this, AppEvents.HseEvent,
+                                                 new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR,
+                                                                  $"ToolHead {thAlarm.ID}",
+                                                                  thAlarm.ReportVendorError()), Task);
+                        }
                     }
                 }
             }
 
             foreach (IControllerAlarm controller in ControllerAlarmList)
             {
-                if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR)
+                if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR &&
+                    ((DisableEvents & HseEvents.USER_PROGRAM_ERROR) == 0))
                 {
-                    HseEvents |= HseEvents.USER_PROGRAM_ERROR;
-                    Location = $"Controller {controller.ID}";
-                    sbMessage.AppendLine($"{controller.ControllerErrorCode}");
+                    Task = new TaskEvent(this, AppEvents.HseEvent,
+                                         new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.USER_PROGRAM_ERROR,
+                                                          $"Controller {controller.ID}",
+                                                          $"{controller.ControllerErrorCode}"), Task);
                 }
-                if (controller.ControllerErrorCode == ControllerErrorCodes.DISCONNECTION)
+                if (controller.ControllerErrorCode == ControllerErrorCodes.DISCONNECTION &&
+                    ((DisableEvents & HseEvents.COMMUNICATION) == 0))
                 {
-                        HseEvents |= HseEvents.COMMUNICATION;
-                    Location = $"Controller {controller.ID}";
-                    sbMessage.AppendLine($"{controller.ControllerErrorCode}");
+                    Task = new TaskEvent(this, AppEvents.HseEvent,
+                                         new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.COMMUNICATION,
+                                                          $"Controller {controller.ID}",
+                                                          $"{controller.ControllerErrorCode}"), Task);
                 }
             }
 
-            EventMessage = sbMessage.ToString();
-            HseEvents &= ~DisableEvents;
-
-            // Trigger Events
-            if (HseEvents != HseEvents.NO_EVENT)
+            if (Task != null)
             {
-                var args = new HseEventArgs(HseEvents, Location, EventMessage);
-                if ((HseEvents & HseEvents.CRITICAL_EVENT) != HseEvents.NO_EVENT)
-                {
-                    RaiseHseCriticalEvent(args);
-                }
-                else if ((HseEvents & HseEvents.NON_CRICITAL_EVENT) != HseEvents.NO_EVENT)
-                {
-                    RaiseHseWarning(args);
-                }
+                CommonEvents.Processor.AddTask(Task);
             }
         }
 
@@ -256,7 +285,7 @@ namespace Essentium3D.Hse.Models
                 successful = successful ? controller.Connect() : false;
                 if (!successful)
                 {
-                    RaiseHseCriticalEvent(new HseEventArgs(HseEvents.COMMUNICATION,
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.COMMUNICATION,
                                                 $"Controller {controller.Messenger.IpAddress}",
                                                 "Not possible to Connect, Check connection and configuration"));
                 }
@@ -294,7 +323,7 @@ namespace Essentium3D.Hse.Models
                 }
                 if (!axis.IsCommutated)
                 {
-                    RaiseHseCriticalEvent(new HseEventArgs(HseEvents.AXES_CRITICAL_ERRORS, $"{axis.CNCName}", "Missing Commutation"));
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, $"{axis.CNCName}", "Missing Commutation"));
                 }
             }
 
@@ -305,7 +334,7 @@ namespace Essentium3D.Hse.Models
             {
                 if (!axis.NoFault)
                 { 
-                    RaiseHseCriticalEvent(new HseEventArgs(HseEvents.AXES_CRITICAL_ERRORS, $"{axis.CNCName}", $"{AgitoErrorMapper.ConFltToHSEAxisErrors(axis.ConFlt)}"));
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, $"{axis.CNCName}", $"{AgitoErrorMapper.ConFltToHSEAxisErrors(axis.ConFlt)}"));
                 }
             }
             IsChecking = false;
@@ -319,28 +348,35 @@ namespace Essentium3D.Hse.Models
             ClearLatchedErrors();
         }
 
-        public void RaiseHseWarning(HseEventArgs args)
+        public virtual void RaiseHseEvent(HseEventArgs Args)
         {
             lock (this)
             {
-                if ((_latchNonCriticalError ^ args.HseEvent) != HseEvents.NO_EVENT)
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, Args));
+                return; // bdc Need to resolve latching, triaging functions.  for now, send all
+                if (Args.Severity == ErrorSeverity.Critical)
                 {
-                    _latchNonCriticalError = args.HseEvent;
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEventWarning, args));
+                    if (_latchCriticalError == null)
+                    {
+                        _latchCriticalError = Args;
+                        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, Args));
+                    }
+                }
+                else if (Args.Severity == ErrorSeverity.NonCritical)
+                {
+                    if (_latchNonCriticalError == null)
+                    {
+                        _latchNonCriticalError = Args;
+                        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, Args));
+                    }
                 }
             }
         }
 
-        public void RaiseHseCriticalEvent(HseEventArgs args)
+        public void HseEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
         {
-            lock (this)
-            {
-                if ((_latchCriticalError ^ args.HseEvent) != HseEvents.NO_EVENT)
-                {
-                    _latchCriticalError = args.HseEvent;
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEventCritical, args));
-                }
-            }
+            // Triage error, modify args and post or ignore event
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, Args));
         }
 
         /// <summary>
@@ -441,6 +477,40 @@ namespace Essentium3D.Hse.Models
         public abstract void StartCNC();
 
         public abstract void RestartCNC();
+
+
+        /// <summary>
+        /// Returns involved toolheads on a gcode file
+        /// </summary>
+        /// <param name="fileName"></param>
+        /// <returns></returns>
+        public List<int> GetInvolvedToolheadsOnGcode(string gcode)
+        {
+            var involvedToolheads = new List<int>();
+
+            if (!File.Exists(gcode))
+                return involvedToolheads;
+
+            using (FileStream fs = File.Open(gcode, FileMode.Open))
+            using (BufferedStream bs = new BufferedStream(fs))
+            using (StreamReader sr = new StreamReader(bs))
+            {
+                string s;
+                while ((s = sr.ReadLine()) != null)
+                {
+                    s = s.Trim();
+                    if (s.StartsWith(";"))
+                        continue;
+                    if (s.StartsWith("T0") && !involvedToolheads.Contains(0))
+                        involvedToolheads.Add(0);
+                    if (s.StartsWith("T1") && !involvedToolheads.Contains(1))
+                        involvedToolheads.Add(1);
+
+                }
+            }
+            return involvedToolheads;
+
+        }
 
         /// <summary>
         /// Fills buffer at maximum. Returns true if there are missing Gcodes to send.
@@ -555,8 +625,6 @@ namespace Essentium3D.Hse.Models
 
         public virtual bool ResetControllerPrograms()
         {
-            bool succesful = false;
-
             foreach (Controller cntr in Controllers)
             {
                 cntr.UPManager.HaltAll();
@@ -572,12 +640,12 @@ namespace Essentium3D.Hse.Models
             });
             if (task.Wait(TimeSpan.FromMilliseconds(EventSettings.TimeOut_ResetPrograms)))
             {
-                return succesful = true;
+                return true;
             }
             else
             {
-                RaiseHseCriticalEvent(new HseEventArgs(HseEvents.USER_PROGRAM_ERROR, "Reset Programs Timeout", "Timeout"));
-                return succesful = false;
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.USER_PROGRAM_ERROR, "Reset Programs Timeout", "Timeout"));
+                return false;
             }
         }
 
@@ -604,9 +672,8 @@ namespace Essentium3D.Hse.Models
 
         public virtual void ClearLatchedErrors()
         {
-            HseEvents = HseEvents.NO_EVENT;
-            _latchNonCriticalError = HseEvents.NO_EVENT;
-            _latchCriticalError = HseEvents.NO_EVENT;
+            _latchNonCriticalError = null;
+            _latchCriticalError = null;
         }
         #endregion Public
 
@@ -622,7 +689,7 @@ namespace Essentium3D.Hse.Models
                 Logger.WriteInfo($"Checking Controller with IP: {ControllerAlarmList[i].ID} ");
                 if (ControllerAlarmList[i].CheckFirmwareVersion() < 0)
                 {
-                    RaiseHseWarning(new HseEventArgs(HseEvents.SOFTWARE_ERROR,
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.SOFTWARE_ERROR,
                                                 $"Controller {ControllerAlarmList[i].ID}",
                                                 $"Firmware needs to be upgraded to {MinFirmwareVersion}"));
                     Logger.WriteError("Firmware Version: Older than expected or error parsing version");
@@ -640,7 +707,7 @@ namespace Essentium3D.Hse.Models
                 }
                 if (ControllerAlarmList[i].CheckUserProgramVersion() < 0)
                 {
-                    RaiseHseWarning(new HseEventArgs(HseEvents.SOFTWARE_ERROR,
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.SOFTWARE_ERROR,
                                                 $"Controller {ControllerAlarmList[i].ID}",
                                                 $"UP version needs to be upgraded to {MinUserProgramVersion}"));
                     Logger.WriteError("User Program Version: Older than expected or error parsing version");

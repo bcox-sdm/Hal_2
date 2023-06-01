@@ -1,0 +1,16 @@
+﻿<UserControl x:Class="Essentium3D.Hse240.TestHMI.UserControls.Notifications.NotificationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.UserControls.Notifications"
+             xmlns:Material="http://materialdesigninxaml.net/winfx/xaml/themes"
+             mc:Ignorable="d" 
+             d:DesignHeight="100" d:DesignWidth="280">
+    <Material:Card >
+        <StackPanel Margin="5">
+            <TextBlock Text="{Binding Text}"  Margin="5 5 5 0" TextWrapping="Wrap"  ></TextBlock>
+            <Button x:Name="btn_Action" x:Uid="btn_Action" Margin="125 5 10 5" Click="btn_Action_Click"  >Ok</Button>
+        </StackPanel>
+    </Material:Card>
+</UserControl>

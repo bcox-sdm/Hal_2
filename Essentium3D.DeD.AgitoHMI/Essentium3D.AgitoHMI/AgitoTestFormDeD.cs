@@ -1,37 +1,29 @@
 ﻿using Common.GatedEvents;
+using CommonApp;
 using CommonApp.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
-using Newtonsoft.Json;
+using Essentium3D.Algorithms.BedLeveling;
+using Essentium3D.Agito.Core;
+using Essentium3D.DeD.Models;
+using Essentium3D.Hardware.Enums;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
+using NLog.Config;
 using System;
 using System.ComponentModel;
 using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
-using System.IO.Ports;
 using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Net;
-using System.Net.Sockets;
-using System.Collections.Generic;
 using System.Linq;
-using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
-using Essentium3D.Hse.Models;
-using Essentium3D.IOBoard.IOBoardLib;
-using Essentium3D.IOBoard.IOBoardLib.Enums;
-using Essentium3D.DeD.Models;
-using Essentium3D.Algorithms.BedLeveling;
-using Essentium3D.DeD.Settings;
-using Essentium3D.Agito.Core;
-using Essentium3D.Hardware.Enums;
-using NLog.Config;
-using NLog.Windows.Forms;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -110,8 +102,7 @@ namespace Essentium3D.AgitoHMI
                 Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
 
 
-                AppEvents.HseEventWarning.Event += HseEventWarningHandler;
-                AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
+                AppEvents.HseEvent.Event += HseEventHandler;
 
                 ToolheadDropdown.DataSource = toolheads;
 
@@ -138,50 +129,55 @@ namespace Essentium3D.AgitoHMI
 
         }
 
-        private void HseEventWarningHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
+        private void HseEventHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
-            string message = $"No Action!\n " +
-                $"Please resolve\n" +
-                $"LOCATION: {args.Location}\n" +
-                $"DESCRIPTION: \n {args.Message}";
-            string title = $"Non Critical Event: {args.HseEvent}";
-            DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
-            if (result == DialogResult.OK)
+            switch (args.Severity)
             {
-                _product.ResetLatchedErrors();
+                case ErrorSeverity.NonCritical:
+
+                    string message = $"No Action!\n " +
+                        $"Please resolve\n" +
+                        $"LOCATION: {args.Model}\n" +
+                        $"DESCRIPTION: \n {args.Message}";
+                    string title = $"Non Critical Event: {args.Model}-{args.ErrorCode}";
+                    DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
+                    if (result == DialogResult.OK)
+                    {
+                        _product.ResetLatchedErrors();
+                    }
+                    break;
+                case ErrorSeverity.Critical:
+                    _product.AbortAll();
+
+                    cbLaserAiming.Invoke((MethodInvoker)delegate ()
+                     {
+                         cbLaserAiming.Checked = false;
+                     });
+                    tbLaserPower.Invoke((MethodInvoker)delegate ()
+                    {
+                        tbLaserPower.Value = 0;
+                    });
+                    cbEnableLaser.Invoke((MethodInvoker)delegate ()
+                    {
+
+                        cbEnableLaser.Checked = false;
+                    });
+
+                    message = $"MACHINE ABORTED!\n " +
+                        $"Please resolve and Press Reset Latched Errors\n" +
+                        $"LOCATION: {args.Model}\n" +
+                        $"DESCRIPTION: \n {args.Message}";
+                    title = $"Critical Event: {args.Model}-{args.ErrorCode}";
+
+                    result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
+                    if (result == DialogResult.OK)
+                    {
+                        _product.ResetLatchedErrors();
+                    }
+                    break;
+                default:
+                    break;
             }
-        }
-
-        private void HseEventCriticalHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
-        {
-            _product.AbortAll();
-
-            cbLaserAiming.Invoke((MethodInvoker)delegate ()
-             {
-                 cbLaserAiming.Checked = false;
-             });
-            tbLaserPower.Invoke((MethodInvoker)delegate ()
-            {
-                tbLaserPower.Value = 0;
-            });
-            cbEnableLaser.Invoke((MethodInvoker)delegate ()
-            {
-
-                cbEnableLaser.Checked = false;
-            });
-
-            string message = $"MACHINE ABORTED!\n " +
-                $"Please resolve and Press Reset Latched Errors\n" +
-                $"LOCATION: {args.Location}\n" +
-                $"DESCRIPTION: \n {args.Message}";
-            string title = $"Critical Event: {args.HseEvent}";
-
-            DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
-            if (result == DialogResult.OK)
-            {
-                _product.ResetLatchedErrors();
-            }
-
         }
 
         private void InitializeScreen()

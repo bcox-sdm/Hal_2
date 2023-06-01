@@ -1,0 +1,30 @@
+{
+  "Points": [
+    [
+      95.0,
+      160.0,
+      3.1425
+    ],
+    [
+      135.0,
+      160.0,
+      3.1375
+    ],
+    [
+      115.0,
+      180.0,
+      3.13625
+    ],
+    [
+      95.0,
+      200.0,
+      3.1375
+    ],
+    [
+      135.0,
+      200.0,
+      3.1375
+    ]
+  ],
+  "File": "c:\\\\Essentium\\\\ConfigurationFiles\\ConfigurationFiles_DED\\Features\\\\BedLevelPoints.json"
+}

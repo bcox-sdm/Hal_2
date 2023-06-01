@@ -1,0 +1,17 @@
+{
+  "Port": "E",
+  "CNCName": "Z3",
+  "MaxAcceleration": 250,
+  "MaxDeceleration": 250,
+  "EmergencyDeceleration": 250,
+  "MaxJerk": 5,
+  "UserUnitsNumerator": 5.0,
+  "UserUnitsDenominator": 4000.0,
+  "HomePosition": 135.000,
+  "MinPositionLimit": -999999.9,
+  "MaxPositionLimit": 999999.9,
+  "JumpVelocity": 0.0,
+  "HomeSensorInput": 4,
+  "ErrorMapType": "NoMapping",
+  "File": "c:\\\\Essentium\\\\ConfigurationFiles\\ConfigurationFiles_DED\\Agito\\\\Axes\\\\Z2.json"
+}

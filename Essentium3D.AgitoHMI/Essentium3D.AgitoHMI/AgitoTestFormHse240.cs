@@ -1,5 +1,5 @@
 ﻿using Common.GatedEvents;
-
+using CommonApp;
 using CommonApp.Events;
 
 using Essentium3D.Agito.Core;
@@ -99,8 +99,7 @@ namespace Essentium3D.AgitoHMI
                 loggingConfiguration.AddRule(target: new NLog.Windows.Forms.RichTextBoxTarget() { TargetForm = this, TargetRichTextBox = DebugConsole }, minLevel: NLog.LogLevel.Trace, maxLevel: NLog.LogLevel.Fatal);
 
 
-                AppEvents.HseEventWarning.Event += HseEventWarningHandler;
-                AppEvents.HseEventCritical.Event += HseEventCriticalHandler;
+                AppEvents.HseEvent.Event += HseEventHandler;
 
                 _statusBarTimer.Interval = 300;
                 _generalTimer.Interval = 500;
@@ -142,42 +141,47 @@ namespace Essentium3D.AgitoHMI
             Console.WriteLine($"Using config folder: {_product.ConfigFilePath}");
         }
 
-        private void HseEventWarningHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
+        private void HseEventHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
-            string message = $"No Action!\n " +
-                $"Please resolve\n" +
-                $"LOCATION: {args.Location}\n" +
-                $"DESCRIPTION: \n {args.Message}";
-            string title = $"Non Critical Event: {args.HseEvent}";
-            if (_product.IsPrinting && args.HseEvent == HseEvents.FILAMENT_RUNOUT)
+            switch (args.Severity)
             {
-                var canisterNum = args.Location.Split('_').Last();
-                _swapFilament = true;
-                _swapCanisterNum = int.Parse(canisterNum);
-            }
-            else
-            {
-                DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
-                if (result == DialogResult.OK)
-                {
-                    _product.ResetLatchedErrors();
-                }
-            }
-        }
+                case ErrorSeverity.NonCritical:
+                    string message = $"No Action!\n " +
+                        $"Please resolve\n" +
+                        $"LOCATION: {args.Model}\n" +
+                        $"DESCRIPTION: \n {args.Message}";
+                    string title = $"Non Critical Event: {args.Model}-{args.ErrorCode}";
+                    if (_product.IsPrinting && args.ErrorCode == (uint)HseEvents.FILAMENT_RUNOUT)
+                    {
+                        var canisterNum = args.Model.Split('_').Last();
+                        _swapFilament = true;
+                        _swapCanisterNum = int.Parse(canisterNum);
+                    }
+                    else
+                    {
+                        DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
+                        if (result == DialogResult.OK)
+                        {
+                            _product.ResetLatchedErrors();
+                        }
+                    }
+                    break;
+                case ErrorSeverity.Critical:
+                    _product.AbortAll();
+                    message = $"MACHINE ABORTED!\n " +
+                        $"Please resolve and Press Reset Latched Errors\n" +
+                        $"LOCATION: {args.Model}\n" +
+                        $"DESCRIPTION: \n {args.Message}";
+                    title = $"Critical Event: {args.Model}-{args.ErrorCode}";
 
-        private void HseEventCriticalHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
-        {
-            _product.AbortAll();
-            string message = $"MACHINE ABORTED!\n " +
-                $"Please resolve and Press Reset Latched Errors\n" +
-                $"LOCATION: {args.Location}\n" +
-                $"DESCRIPTION: \n {args.Message}";
-            string title = $"Critical Event: {args.HseEvent}";
-
-            DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
-            if (result == DialogResult.OK)
-            {
-                _product.ResetLatchedErrors();
+                    DialogResult result1 = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
+                    if (result1 == DialogResult.OK)
+                    {
+                        _product.ResetLatchedErrors();
+                    }
+                    break;
+                default:
+                    return;
             }
 
         }
@@ -460,6 +464,14 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
 
+
+                var involvedToolheads = _product.GetInvolvedToolheadsOnGcode(Path.Combine(_product.FileDirectory, _product.FileName));
+                if (!_product.ValidateCanistersReadyToPrint(involvedToolheads))
+                {
+                    MessageBox.Show("Canisters are not ready to print");
+                    return;
+                }
+
                 _product.StepMode = ON_OFF.OFF;
                 _product.FeedrateOverride = 100;
 
@@ -684,7 +696,7 @@ namespace Essentium3D.AgitoHMI
                     _product.AbortCalibrationRoutine();
                     var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
                     string location = "test HMI Button Touch Routine";
-                    _product.RaiseHseCriticalEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
+                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, location, message));
                     break;
             }
 
@@ -972,7 +984,7 @@ namespace Essentium3D.AgitoHMI
                     _product.AbortCalibrationRoutine();
                     var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
                     string location = "Start Calibration Touch, Test HMI";
-                    _product.RaiseHseCriticalEvent(new HseEventArgs(HseEvents.TOUCHSENSOR_ERROR, location, message));
+                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, location, message));
                     break;
             }
 
@@ -2464,6 +2476,22 @@ namespace Essentium3D.AgitoHMI
                 }
                 catch { }
             }
+
+            this.TryInvoke(() =>
+            {
+                var smartFeeder = (_product as Essentium3D.Hse240.Models.Hse240).SmartFeeder;
+
+                lbCanister0Torque.Text = $"{smartFeeder.Torques[0]}";
+                lbCanister0State.Text = $"{smartFeeder.GetState(0)}";
+                lbCanister1Torque.Text = $"{smartFeeder.Torques[1]}";
+                lbCanister1State.Text = $"{smartFeeder.GetState(1)}";
+                lbCanister2Torque.Text = $"{smartFeeder.Torques[2]}";
+                lbCanister2State.Text = $"{smartFeeder.GetState(2)}";
+                lbCanister3Torque.Text = $"{smartFeeder.Torques[3]}";
+                lbCanister3State.Text = $"{smartFeeder.GetState(3)}";
+
+            }
+            );
         }
 
         private void FormSizeChanged(object sender, EventArgs e)
@@ -2926,6 +2954,48 @@ namespace Essentium3D.AgitoHMI
 
 
         #endregion Nested
+
+        private void btnCanisterStop_Click(object sender, EventArgs e)
+        {
+            _product.CanisterStop(_activeCanister);
+        }
+
+        private void btnSetAutoMode_Click(object sender, EventArgs e)
+        {
+            _product.CanisterSetAuto(_activeCanister);
+        }
+
+        private void panel25_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void btnExtrudeCanister_MouseDown(object sender, MouseEventArgs e)
+        {
+            _product.JogDexExtruder((double)extruderUpDown.Value, Directions.POSITIVE);
+        }
+
+        private void btnExtrudeCanister_MouseUp(object sender, MouseEventArgs e)
+        {
+            _product.CurrentToolHead.Extruder.Stop();
+        }
+
+        private void btnExtrude_MouseLeave(object sender, EventArgs e)
+        {
+
+            _product.CurrentToolHead.Extruder.Stop();
+        }
+
+        private void btnRetractCanister_MouseDown(object sender, MouseEventArgs e)
+        {
+            _product.JogDexExtruder((double)extruderUpDown.Value, Directions.NEGATIVE);
+        }
+
+        private void btnRetractCanister_MouseUp(object sender, MouseEventArgs e)
+        {
+
+            _product.CurrentToolHead.Extruder.Stop();
+        }
     }
 }
 

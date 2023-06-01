@@ -1,9 +1,8 @@
-﻿using CommonApp.Events;
-using EnumsNET;
+﻿using CommonApp;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
@@ -194,15 +193,25 @@ namespace Essentium3D.Hse240.Services
                 throw new EssentiumHSE240Exception(70103);
             }
 
+            // Check that involved toolheads have canisters on automode
+            var involvedToolheads = _controller.GetInvolvedToolheadsOnGcode(selectedFile);
+            if (!_controller.ValidateCanistersReadyToPrint(involvedToolheads))
+            {
+                throw new EssentiumHSE240Exception(70104);
+            }
+
+            // Reset CNC controls
+            _controller.StepMode = ON_OFF.OFF;
+            _controller.FeedrateOverride = 100;
+
+            // Enable heaters
+            _controller.ToolHeads.ForEach(t => t.Heater.Enable());
+
             DateTime startTime = DateTime.UtcNow; 
             TriggerState(MainTrigger.PRINT);
 
-            _controller.ToolHeads.ForEach(t => t.Heater.Enable());
-
             try
             {
-                _controller.ToolHeads[1].Offsets[2] = _controller.DynamicZOffset;
-
                 // set printing position error limit
                 _controller.ToolHeads.ForEach(t => t.Extruder.SetMaxPositionError(t.MaxExtruderErrorMMPrinting));
             }
@@ -344,7 +353,7 @@ namespace Essentium3D.Hse240.Services
 
         public async Task Abort()
         {
-            _controller.RaiseHseCriticalEvent(new HseEventArgs(HseEvents.USER_ABORT, "Aborted",string.Empty));
+            _controller.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.USER_ABORT, "Aborted", string.Empty));
            
         }
 

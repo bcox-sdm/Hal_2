@@ -35,7 +35,7 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
             var descriptor = new ServiceDescriptor(typeof(IProduct), mockIProduc.Object);
             builder.Services.Replace(descriptor);
 
-            AppEvents.HseEventCritical = new HseEventArgsEvent("");
+            //AppEvents.HseEventCritical = new HseEventArgs("");
 
             builder.Services.AddScoped<GeneralService>();
             builder.Services.AddScoped<MaintenanceService>();
@@ -183,7 +183,7 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
 
 
             //Act 
-            var obj = _host.Services.GetRequiredService<HSe240Service.CriticalEventProcessor>();
+            var obj = _host.Services.GetRequiredService<HSe240Service.AllEventsProcessor>();
 
             //Assert
             obj.Should().NotBeNull();
