@@ -80,7 +80,7 @@ namespace Essentium3D.Hse240.Models
         private string resultsDir = "";
 
 
-        private CancellationTokenSource ctSourceCanister;
+        private CancellationTokenSource[] ctSourceCanister;
 
         public static gRPCEventBridge Bridge;
 
@@ -3280,9 +3280,9 @@ namespace Essentium3D.Hse240.Models
             */
         }
 
-        public void FireCancellationToken(object sender, EventArgs e)
+        public void FireCancellationToken(object sender, int canister)
         {
-            ctSourceCanister?.Cancel();
+            ctSourceCanister[canister]?.Cancel();
         }
 
         /// <summary>
@@ -3292,9 +3292,9 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public bool CanisterLoad(int canisterNum)
         {
-            ctSourceCanister = new CancellationTokenSource();
+            ctSourceCanister[canisterNum] = new CancellationTokenSource();
 
-            var ct = ctSourceCanister.Token;
+            var ct = ctSourceCanister[canisterNum].Token;
 
             SmartFeeder.TorqueErrorDetected += FireCancellationToken;
 
@@ -3328,16 +3328,14 @@ namespace Essentium3D.Hse240.Models
             //if (!SpinWait.SpinUntil(() => SmartFeeder.CanisterStates[canisterNum] == Essentium3D.SmartFeeder.Enums.CanisterState.Loaded, config.LoadTimeOut * 1000))
             if (!task.Wait(config.LoadTimeOut * 1000))
             {
-
                 SmartFeeder.Stop(canisterNum);
                 var error = CanisterGenericError(canisterNum, "Load Timeout");
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister", error));
                 return false;
-
             }
+
             SmartFeeder.StartAutoFeed(canisterNum);
             return true;
-
         }
 
         /// <summary>
@@ -3347,9 +3345,9 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public bool CanisterUnload(int canisterNum)
         {
-            ctSourceCanister = new CancellationTokenSource();
+            ctSourceCanister[canisterNum] = new CancellationTokenSource();
 
-            var ct = ctSourceCanister.Token;
+            var ct = ctSourceCanister[canisterNum].Token;
 
             SmartFeeder.TorqueErrorDetected += FireCancellationToken;
 
@@ -3383,14 +3381,11 @@ namespace Essentium3D.Hse240.Models
 
              if (!task.Wait(config.UnLoadTimeOut * 1000))
             {
-
                 SmartFeeder.Stop(canisterNum);
                 var error = CanisterGenericError(canisterNum, "Unload Timeout");
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.FILAMENT_LOAD_TIMEOUT, "UnLoad Canister", error));
                 return false;
-
             }
-
 
             return true;
         }
