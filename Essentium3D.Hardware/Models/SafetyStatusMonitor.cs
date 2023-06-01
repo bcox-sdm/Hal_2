@@ -28,10 +28,13 @@ namespace Essentium3D.Hardware.Models
 
             eSafetyStatus safetyStatus;
 
+            bool IsCriticalError = true;
+
             switch (NewSafetyStatus)
             {
                 case SafetyStatus.Normal:
                     safetyStatus = eSafetyStatus.Normal;
+                    IsCriticalError = false;
                     break;
                 case SafetyStatus.OpenThermalFuse:
                     safetyStatus = eSafetyStatus.OpenThermalFuse;
@@ -50,6 +53,7 @@ namespace Essentium3D.Hardware.Models
                     break;
                 default:
                     safetyStatus = eSafetyStatus.Unknown;
+                    IsCriticalError = false;
                     break;
             }
 
@@ -57,7 +61,7 @@ namespace Essentium3D.Hardware.Models
             {
                 TaskEvent Task = new TaskEvent(this, AppEvents.SafetyStatus, new SafetyStatusArgs(safetyStatus));
 
-                if (LastStatus == eSafetyStatus.Normal && safetyStatus != eSafetyStatus.Unknown)
+                if ((LastStatus == eSafetyStatus.Normal  || LastStatus == eSafetyStatus.Unknown) && IsCriticalError)
                 {                                                   // Transition from normal to a new critical error
                                                                     // Ignore unknown, likely temporary disconnection, dealt with elsewhere
                     Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.Critical, (uint) ErrorCodes.Unsafe, 
