@@ -59,6 +59,9 @@ namespace Model_gRPC_Event_Bridge
                 case EventsMsg.EventArgsOneofCase.IntDoubleArgs:
                     args = msg.IntDoubleArgs;
                     break;
+                case EventsMsg.EventArgsOneofCase.IntIntArgs:
+                    args = msg.IntIntArgs;
+                    break;
                 case EventsMsg.EventArgsOneofCase.Int2String2Args:
                     args = msg.Int2String2Args;
                     break;
@@ -248,6 +251,19 @@ namespace Model_gRPC_Event_Bridge
                     if (sender != this)
                     {
                         EventsMsg msg = new EventsMsg() { EventID = Idx, HseEventArgs = args };
+                        QueueMessage(msg);
+                    }
+                };
+        }
+
+        private void SubscribeToEvent(GatedEventWithArgs<IntIntArgs> e, int Idx)
+        {
+            e.Event +=
+                (sender, @event, args) =>
+                {
+                    if (sender != this)
+                    {
+                        EventsMsg msg = new EventsMsg() { EventID = Idx,  IntIntArgs = args };
                         QueueMessage(msg);
                     }
                 };
