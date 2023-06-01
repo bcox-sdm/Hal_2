@@ -27,20 +27,17 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using MaterialDesignThemes.Wpf;
 using System.Collections.Generic;
 using Essentium3D.Hse240.TestHMI.UserControls.Notifications;
 using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Collections.Specialized;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
-    public partial class MainViewModel : ViewModelBase, IDisposable //, INotifyPropertyChanged
+    public partial class MainViewModel : IDisposable, INotifyPropertyChanged
     {
-
-        //public event PropertyChangedEventHandler PropertyChanged;
-
-
         #region SubViewModels
 
         public AxisViewModel[] Axes { get; set; }
@@ -103,12 +100,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             get => _HseEventWarning;
             set => SetProperty(ref _HseEventWarning, value);
         }
+
         private List<Notification> _Notifications;
         public List<Notification> Notifications
         {
             get => _Notifications;
             set => SetProperty(ref _Notifications, value);
         }
+
         private void HseEventWarningHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
         {
             HseEventWarning = Args.Message;
@@ -632,6 +631,24 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public async Task Abort(object obj)
         {
             await _printServiceClient.AbortAsync(new Google.Protobuf.WellKnownTypes.Empty());
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        protected virtual void NotifyPropertyChanged([CallerMemberName] string propertyName = null)
+        {
+            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        protected bool SetProperty<T>(ref T field, T newValue, [CallerMemberName] string propertyName = null)
+        {
+            if (!EqualityComparer<T>.Default.Equals(field, newValue))
+            {
+                field = newValue;
+                this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+                return true;
+            }
+            return false;
         }
 
     }
