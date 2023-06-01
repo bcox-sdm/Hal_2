@@ -94,7 +94,8 @@ namespace Essentium3D.SmartFeeder.Models
                 .PermitIf(CanisterTriggers.LoadDone, CanisterState.Loaded)
                 .PermitIf(CanisterTriggers.Stop, CanisterState.Loaded, () => IsToolheadLoaded)
                 .PermitIf(CanisterTriggers.Stop, CanisterState.Preloaded, () => IsPreloaded && !IsToolheadLoaded)
-                .Permit(CanisterTriggers.Runout, CanisterState.RunOutError);
+                .Permit(CanisterTriggers.Runout, CanisterState.RunOutError)
+                .Ignore(CanisterTriggers.Preload);
         }
 
 

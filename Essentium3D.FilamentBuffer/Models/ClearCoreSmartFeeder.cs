@@ -678,7 +678,7 @@ namespace Essentium3D.SmartFeeder.Models
                     double multiplier = _stepsPerMilimeter ;
                     double pulses = (double)positionDifference * multiplier + _integralValue[canisterNum];
                     // WHY 1000 and why ignore more than that??
-                    if (pulses < 1000)
+                    if (Math.Abs(pulses) < 1000)
                     {
                         // Control needs more than 2 pulses to work, accumulate small ones until exceds the minimum required
                         if (Math.Abs(pulses) <= 2.0)

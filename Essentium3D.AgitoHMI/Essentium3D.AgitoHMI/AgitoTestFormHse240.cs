@@ -2996,6 +2996,11 @@ namespace Essentium3D.AgitoHMI
 
             _product.CurrentToolHead.Extruder.Stop();
         }
+
+        private void btnResetCanister_Click(global::System.Object sender, global::System.EventArgs e)
+        {
+            _product.SmartFeeder.ResetMotor(_activeCanister);
+        }
     }
 }
 
