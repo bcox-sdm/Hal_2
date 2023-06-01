@@ -15,5 +15,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels.PrinterConfiguration
         public string NameIdentification { get => _NameIdentification; set => SetProperty(ref _NameIdentification, value); }
         private string _Material;
         public string Material { get => _Material; set => SetProperty(ref _Material, value); }
+
+        private string _Status;
+        public string Status { get => _Status; set => SetProperty(ref _Status, value); }
     }
 }

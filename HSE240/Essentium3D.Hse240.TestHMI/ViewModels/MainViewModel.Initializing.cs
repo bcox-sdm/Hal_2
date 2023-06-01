@@ -102,20 +102,37 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #region Methods
 
-        private async Task CallStorePrinterMaterialSetupConfigurationAsync() {
+        private async Task CallStorePrinterMaterialSetupConfigurationAsync()
+        {
             var newConfig = await _generalServiceClient.StorePrinterMaterialSetupConfigurationAsync(_mapper.Map<PrinterMaterialSetupConfiguration>(PrinterMaterialSetupConfiguration));
-            PrinterMaterialSetupConfiguration = _mapper.Map<PrinterMaterialSetupConfigurationLocalModel>(newConfig);
+            var newValue = _mapper.Map<PrinterMaterialSetupConfigurationLocalModel>(newConfig);
+            keepCanisterStatus(newValue, PrinterMaterialSetupConfiguration);
+            PrinterMaterialSetupConfiguration = newValue;
         }
 
+        private void keepCanisterStatus(PrinterMaterialSetupConfigurationLocalModel New, PrinterMaterialSetupConfigurationLocalModel last)
+        {
+            if (New is null || last is null) {
+                return;
+            }
+            int thIndex = 0;
+            int cnIndex = 0;
+            for (thIndex = 0; thIndex < New.ToolHeads.Count; thIndex++)
+            {
+                for (cnIndex = 0; cnIndex < New.ToolHeads[thIndex].Canisters.Count; cnIndex++)
+                {
+                    New.ToolHeads[thIndex].Canisters[cnIndex].Status = last.ToolHeads[thIndex].Canisters[cnIndex].Status;
+                }
+            }
+        }
 
-      
         public async Task SavePrinterMaterialSetupConfiguration(object p)
         {
             PrinterMaterialSetupConfigurationErrorMessage = string.Empty;
             if (string.IsNullOrEmpty(PrinterMaterialSetupConfiguration.BedTypeID))
             {
                 PrinterMaterialSetupConfigurationErrorMessage = "Please select the Bed Type";
-                return; 
+                return;
             }
 
             PrinterMaterialSetupConfiguration.ToolHeads.ToList().ForEach(N =>
@@ -167,11 +184,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 var result = await _startupPrinterServiceClient.ConnectAsync(new Google.Protobuf.WellKnownTypes.Empty());
                 var versions = await _generalServiceClient.GetVersionAsync(new Google.Protobuf.WellKnownTypes.Empty());
                 Versions = JsonSerializer.Serialize(versions, options: new JsonSerializerOptions() { WriteIndented = true });
-                SafetyStatus =(await _generalServiceClient.GetIOBoardStatusAsync(new Google.Protobuf.WellKnownTypes.Empty())).SafetyChecks.ToString();
+                SafetyStatus = (await _generalServiceClient.GetIOBoardStatusAsync(new Google.Protobuf.WellKnownTypes.Empty())).SafetyChecks.ToString();
             }
             catch (RpcException ex)
             {
-                
+
                 var essentiumCode = ex.Trailers.Where(d => d.Key == "essentiumcode").Select(D => int.Parse(D.Value)).FirstOrDefault();
                 switch (essentiumCode)
                 {
@@ -205,7 +222,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public async Task GetStorePrinterMaterialSetupConfiguration()
         {
             var config = await _generalServiceClient.GetStorePrinterMaterialSetupConfigurationAsync(new Google.Protobuf.WellKnownTypes.Empty());
-            PrinterMaterialSetupConfiguration = _mapper.Map<PrinterMaterialSetupConfigurationLocalModel>(config); 
+            var newValue = _mapper.Map<PrinterMaterialSetupConfigurationLocalModel>(config);
+            keepCanisterStatus(newValue, PrinterMaterialSetupConfiguration);
+            PrinterMaterialSetupConfiguration = newValue;
         }
 
         public async Task ShowStorePrinterMaterialSetupConfiguration()

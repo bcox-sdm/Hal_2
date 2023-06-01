@@ -28,6 +28,7 @@ namespace Essentium3D.SmartFeeder.Models
 
         double[] _smallpulsesSyncMode; //Pulses accumulator
         double[] _integralValue; //Pulses accumulator
+        private CancellationTokenSource ctSourceCanister;
 
         #endregion private members
 
@@ -59,9 +60,13 @@ namespace Essentium3D.SmartFeeder.Models
 
         //TODO:  Remove from IDescribe 
         public ILog log => CommonEvents.log;
+
+        public int TorqueThreshold { get; set; } = 8; // In percentage of max torque
         #endregion
 
         #region Events
+
+        public event EventHandler<int> TorqueErrorDetected;
 
         #endregion Events
 
@@ -153,6 +158,13 @@ namespace Essentium3D.SmartFeeder.Models
                                 break;
                             case Response.TORQUE:
                                 Torques[responseMsg.ModuleId] = responseMsg.Parameters[0];
+                                if (Torques[responseMsg.ModuleId] >= TorqueThreshold)
+                                {
+                                    OnTorqueErrorDetected(responseMsg.ModuleId);
+                                    Stop(responseMsg.ModuleId);
+                                    HseEventArgs torqueErrorInfo = new HseEventArgs(ErrorSeverity.NonCritical, (uint)(1 << 25), $"CANISTER_{responseMsg.ModuleId}", $"Canister {responseMsg.ModuleId} torque has exceeded threshold {TorqueThreshold}%");
+                                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, torqueErrorInfo));
+                                }
                                 break;
                             case Response.STATUS:
                                 for (int i = 0; i < NumberOfCanisters; i++)
@@ -695,6 +707,12 @@ namespace Essentium3D.SmartFeeder.Models
 
 
         #endregion
+
+        protected virtual void OnTorqueErrorDetected(int canister)
+        {
+            TorqueErrorDetected?.Invoke(this, canister);
+        }
+
 
         #endregion Methods
 

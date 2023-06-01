@@ -48,6 +48,7 @@ namespace Essentium3D.Hse.Models
         FILAMENT_LOAD_TIMEOUT = (1 << 22),
         FILAMENT_UNLOAD_TIMEOUT = (1 << 23),
         THERMAL_RUNAWAY = (1 << 24),
+        SMARTFEEDER_TORQUE_ERROR = (1 << 25),
     }
     public abstract class HseBase : HseProductBase, IHse, IDescribe
     {
