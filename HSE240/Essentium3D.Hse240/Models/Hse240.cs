@@ -41,6 +41,8 @@ using System.Net.NetworkInformation;
 using Microsoft.Extensions.Logging;
 using System.Speech.Synthesis;
 using Essentium3D.SmartFeeder.Enums;
+using Essentium3D.Storage.Model.MaterialManagment;
+using Stateless.Graph;
 
 
 namespace Essentium3D.Hse240.Models
@@ -3317,6 +3319,19 @@ namespace Essentium3D.Hse240.Models
                     await Task.Delay(500);
                 }
             }, ct);
+
+            //if (ct.IsCancellationRequested)
+            //{
+            //    SmartFeeder.Stop(canisterNum);
+
+            //    // Retract smart feeder to relieve tension caused by torque error
+            //    while (SmartFeeder.Torques[canisterNum] > SmartFeeder.TorqueThreshold)
+            //    {
+            //        SmartFeeder.Jog(canister, (state == CanisterState.Loading ? -1 : 1) * SmartFeeder.RecoverySpeed);
+            //    }
+
+            //    SmartFeeder.Stop(canister);
+            //}
 
             //if (!SpinWait.SpinUntil(() => SmartFeeder.CanisterStates[canisterNum] == Essentium3D.SmartFeeder.Enums.CanisterState.Loaded, config.LoadTimeOut * 1000))
             if (!task.Wait(config.LoadTimeOut * 1000))
