@@ -28,6 +28,7 @@ namespace Essentium3D.SmartFeeder.Models
 
         double[] _smallpulsesSyncMode; //Pulses accumulator
         double[] _integralValue; //Pulses accumulator
+        DateTime[] _lastTime; //Time tracker for Ki calculation 
 
         #endregion private members
 
@@ -45,6 +46,7 @@ namespace Essentium3D.SmartFeeder.Models
         public double Ki { get; set; } = 0.2;
         public double AntiWindupThreashold { get; set; } = 3.0;
         public double TorqueSetPoint { get; set; } = 2.0;
+        public double MaxIntegral = 100;
 
         public virtual Version FirmwareVersion { get; set; } = new Version("0.0.0");
 
@@ -82,6 +84,7 @@ namespace Essentium3D.SmartFeeder.Models
             ToolheadSensors = new bool[2];
             _smallpulsesSyncMode = new double[NumberOfCanisters];
             _integralValue = new double[NumberOfCanisters];
+            _lastTime = new DateTime[NumberOfCanisters];
 
             // Subscribe to eventHandler
             if (AppEvents.ExtruderPosition != null)
@@ -94,13 +97,18 @@ namespace Essentium3D.SmartFeeder.Models
                 Console.WriteLine("AppEvents.ExtruderPosition is null");
             }
 
-            InitializeCanistersSM();
+            _canisterSM = new List<CanisterStateMachine>();
+            for (int i = 0; i < NumberOfCanisters; i++)
+            {
+                var state = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
+                _canisterSM.Add( new CanisterStateMachine(i, GetPreloadSensor, GetHeadSwitch, ref state));
+                _canisterSM.Last().IgnoreHeadSwitch = IgnoreHeadSwitch;
+            }
 
         }
 
         private void InitializeCanistersSM()
         {
-            _canisterSM = new List<CanisterStateMachine>();
             for (int i = 0; i < NumberOfCanisters; i++)
             {
                 if (_clearcore.IsConnected)
@@ -109,11 +117,12 @@ namespace Essentium3D.SmartFeeder.Models
                     _UpdatePreloadSensor(i);
                 }
                 var state = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
-                _canisterSM.Add(new CanisterStateMachine(i, GetPreloadSensor, GetHeadSwitch, ref state));
+                _canisterSM[i] = new CanisterStateMachine(i, GetPreloadSensor, GetHeadSwitch, ref state);
                 _canisterSM[i].IgnoreHeadSwitch = IgnoreHeadSwitch;
             }
 
         }
+
 
         #endregion
 
@@ -617,13 +626,14 @@ namespace Essentium3D.SmartFeeder.Models
                     _previousPosition[0] = args.D;
                     break;
                 case 1:
-                    EDiff = newPosition - _previousPosition[1];
+                    EDiff = -(newPosition - _previousPosition[1]);
+                    if (Math.Abs(EDiff) < 0.1)   // Ignore small movements and wait for larger differences
+                        return;
                     FeedTorqueControl(2, EDiff);
                     FeedTorqueControl(3, EDiff);
                     _previousPosition[1] = args.D;
                     break;
                 default:
-
                     break;
             }
         }
@@ -643,22 +653,30 @@ namespace Essentium3D.SmartFeeder.Models
                 // Check there is motion
                 // WHY 200?? what happens if is a short motion
                 MotorReadyState motorStatus = (MotorReadyState)MotorStatus[canisterNum];
-                if (Math.Abs(positionDifference) < 0.1 || Math.Abs(positionDifference) > 200.0 || motorStatus.HasFlag(MotorReadyState.MOTOR_FAULTED))
+                if (Math.Abs(positionDifference) > 200.0 || motorStatus.HasFlag(MotorReadyState.MOTOR_FAULTED))
                 {
                     return;
                 }
                 else
                 {
+                    // Torque Compensation
                     double torqueError = TorqueSetPoint - Torques[canisterNum];
+
+                    double dt = (DateTime.Now - _lastTime[canisterNum]).TotalSeconds;
+                    dt = Math.Max(0.0001, dt); // Avoid division by zero
                     if (Math.Abs(torqueError) > AntiWindupThreashold)
                     {
-                        _integralValue[canisterNum] += (positionDifference < 0 ? -Ki : Ki) * torqueError;
+                        _integralValue[canisterNum] += Ki * torqueError * dt ;
+                        _integralValue[canisterNum] = Math.Max(-MaxIntegral, Math.Min(MaxIntegral, _integralValue[canisterNum]));
                     }
                     else
                         _integralValue[canisterNum] = 0;
+                    
+                    _lastTime[canisterNum] = DateTime.Now;
 
-                    double multiplier = _stepsPerMilimeter + _integralValue[canisterNum];
-                    double pulses = (double)positionDifference * multiplier;
+
+                    double multiplier = _stepsPerMilimeter ;
+                    double pulses = (double)positionDifference * multiplier + _integralValue[canisterNum];
                     // WHY 1000 and why ignore more than that??
                     if (pulses < 1000)
                     {
