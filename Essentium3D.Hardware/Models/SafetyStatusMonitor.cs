@@ -74,6 +74,8 @@ namespace Essentium3D.Hardware.Models
                 }
 
                 CommonEvents.Processor.AddTask(Task);
+
+                LastStatus = safetyStatus;
             }
         }
 
