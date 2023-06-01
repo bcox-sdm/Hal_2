@@ -18,6 +18,7 @@ using Common.Events;
 using log4net;
 using Essentium3D.Hse240.Services.EventProcessors;
 using System.Reflection;
+using System.Threading;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -27,11 +28,13 @@ namespace Essentium3D.Hse240.Services
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly IObserver<StatusUpdate> _observableStatus;
         private readonly IHse240 _controller;
+        private readonly CancellationTokenSource _cancellationTokenSource;
         public AllEventsProcessor(
                IServiceProvider serviceProvider,
                StateMachine<MainState, MainTrigger> stateMachine,
                ObserversList observersList,
-               IHse240 controller
+               IHse240 controller,
+               CancellationTokenSource cancellationTokenSource
               )
         {
             if (AppEvents.HseEvent != null)                         // Will be null for unit tests
@@ -40,6 +43,7 @@ namespace Essentium3D.Hse240.Services
             _serviceProvider = serviceProvider;
             _observableStatus = observersList.GetObserver<StatusUpdate>();
             _controller = controller;
+            _cancellationTokenSource = cancellationTokenSource;
         }
 
 
@@ -56,6 +60,7 @@ namespace Essentium3D.Hse240.Services
 
             _controller.AbortAll();
             _controller.DisableAll();
+            _cancellationTokenSource.Cancel();
 
             int prevState = (int)_stateMachine.State;
 

@@ -25,17 +25,18 @@ namespace Essentium3D.Hse240.Test.API.gRPC
         private readonly Mock<IPrintService> _MockprintService;
         private readonly Mock<ObserversList> _mockObserversList;
         private readonly Mock<IMaintenanceService> _mockMaintenanceService;
-
+        private readonly CancellationTokenSource _cancellationTokenSource;
 
         public PrintServiceTest()
         {
             _MockprintService = new Mock<IPrintService>();
             _mockObserversList = new Mock<ObserversList>();
             _mockMaintenanceService = new Mock<IMaintenanceService>();
+            _cancellationTokenSource = new CancellationTokenSource();
         }
 
         private PrintService CreateObj() {
-            return new PrintService(_MockprintService.Object, _mockObserversList.Object, _mockMaintenanceService.Object);
+            return new PrintService(_MockprintService.Object, _mockObserversList.Object, _mockMaintenanceService.Object, _cancellationTokenSource);
         }
 
 

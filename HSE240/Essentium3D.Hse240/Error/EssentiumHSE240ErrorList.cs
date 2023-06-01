@@ -56,7 +56,7 @@ namespace Essentium3D.Hse240.Error
             { 90002,"File name is not valid" },
 
 
-
+            { 99998,"Task Canceled" },
             { 99999,"Unknown Error" },
         };
     }

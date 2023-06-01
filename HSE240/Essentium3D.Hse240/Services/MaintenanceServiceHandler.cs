@@ -44,7 +44,6 @@ namespace Essentium3D.Hse240.Services
         private readonly IObserver<StatusUpdate> _observer;
         private readonly IObserver<SwapToolHeadStatus> _observerSwapToolHeadStatus;
         private readonly IWorkflowFlags _workflowFlags;
-        private CancellationTokenSource _cancel;
         private readonly OverrideFlows _overrideFlows;
         private readonly IMaterialManagmentService _materialManagmentService;
 
@@ -75,13 +74,13 @@ namespace Essentium3D.Hse240.Services
         /// <param name="mode"></param>
         /// <returns></returns>
         /// <exception cref="EssentiumHSE240Exception"></exception>
-        public async Task Enter(MaintenanceModes mode)
+        public async Task Enter(MaintenanceModes mode, CancellationToken canToken)
         {
             if (!CanTriggerState(MainTrigger.GO_TO_MAINTENANCE))
                 throw new EssentiumHSE240Exception(70001);
 
             var hse = (_productBase as IHse240);
-
+            canToken.ThrowIfCancellationRequested();
             TriggerState(MainTrigger.GO_TO_MAINTENANCE);
             try
             {
@@ -94,21 +93,21 @@ namespace Essentium3D.Hse240.Services
 
                     hse.MoveToPoint(x, y, z, safeZFirst: true);
 
-                    _cancel = new CancellationTokenSource();
-                    var token = _cancel.Token;
+                 
 
                     Task task = Task.Run(() =>
                     {
                         while (hse.IsMoving)
                         {
+                            
                             Task.Delay(500);
-                            if (hse.IsAborted || token.IsCancellationRequested)
+                            if (hse.IsAborted || canToken.IsCancellationRequested)
                             {
                                 return;
                             }
 
                         }
-                    }, token);
+                    }, canToken);
                     if (!task.Wait(ServiceTimeouts.MaintenanceParkTimeout))
                     {
                         hse.AbortAll();
@@ -132,7 +131,7 @@ namespace Essentium3D.Hse240.Services
         /// </summary>
         /// <returns></returns>
         /// <exception cref="EssentiumHSE240Exception"></exception>
-        public async Task Exit()
+        public async Task Exit(CancellationToken canToken)
         {
             if (!CanTriggerState(MainTrigger.EXIT_MAINTENANCE))
                 throw new EssentiumHSE240Exception(70001);
@@ -144,8 +143,6 @@ namespace Essentium3D.Hse240.Services
             {
                 (_productBase as ISafetyDoor).CloseDoor();
 
-                _cancel = new CancellationTokenSource();
-                var token = _cancel.Token;
                 Task task = Task.Run(() =>
                 {
                     //SD-1411-On Simulation IOBoard is returning 255
@@ -154,14 +151,14 @@ namespace Essentium3D.Hse240.Services
                     while ((_productBase as IHse240).SafetyStatus != IOBoard.IOBoardLib.Enums.SafetyStatus.Normal)
                     {
                         Task.Delay(500);
-                        if (token.IsCancellationRequested)
+                        if (canToken.IsCancellationRequested)
                         {
                             return;
                         }
 
                     }
 
-                }, token);
+                }, canToken);
                 await task;
 
 
@@ -200,14 +197,14 @@ namespace Essentium3D.Hse240.Services
         /// </summary>
         /// <returns></returns>
         /// <exception cref="EssentiumHSE240Exception"></exception>
-        public void Cancel()
+        public void Cancel(CancellationTokenSource canToken)
         {
             if (GetCurrentState() != MainState.MAINTENANCE)
                 throw new EssentiumHSE240Exception(70001);
 
-            if (_cancel != null)
+            if (canToken != null)
             {
-                _cancel.Cancel();
+                canToken.Cancel();
             }
         }
 
@@ -327,7 +324,7 @@ namespace Essentium3D.Hse240.Services
         /// Returns true if calibration is aborted
         /// </summary>
         /// <returns></returns>
-        public bool CalibrateMachine()
+        public bool CalibrateMachine(CancellationToken canToken)
         {
             //Check state
             if (GetCurrentState() != MainState.STANDBY)
@@ -356,7 +353,7 @@ namespace Essentium3D.Hse240.Services
             if (hse.IsAborted)
                 return true;
 
-
+            canToken.ThrowIfCancellationRequested();
             TriggerState(MainTrigger.CALIBRATE);
             if (_overrideFlows.Calibration)
             {
@@ -364,6 +361,7 @@ namespace Essentium3D.Hse240.Services
                 hse.IsCalibrated = true;
                 return false;
             }
+
 
             // Swap toolhead
             if (hse is IDexToolhead)
@@ -374,8 +372,9 @@ namespace Essentium3D.Hse240.Services
                     TriggerState(MainTrigger.GO_TO_STANDBY);
                     throw new EssentiumHSE240Exception(60000);
                 }
-            }
 
+            }
+            canToken.ThrowIfCancellationRequested();
             // Perform Wipe and check no error
             if (hse is IWipeStation)
             {
@@ -386,6 +385,7 @@ namespace Essentium3D.Hse240.Services
                 }
             }
 
+            canToken.ThrowIfCancellationRequested();
             // Swap toolhead
             if (hse is IDexToolhead)
             {
@@ -397,6 +397,7 @@ namespace Essentium3D.Hse240.Services
                 }
             }
 
+            canToken.ThrowIfCancellationRequested();
             // Perform Wipe and check no error
             if (hse is IWipeStation)
             {
@@ -407,6 +408,7 @@ namespace Essentium3D.Hse240.Services
                 }
             }
 
+            canToken.ThrowIfCancellationRequested();
             hse.BedHomeRoughTouch();
             // Check if routine aborted
             if (hse.IsAborted)
@@ -415,6 +417,7 @@ namespace Essentium3D.Hse240.Services
                 throw new EssentiumHSE240Exception(60002);
             }
 
+            canToken.ThrowIfCancellationRequested();
             if (hse is IToolheadCalibration)
             {
                 var offsets = hse.OffsetsAutoCalibrationRoutine();
@@ -428,6 +431,7 @@ namespace Essentium3D.Hse240.Services
                     throw new EssentiumHSE240Exception(60004);
             }
 
+            canToken.ThrowIfCancellationRequested();
             hse.BedMapping(0);
             // Check if routine aborted
             if (hse.IsAborted)
@@ -436,6 +440,7 @@ namespace Essentium3D.Hse240.Services
                 throw new EssentiumHSE240Exception(60005);
             }
 
+            canToken.ThrowIfCancellationRequested();
             // Swap toolhead
             if (hse is IDexToolhead)
             {
@@ -447,6 +452,7 @@ namespace Essentium3D.Hse240.Services
                 }
             }
 
+            canToken.ThrowIfCancellationRequested();
             hse.BedMapping(1);
             // Check if routine aborted
             if (hse.IsAborted)
@@ -454,6 +460,7 @@ namespace Essentium3D.Hse240.Services
                 TriggerState(MainTrigger.GO_TO_STANDBY);
                 throw new EssentiumHSE240Exception(60005);
             }
+
 
             //if all good
             TriggerState(MainTrigger.GO_TO_STANDBY);
@@ -511,7 +518,7 @@ namespace Essentium3D.Hse240.Services
         }
 
 
-        public async Task ReplaceSpool(string Canister, string Material)
+        public async Task ReplaceSpool(string Canister, string Material, CancellationToken canToken)
         {
             if (GetCurrentState() != MainState.MAINTENANCE)
                 throw new EssentiumHSE240Exception(70001);
@@ -526,6 +533,7 @@ namespace Essentium3D.Hse240.Services
 
             toolHead.Canisters.ToList().ForEach(cn =>
             {
+                canToken.ThrowIfCancellationRequested();
                 int canisterID = GetCanisterID(canister.Id);
                 var status = autoFilamentSwap.GetCanisterState(canisterID);
                 if (status == SmartFeeder.Enums.CanisterState.Loaded)
@@ -536,12 +544,12 @@ namespace Essentium3D.Hse240.Services
 
             if (needToLoad)
             {
-                await LoadRoutine(Canister);
+                await LoadRoutine(Canister,canToken);
             }
 
         }
 
-        public async Task UnloadRoutine(string Canister)
+        public async Task UnloadRoutine(string Canister, CancellationToken canToken)
         {
 
             IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
@@ -553,7 +561,7 @@ namespace Essentium3D.Hse240.Services
             bool completeUnload = UnloadStatus.Item2;
             var status = autoFilamentSwap.GetCanisterState(canisterID);
 
-
+            canToken.ThrowIfCancellationRequested();
             if (completeUnload)
             {
                 status = autoFilamentSwap.GetCanisterState(canisterID);
@@ -653,7 +661,7 @@ namespace Essentium3D.Hse240.Services
 
         }
 
-        public async Task LoadRoutine(string Canister)
+        public async Task LoadRoutine(string Canister, CancellationToken canToken)
         {
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
             var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
@@ -667,6 +675,7 @@ namespace Essentium3D.Hse240.Services
 
             toolHead.Canisters.ToList().ForEach(cn =>
             {
+                canToken.ThrowIfCancellationRequested();
                 int validationCanisterID = GetCanisterID(canister.Id);
                 var status = autoFilamentSwap.GetCanisterState(validationCanisterID);
                 if (status == SmartFeeder.Enums.CanisterState.Loaded)
@@ -675,6 +684,7 @@ namespace Essentium3D.Hse240.Services
                 }
             });
 
+            canToken.ThrowIfCancellationRequested();
             if (status == SmartFeeder.Enums.CanisterState.Preloaded)
             {
                 var result = autoFilamentSwap.CanisterLoad(canisterID);
@@ -682,7 +692,7 @@ namespace Essentium3D.Hse240.Services
 
             status = autoFilamentSwap.GetCanisterState(canisterID);
             var toolHeadID = GetToolHeadID(canister.Id);
-
+            canToken.ThrowIfCancellationRequested();
             if (status == SmartFeeder.Enums.CanisterState.AutoMode || status == SmartFeeder.Enums.CanisterState.Loaded)
             {
                 if (canister.MaterialId is null)
@@ -708,7 +718,7 @@ namespace Essentium3D.Hse240.Services
                 complete = hse.LoadToolhead(toolHeadID, unloadTemp, unloadVelocity, purgeLength);
 
             }
-
+            canToken.ThrowIfCancellationRequested();
             if (complete)
             {
                 IWipeStation wipeStation = (_productBase as IWipeStation);
@@ -732,7 +742,7 @@ namespace Essentium3D.Hse240.Services
             return (int)((toolHead.Index * 2) + canister.Index);
         }
 
-        public async Task SwapNozzlePrepareToolHead(int toolHeadID)
+        public async Task SwapNozzlePrepareToolHead(int toolHeadID, CancellationToken canToken)
         {
             if (GetCurrentState() != MainState.MAINTENANCE)
                 throw new EssentiumHSE240Exception(70001);
@@ -754,6 +764,7 @@ namespace Essentium3D.Hse240.Services
             //Unload ToolHead
             foreach (StorageU.Canister cn in toolHead.Canisters)
             {
+                canToken.ThrowIfCancellationRequested();
                 var result = await UnloadToolHeadByCanister(cn.NameIdentification);
 
             }
@@ -766,7 +777,7 @@ namespace Essentium3D.Hse240.Services
                 ToolHeadId = (int)toolHeadID
             });
 
-
+            canToken.ThrowIfCancellationRequested();
             hse.SwapToolhead((ToolHeadId)otherToolHeadIndex, SwapToolheadMode.PRINT_MODE);
 
             _productBase.ActiveToolHeadId = otherToolHeadIndex; //swap to other toolhead
@@ -778,6 +789,7 @@ namespace Essentium3D.Hse240.Services
                 Status = "Disable Relay",
                 ToolHeadId = (int)toolHeadID
             });
+            canToken.ThrowIfCancellationRequested();
             hse.OpenSafetyRelay();
 
             _observerSwapToolHeadStatus.OnNext(new SwapToolHeadStatus()
@@ -788,14 +800,14 @@ namespace Essentium3D.Hse240.Services
             });
         }
 
-        public async Task EndSwapNozzlePrepareToolHead(int toolHeadID, string Nozzle)
+        public async Task EndSwapNozzlePrepareToolHead(int toolHeadID, string Nozzle, CancellationToken canToken)
         {
 
 
             if (GetCurrentState() != MainState.MAINTENANCE)
                 throw new EssentiumHSE240Exception(70001);
 
-
+            canToken.ThrowIfCancellationRequested();
             var hse = (_productBase as IHse240);
 
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
@@ -804,11 +816,12 @@ namespace Essentium3D.Hse240.Services
             await _repositoryPrinterModel.Update(printer);
 
             hse.IsCalibrated = false;
+            canToken.ThrowIfCancellationRequested();
             hse.CloseSafetyRelay();
             int timeOut = 5000;
 
             await Task.Delay(timeOut);
-
+            canToken.ThrowIfCancellationRequested();
             var HozzleState = _productBase.CurrentToolHead.HozzleSafetyStatus.GetState();
             if (HozzleState == DigitalState.High)
             {
