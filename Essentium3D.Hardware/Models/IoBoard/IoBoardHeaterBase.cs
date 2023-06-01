@@ -75,7 +75,7 @@ namespace Essentium3D.Hardware.Models
             targetTemperature = targetTemperature < 0? 0 : targetTemperature;
 
             _device.SetHeaterSetpoint(_channel, (ushort)targetTemperature);
-            CommonEvents.Processor.AddTask(new TaskEvent(this, HeaterEnabledEvent, new DoubleArgs() { D = targetTemperature })); 
+            CommonEvents.Processor.AddTask(new TaskEvent(this, HeaterSetpointEvent, new DoubleArgs() { D = targetTemperature })); 
         }
 
         public void EnableIr2Follow()
