@@ -12,6 +12,9 @@ using Model_gRPC_Event_Bridge;
 using System.IO.Pipelines;
 using System.Net;
 using System.Threading;
+using Microsoft.Extensions.Logging;
+using NLog.Extensions.Logging;
+using NLog;
 
 namespace Essentium3D.SmartFeeder.Models
 {
@@ -21,7 +24,6 @@ namespace Essentium3D.SmartFeeder.Models
         ClearCoreClient _clearcore;
         string clearCoreMessage;
         List<CanisterStateMachine> _canisterSM = new List<CanisterStateMachine>();
-        double[] _oldPosition;
 
 
         double _stepsPerMilimeter => PulsesPerMM_Numerator / PulsesPerMM_Denominator; //steps for 1 milimeter
@@ -61,15 +63,37 @@ namespace Essentium3D.SmartFeeder.Models
 
         //TODO:  Remove from IDescribe 
         public ILog log => CommonEvents.log;
+
+        private Microsoft.Extensions.Logging.ILogger _logger = null;
         #endregion
 
-        #region Events
-
-        #endregion Events
-
         #region Constructors
+
+        public ClearCoreSmartFeeder(string ipAddress, int port, int numOfCanisters, Microsoft.Extensions.Logging.ILogger log, bool ignoreHeadswitch = false) : this(ipAddress, port, numOfCanisters, ignoreHeadswitch)
+        {
+            this._logger = log;
+        }
+
         public ClearCoreSmartFeeder(string ipAddress, int port, int numOfCanisters, bool ignoreHeadswitch = false)
         {
+            if(_logger is null)
+            {
+                // Create an instance of Microsoft.Extension.Logging.ILoggerFactory
+                var loggerFactory = LoggerFactory.Create(builder =>
+                {
+                    builder.AddNLog();  // Add NLog to the logging pipeline
+                });
+
+                NLog.LogManager.Setup().LoadConfiguration(builder => {
+                    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Info).WriteToConsole();
+                    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Debug).WriteToFile(fileName: "SmartFeederLogger.txt");
+                    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Trace).WriteToFile(fileName: "SmartFeederLogTrace.txt");
+                });
+
+                // Set the logger factory as the default logger factory
+                _logger = loggerFactory.CreateLogger<ClearCoreSmartFeeder>();
+            }
+
             _clearcore = new ClearCoreClient(ipAddress, port);
             _clearcore.DataReceived += DataReceived;
             clearCoreMessage = "";
@@ -125,6 +149,10 @@ namespace Essentium3D.SmartFeeder.Models
 
 
         #endregion
+
+        #region Events
+
+        #endregion Events
 
         #region EventHandlers
 
