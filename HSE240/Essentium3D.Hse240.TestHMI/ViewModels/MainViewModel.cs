@@ -32,6 +32,7 @@ using System.Collections.Generic;
 using Essentium3D.Hse240.TestHMI.UserControls.Notifications;
 using System.ComponentModel;
 using System.Linq;
+using System.Windows.Diagnostics;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -166,26 +167,21 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _HseEventCritical, value);
         }
 
-
-        private void TriagedEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
+        private void TriagedEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
-            switch (Args.Severity)
+            switch (args.Severity)
             {
                 case ErrorSeverity.ResolveError:
                     //Notifications.RemoveAll();  //bdc
                     HseEventCritical = "";
                     break;
                 case ErrorSeverity.Critical:
-                    Notifications.Add(new Notification() { Type = NotificationType.Alert, Text = Args.Message });
-                    HseEventCritical = Args.Message;
+                    Notifications.Add(new Notification() { Args = args });
+                    HseEventCritical = args.Message;
                     SelectedIndex = (int)Tabs.Recovery;
                     break;
-                case ErrorSeverity.NonCritical:
-                    Notifications.Add(new Notification() { Type = NotificationType.Alert, Text = Args.Message });
-                    break;
-                case ErrorSeverity.Information:
-                    Notifications.Add(new Notification() { Type = NotificationType.Information, Text = Args.Message });
-                    Notifications = Notifications.Select(D => D).ToList();
+                default:
+                    Notifications.Add(new Notification() { Args = args });
                     break;
             }
             var aux = Notifications.Select(D => D).ToList();

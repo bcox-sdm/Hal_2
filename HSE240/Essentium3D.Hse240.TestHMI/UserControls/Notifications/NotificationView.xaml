@@ -9,7 +9,7 @@
              d:DesignHeight="100" d:DesignWidth="280">
     <Material:Card >
         <StackPanel Margin="5">
-            <TextBlock Text="{Binding Text}"  Margin="5 5 5 0" TextWrapping="Wrap"  ></TextBlock>
+            <TextBlock Text="{Binding Text}" Margin="5 5 5 0" TextWrapping="Wrap" Background="{Binding NotificationColor}"></TextBlock>
             <Button x:Name="btn_Action" x:Uid="btn_Action" Margin="125 5 10 5" Click="btn_Action_Click"  >Ok</Button>
         </StackPanel>
     </Material:Card>

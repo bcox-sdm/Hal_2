@@ -1,19 +1,9 @@
-﻿using Essentium3D.DesktopApps.Domain;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
+﻿using CommonApp;
+using Essentium3D.DesktopApps.Domain;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace Essentium3D.Hse240.TestHMI.UserControls.Notifications
 {
@@ -51,7 +41,7 @@ namespace Essentium3D.Hse240.TestHMI.UserControls.Notifications
         private void ValidateType(Notification notification)
         {
             btn_Action.Visibility = Visibility.Visible;
-            if (notification.Type == NotificationType.Information)
+            if (notification.Args.Severity == ErrorSeverity.Information)
             {
                 btn_Action.Visibility = Visibility.Collapsed;
             }
