@@ -19,7 +19,8 @@ namespace Essentium3D.SmartFeeder.Interfaces
         int[] Torques { get; set; }
         int[] MotorStatus { get; set; }
         int TorqueThreshold { get; set; }
-
+        int RecoverySpeed { get; set; }
+        int RecoveryMax { get; set; }
 
         /// <summary>
         /// MotorStatus report of Canister States

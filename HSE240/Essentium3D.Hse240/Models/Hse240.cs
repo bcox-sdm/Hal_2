@@ -41,9 +41,8 @@ using System.Net.NetworkInformation;
 using Microsoft.Extensions.Logging;
 using System.Speech.Synthesis;
 using Essentium3D.SmartFeeder.Enums;
-using Essentium3D.Storage.Model.MaterialManagment;
 using Stateless.Graph;
-
+using System.Reactive;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -3304,48 +3303,61 @@ namespace Essentium3D.Hse240.Models
 
             int thID = GetToolheadFromCanister(canisterNum);
 
-            // Try to Load canister
-            if (!SmartFeeder.Load(canisterNum, CanisterJogSpeed))
+            int tryCount = 0;
+
+            while (tryCount < SmartFeeder.RecoveryMax)
             {
-                var error = CanisterGenericError(canisterNum, "Canister could not Load");
-                Logger.WriteError(error);
-                return false;
+                // Try to Load canister
+                if (!SmartFeeder.Load(canisterNum, CanisterJogSpeed))
+                {
+                    var error = CanisterGenericError(canisterNum, "Canister could not Load");
+                    Logger.WriteError(error);
+                    return false;
+                }
+
+                // Wait for canister to load
+                var task = Task.Run(async () =>
+                {
+                    while (GetCanisterState(canisterNum) != Essentium3D.SmartFeeder.Enums.CanisterState.Loaded)
+                    {
+                        if (ct.IsCancellationRequested)
+                        {
+                            Logger.WriteDebug("Canister Load Cancelled");
+                            break;
+                        }
+                        await Task.Delay(500);
+                    }
+                }, ct);
+
+                // Retract smart feeder to relieve tension caused by torque error
+                if (ct.IsCancellationRequested)
+                {
+                    while (SmartFeeder.Torques[canisterNum] > SmartFeeder.TorqueThreshold)
+                    {
+                        SmartFeeder.Jog(canisterNum, -1 * SmartFeeder.RecoverySpeed);
+                    }
+                    SmartFeeder.Stop(canisterNum);
+
+                    Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
+                    tryCount ++;
+                    continue;
+                }
+
+                // Alarm out when loading times out
+                if (!task.Wait(config.LoadTimeOut * 1000))
+                {
+                    CanisterStop(canisterNum);
+                    var error = CanisterGenericError(canisterNum, "Load Timeout");
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister", error));
+                    return false;
+                }
             }
 
-            // Wait for canister to load
-            var task = Task.Run(async () =>
+            // Error out when recovery has exceeded attempt limit
+            if (tryCount >= SmartFeeder.RecoveryMax)
             {
-                while (GetCanisterState(canisterNum) != Essentium3D.SmartFeeder.Enums.CanisterState.Loaded)
-                {
-                    if (ct.IsCancellationRequested)
-                    {
-                        Logger.WriteDebug("Canister Load Cancelled");
-                        SmartFeeder.Stop(canisterNum);
-                        return;
-                    }
-                    await Task.Delay(500);
-                }
-            }, ct);
-
-            //if (ct.IsCancellationRequested)
-            //{
-            //    SmartFeeder.Stop(canisterNum);
-
-            //    // Retract smart feeder to relieve tension caused by torque error
-            //    while (SmartFeeder.Torques[canisterNum] > SmartFeeder.TorqueThreshold)
-            //    {
-            //        SmartFeeder.Jog(canister, (state == CanisterState.Loading ? -1 : 1) * SmartFeeder.RecoverySpeed);
-            //    }
-
-            //    SmartFeeder.Stop(canister);
-            //}
-
-            //if (!SpinWait.SpinUntil(() => SmartFeeder.CanisterStates[canisterNum] == Essentium3D.SmartFeeder.Enums.CanisterState.Loaded, config.LoadTimeOut * 1000))
-            if (!task.Wait(config.LoadTimeOut * 1000))
-            {
-                SmartFeeder.Stop(canisterNum);
-                var error = CanisterGenericError(canisterNum, "Load Timeout");
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister", error));
+                var error = CanisterGenericError(canisterNum, $"Canister {canisterNum} Has Exceeded Torque Error Recovery Max Try");
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SMARTFEEDER_TORQUE_ERROR, "Canister Recover", error));
                 return false;
             }
 
