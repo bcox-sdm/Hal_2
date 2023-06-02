@@ -58,6 +58,9 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
             services.AddSingleton<AllEventsProcessor>();
 
 
+            //CancelationToken Source
+            services.AddSingleton<CancellationTokenSource>();
+
             //review if we need to use Emulator
             bool SerialPwmDeviceV1Emulator=  configuration.GetValue<bool>("OverrideFlows:SerialPwmDeviceV1");
             if (SerialPwmDeviceV1Emulator) {

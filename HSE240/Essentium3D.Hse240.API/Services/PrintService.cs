@@ -15,12 +15,14 @@ namespace Essentium3D.Hse240.API.Services
         private readonly IMaintenanceService _MaintenanceserviceHandler;
         private readonly IObservable<Essentium3D.Internal.Domain.Model.PreHeatStatus> _observablePreHeatStatus;
         private readonly IObservable<Essentium3D.Internal.Domain.Model.PrintStatus> _observablePrintStatus;
-        public PrintService(IPrintService service, ObserversList observableList, IMaintenanceService MaintenanceserviceHandler)
+        private readonly CancellationTokenSource _cancellationTokenSource;
+        public PrintService(IPrintService service, ObserversList observableList, IMaintenanceService MaintenanceserviceHandler, CancellationTokenSource cancellationTokenSource)
         {
             _service = service;
             _observablePreHeatStatus = observableList.GetObservable<Essentium3D.Internal.Domain.Model.PreHeatStatus>();
             _observablePrintStatus = observableList.GetObservable<Essentium3D.Internal.Domain.Model.PrintStatus>();
             _MaintenanceserviceHandler = MaintenanceserviceHandler;
+            _cancellationTokenSource = cancellationTokenSource;
         }
         public async override Task PreHeat(PreHeatConfiguration request, IServerStreamWriter<PreHeatStatus> responseStream, ServerCallContext context)
         {
@@ -108,7 +110,8 @@ namespace Essentium3D.Hse240.API.Services
 
         public async override Task<Empty> Cancel(Empty request, ServerCallContext context)
         {
-            await _MaintenanceserviceHandler.Enter(Internal.Domain.Model.MaintenanceModes.General);
+            using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.Token);
+            await _MaintenanceserviceHandler.Enter(Internal.Domain.Model.MaintenanceModes.General, linkedCts.Token);
             await _service.Cancel();
             return new Empty();
         }
