@@ -12,7 +12,6 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Settings;
-using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.Hse240.Data;
@@ -29,8 +28,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Net;
-using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -38,8 +35,6 @@ using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.SmartFeeder.Interfaces;
 using Essentium3D.SmartFeeder.Models;
 using System.Net.NetworkInformation;
-using Microsoft.Extensions.Logging;
-using System.Speech.Synthesis;
 using Essentium3D.SmartFeeder.Enums;
 
 
@@ -3145,18 +3140,18 @@ namespace Essentium3D.Hse240.Models
             if (!task.Wait(TimeSpan.FromMilliseconds(timeout)))
             {
                 ToolHeads[toolheadId].Heater.Disable();
-                Logger.WriteError($"Thermal-runaway detected on UnLoad Routine: TempRef={tempRef}, Temp={ToolHeads[toolheadId].Heater.GetTemp()}, Timeout={(double)timeout / 1000}");
-                string location = "Unload Routine";
+                Logger.WriteError($"Thermal-runaway detected on Load Routine: TempRef={tempRef}, Temp={ToolHeads[toolheadId].Heater.GetTemp()}, Timeout={(double)timeout / 1000}");
+                string location = "load Routine";
                 string message = $"Thermal - runaway detected on Unload Routine";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.THERMAL_RUNAWAY, location, message));
                 tokenSource2.Cancel();
                 return false;
             }
 
-            Logger.WriteInfo("Starting Extruder Unload");
+            Logger.WriteInfo("Starting Extruder load");
             ToolHeads[toolheadId].Extruder.MoveRelative(Directions.POSITIVE, length, speed);
 
-            Logger.WriteInfo("Unloading...");
+            Logger.WriteInfo("loading...");
             task = Task.Run(() =>
             {
                 while (ToolHeads[toolheadId].Extruder.IsInMotion)

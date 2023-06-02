@@ -18,6 +18,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             AppEvents.IOBoardConnected.Event += IOBoardConnectedHandler;
             AppEvents.BuildVolumeDoorOpen.Event += BuildVolumeDoorOpenHandler;
             AppEvents.HozzleSafety.Event += HozzleSafetyHandler;
+            AppEvents.SafetyStatus.Event += SafetyStatusHandler;
 
             AppEvents.InnerBedHeaterEnabled.Event += InnerBedHeaterEnabledHandler;
             AppEvents.InnerBedHeaterSetpoint.Event += InnerBedHeaterSetpointHandler;            // Deg C
@@ -96,6 +97,39 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             HozzleSafety = Args.B;
             NotifyPropertyChanged(nameof(HozzleSafety));
+        }
+
+        public string SafetyStatusStr { get; set; }
+        public eSafetyStatus SafetyStatus { get; set; } = eSafetyStatus.Unknown;
+        private void SafetyStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, SafetyStatusArgs Args)
+        {
+            SafetyStatus = Args.SafetyStatus;
+            switch (SafetyStatus)
+            {
+                case eSafetyStatus.Normal:
+                    SafetyStatusStr = "Normal";
+                    break;
+                case eSafetyStatus.OpenLid:
+                    SafetyStatusStr = "Top Panel Open";
+                    break;
+                case eSafetyStatus.OpenThermalFuse:
+                    SafetyStatusStr = "Thermal Fuse Open";
+                    break;
+                case eSafetyStatus.OpenThermostat:
+                    SafetyStatusStr = "Thermostat Open";
+                    break;
+                case eSafetyStatus.OpenFrontDoor:
+                    SafetyStatusStr = "Front Door Open";
+                    break;
+                case eSafetyStatus.OpenEStop:
+                    SafetyStatusStr = "EStop Pressed";
+                    break;
+                default:
+                    SafetyStatusStr = "Unknown";
+                    break;
+            }
+            NotifyPropertyChanged(nameof(SafetyStatus));
+            NotifyPropertyChanged(nameof(SafetyStatusStr));
         }
 
         public eDigitalState Dryer1On { get; set; } = eDigitalState.Unknown;

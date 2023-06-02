@@ -60,7 +60,7 @@
             <StackPanel Orientation="Horizontal">
                 <StackPanel Orientation="Vertical">
                     <Label Content="Safety Status" HorizontalAlignment="Center"/>
-                    <Label Content="{Binding SafetyStatus}" HorizontalAlignment="Center"/>
+                    <Label Content="{Binding IOBoardVM.SafetyStatusStr}" HorizontalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Orientation="Vertical">
                     <Label Content="Warning Event" HorizontalAlignment="Center"/>

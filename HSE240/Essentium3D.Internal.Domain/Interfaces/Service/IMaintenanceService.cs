@@ -2,18 +2,19 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Essentium3D.Internal.Domain.Interfaces.Service
 {
     public interface IMaintenanceService
     {
-        Task Enter(MaintenanceModes mode);
-        Task Exit();
+        Task Enter(MaintenanceModes mode,CancellationToken canToken);
+        Task Exit(CancellationToken canToken);
         void CloseDoor();
         void OpenDoor();
 
-        void Cancel();
+        void Cancel(CancellationTokenSource canToken);
 
         void SelectFile(string fileName);
 
@@ -21,7 +22,7 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
 
         int GetCurrentStatus();
 
-        bool CalibrateMachine();
+        bool CalibrateMachine(CancellationToken canToken);
 
         void SetChamberTemperature(double temperature);
 
@@ -29,13 +30,13 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
 
         void SetNozzleTemperature(double temperature, int toolheadId);
 
-        Task UnloadRoutine(string Canister);
+        Task UnloadRoutine(string Canister, CancellationToken canToken);
 
-        Task LoadRoutine(string Canister);
+        Task LoadRoutine(string Canister, CancellationToken canToken);
 
-        Task ReplaceSpool(string Canister, string Material);
-        Task SwapNozzlePrepareToolHead(int toolHeadID);
-        Task EndSwapNozzlePrepareToolHead(int toolHeadID, string Nozzle);
+        Task ReplaceSpool(string Canister, string Material, CancellationToken canToken);
+        Task SwapNozzlePrepareToolHead(int toolHeadID, CancellationToken canToken);
+        Task EndSwapNozzlePrepareToolHead(int toolHeadID, string Nozzle, CancellationToken canToken);
         Task ConfigureControllerWithPrinterConfiguration();
         Task PushCanisterStatus();
     }

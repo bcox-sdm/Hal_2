@@ -151,6 +151,7 @@ namespace Essentium3D.Hse240.Data
                     new PwmFan4(),
                     new PwmFan5(),
                     new PwmFan6(),
+                    new SafetyStatusMonitor(),
                 });
             }
 
