@@ -1,7 +1,11 @@
 ﻿using CommonApp;
 using System;
 using System.Drawing;
-using System.Windows.Diagnostics;
+using System.Windows.Media;
+
+using Brush = System.Windows.Media.Brush;
+using Color = System.Windows.Media.Color;
+using Brushes = System.Windows.Media.Brushes;
 
 namespace Essentium3D.Hse240.TestHMI.UserControls.Notifications
 {
@@ -11,7 +15,7 @@ namespace Essentium3D.Hse240.TestHMI.UserControls.Notifications
 
         public HseEventArgs Args { get; set; }
 
-        public Color NotificationColor
+        public Brush NotificationColor
         {
             get
             {
@@ -19,18 +23,19 @@ namespace Essentium3D.Hse240.TestHMI.UserControls.Notifications
                 switch(Args.Severity)
                 {
                     case ErrorSeverity.Critical:
-                        color = Color.Red; 
+                        color = Colors.Red;
                         break;
                     case ErrorSeverity.NonCritical:
-                        color = Color.Blue;
+                        color = Colors.Blue;
                         break;
                     case ErrorSeverity.Information:
-                    default: 
-                        color = Color.Cornsilk;
+                    default:
+                        color = Colors.Cornsilk;
                         break;
                 }
 
-                return color;
+                color.A = (Resolved ? (byte)0x40 : (byte)0x80);
+                return new SolidColorBrush(color);
             }
         }
 
