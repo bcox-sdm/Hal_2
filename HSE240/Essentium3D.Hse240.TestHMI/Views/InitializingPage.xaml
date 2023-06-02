@@ -39,7 +39,7 @@
             </StackPanel>
             <StackPanel Orientation="Vertical">
                 <Label Content="Safety Status:" HorizontalAlignment="Left"/>
-                <Label Content="{Binding SafetyStatus}" HorizontalAlignment="Left"/>
+                <Label Content="{Binding IOBoardVM.SafetyStatusStr}" HorizontalAlignment="Left"/>
             </StackPanel>
         </StackPanel>
 
