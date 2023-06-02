@@ -179,6 +179,8 @@ namespace Essentium3D.Hse.Models
             PeripheralMCode.Add(191, M191);
         }
 
+        protected HseEvents ReportedEvents = HseEvents.NO_EVENT;
+
         /// <summary>
         /// Main function to validate system and create Alarms
         /// </summary>
@@ -195,18 +197,24 @@ namespace Essentium3D.Hse.Models
                     {
                         if (thAlarm.isAxisCriticalError)
                         {
-                            Task = new TaskEvent(this, AppEvents.HseEvent,
-                                                 new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS,
-                                                                  $"ToolHead {thAlarm.ID}",
-                                                                  thAlarm.ReportVendorError()), Task);
+                            DoOneEvent(HseEvents.AXES_CRITICAL_ERRORS, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task);
+                        }
+                        else if ((ReportedEvents & HseEvents.AXES_CRITICAL_ERRORS) != 0)
+                        {
+                            ReportedEvents &= ~HseEvents.AXES_CRITICAL_ERRORS;
+                            Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_CRITICAL_ERRORS,
+                                                                                            $"ToolHead {thAlarm.ID}", ""), Task);
                             continue;
                         }
                         if (thAlarm.isAxisNonCriticalError)
                         {
-                            Task = new TaskEvent(this, AppEvents.HseEvent,
-                                                 new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR,
-                                                                  $"ToolHead {thAlarm.ID}",
-                                                                  thAlarm.ReportVendorError()), Task);
+                            DoOneEvent(HseEvents.AXES_NON_CRITICAL_ERROR, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task, ErrorSeverity.NonCritical);
+                        }
+                        else if ((ReportedEvents & HseEvents.AXES_NON_CRITICAL_ERROR) != 0)
+                        {
+                            ReportedEvents &= ~HseEvents.AXES_NON_CRITICAL_ERROR;
+                            Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_NON_CRITICAL_ERROR,
+                                                                                            $"ToolHead {thAlarm.ID}", ""), Task);
                         }
                     }
                 }
@@ -214,27 +222,45 @@ namespace Essentium3D.Hse.Models
 
             foreach (IControllerAlarm controller in ControllerAlarmList)
             {
-                if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR &&
-                    ((DisableEvents & HseEvents.USER_PROGRAM_ERROR) == 0))
+                if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR)
                 {
-                    Task = new TaskEvent(this, AppEvents.HseEvent,
-                                         new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.USER_PROGRAM_ERROR,
-                                                          $"Controller {controller.ID}",
-                                                          $"{controller.ControllerErrorCode}"), Task);
+                    DoOneEvent(HseEvents.USER_PROGRAM_ERROR, $"Controller {controller.ID}", $"{controller.ControllerErrorCode}", ref Task);
                 }
-                if (controller.ControllerErrorCode == ControllerErrorCodes.DISCONNECTION &&
-                    ((DisableEvents & HseEvents.COMMUNICATION) == 0))
+                else if ((ReportedEvents & HseEvents.USER_PROGRAM_ERROR) != 0)
                 {
-                    Task = new TaskEvent(this, AppEvents.HseEvent,
-                                         new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.COMMUNICATION,
-                                                          $"Controller {controller.ID}",
-                                                          $"{controller.ControllerErrorCode}"), Task);
+                    ReportedEvents &= ~HseEvents.USER_PROGRAM_ERROR;
+                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR,
+                                                                                    $"Controller {controller.ID}", ""), Task);
                 }
+
+                if (controller.ControllerErrorCode == ControllerErrorCodes.DISCONNECTION)
+                {
+                    DoOneEvent(HseEvents.COMMUNICATION, $"Controller {controller.ID}", $"{controller.ControllerErrorCode}", ref Task);
+                }
+                else if ((ReportedEvents & HseEvents.COMMUNICATION) != 0)
+                {
+                    ReportedEvents &= ~HseEvents.COMMUNICATION;
+                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.COMMUNICATION,
+                                                                                    $"Controller {controller.ID}", ""), Task);
+                }
+
             }
 
             if (Task != null)
             {
                 CommonEvents.Processor.AddTask(Task);
+            }
+        }
+
+        protected void DoOneEvent(HseEvents EventToDo, string Model, string Message, ref TaskEvent Task, ErrorSeverity Severity = ErrorSeverity.Critical)
+        {
+            if ((DisableEvents & EventToDo) == 0)               // Not ignoring this event
+            {
+                if ((ReportedEvents & EventToDo) == 0)          // Haven't reported yet
+                {
+                    ReportedEvents |= EventToDo;
+                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(Severity, (uint)EventToDo, Model, Message), Task);
+                }
             }
         }
 

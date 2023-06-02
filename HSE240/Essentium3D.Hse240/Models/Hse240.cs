@@ -2969,7 +2969,7 @@ namespace Essentium3D.Hse240.Models
 
         private void SmartFeeder_FilamentRunout(object sender, int canister)
         {
-            RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.FILAMENT_RUNOUT, $"CANISTER_{canister}", $"Filament Runout on Canister {canister}"));
+            RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_RUNOUT, $"CANISTER_{canister}", $"Filament Runout on Canister {canister}"));
         }
         
         public void JogDexExtruder(double velocity, Directions direction)
@@ -3323,7 +3323,7 @@ namespace Essentium3D.Hse240.Models
             {
                 SmartFeeder.Stop(canisterNum);
                 var error = CanisterGenericError(canisterNum, "Load Timeout");
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister", error));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister", error));
                 return false;
             }
 
@@ -3376,7 +3376,7 @@ namespace Essentium3D.Hse240.Models
             {
                 SmartFeeder.Stop(canisterNum);
                 var error = CanisterGenericError(canisterNum, "Unload Timeout");
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.FILAMENT_LOAD_TIMEOUT, "UnLoad Canister", error));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.FILAMENT_LOAD_TIMEOUT, "UnLoad Canister", error));
                 return false;
             }
 
@@ -3643,8 +3643,6 @@ namespace Essentium3D.Hse240.Models
 
         #region Protected
 
-        private HseEvents ReportedEvents = HseEvents.NO_EVENT;
-
         protected override void CheckAlarms()
         {
             TaskEvent Task = null;
@@ -3783,18 +3781,6 @@ namespace Essentium3D.Hse240.Models
 
             if (Task != null)
                 CommonEvents.Processor.AddTask(Task);
-        }
-
-        private void DoOneEvent(HseEvents EventToDo, string Model, string Message, ref TaskEvent Task, ErrorSeverity Severity = ErrorSeverity.Critical)
-        {
-            if ((DisableEvents & EventToDo) == 0)               // Not ignoring this event
-            {
-                if ((ReportedEvents & EventToDo) == 0)          // Haven't reported yet
-                {
-                    ReportedEvents |= EventToDo;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(Severity, (uint)EventToDo, Model, Message), Task);
-                }
-            }
         }
 
         protected override void CheckPeripheralMcodeStatus()
