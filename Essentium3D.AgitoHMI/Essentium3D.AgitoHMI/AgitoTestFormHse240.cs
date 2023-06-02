@@ -14,6 +14,7 @@ using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Data;
 using Essentium3D.Hse240.Models;
 using Essentium3D.Hse240.Settings;
+using Essentium3D.SmartFeeder.Models;
 using Essentium3D.Support.Extensions;
 using Essentium3D.Support.Forms.Controls;
 using Essentium3D.Support.Forms.Extensions;
@@ -2718,7 +2719,7 @@ namespace Essentium3D.AgitoHMI
                 X1Val.Text = $@"{statusT0.PositionX.Value}";
                 Y1Val.Text = $@"{statusT0.PositionY.Value}";
                 Z1Val.Text = $@"{statusT0.PositionZ.Value}";
-                E1Val.Text = $@"{statusT0.PositionE.Value:00.00}/{statusT0.ECurrent.Value:00.00}";
+                E1Val.Text = $@"{statusT0.PositionE.Value:00}/{statusT0.ECurrent.Value:0.00}";
                 T1Val.Text = $@"{statusT0.H1Temperature.Value:00}/{statusT0.H1TargetTemperature.Value:00} {(statusT0.H1Enable.Value)}";
                 lbX1Home.Text = $@"{statusT0.HomingStatX.Value}";
                 lbX1Home.Text = $@"{statusT0.HomingStatX.Value}";
@@ -2726,7 +2727,7 @@ namespace Essentium3D.AgitoHMI
                 X0Val.Text = $@"{statusT0.PositionX.Value}";
                 Y0Val.Text = $@"{statusT0.PositionY.Value}";
                 Z0Val.Text = $@"{statusT0.PositionZ.Value}";
-                E0Val.Text = $@"{statusT0.PositionE.Value:00.00}/{statusT0.ECurrent.Value:00.00}";
+                E0Val.Text = $@"{statusT0.PositionE.Value:00}/{statusT0.ECurrent.Value:0.00}";
                 T0Val.Text = $@"{statusT0.HTemperature.Value:00}/{statusT0.HTargetTemperature.Value:00} {(statusT0.HEnable.Value)}";
                 lbX0Home.Text = $@"{statusT0.HomingStatX.Value}";
                 lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
@@ -3000,6 +3001,7 @@ namespace Essentium3D.AgitoHMI
         private void btnResetCanister_Click(global::System.Object sender, global::System.EventArgs e)
         {
             _product.SmartFeeder.ResetMotor(_activeCanister);
+            (_product.SmartFeeder as ClearCoreSmartFeeder).ResetIntegral(_activeCanister);
         }
     }
 }

@@ -44,7 +44,7 @@ namespace Essentium3D.SmartFeeder.Models
         public double PulsesPerMM_Numerator { get; set; } = 800;
         public double PulsesPerMM_Denominator { get; set; } = 25.73;
         public double Ki { get; set; } = 0.2;
-        public double AntiWindupThreashold { get; set; } = 3.0;
+        public double AntiWindupThreashold { get; set; } = 1.0;
         public double TorqueSetPoint { get; set; } = 2.0;
         public double MaxIntegral = 100;
 
@@ -639,6 +639,12 @@ namespace Essentium3D.SmartFeeder.Models
         }
 
         private double[] integralSteps = new double[4];
+
+
+        public void ResetIntegral(int canisterNum)
+        {
+            integralSteps[canisterNum] = 0;
+        }
         /// <summary>
         /// Calculates the pulses needed to maintain filament with no tension or compression
         /// </summary>
@@ -695,8 +701,15 @@ namespace Essentium3D.SmartFeeder.Models
                         else
                         {
                             MoveSteps(canisterNum, (int)pulses, feedrate);
+                            
                         }
 
+                        Console.WriteLine($"{(int)pulses},{positionDifference:0.00},{_integralValue[canisterNum]:0.00},{torqueError:0.0}");
+
+                    }
+                    else
+                    {
+                        Console.WriteLine("Smart Feeder Step Error: " + pulses);
                     }
                 }
 
