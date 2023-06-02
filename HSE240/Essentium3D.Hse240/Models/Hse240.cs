@@ -74,8 +74,7 @@ namespace Essentium3D.Hse240.Models
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
 
-        private const int CanisterNumber= 3;
-        private CancellationTokenSource[] ctSourceCanister= new CancellationTokenSource[CanisterNumber];
+        private CancellationTokenSource[] ctSourceCanister;
 
         public static gRPCEventBridge Bridge;
 
@@ -223,7 +222,7 @@ namespace Essentium3D.Hse240.Models
             Bridge = new gRPCEventBridge("Hse240", EventContainers);
 
             Build();
-
+            ctSourceCanister = new CancellationTokenSource[SmartFeeder.NumberOfCanisters];
             initEventProcessor.DoSoftInit();
         }
 
@@ -3106,6 +3105,19 @@ namespace Essentium3D.Hse240.Models
             Logger.WriteInfo("Disabling Heater");
             ToolHeads[toolheadId].Heater.Disable();
             return true;
+        }
+
+        /// <summary>
+        /// Initialize Routine to update canister state
+        /// </summary>
+        public void InitializeCanisters()
+        {
+            for (int i = 0; i < SmartFeeder.NumberOfCanisters; i++)
+            {
+                SmartFeeder.Jog(i, CanisterJogSpeed);
+                Thread.Sleep(200);
+                SmartFeeder.Stop(i);
+            }
         }
 
         public override bool LoadToolhead(int toolheadId, double tempRef, double speed, double length)
