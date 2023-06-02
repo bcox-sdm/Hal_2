@@ -79,8 +79,8 @@ namespace Essentium3D.Hse240.Models
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
 
-
-        private CancellationTokenSource[] ctSourceCanister;
+        private const int CanisterNumber= 3;
+        private CancellationTokenSource[] ctSourceCanister= new CancellationTokenSource[CanisterNumber];
 
         public static gRPCEventBridge Bridge;
 
