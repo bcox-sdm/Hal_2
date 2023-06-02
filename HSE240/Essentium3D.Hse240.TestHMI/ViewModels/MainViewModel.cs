@@ -171,26 +171,27 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             switch (Args.Severity)
             {
+                case ErrorSeverity.ResolveError:
+                    //Notifications.RemoveAll();  //bdc
+                    HseEventCritical = "";
+                    break;
                 case ErrorSeverity.Critical:
+                    Notifications.Add(new Notification() { Type = NotificationType.Alert, Text = Args.Message });
                     HseEventCritical = Args.Message;
                     SelectedIndex = (int)Tabs.Recovery;
                     break;
                 case ErrorSeverity.NonCritical:
                     Notifications.Add(new Notification() { Type = NotificationType.Alert, Text = Args.Message });
-                    var aux = Notifications.Select(D => D).ToList();
-                    Notifications = null; // force update
-                    Notifications = aux; // force update
-                    //OnPropertyChanged("Notifications");
                     break;
                 case ErrorSeverity.Information:
-                    Notifications.Add(new Notification() { Type = NotificationType.Alert, Text = Args.Message });
+                    Notifications.Add(new Notification() { Type = NotificationType.Information, Text = Args.Message });
                     Notifications = Notifications.Select(D => D).ToList();
-                    var auxInfo = Notifications.Select(D => D).ToList();
-                    Notifications = null; // force update
-                    Notifications = auxInfo; // force update
-                    //OnPropertyChanged("Notifications");
                     break;
             }
+            var aux = Notifications.Select(D => D).ToList();
+            Notifications = null; // force update
+            Notifications = aux; // force update
+            //OnPropertyChanged("Notifications");
 
         }
 

@@ -115,7 +115,7 @@ namespace Essentium3D.Hse.Models
             var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
             initEventProcessor = new InitEventProcessor(EventContainers);
 
-           
+            AppEvents.HseEvent.Event += HseEventHandler;
         }
 
         #endregion Constructor

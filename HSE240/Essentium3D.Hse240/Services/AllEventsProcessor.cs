@@ -34,8 +34,9 @@ namespace Essentium3D.Hse240.Services
                IHse240 controller
               )
         {
-            if (AppEvents.HseEvent != null)                         // Will be null for unit tests
-                AppEvents.HseEvent.Event += Process;
+            if (AppEvents.TriagedEvent != null)                         // Will be null for unit tests
+                AppEvents.TriagedEvent.Event += Process;
+
             _stateMachine = stateMachine;
             _serviceProvider = serviceProvider;
             _observableStatus = observersList.GetObserver<StatusUpdate>();
@@ -83,7 +84,6 @@ namespace Essentium3D.Hse240.Services
                 scopedRepository.DeleteAll();
                 scopedRepository.Add(dbUpdate);
             }
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
         }
         public void Process(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
@@ -93,13 +93,8 @@ namespace Essentium3D.Hse240.Services
                 var aux= args.Clone();
                 aux.Severity = ErrorSeverity.Information;
                 aux.Message= "Critical event received, going to recovery state";
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, aux));
                 return;
             }
-
-            //Workaround while missing the Triage business rules
-            if (args.Severity == ErrorSeverity.Critical)
-                return;
 
             string processorName = "Essentium3D.Hse240.Services.EventProcessors." + args.Severity.ToString() + "Processor";
             Type processorType = Type.GetType(processorName);
