@@ -172,7 +172,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             switch (args.Severity)
             {
                 case ErrorSeverity.ResolveError:
-                    //Notifications.RemoveAll();  //bdc
+                    var foundNotifications = Notifications.FindAll(x => x.Args.Model == args.Model && x.Args.ErrorCode == args.ErrorCode);
+                    foreach (Notification thisNotification in foundNotifications)
+                        thisNotification.Resolved = true;
                     HseEventCritical = "";
                     break;
                 case ErrorSeverity.Critical:
