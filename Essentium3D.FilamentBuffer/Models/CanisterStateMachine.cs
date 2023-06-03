@@ -1,5 +1,7 @@
 ﻿using Essentium3D.SmartFeeder.Enums;
+using Microsoft.Extensions.Logging;
 using Stateless;
+using smartFeeder = Essentium3D.SmartFeeder.Models.ClearCoreSmartFeeder;
 
 namespace Essentium3D.SmartFeeder.Models
 {
@@ -36,7 +38,7 @@ namespace Essentium3D.SmartFeeder.Models
 
         private void OnCanisterStateTransition(Transition obj)
         {
-            Console.WriteLine($"Canister {_canisterNum} State Transition| Source:{obj.Source}| Trigger:{obj.Trigger} | Destination:{obj.Destination}");
+            smartFeeder.Log?.LogDebug($"Canister {_canisterNum} State Transition| Source:{obj.Source}| Trigger:{obj.Trigger} | Destination:{obj.Destination}");
            
         }
 

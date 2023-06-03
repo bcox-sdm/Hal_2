@@ -64,19 +64,19 @@ namespace Essentium3D.SmartFeeder.Models
         //TODO:  Remove from IDescribe 
         public ILog log => CommonEvents.log;
 
-        private Microsoft.Extensions.Logging.ILogger _logger = null;
+        internal static Microsoft.Extensions.Logging.ILogger Log = null;
         #endregion
 
         #region Constructors
 
         public ClearCoreSmartFeeder(string ipAddress, int port, int numOfCanisters, Microsoft.Extensions.Logging.ILogger log, bool ignoreHeadswitch = false) : this(ipAddress, port, numOfCanisters, ignoreHeadswitch)
         {
-            this._logger = log;
+            Log = log;
         }
 
         public ClearCoreSmartFeeder(string ipAddress, int port, int numOfCanisters, bool ignoreHeadswitch = false)
         {
-            if(_logger is null)
+            if(Log is null)
             {
                 // Create an instance of Microsoft.Extension.Logging.ILoggerFactory
                 var loggerFactory = LoggerFactory.Create(builder =>
@@ -91,7 +91,7 @@ namespace Essentium3D.SmartFeeder.Models
                 });
 
                 // Set the logger factory as the default logger factory
-                _logger = loggerFactory.CreateLogger<ClearCoreSmartFeeder>();
+                Log = loggerFactory.CreateLogger<ClearCoreSmartFeeder>();
             }
 
             _clearcore = new ClearCoreClient(ipAddress, port);
@@ -114,11 +114,11 @@ namespace Essentium3D.SmartFeeder.Models
             if (AppEvents.ExtruderPosition != null)
             {
                 AppEvents.ExtruderPosition.Event += ExtruderPositionHandler;
-                _logger.LogInformation("SmartFeeder AppEvents.ExtruderPosition subscription successful");
+                Log.LogInformation("SmartFeeder AppEvents.ExtruderPosition subscription successful");
             }
             else
             {
-                _logger.LogDebug("AppEvents.ExtruderPosition is null");
+                Log.LogDebug("AppEvents.ExtruderPosition is null");
             }
 
             _canisterSM = new List<CanisterStateMachine>();
@@ -168,7 +168,7 @@ namespace Essentium3D.SmartFeeder.Models
                 try
                 {
 
-                    _logger.LogTrace(dataRead);
+                    Log.LogTrace(dataRead);
 
                     if (string.IsNullOrEmpty(dataRead))
                         return;
@@ -212,7 +212,7 @@ namespace Essentium3D.SmartFeeder.Models
                                 }
                                 ToolheadSensors[responseMsg.ModuleId / 2] = true;
                                 
-                                _logger.LogInformation($"HeadSwitch Pressed: {responseMsg.ModuleId}");
+                                Log.LogInformation($"HeadSwitch Pressed: {responseMsg.ModuleId}");
                                 break;
                             case Response.RUNOUT:
                                 var args = new HseEventArgs(ErrorSeverity.NonCritical, (uint)(1 << 21), $"CANISTER_{responseMsg.ModuleId}", $"Filament Runout on Canister {responseMsg.ModuleId}");
@@ -231,7 +231,7 @@ namespace Essentium3D.SmartFeeder.Models
                                 }
                                 break;
                             case Response.INVALID_LOAD:
-                                _logger.LogError($"Invalid Load command to canister: {responseMsg.ModuleId}");
+                                Log.LogError($"Invalid Load command to canister: {responseMsg.ModuleId}");
                                 break;
                             case Response.UNLOADING:
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Unload);
@@ -251,21 +251,21 @@ namespace Essentium3D.SmartFeeder.Models
                                 PreloadSensors[responseMsg.ModuleId] = false;
                                 break;
                             case Response.INVALID_UNLOAD:
-                                _logger.LogError($"Invalid Unload command to canister: {responseMsg.ModuleId}");
+                                Log.LogError($"Invalid Unload command to canister: {responseMsg.ModuleId}");
                                 break;
                             case Response.INVALID_MOVE_STEPS:
-                                _logger.LogError($"Invalid Move Steps command to canister: {responseMsg.ModuleId}");
+                                Log.LogError($"Invalid Move Steps command to canister: {responseMsg.ModuleId}");
                                 break;
                             case Response.STOPPED:
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Stop);
                                 break;
                             case Response.LOAD_TIMEOUT:
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
-                                _logger.LogError($"Load Timeout on canister: {responseMsg.ModuleId}");
+                                Log.LogError($"Load Timeout on canister: {responseMsg.ModuleId}");
                                 break;
                             case Response.UNLOAD_TIMEOUT:
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
-                                _logger.LogError($"Unload Timeout on canister: {responseMsg.ModuleId}");
+                                Log.LogError($"Unload Timeout on canister: {responseMsg.ModuleId}");
                                 break;
                             case Response.PRELOAD_SENSOR:
                                 PreloadSensors[responseMsg.ModuleId] = responseMsg.Parameters[0] > 0;
@@ -295,7 +295,7 @@ namespace Essentium3D.SmartFeeder.Models
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex.Message);
+                    Log.LogError(ex.Message);
                 }
             });
 
@@ -329,7 +329,7 @@ namespace Essentium3D.SmartFeeder.Models
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Smart Feeder Connection Error: {ex}");
+                Log.LogError($"Smart Feeder Connection Error: {ex}");
                 return false;
             }
             if (_clearcore?.IsConnected ?? false)
@@ -456,7 +456,7 @@ namespace Essentium3D.SmartFeeder.Models
             ;
             if (_canisterSM[canisterNum].State != CanisterState.AutoMode)
             {
-                _logger.LogError($"Canister {canisterNum} is not in Auto Feed Mode");
+                Log.LogError($"Canister {canisterNum} is not in Auto Feed Mode");
                 return false;
             }
 
@@ -519,7 +519,7 @@ namespace Essentium3D.SmartFeeder.Models
             }
             catch (Exception ex)
             {
-                _logger.LogError($"{ex.ToString()}");
+                Log.LogError($"{ex.ToString()}");
                 throw;
             }
             return FirmwareVersion;
@@ -626,7 +626,7 @@ namespace Essentium3D.SmartFeeder.Models
                 _clearcore.Send(command.Message);
             }
             else
-                _logger.LogError("ClearCore Disconnected, Message not sent: " + command.Message);
+                Log.LogError("ClearCore Disconnected, Message not sent: " + command.Message);
         }
 
         /// <summary>
@@ -732,12 +732,12 @@ namespace Essentium3D.SmartFeeder.Models
                             
                         }
 
-                        _logger.LogTrace($"{(int)pulses},{positionDifference:0.00},{_integralValue[canisterNum]:0.00},{torqueError:0.0}");
+                        Log.LogTrace($"{(int)pulses},{positionDifference:0.00},{_integralValue[canisterNum]:0.00},{torqueError:0.0}");
 
                     }
                     else
                     {
-                        _logger.LogError("Smart Feeder Step Error: " + pulses);
+                        Log.LogError("Smart Feeder Step Error: " + pulses);
                     }
                 }
 
