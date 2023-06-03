@@ -6,6 +6,7 @@ namespace CommonApp.Events
     {
         // List all GatedEventBase Descendants existing in the application here
 
+        public static SafetyStatusEvent                     SafetyStatus;
         public static GatedEventWithArgs<IntDoubleArgs>     Position;               // I: axis number (1-based), D: value)
         public static GatedEventWithArgs<IntDoubleArgs>     ExtruderPosition;       // I: toolhead number (0-based), D: value)
         public static GatedEventWithArgs<IntDoubleArgs>     Velocity;               // I: axis number (1-based), D: value)
@@ -126,6 +127,8 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DigitalStateArgs> ToolHead0RelayStatus;
         public static GatedEventWithArgs<DigitalStateArgs> ToolHead1RelayStatus;
 
+        public static GatedEventWithArgs<IntIntArgs> CanisterStatus;
+        
         // ******************************************************
         //
         //  Stuff below here is from Vulcan, not used for 240

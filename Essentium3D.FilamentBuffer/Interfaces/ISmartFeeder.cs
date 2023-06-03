@@ -18,6 +18,8 @@ namespace Essentium3D.SmartFeeder.Interfaces
         bool[] ToolheadSensors { get; set; }
         int[] Torques { get; set; }
         int[] MotorStatus { get; set; }
+        int TorqueThreshold { get; set; }
+
 
         /// <summary>
         /// MotorStatus report of Canister States
@@ -98,7 +100,7 @@ namespace Essentium3D.SmartFeeder.Interfaces
         bool GetHeadSwitch(int canisterNum);
         void ResetMotor(int canisterNum);
 
-
+        event EventHandler<int> TorqueErrorDetected;
 
 
 

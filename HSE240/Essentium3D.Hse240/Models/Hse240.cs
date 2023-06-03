@@ -12,7 +12,6 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Settings;
-using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.Hse240.Data;
@@ -29,8 +28,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Net;
-using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -38,8 +35,6 @@ using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.SmartFeeder.Interfaces;
 using Essentium3D.SmartFeeder.Models;
 using System.Net.NetworkInformation;
-using Microsoft.Extensions.Logging;
-using System.Speech.Synthesis;
 using Essentium3D.SmartFeeder.Enums;
 
 
@@ -79,8 +74,8 @@ namespace Essentium3D.Hse240.Models
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
 
-
-        private CancellationTokenSource ctSourceCanister;
+        private const int CanisterNumber= 3;
+        private CancellationTokenSource[] ctSourceCanister= new CancellationTokenSource[CanisterNumber];
 
         public static gRPCEventBridge Bridge;
 
@@ -3145,18 +3140,18 @@ namespace Essentium3D.Hse240.Models
             if (!task.Wait(TimeSpan.FromMilliseconds(timeout)))
             {
                 ToolHeads[toolheadId].Heater.Disable();
-                Logger.WriteError($"Thermal-runaway detected on UnLoad Routine: TempRef={tempRef}, Temp={ToolHeads[toolheadId].Heater.GetTemp()}, Timeout={(double)timeout / 1000}");
-                string location = "Unload Routine";
+                Logger.WriteError($"Thermal-runaway detected on Load Routine: TempRef={tempRef}, Temp={ToolHeads[toolheadId].Heater.GetTemp()}, Timeout={(double)timeout / 1000}");
+                string location = "load Routine";
                 string message = $"Thermal - runaway detected on Unload Routine";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.THERMAL_RUNAWAY, location, message));
                 tokenSource2.Cancel();
                 return false;
             }
 
-            Logger.WriteInfo("Starting Extruder Unload");
+            Logger.WriteInfo("Starting Extruder load");
             ToolHeads[toolheadId].Extruder.MoveRelative(Directions.POSITIVE, length, speed);
 
-            Logger.WriteInfo("Unloading...");
+            Logger.WriteInfo("loading...");
             task = Task.Run(() =>
             {
                 while (ToolHeads[toolheadId].Extruder.IsInMotion)
@@ -3280,6 +3275,11 @@ namespace Essentium3D.Hse240.Models
             */
         }
 
+        public void FireCancellationToken(object sender, int canister)
+        {
+            ctSourceCanister[canister]?.Cancel();
+        }
+
         /// <summary>
         /// Returns true if Load was successful
         /// </summary>
@@ -3287,9 +3287,11 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public bool CanisterLoad(int canisterNum)
         {
-            ctSourceCanister = new CancellationTokenSource();
+            ctSourceCanister[canisterNum] = new CancellationTokenSource();
 
-            var ct = ctSourceCanister.Token;
+            var ct = ctSourceCanister[canisterNum].Token;
+
+            SmartFeeder.TorqueErrorDetected += FireCancellationToken;
 
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
 
@@ -3321,16 +3323,14 @@ namespace Essentium3D.Hse240.Models
             //if (!SpinWait.SpinUntil(() => SmartFeeder.CanisterStates[canisterNum] == Essentium3D.SmartFeeder.Enums.CanisterState.Loaded, config.LoadTimeOut * 1000))
             if (!task.Wait(config.LoadTimeOut * 1000))
             {
-
                 SmartFeeder.Stop(canisterNum);
                 var error = CanisterGenericError(canisterNum, "Load Timeout");
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister", error));
                 return false;
-
             }
+
             SmartFeeder.StartAutoFeed(canisterNum);
             return true;
-
         }
 
         /// <summary>
@@ -3340,11 +3340,11 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public bool CanisterUnload(int canisterNum)
         {
-            ctSourceCanister = new CancellationTokenSource();
+            ctSourceCanister[canisterNum] = new CancellationTokenSource();
 
+            var ct = ctSourceCanister[canisterNum].Token;
 
-            var ct = ctSourceCanister.Token;
-
+            SmartFeeder.TorqueErrorDetected += FireCancellationToken;
 
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}");
 
@@ -3374,16 +3374,13 @@ namespace Essentium3D.Hse240.Models
                 }
             }, ct);
 
-             if (!task.Wait(config.UnLoadTimeOut * 1000))
+            if (!task.Wait(config.UnLoadTimeOut * 1000))
             {
-
                 SmartFeeder.Stop(canisterNum);
                 var error = CanisterGenericError(canisterNum, "Unload Timeout");
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.FILAMENT_LOAD_TIMEOUT, "UnLoad Canister", error));
                 return false;
-
             }
-
 
             return true;
         }
@@ -3403,7 +3400,7 @@ namespace Essentium3D.Hse240.Models
 
         public void CanisterStop(int canisterNum)
         {
-            ctSourceCanister?.Cancel();
+            ctSourceCanister[canisterNum]?.Cancel();
             SmartFeeder.Stop(canisterNum);
         }
 

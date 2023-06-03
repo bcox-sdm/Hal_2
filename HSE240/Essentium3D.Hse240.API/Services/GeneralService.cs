@@ -21,12 +21,14 @@ namespace Essentium3D.Hse240.API.Services
         private readonly IProduct _hse240;
         private readonly IMapper _mapper;
         private readonly IPrinterMaterialSetupConfigurationService _printerMaterialSetupConfigurationService;
+        private readonly IMaintenanceService _maintenanceService;
 
-        public GeneralService(IProduct hse240, IMapper mapper, IPrinterMaterialSetupConfigurationService printerMaterialSetupConfigurationService)
+        public GeneralService(IProduct hse240, IMapper mapper, IPrinterMaterialSetupConfigurationService printerMaterialSetupConfigurationService, IMaintenanceService MaintenanceService)
         {
             _hse240 = hse240;
             _mapper= mapper;
             _printerMaterialSetupConfigurationService = printerMaterialSetupConfigurationService;
+            _maintenanceService = MaintenanceService;
         }
 
         /// <summary>
@@ -101,12 +103,14 @@ namespace Essentium3D.Hse240.API.Services
         public async override Task<PrinterMaterialSetupConfiguration> GetStorePrinterMaterialSetupConfiguration(Empty request, ServerCallContext context)
         {
             var result = await _printerMaterialSetupConfigurationService.Get();
+            await _maintenanceService.PushCanisterStatus();
             return _mapper.Map<PrinterMaterialSetupConfiguration>(result);
         }
 
         public async override Task<PrinterMaterialSetupConfiguration> StorePrinterMaterialSetupConfiguration(PrinterMaterialSetupConfiguration request, ServerCallContext context)
         {
             var result = await _printerMaterialSetupConfigurationService.Save(_mapper.Map<PrinterModelDTO>(request));
+            await _maintenanceService.PushCanisterStatus();
             return _mapper.Map<PrinterMaterialSetupConfiguration>(result);
         }
 

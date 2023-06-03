@@ -4,12 +4,9 @@ using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
 using System;
-using System.Reflection;
-
-
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Windows.Markup;
+using System.Reflection;
 
 namespace Model_gRPC_Event_Bridge
 {
@@ -58,6 +55,9 @@ namespace Model_gRPC_Event_Bridge
                     break;
                 case EventsMsg.EventArgsOneofCase.IntDoubleArgs:
                     args = msg.IntDoubleArgs;
+                    break;
+                case EventsMsg.EventArgsOneofCase.IntIntArgs:
+                    args = msg.IntIntArgs;
                     break;
                 case EventsMsg.EventArgsOneofCase.Int2String2Args:
                     args = msg.Int2String2Args;
@@ -253,6 +253,19 @@ namespace Model_gRPC_Event_Bridge
                 };
         }
 
+        private void SubscribeToEvent(GatedEventWithArgs<IntIntArgs> e, int Idx)
+        {
+            e.Event +=
+                (sender, @event, args) =>
+                {
+                    if (sender != this)
+                    {
+                        EventsMsg msg = new EventsMsg() { EventID = Idx,  IntIntArgs = args };
+                        QueueMessage(msg);
+                    }
+                };
+        }
+
         private void SubscribeToEvent(GatedEventWithArgs<DigitalStateArgs> e, int Idx)
         {
             e.Event +=
@@ -278,6 +291,20 @@ namespace Model_gRPC_Event_Bridge
         //            }
         //        };
         //}
+
+        private void SubscribeToEvent(GatedEventWithArgs<SafetyStatusArgs> e, int Idx)
+        {
+            e.Event +=
+                (sender, @event, args) =>
+                {
+                    if (sender != this)
+                    {
+                        var NewArgs = new IntArgs() { I = (int)args.SafetyStatus };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, IntArgs = NewArgs };
+                        QueueMessage(msg);
+                    }
+                };
+        }
 
         private void SubscribeToEvent(GatedEventBase e, int Idx)
         {
