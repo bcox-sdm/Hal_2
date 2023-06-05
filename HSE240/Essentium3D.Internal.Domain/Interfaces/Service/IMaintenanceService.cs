@@ -40,5 +40,6 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
         Task ConfigureControllerWithPrinterConfiguration();
         Task PushCanisterStatus();
         Task InitializeCanisters();
+        void StopCanisters(string Canister);
     }
 }
