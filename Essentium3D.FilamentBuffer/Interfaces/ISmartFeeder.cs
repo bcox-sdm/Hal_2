@@ -22,6 +22,7 @@ namespace Essentium3D.SmartFeeder.Interfaces
         int RecoverySpeed { get; set; }
         int RecoveryMax { get; set; }
         int[] RecoveryCount { get; set; }
+        bool RecoveryInterlock { get; set; }
 
         /// <summary>
         /// MotorStatus report of Canister States

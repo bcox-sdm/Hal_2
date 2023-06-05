@@ -44,7 +44,6 @@ using Essentium3D.SmartFeeder.Enums;
 using Stateless.Graph;
 using System.Reactive;
 using YamlDotNet.Core.Tokens;
-using Essentium3D.Storage.Model.MaterialManagment;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -3339,24 +3338,24 @@ namespace Essentium3D.Hse240.Models
                 {
                     while (GetCanisterState(canisterNum) != CanisterState.Loaded)
                     {
-                        //ct.ThrowIfCancellationRequested();
-                        if (ct.IsCancellationRequested)
-                        {
-                            SmartFeeder.RecoveryCount[canisterNum]++;
-                            Logger.WriteDebug("Canister Load Cancelled");
-                            break;
-                        }
+                        ct.ThrowIfCancellationRequested();
+                        //if (ct.IsCancellationRequested)
+                        //{
+                        //    SmartFeeder.RecoveryCount[canisterNum]++;
+                        //    Logger.WriteDebug("Canister Load Cancelled");
+                        //    break;
+                        //}
                         await Task.Delay(500);
                     }
-                }, ct);/*.ContinueWith((t) =>
+                }, ct).ContinueWith((t) =>
                 {
-                    SmartFeeder.Jog(canisterNum, -1 * SmartFeeder.RecoverySpeed);
+                    //SmartFeeder.Jog(canisterNum, -1 * SmartFeeder.RecoverySpeed);
 
                     //while (SmartFeeder.Torques[canisterNum] > 2) { Thread.Sleep(100); }
-                    SmartFeeder.Stop(canisterNum);
-                    Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
+                    //SmartFeeder.Stop(canisterNum);
+                    //Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
                     SmartFeeder.RecoveryCount[canisterNum]++;
-                }, TaskContinuationOptions.OnlyOnCanceled);*/
+                }, TaskContinuationOptions.OnlyOnCanceled);
 
 
                 // Alarm out when loading times out
