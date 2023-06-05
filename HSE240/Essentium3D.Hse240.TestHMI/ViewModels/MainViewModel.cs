@@ -597,6 +597,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             if (!_IsPrinterMaterialSetupConfigurationConfigured)
             {
+                _maintenanceServiceClient.InitializeCanisters(new Google.Protobuf.WellKnownTypes.Empty());
                 _syncContext.Post(delegate
                 {
                     ShowStorePrinterMaterialSetupConfiguration();
