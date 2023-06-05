@@ -3290,10 +3290,11 @@ namespace Essentium3D.Hse240.Models
             // Only for testing
             SmartFeeder.Jog(canister, -1 * SmartFeeder.RecoverySpeed);
             Thread.Sleep(1000);
+
             //while (SmartFeeder.Torques[canisterNum] > SmartFeeder.TorqueThreshold) { Thread.Sleep(100); }
             SmartFeeder.Stop(canister);
             Logger.WriteDebug($"Canister {canister} Load Re-try Initiated");
-
+            SmartFeeder.RecoveryCount[canister]++;
             SmartFeeder.RecoveryInterlock = false;
         }
 
@@ -3335,16 +3336,16 @@ namespace Essentium3D.Hse240.Models
                 {
                     while (GetCanisterState(canisterNum) != CanisterState.Loaded)
                     {
-                        ct.ThrowIfCancellationRequested();
-                        //if (ct.IsCancellationRequested)
-                        //{
-                        //    SmartFeeder.RecoveryCount[canisterNum]++;
-                        //    Logger.WriteDebug("Canister Load Cancelled");
-                        //    break;
-                        //}
+                        //ct.ThrowIfCancellationRequested();
+                        if (ct.IsCancellationRequested)
+                        {
+                            //SmartFeeder.RecoveryCount[canisterNum]++;
+                            Logger.WriteDebug("Canister Load Cancelled");
+                            break;
+                        }
                         await Task.Delay(500);
                     }
-                }, ct).ContinueWith((t) =>
+                }, ct);/*.ContinueWith((t) =>
                 {
                     //SmartFeeder.Jog(canisterNum, -1 * SmartFeeder.RecoverySpeed);
 
@@ -3352,7 +3353,7 @@ namespace Essentium3D.Hse240.Models
                     //SmartFeeder.Stop(canisterNum);
                     //Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
                     SmartFeeder.RecoveryCount[canisterNum]++;
-                }, TaskContinuationOptions.OnlyOnCanceled);
+                }, TaskContinuationOptions.OnlyOnCanceled);*/
 
 
                 // Alarm out when loading times out

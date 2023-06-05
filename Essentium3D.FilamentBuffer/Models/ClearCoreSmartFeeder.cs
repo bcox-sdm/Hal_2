@@ -167,7 +167,7 @@ namespace Essentium3D.SmartFeeder.Models
                                 break;
                             case Response.TORQUE:
                                 Torques[responseMsg.ModuleId] = responseMsg.Parameters[0];
-                                if (Torques[responseMsg.ModuleId] >= TorqueThreshold)
+                                if (Torques[responseMsg.ModuleId] >= TorqueThreshold & !RecoveryInterlock)
                                 {
                                     Stop(responseMsg.ModuleId);
                                     OnTorqueErrorDetected(responseMsg.ModuleId);
