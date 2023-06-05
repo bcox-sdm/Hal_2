@@ -18,11 +18,13 @@ using Common.Events;
 using log4net;
 using Essentium3D.Hse240.Services.EventProcessors;
 using System.Reflection;
+using Essentium3D.Internal.Domain.Model.DTO;
 using System.Threading;
+
 
 namespace Essentium3D.Hse240.Services
 {
-    public class AllEventsProcessor: IDescribe
+    public class AllEventsProcessor : IDescribe
     {
         private readonly IServiceProvider _serviceProvider;
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
@@ -63,6 +65,12 @@ namespace Essentium3D.Hse240.Services
             _controller.DisableAll();
             _cancellationTokenSource.Cancel();
 
+            int CanisterIndex = 0;
+            for (CanisterIndex = 0; CanisterIndex < 4; CanisterIndex++)
+            {
+                _controller.CanisterStop(CanisterIndex);
+            }
+
             int prevState = (int)_stateMachine.State;
 
             _stateMachine.Fire(MainTrigger.GO_TO_RECOVERY);
@@ -95,7 +103,7 @@ namespace Essentium3D.Hse240.Services
             if (args.Severity == ErrorSeverity.Critical && DirectToRecovery.Contains(args.ErrorCode))
             {
                 GoToRecoveryState(args);
-                var aux= args.Clone();
+                var aux = args.Clone();
                 aux.Severity = ErrorSeverity.Information;
                 aux.Message= "Critical event received, going to recovery state";
                 return;
@@ -109,15 +117,15 @@ namespace Essentium3D.Hse240.Services
                 using (IServiceScope scope = _serviceProvider.CreateScope())
                 {
                     List<object> objectArgs = new List<object>();
-                    var contructorInfo = processorType.GetConstructor(BindingFlags.Instance | BindingFlags.Public, null,CallingConventions.Any,new Type[0], null);
+                    var contructorInfo = processorType.GetConstructor(BindingFlags.Instance | BindingFlags.Public, null, CallingConventions.Any, new Type[0], null);
                     var parameters = contructorInfo.GetParameters();
 
-                    foreach( var param in parameters )
+                    foreach (var param in parameters)
                     {
-                        objectArgs.Add( _serviceProvider.GetRequiredService(param.ParameterType));
+                        objectArgs.Add(_serviceProvider.GetRequiredService(param.ParameterType));
                     }
 
-                    IEventProcessor objProcessor=(IEventProcessor)Activator.CreateInstance(processorType, objectArgs.ToArray());
+                    IEventProcessor objProcessor = (IEventProcessor)Activator.CreateInstance(processorType, objectArgs.ToArray());
                     objProcessor.ProcessEvent(args);
                 }
             }
