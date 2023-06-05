@@ -752,7 +752,7 @@ namespace Essentium3D.Hse240.Services
 
                 double PurgeTemp = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "PurgeTemp").Select(D => D.Value).FirstOrDefault();
                 double PurgeVelocity = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "PurgeVelocity").Select(D => D.Value).FirstOrDefault();
-                double purgeLength = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "PurgeLength").Select(D => D.Value).FirstOrDefault();
+                double LoadLength = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "LoadLength").Select(D => D.Value).FirstOrDefault();
 
                 double extruderContinousCurrent = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "ExtruderContinousCurrent").Select(D => D.Value).FirstOrDefault();
                 double extruderPeakCurrent = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "ExtruderPeakCurrent").Select(D => D.Value).FirstOrDefault();
@@ -761,7 +761,7 @@ namespace Essentium3D.Hse240.Services
                 (_productBase.ToolHeads[toolHeadID].Extruder as Acore.Axis).ContinuousCurrent = (int)(1000 * extruderContinousCurrent);
                 (_productBase.ToolHeads[toolHeadID].Extruder as Acore.Axis).PeakCurrent = (int)(1000 * extruderPeakCurrent);
 
-                complete = hse.LoadToolhead(toolHeadID, PurgeTemp, PurgeVelocity, purgeLength);
+                complete = hse.LoadToolhead(toolHeadID, PurgeTemp, PurgeVelocity, LoadLength);
 
             }
             canToken.ThrowIfCancellationRequested();
