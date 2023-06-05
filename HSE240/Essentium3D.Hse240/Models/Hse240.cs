@@ -3282,11 +3282,9 @@ namespace Essentium3D.Hse240.Models
             */
         }
 
-        private bool interlock { get; set; }
-
         public void FireCancellationToken(object sender, int canister)
         {
-            interlock = true;
+            SmartFeeder.RecoveryInterlock = true;
             ctSourceCanister[canister]?.Cancel();
 
             // Only for testing
@@ -3295,9 +3293,8 @@ namespace Essentium3D.Hse240.Models
             //while (SmartFeeder.Torques[canisterNum] > SmartFeeder.TorqueThreshold) { Thread.Sleep(100); }
             SmartFeeder.Stop(canister);
             Logger.WriteDebug($"Canister {canister} Load Re-try Initiated");
-            
 
-            interlock = false;
+            SmartFeeder.RecoveryInterlock = false;
         }
 
        
@@ -3321,7 +3318,7 @@ namespace Essentium3D.Hse240.Models
 
             //int tryCount = 0;
             SmartFeeder.RecoveryCount[canisterNum] = 0;
-            interlock = false;
+            SmartFeeder.RecoveryInterlock = false;
 
             while (SmartFeeder.RecoveryCount[canisterNum] < SmartFeeder.RecoveryMax & GetCanisterState(canisterNum) != CanisterState.Loaded)
             {
@@ -3367,7 +3364,7 @@ namespace Essentium3D.Hse240.Models
                     return false;
                 }
 
-                while (interlock)
+                while (SmartFeeder.RecoveryInterlock)
                 {
                     Thread.Sleep(100);
                 }
