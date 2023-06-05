@@ -32,7 +32,6 @@ using Essentium3D.Hse240.TestHMI.UserControls.Notifications;
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Collections.Specialized;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -167,31 +166,29 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _HseEventCritical, value);
         }
 
-
-        private void TriagedEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
+        private void TriagedEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
-            switch (Args.Severity)
+            switch (args.Severity)
             {
+                case ErrorSeverity.ResolveError:
+                    var foundNotifications = Notifications.FindAll(x => x.Args.Model == args.Model && x.Args.ErrorCode == args.ErrorCode);
+                    foreach (Notification thisNotification in foundNotifications)
+                        thisNotification.Resolved = true;
+                    HseEventCritical = "";
+                    break;
                 case ErrorSeverity.Critical:
-                    HseEventCritical = Args.Message;
+                    Notifications.Add(new Notification() { Args = args });
+                    HseEventCritical = args.Message;
                     SelectedIndex = (int)Tabs.Recovery;
                     break;
-                case ErrorSeverity.NonCritical:
-                    Notifications.Add(new Notification() { Type = NotificationType.Alert, Text = Args.Message });
-                    var aux = Notifications.Select(D => D).ToList();
-                    Notifications = null; // force update
-                    Notifications = aux; // force update
-                    //OnPropertyChanged("Notifications");
-                    break;
-                case ErrorSeverity.Information:
-                    Notifications.Add(new Notification() { Type = NotificationType.Alert, Text = Args.Message });
-                    Notifications = Notifications.Select(D => D).ToList();
-                    var auxInfo = Notifications.Select(D => D).ToList();
-                    Notifications = null; // force update
-                    Notifications = auxInfo; // force update
-                    //OnPropertyChanged("Notifications");
+                default:
+                    Notifications.Add(new Notification() { Args = args });
                     break;
             }
+            var aux = Notifications.Select(D => D).ToList();
+            Notifications = null; // force update
+            Notifications = aux; // force update
+            //OnPropertyChanged("Notifications");
 
         }
 
