@@ -152,7 +152,6 @@ namespace Essentium3D.SmartFeeder.Models
 
         }
 
-        #endregion
 
         #region EventHandlers
 
