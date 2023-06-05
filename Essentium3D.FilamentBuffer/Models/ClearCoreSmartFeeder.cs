@@ -8,8 +8,6 @@ using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.SmartFeeder.Enums;
 using Essentium3D.SmartFeeder.Interfaces;
 using log4net;
-using Model_gRPC_Event_Bridge;
-using System.IO.Pipelines;
 using System.Net;
 using System.Threading;
 using Microsoft.Extensions.Logging;
@@ -21,6 +19,7 @@ namespace Essentium3D.SmartFeeder.Models
     public class ClearCoreSmartFeeder : ISmartFeeder
     {
         #region private members
+
         ClearCoreClient _clearcore;
         string clearCoreMessage;
         List<CanisterStateMachine> _canisterSM = new List<CanisterStateMachine>();
@@ -31,6 +30,15 @@ namespace Essentium3D.SmartFeeder.Models
         double[] _smallpulsesSyncMode; //Pulses accumulator
         double[] _integralValue; //Pulses accumulator
         DateTime[] _lastTime; //Time tracker for Ki calculation 
+
+        private enum ErrorCodes
+        {
+            FILAMENT_RUNOUT = (1 << 21),
+            FILAMENT_LOAD_TIMEOUT = (1 << 22),
+            FILAMENT_UNLOAD_TIMEOUT = (1 << 23),
+            THERMAL_RUNAWAY = (1 << 24),
+            SMARTFEEDER_TORQUE_ERROR = (1 << 25),
+        }
 
         #endregion private members
 
@@ -69,11 +77,14 @@ namespace Essentium3D.SmartFeeder.Models
         internal static Microsoft.Extensions.Logging.ILogger Log = null;
         #endregion
 
-        #region Constructors
-
+        #region Events
         public event EventHandler<int> TorqueErrorDetected;
 
         #endregion Events
+
+
+        #region Constructors
+
         public ClearCoreSmartFeeder(string ipAddress, int port, int numOfCanisters, Microsoft.Extensions.Logging.ILogger log, bool ignoreHeadswitch = false) : this(ipAddress, port, numOfCanisters, ignoreHeadswitch)
         {
             Log = log;
@@ -136,6 +147,8 @@ namespace Essentium3D.SmartFeeder.Models
 
         }
 
+        #endregion Constructors
+
         private void InitializeCanistersSM()
         {
             for (int i = 0; i < NumberOfCanisters; i++)
@@ -189,11 +202,13 @@ namespace Essentium3D.SmartFeeder.Models
                                 break;
                             case Response.TORQUE:
                                 Torques[responseMsg.ModuleId] = responseMsg.Parameters[0];
-                                if (Torques[responseMsg.ModuleId] >= TorqueThreshold)
+                                if (Math.Abs(Torques[responseMsg.ModuleId]) >= TorqueThreshold)
                                 {
                                     OnTorqueErrorDetected(responseMsg.ModuleId);
                                     Stop(responseMsg.ModuleId);
-                                    HseEventArgs torqueErrorInfo = new HseEventArgs(ErrorSeverity.NonCritical, (uint)(1 << 25), $"CANISTER_{responseMsg.ModuleId}", $"Canister {responseMsg.ModuleId} torque has exceeded threshold {TorqueThreshold}%");
+                                    HseEventArgs torqueErrorInfo = new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.SMARTFEEDER_TORQUE_ERROR, 
+                                                                                    $"CANISTER_{responseMsg.ModuleId}", 
+                                                                                    $"Canister {responseMsg.ModuleId} torque has exceeded threshold {TorqueThreshold}%");
                                     CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, torqueErrorInfo));
                                 }
                                 break;
@@ -221,7 +236,9 @@ namespace Essentium3D.SmartFeeder.Models
                                 Log.LogInformation($"HeadSwitch Pressed: {responseMsg.ModuleId}");
                                 break;
                             case Response.RUNOUT:
-                                var args = new HseEventArgs(ErrorSeverity.NonCritical, (uint)(1 << 21), $"CANISTER_{responseMsg.ModuleId}", $"Filament Runout on Canister {responseMsg.ModuleId}");
+                                var args = new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.FILAMENT_RUNOUT, 
+                                                            $"CANISTER_{responseMsg.ModuleId}", 
+                                                            $"Filament Runout on Canister {responseMsg.ModuleId}");
                                 CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Runout);
                                 PreloadSensors[responseMsg.ModuleId] = false;

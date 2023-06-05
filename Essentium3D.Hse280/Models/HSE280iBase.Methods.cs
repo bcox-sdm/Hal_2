@@ -921,7 +921,7 @@ namespace Essentium3D.Hse280.Models
             }
             else
             {
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.AXES_NON_CRITICAL_ERROR, "Main Axis Commutation", "Timeout"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.AXES_NON_CRITICAL_ERROR, "Main Axis Commutation", "Timeout"));
                 this.DisableEvents &= ~HseEvents.AXES_CRITICAL_ERRORS;
                 return false;
             }

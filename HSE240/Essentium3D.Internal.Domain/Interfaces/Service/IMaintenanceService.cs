@@ -39,5 +39,6 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
         Task EndSwapNozzlePrepareToolHead(int toolHeadID, string Nozzle, CancellationToken canToken);
         Task ConfigureControllerWithPrinterConfiguration();
         Task PushCanisterStatus();
+        Task InitializeCanisters();
     }
 }
