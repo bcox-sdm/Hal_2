@@ -3339,7 +3339,6 @@ namespace Essentium3D.Hse240.Models
                         //ct.ThrowIfCancellationRequested();
                         if (ct.IsCancellationRequested)
                         {
-                            //SmartFeeder.RecoveryCount[canisterNum]++;
                             Logger.WriteDebug("Canister Load Cancelled");
                             break;
                         }
@@ -3347,11 +3346,10 @@ namespace Essentium3D.Hse240.Models
                     }
                 }, ct);/*.ContinueWith((t) =>
                 {
-                    //SmartFeeder.Jog(canisterNum, -1 * SmartFeeder.RecoverySpeed);
-
-                    //while (SmartFeeder.Torques[canisterNum] > 2) { Thread.Sleep(100); }
-                    //SmartFeeder.Stop(canisterNum);
-                    //Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
+                    SmartFeeder.Jog(canisterNum, -1 * SmartFeeder.RecoverySpeed);
+                    Thread.Sleep(1000);
+                    SmartFeeder.Stop(canisterNum);
+                    Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
                     SmartFeeder.RecoveryCount[canisterNum]++;
                 }, TaskContinuationOptions.OnlyOnCanceled);*/
 
