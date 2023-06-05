@@ -3368,7 +3368,7 @@ namespace Essentium3D.Hse240.Models
             {
                 SmartFeeder.Stop(canisterNum);
                 Logger.WriteDebug("Canister Load Cancelled");
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister", error));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister","User Cancel it."));
                 return false;
             }
 
