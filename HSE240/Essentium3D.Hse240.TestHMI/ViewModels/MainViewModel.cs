@@ -60,18 +60,24 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _VersionHMI, value);
         }
 
-        private string _Status;
-        public string Status
+        private string _PrinterStateStr;
+        public string PrinterStateStr
         {
-            get => _Status;
-            set => SetProperty(ref _Status, value);
+            get => _PrinterStateStr;
+            set => SetProperty(ref _PrinterStateStr, value);
         }
 
-        private MainState _StatusId;
-        public MainState StatusId
+        private MainState _PrinterState;
+        public MainState PrinterState
         {
-            get => _StatusId;
-            set => SetProperty(ref _StatusId, value);
+            get => _PrinterState;
+            set => SetProperty(ref _PrinterState, value);
+        }
+
+        private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
+        {
+            PrinterState = Args.PrinterState;
+            PrinterStateStr = Args.PrinterState.ToString();
         }
 
         private string _SafetyStatus;
@@ -385,6 +391,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 IOBoardVM = new IOBoardViewModel();
 
+                AppEvents.PrinterState.Event += PrinterStateHandler;
                 AppEvents.SafetyStatus.Event += SafetyStatusHandler;
                 AppEvents.Position.Event += PositionHandler;
                 AppEvents.Velocity.Event += VelocityHandler;
@@ -408,7 +415,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.ToolHead1RelayStatus.Event += HseEventToolHead1RelayStatusHandler;
                 AppEvents.ToolHead0RelayStatus.Event += HseEventToolHead0RelayStatusHandler;
                 AppEvents.CanisterStatus.Event += CanisterStatusHandler;
-
             }
 
             //CreateMenuItems();
@@ -501,9 +507,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             while (await statusStreeam.ResponseStream.MoveNext())
             {
                 var eventStatus = statusStreeam.ResponseStream.Current;
-                Status = $"{(MainState)eventStatus.CurrentStatus}";
-                StatusId = (MainState)eventStatus.CurrentStatus.Value;
-                switch (StatusId)
+                PrinterStateStr = $"{(MainState)eventStatus.CurrentStatus}";
+                PrinterState = (MainState)eventStatus.CurrentStatus.Value;
+                switch (PrinterState)
                 {
                     case MainState.STANDBY:
                         HandleStandByEvent();
@@ -519,7 +525,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         break;
 
                 }
-
             }
         }
 
@@ -537,7 +542,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public ObservableCollection<MenuItem> OptionsMenu { get; } = new();
         private void CreateMenuItems()
         {
-            Status = "Initializing...";
+            PrinterStateStr = "Initializing...";
             // Build the menus
             Menu.Add(new MenuItem()
             {

@@ -191,7 +191,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
             await mainViewModel.ProcessStatus();
 
             //Assert
-            mainViewModel.Status.Should().Be($"{MainState.CONNECTING}");
+            mainViewModel.PrinterStateStr.Should().Be($"{MainState.CONNECTING}");
         }
 
 
@@ -539,7 +539,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
 
             MainViewModel mainViewModel = createModel();
 
-            mainViewModel.StatusId = MainState.DISCONNECTED;
+            mainViewModel.PrinterState = MainState.DISCONNECTED;
             //Act 
             await mainViewModel.ContinueConnectingOnError();
 
@@ -564,7 +564,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
 
             MainViewModel mainViewModel = createModel();
 
-            mainViewModel.StatusId = MainState.ENABLING;
+            mainViewModel.PrinterState = MainState.ENABLING;
             //Act 
             await mainViewModel.ContinueConnectingOnError();
 
@@ -586,7 +586,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
 
             MainViewModel mainViewModel = createModel();
 
-            mainViewModel.StatusId = MainState.COMMUTATING;
+            mainViewModel.PrinterState = MainState.COMMUTATING;
             //Act 
             await mainViewModel.ContinueConnectingOnError();
 
@@ -608,7 +608,7 @@ namespace Essentium3D.Hse240.Test.TestHMI
 
             MainViewModel mainViewModel = createModel();
 
-            mainViewModel.StatusId = MainState.HOMING;
+            mainViewModel.PrinterState = MainState.HOMING;
             //Act 
             await mainViewModel.ContinueConnectingOnError();
 

@@ -18,7 +18,13 @@
         <Converters:DigitalStateToBoolConverter x:Key="DigitalStateToBool"/>
     </UserControl.Resources>
 
-    <StackPanel Width="850" Height="765">
+    <StackPanel Width="850" Height="840">
+        <GroupBox Header="Printer Status" >
+            <StackPanel Orientation="Horizontal">
+                <Label>Printer Status: </Label>
+                <Label Content="{Binding PrinterStateStr}"></Label>
+            </StackPanel>
+        </GroupBox>
         <GroupBox Header="Axis Status" >
             <Grid>
                 <Grid.ColumnDefinitions>

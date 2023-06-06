@@ -139,6 +139,7 @@ enum EventIDs {
 	CanisterStatus= 96;
 	
 	SafetyStatus = 97;
+	PrinterState = 98;
 }
 
 message EventsMsg {

@@ -270,7 +270,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             try
             {
-                switch (StatusId)
+                switch (PrinterState)
                 {
                     case Internal.Domain.Enums.MainState.DISCONNECTED:
                     case Internal.Domain.Enums.MainState.INITIALIZING:
