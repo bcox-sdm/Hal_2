@@ -56,7 +56,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
         private MaintenanceServiceHandler CreateMaintenanceServiceHandler() {
 
-          return  new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _overrideFlows, _repositoryPrinterModel.Object, _materialManagmentService.Object);
+          return  new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _overrideFlows, _repositoryPrinterModel.Object, _materialManagmentService.Object, _cancellationTokenSource);
         }
 
         [Fact]
