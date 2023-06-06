@@ -509,7 +509,17 @@ namespace Essentium3D.Hse240.Models
             SoftEnable = new AgitoDigitalOutput(softEnablePort, SoftEnableSettings.SoftEnableOutput);
 
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
-            SmartFeeder = new ClearCoreSmartFeeder(config.IpAddress, config.port, config.NumberOfCanisters, config.DisableHeadSwitches);
+            SmartFeeder = new ClearCoreSmartFeeder(config.IpAddress, config.port, config.NumberOfCanisters, config.DisableHeadSwitches)
+            {
+                AntiWindupThreashold = config.AntiWindupThreashold,
+                FeedSpeed = config.FeedSpeed,
+                Ki = config.Ki,
+                MaxIntegral = config.MaxIntegral,
+                TorqueSetPoint = config.TorqueSetPoint,
+                PulsesPerMM_Denominator = config.PulsesPerMM_Denominator,
+                PulsesPerMM_Numerator = config.PulsesPerMM_Numerator,
+                TorqueThreshold = config.TorqueThreshold
+            };
         }
 
         public override void CreateParameters()
