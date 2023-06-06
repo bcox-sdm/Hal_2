@@ -24,11 +24,10 @@ using System.Threading;
 
 namespace Essentium3D.Hse240.Services
 {
-    public class AllEventsProcessor : IDescribe
+    public class AllEventsProcessor : ServiceValidator, IDescribe
     {
         private readonly IServiceProvider _serviceProvider;
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
-        private readonly IObserver<StatusUpdate> _observableStatus;
         private readonly IHse240 _controller;
         private readonly CancellationTokenSource _cancellationTokenSource;
         public AllEventsProcessor(
@@ -36,15 +35,15 @@ namespace Essentium3D.Hse240.Services
                StateMachine<MainState, MainTrigger> stateMachine,
                ObserversList observersList,
                IHse240 controller,
+               IRepository<LastExecutedStatus> repository,
                CancellationTokenSource cancellationTokenSource
-              )
+              ) : base(stateMachine, repository, observersList)
         {
             if (AppEvents.TriagedEvent != null)                         // Will be null for unit tests
                 AppEvents.TriagedEvent.Event += Process;
 
             _stateMachine = stateMachine;
             _serviceProvider = serviceProvider;
-            _observableStatus = observersList.GetObserver<StatusUpdate>();
             _controller = controller;
             _cancellationTokenSource = cancellationTokenSource;
         }
@@ -73,31 +72,9 @@ namespace Essentium3D.Hse240.Services
 
             int prevState = (int)_stateMachine.State;
 
-            _stateMachine.Fire(MainTrigger.GO_TO_RECOVERY);
-
-            _observableStatus.OnNext(new StatusUpdate
-            {
-                PreviousState = prevState,
-                NewState = (int)_stateMachine.State,
-                EventDate = DateTime.UtcNow,
-            });
-
-            var dbUpdate = new LastExecutedStatus()
-            {
-                LastStatus = (int)_stateMachine.State,
-                ExceutionTime = DateTime.UtcNow,
-                PreviousStatus = prevState
-            };
-            //create scope to update the DB with the new state
-            using (IServiceScope scope = _serviceProvider.CreateScope())
-            {
-                IRepository<LastExecutedStatus> scopedRepository =
-                    scope.ServiceProvider.GetRequiredService<IRepository<LastExecutedStatus>>();
-
-                scopedRepository.DeleteAll();
-                scopedRepository.Add(dbUpdate);
-            }
+            TriggerState(MainTrigger.GO_TO_RECOVERY);
         }
+
         public void Process(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
             if (args.Severity == ErrorSeverity.Critical && DirectToRecovery.Contains(args.ErrorCode))

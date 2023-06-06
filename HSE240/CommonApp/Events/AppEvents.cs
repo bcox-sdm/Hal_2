@@ -6,6 +6,7 @@ namespace CommonApp.Events
     {
         // List all GatedEventBase Descendants existing in the application here
 
+        public static GatedEventWithArgs<PrinterStateArgs>  PrinterState;           // Current printer state sent when changed
         public static SafetyStatusEvent                     SafetyStatus;
         public static GatedEventWithArgs<IntDoubleArgs>     Position;               // I: axis number (1-based), D: value)
         public static GatedEventWithArgs<IntDoubleArgs>     ExtruderPosition;       // I: toolhead number (0-based), D: value)

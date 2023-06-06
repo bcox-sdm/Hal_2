@@ -191,32 +191,27 @@ namespace Essentium3D.Hse.Models
             // General Axes Errors
             foreach (IToolAlarm thAlarm in ToolHeadAlarmsList)
             {
-                if (thAlarm.isAxisError)
+                if (thAlarm.isAxisCriticalError)
                 {
-                    if ((DisableEvents & HseEvents.AXES_CRITICAL_ERRORS) == 0)
-                    {
-                        if (thAlarm.isAxisCriticalError)
-                        {
-                            DoOneEvent(HseEvents.AXES_CRITICAL_ERRORS, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task);
-                        }
-                        else if ((ReportedEvents & HseEvents.AXES_CRITICAL_ERRORS) != 0)
-                        {
-                            ReportedEvents &= ~HseEvents.AXES_CRITICAL_ERRORS;
-                            Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_CRITICAL_ERRORS,
-                                                                                            $"ToolHead {thAlarm.ID}", ""), Task);
-                            continue;
-                        }
-                        if (thAlarm.isAxisNonCriticalError)
-                        {
-                            DoOneEvent(HseEvents.AXES_NON_CRITICAL_ERROR, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task, ErrorSeverity.NonCritical);
-                        }
-                        else if ((ReportedEvents & HseEvents.AXES_NON_CRITICAL_ERROR) != 0)
-                        {
-                            ReportedEvents &= ~HseEvents.AXES_NON_CRITICAL_ERROR;
-                            Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_NON_CRITICAL_ERROR,
-                                                                                            $"ToolHead {thAlarm.ID}", ""), Task);
-                        }
-                    }
+                    DoOneEvent(HseEvents.AXES_CRITICAL_ERRORS, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task);
+                }
+                else if ((ReportedEvents & HseEvents.AXES_CRITICAL_ERRORS) != 0)
+                {
+                    ReportedEvents &= ~HseEvents.AXES_CRITICAL_ERRORS;
+                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_CRITICAL_ERRORS,
+                                                                                    $"ToolHead {thAlarm.ID}", ""), Task);
+                    continue;
+                }
+
+                if (thAlarm.isAxisNonCriticalError)
+                {
+                    DoOneEvent(HseEvents.AXES_NON_CRITICAL_ERROR, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task, ErrorSeverity.NonCritical);
+                }
+                else if ((ReportedEvents & HseEvents.AXES_NON_CRITICAL_ERROR) != 0)
+                {
+                    ReportedEvents &= ~HseEvents.AXES_NON_CRITICAL_ERROR;
+                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_NON_CRITICAL_ERROR,
+                                                                                    $"ToolHead {thAlarm.ID}", ""), Task);
                 }
             }
 
@@ -377,10 +372,14 @@ namespace Essentium3D.Hse.Models
 
         public virtual void RaiseHseEvent(HseEventArgs Args)
         {
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, Args));
+        }
+
+        public void HseEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
+        {
             lock (this)
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, Args));
-                return; // bdc Need to resolve latching, triaging functions.  for now, send all
+                // Triage error, modify args and post or ignore event
                 if (Args.Severity == ErrorSeverity.Critical)
                 {
                     if (_latchCriticalError == null)
@@ -398,11 +397,6 @@ namespace Essentium3D.Hse.Models
                     }
                 }
             }
-        }
-
-        public void HseEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
-        {
-            // Triage error, modify args and post or ignore event
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, Args));
         }
 
