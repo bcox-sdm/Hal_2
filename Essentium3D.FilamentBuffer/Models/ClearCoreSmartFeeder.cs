@@ -384,6 +384,7 @@ namespace Essentium3D.SmartFeeder.Models
         /// Commands Load
         /// </summary>
         /// <param name="canisterNum"></param>
+        /// <param name="speed">steps/s</param>
         /// <returns></returns>
         /// <exception cref="ArgumentOutOfRangeException"></exception>
         public bool Load(int canisterNum, int speed)
@@ -401,6 +402,13 @@ namespace Essentium3D.SmartFeeder.Models
             return true;
         }
 
+        /// <summary>
+        /// Commands Unload
+        /// </summary>
+        /// <param name="canisterNum">Index starts at 0</param>
+        /// <param name="speed">steps/s</param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentOutOfRangeException"></exception>
         public bool Unload(int canisterNum, int speed)
         {
             if (!ValidateCanisterInput(canisterNum))
