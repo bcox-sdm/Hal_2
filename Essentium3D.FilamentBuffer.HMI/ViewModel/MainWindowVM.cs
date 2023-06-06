@@ -214,7 +214,7 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         private ICommand _AutoUp;
         public ICommand AutoUp
         {
-            get { return _AutoUp ?? (_AutoUp = new DelegateCommand(p => SendEventTest(10), o => true)); }
+            get { return _AutoUp ?? (_AutoUp = new DelegateCommand(p => SendEventTest(Math.Abs(DistanceSteps)), o => true)); }
         }
 
         public void SendEventTest(int move)
@@ -238,7 +238,7 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         private ICommand _AutoDown;
         public ICommand AutoDown
         {
-            get { return _AutoDown ?? (_AutoDown = new DelegateCommand(p => SendEventTest(-10), o => true)); }
+            get { return _AutoDown ?? (_AutoDown = new DelegateCommand(p => SendEventTest(-Math.Abs(DistanceSteps)), o => true)); }
         }
 
 

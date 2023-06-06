@@ -21,9 +21,8 @@ namespace Essentium3D.SmartFeeder.Interfaces
         double TorqueThreshold { get; set; }
 
         double PulsesPerMM_Numerator { get; set; } 
-        double PulsesPerMM_Denominator { get; set; } 
-        
-
+        double PulsesPerMM_Denominator { get; set; }
+        double FeedSpeed { get; set; }
         /// <summary>
         /// MotorStatus report of Canister States
         /// </summary>
