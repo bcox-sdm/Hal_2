@@ -34,8 +34,8 @@ namespace Essentium3D.SmartFeeder.HMI.Models
         }
 
 
-        private int _Torque;
-        public int Torque
+        private double _Torque;
+        public double Torque
         {
             get => _Torque;
             set => SetProperty(ref _Torque, value);

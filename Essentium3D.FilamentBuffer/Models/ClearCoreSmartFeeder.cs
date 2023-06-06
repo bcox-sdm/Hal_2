@@ -9,24 +9,27 @@ using Essentium3D.SmartFeeder.Enums;
 using Essentium3D.SmartFeeder.Interfaces;
 using log4net;
 using System.Net;
+using System.Threading;
+using Microsoft.Extensions.Logging;
+using NLog.Extensions.Logging;
+using NLog;
 
 namespace Essentium3D.SmartFeeder.Models
 {
-    public class ClearCoreSmartFeeder : ISmartFeeder
+    public partial class ClearCoreSmartFeeder : ISmartFeeder
     {
         #region private members
 
         ClearCoreClient _clearcore;
         string clearCoreMessage;
         List<CanisterStateMachine> _canisterSM = new List<CanisterStateMachine>();
-        double[] _oldPosition;
 
 
         double _stepsPerMilimeter => PulsesPerMM_Numerator / PulsesPerMM_Denominator; //steps for 1 milimeter
 
         double[] _smallpulsesSyncMode; //Pulses accumulator
         double[] _integralValue; //Pulses accumulator
-        private CancellationTokenSource ctSourceCanister;
+        DateTime[] _lastTime; //Time tracker for Ki calculation 
 
         private enum ErrorCodes
         {
@@ -50,13 +53,10 @@ namespace Essentium3D.SmartFeeder.Models
 
         public double PulsesPerMM_Numerator { get; set; } = 800;
         public double PulsesPerMM_Denominator { get; set; } = 25.73;
-        public double Ki { get; set; } = 0.2;
-        public double AntiWindupThreashold { get; set; } = 3.0;
-        public double TorqueSetPoint { get; set; } = 2.0;
 
         public virtual Version FirmwareVersion { get; set; } = new Version("0.0.0");
 
-        public virtual int[] Torques { get; set; }
+        public virtual double[] Torques { get; set; }
         public virtual int[] MotorStatus { get; set; }
 
         // public virtual CanisterState[] CanisterStates { get; set; }
@@ -68,18 +68,44 @@ namespace Essentium3D.SmartFeeder.Models
         //TODO:  Remove from IDescribe 
         public ILog log => CommonEvents.log;
 
-        public int TorqueThreshold { get; set; } = 8; // In percentage of max torque
+        public double TorqueThreshold { get; set; } = 8.0; // In percentage of max torque
+
+        internal static Microsoft.Extensions.Logging.ILogger Log = null;
         #endregion
 
         #region Events
-
         public event EventHandler<int> TorqueErrorDetected;
 
         #endregion Events
 
+
         #region Constructors
+
+        public ClearCoreSmartFeeder(string ipAddress, int port, int numOfCanisters, Microsoft.Extensions.Logging.ILogger log, bool ignoreHeadswitch = false) : this(ipAddress, port, numOfCanisters, ignoreHeadswitch)
+        {
+            Log = log;
+        }
+
         public ClearCoreSmartFeeder(string ipAddress, int port, int numOfCanisters, bool ignoreHeadswitch = false)
         {
+            if(Log is null)
+            {
+                // Create an instance of Microsoft.Extension.Logging.ILoggerFactory
+                var loggerFactory = LoggerFactory.Create(builder =>
+                {
+                    builder.AddNLog();  // Add NLog to the logging pipeline
+                });
+
+                NLog.LogManager.Setup().LoadConfiguration(builder => {
+                    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Info).WriteToConsole();
+                    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Debug).WriteToFile(fileName: "SmartFeederLogger.txt");
+                    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Trace).WriteToFile(fileName: "SmartFeederLogTrace.txt");
+                });
+
+                // Set the logger factory as the default logger factory
+                Log = loggerFactory.CreateLogger<ClearCoreSmartFeeder>();
+            }
+
             _clearcore = new ClearCoreClient(ipAddress, port);
             _clearcore.DataReceived += DataReceived;
             clearCoreMessage = "";
@@ -88,31 +114,39 @@ namespace Essentium3D.SmartFeeder.Models
 
             // Initialize Statuses
             //CanisterStates = new CanisterState[NumberOfCanisters];
-            Torques = new int[NumberOfCanisters];
+            Torques = new double[NumberOfCanisters];
             MotorStatus = new int[NumberOfCanisters];
             PreloadSensors = new bool[NumberOfCanisters];
             ToolheadSensors = new bool[2];
             _smallpulsesSyncMode = new double[NumberOfCanisters];
             _integralValue = new double[NumberOfCanisters];
+            _lastTime = new DateTime[NumberOfCanisters];
 
             // Subscribe to eventHandler
             if (AppEvents.ExtruderPosition != null)
             {
                 AppEvents.ExtruderPosition.Event += ExtruderPositionHandler;
-                Console.WriteLine("SmartFeeder AppEvents.ExtruderPosition subscription successful");
+                Log.LogInformation("SmartFeeder AppEvents.ExtruderPosition subscription successful");
             }
             else
             {
-                Console.WriteLine("AppEvents.ExtruderPosition is null");
+                Log.LogDebug("AppEvents.ExtruderPosition is null");
             }
 
-            InitializeCanistersSM();
+            _canisterSM = new List<CanisterStateMachine>();
+            for (int i = 0; i < NumberOfCanisters; i++)
+            {
+                var state = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
+                _canisterSM.Add( new CanisterStateMachine(i, GetPreloadSensor, GetHeadSwitch, ref state));
+                _canisterSM.Last().IgnoreHeadSwitch = IgnoreHeadSwitch;
+            }
 
         }
 
+        #endregion Constructors
+
         private void InitializeCanistersSM()
         {
-            _canisterSM = new List<CanisterStateMachine>();
             for (int i = 0; i < NumberOfCanisters; i++)
             {
                 if (_clearcore.IsConnected)
@@ -121,13 +155,12 @@ namespace Essentium3D.SmartFeeder.Models
                     _UpdatePreloadSensor(i);
                 }
                 var state = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
-                _canisterSM.Add(new CanisterStateMachine(i, GetPreloadSensor, GetHeadSwitch, ref state));
+                _canisterSM[i] = new CanisterStateMachine(i, GetPreloadSensor, GetHeadSwitch, ref state);
                 _canisterSM[i].IgnoreHeadSwitch = IgnoreHeadSwitch;
             }
 
         }
 
-        #endregion
 
         #region EventHandlers
 
@@ -143,7 +176,7 @@ namespace Essentium3D.SmartFeeder.Models
                 try
                 {
 
-                    //Console.WriteLine(dataRead);
+                    Log.LogTrace(dataRead);
 
                     if (string.IsNullOrEmpty(dataRead))
                         return;
@@ -164,7 +197,7 @@ namespace Essentium3D.SmartFeeder.Models
                                 FirmwareVersion = new Version(responseMsg.Parameters[0], responseMsg.Parameters[1], responseMsg.Parameters[2]);
                                 break;
                             case Response.TORQUE:
-                                Torques[responseMsg.ModuleId] = responseMsg.Parameters[0];
+                                Torques[responseMsg.ModuleId] = (double)(responseMsg.Parameters[0]/100.0);
                                 if (Math.Abs(Torques[responseMsg.ModuleId]) >= TorqueThreshold)
                                 {
                                     OnTorqueErrorDetected(responseMsg.ModuleId);
@@ -195,8 +228,8 @@ namespace Essentium3D.SmartFeeder.Models
                                     Stop(responseMsg.ModuleId);
                                 }
                                 ToolheadSensors[responseMsg.ModuleId / 2] = true;
-
-                                Console.WriteLine("INFO: " + $"HeadSwitch Pressed: {responseMsg.ModuleId}");
+                                
+                                Log.LogInformation($"HeadSwitch Pressed: {responseMsg.ModuleId}");
                                 break;
                             case Response.RUNOUT:
                                 var args = new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.FILAMENT_RUNOUT, 
@@ -217,7 +250,7 @@ namespace Essentium3D.SmartFeeder.Models
                                 }
                                 break;
                             case Response.INVALID_LOAD:
-                                Console.WriteLine("ERROR: " + $"Invalid Load command to canister: {responseMsg.ModuleId}");
+                                Log.LogError($"Invalid Load command to canister: {responseMsg.ModuleId}");
                                 break;
                             case Response.UNLOADING:
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Unload);
@@ -237,21 +270,21 @@ namespace Essentium3D.SmartFeeder.Models
                                 PreloadSensors[responseMsg.ModuleId] = false;
                                 break;
                             case Response.INVALID_UNLOAD:
-                                Console.WriteLine("ERROR: " + $"Invalid Unload command to canister: {responseMsg.ModuleId}");
+                                Log.LogError($"Invalid Unload command to canister: {responseMsg.ModuleId}");
                                 break;
                             case Response.INVALID_MOVE_STEPS:
-                                Console.WriteLine("ERROR: " + $"Invalid Move Steps command to canister: {responseMsg.ModuleId}");
+                                Log.LogError($"Invalid Move Steps command to canister: {responseMsg.ModuleId}");
                                 break;
                             case Response.STOPPED:
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Stop);
                                 break;
                             case Response.LOAD_TIMEOUT:
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
-                                Console.WriteLine("ERROR: " + $"Load Timeout on canister: {responseMsg.ModuleId}");
+                                Log.LogError($"Load Timeout on canister: {responseMsg.ModuleId}");
                                 break;
                             case Response.UNLOAD_TIMEOUT:
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Abort);
-                                Console.WriteLine("ERROR: " + $"Unload Timeout on canister: {responseMsg.ModuleId}");
+                                Log.LogError($"Unload Timeout on canister: {responseMsg.ModuleId}");
                                 break;
                             case Response.PRELOAD_SENSOR:
                                 PreloadSensors[responseMsg.ModuleId] = responseMsg.Parameters[0] > 0;
@@ -281,7 +314,7 @@ namespace Essentium3D.SmartFeeder.Models
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine(ex.Message);
+                    Log.LogError(ex.Message);
                 }
             });
 
@@ -315,7 +348,7 @@ namespace Essentium3D.SmartFeeder.Models
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Smart Feeder Connection Error: {ex}");
+                Log.LogError($"Smart Feeder Connection Error: {ex}");
                 return false;
             }
             if (_clearcore?.IsConnected ?? false)
@@ -351,6 +384,7 @@ namespace Essentium3D.SmartFeeder.Models
         /// Commands Load
         /// </summary>
         /// <param name="canisterNum"></param>
+        /// <param name="speed">steps/s</param>
         /// <returns></returns>
         /// <exception cref="ArgumentOutOfRangeException"></exception>
         public bool Load(int canisterNum, int speed)
@@ -368,6 +402,13 @@ namespace Essentium3D.SmartFeeder.Models
             return true;
         }
 
+        /// <summary>
+        /// Commands Unload
+        /// </summary>
+        /// <param name="canisterNum">Index starts at 0</param>
+        /// <param name="speed">steps/s</param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentOutOfRangeException"></exception>
         public bool Unload(int canisterNum, int speed)
         {
             if (!ValidateCanisterInput(canisterNum))
@@ -442,7 +483,7 @@ namespace Essentium3D.SmartFeeder.Models
             ;
             if (_canisterSM[canisterNum].State != CanisterState.AutoMode)
             {
-                Console.WriteLine("ERROR: " + $"Canister {canisterNum} is not in Auto Feed Mode");
+                Log.LogError($"Canister {canisterNum} is not in Auto Feed Mode");
                 return false;
             }
 
@@ -505,7 +546,7 @@ namespace Essentium3D.SmartFeeder.Models
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"{ex.ToString()}");
+                Log.LogError($"{ex.ToString()}");
                 throw;
             }
             return FirmwareVersion;
@@ -612,7 +653,7 @@ namespace Essentium3D.SmartFeeder.Models
                 _clearcore.Send(command.Message);
             }
             else
-                Console.WriteLine("ERROR: " + "ClearCore Disconnected, Message not sent: " + command.Message);
+                Log.LogError("ClearCore Disconnected, Message not sent: " + command.Message);
         }
 
         /// <summary>
@@ -623,90 +664,6 @@ namespace Essentium3D.SmartFeeder.Models
         {
             if (GetState(canisterNum) == CanisterState.AutoMode)
                 StopAutoFeed(canisterNum);
-        }
-
-
-        private double[] _previousPosition = new double[2];
-        private void ExtruderPositionHandler(IDescribe sender, GatedEventBase thisEvent, IntDoubleArgs args)
-        {
-            int feedrate = ConvertToPulses(FeedSpeed);
-            var newPosition = args.D;
-            switch (args.I)
-            {
-                case 0:
-                    double EDiff = newPosition - _previousPosition[0];
-                    FeedTorqueControl(0, EDiff);
-                    FeedTorqueControl(1, EDiff);
-                    _previousPosition[0] = args.D;
-                    break;
-                case 1:
-                    EDiff = newPosition - _previousPosition[1];
-                    FeedTorqueControl(2, EDiff);
-                    FeedTorqueControl(3, EDiff);
-                    _previousPosition[1] = args.D;
-                    break;
-                default:
-
-                    break;
-            }
-        }
-
-        private double[] integralSteps = new double[4];
-        /// <summary>
-        /// Calculates the pulses needed to maintain filament with no tension or compression
-        /// </summary>
-        /// <param name="canisterNum"></param>
-        /// <param name="positionDifference"></param>
-        private void FeedTorqueControl(int canisterNum, double positionDifference)
-        {
-            if (_canisterSM[canisterNum].State == CanisterState.AutoMode)
-            {
-                var feedrate = ConvertToPulses(FeedSpeed);
-
-                // Check there is motion
-                // WHY 200?? what happens if is a short motion
-                MotorReadyState motorStatus = (MotorReadyState)MotorStatus[canisterNum];
-                if (Math.Abs(positionDifference) < 0.1 || Math.Abs(positionDifference) > 200.0 || motorStatus.HasFlag(MotorReadyState.MOTOR_FAULTED))
-                {
-                    return;
-                }
-                else
-                {
-                    double torqueError = TorqueSetPoint - Torques[canisterNum];
-                    if (Math.Abs(torqueError) > AntiWindupThreashold)
-                    {
-                        _integralValue[canisterNum] += (positionDifference < 0 ? -Ki : Ki) * torqueError;
-                    }
-                    else
-                        _integralValue[canisterNum] = 0;
-
-                    double multiplier = _stepsPerMilimeter + _integralValue[canisterNum];
-                    double pulses = (double)positionDifference * multiplier;
-                    // WHY 1000 and why ignore more than that??
-                    if (pulses < 1000)
-                    {
-                        // Control needs more than 2 pulses to work, accumulate small ones until exceds the minimum required
-                        if (Math.Abs(pulses) <= 2.0)
-                        {
-                            _smallpulsesSyncMode[canisterNum] += pulses;
-                            // Check if minimum and send accumulated value
-                            if (_smallpulsesSyncMode[canisterNum] >= 2)
-                            {
-                                pulses = _smallpulsesSyncMode[canisterNum];
-                                _smallpulsesSyncMode[canisterNum] = 0.0; // reset accumulator
-                                MoveSteps(canisterNum, (int)pulses, feedrate);
-                            }
-                        }
-                        else
-                        {
-                            MoveSteps(canisterNum, (int)pulses, feedrate);
-                        }
-
-                    }
-                }
-
-
-            }
         }
 
         /// <summary>

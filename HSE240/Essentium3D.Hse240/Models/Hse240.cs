@@ -35,6 +35,7 @@ using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.SmartFeeder.Models;
 using System.Net.NetworkInformation;
 using Essentium3D.SmartFeeder.Enums;
+using Essentium3D.SmartFeeder.Interfaces;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -509,7 +510,17 @@ namespace Essentium3D.Hse240.Models
             SoftEnable = new AgitoDigitalOutput(softEnablePort, SoftEnableSettings.SoftEnableOutput);
 
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
-            SmartFeeder = new ClearCoreSmartFeeder(config.IpAddress, config.port, config.NumberOfCanisters, config.DisableHeadSwitches);
+            SmartFeeder = new ClearCoreSmartFeeder(config.IpAddress, config.port, config.NumberOfCanisters, config.DisableHeadSwitches)
+            {
+                AntiWindupThreashold = config.AntiWindupThreashold,
+                FeedSpeed = config.FeedSpeed,
+                Ki = config.Ki,
+                MaxIntegral = config.MaxIntegral,
+                TorqueSetPoint = config.TorqueSetPoint,
+                PulsesPerMM_Denominator = config.PulsesPerMM_Denominator,
+                PulsesPerMM_Numerator = config.PulsesPerMM_Numerator,
+                TorqueThreshold = config.TorqueThreshold
+            };
         }
 
         public override void CreateParameters()
@@ -2745,8 +2756,36 @@ namespace Essentium3D.Hse240.Models
         {
             base.DownloadConfigurations();
             SetSwapAxisParameters();
+            SetSmartFeederParameters();
 
             return true;
+        }
+
+        private void SetSmartFeederParameters()
+        {
+            SmartFeederSettings config;
+            try
+            {
+                config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Smart Feeder Parameters loading error", ex);
+            }
+
+            if(SmartFeeder is ITorqueControl)
+            {
+                (SmartFeeder as ITorqueControl).AntiWindupThreashold = config.AntiWindupThreashold;
+                (SmartFeeder as ITorqueControl).Ki = config.Ki;
+                (SmartFeeder as ITorqueControl).MaxIntegral = config.MaxIntegral;
+                (SmartFeeder as ITorqueControl).TorqueSetPoint = config.TorqueSetPoint;
+            }
+            SmartFeeder.FeedSpeed = config.FeedSpeed;
+            SmartFeeder.PulsesPerMM_Denominator = config.PulsesPerMM_Denominator;
+            SmartFeeder.PulsesPerMM_Numerator = config.PulsesPerMM_Numerator;
+            SmartFeeder.TorqueThreshold = config.TorqueThreshold;
+
+
         }
 
         public void SetSwapAxisParameters()
@@ -3368,7 +3407,7 @@ namespace Essentium3D.Hse240.Models
             {
                 SmartFeeder.Stop(canisterNum);
                 Logger.WriteDebug("Canister Load Cancelled");
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister","User Cancel it."));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister", "User Cancel it."));
                 return false;
             }
 
@@ -3422,7 +3461,7 @@ namespace Essentium3D.Hse240.Models
             {
                 SmartFeeder.Stop(canisterNum);
                 var error = CanisterGenericError(canisterNum, "Unload Timeout");
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.FILAMENT_LOAD_TIMEOUT, "UnLoad Canister", error));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, "UnLoad Canister", error));
                 return false;
             }
 
@@ -3709,7 +3748,7 @@ namespace Essentium3D.Hse240.Models
                 }
 
                 if (thAlarm.isAxisNonCriticalError)
-                { 
+                {
                     DoOneEvent(HseEvents.AXES_NON_CRITICAL_ERROR, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task, ErrorSeverity.NonCritical);
                 }
                 else if ((ReportedEvents & HseEvents.AXES_NON_CRITICAL_ERROR) != 0)
@@ -3732,7 +3771,7 @@ namespace Essentium3D.Hse240.Models
                 else if ((ReportedEvents & HseEvents.USER_PROGRAM_ERROR) != 0)
                 {
                     ReportedEvents &= ~HseEvents.USER_PROGRAM_ERROR;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR, 
+                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR,
                                                                                     $"Controller {controller.ID}", ""), Task);
                 }
 

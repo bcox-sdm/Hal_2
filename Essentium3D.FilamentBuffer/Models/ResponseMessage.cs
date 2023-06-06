@@ -1,5 +1,7 @@
 ﻿using Essentium3D.SmartFeeder.Enums;
+using Microsoft.Extensions.Logging;
 using System.Diagnostics;
+using smartFeeder = Essentium3D.SmartFeeder.Models.ClearCoreSmartFeeder;
 
 namespace Essentium3D.SmartFeeder.Models
 {
@@ -21,7 +23,7 @@ namespace Essentium3D.SmartFeeder.Models
             // check for not emptu
             if (string.IsNullOrEmpty(msg))
             {
-                Console.WriteLine("ERROR: " +"Empty Message Received: ");
+                smartFeeder.Log.LogError("Empty Message Received: ");
                 return null;
             }
 
@@ -29,28 +31,28 @@ namespace Essentium3D.SmartFeeder.Models
             // Check minimum syntax Module_ID,Response
             if (messages.Count() < 2)
             {
-                Console.WriteLine("ERROR: " +"Invalid Message Syntax on Response: " + msg);
+                smartFeeder.Log?.LogError("Invalid Message Syntax on Response: " + msg);
                 return null;
             }
 
             // Check Valid Module_ID Syntax
             if (!int.TryParse(messages[0], out int moduleId))
             {
-                Console.WriteLine("ERROR: " +"Invalid ModuleID Syntax on Response: " + msg);
+                smartFeeder.Log?.LogError("Invalid ModuleID Syntax on Response: " + msg);
                 return null;
             }
 
             // Check Valid Module_ID
             if (!validateModuleId(moduleId))
             {
-                Console.WriteLine("ERROR: " +$"Invalid ModuleID on Response: " + msg);
+                smartFeeder.Log?.LogError($"Invalid ModuleID on Response: " + msg);
                 return null;
             }
 
             // Check valid response 
             if (!Enum.TryParse(messages[1], out Response response))
             {
-                Console.WriteLine("ERROR: " +$"Invalid Response: " + msg);
+                smartFeeder.Log?.LogError($"Invalid Response: " + msg);
                 return null;
             }
 
@@ -66,28 +68,28 @@ namespace Essentium3D.SmartFeeder.Models
                 case Response.VERSION:
                     if (messages.Count() < 5)
                     {
-                        Console.WriteLine("ERROR: " +$"Invalid number of Parameters on VERSION Response: " + msg);
+                        smartFeeder.Log?.LogError($"Invalid number of Parameters on VERSION Response: " + msg);
                         return null;
                     }
                     break;
                 case Response.TORQUE:
                     if (messages.Count() < 3)
                     {
-                        Console.WriteLine("ERROR: " +$"Invalid number of Parameters on TQP Response: " + msg);
+                        smartFeeder.Log?.LogError($"Invalid number of Parameters on TQP Response: " + msg);
                         return null;
                     }
                     break;
                 case Response.PRELOAD_SENSOR:
                     if (messages.Count() < 3)
                     {
-                        Console.WriteLine("ERROR: " +$"Invalid number of Parameters on Preload Sensor Response: " + msg);
+                        smartFeeder.Log?.LogError($"Invalid number of Parameters on Preload Sensor Response: " + msg);
                         return null;
                     }
                     break;
                 case Response.HEADSWITCH:
                     if (messages.Count() < 3)
                     {
-                        Console.WriteLine("ERROR: " +$"Invalid number of Parameters on HeadSwitch Response: " + msg);
+                        smartFeeder.Log?.LogError($"Invalid number of Parameters on HeadSwitch Response: " + msg);
                         return null;
                     }
                     break;
@@ -107,7 +109,7 @@ namespace Essentium3D.SmartFeeder.Models
                 }
                 else
                 {
-                    Console.WriteLine("ERROR: " +$"Invalid Parameter on Response: " + msg);
+                    smartFeeder.Log?.LogError($"Invalid Parameter on Response: " + msg);
                     return null;
                 }
             }
