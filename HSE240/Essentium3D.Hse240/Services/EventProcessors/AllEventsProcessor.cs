@@ -1,30 +1,26 @@
-﻿using Common.GatedEvents;
+﻿using Common.Events;
+using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
+using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
-using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
-using Essentium3D.Storage.Model;
+using log4net;
 using Microsoft.Extensions.DependencyInjection;
 using Stateless;
 using System;
-
 using System.Collections.Generic;
-using Essentium3D.Hse.Models;
-using Common.Events;
-using log4net;
-using Essentium3D.Hse240.Services.EventProcessors;
 using System.Reflection;
-using Essentium3D.Internal.Domain.Model.DTO;
 using System.Threading;
+using System.Threading.Tasks;
 
 
-namespace Essentium3D.Hse240.Services
+namespace Essentium3D.Hse240.Services.EventProcessors
 {
-    public class AllEventsProcessor : ServiceValidator, IDescribe
+    public class AllEventsProcessor : ServiceValidator, IEventProcessor, IDescribe
     {
         private readonly IServiceProvider _serviceProvider;
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
@@ -40,7 +36,7 @@ namespace Essentium3D.Hse240.Services
               ) : base(stateMachine, repository, observersList)
         {
             if (AppEvents.TriagedEvent != null)                         // Will be null for unit tests
-                AppEvents.TriagedEvent.Event += Process;
+                AppEvents.TriagedEvent.Event += TriagedEventHandler;
 
             _stateMachine = stateMachine;
             _serviceProvider = serviceProvider;
@@ -53,7 +49,7 @@ namespace Essentium3D.Hse240.Services
                                                                                (uint) HseEvents.USER_ABORT
                                                                              };
 
-        public log4net.ILog log { get { return CommonEvents.log; } }
+        public ILog log { get { return CommonEvents.log; } }
 
         private void GoToRecoveryState(HseEventArgs args)
         {
@@ -75,14 +71,19 @@ namespace Essentium3D.Hse240.Services
             TriggerState(MainTrigger.GO_TO_RECOVERY);
         }
 
-        public void Process(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
+        public Task ProcessEvent(HseEventArgs args)
+        {
+            return null;
+        }
+
+        public void TriagedEventHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
             if (args.Severity == ErrorSeverity.Critical && DirectToRecovery.Contains(args.ErrorCode))
             {
                 GoToRecoveryState(args);
                 var aux = args.Clone();
                 aux.Severity = ErrorSeverity.Information;
-                aux.Message= "Critical event received, going to recovery state";
+                aux.Message = "Critical event received, going to recovery state";
                 return;
             }
 

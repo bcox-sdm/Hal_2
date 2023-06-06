@@ -19,7 +19,7 @@
             <RowDefinition Height="122*"/>
         </Grid.RowDefinitions>
         <StackPanel Orientation="Vertical" Grid.Row="0">
-            <Label Content="{Binding Status}" FontSize="48" />
+            <Label Content="{Binding PrinterStateStr}" FontSize="48" />
             <iconPacks:PackIconOcticons Width="48"
                                        Height="48"
                                        Margin="0,10,10,0"
