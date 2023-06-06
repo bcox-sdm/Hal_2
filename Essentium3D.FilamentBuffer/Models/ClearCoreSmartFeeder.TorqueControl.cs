@@ -22,6 +22,8 @@ namespace Essentium3D.SmartFeeder.Models
 
         private double[] _previousPosition = new double[2];
         private double[] integralSteps = new double[4];
+        private string _logName = "TorqueControlData.csv";
+        private string _logPath = "c:\\Essentium\\LoggingData\\TorqueControl";
 
         #endregion Private Fields
 
@@ -30,6 +32,7 @@ namespace Essentium3D.SmartFeeder.Models
         public double AntiWindupThreashold { get; set; } = 1.0;
         public double TorqueSetPoint { get; set; } = 2.0;
         public double MaxIntegral { get; set; } = 100;
+        public bool EnableDataLogger { get; set; } = false;
 
 
         #endregion Public Properties
@@ -128,12 +131,35 @@ namespace Essentium3D.SmartFeeder.Models
 
                         }
 
-                        Log.LogTrace($"{(int)pulses},{positionDifference:0.00},{_integralValue[canisterNum]:0.00},{torqueError:0.0}");
+                        if(EnableDataLogger)
+                        {
+                            if(!Directory.Exists(_logPath))
+                            {
+                                Directory.CreateDirectory(_logPath);
+                            }
+
+                            var fullName = Path.Combine(_logPath, _logName);
+                            if(!File.Exists(fullName))
+                            {
+                                File.WriteAllText(fullName, "Pulses,PositionDifference,IntegralValue,Torque,TorqueError\n");
+                            }
+                            else
+                            {
+                                // avoid crashing the application because someone opened the file
+                                try
+                                {
+                                    File.AppendText($"{(int)pulses},{positionDifference:0.00},{_integralValue[canisterNum]:0.00},{Torques[canisterNum]:0.00},{torqueError:0.0}");
+                                }
+                                catch (Exception)
+                                {
+                                }
+                            }
+                        }
 
                     }
                     else
                     {
-                        Log.LogError("Smart Feeder Step Error: " + pulses);
+                        Log.LogTrace("Smart Feeder Step Error: " + pulses);
                     }
                 }
 

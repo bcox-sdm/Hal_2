@@ -23,5 +23,7 @@ namespace Essentium3D.Hse240.Settings
         public double PulsesPerMM_Numerator { get; set; } = 800;
         public double PulsesPerMM_Denominator { get; set; } = 25.73;
         public double TorqueThreshold { get; set; } = 8.0;
+
+        public bool EnableTorqueDataLog { get; set; } = false;
     }
 }
