@@ -2779,6 +2779,7 @@ namespace Essentium3D.Hse240.Models
                 (SmartFeeder as ITorqueControl).Ki = config.Ki;
                 (SmartFeeder as ITorqueControl).MaxIntegral = config.MaxIntegral;
                 (SmartFeeder as ITorqueControl).TorqueSetPoint = config.TorqueSetPoint;
+                (SmartFeeder as ITorqueControl).EnableDataLogger = config.EnableTorqueDataLog;
             }
             SmartFeeder.FeedSpeed = config.FeedSpeed;
             SmartFeeder.PulsesPerMM_Denominator = config.PulsesPerMM_Denominator;
