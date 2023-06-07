@@ -15,6 +15,7 @@ namespace Essentium3D.Hse.Interfaces.Peripherals
         void StartDither();
         void StopDither();
         void JogDexExtruder(double velocity, Directions direction);
+        void MoveDexExtruder(double velocity, Directions direction, double Length);
 
     }
 }

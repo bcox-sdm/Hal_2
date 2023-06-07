@@ -1,21 +1,45 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using CommonApp;
+using System;
+using System.Windows.Media;
+
+using Brush = System.Windows.Media.Brush;
+using Color = System.Windows.Media.Color;
 
 namespace Essentium3D.Hse240.TestHMI.UserControls.Notifications
 {
-
-    public enum NotificationType { 
-        Information,
-        Alert
-    }
     public class Notification
-    { 
-        public string Text { get; set; }
+    {
+        public bool Resolved { get; set; } = false;
 
-        public NotificationType Type { get; set; }
+        public bool ActionTaken { get; set; } = false;
+
+        public HseEventArgs Args { get; set; }
+
+        public Brush NotificationColor
+        {
+            get
+            {
+                Color color;
+                switch(Args.Severity)
+                {
+                    case ErrorSeverity.Critical:
+                        color = Colors.Red;
+                        break;
+                    case ErrorSeverity.NonCritical:
+                        color = Colors.Cornsilk;
+                        break;
+                    case ErrorSeverity.Information:
+                    default:
+                        color = Colors.LightGray;
+                        break;
+                }
+
+                color.A = (Resolved ? (byte)0x40 : (byte)0x80);
+                return new SolidColorBrush(color);
+            }
+        }
+
+        public string Text => this.Args.Message;
 
         public Action Action { get; set; }
     }

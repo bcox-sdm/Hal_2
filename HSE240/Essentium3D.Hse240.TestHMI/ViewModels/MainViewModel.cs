@@ -27,20 +27,16 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using MaterialDesignThemes.Wpf;
 using System.Collections.Generic;
 using Essentium3D.Hse240.TestHMI.UserControls.Notifications;
 using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
-    public partial class MainViewModel : ViewModelBase, IDisposable //, INotifyPropertyChanged
+    public partial class MainViewModel : IDisposable, INotifyPropertyChanged
     {
-
-        //public event PropertyChangedEventHandler PropertyChanged;
-
-
         #region SubViewModels
 
         public AxisViewModel[] Axes { get; set; }
@@ -85,6 +81,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _SafetyStatus, value);
         }
 
+        private void SafetyStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, SafetyStatusArgs Args)
+        {
+            SafetyStatus = Args.SafetyStatus.ToString();
+        }
 
         private SnackbarMessageQueue _MessageQueue;
         public SnackbarMessageQueue MessageQueue
@@ -99,19 +99,19 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             get => _HseEventWarning;
             set => SetProperty(ref _HseEventWarning, value);
         }
+
         private List<Notification> _Notifications;
         public List<Notification> Notifications
         {
             get => _Notifications;
             set => SetProperty(ref _Notifications, value);
         }
+
         private void HseEventWarningHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
         {
             HseEventWarning = Args.Message;
             MessageQueue.Enqueue(Args);
         }
-
-
 
         private void HseEventToolHead0RelayStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
@@ -166,31 +166,29 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _HseEventCritical, value);
         }
 
-
-        private void TriagedEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
+        private void TriagedEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
-            switch (Args.Severity)
+            switch (args.Severity)
             {
+                case ErrorSeverity.ResolveError:
+                    var foundNotifications = Notifications.FindAll(x => x.Args.Model == args.Model && x.Args.ErrorCode == args.ErrorCode);
+                    foreach (Notification thisNotification in foundNotifications)
+                        thisNotification.Resolved = true;
+                    HseEventCritical = "";
+                    break;
                 case ErrorSeverity.Critical:
-                    HseEventCritical = Args.Message;
+                    Notifications.Add(new Notification() { Args = args });
+                    HseEventCritical = args.Message;
                     SelectedIndex = (int)Tabs.Recovery;
                     break;
-                case ErrorSeverity.NonCritical:
-                    Notifications.Add(new Notification() { Type = NotificationType.Alert, Text = Args.Message });
-                    var aux = Notifications.Select(D => D).ToList();
-                    Notifications = null; // force update
-                    Notifications = aux; // force update
-                    //OnPropertyChanged("Notifications");
-                    break;
-                case ErrorSeverity.Information:
-                    Notifications.Add(new Notification() { Type = NotificationType.Alert, Text = Args.Message });
-                    Notifications = Notifications.Select(D => D).ToList();
-                    var auxInfo = Notifications.Select(D => D).ToList();
-                    Notifications = null; // force update
-                    Notifications = auxInfo; // force update
-                    //OnPropertyChanged("Notifications");
+                default:
+                    Notifications.Add(new Notification() { Args = args });
                     break;
             }
+            var aux = Notifications.Select(D => D).ToList();
+            Notifications = null; // force update
+            Notifications = aux; // force update
+            //OnPropertyChanged("Notifications");
 
         }
 
@@ -387,6 +385,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 IOBoardVM = new IOBoardViewModel();
 
+                AppEvents.SafetyStatus.Event += SafetyStatusHandler;
                 AppEvents.Position.Event += PositionHandler;
                 AppEvents.Velocity.Event += VelocityHandler;
                 AppEvents.Current.Event += CurrentHandler;
@@ -598,6 +597,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             if (!_IsPrinterMaterialSetupConfigurationConfigured)
             {
+                _maintenanceServiceClient.InitializeCanisters(new Google.Protobuf.WellKnownTypes.Empty());
                 _syncContext.Post(delegate
                 {
                     ShowStorePrinterMaterialSetupConfiguration();
@@ -629,6 +629,24 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public async Task Abort(object obj)
         {
             await _printServiceClient.AbortAsync(new Google.Protobuf.WellKnownTypes.Empty());
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        protected virtual void NotifyPropertyChanged([CallerMemberName] string propertyName = null)
+        {
+            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        protected bool SetProperty<T>(ref T field, T newValue, [CallerMemberName] string propertyName = null)
+        {
+            if (!EqualityComparer<T>.Default.Equals(field, newValue))
+            {
+                field = newValue;
+                this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+                return true;
+            }
+            return false;
         }
 
     }

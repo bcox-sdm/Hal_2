@@ -1467,7 +1467,7 @@ namespace Essentium3D.DeD.Models
             {
                 string location = "Home All Sequence";
                 string message = "One or more Axes have error during homing";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.HOME_ERROR, location, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.HOME_ERROR, location, message));
             }
             return IsHomeSuccessful;
         }

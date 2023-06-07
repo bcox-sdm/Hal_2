@@ -20,10 +20,12 @@ namespace Essentium3D.Hse240.API.Services
     {
         readonly IMaintenanceService _serviceHandler;
         private readonly IObservable<SwapToolHeadStatus> _observableSwapToolHeadStatus;
-        public MaintenanceService(IMaintenanceService maintenanceService, ObserversList observableStatus)
+        private readonly CancellationTokenSource _cancellationTokenSource;
+        public MaintenanceService(IMaintenanceService maintenanceService, ObserversList observableStatus, CancellationTokenSource cancellationTokenSource)
         {
             _serviceHandler = maintenanceService;
             _observableSwapToolHeadStatus = observableStatus.GetObservable<SwapToolHeadStatus>();
+            _cancellationTokenSource = cancellationTokenSource;
         }
 
         /// <summary>
@@ -34,7 +36,9 @@ namespace Essentium3D.Hse240.API.Services
         /// <returns></returns>
         public async override Task<Empty> Enter(EnterMode request, ServerCallContext context)
         {
-            await _serviceHandler.Enter((MaintenanceModes)request.Mode);
+            
+            using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.Token);
+            await _serviceHandler.Enter((MaintenanceModes)request.Mode, linkedCts.Token);
             return new Empty();
 
         }
@@ -47,7 +51,8 @@ namespace Essentium3D.Hse240.API.Services
         /// <returns></returns>
         public async override Task<Empty> Exit(Empty request, ServerCallContext context)
         {
-            _serviceHandler.Exit();
+            using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.Token);
+            _serviceHandler.Exit( linkedCts.Token);
             return new Empty();
         }
 
@@ -59,7 +64,7 @@ namespace Essentium3D.Hse240.API.Services
         /// <returns></returns>
         public async override Task<Empty> Cancel(Empty request, ServerCallContext context)
         {
-            _serviceHandler.Cancel();
+            _serviceHandler.Cancel(_cancellationTokenSource);
             return new Empty();
         }
 
@@ -149,7 +154,8 @@ namespace Essentium3D.Hse240.API.Services
         /// <returns></returns>
         public async override Task<Empty> StartCalibration(Empty request, ServerCallContext context)
         {
-            _serviceHandler.CalibrateMachine();
+            using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.Token);
+            _serviceHandler.CalibrateMachine( linkedCts.Token);
             return new Empty();
         }
 
@@ -211,40 +217,57 @@ namespace Essentium3D.Hse240.API.Services
                     catch { }
                 }
             });
-
-            await _serviceHandler.SwapNozzlePrepareToolHead(request.ToolHead);
+            using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.Token);
+            await _serviceHandler.SwapNozzlePrepareToolHead(request.ToolHead, linkedCts.Token);
 
             subscription.Dispose();
         }
 
         public async override Task<Empty> EndSwapNozzleToolHead(SwapNozzlePrepareToolHeadMessage request, ServerCallContext context)
         {
-            await _serviceHandler.EndSwapNozzlePrepareToolHead(request.ToolHead, request.Nozzle);
+            using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.Token);
+            await _serviceHandler.EndSwapNozzlePrepareToolHead(request.ToolHead, request.Nozzle, linkedCts.Token);
             return new Empty();
         }
 
        
         public async override Task<Empty> UnloadCanister(LoadUnloadCanisterMessage request, ServerCallContext context)
         {
-            await _serviceHandler.UnloadRoutine(request.Canister);
+            using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.Token);
+            await _serviceHandler.UnloadRoutine(request.Canister, linkedCts.Token);
             return new Empty();
         }
 
         public async override Task<Empty> LoadCanister(LoadUnloadCanisterMessage request, ServerCallContext context)
         {
-            await _serviceHandler.LoadRoutine(request.Canister);
+            using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.Token);
+            await _serviceHandler.LoadRoutine(request.Canister, linkedCts.Token);
             return new Empty();
         }
 
         public async override Task<Empty> ReplaceSpool(ReplaceSpoolMessage request, ServerCallContext context)
         {
-            await _serviceHandler.ReplaceSpool(request.Canister,request.Material);
+            using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.Token);
+            await _serviceHandler.ReplaceSpool(request.Canister,request.Material, linkedCts.Token);
             return new Empty();
         }
 
         public async override Task<Empty> ConfigureControllerWithPrinterConfiguration(Empty request, ServerCallContext context)
         {
             await _serviceHandler.ConfigureControllerWithPrinterConfiguration();
+            return new Empty();
+        }
+
+        public async override Task<Empty> InitializeCanisters(Empty request, ServerCallContext context)
+        {
+            await _serviceHandler.InitializeCanisters();
+            return new Empty();
+        }
+
+        public async override Task<Empty> StopCanisters(LoadUnloadCanisterMessage request, ServerCallContext context)
+        {
+
+            _serviceHandler.StopCanisters(request.Canister);
             return new Empty();
         }
 

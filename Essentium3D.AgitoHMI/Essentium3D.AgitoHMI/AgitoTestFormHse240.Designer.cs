@@ -295,6 +295,7 @@
             this.tabPage9 = (new global::System.Windows.Forms.TabPage());
             this.tabPage10 = (new global::System.Windows.Forms.TabPage());
             this.panel25 = (new global::System.Windows.Forms.Panel());
+            this.btnResetCanister = (new global::System.Windows.Forms.Button());
             this.btnRetractCanister = (new global::System.Windows.Forms.Button());
             this.btnExtrudeCanister = (new global::System.Windows.Forms.Button());
             this.btnSetAutoMode = (new global::System.Windows.Forms.Button());
@@ -3640,6 +3641,7 @@
             // panel25
             // 
             this.panel25.BorderStyle = (global::System.Windows.Forms.BorderStyle.FixedSingle);
+            this.panel25.Controls.Add(this.btnResetCanister);
             this.panel25.Controls.Add(this.btnRetractCanister);
             this.panel25.Controls.Add(this.btnExtrudeCanister);
             this.panel25.Controls.Add(this.btnSetAutoMode);
@@ -3656,6 +3658,17 @@
             this.panel25.TabIndex = (91);
             this.panel25.Tag = ("center");
             this.panel25.Paint += (this.panel25_Paint);
+            // 
+            // btnResetCanister
+            // 
+            this.btnResetCanister.Location = (new global::System.Drawing.Point(612, 183));
+            this.btnResetCanister.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
+            this.btnResetCanister.Name = ("btnResetCanister");
+            this.btnResetCanister.Size = (new global::System.Drawing.Size(139, 52));
+            this.btnResetCanister.TabIndex = (94);
+            this.btnResetCanister.Text = ("Reset");
+            this.btnResetCanister.UseVisualStyleBackColor = (true);
+            this.btnResetCanister.Click += (this.btnResetCanister_Click);
             // 
             // btnRetractCanister
             // 
@@ -5579,6 +5592,7 @@
         private global::System.Windows.Forms.Button btnSetAutoMode;
         private global::System.Windows.Forms.Button btnRetractCanister;
         private global::System.Windows.Forms.Button btnExtrudeCanister;
+        private global::System.Windows.Forms.Button btnResetCanister;
     }
 }
 

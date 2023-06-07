@@ -36,6 +36,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         private readonly Mock<IRepository<DB.PrinterModel>> _repositoryPrinterModel;
         private readonly Mock<IMaterialManagmentService> _materialManagmentService;
         private Realm _dbContext;
+        private readonly CancellationTokenSource _cancellationTokenSource;
         public MaintenanceServiceHandlerTest()
         {
             _mockRepository = new Mock<IRepository<LastExecutedStatus>>();
@@ -50,12 +51,12 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             Mock<IObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>> mockObservable = new Mock<IObserver<Internal.Domain.Model.StatusUpdate>>();
             _mockObserversList.Setup(S => S.GetObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>()).Returns(mockObservable.Object);
             _overrideFlows = new OverrideFlows() { Calibration = false };
-            
+            _cancellationTokenSource = new CancellationTokenSource();
         }
 
         private MaintenanceServiceHandler CreateMaintenanceServiceHandler() {
 
-          return  new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _overrideFlows, _repositoryPrinterModel.Object, _materialManagmentService.Object);
+          return  new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _overrideFlows, _repositoryPrinterModel.Object, _materialManagmentService.Object, _cancellationTokenSource);
         }
 
         [Fact]
@@ -91,7 +92,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             obj = CreateMaintenanceServiceHandler();
             //Act 
-            obj.Enter(MaintenanceModes.General);
+            obj.Enter(MaintenanceModes.General, _cancellationTokenSource.Token);
 
             //Assert
             _mockHse240.Verify(S => S.OpenDoor(), Times.Once());
@@ -118,7 +119,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             // Act
             obj = CreateMaintenanceServiceHandler();
             //Act 
-            obj.Enter(MaintenanceModes.General);
+            obj.Enter(MaintenanceModes.General, _cancellationTokenSource.Token);
 
             //Assert
             Assert.True(_mockHse240.Object.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
@@ -153,7 +154,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             obj = CreateMaintenanceServiceHandler();
             //Act 
-            await obj.Exit();
+            await obj.Exit(_cancellationTokenSource.Token);
 
             //Assert
             Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
@@ -188,7 +189,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             obj = CreateMaintenanceServiceHandler();
             //Act 
-            await obj.Exit();
+            await obj.Exit(_cancellationTokenSource.Token);
 
             //Assert
             var currentState = _stateMachine.State;
@@ -225,7 +226,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             obj = CreateMaintenanceServiceHandler();
             //Act 
-            await obj.Exit();
+            await obj.Exit(_cancellationTokenSource.Token );
 
             //Assert
             Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
@@ -259,7 +260,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             obj = CreateMaintenanceServiceHandler();
             //Act 
-            await obj.Exit();
+            await obj.Exit(_cancellationTokenSource.Token);
 
             //Assert
 
@@ -458,7 +459,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             obj = CreateMaintenanceServiceHandler();
             //Act 
-            obj.CalibrateMachine();
+            obj.CalibrateMachine(_cancellationTokenSource.Token);
 
             //Assert
             _stateMachine.State.Should().Be(MainState.STANDBY);
@@ -509,7 +510,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             obj = CreateMaintenanceServiceHandler();
             //Act 
             //Assert
-            Action act = () => obj.CalibrateMachine();
+            Action act = () => obj.CalibrateMachine(_cancellationTokenSource.Token);
             act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(60001);
 
         }
@@ -548,7 +549,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             obj = CreateMaintenanceServiceHandler();
             //Act 
             //Assert
-            Action act = () => obj.CalibrateMachine();
+            Action act = () => obj.CalibrateMachine(_cancellationTokenSource.Token);
             act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(60004);
 
         }
@@ -569,7 +570,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Act 
 
             //Assert
-            Action act = () => obj.CalibrateMachine();
+            Action act = () => obj.CalibrateMachine(_cancellationTokenSource.Token);
             act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70001);
         }
 
@@ -608,7 +609,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Act 
 
             //Assert
-            Action act = () => obj.CalibrateMachine();
+            Action act = () => obj.CalibrateMachine(_cancellationTokenSource.Token);
             act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70007);
         }
 
@@ -647,7 +648,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Act 
 
             //Assert
-            Action act = () => obj.CalibrateMachine();
+            Action act = () => obj.CalibrateMachine(_cancellationTokenSource.Token);
             act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70008);
         }
 
@@ -686,7 +687,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Act 
 
             //Assert
-            Action act = () => obj.CalibrateMachine();
+            Action act = () => obj.CalibrateMachine(_cancellationTokenSource.Token);
             act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70009);
         }
 
@@ -725,7 +726,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Act 
 
             //Assert
-            Action act = () => obj.CalibrateMachine();
+            Action act = () => obj.CalibrateMachine(_cancellationTokenSource.Token);
             act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70010);
         }
 
@@ -764,7 +765,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Act 
 
             //Assert
-            Action act = () => obj.CalibrateMachine();
+            Action act = () => obj.CalibrateMachine(_cancellationTokenSource.Token);
             act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70011);
         }
 
@@ -803,7 +804,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Act 
 
             //Assert
-            Action act = () => obj.CalibrateMachine();
+            Action act = () => obj.CalibrateMachine(_cancellationTokenSource.Token);
             act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70012);
         }
 

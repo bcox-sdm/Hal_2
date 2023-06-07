@@ -18,28 +18,35 @@ using Common.Events;
 using log4net;
 using Essentium3D.Hse240.Services.EventProcessors;
 using System.Reflection;
+using Essentium3D.Internal.Domain.Model.DTO;
+using System.Threading;
+
 
 namespace Essentium3D.Hse240.Services
 {
-    public class AllEventsProcessor: IDescribe
+    public class AllEventsProcessor : IDescribe
     {
         private readonly IServiceProvider _serviceProvider;
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly IObserver<StatusUpdate> _observableStatus;
         private readonly IHse240 _controller;
+        private readonly CancellationTokenSource _cancellationTokenSource;
         public AllEventsProcessor(
                IServiceProvider serviceProvider,
                StateMachine<MainState, MainTrigger> stateMachine,
                ObserversList observersList,
-               IHse240 controller
+               IHse240 controller,
+               CancellationTokenSource cancellationTokenSource
               )
         {
-            if (AppEvents.HseEvent != null)                         // Will be null for unit tests
-                AppEvents.HseEvent.Event += Process;
+            if (AppEvents.TriagedEvent != null)                         // Will be null for unit tests
+                AppEvents.TriagedEvent.Event += Process;
+
             _stateMachine = stateMachine;
             _serviceProvider = serviceProvider;
             _observableStatus = observersList.GetObserver<StatusUpdate>();
             _controller = controller;
+            _cancellationTokenSource = cancellationTokenSource;
         }
 
 
@@ -56,6 +63,13 @@ namespace Essentium3D.Hse240.Services
 
             _controller.AbortAll();
             _controller.DisableAll();
+            _cancellationTokenSource.Cancel();
+
+            int CanisterIndex = 0;
+            for (CanisterIndex = 0; CanisterIndex < 4; CanisterIndex++)
+            {
+                _controller.CanisterStop(CanisterIndex);
+            }
 
             int prevState = (int)_stateMachine.State;
 
@@ -83,23 +97,17 @@ namespace Essentium3D.Hse240.Services
                 scopedRepository.DeleteAll();
                 scopedRepository.Add(dbUpdate);
             }
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
         }
         public void Process(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
             if (args.Severity == ErrorSeverity.Critical && DirectToRecovery.Contains(args.ErrorCode))
             {
                 GoToRecoveryState(args);
-                var aux= args.Clone();
+                var aux = args.Clone();
                 aux.Severity = ErrorSeverity.Information;
                 aux.Message= "Critical event received, going to recovery state";
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, aux));
                 return;
             }
-
-            //Workaround while missing the Triage business rules
-            if (args.Severity == ErrorSeverity.Critical)
-                return;
 
             string processorName = "Essentium3D.Hse240.Services.EventProcessors." + args.Severity.ToString() + "Processor";
             Type processorType = Type.GetType(processorName);
@@ -109,15 +117,15 @@ namespace Essentium3D.Hse240.Services
                 using (IServiceScope scope = _serviceProvider.CreateScope())
                 {
                     List<object> objectArgs = new List<object>();
-                    var contructorInfo = processorType.GetConstructor(BindingFlags.Instance | BindingFlags.Public, null,CallingConventions.Any,new Type[0], null);
+                    var contructorInfo = processorType.GetConstructor(BindingFlags.Instance | BindingFlags.Public, null, CallingConventions.Any, new Type[0], null);
                     var parameters = contructorInfo.GetParameters();
 
-                    foreach( var param in parameters )
+                    foreach (var param in parameters)
                     {
-                        objectArgs.Add( _serviceProvider.GetRequiredService(param.ParameterType));
+                        objectArgs.Add(_serviceProvider.GetRequiredService(param.ParameterType));
                     }
 
-                    IEventProcessor objProcessor=(IEventProcessor)Activator.CreateInstance(processorType, objectArgs.ToArray());
+                    IEventProcessor objProcessor = (IEventProcessor)Activator.CreateInstance(processorType, objectArgs.ToArray());
                     objProcessor.ProcessEvent(args);
                 }
             }

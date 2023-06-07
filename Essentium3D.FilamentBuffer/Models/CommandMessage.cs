@@ -1,5 +1,6 @@
 ﻿using Essentium3D.SmartFeeder.Enums;
-
+using Microsoft.Extensions.Logging;
+using smartFeeder = Essentium3D.SmartFeeder.Models.ClearCoreSmartFeeder;
 namespace Essentium3D.SmartFeeder.Models
 {
     public class CommandMessage
@@ -15,6 +16,8 @@ namespace Essentium3D.SmartFeeder.Models
         /// <param name="moduleId"></param>
         public CommandMessage(Command command, int moduleId)
         {
+
+
             Command = command;
             ModuleId = moduleId;
             Parameters = new List<int>();
@@ -56,7 +59,7 @@ namespace Essentium3D.SmartFeeder.Models
             // check for not emptu
             if (string.IsNullOrEmpty(msg))
             {
-                Console.WriteLine("ERROR: " +"Empty Message Received: ");
+                smartFeeder.Log?.LogError("Empty Message Received: ");
                 return null;
             }
 
@@ -64,28 +67,28 @@ namespace Essentium3D.SmartFeeder.Models
             // Check minimum syntax Module_ID,Response
             if (messages.Count() < 2)
             {
-                Console.WriteLine("ERROR: " +"Invalid Message Syntax on Response: " + msg);
+                smartFeeder.Log?.LogError("Invalid Message Syntax on Response: " + msg);
                 return null;
             }
 
             // Check Valid Module_ID Syntax
             if (!int.TryParse(messages[0], out int moduleId))
             {
-                Console.WriteLine("ERROR: " +"Invalid ModuleID Syntax on Response: " + msg);
+                smartFeeder.Log?.LogError("Invalid ModuleID Syntax on Response: " + msg);
                 return null;
             }
 
             // Check Valid Module_ID
             if (!validateModuleId(moduleId))
             {
-                Console.WriteLine("ERROR: " +$"Invalid ModuleID on Response: " + msg);
+                smartFeeder.Log?.LogError($"Invalid ModuleID on Response: " + msg);
                 return null;
             }
 
             // Check valid response 
             if (!Enum.TryParse(messages[1], out Command command))
             {
-                Console.WriteLine("ERROR: " +$"Invalid Response: " + msg);
+                smartFeeder.Log?.LogError($"Invalid Response: " + msg);
                 return null;
             }
 
@@ -96,7 +99,7 @@ namespace Essentium3D.SmartFeeder.Models
                 case Command.MOVE_STEPS:
                     if (messages.Count() < 4)
                     {
-                        Console.WriteLine("ERROR: " +$"Invalid number of Parameters on {command.ToString()} Command: " + msg);
+                        smartFeeder.Log?.LogError($"Invalid number of Parameters on {command.ToString()} Command: " + msg);
                         return null;
                     }
                     break;
@@ -106,7 +109,7 @@ namespace Essentium3D.SmartFeeder.Models
                 case Command.UNLOAD:
                     if (messages.Count() < 3)
                     {
-                        Console.WriteLine("ERROR: " +$"Invalid number of Parameters on {command.ToString()} Command: " + msg);
+                        smartFeeder.Log?.LogError($"Invalid number of Parameters on {command.ToString()} Command: " + msg);
                         return null;
                     }
                     break;
@@ -123,7 +126,7 @@ namespace Essentium3D.SmartFeeder.Models
                 }
                 else
                 {
-                    Console.WriteLine("ERROR: " +$"Invalid Parameter on Response: " + msg);
+                    smartFeeder.Log?.LogError($"Invalid Parameter on Response: " + msg);
                     return null;
                 }
             }

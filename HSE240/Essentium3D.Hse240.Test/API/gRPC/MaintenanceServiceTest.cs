@@ -3,6 +3,9 @@ using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Model;
 using FluentAssertions;
+using Grpc.Core.Testing;
+using MathNet.Numerics;
+using Microsoft.AspNetCore.Razor.TagHelpers;
 using Moq;
 
 namespace Essentium3D.Hse240.Test.API.gRPC
@@ -11,15 +14,19 @@ namespace Essentium3D.Hse240.Test.API.gRPC
     {
         private readonly Mock<IMaintenanceService> mockMaintenanceService;
         private readonly ObserversList _observersList;
+        private readonly CancellationTokenSource _cancellationTokenSource;
         public MaintenanceServiceTest() {
 
             mockMaintenanceService = new Mock<IMaintenanceService>();
             _observersList = new ObserversList();
+            _cancellationTokenSource = new CancellationTokenSource();
         }
+
+      
 
         private MaintenanceService GenerateObj() {
 
-            return new MaintenanceService(mockMaintenanceService.Object, _observersList);
+            return new MaintenanceService(mockMaintenanceService.Object, _observersList, _cancellationTokenSource);
         }
 
         [Fact]
@@ -42,18 +49,18 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             //Arrange 
             //Arrange 
             MaintenanceService obj;
-
-            mockMaintenanceService.Setup(S => S.Enter(MaintenanceModes.General));
+            var context = TestServerCallContext.Create("","",DateTime.Now,null,new CancellationTokenSource().Token,"",null,null,null,null,null);
+            mockMaintenanceService.Setup(S => S.Enter(MaintenanceModes.General,  It.IsAny<CancellationToken>()));
             //Act 
             obj = GenerateObj();
 
             //Act 
             var mode = new Hse240.API.gRPC.EnterMode() { Mode = Hse240.API.gRPC.MaintenanceModesEnum.General };
-            var result = await obj.Enter(mode,null);
+            var result = await obj.Enter(mode, context);
 
             //Assert
             result.Should().NotBeNull();
-            mockMaintenanceService.Verify(S=>S.Enter(MaintenanceModes.General), Times.Once());
+            mockMaintenanceService.Verify(S=>S.Enter(MaintenanceModes.General, It.IsAny<CancellationToken>()), Times.Once());
         }
 
         [Fact]
@@ -62,17 +69,17 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             //Arrange 
             //Arrange 
             MaintenanceService obj;
-
-            mockMaintenanceService.Setup(S => S.Exit());
+            var context = TestServerCallContext.Create("", "", DateTime.Now, null, new CancellationTokenSource().Token, "", null, null, null, null, null);
+            mockMaintenanceService.Setup(S => S.Exit(It.IsAny<CancellationToken>()));
             //Act 
             obj = GenerateObj();
 
             //Act 
-            var result = await obj.Exit(null, null);
+            var result = await obj.Exit(null, context);
 
             //Assert
             result.Should().NotBeNull();
-            mockMaintenanceService.Verify(S => S.Exit(), Times.Once());
+            mockMaintenanceService.Verify(S => S.Exit(It.IsAny<CancellationToken>()), Times.Once());
         }
 
         [Fact]
@@ -82,7 +89,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             //Arrange 
             MaintenanceService obj;
 
-            mockMaintenanceService.Setup(S => S.Cancel());
+            mockMaintenanceService.Setup(S => S.Cancel(_cancellationTokenSource));
             //Act 
             obj = GenerateObj();
 
@@ -91,7 +98,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
 
             //Assert
             result.Should().NotBeNull();
-            mockMaintenanceService.Verify(S => S.Cancel(), Times.Once());
+            mockMaintenanceService.Verify(S => S.Cancel(_cancellationTokenSource), Times.Once());
         }
 
         [Fact]
@@ -176,17 +183,17 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             //Arrange 
             //Arrange 
             MaintenanceService obj;
-
-            mockMaintenanceService.Setup(S => S.CalibrateMachine());
+            var context = TestServerCallContext.Create("", "", DateTime.Now, null, new CancellationTokenSource().Token, "", null, null, null, null, null);
+            mockMaintenanceService.Setup(S => S.CalibrateMachine(It.IsAny<CancellationToken>()));
             //Act 
             obj = GenerateObj();
 
             //Act 
-            var result = await obj.StartCalibration(null, null);
+            var result = await obj.StartCalibration(null, context);
 
             //Assert
             result.Should().NotBeNull();
-            mockMaintenanceService.Verify(S => S.CalibrateMachine(), Times.Once());
+            mockMaintenanceService.Verify(S => S.CalibrateMachine(It.IsAny<CancellationToken>()), Times.Once());
         }
 
         [Fact]
