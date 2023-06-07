@@ -48,21 +48,15 @@ namespace Essentium3D.SmartFeeder.Models
         public IPAddress IpAddress => IPAddress.Parse(_clearcore?.IpAddress ?? "127.0.0.1");
         public int Port => _clearcore.Port;
         public int NumberOfCanisters { get; }
-
         public virtual double FeedSpeed { get; set; } = 40;
-
         public double PulsesPerMM_Numerator { get; set; } = 800;
         public double PulsesPerMM_Denominator { get; set; } = 25.73;
-
         public virtual Version FirmwareVersion { get; set; } = new Version("0.0.0");
-
         public virtual double[] Torques { get; set; }
         public virtual int[] MotorStatus { get; set; }
 
         // public virtual CanisterState[] CanisterStates { get; set; }
-
         public virtual bool[] PreloadSensors { get; set; }
-
         public virtual bool[] ToolheadSensors { get; set; }
 
         //TODO:  Remove from IDescribe 
@@ -70,11 +64,8 @@ namespace Essentium3D.SmartFeeder.Models
 
         public double TorqueThreshold { get; set; } = 8.0; // In percentage of max torque
         public int RecoverySpeed { get; set; } = 1000;
-
         public int RecoveryMax { get; set; } = 3;
-
         public int[] RecoveryCount { get; set; } = new int[4];
-
         public bool InRecovery { get; set; } = false;
         internal static Microsoft.Extensions.Logging.ILogger Log = null;
         #endregion
@@ -212,7 +203,8 @@ namespace Essentium3D.SmartFeeder.Models
                                     OnTorqueErrorDetected(responseMsg.ModuleId);
 
                                     /*-----Try to run with following two lines uncommented-----*/
-                                    HseEventArgs torqueErrorInfo = new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.SMARTFEEDER_TORQUE_ERROR, 
+                                    HseEventArgs torqueErrorInfo = new HseEventArgs(ErrorSeverity.NonCritical,
+                                                                                    (uint)ErrorCodes.SMARTFEEDER_TORQUE_ERROR, 
                                                                                     $"CANISTER_{responseMsg.ModuleId}", 
                                                                                     $"Canister {responseMsg.ModuleId} torque has exceeded threshold {TorqueThreshold}%");
                                     CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, torqueErrorInfo));

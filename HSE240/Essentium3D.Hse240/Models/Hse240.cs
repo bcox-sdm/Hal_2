@@ -74,7 +74,7 @@ namespace Essentium3D.Hse240.Models
         private string resultsDir = "";
 
 
-        private CancellationTokenSource[] ctSourceCanister = new CancellationTokenSource[4];
+        private CancellationTokenSource[] ctSourceCanister;
 
         public static gRPCEventBridge Bridge;
 
@@ -3462,15 +3462,6 @@ namespace Essentium3D.Hse240.Models
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SMARTFEEDER_TORQUE_ERROR, "Canister Recover", error));
                 return false;
             }
-
-            if (ct.IsCancellationRequested)
-            {
-                SmartFeeder.Stop(canisterNum);
-                Logger.WriteDebug("Canister Load Cancelled");
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister", "User Cancel it."));
-                return false;
-            }
-
 
             SmartFeeder.StartAutoFeed(canisterNum);
             return true;
