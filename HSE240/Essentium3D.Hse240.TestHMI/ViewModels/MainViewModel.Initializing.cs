@@ -1,21 +1,14 @@
 ﻿using Essentium3D.DesktopApps.Domain;
 using Essentium3D.Hse240.API.gRPC;
 using Essentium3D.Hse240.TestHMI.ViewModels.PrinterConfiguration;
-using Essentium3D.Internal.Domain.Model.DTO;
 using Grpc.Core;
-using MahApps.Metro.Controls.Dialogs;
-using MaterialDesignThemes.Wpf;
-using NLog.LayoutRenderers.Wrappers;
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using static Essentium3D.Hse240.API.gRPC.GeneralService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {

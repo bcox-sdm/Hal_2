@@ -9,6 +9,7 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Settings;
+using Essentium3D.Internal.Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -83,6 +84,25 @@ namespace Essentium3D.Hse.Models
         protected InitEventProcessor initEventProcessor;
         public List<Type> EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
 
+        /// <summary>
+        /// Set key to all possible errors for this model
+        /// Set value to the summation of all printer states that should lead to a critical error
+        /// </summary>
+        private Dictionary<HseEvents, MainState> CriticalStates = new Dictionary<HseEvents, MainState>()
+        {
+            {HseEvents.AXES_CRITICAL_ERRORS, PrinterStates.AllStates & ~(MainState.SHUTTING_DOWN | MainState.INITIALIZING | MainState.DISCONNECTED | MainState.STANDBY | MainState.MAINTENANCE | MainState.PAUSED) },
+            {HseEvents.AXES_NON_CRITICAL_ERROR, MainState.UNKNOWN},
+            {HseEvents.USER_PROGRAM_ERROR, PrinterStates.AllStates & ~(MainState.STANDBY | MainState.PAUSED) },
+            {HseEvents.COMMUNICATION, PrinterStates.AllStates & ~(MainState.PAUSED)},
+            {HseEvents.AMPLIFIER_OVERHEAT, PrinterStates.AllStates | MainState.ENABLING | MainState.COMMUTATING },
+            {HseEvents.SOFTWARE_ERROR, MainState.UNKNOWN },
+            {HseEvents.TOUCHSENSOR_ERROR, MainState.UNKNOWN},
+            {HseEvents.FILAMENT_RUNOUT, MainState.UNKNOWN},
+            {HseEvents.THERMAL_RUNAWAY, PrinterStates.AllStates & ~(MainState.MAINTENANCE) },
+            {HseEvents.FILAMENT_LOAD_TIMEOUT, MainState.UNKNOWN},
+            {HseEvents.AXES_CALIBRATION_ERROR, MainState.UNKNOWN},
+        };
+
         #endregion Members
 
         #region Properties
@@ -103,6 +123,7 @@ namespace Essentium3D.Hse.Models
         public Version MinUserProgramVersion { get; set; }
         public abstract ON_OFF StepMode { get; set; }
         public abstract int FeedrateOverride { get; set; }
+
         #endregion Properties
 
         #region Constructor
@@ -115,6 +136,7 @@ namespace Essentium3D.Hse.Models
             initEventProcessor = new InitEventProcessor(EventContainers);
 
             AppEvents.HseEvent.Event += HseEventHandler;
+            AppEvents.PrinterState.Event += PrinterStateHandler;
             AppEvents.ResetEventLatch.Event += ResetEventLatchHandler;
         }
 
@@ -205,7 +227,7 @@ namespace Essentium3D.Hse.Models
 
                 if (thAlarm.isAxisNonCriticalError)
                 {
-                    DoOneEvent(HseEvents.AXES_NON_CRITICAL_ERROR, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task, ErrorSeverity.NonCritical);
+                    DoOneEvent(HseEvents.AXES_NON_CRITICAL_ERROR, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task);
                 }
                 else if ((ReportedEvents & HseEvents.AXES_NON_CRITICAL_ERROR) != 0)
                 {
@@ -247,13 +269,18 @@ namespace Essentium3D.Hse.Models
             }
         }
 
-        protected void DoOneEvent(HseEvents EventToDo, string Model, string Message, ref TaskEvent Task, ErrorSeverity Severity = ErrorSeverity.Critical)
+        protected void DoOneEvent(HseEvents EventToDo, string Model, string Message, ref TaskEvent Task)
         {
             if ((DisableEvents & EventToDo) == 0)               // Not ignoring this event
             {
                 if ((ReportedEvents & EventToDo) == 0)          // Haven't reported yet
                 {
                     ReportedEvents |= EventToDo;
+                    MainState ApplicableCriticalStates = PrinterStates.AllStates;
+                    CriticalStates.TryGetValue(EventToDo, out ApplicableCriticalStates);
+
+                    ErrorSeverity Severity = (ApplicableCriticalStates & PrinterState) != 0 ? ErrorSeverity.Critical : ErrorSeverity.NonCritical;
+
                     Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(Severity, (uint)EventToDo, Model, Message), Task);
                 }
             }
@@ -404,7 +431,8 @@ namespace Essentium3D.Hse.Models
         {
             lock(this)
             {
-                ResetLatchedErrors();                
+                ResetLatchedErrors();
+                ReportedEvents = HseEvents.NO_EVENT;
             }
         }
 
@@ -708,6 +736,13 @@ namespace Essentium3D.Hse.Models
         #endregion Public
 
         #region Protected
+
+        protected MainState PrinterState = MainState.INITIALIZING;
+
+        private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
+        {
+            PrinterState = Args.PrinterState;
+        }
 
         /// <summary>
         /// Routine to validate FW and User Programs versions
