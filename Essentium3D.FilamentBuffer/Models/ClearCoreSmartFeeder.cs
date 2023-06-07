@@ -13,6 +13,7 @@ using System.Threading;
 using Microsoft.Extensions.Logging;
 using NLog.Extensions.Logging;
 using NLog;
+using Google.Protobuf.WellKnownTypes;
 
 namespace Essentium3D.SmartFeeder.Models
 {
@@ -143,6 +144,7 @@ namespace Essentium3D.SmartFeeder.Models
 
             // Create uni log file name for torque control logger
             _logName = DateTime.Now.ToString("MM_dd_HH_mm_") + _logName;
+            _startTime = DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond;
         }
 
         #endregion Constructors

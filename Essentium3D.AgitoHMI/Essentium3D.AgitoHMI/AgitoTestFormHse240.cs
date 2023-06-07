@@ -764,6 +764,7 @@ namespace Essentium3D.AgitoHMI
                 await Task.Run(() =>
                 {
                     _product.PrepareMachine();
+                    _product.InitializeCanisters();
                 });
             }
             catch (Exception ex)
