@@ -3284,21 +3284,8 @@ namespace Essentium3D.Hse240.Models
 
         public void FireCancellationToken(object sender, int canister)
         {
-            //SmartFeeder.RecoveryInterlock = true;
             ctSourceCanister[canister]?.Cancel();
-
-            //// Only for testing
-            //SmartFeeder.Jog(canister, -1 * SmartFeeder.RecoverySpeed);
-            //Thread.Sleep(1000);
-
-            ////while (SmartFeeder.Torques[canisterNum] > SmartFeeder.TorqueThreshold) { Thread.Sleep(100); }
-            //SmartFeeder.Stop(canister);
-            //Logger.WriteDebug($"Canister {canister} Load Re-try Initiated");
-            //SmartFeeder.RecoveryCount[canister]++;
-            //SmartFeeder.RecoveryInterlock = false;
         }
-
-       
 
         /// <summary>
         /// Returns true if Load was successful
@@ -3307,8 +3294,6 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public bool CanisterLoad(int canisterNum)
         {
-            
-
             SmartFeeder.TorqueErrorDetected += FireCancellationToken;
 
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
@@ -3316,16 +3301,18 @@ namespace Essentium3D.Hse240.Models
             int thID = GetToolheadFromCanister(canisterNum);
 
             SmartFeeder.RecoveryCount[canisterNum] = 0;
-            SmartFeeder.RecoveryInterlock = false;
+            SmartFeeder.InRecovery = false;
 
             while (SmartFeeder.RecoveryCount[canisterNum] < SmartFeeder.RecoveryMax & GetCanisterState(canisterNum) != CanisterState.Loaded)
             {
+                // Initiate new instance of cancellation token in each loop cycle
                 ctSourceCanister[canisterNum] = new CancellationTokenSource();
-
                 var ct = ctSourceCanister[canisterNum].Token;
 
+                /*-----Delete after debugging-----*/
                 var state = GetCanisterState(canisterNum);
                 var torque = SmartFeeder.Torques[canisterNum];
+
                 // Try to Load canister
                 if (!SmartFeeder.Load(canisterNum, CanisterJogSpeed))
                 {
@@ -3350,28 +3337,33 @@ namespace Essentium3D.Hse240.Models
                     }
                 }, ct).ContinueWith((t) =>
                 {
+                    /*-----Verify if delay is still needed after merge for fine tune the dealy amount-----*/
                     var i = 0;
                     while (i < 2000000000)
                     {
                         i = i + 1;
                     }
 
+                    /*-----Delete after debugging-----*/
                     state = GetCanisterState(canisterNum);
                     torque = SmartFeeder.Torques[canisterNum];
-                    SmartFeeder.RecoveryInterlock = true;
+
+                    SmartFeeder.InRecovery = true;
                     SmartFeeder.Jog(canisterNum, -1 * SmartFeeder.RecoverySpeed);
 
-                    i = 0;
-                    while (i < 1000000000)
-                    {
-                        i = i + 1;
-                    }
+                    /*-----Test while loop here-----*/
+                    while (SmartFeeder.Torques[canisterNum] >= SmartFeeder.TorqueThreshold) Thread.Sleep(100);
 
-                    //Task.Delay(2000);
+                    //i = 0;
+                    //while (i < 1000000000)
+                    //{
+                    //    i = i + 1;
+                    //}
+
                     SmartFeeder.Stop(canisterNum);
-                    //Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
+                    Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
                     SmartFeeder.RecoveryCount[canisterNum]++;
-                    SmartFeeder.RecoveryInterlock = false;
+                    SmartFeeder.InRecovery = false;
                 }, TaskContinuationOptions.OnlyOnCanceled);
 
 
@@ -3384,14 +3376,14 @@ namespace Essentium3D.Hse240.Models
                     return false;
                 }
 
-                while (SmartFeeder.RecoveryInterlock)
-                {
-                    Thread.Sleep(100);
-                }
+                // Only allow execution flow to continue after retraction is done 
+                while (SmartFeeder.InRecovery) Thread.Sleep(100);
 
+                // Release resources used by current instance of Task
                 ctSourceCanister[canisterNum].Dispose();
 
-                Thread.Sleep(1000);
+                /*-----Verify if delay is still needed after merge for fine tune the dealy amount-----*/
+                Thread.Sleep(500);
             }
 
             // Error out when recovery has exceeded attempt limit

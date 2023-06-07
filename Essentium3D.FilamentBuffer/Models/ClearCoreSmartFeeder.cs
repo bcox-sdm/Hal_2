@@ -69,7 +69,7 @@ namespace Essentium3D.SmartFeeder.Models
 
         public int[] RecoveryCount { get; set; } = new int[4];
 
-        public bool RecoveryInterlock { get; set; } = false;
+        public bool InRecovery { get; set; } = false;
 
         #endregion
 
@@ -167,10 +167,12 @@ namespace Essentium3D.SmartFeeder.Models
                                 break;
                             case Response.TORQUE:
                                 Torques[responseMsg.ModuleId] = responseMsg.Parameters[0];
-                                if (Torques[responseMsg.ModuleId] >= TorqueThreshold & !RecoveryInterlock)
+                                if (Torques[responseMsg.ModuleId] >= TorqueThreshold & !InRecovery)
                                 {
                                     Stop(responseMsg.ModuleId);
                                     OnTorqueErrorDetected(responseMsg.ModuleId);
+
+                                    /*-----Try to run with following two lines uncommented-----*/
                                     //HseEventArgs torqueErrorInfo = new HseEventArgs(ErrorSeverity.NonCritical, (uint)(1 << 25), $"CANISTER_{responseMsg.ModuleId}", $"Canister {responseMsg.ModuleId} torque has exceeded threshold {TorqueThreshold}%");
                                     //CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, torqueErrorInfo));
                                 }
