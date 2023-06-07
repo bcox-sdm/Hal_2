@@ -55,6 +55,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _ReplaceSpool = new DelegateCommand(async p => await ReplaceloadMaterial(p), (object o) => true);
             _LoadToolHead = new DelegateCommand(async p => await LoadMaterial(p), (object o) => true);
             _ContinueReplaceSpool = new DelegateCommand(async p => await ContinueReplaceSpoolMethod(p), (object o) => true);
+            _StopCanister = new DelegateCommand(async p => await StopCanisterlMethod(p), (object o) => true);
         }
 
         public ICommand GoToReplaceSpool => _GoToReplaceSpool;
@@ -71,12 +72,29 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public ICommand ContinueReplaceSpool => _ContinueReplaceSpool;
         private DelegateCommand _ContinueReplaceSpool;
+
+
+        public ICommand StopCanister => _StopCanister;
+        private DelegateCommand _StopCanister;
         #endregion
 
 
 
 
         #region Methods
+
+        public async Task StopCanisterlMethod(object obj)
+        {
+            if (SelectedCanisterSwap is null)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Plese Select a canister");
+                return;
+            }
+
+            await _maintenanceServiceClient.StopCanistersAsync(new LoadUnloadCanisterMessage() { Canister = SelectedCanisterSwap.NameIdentification });
+            ReplaceSpoolTransationIndex = 0;
+
+        }
 
         public async Task ContinueReplaceSpoolMethod(object obj)
         {

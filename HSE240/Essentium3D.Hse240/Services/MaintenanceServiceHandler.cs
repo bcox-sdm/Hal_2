@@ -53,7 +53,7 @@ namespace Essentium3D.Hse240.Services
         private readonly IWorkflowFlags _workflowFlags;
         private readonly OverrideFlows _overrideFlows;
         private readonly IMaterialManagmentService _materialManagmentService;
-
+        private readonly CancellationTokenSource _cancellationTokenSource;
         public ILog log => CommonEvents.log;
 
         public MaintenanceServiceHandler(IProductBase productBase, StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository
@@ -62,7 +62,8 @@ namespace Essentium3D.Hse240.Services
                                                     , IWorkflowFlags workflowFlags
                                                     , OverrideFlows overrideFlows
                                                     , IRepository<DB.PrinterModel> repositoryPrinterModel
-                                                    , IMaterialManagmentService materialManagmentService)
+                                                    , IMaterialManagmentService materialManagmentService
+                                                    , CancellationTokenSource cancellationTokenSource)
         : base(stateMachine, repository, observer)
         {
             _stateMachine = stateMachine;
@@ -75,6 +76,7 @@ namespace Essentium3D.Hse240.Services
             _overrideFlows = overrideFlows;
             _repositoryPrinterModel = repositoryPrinterModel;
             _materialManagmentService = materialManagmentService;
+            _cancellationTokenSource = cancellationTokenSource;
         }
 
         /// <summary>
@@ -884,6 +886,21 @@ namespace Essentium3D.Hse240.Services
         public string Describe(string Preface = "")
         {
             return "MaintenanceServiceHandler";
+        }
+
+        public void StopCanisters(string Canister) {
+            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+            var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
+            var canister = toolHead.Canisters.Where(cn => cn.NameIdentification == Canister).FirstOrDefault();
+
+            if (canister is null) {
+                return; //canister not found
+            }
+            
+            int canisterID = GetCanisterID(canister.Id);
+            IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
+            autoFilamentSwap.CanisterStop(canisterID);
+            _cancellationTokenSource.Cancel();
         }
     }
 }

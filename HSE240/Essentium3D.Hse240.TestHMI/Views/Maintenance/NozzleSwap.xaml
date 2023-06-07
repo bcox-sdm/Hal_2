@@ -60,6 +60,7 @@
                                 <Label Content="{Binding UnloadMaterialStatusSwapNozzle}"/>
                             </StackPanel>
                             <ProgressBar Height="10" Value="{Binding UnloadMaterialStatusSwapNozzleStatus}"  />
+                            <Button Width="150" Margin="5"  Command="{Binding StopCanister}" >Stop</Button>
                         </StackPanel>
                     </Grid>
                     <Grid x:Name="SwapNozzleConfirmation">

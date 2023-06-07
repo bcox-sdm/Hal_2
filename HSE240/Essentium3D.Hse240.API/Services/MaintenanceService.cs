@@ -264,5 +264,12 @@ namespace Essentium3D.Hse240.API.Services
             return new Empty();
         }
 
+        public async override Task<Empty> StopCanisters(LoadUnloadCanisterMessage request, ServerCallContext context)
+        {
+
+            _serviceHandler.StopCanisters(request.Canister);
+            return new Empty();
+        }
+
     }
 }
