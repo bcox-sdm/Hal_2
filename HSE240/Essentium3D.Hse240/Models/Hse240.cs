@@ -3364,11 +3364,8 @@ namespace Essentium3D.Hse240.Models
         public bool CanisterLoad(int canisterNum)
         {
             SmartFeeder.TorqueErrorDetected += FireCancellationToken;
-
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
-
-            int thID = GetToolheadFromCanister(canisterNum);
-
+            //int thID = GetToolheadFromCanister(canisterNum); // Currently not used in CanisterLoad
             SmartFeeder.RecoveryCount[canisterNum] = 0;
             SmartFeeder.InRecovery = false;
 
@@ -3377,10 +3374,6 @@ namespace Essentium3D.Hse240.Models
                 // Initiate new instance of cancellation token in each loop cycle
                 ctSourceCanister[canisterNum] = new CancellationTokenSource();
                 var ct = ctSourceCanister[canisterNum].Token;
-
-                /*-----Delete after debugging-----*/
-                var state = GetCanisterState(canisterNum);
-                var torque = SmartFeeder.Torques[canisterNum];
 
                 // Try to Load canister
                 if (!SmartFeeder.Load(canisterNum, CanisterJogSpeed))
@@ -3406,35 +3399,19 @@ namespace Essentium3D.Hse240.Models
                     }
                 }, ct).ContinueWith((t) =>
                 {
-                    /*-----Verify if delay is still needed after merge for fine tune the dealy amount-----*/
-                    var i = 0;
-                    while (i < 2000000000)
-                    {
-                        i = i + 1;
-                    }
-
-                    /*-----Delete after debugging-----*/
-                    state = GetCanisterState(canisterNum);
-                    torque = SmartFeeder.Torques[canisterNum];
+                    Thread.Sleep(400); // This delay is needed and 400 ms seems to be the samllest value that works
 
                     SmartFeeder.InRecovery = true;
                     SmartFeeder.Jog(canisterNum, -1 * SmartFeeder.RecoverySpeed);
 
-                    /*-----Test while loop here-----*/
                     while (SmartFeeder.Torques[canisterNum] >= SmartFeeder.TorqueThreshold) Thread.Sleep(100);
-
-                    //i = 0;
-                    //while (i < 1000000000)
-                    //{
-                    //    i = i + 1;
-                    //}
-
                     SmartFeeder.Stop(canisterNum);
+
                     Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
+
                     SmartFeeder.RecoveryCount[canisterNum]++;
                     SmartFeeder.InRecovery = false;
                 }, TaskContinuationOptions.OnlyOnCanceled);
-
 
                 // Alarm out when loading times out
                 if (!task.Wait(config.LoadTimeOut * 1000))
@@ -3451,8 +3428,7 @@ namespace Essentium3D.Hse240.Models
                 // Release resources used by current instance of Task
                 ctSourceCanister[canisterNum].Dispose();
 
-                /*-----Verify if delay is still needed after merge for fine tune the dealy amount-----*/
-                Thread.Sleep(500);
+                Thread.Sleep(700); // This delay is needed and 700 ms seems to be the samllest value that works
             }
 
             // Error out when recovery has exceeded attempt limit

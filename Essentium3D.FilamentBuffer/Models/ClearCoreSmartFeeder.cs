@@ -202,10 +202,9 @@ namespace Essentium3D.SmartFeeder.Models
                                     Stop(responseMsg.ModuleId);
                                     OnTorqueErrorDetected(responseMsg.ModuleId);
 
-                                    /*-----Try to run with following two lines uncommented-----*/
                                     HseEventArgs torqueErrorInfo = new HseEventArgs(ErrorSeverity.NonCritical,
-                                                                                    (uint)ErrorCodes.SMARTFEEDER_TORQUE_ERROR, 
-                                                                                    $"CANISTER_{responseMsg.ModuleId}", 
+                                                                                    (uint)ErrorCodes.SMARTFEEDER_TORQUE_ERROR,
+                                                                                    $"CANISTER_{responseMsg.ModuleId}",
                                                                                     $"Canister {responseMsg.ModuleId} torque has exceeded threshold {TorqueThreshold}%");
                                     CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, torqueErrorInfo));
                                 }
