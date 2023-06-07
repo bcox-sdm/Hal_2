@@ -14,7 +14,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -116,6 +115,7 @@ namespace Essentium3D.Hse.Models
             initEventProcessor = new InitEventProcessor(EventContainers);
 
             AppEvents.HseEvent.Event += HseEventHandler;
+            AppEvents.ResetEventLatch.Event += ResetEventLatchHandler;
         }
 
         #endregion Constructor
@@ -385,19 +385,27 @@ namespace Essentium3D.Hse.Models
                     if (_latchCriticalError == null)
                     {
                         _latchCriticalError = Args;
-                        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, Args));
                     }
+                    else
+                        return;                                     // swallow errors if already latched
                 }
-                else if (Args.Severity == ErrorSeverity.NonCritical)
-                {
-                    if (_latchNonCriticalError == null)
-                    {
-                        _latchNonCriticalError = Args;
-                        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, Args));
-                    }
-                }
+                //else if (Args.Severity == ErrorSeverity.NonCritical)
+                //{
+                //    if (_latchNonCriticalError == null)
+                //    {
+                //        _latchNonCriticalError = Args;
+                //    }
+                //}
             }
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, Args));
+        }
+
+        public void ResetEventLatchHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            lock(this)
+            {
+                ResetLatchedErrors();                
+            }
         }
 
         /// <summary>
@@ -696,6 +704,7 @@ namespace Essentium3D.Hse.Models
             _latchNonCriticalError = null;
             _latchCriticalError = null;
         }
+
         #endregion Public
 
         #region Protected

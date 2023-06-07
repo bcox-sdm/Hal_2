@@ -31,9 +31,8 @@
                 <Label Content="Warning Event" HorizontalAlignment="Center"/>
                 <Label Content="{Binding HseEventWarning}" HorizontalAlignment="Center"/>
             </StackPanel>
-            <StackPanel Orientation="Vertical">
-                <Label Content="Critical Event" HorizontalAlignment="Center"/>
-                <Label Content="{Binding HseEventCritical}" HorizontalAlignment="Center"/>
+            <StackPanel Orientation="Vertical" Margin="20,0,0,0">
+                <Button Content="Reset Errors" Click="ResetEventLatchButton_Click" />
             </StackPanel>
         </StackPanel>
 
