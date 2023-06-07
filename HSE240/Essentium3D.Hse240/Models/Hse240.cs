@@ -3506,11 +3506,11 @@ namespace Essentium3D.Hse240.Models
             base.Connect();
 
             if (!InitializeSmartFeeder())
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, "Connect Smart Feeder", "Smart Feeder Not Possible to Connect"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, "Smart Feeder", "Smart Feeder connection error"));
             if (!InitializeIOBoard())
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, "Connect IO Board", "IO Board Not Possible to Connect"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, "IO Board", "IO Board connection error"));
             if (!InitializePwmBoard())
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, "Connect Interface Board", "Interface Board Not Possible to Connect"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, "Interface Board", "Interface Board connection error"));
 
             _peripheralsController = new PeripheralsMonitor(new List<IMonitorClient>()
             {
@@ -3749,8 +3749,8 @@ namespace Essentium3D.Hse240.Models
                 }
 
                 if (thAlarm.isAxisNonCriticalError)
-                {
-                    DoOneEvent(HseEvents.AXES_NON_CRITICAL_ERROR, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task, ErrorSeverity.NonCritical);
+                { 
+                    DoOneEvent(HseEvents.AXES_NON_CRITICAL_ERROR, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task);
                 }
                 else if ((ReportedEvents & HseEvents.AXES_NON_CRITICAL_ERROR) != 0)
                 {

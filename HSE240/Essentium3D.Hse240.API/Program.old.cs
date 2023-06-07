@@ -10,8 +10,7 @@ using Essentium3D.Hse240.API.Configurations.Observables;
 using Essentium3D.Hse240.API.Configurations.Printer;
 using Essentium3D.Storage.Context;
 using Microsoft.EntityFrameworkCore;
-using Essentium3D.Hse240.Services;
-
+using Essentium3D.Hse240.Services.EventProcessors;
 
 IHost app = InitialConfiguration.GetHost(args, InitialConfiguration.GetBuilder(args));
 using (var scope = app.Services.CreateScope())
@@ -28,7 +27,6 @@ namespace Essentium3D.Hse240.API
     {
         public static IHost GetHost(string[] args, WebApplicationBuilder builder)
         {
-
             var app = builder.Build();
 
            // Configure the HTTP request pipeline.
