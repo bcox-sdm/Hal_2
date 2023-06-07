@@ -89,8 +89,8 @@ namespace Essentium3D.Hse240.Test.TestHMI
 
             var l = new List<StatusTransicion>
             {
-                new StatusTransicion{ CurrentStatus=1},
-                new StatusTransicion{ CurrentStatus=3}
+                new StatusTransicion{ CurrentStatus = (int) MainState.INITIALIZING},
+                new StatusTransicion{ CurrentStatus = (int) MainState.CONNECTING}
             };
 
             var enumerator = l.GetEnumerator();
