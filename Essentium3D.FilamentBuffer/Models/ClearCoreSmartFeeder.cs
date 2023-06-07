@@ -61,7 +61,7 @@ namespace Essentium3D.SmartFeeder.Models
         //TODO:  Remove from IDescribe 
         public ILog log => CommonEvents.log;
 
-        public int TorqueThreshold { get; set; } = 7; // In percentage of max torque
+        public int TorqueThreshold { get; set; } = 800; // In percentage of max torque
 
         public int RecoverySpeed { get; set; } = 1000;
 
@@ -69,7 +69,7 @@ namespace Essentium3D.SmartFeeder.Models
 
         public int[] RecoveryCount { get; set; } = new int[4];
 
-        public bool RecoveryInterlock { get; set; }
+        public bool RecoveryInterlock { get; set; } = false;
 
         #endregion
 

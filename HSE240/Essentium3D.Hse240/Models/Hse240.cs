@@ -3284,18 +3284,18 @@ namespace Essentium3D.Hse240.Models
 
         public void FireCancellationToken(object sender, int canister)
         {
-            SmartFeeder.RecoveryInterlock = true;
+            //SmartFeeder.RecoveryInterlock = true;
             ctSourceCanister[canister]?.Cancel();
 
-            // Only for testing
-            SmartFeeder.Jog(canister, -1 * SmartFeeder.RecoverySpeed);
-            Thread.Sleep(1000);
+            //// Only for testing
+            //SmartFeeder.Jog(canister, -1 * SmartFeeder.RecoverySpeed);
+            //Thread.Sleep(1000);
 
-            //while (SmartFeeder.Torques[canisterNum] > SmartFeeder.TorqueThreshold) { Thread.Sleep(100); }
-            SmartFeeder.Stop(canister);
-            Logger.WriteDebug($"Canister {canister} Load Re-try Initiated");
-            SmartFeeder.RecoveryCount[canister]++;
-            SmartFeeder.RecoveryInterlock = false;
+            ////while (SmartFeeder.Torques[canisterNum] > SmartFeeder.TorqueThreshold) { Thread.Sleep(100); }
+            //SmartFeeder.Stop(canister);
+            //Logger.WriteDebug($"Canister {canister} Load Re-try Initiated");
+            //SmartFeeder.RecoveryCount[canister]++;
+            //SmartFeeder.RecoveryInterlock = false;
         }
 
        
@@ -3307,9 +3307,7 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public bool CanisterLoad(int canisterNum)
         {
-            ctSourceCanister[canisterNum] = new CancellationTokenSource();
-
-            var ct = ctSourceCanister[canisterNum].Token;
+            
 
             SmartFeeder.TorqueErrorDetected += FireCancellationToken;
 
@@ -3317,12 +3315,17 @@ namespace Essentium3D.Hse240.Models
 
             int thID = GetToolheadFromCanister(canisterNum);
 
-            //int tryCount = 0;
             SmartFeeder.RecoveryCount[canisterNum] = 0;
             SmartFeeder.RecoveryInterlock = false;
 
             while (SmartFeeder.RecoveryCount[canisterNum] < SmartFeeder.RecoveryMax & GetCanisterState(canisterNum) != CanisterState.Loaded)
             {
+                ctSourceCanister[canisterNum] = new CancellationTokenSource();
+
+                var ct = ctSourceCanister[canisterNum].Token;
+
+                var state = GetCanisterState(canisterNum);
+                var torque = SmartFeeder.Torques[canisterNum];
                 // Try to Load canister
                 if (!SmartFeeder.Load(canisterNum, CanisterJogSpeed))
                 {
@@ -3334,24 +3337,42 @@ namespace Essentium3D.Hse240.Models
                 // Wait for canister to load
                 var task = Task.Run(async () =>
                 {
+                    ct.ThrowIfCancellationRequested();
                     while (GetCanisterState(canisterNum) != CanisterState.Loaded)
                     {
-                        //ct.ThrowIfCancellationRequested();
                         if (ct.IsCancellationRequested)
                         {
+                            ct.ThrowIfCancellationRequested();
                             Logger.WriteDebug("Canister Load Cancelled");
                             break;
                         }
                         await Task.Delay(500);
                     }
-                }, ct);/*.ContinueWith((t) =>
+                }, ct).ContinueWith((t) =>
                 {
+                    var i = 0;
+                    while (i < 2000000000)
+                    {
+                        i = i + 1;
+                    }
+
+                    state = GetCanisterState(canisterNum);
+                    torque = SmartFeeder.Torques[canisterNum];
+                    SmartFeeder.RecoveryInterlock = true;
                     SmartFeeder.Jog(canisterNum, -1 * SmartFeeder.RecoverySpeed);
-                    Thread.Sleep(1000);
+
+                    i = 0;
+                    while (i < 1000000000)
+                    {
+                        i = i + 1;
+                    }
+
+                    //Task.Delay(2000);
                     SmartFeeder.Stop(canisterNum);
-                    Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
+                    //Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
                     SmartFeeder.RecoveryCount[canisterNum]++;
-                }, TaskContinuationOptions.OnlyOnCanceled);*/
+                    SmartFeeder.RecoveryInterlock = false;
+                }, TaskContinuationOptions.OnlyOnCanceled);
 
 
                 // Alarm out when loading times out
@@ -3367,6 +3388,10 @@ namespace Essentium3D.Hse240.Models
                 {
                     Thread.Sleep(100);
                 }
+
+                ctSourceCanister[canisterNum].Dispose();
+
+                Thread.Sleep(1000);
             }
 
             // Error out when recovery has exceeded attempt limit
