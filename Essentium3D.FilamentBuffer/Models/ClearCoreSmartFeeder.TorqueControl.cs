@@ -152,7 +152,7 @@ namespace Essentium3D.SmartFeeder.Models
                                     using (StreamWriter streamWriter = File.AppendText(fullName))
                                     {
                                         var timestamp = DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond;
-                                        streamWriter.WriteLine($"{timestamp - _startTime}{canisterNum},{(int)pulses},{positionDifference:0.00},{_integralValue[canisterNum]:0.00},{Torques[canisterNum]:0.00},{torqueError:0.0}");
+                                        streamWriter.WriteLine($"{timestamp - _startTime},{canisterNum},{(int)pulses},{positionDifference:0.00},{_integralValue[canisterNum]:0.00},{Torques[canisterNum]:0.00},{torqueError:0.0}");
                                     }
                                 }
                                 catch (Exception)
