@@ -727,14 +727,14 @@ namespace Essentium3D.Hse240.Services
 
             toolHead.Canisters.ToList().ForEach(cn =>
             {
-                if (canister.Id == cn.Id)
+                if (canister.Id == cn.Id && Purge)
                 {
                     return;
                 }
                 canToken.ThrowIfCancellationRequested();
                 int validationCanisterID = GetCanisterID(canister.Id);
                 var status = autoFilamentSwap.GetCanisterState(validationCanisterID);
-                if (status == SmartFeeder.Enums.CanisterState.Loaded )
+                if (status == SmartFeeder.Enums.CanisterState.Loaded  )
                 {
                     throw new EssentiumHSE240Exception(70018);
                 }
