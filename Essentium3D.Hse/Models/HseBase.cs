@@ -271,9 +271,9 @@ namespace Essentium3D.Hse.Models
 
         protected void DoOneEvent(HseEvents EventToDo, string Model, string Message, ref TaskEvent Task)
         {
-            if ((DisableEvents & EventToDo) == 0)               // Not ignoring this event
+            if (!DisableEvents.HasFlag(EventToDo))               // Not ignoring this event
             {
-                if ((ReportedEvents & EventToDo) == 0)          // Haven't reported yet
+                if (!ReportedEvents.HasFlag(EventToDo))          // Haven't reported yet
                 {
                     ReportedEvents |= EventToDo;
                     MainState ApplicableCriticalStates = PrinterStates.AllStates;

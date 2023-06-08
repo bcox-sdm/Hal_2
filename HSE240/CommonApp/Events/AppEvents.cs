@@ -25,6 +25,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<BoolArgs>          TouchSensed;
         public static GatedEventWithArgs<BoolArgs>          TouchSensed1;
         public static GatedEventWithArgs<BoolArgs>          HozzleSafety;
+        public static GatedEventWithArgs<BoolArgs>          HozzleSafety1;
         public static GatedEventWithArgs<IntArgs>           HomingStatX;                
         public static GatedEventWithArgs<IntArgs>           HomingStatY;                
         public static GatedEventWithArgs<IntArgs>           HomingStatZ;                
