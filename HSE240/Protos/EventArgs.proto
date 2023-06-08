@@ -141,6 +141,8 @@ enum EventIDs {
 	SafetyStatus = 97;
 	PrinterState = 98;
 	ResetEventLatch = 99;
+
+	Terminate = 100;
 }
 
 message EventsMsg {

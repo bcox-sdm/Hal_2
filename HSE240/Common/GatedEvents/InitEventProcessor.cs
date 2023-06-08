@@ -20,6 +20,8 @@ namespace Common.GatedEvents
             _log = log4net.LogManager.GetLogger(typeof(InitEventProcessor).Name);
 
             HardInit(EventContainers);
+
+            CommonEvents.Terminate.Event += TerminateHandler;
         }
 
         private void HardInit(List<Type> EventContainers)
@@ -45,6 +47,12 @@ namespace Common.GatedEvents
                                                                     // Each model that processes input from physical devices should gate IOInitComplete until they have posted event(s) showing the initial state of their inputs
                                                                     // Models that rely on events reporting input from other models should wait for the IOInitComplete event before they continue to initialize
                                                                     // Each model should gate SoftInitComplete until they are fully initialized and ready to work or their failure to initialize is posted as event(s)
+        }
+
+        private void TerminateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {                                                           // Terminate can be sent below and over the bridge from the gui
+            if (Sender != this)
+                Shutdown();
         }
 
         /// <summary>
