@@ -62,7 +62,7 @@ namespace Common.GatedEvents
             Event.EndProcessing();
         }
 
-        public TaskEvent Add(TaskEvent Task)
+        public TaskEvent AddAsLastTask(TaskEvent Task)
         {
             var LastTask = Task;
             while (LastTask.TaskToRunWhenDone != null)

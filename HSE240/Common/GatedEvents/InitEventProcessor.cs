@@ -1,6 +1,5 @@
 ﻿using System;
 using Common.Events;
-using log4net;
 using System.Collections.Generic;
 
 namespace Common.GatedEvents
@@ -42,8 +41,29 @@ namespace Common.GatedEvents
             CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.SoftInit, null,
                                            new TaskEvent(this, CommonEvents.IOInitComplete, null,
                                            new TaskEvent(this, CommonEvents.SoftInitComplete, null))));
-                                                                    // Each model needs to gate SoftInitComplete to ensure that Init runs to completion before models move to idle or fail state
+                                                                    // SoftInit starts the initialization process if models don't automatically initialize when constructed
+                                                                    // Each model that processes input from physical devices should gate IOInitComplete until they have posted event(s) showing the initial state of their inputs
+                                                                    // Models that rely on events reporting input from other models should wait for the IOInitComplete event before they continue to initialize
+                                                                    // Each model should gate SoftInitComplete until they are fully initialized and ready to work or their failure to initialize is posted as event(s)
         }
 
+        /// <summary>
+        /// Shut down machine
+        /// 
+        /// Note that control event processor is shut down in an orderly fashion to close all models gracefully.  Data event processor just needs to be disposed.
+        /// 
+        /// </summary>
+        public void Shutdown()
+        {
+            if (CommonEvents.Processor != null)
+            {
+                CommonEvents.Processor.DoTask(new TaskEvent(this, CommonEvents.Terminate, null,
+                                              new TaskEvent(this, CommonEvents.TerminateComplete)));
+                                                                    // Terminate event will alert all models to wrap up.  Each should gate the TerminateComplete event until they are done.
+                                                                    // TerminateComplete event will fire after all other modules are finished with the Terminate event
+                                                                    //    then DoTask will return
+                CommonEvents.Processor.WaitUntilDone();             // Wait for event queue to empty
+            }
+        }
     }
 }

@@ -1,37 +1,21 @@
-﻿using Essentium3D.Hse240.TestHMI.Views;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-
-using MahApps.Metro.Controls;
-
-using MenuItem = Essentium3D.Hse240.TestHMI.ViewModels.MenuItem;
-using Essentium3D.Hse240.TestHMI.ViewModels;
-using MahApps.Metro.Controls.Dialogs;
-using System.Windows.Media.Animation;
-using System.Threading;
-using System.Windows.Threading;
-using Essentium3D.Hse240.TestHMI.Encapsulate;
-using MaterialDesignThemes.Wpf;
-using Common;
+﻿using AutoMapper;
 using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
 using CommonApp.Events;
-using Model_gRPC_Event_Bridge;           // todo convert to service instead of referencing directly here
-using AutoMapper;
+using Essentium3D.Hse240.TestHMI.Encapsulate;
 using Essentium3D.Hse240.TestHMI.Profiles;
+using Essentium3D.Hse240.TestHMI.ViewModels;
+using MahApps.Metro.Controls;
+using MenuItem = Essentium3D.Hse240.TestHMI.ViewModels.MenuItem;
+using Model_gRPC_Event_Bridge;                                      // todo convert to service instead of referencing directly here
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media.Animation;
+using System.Windows.Navigation;
+using System.Windows.Threading;
 
 namespace Essentium3D.Hse240.TestHMI
 {
@@ -42,8 +26,8 @@ namespace Essentium3D.Hse240.TestHMI
     {
         private readonly Navigation.NavigationServiceEx navigationServiceEx;
 
-        private InitEventProcessor initEventProcessor;
-        public gRPCEventBridge Bridge;
+        private InitEventProcessor MachineMaker;                    // todo convert to service instead of referencing directly here
+        public gRPCEventBridge Bridge;                              // todo convert to service instead of referencing directly here
         private bool _allowDirectNavigation = false;
         private NavigatingCancelEventArgs _navArgs = null;
         private Duration _duration = new Duration(TimeSpan.FromSeconds(.2));
@@ -62,18 +46,24 @@ namespace Essentium3D.Hse240.TestHMI
             this.Loaded += (sender, args) => this.navigationServiceEx.Navigate(new Uri("Views/InitializingPage.xaml", UriKind.RelativeOrAbsolute));*/
 
 
-
-
             var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
-            initEventProcessor = new InitEventProcessor(EventContainers);
+            MachineMaker = new InitEventProcessor(EventContainers);
 
             Bridge = new gRPCEventBridge("TestHMI", EventContainers);
             ViewModelStorage.MainViewModel = new MainViewModel(new DialogHostEncapsulate(), Application.Current.Resources, createMapper(), Bridge);
             ViewModelStorage.MainViewModel.navigationServiceEx = this.frm_MainViewNavigator;
             this.DataContext = ViewModelStorage.MainViewModel;
             
-            initEventProcessor.DoSoftInit();
+            MachineMaker.DoSoftInit();
+            Application.Current.Exit += OnApplicationExit;
         }
+
+        private void OnApplicationExit(object sender, EventArgs e)
+        {
+            MachineMaker.Shutdown();
+            Application.Current.Exit -= OnApplicationExit;           // Handling is static, must remove handler or it will continue to consume memory
+        }
+
 
         private IMapper createMapper() {
             var configuration = new MapperConfiguration(cfg => {
