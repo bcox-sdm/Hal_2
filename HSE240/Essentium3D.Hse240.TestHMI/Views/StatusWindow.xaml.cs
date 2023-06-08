@@ -22,5 +22,10 @@ namespace Essentium3D.Hse240.TestHMI.Views
             mainViewModel.ShowStatusWindow = false;
             e.Cancel = true;
         }
+
+        private void StatusView_Loaded(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 }

@@ -10,6 +10,6 @@
         SizeToContent="WidthAndHeight"
         Closing="Window_Closing">
     <Grid>
-        <Controls:AxesStatusView x:Name="StatusView"/>
+        <Controls:AxesStatusView x:Name="StatusView" Loaded="StatusView_Loaded"/>
     </Grid>
 </Window>

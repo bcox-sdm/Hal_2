@@ -18,6 +18,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             AppEvents.IOBoardConnected.Event += IOBoardConnectedHandler;
             AppEvents.BuildVolumeDoorOpen.Event += BuildVolumeDoorOpenHandler;
             AppEvents.HozzleSafety.Event += HozzleSafetyHandler;
+            AppEvents.HozzleSafety1.Event += HozzleSafety1Handler;
             AppEvents.SafetyStatus.Event += SafetyStatusHandler;
 
             AppEvents.InnerBedHeaterEnabled.Event += InnerBedHeaterEnabledHandler;
@@ -92,12 +93,23 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
         }
 
+        //This is not IOBoard related but is a peripheral
         public bool HozzleSafety { get; set; } = false;
         private void HozzleSafetyHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             HozzleSafety = Args.B;
             NotifyPropertyChanged(nameof(HozzleSafety));
         }
+
+
+        //This is not IOBoard related but is a peripheral
+        public bool HozzleSafety1 { get; set; } = false;
+        private void HozzleSafety1Handler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            HozzleSafety1 = Args.B;
+            NotifyPropertyChanged(nameof(HozzleSafety1));
+        }
+
 
         public string SafetyStatusStr { get; set; }
         public eSafetyStatus SafetyStatus { get; set; } = eSafetyStatus.Unknown;
