@@ -24,6 +24,7 @@ namespace Essentium3D.SmartFeeder.Models
         private double[] integralSteps = new double[4];
         private string _logName = "TorqueControlData.csv";
         private string _logPath = "c:\\Essentium\\LoggingData\\TorqueControl";
+        private long _startTime = 0;
 
         #endregion Private Fields
 
@@ -141,14 +142,18 @@ namespace Essentium3D.SmartFeeder.Models
                             var fullName = Path.Combine(_logPath, _logName);
                             if(!File.Exists(fullName))
                             {
-                                File.WriteAllText(fullName, "Pulses,PositionDifference,IntegralValue,Torque,TorqueError\n");
+                                File.WriteAllText(fullName, "TimeStamp(ms),CanisterID,Pulses,PositionDifference,IntegralValue,Torque,TorqueError\n");
                             }
                             else
                             {
                                 // avoid crashing the application because someone opened the file
                                 try
                                 {
-                                    File.AppendText($"{(int)pulses},{positionDifference:0.00},{_integralValue[canisterNum]:0.00},{Torques[canisterNum]:0.00},{torqueError:0.0}");
+                                    using (StreamWriter streamWriter = File.AppendText(fullName))
+                                    {
+                                        var timestamp = DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond;
+                                        streamWriter.WriteLine($"{timestamp - _startTime},{canisterNum},{(int)pulses},{positionDifference:0.00},{_integralValue[canisterNum]:0.00},{Torques[canisterNum]:0.00},{torqueError:0.0}");
+                                    }
                                 }
                                 catch (Exception)
                                 {

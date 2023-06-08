@@ -729,7 +729,7 @@ namespace Essentium3D.Hse240.Models
 
             // Park before entering
             Park();
-
+            ActiveToolHeadId = 0;
             SwapToolhead((ToolHeadId)ActiveToolHeadId, SwapToolheadMode.TOUCH_MODE);
 
             Logger.WriteDebug($"Tool now in touch mode");
