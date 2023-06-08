@@ -121,11 +121,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private void HseEventToolHead0RelayStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
+            if (PrinterMaterialSetupConfiguration is null)
+                return;
             PrinterMaterialSetupConfiguration.ToolHeads[0].Status = ConvertStatus(Args.State);
         }
 
         private void HseEventToolHead1RelayStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
+            if (PrinterMaterialSetupConfiguration is null)
+                return;
             PrinterMaterialSetupConfiguration.ToolHeads[1].Status = ConvertStatus(Args.State);
         }
 
@@ -174,6 +178,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private void TriagedEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
+            Guid id = Guid.NewGuid();
             switch (args.Severity)
             {
                 case ErrorSeverity.ResolveError:
@@ -183,12 +188,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     HseEventCritical = "";
                     break;
                 case ErrorSeverity.Critical:
-                    Notifications.Add(new Notification() { Args = args });
+                    Notifications.Add(new Notification() { Id = id, Args = args, Action = () => removeNotification(id) });
                     HseEventCritical = args.Message;
                     SelectedIndex = (int)Tabs.Recovery;
                     break;
                 default:
-                    Notifications.Add(new Notification() { Args = args });
+                    Notifications.Add(new Notification() { Id=id, Args = args, Action =() => removeNotification(id) }); ;
                     break;
             }
             var aux = Notifications.Select(D => D).ToList();
@@ -196,6 +201,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             Notifications = aux; // force update
             //OnPropertyChanged("Notifications");
 
+        }
+
+        private void removeNotification(Guid Id)
+        {
+            var to_Remove = Notifications.Where(x => x.Id == Id).FirstOrDefault();
+            Notifications.Remove(to_Remove);
+            var aux = Notifications.Select(D => D).ToList();
+            Notifications = null; // force update
+            Notifications = aux; // force update
         }
 
         private void CanisterStatusHandler(IDescribe Sender, GatedEventBase Event, IntIntArgs args)

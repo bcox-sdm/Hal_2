@@ -12,7 +12,7 @@
             <RowDefinition Height="73*"/>
             <RowDefinition Height="377*"/>
         </Grid.RowDefinitions>
-        <Label Content="{Binding PrinterStateStr}"  FontSize="48" />
+        <Label Content="{Binding Status}"  FontSize="48" />
         <materialDesign:PackIcon Grid.Column="1" Grid.Row="0" Width="48" Height="48" Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Margin="0,10,10,0" HorizontalAlignment="Right" Kind="SwapHorizontal" />
         <StackPanel Grid.Row="1" Orientation="Horizontal">
@@ -36,7 +36,7 @@
                                                 <Label Content="Material :"  Grid.Row="0"   />
                                                 <Label Content="{Binding Material}"  Grid.Row="0" Margin="150 0 0 0"  />
                                                 <Label Content="State :"  Grid.Row="1"   />
-                                                <Label Content="{Binding PrinterStateStr}"  Grid.Row="1" Margin="150 0 0 0"  />
+                                                <Label Content="{Binding Status}"  Grid.Row="1" Margin="150 0 0 0"  />
                                             </Grid>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -51,7 +51,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="40"></RowDefinition>
                         <RowDefinition Height="40"></RowDefinition>
-                        <RowDefinition Height="120"></RowDefinition>
+                        <RowDefinition Height="160"></RowDefinition>
                     </Grid.RowDefinitions>
                     <Label Content="Select the Canister to replace" Grid.Row="0"></Label>
                     <ComboBox  IsEditable="False" Margin="5,0,0,0" Width="270" ItemsSource="{Binding PrinterMaterialSetupConfiguration.Canisters}"  Grid.Row="1"
@@ -60,6 +60,7 @@
                     <StackPanel Grid.Row="2">
                         <Button Content="Replace Spool" Margin="5" Command="{Binding ReplaceSpool}"></Button>
                         <Button Content="Load ToolHead" Margin="5" Command="{Binding LoadToolHead}"></Button>
+                        <Button Content="Purge ToolHead" Margin="5" Command="{Binding PurgeToolHead}"></Button>
                         <Button Content="Unload Material" Margin="5" Command="{Binding UnloadCanister}" ></Button>
                     </StackPanel>
                 </Grid>

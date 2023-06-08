@@ -56,6 +56,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _LoadToolHead = new DelegateCommand(async p => await LoadMaterial(p), (object o) => true);
             _ContinueReplaceSpool = new DelegateCommand(async p => await ContinueReplaceSpoolMethod(p), (object o) => true);
             _StopCanister = new DelegateCommand(async p => await StopCanisterlMethod(p), (object o) => true);
+            _PurgeToolHead = new DelegateCommand(async p => await PurgeMaterial(p), (object o) => true);
         }
 
         public ICommand GoToReplaceSpool => _GoToReplaceSpool;
@@ -69,6 +70,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public ICommand LoadToolHead => _LoadToolHead;
         private DelegateCommand _LoadToolHead;
+
+        public ICommand PurgeToolHead => _PurgeToolHead;
+        private DelegateCommand _PurgeToolHead;
 
         public ICommand ContinueReplaceSpool => _ContinueReplaceSpool;
         private DelegateCommand _ContinueReplaceSpool;
@@ -125,6 +129,23 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             ReplaceSpoolTransationIndex = 1;
             MaterialAction = "Loading Material";
             await LoadMaterialMethod();
+            ReplaceSpoolTransationIndex = 0;
+
+        }
+
+
+        public async Task PurgeMaterial(object obj)
+        {
+
+            if (SelectedCanisterSwap is null)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Plese Select a canister");
+                return;
+            }
+
+            ReplaceSpoolTransationIndex = 1;
+            MaterialAction = "Purgin Material";
+            await PurgeMaterialMethod();
             ReplaceSpoolTransationIndex = 0;
 
         }
@@ -190,6 +211,33 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             try
             {
                 await _maintenanceServiceClient.ReplaceSpoolAsync(new ReplaceSpoolMessage() { Material= NewMaterialSelection , Canister = SelectedCanisterSwap.NameIdentification , LoadToolHead= true  });
+            }
+            catch (RpcException ex)
+            {
+                _syncContext.Post(delegate
+                {
+                    var essentiumCode = ex.Trailers.Where(d => d.Key == "essentiumcode").Select(D => int.Parse(D.Value)).FirstOrDefault();
+
+                    switch (essentiumCode)
+                    {
+                        case 70014:
+                            _dialogCoordinator.ShowError("Error message", $"The canister don't have material configured");
+                            break;
+                        default:
+                            _dialogCoordinator.ShowError("Error message", $"Error on Unload Material:\n {ex.Message}");
+                            break;
+                    }
+                }
+                , null);
+
+            }
+        }
+
+        public async Task PurgeMaterialMethod()
+        {
+            try
+            {
+                await _maintenanceServiceClient.PurgeCanisterAsync(new LoadUnloadCanisterMessage() { Canister = SelectedCanisterSwap.NameIdentification });
             }
             catch (RpcException ex)
             {

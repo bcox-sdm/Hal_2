@@ -151,6 +151,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsHomed).Returns(true);
             _mockHse240.SetupGet(S => S.IsCommutated).Returns(true);
             _mockHse240.SetupGet(S => S.SafetyStatus).Returns(IOBoard.IOBoardLib.Enums.SafetyStatus.Normal);
+            var _toolhead = new Mock<IToolhead>();
+            _mockHse240.Setup(S => S.ToolHeads).Returns(new List<IToolhead>() { });
 
             obj = CreateMaintenanceServiceHandler();
             //Act 
@@ -186,6 +188,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsHomed).Returns(true);
             _mockHse240.SetupGet(S => S.IsCommutated).Returns(true);
             _mockHse240.SetupGet(S => S.SafetyStatus).Returns(IOBoard.IOBoardLib.Enums.SafetyStatus.Normal);
+            var _toolhead = new Mock<IToolhead>();
+            _mockHse240.Setup(S => S.ToolHeads).Returns(new List<IToolhead>() { });
 
             obj = CreateMaintenanceServiceHandler();
             //Act 
@@ -224,6 +228,9 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsHVEnabled).Returns(false);
             _mockHse240.SetupGet(S => S.SafetyStatus).Returns(IOBoard.IOBoardLib.Enums.SafetyStatus.Normal);
 
+            var _toolhead = new Mock<IToolhead>();
+            _mockHse240.Setup(S => S.ToolHeads).Returns(new List<IToolhead>() { });
+
             obj = CreateMaintenanceServiceHandler();
             //Act 
             await obj.Exit(_cancellationTokenSource.Token );
@@ -257,6 +264,9 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.CloseDoor());
             _mockHse240.Setup(S => S.EnableHighVoltage()).Returns(false);
             _mockHse240.SetupGet(S => S.SafetyStatus).Returns(IOBoard.IOBoardLib.Enums.SafetyStatus.Normal);
+
+            var _toolhead = new Mock<IToolhead>();
+            _mockHse240.Setup(S => S.ToolHeads).Returns(new List<IToolhead>() {  });
 
             obj = CreateMaintenanceServiceHandler();
             //Act 
