@@ -738,7 +738,7 @@ namespace Essentium3D.Hse240.Services
                        
                     }
                     else {
-                        throw new EssentiumHSE240Exception(70018);
+                        throw new EssentiumHSE240Exception(70021);
                     }
                     
                 }
