@@ -835,9 +835,9 @@ namespace Essentium3D.Hse240.Services
             });
 
             canToken.ThrowIfCancellationRequested();
-            hse.SwapToolhead((ToolHeadId)otherToolHeadIndex, SwapToolheadMode.PRINT_MODE);
-
-            _productBase.ActiveToolHeadId = otherToolHeadIndex; //swap to other toolhead
+            hse.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
+            
+            
             _productBase.ToolHeads[toolHeadID].Heater.Disable();
 
             _observerSwapToolHeadStatus.OnNext(new SwapToolHeadStatus()
@@ -847,7 +847,10 @@ namespace Essentium3D.Hse240.Services
                 ToolHeadId = (int)toolHeadID
             });
             canToken.ThrowIfCancellationRequested();
+
             hse.OpenSafetyRelay();
+
+            hse.SwapToolhead((ToolHeadId)otherToolHeadIndex, SwapToolheadMode.PRINT_MODE);
 
             _observerSwapToolHeadStatus.OnNext(new SwapToolHeadStatus()
             {
@@ -874,6 +877,7 @@ namespace Essentium3D.Hse240.Services
 
             hse.IsCalibrated = false;
             canToken.ThrowIfCancellationRequested();
+            hse.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
             hse.CloseSafetyRelay();
             int timeOut = 5000;
 

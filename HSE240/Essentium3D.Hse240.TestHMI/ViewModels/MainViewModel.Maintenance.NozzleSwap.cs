@@ -2,6 +2,7 @@
 using Essentium3D.DesktopApps.Domain;
 using Essentium3D.Hse240.API.gRPC;
 using Essentium3D.Hse240.TestHMI.ViewModels.PrinterConfiguration;
+using Essentium3D.Internal.Domain.Enums;
 using Grpc.Core;
 using MaterialDesignThemes.Wpf;
 using System;
@@ -87,7 +88,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 var stream = _maintenanceServiceClient.SwapNozzlePrepareToolHead(new SwapNozzlePrepareToolHeadMessage() { ToolHead = (int)SelectedToolHeadSwapNozzle.Index });
                 NozzleSwapTransationIndex = 1;
                 await ProcessSwapNozzlePrepareToolHeadResponse(stream);
-                NozzleSwapTransationIndex = 2;
+               
             }
             catch (Exception ex)
             {
@@ -106,10 +107,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     UnloadMaterialStatusSwapNozzle = status.Status;
                     UnloadMaterialStatusSwapNozzleStatus = status.Percentage;
                 }
+                NozzleSwapTransationIndex = 2;
             }
             catch (RpcException ex)
             {
                 await ProcessRpcExceptionsGlobal(ex);
+                NozzleSwapTransationIndex = 0;
             }
         }
 
@@ -141,10 +144,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
                 UnloadMaterialStatusSwapNozzle = "Loading ToolHead";
                 UnloadMaterialStatusSwapNozzleStatus = 50;
+                var canister = SelectedToolHeadSwapNozzle.Canisters.Where(d=> d.Status== CanisterState.Loaded.ToString() || d.Status == CanisterState.AutoMode.ToString()).FirstOrDefault(); ;
 
-                var canister = SelectedToolHeadSwapNozzle.Canisters.FirstOrDefault();
-                await _maintenanceServiceClient.LoadCanisterAsync(new LoadUnloadCanisterMessage() { Canister = canister.NameIdentification });
+                if ( canister == null)  
+                 canister = SelectedToolHeadSwapNozzle.Canisters.Where(d => d.Status != CanisterState.Empty.ToString()).FirstOrDefault();
 
+                if (canister is not null)
+                {
+                    await _maintenanceServiceClient.LoadCanisterAsync(new LoadUnloadCanisterMessage() { Canister = canister.NameIdentification });
+                }
                 NozzleSwapTransationIndex = 0;
             }
             catch (Exception ex)

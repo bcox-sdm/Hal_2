@@ -188,7 +188,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     HseEventCritical = "";
                     break;
                 case ErrorSeverity.Critical:
-                    Notifications.Add(new Notification() { Args = args });
+                    Notifications.Add(new Notification() { Id = id, Args = args, Action = () => removeNotification(id) });
                     HseEventCritical = args.Message;
                     SelectedIndex = (int)Tabs.Recovery;
                     break;
