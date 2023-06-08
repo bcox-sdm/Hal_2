@@ -732,7 +732,7 @@ namespace Essentium3D.Hse240.Services
                     return;
                 }
                 canToken.ThrowIfCancellationRequested();
-                int validationCanisterID = GetCanisterID(canister.Id);
+                int validationCanisterID = GetCanisterID(cn.Id);
                 var status = autoFilamentSwap.GetCanisterState(validationCanisterID);
                 if (status == SmartFeeder.Enums.CanisterState.Loaded )
                 {
