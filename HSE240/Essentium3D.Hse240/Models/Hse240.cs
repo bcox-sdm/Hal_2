@@ -3867,25 +3867,17 @@ namespace Essentium3D.Hse240.Models
 
             //Peripherals on controller
             var hse240ToolAlarms = (ToolHeadAlarmsList[0] as Hse240ToolheadAlarms);
-            if (hse240ToolAlarms.HozzleSafety.Value)
+            if (hse240ToolAlarms.HozzleSafety.Value || hse240ToolAlarms.HozzleSafety1.Value)
             {
-                DoOneEvent(HseEvents.HOZZLE_SAFETY_BOARD, $"Hozzle T0", "Hozzle Temperature read is out of limits or disconnected", ref Task);
+                var location = hse240ToolAlarms.HozzleSafety.Value ? "H0 " : "";
+                location += hse240ToolAlarms.HozzleSafety1.Value ? "H1 " : "";
+                DoOneEvent(HseEvents.HOZZLE_SAFETY_BOARD, $"{location}", "Hozzle Temperature read is out of limits or disconnected", ref Task);
             }
             else if ((ReportedEvents & HseEvents.HOZZLE_SAFETY_BOARD) != 0)
             {
                 ReportedEvents &= ~HseEvents.HOZZLE_SAFETY_BOARD;
                 Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.HOZZLE_SAFETY_BOARD,
-                                                                                $"Hozzle T0", ""), Task);
-            }
-            if (hse240ToolAlarms.HozzleSafety1.Value)
-            {
-                DoOneEvent(HseEvents.HOZZLE_SAFETY_BOARD, $"Hozzle T1", "Hozzle Temperature read is out of limits or disconnected", ref Task);
-            }
-            else if ((ReportedEvents & HseEvents.HOZZLE_SAFETY_BOARD) != 0)
-            {
-                ReportedEvents &= ~HseEvents.HOZZLE_SAFETY_BOARD;
-                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.HOZZLE_SAFETY_BOARD,
-                                                                                $"Hozzle T1", ""), Task);
+                                                                                "H0 or H1", ""), Task);
             }
 
             if (Task != null)
