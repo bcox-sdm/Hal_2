@@ -22,5 +22,9 @@ namespace Essentium3D.Hse240.Interfaces
 
         bool ValidateCanistersReadyToPrint(List<int> involvedToolheads);
         void InitializeCanisters();
+
+        void RecoverCanisters(int Canister);
+
+        int GetCanisterNumber();
     }
 }

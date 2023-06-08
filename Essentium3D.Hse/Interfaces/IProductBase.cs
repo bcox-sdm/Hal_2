@@ -111,6 +111,11 @@ namespace Essentium3D.Hse.Interfaces
         /// </summary>
         void ResetAxes();
         /// <summary>
+        /// Get the status of the axis fault
+        /// </summary>
+        /// <returns></returns>
+        bool GetAxisFault();
+        /// <summary>
         /// Abort All axis routine, first stop later disable
         /// </summary>
         void AbortAll();

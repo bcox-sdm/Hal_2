@@ -42,7 +42,8 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
             builder.Services.AddScoped<PrintService>();
             builder.Services.AddScoped<StartupService>();
             builder.Services.AddScoped<MaterialManagmentService>();
-            
+            builder.Services.AddScoped<RecoveryService>();
+
 
 
             _host = InitialConfiguration.GetHost(null, builder);
@@ -184,6 +185,20 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
 
             //Act 
             var obj = _host.Services.GetRequiredService<HSe240Service.AllEventsProcessor>();
+
+            //Assert
+            obj.Should().NotBeNull();
+
+        }
+
+        [Fact]
+        public void ShouldRecoveryService()
+        {
+            //Arrange 
+
+
+            //Act 
+            var obj = _host.Services.GetRequiredService<RecoveryService>();
 
             //Assert
             obj.Should().NotBeNull();

@@ -1,0 +1,87 @@
+﻿using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse240.Error;
+using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse240.Models.Observers;
+using Essentium3D.Internal.Domain.Enums;
+using Essentium3D.Internal.Domain.Interfaces.Service;
+using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model;
+using Essentium3D.Storage.Model;
+using Essentium3D.Storage.Model.PrinterStatus;
+using Stateless;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using DB = Essentium3D.Storage.Model.MaterialManagment;
+
+namespace Essentium3D.Hse240.Services
+{
+    public class RecoveryService : ServiceValidator, IRecoveryService
+    {
+        private readonly IRepository<PreHeatRanges> _repository;
+        private readonly IObserver<PreHeatStatus> _observer;
+        private readonly IObserver<PrintStatus> _observerPrintStatus;
+        private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly IHse240Peripherals _ioBoardService;
+        private readonly IWorkflowFlags _workflowFlags;
+        private readonly IHse240 _controller;
+        private readonly IObserver<PreHeatStatus> _observerPrinterStatus;
+        private readonly IMaterialManagmentService _materialManagmentService;
+        private readonly IRepository<DB.PrinterModel> _repositoryPrinterModel;
+        private readonly IPrinterStartupService _printerStartupService;
+        public RecoveryService(IRepository<PreHeatRanges> repository,
+               ObserversList observersList,
+               StateMachine<MainState, MainTrigger> stateMachine,
+               IRepository<LastExecutedStatus> repositoryLastExecution,
+               IHse240Peripherals ioBoardService,
+               IWorkflowFlags workflowFlags,
+               IHse240 controller,
+               IMaterialManagmentService materialManagmentService,
+               IRepository<DB.PrinterModel> repositoryPrinterModel,
+               IPrinterStartupService printerStartupService
+               )
+         : base(stateMachine, repositoryLastExecution, observersList)
+        {
+            _repository = repository;
+            _observer = observersList.GetObserver<PreHeatStatus>();
+            _observerPrintStatus = observersList.GetObserver<PrintStatus>();
+            _ioBoardService = ioBoardService;
+            _workflowFlags = workflowFlags;
+            _controller = controller;
+            _materialManagmentService = materialManagmentService;
+            _repositoryPrinterModel = repositoryPrinterModel;
+            _printerStartupService = printerStartupService;
+        }
+
+        public async Task TryRecover()
+        {
+
+            if (GetCurrentState() != MainState.RECOVERING)
+                throw new EssentiumHSE240Exception(70001);
+
+            IAutoFilamentSwap autoFilamentSwap = (_controller as IAutoFilamentSwap);
+
+            _controller.Recover();
+
+            var index = 0;
+            for (index = 0; index < autoFilamentSwap.GetCanisterNumber(); index++)
+            {
+                autoFilamentSwap.RecoverCanisters(index);
+            }
+
+             (_controller as ISafetyDoor).CloseDoor();
+
+            _controller.ResetAxes();
+
+            if (_controller.GetAxisFault())
+            {
+                return;
+            }
+
+
+            _printerStartupService.ContinueConnecting();
+        }
+    }
+}

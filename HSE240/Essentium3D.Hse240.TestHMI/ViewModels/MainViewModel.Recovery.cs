@@ -1,0 +1,37 @@
+﻿using Essentium3D.DesktopApps.Domain;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Input;
+
+namespace Essentium3D.Hse240.TestHMI.ViewModels
+{
+	public partial class MainViewModel
+	{
+
+		private void ConfigureRecoveryCommands()
+		{
+			_TryToRecover = new DelegateCommand(async p => await TryToRecoverMethod(p), (object o) => true);
+
+		}
+
+		public ICommand TryToRecover => _TryToRecover;
+		private DelegateCommand _TryToRecover;
+
+
+
+		public async Task TryToRecoverMethod(object obj)
+		{
+			await _recoveryserviceClient.TryRecoverAsync(new Google.Protobuf.WellKnownTypes.Empty());
+			if (this.StatusId != Internal.Domain.Enums.MainState.RECOVERING) {
+				_syncContext.Post(delegate
+				{
+					this.navigationServiceEx.Navigate(new Uri("Views/MachineSetupPage.xaml", UriKind.RelativeOrAbsolute));
+				}, null);
+
+			}
+		}
+	}
+}
