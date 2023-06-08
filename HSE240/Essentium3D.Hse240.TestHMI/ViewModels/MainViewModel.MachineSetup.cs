@@ -480,8 +480,22 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 if (UseFileConfiguration)
                 {
                     // _SelectedsetupParameters = fileParameters;
-                    _SelectedsetupParameters.Bed.Parameters["PreHeatTemp"] = fileParameters.Bed.Parameters["PreHeatTemp"];
-                    _SelectedsetupParameters.Chamber["PreHeatTemp"] = fileParameters.Chamber["PreHeatTemp"];
+                    if (fileParameters.Bed.Parameters.ContainsKey("PreHeatTemp"))
+                    {
+                        _SelectedsetupParameters.Bed.Parameters["PreHeatTemp"] = fileParameters.Bed.Parameters["PreHeatTemp"];
+                    }
+                    if (fileParameters.Chamber.ContainsKey("PreHeatTemp"))
+                    {
+                        _SelectedsetupParameters.Chamber["PreHeatTemp"] = fileParameters.Chamber["PreHeatTemp"];
+                    }
+                    if (fileParameters.Bed.Parameters.ContainsKey("AnnealingTemp"))
+                    {
+                        _SelectedsetupParameters.Bed.Parameters["AnnealingTemp"] = fileParameters.Bed.Parameters["AnnealingTemp"];
+                    }
+                    if (fileParameters.Chamber.ContainsKey("AnnealingTemp"))
+                    {
+                        _SelectedsetupParameters.Chamber["AnnealingTemp"] = fileParameters.Chamber["AnnealingTemp"];
+                    }
                 }
             }
         }
