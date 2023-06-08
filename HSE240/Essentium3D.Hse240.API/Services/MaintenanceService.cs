@@ -245,6 +245,13 @@ namespace Essentium3D.Hse240.API.Services
             return new Empty();
         }
 
+        public async override Task<Empty> PurgeCanister(LoadUnloadCanisterMessage request, ServerCallContext context)
+        {
+            using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.Token);
+            await _serviceHandler.LoadRoutine(request.Canister, linkedCts.Token,true);
+            return new Empty();
+        }
+
         public async override Task<Empty> ReplaceSpool(ReplaceSpoolMessage request, ServerCallContext context)
         {
             using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.Token);

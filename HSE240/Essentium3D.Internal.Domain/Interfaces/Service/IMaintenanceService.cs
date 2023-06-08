@@ -32,7 +32,7 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
 
         Task UnloadRoutine(string Canister, CancellationToken canToken);
 
-        Task LoadRoutine(string Canister, CancellationToken canToken);
+        Task LoadRoutine(string Canister, CancellationToken canToken, bool Purge = false);
 
         Task ReplaceSpool(string Canister, string Material, CancellationToken canToken);
         Task SwapNozzlePrepareToolHead(int toolHeadID, CancellationToken canToken);

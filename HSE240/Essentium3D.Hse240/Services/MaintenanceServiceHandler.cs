@@ -156,6 +156,14 @@ namespace Essentium3D.Hse240.Services
             if (!CanTriggerState(MainTrigger.ENABLE_HV))
                 throw new EssentiumHSE240Exception(70001);
 
+            _productBase.ToolHeads.ForEach(th => {
+                if ( th.HozzleSafetyStatus.GetState() ==  DigitalState.High)
+                {
+                    throw new EssentiumHSE240Exception(70019);
+                }
+            
+            });
+
             try
             {
                 (_productBase as ISafetyDoor).CloseDoor();
@@ -704,7 +712,7 @@ namespace Essentium3D.Hse240.Services
 
         }
 
-        public async Task LoadRoutine(string Canister, CancellationToken canToken)
+        public async Task LoadRoutine(string Canister, CancellationToken canToken,bool Purge =false)
         {
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
             var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
@@ -726,7 +734,7 @@ namespace Essentium3D.Hse240.Services
                 canToken.ThrowIfCancellationRequested();
                 int validationCanisterID = GetCanisterID(canister.Id);
                 var status = autoFilamentSwap.GetCanisterState(validationCanisterID);
-                if (status == SmartFeeder.Enums.CanisterState.Loaded)
+                if (status == SmartFeeder.Enums.CanisterState.Loaded )
                 {
                     throw new EssentiumHSE240Exception(70018);
                 }
@@ -764,6 +772,12 @@ namespace Essentium3D.Hse240.Services
                 double PurgeTemp = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "PurgeTemp").Select(D => D.Value).FirstOrDefault();
                 double PurgeVelocity = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "PurgeVelocity").Select(D => D.Value).FirstOrDefault();
                 double LoadLength = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "LoadLength").Select(D => D.Value).FirstOrDefault();
+
+                double PurgeLength = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "PurgeLength").Select(D => D.Value).FirstOrDefault();
+                if (Purge)
+                {
+                    LoadLength = PurgeLength;
+                }
 
                 double extruderContinousCurrent = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "ExtruderContinousCurrent").Select(D => D.Value).FirstOrDefault();
                 double extruderPeakCurrent = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "ExtruderPeakCurrent").Select(D => D.Value).FirstOrDefault();
