@@ -13,7 +13,6 @@ using System.Threading;
 using Microsoft.Extensions.Logging;
 using NLog.Extensions.Logging;
 using NLog;
-using Google.Protobuf.WellKnownTypes;
 
 namespace Essentium3D.SmartFeeder.Models
 {
