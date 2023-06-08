@@ -9,6 +9,7 @@ namespace Essentium3D.Hse240.TestHMI.UserControls.Notifications
 {
     public class Notification
     {
+        public Guid Id { get; set; }
         public bool Resolved { get; set; } = false;
 
         public bool ActionTaken { get; set; } = false;

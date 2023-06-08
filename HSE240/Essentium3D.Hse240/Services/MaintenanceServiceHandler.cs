@@ -87,6 +87,12 @@ namespace Essentium3D.Hse240.Services
         /// <exception cref="EssentiumHSE240Exception"></exception>
         public async Task Enter(MaintenanceModes mode, CancellationToken canToken)
         {
+
+            if ( GetCurrentState() == MainState.MAINTENANCE)
+            {
+                return;
+            }
+
             if (!CanTriggerState(MainTrigger.GO_TO_MAINTENANCE))
                 throw new EssentiumHSE240Exception(70001);
 
@@ -646,6 +652,9 @@ namespace Essentium3D.Hse240.Services
 
 
                 complete = hse.UnloadToolhead(toolHeadID, unloadTemp, unloadVelocity, UnloadLength);
+                if (!complete) {
+                    throw new EssentiumHSE240Exception(70020);
+                }
 
             }
 

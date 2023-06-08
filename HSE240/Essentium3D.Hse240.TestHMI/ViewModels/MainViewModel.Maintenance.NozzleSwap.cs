@@ -92,6 +92,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             catch (Exception ex)
             {
                 _dialogCoordinator.ShowError("Error message", $"Error on Prepare Tool Head:\n {ex.Message}");
+                NozzleSwapTransationIndex = 0;
             }
         }
 
