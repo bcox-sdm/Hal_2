@@ -24,6 +24,7 @@ using MathNet.Numerics.LinearAlgebra.Factorization;
 using Essentium3D.Hse240.TestHMI.Encapsulate;
 using MaterialDesignThemes.Wpf;
 using Newtonsoft.Json;
+using Google.Protobuf.Compiler;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -460,7 +461,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public async Task ValidateAndDisplayDiferences(SetupParameters fileParameters, SetupParameters dashboardParameters)
         {
             CompareLogic comparer = new CompareLogic(new ComparisonConfig() { IgnoreCollectionOrder = true });
-
+            comparer.Config.IgnoreProperty<SetupParameters>(x => x.Heads);
+            comparer.Config.IgnoreProperty<SetupParameters>(x => x.HadSetup);
+            comparer.Config.IgnoreProperty<SetupParameters>(x => x.isHeadsConfigured);
+            comparer.Config.IgnoreProperty<SetupParameters>(x => x.isBedConfigured);
+            comparer.Config.IgnoreProperty<SetupParameters>(x => x.isChamberrConfigured);
 
             ComparisonResult result = comparer.Compare(fileParameters, dashboardParameters);
             GcodeHeader = JsonConvert.SerializeObject(fileParameters, Formatting.Indented);
@@ -474,7 +479,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 await tcs.Task;
                 if (UseFileConfiguration)
                 {
-                    _SelectedsetupParameters = fileParameters;
+                    // _SelectedsetupParameters = fileParameters;
+                    _SelectedsetupParameters.Bed.Parameters["PreHeatTemp"] = fileParameters.Bed.Parameters["PreHeatTemp"];
+                    _SelectedsetupParameters.Chamber["PreHeatTemp"] = fileParameters.Chamber["PreHeatTemp"];
                 }
             }
         }
