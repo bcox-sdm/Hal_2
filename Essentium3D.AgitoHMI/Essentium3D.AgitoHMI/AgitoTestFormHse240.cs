@@ -2716,6 +2716,7 @@ namespace Essentium3D.AgitoHMI
                 var statusCNC = _product.CNCStatus;
                 var alarmsT0 = _product.ToolHeadAlarmsList[0] as Hse240ToolheadAlarms;
                 var alarmsController101 = _product.ControllerAlarmList[0];
+                var activeToolAlarms = (_product.ToolHeadAlarmsList[_product.ActiveToolHeadId] as IHSEToolAlarms);
 
                 X1Val.Text = $@"{statusT0.PositionX.Value}";
                 Y1Val.Text = $@"{statusT0.PositionY.Value}";
@@ -2739,7 +2740,8 @@ namespace Essentium3D.AgitoHMI
                 lblBVH3Val.Text = GetTempText(_product.HardwareDevices.Single<InfraredHeater2>());
                 btnReset.ForeColor = _product.IsAborted ? Color.Red : Color.Black;
                 lbFeedrateOverride.Text = $@"{statusCNC.FeedRateOverride.Value}";
-                lbRelay.Text = $@"{(_product.ToolHeadAlarmsList[_product.ActiveToolHeadId] as IHSEToolAlarms).HozzleSafety.Value}";
+                var hozzleSafety = _product.ActiveToolHeadId == 0 ?  alarmsT0.HozzleSafety.Value : alarmsT0.HozzleSafety1.Value;
+                lbRelay.Text = $@"{(hozzleSafety ? "Open" : "Closed")}";
                 Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
                 Touch1Val.Text = $"{statusT0.TouchSensor1.Value}";
                 lbCalVal.Text = $@"{_product.CalibrationSensorStatus.Value}";
