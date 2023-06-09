@@ -387,7 +387,6 @@ namespace Essentium3D.Hse240.Services
                 return false;
             }
 
-
             // Swap toolhead
             if (hse is IDexToolhead)
             {

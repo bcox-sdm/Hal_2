@@ -1,4 +1,5 @@
 ﻿using Essentium3D.DesktopApps.Domain;
+using NLog.Fluent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,6 +25,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
 		public async Task TryToRecoverMethod(object obj)
 		{
+			try {              
+			           
 			await _recoveryserviceClient.TryRecoverAsync(new Google.Protobuf.WellKnownTypes.Empty());
 			if (this.PrinterState != Internal.Domain.Enums.MainState.RECOVERING) {
 				_syncContext.Post(delegate
@@ -32,6 +35,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 				}, null);
 
 			}
-		}
+            }
+            catch (Exception ex)
+            {
+                
+            }
+        }
 	}
 }

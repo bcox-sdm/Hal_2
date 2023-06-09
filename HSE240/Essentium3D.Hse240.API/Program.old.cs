@@ -11,6 +11,7 @@ using Essentium3D.Hse240.API.Configurations.Printer;
 using Essentium3D.Storage.Context;
 using Microsoft.EntityFrameworkCore;
 using Essentium3D.Hse240.Services.EventProcessors;
+using Essentium3D.Hse240.Services;
 
 IHost app = InitialConfiguration.GetHost(args, InitialConfiguration.GetBuilder(args));
 using (var scope = app.Services.CreateScope())
@@ -35,7 +36,7 @@ namespace Essentium3D.Hse240.API
 
             //create instacen of CriticalEventProcessor
             app.Services.GetService<IProduct>();
-            app.Services.GetService<AllEventsProcessor>();
+            var service = app.Services.GetService<AllEventsProcessor>();
            
             return app;
         }

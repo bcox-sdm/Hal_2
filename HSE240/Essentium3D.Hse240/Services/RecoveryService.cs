@@ -1,4 +1,7 @@
-﻿using Essentium3D.Hse.Interfaces;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp.Events;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
@@ -74,7 +77,9 @@ namespace Essentium3D.Hse240.Services
              (_controller as ISafetyDoor).CloseDoor();
 
             _controller.ResetAxes();
-
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
+            await Task.Delay(1000);
+            var result = _controller.GetAxisFault();
             if (_controller.GetAxisFault())
             {
                 return;

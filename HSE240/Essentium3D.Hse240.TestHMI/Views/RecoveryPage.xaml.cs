@@ -23,7 +23,7 @@ namespace Essentium3D.Hse240.TestHMI.Views
 
         private void ResetEventLatchButton_Click(object sender, RoutedEventArgs e)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
+            //CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
         }
 
         #region IDescribe

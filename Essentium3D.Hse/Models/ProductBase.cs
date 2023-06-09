@@ -506,22 +506,11 @@ namespace Essentium3D.Hse.Models
 
         public virtual bool GetAxisFault()
         {
-            foreach (var axis in MainAxes)
-            {
-                if (axis.NoFault) {
-                    return true;
-                }
 
-            }
-            foreach (var axis in Heaters)
-            {
-                if (axis.NoFault)
-                {
-                    return true;
-                }
-
-            }
-            return false;
+            bool axisFault = MainAxes.Any(a => !a.NoFault);
+            bool heaterFault = Heaters.Any(a => !a.NoFault);
+            
+            return axisFault || heaterFault;
         }
 
         #endregion Public

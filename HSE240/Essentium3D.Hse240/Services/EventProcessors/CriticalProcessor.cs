@@ -24,6 +24,13 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
         public async Task ProcessEvent(HseEventArgs args)
         {
+            
+
+
+
+
+
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
         }
     }
 }

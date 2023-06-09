@@ -2843,6 +2843,7 @@ namespace Essentium3D.Hse240.Models
             ActiveToolHeadId = (int)toolHeadID;
             while (ToolHeadToggling)
             {
+                Thread.Sleep(1000);
                 Logger.WriteDebug("Waiting for swap to finish.");
             }
             CurrentToolHead.Extruder.Stop();

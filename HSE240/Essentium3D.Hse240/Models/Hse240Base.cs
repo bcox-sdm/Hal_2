@@ -131,6 +131,11 @@ namespace Essentium3D.Hse240.Models
                 Controller101.CNCB.PushMultipleSegments(parkSegments);
 
                 Controller101.CNCB.Start();
+
+                while(Controller101.CNCB.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION)
+                {
+                    Thread.Sleep(100);
+                }
                 return true;
             }
             catch

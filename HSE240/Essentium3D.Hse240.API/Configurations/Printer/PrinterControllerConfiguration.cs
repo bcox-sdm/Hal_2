@@ -57,7 +57,7 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
             services.AddSingleton<OverrideFlows>();
 
             //Critical Event Processor
-            services.AddScoped<IEventProcessor, AllEventsProcessor>();
+            services.AddSingleton<AllEventsProcessor>();
 
             //CancelationToken Source
             services.AddSingleton<CancellationTokenSource>();
