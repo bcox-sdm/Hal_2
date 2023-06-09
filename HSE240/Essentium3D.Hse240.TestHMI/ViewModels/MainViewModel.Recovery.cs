@@ -25,7 +25,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 		public async Task TryToRecoverMethod(object obj)
 		{
 			await _recoveryserviceClient.TryRecoverAsync(new Google.Protobuf.WellKnownTypes.Empty());
-			if (this.StatusId != Internal.Domain.Enums.MainState.RECOVERING) {
+			if (this.PrinterState != Internal.Domain.Enums.MainState.RECOVERING) {
 				_syncContext.Post(delegate
 				{
 					this.navigationServiceEx.Navigate(new Uri("Views/MachineSetupPage.xaml", UriKind.RelativeOrAbsolute));
