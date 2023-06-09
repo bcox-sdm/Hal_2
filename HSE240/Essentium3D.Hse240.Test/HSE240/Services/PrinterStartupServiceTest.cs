@@ -157,8 +157,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.SetupGet(s => s.IsConnected).Returns(true);
 
             repository.Add(new LastExecutedStatus { 
-                        ExceutionTime = DateTimeOffset.Now ,
-                        LastStatus=12
+                        ExceutionTime = DateTimeOffset.Now,
+                        LastStatus = (int) MainState.PRINTING
             }); ;
 
             obj = new PrinterStartupService(_stateMachine, repository, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);

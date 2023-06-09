@@ -193,7 +193,7 @@ namespace Essentium3D.Hse.Models
 
             if (E_Errors != AxisErrorCodes.NO_ERROR)
             {
-                errorReport += "Extruder: ";
+                errorReport += "Extruder 0/1: ";
                 if (ConFltE.Value != ConFlt.NO_FAULT)
                     errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltE.Value) + "\n";
                 AxisErrorCodes error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegE.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_E.Value);

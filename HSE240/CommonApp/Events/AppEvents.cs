@@ -6,6 +6,7 @@ namespace CommonApp.Events
     {
         // List all GatedEventBase Descendants existing in the application here
 
+        public static PrinterStateEvent                     PrinterState;           // Current printer state sent when changed
         public static SafetyStatusEvent                     SafetyStatus;
         public static GatedEventWithArgs<IntDoubleArgs>     Position;               // I: axis number (1-based), D: value)
         public static GatedEventWithArgs<IntDoubleArgs>     ExtruderPosition;       // I: toolhead number (0-based), D: value)
@@ -24,6 +25,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<BoolArgs>          TouchSensed;
         public static GatedEventWithArgs<BoolArgs>          TouchSensed1;
         public static GatedEventWithArgs<BoolArgs>          HozzleSafety;
+        public static GatedEventWithArgs<BoolArgs>          HozzleSafety1;
         public static GatedEventWithArgs<IntArgs>           HomingStatX;                
         public static GatedEventWithArgs<IntArgs>           HomingStatY;                
         public static GatedEventWithArgs<IntArgs>           HomingStatZ;                
@@ -37,6 +39,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<Int2String2Args>   MotionStatus;
         public static GatedEventWithArgs<HseEventArgs>      HseEvent;
         public static GatedEventWithArgs<HseEventArgs>      TriagedEvent;
+        public static GatedEvent                            ResetEventLatch;            // Will reset event latch
         public static GatedEventWithArgs<SelectTabArgs>     SelectTab;
         public static GatedEventWithArgs<BoolArgs>          DisplayStatusWindow;        // Display Status window if true, Hide otherwise
         public static GatedEventWithArgs<DigitalStateArgs>  BuildVolumeDoorOpen;
@@ -124,10 +127,10 @@ namespace CommonApp.Events
 
         public static GatedEventWithArgs<BoolArgs>          IOBoardConnected;
 
-        public static GatedEventWithArgs<DigitalStateArgs> ToolHead0RelayStatus;
-        public static GatedEventWithArgs<DigitalStateArgs> ToolHead1RelayStatus;
+        public static GatedEventWithArgs<DigitalStateArgs>  ToolHead0RelayStatus;
+        public static GatedEventWithArgs<DigitalStateArgs>  ToolHead1RelayStatus;
 
-        public static GatedEventWithArgs<IntIntArgs> CanisterStatus;
+        public static GatedEventWithArgs<IntIntArgs>        CanisterStatus;
         
         // ******************************************************
         //

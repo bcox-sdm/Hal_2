@@ -96,7 +96,7 @@ namespace Essentium3D.Hse280.Models
 
                 if (thAlarm.isAxisNonCriticalError)
                 { 
-                    DoOneEvent(HseEvents.AXES_NON_CRITICAL_ERROR, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task, ErrorSeverity.NonCritical);
+                    DoOneEvent(HseEvents.AXES_NON_CRITICAL_ERROR, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task);
                 }
                 else if ((ReportedEvents & HseEvents.AXES_NON_CRITICAL_ERROR) != 0)
                 {
@@ -128,7 +128,7 @@ namespace Essentium3D.Hse280.Models
                     {
                         if (thAlarm.JammingCounter.Value >= BeastModeSettings.JamCounterThreshold)
                         {
-                            DoOneEvent(HseEvents.EXTRUDER_JAM_DETECTION, $"Extruder {thAlarm.ID}", "Jam Detected", ref Task, ErrorSeverity.NonCritical);
+                            DoOneEvent(HseEvents.EXTRUDER_JAM_DETECTION, $"Extruder {thAlarm.ID}", "Jam Detected", ref Task);
                             ((AgitoToolheadAlarms)thAlarm)._jamCounterActivated = true;
                         }
                         else if ((ReportedEvents & HseEvents.EXTRUDER_JAM_DETECTION) != 0)
@@ -209,7 +209,7 @@ namespace Essentium3D.Hse280.Models
 
             if (VacuumBedStatus.Value && PressureSensorStatus.Value)
             {
-                DoOneEvent(HseEvents.VACUUM_BED_PRESSURE, "Vacuum Bed", "Low Pressure detected on Vacuum Bed", ref Task, ErrorSeverity.NonCritical);
+                DoOneEvent(HseEvents.VACUUM_BED_PRESSURE, "Vacuum Bed", "Low Pressure detected on Vacuum Bed", ref Task);
             }
             else if ((ReportedEvents & HseEvents.VACUUM_BED_PRESSURE) != 0)
             {

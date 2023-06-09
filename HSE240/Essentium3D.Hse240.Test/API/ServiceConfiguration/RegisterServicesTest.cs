@@ -4,6 +4,7 @@ using Essentium3D.Hse240.API;
 using Essentium3D.Hse240.API.Services;
 using Essentium3D.Hse240.Interfaces;
 using HSe240Service = Essentium3D.Hse240.Services;
+using Essentium3D.Hse240.Services.EventProcessors;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using FluentAssertions;
 using Microsoft.AspNetCore;
@@ -43,7 +44,8 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
             builder.Services.AddScoped<StartupService>();
             builder.Services.AddScoped<MaterialManagmentService>();
             builder.Services.AddScoped<RecoveryService>();
-
+            builder.Services.AddScoped<AllEventsProcessor>();
+            
 
 
             _host = InitialConfiguration.GetHost(null, builder);
@@ -184,7 +186,7 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
 
 
             //Act 
-            var obj = _host.Services.GetRequiredService<HSe240Service.AllEventsProcessor>();
+            var obj = _host.Services.GetRequiredService<HSe240Service.EventProcessors.AllEventsProcessor>();
 
             //Assert
             obj.Should().NotBeNull();

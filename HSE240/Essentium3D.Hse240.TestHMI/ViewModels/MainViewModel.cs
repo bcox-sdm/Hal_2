@@ -61,18 +61,24 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _VersionHMI, value);
         }
 
-        private string _Status;
-        public string Status
+        private string _PrinterStateStr;
+        public string PrinterStateStr
         {
-            get => _Status;
-            set => SetProperty(ref _Status, value);
+            get => _PrinterStateStr;
+            set => SetProperty(ref _PrinterStateStr, value);
         }
 
-        private MainState _StatusId;
-        public MainState StatusId
+        private MainState _PrinterState;
+        public MainState PrinterState
         {
-            get => _StatusId;
-            set => SetProperty(ref _StatusId, value);
+            get => _PrinterState;
+            set => SetProperty(ref _PrinterState, value);
+        }
+
+        private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
+        {
+            PrinterState = Args.PrinterState;
+            PrinterStateStr = Args.PrinterState.ToString();
         }
 
         private string _SafetyStatus;
@@ -116,11 +122,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private void HseEventToolHead0RelayStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
+            if (PrinterMaterialSetupConfiguration is null)
+                return;
             PrinterMaterialSetupConfiguration.ToolHeads[0].Status = ConvertStatus(Args.State);
         }
 
         private void HseEventToolHead1RelayStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
+            if (PrinterMaterialSetupConfiguration is null)
+                return;
             PrinterMaterialSetupConfiguration.ToolHeads[1].Status = ConvertStatus(Args.State);
         }
 
@@ -169,6 +179,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private void TriagedEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
+            Guid id = Guid.NewGuid();
             switch (args.Severity)
             {
                 case ErrorSeverity.ResolveError:
@@ -178,12 +189,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     HseEventCritical = "";
                     break;
                 case ErrorSeverity.Critical:
-                    Notifications.Add(new Notification() { Args = args });
+                    Notifications.Add(new Notification() { Id = id, Args = args, Action = () => removeNotification(id) });
                     HseEventCritical = args.Message;
                     SelectedIndex = (int)Tabs.Recovery;
                     break;
                 default:
-                    Notifications.Add(new Notification() { Args = args });
+                    Notifications.Add(new Notification() { Id=id, Args = args, Action =() => removeNotification(id) }); ;
                     break;
             }
             var aux = Notifications.Select(D => D).ToList();
@@ -191,6 +202,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             Notifications = aux; // force update
             //OnPropertyChanged("Notifications");
 
+        }
+
+        private void removeNotification(Guid Id)
+        {
+            var to_Remove = Notifications.Where(x => x.Id == Id).FirstOrDefault();
+            Notifications.Remove(to_Remove);
+            var aux = Notifications.Select(D => D).ToList();
+            Notifications = null; // force update
+            Notifications = aux; // force update
         }
 
         private void CanisterStatusHandler(IDescribe Sender, GatedEventBase Event, IntIntArgs args)
@@ -387,6 +407,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 IOBoardVM = new IOBoardViewModel();
 
+                AppEvents.PrinterState.Event += PrinterStateHandler;
                 AppEvents.SafetyStatus.Event += SafetyStatusHandler;
                 AppEvents.Position.Event += PositionHandler;
                 AppEvents.Velocity.Event += VelocityHandler;
@@ -410,7 +431,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.ToolHead1RelayStatus.Event += HseEventToolHead1RelayStatusHandler;
                 AppEvents.ToolHead0RelayStatus.Event += HseEventToolHead0RelayStatusHandler;
                 AppEvents.CanisterStatus.Event += CanisterStatusHandler;
-
             }
 
             //CreateMenuItems();
@@ -506,9 +526,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             while (await statusStreeam.ResponseStream.MoveNext())
             {
                 var eventStatus = statusStreeam.ResponseStream.Current;
-                Status = $"{(MainState)eventStatus.CurrentStatus}";
-                StatusId = (MainState)eventStatus.CurrentStatus.Value;
-                switch (StatusId)
+                PrinterStateStr = $"{(MainState)eventStatus.CurrentStatus}";
+                PrinterState = (MainState)eventStatus.CurrentStatus.Value;
+                switch (PrinterState)
                 {
                     case MainState.STANDBY:
                         HandleStandByEvent();
@@ -524,7 +544,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         break;
 
                 }
-
             }
         }
 
@@ -542,7 +561,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public ObservableCollection<MenuItem> OptionsMenu { get; } = new();
         private void CreateMenuItems()
         {
-            Status = "Initializing...";
+            PrinterStateStr = "Initializing...";
             // Build the menus
             Menu.Add(new MenuItem()
             {

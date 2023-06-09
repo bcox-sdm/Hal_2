@@ -2,8 +2,10 @@
 using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
+using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.Support.Interfaces;
+using System.Collections.Generic;
 
 namespace Essentium3D.Hardware.Models
 {
@@ -16,10 +18,34 @@ namespace Essentium3D.Hardware.Models
 
         public eSafetyStatus LastStatus = eSafetyStatus.Unknown;
 
+        /// <summary>
+        /// Set key to all possible errors for this model
+        /// Set value to the summation of all printer states that should lead to a critical error
+        /// </summary>
+        private Dictionary<SafetyStatus, MainState> CriticalStates = new Dictionary<SafetyStatus, MainState>()
+        {
+            {SafetyStatus.Normal, MainState.UNKNOWN },
+            {SafetyStatus.OpenThermalFuse, PrinterStates.OperatingStates},
+            {SafetyStatus.OpenThermostat, PrinterStates.OperatingStates },
+            {SafetyStatus.OpenFrontDoor, MainState.UNKNOWN },
+            {SafetyStatus.OpenLid, MainState.UNKNOWN },
+            {SafetyStatus.OpenEStop, MainState.UNKNOWN },
+        };
+
+
         public SafetyStatusMonitor()
         {
+            AppEvents.PrinterState.Event += PrinterStateHandler;
+
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.SafetyStatus, new SafetyStatusArgs(eSafetyStatus.Unknown),
                                            new TaskEvent(this, AppEvents.MonitorAction, new MonitorActionArgs(() => ReportSafetyStatus()))));
+        }
+
+        MainState PrinterState = MainState.INITIALIZING;
+
+        private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
+        {
+            PrinterState = Args.PrinterState;
         }
 
         private void ReportSafetyStatus()
@@ -27,14 +53,15 @@ namespace Essentium3D.Hardware.Models
             SafetyStatus NewSafetyStatus = IoBoardV1.Instance.GetSafetyFlags();
 
             eSafetyStatus safetyStatus;
+            MainState ApplicableCriticalStates = PrinterStates.AllStates;
+            CriticalStates.TryGetValue(NewSafetyStatus, out ApplicableCriticalStates);
 
-            bool IsCriticalError = true;
+            ErrorSeverity Severity = (ApplicableCriticalStates & PrinterState) != 0 ? ErrorSeverity.Critical : ErrorSeverity.NonCritical;
 
             switch (NewSafetyStatus)
             {
                 case SafetyStatus.Normal:
                     safetyStatus = eSafetyStatus.Normal;
-                    IsCriticalError = false;
                     break;
                 case SafetyStatus.OpenThermalFuse:
                     safetyStatus = eSafetyStatus.OpenThermalFuse;
@@ -53,7 +80,6 @@ namespace Essentium3D.Hardware.Models
                     break;
                 default:
                     safetyStatus = eSafetyStatus.Unknown;
-                    IsCriticalError = false;
                     break;
             }
 
@@ -61,14 +87,14 @@ namespace Essentium3D.Hardware.Models
             {
                 TaskEvent Task = new TaskEvent(this, AppEvents.SafetyStatus, new SafetyStatusArgs(safetyStatus));
 
-                if ((LastStatus == eSafetyStatus.Normal  || LastStatus == eSafetyStatus.Unknown) && IsCriticalError)
-                {                                                   // Transition from normal to a new critical error
+                if ((safetyStatus != eSafetyStatus.Normal) && (LastStatus == eSafetyStatus.Normal  || LastStatus == eSafetyStatus.Unknown))
+                {                                                   // Transition from normal to a new error
                                                                     // Ignore unknown, likely temporary disconnection, dealt with elsewhere
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.Critical, (uint) ErrorCodes.Unsafe, 
-                                                                                    Describe(), "Machine safety issue"), Task);
+                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(Severity, (uint) ErrorCodes.Unsafe, 
+                                                                                    Describe(), $"Machine safety issue {safetyStatus}"), Task);
                 }
                 else if (safetyStatus == eSafetyStatus.Normal && LastStatus != eSafetyStatus.Unknown)
-                {                                                   // Transition from critical error to normal
+                {                                                   // Transition from error to normal
                     Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint) ErrorCodes.Unsafe, 
                                                                                     Describe(), ""), Task);
                 }

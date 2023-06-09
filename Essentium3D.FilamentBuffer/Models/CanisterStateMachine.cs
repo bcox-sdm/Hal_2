@@ -3,7 +3,9 @@ using Common.GatedEvents;
 using CommonApp.Events;
 using CommonApp;
 using Essentium3D.SmartFeeder.Enums;
+using Microsoft.Extensions.Logging;
 using Stateless;
+using smartFeeder = Essentium3D.SmartFeeder.Models.ClearCoreSmartFeeder;
 using log4net;
 
 namespace Essentium3D.SmartFeeder.Models
@@ -41,10 +43,11 @@ namespace Essentium3D.SmartFeeder.Models
 
         private void OnCanisterStateTransition(Transition obj)
         {
-            Console.WriteLine($"Canister {_canisterNum} State Transition| Source:{obj.Source}| Trigger:{obj.Trigger} | Destination:{obj.Destination}");
 
             GatedEventWithArgs<IntIntArgs> Trigerredevent = AppEvents.CanisterStatus;
             CommonEvents.Processor.AddTask(new TaskEvent(this, Trigerredevent, new IntIntArgs() { I=_canisterNum, I2= (int)obj.Destination }));
+            smartFeeder.Log?.LogDebug($"Canister {_canisterNum} State Transition| Source:{obj.Source}| Trigger:{obj.Trigger} | Destination:{obj.Destination}");
+           
         }
 
         public bool IsPreloaded
@@ -102,7 +105,8 @@ namespace Essentium3D.SmartFeeder.Models
                 .PermitIf(CanisterTriggers.LoadDone, CanisterState.Loaded)
                 .PermitIf(CanisterTriggers.Stop, CanisterState.Loaded, () => IsToolheadLoaded)
                 .PermitIf(CanisterTriggers.Stop, CanisterState.Preloaded, () => IsPreloaded && !IsToolheadLoaded)
-                .Permit(CanisterTriggers.Runout, CanisterState.RunOutError);
+                .Permit(CanisterTriggers.Runout, CanisterState.RunOutError)
+                .Ignore(CanisterTriggers.Preload);
         }
 
 

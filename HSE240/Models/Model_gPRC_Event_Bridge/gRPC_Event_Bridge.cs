@@ -306,6 +306,20 @@ namespace Model_gRPC_Event_Bridge
                 };
         }
 
+        private void SubscribeToEvent(GatedEventWithArgs<PrinterStateArgs> e, int Idx)
+        {
+            e.Event +=
+                (sender, @event, args) =>
+                {
+                    if (sender != this)
+                    {
+                        var NewArgs = new IntArgs() { I = (int)args.PrinterState };
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, IntArgs = NewArgs };
+                        QueueMessage(msg);
+                    }
+                };
+        }
+
         private void SubscribeToEvent(GatedEventBase e, int Idx)
         {
             System.Diagnostics.Debug.WriteLine("Not a recognized argument type for event: " + e.Name);

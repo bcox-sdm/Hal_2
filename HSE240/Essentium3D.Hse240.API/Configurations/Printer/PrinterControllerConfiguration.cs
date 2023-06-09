@@ -15,6 +15,7 @@ using Essentium3D.Support.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Stateless;
 using Essentium3D.Hse240.API.Emulators;
+using Essentium3D.Hse240.Services.EventProcessors;
 
 namespace Essentium3D.Hse240.API.Configurations.Printer
 {
@@ -56,8 +57,7 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
             services.AddSingleton<OverrideFlows>();
 
             //Critical Event Processor
-            services.AddSingleton<AllEventsProcessor>();
-
+            services.AddScoped<IEventProcessor, AllEventsProcessor>();
 
             //CancelationToken Source
             services.AddSingleton<CancellationTokenSource>();

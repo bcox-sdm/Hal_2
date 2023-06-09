@@ -35,6 +35,7 @@ using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.SmartFeeder.Models;
 using System.Net.NetworkInformation;
 using Essentium3D.SmartFeeder.Enums;
+using Essentium3D.SmartFeeder.Interfaces;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -71,6 +72,7 @@ namespace Essentium3D.Hse240.Models
         private double _totalHeadsCalibrating = 1;
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
+
 
         private CancellationTokenSource[] ctSourceCanister;
 
@@ -509,7 +511,17 @@ namespace Essentium3D.Hse240.Models
             SoftEnable = new AgitoDigitalOutput(softEnablePort, SoftEnableSettings.SoftEnableOutput);
 
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
-            SmartFeeder = new ClearCoreSmartFeeder(config.IpAddress, config.port, config.NumberOfCanisters, config.DisableHeadSwitches);
+            SmartFeeder = new ClearCoreSmartFeeder(config.IpAddress, config.port, config.NumberOfCanisters, config.DisableHeadSwitches)
+            {
+                AntiWindupThreashold = config.AntiWindupThreashold,
+                FeedSpeed = config.FeedSpeed,
+                Ki = config.Ki,
+                MaxIntegral = config.MaxIntegral,
+                TorqueSetPoint = config.TorqueSetPoint,
+                PulsesPerMM_Denominator = config.PulsesPerMM_Denominator,
+                PulsesPerMM_Numerator = config.PulsesPerMM_Numerator,
+                TorqueThreshold = config.TorqueThreshold
+            };
         }
 
         public override void CreateParameters()
@@ -718,7 +730,7 @@ namespace Essentium3D.Hse240.Models
 
             // Park before entering
             Park();
-
+            ActiveToolHeadId = 0;
             SwapToolhead((ToolHeadId)ActiveToolHeadId, SwapToolheadMode.TOUCH_MODE);
 
             Logger.WriteDebug($"Tool now in touch mode");
@@ -2745,8 +2757,37 @@ namespace Essentium3D.Hse240.Models
         {
             base.DownloadConfigurations();
             SetSwapAxisParameters();
+            SetSmartFeederParameters();
 
             return true;
+        }
+
+        private void SetSmartFeederParameters()
+        {
+            SmartFeederSettings config;
+            try
+            {
+                config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Smart Feeder Parameters loading error", ex);
+            }
+
+            if(SmartFeeder is ITorqueControl)
+            {
+                (SmartFeeder as ITorqueControl).AntiWindupThreashold = config.AntiWindupThreashold;
+                (SmartFeeder as ITorqueControl).Ki = config.Ki;
+                (SmartFeeder as ITorqueControl).MaxIntegral = config.MaxIntegral;
+                (SmartFeeder as ITorqueControl).TorqueSetPoint = config.TorqueSetPoint;
+                (SmartFeeder as ITorqueControl).EnableDataLogger = config.EnableTorqueDataLog;
+            }
+            SmartFeeder.FeedSpeed = config.FeedSpeed;
+            SmartFeeder.PulsesPerMM_Denominator = config.PulsesPerMM_Denominator;
+            SmartFeeder.PulsesPerMM_Numerator = config.PulsesPerMM_Numerator;
+            SmartFeeder.TorqueThreshold = config.TorqueThreshold;
+
+
         }
 
         public void SetSwapAxisParameters()
@@ -3322,56 +3363,81 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public bool CanisterLoad(int canisterNum)
         {
-            ctSourceCanister[canisterNum] = new CancellationTokenSource();
-
-            var ct = ctSourceCanister[canisterNum].Token;
-
             SmartFeeder.TorqueErrorDetected += FireCancellationToken;
-
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
+            //int thID = GetToolheadFromCanister(canisterNum); // Currently not used in CanisterLoad
+            SmartFeeder.RecoveryCount[canisterNum] = 0;
+            SmartFeeder.InRecovery = false;
 
-            int thID = GetToolheadFromCanister(canisterNum);
-
-            // Try to Load canister
-            if (!SmartFeeder.Load(canisterNum, CanisterJogSpeed))
+            while (SmartFeeder.RecoveryCount[canisterNum] < SmartFeeder.RecoveryMax & GetCanisterState(canisterNum) != CanisterState.Loaded)
             {
-                var error = CanisterGenericError(canisterNum, "Canister could not Load");
-                Logger.WriteError(error);
-                return false;
-            }
+                // Initiate new instance of cancellation token in each loop cycle
+                ctSourceCanister[canisterNum] = new CancellationTokenSource();
+                var ct = ctSourceCanister[canisterNum].Token;
 
-            // Wait for canister to load
-            var task = Task.Run(async () =>
-            {
-                while (GetCanisterState(canisterNum) != Essentium3D.SmartFeeder.Enums.CanisterState.Loaded)
+                // Try to Load canister
+                if (!SmartFeeder.Load(canisterNum, CanisterJogSpeed))
                 {
-                    if (ct.IsCancellationRequested)
-                    {
-                        Logger.WriteDebug("Canister Load Cancelled");
-                        SmartFeeder.Stop(canisterNum);
-                        return;
-                    }
-                    await Task.Delay(500);
+                    var error = CanisterGenericError(canisterNum, "Canister could not Load");
+                    Logger.WriteError(error);
+                    return false;
                 }
-            }, ct);
 
-            //if (!SpinWait.SpinUntil(() => SmartFeeder.CanisterStates[canisterNum] == Essentium3D.SmartFeeder.Enums.CanisterState.Loaded, config.LoadTimeOut * 1000))
-            if (!task.Wait(config.LoadTimeOut * 1000))
-            {
-                SmartFeeder.Stop(canisterNum);
-                var error = CanisterGenericError(canisterNum, "Load Timeout");
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister", error));
-                return false;
+                // Wait for canister to load
+                var task = Task.Run(async () =>
+                {
+                    ct.ThrowIfCancellationRequested();
+                    while (GetCanisterState(canisterNum) != CanisterState.Loaded)
+                    {
+                        if (ct.IsCancellationRequested)
+                        {
+                            ct.ThrowIfCancellationRequested();
+                            Logger.WriteDebug("Canister Load Cancelled");
+                            break;
+                        }
+                        await Task.Delay(500);
+                    }
+                }, ct).ContinueWith((t) =>
+                {
+                    Thread.Sleep(400); // This delay is needed and 400 ms seems to be the samllest value that works
+
+                    SmartFeeder.InRecovery = true;
+                    SmartFeeder.Jog(canisterNum, -1 * SmartFeeder.RecoverySpeed);
+
+                    while (SmartFeeder.Torques[canisterNum] >= SmartFeeder.TorqueThreshold) Thread.Sleep(100);
+                    SmartFeeder.Stop(canisterNum);
+
+                    Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
+
+                    SmartFeeder.RecoveryCount[canisterNum]++;
+                    SmartFeeder.InRecovery = false;
+                }, TaskContinuationOptions.OnlyOnCanceled);
+
+                // Alarm out when loading times out
+                if (!task.Wait(config.LoadTimeOut * 1000))
+                {
+                    CanisterStop(canisterNum);
+                    var error = CanisterGenericError(canisterNum, "Load Timeout");
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister", error));
+                    return false;
+                }
+
+                // Only allow execution flow to continue after retraction is done 
+                while (SmartFeeder.InRecovery) Thread.Sleep(100);
+
+                // Release resources used by current instance of Task
+                ctSourceCanister[canisterNum].Dispose();
+
+                Thread.Sleep(700); // This delay is needed and 700 ms seems to be the samllest value that works
             }
 
-            if (ct.IsCancellationRequested)
+            // Error out when recovery has exceeded attempt limit
+            if (SmartFeeder.RecoveryCount[canisterNum] >= SmartFeeder.RecoveryMax)
             {
-                SmartFeeder.Stop(canisterNum);
-                Logger.WriteDebug("Canister Load Cancelled");
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister","User Cancel it."));
+                var error = CanisterGenericError(canisterNum, $"Canister {canisterNum} Has Exceeded Torque Error Recovery Max Try");
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SMARTFEEDER_TORQUE_ERROR, "Canister Recover", error));
                 return false;
             }
-
 
             SmartFeeder.StartAutoFeed(canisterNum);
             return true;
@@ -3422,7 +3488,7 @@ namespace Essentium3D.Hse240.Models
             {
                 SmartFeeder.Stop(canisterNum);
                 var error = CanisterGenericError(canisterNum, "Unload Timeout");
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.FILAMENT_LOAD_TIMEOUT, "UnLoad Canister", error));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, "UnLoad Canister", error));
                 return false;
             }
 
@@ -3473,11 +3539,11 @@ namespace Essentium3D.Hse240.Models
             base.Connect();
 
             if (!InitializeSmartFeeder())
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, "Connect Smart Feeder", "Smart Feeder Not Possible to Connect"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, "Smart Feeder", "Smart Feeder connection error"));
             if (!InitializeIOBoard())
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, "Connect IO Board", "IO Board Not Possible to Connect"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, "IO Board", "IO Board connection error"));
             if (!InitializePwmBoard())
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, "Connect Interface Board", "Interface Board Not Possible to Connect"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, "Interface Board", "Interface Board connection error"));
 
             _peripheralsController = new PeripheralsMonitor(new List<IMonitorClient>()
             {
@@ -3717,7 +3783,7 @@ namespace Essentium3D.Hse240.Models
 
                 if (thAlarm.isAxisNonCriticalError)
                 { 
-                    DoOneEvent(HseEvents.AXES_NON_CRITICAL_ERROR, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task, ErrorSeverity.NonCritical);
+                    DoOneEvent(HseEvents.AXES_NON_CRITICAL_ERROR, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task);
                 }
                 else if ((ReportedEvents & HseEvents.AXES_NON_CRITICAL_ERROR) != 0)
                 {
@@ -3739,7 +3805,7 @@ namespace Essentium3D.Hse240.Models
                 else if ((ReportedEvents & HseEvents.USER_PROGRAM_ERROR) != 0)
                 {
                     ReportedEvents &= ~HseEvents.USER_PROGRAM_ERROR;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR, 
+                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR,
                                                                                     $"Controller {controller.ID}", ""), Task);
                 }
 
@@ -3830,6 +3896,21 @@ namespace Essentium3D.Hse240.Models
                     Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
                                                                                     $"Controller {controller.ID}, Swap Amplifier", ""), Task);
                 }
+            }
+
+            //Peripherals on controller
+            var hse240ToolAlarms = (ToolHeadAlarmsList[0] as Hse240ToolheadAlarms);
+            if (hse240ToolAlarms.HozzleSafety.Value || hse240ToolAlarms.HozzleSafety1.Value)
+            {
+                var location = hse240ToolAlarms.HozzleSafety.Value ? "H0 " : "";
+                location += hse240ToolAlarms.HozzleSafety1.Value ? "H1 " : "";
+                DoOneEvent(HseEvents.HOZZLE_SAFETY_BOARD, $"{location}", "Hozzle Temperature read is out of limits or disconnected", ref Task);
+            }
+            else if ((ReportedEvents & HseEvents.HOZZLE_SAFETY_BOARD) != 0)
+            {
+                ReportedEvents &= ~HseEvents.HOZZLE_SAFETY_BOARD;
+                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.HOZZLE_SAFETY_BOARD,
+                                                                                "H0 or H1", ""), Task);
             }
 
             if (Task != null)
