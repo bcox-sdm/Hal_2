@@ -153,7 +153,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
                     foreach (var param in parameters)
                     {
-                        objectArgs.Add(_serviceProvider.GetRequiredService(param.ParameterType));
+                        objectArgs.Add(scope.ServiceProvider.GetRequiredService(param.ParameterType));
                     }
 
                     IEventProcessor objProcessor = (IEventProcessor)Activator.CreateInstance(processorType, objectArgs.ToArray());

@@ -92,7 +92,7 @@ namespace Essentium3D.Hse.Models
         {
             {HseEvents.AXES_CRITICAL_ERRORS, PrinterStates.AllStates & ~(MainState.SHUTTING_DOWN | MainState.INITIALIZING | MainState.DISCONNECTED | MainState.STANDBY | MainState.MAINTENANCE | MainState.PAUSED) },
             {HseEvents.AXES_NON_CRITICAL_ERROR, MainState.UNKNOWN},
-            {HseEvents.USER_PROGRAM_ERROR, PrinterStates.AllStates & ~(MainState.STANDBY | MainState.PAUSED) },
+            {HseEvents.USER_PROGRAM_ERROR, PrinterStates.AllStates & ~(MainState.DISCONNECTED)},
             {HseEvents.COMMUNICATION, PrinterStates.AllStates & ~(MainState.PAUSED)},
             {HseEvents.AMPLIFIER_OVERHEAT, PrinterStates.AllStates | MainState.ENABLING | MainState.COMMUTATING },
             {HseEvents.SOFTWARE_ERROR, MainState.UNKNOWN },

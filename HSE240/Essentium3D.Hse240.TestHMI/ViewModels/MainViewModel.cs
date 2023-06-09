@@ -180,6 +180,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private void TriagedEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
             Guid id = Guid.NewGuid();
+            bool TryRecover = args.ErrorCode != (1 << 1);
             switch (args.Severity)
             {
                 case ErrorSeverity.ResolveError:
@@ -189,12 +190,24 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     HseEventCritical = "";
                     break;
                 case ErrorSeverity.Critical:
-                    Notifications.Add(new Notification() { Id = id, Args = args, Action = () => removeNotification(id) });
+                    Notifications.Add(new Notification()
+                    {
+                        Id = id,
+                        Args = args,
+                        Action = async () =>
+                        {
+                            if (TryRecover)
+                            {
+                                await TryToRecoverSmallMethod(null);
+                            }
+                            removeNotification(id);
+                        }
+                    });
                     HseEventCritical = args.Message;
                     SelectedIndex = (int)Tabs.Recovery;
                     break;
                 default:
-                    Notifications.Add(new Notification() { Id=id, Args = args, Action =() => removeNotification(id) }); ;
+                    Notifications.Add(new Notification() { Id = id, Args = args, Action = () => removeNotification(id) }); ;
                     break;
             }
             var aux = Notifications.Select(D => D).ToList();
@@ -221,7 +234,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             int toolHead = args.I / 2;
             int CanisterId = args.I - (toolHead * 2);
-            _PrinterMaterialSetupConfiguration.ToolHeads[toolHead].Canisters[CanisterId].Status =((CanisterState)args.I2).ToString();
+            _PrinterMaterialSetupConfiguration.ToolHeads[toolHead].Canisters[CanisterId].Status = ((CanisterState)args.I2).ToString();
 
 
         }
@@ -269,8 +282,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private void StatusRegisterHandler(IDescribe Sender, GatedEventBase Event, IntIntArgs args)
         {
-            if (args is null) {
-                return; 
+            if (args is null)
+            {
+                return;
             }
             if (args.I >= 0 && args.I < Axes.Length)
             {

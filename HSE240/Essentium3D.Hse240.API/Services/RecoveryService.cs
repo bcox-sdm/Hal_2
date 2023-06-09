@@ -18,7 +18,13 @@ namespace Essentium3D.Hse240.API.Services
         public async override Task<Empty> TryRecover(Empty request, ServerCallContext context)
         {
 
-            await _RecoveryService.TryRecover();
+            await _RecoveryService.TryRecover(true);
+            return new Empty();
+        }
+
+        public async override Task<Empty> TryRecoverWithOutChangeState(Empty request, ServerCallContext context)
+        {
+            await _RecoveryService.TryRecover(false);
             return new Empty();
         }
     }
