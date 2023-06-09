@@ -21,6 +21,7 @@ using System.Reflection;
 using Essentium3D.Internal.Domain.Model.DTO;
 using System.Threading;
 using System.Linq;
+using Essentium3D.Internal.Domain.Error;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
@@ -31,13 +32,13 @@ namespace Essentium3D.Hse240.Services.EventProcessors
         private readonly IObserver<StatusUpdate> _observableStatus;
         private readonly IHse240 _controller;
         private HseEventArgs _latchCriticalError;
-        private readonly CancellationTokenSource _cancellationTokenSource;
+        private readonly TokenHandler _cancellationTokenSource;
         public AllEventsProcessor(
                IServiceProvider serviceProvider,
                StateMachine<MainState, MainTrigger> stateMachine,
                ObserversList observersList,
                IHse240 controller,
-               CancellationTokenSource cancellationTokenSource
+               TokenHandler cancellationTokenSource
               )
         {
             if (AppEvents.HseEvent != null)                         // Will be null for unit tests
@@ -65,8 +66,8 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
             _controller.AbortAll();
             _controller.DisableAll();
-            _cancellationTokenSource.Cancel();
-
+            _cancellationTokenSource.GetValidToken().Cancel();
+            
             int CanisterIndex = 0;
             for (CanisterIndex = 0; CanisterIndex < 4; CanisterIndex++)
             {

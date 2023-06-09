@@ -17,6 +17,7 @@ using Stateless;
 using System.Threading;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
+using Essentium3D.Internal.Domain.Error;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
@@ -26,14 +27,14 @@ namespace Essentium3D.Hse240.Services.EventProcessors
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly IObserver<StatusUpdate> _observableStatus;
         private readonly IHse240 _controller;
-        private readonly CancellationTokenSource _cancellationTokenSource;
+        private readonly TokenHandler _cancellationTokenSource;
 
         public CriticalProcessor(
                IServiceProvider serviceProvider,
                StateMachine<MainState, MainTrigger> stateMachine,
                ObserversList observersList,
                IHse240 controller,
-               CancellationTokenSource cancellationTokenSource
+               TokenHandler cancellationTokenSource
                          )
         {
             _stateMachine = stateMachine;
@@ -65,7 +66,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
             _controller.AbortAll();
             _controller.DisableAll();
-            _cancellationTokenSource.Cancel();
+            _cancellationTokenSource.GetValidToken().Cancel();
 
             int CanisterIndex = 0;
             for (CanisterIndex = 0; CanisterIndex < 4; CanisterIndex++)

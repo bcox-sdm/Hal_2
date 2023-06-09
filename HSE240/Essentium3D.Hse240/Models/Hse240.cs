@@ -2505,9 +2505,13 @@ namespace Essentium3D.Hse240.Models
             base.StopCNC();
 
         }
-
+        public void CloseStream()
+        {
+            _gcodeSegmentStreamer.Close();
+        }
         public void AbortCNC()
         {
+            
             Controller101.CNCA.Abort();
         }
 
