@@ -18,6 +18,8 @@ using System.Threading;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Internal.Domain.Error;
+using Essentium3D.Internal.Domain.Interfaces.Service;
+using Essentium3D.Hse.Models;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
@@ -28,13 +30,15 @@ namespace Essentium3D.Hse240.Services.EventProcessors
         private readonly IObserver<StatusUpdate> _observableStatus;
         private readonly IHse240 _controller;
         private readonly TokenHandler _cancellationTokenSource;
+        private readonly IPrintService _PrinteService;
 
         public CriticalProcessor(
                IServiceProvider serviceProvider,
                StateMachine<MainState, MainTrigger> stateMachine,
                ObserversList observersList,
                IHse240 controller,
-               TokenHandler cancellationTokenSource
+               TokenHandler cancellationTokenSource,
+               IPrintService PrinteService
                          )
         {
             _stateMachine = stateMachine;
@@ -42,8 +46,9 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             _observableStatus = observersList.GetObserver<StatusUpdate>();
             _controller = controller;
             _cancellationTokenSource = cancellationTokenSource;
+            _PrinteService = PrinteService;
         }
-     
+
 
         public log4net.ILog log { get { return CommonEvents.log; } }
 
@@ -52,55 +57,89 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             return $"{Preface}_CriticalProcessor";
         }
 
-        public async Task ProcessEvent(HseEventArgs args)
+
+        private List<uint> GoToPauseOnPrinting { get; set; } = new List<uint>() {
+                                                            (uint) HseEvents.HOZZLE_SAFETY_BOARD ,
+                                                            (uint) HseEvents.VACUUM_BED_PRESSURE ,
+                                                            (uint) HseEvents.SOFTWARE_ERROR ,
+                                                            (uint) HseEvents.USER_PROGRAM_ERROR ,
+                                                            (uint) HseEvents.EXTRUDER_CURRENT_SATURATION ,
+                                                            (uint) HseEvents.EXTRUDER_JAM_DETECTION ,
+                                                            (uint) HseEvents.AMPLIFIER_OVERHEAT ,
+                                                            (uint) HseEvents.AXES_CALIBRATION_ERROR ,
+                                                            (uint) HseEvents.FILAMENT_RUNOUT ,
+                                                            (uint) HseEvents.FILAMENT_LOAD_TIMEOUT ,
+                                                            (uint) HseEvents.FILAMENT_UNLOAD_TIMEOUT ,
+                                                            (uint) HseEvents.THERMAL_RUNAWAY ,
+                                                            (uint) HseEvents.SMARTFEEDER_TORQUE_ERROR ,
+
+        };
+
+   
+    public async Task ProcessEvent(HseEventArgs args)
+    {
+
+
+
+        if (_stateMachine.State == MainState.PRINTING && GoToPauseOnPrinting.Contains(args.ErrorCode))
         {
 
-            GoToRecoveryState(args);
-        }
-
-
-        private void GoToRecoveryState(HseEventArgs args)
-        {
-            if (!_stateMachine.CanFire(MainTrigger.GO_TO_RECOVERY))
+               await _PrinteService.Pause();
+                args.Severity = ErrorSeverity.Information;
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
                 return;
-
-            _controller.AbortAll();
-            _controller.DisableAll();
-            _cancellationTokenSource.GetValidToken().Cancel();
-
-            int CanisterIndex = 0;
-            for (CanisterIndex = 0; CanisterIndex < 4; CanisterIndex++)
-            {
-                _controller.CanisterStop(CanisterIndex);
-            }
-
-            int prevState = (int)_stateMachine.State;
-
-            _stateMachine.Fire(MainTrigger.GO_TO_RECOVERY);
-
-            _observableStatus.OnNext(new StatusUpdate
-            {
-                PreviousState = prevState,
-                NewState = (int)_stateMachine.State,
-                EventDate = DateTime.UtcNow,
-            });
-
-            var dbUpdate = new LastExecutedStatus()
-            {
-                LastStatus = (int)_stateMachine.State,
-                ExceutionTime = DateTime.UtcNow,
-                PreviousStatus = prevState
-            };
-            //create scope to update the DB with the new state
-            using (IServiceScope scope = _serviceProvider.CreateScope())
-            {
-                IRepository<LastExecutedStatus> scopedRepository =
-                    scope.ServiceProvider.GetRequiredService<IRepository<LastExecutedStatus>>();
-
-                scopedRepository.DeleteAll();
-                scopedRepository.Add(dbUpdate);
-            }
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
         }
+
+
+        GoToRecoveryState(args);
     }
+
+
+    private void GoToRecoveryState(HseEventArgs args)
+    {
+            if (!_stateMachine.CanFire(MainTrigger.GO_TO_RECOVERY))
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+                return;
+            }
+
+        _controller.AbortAll();
+        _controller.DisableAll();
+        _cancellationTokenSource.GetValidToken().Cancel();
+
+        int CanisterIndex = 0;
+        for (CanisterIndex = 0; CanisterIndex < 4; CanisterIndex++)
+        {
+            _controller.CanisterStop(CanisterIndex);
+        }
+
+        int prevState = (int)_stateMachine.State;
+
+        _stateMachine.Fire(MainTrigger.GO_TO_RECOVERY);
+
+        _observableStatus.OnNext(new StatusUpdate
+        {
+            PreviousState = prevState,
+            NewState = (int)_stateMachine.State,
+            EventDate = DateTime.UtcNow,
+        });
+
+        var dbUpdate = new LastExecutedStatus()
+        {
+            LastStatus = (int)_stateMachine.State,
+            ExceutionTime = DateTime.UtcNow,
+            PreviousStatus = prevState
+        };
+        //create scope to update the DB with the new state
+        using (IServiceScope scope = _serviceProvider.CreateScope())
+        {
+            IRepository<LastExecutedStatus> scopedRepository =
+                scope.ServiceProvider.GetRequiredService<IRepository<LastExecutedStatus>>();
+
+            scopedRepository.DeleteAll();
+            scopedRepository.Add(dbUpdate);
+        }
+        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+    }
+}
 }

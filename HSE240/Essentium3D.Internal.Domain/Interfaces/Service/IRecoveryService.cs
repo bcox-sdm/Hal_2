@@ -4,6 +4,6 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
 {
     public interface IRecoveryService
     {
-        Task TryRecover();
+        Task TryRecover(bool Complete);
     }
 }

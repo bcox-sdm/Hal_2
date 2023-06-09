@@ -27,9 +27,9 @@ namespace Essentium3D.Hardware.Models
             {SafetyStatus.Normal, MainState.UNKNOWN },
             {SafetyStatus.OpenThermalFuse, PrinterStates.OperatingStates},
             {SafetyStatus.OpenThermostat, PrinterStates.OperatingStates },
-            {SafetyStatus.OpenFrontDoor, MainState.UNKNOWN },
-            {SafetyStatus.OpenLid, MainState.UNKNOWN },
-            {SafetyStatus.OpenEStop, MainState.UNKNOWN },
+            {SafetyStatus.OpenFrontDoor, PrinterStates.OperatingStates },
+            {SafetyStatus.OpenLid, PrinterStates.OperatingStates },
+            {SafetyStatus.OpenEStop, PrinterStates.OperatingStates },
         };
 
 
@@ -56,7 +56,7 @@ namespace Essentium3D.Hardware.Models
             MainState ApplicableCriticalStates = PrinterStates.AllStates;
             CriticalStates.TryGetValue(NewSafetyStatus, out ApplicableCriticalStates);
 
-            ErrorSeverity Severity = (ApplicableCriticalStates & PrinterState) != 0 ? ErrorSeverity.Critical : ErrorSeverity.NonCritical;
+            ErrorSeverity Severity = (ApplicableCriticalStates & PrinterState) != 0 ? ErrorSeverity.Critical : ErrorSeverity.Critical;
 
             switch (NewSafetyStatus)
             {

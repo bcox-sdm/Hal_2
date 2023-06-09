@@ -63,16 +63,16 @@ namespace Essentium3D.Hse240.Services
             _cancellationTokenSource = cancellationTokenSource;
         }
 
-        public async Task TryRecover()
+        public async Task TryRecover(bool Complete)
         {
-
-            if (GetCurrentState() != MainState.RECOVERING)
+            
+            if (GetCurrentState() != MainState.RECOVERING && Complete)
                 throw new EssentiumHSE240Exception(70001);
 
             IAutoFilamentSwap autoFilamentSwap = (_controller as IAutoFilamentSwap);
 
-            _controller.Recover();
 
+            _controller.Recover();
             var index = 0;
             for (index = 0; index < autoFilamentSwap.GetCanisterNumber(); index++)
             {
@@ -81,10 +81,21 @@ namespace Essentium3D.Hse240.Services
 
              (_controller as ISafetyDoor).CloseDoor();
 
+
+            _controller.EnableHighVoltage();
+            await Task.Delay(1000);
             _controller.ResetAxes();
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
+
+
+            if (!Complete) {
+                return;
+            }
+
             await Task.Delay(1000);
             var result = _controller.GetAxisFault();
+           
+
             if (_controller.GetAxisFault())
             {
                 return;
