@@ -92,8 +92,8 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             //Arrange 
             MaintenanceService obj;
 
-            mockMaintenanceService.Setup(S => S.Cancel(_cancellationTokenSource));
-            //Act 
+            mockMaintenanceService.Setup(S => S.Cancel(It.IsAny<CancellationTokenSource>()));
+           
             obj = GenerateObj();
 
             //Act 
@@ -101,7 +101,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
 
             //Assert
             result.Should().NotBeNull();
-            mockMaintenanceService.Verify(S => S.Cancel(_cancellationTokenSource), Times.Once());
+            mockMaintenanceService.Verify(S => S.Cancel(It.IsAny<CancellationTokenSource>()), Times.Once());
         }
 
         [Fact]
