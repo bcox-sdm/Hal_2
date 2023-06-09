@@ -16,11 +16,14 @@ using Microsoft.Extensions.DependencyInjection;
 using Stateless;
 using Essentium3D.Hse240.API.Emulators;
 using Essentium3D.Hse240.Services.EventProcessors;
+using Essentium3D.Internal.Domain.Error;
 
 namespace Essentium3D.Hse240.API.Configurations.Printer
 {
-    public static  class PrinterControllerConfiguration
+    public static class PrinterControllerConfiguration
     {
+
+      
         public static void AddPrinterHandlers(this IServiceCollection services, IConfiguration configuration)
         {
             if (services == null)
@@ -57,14 +60,16 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
             services.AddSingleton<OverrideFlows>();
 
             //Critical Event Processor
-            services.AddScoped<IEventProcessor, AllEventsProcessor>();
+            services.AddSingleton<AllEventsProcessor>();
 
             //CancelationToken Source
-            services.AddSingleton<CancellationTokenSource>();
+           
+            services.AddSingleton<TokenHandler>();
 
             //review if we need to use Emulator
-            bool SerialPwmDeviceV1Emulator=  configuration.GetValue<bool>("OverrideFlows:SerialPwmDeviceV1");
-            if (SerialPwmDeviceV1Emulator) {
+            bool SerialPwmDeviceV1Emulator = configuration.GetValue<bool>("OverrideFlows:SerialPwmDeviceV1");
+            if (SerialPwmDeviceV1Emulator)
+            {
                 SerialPwmDeviceV1.ForceCommunicationHandler(new SerialPwmDeviceV1Emulator());
             }
 

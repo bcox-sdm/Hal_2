@@ -37,6 +37,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         private readonly Mock<IMaterialManagmentService> _materialManagmentService;
         private Realm _dbContext;
         private readonly CancellationTokenSource _cancellationTokenSource;
+        private readonly TokenHandler _tokenHandler;
         public MaintenanceServiceHandlerTest()
         {
             _mockRepository = new Mock<IRepository<LastExecutedStatus>>();
@@ -52,11 +53,12 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockObserversList.Setup(S => S.GetObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>()).Returns(mockObservable.Object);
             _overrideFlows = new OverrideFlows() { Calibration = false };
             _cancellationTokenSource = new CancellationTokenSource();
+            _tokenHandler= new TokenHandler();
         }
 
         private MaintenanceServiceHandler CreateMaintenanceServiceHandler() {
 
-          return  new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _overrideFlows, _repositoryPrinterModel.Object, _materialManagmentService.Object, _cancellationTokenSource);
+          return  new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _overrideFlows, _repositoryPrinterModel.Object, _materialManagmentService.Object, _tokenHandler);
         }
 
         [Fact]

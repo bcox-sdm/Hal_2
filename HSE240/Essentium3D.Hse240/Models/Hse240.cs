@@ -2505,9 +2505,13 @@ namespace Essentium3D.Hse240.Models
             base.StopCNC();
 
         }
-
+        public void CloseStream()
+        {
+            _gcodeSegmentStreamer.Close();
+        }
         public void AbortCNC()
         {
+            
             Controller101.CNCA.Abort();
         }
 
@@ -2859,6 +2863,7 @@ namespace Essentium3D.Hse240.Models
             ActiveToolHeadId = (int)toolHeadID;
             while (ToolHeadToggling)
             {
+                Thread.Sleep(1000);
                 Logger.WriteDebug("Waiting for swap to finish.");
             }
             CurrentToolHead.Extruder.Stop();

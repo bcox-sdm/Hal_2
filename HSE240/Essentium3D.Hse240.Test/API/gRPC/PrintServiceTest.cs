@@ -3,6 +3,7 @@ using Bogus;
 using Essentium3D.Hse240.API.Services;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
+using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Storage.Model;
@@ -25,14 +26,14 @@ namespace Essentium3D.Hse240.Test.API.gRPC
         private readonly Mock<IPrintService> _MockprintService;
         private readonly Mock<ObserversList> _mockObserversList;
         private readonly Mock<IMaintenanceService> _mockMaintenanceService;
-        private readonly CancellationTokenSource _cancellationTokenSource;
+        private readonly TokenHandler _cancellationTokenSource;
 
         public PrintServiceTest()
         {
             _MockprintService = new Mock<IPrintService>();
             _mockObserversList = new Mock<ObserversList>();
             _mockMaintenanceService = new Mock<IMaintenanceService>();
-            _cancellationTokenSource = new CancellationTokenSource();
+            _cancellationTokenSource = new TokenHandler();
         }
 
         private PrintService CreateObj() {

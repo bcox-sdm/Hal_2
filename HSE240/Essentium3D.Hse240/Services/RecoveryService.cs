@@ -1,8 +1,12 @@
-﻿using Essentium3D.Hse.Interfaces;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp.Events;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Internal.Domain.Enums;
+using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
@@ -13,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using DB = Essentium3D.Storage.Model.MaterialManagment;
 
@@ -31,6 +36,7 @@ namespace Essentium3D.Hse240.Services
         private readonly IMaterialManagmentService _materialManagmentService;
         private readonly IRepository<DB.PrinterModel> _repositoryPrinterModel;
         private readonly IPrinterStartupService _printerStartupService;
+        private readonly TokenHandler _cancellationTokenSource;
         public RecoveryService(IRepository<PreHeatRanges> repository,
                ObserversList observersList,
                StateMachine<MainState, MainTrigger> stateMachine,
@@ -40,7 +46,8 @@ namespace Essentium3D.Hse240.Services
                IHse240 controller,
                IMaterialManagmentService materialManagmentService,
                IRepository<DB.PrinterModel> repositoryPrinterModel,
-               IPrinterStartupService printerStartupService
+               IPrinterStartupService printerStartupService,
+                TokenHandler cancellationTokenSource
                )
          : base(stateMachine, repositoryLastExecution, observersList)
         {
@@ -53,6 +60,7 @@ namespace Essentium3D.Hse240.Services
             _materialManagmentService = materialManagmentService;
             _repositoryPrinterModel = repositoryPrinterModel;
             _printerStartupService = printerStartupService;
+            _cancellationTokenSource = cancellationTokenSource;
         }
 
         public async Task TryRecover()
@@ -74,12 +82,16 @@ namespace Essentium3D.Hse240.Services
              (_controller as ISafetyDoor).CloseDoor();
 
             _controller.ResetAxes();
-
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
+            await Task.Delay(1000);
+            var result = _controller.GetAxisFault();
             if (_controller.GetAxisFault())
             {
                 return;
             }
 
+            var machine =_controller as Essentium3D.Hse240.Models.Hse240;
+            machine.CloseStream();
 
             _printerStartupService.ContinueConnecting();
         }

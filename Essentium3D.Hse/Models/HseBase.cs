@@ -136,7 +136,7 @@ namespace Essentium3D.Hse.Models
             var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
             initEventProcessor = new InitEventProcessor(EventContainers);
 
-            AppEvents.HseEvent.Event += HseEventHandler;
+            //AppEvents.HseEvent.Event += HseEventHandler; we wont use this event hen hsbase will be out of this class
             AppEvents.PrinterState.Event += PrinterStateHandler;
             AppEvents.ResetEventLatch.Event += ResetEventLatchHandler;
         }

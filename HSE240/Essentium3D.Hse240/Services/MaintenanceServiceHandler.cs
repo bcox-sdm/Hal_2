@@ -37,6 +37,7 @@ using Common.Events;
 using CommonApp;
 using log4net;
 using Essentium3D.Hse240.Models;
+using Essentium3D.Internal.Domain.Error;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -53,7 +54,7 @@ namespace Essentium3D.Hse240.Services
         private readonly IWorkflowFlags _workflowFlags;
         private readonly OverrideFlows _overrideFlows;
         private readonly IMaterialManagmentService _materialManagmentService;
-        private readonly CancellationTokenSource _cancellationTokenSource;
+        private readonly TokenHandler _cancellationTokenSource;
         public ILog log => CommonEvents.log;
 
         public MaintenanceServiceHandler(IProductBase productBase, StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository
@@ -63,7 +64,7 @@ namespace Essentium3D.Hse240.Services
                                                     , OverrideFlows overrideFlows
                                                     , IRepository<DB.PrinterModel> repositoryPrinterModel
                                                     , IMaterialManagmentService materialManagmentService
-                                                    , CancellationTokenSource cancellationTokenSource)
+                                                    , TokenHandler cancellationTokenSource)
         : base(stateMachine, repository, observer)
         {
             _stateMachine = stateMachine;
@@ -386,7 +387,6 @@ namespace Essentium3D.Hse240.Services
                 hse.IsCalibrated = true;
                 return false;
             }
-
 
             // Swap toolhead
             if (hse is IDexToolhead)
@@ -938,7 +938,7 @@ namespace Essentium3D.Hse240.Services
             int canisterID = GetCanisterID(canister.Id);
             IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
             autoFilamentSwap.CanisterStop(canisterID);
-            _cancellationTokenSource.Cancel();
+            _cancellationTokenSource.GetValidToken().Cancel();
         }
     }
 }

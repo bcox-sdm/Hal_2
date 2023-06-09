@@ -1,5 +1,6 @@
 ﻿using Essentium3D.Hse240.API.Services;
 using Essentium3D.Hse240.Models.Observers;
+using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Model;
 using FluentAssertions;
@@ -15,18 +16,20 @@ namespace Essentium3D.Hse240.Test.API.gRPC
         private readonly Mock<IMaintenanceService> mockMaintenanceService;
         private readonly ObserversList _observersList;
         private readonly CancellationTokenSource _cancellationTokenSource;
+        private readonly TokenHandler _tokenHandler;
         public MaintenanceServiceTest() {
 
             mockMaintenanceService = new Mock<IMaintenanceService>();
             _observersList = new ObserversList();
             _cancellationTokenSource = new CancellationTokenSource();
+            _tokenHandler = new TokenHandler();
         }
 
       
 
         private MaintenanceService GenerateObj() {
 
-            return new MaintenanceService(mockMaintenanceService.Object, _observersList, _cancellationTokenSource);
+            return new MaintenanceService(mockMaintenanceService.Object, _observersList, _tokenHandler);
         }
 
         [Fact]
@@ -89,8 +92,8 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             //Arrange 
             MaintenanceService obj;
 
-            mockMaintenanceService.Setup(S => S.Cancel(_cancellationTokenSource));
-            //Act 
+            mockMaintenanceService.Setup(S => S.Cancel(It.IsAny<CancellationTokenSource>()));
+           
             obj = GenerateObj();
 
             //Act 
@@ -98,7 +101,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
 
             //Assert
             result.Should().NotBeNull();
-            mockMaintenanceService.Verify(S => S.Cancel(_cancellationTokenSource), Times.Once());
+            mockMaintenanceService.Verify(S => S.Cancel(It.IsAny<CancellationTokenSource>()), Times.Once());
         }
 
         [Fact]
