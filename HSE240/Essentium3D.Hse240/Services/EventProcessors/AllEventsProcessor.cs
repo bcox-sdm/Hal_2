@@ -20,7 +20,7 @@ using Essentium3D.Hse240.Services.EventProcessors;
 using System.Reflection;
 using Essentium3D.Internal.Domain.Model.DTO;
 using System.Threading;
-
+using System.Linq;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
@@ -147,7 +147,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 using (IServiceScope scope = _serviceProvider.CreateScope())
                 {
                     List<object> objectArgs = new List<object>();
-                    var contructorInfo = processorType.GetConstructor(BindingFlags.Instance | BindingFlags.Public, null, CallingConventions.Any, new Type[0], null);
+                    var contructorInfo = processorType.GetConstructors().FirstOrDefault();
                     var parameters = contructorInfo.GetParameters();
 
                     foreach (var param in parameters)

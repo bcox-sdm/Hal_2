@@ -16,7 +16,6 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="73*"/>
-            <RowDefinition Height="50"/>
             <RowDefinition Height="377*"/>
         </Grid.RowDefinitions>
         <Label Content="{Binding PrinterStateStr}" FontSize="48" Grid.Row="0"/>
@@ -31,7 +30,7 @@
 
         
 
-        <StackPanel Orientation="Horizontal" Grid.Row="2">
+        <StackPanel Orientation="Horizontal" Grid.Row="1">
             <StackPanel Orientation="Vertical">
                 <Label Content="Safety Status" HorizontalAlignment="Center"/>
                 <Label Content="{Binding IOBoardVM.SafetyStatusStr}" HorizontalAlignment="Center"/>

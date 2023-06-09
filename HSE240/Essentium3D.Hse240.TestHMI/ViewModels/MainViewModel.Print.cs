@@ -111,11 +111,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #endregion
 
+        AsyncServerStreamingCall<PrintStatus> printStream = null;
         public async Task StartPrint(object obj)
         {
             ShowPause = Visibility.Visible;
             ShowCancelAndResume = Visibility.Collapsed;
-            var printStream = _printServiceClient.StartPrinting(new API.gRPC.StartPrintingMessage() { File = _SelectedFileFullPath });
+            printStream = _printServiceClient.StartPrinting(new API.gRPC.StartPrintingMessage() { File = _SelectedFileFullPath });
             await ProcessPrintStream(printStream);
 
         }
@@ -131,6 +132,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             await _printServiceClient.CancelAsync(new Google.Protobuf.WellKnownTypes.Empty());
             ShowPause = Visibility.Collapsed;
+            ShowCancelAndResume = Visibility.Collapsed;
+            printStream.Dispose();
             _syncContext.Post(delegate
             {
                 this.navigationServiceEx.Navigate(new Uri("Views/MachineSetupPage.xaml", UriKind.RelativeOrAbsolute));
