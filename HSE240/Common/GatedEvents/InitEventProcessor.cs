@@ -50,9 +50,17 @@ namespace Common.GatedEvents
         }
 
         private void TerminateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {                                                           // Terminate can be sent below and over the bridge from the gui
+        {                                                           // This handler will be entered into for each instance, one for the gui and one for the machine.
+                                                                    // If this is running as part of the gui, we don't need to do anything since Shutdown() below takes care of everything
+                                                                    // If this is running as part of the machine, The terminate Event will be transmitted via the bridge, we just need to shut the machine down
             if (Sender != this)
-                Shutdown();
+            {
+                CommonEvents.Processor.DoTask(new TaskEvent(this, CommonEvents.TerminateComplete));
+                                                                    // Terminate event will alert all models to wrap up.  Each should gate the TerminateComplete event until they are done.
+                                                                    // TerminateComplete event will fire after all other modules are finished with the Terminate event
+                                                                    //    then DoTask will return
+                CommonEvents.Processor.WaitUntilDone();             // Wait for event queue to empty
+            }
         }
 
         /// <summary>

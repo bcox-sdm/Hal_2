@@ -64,14 +64,14 @@ namespace Common.GatedEvents
 
         public TaskEvent AddAsLastTask(TaskEvent Task)
         {
-            var LastTask = Task;
+            var LastTask = this;
             while (LastTask.TaskToRunWhenDone != null)
             {
                 LastTask = LastTask.TaskToRunWhenDone;
             }
             LastTask.TaskToRunWhenDone = Task;
 
-            return Task;
+            return this;
         }
 
         public string Describe(string Preface = "")                 // use to dump record of events processed to a log file

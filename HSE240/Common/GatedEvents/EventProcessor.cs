@@ -231,12 +231,13 @@ namespace Common.GatedEvents
                     WaitForChangeInTasks.WaitOne();
                 } while (!TaskList.IsCompleted);
             }
-            catch (InvalidOperationException e)
+            catch (InvalidOperationException)
             {
-                if (AllowToProcess)
-                    log.Debug("Terminating Event Processor Thread " + ThreadNumber + ", InvalidOperation", e);
-                else
-                    log.Debug("Terminating Event Processor Thread " + ThreadNumber);
+                System.Diagnostics.Debug.WriteLine($"GetNextTask, Thread {ThreadNumber}, InvalidOperationException");
+            }
+            catch (Exception e)
+            {
+                System.Diagnostics.Debug.WriteLine($"GetNextTask,  Thread {ThreadNumber}, Exception {e}");
             }
             return null;
         }

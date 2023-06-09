@@ -101,13 +101,20 @@ namespace Essentium3D.Hse240.API.Services
 
         private void SendProcess(IServerStreamWriter<EventsMsg> responseStream, ServerCallContext context)
         {
-            while (!Hse240.Models.Hse240.Bridge.EventQueue.IsCompleted && !context.CancellationToken.IsCancellationRequested)
+            try
             {
-                EventsMsg Msg = Hse240.Models.Hse240.Bridge.EventQueue.Take();
-                                                                    // Blocking method will wait until data available or terminated
+                while (!Hse240.Models.Hse240.Bridge.EventQueue.IsCompleted && !context.CancellationToken.IsCancellationRequested)
+                {
+                    EventsMsg Msg = Hse240.Models.Hse240.Bridge.EventQueue.Take();
+                    // Blocking method will wait until data available or terminated
 
-                if (Msg != null)
-                    responseStream.WriteAsync(Msg);
+                    if (Msg != null)
+                        responseStream.WriteAsync(Msg);
+                }
+            }
+            catch (InvalidOperationException ex) 
+            {
+                System.Diagnostics.Debug.WriteLine($"StartupService Bridge exiting");
             }
         }
     }

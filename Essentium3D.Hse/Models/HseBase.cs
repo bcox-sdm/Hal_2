@@ -138,6 +138,7 @@ namespace Essentium3D.Hse.Models
             AppEvents.HseEvent.Event += HseEventHandler;
             AppEvents.PrinterState.Event += PrinterStateHandler;
             AppEvents.ResetEventLatch.Event += ResetEventLatchHandler;
+            CommonEvents.Terminate.Event += TerminateHandler;
         }
 
         #endregion Constructor
@@ -436,6 +437,13 @@ namespace Essentium3D.Hse.Models
             }
         }
 
+        public void TerminateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            System.Diagnostics.Debug.WriteLine($"HseBase TerminateHandler, Sender: {Sender.Describe()}");
+            Disconnect();
+            System.Diagnostics.Debug.WriteLine($"HseBase TerminateHandler Finished Disconnect");
+        }
+
         /// <summary>
         /// Disconnect control system
         /// </summary>
@@ -445,6 +453,7 @@ namespace Essentium3D.Hse.Models
             _alarmsMonitor?.Stop();
 
             base.Disconnect();
+            System.Diagnostics.Debug.WriteLine("HseBase disconnect");
         }
 
         public bool IsHeaterAtTemp(double percentThreshold = 5, int toolhead = -1, bool waitCheckCooldown = false)
