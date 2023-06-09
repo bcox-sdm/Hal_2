@@ -40,12 +40,34 @@ namespace Essentium3D.Hse240.Models
 
         public ISmartFeeder SmartFeeder { get; set; }
         public int CanisterJogSpeed { get; set; } = 4000; // TODO: Replace with mm/s once the ratio has been stablished
+
         #endregion Properties
 
 
         #region Methods
 
         #region Public
+
+        #region VacuumBed
+        PwmFan5 _vacuumBed => HardwareDevices.Single<PwmFan5>();
+        public void VacuumBedSetDutyCycle(double dutyCycle)
+        {
+            if (!InterfaceBoard.IsConnected())
+                return;
+
+            _vacuumBed.DutyCycle = dutyCycle;
+        }
+        public double VacuumBedGetDutyCycle() => _vacuumBed.DutyCycle;
+        public void VacuumBedSetEnable(bool enable)
+        {
+
+            if (!InterfaceBoard.IsConnected())
+                return;
+
+            _vacuumBed.Enable = enable;
+        }
+        public bool VacuumBedGetEnable() => _vacuumBed.Enable;
+        #endregion VacuumBed
 
         public void SetBedTemperature(double temperature)
         {

@@ -2758,8 +2758,24 @@ namespace Essentium3D.Hse240.Models
             base.DownloadConfigurations();
             SetSwapAxisParameters();
             SetSmartFeederParameters();
+            SetVacuumBedParameters();
 
             return true;
+        }
+
+        private void SetVacuumBedParameters()
+        {
+            VacuumBedPWMSettings config;
+            try
+            {
+                config = VacuumBedPWMSettings.Load($"{_featuresPath}{FileNames.VACUUM_BED_PARAMS}").Save();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Vacuum Bed Parameters loading error", ex);
+            }
+
+            _vacuumBed.Frequency = config.Frequency;
         }
 
         private void SetSmartFeederParameters()

@@ -9,7 +9,7 @@ using Essentium3D.Support.Interfaces;
 namespace Essentium3D.Hse240.Interfaces
 {
     public interface IHse240Peripherals : IPeripherals, ICalibrationSensor, IAutoFilamentSwap, IDexToolhead,
-                                          ISafetyDoor, IWipeStation, IHeatedChamber, IHeatedBed//, IVacuumBed//, IIOBoardHandler
+                                          ISafetyDoor, IWipeStation, IHeatedChamber, IHeatedBed, IVacuumBedPWM//, IIOBoardHandler
     {
 
         // Move to IOBoard Interface
@@ -17,7 +17,6 @@ namespace Essentium3D.Hse240.Interfaces
         IOBoardStatus IOBoardStatus { get; } //IOBoard Property needs to move to IOBoard Interface
 
         SerialFanDevice InterfaceBoard { get; }
-
 
         // TODO: JM: Move to Base after refactoring StatusHandler
         // IStatusItem<LoggerState> LoggerState { get; }
