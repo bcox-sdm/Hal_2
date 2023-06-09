@@ -1,15 +1,12 @@
 syntax = "proto3";
 
-option csharp_namespace = "Essentium3D.Hmi240.API.gRPC";
-package Essentium3D.Hmi240.API;
+option csharp_namespace = "Essentium3D.Hse240.API.gRPC";
+package Essentium3D.Hse240.API;
 
 
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
 
-service StartupService{
-	rpc Connect(google.protobuf.Empty) returns (google.protobuf.Empty);
-	rpc Enablig(google.protobuf.Empty) returns (google.protobuf.Empty);
-	rpc Commutating(google.protobuf.Empty) returns (google.protobuf.Empty);
-	rpc Home(google.protobuf.Empty) returns (google.protobuf.Empty);
+service RecoveryService{
+	rpc TryRecover(google.protobuf.Empty) returns (google.protobuf.Empty);
 }

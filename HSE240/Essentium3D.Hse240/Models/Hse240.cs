@@ -3525,6 +3525,13 @@ namespace Essentium3D.Hse240.Models
             return SmartFeeder.StartAutoFeed(canisterNum);
         }
 
+        public void RecoverCanisters(int Canister) {
+            SmartFeeder.ResetMotor(Canister);
+        }
+
+        public int GetCanisterNumber() {
+            return SmartFeeder.NumberOfCanisters;
+        }
         #endregion SmartFeeder
 
         public override void Connect()
