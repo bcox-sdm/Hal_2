@@ -75,7 +75,10 @@ namespace Essentium3D.Hse240.TestHMI.Models
                             await Call.RequestStream.WriteAsync(Msg);
                     }
                 }
-                catch (InvalidOperationException) { }
+                catch (InvalidOperationException) 
+                {
+                    System.Diagnostics.Debug.WriteLine("Bridge InvalidOperationException");
+                }
 
                 Console.WriteLine("Disconnecting");
                 await Call.RequestStream.CompleteAsync();

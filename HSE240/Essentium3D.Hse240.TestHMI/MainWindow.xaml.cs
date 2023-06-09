@@ -47,7 +47,7 @@ namespace Essentium3D.Hse240.TestHMI
 
 
             var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
-            MachineMaker = new InitEventProcessor(EventContainers);
+            MachineMaker = new InitEventProcessor("Main Window", EventContainers);
 
             Bridge = new gRPCEventBridge("TestHMI", EventContainers);
             ViewModelStorage.MainViewModel = new MainViewModel(new DialogHostEncapsulate(), Application.Current.Resources, createMapper(), Bridge);
@@ -60,7 +60,7 @@ namespace Essentium3D.Hse240.TestHMI
 
         private void OnApplicationExit(object sender, EventArgs e)
         {
-            MachineMaker.Shutdown();
+            MachineMaker.Shutdown(true);
             Application.Current.Exit -= OnApplicationExit;           // Handling is static, must remove handler or it will continue to consume memory
         }
 

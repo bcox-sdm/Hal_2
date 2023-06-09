@@ -6,22 +6,23 @@ namespace Common.GatedEvents
 {
     public class InitEventProcessor : IDescribe
     {
+        private string Name;
         #region IDescribe
 
         protected readonly log4net.ILog _log;
         public log4net.ILog log { get { return _log; } }
 
-        public string Describe(string Preface = "") { return Preface + "MainWindow"; }
+        public string Describe(string Preface = "") { return Preface + Name; }
 
         #endregion
 
-        public InitEventProcessor(List<Type> EventContainers)
+        public InitEventProcessor(string Name, List<Type> EventContainers)
         {
+            this.Name = Name;
+
             _log = log4net.LogManager.GetLogger(typeof(InitEventProcessor).Name);
 
             HardInit(EventContainers);
-
-            CommonEvents.Terminate.Event += TerminateHandler;
         }
 
         private void HardInit(List<Type> EventContainers)
@@ -49,37 +50,29 @@ namespace Common.GatedEvents
                                                                     // Each model should gate SoftInitComplete until they are fully initialized and ready to work or their failure to initialize is posted as event(s)
         }
 
-        private void TerminateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {                                                           // This handler will be entered into for each instance, one for the gui and one for the machine.
-                                                                    // If this is running as part of the gui, we don't need to do anything since Shutdown() below takes care of everything
-                                                                    // If this is running as part of the machine, The terminate Event will be transmitted via the bridge, we just need to shut the machine down
-            if (Sender != this)
-            {
-                CommonEvents.Processor.DoTask(new TaskEvent(this, CommonEvents.TerminateComplete));
-                                                                    // Terminate event will alert all models to wrap up.  Each should gate the TerminateComplete event until they are done.
-                                                                    // TerminateComplete event will fire after all other modules are finished with the Terminate event
-                                                                    //    then DoTask will return
-                CommonEvents.Processor.WaitUntilDone();             // Wait for event queue to empty
-            }
-        }
-
         /// <summary>
         /// Shut down machine
         /// 
         /// Note that control event processor is shut down in an orderly fashion to close all models gracefully.  Data event processor just needs to be disposed.
         /// 
         /// </summary>
-        public void Shutdown()
+        public void Shutdown(bool ShutDownMachine)
         {
+            System.Diagnostics.Debug.WriteLine("Shutdown");
             if (CommonEvents.Processor != null)
             {
-                CommonEvents.Processor.DoTask(new TaskEvent(this, CommonEvents.Terminate, null,
-                                              new TaskEvent(this, CommonEvents.TerminateComplete)));
+                TaskEvent Task = new TaskEvent(this, CommonEvents.Terminate);
+                if (ShutDownMachine)
+                    Task.AddAsLastTask(new TaskEvent(this, CommonEvents.TerminateMachine));
+                Task.AddAsLastTask(new TaskEvent(this, CommonEvents.TerminateComplete));
+                CommonEvents.Processor.DoTask(Task);
                                                                     // Terminate event will alert all models to wrap up.  Each should gate the TerminateComplete event until they are done.
+                                                                    // TerminateMachine event will tell machine to start shutting down
                                                                     // TerminateComplete event will fire after all other modules are finished with the Terminate event
                                                                     //    then DoTask will return
                 CommonEvents.Processor.WaitUntilDone();             // Wait for event queue to empty
             }
+            System.Diagnostics.Debug.WriteLine("Shutdown Done");
         }
     }
 }

@@ -50,7 +50,7 @@ namespace Essentium3D.Hse.Models
         {
             _Timer.Stop();
 
-            if (_Stopped) // || _messengers.Any(m => !m.IsConnected))
+            if (_Stopped || _messengers.Any(m => !m.IsConnected))
             {
                 return;
             }

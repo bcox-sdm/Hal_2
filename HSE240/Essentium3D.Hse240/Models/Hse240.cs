@@ -4138,7 +4138,7 @@ namespace Essentium3D.Hse240.Models
                 //Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
             }
 
-            _statusMonitor.OnCycleEnded -= Monitor.DoMonitorActions;
+            _alarmsMonitor.OnCycleEnded -= Monitor.DoMonitorActions;
             Thread.Sleep(_statusMonitor.RefreshTime);               // Allow last cycle to complete before disconnect
 
             SmartFeeder.Disconnect();

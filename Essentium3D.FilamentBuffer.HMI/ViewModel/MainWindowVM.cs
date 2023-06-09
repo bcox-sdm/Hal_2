@@ -270,7 +270,7 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         public MainWindowVM()
         {
             var EventContainers = new List<System.Type>() { typeof(CommonEvents), typeof(AppEvents) };
-            initEventProcessor = new InitEventProcessor(EventContainers);
+            initEventProcessor = new InitEventProcessor("Smart Feeder", EventContainers);
             Bridge = new gRPCEventBridge("Smart Feeder HMI", EventContainers);
 
             initEventProcessor.DoSoftInit();
