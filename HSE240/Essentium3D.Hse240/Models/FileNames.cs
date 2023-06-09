@@ -23,6 +23,7 @@
         public static string SWAP_PARAMS = "SwapParameters.json";
         public static string MACHINE_SOFT_ENABLE_CONFIG = "MachineSoftEnableConfig.json";
         public static string SMART_FEEDER_PARAMS = "SmartFeederConfig.json";
+        public static string VACUUM_BED_PARAMS = "VacuumBedParameters.json";
 
 
         public static string TOOLHEAD_N(int t) => $"T{t}.json";
@@ -36,5 +37,6 @@
         public static string Z = "Z.json";
         public static string CONTROLLER_101 = "Controller101.json";
         public static string MESSENGER_101 = "Messenger101.json";
+
     }
 }

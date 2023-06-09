@@ -12,6 +12,7 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Data;
+using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.SmartFeeder.Models;
@@ -1165,12 +1166,10 @@ namespace Essentium3D.AgitoHMI
             // Referenece: https://essentium3d.atlassian.net.mcas.ms/browse/SD-901
             // PWM is initialized in: Essentium3D.Hse240.Models.Hse240.InitializeFanAndLights()
 
-            var vacuum = _product.HardwareDevices.Single<PwmFan5>();
+            var vacuum = (_product as IVacuumBedPWM);
             var dutyCycle = (double)numericUpDownVacuum.Value;
-
-            vacuum.DutyCycle = dutyCycle;
-            vacuum.Frequency = 1000;
-            vacuum.Enable ^= true;
+            vacuum.VacuumBedSetDutyCycle(dutyCycle);
+            vacuum.VacuumBedSetEnable(true);
         }
 
         private void numericUpDownVacuum_ValueChanged(object sender, EventArgs e)
@@ -1180,15 +1179,15 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            var vacuum = _product.HardwareDevices.Single<PwmFan5>();
+            var vacuum = (_product as IVacuumBedPWM);
             var dutyCycle = (double)numericUpDownVacuum.Value;
 
-            if (!vacuum.Enable)
+            if (!vacuum.VacuumBedGetEnable())
             {
                 return;
             }
 
-            vacuum.DutyCycle = dutyCycle;
+            vacuum.VacuumBedSetDutyCycle(dutyCycle);
         }
 
         private void rbtnDisableTopo_CheckedChanged(object sender, EventArgs e)
