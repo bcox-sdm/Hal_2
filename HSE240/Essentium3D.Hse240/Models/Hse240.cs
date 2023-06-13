@@ -282,29 +282,6 @@ namespace Essentium3D.Hse240.Models
 
         }
 
-        /// <summary>
-        /// Get all safety devices 
-        /// </summary>
-        public SafetyStatus SafetyStatus => IoBoardV1.Instance.GetSafetyFlags();
-
-        public IOBoardStatus IOBoardStatus
-        {
-            get
-            {
-                var status = new IOBoardStatus();
-                var isConnected = IoBoardV1.Instance.IsConnected();
-                status.BedInTemperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.InnerBed) : 110;
-                status.BedOutTemperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.OuterBed) : 120;
-                status.IR1Temperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.IR1) : 130;
-                status.IR2Temperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.IR2) : 140;
-                return status;
-
-            }
-        }
-
-        public void OpenDoor() => IoBoardV1.Instance.SetDoorPinState(DoorState.HIGH);
-        public void CloseDoor() => IoBoardV1.Instance.SetDoorPinState(DoorState.LOW);
-
         public override void CreateCommunicationPorts()
         {
             Messenger101 = MessagingFactory.Instance.Create($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.MESSENGER_101}");
@@ -499,30 +476,6 @@ namespace Essentium3D.Hse240.Models
             _toolHeads.Add(T1);
         }
 
-        public override void CreatePeripherals()
-        {
-            //Configure Calibration Sensor
-            var calSensorConfig = CalibrationSensorSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_SENSOR_CONFIG}");
-
-            var calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
-            CalibrationSensor = new AgitoDigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
-
-            var softEnablePort = Controller101Axes.First(a => a.PortIdChar == SoftEnableSettings.SoftEnablePort);
-            SoftEnable = new AgitoDigitalOutput(softEnablePort, SoftEnableSettings.SoftEnableOutput);
-
-            var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
-            SmartFeeder = new ClearCoreSmartFeeder(config.IpAddress, config.port, config.NumberOfCanisters, config.DisableHeadSwitches)
-            {
-                AntiWindupThreashold = config.AntiWindupThreashold,
-                FeedSpeed = config.FeedSpeed,
-                Ki = config.Ki,
-                MaxIntegral = config.MaxIntegral,
-                TorqueSetPoint = config.TorqueSetPoint,
-                PulsesPerMM_Denominator = config.PulsesPerMM_Denominator,
-                PulsesPerMM_Numerator = config.PulsesPerMM_Numerator,
-                TorqueThreshold = config.TorqueThreshold
-            };
-        }
 
         public override void CreateParameters()
         {
