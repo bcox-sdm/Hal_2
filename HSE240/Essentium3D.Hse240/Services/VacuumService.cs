@@ -38,6 +38,7 @@ namespace Essentium3D.Hse240.Services
                     case Internal.Domain.Enums.MainState.CONNECTING:
                     case Internal.Domain.Enums.MainState.DISCONNECTED:
                     case Internal.Domain.Enums.MainState.INITIALIZING:
+                        vacuumBed.VacuumBedSetEnable(false);
                         break;
 
                     case Internal.Domain.Enums.MainState.SHUTTING_DOWN:
