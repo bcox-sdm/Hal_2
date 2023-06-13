@@ -1,4 +1,7 @@
-﻿using Essentium3D.Hse.Interfaces;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp.Events;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
@@ -15,6 +18,7 @@ using Stateless;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using System.Text;
@@ -127,7 +131,7 @@ namespace Essentium3D.Hse240.Services
             _workflowFlags.IsControlConfigured = true;
         }
 
-        private void InternalEnableHV()
+        private async void InternalEnableHV()
         {
             if( GetCurrentState() != MainState.ENABLING) 
                 TriggerState(MainTrigger.ENABLE_HV);
@@ -135,7 +139,41 @@ namespace Essentium3D.Hse240.Services
                 return;
            var result =  _controller.EnableHighVoltage();
             if (!result)
+            {
+                await TryRecover();
+            }
+        }
+
+        private async Task TryRecover() {
+
+            if (!_controller.GetAxisFault())
+            {
+                return;
+            }
+
+            IAutoFilamentSwap autoFilamentSwap = (_controller as IAutoFilamentSwap);
+
+            _controller.Recover();
+            var index = 0;
+            for (index = 0; index < autoFilamentSwap.GetCanisterNumber(); index++)
+            {
+                autoFilamentSwap.RecoverCanisters(index);
+            }
+
+            (_controller as ISafetyDoor).CloseDoor();
+
+            _controller.EnableHighVoltage();
+            await Task.Delay(1000);
+            _controller.ResetAxes();
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
+
+            await Task.Delay(1000);
+            var result = _controller.GetAxisFault();
+
+            if (_controller.GetAxisFault())
+            {
                 throw new EssentiumHSE240Exception(80002);
+            }
         }
 
         private void InternalCommutate()
