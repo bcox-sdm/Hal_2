@@ -14,15 +14,18 @@ namespace Essentium3D.SmartFeeder.Interfaces
         /// </summary>
         int NumberOfCanisters { get; }
         bool[] PreloadSensors { get; set; }
-
         bool[] ToolheadSensors { get; set; }
         double[] Torques { get; set; }
         int[] MotorStatus { get; set; }
         double TorqueThreshold { get; set; }
-
+        int RecoverySpeed { get; set; }
+        int RecoveryMax { get; set; }
+        int[] RecoveryCount { get; set; }
+        bool InRecovery { get; set; }
         double PulsesPerMM_Numerator { get; set; } 
         double PulsesPerMM_Denominator { get; set; }
         double FeedSpeed { get; set; }
+
         /// <summary>
         /// MotorStatus report of Canister States
         /// </summary>

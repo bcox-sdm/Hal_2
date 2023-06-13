@@ -6,6 +6,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
+using Essentium3D.Storage.Model.MaterialManagment;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse240.Models
@@ -23,6 +24,8 @@ namespace Essentium3D.Hse240.Models
 
         public IStatusItem<CiStatus_1> CiStatus_1_H1 { get; private set; }
 
+        public IStatusItem<bool> HozzleSafety1 { get; private set; }
+
         private readonly AgitoToolheadBase _toolHead1;
 
         public Hse240ToolheadAlarms(List<AgitoToolheadBase> toolheads, bool enableZMonitor = true) : base(toolheads[0], enableZMonitor)
@@ -31,9 +34,12 @@ namespace Essentium3D.Hse240.Models
 
             InitializeItems();
         }
-
         private void InitializeItems()
         {
+            AgitoDigitalInput hozzleSafety = _toolHead1.HozzleSafetyStatus as AgitoDigitalInput;
+
+            HozzleSafety1 = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(_toolHead1, AppEvents.HozzleSafety1, new BoolArgs() { B = x }));
+
             ConFltH1 = new AgitoStatusItem<ConFlt>(_toolHead1.Heater as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead1, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.H1, I2 = (int)x }));
 
             HWProtectBitsH1 = new AgitoStatusItem<HWProtectBits>(_toolHead1.Heater as Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(_toolHead1, AppEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.H1, I2 = (int)x }));
@@ -47,6 +53,7 @@ namespace Essentium3D.Hse240.Models
         {
             List<IStatusItem> statusItems = base.CreateStatusList();
 
+            statusItems.Add(HozzleSafety1);
             statusItems.Add(ConFltH1);
             statusItems.Add(HWProtectBitsH1);
             statusItems.Add(StatRegH1);

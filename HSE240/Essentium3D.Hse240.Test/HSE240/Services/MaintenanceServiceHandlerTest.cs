@@ -37,6 +37,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         private readonly Mock<IMaterialManagmentService> _materialManagmentService;
         private Realm _dbContext;
         private readonly CancellationTokenSource _cancellationTokenSource;
+        private readonly TokenHandler _tokenHandler;
         public MaintenanceServiceHandlerTest()
         {
             _mockRepository = new Mock<IRepository<LastExecutedStatus>>();
@@ -52,11 +53,12 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockObserversList.Setup(S => S.GetObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>()).Returns(mockObservable.Object);
             _overrideFlows = new OverrideFlows() { Calibration = false };
             _cancellationTokenSource = new CancellationTokenSource();
+            _tokenHandler= new TokenHandler();
         }
 
         private MaintenanceServiceHandler CreateMaintenanceServiceHandler() {
 
-          return  new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _overrideFlows, _repositoryPrinterModel.Object, _materialManagmentService.Object, _cancellationTokenSource);
+          return  new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _overrideFlows, _repositoryPrinterModel.Object, _materialManagmentService.Object, _tokenHandler);
         }
 
         [Fact]
@@ -151,6 +153,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsHomed).Returns(true);
             _mockHse240.SetupGet(S => S.IsCommutated).Returns(true);
             _mockHse240.SetupGet(S => S.SafetyStatus).Returns(IOBoard.IOBoardLib.Enums.SafetyStatus.Normal);
+            var _toolhead = new Mock<IToolhead>();
+            _mockHse240.Setup(S => S.ToolHeads).Returns(new List<IToolhead>() { });
 
             obj = CreateMaintenanceServiceHandler();
             //Act 
@@ -186,6 +190,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsHomed).Returns(true);
             _mockHse240.SetupGet(S => S.IsCommutated).Returns(true);
             _mockHse240.SetupGet(S => S.SafetyStatus).Returns(IOBoard.IOBoardLib.Enums.SafetyStatus.Normal);
+            var _toolhead = new Mock<IToolhead>();
+            _mockHse240.Setup(S => S.ToolHeads).Returns(new List<IToolhead>() { });
 
             obj = CreateMaintenanceServiceHandler();
             //Act 
@@ -224,6 +230,9 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsHVEnabled).Returns(false);
             _mockHse240.SetupGet(S => S.SafetyStatus).Returns(IOBoard.IOBoardLib.Enums.SafetyStatus.Normal);
 
+            var _toolhead = new Mock<IToolhead>();
+            _mockHse240.Setup(S => S.ToolHeads).Returns(new List<IToolhead>() { });
+
             obj = CreateMaintenanceServiceHandler();
             //Act 
             await obj.Exit(_cancellationTokenSource.Token );
@@ -257,6 +266,9 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.CloseDoor());
             _mockHse240.Setup(S => S.EnableHighVoltage()).Returns(false);
             _mockHse240.SetupGet(S => S.SafetyStatus).Returns(IOBoard.IOBoardLib.Enums.SafetyStatus.Normal);
+
+            var _toolhead = new Mock<IToolhead>();
+            _mockHse240.Setup(S => S.ToolHeads).Returns(new List<IToolhead>() {  });
 
             obj = CreateMaintenanceServiceHandler();
             //Act 

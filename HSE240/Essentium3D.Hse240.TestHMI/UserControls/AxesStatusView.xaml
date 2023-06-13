@@ -119,8 +119,11 @@
                     <DockPanel>
                         <Label VerticalAlignment="Center" DockPanel.Dock="Left" Width="175">Build Chamber Door Open:</Label>
                         <ToggleButton IsChecked="{Binding BuildVolumeDoorOpen, Converter={StaticResource DigitalStateToBool}}" DockPanel.Dock="Left" ></ToggleButton>
-                        <CheckBox IsChecked="{Binding HozzleSafety}" DockPanel.Dock="Right" IsHitTestVisible="False" Focusable="False" Width="115" Margin="5,0,0,0"></CheckBox>
-                        <Label VerticalAlignment="Center" DockPanel.Dock="Right">Hozzle Safety Status:</Label>
+                        <CheckBox IsChecked="{Binding HozzleSafety1}" DockPanel.Dock="Right" IsHitTestVisible="False" Focusable="False" Width="30" Margin="5,0,0,0"></CheckBox>
+                        <Label VerticalAlignment="Center" DockPanel.Dock="Right">H1</Label>
+                        <CheckBox IsChecked="{Binding HozzleSafety}" DockPanel.Dock="Right" IsHitTestVisible="False" Focusable="False" Width="30" Margin="5,0,0,0"></CheckBox>
+                        <Label VerticalAlignment="Center" DockPanel.Dock="Right">H0</Label>
+                        <Label VerticalAlignment="Center" DockPanel.Dock="Right">Safety Relay:</Label>
                         <Label/>
                     </DockPanel>
                     <Grid Margin="0,10,0,0">

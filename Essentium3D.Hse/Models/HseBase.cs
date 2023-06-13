@@ -49,6 +49,7 @@ namespace Essentium3D.Hse.Models
         FILAMENT_UNLOAD_TIMEOUT = (1 << 23),
         THERMAL_RUNAWAY = (1 << 24),
         SMARTFEEDER_TORQUE_ERROR = (1 << 25),
+        CANISTER_OPEN = (1 << 26),
     }
     public abstract class HseBase : HseProductBase, IHse, IDescribe
     {
@@ -92,7 +93,7 @@ namespace Essentium3D.Hse.Models
         {
             {HseEvents.AXES_CRITICAL_ERRORS, PrinterStates.AllStates & ~(MainState.SHUTTING_DOWN | MainState.INITIALIZING | MainState.DISCONNECTED | MainState.STANDBY | MainState.MAINTENANCE | MainState.PAUSED) },
             {HseEvents.AXES_NON_CRITICAL_ERROR, MainState.UNKNOWN},
-            {HseEvents.USER_PROGRAM_ERROR, PrinterStates.AllStates & ~(MainState.STANDBY | MainState.PAUSED) },
+            {HseEvents.USER_PROGRAM_ERROR, PrinterStates.AllStates & ~(MainState.DISCONNECTED)},
             {HseEvents.COMMUNICATION, PrinterStates.AllStates & ~(MainState.PAUSED)},
             {HseEvents.AMPLIFIER_OVERHEAT, PrinterStates.AllStates | MainState.ENABLING | MainState.COMMUTATING },
             {HseEvents.SOFTWARE_ERROR, MainState.UNKNOWN },
@@ -135,7 +136,7 @@ namespace Essentium3D.Hse.Models
             var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
             initEventProcessor = new InitEventProcessor("HseBase", EventContainers);
 
-            AppEvents.HseEvent.Event += HseEventHandler;
+            //AppEvents.HseEvent.Event += HseEventHandler; we wont use this event hen hsbase will be out of this class
             AppEvents.PrinterState.Event += PrinterStateHandler;
             AppEvents.ResetEventLatch.Event += ResetEventLatchHandler;
             CommonEvents.Terminate.Event += TerminateHandler;
@@ -273,9 +274,9 @@ namespace Essentium3D.Hse.Models
 
         protected void DoOneEvent(HseEvents EventToDo, string Model, string Message, ref TaskEvent Task)
         {
-            if ((DisableEvents & EventToDo) == 0)               // Not ignoring this event
+            if (!DisableEvents.HasFlag(EventToDo))               // Not ignoring this event
             {
-                if ((ReportedEvents & EventToDo) == 0)          // Haven't reported yet
+                if (!ReportedEvents.HasFlag(EventToDo))          // Haven't reported yet
                 {
                     ReportedEvents |= EventToDo;
                     MainState ApplicableCriticalStates = PrinterStates.AllStates;

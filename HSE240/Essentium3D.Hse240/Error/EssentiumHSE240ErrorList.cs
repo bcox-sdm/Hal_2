@@ -40,6 +40,8 @@ namespace Essentium3D.Hse240.Error
             { 70017,"Invalid Material Type" },
             { 70018,"ToolHead already loaded" },
             { 70019,"ToolHead Safety error" },
+            { 70020,"Unable to unload toolhead" },
+            { 70021,"ToolHead is not loaded" },
 
             { 70101,"The file dont exist." },
             { 70102,"Machine needs to be homed before print" },

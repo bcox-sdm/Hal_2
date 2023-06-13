@@ -13,6 +13,7 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Data;
+using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.SmartFeeder.Models;
@@ -1166,12 +1167,10 @@ namespace Essentium3D.AgitoHMI
             // Referenece: https://essentium3d.atlassian.net.mcas.ms/browse/SD-901
             // PWM is initialized in: Essentium3D.Hse240.Models.Hse240.InitializeFanAndLights()
 
-            var vacuum = _product.HardwareDevices.Single<PwmFan5>();
+            var vacuum = (_product as IVacuumBedPWM);
             var dutyCycle = (double)numericUpDownVacuum.Value;
-
-            vacuum.DutyCycle = dutyCycle;
-            vacuum.Frequency = 1000;
-            vacuum.Enable ^= true;
+            vacuum.VacuumBedSetDutyCycle(dutyCycle);
+            vacuum.VacuumBedSetEnable(true);
         }
 
         private void numericUpDownVacuum_ValueChanged(object sender, EventArgs e)
@@ -1181,15 +1180,15 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            var vacuum = _product.HardwareDevices.Single<PwmFan5>();
+            var vacuum = (_product as IVacuumBedPWM);
             var dutyCycle = (double)numericUpDownVacuum.Value;
 
-            if (!vacuum.Enable)
+            if (!vacuum.VacuumBedGetEnable())
             {
                 return;
             }
 
-            vacuum.DutyCycle = dutyCycle;
+            vacuum.VacuumBedSetDutyCycle(dutyCycle);
         }
 
         private void rbtnDisableTopo_CheckedChanged(object sender, EventArgs e)
@@ -2717,6 +2716,7 @@ namespace Essentium3D.AgitoHMI
                 var statusCNC = _product.CNCStatus;
                 var alarmsT0 = _product.ToolHeadAlarmsList[0] as Hse240ToolheadAlarms;
                 var alarmsController101 = _product.ControllerAlarmList[0];
+                var activeToolAlarms = (_product.ToolHeadAlarmsList[_product.ActiveToolHeadId] as IHSEToolAlarms);
 
                 X1Val.Text = $@"{statusT0.PositionX.Value}";
                 Y1Val.Text = $@"{statusT0.PositionY.Value}";
@@ -2740,7 +2740,8 @@ namespace Essentium3D.AgitoHMI
                 lblBVH3Val.Text = GetTempText(_product.HardwareDevices.Single<InfraredHeater2>());
                 btnReset.ForeColor = _product.IsAborted ? Color.Red : Color.Black;
                 lbFeedrateOverride.Text = $@"{statusCNC.FeedRateOverride.Value}";
-                lbRelay.Text = $@"{(_product.ToolHeadAlarmsList[_product.ActiveToolHeadId] as IHSEToolAlarms).HozzleSafety.Value}";
+                var hozzleSafety = _product.ActiveToolHeadId == 0 ?  alarmsT0.HozzleSafety.Value : alarmsT0.HozzleSafety1.Value;
+                lbRelay.Text = $@"{(hozzleSafety ? "Open" : "Closed")}";
                 Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
                 Touch1Val.Text = $"{statusT0.TouchSensor1.Value}";
                 lbCalVal.Text = $@"{_product.CalibrationSensorStatus.Value}";

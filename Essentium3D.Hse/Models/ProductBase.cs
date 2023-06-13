@@ -415,7 +415,7 @@ namespace Essentium3D.Hse.Models
             }
 
             //Z0.Disable();
-            Z0.SetPositionLimits(zBedMinPosition + zLimitOffset, ToolHeads[0].Z.HomePosition+ zLimitOffset);
+            Z0.SetPositionLimits(zBedMinPosition + zLimitOffset, ToolHeads[0].Z.HomePosition + zLimitOffset);
             //Z0.Enable();
         }
 
@@ -502,6 +502,15 @@ namespace Essentium3D.Hse.Models
                     agitoHeater.Disable();
                 }
             }
+        }
+
+        public virtual bool GetAxisFault()
+        {
+
+            bool axisFault = MainAxes.Any(a => !a.NoFault);
+            bool heaterFault = Heaters.Any(a => !a.NoFault);
+            
+            return axisFault || heaterFault;
         }
 
         #endregion Public

@@ -131,6 +131,11 @@ namespace Essentium3D.Hse240.Models
                 Controller101.CNCB.PushMultipleSegments(parkSegments);
 
                 Controller101.CNCB.Start();
+
+                while(Controller101.CNCB.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION)
+                {
+                    Thread.Sleep(100);
+                }
                 return true;
             }
             catch
@@ -510,6 +515,12 @@ namespace Essentium3D.Hse240.Models
 
         public sealed override void Recover()
         {
+            if(Controller101.UserProgramError)
+            {
+                Logger.WriteDebug("User Program Error Detected. Resetting User Program Error...");
+
+                this.ResetControllerPrograms();
+            }
             MainAxes.ForEach(a => a.Reset());
             MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
             Heaters.ForEach(h => h.Reset());

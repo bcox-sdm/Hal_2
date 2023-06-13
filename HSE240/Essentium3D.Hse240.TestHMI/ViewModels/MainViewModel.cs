@@ -32,6 +32,7 @@ using Essentium3D.Hse240.TestHMI.UserControls.Notifications;
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using static Essentium3D.Hse240.API.gRPC.RecoveryService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -121,11 +122,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private void HseEventToolHead0RelayStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
+            if (PrinterMaterialSetupConfiguration is null)
+                return;
             PrinterMaterialSetupConfiguration.ToolHeads[0].Status = ConvertStatus(Args.State);
         }
 
         private void HseEventToolHead1RelayStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
         {
+            if (PrinterMaterialSetupConfiguration is null)
+                return;
             PrinterMaterialSetupConfiguration.ToolHeads[1].Status = ConvertStatus(Args.State);
         }
 
@@ -174,6 +179,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private void TriagedEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
+            Guid id = Guid.NewGuid();
+            bool TryRecover = args.ErrorCode != (1 << 1);
             switch (args.Severity)
             {
                 case ErrorSeverity.ResolveError:
@@ -183,12 +190,24 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     HseEventCritical = "";
                     break;
                 case ErrorSeverity.Critical:
-                    Notifications.Add(new Notification() { Args = args });
+                    Notifications.Add(new Notification()
+                    {
+                        Id = id,
+                        Args = args,
+                        Action = async () =>
+                        {
+                            if (TryRecover)
+                            {
+                                await TryToRecoverSmallMethod(null);
+                            }
+                            removeNotification(id);
+                        }
+                    });
                     HseEventCritical = args.Message;
                     SelectedIndex = (int)Tabs.Recovery;
                     break;
                 default:
-                    Notifications.Add(new Notification() { Args = args });
+                    Notifications.Add(new Notification() { Id = id, Args = args, Action = () => removeNotification(id) }); ;
                     break;
             }
             var aux = Notifications.Select(D => D).ToList();
@@ -196,6 +215,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             Notifications = aux; // force update
             //OnPropertyChanged("Notifications");
 
+        }
+
+        private void removeNotification(Guid Id)
+        {
+            var to_Remove = Notifications.Where(x => x.Id == Id).FirstOrDefault();
+            Notifications.Remove(to_Remove);
+            var aux = Notifications.Select(D => D).ToList();
+            Notifications = null; // force update
+            Notifications = aux; // force update
         }
 
         private void CanisterStatusHandler(IDescribe Sender, GatedEventBase Event, IntIntArgs args)
@@ -206,7 +234,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             int toolHead = args.I / 2;
             int CanisterId = args.I - (toolHead * 2);
-            _PrinterMaterialSetupConfiguration.ToolHeads[toolHead].Canisters[CanisterId].Status =((CanisterState)args.I2).ToString();
+            _PrinterMaterialSetupConfiguration.ToolHeads[toolHead].Canisters[CanisterId].Status = ((CanisterState)args.I2).ToString();
 
 
         }
@@ -254,8 +282,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private void StatusRegisterHandler(IDescribe Sender, GatedEventBase Event, IntIntArgs args)
         {
-            if (args is null) {
-                return; 
+            if (args is null)
+            {
+                return;
             }
             if (args.I >= 0 && args.I < Axes.Length)
             {
@@ -369,6 +398,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly gRPCEventBridge _bridge;
         private readonly SynchronizationContext _syncContext = SynchronizationContext.Current;
         private readonly IMapper _mapper;
+        private readonly RecoveryServiceClient _recoveryserviceClient;
 
         private bool _IsPrinterMaterialSetupConfigurationConfigured = false;
 
@@ -438,6 +468,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             ConfigureMaintenanceNozzleSwapCommands();
             ConfigureMaintenanceCommands();
             ConfigureMaintenanceReplaceSpoolommands();
+            ConfigureRecoveryCommands();
 
             //Initializa Dialogs
             _dialogPreviousSessionContent = _dialogResolver.Resolve("Dialog_ContinueConnectingOrMaintenance");
@@ -454,6 +485,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 _maintenanceServiceClient = new MaintenanceServiceClient(_channel);
                 _printServiceClient = new PrintServiceClient(_channel);
                 _materialManagmentServiceclient = new MaterialManagmentServiceClient(_channel);
+                _recoveryserviceClient = new RecoveryServiceClient(_channel);
+
 
                 _bridge = bridge;
                 _printer = new Hse240gRPC(_startupPrinterServiceClient, _bridge);
