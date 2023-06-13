@@ -22,6 +22,7 @@ using System.Numerics;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Services
@@ -131,7 +132,7 @@ namespace Essentium3D.Hse240.Services
             _workflowFlags.IsControlConfigured = true;
         }
 
-        private async void InternalEnableHV()
+        private  void InternalEnableHV()
         {
             if( GetCurrentState() != MainState.ENABLING) 
                 TriggerState(MainTrigger.ENABLE_HV);
@@ -140,11 +141,11 @@ namespace Essentium3D.Hse240.Services
            var result =  _controller.EnableHighVoltage();
             if (!result)
             {
-                await TryRecover();
+                 TryRecover();
             }
         }
 
-        private async Task TryRecover() {
+        private void TryRecover() {
 
             if (!_controller.GetAxisFault())
             {
@@ -162,12 +163,16 @@ namespace Essentium3D.Hse240.Services
 
             (_controller as ISafetyDoor).CloseDoor();
 
-            _controller.EnableHighVoltage();
-            await Task.Delay(1000);
+            var canEnable = _controller.EnableHighVoltage();
+            if (!canEnable)
+            {
+                throw new EssentiumHSE240Exception(80002);
+            }
+           Thread.Sleep(1000);
             _controller.ResetAxes();
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
 
-            await Task.Delay(1000);
+            Thread.Sleep(1000);
             var result = _controller.GetAxisFault();
 
             if (_controller.GetAxisFault())

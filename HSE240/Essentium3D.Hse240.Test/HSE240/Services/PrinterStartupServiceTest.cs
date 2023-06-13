@@ -587,11 +587,16 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Arrange 
             PrinterStartupService obj;
 
+            bool onlyOneTrue = false; 
+
             _mockProductBase.Setup(S => S.Connect());
             _mockProductBase.Setup(S => S.HomeAll());
             _mockProductBase.Setup(S => S.EnableHighVoltage()).Returns(false);
+            _mockProductBase.Setup(s => s.GetAxisFault()).Returns(() => { onlyOneTrue = !onlyOneTrue; return onlyOneTrue; });
             _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE)).Returns(false);
             _mockProductBase.SetupGet(s => s.IsConnected).Returns(true);
+            
+            
 
             obj = new PrinterStartupService(_stateMachine, _mockRepository.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _mockProductBase.Object);
             Action act = () => obj.Connect();
@@ -602,7 +607,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Assert
 
             _mockProductBase.Verify(S => S.Connect(), Times.Once());
-            _mockProductBase.Verify(S => S.EnableHighVoltage(), Times.Once());
+            _mockProductBase.Verify(S => S.EnableHighVoltage(), Times.Exactly(2));
             _mockProductBase.Verify(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE), Times.Never());
             _mockProductBase.Verify(S => S.HomeAll(), Times.Never());
             _stateMachine.State.Should().Be(MainState.ENABLING);
