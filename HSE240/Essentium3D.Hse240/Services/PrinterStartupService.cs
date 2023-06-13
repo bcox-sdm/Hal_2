@@ -1,4 +1,7 @@
-﻿using Essentium3D.Hse.Interfaces;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp.Events;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
@@ -15,9 +18,11 @@ using Stateless;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Services
@@ -127,7 +132,7 @@ namespace Essentium3D.Hse240.Services
             _workflowFlags.IsControlConfigured = true;
         }
 
-        private void InternalEnableHV()
+        private  void InternalEnableHV()
         {
             if( GetCurrentState() != MainState.ENABLING) 
                 TriggerState(MainTrigger.ENABLE_HV);
@@ -135,7 +140,45 @@ namespace Essentium3D.Hse240.Services
                 return;
            var result =  _controller.EnableHighVoltage();
             if (!result)
+            {
+                 TryRecover();
+            }
+        }
+
+        private void TryRecover() {
+
+            if (!_controller.GetAxisFault())
+            {
+                return;
+            }
+
+            IAutoFilamentSwap autoFilamentSwap = (_controller as IAutoFilamentSwap);
+
+            _controller.Recover();
+            var index = 0;
+            for (index = 0; index < autoFilamentSwap.GetCanisterNumber(); index++)
+            {
+                autoFilamentSwap.RecoverCanisters(index);
+            }
+
+            (_controller as ISafetyDoor).CloseDoor();
+
+            var canEnable = _controller.EnableHighVoltage();
+            if (!canEnable)
+            {
                 throw new EssentiumHSE240Exception(80002);
+            }
+           Thread.Sleep(1000);
+            _controller.ResetAxes();
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
+
+            Thread.Sleep(1000);
+            var result = _controller.GetAxisFault();
+
+            if (_controller.GetAxisFault())
+            {
+                throw new EssentiumHSE240Exception(80002);
+            }
         }
 
         private void InternalCommutate()
