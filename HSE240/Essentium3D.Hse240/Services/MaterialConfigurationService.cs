@@ -22,19 +22,35 @@ namespace Essentium3D.Hse240.Services
             _repositoryPrinterModel= repositoryPrinterModel;
         }
 
-        public async Task<Double> GetValueOnToCanister0(string parameter)
+        public async Task<Double> GetValueOnToCanister0Async(string parameter)
         {
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
             var toolHead = printer.ToolHeads.Where(th => th.Index == 0).FirstOrDefault();
             var canister = toolHead.Canisters.Where(cn => cn.Index == 0).FirstOrDefault();
-            return await GetParameter(toolHead.NozzleId, canister.MaterialId, parameter);
+            return await GetParameterAsync(toolHead.NozzleId, canister.MaterialId, parameter);
         }
 
-        public async Task<Double> GetParameter(string nozzle, string material, string parameter)
+        public async Task<Double> GetParameterAsync(string nozzle, string material, string parameter)
         {
 
             var parameters = _repositoryHeadSetup.All().Where(PA => PA.NozzleId == nozzle && PA.MaterialId == material).SelectMany(S => S.Parameters);
             var parameterObj = await parameters.Where(pm => pm.Parameter == parameter).FirstOrDefaultAsync();
+            return parameterObj.Value;
+        }
+
+        public Double GetValueOnToCanister0(string parameter)
+        {
+            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+            var toolHead = printer.ToolHeads.Where(th => th.Index == 0).FirstOrDefault();
+            var canister = toolHead.Canisters.Where(cn => cn.Index == 0).FirstOrDefault();
+            return GetParameter(toolHead.NozzleId, canister.MaterialId, parameter);
+        }
+
+        public Double GetParameter(string nozzle, string material, string parameter)
+        {
+
+            var parameters = _repositoryHeadSetup.All().Where(PA => PA.NozzleId == nozzle && PA.MaterialId == material).SelectMany(S => S.Parameters);
+            var parameterObj =  parameters.Where(pm => pm.Parameter == parameter).FirstOrDefault();
             return parameterObj.Value;
         }
     }
