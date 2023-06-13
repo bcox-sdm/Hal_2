@@ -64,7 +64,6 @@ namespace Essentium3D.Hse240.TestHMI
             Application.Current.Exit -= OnApplicationExit;          // Handling is static, must remove handler or it will continue to consume memory
         }
 
-
         private IMapper createMapper() {
             var configuration = new MapperConfiguration(cfg => {
                 cfg.AddProfile<PrinterConfigurationProfile>();

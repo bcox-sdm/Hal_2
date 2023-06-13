@@ -350,8 +350,8 @@ namespace Common.GatedEvents
 
             Time.Start();
 
-            while ((ThreadList.Count > 0) && (Time.ElapsedMilliseconds < WaitingTime))
-            {
+            while ((ThreadList.Count > 1) && (Time.ElapsedMilliseconds < WaitingTime))
+            {                                                   // Terminate all threads except the one running this (the terminate event thread)
                 try
                 {
                     for (int i = 0; i < ThreadList.Count; i++)

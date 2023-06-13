@@ -65,8 +65,7 @@ namespace Common.GatedEvents
                 if (ShutDownMachine)
                     Task.AddAsLastTask(new TaskEvent(this, CommonEvents.TerminateMachine));
                 Task.AddAsLastTask(new TaskEvent(this, CommonEvents.TerminateComplete));
-                CommonEvents.Processor.DoTask(Task);
-                                                                    // Terminate event will alert all models to wrap up.  Each should gate the TerminateComplete event until they are done.
+                CommonEvents.Processor.DoTask(Task);                // Terminate event will alert all models to wrap up.  Each should gate the TerminateComplete event until they are done.
                                                                     // TerminateMachine event will tell machine to start shutting down
                                                                     // TerminateComplete event will fire after all other modules are finished with the Terminate event
                                                                     //    then DoTask will return
