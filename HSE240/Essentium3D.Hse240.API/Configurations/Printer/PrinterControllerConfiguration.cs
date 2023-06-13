@@ -49,7 +49,8 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
             services.AddScoped<IMaterialManagmentService, MaterialManagmentService>();
             services.AddScoped<IPrinterMaterialSetupConfigurationService, PrinterMaterialSetupConfigurationService>();
             services.AddScoped<IRecoveryService, RecoveryService>();
-
+            services.AddScoped<IMaterialConfigurationService, MaterialConfigurationService>();
+            
             //Material Managment Service
             string MaterialManagmentAPIURL = configuration.GetValue<string>("MaterialManagment:URLBase");
             services.AddScoped<System.Net.Http.HttpClient>();
@@ -73,6 +74,9 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
                 SerialPwmDeviceV1.ForceCommunicationHandler(new SerialPwmDeviceV1Emulator());
             }
 
+
+            //Vacuum Event Processor
+            services.AddSingleton<VacuumService>();
         }
     }
 }

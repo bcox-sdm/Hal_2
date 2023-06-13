@@ -738,6 +738,20 @@ namespace Essentium3D.Storage.Migrations
                         },
                         new
                         {
+                            Id_Combination = "HTN_GEN_V_0.8_VacuumIdleTime",
+                            HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "HTN_GEN_V_0.8_VacuumPrintingTime",
+                            HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
+                        },
+                        new
+                        {
                             Id_Combination = "HTN_GEN_V_0.4_StandbyTemp",
                             HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af"),
                             Parameter = "StandbyTemp",
@@ -840,6 +854,20 @@ namespace Essentium3D.Storage.Migrations
                             HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af"),
                             Parameter = "LoadLength",
                             Value = 100.0
+                        },
+                        new
+                        {
+                            Id_Combination = "HTN_GEN_V_0.4_VacuumIdleTime",
+                            HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "HTN_GEN_V_0.4_VacuumPrintingTime",
+                            HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
                         },
                         new
                         {
@@ -948,6 +976,20 @@ namespace Essentium3D.Storage.Migrations
                         },
                         new
                         {
+                            Id_Combination = "HTN_GEN_VI_0.8_VacuumIdleTime",
+                            HeadSetupId = new Guid("a71d4879-2aea-4244-9c72-5a35a8250620"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "HTN_GEN_VI_0.8_VacuumPrintingTime",
+                            HeadSetupId = new Guid("a71d4879-2aea-4244-9c72-5a35a8250620"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
+                        },
+                        new
+                        {
                             Id_Combination = "HTN_GEN_VI_0.4_StandbyTemp",
                             HeadSetupId = new Guid("cd97d66f-cd60-474d-9f0b-f69c10910932"),
                             Parameter = "StandbyTemp",
@@ -1050,6 +1092,20 @@ namespace Essentium3D.Storage.Migrations
                             HeadSetupId = new Guid("cd97d66f-cd60-474d-9f0b-f69c10910932"),
                             Parameter = "LoadLength",
                             Value = 100.0
+                        },
+                        new
+                        {
+                            Id_Combination = "HTN_GEN_VI_0.4_VacuumIdleTime",
+                            HeadSetupId = new Guid("cd97d66f-cd60-474d-9f0b-f69c10910932"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "HTN_GEN_VI_0.4_VacuumPrintingTime",
+                            HeadSetupId = new Guid("cd97d66f-cd60-474d-9f0b-f69c10910932"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
                         },
                         new
                         {
@@ -1158,6 +1214,20 @@ namespace Essentium3D.Storage.Migrations
                         },
                         new
                         {
+                            Id_Combination = "PLA_GEN_V_0.8_VacuumIdleTime",
+                            HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PLA_GEN_V_0.8_VacuumPrintingTime",
+                            HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
+                        },
+                        new
+                        {
                             Id_Combination = "PLA_GEN_V_0.4_StandbyTemp",
                             HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb"),
                             Parameter = "StandbyTemp",
@@ -1260,6 +1330,20 @@ namespace Essentium3D.Storage.Migrations
                             HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb"),
                             Parameter = "LoadLength",
                             Value = 100.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PLA_GEN_V_0.4_VacuumIdleTime",
+                            HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PLA_GEN_V_0.4_VacuumPrintingTime",
+                            HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
                         },
                         new
                         {
@@ -1368,6 +1452,20 @@ namespace Essentium3D.Storage.Migrations
                         },
                         new
                         {
+                            Id_Combination = "PLA_GEN_VI_0.8_VacuumIdleTime",
+                            HeadSetupId = new Guid("04d173fc-2286-40a9-b97b-142ed5ce8e23"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PLA_GEN_VI_0.8_VacuumPrintingTime",
+                            HeadSetupId = new Guid("04d173fc-2286-40a9-b97b-142ed5ce8e23"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
+                        },
+                        new
+                        {
                             Id_Combination = "PLA_GEN_VI_0.4_StandbyTemp",
                             HeadSetupId = new Guid("193aa896-6b3a-42d6-8b36-c5ab49626b3e"),
                             Parameter = "StandbyTemp",
@@ -1470,6 +1568,20 @@ namespace Essentium3D.Storage.Migrations
                             HeadSetupId = new Guid("193aa896-6b3a-42d6-8b36-c5ab49626b3e"),
                             Parameter = "LoadLength",
                             Value = 100.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PLA_GEN_VI_0.4_VacuumIdleTime",
+                            HeadSetupId = new Guid("193aa896-6b3a-42d6-8b36-c5ab49626b3e"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PLA_GEN_VI_0.4_VacuumPrintingTime",
+                            HeadSetupId = new Guid("193aa896-6b3a-42d6-8b36-c5ab49626b3e"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
                         },
                         new
                         {
@@ -1578,6 +1690,20 @@ namespace Essentium3D.Storage.Migrations
                         },
                         new
                         {
+                            Id_Combination = "PCTG_GEN_V_0.8_VacuumIdleTime",
+                            HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PCTG_GEN_V_0.8_VacuumPrintingTime",
+                            HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
+                        },
+                        new
+                        {
                             Id_Combination = "PCTG_GEN_V_0.4_StandbyTemp",
                             HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96"),
                             Parameter = "StandbyTemp",
@@ -1680,6 +1806,20 @@ namespace Essentium3D.Storage.Migrations
                             HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96"),
                             Parameter = "LoadLength",
                             Value = 100.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PCTG_GEN_V_0.4_VacuumIdleTime",
+                            HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PCTG_GEN_V_0.4_VacuumPrintingTime",
+                            HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
                         },
                         new
                         {
@@ -1788,6 +1928,20 @@ namespace Essentium3D.Storage.Migrations
                         },
                         new
                         {
+                            Id_Combination = "PCTG_GEN_VI_0.8_VacuumIdleTime",
+                            HeadSetupId = new Guid("b857cdb0-9fd5-405b-bc5d-4d87592a5146"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PCTG_GEN_VI_0.8_VacuumPrintingTime",
+                            HeadSetupId = new Guid("b857cdb0-9fd5-405b-bc5d-4d87592a5146"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
+                        },
+                        new
+                        {
                             Id_Combination = "PCTG_GEN_VI_0.4_StandbyTemp",
                             HeadSetupId = new Guid("5799044f-412f-4e3e-bb70-00b8ffa67738"),
                             Parameter = "StandbyTemp",
@@ -1890,6 +2044,20 @@ namespace Essentium3D.Storage.Migrations
                             HeadSetupId = new Guid("5799044f-412f-4e3e-bb70-00b8ffa67738"),
                             Parameter = "LoadLength",
                             Value = 100.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PCTG_GEN_VI_0.4_VacuumIdleTime",
+                            HeadSetupId = new Guid("5799044f-412f-4e3e-bb70-00b8ffa67738"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PCTG_GEN_VI_0.4_VacuumPrintingTime",
+                            HeadSetupId = new Guid("5799044f-412f-4e3e-bb70-00b8ffa67738"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
                         },
                         new
                         {
@@ -1998,6 +2166,20 @@ namespace Essentium3D.Storage.Migrations
                         },
                         new
                         {
+                            Id_Combination = "HTN_CF_GEN_V_0.8_VacuumIdleTime",
+                            HeadSetupId = new Guid("9e205c22-117a-44e3-89b1-e4fdccfe7d7b"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "HTN_CF_GEN_V_0.8_VacuumPrintingTime",
+                            HeadSetupId = new Guid("9e205c22-117a-44e3-89b1-e4fdccfe7d7b"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
+                        },
+                        new
+                        {
                             Id_Combination = "HTN_CF_GEN_V_0.4_StandbyTemp",
                             HeadSetupId = new Guid("fd416333-d8b9-427c-9205-2eaaf0c84260"),
                             Parameter = "StandbyTemp",
@@ -2100,6 +2282,20 @@ namespace Essentium3D.Storage.Migrations
                             HeadSetupId = new Guid("fd416333-d8b9-427c-9205-2eaaf0c84260"),
                             Parameter = "LoadLength",
                             Value = 100.0
+                        },
+                        new
+                        {
+                            Id_Combination = "HTN_CF_GEN_V_0.4_VacuumIdleTime",
+                            HeadSetupId = new Guid("fd416333-d8b9-427c-9205-2eaaf0c84260"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "HTN_CF_GEN_V_0.4_VacuumPrintingTime",
+                            HeadSetupId = new Guid("fd416333-d8b9-427c-9205-2eaaf0c84260"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
                         },
                         new
                         {
@@ -2208,6 +2404,20 @@ namespace Essentium3D.Storage.Migrations
                         },
                         new
                         {
+                            Id_Combination = "HTN_CF_GEN_VI_0.8_VacuumIdleTime",
+                            HeadSetupId = new Guid("cfd0afed-9229-4ca9-9d84-94204559367c"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "HTN_CF_GEN_VI_0.8_VacuumPrintingTime",
+                            HeadSetupId = new Guid("cfd0afed-9229-4ca9-9d84-94204559367c"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
+                        },
+                        new
+                        {
                             Id_Combination = "HTN_CF_GEN_VI_0.4_StandbyTemp",
                             HeadSetupId = new Guid("2c347bfc-e419-4bf5-ad86-b257109d65bc"),
                             Parameter = "StandbyTemp",
@@ -2310,6 +2520,20 @@ namespace Essentium3D.Storage.Migrations
                             HeadSetupId = new Guid("2c347bfc-e419-4bf5-ad86-b257109d65bc"),
                             Parameter = "LoadLength",
                             Value = 100.0
+                        },
+                        new
+                        {
+                            Id_Combination = "HTN_CF_GEN_VI_0.4_VacuumIdleTime",
+                            HeadSetupId = new Guid("2c347bfc-e419-4bf5-ad86-b257109d65bc"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "HTN_CF_GEN_VI_0.4_VacuumPrintingTime",
+                            HeadSetupId = new Guid("2c347bfc-e419-4bf5-ad86-b257109d65bc"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
                         },
                         new
                         {
@@ -2418,6 +2642,20 @@ namespace Essentium3D.Storage.Migrations
                         },
                         new
                         {
+                            Id_Combination = "PACF_GEN_V_0.8_VacuumIdleTime",
+                            HeadSetupId = new Guid("9a51db98-f2ce-4a83-805c-837fc57d90b5"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PACF_GEN_V_0.8_VacuumPrintingTime",
+                            HeadSetupId = new Guid("9a51db98-f2ce-4a83-805c-837fc57d90b5"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
+                        },
+                        new
+                        {
                             Id_Combination = "PACF_GEN_V_0.4_StandbyTemp",
                             HeadSetupId = new Guid("3ad51608-fd73-4a5d-ad96-c4a621da239e"),
                             Parameter = "StandbyTemp",
@@ -2520,6 +2758,20 @@ namespace Essentium3D.Storage.Migrations
                             HeadSetupId = new Guid("3ad51608-fd73-4a5d-ad96-c4a621da239e"),
                             Parameter = "LoadLength",
                             Value = 100.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PACF_GEN_V_0.4_VacuumIdleTime",
+                            HeadSetupId = new Guid("3ad51608-fd73-4a5d-ad96-c4a621da239e"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PACF_GEN_V_0.4_VacuumPrintingTime",
+                            HeadSetupId = new Guid("3ad51608-fd73-4a5d-ad96-c4a621da239e"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
                         },
                         new
                         {
@@ -2628,6 +2880,20 @@ namespace Essentium3D.Storage.Migrations
                         },
                         new
                         {
+                            Id_Combination = "PACF_GEN_VI_0.8_VacuumIdleTime",
+                            HeadSetupId = new Guid("7983e86b-202a-4673-8dbe-287185544e0f"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PACF_GEN_VI_0.8_VacuumPrintingTime",
+                            HeadSetupId = new Guid("7983e86b-202a-4673-8dbe-287185544e0f"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
+                        },
+                        new
+                        {
                             Id_Combination = "PACF_GEN_VI_0.4_StandbyTemp",
                             HeadSetupId = new Guid("5f57c061-37ec-4415-b98f-269b568e024e"),
                             Parameter = "StandbyTemp",
@@ -2730,6 +2996,20 @@ namespace Essentium3D.Storage.Migrations
                             HeadSetupId = new Guid("5f57c061-37ec-4415-b98f-269b568e024e"),
                             Parameter = "LoadLength",
                             Value = 100.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PACF_GEN_VI_0.4_VacuumIdleTime",
+                            HeadSetupId = new Guid("5f57c061-37ec-4415-b98f-269b568e024e"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PACF_GEN_VI_0.4_VacuumPrintingTime",
+                            HeadSetupId = new Guid("5f57c061-37ec-4415-b98f-269b568e024e"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 96.0
                         });
                 });
 
