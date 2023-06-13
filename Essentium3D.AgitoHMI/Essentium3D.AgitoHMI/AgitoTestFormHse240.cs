@@ -1,4 +1,5 @@
-﻿using Common.GatedEvents;
+﻿using Common.Events;
+using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
 
@@ -39,7 +40,7 @@ using System.Windows.Forms;
 
 namespace Essentium3D.AgitoHMI
 {
-    public partial class AgitoTestFormHse240 : Form
+    public partial class AgitoTestFormHse240 : Form, IDescribe
     {
         #region Members
 
@@ -2133,7 +2134,7 @@ namespace Essentium3D.AgitoHMI
 
         private void AgitoTestFormHse240_FormClosed(object sender, FormClosedEventArgs e)
         {
-            _product.Disconnect();
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TerminateMachine));
         }
 
         private async void btnFindAxesMaxLimit_Click(object sender, EventArgs e)
@@ -3004,6 +3005,15 @@ namespace Essentium3D.AgitoHMI
             _product.SmartFeeder.ResetMotor(_activeCanister);
             (_product.SmartFeeder as ClearCoreSmartFeeder).ResetIntegral(_activeCanister);
         }
+
+        #region IDescribe
+
+        protected readonly log4net.ILog _log;
+        public log4net.ILog log { get { return CommonEvents.log; } }
+
+        public string Describe(string Preface = "") { return "AgitoTestFormHse240"; }
+
+        #endregion
     }
 }
 
