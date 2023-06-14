@@ -26,33 +26,40 @@ namespace Essentium3D.Hse240.Services
             _serviceProvider = serviceProvider;
         }
 
-        private async void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
+        private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
         {
-            IVacuumBedPWM vacuumBed = _controller as IVacuumBedPWM;
-            using IServiceScope scope = _serviceProvider.CreateScope();
-            IMaterialConfigurationService _materialConfigurationService = scope.ServiceProvider.GetRequiredService<IMaterialConfigurationService>();
-            switch (Args.PrinterState)
+            try
             {
-                case Internal.Domain.Enums.MainState.CONNECTING:
-                case Internal.Domain.Enums.MainState.DISCONNECTED:
-                case Internal.Domain.Enums.MainState.INITIALIZING:
-                    break;
+                IVacuumBedPWM vacuumBed = _controller as IVacuumBedPWM;
+                using IServiceScope scope = _serviceProvider.CreateScope();
+                IMaterialConfigurationService _materialConfigurationService = scope.ServiceProvider.GetRequiredService<IMaterialConfigurationService>();
+                switch (Args.PrinterState)
+                {
+                    case Internal.Domain.Enums.MainState.CONNECTING:
+                    case Internal.Domain.Enums.MainState.DISCONNECTED:
+                    case Internal.Domain.Enums.MainState.INITIALIZING:
+                        vacuumBed.VacuumBedSetEnable(false);
+                        break;
 
-                case Internal.Domain.Enums.MainState.SHUTTING_DOWN:
-                    vacuumBed.VacuumBedSetEnable(false);
-                    break;
-                case Internal.Domain.Enums.MainState.CALIBRATING:
-                case Internal.Domain.Enums.MainState.PRINTING:
-                    vacuumBed.VacuumBedSetEnable(true);
-                    var duty = await _materialConfigurationService.GetValueOnToCanister0("VacuumPrintingTime");
-                    vacuumBed.VacuumBedSetDutyCycle(duty);
-                    break;
+                    case Internal.Domain.Enums.MainState.SHUTTING_DOWN:
+                        vacuumBed.VacuumBedSetEnable(false);
+                        break;
+                    case Internal.Domain.Enums.MainState.CALIBRATING:
+                    case Internal.Domain.Enums.MainState.PRINTING:
+                        vacuumBed.VacuumBedSetEnable(true);
+                        var duty =  _materialConfigurationService.GetValueOnToCanister0("VacuumPrintingTime");
+                        vacuumBed.VacuumBedSetDutyCycle(duty);
+                        break;
 
-                default:
-                    vacuumBed.VacuumBedSetEnable(true);
-                    var dutyIdle = await _materialConfigurationService.GetValueOnToCanister0("VacuumIdleTime");
-                    vacuumBed.VacuumBedSetDutyCycle(dutyIdle);
-                    break;
+                    default:
+                        vacuumBed.VacuumBedSetEnable(true);
+                        var dutyIdle =  _materialConfigurationService.GetValueOnToCanister0("VacuumIdleTime");
+                        vacuumBed.VacuumBedSetDutyCycle(dutyIdle);
+                        break;
+                }
+            }
+            catch (Exception ex) { 
+            
             }
         }
     }
