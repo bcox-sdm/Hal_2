@@ -2547,9 +2547,9 @@ namespace Essentium3D.Hse240.Models
 
         public override void Disconnect()
         {
-            Disconnect(true);
-
             base.Disconnect();
+
+            Disconnect(true);
         }
 
         public override void StopStatusMonitor()
@@ -4152,15 +4152,20 @@ namespace Essentium3D.Hse240.Models
             return Hardware.Data.DataManager.Instance.ConnectIoBoard();
         }
 
+        private void DisconnectIOBoard()
+        {
+            Hardware.Data.DataManager.Instance.DisconnectIoBoard();
+        }
+
         private void Disconnect(bool disconnecting)
         {
             if (disconnecting)
             {
                 Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
-                //Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
+                DisconnectIOBoard();
             }
 
-            _statusMonitor.OnCycleEnded -= Monitor.DoMonitorActions;
+            _alarmsMonitor.OnCycleEnded -= Monitor.DoMonitorActions;
             Thread.Sleep(_statusMonitor.RefreshTime);               // Allow last cycle to complete before disconnect
 
             SmartFeeder.Disconnect();

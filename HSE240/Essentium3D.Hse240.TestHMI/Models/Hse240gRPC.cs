@@ -65,12 +65,19 @@ namespace Essentium3D.Hse240.TestHMI.Models
 
             var WriteThread = new Thread(async () =>
             {
-                while (!Bridge.EventQueue.IsCompleted)      //todo need to complete blocking queue when exiting
+                try
                 {
-                    EventsMsg Msg = Bridge.EventQueue.Take();           // Blocking method will wait until data available or terminated
+                    while (!Bridge.EventQueue.IsCompleted)      //todo need to complete blocking queue when exiting
+                    {
+                        EventsMsg Msg = Bridge.EventQueue.Take();           // Blocking method will wait until data available or terminated
 
-                    if (Msg != null)
-                        await Call.RequestStream.WriteAsync(Msg);
+                        if (Msg != null)
+                            await Call.RequestStream.WriteAsync(Msg);
+                    }
+                }
+                catch (InvalidOperationException) 
+                {
+                    System.Diagnostics.Debug.WriteLine("Bridge InvalidOperationException");
                 }
 
                 Console.WriteLine("Disconnecting");
