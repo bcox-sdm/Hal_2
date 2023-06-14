@@ -31,6 +31,7 @@ namespace Common.Events
 
         //public static GatedEventWithArgs<IOEventArgs>   RequestValue;       // Request an event conveying current value to be sent for event specified.  Value will be sent out as a normal event.
         public static GatedEvent                        Terminate;          // Models should terminate immediately, no matter what state they are in.  Shutdown any hardware devices opened unless some action may be requested by other models.
+        public static GatedEvent                        TerminateMachine;
         public static GatedEvent                        TerminateComplete;  // Sent when all modules have received and processed the Terminate event.  
                                                                             // Models should gate this event until they have completed shutdown or queued up all events necessary to shutdown.
                                                                             // Some models that process events for other models (eg. I/O Expansion) should not shutdown until their Dispose() routine is called
