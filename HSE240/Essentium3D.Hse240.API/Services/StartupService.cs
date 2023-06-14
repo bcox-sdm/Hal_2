@@ -6,6 +6,7 @@ using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Model;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
+using Essentium3D.Internal.Domain.Enums;
 
 namespace Essentium3D.Hse240.API.Services
 {
@@ -91,10 +92,9 @@ namespace Essentium3D.Hse240.API.Services
 
         public async override Task EventsStream(IAsyncStreamReader<EventsMsg> requestStream, IServerStreamWriter<EventsMsg> responseStream, ServerCallContext context)
         {
-           /* Thread thread = new Thread(() => SendProcess(responseStream, context));
-            thread.Name = "BridgeProcessEvents";
-            thread.Start();*/
-
+            /* Thread thread = new Thread(() => SendProcess(responseStream, context));
+             thread.Name = "BridgeProcessEvents";
+             thread.Start();*/
 
             var subscription = _observableEventMessages.Subscribe(async s =>
             {

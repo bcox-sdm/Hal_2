@@ -25,7 +25,7 @@ namespace Common.GatedEvents
         private int MaximumWaitTime = 0;
         private double AverageWaitTime = 1;
 
-        private int _MaxNumberOfThreads = 15;          // Default value.  Can set to a larger number or smaller number and the number of threads will adjust when at a breaking point
+        private int _MaxNumberOfThreads = 1;          // Default value.  Can set to a larger number or smaller number and the number of threads will adjust when at a breaking point
         public int MaxNumberOfThreads
         { 
             get { return _MaxNumberOfThreads; }

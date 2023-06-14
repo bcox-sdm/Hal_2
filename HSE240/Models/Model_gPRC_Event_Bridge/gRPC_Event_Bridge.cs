@@ -337,7 +337,10 @@ namespace Model_gRPC_Event_Bridge
                 {
                     EventObserver.OnNext(Msg);
                 }
-                EventQueue.Add(Msg);
+                else
+                {
+                    EventQueue.Add(Msg);
+                }
             }
         }
 
