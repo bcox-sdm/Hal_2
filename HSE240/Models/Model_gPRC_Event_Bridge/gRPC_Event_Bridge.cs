@@ -16,6 +16,8 @@ namespace Model_gRPC_Event_Bridge
 
         public GatedEventBase[] EventsList;
 
+        
+
         public gRPCEventBridge(string Name, List<Type> EventContainers) : base(Name)
         {
             foreach (var EventContainer in EventContainers)
@@ -35,6 +37,8 @@ namespace Model_gRPC_Event_Bridge
         #region IEventsBridge
 
         public BlockingCollection<EventsMsg> EventQueue { get; } = new BlockingCollection<EventsMsg>();
+
+        public IObserver<EventsMsg>  EventObserver { get; set; }
 
         public void Process(EventsMsg msg)
         {
@@ -327,8 +331,14 @@ namespace Model_gRPC_Event_Bridge
 
         public void QueueMessage(EventsMsg Msg)
         {
-            if (Msg != null)
+            if (Msg != null )
+            {
+                if (EventObserver is not null)
+                {
+                    EventObserver.OnNext(Msg);
+                }
                 EventQueue.Add(Msg);
+            }
         }
 
         protected override void EnterIdleState()
