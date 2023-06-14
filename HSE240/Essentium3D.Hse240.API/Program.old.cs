@@ -45,7 +45,8 @@ namespace Essentium3D.Hse240.API
 
 
             var collection = app.Services.GetService<ObserversList>();
-            Hse240.Models.Hse240.Bridge.EventObserver = collection.GetObserver<EventsMsg>();
+            if (Hse240.Models.Hse240.Bridge is not null)
+             Hse240.Models.Hse240.Bridge.EventObserver = collection.GetObserver<EventsMsg>();
 
             return app;
         }
