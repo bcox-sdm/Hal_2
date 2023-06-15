@@ -1,4 +1,7 @@
 ﻿using Common.Events;
+using System;
+using System.Text.Json;
+using System.Threading.Tasks;
 
 namespace Common.GatedEvents
 {
@@ -67,7 +70,14 @@ namespace Common.GatedEvents
                 else
                 {
                     System.Diagnostics.Debug.WriteLine($"OnEvent, Processing Event: {Name}, CancellingEvent: {CancellingEvent}");
-                    Event(obj, this, (TArgs)Args);
+                    if (Name == "PrinterState") {
+
+                        System.Diagnostics.Debug.WriteLine($"New Status : { JsonSerializer.Serialize((TArgs)Args) }");
+                    }
+                    var delegates = Event.GetInvocationList();
+                    var results= Parallel.ForEach(delegates, d => {
+                            d.DynamicInvoke(obj, this, (TArgs)Args);
+                    });
                 }
             }
 
