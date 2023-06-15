@@ -3371,7 +3371,8 @@ namespace Essentium3D.Hse240.Models
                         }
                         await Task.Delay(500);
                     }
-                }, ct).ContinueWith((t) =>
+                }, ct);
+                /*.ContinueWith((t) =>
                 {
                     Thread.Sleep(400); // This delay is needed and 400 ms seems to be the samllest value that works
 
@@ -3385,7 +3386,7 @@ namespace Essentium3D.Hse240.Models
 
                     SmartFeeder.RecoveryCount[canisterNum]++;
                     SmartFeeder.InRecovery = false;
-                }, TaskContinuationOptions.OnlyOnCanceled);
+                }, TaskContinuationOptions.OnlyOnCanceled);*/
 
                 // Alarm out when loading times out
                 if (!task.Wait(config.LoadTimeOut * 1000))
