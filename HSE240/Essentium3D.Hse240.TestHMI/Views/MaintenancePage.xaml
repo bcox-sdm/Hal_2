@@ -62,14 +62,6 @@
                     <Label Content="Safety Status" HorizontalAlignment="Center"/>
                     <Label Content="{Binding IOBoardVM.SafetyStatusStr}" HorizontalAlignment="Center"/>
                 </StackPanel>
-                <StackPanel Orientation="Vertical">
-                    <Label Content="Warning Event" HorizontalAlignment="Center"/>
-                    <Label Content="{Binding HseEventWarning}" HorizontalAlignment="Center"/>
-                </StackPanel>
-                <StackPanel Orientation="Vertical">
-                    <Label Content="Critical Event" HorizontalAlignment="Center"/>
-                    <Label Content="{Binding HseEventCritical}" HorizontalAlignment="Center"/>
-                </StackPanel>
             </StackPanel>
             <Separator/>
             <UniformGrid>
