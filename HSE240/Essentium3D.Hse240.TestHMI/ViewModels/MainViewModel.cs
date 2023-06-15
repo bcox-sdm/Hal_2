@@ -78,6 +78,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
         {
             PrinterState = Args.PrinterState;
+            System.Diagnostics.Debug.WriteLine($"New State: {PrinterState} VM");
             PrinterStateStr = Args.PrinterState.ToString();
         }
 

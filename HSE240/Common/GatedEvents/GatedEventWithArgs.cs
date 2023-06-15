@@ -69,7 +69,7 @@ namespace Common.GatedEvents
                 }
                 else
                 {
-                    System.Diagnostics.Debug.WriteLine($"OnEvent, Processing Event: {Name}, CancellingEvent: {CancellingEvent}");
+                    //bdcSystem.Diagnostics.Debug.WriteLine($"OnEvent, Processing Event: {Name}, CancellingEvent: {CancellingEvent}");
                     if (Name == "PrinterState") {
 
                         System.Diagnostics.Debug.WriteLine($"New Status : { JsonSerializer.Serialize((TArgs)Args) }");

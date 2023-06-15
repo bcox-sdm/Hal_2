@@ -34,7 +34,7 @@ namespace Common.GatedEvents
 
             CommonEvents.DoGuiThreadSoftInit();
 
-            CommonEvents.Processor = new EventProcessor() { MaxNumberOfThreads = 1 };
+            CommonEvents.Processor = new EventProcessor() { MaxNumberOfThreads = 15 };
         }
 
         public void DoSoftInit()
