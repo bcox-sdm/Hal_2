@@ -36,7 +36,6 @@ using Essentium3D.SmartFeeder.Models;
 using System.Net.NetworkInformation;
 using Essentium3D.SmartFeeder.Enums;
 using Essentium3D.SmartFeeder.Interfaces;
-
 namespace Essentium3D.Hse240.Models
 {
     public partial class Hse240 : Hse240Base, IHse240, IDescribe
@@ -3519,11 +3518,21 @@ namespace Essentium3D.Hse240.Models
             if (!InitializePwmBoard())
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, "Interface Board", "Interface Board connection error"));
 
+            SmartFeederSettings smartFeederConfig;
+            try
+            {
+                smartFeederConfig = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Smart Feeder Parameters loading error", ex);
+            }
+
             _peripheralsController = new PeripheralsMonitor(new List<IMonitorClient>()
             {
                 //new UdpSocketClient(this, TimeSpan.FromMilliseconds(1000)),
                 new BuildVolumeTemperatureClient(this, BuildVolumeBlowerSettings.ControlPeriod),
-                new CanisterWatchdogClient(this, TimeSpan.FromMilliseconds(5000)),
+                new CanisterWatchdogClient(this, TimeSpan.FromSeconds(smartFeederConfig.CanisterOpenAlarmTime)),
             });
 
             _peripheralsController.Start(true);
@@ -4531,9 +4540,30 @@ namespace Essentium3D.Hse240.Models
                 catch { }
             }
 
+            private string CanisterMap(int id)
+            {
+                switch (id)
+                {
+                    case 5:
+                        return "T0-A";
+
+                    case 4:
+                        return "T0-B";
+
+                    case 3:
+                        return "T1-A";
+
+                    case 2:
+                        return "T1-B";
+                    default:
+                        return "Not Identified";
+
+                }
+            }
+
             private void OnCanisterOpen(Canister canister)
             {
-                _hse.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.CANISTER_OPEN, "Smart Feeder", $"Canister {canister.ID} Open"));
+                _hse.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.CANISTER_OPEN, "Smart Feeder", $"Canister {CanisterMap(canister.ID)} Open"));
 
                 CanisterOpen?.Invoke(this, canister);
             }
