@@ -63,14 +63,6 @@ namespace Essentium3D.Hse240.Models
 
         }
 
-
-        #region Nested
-
-
-
-
-        #endregion Nested
-
         #region Control Boards Common
 
         public SerialFanDevice InterfaceBoard => SerialPwmDeviceV1.Instance;
