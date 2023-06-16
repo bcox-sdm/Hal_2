@@ -3372,10 +3372,40 @@ namespace Essentium3D.Hse240.Models
             */
         }
 
+        public bool RunRecover { get; set; } = false;
+
         public void FireCancellationToken(object sender, int canister)
         {
-            ctSourceCanister[canister]?.Cancel();
+            RunRecover = true;
+            //ctSourceCanister[canister]?.Cancel();
         }
+
+        /*----- Code Mod for Testing-----*/
+
+        //public event EventHandler<int> RecoveryRequested;
+
+        //protected virtual void OnRecoveryRequested(int canister)
+        //{
+        //    RecoveryRequested?.Invoke(this, canister);
+        //}
+
+        //public void CanisterRecover(object sender, int canister)
+        //{
+        //    Thread.Sleep(400); // This delay is needed and 400 ms seems to be the samllest value that works
+
+        //    SmartFeeder.InRecovery = true;
+        //    SmartFeeder.Jog(canister, -1 * SmartFeeder.RecoverySpeed);
+
+        //    while (SmartFeeder.Torques[canister] >= SmartFeeder.TorqueThreshold) Thread.Sleep(100);
+        //    SmartFeeder.Stop(canister);
+
+        //    Logger.WriteDebug($"Canister {canister} Load Re-try Initiated");
+
+        //    SmartFeeder.RecoveryCount[canister]++;
+        //    SmartFeeder.InRecovery = false;
+        //}
+
+        /*-----Code Mod for Testing-----*/
 
         /// <summary>
         /// Returns true if Load was successful
@@ -3385,6 +3415,12 @@ namespace Essentium3D.Hse240.Models
         public bool CanisterLoad(int canisterNum)
         {
             SmartFeeder.TorqueErrorDetected += FireCancellationToken;
+
+
+            //// For testing
+            //RecoveryRequested += CanisterRecover; 
+
+
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
             //int thID = GetToolheadFromCanister(canisterNum); // Currently not used in CanisterLoad
             SmartFeeder.RecoveryCount[canisterNum] = 0;
@@ -3410,15 +3446,43 @@ namespace Essentium3D.Hse240.Models
                     ct.ThrowIfCancellationRequested();
                     while (GetCanisterState(canisterNum) != CanisterState.Loaded)
                     {
+                        if (RunRecover)
+                        {
+                            SmartFeeder.InRecovery = true;
+
+                            RunRecover = false;
+
+                            Thread.Sleep(400); // This delay is needed and 400 ms seems to be the samllest value that works
+                            
+                            SmartFeeder.Jog(canisterNum, -1 * SmartFeeder.RecoverySpeed);
+
+                            while (SmartFeeder.Torques[canisterNum] >= SmartFeeder.TorqueThreshold) Thread.Sleep(100);
+                            SmartFeeder.Stop(canisterNum);
+
+                            Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
+
+                            SmartFeeder.RecoveryCount[canisterNum]++;
+                            
+                            SmartFeeder.InRecovery = false;
+
+                            break;
+                        }
+
                         if (ct.IsCancellationRequested)
                         {
                             ct.ThrowIfCancellationRequested();
+
+
+                            //// For testing
+                            //OnRecoveryRequested(canisterNum); 
+
+
                             Logger.WriteDebug("Canister Load Cancelled");
                             break;
                         }
                         await Task.Delay(500);
                     }
-                }, ct).ContinueWith((t) =>
+                }, ct);/*.ContinueWith((t) =>
                 {
                     Thread.Sleep(400); // This delay is needed and 400 ms seems to be the samllest value that works
 
@@ -3432,7 +3496,7 @@ namespace Essentium3D.Hse240.Models
 
                     SmartFeeder.RecoveryCount[canisterNum]++;
                     SmartFeeder.InRecovery = false;
-                }, TaskContinuationOptions.OnlyOnCanceled);
+                }, TaskContinuationOptions.OnlyOnCanceled);*/
 
                 // Alarm out when loading times out
                 if (!task.Wait(config.LoadTimeOut * 1000))
