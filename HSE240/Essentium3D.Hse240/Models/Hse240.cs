@@ -3372,7 +3372,7 @@ namespace Essentium3D.Hse240.Models
             */
         }
 
-        public void FireCancellationToken(object sender, int canister)
+        public void InitiateTorqueErrorRecovery(object sender, int canister)
         {
             SmartFeeder.CanRecover = true;
         }
@@ -3384,7 +3384,7 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public bool CanisterLoad(int canisterNum)
         {
-            SmartFeeder.TorqueErrorDetected += FireCancellationToken;
+            SmartFeeder.TorqueErrorDetected += InitiateTorqueErrorRecovery;
 
             // Initiate new instance of cancellation token in each loop cycle
             ctSourceCanister[canisterNum] = new CancellationTokenSource();
