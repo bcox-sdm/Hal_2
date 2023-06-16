@@ -397,6 +397,7 @@ namespace Essentium3D.Hse.Models
         {
             IsAborted = false;
             ClearLatchedErrors();
+            ReportedEvents = HseEvents.NO_EVENT;
         }
 
         public virtual void RaiseHseEvent(HseEventArgs Args)
@@ -434,7 +435,6 @@ namespace Essentium3D.Hse.Models
             lock(this)
             {
                 ResetLatchedErrors();
-                ReportedEvents = HseEvents.NO_EVENT;
             }
         }
 
