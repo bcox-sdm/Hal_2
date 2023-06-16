@@ -135,13 +135,7 @@ namespace Essentium3D.Hse240.Services
                 }
                 hse.DisableEvents = hse.DisableEvents.CombineFlags(HseEvents.AXES_CRITICAL_ERRORS);
                 hse.DisableEvents = hse.DisableEvents.CombineFlags(HseEvents.SAFETY_SYSTEM);
-                Task.Run(() =>
-                {
-
-                    Thread.Sleep(1000);
-                    (_productBase as ISafetyDoor).OpenDoor();
-                });
-                var state = GetCurrentState();
+                (_productBase as ISafetyDoor).OpenDoor();
             }
             catch (Exception)
             {
