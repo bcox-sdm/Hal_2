@@ -21,6 +21,10 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using DB = Essentium3D.Storage.Model.MaterialManagment;
+using EnumsNET;
+using Common.Events;
+using Common.GatedEvents;
+using CommonApp.Events;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -203,7 +207,9 @@ namespace Essentium3D.Hse240.Services
             // Reset CNC controls
             _controller.StepMode = ON_OFF.OFF;
             _controller.FeedrateOverride = 100;
-
+            _controller.DisableEvents.RemoveFlags(HseEvents.AXES_CRITICAL_ERRORS);
+            _controller.DisableEvents.RemoveFlags(HseEvents.AXES_NON_CRITICAL_ERROR);
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
             // Enable heaters
             _controller.ToolHeads.ForEach(t => t.Heater.Enable());
 

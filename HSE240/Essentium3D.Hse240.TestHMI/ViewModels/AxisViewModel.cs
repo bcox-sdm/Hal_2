@@ -1,5 +1,6 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.DesktopApps.Domain;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -62,7 +63,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public double Current
         {
             get => _Current;
-            set => SetProperty(ref _Current, value);
+            set => SetProperty(ref _Current, Math.Round(value,2));
         }
 
         private string _MotorOnStr = "";
