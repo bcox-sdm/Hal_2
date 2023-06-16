@@ -3372,40 +3372,10 @@ namespace Essentium3D.Hse240.Models
             */
         }
 
-        public bool RunRecover { get; set; } = false;
-
         public void FireCancellationToken(object sender, int canister)
         {
-            RunRecover = true;
-            //ctSourceCanister[canister]?.Cancel();
+            SmartFeeder.CanRecover = true;
         }
-
-        /*----- Code Mod for Testing-----*/
-
-        //public event EventHandler<int> RecoveryRequested;
-
-        //protected virtual void OnRecoveryRequested(int canister)
-        //{
-        //    RecoveryRequested?.Invoke(this, canister);
-        //}
-
-        //public void CanisterRecover(object sender, int canister)
-        //{
-        //    Thread.Sleep(400); // This delay is needed and 400 ms seems to be the samllest value that works
-
-        //    SmartFeeder.InRecovery = true;
-        //    SmartFeeder.Jog(canister, -1 * SmartFeeder.RecoverySpeed);
-
-        //    while (SmartFeeder.Torques[canister] >= SmartFeeder.TorqueThreshold) Thread.Sleep(100);
-        //    SmartFeeder.Stop(canister);
-
-        //    Logger.WriteDebug($"Canister {canister} Load Re-try Initiated");
-
-        //    SmartFeeder.RecoveryCount[canister]++;
-        //    SmartFeeder.InRecovery = false;
-        //}
-
-        /*-----Code Mod for Testing-----*/
 
         /// <summary>
         /// Returns true if Load was successful
@@ -3416,22 +3386,18 @@ namespace Essentium3D.Hse240.Models
         {
             SmartFeeder.TorqueErrorDetected += FireCancellationToken;
 
-
-            //// For testing
-            //RecoveryRequested += CanisterRecover; 
-
+            // Initiate new instance of cancellation token in each loop cycle
+            ctSourceCanister[canisterNum] = new CancellationTokenSource();
+            var ct = ctSourceCanister[canisterNum].Token;
 
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
             //int thID = GetToolheadFromCanister(canisterNum); // Currently not used in CanisterLoad
             SmartFeeder.RecoveryCount[canisterNum] = 0;
-            SmartFeeder.InRecovery = false;
+            SmartFeeder.CanHandleTorqueError = true;
+            SmartFeeder.CanRecover = false;
 
             while (SmartFeeder.RecoveryCount[canisterNum] < SmartFeeder.RecoveryMax & GetCanisterState(canisterNum) != CanisterState.Loaded)
             {
-                // Initiate new instance of cancellation token in each loop cycle
-                ctSourceCanister[canisterNum] = new CancellationTokenSource();
-                var ct = ctSourceCanister[canisterNum].Token;
-
                 // Try to Load canister
                 if (!SmartFeeder.Load(canisterNum, CanisterJogSpeed))
                 {
@@ -3446,11 +3412,10 @@ namespace Essentium3D.Hse240.Models
                     ct.ThrowIfCancellationRequested();
                     while (GetCanisterState(canisterNum) != CanisterState.Loaded)
                     {
-                        if (RunRecover)
+                        if (SmartFeeder.CanRecover)
                         {
-                            SmartFeeder.InRecovery = true;
-
-                            RunRecover = false;
+                            ct.ThrowIfCancellationRequested();
+                            SmartFeeder.CanRecover = false;
 
                             Thread.Sleep(400); // This delay is needed and 400 ms seems to be the samllest value that works
                             
@@ -3462,41 +3427,20 @@ namespace Essentium3D.Hse240.Models
                             Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
 
                             SmartFeeder.RecoveryCount[canisterNum]++;
-                            
-                            SmartFeeder.InRecovery = false;
-
+                            SmartFeeder.CanHandleTorqueError = true;
                             break;
                         }
 
                         if (ct.IsCancellationRequested)
                         {
                             ct.ThrowIfCancellationRequested();
-
-
-                            //// For testing
-                            //OnRecoveryRequested(canisterNum); 
-
-
                             Logger.WriteDebug("Canister Load Cancelled");
                             break;
                         }
+
                         await Task.Delay(500);
                     }
-                }, ct);/*.ContinueWith((t) =>
-                {
-                    Thread.Sleep(400); // This delay is needed and 400 ms seems to be the samllest value that works
-
-                    SmartFeeder.InRecovery = true;
-                    SmartFeeder.Jog(canisterNum, -1 * SmartFeeder.RecoverySpeed);
-
-                    while (SmartFeeder.Torques[canisterNum] >= SmartFeeder.TorqueThreshold) Thread.Sleep(100);
-                    SmartFeeder.Stop(canisterNum);
-
-                    Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
-
-                    SmartFeeder.RecoveryCount[canisterNum]++;
-                    SmartFeeder.InRecovery = false;
-                }, TaskContinuationOptions.OnlyOnCanceled);*/
+                }, ct);
 
                 // Alarm out when loading times out
                 if (!task.Wait(config.LoadTimeOut * 1000))
@@ -3506,12 +3450,6 @@ namespace Essentium3D.Hse240.Models
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister", error));
                     return false;
                 }
-
-                // Only allow execution flow to continue after retraction is done 
-                while (SmartFeeder.InRecovery) Thread.Sleep(100);
-
-                // Release resources used by current instance of Task
-                ctSourceCanister[canisterNum].Dispose();
 
                 Thread.Sleep(700); // This delay is needed and 700 ms seems to be the samllest value that works
             }
