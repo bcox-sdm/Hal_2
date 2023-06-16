@@ -10,7 +10,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels.PrinterConfiguration
     public class ToolHeadLocalModel : ViewModelBase
     {
         public ToolHeadLocalModel() {
-            Status = "Closed";
+            RelayStatus = "Closed";
         }
         private string _ID;
         public string ID { get => _ID; set => SetProperty(ref _ID, value); }
@@ -28,7 +28,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels.PrinterConfiguration
         private string _Nozzle;
         public string Nozzle { get => _Nozzle; set => SetProperty(ref _Nozzle, value); }
         private string _Status;
-        public string Status { get => _Status; set => SetProperty(ref _Status, value); }
+        public string RelayStatus { get => _Status; set => SetProperty(ref _Status, value); }
         public List<CanisterLocalModel> Canisters { get; set; }
     }
 }

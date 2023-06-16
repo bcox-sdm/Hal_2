@@ -38,7 +38,7 @@ namespace Essentium3D.Hse240.Models
         {
             AgitoDigitalInput hozzleSafety = _toolHead1.HozzleSafetyStatus as AgitoDigitalInput;
 
-            HozzleSafety1 = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(_toolHead1, AppEvents.HozzleSafety1, new BoolArgs() { B = x }));
+            HozzleSafety1 = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(_toolHead1, AppEvents.ToolHeadRelayOn, new IntBoolArgs() { I = 1, B = x }));
 
             ConFltH1 = new AgitoStatusItem<ConFlt>(_toolHead1.Heater as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead1, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.H1, I2 = (int)x }));
 
