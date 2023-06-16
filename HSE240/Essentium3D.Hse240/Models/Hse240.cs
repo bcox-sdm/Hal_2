@@ -3410,7 +3410,7 @@ namespace Essentium3D.Hse240.Models
 
                 // Release resources used by current instance of Task
                 ctSourceCanister[canisterNum].Dispose();
-
+                ctSourceCanister[canisterNum] = null;
                 Thread.Sleep(700); // This delay is needed and 700 ms seems to be the samllest value that works
             }
 
@@ -3475,6 +3475,8 @@ namespace Essentium3D.Hse240.Models
                 return false;
             }
 
+            ctSourceCanister[canisterNum].Dispose();
+            ctSourceCanister[canisterNum] = null;
             return true;
         }
 
@@ -3493,8 +3495,17 @@ namespace Essentium3D.Hse240.Models
 
         public void CanisterStop(int canisterNum)
         {
-            if(!(ctSourceCanister[canisterNum] is null))
-                ctSourceCanister[canisterNum]?.Cancel();
+
+            if (!(ctSourceCanister[canisterNum] is null))
+            {
+                try
+                {
+                    ctSourceCanister[canisterNum]?.Cancel();
+                }catch(Exception ex)
+                {
+
+                }
+            }
             SmartFeeder.Stop(canisterNum);
         }
 
