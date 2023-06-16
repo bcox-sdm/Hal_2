@@ -22,7 +22,7 @@ namespace Common
            _filter = filter;
            if ((path == "") || (path == null))
            {
-               path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().CodeBase).ToLower();
+               path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location).ToLower();
            }
            _path = new Uri(path).LocalPath;
        }

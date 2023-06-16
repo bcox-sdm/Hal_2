@@ -34,10 +34,10 @@ namespace Common.GatedEvents
                     CommonEvents.DebugLog(obj, "Gate request: " + Describe() + ((Args != null) ? ", Args: " + Args.Describe() : "") + ", Gate List: " + GateList);
                 Gate(obj, this, (TArgs)Args);
 
-                bool HadToWait = false;
+                //bdcbool HadToWait = false;
                 while (!(GateOpen || TerminateFlag || CancellingEvent))
                 {
-                    HadToWait = true;
+                    //bdcHadToWait = true;
                     //bdcCommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(), "Gates: " + GateList, "Event: " + Describe())) { LogThis = false });
                     WaitingForGate.WaitOne();                       // Suspend calling thread until gate is cleared or terminate is called and gate is released
                 }
