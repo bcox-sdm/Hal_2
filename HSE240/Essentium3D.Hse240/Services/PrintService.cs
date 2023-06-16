@@ -207,9 +207,11 @@ namespace Essentium3D.Hse240.Services
             // Reset CNC controls
             _controller.StepMode = ON_OFF.OFF;
             _controller.FeedrateOverride = 100;
-            _controller.DisableEvents.RemoveFlags(HseEvents.AXES_CRITICAL_ERRORS);
-            _controller.DisableEvents.RemoveFlags(HseEvents.AXES_NON_CRITICAL_ERROR);
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
+
+            // Make sure Event Handler is activated
+            _controller.ResetLatchedErrors();
+            _controller.DisableEvents = 0;
+
             // Enable heaters
             _controller.ToolHeads.ForEach(t => t.Heater.Enable());
 
