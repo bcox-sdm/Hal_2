@@ -78,6 +78,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
         {
             PrinterState = Args.PrinterState;
+            System.Diagnostics.Debug.WriteLine($"New State: {PrinterState} VM");
             PrinterStateStr = Args.PrinterState.ToString();
         }
 
@@ -586,15 +587,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             });
             Menu.Add(new MenuItem()
             {
-                Icon = new PackIconOcticons() { Kind = PackIconOcticonsKind.Checklist },
-                Label = "Machine Setup",
+                Icon = new PackIconOcticons() { Kind = PackIconOcticonsKind.File },
+                Label = "Select File",
                 NavigationType = typeof(MachineSetupPage),
                 NavigationDestination = new Uri("Views/MachineSetupPage.xaml", UriKind.RelativeOrAbsolute)
             });
             Menu.Add(new MenuItem()
             {
                 Icon = new PackIconFontAwesome() { Kind = PackIconFontAwesomeKind.ToolboxSolid },
-                Label = "Maintenance",
+                Label = "Setup",
                 NavigationType = typeof(MaintenancePage),
                 NavigationDestination = new Uri("Views/MaintenancePage.xaml", UriKind.RelativeOrAbsolute)
             });

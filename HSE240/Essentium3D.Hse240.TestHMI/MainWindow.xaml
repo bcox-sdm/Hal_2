@@ -196,8 +196,8 @@
                         <TabItem Width="110" Tag="Views/MachineSetupPage.xaml">
                             <TabItem.Header>
                                 <StackPanel Width="auto" Height="auto">
-                                    <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="PlaylistCheck" />
-                                    <TextBlock HorizontalAlignment="Center" Text="Machine Setup" TextWrapping="Wrap" />
+                                    <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="FileCad" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Select File" TextWrapping="Wrap" />
                                 </StackPanel>
                             </TabItem.Header>
                         </TabItem>
@@ -205,7 +205,7 @@
                             <TabItem.Header>
                                 <StackPanel Width="auto" Height="auto">
                                     <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Toolbox" />
-                                    <TextBlock HorizontalAlignment="Center" Text="Maintenance" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Setup" />
                                 </StackPanel>
                             </TabItem.Header>
                         </TabItem>
@@ -229,7 +229,7 @@
                             <TabItem.Header>
                                 <StackPanel Width="auto" Height="auto">
                                     <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Cogs" />
-                                    <TextBlock HorizontalAlignment="Center" Text="Settings" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Advanced" />
                                 </StackPanel>
                             </TabItem.Header>
                         </TabItem>
