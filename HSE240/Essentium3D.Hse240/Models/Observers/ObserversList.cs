@@ -1,4 +1,5 @@
-﻿using Essentium3D.Internal.Domain.Model;
+﻿using CommonApp;
+using Essentium3D.Internal.Domain.Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,6 +28,10 @@ namespace Essentium3D.Hse240.Models.Observers
 
             var subjectSwapToolHeadStatus = new Subject<SwapToolHeadStatus>();
             _subjects.Add(subjectSwapToolHeadStatus);
+
+            var subjectEventsMsg = new Subject<EventsMsg>();
+            _subjects.Add(subjectEventsMsg);
+            
         }
 
         public virtual IObserver<T> GetObserver<T>() { 

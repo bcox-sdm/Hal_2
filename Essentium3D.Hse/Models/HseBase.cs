@@ -93,7 +93,7 @@ namespace Essentium3D.Hse.Models
         {
             {HseEvents.AXES_CRITICAL_ERRORS, PrinterStates.AllStates & ~(MainState.SHUTTING_DOWN | MainState.INITIALIZING | MainState.DISCONNECTED | MainState.STANDBY | MainState.MAINTENANCE | MainState.PAUSED) },
             {HseEvents.AXES_NON_CRITICAL_ERROR, MainState.UNKNOWN},
-            {HseEvents.USER_PROGRAM_ERROR, PrinterStates.AllStates & ~(MainState.STANDBY | MainState.PAUSED) },
+            {HseEvents.USER_PROGRAM_ERROR, PrinterStates.AllStates & ~(MainState.DISCONNECTED)},
             {HseEvents.COMMUNICATION, PrinterStates.AllStates & ~(MainState.PAUSED)},
             {HseEvents.AMPLIFIER_OVERHEAT, PrinterStates.AllStates | MainState.ENABLING | MainState.COMMUTATING },
             {HseEvents.SOFTWARE_ERROR, MainState.UNKNOWN },
@@ -108,7 +108,6 @@ namespace Essentium3D.Hse.Models
 
         #region Properties
 
-        public virtual string ConfigFilePath { get; }
         public virtual bool IsPrintPaused { get; set; }
         public List<IToolAlarm> ToolHeadAlarmsList { get; } = new List<IToolAlarm>();
         public List<IControllerAlarm> ControllerAlarmList { get; } = new List<IControllerAlarm>();
@@ -134,11 +133,13 @@ namespace Essentium3D.Hse.Models
             _log = log4net.LogManager.GetLogger(Describe());
 
             var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
-            initEventProcessor = new InitEventProcessor(EventContainers);
+            initEventProcessor = new InitEventProcessor("HseBase", EventContainers);
 
             //AppEvents.HseEvent.Event += HseEventHandler; we wont use this event hen hsbase will be out of this class
             AppEvents.PrinterState.Event += PrinterStateHandler;
             AppEvents.ResetEventLatch.Event += ResetEventLatchHandler;
+            CommonEvents.Terminate.Event += TerminateHandler;
+            CommonEvents.TerminateMachine.Event += TerminateMachineHandler;
         }
 
         #endregion Constructor
@@ -396,6 +397,7 @@ namespace Essentium3D.Hse.Models
         {
             IsAborted = false;
             ClearLatchedErrors();
+            ReportedEvents = HseEvents.NO_EVENT;
         }
 
         public virtual void RaiseHseEvent(HseEventArgs Args)
@@ -433,8 +435,21 @@ namespace Essentium3D.Hse.Models
             lock(this)
             {
                 ResetLatchedErrors();
-                ReportedEvents = HseEvents.NO_EVENT;
             }
+        }
+
+        public void TerminateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            System.Diagnostics.Debug.WriteLine($"HseBase TerminateHandler, Sender: {Sender.Describe()}");
+            Disconnect();
+            System.Diagnostics.Debug.WriteLine($"HseBase TerminateHandler Finished Disconnect");
+        }
+
+        public void TerminateMachineHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            System.Diagnostics.Debug.WriteLine($"HseBase TerminateMachineHandler, Sender: {Sender.Describe()}");
+            initEventProcessor.Shutdown(false);
+            System.Diagnostics.Debug.WriteLine($"HseBase TerminateMachineHandler Finished");
         }
 
         /// <summary>
@@ -446,6 +461,7 @@ namespace Essentium3D.Hse.Models
             _alarmsMonitor?.Stop();
 
             base.Disconnect();
+            System.Diagnostics.Debug.WriteLine("HseBase disconnect");
         }
 
         public bool IsHeaterAtTemp(double percentThreshold = 5, int toolhead = -1, bool waitCheckCooldown = false)

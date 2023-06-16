@@ -41,5 +41,26 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 
             }
         }
-	}
+
+        public async Task TryToRecoverSmallMethod(object obj)
+        {
+            try
+            {
+
+                await _recoveryserviceClient.TryRecoverWithOutChangeStateAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                if (this.PrinterState != Internal.Domain.Enums.MainState.RECOVERING)
+                {
+                    _syncContext.Post(delegate
+                    {
+                        this.navigationServiceEx.Navigate(new Uri("Views/MachineSetupPage.xaml", UriKind.RelativeOrAbsolute));
+                    }, null);
+
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+        }
+    }
 }

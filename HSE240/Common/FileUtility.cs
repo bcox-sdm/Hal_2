@@ -74,7 +74,7 @@ namespace Common
 
         public static string GetExecutableFolder()
         {
-            string path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().CodeBase);
+            string path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
             path = Path.Combine(path, CorpName);
             path = Path.Combine(path, ProjName);
             Directory.CreateDirectory(path);						// Make sure the folder exists
