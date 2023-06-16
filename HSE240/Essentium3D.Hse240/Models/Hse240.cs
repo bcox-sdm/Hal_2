@@ -181,7 +181,16 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        public bool IsHVEnabled => !(T0.X as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2) && !(T0.Y as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2) && !(T0.Z as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
+        public bool IsHVEnabled {
+            get
+            {
+                var xOk = !(T0.X as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
+                var yOk = !(T0.Y as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
+                var zOk = !(T0.Z as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
+                return xOk && yOk && zOk; 
+
+            }
+        }
 
         public bool IsCommutated
         {

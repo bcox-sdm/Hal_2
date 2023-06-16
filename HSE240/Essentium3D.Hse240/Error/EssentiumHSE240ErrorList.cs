@@ -53,6 +53,7 @@ namespace Essentium3D.Hse240.Error
             { 80001,"Commutate fail max try number reached" },
             { 80002,"Error Enabling HV" },
             { 80003,"Error Homming" },
+            { 80004,"Safety system is preventing enable the printer" },
 
             { 90001,"File path is not valid" },
             { 90002,"File name is not valid" },

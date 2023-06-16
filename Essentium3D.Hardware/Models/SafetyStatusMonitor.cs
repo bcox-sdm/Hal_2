@@ -90,12 +90,12 @@ namespace Essentium3D.Hardware.Models
                 if ((safetyStatus != eSafetyStatus.Normal) && (LastStatus == eSafetyStatus.Normal  || LastStatus == eSafetyStatus.Unknown))
                 {                                                   // Transition from normal to a new error
                                                                     // Ignore unknown, likely temporary disconnection, dealt with elsewhere
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(Severity, (uint) ErrorCodes.Unsafe, 
+                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(Severity, (uint)safetyStatus, 
                                                                                     Describe(), $"Machine safety issue {safetyStatus}"), Task);
                 }
                 else if (safetyStatus == eSafetyStatus.Normal && LastStatus != eSafetyStatus.Unknown)
                 {                                                   // Transition from error to normal
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint) ErrorCodes.Unsafe, 
+                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)safetyStatus, 
                                                                                     Describe(), ""), Task);
                 }
 

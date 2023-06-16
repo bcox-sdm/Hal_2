@@ -53,7 +53,7 @@ namespace Essentium3D.Hse240.API.Services
         public async override Task<Empty> Exit(Empty request, ServerCallContext context)
         {
             using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.GetValidToken().Token);
-            _serviceHandler.Exit( linkedCts.Token);
+            await _serviceHandler.Exit( linkedCts.Token);
             return new Empty();
         }
 
