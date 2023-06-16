@@ -41,7 +41,7 @@ namespace Essentium3D.Hse240.TestHMI.UserControls.Notifications
         private void ValidateType(Notification notification)
         {
             btn_Action.Visibility = Visibility.Visible;
-            if (notification.Args.Severity == ErrorSeverity.Information || notification.ActionTaken)
+            if ( notification.ActionTaken)
             {
                 btn_Action.Visibility = Visibility.Collapsed;
             }

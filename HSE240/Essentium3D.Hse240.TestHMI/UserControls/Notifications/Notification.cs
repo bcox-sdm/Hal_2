@@ -27,7 +27,7 @@ namespace Essentium3D.Hse240.TestHMI.UserControls.Notifications
                         color = Colors.Red;
                         break;
                     case ErrorSeverity.NonCritical:
-                        color = Colors.Cornsilk;
+                        color = Colors.Yellow;
                         break;
                     case ErrorSeverity.Information:
                     default:
