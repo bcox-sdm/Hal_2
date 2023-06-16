@@ -235,13 +235,23 @@ namespace Essentium3D.Hse240.Models
             throw new BaseNotImplementedException();
         }
 
+        /// <summary>
+        /// Close all safety relays
+        /// </summary>
         public sealed override void CloseSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
-            Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
+            foreach (var th in _toolHeads)
+            {
+                th.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
+                Thread.Sleep(100);
+                th.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
+            }
+            
         }
 
+        /// <summary>
+        /// Open current toolhead safety relay
+        /// </summary>
         public sealed override void OpenSafetyRelay()
         {
             _currentToolhead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
