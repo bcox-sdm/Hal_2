@@ -124,8 +124,8 @@ enum EventIDs {
     PwmFan6Enabled = 86;  
     PwmFan6DutyCycle = 87;
 
-	ToolHead0RelayStatus=88;
-	ToolHead1RelayStatus=89;
+	ToolHeadRelayOn = 88;
+	//89 unused
 
 	IOBoardConnected = 90;
 	TouchSensed1 = 91;
@@ -134,7 +134,7 @@ enum EventIDs {
 	HomingStatY = 93;
 	HomingStatZ = 94;
 
-	HozzleSafety = 95;
+	//95 unused
 
 	CanisterStatus= 96;
 	

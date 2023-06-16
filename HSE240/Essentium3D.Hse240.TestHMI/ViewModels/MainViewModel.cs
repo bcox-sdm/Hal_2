@@ -121,23 +121,16 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             MessageQueue.Enqueue(Args);
         }
 
-        private void HseEventToolHead0RelayStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        private void ToolHeadRelayOnHandler(IDescribe Sender, GatedEventBase ThisEvent, IntBoolArgs Args)
         {
             if (PrinterMaterialSetupConfiguration is null)
                 return;
-            PrinterMaterialSetupConfiguration.ToolHeads[0].Status = ConvertStatus(Args.State);
+            PrinterMaterialSetupConfiguration.ToolHeads[Args.I].RelayStatus = ConvertStatus(Args.B);
         }
 
-        private void HseEventToolHead1RelayStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        private string ConvertStatus(bool state)
         {
-            if (PrinterMaterialSetupConfiguration is null)
-                return;
-            PrinterMaterialSetupConfiguration.ToolHeads[1].Status = ConvertStatus(Args.State);
-        }
-
-        private string ConvertStatus(eDigitalState state)
-        {
-            return state == eDigitalState.True ? "Closed" : "Open";
+            return !state ? "Closed" : "Open";
         }
 
         private void SelectTabHandler(IDescribe Sender, GatedEventBase ThisEvent, SelectTabArgs Args)
@@ -443,8 +436,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.TriagedEvent.Event += TriagedEventHandler;
                 AppEvents.DisplayStatusWindow.Event += DisplayStatusWindowHandler;
                 AppEvents.SelectTab.Event += SelectTabHandler;
-                AppEvents.ToolHead1RelayStatus.Event += HseEventToolHead1RelayStatusHandler;
-                AppEvents.ToolHead0RelayStatus.Event += HseEventToolHead0RelayStatusHandler;
+                AppEvents.ToolHeadRelayOn.Event += ToolHeadRelayOnHandler;
                 AppEvents.CanisterStatus.Event += CanisterStatusHandler;
             }
 
