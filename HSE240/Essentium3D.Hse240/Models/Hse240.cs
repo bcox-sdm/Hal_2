@@ -3486,8 +3486,17 @@ namespace Essentium3D.Hse240.Models
 
         public void CanisterStop(int canisterNum)
         {
-            if(!(ctSourceCanister[canisterNum] is null))
-                ctSourceCanister[canisterNum]?.Cancel();
+
+            if (!(ctSourceCanister[canisterNum] is null))
+            {
+                try
+                {
+                    ctSourceCanister[canisterNum]?.Cancel();
+                }catch(Exception ex)
+                {
+
+                }
+            }
             SmartFeeder.Stop(canisterNum);
         }
 
