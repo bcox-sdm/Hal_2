@@ -97,4 +97,9 @@
     </PackageReference>
     <PackageReference Include="YamlDotNet" Version="13.1.0" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="Install_HMI_1.ps1">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 </Project>

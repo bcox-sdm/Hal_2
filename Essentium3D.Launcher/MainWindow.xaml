@@ -14,8 +14,9 @@
             <ColumnDefinition Width="15*"/>
             <ColumnDefinition/>
         </Grid.ColumnDefinitions>
-        <Image Margin="0,0,460,0" Source="/Assests/logo.jpg" Stretch="Fill"/>
-        <Button Content="HMI 2.0" HorizontalAlignment="Left" Margin="265,25,0,0" VerticalAlignment="Top" Click="Button_Click"/>
+        <Image Margin="14,21,457,35" Source="/Assests/logo.jpg" Stretch="Fill"/>
+        <Button Content="HMI 2.X" HorizontalAlignment="Left" Margin="265,25,0,0" VerticalAlignment="Top" Click="Button_Click"/>
+        <Button x:Name="btnHmi1" Content="HMI 1.X" HorizontalAlignment="Left" Margin="547,25,0,0" VerticalAlignment="Top" Click="btnHmi1_Click"/>
 
     </Grid>
 </Window>
