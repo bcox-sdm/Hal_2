@@ -3421,12 +3421,12 @@ namespace Essentium3D.Hse240.Models
                     return false;
                 }
 
-                // Release resources used by current instance of Task
-                ctSourceCanister[canisterNum].Dispose();
-                ctSourceCanister[canisterNum] = null;
-
                 Thread.Sleep(700); // This delay is needed and 700 ms seems to be the samllest value that works
             }
+
+            // Release resources used by current instance of Task
+            ctSourceCanister[canisterNum].Dispose();
+            ctSourceCanister[canisterNum] = null;
 
             // Error out when recovery has exceeded attempt limit
             if (SmartFeeder.RecoveryCount[canisterNum] >= SmartFeeder.RecoveryMax)
