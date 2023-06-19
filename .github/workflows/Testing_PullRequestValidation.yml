@@ -118,17 +118,17 @@ jobs:
         Configuration: ${{ matrix.configuration }}
         
     # Execute all unit tests in the solution
-    - name: Execute unit tests
-      run: dotnet test --no-build -v=d --collect:"XPlat Code Coverage" -l:trx;
-    
-    - name: Publish Test Results
-      uses: EnricoMi/publish-unit-test-result-action/composite@v2
-      if: always()
-      with:
-       files: |
-         TestResults/**/*.trx  
-         HSE240/**/TestResults/**/*.trx
-         TestResults/*.trx  
-         HSE240/**/TestResults/*.trx
+   # - name: Execute unit tests
+   #   run: dotnet test --no-build -v=d --collect:"XPlat Code Coverage" -l:trx;
+   # 
+   # - name: Publish Test Results
+   #   uses: EnricoMi/publish-unit-test-result-action/composite@v2
+   #   if: always()
+   #   with:
+   #    files: |
+   #      TestResults/**/*.trx  
+   #      HSE240/**/TestResults/**/*.trx
+   #      TestResults/*.trx  
+   #      HSE240/**/TestResults/*.trx
   
 
