@@ -46,4 +46,10 @@
     <Resource Include="Views\HSE240.JPG" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Install_HMI_2.ps1">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
