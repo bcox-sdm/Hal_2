@@ -125,8 +125,8 @@ jobs:
         Configuration: ${{ matrix.configuration }}
     
       
-    # Publish HMI
-    - name: Publish HMI
+    # Publish Test HMI 2.X
+    - name: Publish Test HMI 2.X
       run: msbuild ./HSE240\Essentium3D.Hse240.TestHMI\Essentium3D.Hse240.TestHMI.csproj /t:Publish /p:Configuration=$env:Configuration /p:DeployOnBuild=true /p:PublishProfile=./HSE240\Essentium3D.Hse240.TestHMI\Properties\PublishProfiles\FolderProfile.pubxml
       env:
         Configuration: ${{ matrix.configuration }}
@@ -136,6 +136,12 @@ jobs:
       run: msbuild ./HSE240\Essentium3D.Hse240.API\Essentium3D.Hse240.API.csproj /p:Configuration=$env:Configuration /p:DeployOnBuild=true /p:PublishProfile=./HSE240\Essentium3D.Hse240.API\Properties\PublishProfiles\FolderProfile.pubxml
       env:
         Configuration: ${{ matrix.configuration }}
+    
+    # Publish Test HMI 1.X
+    - name: Publish Test HMI 1.X
+      run: msbuild ./Essentium3D.AgitoHMI\Essentium3D.AgitoHMI\Essentium3D.AgitoHMI.csproj /p:Configuration=$env:Configuration /p:DeployOnBuild=true /p:PublishProfile=./Essentium3D.AgitoHMI\Essentium3D.AgitoHMI\Properties\PublishProfiles\FolderProfile.pubxml
+      env:
+        Configuration: ${{ matrix.configuration }}
 
     # Publish Launcher
     - name: Publish Launcher
@@ -143,12 +149,17 @@ jobs:
       env:
         Configuration: ${{ matrix.configuration }}
 
+    # Check Content of Publish folder
+    - name: Check Content of Launcher
+      if: success()
+      run: |
+          ls ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\
 
     # Bundle all publish in Launcher
     - name: Create Deploymeny Structure
       if: success()
       run: |
-          #mkdir ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\Test_HMI_1
+          mkdir ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\Test_HMI_1
           mkdir ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\Test_HMI_2
           mkdir ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\API
           ls ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\
@@ -156,8 +167,9 @@ jobs:
     - name: Copy Files
       if: success()
       run: |
-        cp -r ./HSE240\Essentium3D.Hse240.API\bin\Release\net6.0\publish\ ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\API\
-        cp -r ./HSE240\Essentium3D.Hse240.TestHMI\bin\Release\net6.0-windows\publish\win-x64\ ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\Test_HMI_2\
+        cp -r ./HSE240\Essentium3D.Hse240.API\bin\Release\net6.0\publish\. ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\API\
+        cp -r ./HSE240\Essentium3D.Hse240.TestHMI\bin\Release\net6.0-windows\publish\win-x64\. ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\Test_HMI_2\
+        cp -r ./essentium3d.agitohmi\essentium3d.agitohmi\bin\release\net6.0-windows\publish\win-x64\. ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\Test_HMI_1\
         # Missing AgitHMI 1.0
         
     # Publish Artifacts
