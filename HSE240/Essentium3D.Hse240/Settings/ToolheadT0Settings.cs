@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Settings;
 using Essentium3D.Hse240.Interfaces;
 using System.Collections.Generic;
@@ -15,7 +16,7 @@ namespace Essentium3D.Hse240.Settings
 
         public override Dictionary<ParkOptions, double[]> ParkParameters { get; set; } = GetParkParameters();
 
-        public override double G27_P0_1_Z { get; set; } = 3.0;
+        public override double G27_P0_1_Z { get; set; } = 8.0;
 
         public override int HozzleSafetyInputNum { get; set; } = 5;
 
@@ -47,13 +48,15 @@ namespace Essentium3D.Hse240.Settings
 
         public override double MaxExtruderErrorMMPrinting { get; set; } = 130;
 
-        public override int Hozzle_CTE_Num { get; set; } = 1;
+        public override int Hozzle_CTE_Num { get; set; } = 5;
 
-        public override int Hozzle_CTE_Den { get; set; } = 2;
+        public override int Hozzle_CTE_Den { get; set; } = 10000;
+
+        public override double ToolOffset { get; set; } = 0.313;
 
         public override double TriggerDistance { get; set; } = .3;
 
-        public override double[] CalibrationStartPoints { get; set; } = { 142, 346.25, 4.65 };// { 152.25, 372.25, 4.65 }; Commented out only for Alpha machine, I think these are right for betas.
+        public override double[] CalibrationStartPoints { get; set; } = { 145.55, 369.45, 8.00 };// { 152.25, 372.25, 4.65 }; Commented out only for Alpha machine, I think these are right for betas.
 
         public virtual double LoadToruqeThreshold { get; set; } = .3;
 

@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <Title>Smart Feeder Utility</Title>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Essentium3D.DesktopApps.Domain" Version="1.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Essentium3D.FilamentBuffer\Essentium3D.SmartFeeder.csproj" />
+    <ProjectReference Include="..\HSE240\CommonApp\CommonApp.csproj" />
+    <ProjectReference Include="..\HSE240\Common\Common.csproj" />
+    <ProjectReference Include="..\HSE240\Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Properties\Settings.Designer.cs">
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+
+</Project>

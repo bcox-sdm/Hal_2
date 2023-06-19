@@ -1,8 +1,11 @@
-﻿namespace Essentium3D.Hardware.Models
+﻿using Common.GatedEvents;
+using CommonApp;
+
+namespace Essentium3D.Hardware.Models
 {
     public class ButtonDevice : IoBoardButtonBase
     {
-        public ButtonDevice(int id) : base(id + 1)
+        public ButtonDevice(int id, GatedEventWithArgs<DigitalStateArgs> eventToSend) : base(id + 1, eventToSend)
         {
 
         }

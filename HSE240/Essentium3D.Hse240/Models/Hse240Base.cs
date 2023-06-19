@@ -1,4 +1,9 @@
-﻿using Essentium3D.Agito.Core;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
+using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
@@ -58,10 +63,21 @@ namespace Essentium3D.Hse240.Models
 
         public IStatusItem<bool> CalibrationSensorStatus { get; protected set; }
 
+        protected AgitoHeater H1 { get; set; }
 
-        public override double PrintProgress { get; }
+        protected AgitoToolheadBase T1 { get; set; }
+        public override ON_OFF StepMode { get { return Controller101.CNCA.StepMode; } set { Controller101.CNCA.StepMode = value; } }
 
-        public override bool IsPrintPaused { get => Messenger101.GetRegister<bool>(Registers240.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(Registers240.Controller101.PRINT_PAUSED, value); }
+        public override int FeedrateOverride { get { return Controller101.CNCA.Percents; } set { Controller101.CNCA.Percents = value; } }
+
+
+        public override double PrintProgress { get=> _gcodeTotal!=0?_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.Value) / (double)_gcodeTotal * 100.0:0; }
+
+        public override long PrintTotalLines { get => _gcodeTotal; }
+
+        public override long PrintCurrentLine { get => _gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.Value); }
+
+        public override bool IsPrintPaused { get => Messenger101.GetRegister<bool>(Registers240.Controller101.PRINT_PAUSED) && _axesPrintPositions.Count > 0; set => Messenger101.SetRegister(Registers240.Controller101.PRINT_PAUSED, value); }
 
         public override double DynamicZOffset { get; set; }
 
@@ -80,8 +96,54 @@ namespace Essentium3D.Hse240.Models
         #endregion Properties
 
         #region Methods
-
+         
         #region Public
+
+        /// <summary>
+        /// Returns true if Routine succesfull, Perform Wipe Motion using the CNCB for fluid motion
+        /// </summary>
+        /// <param name="toolHeadId"></param>
+        /// <param name="wipeOptions"></param>
+        /// <returns></returns>
+        public bool Wipe(int toolHeadId, WipeOptions wipeOptions = WipeOptions.Blade)
+        {
+
+            var gCodeUtilites = new GCodeUtilities();
+
+            var feedrate = T0.WipeFeedrate[wipeOptions];
+            var center = T0.WipePosition[wipeOptions];
+            var bladeMotion = T0.WipeMoves[wipeOptions];
+
+            try
+            {
+                Controller101.CNCB.InvolvedAxes = new List<Axis>() { X0, Y0, Z0 };
+
+                var initialParkSegments = gCodeUtilites.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId], 100);
+                initialParkSegments.AddRange(gCodeUtilites.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolHeadId], 100));
+                List<CNCSegment> wipeSegments = gCodeUtilites.GenerateWipeSegments(2, new List<AgitoToolheadBase> { _toolHeads[toolHeadId] });
+                List<CNCSegment> parkSegments = gCodeUtilites.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId]);
+                parkSegments.AddRange(gCodeUtilites.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolHeadId]));
+
+                Controller101.CNCB.PushMultipleSegments(initialParkSegments);
+                Controller101.CNCB.PushMultipleSegments(GCodeUtilities.GetPathVectorParameters(_toolHeads[toolHeadId], CncSettings));
+                Controller101.CNCB.PushMultipleSegments(GCodeUtilities.GetJumpVelocityParameters(_toolHeads[toolHeadId]));
+                Controller101.CNCB.PushMultipleSegments(wipeSegments);
+                Controller101.CNCB.PushMultipleSegments(parkSegments);
+
+                Controller101.CNCB.Start();
+
+                while(Controller101.CNCB.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION)
+                {
+                    Thread.Sleep(100);
+                }
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+
+        }
 
         public override void AbortCalibrationRoutine()
         {
@@ -173,27 +235,39 @@ namespace Essentium3D.Hse240.Models
             throw new BaseNotImplementedException();
         }
 
+        /// <summary>
+        /// Close all safety relays
+        /// </summary>
         public sealed override void CloseSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
-            Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
+            foreach (var th in _toolHeads)
+            {
+                th.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
+                Thread.Sleep(100);
+                th.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
+            }
+            
         }
 
+        /// <summary>
+        /// Open current toolhead safety relay
+        /// </summary>
         public sealed override void OpenSafetyRelay()
         {
             _currentToolhead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
-
             Thread.Sleep(100);
-
             _currentToolhead.HozzleSafetyRelayOpen.SetState(false.ToDigitalState());
         }
 
         public sealed override void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false)
         {
-            var X = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.X];
-            var Y = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Y];
-            var Z = _currentToolhead.Z.Position + _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Z];
+            var parkX = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.X];
+            var parkY = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Y];
+            var parkZ = _currentToolhead.G27_P0_1_Z;
+
+            _currentToolhead.X.Enable();
+            _currentToolhead.Y.Enable();
+            _currentToolhead.Z.Enable();
 
             if (retractExtruder)
             {
@@ -208,10 +282,27 @@ namespace Essentium3D.Hse240.Models
             XYSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.XYSpeed];
             ZSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.ZSpeed];
 
-            MoveToPoint(X, Y, Z, true);
 
+            if (CurrentToolHead.Z.Position < parkZ)
+            {
+                _currentToolhead.Z.MoveAbsolute(parkZ, ZSpeed);
+                while (_currentToolhead.Z.IsInMotion)
+                {
+                    Thread.Sleep(50);
+                    if (IsAborted)
+                    {
+                        return;
+                    }
+                }
+            }
+
+            MoveToPoint(parkX, parkY, CurrentToolHead.Z.Position);
             XYSpeed = prevXYSpeed;
             ZSpeed = prevZSpeed;
+
+            while(_currentToolhead.IsInMotion)
+            {
+            }
         }
 
         /// <summary>
@@ -284,16 +375,19 @@ namespace Essentium3D.Hse240.Models
 
             if (AreHWProtectBitsHigh())
             {
-                Logger.WriteLine("Commutation can not run while power to motor drives is disabled.");
+                Logger.WriteError("Commutation can not run while power to motor drives is disabled.");
 
                 return false;
             }
 
-            var count = 0;
+            //Check if simulation
+            if ((T0.X as Axis).MotorType == MotorType.Simulation && (T0.Y as Axis).MotorType == MotorType.Simulation)
+                return true;
+
+                var count = 0;
             var maxTries = 3;
-            var thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
-            var commutaionCompletedX = thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE);
-            var commutaionCompletedY = thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE);
+            var commutaionCompletedX = T0.X.IsCommutated;
+            var commutaionCompletedY = T0.X.IsCommutated;
 
             Thread.Sleep(1000);
 
@@ -304,7 +398,7 @@ namespace Essentium3D.Hse240.Models
 
             try
             {
-                DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
+                DisableEvents |= HseEvents.AXES_NON_CRITICAL_ERROR;
 
                 do
                 {
@@ -321,7 +415,7 @@ namespace Essentium3D.Hse240.Models
             }
             finally
             {
-                DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
+                DisableEvents &= ~HseEvents.AXES_NON_CRITICAL_ERROR;
             }
 
             return false;
@@ -341,7 +435,7 @@ namespace Essentium3D.Hse240.Models
 
                 do
                 {
-                    Logger.WriteLine("Waiting for Commutation...");
+                    Logger.WriteDebug("Waiting for Commutation...");
 
                     Thread.Sleep(500);
 
@@ -350,16 +444,16 @@ namespace Essentium3D.Hse240.Models
                 var xComplete = ToolHeads[0].X.IsCommutated;
                 var yComplete = ToolHeads[0].Y.IsCommutated;
 
-                Logger.WriteLine(xComplete ? $" X0 Commutation Successful" : $"X0 Commutation Failed");
-                Logger.WriteLine(yComplete ? $" Y0 Commutation Successful" : $"Y0 Commutation Failed");
+                Logger.WriteDebug(xComplete ? $" X0 Commutation Successful" : $"X0 Commutation Failed");
+                Logger.WriteDebug(yComplete ? $" Y0 Commutation Successful" : $"Y0 Commutation Failed");
 
                 return xComplete && yComplete;
             }
         }
 
-        public sealed override bool DownloadConfigurations()
+        public override bool DownloadConfigurations()
         {
-            Logger.WriteLine("Downloading Parameters..");
+            Logger.WriteDebug("Downloading Parameters..");
 
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
@@ -368,7 +462,7 @@ namespace Essentium3D.Hse240.Models
 
             _toolHeads.ForEach(th => th.ConfigureRTD());
 
-            Logger.WriteLine("Resetting Hozzle Safetty Relay...");
+            Logger.WriteDebug("Resetting Hozzle Safetty Relay...");
 
             _toolHeads.ForEach(t =>
             {
@@ -389,17 +483,17 @@ namespace Essentium3D.Hse240.Models
 
         public sealed override bool EnableHighVoltage()
         {
-            Logger.WriteLine("Starting Enable");
+            Logger.WriteDebug("Starting Enable");
 
             var isPowerEnabled = SoftwarePowerEnable();
 
             if (isPowerEnabled)
             {
-                Logger.WriteLine("Power was successfully enabled to motor drives");
+                Logger.WriteDebug("Power was successfully enabled to motor drives");
             }
             else
             {
-                Logger.WriteLine("Could not enable power to motor drives. Prepare machine failed.");
+                Logger.WriteError("Could not enable power to motor drives. Prepare machine failed.");
             }
 
             return isPowerEnabled;
@@ -416,7 +510,7 @@ namespace Essentium3D.Hse240.Models
 
             SetDefaultLimits();
 
-            Logger.WriteLine("Recovering Standby Machine Status...");
+            Logger.WriteDebug("Recovering Standby Machine Status...");
 
             Recover();
 
@@ -425,6 +519,12 @@ namespace Essentium3D.Hse240.Models
 
         public sealed override void Recover()
         {
+            if(Controller101.UserProgramError)
+            {
+                Logger.WriteDebug("User Program Error Detected. Resetting User Program Error...");
+
+                this.ResetControllerPrograms();
+            }
             MainAxes.ForEach(a => a.Reset());
             MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
             Heaters.ForEach(h => h.Reset());

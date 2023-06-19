@@ -1,4 +1,5 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using CommonApp;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse280.Settings;
@@ -10,13 +11,14 @@ namespace Essentium3D.Hse280.Models
 {
     public partial class Hse280iProduct
     {
+
         public override void Park(ParkOptions parkOption = ParkOptions.Purge, bool retractExtruder = false)
         {
             if (!IsSynchronized)
             {
                 string location = "Park";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -62,7 +64,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Auto Bed Level";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -73,16 +75,16 @@ namespace Essentium3D.Hse280.Models
             // Load Trigger distance from configuration files
             LoadTriggerDistances();
 
-            Logger.WriteLine($"Starting Auto Bed Level");
+            Logger.WriteDebug($"Starting Auto Bed Level");
             X1.Enable();
             Y1.Enable();
             Z0.Enable();
 
             SetFullBed(toolhead: 0);
 
-            Logger.WriteLine($"Parking T1");
+            Logger.WriteDebug($"Parking T1");
 
-            Logger.WriteLine($"Moving Z down");
+            Logger.WriteDebug($"Moving Z down");
             Z0.MoveAbsolute(SyncBedParameters.SafeDistance, SyncBedParameters.RoutineZSpeed);
             while (Z0.IsInMotion)
             {
@@ -92,7 +94,7 @@ namespace Essentium3D.Hse280.Models
             if (_mre.WaitOne(100) == false)
                 return;
 
-            Logger.WriteLine($"Parking T1 X and Y");
+            Logger.WriteDebug($"Parking T1 X and Y");
             T1.X.MoveAbsolute(position: T1.X.HomePosition, speed: SyncBedParameters.RoutineXYSpeed);
             T1.Y.MoveAbsolute(position: T1.Y.HomePosition, speed: SyncBedParameters.RoutineXYSpeed);
             while (T1.IsInMotion || T1.IsInMotion)
@@ -142,7 +144,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Z Home Rough Touch";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -151,16 +153,16 @@ namespace Essentium3D.Hse280.Models
 
             LoadTriggerDistances();
 
-            Logger.WriteLine($"Starting Z Home Rough Touch");
+            Logger.WriteDebug($"Starting Z Home Rough Touch");
             X1.Enable();
             Y1.Enable();
             Z0.Enable();
 
             SetFullBed(toolhead: 0);
 
-            Logger.WriteLine($"Parking T1");
+            Logger.WriteDebug($"Parking T1");
 
-            Logger.WriteLine($"Moving Z down");
+            Logger.WriteDebug($"Moving Z down");
             Z0.MoveAbsolute(position: BedSettings.RoughTouchPosition[2], speed: BedSettings.RoutineZSpeed);
             while (Z0.IsInMotion)
             {
@@ -170,7 +172,7 @@ namespace Essentium3D.Hse280.Models
             if (_mre.WaitOne(100) == false)
                 return;
 
-            Logger.WriteLine($"Parking T1 X and Y");
+            Logger.WriteDebug($"Parking T1 X and Y");
             T1.X.MoveAbsolute(position: T1.X.HomePosition, speed: BedSettings.RoutineXYSpeed);
             T1.Y.MoveAbsolute(position: T1.Y.HomePosition, speed: BedSettings.RoutineXYSpeed);
             while (T1.IsInMotion || T1.IsInMotion)
@@ -194,7 +196,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Auto Bed Level";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -204,16 +206,16 @@ namespace Essentium3D.Hse280.Models
 
             LoadTriggerDistances();
 
-            Logger.WriteLine($"Starting Auto Bed Level");
+            Logger.WriteDebug($"Starting Auto Bed Level");
             X1.Enable();
             Y1.Enable();
             Z0.Enable();
 
             SetFullBed(toolhead: 0);
 
-            Logger.WriteLine($"Parking T1");
+            Logger.WriteDebug($"Parking T1");
 
-            Logger.WriteLine($"Moving Z down");
+            Logger.WriteDebug($"Moving Z down");
             Z0.MoveAbsolute(SyncBedParameters.SafeDistance, SyncBedParameters.RoutineZSpeed);
             while (Z0.IsInMotion)
             {
@@ -223,7 +225,7 @@ namespace Essentium3D.Hse280.Models
             if (_mre.WaitOne(100) == false)
                 return;
 
-            Logger.WriteLine($"Parking T1 X and Y");
+            Logger.WriteDebug($"Parking T1 X and Y");
             T1.X.MoveAbsolute(position: T1.X.HomePosition, speed: SyncBedParameters.RoutineXYSpeed);
             T1.Y.MoveAbsolute(position: T1.Y.HomePosition, speed: SyncBedParameters.RoutineXYSpeed);
             while (T1.IsInMotion || T1.IsInMotion)
@@ -248,7 +250,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Bed Mapping";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -258,7 +260,7 @@ namespace Essentium3D.Hse280.Models
             // Set trig distance.
             LoadTriggerDistances();
 
-            Logger.WriteLine($"Starting DualHead Homing");
+            Logger.WriteDebug($"Starting DualHead Homing");
             X1.Enable();
             Y1.Enable();
             Z0.Enable();
@@ -269,7 +271,7 @@ namespace Essentium3D.Hse280.Models
             if (toolHead > 0)
                 Z0.SetPositionLimits(Z0.MinPositionLimit - 2, Z0.MaxPositionLimit);
 
-            Logger.WriteLine($"Moving Z down:{BedMapSettings.SafeDistance}");
+            Logger.WriteDebug($"Moving Z down:{BedMapSettings.SafeDistance}");
 
             // Move unused head out of way.
             ActiveToolHeadId = toolHead == 0 ? 1 : 0;
@@ -303,7 +305,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Bed Mapping";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -313,7 +315,7 @@ namespace Essentium3D.Hse280.Models
             // Set trig distance.
             LoadTriggerDistances();
 
-            Logger.WriteLine($"Starting DualHead Homing");
+            Logger.WriteDebug($"Starting DualHead Homing");
             X1.Enable();
             Y1.Enable();
             Z0.Enable();
@@ -325,7 +327,7 @@ namespace Essentium3D.Hse280.Models
             if (toolHead > 0)
                 Z0.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit + -2, Z0.InitialConfiguration.MaxPositionLimit);
 
-            Logger.WriteLine($"Moving Z down:{BedMapSettings.SafeDistance}");
+            Logger.WriteDebug($"Moving Z down:{BedMapSettings.SafeDistance}");
 
             // Move unused head out of way.
             ActiveToolHeadId = toolHead == 0 ? 1 : 0;
@@ -382,6 +384,11 @@ namespace Essentium3D.Hse280.Models
                     }
                 }
             }
+        }
+
+        public override void CalibrateAxesMaxLimit()
+        {
+            throw new NotImplementedException();
         }
     }
 }

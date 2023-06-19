@@ -68,6 +68,12 @@ namespace Essentium3D.Hse.Interfaces
         /// Return the feedrate of the machine
         /// </summary>
         double Feedrate { get; }
+
+        /// <summary>
+        /// Trigger signal to enable High Votlage
+        /// </summary>
+        bool EnableHighVoltage();
+
         /// <summary>
         /// Performs a system validation and throws an exception in the case of an error
         /// </summary>
@@ -104,6 +110,11 @@ namespace Essentium3D.Hse.Interfaces
         /// JJF -- Needs some work before moving to base
         /// </summary>
         void ResetAxes();
+        /// <summary>
+        /// Get the status of the axis fault
+        /// </summary>
+        /// <returns></returns>
+        bool GetAxisFault();
         /// <summary>
         /// Abort All axis routine, first stop later disable
         /// </summary>
@@ -143,5 +154,10 @@ namespace Essentium3D.Hse.Interfaces
         /// Reset the latched axes error flag
         /// </summary>
         void ResetLatchedErrors();
+        /// <summary>
+        /// Download Configuration to the controller
+        
+        /// </summary>
+        bool DownloadConfigurations();
     }
 }

@@ -1,6 +1,8 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Models;
+using System;
+using System.Collections.Generic;
 
 // JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
 namespace Essentium3D.Hse.Interfaces
@@ -10,6 +12,14 @@ namespace Essentium3D.Hse.Interfaces
     /// </summary>
     public interface IProduct : IProductBase, IMachineStatus // JJF -- Change IMachineStatus from is a to has a in IProduct[Extended]
     {
+        /// <summary>
+        /// Returns dictionary of devices and versions
+        /// </summary>
+        /// <returns></returns>
+        Dictionary<string, Version> GetVersions();
+
+        string ConfigFilePath { get; }
+
         /// <summary>
         /// BedMapResultsType
         /// </summary>
@@ -32,6 +42,9 @@ namespace Essentium3D.Hse.Interfaces
         /// Get the current percentage progress through a print
         /// </summary>
         double PrintProgress { get; }
+
+        long PrintTotalLines { get; }
+        long PrintCurrentLine { get; }
         /// <summary>
         /// Enables or disables topo
         /// </summary>
@@ -73,5 +86,7 @@ namespace Essentium3D.Hse.Interfaces
         /// </summary>
         /// <param name="distances"></param>
         void GroupMoveRelative(MoveRelativeCommand distances);
+        
+        bool IsPrinting { get; }
     }
 }

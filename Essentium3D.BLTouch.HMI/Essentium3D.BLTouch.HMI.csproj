@@ -4,7 +4,12 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>netcoreapp3.1</TargetFramework>
     <UseWPF>true</UseWPF>
+    <Platforms>AnyCPU;x64;x86</Platforms>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NLog" Version="5.2.0" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.BLTouch\Essentium3D.BLTouch.csproj" />

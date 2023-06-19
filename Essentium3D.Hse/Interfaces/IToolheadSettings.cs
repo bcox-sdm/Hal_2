@@ -1,5 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
-
+using Essentium3D.Hse.Enumerations;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Interfaces
@@ -27,6 +27,7 @@ namespace Essentium3D.Hse.Interfaces
         Dictionary<ParkOptions, double[]> ParkParameters { get; set; }
         int TouchSensorInputNum { get; set; }
         char TouchSensorPort { get; set; }
+        double ToolOffset { get; set; }
         double TriggerDistance { get; set; }
         Dictionary<WipeOptions, double> WipeFeedrates { get; set; }
         Dictionary<WipeOptions, List<double[]>> WipeMovements { get; set; }

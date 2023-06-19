@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse280.Settings;
 
+
 namespace Essentium3D.Hse280.Models
 {
     /// <summary>
@@ -137,6 +138,23 @@ namespace Essentium3D.Hse280.Models
             }
         }
 
+        public override long PrintTotalLines
+        {
+            get
+            {
+                return _gcodeTotal;
+            }
+        }
+
+        public override long PrintCurrentLine
+        {
+            get
+            {
+               
+                return _gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.Value);
+            }
+        }
+
         public bool IsCommutating
         {
             get
@@ -182,14 +200,14 @@ namespace Essentium3D.Hse280.Models
             set => Messenger101.SetRegister<bool>(registers.Controller101.GOOD_STATE_FLAG, value);
         }
 
-        public ON_OFF StepMode
+        public override ON_OFF StepMode
         {
             get { return Controller101.CNCA.StepMode; }
             set { Controller101.CNCA.StepMode = value; }
 
         }
 
-        public int FeedrateOverride
+        public override int FeedrateOverride
         {
             get { return Controller101.CNCA.SpeedPercents; }
             set { Controller101.CNCA.SpeedPercents = value; }

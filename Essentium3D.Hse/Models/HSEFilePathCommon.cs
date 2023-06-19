@@ -1,8 +1,15 @@
-﻿namespace Essentium3D.Hse.Models
+﻿using Essentium3D.Hse.Interfaces;
+using System;
+
+namespace Essentium3D.Hse.Models
 {
     public class HseFilePathCommon
     {
-        public static string CONFIG_BASE_PATH = @"c:\\Essentium\\"; //ESSENTIUM_FOLDER; Commented due issue with null 
+#if DEBUG
+        public static string CONFIG_BASE_PATH = $"{Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)}\\Essentium\\"; // Use Main repository during debugging.  Config files are in repository
+#else
+            public static string CONFIG_BASE_PATH = @".\MachineConfiguration\"; 
+#endif
         public static string ESSENTIUM_FOLDER = @"c:\\Essentium\\";
         public static string LOG_DATA_FOLDER = @"LoggingData\\";
         public static string AGITO_FOLDER = @"Agito\\";

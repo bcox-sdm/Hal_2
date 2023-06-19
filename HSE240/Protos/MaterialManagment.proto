@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+option csharp_namespace = "Essentium3D.Hse240.API.gRPC";
+package Essentium3D.Hse240.API;
+
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
+import "Maintenance.proto";
+
+service MaterialManagmentService{
+	rpc GetAllNozzles(google.protobuf.Empty) returns (GetAllNozzlesResponse);
+	rpc GetAllMaterials(google.protobuf.Empty) returns (MaterialsList);
+	rpc GetAllBedTypes(google.protobuf.Empty) returns (BedTypeList);
+	rpc GetMaterialsByNozzle(GetNozzle) returns (MaterialsList);
+	rpc GetMaterialSpecification(GetMaterialSpecificationRequest) returns (MachineSetupParameters);
+
+}
+message GetAllNozzlesResponse{
+    repeated NozzleModelDTO Nozzles=1;
+}
+
+message MaterialsList{
+   repeated MaterialModelDTO Materials=1;
+}
+
+message BedTypeList{
+   repeated BedTypeModelDTO BedTypes=1;
+}
+
+message BedTypeModelDTO{
+	google.protobuf.StringValue Type=1; 
+    google.protobuf.StringValue Description=2; 
+}
+
+message NozzleModelDTO{
+	google.protobuf.StringValue Name=1; 
+    google.protobuf.StringValue Description=2; 
+}
+
+message GetNozzle{
+	google.protobuf.StringValue  id=1;
+}
+
+message MaterialModelDTO{
+	google.protobuf.StringValue Name=1; 
+    google.protobuf.StringValue Description=2; 
+}
+
+message GetMaterialSpecificationRequest{
+	google.protobuf.StringValue  Nozzle=1;
+	google.protobuf.StringValue Material=2; 
+}
+
+
+

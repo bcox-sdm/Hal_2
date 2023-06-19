@@ -1,25 +1,82 @@
-﻿<controls:MetroWindow x:Class="Essentium3D.Hse240.TestHMI.MainWindow"
+﻿<Window  x:Class="Essentium3D.Hse240.TestHMI.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:controls="http://metro.mahapps.com/winfx/xaml/controls"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
-                 
         xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels"
         xmlns:navigation="clr-namespace:Essentium3D.Hse240.TestHMI.Navigation"
-        xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI"
-        GlowBrush="{DynamicResource MahApps.Brushes.AccentBase}"
-        WindowStartupLocation="CenterScreen"
-        WindowTransitionsEnabled="False"
-        mc:Ignorable="d"
-        FontFamily="{StaticResource Roboto}"
-        Title="Test HMI HSE 240" Width="1000" Height="900" >
+        xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI" 
+        xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:DM="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes" 
+        xmlns:notifications="clr-namespace:Essentium3D.Hse240.TestHMI.UserControls.Notifications"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        TextElement.FontWeight="Regular"
+        TextElement.FontSize="13"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Auto"
+        Background="{DynamicResource MaterialDesignPaper}"
+        FontFamily="{DynamicResource MaterialDesignFont}"
+        Title="Test HMI HSE 240" Width="1288" Height="900" >
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="Loaded">
+            <i:InvokeCommandAction Command="{Binding InitializeViewModelCommand}"/>
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Button.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Shadows.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.ToggleButton.xaml" />
+            </ResourceDictionary.MergedDictionaries>
 
 
-    <controls:MetroWindow.DataContext>
-        <viewModels:MainViewModel />
-    </controls:MetroWindow.DataContext>
+            <DataTemplate DataType="{x:Type DM:DialogMessage}">
+                <Grid Margin="16" MinWidth="250" MinHeight="250">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="20"/>
+                        <RowDefinition Height="1"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="41"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="{Binding  Title}" />
+                    <Border Grid.Row="1"  Height="1" Margin="0,0" BorderThickness="0 1 0 0" BorderBrush="{DynamicResource MaterialDesignDivider}"/>
+                    <TextBlock Grid.Row="2" Margin="15 20 0 0" Text="{Binding  Message}" />
+                    <Button Grid.Row="3" Width="80" HorizontalAlignment="Right" Margin="35,8,0,0"
+                            Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}"
+                            Content="Close"
+                            IsDefault="True"
+                            Style="{StaticResource MaterialDesignFlatButton}" />
+                </Grid>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type DM:ConfirmationMessage}">
+                <Grid Margin="16" MinWidth="250" MinHeight="250">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="20"/>
+                        <RowDefinition Height="1"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="61"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="{Binding  Title}" />
+                    <Border Grid.Row="1"  Height="1" Margin="0,0"  BorderThickness="0 1 0 0" BorderBrush="{DynamicResource MaterialDesignDivider}"/>
+                    <TextBlock Grid.Row="2" Margin="15 20 0 0" Text="{Binding  Message}" />
+                    <StackPanel Grid.Row="3" Margin="35,8,0,15" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button  Width="80"  Margin="10,0,0,0"
+                            Command="{Binding Cancel}"
+                            Content="Cancel"
+                            IsDefault="True"
+                            Style="{StaticResource MaterialDesignFlatSecondaryLightButton}" />
+                        <Button  Width="80"  Margin="10,0,0,0"
+                            Command="{Binding Ok}"
+                            Content="Ok"
+                            IsDefault="True"
+                            Style="{StaticResource MaterialDesignFlatButton}" />
+                    </StackPanel>
+                </Grid>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Window.Resources>
 
 
     <!--<controls:MetroWindow.LeftWindowCommands>
@@ -35,7 +92,7 @@
         </controls:WindowCommands>
     </controls:MetroWindow.LeftWindowCommands>-->
 
-    <controls:MetroWindow.Resources>
+    <!--<controls:MetroWindow.Resources>
 
         <DataTemplate x:Key="MenuItemTemplate" DataType="{x:Type viewModels:MenuItem}">
             <Grid Height="48">
@@ -116,6 +173,89 @@
                             ItemsSource="{Binding Menu}"
                             OptionsItemTemplate="{StaticResource MenuItemTemplate}"
                             OptionsItemsSource="{Binding OptionsMenu}" 
-                            />
-
-</controls:MetroWindow>
+                            />-->
+    <materialDesign:DialogHost DialogTheme="Inherit" Margin="0">
+        <Grid Margin="0">
+            <StackPanel Orientation="Vertical" Margin="0">
+                <StackPanel Orientation="Horizontal" Margin="0">
+                    <TabControl
+            materialDesign:NavigationRailAssist.ShowSelectionBackground="True"
+            SnapsToDevicePixels="True"
+            Style="{StaticResource MaterialDesignNavigationRailTabControl}"
+            TabStripPlacement="Left"
+            SelectionChanged="TabControl_SelectionChanged"
+            SelectedIndex="{Binding SelectedIndex}">
+                        <TabItem Width="110" Tag="Views/InitializingPage.xaml">
+                            <TabItem.Header>
+                                <StackPanel Width="auto" Height="auto">
+                                    <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="WebPlus" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Initialize" />
+                                </StackPanel>
+                            </TabItem.Header>
+                        </TabItem>
+                        <TabItem Width="110" Tag="Views/MachineSetupPage.xaml">
+                            <TabItem.Header>
+                                <StackPanel Width="auto" Height="auto">
+                                    <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="FileCad" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Select File" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </TabItem.Header>
+                        </TabItem>
+                        <TabItem Width="110" Tag="Views/MaintenancePage.xaml">
+                            <TabItem.Header>
+                                <StackPanel Width="auto" Height="auto">
+                                    <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Toolbox" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Setup" />
+                                </StackPanel>
+                            </TabItem.Header>
+                        </TabItem>
+                        <TabItem Width="110" Tag="Views/PrintingPage.xaml">
+                            <TabItem.Header>
+                                <StackPanel Width="auto" Height="auto">
+                                    <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Printer3d" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Build" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </TabItem.Header>
+                        </TabItem>
+                        <TabItem Width="110" Tag="Views/RecoveryPage.xaml">
+                            <TabItem.Header>
+                                <StackPanel Width="auto" Height="auto">
+                                    <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="MedicalBag" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Recovery" />
+                                </StackPanel>
+                            </TabItem.Header>
+                        </TabItem>
+                        <TabItem Width="110" Tag="Views/SettingsPage.xaml">
+                            <TabItem.Header>
+                                <StackPanel Width="auto" Height="auto">
+                                    <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Cogs" />
+                                    <TextBlock HorizontalAlignment="Center" Text="Advanced" />
+                                </StackPanel>
+                            </TabItem.Header>
+                        </TabItem>
+                        <TabItem Width="110" Tag="Views/AboutPage.xaml">
+                            <TabItem.Header >
+                                <StackPanel Width="auto" Height="auto">
+                                    <materialDesign:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Information" />
+                                    <TextBlock HorizontalAlignment="Center" Text="About" />
+                                </StackPanel>
+                            </TabItem.Header>
+                        </TabItem>
+                    </TabControl>
+                    <Frame Width="880" x:Uid="frm_MainViewNavigator" Name="frm_MainViewNavigator"  Navigating="frm_MainViewNavigator_Navigating" NavigationUIVisibility="Hidden" Height="881"></Frame>
+                    <Grid>
+                        <StackPanel>
+                            <Button Content="Abort" VerticalAlignment="Top" Margin="15, 10, 0, 0" Width="200" Height="80" Background="Red" Command="{Binding AbortCommand}"></Button>
+                            <StackPanel Orientation="Horizontal" Margin="0,20,0,0" >
+                                <Label VerticalAlignment="Center" Margin="15, 0, 0, 0">Show Status:</Label>
+                                <ToggleButton IsChecked="{Binding ShowStatusWindow}" VerticalAlignment="Top"  Margin="15, 5, 0, 0" ></ToggleButton>
+                            </StackPanel>
+                        </StackPanel>
+                        <notifications:NotificationContainer Margin="0 194 0 0" Notifications="{Binding Notifications, Mode=TwoWay}"></notifications:NotificationContainer>
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+            <materialDesign:Snackbar MessageQueue="{Binding MessageQueue}" />
+        </Grid>
+    </materialDesign:DialogHost>
+</Window>

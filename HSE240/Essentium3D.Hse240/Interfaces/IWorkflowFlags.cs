@@ -21,11 +21,6 @@ namespace Essentium3D.Hse240.Interfaces
         bool IsCommutated { get; }
 
         /// <summary>
-        /// Returns true if all axes for all controllers are enabled
-        /// </summary>
-        bool IsEnabled { get; }
-
-        /// <summary>
         /// Returns true if all axes for all controllers are homed
         /// </summary>
         bool IsHomed { get; }
@@ -49,6 +44,20 @@ namespace Essentium3D.Hse240.Interfaces
         /// True if the agito has lost power since the last app startup, false otherwise
         /// </summary>
         bool IsPowerFail           { get; }
+
+        /// <summary>
+        /// True if Nozzles are matching the Machine Setup
+        /// </summary>
+        bool IsNozzlesOk { get; set; }
+        /// <summary>
+        /// True if Materials ara matching the Machine Setup
+        /// </summary>
+        bool IsMaterialOk { get; set; }
+
+        /// <summary>
+        /// True if Bed is matching the Machine setup
+        /// </summary>
+        bool IsBedOk { get; set; }
 
     }
 }

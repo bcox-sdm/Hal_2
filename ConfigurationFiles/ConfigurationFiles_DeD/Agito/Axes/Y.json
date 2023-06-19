@@ -1,0 +1,19 @@
+{
+  "Port": "B",
+  "CNCName": "Y0",
+  "MaxAcceleration": 1000,
+  "MaxDeceleration": 1000,
+  "EmergencyDeceleration": 1000,
+  "MaxJerk": 5,
+  "UserUnitsNumerator": 1.0,
+  "UserUnitsDenominator": 1000.0,
+  "HomePosition": 0.0,
+  "MinPositionLimit": -1.0,
+  "MaxPositionLimit": 460.0,
+  "JumpVelocity": 7.5,
+  "HomeSensorInput": 5,
+  "ErrorMapType": "NoMapping",
+  "InTargetTol": 10,
+  "InTargetTime": 15,
+  "File": "c:\\\\Essentium\\\\ConfigurationFiles\\ConfigurationFiles_DED\\Agito\\\\Axes\\\\Y.json"
+}

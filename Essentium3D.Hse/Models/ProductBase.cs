@@ -3,6 +3,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Settings;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -128,6 +129,11 @@ namespace Essentium3D.Hse.Models
         protected Messenger Messenger101 { get; set; }
 
         /// <summary>
+        /// List of axes for axis calibration
+        /// </summary>
+        protected List<AgitoMainAxis> CalibrationAxes { get; set; }
+
+        /// <summary>
         /// Main Axes
         /// </summary>
         protected List<AgitoMainAxis> MainAxes { get; set; }
@@ -220,8 +226,8 @@ namespace Essentium3D.Hse.Models
 
         public static void Messenger101_MessageErrorEvent(object sender, string error)
         {
-            Logger.WriteLine($"MessageErrorEvent_101: {error}");
-            Logger.WriteLine("-----------------------------");
+            Logger.WriteError($"MessageErrorEvent_101: {error}");
+            Logger.WriteError("-----------------------------");
         }
 
         #endregion Events
@@ -229,6 +235,10 @@ namespace Essentium3D.Hse.Models
         #region Methods
 
         #region Public
+        public abstract void StartStatusMonitor();
+        public abstract void StopStatusMonitor();
+
+        public abstract Dictionary<string, Version> GetVersions();
 
         /// <summary>
         /// Calls the build sequence to configure the product from the configuration files
@@ -405,7 +415,7 @@ namespace Essentium3D.Hse.Models
             }
 
             //Z0.Disable();
-            Z0.SetPositionLimits(zBedMinPosition + zLimitOffset, ToolHeads[0].Z.HomePosition+ zLimitOffset);
+            Z0.SetPositionLimits(zBedMinPosition + zLimitOffset, ToolHeads[0].Z.HomePosition + zLimitOffset);
             //Z0.Enable();
         }
 
@@ -492,6 +502,15 @@ namespace Essentium3D.Hse.Models
                     agitoHeater.Disable();
                 }
             }
+        }
+
+        public virtual bool GetAxisFault()
+        {
+
+            bool axisFault = MainAxes.Any(a => !a.NoFault);
+            bool heaterFault = Heaters.Any(a => !a.NoFault);
+            
+            return axisFault || heaterFault;
         }
 
         #endregion Public

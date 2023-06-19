@@ -1,25 +1,30 @@
-﻿using Essentium3D.Hse240.StateMachine;
+using Common.Events;
+using Common.GatedEvents;
+using CommonApp.Events;
+using Essentium3D.Framework.ModelLibrary.Printer.Client;
+using Essentium3D.Hse240.Models.Observers;
+using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Stateless;
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Services
 {
-    public class ServiceValidator
+    public class ServiceValidator : IDescribe
     {
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly IRepository<LastExecutedStatus> _repository;
         private readonly IObserver<StatusUpdate> _observableStatus;
-        public ServiceValidator(StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository, IObserver<StatusUpdate> observableStatus) {
+
+        public log4net.ILog log { get { return CommonEvents.log; } }
+
+        public ServiceValidator(StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository, ObserversList observableStatus) {
             _stateMachine = stateMachine;
             _repository = repository;
-            _observableStatus = observableStatus;
+            _observableStatus = observableStatus.GetObserver<StatusUpdate>();
         }
 
         public bool CanTriggerState(MainTrigger trigger) => _stateMachine.CanFire(trigger);
@@ -28,18 +33,27 @@ namespace Essentium3D.Hse240.Services
         {
             int prevState = (int)_stateMachine.State;
             _stateMachine.Fire(trigger);
+            if (AppEvents.PrinterState != null)
+            {
+                System.Diagnostics.Debug.WriteLine($"New State: {_stateMachine.State}");
+                CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.PrinterState, new PrinterStateArgs(_stateMachine.State)));
+            }
 
             var dbUpdate = new LastExecutedStatus() { 
                 LastStatus = (int)_stateMachine.State,
                 ExceutionTime= DateTime.UtcNow,
+                PreviousStatus = prevState
             };
             _observableStatus.OnNext(new StatusUpdate { 
                  PreviousState= prevState,
                  NewState= (int)_stateMachine.State,
                  EventDate= DateTime.UtcNow,
             });
-            _repository.DeleteAll();
-            _repository.Add(dbUpdate); 
+            try
+            {
+                _repository.DeleteAll();
+                _repository.Add(dbUpdate);
+            }catch (Exception ex) { }
         }
 
         public MainState GetLastStoredState()
@@ -50,5 +64,8 @@ namespace Essentium3D.Hse240.Services
             return (MainState)lastState.LastStatus;
         }
 
+        public MainState GetCurrentState() => _stateMachine.State;
+
+        public string Describe(string Preface = "") { return Preface + GetType().Name; }
     }
 }

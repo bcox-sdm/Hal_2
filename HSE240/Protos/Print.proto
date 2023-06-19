@@ -1,15 +1,51 @@
 syntax = "proto3";
 
-option csharp_namespace = "Essentium3D.Hmi240.API.gRPC";
-package Essentium3D.Hmi240.API;
+option csharp_namespace = "Essentium3D.Hse240.API.gRPC";
+package Essentium3D.Hse240.API;
 
 
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/duration.proto";
 
-service StartupService{
-	rpc Connect(google.protobuf.Empty) returns (google.protobuf.Empty);
-	rpc Enablig(google.protobuf.Empty) returns (google.protobuf.Empty);
-	rpc Commutating(google.protobuf.Empty) returns (google.protobuf.Empty);
-	rpc Home(google.protobuf.Empty) returns (google.protobuf.Empty);
+service PrintService{
+	rpc PreHeat(PreHeatConfiguration) returns (stream PreHeatStatus);
+	rpc IsMaterialOk(TurnOnOFFFlag) returns (google.protobuf.Empty);
+	rpc IsNozzlesOk(TurnOnOFFFlag) returns (google.protobuf.Empty);
+	rpc IsBedOk(TurnOnOFFFlag) returns (google.protobuf.Empty);
+	rpc StartPrinting(StartPrintingMessage) returns (stream PrintStatus);
+	rpc Abort(google.protobuf.Empty) returns (google.protobuf.Empty);
+	rpc Pause(google.protobuf.Empty) returns (google.protobuf.Empty);
+	rpc Cancel(google.protobuf.Empty) returns (google.protobuf.Empty);
+	rpc ResumePrinting(google.protobuf.Empty) returns (stream PrintStatus);
+}
+
+
+message PreHeatConfiguration{
+	google.protobuf.DoubleValue TargetTemperature=1;
+	
+}
+
+message PreHeatStatus{
+	google.protobuf.Int32Value RemaningTimeMinutes=1;
+	google.protobuf.Timestamp StartTime=2; 
+	google.protobuf.DoubleValue TargetTemperature=3; 
+}
+
+message TurnOnOFFFlag{
+	google.protobuf.BoolValue IsOn=1;
+}
+
+message StartPrintingMessage{
+	google.protobuf.StringValue File=1;
+}
+
+message PrintStatus{
+	google.protobuf.StringValue File=1;
+	google.protobuf.Timestamp StartTime=2;
+	google.protobuf.Duration ElapsedTime=3;
+	google.protobuf.DoubleValue Percentage=4;
+	google.protobuf.DoubleValue CurrentLine=5;
+	google.protobuf.DoubleValue TotalLines=6;
 }

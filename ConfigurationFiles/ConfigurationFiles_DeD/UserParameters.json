@@ -1,0 +1,14 @@
+{
+  "ToolheadStandbyTemps": [
+    100.0,
+    100.0
+  ],
+  "XYDistance": 100.0,
+  "ZDistance": 20.0,
+  "EDistance": 10.0,
+  "XYSpeed": 50.0,
+  "ZSpeed": 10.0,
+  "ESpeed": 10.0,
+  "DefaultTextEditor": "notepad.exe",
+  "File": "c:\\\\Essentium\\\\ConfigurationFiles\\ConfigurationFiles_DED\\UserParameters.json"
+}

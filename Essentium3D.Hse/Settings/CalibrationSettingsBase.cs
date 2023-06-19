@@ -42,5 +42,15 @@ namespace Essentium3D.Hse.Settings
         /// Default Z Speed for Calibration routine
         /// </summary>
         public virtual double RoutineZSpeed { get; set; } = 10;
+
+        /// <summary>
+        /// Default Z Probe Distance for Calibration Button Touch Routine
+        /// </summary>
+        public virtual double ProbeDistance { get; set; } = 0.5;
+
+        /// <summary>
+        /// Height of Calibration Button
+        /// </summary>
+        public virtual double ButtonHeight { get; set; }
     }
 }

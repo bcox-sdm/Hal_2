@@ -1,39 +1,49 @@
-﻿using Essentium3D.IOBoard.IOBoardLib;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.Support.Enumerations;
 using Essentium3D.Support.Models;
-using System.Collections.Generic;
-using Essentium3D.Support.Extensions;
-using Essentium3D.Support.Interfaces;
-using Essentium3D.Hardware.Data;
+using System;
 
 namespace Essentium3D.Hardware.Models
 {
     public abstract class IoBoardCanisterBase : DigitalInputBase
     {
-        private int _id = int.MinValue;
-        private IoBoardV1 _device;
+        protected static CanisterEnum[] CanisterValues = (CanisterEnum[]) Enum.GetValues(typeof(CanisterEnum));
 
-        public IoBoardCanisterBase(int id)
+        // Note there is no relationship between the ioboard
+        // pin connection and the physical canister order. i.e. pin 4 doesnt necessarily
+        // mean canister 4 at the moment. 
+
+        private IoBoardV1 _device;
+        protected CanisterEnum mask;
+
+        public IoBoardCanisterBase(int id, GatedEventWithArgs<DigitalStateArgs> eventToSend)
         {
+            EventToSend = eventToSend;
+            _log = log4net.LogManager.GetLogger(Describe());
+
             _device = IoBoardV1.Instance;
-            _id = id;
+            mask = CanisterValues[id];
+            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown },
+                                           new TaskEvent(this, AppEvents.MonitorAction, new MonitorActionArgs(() => GetState()))));
         }
-        
+
+        protected DigitalState LastValue = DigitalState.Unknown;
         public sealed override DigitalState GetState()
         {
             var canisters = _device.GetCanisters();
-            var enabled = new Dictionary<int, bool>()
-            {
-                [1] = canisters.HasFlag(CanisterEnum.Canister1),
-                [2] = canisters.HasFlag(CanisterEnum.Canister2),
-                [3] = canisters.HasFlag(CanisterEnum.Canister3),
-                [4] = canisters.HasFlag(CanisterEnum.Canister4),
-                [5] = canisters.HasFlag(CanisterEnum.Canister5),
-                [6] = canisters.HasFlag(CanisterEnum.Canister6),
-            }[_id];
+            var NewState = DigitalInputOutputBase.FromLogicalState(canisters.HasFlag(mask));
 
-            return DigitalInputOutputBase.FromLogicalState(enabled);
+            if (NewState != LastValue)
+            {
+                CommonEvents.Processor.AddTask(new Common.GatedEvents.TaskEvent(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState) NewState }));
+                LastValue = NewState;
+            }
+
+            return NewState;
         }
     }
 }

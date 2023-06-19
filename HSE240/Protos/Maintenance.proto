@@ -1,15 +1,99 @@
 syntax = "proto3";
 
-option csharp_namespace = "Essentium3D.Hmi240.API.gRPC";
-package Essentium3D.Hmi240.API;
+option csharp_namespace = "Essentium3D.Hse240.API.gRPC";
+package Essentium3D.Hse240.API;
 
 
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
 
-service StartupService{
-	rpc Connect(google.protobuf.Empty) returns (google.protobuf.Empty);
-	rpc Enablig(google.protobuf.Empty) returns (google.protobuf.Empty);
-	rpc Commutating(google.protobuf.Empty) returns (google.protobuf.Empty);
-	rpc Home(google.protobuf.Empty) returns (google.protobuf.Empty);
+service MaintenanceService{
+	rpc Enter(EnterMode) returns (google.protobuf.Empty);
+	rpc Exit(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc Cancel(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc OpenDoor(google.protobuf.Empty) returns (google.protobuf.Empty);
+	rpc CloseDoor(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc SelectFile(SelectFileMsg) returns (google.protobuf.Empty);
+    rpc GetMetaData(SelectFileMsg) returns (MachineSetupParameters);
+    rpc StartCalibration(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc SetChamberTemperature(TemperatureRequest) returns (google.protobuf.Empty);
+    rpc SetBedTemperature(TemperatureRequest) returns (google.protobuf.Empty);
+    rpc SetNozzleTemperature(TemperatureRequest) returns (google.protobuf.Empty);
+    rpc SwapNozzlePrepareToolHead(SwapNozzlePrepareToolHeadMessage) returns (stream SwapNozzlePrepareToolHeadStatusMessage);
+    rpc EndSwapNozzleToolHead(SwapNozzlePrepareToolHeadMessage) returns (google.protobuf.Empty);
+
+    rpc UnloadCanister(LoadUnloadCanisterMessage) returns (google.protobuf.Empty);
+    rpc LoadCanister(LoadUnloadCanisterMessage) returns (google.protobuf.Empty);
+    rpc PurgeCanister(LoadUnloadCanisterMessage) returns (google.protobuf.Empty);
+    rpc ReplaceSpool(ReplaceSpoolMessage) returns (google.protobuf.Empty);
+    rpc ConfigureControllerWithPrinterConfiguration(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc InitializeCanisters(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc StopCanisters(LoadUnloadCanisterMessage) returns (google.protobuf.Empty);
+}
+enum MaintenanceModesEnum{
+        General = 0;
+        NozzleSwap = 1;
+        MaterialSwap = 2;
+        BedPrepare = 3;
+        WipeStation = 4;
+}
+
+message TemperatureRequest{
+    double temperature = 1;
+    int32 id = 2;
+}
+
+message EnterMode{
+    MaintenanceModesEnum mode= 1;
+}
+
+message SelectFileMsg{
+    google.protobuf.StringValue FileName = 1;
+}
+
+message KeyValue {
+  string key = 1;
+  double value = 2;
+}
+
+message HeadSetup {
+  string Material = 1;
+  string Nozzle = 2;
+  repeated KeyValue Parameters = 3;
+}
+
+message BedSetup{
+    string BedType =1;
+    repeated KeyValue Parameters = 2;
+}
+
+message MachineSetupParameters{
+    repeated KeyValue Chamber = 1;
+    BedSetup Bed = 2;
+    repeated HeadSetup Heads = 3;
+}
+
+message SwapNozzlePrepareToolHeadMessage{
+    int32 ToolHead = 1;
+    string Nozzle =2; 
+}
+
+
+message SwapNozzlePrepareToolHeadStatusMessage{
+    double Percentage = 1;
+    string Status = 2;
+}
+
+message LoadUnloadCanisterMessage{
+    
+    string Canister = 1;
+}
+
+
+message ReplaceSpoolMessage{
+    
+    string Canister = 1;
+    string Material = 2;
+    bool LoadToolHead = 3;  
 }

@@ -1,0 +1,538 @@
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+
+namespace Essentium3D.Hse240.TestHMI.ViewModels
+{
+    public class IOBoardViewModel : IDescribe, INotifyPropertyChanged, IDisposable
+    {
+        public IOBoardViewModel()
+        {
+            _log = log4net.LogManager.GetLogger(Describe());
+
+            AppEvents.IOBoardConnected.Event += IOBoardConnectedHandler;
+            AppEvents.BuildVolumeDoorOpen.Event += BuildVolumeDoorOpenHandler;
+            AppEvents.ToolHeadRelayOn.Event += ToolHeadRelayOnHandler;
+            AppEvents.SafetyStatus.Event += SafetyStatusHandler;
+
+            AppEvents.InnerBedHeaterEnabled.Event += InnerBedHeaterEnabledHandler;
+            AppEvents.InnerBedHeaterSetpoint.Event += InnerBedHeaterSetpointHandler;            // Deg C
+            AppEvents.InnerBedHeaterTemperature.Event += InnerBedHeaterTemperatureHandler;      // Deg C
+
+            AppEvents.OuterBedHeaterEnabled.Event += OuterBedHeaterEnabledHandler;
+            AppEvents.OuterBedHeaterSetpoint.Event += OuterBedHeaterSetpointHandler;            // Deg C
+            AppEvents.OuterBedHeaterTemperature.Event += OuterBedHeaterTemperatureHandler;      // Deg C
+
+            AppEvents.InfraredHeater1Enabled.Event += InfraredHeater1EnabledHandler;
+            AppEvents.InfraredHeater1Setpoint.Event += InfraredHeater1SetpointHandler;          // Deg C
+            AppEvents.InfraredHeater1Temperature.Event += InfraredHeater1TemperatureHandler;    // Deg C
+
+            AppEvents.InfraredHeater2Enabled.Event += InfraredHeater2EnabledHandler;
+            AppEvents.InfraredHeater2Setpoint.Event += InfraredHeater2SetpointHandler;          // Deg C
+            AppEvents.InfraredHeater2Temperature.Event += InfraredHeater2TemperatureHandler;    // Deg C
+
+            AppEvents.RedBuildVolumeLightOn.Event += RedBuildVolumeLightOnHandler;
+            AppEvents.GreenBuildVolumeLightOn.Event += GreenBuildVolumeLightOnHandler;
+            AppEvents.YellowBuildVolumeLightOn.Event += YellowBuildVolumeLightOnHandler;
+            AppEvents.Alarm1LightOn.Event += Alarm1LightOnHandler;
+            AppEvents.Alarm2LightOn.Event += Alarm2LightOnHandler;
+            AppEvents.SpareLightOn.Event += SpareLightOnHandler;
+
+            AppEvents.Dryer1On.Event += Dryer1OnHandler;
+            AppEvents.Dryer2On.Event += Dryer2OnHandler;
+
+            AppEvents.Canister0Closed.Event += Canister0ClosedHandler;
+            AppEvents.Canister1Closed.Event += Canister1ClosedHandler;
+            AppEvents.Canister2Closed.Event += Canister2ClosedHandler;
+            AppEvents.Canister3Closed.Event += Canister3ClosedHandler;
+            AppEvents.Canister4Closed.Event += Canister4ClosedHandler;
+            AppEvents.Canister5Closed.Event += Canister5ClosedHandler;
+
+            AppEvents.Button1Pressed.Event += Button1PressedHandler;
+            AppEvents.Button2Pressed.Event += Button2PressedHandler;
+            AppEvents.Button3Pressed.Event += Button3PressedHandler;
+            AppEvents.Button4Pressed.Event += Button4PressedHandler;
+            AppEvents.Button5Pressed.Event += Button5PressedHandler;
+            AppEvents.Button6Pressed.Event += Button6PressedHandler;
+        }
+
+        #region Miscellaneous
+
+        public bool IOBoardConnected { get; set; } = false;
+        private void IOBoardConnectedHandler (IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            IOBoardConnected = Args.B;
+            NotifyPropertyChanged(nameof(IOBoardConnected));
+        }
+
+        eDigitalState _BuildVolumeDoorOpen = eDigitalState.Unknown;
+        public eDigitalState BuildVolumeDoorOpen
+        {
+            get { return _BuildVolumeDoorOpen; }
+            set
+            {
+                if (value != _BuildVolumeDoorOpen)
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.BuildVolumeDoorOpen, new DigitalStateArgs() { State = value }));
+                }
+            }
+        }
+
+        private void BuildVolumeDoorOpenHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            if (Sender != this)
+            {
+                _BuildVolumeDoorOpen = Args.State;
+                NotifyPropertyChanged(nameof(BuildVolumeDoorOpen));
+            }
+        }
+
+        //This is not IOBoard related but is a peripheral
+        public bool HozzleSafety { get; set; } = false;
+        private void ToolHeadRelayOnHandler(IDescribe Sender, GatedEventBase ThisEvent, IntBoolArgs Args)
+        {
+            if (Args.I == 0)
+            {
+                HozzleSafety = Args.B;
+                NotifyPropertyChanged(nameof(HozzleSafety));
+            }
+            else
+            {
+                HozzleSafety1 = Args.B;
+                NotifyPropertyChanged(nameof(HozzleSafety1));
+            }
+        }
+
+        //This is not IOBoard related but is a peripheral
+        public bool HozzleSafety1 { get; set; } = false;
+
+        public string SafetyStatusStr { get; set; }
+        public eSafetyStatus SafetyStatus { get; set; } = eSafetyStatus.Unknown;
+        private void SafetyStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, SafetyStatusArgs Args)
+        {
+            SafetyStatus = Args.SafetyStatus;
+            switch (SafetyStatus)
+            {
+                case eSafetyStatus.Normal:
+                    SafetyStatusStr = "Normal";
+                    break;
+                case eSafetyStatus.OpenLid:
+                    SafetyStatusStr = "Top Panel Open";
+                    break;
+                case eSafetyStatus.OpenThermalFuse:
+                    SafetyStatusStr = "Thermal Fuse Open";
+                    break;
+                case eSafetyStatus.OpenThermostat:
+                    SafetyStatusStr = "Thermostat Open";
+                    break;
+                case eSafetyStatus.OpenFrontDoor:
+                    SafetyStatusStr = "Front Door Open";
+                    break;
+                case eSafetyStatus.OpenEStop:
+                    SafetyStatusStr = "EStop Pressed";
+                    break;
+                default:
+                    SafetyStatusStr = "Unknown";
+                    break;
+            }
+            NotifyPropertyChanged(nameof(SafetyStatus));
+            NotifyPropertyChanged(nameof(SafetyStatusStr));
+        }
+
+        public eDigitalState Dryer1On { get; set; } = eDigitalState.Unknown;
+        private void Dryer1OnHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            Dryer1On = Args.State;
+            NotifyPropertyChanged(nameof(Dryer1On));
+        }
+
+        public eDigitalState Dryer2On { get; set; } = eDigitalState.Unknown;
+        private void Dryer2OnHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            Dryer2On = Args.State;
+            NotifyPropertyChanged(nameof(Dryer2On));
+        }
+
+        #endregion Miscellaneous
+
+        #region InnerBedHeater
+
+        public bool InnerBedHeaterEnabled { get; set; } = false;
+        private void InnerBedHeaterEnabledHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            InnerBedHeaterEnabled = Args.B;
+            NotifyPropertyChanged(nameof(InnerBedHeaterEnabled));
+        }
+
+        public double InnerBedHeaterSetpoint { get; set; }
+        private void InnerBedHeaterSetpointHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            InnerBedHeaterSetpoint = Args.D;
+            NotifyPropertyChanged(nameof(InnerBedHeaterSetpoint));
+        }
+
+        public double InnerBedHeaterTemperature { get; set; }
+        private void InnerBedHeaterTemperatureHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            InnerBedHeaterTemperature = Args.D;
+            NotifyPropertyChanged(nameof(InnerBedHeaterTemperature));
+        }
+
+        #endregion InnerBedHeater
+
+        #region OuterBedHeater
+
+        public bool OuterBedHeaterEnabled { get; set; } = false;
+        private void OuterBedHeaterEnabledHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            OuterBedHeaterEnabled = Args.B;
+            NotifyPropertyChanged(nameof(OuterBedHeaterEnabled));
+        }
+
+        public double OuterBedHeaterSetpoint { get; set; }
+        private void OuterBedHeaterSetpointHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            OuterBedHeaterSetpoint = Args.D;
+            NotifyPropertyChanged(nameof(OuterBedHeaterSetpoint));
+        }
+
+        public double OuterBedHeaterTemperature { get; set; }
+        private void OuterBedHeaterTemperatureHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            OuterBedHeaterTemperature = Args.D;
+            NotifyPropertyChanged(nameof(OuterBedHeaterTemperature));
+        }
+
+        #endregion OuterBedHeater
+
+        #region InfraredHeater1
+
+        public bool InfraredHeater1Enabled { get; set; } = false;
+        private void InfraredHeater1EnabledHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            InfraredHeater1Enabled = Args.B;
+            NotifyPropertyChanged(nameof(InfraredHeater1Enabled));
+        }
+
+        public double InfraredHeater1Setpoint { get; set; }
+        private void InfraredHeater1SetpointHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            InfraredHeater1Setpoint = Args.D;
+            NotifyPropertyChanged(nameof(InfraredHeater1Setpoint));
+        }
+
+        public double InfraredHeater1Temperature { get; set; }
+        private void InfraredHeater1TemperatureHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            InfraredHeater1Temperature = Args.D;
+            NotifyPropertyChanged(nameof(InfraredHeater1Temperature));
+        }
+
+        #endregion InfraredHeater1
+
+        #region InfraredHeater2
+
+        public bool InfraredHeater2Enabled { get; set; } = false;
+        private void InfraredHeater2EnabledHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            InfraredHeater2Enabled = Args.B;
+            NotifyPropertyChanged(nameof(InfraredHeater2Enabled));
+        }
+
+        public double InfraredHeater2Setpoint { get; set; }
+        private void InfraredHeater2SetpointHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            InfraredHeater2Setpoint = Args.D;
+            NotifyPropertyChanged(nameof(InfraredHeater2Setpoint));
+        }
+
+        public double InfraredHeater2Temperature { get; set; }
+        private void InfraredHeater2TemperatureHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            InfraredHeater2Temperature = Args.D;
+            NotifyPropertyChanged(nameof(InfraredHeater2Temperature));
+        }
+
+        #endregion InfraredHeater2
+
+        #region Lights
+
+        eDigitalState _RedBuildVolumeLightOn = eDigitalState.Unknown;
+        public eDigitalState RedBuildVolumeLightOn
+        {
+            get { return _RedBuildVolumeLightOn; }
+            set
+            {
+                if (value != _RedBuildVolumeLightOn)
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.RedBuildVolumeLightOn, new DigitalStateArgs() { State = value }));
+                }
+            }
+        }
+
+        private void RedBuildVolumeLightOnHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            if (Sender != this)
+            {
+                _RedBuildVolumeLightOn = Args.State;
+                NotifyPropertyChanged(nameof(RedBuildVolumeLightOn));
+            }
+        }
+
+        eDigitalState _GreenBuildVolumeLightOn = eDigitalState.Unknown;
+        public eDigitalState GreenBuildVolumeLightOn
+        {
+            get { return _GreenBuildVolumeLightOn; }
+            set
+            {
+                if (value != _GreenBuildVolumeLightOn)
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.GreenBuildVolumeLightOn, new DigitalStateArgs() { State = value }));
+                }
+            }
+        }
+
+        private void GreenBuildVolumeLightOnHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            if (Sender != this)
+            {
+                _GreenBuildVolumeLightOn = Args.State;
+                NotifyPropertyChanged(nameof(GreenBuildVolumeLightOn));
+            }
+        }
+
+        eDigitalState _YellowBuildVolumeLightOn = eDigitalState.Unknown;
+        public eDigitalState YellowBuildVolumeLightOn
+        {
+            get { return _YellowBuildVolumeLightOn; }
+            set
+            {
+                if (value != _YellowBuildVolumeLightOn)
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.YellowBuildVolumeLightOn, new DigitalStateArgs() { State = value }));
+                }
+            }
+        }
+
+        private void YellowBuildVolumeLightOnHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            if (Sender != this)
+            {
+                _YellowBuildVolumeLightOn = Args.State;
+                NotifyPropertyChanged(nameof(YellowBuildVolumeLightOn));
+            }
+        }
+
+        eDigitalState _Alarm1LightOn = eDigitalState.Unknown;
+        public eDigitalState Alarm1LightOn
+        {
+            get { return _Alarm1LightOn; }
+            set
+            {
+                if (value != _Alarm1LightOn)
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.Alarm1LightOn, new DigitalStateArgs() { State = value }));
+                }
+            }
+        }
+
+        private void Alarm1LightOnHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            if (Sender != this)
+            {
+                _Alarm1LightOn = Args.State;
+                NotifyPropertyChanged(nameof(Alarm1LightOn));
+            }
+        }
+
+        eDigitalState _Alarm2LightOn = eDigitalState.Unknown;
+        public eDigitalState Alarm2LightOn
+        {
+            get { return _Alarm2LightOn; }
+            set
+            {
+                if (value != _Alarm2LightOn)
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.Alarm2LightOn, new DigitalStateArgs() { State = value }));
+                }
+            }
+        }
+
+        private void Alarm2LightOnHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            if (Sender != this)
+            {
+                _Alarm2LightOn = Args.State;
+                NotifyPropertyChanged(nameof(Alarm2LightOn));
+            }
+        }
+
+        eDigitalState _SpareLightOn = eDigitalState.Unknown;
+        public eDigitalState SpareLightOn
+        {
+            get { return _SpareLightOn; }
+            set
+            {
+                if (value != _SpareLightOn)
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.SpareLightOn, new DigitalStateArgs() { State = value }));
+                }
+            }
+        }
+
+        private void SpareLightOnHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            if (Sender != this)
+            {
+                _SpareLightOn = Args.State;
+                NotifyPropertyChanged(nameof(SpareLightOn));
+            }
+        }
+
+        #endregion Lights
+
+        #region Canisters
+
+        public eDigitalState Canister0Closed { get; set; } = eDigitalState.Unknown;
+        private void Canister0ClosedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            Canister0Closed = Args.State;
+            NotifyPropertyChanged(nameof(Canister0Closed));
+        }
+
+        public eDigitalState Canister1Closed { get; set; } = eDigitalState.Unknown;
+        private void Canister1ClosedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            Canister1Closed = Args.State;
+            NotifyPropertyChanged(nameof(Canister1Closed));
+        }
+
+        public eDigitalState Canister2Closed { get; set; } = eDigitalState.Unknown;
+        private void Canister2ClosedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            Canister2Closed = Args.State;
+            NotifyPropertyChanged(nameof(Canister2Closed));
+        }
+
+        public eDigitalState Canister3Closed { get; set; } = eDigitalState.Unknown;
+        private void Canister3ClosedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            Canister3Closed = Args.State;
+            NotifyPropertyChanged(nameof(Canister3Closed));
+        }
+
+        public eDigitalState Canister4Closed { get; set; } = eDigitalState.Unknown;
+        private void Canister4ClosedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            Canister4Closed = Args.State;
+            NotifyPropertyChanged(nameof(Canister4Closed));
+        }
+
+        public eDigitalState Canister5Closed { get; set; } = eDigitalState.Unknown;
+        private void Canister5ClosedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            Canister5Closed = Args.State;
+            NotifyPropertyChanged(nameof(Canister5Closed));
+        }
+
+        #endregion Canisters
+
+        #region Buttons
+
+        public eDigitalState Button1Pressed { get; set; } = eDigitalState.Unknown;
+        private void Button1PressedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            Button1Pressed = Args.State;
+            NotifyPropertyChanged(nameof(Button1Pressed));
+        }
+
+        public eDigitalState Button2Pressed { get; set; } = eDigitalState.Unknown;
+        private void Button2PressedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            Button2Pressed = Args.State;
+            NotifyPropertyChanged(nameof(Button2Pressed));
+        }
+
+        public eDigitalState Button3Pressed { get; set; } = eDigitalState.Unknown;
+        private void Button3PressedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            Button3Pressed = Args.State;
+            NotifyPropertyChanged(nameof(Button3Pressed));
+        }
+
+        public eDigitalState Button4Pressed { get; set; } = eDigitalState.Unknown;
+        private void Button4PressedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            Button4Pressed = Args.State;
+            NotifyPropertyChanged(nameof(Button4Pressed));
+        }
+
+        public eDigitalState Button5Pressed { get; set; } = eDigitalState.Unknown;
+        private void Button5PressedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            Button5Pressed = Args.State;
+            NotifyPropertyChanged(nameof(Button5Pressed));
+        }
+
+        public eDigitalState Button6Pressed { get; set; } = eDigitalState.Unknown;
+        private void Button6PressedHandler(IDescribe Sender, GatedEventBase ThisEvent, DigitalStateArgs Args)
+        {
+            Button6Pressed = Args.State;
+            NotifyPropertyChanged(nameof(Button6Pressed));
+        }
+
+        #endregion Buttons
+
+        #region IDescribe
+
+        protected log4net.ILog _log;
+        public log4net.ILog log { get { return _log; } }
+
+        public string Describe(string Preface = "")
+        {
+            return typeof(IOBoardViewModel).Name;
+        }
+
+        #endregion IDescribe
+
+        #region INotifyPropertyChanged Members
+        protected bool SetProperty<T>(ref T field, T newValue, [CallerMemberName] string propertyName = null)
+        {
+            if (!EqualityComparer<T>.Default.Equals(field, newValue))
+            {
+                field = newValue;
+                this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Raised when a property on this object has a new value.
+        /// </summary>
+        public new event PropertyChangedEventHandler? PropertyChanged;
+
+        /// <summary>
+        /// Raises this object's PropertyChanged event.
+        /// </summary>
+        /// <param name="propertyName">The property that has a new value.</param>
+        protected virtual void NotifyPropertyChanged([CallerMemberName] string propertyName = null)
+        {
+            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        #endregion // INotifyPropertyChanged Members
+        
+        public void Dispose()
+        {
+
+        }
+
+    }
+}

@@ -1,47 +1,47 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
+
+using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
+using Essentium3D.Hardware.Enums;
+using Essentium3D.Hardware.Models;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse240.Data;
+using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse240.Models;
+using Essentium3D.Hse240.Settings;
+using Essentium3D.SmartFeeder.Models;
+using Essentium3D.Support.Extensions;
+using Essentium3D.Support.Forms.Controls;
+using Essentium3D.Support.Forms.Extensions;
+using Essentium3D.Support.Interfaces;
+using Essentium3D.Support.Models;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using NLog.Config;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
-using System.IO.Ports;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Net;
-using System.Net.Sockets;
-using System.Collections.Generic;
-using System.Linq;
-using Essentium3D.Hse240.Enumerations;
-using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
-using Essentium3D.Hse.Models;
-using Essentium3D.Hse240.Models;
-using Essentium3D.Hse240.Settings;
-using Essentium3D.IOBoard.IOBoardLib;
-using Essentium3D.IOBoard.IOBoardLib.Enums;
-using Essentium3D.Support.Interfaces;
-using Essentium3D.Support.Extensions;
-using Essentium3D.Hardware.Models;
-using Essentium3D.Support.Enumerations;
-using Essentium3D.Support.Models;
-using Newtonsoft.Json.Linq;
-using Essentium3D.IOBoard.IOBoardLib.POCO;
-using Essentium3D.Hse240.Data;
-using Essentium3D.Support.Forms.Extensions;
-using Essentium3D.Support.Forms.Controls;
-using Essentium3D.Hse.Settings;
-using Essentium3D.Agito.Core;
 
 namespace Essentium3D.AgitoHMI
 {
-    public partial class AgitoTestFormHse240 : Form 
+    public partial class AgitoTestFormHse240 : Form, IDescribe
     {
         #region Members
 
@@ -64,6 +64,12 @@ namespace Essentium3D.AgitoHMI
         private bool _pauseConsole;
         private bool _connected;
         private bool _helpOpen;
+        private bool _intializeIoBoardValues;
+
+        // In Smart Feeder
+        private bool _swapFilament;
+        private int _swapCanisterNum;
+        private int _activeCanister;
 
         #endregion Members
 
@@ -91,15 +97,20 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product = new Hse240Product();
-                _product.CriticalEvent += HAL_EventHandler_CriticalEvent;
-                _product.NonCriticalEvent += HAL_EventHandler_NonCriticalEvent;
+                Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
+                LoggingConfiguration loggingConfiguration = NLog.LogManager.Configuration;
+                loggingConfiguration.AddRule(target: new NLog.Windows.Forms.RichTextBoxTarget() { TargetForm = this, TargetRichTextBox = DebugConsole }, minLevel: NLog.LogLevel.Trace, maxLevel: NLog.LogLevel.Fatal);
+
+
+                AppEvents.HseEvent.Event += HseEventHandler;
+
                 _statusBarTimer.Interval = 300;
                 _generalTimer.Interval = 500;
 
-                var materials1 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
-                var materials2 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
-                var materials3 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
-                var materials4 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
+                var materials1 = new List<string>();
+                var materials2 = new List<string>();
+                var materials3 = new List<string>();
+                var materials4 = new List<string>();
 
                 cbMaterial1.DataSource = materials1;
                 cbMaterial2.DataSource = materials2;
@@ -113,13 +124,15 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                if (!IsDesktopMode)
-                {
-                    var message = $"Please resolve\n{ex.Message}\n{ex.InnerException?.Message}";
-                    var title = $"Loading Exception";
+                var message = "An error occurred:";
 
-                    MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                while (ex != null)
+                {
+                    message += "\n\n" + ex.Message;
+                    ex = ex.InnerException;
                 }
+
+                MessageBox.Show(message, "Loading Exception", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
 
             Format();
@@ -128,35 +141,50 @@ namespace Essentium3D.AgitoHMI
             buttonSideControl_Click(button1, e);
             button7_Click(sender, e);
             Console.SetOut(_formTextWriter);
+            Console.WriteLine($"Using config folder: {_product.ConfigFilePath}");
         }
 
-        private void HAL_EventHandler_NonCriticalEvent(object sender, HseEventArgs e)
+        private void HseEventHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
-            string message = $"No Action!\n " +
-                $"Please resolve\n" +
-                $"LOCATION: {e.Location}\n" +
-                $"DESCRIPTION: \n {e.Message}";
-            string title = $"Non Critical Event: {e.Event}";
-            DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
-            if (result == DialogResult.OK)
+            switch (args.Severity)
             {
-                _product.ResetLatchedErrors();
-            }
-        }
+                case ErrorSeverity.NonCritical:
+                    string message = $"No Action!\n " +
+                        $"Please resolve\n" +
+                        $"LOCATION: {args.Model}\n" +
+                        $"DESCRIPTION: \n {args.Message}";
+                    string title = $"Non Critical Event: {args.Model}-{args.ErrorCode}";
+                    if (_product.IsPrinting && args.ErrorCode == (uint)HseEvents.FILAMENT_RUNOUT)
+                    {
+                        var canisterNum = args.Model.Split('_').Last();
+                        _swapFilament = true;
+                        _swapCanisterNum = int.Parse(canisterNum);
+                    }
+                    else
+                    {
+                        DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
+                        if (result == DialogResult.OK)
+                        {
+                            _product.ResetLatchedErrors();
+                        }
+                    }
+                    break;
+                case ErrorSeverity.Critical:
+                    _product.AbortAll();
+                    message = $"MACHINE ABORTED!\n " +
+                        $"Please resolve and Press Reset Latched Errors\n" +
+                        $"LOCATION: {args.Model}\n" +
+                        $"DESCRIPTION: \n {args.Message}";
+                    title = $"Critical Event: {args.Model}-{args.ErrorCode}";
 
-        private void HAL_EventHandler_CriticalEvent(object sender, HseEventArgs e)
-        {
-            _product.AbortAll();
-            string message = $"MACHINE ABORTED!\n " +
-                $"Please resolve and Press Reset Latched Errors\n" +
-                $"LOCATION: {e.Location}\n" +
-                $"DESCRIPTION: \n {e.Message}";
-            string title = $"Critical Event: {e.Event}";
-
-            DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
-            if (result == DialogResult.OK)
-            {
-                _product.ResetLatchedErrors();
+                    DialogResult result1 = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
+                    if (result1 == DialogResult.OK)
+                    {
+                        _product.ResetLatchedErrors();
+                    }
+                    break;
+                default:
+                    return;
             }
 
         }
@@ -171,46 +199,19 @@ namespace Essentium3D.AgitoHMI
 
         private void cbMaterial1_SelectedIndexChanged(object sender, EventArgs e)
         {
-            var canisterMaterial = (string)cbMaterial1.SelectedItem;
-            var feederState = _product.AutoFilamentFeederSettings.FeederStates[0];
-            var torqueType = _product.FindFeederTorqueType(feederState);
 
-            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE] = (string)cbMaterial1.SelectedItem;
-            _product.SetFeederTorque(canisterMaterial, torqueType);
-            _product.AutoFilamentFeederSettings.Save();
         }
 
         private void cbMaterial2_SelectedIndexChanged(object sender, EventArgs e)
         {
-            var canisterMaterial = (string)cbMaterial2.SelectedItem;
-            var feederState = _product.AutoFilamentFeederSettings.FeederStates[1];
-            var torqueType = _product.FindFeederTorqueType(feederState);
-
-            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO] = (string)cbMaterial2.SelectedItem;
-            _product.SetFeederTorque(canisterMaterial, torqueType);
-            _product.AutoFilamentFeederSettings.Save();
         }
 
         private void cbMaterial3_SelectedIndexChanged(object sender, EventArgs e)
         {
-            var canisterMaterial = (string)cbMaterial3.SelectedItem;
-            var feederState = _product.AutoFilamentFeederSettings.FeederStates[2];
-            var torqueType = _product.FindFeederTorqueType(feederState);
-
-            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE] = (string)cbMaterial3.SelectedItem;
-            _product.SetFeederTorque(canisterMaterial, torqueType);
-            _product.AutoFilamentFeederSettings.Save();
         }
 
         private void cbMaterial4_SelectedIndexChanged(object sender, EventArgs e)
         {
-            var canisterMaterial = (string)cbMaterial4.SelectedItem;
-            var feederState = _product.AutoFilamentFeederSettings.FeederStates[3];
-            var torqueType = _product.FindFeederTorqueType(feederState);
-
-            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR] = (string)cbMaterial4.SelectedItem;
-            _product.SetFeederTorque(canisterMaterial, torqueType);
-            _product.AutoFilamentFeederSettings.Save();
         }
 
         private void EnableHeater_Click(object sender, EventArgs e)
@@ -256,7 +257,7 @@ namespace Essentium3D.AgitoHMI
             //connect code here
             if (_connected)
             {
-                Logger.WriteLine("Disconnecting ...");
+                Logger.WriteInfo("Disconnecting ...");
 
                 if (_product.IsConnected)
                 {
@@ -264,7 +265,7 @@ namespace Essentium3D.AgitoHMI
 
                     if (_product is IAgitoProduct)
                     {
-                        _product.StopRefreshData();  // I IAgitoProduct is in IHse280. Also this definition is in HSE280iBase but I think should be in a lower class?
+                        _product.StopStatusMonitor();  // I IAgitoProduct is in IHse280. Also this definition is in HSE280iBase but I think should be in a lower class?
                     }
                     else
                     {
@@ -279,31 +280,20 @@ namespace Essentium3D.AgitoHMI
 
                 _connected = false;
                 btnConnect.Text = "Connect";
-                //Logger.WriteLine("Disconnected");
+                //Logger.WriteInfo("Disconnected");
             }
             else
             {
-                Logger.WriteLine("Connecting ...");
+                Logger.WriteInfo("Connecting ...");
 
                 _product.Connect();
 
                 if (!_product.IsConnected)
                 {
                     //throw new Exception("Communication Failed");
-                    Logger.WriteLine("Communication Failed - Connect Aborted");
+                    Logger.WriteError("Communication Failed - Connect Aborted");
                     return;
                 }
-
-                if (_product is IAgitoProduct)
-                {
-                    _product.StartRefreshData(); // This looks like it has no definition? 
-                }
-                else
-                {
-                    throw new Exception($"Product is not an agito product.");
-                }
-
-                _product.InitializeFanAndLights();
 
                 _connected = true;
 
@@ -315,24 +305,23 @@ namespace Essentium3D.AgitoHMI
 
                 // Initialize topo buttons to current topo if disabled or for T0 or T1
                 CheckTopoState();
-                _product.SetSwapAxisParameters();
 
                 btnConnect.Text = "Disconnect";
 
-                // Initialize the Z offset variables
+                // Initpasswordialize the Z offset variables
                 //dynamicAdjust = _product.DynamicZOffset;
 
-                _product.DisableEvents |= Hse.Enumerations.Events.EXTRUDER_CURRENT_SATURATION;
-                //Logger.WriteLine("Connected");
+                _product.DisableEvents |= HseEvents.EXTRUDER_CURRENT_SATURATION;
+                //Logger.WriteInfo("Connected");
 
                 nudExtruderCurrent.Minimum = (_product.CurrentToolHead.Extruder as Axis).ContinuousCurrent + 100;
                 nudExtruderCurrent.Maximum = (_product.CurrentToolHead.Extruder as Axis).MaxMotorCurrent - 1500;
                 nudExtruderCurrent.Value = (_product.CurrentToolHead.Extruder as Axis).PeakCurrent;
 
-                if(_product.IsPrintDisconnected)
+                if (_product.IsPrintDisconnected)
                 {
                     var response = MessageBox.Show("Print Disconnection detected!!! \n Do you want to abort the machine?", "Print Disconnection Detected", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-                    if(response == DialogResult.Yes)
+                    if (response == DialogResult.Yes)
                     {
                         _product.AbortAll();
                     }
@@ -363,7 +352,7 @@ namespace Essentium3D.AgitoHMI
                     }
                     if (!_product.IsHomeSuccessful)
                     {
-                        Logger.WriteLine("Homing Sequence was not successful!");
+                        Logger.WriteError("Homing Sequence was not successful!");
 
                         return;
                     }
@@ -379,7 +368,7 @@ namespace Essentium3D.AgitoHMI
 
                     DisableAllHozzles();
 
-                    _product.DisableEvents &= ~Hse.Enumerations.Events.SYNC_AXES_ERROR;
+                    _product.DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
                 }
             }
             finally
@@ -394,7 +383,7 @@ namespace Essentium3D.AgitoHMI
 
             if (_product.IsMoving)
             {
-                Logger.WriteLine("Machine in motion please wait... Terry");
+                Logger.WriteInfo("Machine in motion please wait... Terry");
                 return;
             }
             try
@@ -405,7 +394,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteInfo(ex.ToString());
             }
         }
 
@@ -413,7 +402,7 @@ namespace Essentium3D.AgitoHMI
         {
             if (_product.IsMoving)
             {
-                Logger.WriteLine("Machine in motion please wait... Terry");
+                Logger.WriteInfo("Machine in motion please wait... Terry");
                 return;
             }
             try
@@ -424,7 +413,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteInfo(ex.ToString());
             }
 
         }
@@ -474,7 +463,15 @@ namespace Essentium3D.AgitoHMI
                 }
                 catch (Exception ex)
                 {
-                    Logger.WriteLine("Error on offsets of T1");
+                    Logger.WriteError("Error on offsets of T1");
+                    return;
+                }
+
+
+                var involvedToolheads = _product.GetInvolvedToolheadsOnGcode(Path.Combine(_product.FileDirectory, _product.FileName));
+                if (!_product.ValidateCanistersReadyToPrint(involvedToolheads))
+                {
+                    MessageBox.Show("Canisters are not ready to print");
                     return;
                 }
 
@@ -487,15 +484,13 @@ namespace Essentium3D.AgitoHMI
                 _product.ActiveToolHeadId = 1;
                 _product.ToolHeads[_product.ActiveToolHeadId].Heater.Enable();
                 _product.ActiveToolHeadId = currentActiveToolhead;
-                _product.PushPrintReadyCansiters();
 
                 Task.Run(() =>
                 {
                     if (cbAutoStartStop.Checked)
                         _product.StartDataLogging();
 
-                    string runoutMsg = "";
-                    bool swapingFilament = false;
+                    _swapFilament = false;
                     while (!_product.IsAborted)
                     {
                         if (_product.IsPrintPaused)
@@ -521,35 +516,27 @@ namespace Essentium3D.AgitoHMI
                                 {
                                     break;
                                 }
-                                Logger.WriteLine($"{_product.ReportPrintProgress()}");
+                                Logger.WriteInfo($"{_product.ReportPrintProgress()}");
                                 isprinting = _product.IsPrinting;
 
-                                // Use the local runoutMsg variable because each time you
-                                // get the GetClearCoreMessage property you erase the message
-                                runoutMsg = _product.ClearCoreMessage;
-                                if (runoutMsg.Contains("LSR"))
-                                {
-                                    Console.WriteLine(runoutMsg);
-                                    swapingFilament = true;
-                                    break;
-                                }
+
 
 
                                 Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
                             }
                             catch (Exception ex)
                             {
-                                Logger.WriteLine($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+                                Logger.WriteError($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
                                 if (cbAutoStartStop.Checked)
                                     _product.StopDataLogging();
                             }
                         }
 
-                        if (swapingFilament)
+                        if (_swapFilament)
                         {
-                            swapingFilament = false;
+                            _swapFilament = false;
                             Pause();
-                            bool isSwapSuccessful = _product.InPrintSwap(runoutMsg);
+                            bool isSwapSuccessful = _product.InPrintSwap(_swapCanisterNum);
                             if (!isSwapSuccessful)
                             {
                                 if (cbAutoStartStop.Checked)
@@ -557,6 +544,10 @@ namespace Essentium3D.AgitoHMI
 
                                 _product.AbortAll();
                             }
+                            else
+                            {
+                                _product.ResumeCNC();
+                            };
                         }
                         else // Put things in here that need to happen on exiting a print.
                         {
@@ -629,7 +620,7 @@ namespace Essentium3D.AgitoHMI
             _mreEvent.Reset();
             DisableAllHozzles();
             EnableUIButtons(true);
-            Logger.WriteLine("Aborted");
+            Logger.WriteInfo("Aborted");
         }
 
         private void btnBedHomeRoughTouch_Click(object sender, EventArgs e)
@@ -655,22 +646,22 @@ namespace Essentium3D.AgitoHMI
 
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
         {
-            _product.ToolHeadRetract((double)extruderUpDown.Value);
+            _product.JogDexExtruder((double)extruderUpDown.Value, Directions.NEGATIVE);
         }
 
         private void btnRetract_MouseUp(object sender, MouseEventArgs e)
         {
-            _product.ToolHeadStopExtruderPath();
+            _product.CurrentToolHead.Extruder.Stop();
         }
 
         private void btnExtrude_MouseDown(object sender, MouseEventArgs e)
         {
-            _product.ToolHeadExtrude((double)extruderUpDown.Value);
+            _product.JogDexExtruder((double)extruderUpDown.Value, Directions.POSITIVE);
         }
 
         private void btnExtrude_MouseUp(object sender, MouseEventArgs e)
         {
-            _product.ToolHeadStopExtruderPath();
+            _product.CurrentToolHead.Extruder.Stop();
         }
 
         private void Form1_MouseDoubleClick(object sender, MouseEventArgs e)
@@ -680,38 +671,44 @@ namespace Essentium3D.AgitoHMI
         private void BtnReset_Click(object sender, EventArgs e)
         {
             _product.ResetLatchedErrors();
-            Logger.WriteLine("Latched Errors Reset");
+            Logger.WriteError("Latched Errors Reset");
         }
 
         private void btnRecover_Click(object sender, EventArgs e)
         {
             _product.Recover();
-            Logger.WriteLine("Machine Recovered");
+            Logger.WriteInfo("Machine Recovered");
         }
 
         private void btnStartTouch_Click(object sender, EventArgs e)
         {
             _mreEvent.Set();
-            (_product).SetToolhead(_product.CurrentToolHead.ID, ToolheadMode.TOUCH_MODE);
-            _product.StartTouchRoutine(_product.ActiveToolHeadId);
-            Logger.WriteLine($"Touch Routine on T{_product.ActiveToolHeadId} started");
-            Task t = Task.Run(() =>
-            {
-                while (_product.IsTouchActive)
-                {
-                    if (!_mreEvent.WaitOne(300))
-                        return;
 
-                    Logger.WriteLine($"Sensor: {_product.CurrentToolHead.TouchSensor.GetState()}");
-                }
-                Logger.WriteLine($"Sample: {_product.GetTouchSample()}");
-            });
+            (_product).SwapToolhead(_product.CurrentToolHead.ID, SwapToolheadMode.TOUCH_MODE);
+
+            Logger.WriteInfo($"Starting Touch Routine on T{_product.ActiveToolHeadId}");
+
+            // Start touch routine and abort if it has failed
+            var result = _product.StartTouchRoutine(_product.ActiveToolHeadId);
+            switch (result)
+            {
+                case TouchRoutineResult.Successful:
+                    Logger.WriteInfo($"Sample: {_product.GetTouchSample()}");
+                    break;
+                default:
+                    _product.AbortCalibrationRoutine();
+                    var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
+                    string location = "test HMI Button Touch Routine";
+                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, location, message));
+                    break;
+            }
+
 
         }
 
         private void btnResetUP_Click(object sender, EventArgs e)
         {
-            Logger.WriteLine("Reseting User Programs");
+            Logger.WriteInfo("Reseting User Programs");
             Task.Run(() =>
             {
                 _product.ResetControllerPrograms();
@@ -752,11 +749,11 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.CheckSystem();
-                Logger.WriteLine("System Checked");
+                Logger.WriteInfo("System Checked");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteInfo(ex.ToString());
             }
         }
 
@@ -764,16 +761,17 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                Logger.WriteLine("Preparing Machine...");
+                Logger.WriteInfo("Preparing Machine...");
 
                 await Task.Run(() =>
                 {
                     _product.PrepareMachine();
+                    _product.InitializeCanisters();
                 });
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteInfo(ex.ToString());
             }
         }
 
@@ -782,11 +780,11 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.StartDataLogging();
-                Logger.WriteLine("Data Back Started");
+                Logger.WriteInfo("Data Back Started");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteInfo(ex.ToString());
             }
         }
 
@@ -795,11 +793,11 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.StopDataLogging();
-                Logger.WriteLine("Data Back Stopped");
+                Logger.WriteInfo("Data Back Stopped");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -812,11 +810,12 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
-                _product.OpenLatestDataLog();
+                Process.Start(_product.UserSettings.DefaultTextEditor, $"{_product.Controller101.DataLogger.LogFilePath}{_product.Controller101.DataLogger.LogFileName}");
+
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -834,7 +833,7 @@ namespace Essentium3D.AgitoHMI
                 }
                 catch (Exception ex)
                 {
-                    Logger.WriteLine($"Caught Exception in MonProc: {ex} {ex.StackTrace} {ex.InnerException}");
+                    Logger.WriteError($"Caught Exception in MonProc: {ex} {ex.StackTrace} {ex.InnerException}");
                 }
             }
         }
@@ -854,11 +853,11 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.StopCNC();
-                Logger.WriteLine("Stop CNC");
+                Logger.WriteInfo("Stop CNC");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -867,11 +866,11 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.PauseCNC();
-                Logger.WriteLine("Pause CNC");
+                Logger.WriteInfo("Pause CNC");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -880,11 +879,11 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.ResumeCNC();
-                Logger.WriteLine("Resume CNC");
+                Logger.WriteInfo("Resume CNC");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -893,11 +892,11 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.DoStepCNC();
-                Logger.WriteLine("Do Step");
+                Logger.WriteInfo("Do Step");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -915,11 +914,11 @@ namespace Essentium3D.AgitoHMI
                 try
                 {
                     _product.StepMode = ON_OFF.ON;
-                    Logger.WriteLine("Step Mode Enabled");
+                    Logger.WriteInfo("Step Mode Enabled");
                 }
                 catch (Exception ex)
                 {
-                    Logger.WriteLine(ex.ToString());
+                    Logger.WriteError(ex.ToString());
                 }
             }
             else
@@ -927,11 +926,11 @@ namespace Essentium3D.AgitoHMI
                 try
                 {
                     _product.StepMode = ON_OFF.OFF;
-                    Logger.WriteLine("Step Mode Disabled");
+                    Logger.WriteInfo("Step Mode Disabled");
                 }
                 catch (Exception ex)
                 {
-                    Logger.WriteLine(ex.ToString());
+                    Logger.WriteError(ex.ToString());
                 }
             }
         }
@@ -945,12 +944,12 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
-                Logger.WriteLine($"Closing Relay {_product.CurrentToolHead.Heater.HeaterID}");
+                Logger.WriteInfo($"Closing Relay {_product.CurrentToolHead.Heater.HeaterID}");
                 _product.CloseSafetyRelay();
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -958,18 +957,17 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                Logger.WriteLine($"Opening Relay {_product.CurrentToolHead.Heater.HeaterID}");
+                Logger.WriteInfo($"Opening Relay {_product.CurrentToolHead.Heater.HeaterID}");
                 _product.OpenSafetyRelay();
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
         private void btnStartCalTouch_Click(object sender, EventArgs e)
         {
-
             _mreEvent.Set();
 
             // Disable Topo
@@ -978,19 +976,22 @@ namespace Essentium3D.AgitoHMI
             // Set safe minimum z to bottom trigger
             (_product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
 
-            _product.StartCalibrationTouchRoutine();
-            Logger.WriteLine($"Touch Routine on Calibration Sensor started");
-            Task t = Task.Run(() =>
+            // Start touch routine and abort if it has failed
+            var result = _product.StartTouchRoutine(_product.ActiveToolHeadId, isCalibration: true);
+            switch (result)
             {
-                while (!_product.IsCalibrationTouchActive)
-                {
-                    if (!_mreEvent.WaitOne(300))
-                        return;
-                    Logger.WriteLine($"Sensor: {_product.CalibrationSensor.GetState()}");
-                }
-                Logger.WriteLine($"Sample: {_product.GetCalibrationTouchSample()}");
-                Logger.WriteLine($"Source: {_product.GetCalibrationTouchSource()}");
-            });
+                case TouchRoutineResult.Successful:
+                    Logger.WriteInfo($"Sample: {_product.GetCalibrationTouchSample()}");
+                    Logger.WriteInfo($"Source: {_product.GetCalibrationTouchSource()}");
+                    break;
+                default:
+                    _product.AbortCalibrationRoutine();
+                    var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
+                    string location = "Start Calibration Touch, Test HMI";
+                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, location, message));
+                    break;
+            }
+
         }
 
         private void btnStartGridProbe_Click(object sender, EventArgs e)
@@ -1068,10 +1069,25 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                Logger.WriteLine($"{ex}");
+                Logger.WriteError($"{ex}");
             }
 
-            Task t = Task.Run(_product.OffsetsAutoCalibrationRoutine);
+            Task t = Task.Run(() =>
+            {
+                var results = _product.OffsetsAutoCalibrationRoutine();
+                if (!(results.Item1 == double.NaN || results.Item2 == double.NaN || results.Item3 == double.NaN))
+                {
+                    tbXoffsetT1.TryInvoke(
+                        () => tbXoffsetT1.Text = $"{results.Item1}"
+                        );
+                    tbYoffsetT1.TryInvoke(
+                        () => tbYoffsetT1.Text = $"{results.Item2}"
+                        );
+                    tbZoffsetT1.TryInvoke(
+                        () => tbZoffsetT1.Text = $"{results.Item3}"
+                        );
+                }
+            });
         }
 
         private void btnSetPartFan_Click(object sender, EventArgs e)
@@ -1133,7 +1149,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                Logger.WriteLine($"{ex}");
+                Logger.WriteError($"{ex}");
             }
 
             (_product.ToolHeads[0].Settings as ToolheadT0Settings).Save();
@@ -1145,19 +1161,16 @@ namespace Essentium3D.AgitoHMI
             //File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(_product.CalibrationSettings, Formatting.Indented));
         }
 
-        /// <remarks cref="Essentium3D.Hse240.Models.Hse240.InitializeFanAndLights()"/>
         private void cbVacuumBed_CheckedChanged(object sender, EventArgs e)
         {
             // JJF -- Adding vacuum bed control per SD-901
             // Referenece: https://essentium3d.atlassian.net.mcas.ms/browse/SD-901
             // PWM is initialized in: Essentium3D.Hse240.Models.Hse240.InitializeFanAndLights()
 
-            var vacuum = _product.HaradwareDevices.Single<PwmFan5>();
+            var vacuum = (_product as IVacuumBedPWM);
             var dutyCycle = (double)numericUpDownVacuum.Value;
-
-            vacuum.DutyCycle = dutyCycle;
-            vacuum.Frequency = 1000;
-            vacuum.Enable ^= true;
+            vacuum.VacuumBedSetDutyCycle(dutyCycle);
+            vacuum.VacuumBedSetEnable(true);
         }
 
         private void numericUpDownVacuum_ValueChanged(object sender, EventArgs e)
@@ -1167,15 +1180,15 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            var vacuum = _product.HaradwareDevices.Single<PwmFan5>();
+            var vacuum = (_product as IVacuumBedPWM);
             var dutyCycle = (double)numericUpDownVacuum.Value;
 
-            if (!vacuum.Enable)
+            if (!vacuum.VacuumBedGetEnable())
             {
                 return;
             }
 
-            vacuum.DutyCycle = dutyCycle;
+            vacuum.VacuumBedSetDutyCycle(dutyCycle);
         }
 
         private void rbtnDisableTopo_CheckedChanged(object sender, EventArgs e)
@@ -1214,7 +1227,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                Logger.WriteLine($"{ex}");
+                Logger.WriteError($"{ex}");
             }
             _mreEvent.Set();
 
@@ -1246,7 +1259,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -1255,11 +1268,11 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.Park();
-                Logger.WriteLine($"Parking...");
+                Logger.WriteInfo($"Parking...");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -1268,11 +1281,11 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.ConnectAxes(); // This is Hse280iBase.Methods but should be put in a lower class. Alexie
-                Logger.WriteLine($"Connecting All Axes...");
+                Logger.WriteInfo($"Connecting All Axes...");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -1281,7 +1294,7 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 EnableUIButtons(false);
-                Logger.WriteLine($"Commutating X Y Axes...");
+                Logger.WriteInfo($"Commutating X Y Axes...");
 
                 bool comtSuccessful = false;
                 await Task.Run(() =>
@@ -1295,7 +1308,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -1331,11 +1344,11 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                _product.StartDither(_product.CurrentToolHead.ID);
+                _product.StartDither();
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
 
         }
@@ -1348,7 +1361,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -1358,14 +1371,14 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
-                    ToolheadMode thMode = ToolheadMode.PRINT_MODE;
+                    SwapToolheadMode thMode = SwapToolheadMode.PRINT_MODE;
                     if (rbTouchMode.Checked)
                     {
-                        thMode = ToolheadMode.TOUCH_MODE;
+                        thMode = SwapToolheadMode.TOUCH_MODE;
                     }
                     if (rbPrintMode.Checked)
                     {
-                        thMode = ToolheadMode.PRINT_MODE;
+                        thMode = SwapToolheadMode.PRINT_MODE;
                     }
                     ToolHeadId thSelected = ToolHeadId.T0;
                     if (rbT0.Checked)
@@ -1376,12 +1389,12 @@ namespace Essentium3D.AgitoHMI
                     {
                         thSelected = ToolHeadId.T1;
                     }
-                    (_product).SetToolhead(thSelected, thMode);
+                    (_product).SwapToolhead(thSelected, thMode);
 
                 }
                 catch (Exception ex)
                 {
-                    Logger.WriteLine(ex.ToString());
+                    Logger.WriteError(ex.ToString());
                 }
             });
         }
@@ -1392,11 +1405,6 @@ namespace Essentium3D.AgitoHMI
             btnSwapLaneT1.Enabled = enable;
         }
 
-        private void gndrPullDown_Click(object sender, EventArgs e)
-        {
-            //SendMessagetoClearCore("UP");
-            _product.SendMessagetoClearCore("test");
-        }
 
         private void btnLockDistanceCalibration_Click(object sender, EventArgs e)
         {
@@ -1436,7 +1444,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                Logger.WriteLine($"{ex}");
+                Logger.WriteError($"{ex}");
             }
             //if (_product.CalibrationParameters.T0CalibrationMethod != CalibrationType.FlatSensor ||
             //    _product.CalibrationParameters.T1CalibrationMethod != CalibrationType.FlatSensor)
@@ -1475,54 +1483,36 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
-                    var print = ToolheadMode.PRINT_MODE;
+                    var print = SwapToolheadMode.PRINT_MODE;
                     var t0 = ToolHeadId.T0;
                     var t1 = ToolHeadId.T1;
                     var iterations = int.Parse(textBoxLoopIterations.Text);
 
                     for (var i = 0; i < iterations; i++)
                     {
-                        (_product).SetToolhead(t0, print);
+                        (_product).SwapToolhead(t0, print);
                         Thread.Sleep(1000);
-                        (_product).SetToolhead(t1, print);
+                        (_product).SwapToolhead(t1, print);
                         Thread.Sleep(1000);
                     }
                 }
                 catch (Exception ex)
                 {
-                    Logger.WriteLine(ex.ToString());
+                    Logger.WriteError(ex.ToString());
                 }
             });
         }
 
         private void tcCanisterSelect(object sender, EventArgs e)
         {
-            if (IsDesktopMode)
-            {
-                return;
-            }
-            var activeCanisterAxis = tcCanisters.SelectedIndex;
-
-            _product.SendMessagetoClearCore(activeCanisterAxis.ToString());
+            _activeCanister = tcCanisters.SelectedIndex;
         }
 
         private void btnSwapLaneT0_Click(object sender, EventArgs e)
         {
-            //_product.SendMessagetoClearCore("test");
             Task.Run(() =>
             {
-                Feeder activeCanister;
-                if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.PrintReady)
-                    activeCanister = Feeder.ONE;
-                else if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.PrintReady)
-                    activeCanister = Feeder.TWO;
-                else
-                {
-                    Logger.WriteLine("No loaded filament in T0 head.");
-                    return;
-                }
-
-                _product.FillamentSwap(activeCanister);
+                _product.CanisterSwap(0);
             });
         }
 
@@ -1530,17 +1520,7 @@ namespace Essentium3D.AgitoHMI
         {
             Task.Run(() =>
             {
-                Feeder activeCanister;
-                if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.THREE] == FeederState.PrintReady)
-                    activeCanister = Feeder.THREE;
-                else if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.FOUR] == FeederState.PrintReady)
-                    activeCanister = Feeder.FOUR;
-                else
-                {
-                    Logger.WriteLine("No loaded filament in T0 head.");
-                    return;
-                }
-                _product.FillamentSwap(activeCanister);
+                _product.CanisterSwap(1);
             });
         }
 
@@ -1554,7 +1534,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterLoad(Feeder.ONE, material);
+                    var result = _product.CanisterLoad(0);
                 });
             }
             finally
@@ -1573,7 +1553,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterUnload(Feeder.ONE, material);
+                    var result = _product.CanisterUnload(0);
                 });
             }
             finally
@@ -1591,7 +1571,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterLoad(Feeder.TWO, material);
+                    var result = _product.CanisterLoad(1);
                 });
             }
             finally
@@ -1610,7 +1590,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterUnload(Feeder.TWO, material);
+                    var result = _product.CanisterUnload(1);
                 });
             }
             finally
@@ -1628,7 +1608,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterLoad(Feeder.THREE, material);
+                    var result = _product.CanisterLoad(2);
                 });
             }
             finally
@@ -1647,7 +1627,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterUnload(Feeder.THREE, material);
+                    var result = _product.CanisterUnload(2);
                 });
             }
             finally
@@ -1665,7 +1645,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterLoad(Feeder.FOUR, material);
+                    var result = _product.CanisterLoad(3);
                 });
             }
             finally
@@ -1683,7 +1663,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterUnload(Feeder.FOUR, material);
+                    var result = _product.CanisterUnload(3);
                 });
             }
             finally
@@ -1694,22 +1674,22 @@ namespace Essentium3D.AgitoHMI
 
         private void btnJogUpClick(object sender, EventArgs e)
         {
-            _product.CanisterJogUpClick();
+            _product.CanisterJog(_activeCanister, Directions.POSITIVE);
         }
 
         private void btnJogUpRelease(object sender, EventArgs e)
         {
-            _product.CanisterJogRelease();
+            _product.CanisterStop(_activeCanister);
         }
 
         private void btnJogDownClick(object sender, EventArgs e)
         {
-            _product.CanisterJogDownClick();
+            _product.CanisterJog(_activeCanister, Directions.NEGATIVE);
         }
 
         private void btnJogDownRelease(object sender, EventArgs e)
         {
-            _product.CanisterJogRelease();
+            _product.CanisterStop(_activeCanister);
         }
 
         private void buttonHelp_Click(object sender, EventArgs e)
@@ -1749,18 +1729,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBedTempManualSet_Click(object sender, EventArgs e)
         {
-            var heater = _product.HaradwareDevices.Single<InnerBedHeater>();
-
-            if (udBedTempManual.Value < 10)
-            {
-                heater.Enable = false;
-            }
-            else
-            {
-                heater.Enable = true;
-            }
-
-            heater.Setpoint = (double)udBedTempManual.Value;
+            _product.SetBedTemperature((double)udBedTempManual.Value);
         }
 
         private void btnBuildVolumeTempScaler_Click(object sender, EventArgs e)
@@ -1780,38 +1749,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBVTempManualSet_Click(object sender, EventArgs e)
         {
-            var heater1 = _product.HaradwareDevices.Single<OuterBedHeater>();
-            var heater2 = _product.HaradwareDevices.Single<InfraredHeater1>();
-            var heater3 = _product.HaradwareDevices.Single<InfraredHeater2>();
-            var blowerSpeed = _product.BuildVolumeBlowerSettings.AutoOnSpeed;
-            var buildVolumeTempManual = (int)udBuildVolumeTempManual.Value * _product.BuildVolumeHeaterSettings.BuildVolumeTempScaler;
-
-            if (udBuildVolumeTempManual.Value < 10)
-            {
-                heater1.Enable = false;
-                heater2.Enable = false;
-                heater3.Enable = false;
-
-                heater1.Setpoint = buildVolumeTempManual;
-                heater2.Setpoint = buildVolumeTempManual;
-                heater3.Setpoint = buildVolumeTempManual;
-            }
-            else
-            {
-                heater1.Enable = true;
-                heater2.Enable = true;
-                heater3.Enable = true;
-
-                int offset_H1 = _product.BuildVolumeHeaterSettings.BuildVolumeH1Offset;
-                int offset_H2 = _product.BuildVolumeHeaterSettings.BuildVolumeH2Offset;
-                int offset_H3 = _product.BuildVolumeHeaterSettings.BuildVolumeH3Offset;
-
-                heater1.Setpoint = buildVolumeTempManual + offset_H1;
-                heater2.Setpoint = buildVolumeTempManual + offset_H2;
-                heater3.Setpoint = buildVolumeTempManual + offset_H3;
-            }
-
-            _product.SetAllBuildVolumeBlowerFans(blowerSpeed);
+            _product.SetChamberTemperature((double)udBuildVolumeTempManual.Value);
         }
 
         private void checkBoxDoor_CheckedChanged(object sender, EventArgs e)
@@ -1821,11 +1759,11 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            var door = _product.HaradwareDevices.Single<BuildVolumeDoor>();
             var box = sender as CheckBox;
-            var state = box.Checked;
+            var door = _product.HardwareDevices.Single<BuildVolumeDoor>();
+            var state = DigitalHardwareBase.FromLogicalState(box.Checked);
 
-            door.State = DoorBase.FromLogicalState(state);
+            door.DoorState = door.ToDoorState(state);
         }
 
         private void dryerFan1_CheckedChanged(object sender, EventArgs e)
@@ -1835,7 +1773,7 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            var dryer = _product.HaradwareDevices.Single<Dryer1>();
+            var dryer = _product.HardwareDevices.Single<Dryer1>();
             var box = sender as CheckBox;
             var state = box.Checked;
 
@@ -1849,7 +1787,7 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            var dryer = _product.HaradwareDevices.Single<Dryer2>();
+            var dryer = _product.HardwareDevices.Single<Dryer2>();
             var box = sender as CheckBox;
             var state = box.Checked;
 
@@ -1863,7 +1801,7 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            var light = _product.HaradwareDevices.Single<RedBuildVolumeLight>();
+            var light = _product.HardwareDevices.Single<RedBuildVolumeLight>();
             var box = sender as CheckBox;
             var state = box.Checked;
 
@@ -1877,7 +1815,7 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            var light = _product.HaradwareDevices.Single<GreenBuildVolumeLight>();
+            var light = _product.HardwareDevices.Single<GreenBuildVolumeLight>();
             var box = sender as CheckBox;
             var state = box.Checked;
 
@@ -1891,7 +1829,7 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            var light = _product.HaradwareDevices.Single<YellowBuildVolumeLight>();
+            var light = _product.HardwareDevices.Single<YellowBuildVolumeLight>();
             var box = sender as CheckBox;
             var state = box.Checked;
 
@@ -2015,7 +1953,7 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
-                _product.HaradwareDevices.Single<IoBoardV1>().SaveConfig();
+                _product.HardwareDevices.Single<IoBoardV1>().SaveConfig();
             }
             catch (Exception ex)
             {
@@ -2096,9 +2034,7 @@ namespace Essentium3D.AgitoHMI
             }
             if (splitContainer1.Panel2Collapsed || _pauseConsole)
             {
-                // Jarrent doesnt like that the console doesnt display the most recent lines after un-pausing console.
-                // So the result should be to remove the pause functionality altogether
-                // return;
+                return;
             }
             if (_consoleLineBuffer.Count >= maxBufferCount)
             {
@@ -2118,27 +2054,49 @@ namespace Essentium3D.AgitoHMI
 
         private void richTextBoxConsole_MouseClick(object sender, MouseEventArgs e)
         {
-            // Disable pause functionality.
-            return;
+            var clickFunctionality = 1;
 
-            _pauseConsole ^= true; 
-
-            var color = _pauseConsole ? btnAbort.BackColor : Color.Black;
-            var formatting = new string('#', 50);
-
-            if (_pauseConsole)
+            new Dictionary<int, Action>()
             {
-                DebugConsole.Text += $"{Environment.NewLine}";
-                DebugConsole.Text += $"{formatting}{Environment.NewLine}";
-                DebugConsole.Text += $"CONSOLE PAUSED AT {DateTime.Now}";
-                DebugConsole.Text += $"{Environment.NewLine}";
-                DebugConsole.Text += $"{formatting}{Environment.NewLine}";
-                DebugConsole.ScrollToEnd();
+                [0] = PauseConsole,
+                [1] = UpdateConsole,
+            }[clickFunctionality]();
+
+            void UpdateConsole()
+            {
+                // Dump the buffer to console. 
+
+                DebugConsole.TryInvoke(() =>
+                {
+                    DebugConsole.Append(string.Concat(_consoleLineBuffer));
+                });
+
+                _consoleLineBuffer.Clear();
             }
 
-            splitContainer1.Format(4, color);
+            void PauseConsole()
+            {
+                // Suspend updates to console.
 
-            Refresh();
+                _pauseConsole ^= true;
+
+                var color = _pauseConsole ? btnAbort.BackColor : Color.Black;
+                var formatting = new string('#', 50);
+
+                if (_pauseConsole)
+                {
+                    DebugConsole.Text += $"{Environment.NewLine}";
+                    DebugConsole.Text += $"{formatting}{Environment.NewLine}";
+                    DebugConsole.Text += $"CONSOLE PAUSED AT {DateTime.Now}";
+                    DebugConsole.Text += $"{Environment.NewLine}";
+                    DebugConsole.Text += $"{formatting}{Environment.NewLine}";
+                    DebugConsole.ScrollToEnd();
+                }
+
+                splitContainer1.Format(4, color);
+
+                Refresh();
+            }
         }
 
         private void buttonBlowerAutoFanSpeedSet_Click(object sender, EventArgs e)
@@ -2171,6 +2129,16 @@ namespace Essentium3D.AgitoHMI
             {
 
             }
+        }
+
+        private void AgitoTestFormHse240_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TerminateMachine));
+        }
+
+        private async void btnFindAxesMaxLimit_Click(object sender, EventArgs e)
+        {
+            await Task.Run(() => _product.CalibrateAxesMaxLimit());
         }
 
         #endregion Events
@@ -2378,6 +2346,154 @@ namespace Essentium3D.AgitoHMI
         private void generalTimer_Tick(object sender, EventArgs e)
         {
             //Console.WriteLine(new string('~', 10000));
+
+            this.TryInvoke(() => IoBoardTimerTick());
+
+            void IoBoardTimerTick()
+            {
+                var device = DataManager.Instance.IoBoard;// _product.HardwareDevices.Single<IoBoardV1>();
+                var isConnected = device.IsConnected();
+
+                if (!isConnected)
+                {
+                    // BedInSetpoint_TBox.Enabled = isConnected;
+                    // BedOutSetpoint_TBox.Enabled = isConnected;
+                    // IR1Setpoint_TBox.Enabled = isConnected;
+                    // IR2Setpoint_TBox.Enabled = isConnected;
+                    // BedInEnableHeater_ChBox.Enabled = isConnected;
+                    // BedOutEnableHeater_ChBox.Enabled = isConnected;
+                    // IR1EnableHeater_ChBox.Enabled = isConnected;
+                    // IR2EnableHeater_ChBox.Enabled = isConnected;
+                    // DoorPin_ChBox.Enabled = isConnected;
+                    // buttonSetMux.Enabled = isConnected;
+                    // buttonSetGain.Enabled = isConnected;
+                    // buttonSaveConfig.Enabled = isConnected;
+
+                    return;
+                }
+
+                if (!_intializeIoBoardValues)
+                {
+                    // You can also create a status interface but it will not be dynamic. 
+                    // You will need to manually add and remove io from that interface 
+                    // rather than resolving what's already registered in the data manager. 
+
+                    var map = _product.DataManager.GetHardwareStateMap();
+
+                    if (map.Count <= 0)
+                    {
+                        return;
+                    }
+
+                    checkBoxDoor.Checked = Convert.ToBoolean(map[nameof(BuildVolumeDoor)]);
+                    greenLight.Checked = Convert.ToBoolean(map[nameof(GreenBuildVolumeLight)]);
+                    redLight.Checked = Convert.ToBoolean(map[nameof(RedBuildVolumeLight)]);
+                    yellowLight.Checked = Convert.ToBoolean(map[nameof(YellowBuildVolumeLight)]);
+
+                    try
+                    {
+                        dryerFan1.Checked = Convert.ToBoolean(map[nameof(Dryer1)]);
+                        dryerFan2.Checked = Convert.ToBoolean(map[nameof(Dryer2)]);
+                    }
+                    catch { }
+
+                    //var yellow = _product.HardwareDevices.Single<YellowBuildVolumeLight>();
+                    //var green = _product.HardwareDevices.Single<GreenBuildVolumeLight>();
+                    //var red = _product.HardwareDevices.Single<RedBuildVolumeLight>();
+                    //var door = _product.HardwareDevices.Single<BuildVolumeDoor>();
+                    //var dryer1 = _product.HardwareDevices.Single<Dryer1>();
+                    //var dryer2 = _product.HardwareDevices.Single<Dryer2>();
+
+                    //checkBoxDoor.Checked = door.State.ToLogicalState();
+                    //greenLight.Checked = device.GetLightState(IOBoard.IOBoardLib.Enums.Light.GreenLight) == IOBoard.IOBoardLib.Enums.LightState.On;
+                    //redLight.Checked = device.GetLightState(IOBoard.IOBoardLib.Enums.Light.YellowLight) == IOBoard.IOBoardLib.Enums.LightState.On;
+                    //yellowLight.Checked = device.GetLightState(IOBoard.IOBoardLib.Enums.Light.RedLight) == IOBoard.IOBoardLib.Enums.LightState.On;
+
+
+                    //BedInSetpoint_TBox.Text = $@"{device.GetHeaterSetpoint(HeaterChannel.InnerBed)}";
+                    //BedOutSetpoint_TBox.Text = $@"{device.GetHeaterSetpoint(HeaterChannel.OuterBed)}";
+                    //IR1Setpoint_TBox.Text = $@"{device.GetHeaterSetpoint(HeaterChannel.IR1)}";
+                    //IR2Setpoint_TBox.Text = $@"{device.GetHeaterSetpoint(HeaterChannel.IR2)}";
+
+                    //BedInEnableHeater_ChBox.Checked = device.GetHeaterEnabled(HeaterChannel.InnerBed);
+                    //BedOutEnableHeater_ChBox.Checked = device.GetHeaterEnabled(HeaterChannel.OuterBed);
+                    //IR1EnableHeater_ChBox.Checked = device.GetHeaterEnabled(HeaterChannel.IR1);
+                    //IR2EnableHeater_ChBox.Checked = device.GetHeaterEnabled(HeaterChannel.IR2);
+
+                    _intializeIoBoardValues = true;
+                }
+
+                try
+                {
+                    //Port_TBox.Text = device.GetPortName();
+                    //Version_TBox.Text = device.GetVersion();
+
+                    //Button1_ChBox.Checked = device.GetButtonState(1);
+                    //Button2_ChBox.Checked = device.GetButtonState(2);
+                    //Button3_ChBox.Checked = device.GetButtonState(3);
+                    //Button4_ChBox.Checked = device.GetButtonState(4);
+                    //Button5_ChBox.Checked = device.GetButtonState(5);
+                    //Button6_ChBox.Checked = device.GetButtonState(6);
+
+                    //BedInCurrentTemp_TBox.Text = $"{device.GetHeaterTemperature(HeaterChannel.InnerBed)}";
+                    //BedOutCurrentTemp_TBox.Text = $"{device.GetHeaterTemperature(HeaterChannel.OuterBed)}";
+                    //IR1CurrentTemp_TBox.Text = $"{device.GetHeaterTemperature(HeaterChannel.IR1)}";
+                    //IR2CurrentTemp_TBox.Text = $"{device.GetHeaterTemperature(HeaterChannel.IR2)}";
+                }
+                catch { }
+
+                try
+                {
+                    //var ch1State = device.GetHeaterState(HeaterChannel.InnerBed);
+                    //var ch2State = device.GetHeaterState(HeaterChannel.OuterBed);
+                    //var ch3State = device.GetHeaterState(HeaterChannel.IR1);
+                    //var ch4State = device.GetHeaterState(HeaterChannel.IR2);
+                    //var filamentStatus = device.GetFilamentBufferStatus();
+
+                    //BedInCurrentTemp_TBox.BackColor = Convert.ToBoolean(ch1State.valid) ? Color.White : Color.Coral;
+                    //BedOutCurrentTemp_TBox.BackColor = Convert.ToBoolean(ch2State.valid) ? Color.White : Color.Coral;
+                    //IR1CurrentTemp_TBox.BackColor = Convert.ToBoolean(ch3State.valid) ? Color.White : Color.Coral;
+                    //IR2CurrentTemp_TBox.BackColor = Convert.ToBoolean(ch4State.valid) ? Color.White : Color.Coral;
+
+                    //BedInSetpoint_TBox.BackColor = Convert.ToBoolean(ch1State.active) ? Color.LightGreen : Color.White;
+                    //BedOutSetpoint_TBox.BackColor = Convert.ToBoolean(ch2State.active) ? Color.LightGreen : Color.White;
+                    //IR1Setpoint_TBox.BackColor = Convert.ToBoolean(ch3State.active) ? Color.LightGreen : Color.White;
+                    //IR2Setpoint_TBox.BackColor = Convert.ToBoolean(ch4State.active) ? Color.LightGreen : Color.White;
+
+                    //FilaBuff_ChBox.Checked = filamentStatus.HasFlag(FirmwareEnums.FilamentBufferStatus.FILAMENT_BUFFER1_ACTIVE);
+                    //FilaBuff_ChBox2.Checked = filamentStatus.HasFlag(FirmwareEnums.FilamentBufferStatus.FILAMENT_BUFFER2_ACTIVE);
+                }
+                catch (Exception ex) { }
+
+                try
+                {
+                    //var cans = device.GetCanisters();
+
+                    //Can1_ChBox.Checked = cans.HasFlag(CanisterEnum.Canister1);
+                    //Can2_ChBox.Checked = cans.HasFlag(CanisterEnum.Canister2);
+                    //Can3_ChBox.Checked = cans.HasFlag(CanisterEnum.Canister3);
+                    //Can4_ChBox.Checked = cans.HasFlag(CanisterEnum.Canister4);
+                    //Can5_ChBox.Checked = cans.HasFlag(CanisterEnum.Canister5);
+                    //Can6_ChBox.Checked = cans.HasFlag(CanisterEnum.Canister6);
+                }
+                catch { }
+            }
+
+            this.TryInvoke(() =>
+            {
+                var smartFeeder = (_product as Essentium3D.Hse240.Models.Hse240).SmartFeeder;
+
+                lbCanister0Torque.Text = $"{smartFeeder.Torques[0]}";
+                lbCanister0State.Text = $"{smartFeeder.GetState(0)}";
+                lbCanister1Torque.Text = $"{smartFeeder.Torques[1]}";
+                lbCanister1State.Text = $"{smartFeeder.GetState(1)}";
+                lbCanister2Torque.Text = $"{smartFeeder.Torques[2]}";
+                lbCanister2State.Text = $"{smartFeeder.GetState(2)}";
+                lbCanister3Torque.Text = $"{smartFeeder.Torques[3]}";
+                lbCanister3State.Text = $"{smartFeeder.GetState(3)}";
+
+            }
+            );
         }
 
         private void FormSizeChanged(object sender, EventArgs e)
@@ -2405,7 +2521,7 @@ namespace Essentium3D.AgitoHMI
                     rbtnEnableT1_Topo.Checked = true;
                 }
                 else
-                    Logger.WriteLine("Error Reading Topo State.");
+                    Logger.WriteError("Error Reading Topo State.");
             }
         }
 
@@ -2417,7 +2533,7 @@ namespace Essentium3D.AgitoHMI
             bool timedOut = SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 30 * 1000);
 
             _product.PushPrintState();
-            Logger.WriteLine("State Saved");
+            Logger.WriteInfo("State Saved");
 
             // Some sleeps around the stop to settle the motors
 
@@ -2427,13 +2543,13 @@ namespace Essentium3D.AgitoHMI
 
             if (!timedOut)
             {
-                Logger.WriteLine("Motion Wait TimedOut");
+                Logger.WriteInfo("Motion Wait TimedOut");
                 _product?.AbortCNC();
             }
 
             Thread.Sleep(500);
 
-            Logger.WriteLine($"Paused on: {_product.ReportPrintProgress()}");
+            Logger.WriteInfo($"Paused on: {_product.ReportPrintProgress()}");
 
             // Park everything after pausing print
 
@@ -2524,67 +2640,68 @@ namespace Essentium3D.AgitoHMI
             tbACFlatN.Text = $"{_product.CalibrationSettings.FlatNumberOfPoints}";
 
             // Initialize canisters materials to what was stored in the canister parameters json
-            cbMaterial1.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE];
-            cbMaterial2.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO];
-            cbMaterial3.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE];
-            cbMaterial4.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR];
+            cbMaterial1.SelectedItem = "None";
+            cbMaterial2.SelectedItem = "None";
+            cbMaterial3.SelectedItem = "None";
+            cbMaterial4.SelectedItem = "None";
 
             udBuildVolumeH1Offset.Value = _product.BuildVolumeHeaterSettings.BuildVolumeH1Offset;
             udBuildVolumeH2Offset.Value = _product.BuildVolumeHeaterSettings.BuildVolumeH2Offset;
             udBuildVolumeH3Offset.Value = _product.BuildVolumeHeaterSettings.BuildVolumeH3Offset;
             udBuildVolumeTempScaler.Value = (decimal)_product.BuildVolumeHeaterSettings.BuildVolumeTempScaler;
 
-            _product.SendMessagetoClearCore(((int)Feeder.ONE).ToString());
 
             EnabelGrinderCntrls(true);
         }
 
         private string GetVersionLabel()
         {
-            if (System.Deployment.Application.ApplicationDeployment.IsNetworkDeployed)
+#if RELEASE
+            FileVersionInfo versionInfo = FileVersionInfo.GetVersionInfo(System.Reflection.Assembly.GetExecutingAssembly().Location);
+
+            // Extract the build version from the version information
+            string buildVersion = versionInfo.ProductVersion;
+            Version ver = new Version(buildVersion);
+            return string.Format("{4}, Version: {0}.{1}.{2}.{3}", ver.Major, ver.Minor, ver.Build, ver.Revision, Assembly.GetEntryAssembly().GetName().Name);
+
+#else
+            //Based on https://stackoverflow.com/questions/48421697/get-name-of-branch-into-code
+            try
             {
-                Version ver = System.Deployment.Application.ApplicationDeployment.CurrentDeployment.CurrentVersion;
-                return string.Format("{4}, Version: {0}.{1}.{2}.{3}", ver.Major, ver.Minor, ver.Build, ver.Revision, Assembly.GetEntryAssembly().GetName().Name);
+                ProcessStartInfo startInfo = new ProcessStartInfo("git.exe");
+
+                startInfo.UseShellExecute = false;
+                startInfo.WorkingDirectory = ".\\";
+                startInfo.RedirectStandardInput = true;
+                startInfo.RedirectStandardOutput = true;
+                startInfo.Arguments = "rev-parse --abbrev-ref HEAD";
+
+                Process process = new Process();
+                process.StartInfo = startInfo;
+                process.Start();
+
+                string branchname = process.StandardOutput.ReadLine();
+
+                startInfo.Arguments = "rev-parse --short HEAD";
+                process.StartInfo = startInfo;
+                process.Start();
+
+                string commit = process.StandardOutput.ReadLine();
+
+                startInfo.Arguments = $"show -s --format=%ci {commit}";
+                process.StartInfo = startInfo;
+                process.Start();
+
+                string date = process.StandardOutput.ReadLine();
+
+                return string.Format("{3}, Branch: {0}, Commit: {1}, Date: {2}", branchname, commit, date, Assembly.GetEntryAssembly().GetName().Name);
+
             }
-            else
+            catch (Exception)
             {
-                //Based on https://stackoverflow.com/questions/48421697/get-name-of-branch-into-code
-                try
-                {
-                    ProcessStartInfo startInfo = new ProcessStartInfo("git.exe");
-
-                    startInfo.UseShellExecute = false;
-                    startInfo.WorkingDirectory = ".\\";
-                    startInfo.RedirectStandardInput = true;
-                    startInfo.RedirectStandardOutput = true;
-                    startInfo.Arguments = "rev-parse --abbrev-ref HEAD";
-
-                    Process process = new Process();
-                    process.StartInfo = startInfo;
-                    process.Start();
-
-                    string branchname = process.StandardOutput.ReadLine();
-
-                    startInfo.Arguments = "rev-parse --short HEAD";
-                    process.StartInfo = startInfo;
-                    process.Start();
-
-                    string commit = process.StandardOutput.ReadLine();
-
-                    startInfo.Arguments = $"show -s --format=%ci {commit}";
-                    process.StartInfo = startInfo;
-                    process.Start();
-
-                    string date = process.StandardOutput.ReadLine();
-
-                    return string.Format("{3}, Branch: {0}, Commit: {1}, Date: {2}", branchname, commit, date, Assembly.GetEntryAssembly().GetName().Name);
-
-                }
-                catch (Exception)
-                {
-                    return $"{Assembly.GetEntryAssembly().GetName().Name}, Version: 0.0.0.0";
-                }
+                return $"{Assembly.GetEntryAssembly().GetName().Name}, Version: 0.0.0.0";
             }
+#endif
         }
 
         private void UpdateStatusBar()
@@ -2595,38 +2712,38 @@ namespace Essentium3D.AgitoHMI
             }
             try
             {
-                var statusT0 = _product.ToolHeadStatusList[0] as IHSEToolStatus;
-                var statusT1 = _product.ToolHeadStatusList[1] as IHSEToolStatus;
+                var statusT0 = _product.ToolHeadStatusList[0] as Hse240ToolheadStatus;
                 var statusCNC = _product.CNCStatus;
-                var alarmsT0 = _product.ToolHeadAlarmsList[0] as IHSEToolAlarms;
-                var alarmsT1 = _product.ToolHeadAlarmsList[1] as IHSEToolAlarms;
+                var alarmsT0 = _product.ToolHeadAlarmsList[0] as Hse240ToolheadAlarms;
                 var alarmsController101 = _product.ControllerAlarmList[0];
+                var activeToolAlarms = (_product.ToolHeadAlarmsList[_product.ActiveToolHeadId] as IHSEToolAlarms);
 
-                X1Val.Text = $@"{statusT1.PositionX.Value}";
-                Y1Val.Text = $@"{statusT1.PositionY.Value}";
-                Z1Val.Text = $@"{statusT1.PositionZ.Value}";
-                E1Val.Text = $@"{statusT1.PositionE.Value:00.00}/{statusT1.ECurrent.Value:00.00}";
-                T1Val.Text = $@"{statusT1.HTemperature.Value}/{statusT1.HTargetTemperature.Value} {(statusT1.HEnable.Value)}";
-                lbX1Home.Text = $@"{statusT1.HomingStatX.Value}";
-                lbX1Home.Text = $@"{statusT1.HomingStatX.Value}";
-                lbY1Home.Text = $@"{statusT1.HomingStatY.Value}";
+                X1Val.Text = $@"{statusT0.PositionX.Value}";
+                Y1Val.Text = $@"{statusT0.PositionY.Value}";
+                Z1Val.Text = $@"{statusT0.PositionZ.Value}";
+                E1Val.Text = $@"{statusT0.PositionE.Value:00}/{statusT0.ECurrent.Value:0.00}";
+                T1Val.Text = $@"{statusT0.H1Temperature.Value:00}/{statusT0.H1TargetTemperature.Value:00} {(statusT0.H1Enable.Value)}";
+                lbX1Home.Text = $@"{statusT0.HomingStatX.Value}";
+                lbX1Home.Text = $@"{statusT0.HomingStatX.Value}";
+                lbY1Home.Text = $@"{statusT0.HomingStatY.Value}";
                 X0Val.Text = $@"{statusT0.PositionX.Value}";
                 Y0Val.Text = $@"{statusT0.PositionY.Value}";
                 Z0Val.Text = $@"{statusT0.PositionZ.Value}";
-                E0Val.Text = $@"{statusT0.PositionE.Value:00.00}/{statusT0.ECurrent.Value:00.00}";
-                T0Val.Text = $@"{statusT0.HTemperature.Value}/{statusT0.HTargetTemperature.Value} {(statusT0.HEnable.Value)}";
+                E0Val.Text = $@"{statusT0.PositionE.Value:00}/{statusT0.ECurrent.Value:0.00}";
+                T0Val.Text = $@"{statusT0.HTemperature.Value:00}/{statusT0.HTargetTemperature.Value:00} {(statusT0.HEnable.Value)}";
                 lbX0Home.Text = $@"{statusT0.HomingStatX.Value}";
                 lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
                 lbZ1Home.Text = $@"{statusT0.HomingStatZ.Value}";
-                lblBedTempVal.Text = GetTempText(_product.HaradwareDevices.Single<InnerBedHeater>());
-                lblBVH1Val.Text = GetTempText(_product.HaradwareDevices.Single<OuterBedHeater>());
-                lblBVH2Val.Text = GetTempText(_product.HaradwareDevices.Single<InfraredHeater1>());
-                lblBVH3Val.Text = GetTempText(_product.HaradwareDevices.Single<InfraredHeater2>());
+                lblBedTempVal.Text = GetTempText(_product.HardwareDevices.Single<InnerBedHeater>());
+                lblBVH1Val.Text = GetTempText(_product.HardwareDevices.Single<OuterBedHeater>());
+                lblBVH2Val.Text = GetTempText(_product.HardwareDevices.Single<InfraredHeater1>());
+                lblBVH3Val.Text = GetTempText(_product.HardwareDevices.Single<InfraredHeater2>());
                 btnReset.ForeColor = _product.IsAborted ? Color.Red : Color.Black;
                 lbFeedrateOverride.Text = $@"{statusCNC.FeedRateOverride.Value}";
-                lbRelay.Text = $@"{(_product.ToolHeadAlarmsList[_product.ActiveToolHeadId] as IHSEToolAlarms).HozzleSafety.Value}";
+                var hozzleSafety = _product.ActiveToolHeadId == 0 ?  alarmsT0.HozzleSafety.Value : alarmsT0.HozzleSafety1.Value;
+                lbRelay.Text = $@"{(hozzleSafety ? "Open" : "Closed")}";
                 Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
-                Touch1Val.Text = $"{statusT1.TouchSensor.Value}";
+                Touch1Val.Text = $"{statusT0.TouchSensor1.Value}";
                 lbCalVal.Text = $@"{_product.CalibrationSensorStatus.Value}";
 
                 if (statusCNC.IsPrinting.Value)
@@ -2654,11 +2771,11 @@ namespace Essentium3D.AgitoHMI
                     }
                 }
 
-                _product.ControlHeatbreakFan(statusT0.HTemperature.Value, statusT1.HTemperature.Value);
+                _product.ControlHeatbreakFan(statusT0.HTemperature.Value, statusT0.HTemperature.Value);
             }
             catch (AgitoException ex)
             {
-                Logger.WriteLine($"Caught AgitoException in Update Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+                Logger.WriteError($"Caught AgitoException in Update Loop: {ex} {ex.StackTrace} {ex.InnerException}");
             }
 
             string GetTempText(IHeater heater)
@@ -2799,9 +2916,11 @@ namespace Essentium3D.AgitoHMI
 
         public class UserConfig
         {
-            public GainConfig gain;
-            public MuxConfig mux;
-            public InputMap map;
+            // JJF -- Remove dependency on ioboard project completely. Should only come from hardware proj. 
+            // HINT -- dont need to deserialize as entire object. use partial deserialization instead.
+            public Essentium3D.IOBoard.IOBoardLib.POCO.GainConfig gain;
+            public Essentium3D.IOBoard.IOBoardLib.POCO.MuxConfig mux;
+            public Essentium3D.IOBoard.IOBoardLib.POCO.InputMap map;
         }
 
         public static class Helpers
@@ -2837,7 +2956,65 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+
         #endregion Nested
+
+        private void btnCanisterStop_Click(object sender, EventArgs e)
+        {
+            _product.CanisterStop(_activeCanister);
+        }
+
+        private void btnSetAutoMode_Click(object sender, EventArgs e)
+        {
+            _product.CanisterSetAuto(_activeCanister);
+        }
+
+        private void panel25_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void btnExtrudeCanister_MouseDown(object sender, MouseEventArgs e)
+        {
+            _product.JogDexExtruder((double)extruderUpDown.Value, Directions.POSITIVE);
+        }
+
+        private void btnExtrudeCanister_MouseUp(object sender, MouseEventArgs e)
+        {
+            _product.CurrentToolHead.Extruder.Stop();
+        }
+
+        private void btnExtrude_MouseLeave(object sender, EventArgs e)
+        {
+
+            _product.CurrentToolHead.Extruder.Stop();
+        }
+
+        private void btnRetractCanister_MouseDown(object sender, MouseEventArgs e)
+        {
+            _product.JogDexExtruder((double)extruderUpDown.Value, Directions.NEGATIVE);
+        }
+
+        private void btnRetractCanister_MouseUp(object sender, MouseEventArgs e)
+        {
+
+            _product.CurrentToolHead.Extruder.Stop();
+        }
+
+        private void btnResetCanister_Click(global::System.Object sender, global::System.EventArgs e)
+        {
+            _product.SmartFeeder.ResetMotor(_activeCanister);
+            (_product.SmartFeeder as ClearCoreSmartFeeder).ResetIntegral(_activeCanister);
+        }
+
+        #region IDescribe
+
+        protected readonly log4net.ILog _log;
+        public log4net.ILog log { get { return CommonEvents.log; } }
+
+        public string Describe(string Preface = "") { return "AgitoTestFormHse240"; }
+
+        #endregion
     }
 }
 

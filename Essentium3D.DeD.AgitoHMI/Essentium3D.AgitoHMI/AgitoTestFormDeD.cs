@@ -1,32 +1,29 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
-using Newtonsoft.Json;
+using Essentium3D.Algorithms.BedLeveling;
+using Essentium3D.Agito.Core;
+using Essentium3D.DeD.Models;
+using Essentium3D.Hardware.Enums;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
+using NLog.Config;
 using System;
 using System.ComponentModel;
 using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
-using System.IO.Ports;
 using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Net;
-using System.Net.Sockets;
-using System.Collections.Generic;
 using System.Linq;
-using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
-using Essentium3D.Hse.Models;
-using Essentium3D.IOBoard.IOBoardLib;
-using Essentium3D.IOBoard.IOBoardLib.Enums;
-using Essentium3D.DeD.Models;
-using Essentium3D.Algorithms.BedLeveling;
-using Essentium3D.DeD.Settings;
-using Essentium3D.Agito.Core;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -84,18 +81,13 @@ namespace Essentium3D.AgitoHMI
         {
             get
             {
-                if (System.Deployment.Application.ApplicationDeployment.IsNetworkDeployed)
-                {
-                    Version ver = System.Deployment.Application.ApplicationDeployment.CurrentDeployment.CurrentVersion;
-                    return string.Format("{4}, Version: {0}.{1}.{2}.{3}", ver.Major, ver.Minor, ver.Build, ver.Revision, Assembly.GetEntryAssembly().GetName().Name);
-                }
-                else
-                {
-                    var ver = Assembly.GetExecutingAssembly().GetName().Version;
-                    return string.Format("{4}, Version: {0}.{1}.{2}.{3}", ver.Major, ver.Minor, ver.Build, ver.Revision, Assembly.GetEntryAssembly().GetName().Name);
-                }
+                var ver = Assembly.GetExecutingAssembly().GetName().Version;
+                return string.Format("{4}, Version: {0}.{1}.{2}.{3}", ver.Major, ver.Minor, ver.Build, ver.Revision, Assembly.GetEntryAssembly().GetName().Name);
+
             }
         }
+
+
 
         public AgitoTestFormDeD()
         {
@@ -107,8 +99,10 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product = new DeDProduct();
-                _product.NonCriticalEvent += HAL_EventHandler_NonCriticalEvent;
-                _product.CriticalEvent += HAL_EventHandler_CriticalEvent;
+                Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
+
+
+                AppEvents.HseEvent.Event += HseEventHandler;
 
                 ToolheadDropdown.DataSource = toolheads;
 
@@ -129,53 +123,61 @@ namespace Essentium3D.AgitoHMI
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            LoggingConfiguration loggingConfiguration = NLog.LogManager.Configuration;
+            loggingConfiguration.AddRule(target: new NLog.Windows.Forms.RichTextBoxTarget() { TargetForm = this, TargetRichTextBox = richTextBox1 }, minLevel: NLog.LogLevel.Trace, maxLevel: NLog.LogLevel.Fatal);
+            NLog.LogManager.ReconfigExistingLoggers();
 
         }
 
-        private void HAL_EventHandler_NonCriticalEvent(object sender, HseEventArgs e)
+        private void HseEventHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
-            string message = $"No Action!\n " +
-                $"Please resolve\n" +
-                $"LOCATION: {e.Location}\n" +
-                $"DESCRIPTION: \n {e.Message}";
-            string title = $"Non Critical Event: {e.Event}";
-            DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
-            if (result == DialogResult.OK)
+            switch (args.Severity)
             {
-                _product.ResetLatchedErrors();
+                case ErrorSeverity.NonCritical:
+
+                    string message = $"No Action!\n " +
+                        $"Please resolve\n" +
+                        $"LOCATION: {args.Model}\n" +
+                        $"DESCRIPTION: \n {args.Message}";
+                    string title = $"Non Critical Event: {args.Model}-{args.ErrorCode}";
+                    DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
+                    if (result == DialogResult.OK)
+                    {
+                        _product.ResetLatchedErrors();
+                    }
+                    break;
+                case ErrorSeverity.Critical:
+                    _product.AbortAll();
+
+                    cbLaserAiming.Invoke((MethodInvoker)delegate ()
+                     {
+                         cbLaserAiming.Checked = false;
+                     });
+                    tbLaserPower.Invoke((MethodInvoker)delegate ()
+                    {
+                        tbLaserPower.Value = 0;
+                    });
+                    cbEnableLaser.Invoke((MethodInvoker)delegate ()
+                    {
+
+                        cbEnableLaser.Checked = false;
+                    });
+
+                    message = $"MACHINE ABORTED!\n " +
+                        $"Please resolve and Press Reset Latched Errors\n" +
+                        $"LOCATION: {args.Model}\n" +
+                        $"DESCRIPTION: \n {args.Message}";
+                    title = $"Critical Event: {args.Model}-{args.ErrorCode}";
+
+                    result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
+                    if (result == DialogResult.OK)
+                    {
+                        _product.ResetLatchedErrors();
+                    }
+                    break;
+                default:
+                    break;
             }
-        }
-
-        private void HAL_EventHandler_CriticalEvent(object sender, HseEventArgs e)
-        {
-            _product.AbortAll();
-
-            cbLaserAiming.Invoke((MethodInvoker)delegate ()
-             {
-                 cbLaserAiming.Checked = false;
-             });
-            tbLaserPower.Invoke((MethodInvoker)delegate ()
-            {
-                tbLaserPower.Value = 0;
-            });
-            cbEnableLaser.Invoke((MethodInvoker)delegate ()
-            {
-
-                cbEnableLaser.Checked = false;
-            });
-
-            string message = $"MACHINE ABORTED!\n " +
-                $"Please resolve and Press Reset Latched Errors\n" +
-                $"LOCATION: {e.Location}\n" +
-                $"DESCRIPTION: \n {e.Message}";
-            string title = $"Critical Event: {e.Event}";
-
-            DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
-            if (result == DialogResult.OK)
-            {
-                _product.ResetLatchedErrors();
-            }
-
         }
 
         private void InitializeScreen()
@@ -187,7 +189,7 @@ namespace Essentium3D.AgitoHMI
             tbT0offsetX.Text = $"{_product.ToolHeads[0].Settings.Offsets[0]:F2}";
             tbT0offsetY.Text = $"{_product.ToolHeads[0].Settings.Offsets[1]:F2}";
             tbT0offsetZ.Text = $"{_product.ToolHeads[0].Settings.Offsets[2]:F2}";
-            
+
 
             double[] p00 = new double[] { double.Parse(tbP00x.Text), double.Parse(tbP00y.Text) };
             double[] p11 = new double[] { double.Parse(tbP11x.Text), double.Parse(tbP11y.Text) };
@@ -262,7 +264,7 @@ namespace Essentium3D.AgitoHMI
             //connect code here
             if (connected)
             {
-                Logger.WriteLine("Disconnecting ...");
+                Logger.WriteInfo("Disconnecting ...");
 
                 if (_product.IsConnected)
                 {
@@ -270,7 +272,7 @@ namespace Essentium3D.AgitoHMI
 
                     if (_product is IAgitoProduct)
                     {
-                        _product.StopRefreshData();  // I IAgitoProduct is in IHse280. Also this definition is in HSE280iBase but I think should be in a lower class?
+                        _product.StopStatusMonitor();  // I IAgitoProduct is in IHse280. Also this definition is in HSE280iBase but I think should be in a lower class?
                     }
                     else
                     {
@@ -280,29 +282,21 @@ namespace Essentium3D.AgitoHMI
 
                 connected = false;
                 btnConnect.Text = "Connect";
-                //Logger.WriteLine("Disconnected");
+                //Logger.WriteInfo("Disconnected");
             }
             else
             {
-                Logger.WriteLine("Connecting ...");
+                Logger.WriteInfo("Connecting ...");
 
                 _product.Connect();
 
                 if (!_product.IsConnected)
                 {
                     //throw new Exception("Communication Failed");
-                    Logger.WriteLine("Communication Failed - Connect Aborted");
+                    Logger.WriteError("Communication Failed - Connect Aborted");
                     return;
                 }
 
-                if (_product is IAgitoProduct)
-                {
-                    _product.StartRefreshData(); // This looks like it has no definition? 
-                }
-                else
-                {
-                    throw new Exception($"Product is not an agito product.");
-                }
 
                 connected = true;
 
@@ -317,7 +311,7 @@ namespace Essentium3D.AgitoHMI
 
                 btnConnect.Text = "Disconnect";
 
-                _product.DisableEvents |= Hse.Enumerations.Events.EXTRUDER_CURRENT_SATURATION;
+                _product.DisableEvents |= HseEvents.EXTRUDER_CURRENT_SATURATION;
 
                 _product.Laser.Disable();
                 cbEnableLaser.Checked = false;
@@ -350,7 +344,7 @@ namespace Essentium3D.AgitoHMI
                     rbtnEnable_Topo.Checked = true;
                 }
                 else
-                    Logger.WriteLine("Error Reading Topo State.");
+                    Logger.WriteError("Error Reading Topo State.");
             }
         }
 
@@ -369,11 +363,11 @@ namespace Essentium3D.AgitoHMI
                 }
                 if (!_product.IsHomeSuccessful)
                 {
-                    Logger.WriteLine("Homing Sequence was not successful!");
+                    Logger.WriteError("Homing Sequence was not successful!");
                     return;
                 }
             });
-            
+
             _product.SetHomePositions(); //Home and SetOffsets
 
 
@@ -382,7 +376,7 @@ namespace Essentium3D.AgitoHMI
 
             _product.EnableAll();
             DisableAllHozzles();
-            _product.DisableEvents &= ~Hse.Enumerations.Events.SYNC_AXES_ERROR;
+            _product.DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
 
             EnableUIButtons(true);
         }
@@ -392,7 +386,7 @@ namespace Essentium3D.AgitoHMI
         {
             if (_product.IsMoving)
             {
-                Logger.WriteLine("Machine in motion please wait... Terry");
+                Logger.WriteInfo("Machine in motion please wait... Terry");
                 return;
             }
             try
@@ -403,7 +397,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -411,7 +405,7 @@ namespace Essentium3D.AgitoHMI
         {
             if (_product.IsMoving)
             {
-                Logger.WriteLine("Machine in motion please wait... Terry");
+                Logger.WriteInfo("Machine in motion please wait... Terry");
                 return;
             }
             try
@@ -422,7 +416,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
 
         }
@@ -506,7 +500,7 @@ namespace Essentium3D.AgitoHMI
                                 i = (i + 1) % 60; //Log every minute
                                 if (i == 0)
                                 {
-                                    Logger.WriteLine($"{_product.ReportPrintProgress()}");
+                                    Logger.WriteInfo($"{_product.ReportPrintProgress()}");
                                 }
                                 isprinting = _product.IsPrinting;
 
@@ -515,19 +509,19 @@ namespace Essentium3D.AgitoHMI
                             }
                             catch (Exception ex)
                             {
-                                Logger.WriteLine($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+                                Logger.WriteError($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
                                 if (cbAutoStartStop.Checked)
                                     _product.StopDataLogging();
                             }
                         }
 
 
-                        this.Invoke((Action) (() =>
+                        this.Invoke((Action)(() =>
                         {
                             tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
                         }));
 
-                        Logger.WriteLine($"Finished on:\n {_product.ReportPrintProgress()}");
+                        Logger.WriteInfo($"Finished on:\n {_product.ReportPrintProgress()}");
 
                         _wireCounter += _product.ToolHeads[0].Extruder.Position;
 
@@ -550,7 +544,7 @@ namespace Essentium3D.AgitoHMI
             bool timedOut = SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 30 * 1000);
 
             _product.PushPrintState();
-            Logger.WriteLine("State Saved");
+            Logger.WriteInfo("State Saved");
 
             // Some sleeps around the stop to settle the motors
 
@@ -560,13 +554,13 @@ namespace Essentium3D.AgitoHMI
 
             if (!timedOut)
             {
-                Logger.WriteLine("Motion Wait TimedOut");
+                Logger.WriteError("Motion Wait TimedOut");
                 _product?.AbortCNC();
             }
 
             Thread.Sleep(500);
 
-            Logger.WriteLine($"Paused on: {_product.ReportPrintProgress()}");
+            Logger.WriteInfo($"Paused on: {_product.ReportPrintProgress()}");
 
             // Park everything after pausing print
 
@@ -663,7 +657,7 @@ namespace Essentium3D.AgitoHMI
             cbLaserAiming.Checked = false;
             tbLaserPower.Value = 0;
             cbEnableLaser.Checked = false;
-            Logger.WriteLine("Aborted");
+            Logger.WriteInfo("Aborted");
         }
 
         private void btnAutoBedLevel_Click(object sender, EventArgs e)
@@ -719,13 +713,13 @@ namespace Essentium3D.AgitoHMI
         private void BtnReset_Click(object sender, EventArgs e)
         {
             _product.ResetLatchedErrors();
-            Logger.WriteLine("Latched Errors Reset");
+            Logger.WriteInfo("Latched Errors Reset");
         }
 
         private void btnRecover_Click(object sender, EventArgs e)
         {
             _product.Recover();
-            Logger.WriteLine("Machine Recovered");
+            Logger.WriteInfo("Machine Recovered");
         }
 
         private async void btnStartTouch_Click(object sender, EventArgs e)
@@ -742,7 +736,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnResetUP_Click(object sender, EventArgs e)
         {
-            Logger.WriteLine("Reseting User Programs");
+            Logger.WriteInfo("Reseting User Programs");
             Task.Run(() =>
             {
                 _product.ResetControllerPrograms();
@@ -783,11 +777,11 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.CheckSystem();
-                Logger.WriteLine("System Checked");
+                Logger.WriteInfo("System Checked");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -795,16 +789,16 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                Logger.WriteLine("Preparing Machine...");
+                Logger.WriteInfo("Preparing Machine...");
                 await Task.Run(() =>
                 {
                     _product.PrepareMachine();
                 });
-                Logger.WriteLine("Machine Ready");
+                Logger.WriteInfo("Machine Ready");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -813,11 +807,11 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.StartDataLogging();
-                Logger.WriteLine("Data Back Started");
+                Logger.WriteInfo("Data Back Started");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -826,11 +820,11 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.StopDataLogging();
-                Logger.WriteLine("Data Back Stopped");
+                Logger.WriteInfo("Data Back Stopped");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -842,7 +836,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -858,7 +852,7 @@ namespace Essentium3D.AgitoHMI
                 }
                 catch (Exception ex)
                 {
-                    Logger.WriteLine($"Caught Exception in MonProc: {ex} {ex.StackTrace} {ex.InnerException}");
+                    Logger.WriteError($"Caught Exception in MonProc: {ex} {ex.StackTrace} {ex.InnerException}");
                 }
             }
         }
@@ -878,13 +872,13 @@ namespace Essentium3D.AgitoHMI
 
                 string sbText = stringBuilder.ToString();
 
-                if (debugText.Text.Length != sbText.Length)
-                {
-                    string diff = sbText.Substring(debugText.Text.Length);
-                    debugText.AppendText(diff);
-                    debugText.SelectionStart = debugText.Text.Length;
-                    debugText.ScrollToCaret();
-                }
+                //if (debugText.Text.Length != sbText.Length)
+                //{
+                //    string diff = sbText.Substring(debugText.Text.Length);
+                //    debugText.AppendText(diff);
+                //    debugText.SelectionStart = debugText.Text.Length;
+                //    debugText.ScrollToCaret();
+                //}
 
                 if (_product?.ToolHeads?.Count >= 1 && _product.IsConnected)
                 {
@@ -964,7 +958,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (AgitoException ex)
             {
-                Logger.WriteLine($"Caught AgitoException in Update Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+                Logger.WriteError($"Caught AgitoException in Update Loop: {ex} {ex.StackTrace} {ex.InnerException}");
             }
             catch (ArgumentOutOfRangeException)
             {
@@ -985,11 +979,11 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.StopCNC();
-                Logger.WriteLine("Stop CNC");
+                Logger.WriteInfo("Stop CNC");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -998,11 +992,11 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.PauseCNC();
-                Logger.WriteLine("Pause CNC");
+                Logger.WriteInfo("Pause CNC");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -1011,11 +1005,11 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.ResumeCNC();
-                Logger.WriteLine("Resume CNC");
+                Logger.WriteInfo("Resume CNC");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -1024,11 +1018,11 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.DoStepCNC();
-                Logger.WriteLine("Do Step");
+                Logger.WriteInfo("Do Step");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -1039,11 +1033,11 @@ namespace Essentium3D.AgitoHMI
                 try
                 {
                     _product.StepMode = ON_OFF.ON;
-                    Logger.WriteLine("Step Mode Enabled");
+                    Logger.WriteInfo("Step Mode Enabled");
                 }
                 catch (Exception ex)
                 {
-                    Logger.WriteLine(ex.ToString());
+                    Logger.WriteError(ex.ToString());
                 }
             }
             else
@@ -1051,11 +1045,11 @@ namespace Essentium3D.AgitoHMI
                 try
                 {
                     _product.StepMode = ON_OFF.OFF;
-                    Logger.WriteLine("Step Mode Disabled");
+                    Logger.WriteInfo("Step Mode Disabled");
                 }
                 catch (Exception ex)
                 {
-                    Logger.WriteLine(ex.ToString());
+                    Logger.WriteError(ex.ToString());
                 }
             }
         }
@@ -1064,12 +1058,12 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                Logger.WriteLine($"Closing Relay {_product.CurrentToolHead.Heater.HeaterID}");
+                Logger.WriteInfo($"Closing Relay {_product.CurrentToolHead.Heater.HeaterID}");
                 _product.CloseSafetyRelay();
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -1077,12 +1071,12 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                Logger.WriteLine($"Opening Relay {_product.CurrentToolHead.Heater.HeaterID}");
+                Logger.WriteInfo($"Opening Relay {_product.CurrentToolHead.Heater.HeaterID}");
                 _product.OpenSafetyRelay();
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -1134,7 +1128,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                Logger.WriteLine($"{ex}");
+                Logger.WriteError($"{ex}");
             }
 
             (_product.ToolHeads[0].Settings as DeD.Settings.ToolheadT0Settings).Save();
@@ -1142,12 +1136,12 @@ namespace Essentium3D.AgitoHMI
 
         private void btnSetPartFan_Click(object sender, EventArgs e)
         {
-            Logger.WriteLine("No implementation for DeD.");
+            Logger.WriteInfo("No implementation for DeD.");
         }
 
         private void btnSetBVFans_Click(object sender, EventArgs e)
         {
-            Logger.WriteLine("No implementation for DeD.");
+            Logger.WriteInfo("No implementation for DeD.");
         }
 
 
@@ -1156,7 +1150,7 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
-                if(_product.IsConnected)
+                if (_product.IsConnected)
                 {
                     _product.Laser.GasValveOpen = cbArgonValve.Checked;
                 }
@@ -1190,11 +1184,11 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                Logger.WriteLine("Build Volume Lights Not Available on DeD");
+                Logger.WriteInfo("Build Volume Lights Not Available on DeD");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -1203,11 +1197,11 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.Park();
-                Logger.WriteLine($"Parking...");
+                Logger.WriteInfo($"Parking...");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -1216,11 +1210,11 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 _product.ConnectAxes(); // This is Hse280iBase.Methods but should be put in a lower class. Alexie
-                Logger.WriteLine($"Connecting All Axes...");
+                Logger.WriteInfo($"Connecting All Axes...");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -1229,7 +1223,7 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 EnableUIButtons(false);
-                Logger.WriteLine($"Commutating X Y Axes...");
+                Logger.WriteInfo($"Commutating X Y Axes...");
 
                 await Task.Run(() =>
                 {
@@ -1240,20 +1234,20 @@ namespace Essentium3D.AgitoHMI
 
                 if (_product.ToolHeads[0].X.IsCommutated)
                 {
-                    Logger.WriteLine($" X0 Commutation Successful");
+                    Logger.WriteInfo($" X0 Commutation Successful");
                 }
                 else
                 {
-                    Logger.WriteLine($" X0 Commutation Failed");
+                    Logger.WriteError($" X0 Commutation Failed");
                     comtSuccessful &= false;
                 }
                 if (_product.ToolHeads[0].Y.IsCommutated)
                 {
-                    Logger.WriteLine($" Y0 Commutation Successful");
+                    Logger.WriteInfo($" Y0 Commutation Successful");
                 }
                 else
                 {
-                    Logger.WriteLine($" Y0 Commutation Failed");
+                    Logger.WriteError($" Y0 Commutation Failed");
                     comtSuccessful &= false;
                 }
 
@@ -1263,7 +1257,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                Logger.WriteError(ex.ToString());
             }
         }
 
@@ -1402,7 +1396,7 @@ namespace Essentium3D.AgitoHMI
             {
                 int testTime = int.Parse(nudTestTime.Text);
                 _product.Laser.SetPower(tbLaserPower.Value);
-                lbLaserPower.Text = $"{GetWattsFromPercentage(tbLaserPower.Value)}"; 
+                lbLaserPower.Text = $"{GetWattsFromPercentage(tbLaserPower.Value)}";
                 lbVolts.Text = $"{tbLaserPower.Value / 10.0}";
                 _product.Laser.StartLaser();
                 Task.Delay(testTime).Wait();
@@ -1410,7 +1404,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.Message);
+                Logger.WriteError(ex.Message);
             }
         }
 
@@ -1435,9 +1429,9 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.Message);
+                Logger.WriteError(ex.Message);
             }
-           
+
         }
 
         private void btnCreateABLPoints_Click(object sender, EventArgs e)
@@ -1468,7 +1462,7 @@ namespace Essentium3D.AgitoHMI
                 {
                     var prevRevPosLimit = z.MinPositionLimit;
                     (z as Axis).MinPositionLimit = -100;
-                    if(_product.StartTouchRoutine())
+                    if (_product.StartTouchRoutine())
                     {
 
                         var currentPosition = z.Position;
@@ -1490,12 +1484,12 @@ namespace Essentium3D.AgitoHMI
                     }
                 });
             }
-            
+
         }
 
         private void btnDeployBLT_Click(object sender, EventArgs e)
         {
-            if(_product.IsConnected)
+            if (_product.IsConnected)
             {
                 _product.BLTouch.DeployTouch();
             }
@@ -1536,10 +1530,10 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                if(_product.IsConnected)
+                if (_product.IsConnected)
                 {
                     _product.Laser.PowerOverride = (uint)tbarLaserOverride.Value;
-                    lbLaserOverride.Text = $"{tbarLaserOverride.Value}" ;
+                    lbLaserOverride.Text = $"{tbarLaserOverride.Value}";
                 }
 
             }

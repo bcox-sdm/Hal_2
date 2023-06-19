@@ -1,0 +1,78 @@
+﻿<UserControl x:Class="Essentium3D.Hse240.TestHMI.UserControls.MaterialSelection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes" 
+             xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI"
+             mc:Ignorable="d" 
+             d:Height="280"
+             >
+   
+    <GroupBox 
+        Width="380"
+        Margin="0"
+        Header="{Binding Name}"
+        Style="{StaticResource MaterialDesignCardGroupBox}" >
+        <GroupBox.HeaderTemplate>
+            <DataTemplate>
+                <StackPanel
+              Orientation="Horizontal">
+                    <materialDesign:PackIcon
+                                Width="32"
+                                Height="32"
+                                VerticalAlignment="Center"
+                                Kind="Printer3dNozzle" />
+                    <TextBlock
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource MaterialDesignSubtitle1TextBlock}"
+                                Text="{Binding}" />
+                </StackPanel>
+            </DataTemplate>
+        </GroupBox.HeaderTemplate>
+        <Grid Margin="0,0,0,0" VerticalAlignment="Top" >
+            <Grid.RowDefinitions>
+                <RowDefinition Height="60"></RowDefinition>
+                <RowDefinition Height="auto"></RowDefinition>
+            </Grid.RowDefinitions>
+
+            <StackPanel Margin="0,10,0,0" VerticalAlignment="Center" Orientation="Horizontal" Grid.Row="0"  Width="952">
+                <TextBlock Width="60" Margin="0,10,0,0" Text="Nozzle :"/>
+                <ComboBox 
+                                    IsEditable="False" 
+                                    Margin="5,0,0,0" 
+                                    Width="270" 
+                                    ItemsSource="{Binding DataContext.AllNozzleList,RelativeSource={ RelativeSource Mode=FindAncestor, AncestorType={x:Type local:MainWindow}}}" 
+                                    DisplayMemberPath="Description" 
+                                    SelectedValuePath="Name" 
+                                    SelectedValue="{Binding Nozzle}"
+                                    Text="Select Nozzle">
+                </ComboBox>
+            </StackPanel>
+            <ItemsControl x:Name="MyList" ItemsSource="{Binding Canisters}" Grid.Row="1">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <GroupBox
+                            Header="{Binding NameIdentification}"
+                            Margin="3">
+                            <StackPanel Margin="0,10,0,0" VerticalAlignment="Center" Orientation="Horizontal"   Width="auto">
+                                <TextBlock Width="60" Margin="0,10,0,0" Text="Material :"/>
+                                <ComboBox 
+                                        IsEditable="True" 
+                                        Margin="5,0,0,0" 
+                                        Width="250" 
+                                        ItemsSource="{Binding DataContext.AllMaterialsList,RelativeSource={ RelativeSource Mode=FindAncestor, AncestorType={x:Type local:MainWindow}}}"  
+                                        DisplayMemberPath="Description" 
+                                        SelectedValuePath="Name" 
+                                        SelectedValue="{Binding Material}"
+                                        Text="Select material" >
+                                </ComboBox>
+                            </StackPanel>
+                        </GroupBox>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Grid>
+    </GroupBox>
+</UserControl>

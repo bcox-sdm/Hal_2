@@ -1,5 +1,6 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.DeD.Interfaces;
+using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Settings;
 using System.Collections.Generic;
 
@@ -51,9 +52,11 @@ namespace Essentium3D.DeD.Settings
 
         public override int Hozzle_CTE_Den { get; set; } = 2;
 
+        public override double ToolOffset { get; set; } = 0.313;
+
         public override double TriggerDistance { get; set; } = .3;
 
-        public override double[] CalibrationStartPoints { get; set; } = { 142, 346.25, 4.65 };// { 152.25, 372.25, 4.65 }; Commented out only for Alpha machine, I think these are right for betas.
+        public override double[] CalibrationStartPoints { get; set; } = { 145.55, 369.45, 8.00 };// { 152.25, 372.25, 4.65 }; Commented out only for Alpha machine, I think these are right for betas.
 
         private static Dictionary<WipeOptions, List<double[]>> GetWipeMovements()
         {

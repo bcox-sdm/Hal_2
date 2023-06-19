@@ -1,11 +1,14 @@
-﻿using Essentium3D.Agito.Domain.Configuration;
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Support.Interfaces;
+using Newtonsoft.Json.Converters;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace Essentium3D.Hse.Settings
@@ -25,7 +28,9 @@ namespace Essentium3D.Hse.Settings
         public abstract double MaxPositionLimit { get; set; }
         public abstract double JumpVelocity { get; set; }
         public abstract int HomeSensorInput { get; set; }
-        public abstract string ErrorMapType { get; set; }
+
+        [JsonConverter(typeof(StringEnumConverter))]
+        public abstract MapType ErrorMapType { get; set; }
         public abstract int InTargetTol { get; set; }
         public abstract int InTargetTime { get; set; }
 

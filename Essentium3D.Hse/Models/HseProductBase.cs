@@ -9,12 +9,14 @@ namespace Essentium3D.Hse.Models
     public abstract class HseProductBase : ProductBase, IProduct
     {
         #region Properties
-
+        public virtual string ConfigFilePath { get; }
         public string FileDirectory { get; set; }
         public string FileName { get; set; }
         public IBedMapSettings BedMapSettings { get; set; }
         public IBedMapResultSettings BedMapResults { get; set; }
         public abstract double PrintProgress { get; }
+        public abstract long PrintTotalLines { get; }
+        public abstract long PrintCurrentLine { get; }
         public abstract TopoState TopoEnable { get; set; }
         public abstract double DynamicZOffset { get; set; }
         public abstract double TopoDisipationDistance { get; set; }
@@ -36,8 +38,8 @@ namespace Essentium3D.Hse.Models
 
         public void Messenger103_MessageErrorEvent(object sender, string error)
         {
-            Logger.WriteLine($"MessageErrorEvent_101: {error}");
-            Logger.WriteLine("-----------------------------");
+            Logger.WriteError($"MessageErrorEvent_101: {error}");
+            Logger.WriteError("-----------------------------");
         }
 
         #endregion Events

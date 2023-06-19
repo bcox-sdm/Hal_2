@@ -1,22 +1,19 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using CommonApp;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Essentium3D.ModelLibrary;
-using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.DeD.Settings;
 using System.Threading;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Agito.Core;
 using Essentium3D.Hardware.Interfaces;
-using Essentium3D.Hardware;
-using Essentium3D.Hse.Settings;
+using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.ModelLibrary;
 
 namespace Essentium3D.DeD.Models
 {
@@ -43,8 +40,8 @@ namespace Essentium3D.DeD.Models
         public bool IsSynchronized => Messenger101.GetRegister<bool>(RegistersDeD.Controller101.AXES_SYNCHRONIZE_Z);
         public int CNCFreeSpace => Controller101.CNCA.FreeSpace;
         public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(RegistersDeD.Controller101.TOUCH_DONE_CAL);
-        public ON_OFF StepMode { get { return Controller101.CNCA.StepMode; } set { Controller101.CNCA.StepMode = value; } }
-        public int FeedrateOverride { get { return Controller101.CNCA.Percents; } set { Controller101.CNCA.Percents = value; } }
+        public override ON_OFF StepMode { get { return Controller101.CNCA.StepMode; } set { Controller101.CNCA.StepMode = value; } }
+        public override int FeedrateOverride { get { return Controller101.CNCA.Percents; } set { Controller101.CNCA.Percents = value; } }
         public bool IsTouchActive => Messenger101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString());
         public CalibrationSettings CalibrationSettings { get; set; }
         public double CalibrationMinZ { get => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.MIN_Z_CAL)); set => Controller101.SetRegister(RegistersDeD.Controller101.MIN_Z_CAL, Z0.ConvertToCounts(value)); }
@@ -136,13 +133,13 @@ namespace Essentium3D.DeD.Models
             {
                 AbortCalibrationRoutine();
 
-                string location = "Start Cal Touch Routine";
-                string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, 
+                                               "Start Cal Touch Routine", 
+                                               "Z axis not syncronized."));
                 return;
             }
 
-            Logger.WriteLine($"Starting Touch Routine");
+            Logger.WriteDebug($"Starting Touch Routine");
             Z0.Enable();
             Controller101.SetRegister<int>(RegistersDeD.Controller101.Z_SEARCH_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
             Controller101.SetRegister<int>(RegistersDeD.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
@@ -255,16 +252,6 @@ namespace Essentium3D.DeD.Models
             throw new NotImplementedException();
         }
 
-        public override void OnCriticalErrorEvent(HseEventArgs args)
-        {
-            base.OnCriticalErrorEvent(args);
-        }
-
-        public override void OnNonCriticalErrorEvent(HseEventArgs args)
-        {
-            base.OnNonCriticalErrorEvent(args);
-        }
-
         public override void OpenLatestDataLog()
         {
             throw new NotImplementedException();
@@ -316,12 +303,6 @@ namespace Essentium3D.DeD.Models
             Extruders.ForEach(a => a.Reset());
         }
 
-        public override void ResetLatchedErrors()
-        {
-            base.ResetLatchedErrors();
-        }
-
-
         public override TopoState GetTopoState()
         {
             int isTopoEnabled = Controller101.GetRegister<int>(RegistersDeD.Controller101.ENABLE_TOPO);
@@ -329,7 +310,7 @@ namespace Essentium3D.DeD.Models
             if (isTopoEnabled == 0) return TopoState.Disabled;
             if (isTopoEnabled == 1) return TopoState.Enabled;
 
-            Logger.WriteLine("The error map is reading something other than disabled or 3D map.");
+            Logger.WriteError("The error map is reading something other than disabled or 3D map.");
             TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
             return TopoState.Disabled;
         }
@@ -363,21 +344,6 @@ namespace Essentium3D.DeD.Models
             }
         }
 
-        public override string ToString()
-        {
-            return base.ToString();
-        }
-
-        protected override void CheckAlarms()
-        {
-            base.CheckAlarms();
-        }
-
-        protected override void CheckPeripheralMcodeStatus()
-        {
-            base.CheckPeripheralMcodeStatus();
-        }
-
         /// <summary>
         /// True means the X and Y drives are enabled. False means disabled. 
         /// </summary>
@@ -394,7 +360,7 @@ namespace Essentium3D.DeD.Models
         {
             if (AreHWProtectBitsHigh())
             {
-                Logger.WriteLine("Commutation can not run while power to motor drives is disabled.");
+                Logger.WriteError("Commutation can not run while power to motor drives is disabled.");
 
                 return false;
             }
@@ -403,7 +369,7 @@ namespace Essentium3D.DeD.Models
                 // Give time for power to settle before commutating
                 Thread.Sleep(1000);
 
-                DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
+                DisableEvents |= HseEvents.AXES_NON_CRITICAL_ERROR;
 
                 AgitoDEDToolAlarms thAlarm0 = (AgitoDEDToolAlarms)ToolHeadAlarmsList[0];
 
@@ -423,36 +389,36 @@ namespace Essentium3D.DeD.Models
                 }
 
 
-                Logger.WriteLine("Commutating XY Axes.");
+                Logger.WriteDebug("Commutating XY Axes.");
 
                 while (T0.IsCommutating)
                 {
                     Thread.Sleep(500);
-                    Logger.WriteLine("Waiting for Commutation.");
+                    Logger.WriteDebug("Waiting for Commutation.");
                 }
 
                 bool comtSuccessful = true;
 
                 if (ToolHeads[0].X.IsCommutated)
                 {
-                    Logger.WriteLine($" X0 Commutation Successful");
+                    Logger.WriteDebug($" X0 Commutation Successful");
                 }
                 else
                 {
-                    Logger.WriteLine($" X0 Commutation Failed");
+                    Logger.WriteError($" X0 Commutation Failed");
                     comtSuccessful &= false;
                 }
                 if (ToolHeads[0].Y.IsCommutated)
                 {
-                    Logger.WriteLine($" Y0 Commutation Successful");
+                    Logger.WriteDebug($" Y0 Commutation Successful");
                 }
                 else
                 {
-                    Logger.WriteLine($" Y0 Commutation Failed");
+                    Logger.WriteError($" Y0 Commutation Failed");
                     comtSuccessful &= false;
                 }
 
-                DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
+                DisableEvents &= ~HseEvents.AXES_NON_CRITICAL_ERROR;
 
                 // Return true if succesfully commutated or false if not. 
                 if (comtSuccessful)

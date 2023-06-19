@@ -1,10 +1,9 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using CommonApp;
+using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
-using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Models;
-
-using System.Collections.Generic;
-using System.Linq;
+using System;
 
 namespace Essentium3D.Hse.Models
 {
@@ -37,7 +36,8 @@ namespace Essentium3D.Hse.Models
         #region Properties
 
         public override TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
-        public abstract HardwareCollection HaradwareDevices { get; }
+        public abstract HardwareCollection HardwareDevices { get; }
+
 
         #endregion Properties
 
@@ -53,6 +53,17 @@ namespace Essentium3D.Hse.Models
         #region Methods
 
         #region Public
+        /// <summary>
+        /// Essentium Firmware version is hardcoded on three registers, this function is in charge of the Extrusion synchronization
+        /// </summary>
+        /// <returns></returns>
+        public Version GetEssentiumFirmwareVersion()
+        {
+            var major = Messenger101.GetRegister<int>(RegistersCommon.MAJOR);
+            var minor = Messenger101.GetRegister<int>(RegistersCommon.MINOR);
+            var patch = Messenger101.GetRegister<int>(RegistersCommon.PATCH);
+            return new Version(major, minor, patch);
+        }
 
         public void CloseGCodeStream()
         {
@@ -66,6 +77,26 @@ namespace Essentium3D.Hse.Models
         #endregion Public
 
         #region Private
+        /// <summary>
+        /// Returns true if error is found on routine result
+        /// </summary>
+        /// <param name="result"></param>
+        /// <param name="location"></param>
+        protected bool CheckTouchSensorError(TouchRoutineResult result, string location)
+        {
+            switch (result)
+            {
+                case TouchRoutineResult.Successful:
+                    Logger.WriteInfo($"Sample: {GetTouchSample()}");
+                    return false;
+                default:
+                    AbortCalibrationRoutine();
+                    var message = $"Touch Routine T{ActiveToolHeadId} {result.ToString()}";
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.TOUCHSENSOR_ERROR, location, message));
+                    Z0.MinPositionLimit = Z0.InitialConfiguration.MinPositionLimit;
+                    return true;
+            }
+        }
 
         #endregion Private
 

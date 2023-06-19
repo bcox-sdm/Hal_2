@@ -24,6 +24,7 @@ namespace Essentium3D.Support.Extensions
                 }
                 catch (Exception ex)
                 {
+                    System.Diagnostics.Debug.WriteLine($"Clean Exception: {ex}");
                     // GetFullPath will fail if there is no access permission to the path. 
                     // We can still get the path the slower way. 
                 }
@@ -37,6 +38,7 @@ namespace Essentium3D.Support.Extensions
                 }
                 catch (Exception ex)
                 {
+                    System.Diagnostics.Debug.WriteLine($"Clean Exception: {ex}");
                     return null;
                 }
             }

@@ -1,13 +1,11 @@
-﻿using Essentium3D.IOBoard.IOBoardLib.Enums;
+﻿using CommonApp.Events;
 
 namespace Essentium3D.Hardware.Models
 {
     [HardwareInstance]
     public sealed class YellowBuildVolumeLight : BuildVolumeLight
     {
-        public YellowBuildVolumeLight() : base(Enums.LightColor.Yellow)
-        {
-
-        }
+        public YellowBuildVolumeLight() : base(Enums.LightColor.Yellow, AppEvents.YellowBuildVolumeLightOn)
+        { }
     }
 }

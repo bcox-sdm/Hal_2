@@ -1,0 +1,170 @@
+﻿using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
+using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse240.Models.Observers;
+using Essentium3D.Internal.Domain.Enums;
+using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Internal.Domain.Model;
+using Essentium3D.Storage.Model.PrinterStatus;
+using Essentium3D.Storage.Model;
+using Microsoft.Extensions.DependencyInjection;
+using Stateless;
+using System;
+
+using System.Collections.Generic;
+using Essentium3D.Hse.Models;
+using Common.Events;
+using log4net;
+using Essentium3D.Hse240.Services.EventProcessors;
+using System.Reflection;
+using Essentium3D.Internal.Domain.Model.DTO;
+using System.Threading;
+using System.Linq;
+using Essentium3D.Internal.Domain.Error;
+
+namespace Essentium3D.Hse240.Services.EventProcessors
+{
+    public class AllEventsProcessor : IDescribe
+    {
+        private readonly IServiceProvider _serviceProvider;
+        private readonly StateMachine<MainState, MainTrigger> _stateMachine;
+        private readonly IObserver<StatusUpdate> _observableStatus;
+        private readonly IHse240 _controller;
+        private HseEventArgs _latchCriticalError;
+        private readonly TokenHandler _cancellationTokenSource;
+        public AllEventsProcessor(
+               IServiceProvider serviceProvider,
+               StateMachine<MainState, MainTrigger> stateMachine,
+               ObserversList observersList,
+               IHse240 controller,
+               TokenHandler cancellationTokenSource
+              )
+        {
+            if (AppEvents.HseEvent != null)                         // Will be null for unit tests
+                AppEvents.HseEvent.Event += Process;
+            if (AppEvents.ResetEventLatch != null)
+                AppEvents.ResetEventLatch.Event += ClearLatchedErrors;
+            _stateMachine = stateMachine;
+            _serviceProvider = serviceProvider;
+            _observableStatus = observersList.GetObserver<StatusUpdate>();
+            _controller = controller;
+            _cancellationTokenSource = cancellationTokenSource;
+        }
+
+
+        private List<uint> DirectToRecovery { get; set; } = new List<uint>() {
+                                                                               (uint) HseEvents.USER_ABORT
+                                                                             };
+
+        public log4net.ILog log { get { return CommonEvents.log; } }
+
+        private void GoToRecoveryState(HseEventArgs args)
+        {
+            if (!_stateMachine.CanFire(MainTrigger.GO_TO_RECOVERY))
+                return;
+
+            _controller.AbortAll();
+            _controller.DisableAll();
+            _cancellationTokenSource.GetValidToken().Cancel();
+            
+            int CanisterIndex = 0;
+            for (CanisterIndex = 0; CanisterIndex < 4; CanisterIndex++)
+            {
+                _controller.CanisterStop(CanisterIndex);
+            }
+
+            int prevState = (int)_stateMachine.State;
+
+            _stateMachine.Fire(MainTrigger.GO_TO_RECOVERY);
+
+            _observableStatus.OnNext(new StatusUpdate
+            {
+                PreviousState = prevState,
+                NewState = (int)_stateMachine.State,
+                EventDate = DateTime.UtcNow,
+            });
+
+            var dbUpdate = new LastExecutedStatus()
+            {
+                LastStatus = (int)_stateMachine.State,
+                ExceutionTime = DateTime.UtcNow,
+                PreviousStatus = prevState
+            };
+            //create scope to update the DB with the new state
+            using (IServiceScope scope = _serviceProvider.CreateScope())
+            {
+                IRepository<LastExecutedStatus> scopedRepository =
+                    scope.ServiceProvider.GetRequiredService<IRepository<LastExecutedStatus>>();
+
+                scopedRepository.DeleteAll();
+                scopedRepository.Add(dbUpdate);
+            }
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+        }
+
+        public  void ClearLatchedErrors(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+         
+            _latchCriticalError = null;
+        }
+
+
+        public void Process(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
+        {
+            if (args.Severity == ErrorSeverity.Critical && DirectToRecovery.Contains(args.ErrorCode))
+            {
+                GoToRecoveryState(args);
+                var aux = args.Clone();
+                aux.Severity = ErrorSeverity.Information;
+                aux.Message = "Critical event received, going to recovery state";
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, aux));
+                return;
+            }
+
+            // Pass all messages while missing the Triage business rules
+
+
+            lock (this)
+            {
+                // Triage error, modify args and post or ignore event
+                if (args.Severity == ErrorSeverity.Critical)
+                {
+                    if ( _latchCriticalError == null)
+                    {
+                        _latchCriticalError = args;
+                    }
+                    else
+                        return;                                     // swallow errors if already latched
+                }
+               
+            }
+
+            string processorName = "Essentium3D.Hse240.Services.EventProcessors." + args.Severity.ToString() + "Processor";
+            Type processorType = Type.GetType(processorName);
+
+            if (processorType != null)
+            {
+                using (IServiceScope scope = _serviceProvider.CreateScope())
+                {
+                    List<object> objectArgs = new List<object>();
+                    var contructorInfo = processorType.GetConstructors().FirstOrDefault();
+                    var parameters = contructorInfo.GetParameters();
+
+                    foreach (var param in parameters)
+                    {
+                        objectArgs.Add(scope.ServiceProvider.GetRequiredService(param.ParameterType));
+                    }
+
+                    IEventProcessor objProcessor = (IEventProcessor)Activator.CreateInstance(processorType, objectArgs.ToArray());
+                    objProcessor.ProcessEvent(args);
+                }
+            }
+        }
+
+        public string Describe(string Preface = "")
+        {
+            return $"{Preface}_CriticalEventProcessor_Triage";
+        }
+    }
+}

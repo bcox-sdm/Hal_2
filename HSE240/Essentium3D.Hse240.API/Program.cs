@@ -1,46 +1,31 @@
-using Essentium3D.Hse240.API;
-using Essentium3D.Hse240.API.Configurations.CorsPolicy;
-using Essentium3D.Hse240.API.Configurations.grpcService;
-using Essentium3D.Hse240.API.Configurations.Observables;
-using Essentium3D.Hse240.API.Configurations.Printer;
-using Essentium3D.Hse240.API.Configurations.RealmDB;
-using System.Reflection.PortableExecutable;
+﻿// This application entry point is based on ASP.NET Core new project templates and is included
+// as a starting point for app host configuration.
+// This file may need updated according to the specific scenario of the application being upgraded.
+// For more information on ASP.NET Core hosting, see https://docs.microsoft.com/aspnet/core/fundamentals/host/web-host
 
-IHost app = InitialConfiguration.GetHost(args, InitialConfiguration.GetBuilder(args));
-app.Run();
-
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
 namespace Essentium3D.Hse240.API
 {
-    public static class InitialConfiguration
+    public class Program
     {
-        public static IHost GetHost(string[] args, WebApplicationBuilder builder)
+        public static void Main(string[] args)
         {
-
-            var app = builder.Build();
-
-            // Configure the HTTP request pipeline.
-            app.AddgRPCServices();
-            app.UseCors();
-            return app;
+            CreateHostBuilder(args).Build().Run();
         }
 
-        public static WebApplicationBuilder GetBuilder(string[] args)
-        {
-
-            var builder = WebApplication.CreateBuilder(args);
-
-            // Additional configuration is required to successfully run gRPC on macOS.
-            // For instructions on how to configure Kestrel and gRPC clients on macOS, visit https://go.microsoft.com/fwlink/?linkid=2099682
-
-            // Add services to the container.
-            builder.Services.AddRealm(builder.Configuration);
-            builder.Services.AddgRPCServices();
-            builder.Services.AddPrinterHandlers();
-            builder.Services.AddCorsServices();
-            builder.Services.AddObservables();
-
-            return builder;
-        }
+        public static IHostBuilder CreateHostBuilder(string[] args) =>
+            Host.CreateDefaultBuilder(args)
+                .ConfigureWebHostDefaults(webBuilder =>
+                {
+                    webBuilder.UseStartup<Startup>();
+                });
     }
 }

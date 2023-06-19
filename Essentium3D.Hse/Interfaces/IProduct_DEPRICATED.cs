@@ -48,11 +48,7 @@ namespace Essentium3D.Hse.Interfaces
         //    return Toolheads.Any.Axis.Ismoving();
         //}
 
-        /// <summary>
-        /// Returns true if the controller is in CNC mode
-        /// </summary>
-        bool IsPrinting { get; }
-
+        
         // ----------------------------------------------------------
         // Refactored Out
 

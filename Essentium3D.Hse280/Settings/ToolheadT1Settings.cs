@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Settings;
 using Essentium3D.Hse280.Interfaces;
 using Essentium3D.Support.Interfaces;
@@ -52,6 +53,8 @@ namespace Essentium3D.Hse280.Settings
         public override int Hozzle_CTE_Num { get; set; } = 5;
 
         public override int Hozzle_CTE_Den { get; set; } = 10000;
+
+        public override double ToolOffset { get; set; } = 0.313;
 
         public override double TriggerDistance { get; set; } = .3;
 

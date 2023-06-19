@@ -5,30 +5,23 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
       xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.Views"
-      xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels" xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+      xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels" 
+      xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
       mc:Ignorable="d" 
       FontFamily="{StaticResource Roboto}"
       d:DesignHeight="450" d:DesignWidth="800"
       Title="InitializingPage">
-
-    <Page.DataContext >
-        <viewModels:MainViewModel />
-    </Page.DataContext>
     <Grid>
-        <i:Interaction.Triggers>
-            <i:EventTrigger EventName="Loaded">
-                <i:InvokeCommandAction Command="{Binding InitializeViewModelCommand}"/>
-            </i:EventTrigger>
-        </i:Interaction.Triggers>
+
         <Grid.RowDefinitions>
             <RowDefinition Height="73*"/>
             <RowDefinition Height="377*"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="81*"/>
-            <ColumnDefinition Width="319*"/>
+            <ColumnDefinition Width="211*"/>
+            <ColumnDefinition Width="589*"/>
         </Grid.ColumnDefinitions>
-        <Label Content="{Binding Status}" Grid.ColumnSpan="2" Grid.RowSpan="2" />
+        <Label Content="{Binding PrinterStateStr}" Grid.ColumnSpan="2" Grid.RowSpan="2" FontSize="48" />
         <iconPacks:PackIconOcticons Width="48"
                                        Height="48"
                                        Margin="0,10,10,0"
@@ -37,7 +30,17 @@
                                        Kind="Dashboard" Grid.Column="1" Grid.Row="0"/>
 
         <StackPanel Orientation="Vertical" Grid.ColumnSpan="1" Grid.RowSpan="1" Grid.Row="1">
-            <Button Content="Test Deletage Command" Command="{Binding TestCommand}" />
+            <Button HorizontalAlignment="Left" Command="{Binding ContinueConnectingOnErrorCommand }">CONTINUE AFTER FIX</Button>
+
+            <Separator Grid.ColumnSpan="2"/>
+            <StackPanel Orientation="Horizontal" Width="288">
+                <Button Content="Open Door" Command="{Binding OpenDoor}" Margin="0,0,10,0" Width="80"/>
+                <Button Content="Close Door" Command="{Binding CloseDoor }" Margin="0,0,10,0" Width="80"/>
+            </StackPanel>
+            <StackPanel Orientation="Vertical">
+                <Label Content="Safety Status:" HorizontalAlignment="Left"/>
+                <Label Content="{Binding IOBoardVM.SafetyStatusStr}" HorizontalAlignment="Left"/>
+            </StackPanel>
         </StackPanel>
 
     </Grid>

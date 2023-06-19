@@ -3,6 +3,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse280.Models;
 using Essentium3D.Hse280.Settings;
+using System;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse280.Models
@@ -12,6 +13,20 @@ namespace Essentium3D.Hse280.Models
         //private string configFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}";
         //private string axisFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
 
+        public override Dictionary<string, Version> GetVersions()
+        {
+            var versions = new Dictionary<string, Version>();
+            if (IsConnected)
+            {
+                versions.Add("Controller101", Controller101.FirmwareVersion);
+                versions.Add("Controller103", Controller103.FirmwareVersion);
+                versions.Add("EssentiumFunction", GetEssentiumFirmwareVersion());
+                versions.Add("UserPrograms101", Controller101.UPManager.GetVersion());
+                versions.Add("UserPrograms103", Controller101.UPManager.GetVersion());
+            }
+
+            return versions;
+        }
         public override void CreateAxes()
         {
             base.CreateAxes();
@@ -84,6 +99,16 @@ namespace Essentium3D.Hse280.Models
             T1.Reg_HozzleCTE_Den = new Register(registers.Controller101.HOZZLE_CTE_DEN_T1);
 
             _toolHeads.Add(T1);
+        }
+
+        public override bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool LoadToolhead(int toolheadId, double tempRef, double speed, double length)
+        {
+            throw new NotImplementedException();
         }
     }
 }

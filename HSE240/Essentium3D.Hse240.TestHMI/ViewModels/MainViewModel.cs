@@ -1,138 +1,574 @@
-﻿using Essentium3D.DesktopApps.Domain;
-using MahApps.Metro.IconPacks;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using AutoMapper;
+using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
+using Essentium3D.Agito.Domain;
+using Essentium3D.DesktopApps.Domain;
+using static Essentium3D.Hse240.API.gRPC.GeneralService;
+using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
+using static Essentium3D.Hse240.API.gRPC.MaterialManagmentService;
+using static Essentium3D.Hse240.API.gRPC.PrintService;
+using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
+using Essentium3D.Hse240.TestHMI.Encapsulate;
 using Essentium3D.Hse240.TestHMI.Views;
 using Essentium3D.Hse240.TestHMI.Models;
-using Grpc.Net.Client;
+using Essentium3D.Internal.Domain.Enums;
 using Grpc.Core;
+using Grpc.Net.Client;
+using MahApps.Metro.IconPacks;
+using MaterialDesignThemes.Wpf;
+using Model_gRPC_Event_Bridge;
+using System;
+using System.Collections.ObjectModel;
+using System.IO;
 using System.Reflection;
-using System.Windows.Input;
-using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Collections.Generic;
+using Essentium3D.Hse240.TestHMI.UserControls.Notifications;
+using System.ComponentModel;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using static Essentium3D.Hse240.API.gRPC.RecoveryService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
-    public partial class MainViewModel : ViewModelBase, IDisposable
+    public partial class MainViewModel : IDisposable, INotifyPropertyChanged
     {
+        #region SubViewModels
+
+        public AxisViewModel[] Axes { get; set; }
+        public IOBoardViewModel IOBoardVM { get; set; }
+
+        #endregion SubViewModels
 
         #region Notify Properties
 
         private Hse240gRPC _Printer;
-        public Hse240gRPC Printer
+        public Hse240gRPC _printer
         {
             get => _Printer;
             set => SetProperty(ref _Printer, value);
         }
 
-        private string _Status;
-        public string Status
+        private String _VersionHMI;
+        public String VersionHMI
         {
-            get => _Status;
-            set => SetProperty(ref _Status, value);
+            get => _VersionHMI;
+            set => SetProperty(ref _VersionHMI, value);
+        }
+
+        private string _PrinterStateStr;
+        public string PrinterStateStr
+        {
+            get => _PrinterStateStr;
+            set => SetProperty(ref _PrinterStateStr, value);
+        }
+
+        private MainState _PrinterState;
+        public MainState PrinterState
+        {
+            get => _PrinterState;
+            set => SetProperty(ref _PrinterState, value);
+        }
+
+        private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
+        {
+            PrinterState = Args.PrinterState;
+            System.Diagnostics.Debug.WriteLine($"New State: {PrinterState} VM");
+            PrinterStateStr = Args.PrinterState.ToString();
+        }
+
+        private string _SafetyStatus;
+        public string SafetyStatus
+        {
+            get => _SafetyStatus;
+            set => SetProperty(ref _SafetyStatus, value);
+        }
+
+        private void SafetyStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, SafetyStatusArgs Args)
+        {
+            SafetyStatus = Args.SafetyStatus.ToString();
+        }
+
+        private SnackbarMessageQueue _MessageQueue;
+        public SnackbarMessageQueue MessageQueue
+        {
+            get => _MessageQueue;
+            set => SetProperty(ref _MessageQueue, value);
+        }
+
+        private string _HseEventWarning;
+        public string HseEventWarning
+        {
+            get => _HseEventWarning;
+            set => SetProperty(ref _HseEventWarning, value);
+        }
+
+        private List<Notification> _Notifications;
+        public List<Notification> Notifications
+        {
+            get => _Notifications;
+            set => SetProperty(ref _Notifications, value);
+        }
+
+        private void HseEventWarningHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
+        {
+            HseEventWarning = Args.Message;
+            MessageQueue.Enqueue(Args);
+        }
+
+        private void ToolHeadRelayOnHandler(IDescribe Sender, GatedEventBase ThisEvent, IntBoolArgs Args)
+        {
+            if (PrinterMaterialSetupConfiguration is null)
+                return;
+            PrinterMaterialSetupConfiguration.ToolHeads[Args.I].RelayStatus = ConvertStatus(Args.B);
+        }
+
+        private string ConvertStatus(bool state)
+        {
+            return !state ? "Closed" : "Open";
+        }
+
+        private void SelectTabHandler(IDescribe Sender, GatedEventBase ThisEvent, SelectTabArgs Args)
+        {
+            SelectedIndex = (int)Args.TabToSelect;
+        }
+
+        private bool _ShowStatusWindow = false;
+        public bool ShowStatusWindow
+        {
+            get { return _ShowStatusWindow; }
+            set
+            {
+                if (statusWindow == null)
+                {
+                    statusWindow = new StatusWindow(this);
+                }
+
+                SetProperty(ref _ShowStatusWindow, value);
+
+                if (_ShowStatusWindow)
+                    statusWindow.Show();
+                else
+                    statusWindow.Hide();
+            }
+        }
+
+        private StatusWindow statusWindow;
+        private void DisplayStatusWindowHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            ShowStatusWindow = Args.B;
+        }
+
+        private string _HseEventCritical;
+        public string HseEventCritical
+        {
+            get => _HseEventCritical;
+            set => SetProperty(ref _HseEventCritical, value);
+        }
+
+        private void TriagedEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
+        {
+            Guid id = Guid.NewGuid();
+            bool TryRecover = args.ErrorCode != (1 << 1);
+            switch (args.Severity)
+            {
+                case ErrorSeverity.ResolveError:
+                    var foundNotifications = Notifications.FindAll(x => x.Args.Model == args.Model && x.Args.ErrorCode == args.ErrorCode);
+                    foreach (Notification thisNotification in foundNotifications)
+                        thisNotification.Resolved = true;
+                    HseEventCritical = "";
+                    break;
+                case ErrorSeverity.Critical:
+                    Notifications.Add(new Notification()
+                    {
+                        Id = id,
+                        Args = args,
+                        Action = async () =>
+                        {
+                            if (TryRecover)
+                            {
+                                await TryToRecoverSmallMethod(null);
+                            }
+                            removeNotification(id);
+                        }
+                    });
+                    HseEventCritical = args.Message;
+                    SelectedIndex = (int)Tabs.Recovery;
+                    break;
+                default:
+                    Notifications.Add(new Notification() { Id = id, Args = args, Action = () => removeNotification(id) }); ;
+                    break;
+            }
+            var aux = Notifications.Select(D => D).ToList();
+            Notifications = null; // force update
+            Notifications = aux; // force update
+            //OnPropertyChanged("Notifications");
+
+        }
+
+        private void removeNotification(Guid Id)
+        {
+            var to_Remove = Notifications.Where(x => x.Id == Id).FirstOrDefault();
+            Notifications.Remove(to_Remove);
+            var aux = Notifications.Select(D => D).ToList();
+            Notifications = null; // force update
+            Notifications = aux; // force update
+        }
+
+        private void CanisterStatusHandler(IDescribe Sender, GatedEventBase Event, IntIntArgs args)
+        {
+            if (_PrinterMaterialSetupConfiguration is null)
+            {
+                return;
+            }
+            int toolHead = args.I / 2;
+            int CanisterId = args.I - (toolHead * 2);
+            _PrinterMaterialSetupConfiguration.ToolHeads[toolHead].Canisters[CanisterId].Status = ((CanisterState)args.I2).ToString();
+
+
+        }
+
+        private void PositionHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+                Axes[args.I].Position = args.D;
+        }
+
+        private void PositionErrorHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+                Axes[args.I].PositionError = args.D;
+        }
+
+        private void VelocityHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+                Axes[args.I].Velocity = args.D;
+        }
+
+        private void CurrentHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+                Axes[args.I].Current = args.D;
+        }
+
+        private void MotorOnHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].MotorOnStr = args.S;
+            }
+        }
+
+        private void ControllerFaultHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].FaultStr = args.S;
+                Axes[args.I].FaultLongStr = args.S2;
+            }
+        }
+
+        private void StatusRegisterHandler(IDescribe Sender, GatedEventBase Event, IntIntArgs args)
+        {
+            if (args is null)
+            {
+                return;
+            }
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                try
+                {
+                    StatReg StatusValue = (StatReg)args.I2;
+                    Axes[args.I].ProcessStatusRegister(StatusValue);
+                }
+                catch
+                {
+                    // todo handle more appropriately
+                    throw new NotImplementedException($"Status Value: {args.I2} not defined");
+                }
+            }
+        }
+
+        private void MotionReasonHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].MotionReasonStr = args.S;
+                Axes[args.I].MotionReasonLongStr = args.S2;
+            }
+        }
+
+        private void MotionStatusHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].MotionStatusStr = args.S;
+                Axes[args.I].MotionStatusLongStr = args.S2;
+            }
+        }
+
+        private void TemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            if (Event == AppEvents.H0Temperature)
+            {
+                Axes[(int)AxisID.H0].Temperature = args.D;
+            }
+            else if (Event == AppEvents.H1Temperature)
+            {
+                Axes[(int)AxisID.H1].Temperature = args.D;
+            }
+        }
+
+        private void TargetTemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            if (Event == AppEvents.H0TargetTemperature)
+            {
+                Axes[(int)AxisID.H0].TargetTemperature = args.D;
+            }
+            else if (Event == AppEvents.H1TargetTemperature)
+            {
+                Axes[(int)AxisID.H1].TargetTemperature = args.D;
+            }
+        }
+
+        private void PartFanEnableHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
+        {
+            if (args.I >= 0 && args.I < Axes.Length)
+            {
+                Axes[args.I].PartFanEnableStr = args.S;
+            }
+        }
+
+        private void PartFanDutyHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
+        {
+            if (Event == AppEvents.PartFanDuty)
+            {
+                Axes[(int)AxisID.H0].PartFanDuty = args.I;
+            }
+            else if (Event == AppEvents.PartFan1Duty)
+            {
+                Axes[(int)AxisID.H1].PartFanDuty = args.I;
+            }
+        }
+
+        private string _Versions;
+        public string Versions
+        {
+            get => _Versions;
+            set => SetProperty(ref _Versions, value);
+        }
+
+        private ItemCollection _ConfigItems;
+        public ItemCollection ConfigItems
+        {
+            get => _ConfigItems;
+            set => SetProperty(ref _ConfigItems, value);
+        }
+
+        #endregion
+
+        #region Commands
+
+        public ICommand AbortCommand => _AbortCommand;
+        private DelegateCommand _AbortCommand;
+
+        #endregion
+
+        private readonly GrpcChannel _channel = GrpcChannel.ForAddress("http://localhost:6203");
+        private readonly StartupPrinterServiceClient _startupPrinterServiceClient;
+        private readonly GeneralServiceClient _generalServiceClient;
+        private readonly ResourceDictionary _resourceDictionary;
+        private readonly MaintenanceServiceClient _maintenanceServiceClient;
+        private readonly PrintServiceClient _printServiceClient;
+        private readonly MaterialManagmentServiceClient _materialManagmentServiceclient;
+        private readonly IDialogHostEncapsulate _dialogCoordinator;
+        private readonly DialogResolver _dialogResolver;
+        private readonly gRPCEventBridge _bridge;
+        private readonly SynchronizationContext _syncContext = SynchronizationContext.Current;
+        private readonly IMapper _mapper;
+        private readonly RecoveryServiceClient _recoveryserviceClient;
+
+        private bool _IsPrinterMaterialSetupConfigurationConfigured = false;
+
+
+        public MainViewModel(IDialogHostEncapsulate dialogCoordinator, ResourceDictionary resourceDictionary
+                            , IMapper mapper
+                            , gRPCEventBridge bridge
+                            , bool RunTask = true)
+        {
+            System.Diagnostics.Debug.WriteLine($"mainViewModel");
+            _mapper = mapper;
+
+            string[] AxisNames = Enum.GetNames(typeof(AxisID));
+            Axes = new AxisViewModel[AxisNames.Length];
+            for (int i = 0; i < AxisNames.Length; i++)
+                Axes[i] = new AxisViewModel(AxisNames[i]);
+
+
+            if (bridge != null)                                     // Will be null if instantiated for unit tests
+            {
+                IOBoardVM = new IOBoardViewModel();
+
+                AppEvents.PrinterState.Event += PrinterStateHandler;
+                AppEvents.SafetyStatus.Event += SafetyStatusHandler;
+                AppEvents.Position.Event += PositionHandler;
+                AppEvents.Velocity.Event += VelocityHandler;
+                AppEvents.Current.Event += CurrentHandler;
+                AppEvents.PositionError.Event += PositionErrorHandler;
+                AppEvents.MotorOn.Event += MotorOnHandler;
+                AppEvents.ControllerFault.Event += ControllerFaultHandler;
+                AppEvents.StatusRegister.Event += StatusRegisterHandler;
+                AppEvents.MotionReason.Event += MotionReasonHandler;
+                AppEvents.MotionStatus.Event += MotionStatusHandler;
+                AppEvents.H0Temperature.Event += TemperatureHandler;
+                AppEvents.H1Temperature.Event += TemperatureHandler;
+                AppEvents.H0TargetTemperature.Event += TargetTemperatureHandler;
+                AppEvents.H1TargetTemperature.Event += TargetTemperatureHandler;
+                AppEvents.PartFanEnable.Event += PartFanEnableHandler;
+                AppEvents.PartFanDuty.Event += PartFanDutyHandler;
+                AppEvents.PartFan1Duty.Event += PartFanDutyHandler;
+                AppEvents.TriagedEvent.Event += TriagedEventHandler;
+                AppEvents.DisplayStatusWindow.Event += DisplayStatusWindowHandler;
+                AppEvents.SelectTab.Event += SelectTabHandler;
+                AppEvents.ToolHeadRelayOn.Event += ToolHeadRelayOnHandler;
+                AppEvents.CanisterStatus.Event += CanisterStatusHandler;
+            }
+
+            //CreateMenuItems();
+            CreateMenuItems();
+            _dialogCoordinator = dialogCoordinator;
+            _resourceDictionary = resourceDictionary;
+            _dialogCoordinator = dialogCoordinator;
+            _dialogResolver = new DialogResolver(_resourceDictionary, this);
+
+            //Initialize Commands
+            _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
+            _GoToGeneral = new DelegateCommand(OnGoToGeneral, (object o) => true);
+            _ExitMaintenance = new DelegateCommand(OnExitMaintenance, (object o) => true);
+            _openDoor = new DelegateCommand(OnOpenDoor, (object o) => true);
+            _closeDoor = new DelegateCommand(OnCloseDoor, (object o) => true);
+            _AbortCommand = new DelegateCommand(async p => await Abort(p), (object o) => true);
+
+            ConfigureMachineSetupCommands();
+            ConfigureBuildCommands();
+            ConfigureInitializingCommands();
+            ConfigureMaintenanceNozzleSwapCommands();
+            ConfigureMaintenanceCommands();
+            ConfigureMaintenanceReplaceSpoolommands();
+            ConfigureRecoveryCommands();
+
+            //Initializa Dialogs
+            _dialogPreviousSessionContent = _dialogResolver.Resolve("Dialog_ContinueConnectingOrMaintenance");
+
+            ConfigureMachineSetupDialogs();
+            ConfigureInitializingDialogs();
+            ConfigureMaintenanceDialogs();
+
+            if (RunTask)
+            {
+                //gRpc Client and Connection
+                _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
+                _generalServiceClient = new GeneralServiceClient(_channel);
+                _maintenanceServiceClient = new MaintenanceServiceClient(_channel);
+                _printServiceClient = new PrintServiceClient(_channel);
+                _materialManagmentServiceclient = new MaterialManagmentServiceClient(_channel);
+                _recoveryserviceClient = new RecoveryServiceClient(_channel);
+
+
+                _bridge = bridge;
+                _printer = new Hse240gRPC(_startupPrinterServiceClient, _bridge);
+            }
+
+            ConfigItems = new TreeView().Items;
+            ConfigItems.Clear();
+
+            VersionHMI = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+
+            //Set Default Path
+            var configPath = @"C:\Essentium\ConfigurationFiles\ConfigurationFiles_HSE240";
+
+            //Get FilePath and Versions
+            if (Directory.Exists(configPath))
+                AddDirectoryItems(configPath, ConfigItems);
+
+            UpdateVersions();
+
+            MessageQueue = new SnackbarMessageQueue(TimeSpan.FromMinutes(1));
+            MessageQueue.DiscardDuplicates = true;
+
+            Notifications = new List<Notification>();
+
         }
 
 
-        #endregion
+        public MainViewModel(MaintenanceServiceClient maintenanceServiceClient,
+                             GeneralServiceClient generalServiceClient,
+                             StartupPrinterServiceClient startupPrinterServiceClient,
+                             PrintServiceClient printServiceClient,
+                             MaterialManagmentServiceClient materialManagmentServiceclient,
+                             IDialogHostEncapsulate dialogCoordinator,
+                             ResourceDictionary resourceDictionary,
+                             gRPCEventBridge bridge,
+                             IMapper maper)
+        : this(dialogCoordinator, resourceDictionary, maper, bridge, false)
+        {
+            System.Diagnostics.Debug.WriteLine($"MainViewModelAlternate");
+            _startupPrinterServiceClient = startupPrinterServiceClient;
+            _generalServiceClient = generalServiceClient;
+            _maintenanceServiceClient = maintenanceServiceClient;
+            _printServiceClient = printServiceClient;
+            _materialManagmentServiceclient = materialManagmentServiceclient;
+        }
+
+
+        public async Task ProcessStatus()
+        {
+            var statusStreeam = _startupPrinterServiceClient.StateChange(new Google.Protobuf.WellKnownTypes.Empty());
+            while (await statusStreeam.ResponseStream.MoveNext())
+            {
+                var eventStatus = statusStreeam.ResponseStream.Current;
+                PrinterStateStr = $"{(MainState)eventStatus.CurrentStatus}";
+                PrinterState = (MainState)eventStatus.CurrentStatus.Value;
+                switch (PrinterState)
+                {
+                    case MainState.STANDBY:
+                        HandleStandByEvent();
+                        break;
+                    case MainState.RECOVERING:
+                        HandleRecoveryEvent();
+                        break;
+                    case MainState.PAUSED:
+                        HandlePauseEvent();
+                        break;
+                    case MainState.POSTPRINTING:
+                        HandlePostPrintEvent();
+                        break;
+
+                }
+            }
+        }
+
+        private int _SelectedIndex = (int)Tabs.InitializingPage;
+        public int SelectedIndex
+        {
+            get => _SelectedIndex;
+            set => SetProperty(ref _SelectedIndex, value);
+        }
+
 
         #region Menu    
         public ObservableCollection<MenuItem> Menu { get; } = new();
 
         public ObservableCollection<MenuItem> OptionsMenu { get; } = new();
-
-        #endregion Menu
-
-        private readonly StartupPrinterServiceClient _startupPrinterServiceClient;
-        private readonly GrpcChannel _channel = GrpcChannel.ForAddress("http://localhost:6203");
-
-        
-        public MainViewModel()
-        {
-            CreateMenuItems();
-            
-
-            //Initialize Commands
-            _testCommand = new DelegateCommand(OnTestCommand, (object o) => true);
-
-            //gRpc Client and Connection
-             _startupPrinterServiceClient = new StartupPrinterServiceClient(_channel);
-            
-            
-
-            Task.Run(async () => {
-                await ProcessStatus();
-            });
-        }
-
-
-        public MainViewModel(StartupPrinterServiceClient startupPrinterServiceClient) : this()
-        {
-            _startupPrinterServiceClient = startupPrinterServiceClient;
-        }
-
-
-        public async Task ProcessStatus() {
-            var statusStreeam = _startupPrinterServiceClient.StateChange(new Google.Protobuf.WellKnownTypes.Empty());
-            while (await statusStreeam.ResponseStream.MoveNext()) {
-                var eventStatus = statusStreeam.ResponseStream.Current;
-                string newStatus = string.Empty;
-                //TODO: This Can Change a simpre mapping list or an Enum
-                switch (eventStatus.CurrentStatus) {
-                    case 3:
-                        newStatus = "Connecting ...";
-                        break;
-                    case 5:
-                        newStatus = "Enabling ...";
-                        break;
-                    case 6:
-                        newStatus = "Commutating ...";
-                        break;
-                    case 7:
-                        newStatus = "Homming ...";
-                        break;
-                }
-
-                Status = newStatus; 
-            }
-        }
-
-        public void Connect() {
-
-            Task.Run(async () =>
-            {
-                try
-                {
-                    var result = await _startupPrinterServiceClient.ConnectAsync(new Google.Protobuf.WellKnownTypes.Empty());
-                }catch(RpcException ex)
-                {
-                   var essentiumCode = ex.Trailers.Where(d=> d.Key== "EssentiumCode").Select(D=>int.Parse( D.Value)).FirstOrDefault();
-                    switch (essentiumCode) {
-                        case 70001:
-                            //TODO : DIsplay error
-                            break;
-                        case 70002:
-                            //TODO : DIsplay error and confirmation
-                            break;
-                    }
-
-                }
-            });
-
-        }
-
-        private void CantConnectAlreadyConnect() { }
-
-
-        private void CantConnectErrorPreviousSession() { }
-
-
         private void CreateMenuItems()
         {
-            Status = "Initializing...";
+            PrinterStateStr = "Initializing...";
             // Build the menus
             Menu.Add(new MenuItem()
             {
@@ -143,15 +579,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             });
             Menu.Add(new MenuItem()
             {
-                Icon = new PackIconOcticons() { Kind = PackIconOcticonsKind.Checklist },
-                Label = "Machine Setup",
+                Icon = new PackIconOcticons() { Kind = PackIconOcticonsKind.File },
+                Label = "Select File",
                 NavigationType = typeof(MachineSetupPage),
                 NavigationDestination = new Uri("Views/MachineSetupPage.xaml", UriKind.RelativeOrAbsolute)
             });
             Menu.Add(new MenuItem()
             {
                 Icon = new PackIconFontAwesome() { Kind = PackIconFontAwesomeKind.ToolboxSolid },
-                Label = "Maintenance",
+                Label = "Setup",
                 NavigationType = typeof(MaintenancePage),
                 NavigationDestination = new Uri("Views/MaintenancePage.xaml", UriKind.RelativeOrAbsolute)
             });
@@ -174,22 +610,75 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 Icon = new PackIconFontAwesome() { Kind = PackIconFontAwesomeKind.InfoCircleSolid },
                 Label = "About",
-                NavigationType = typeof(AboutPage),
+                //NavigationType = typeof(AboutPage),
                 NavigationDestination = new Uri("Views/AboutPage.xaml", UriKind.RelativeOrAbsolute)
             });
         }
 
+        public Frame navigationServiceEx { get; set; }
+
+        #endregion Menu
+
         public void Dispose()
         {
-            
+
         }
 
-        #region Commands
-        private ICommand _InitializeViewModelCommand;
-        public ICommand InitializeViewModelCommand
+        public void HandleStandByEvent()
         {
-            get { return _InitializeViewModelCommand ?? (_InitializeViewModelCommand = new DelegateCommand(p => Connect(), o => true)); }
+            if (!_IsPrinterMaterialSetupConfigurationConfigured)
+            {
+                _maintenanceServiceClient.InitializeCanisters(new Google.Protobuf.WellKnownTypes.Empty());
+                _syncContext.Post(delegate
+                {
+                    ShowStorePrinterMaterialSetupConfiguration();
+                }, null);
+            }
         }
-        #endregion
+
+        public void HandleRecoveryEvent()
+        {
+
+            _syncContext.Post(delegate
+            {
+                this.navigationServiceEx.Navigate(new Uri("Views/RecoveryPage.xaml", UriKind.RelativeOrAbsolute));
+            }, null);
+        }
+
+        public void HandlePauseEvent()
+        {
+            ShowCancelAndResume = Visibility.Visible;
+
+        }
+
+
+        public void HandlePostPrintEvent()
+        {
+            ShowPauseSecction = Visibility.Collapsed;
+
+        }
+        public async Task Abort(object obj)
+        {
+            await _printServiceClient.AbortAsync(new Google.Protobuf.WellKnownTypes.Empty());
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        protected virtual void NotifyPropertyChanged([CallerMemberName] string propertyName = null)
+        {
+            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        protected bool SetProperty<T>(ref T field, T newValue, [CallerMemberName] string propertyName = null)
+        {
+            if (!EqualityComparer<T>.Default.Equals(field, newValue))
+            {
+                field = newValue;
+                this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+                return true;
+            }
+            return false;
+        }
+
     }
 }

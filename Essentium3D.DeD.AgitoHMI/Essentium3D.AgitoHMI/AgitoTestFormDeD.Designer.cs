@@ -218,6 +218,7 @@
             this.btnResetWire = new System.Windows.Forms.Button();
             this.CurrentFile = new System.Windows.Forms.Label();
             this.label32 = new System.Windows.Forms.Label();
+            richTextBox1 = new System.Windows.Forms.RichTextBox();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
             this.statusStrip1.SuspendLayout();
@@ -2155,11 +2156,20 @@
             this.label32.TabIndex = 100;
             this.label32.Text = "File name loaded:";
             // 
+            // richTextBox1
+            // 
+            this.richTextBox1.Location = new System.Drawing.Point(16, 358);
+            this.richTextBox1.Name = "richTextBox1";
+            this.richTextBox1.Size = new System.Drawing.Size(754, 234);
+            this.richTextBox1.TabIndex = 113;
+            this.richTextBox1.Text = "";
+            // 
             // AgitoTestFormDeD
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1517, 609);
+            this.Controls.Add(richTextBox1);
             this.Controls.Add(this.CurrentFile);
             this.Controls.Add(this.btnResetWire);
             this.Controls.Add(this.label32);
@@ -2453,6 +2463,7 @@
         private System.Windows.Forms.Label label31;
         private System.Windows.Forms.Label CurrentFile;
         private System.Windows.Forms.Label label32;
+        private System.Windows.Forms.RichTextBox richTextBox1;
     }
 }
 

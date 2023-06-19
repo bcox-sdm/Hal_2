@@ -1,15 +1,17 @@
-﻿using Essentium3D.Agito.Core;
+﻿using Common.Events;
+using Common.GatedEvents;
+using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Support.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
 
 namespace Essentium3D.Hse.Models
 {
-    public abstract class AgitoToolheadBase : IToolhead
+    public abstract class AgitoToolheadBase : IToolhead, IDescribe
     {
         public ToolHeadId ID { get; }
         public IAgitoHeater Heater => _heater;
@@ -23,6 +25,7 @@ namespace Essentium3D.Hse.Models
         public IDigitalOutput HozzleSafetyRelayClose { get; set; }
         public IDigitalOutput HozzleSafetyRelayOpen { get; set; }
         public double[] Offsets { get; set; } = new double[] { 0, 0, 0, 0 };
+        public double ToolOffset { get; set; }
         public double TriggerDistance { get; set; }
         public Dictionary<ParkOptions, double[]> ParkParameters { get; set; }
         public double Speed => Math.Sqrt(Math.Pow(_x.Velocity, 2) + Math.Pow(_y.Velocity, 2));
@@ -36,6 +39,7 @@ namespace Essentium3D.Hse.Models
 
         protected AgitoHeater _heater;
         protected AgitoExtruder _extruder;
+            
         protected AgitoMainAxis _x;
         protected AgitoMainAxis _y;
         protected AgitoMainAxis _z;
@@ -86,6 +90,7 @@ namespace Essentium3D.Hse.Models
             MaxExtruderErrorMMPrinting = settings.MaxExtruderErrorMMPrinting;
             HozzleCTE_Num = settings.Hozzle_CTE_Num;
             HozzleCTE_Den = settings.Hozzle_CTE_Den;
+            ToolOffset = settings.ToolOffset;
             TriggerDistance = settings.TriggerDistance;
             //BedXLimits = settings.BedXLimits;
             //BedYLimits = settings.BedYLimits;
@@ -142,5 +147,17 @@ namespace Essentium3D.Hse.Models
         {
             return (int)ID;
         }
+
+        #region IDescribe
+        public log4net.ILog log { get { return CommonEvents.log; } }
+
+        /// <summary>
+        /// return a string describing this model
+        /// </summary>
+        /// <param name="Preface"></param>
+        /// <returns></returns>
+        public string Describe(string Preface = "") { return $"{Preface} AgitoToolhead"; }
+
+        #endregion
     }
 }
