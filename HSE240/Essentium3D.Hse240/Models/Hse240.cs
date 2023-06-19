@@ -3094,14 +3094,14 @@ namespace Essentium3D.Hse240.Models
             ToolHeads[toolheadId].Heater.Enable();
             var task = Task.Run(() =>
             {
-                while (ToolHeads[toolheadId].Heater.GetTemp() <= (tempRef - threashold))
+                while (Math.Abs(tempRef - ToolHeads[toolheadId].Heater.GetTemp()) > threashold)
                 {
                     if (ct.IsCancellationRequested)
                         break;
                     i = (i + 1) % 5;
                     if (i == 0)
                     {
-                        Logger.WriteInfo($" {ToolHeads[toolheadId].Heater.GetTemp()} <= {tempRef + threashold}, {ToolHeads[toolheadId].Heater.GetTemp() <= (tempRef - threashold)}");
+                        Logger.WriteInfo($"TempError = {Math.Abs(tempRef - ToolHeads[toolheadId].Heater.GetTemp())}, Threashold = {threashold}");
                     }
                     Task.Delay(1000).Wait();
 
