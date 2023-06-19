@@ -3357,6 +3357,15 @@ namespace Essentium3D.Hse240.Models
             SmartFeeder.CanHandleTorqueError = true;
             SmartFeeder.CanRecover = false;
 
+            SmartFeeder.Jog(canisterNum, 1);
+            SmartFeeder.Stop(canisterNum);
+
+            if(GetCanisterState(canisterNum) == CanisterState.Loaded)
+            {
+                Logger.WriteInfo($"Canister {canisterNum} is already loaded");
+                return true;
+            }
+
             while (SmartFeeder.RecoveryCount[canisterNum] < SmartFeeder.RecoveryMax & GetCanisterState(canisterNum) != CanisterState.Loaded)
             {
                 // Try to Load canister
