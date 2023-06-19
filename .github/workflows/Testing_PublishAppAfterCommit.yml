@@ -153,23 +153,23 @@ jobs:
     - name: Check Content of Launcher
       if: success()
       run: |
-          ls ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\
+          ls ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\win-x64\
 
     # Bundle all publish in Launcher
     - name: Create Deploymeny Structure
       if: success()
       run: |
-          mkdir ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\Test_HMI_1
-          mkdir ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\Test_HMI_2
-          mkdir ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\API
-          ls ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\
+          mkdir ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\win-x64\Test_HMI_1
+          mkdir ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\win-x64\Test_HMI_2
+          mkdir ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\win-x64\API
+          ls ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\win-x64\
 
     - name: Copy Files
       if: success()
       run: |
-        cp -r ./HSE240\Essentium3D.Hse240.API\bin\Release\net6.0\publish\. ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\API\
-        cp -r ./HSE240\Essentium3D.Hse240.TestHMI\bin\Release\net6.0-windows\publish\win-x64\. ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\Test_HMI_2\
-        cp -r ./essentium3d.agitohmi\essentium3d.agitohmi\bin\release\net6.0-windows\publish\win-x64\. ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\Test_HMI_1\
+        cp -r ./HSE240\Essentium3D.Hse240.API\bin\Release\net6.0\publish\. ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\win-x64\API\
+        cp -r ./HSE240\Essentium3D.Hse240.TestHMI\bin\Release\net6.0-windows\publish\win-x64\. ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\win-x64\Test_HMI_2\
+        cp -r ./essentium3d.agitohmi\essentium3d.agitohmi\bin\release\net6.0-windows\publish\win-x64\. ./Essentium3D.Launcher\bin\Release\net6.0-windows\publish\win-x64\Test_HMI_1\
         # Missing AgitHMI 1.0
         
     # Publish Artifacts
@@ -192,4 +192,4 @@ jobs:
       if: success()
       with:
         name: Bundle CD ${{env.GITHUB_SHA}}
-        path: Essentium3D.Launcher\bin\Release\net6.0-windows\publish\
+        path: Essentium3D.Launcher\bin\Release\net6.0-windows\publish\win-x64\
