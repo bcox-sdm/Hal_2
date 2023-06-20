@@ -2,6 +2,7 @@
 using Essentium3D.Internal.Domain.Interfaces.Utils;
 using MathNet.Numerics.LinearAlgebra.Factorization;
 using System.Management;
+using static System.Formats.Asn1.AsnWriter;
 using EnumerationOptions = System.Management.EnumerationOptions;
 
 namespace Essentium3D.Hse240.API.Services.FileManager
@@ -76,14 +77,16 @@ namespace Essentium3D.Hse240.API.Services.FileManager
             {
                 throw new Exception("This Object dont have childs");
             }
-
-            IGcodeHandler gcodeHandler = (IGcodeHandler)GetProcessor(parent.ClassHandler);
-
-            (await gcodeHandler.GetChilds(parent)).ForEach(itm =>
+            using (IServiceScope scope = _serviceProvider.CreateScope())
             {
-                result.Add(new FileManagersDetails() { Name = itm.Name, Id = _encoder.EncodeToString(itm), isFolder = itm.isFolder, Size = itm.Size });
-            });
+                IGcodeHandler gcodeHandler = (IGcodeHandler)GetProcessor(parent.ClassHandler, scope);
 
+                (await gcodeHandler.GetChilds(parent)).ForEach(itm =>
+                {
+                    result.Add(new FileManagersDetails() { Name = itm.Name, Id = _encoder.EncodeToString(itm), isFolder = itm.isFolder, Size = itm.Size });
+                });
+
+            }
             return result;
         }
 
@@ -96,14 +99,15 @@ namespace Essentium3D.Hse240.API.Services.FileManager
                 throw new Exception("Invalid Id");
             }
 
-            if (!objectToUpdate.isRoot)
+            if (objectToUpdate.isRoot)
             {
                 throw new Exception("This Object cant be renamed");
             }
-
-            IGcodeHandler gcodeHandler = (IGcodeHandler)GetProcessor(objectToUpdate.ClassHandler);
-            await gcodeHandler.ChangeName(objectToUpdate, newName);
-
+            using (IServiceScope scope = _serviceProvider.CreateScope())
+            {
+                IGcodeHandler gcodeHandler = (IGcodeHandler)GetProcessor(objectToUpdate.ClassHandler, scope);
+                await gcodeHandler.ChangeName(objectToUpdate, newName);
+            }
         }
 
         public async Task Delete(string ID)
@@ -114,28 +118,78 @@ namespace Essentium3D.Hse240.API.Services.FileManager
                 throw new Exception("Invalid Id");
             }
 
-            if (!objectToUpdate.isRoot)
+            if (objectToUpdate.isRoot)
             {
                 throw new Exception("This Object cant be deleted");
             }
 
-            if (!objectToUpdate.isFolder)
+            if (objectToUpdate.isFolder)
             {
                 throw new Exception("This Object cant be deleted");
             }
 
-            IGcodeHandler gcodeHandler = (IGcodeHandler)GetProcessor(objectToUpdate.ClassHandler);
-            await gcodeHandler.Delete(objectToUpdate);
+            using (IServiceScope scope = _serviceProvider.CreateScope())
+            {
+                IGcodeHandler gcodeHandler = (IGcodeHandler)GetProcessor(objectToUpdate.ClassHandler, scope);
+                await gcodeHandler.Delete(objectToUpdate);
+            }
         }
 
-        private object GetProcessor(string name)
+
+        public async Task Move(string OriginID, string DestinyID)
+        {
+            var objectToOrigin = _encoder.DecodeFromString(OriginID);
+            var objectToDestiny = _encoder.DecodeFromString(DestinyID);
+
+            if (objectToOrigin is null)
+            {
+                throw new Exception("Invalid Id");
+            }
+
+            if (!objectToOrigin.isRoot)
+            {
+                throw new Exception("This Object cant be moved");
+            }
+
+            if (!objectToOrigin.isFolder)
+            {
+                throw new Exception("This Object cant be moved");
+            }
+
+
+            if (objectToDestiny is null)
+            {
+                throw new Exception("Invalid Destiny Id");
+            }
+
+            if (!objectToDestiny.isFolder)
+            {
+                throw new Exception("The destiny is not a folder");
+            }
+
+            using (IServiceScope scope = _serviceProvider.CreateScope())
+            {
+                IGcodeHandler gcodeHandler = (IGcodeHandler)GetProcessor(objectToOrigin.ClassHandler, scope);
+
+                Stream originStream = await gcodeHandler.Getstream(objectToOrigin);
+
+
+                IGcodeHandler gcodeHandlerDestiny = (IGcodeHandler)GetProcessor(objectToDestiny.ClassHandler, scope);
+
+                await gcodeHandlerDestiny.Move(objectToDestiny, originStream, objectToOrigin.Name);
+
+            }
+
+
+        }
+
+        private object GetProcessor(string name,IServiceScope scope)
         {
             Type processorType = Type.GetType(name);
 
             if (processorType != null)
             {
-                using (IServiceScope scope = _serviceProvider.CreateScope())
-                {
+               
                     List<object> objectArgs = new List<object>();
                     var contructorInfo = processorType.GetConstructors().FirstOrDefault();
                     var parameters = contructorInfo.GetParameters();
@@ -147,7 +201,7 @@ namespace Essentium3D.Hse240.API.Services.FileManager
 
                     return Activator.CreateInstance(processorType, objectArgs.ToArray());
 
-                }
+                
             }
             return null;
         }

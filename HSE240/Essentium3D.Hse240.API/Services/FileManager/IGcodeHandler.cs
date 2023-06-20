@@ -5,6 +5,8 @@
         Task<List<FileInnerDetails>> GetChilds(FileInnerDetails parent);
         Task ChangeName(FileInnerDetails objectToUpdate, string NewName);
         Task Delete(FileInnerDetails objectToDelete);
-        Task Move(FileInnerDetails DestinationFile, Stream file);
+        Task Move(FileInnerDetails DestinationFile, Stream file,string Name);
+
+        Task<Stream> Getstream(FileInnerDetails File);
     }
 }

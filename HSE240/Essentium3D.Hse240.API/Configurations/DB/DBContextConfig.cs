@@ -39,6 +39,7 @@ namespace Essentium3D.Hse240.API.Configurations.DB
             services.AddScoped<IRepository<Material>, GenericRepository<Material>>();
             services.AddScoped<IRepository<BedType>, GenericRepository<BedType>>();
             services.AddScoped<IRepository<PrinterModel>, GenericRepository<PrinterModel>>();
+            services.AddScoped<IRepository<PrintJob>, GenericRepository<PrintJob>>();
 
         }
     }

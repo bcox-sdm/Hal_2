@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 
 namespace Essentium3D.Hse240.API.Services.FileManager
 {
@@ -56,6 +57,30 @@ namespace Essentium3D.Hse240.API.Services.FileManager
         public async Task Delete(FileInnerDetails objectToDelete)
         {
             System.IO.File.Delete(objectToDelete.Path);
+        }
+
+        public async Task Move(FileInnerDetails DestinationFile, Stream file, string Name)
+        {
+            string destination = Path.Combine(DestinationFile.Path, Name);
+            using (FileStream fs = System.IO.File.OpenRead(destination))
+            {
+                file.CopyTo(fs);
+            }
+        }
+
+        public async Task<Stream> Getstream(FileInnerDetails File)
+        {
+            if (!System.IO.File.Exists(File.Path)) {
+                throw new Exception("File not found");
+            }
+            MemoryStream memoryStream = new MemoryStream();
+            using (FileStream fs = System.IO.File.OpenRead(File.Path))
+            {
+                fs.CopyTo(memoryStream);
+                memoryStream.Position = 0;
+            }
+
+            return memoryStream;
         }
     }
 }

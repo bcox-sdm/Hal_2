@@ -6,5 +6,7 @@
         Task<List<FileManagersDetails>> GetChilds(string ID);
         Task ChangeName(string ID, string newName);
         Task Delete(string ID);
+
+        Task Move(string OriginID, string DestinyID);
     }
 }

@@ -14,15 +14,15 @@ namespace Essentium3D.Storage.Model
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public Guid Id { get; set; }
 
-        public string Name { get; set; }
-        public string Description { get; set; }
+        public string? Name { get; set; }
+        public string? Description { get; set; }
         public DateTime StartTime { get; set; }
-        public DateTime EndTime { get; set; }
+        public DateTime? EndTime { get; set; }
 
-        public string TONozzle { get; set; }
+        public string T0Nozzle { get; set; }
         public string T1Nozzle { get; set; }
 
-        public string TOMaterial { get; set; }
+        public string T0Material { get; set; }
         public string T1Material { get; set; }
         public string Path { get;set; }
     }

@@ -3229,7 +3229,7 @@ namespace Essentium3D.Storage.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("EndTime")
+                    b.Property<DateTime?>("EndTime")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
@@ -3241,16 +3241,16 @@ namespace Essentium3D.Storage.Migrations
                     b.Property<DateTime>("StartTime")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("T0Material")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("T0Nozzle")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("T1Material")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("T1Nozzle")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("TOMaterial")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("TONozzle")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
