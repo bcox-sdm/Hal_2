@@ -205,7 +205,7 @@ namespace Essentium3D.SmartFeeder.Models
 
                                     HseEventArgs torqueErrorInfo = new HseEventArgs(ErrorSeverity.NonCritical,
                                                                                     (uint)ErrorCodes.SMARTFEEDER_TORQUE_ERROR,
-                                                                                    $"CANISTER_{responseMsg.ModuleId}",
+                                                                                    ModelNameFromCanisterNumber(responseMsg.ModuleId),
                                                                                     $"Canister {responseMsg.ModuleId} torque has exceeded threshold {TorqueThreshold}%");
                                     CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, torqueErrorInfo));
                                 }
@@ -235,7 +235,7 @@ namespace Essentium3D.SmartFeeder.Models
                                 break;
                             case Response.RUNOUT:
                                 var args = new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.FILAMENT_RUNOUT, 
-                                                            $"CANISTER_{responseMsg.ModuleId}", 
+                                                            ModelNameFromCanisterNumber(responseMsg.ModuleId), 
                                                             $"Filament Runout on Canister {responseMsg.ModuleId}");
                                 CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Runout);
@@ -322,6 +322,28 @@ namespace Essentium3D.SmartFeeder.Models
 
 
         }
+
+        private ModelNames ModelNameFromCanisterNumber(int canisterNumber)
+        {
+            ModelNames Response = ModelNames.NoName;
+            switch (canisterNumber)
+            {
+                case 0:
+                    Response = ModelNames.Canister0;
+                    break;
+                case 1:
+                    Response = ModelNames.Canister1;
+                    break;
+                case 2:
+                    Response = ModelNames.Canister2;
+                    break;
+                case 3:
+                    Response = ModelNames.Canister3;
+                    break;
+            }
+            return Response;
+        }
+
         #endregion
 
         #region Methods

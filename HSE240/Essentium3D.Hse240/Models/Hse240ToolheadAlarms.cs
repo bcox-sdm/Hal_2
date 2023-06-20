@@ -13,10 +13,10 @@ namespace Essentium3D.Hse240.Models
 {
     public class Hse240ToolheadAlarms : AgitoToolheadAlarms
     {
-        public AxisErrorCodes H1_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltH1.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegH1.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_H1.Value); //
+        public AxisErrorCodes H1_Errors => ConFltH1.Value | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegH1.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_H1.Value); //
 
         // Flags
-        internal AgitoStatusItem<ConFlt> ConFltH1 { get; private set; }
+        internal AgitoStatusItem<AxisErrorCodes> ConFltH1 { get; private set; }
 
         public AgitoStatusItem<HWProtectBits> HWProtectBitsH1 { get; private set; }
 
@@ -40,7 +40,7 @@ namespace Essentium3D.Hse240.Models
 
             HozzleSafety1 = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(_toolHead1, AppEvents.ToolHeadRelayOn, new IntBoolArgs() { I = 1, B = x }));
 
-            ConFltH1 = new AgitoStatusItem<ConFlt>(_toolHead1.Heater as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead1, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.H1, I2 = (int)x }));
+            ConFltH1 = new AgitoStatusItem<AxisErrorCodes>(_toolHead1.Heater as Axis, "ConFlt", x => AgitoErrorMapper.ConFltToHSEAxisErrors((ConFlt)x), x => new TaskEvent(_toolHead1, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.H1, I2 = (int)x }));
 
             HWProtectBitsH1 = new AgitoStatusItem<HWProtectBits>(_toolHead1.Heater as Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(_toolHead1, AppEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.H1, I2 = (int)x }));
 

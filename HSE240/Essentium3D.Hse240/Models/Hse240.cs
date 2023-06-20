@@ -757,7 +757,7 @@ namespace Essentium3D.Hse240.Models
             {
                 string location = "Bed Home Rough Touch";
                 string message = $"Rough Touch Error: Offset exceeds limit: Z1:{printSurfaceOffset:F2}";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, location, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, ModelNames.BlTouch, message));
 
                 // Restore position limits on Z axis before terminating execution
                 _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
@@ -774,9 +774,8 @@ namespace Essentium3D.Hse240.Models
             if (Math.Abs(BedSettings.HomePositionNominal - _currentToolhead.Z.HomePosition) > BedSettings.HomePositionTolerance)
             {
                 _currentToolhead.Z.HomePosition += printSurfaceOffset; // Restore previous home position before erroring out
-                string location = "Bed Home Rough Touch";
                 string message = $"Rough Touch Error: Home position out of range: Z1: error = {Math.Abs(zSettings.HomePosition - _currentToolhead.Z.HomePosition):F2}";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, location, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, ModelNames.BlTouch, message));
             }
 
             // Save new home position
@@ -843,9 +842,8 @@ namespace Essentium3D.Hse240.Models
             if (mapCount > 500)
             {
                 AbortCalibrationRoutine();
-                string location = "Bed Mapping";
-                string message = $"Number of points in map exceeds 500. Must be less than 500.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, location, message));
+                string message = $"Bed Mapping: Number of points in map exceeds 500. Must be less than 500.";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNames.BlTouch, message));
                 return;
             }
 
@@ -1038,9 +1036,8 @@ namespace Essentium3D.Hse240.Models
             if (mapCount > 500)
             {
                 AbortCalibrationRoutine();
-                string location = "Topo Data Write";
-                string message = $"Number of points in map exceeds 500. Must be less than 500.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, location, message));
+                string message = $"Topo Data Write: Number of points in map exceeds 500. Must be less than 500.";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNames.BlTouch, message));
                 return;
             }
             int Map0ZerosStartIndex = BedMapSettings.ErrMapStartIndexes[0] + mapCount;
@@ -1548,10 +1545,9 @@ namespace Essentium3D.Hse240.Models
             {
                 AbortCalibrationRoutine();
 
-                var location = "Grid Probe";
-                var message = $"Z axis not syncronized.";
+                var message = $"Grid Probe: Z axis not syncronized.";
 
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, location, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
 
                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
             }
@@ -3783,33 +3779,6 @@ namespace Essentium3D.Hse240.Models
         {
             TaskEvent Task = null;
 
-            // General Axes Errors
-            foreach (IToolAlarm thAlarm in ToolHeadAlarmsList)
-            {
-                if (thAlarm.isAxisCriticalError)
-                {
-                    DoOneEvent(HseEvents.AXES_CRITICAL_ERRORS, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task);
-                }
-                else if ((ReportedEvents & HseEvents.AXES_CRITICAL_ERRORS) != 0)
-                {
-                    ReportedEvents &= ~HseEvents.AXES_CRITICAL_ERRORS;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_CRITICAL_ERRORS,
-                                                                                    $"ToolHead {thAlarm.ID}", ""), Task);
-                    continue;
-                }
-
-                if (thAlarm.isAxisNonCriticalError)
-                { 
-                    DoOneEvent(HseEvents.AXES_NON_CRITICAL_ERROR, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task);
-                }
-                else if ((ReportedEvents & HseEvents.AXES_NON_CRITICAL_ERROR) != 0)
-                {
-                    ReportedEvents &= ~HseEvents.AXES_NON_CRITICAL_ERROR;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_NON_CRITICAL_ERROR,
-                                                                                    $"ToolHead {thAlarm.ID}", ""), Task);
-                }
-            }
-
             // General Controller Errors
             foreach (AgitoControllerAlarms controller in ControllerAlarmList)
             {
@@ -3817,35 +3786,35 @@ namespace Essentium3D.Hse240.Models
 
                 if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR)
                 {
-                    DoOneEvent(HseEvents.USER_PROGRAM_ERROR, $"Controller {controller.ID}", $"{controller.ControllerErrorCode}", ref Task);
+                    DoOneEvent(HseEvents.USER_PROGRAM_ERROR, controller.ModelName, $"{controller.ControllerErrorCode}", ref Task);
                 }
                 else if ((ReportedEvents & HseEvents.USER_PROGRAM_ERROR) != 0)
                 {
                     ReportedEvents &= ~HseEvents.USER_PROGRAM_ERROR;
                     Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR,
-                                                                                    $"Controller {controller.ID}", ""), Task);
+                                                                                    controller.ModelName, ""), Task);
                 }
 
                 if (controller.ControllerErrorCode == ControllerErrorCodes.DISCONNECTION)
                 {
-                    DoOneEvent(HseEvents.COMMUNICATION, $"Controller {controller.ID}", $"{controller.ControllerErrorCode}", ref Task);
+                    DoOneEvent(HseEvents.COMMUNICATION, controller.ModelName, $"{controller.ControllerErrorCode}", ref Task);
                 }
                 else if ((ReportedEvents & HseEvents.COMMUNICATION) != 0)
                 {
                     ReportedEvents &= ~HseEvents.COMMUNICATION;
                     Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.COMMUNICATION,
-                                                                                    $"Controller {controller.ID}", ""), Task);
+                                                                                    controller.ModelName, ""), Task);
                 }
 
                 if (controller.BoardTempX.Value > EventSettings.BoardTempAlert)
                 {
-                    DoOneEvent(HseEvents.AMPLIFIER_OVERHEAT, $"Controller {controller.ID}, X Amplifier", "X axis amplifier is overheating", ref Task);
+                    DoOneEvent(HseEvents.AMPLIFIER_OVERHEAT, controller.ModelName, "X axis amplifier is overheating", ref Task);
                 }
                 else if ((ReportedEvents & HseEvents.AMPLIFIER_OVERHEAT) != 0)
                 {
                     ReportedEvents &= ~HseEvents.AMPLIFIER_OVERHEAT;
                     Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
-                                                                                    $"Controller {controller.ID}, X Amplifier", ""), Task);
+                                                                                    controller.ModelName, ""), Task);
                 }
                 //bdc need a separate code for x,y,z
                 if (controller.BoardTempY.Value > EventSettings.BoardTempAlert)

@@ -111,7 +111,7 @@ namespace CommonApp
 
     public sealed partial class HseEventArgs : BaseArgs
     {
-        public HseEventArgs(ErrorSeverity Severity, uint ErrorCode, string Model, string Message) 
+        public HseEventArgs(ErrorSeverity Severity, uint ErrorCode, ModelNames Model, string Message) 
         { 
             this.Severity = Severity;
             this.ErrorCode = ErrorCode;
