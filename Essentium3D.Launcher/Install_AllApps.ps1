@@ -1,18 +1,21 @@
 # Set the paths to the three PowerShell scripts
-$script1Path = ".\Test_HMI_1\Install_HMI_1.ps1"
-$script2Path = ".\API\Install_API.ps1"
-$script3Path = ".\Test_HMI_2\Install_HMI_2.ps1"
+$folderPath = (Get-Item -Path ".\" -Verbose).FullName
 
 # Execute the first script
 Write-Host "Executing Install HMI 1..."
-& $script1Path
+
+# Set the user environment variable
+[Environment]::SetEnvironmentVariable("Essentium3D_HSE240_HMI_1", $folderPath + "\Test_HMI_1\", "User")
+
 
 # Execute the second script
 Write-Host "Executing Install API..."
-& $script2Path
+
+# Set the user environment variable
+[Environment]::SetEnvironmentVariable("Essentium3D_HSE240_API", $folderPath + "\API\", "User")
 
 # Execute the third script
 Write-Host "Executing Install HMI 2..."
-& $script3Path
+[Environment]::SetEnvironmentVariable("Essentium3D_HSE240_HMI_2", $folderPath + "\Test_HMI_2\", "User")
 
 Write-Host "All scripts executed."
