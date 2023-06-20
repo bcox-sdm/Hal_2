@@ -696,10 +696,10 @@ namespace Essentium3D.AgitoHMI
                     Logger.WriteInfo($"Sample: {_product.GetTouchSample()}");
                     break;
                 default:
-                    _product.AbortCalibrationRoutine();
+                    _product.AbortAll();
                     var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
                     string location = "test HMI Button Touch Routine";
-                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, location, message));
+                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.TOUCHSENSOR_ERROR, location, message));
                     break;
             }
 
