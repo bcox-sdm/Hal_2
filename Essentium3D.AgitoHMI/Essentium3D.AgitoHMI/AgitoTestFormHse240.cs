@@ -2664,7 +2664,9 @@ namespace Essentium3D.AgitoHMI
             Version ver = new Version(buildVersion);
             return string.Format("{4}, Version: {0}.{1}.{2}.{3}", ver.Major, ver.Minor, ver.Build, ver.Revision, Assembly.GetEntryAssembly().GetName().Name);
 
-#else
+#endif
+#if DEBUG
+
             //Based on https://stackoverflow.com/questions/48421697/get-name-of-branch-into-code
             try
             {
