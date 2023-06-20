@@ -46,6 +46,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Protos", "Protos", "{F9E890
 	ProjectSection(SolutionItems) = preProject
 		HSE240\Protos\Calibrate.proto = HSE240\Protos\Calibrate.proto
 		HSE240\Protos\EventArgs.proto = HSE240\Protos\EventArgs.proto
+		HSE240\Protos\FileManager.proto = HSE240\Protos\FileManager.proto
 		HSE240\Protos\General.proto = HSE240\Protos\General.proto
 		HSE240\Protos\Jogging.proto = HSE240\Protos\Jogging.proto
 		HSE240\Protos\Maintenance.proto = HSE240\Protos\Maintenance.proto
@@ -100,7 +101,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.SmartFeeder.HMI
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.SmartFeeder.ServerTester", "Essentium3D.SmartFeeder.ServerTester\Essentium3D.SmartFeeder.ServerTester.csproj", "{367024D6-B447-4BA3-89F5-B8060247A152}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Launcher", "Essentium3D.Launcher\Essentium3D.Launcher.csproj", "{4D1E8F02-14CD-4A8D-990D-9DE6DBD10BFA}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Launcher", "Essentium3D.Launcher\Essentium3D.Launcher.csproj", "{4D1E8F02-14CD-4A8D-990D-9DE6DBD10BFA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

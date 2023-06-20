@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using Essentium3D.Internal.Domain.Interfaces.Utils;
+using Newtonsoft.Json;
 using NLog.Filters;
 using System;
 using System.Collections.Generic;
@@ -8,7 +9,7 @@ using System.Text;
 
 namespace Essentium3D.Internal.Domain.Utils
 {
-    public class ObjectEncoder<T> where T : class
+    public class ObjectEncoder<T> : IObjectEncoder<T> where T : class
     {
 
         private readonly byte[] _key;
@@ -16,7 +17,7 @@ namespace Essentium3D.Internal.Domain.Utils
 
         public ObjectEncoder(string key, string IV)
         {
-            _key= Encoding.ASCII.GetBytes(key);
+            _key = Encoding.ASCII.GetBytes(key);
             _IV = Encoding.ASCII.GetBytes(IV);
         }
 
@@ -28,7 +29,7 @@ namespace Essentium3D.Internal.Domain.Utils
                 using (AesManaged aes = new AesManaged())
                 {
                     ICryptoTransform decryptor = aes.CreateDecryptor(_key, _IV);
-                    byte[] bytes = Encoding.ASCII.GetBytes(aString);
+                    byte[] bytes = Convert.FromBase64String(aString);
                     using (MemoryStream ms = new MemoryStream(bytes))
                     {
                         using (CryptoStream cs = new CryptoStream(ms, decryptor, CryptoStreamMode.Read))
@@ -53,18 +54,19 @@ namespace Essentium3D.Internal.Domain.Utils
         {
             try
             {
-                var jsonObj=JsonConvert.SerializeObject(anObject);
+                var jsonObj = JsonConvert.SerializeObject(anObject);
                 using (AesManaged aes = new AesManaged())
                 {
                     ICryptoTransform encryptor = aes.CreateEncryptor(_key, _IV);
-                   
+
                     using (MemoryStream ms = new MemoryStream())
                     {
                         using (CryptoStream cs = new CryptoStream(ms, encryptor, CryptoStreamMode.Write))
                         {
                             using (StreamWriter sw = new StreamWriter(cs))
                                 sw.Write(jsonObj);
-                            return Encoding.ASCII.GetString(ms.ToArray());
+                            
+                            return Convert.ToBase64String(ms.ToArray());
                         }
                     }
                 }

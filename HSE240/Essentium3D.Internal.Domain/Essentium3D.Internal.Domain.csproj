@@ -10,8 +10,4 @@
     <PackageReference Include="NLog" Version="5.2.0" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Interfaces\Utils\" />
-  </ItemGroup>
-
 </Project>

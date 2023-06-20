@@ -12,6 +12,7 @@ using Essentium3D.Storage.Context;
 using Microsoft.EntityFrameworkCore;
 using Essentium3D.Hse240.Services.EventProcessors;
 using Essentium3D.Hse240.Services;
+using Essentium3D.Hse240.API.Configurations.Encoder;
 
 IHost app = InitialConfiguration.GetHost(args, InitialConfiguration.GetBuilder(args));
 using (var scope = app.Services.CreateScope())
@@ -59,6 +60,7 @@ namespace Essentium3D.Hse240.API
             builder.Services.AddgSerilog();
             builder.Services.AddAutomapper();
             builder.Services.AddOverrideFlowsVariable(builder.Configuration);
+            builder.Services.AddgObjectEncoder(builder.Configuration);
             return builder;
         }
     }
