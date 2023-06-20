@@ -909,6 +909,21 @@ namespace Essentium3D.Hse240.Models
 
             if (!gpResults.Aborted)
             {
+                // Calculate average of bed map Z samples
+                int sampleCount = 0;
+                double sampleSum = 0;
+
+                for (var row = 0; row < gpResults.ProbeMatrix.RowCount; row++)
+                {
+                    for (var column = 0; column < gpResults.ProbeMatrix.ColumnCount; column++)
+                    {
+                        sampleSum = sampleSum + gpResults.ProbeMatrix[row, column];
+                        sampleCount++;
+                    }
+                }
+
+                double sampleAverage = sampleSum / sampleCount;
+
                 // Write out Bed Map results to json object
                 var bmResults = new List<double[]>();
                 var xVal = 0.0;
@@ -926,8 +941,8 @@ namespace Essentium3D.Hse240.Models
 
                     for (var j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
                     {
-                        var tempPnt = new double[] { xVal, yVal, -gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance + hozzleOffset };
-
+                        //var tempPnt = new double[] { xVal, yVal, -gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance + hozzleOffset };
+                        var tempPnt = new double[] { xVal, yVal, gpResults.ProbeMatrix[i, j] - sampleAverage};
                         bmResults.Add(tempPnt);
                         xVal += xInc;
                     }
