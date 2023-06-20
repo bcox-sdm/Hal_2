@@ -147,7 +147,7 @@ namespace Essentium3D.Hse240.Models
 
         public override void AbortCalibrationRoutine()
         {
-            throw new BaseNotImplementedException();
+            _mre.Reset();
         }
 
         public override void AbortAll()

@@ -438,6 +438,7 @@ namespace Essentium3D.Hse240.Services
             // Check if routine aborted
             if (hse.IsAborted)
             {
+                hse.Park();
                 TriggerState(MainTrigger.GO_TO_STANDBY);
                 throw new EssentiumHSE240Exception(60002);
             }
@@ -449,6 +450,7 @@ namespace Essentium3D.Hse240.Services
                 // Check if routine aborted
                 if (hse.IsAborted)
                 {
+                    hse.Park();
                     TriggerState(MainTrigger.GO_TO_STANDBY);
                     throw new EssentiumHSE240Exception(60003);
                 }
@@ -461,10 +463,11 @@ namespace Essentium3D.Hse240.Services
             // Check if routine aborted
             if (hse.IsAborted)
             {
+                hse.Park();
                 TriggerState(MainTrigger.GO_TO_STANDBY);
                 throw new EssentiumHSE240Exception(60005);
             }
-
+            
             canToken.ThrowIfCancellationRequested();
             // Swap toolhead
             if (hse is IDexToolhead)
@@ -482,6 +485,7 @@ namespace Essentium3D.Hse240.Services
             // Check if routine aborted
             if (hse.IsAborted)
             {
+                hse.Park();
                 TriggerState(MainTrigger.GO_TO_STANDBY);
                 throw new EssentiumHSE240Exception(60005);
             }

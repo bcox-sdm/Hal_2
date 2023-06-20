@@ -533,7 +533,7 @@ namespace Essentium3D.Hse240.Models
 
         public override void AbortCalibrationRoutine()
         {
-            _mre.Reset();
+            base.AbortCalibrationRoutine();
 
             // Reset position limits if aborted.
             SetDefaultLimits();
@@ -544,6 +544,7 @@ namespace Essentium3D.Hse240.Models
             Controller101.SetRegister(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_X, false);
             Controller101.SetRegister(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Y, false);
             Controller101.SetRegister(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Z, false);
+
         }
         public override void StartStatusMonitor()
         {
@@ -840,10 +841,10 @@ namespace Essentium3D.Hse240.Models
 
             if (mapCount > 500)
             {
-                AbortCalibrationRoutine();
+                AbortAll();
                 string location = "Bed Mapping";
                 string message = $"Number of points in map exceeds 500. Must be less than 500.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, location, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.ROUTINE_ERROR, location, message));
                 return;
             }
 
@@ -1035,10 +1036,10 @@ namespace Essentium3D.Hse240.Models
             int mapCount = ErrMapInptsXAxis.NumberOfRows * ErrMapInptsYAxis.NumberOfRows * ErrMapInptsZAxis.NumberOfRows;
             if (mapCount > 500)
             {
-                AbortCalibrationRoutine();
+                AbortAll();
                 string location = "Topo Data Write";
                 string message = $"Number of points in map exceeds 500. Must be less than 500.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, location, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.ROUTINE_ERROR, location, message));
                 return;
             }
             int Map0ZerosStartIndex = BedMapSettings.ErrMapStartIndexes[0] + mapCount;
@@ -1541,18 +1542,6 @@ namespace Essentium3D.Hse240.Models
             var rawSamples = new List<(double, double, double, TriggerSourceType)>();
             var avgSamples = new List<(double, double, double, TriggerSourceType)>();
             var samples = new DenseMatrix(numY, numX);
-
-            if (!IsSynchronized)
-            {
-                AbortCalibrationRoutine();
-
-                var location = "Grid Probe";
-                var message = $"Z axis not syncronized.";
-
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, location, message));
-
-                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
-            }
 
             _mre.Set();
 
@@ -3713,10 +3702,10 @@ namespace Essentium3D.Hse240.Models
                 // Error out if max limit routine has timed out
                 if (!task.Wait((int)EventSettings.TimeOut_AxisCalibration))
                 {
-                    AbortCalibrationRoutine();
+                    AbortAll();
                     string location = $"{axisName} Axis";
                     string message = "Max limit routine has timed out";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CALIBRATION_ERROR, location, message));
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_CALIBRATION_ERROR, location, message));
                     return;
                 }
 
