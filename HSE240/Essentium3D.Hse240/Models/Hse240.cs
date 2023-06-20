@@ -3360,77 +3360,56 @@ namespace Essentium3D.Hse240.Models
                 Logger.WriteInfo($"Canister {canisterNum} is already loaded");
                 return true;
             }
+            // Initiate new instance of cancellation token in each loop cycle
+            ctSourceCanister[canisterNum] = new CancellationTokenSource();
+            var ct = ctSourceCanister[canisterNum].Token;
 
-            while (SmartFeeder.RecoveryCount[canisterNum] < SmartFeeder.RecoveryMax & GetCanisterState(canisterNum) != CanisterState.Loaded)
+            // Try to Load canister
+            if (!SmartFeeder.Load(canisterNum, CanisterJogSpeed))
             {
-                // Initiate new instance of cancellation token in each loop cycle
-                ctSourceCanister[canisterNum] = new CancellationTokenSource();
-                var ct = ctSourceCanister[canisterNum].Token;
+                var error = CanisterGenericError(canisterNum, "Canister could not Load");
+                Logger.WriteError(error);
+                return false;
+            }
 
-                // Try to Load canister
-                if (!SmartFeeder.Load(canisterNum, CanisterJogSpeed))
+            // Wait for canister to load
+            var task = Task.Run(async () =>
+            {
+                while (GetCanisterState(canisterNum) != CanisterState.Loaded)
                 {
-                    var error = CanisterGenericError(canisterNum, "Canister could not Load");
-                    Logger.WriteError(error);
-                    return false;
-                }
-
-                // Wait for canister to load
-                var task = Task.Run(async () =>
-                {
-                    ct.ThrowIfCancellationRequested();
-                    while (GetCanisterState(canisterNum) != CanisterState.Loaded)
+                    if (ct.IsCancellationRequested)
                     {
-                        if (ct.IsCancellationRequested)
-                        {
-                            ct.ThrowIfCancellationRequested();
-                            Logger.WriteDebug("Canister Load Cancelled");
-                            break;
-                        }
-                        await Task.Delay(500);
+                        var error = $"Canister {CanisterHse240Map(canisterNum)} Load Cancelled";
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_LOAD_ERROR, "Load Canister", error));
+                        Logger.WriteDebug(error);
+                        break;
                     }
-                }, ct);
-                /*.ContinueWith((t) =>
-                {
-                    Thread.Sleep(400); // This delay is needed and 400 ms seems to be the samllest value that works
-
-                    SmartFeeder.InRecovery = true;
-                    SmartFeeder.Jog(canisterNum, -1 * SmartFeeder.RecoverySpeed);
-
-                    while (SmartFeeder.Torques[canisterNum] >= SmartFeeder.TorqueThreshold) Thread.Sleep(100);
-                    SmartFeeder.Stop(canisterNum);
-
-                    Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
-
-                    SmartFeeder.RecoveryCount[canisterNum]++;
-                    SmartFeeder.InRecovery = false;
-                }, TaskContinuationOptions.OnlyOnCanceled);*/
-
-                // Alarm out when loading times out
-                if (!task.Wait(config.LoadTimeOut * 1000))
-                {
-                    CanisterStop(canisterNum);
-                    var error = CanisterGenericError(canisterNum, "Load Timeout");
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister", error));
-                    return false;
+                    await Task.Delay(500);
                 }
+            }, ct);
 
-                // Only allow execution flow to continue after retraction is done 
-                while (SmartFeeder.InRecovery) Thread.Sleep(100);
 
+            // Alarm out when loading times out
+            if (!task.Wait(config.LoadTimeOut * 1000))
+            {
+                CanisterStop(canisterNum);
+                var error = CanisterGenericError(canisterNum, "Load Timeout");
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister", error));
+                return false;
+            }
+
+            if(ct.IsCancellationRequested)
+            {
                 // Release resources used by current instance of Task
                 ctSourceCanister[canisterNum].Dispose();
                 ctSourceCanister[canisterNum] = null;
-                Thread.Sleep(700); // This delay is needed and 700 ms seems to be the samllest value that works
-            }
 
-            // Error out when recovery has exceeded attempt limit
-            if (SmartFeeder.RecoveryCount[canisterNum] >= SmartFeeder.RecoveryMax)
-            {
-                var error = CanisterGenericError(canisterNum, $"Canister {canisterNum} Has Exceeded Torque Error Recovery Max Try");
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SMARTFEEDER_TORQUE_ERROR, "Canister Recover", error));
                 return false;
             }
+
+            // Release resources used by current instance of Task
+            ctSourceCanister[canisterNum].Dispose();
+            ctSourceCanister[canisterNum] = null;
 
             SmartFeeder.StartAutoFeed(canisterNum);
             return true;
@@ -3469,7 +3448,10 @@ namespace Essentium3D.Hse240.Models
                 {
                     if (ct.IsCancellationRequested)
                     {
-                        Logger.WriteDebug("Canister UnLoad Cancelled");
+
+                        var error = $"Canister {CanisterHse240Map(canisterNum)} Unload Cancelled";
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_UNLOAD_ERROR, "Unload Canister", error));
+                        Logger.WriteDebug(error);
                         SmartFeeder.Stop(canisterNum);
                         return;
                     }

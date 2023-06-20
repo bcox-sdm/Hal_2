@@ -50,6 +50,8 @@ namespace Essentium3D.Hse.Models
         THERMAL_RUNAWAY = (1 << 24),
         SMARTFEEDER_TORQUE_ERROR = (1 << 25),
         CANISTER_OPEN = (1 << 26),
+        FILAMENT_LOAD_ERROR = (1 << 27),
+        FILAMENT_UNLOAD_ERROR = (1 << 28),
     }
     public abstract class HseBase : HseProductBase, IHse, IDescribe
     {

@@ -758,7 +758,9 @@ namespace Essentium3D.Hse240.Services
 
             if (status == SmartFeeder.Enums.CanisterState.Preloaded)
             {
-                var result = autoFilamentSwap.CanisterLoad(canisterID);
+
+                    var result = autoFilamentSwap.CanisterLoad(canisterID);
+
             }
 
             status = autoFilamentSwap.GetCanisterState(canisterID);
