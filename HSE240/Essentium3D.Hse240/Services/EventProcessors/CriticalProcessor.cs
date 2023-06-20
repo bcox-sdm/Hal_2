@@ -2,11 +2,8 @@
 using Common.GatedEvents;
 using CommonApp.Events;
 using CommonApp;
-using log4net;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
@@ -14,13 +11,11 @@ using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Microsoft.Extensions.DependencyInjection;
 using Stateless;
-using System.Threading;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Hse.Models;
-using Essentium3D.IOBoard.IOBoardLib.Enums;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
