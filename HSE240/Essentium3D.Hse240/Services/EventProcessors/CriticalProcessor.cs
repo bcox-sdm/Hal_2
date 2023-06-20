@@ -102,21 +102,8 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             {
                 args.Severity = ErrorSeverity.Information;
                 CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+                // todo Is the former critical event unlatched?
                 return;
-            }
-
-            if(args.Model == "SafetyStatus")
-            {
-                var safetyStatus = (eSafetyStatus)args.ErrorCode;
-                var maintenanceAllowedErrors = new List<eSafetyStatus>() { eSafetyStatus.OpenLid, eSafetyStatus.OpenFrontDoor};
-                var maintenanceAllowed = maintenanceAllowedErrors.Contains(safetyStatus);
-                if (_stateMachine.State == MainState.MAINTENANCE && maintenanceAllowed)
-                {
-                    args.Severity = ErrorSeverity.Information;
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
-                    return;
-                }
-
             }
 
             GoToRecoveryState(args);

@@ -11,11 +11,6 @@ namespace Essentium3D.Hardware.Models
 {
     public class SafetyStatusMonitor : IHardware, IDescribe
     {
-        private enum ErrorCodes
-        {
-            Unsafe = 100,
-        }
-
         public eSafetyStatus LastStatus = eSafetyStatus.Unknown;
 
         /// <summary>
@@ -31,6 +26,7 @@ namespace Essentium3D.Hardware.Models
             {SafetyStatus.OpenLid, PrinterStates.OperatingStates },
             {SafetyStatus.OpenEStop, PrinterStates.OperatingStates },
         };
+        List<eSafetyStatus> MaintenanceAllowedErrors = new List<eSafetyStatus>() { eSafetyStatus.OpenLid, eSafetyStatus.OpenFrontDoor };
 
 
         public SafetyStatusMonitor()
@@ -38,7 +34,7 @@ namespace Essentium3D.Hardware.Models
             AppEvents.PrinterState.Event += PrinterStateHandler;
 
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.SafetyStatus, new SafetyStatusArgs(eSafetyStatus.Unknown),
-                                           new TaskEvent(this, AppEvents.MonitorAction, new MonitorActionArgs(() => ReportSafetyStatus()))));
+                                           new TaskEvent(this, AppEvents.AlarmMonitorAction, new MonitorActionArgs(() => ReportSafetyStatus()))));
         }
 
         MainState PrinterState = MainState.INITIALIZING;
@@ -53,10 +49,6 @@ namespace Essentium3D.Hardware.Models
             SafetyStatus NewSafetyStatus = IoBoardV1.Instance.GetSafetyFlags();
 
             eSafetyStatus safetyStatus;
-            MainState ApplicableCriticalStates = PrinterStates.AllStates;
-            CriticalStates.TryGetValue(NewSafetyStatus, out ApplicableCriticalStates);
-
-            ErrorSeverity Severity = (ApplicableCriticalStates & PrinterState) != 0 ? ErrorSeverity.Critical : ErrorSeverity.Critical;
 
             switch (NewSafetyStatus)
             {
@@ -81,6 +73,18 @@ namespace Essentium3D.Hardware.Models
                 default:
                     safetyStatus = eSafetyStatus.Unknown;
                     break;
+            }
+
+            MainState ApplicableCriticalStates = PrinterStates.AllStates;
+            CriticalStates.TryGetValue(NewSafetyStatus, out ApplicableCriticalStates);
+            ErrorSeverity Severity = (ApplicableCriticalStates & PrinterState) != 0 ? ErrorSeverity.Critical : ErrorSeverity.NonCritical;
+
+            if (PrinterState == MainState.MAINTENANCE)
+            {
+                if (MaintenanceAllowedErrors.Contains(safetyStatus))
+                {
+                    Severity = ErrorSeverity.Information;
+                }
             }
 
             if (safetyStatus != LastStatus)

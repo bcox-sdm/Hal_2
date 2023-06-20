@@ -78,6 +78,7 @@ namespace Essentium3D.Hse240.Models
         public static gRPCEventBridge Bridge;
 
         private GeneralMonitor Monitor;
+        private GeneralMonitor AlarmMonitor;
 
         #endregion Members
 
@@ -218,7 +219,8 @@ namespace Essentium3D.Hse240.Models
 
         public Hse240()
         {
-            Monitor = new GeneralMonitor();
+            Monitor = new GeneralMonitor(AppEvents.MonitorAction);
+            AlarmMonitor = new GeneralMonitor(AppEvents.AlarmMonitorAction);
             HardwareDevices = DataManager.Instance.Peripherals;
 
             _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}");
@@ -3569,6 +3571,7 @@ namespace Essentium3D.Hse240.Models
             _peripheralsController.Start(true);
 
             _statusMonitor.OnCycleEnded += Monitor.DoMonitorActions;
+            _alarmsMonitor.OnCycleEnded += AlarmMonitor.DoMonitorActions;
         }
 
 
@@ -4205,7 +4208,9 @@ namespace Essentium3D.Hse240.Models
                 DisconnectIOBoard();
             }
 
-            _alarmsMonitor.OnCycleEnded -= Monitor.DoMonitorActions;
+            _statusMonitor.OnCycleEnded -= Monitor.DoMonitorActions;
+            _alarmsMonitor.OnCycleEnded -= AlarmMonitor.DoMonitorActions;
+
             Thread.Sleep(_statusMonitor.RefreshTime);               // Allow last cycle to complete before disconnect
 
             SmartFeeder.Disconnect();
