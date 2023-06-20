@@ -361,6 +361,8 @@ namespace Essentium3D.Hse.Models
         {
             _fileStream?.Close();
             _debugStream?.Close();
+            _fileStream.Dispose();
+            _debugStream.Dispose();
             _closed = true;
         }
 
