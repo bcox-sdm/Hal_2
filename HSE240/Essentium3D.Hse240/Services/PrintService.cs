@@ -441,6 +441,8 @@ namespace Essentium3D.Hse240.Services
         }
 
         public async Task Cancel() {
+            var machine = _controller as Essentium3D.Hse240.Models.Hse240;
+            machine.CloseStream();
             _controller.IsPrintPaused = false;
         }
     }

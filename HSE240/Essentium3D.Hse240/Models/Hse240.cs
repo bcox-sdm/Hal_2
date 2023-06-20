@@ -2469,6 +2469,7 @@ namespace Essentium3D.Hse240.Models
         public void CloseStream()
         {
             _gcodeSegmentStreamer?.Close();
+            
         }
         public void AbortCNC()
         {
