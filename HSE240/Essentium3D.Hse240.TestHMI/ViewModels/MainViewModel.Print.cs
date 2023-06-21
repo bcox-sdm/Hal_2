@@ -123,6 +123,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public void HidePrintingSectionsValues(MainState state) {
             if (state == MainState.PAUSED) {
+
                 ShowCancelAndResume = Visibility.Visible;
             }
             else {
@@ -141,9 +142,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             if (state == MainState.PRINTING || state == MainState.PAUSED || state == MainState.PAUSING)
             {
+                ShowPauseSecction = Visibility.Visible;
                 ShowPrintProgress = Visibility.Visible;
             }
             else {
+                ShowPauseSecction = Visibility.Collapsed;
                 ShowPrintProgress = Visibility.Collapsed;
             }
         }
