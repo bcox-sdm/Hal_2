@@ -2414,6 +2414,11 @@ namespace Essentium3D.Hse240.Models
             // File Conversion
             Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
+            if (_gcodeSegmentStreamer  is not null)
+            {
+                _gcodeSegmentStreamer.Close();
+                _gcodeSegmentStreamer = null;
+            }
             _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, Codes);
 
 

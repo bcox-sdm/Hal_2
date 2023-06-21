@@ -535,6 +535,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 var eventStatus = statusStreeam.ResponseStream.Current;
                 PrinterStateStr = $"{(MainState)eventStatus.CurrentStatus}";
                 PrinterState = (MainState)eventStatus.CurrentStatus.Value;
+                HidePrintingSectionsValues(PrinterState);
                 switch (PrinterState)
                 {
                     case MainState.STANDBY:
