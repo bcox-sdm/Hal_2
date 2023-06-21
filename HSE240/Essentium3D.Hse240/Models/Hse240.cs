@@ -808,17 +808,20 @@ namespace Essentium3D.Hse240.Models
             // Park before entering
             Park();
 
-            SwapToolhead((ToolHeadId)toolHead, SwapToolheadMode.TOUCH_MODE);
+            var toolHead0 = toolHead == (int)ToolHeadId.T0 ? toolHead : (int)ToolHeadId.T0;
+            var toolHead1 = (int)ToolHeadId.T1;
 
-            var refTemp = UserSettings.ToolheadStandbyTemps[toolHead];
+            SwapToolhead((ToolHeadId)toolHead0, SwapToolheadMode.TOUCH_MODE);
+
+            var refTemp = UserSettings.ToolheadStandbyTemps[toolHead0];
 
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[toolHead].Heater.SetTemp(refTemp);
-            _toolHeads[toolHead].Heater.Enable();
-            _toolHeads[toolHead].Extruder.Disable();
+            _toolHeads[toolHead0].Heater.SetTemp(refTemp);
+            _toolHeads[toolHead0].Heater.Enable();
+            _toolHeads[toolHead0].Extruder.Disable();
 
             // wait for hozzle heat up or cool down
-            while (Math.Abs(_toolHeads[toolHead].Heater.GetTemp() - _toolHeads[toolHead].Heater.GetSetPoint()) > 10.0)
+            while (Math.Abs(_toolHeads[toolHead0].Heater.GetTemp() - _toolHeads[toolHead0].Heater.GetSetPoint()) > 10.0)
             {
                 if (!_mre.WaitOne(100))
                 {
@@ -827,7 +830,7 @@ namespace Essentium3D.Hse240.Models
             }
 
             // Set X grid start parameter based on head
-            var startX = ToolHeads[toolHead].MappingXStart;
+            var startX = ToolHeads[toolHead0].MappingXStart;
             var startY = BedMapSettings.MappingGridStartY;
             var startZ = BedMapSettings.MappingGridStartZ;
             var minZ = BedMapSettings.MinZ;
@@ -863,7 +866,7 @@ namespace Essentium3D.Hse240.Models
                 return;
             }
 
-            ToolHeads[toolHead].Z.MoveAbsolute(BedMapSettings.SafeDistance, BedMapSettings.RoutineZSpeed);
+            ToolHeads[toolHead0].Z.MoveAbsolute(BedMapSettings.SafeDistance, BedMapSettings.RoutineZSpeed);
 
             while (Z0.IsInMotion)
             {
@@ -876,10 +879,10 @@ namespace Essentium3D.Hse240.Models
             }
 
             // Start grid point aquisition.
-            var gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead, false, "", true);
+            var gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead0, false, "", true);
 
             // Move Z down to avoid collision with calibration sensor.
-            ToolHeads[toolHead].Z.MoveAbsolute(BedMapSettings.SafeDistance, BedMapSettings.RoutineZSpeed);
+            ToolHeads[toolHead0].Z.MoveAbsolute(BedMapSettings.SafeDistance, BedMapSettings.RoutineZSpeed);
             while (Z0.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
@@ -910,8 +913,8 @@ namespace Essentium3D.Hse240.Models
             if (!gpResults.Aborted)
             {
                 // Calculate average of bed map Z samples
-                int sampleCount = 0;
-                double sampleSum = 0;
+                var sampleCount = 0;
+                var sampleSum = 0.0;
 
                 for (var row = 0; row < gpResults.ProbeMatrix.RowCount; row++)
                 {
@@ -922,18 +925,19 @@ namespace Essentium3D.Hse240.Models
                     }
                 }
 
-                double sampleAverage = sampleSum / sampleCount;
+                var sampleAverage = sampleSum / sampleCount;
 
                 // Write out Bed Map results to json object
-                var bmResults = new List<double[]>();
+                var bmResultsT0 = new List<double[]>();
+                var bmResultsT1 = new List<double[]>();
                 var xVal = 0.0;
                 var yVal = startY;
-                var hozzleOffset = 0.0;
+                //var hozzleOffset = 0.0;
 
-                if (toolHead == 1)
-                {
-                    hozzleOffset = _toolHeads[1].Offsets[2];
-                }
+                //if (toolHead == 1)
+                //{
+                //    hozzleOffset = _toolHeads[1].Offsets[2];
+                //}
 
                 for (var i = 0; i < gpResults.ProbeMatrix.RowCount; i++)
                 {
@@ -942,32 +946,36 @@ namespace Essentium3D.Hse240.Models
                     for (var j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
                     {
                         //var tempPnt = new double[] { xVal, yVal, -gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance + hozzleOffset };
-                        var tempPnt = new double[] { xVal, yVal, gpResults.ProbeMatrix[i, j] - sampleAverage};
-                        bmResults.Add(tempPnt);
+                        var tempPntT0 = new double[] { xVal, yVal, gpResults.ProbeMatrix[i, j] - sampleAverage};
+                        bmResultsT0.Add(tempPntT0);
+                        var tempPntT1 = new double[] { xVal + _toolHeads[toolHead1].Offsets[0], yVal + _toolHeads[toolHead1].Offsets[1], gpResults.ProbeMatrix[i, j] - sampleAverage + _toolHeads[toolHead1].Offsets[2] };
+                        bmResultsT1.Add(tempPntT1);
+
                         xVal += xInc;
                     }
 
                     yVal += yInc;
                 }
 
-                if (toolHead == 0)
-                {
-                    BedMapResults.BedMapResultsT0 = bmResults;
-                }
-                else if (toolHead == 1)
-                {
-                    BedMapResults.BedMapResultsT1 = bmResults;
-                }
-                else
-                {
-                    Logger.WriteDebug("Invalid toolhead input for writing output file. Contact Essentium");
+                //if (toolHead == 0)
+                //{
+                    BedMapResults.BedMapResultsT0 = bmResultsT0;
+                //}
+                //else if (toolHead == 1)
+                //{
+                    BedMapResults.BedMapResultsT1 = bmResultsT1;
+                //}
+                //else
+                //{
+                //    Logger.WriteDebug("Invalid toolhead input for writing output file. Contact Essentium");
 
-                    return;
-                }
+                //    return;
+                //}
 
                 (BedMapResults as BedMapResultSettings).Save();
 
-                TopoDataWrite(toolHead);
+                TopoDataWrite(toolHead0);
+                TopoDataWrite(toolHead1);
 
                 // Set the ref temp for CTE in the user programs if this routine runs. 
                 Controller101.SetRegister(_currentToolhead.Reg_RefTemp.ToString(), (int)refTemp);

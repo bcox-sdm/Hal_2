@@ -641,6 +641,11 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnBedMapping_Click(object sender, EventArgs e)
         {
+            if (_product.ActiveToolHeadId != 0)
+            {
+                throw new HseException($"Wrong tool head selected for bed mapping");
+            }
+
             await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId));
         }
 
@@ -1321,6 +1326,11 @@ namespace Essentium3D.AgitoHMI
 
         private void btnMapBedIteration_Click(object sender, EventArgs e)
         {
+            if (_product.ActiveToolHeadId != 0)
+            {
+                throw new HseException($"Wrong tool head selected for bed mapping");
+            }
+
             Task.Run(() =>
             {
                 int iterations = 0;
@@ -1329,7 +1339,6 @@ namespace Essentium3D.AgitoHMI
                 {
                     if (!_product.IsAborted)
                     {
-
                         _product.BedMapping(_product.ActiveToolHeadId);
                     }
                     else
