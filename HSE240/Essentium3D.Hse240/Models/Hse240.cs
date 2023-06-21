@@ -36,7 +36,6 @@ using Essentium3D.SmartFeeder.Models;
 using System.Net.NetworkInformation;
 using Essentium3D.SmartFeeder.Enums;
 using Essentium3D.SmartFeeder.Interfaces;
-
 namespace Essentium3D.Hse240.Models
 {
     public partial class Hse240 : Hse240Base, IHse240, IDescribe
@@ -182,7 +181,16 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        public bool IsHVEnabled => !(T0.X as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2) && !(T0.Y as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2) && !(T0.Z as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
+        public bool IsHVEnabled {
+            get
+            {
+                var xOk = !(T0.X as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
+                var yOk = !(T0.Y as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
+                var zOk = !(T0.Z as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
+                return xOk && yOk && zOk; 
+
+            }
+        }
 
         public bool IsCommutated
         {
@@ -2547,9 +2555,9 @@ namespace Essentium3D.Hse240.Models
 
         public override void Disconnect()
         {
-            Disconnect(true);
-
             base.Disconnect();
+
+            Disconnect(true);
         }
 
         public override void StopStatusMonitor()
@@ -3343,6 +3351,15 @@ namespace Essentium3D.Hse240.Models
             SmartFeeder.RecoveryCount[canisterNum] = 0;
             SmartFeeder.InRecovery = false;
 
+            SmartFeeder.Jog(canisterNum, 1);
+            SmartFeeder.Stop(canisterNum);
+
+            if(GetCanisterState(canisterNum) == CanisterState.Loaded)
+            {
+                Logger.WriteInfo($"Canister {canisterNum} is already loaded");
+                return true;
+            }
+
             while (SmartFeeder.RecoveryCount[canisterNum] < SmartFeeder.RecoveryMax & GetCanisterState(canisterNum) != CanisterState.Loaded)
             {
                 // Initiate new instance of cancellation token in each loop cycle
@@ -3371,7 +3388,8 @@ namespace Essentium3D.Hse240.Models
                         }
                         await Task.Delay(500);
                     }
-                }, ct).ContinueWith((t) =>
+                }, ct);
+                /*.ContinueWith((t) =>
                 {
                     Thread.Sleep(400); // This delay is needed and 400 ms seems to be the samllest value that works
 
@@ -3385,7 +3403,7 @@ namespace Essentium3D.Hse240.Models
 
                     SmartFeeder.RecoveryCount[canisterNum]++;
                     SmartFeeder.InRecovery = false;
-                }, TaskContinuationOptions.OnlyOnCanceled);
+                }, TaskContinuationOptions.OnlyOnCanceled);*/
 
                 // Alarm out when loading times out
                 if (!task.Wait(config.LoadTimeOut * 1000))
@@ -3401,7 +3419,7 @@ namespace Essentium3D.Hse240.Models
 
                 // Release resources used by current instance of Task
                 ctSourceCanister[canisterNum].Dispose();
-
+                ctSourceCanister[canisterNum] = null;
                 Thread.Sleep(700); // This delay is needed and 700 ms seems to be the samllest value that works
             }
 
@@ -3466,6 +3484,8 @@ namespace Essentium3D.Hse240.Models
                 return false;
             }
 
+            ctSourceCanister[canisterNum].Dispose();
+            ctSourceCanister[canisterNum] = null;
             return true;
         }
 
@@ -3484,7 +3504,17 @@ namespace Essentium3D.Hse240.Models
 
         public void CanisterStop(int canisterNum)
         {
-            ctSourceCanister[canisterNum]?.Cancel();
+
+            if (!(ctSourceCanister[canisterNum] is null))
+            {
+                try
+                {
+                    ctSourceCanister[canisterNum]?.Cancel();
+                }catch(Exception ex)
+                {
+
+                }
+            }
             SmartFeeder.Stop(canisterNum);
         }
 
@@ -3519,11 +3549,21 @@ namespace Essentium3D.Hse240.Models
             if (!InitializePwmBoard())
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, "Interface Board", "Interface Board connection error"));
 
+            SmartFeederSettings smartFeederConfig;
+            try
+            {
+                smartFeederConfig = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Smart Feeder Parameters loading error", ex);
+            }
+
             _peripheralsController = new PeripheralsMonitor(new List<IMonitorClient>()
             {
                 //new UdpSocketClient(this, TimeSpan.FromMilliseconds(1000)),
                 new BuildVolumeTemperatureClient(this, BuildVolumeBlowerSettings.ControlPeriod),
-                new CanisterWatchdogClient(this, TimeSpan.FromMilliseconds(5000)),
+                new CanisterWatchdogClient(this, TimeSpan.FromSeconds(smartFeederConfig.CanisterOpenAlarmTime)),
             });
 
             _peripheralsController.Start(true);
@@ -4152,15 +4192,20 @@ namespace Essentium3D.Hse240.Models
             return Hardware.Data.DataManager.Instance.ConnectIoBoard();
         }
 
+        private void DisconnectIOBoard()
+        {
+            Hardware.Data.DataManager.Instance.DisconnectIoBoard();
+        }
+
         private void Disconnect(bool disconnecting)
         {
             if (disconnecting)
             {
                 Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
-                //Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
+                DisconnectIOBoard();
             }
 
-            _statusMonitor.OnCycleEnded -= Monitor.DoMonitorActions;
+            _alarmsMonitor.OnCycleEnded -= Monitor.DoMonitorActions;
             Thread.Sleep(_statusMonitor.RefreshTime);               // Allow last cycle to complete before disconnect
 
             SmartFeeder.Disconnect();
@@ -4327,276 +4372,5 @@ namespace Essentium3D.Hse240.Models
 
         #endregion Methods
 
-        #region Nested
-
-        public class PeripheralsMonitor : MultiClientController
-        {
-            #region Constructor
-
-            public PeripheralsMonitor(IEnumerable<IMonitorClient> clients) : base(clients)
-            {
-
-            }
-
-            public PeripheralsMonitor(IMonitorClient client) : base(client)
-            {
-
-            }
-
-            #endregion Constructor
-        }
-
-        /// <summary>
-        /// Basic temperature control of the build volume. 
-        /// </summary>
-        public class BuildVolumeTemperatureClient : MonitorClientBase
-        {
-            #region Description
-            /*
-             *	Description:
-             *		[None]
-             *	
-             *	Application:
-             *		[None]
-             *		
-             *	Developer:
-             *		This controller is created/started during the build process under createStatus() 
-             *		and stopped upon disconnect() or stopRefreshData().
-             *		
-             */
-            #endregion Description
-
-            #region Members
-
-            private ControlState _state = ControlState.Unknown;
-            private Stopwatch _sw = new Stopwatch();
-            private bool _unhandledState;
-            private Hse240 _hse;
-
-            #endregion Members
-
-            #region Constructor
-
-            public BuildVolumeTemperatureClient(Hse240 hse, TimeSpan period) : base(period)
-            {
-                _hse = hse ?? throw new Exception("Settings cannot be null");
-                _state = ControlState.Off;
-
-                Callback = StateController;
-                Stop = Stopped;
-            }
-
-            #endregion Constructor
-
-            #region Methods
-
-            protected void Stopped()
-            {
-                _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
-                _state = ControlState.Unknown;
-                _sw.Reset();
-            }
-
-            private void StateController()
-            {
-                try
-                {
-                    var settings = _hse.BuildVolumeBlowerSettings;
-
-                    if (_state != ControlState.Idle)
-                    {
-                        if (settings.DisableTemperatureMonitoring)
-                        {
-                            _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
-                            _state = ControlState.Idle;
-                            _sw.Restart();
-                        }
-                    }
-
-                    switch (_state)
-                    {
-                        case ControlState.Idle:
-                            {
-                                if (!settings.DisableTemperatureMonitoring)
-                                {
-                                    _state = ControlState.Off;
-                                }
-
-                                break;
-                            }
-                        case ControlState.Off:
-                            {
-                                var temperature = _hse.GetBuildVolumeMaxTemperature();
-
-                                if (temperature > settings.AutoOnTemperature)
-                                {
-                                    var speed = Math.Max(settings.AutoOnSpeed, settings.OverrideSpeed);
-
-                                    _hse.SetAllBuildVolumeBlowerFans(speed);
-                                    _state = ControlState.On;
-                                    _sw.Restart();
-                                }
-
-                                break;
-                            }
-                        case ControlState.On:
-                            {
-                                if (_sw.Elapsed.TotalMinutes > settings.AutoOnTimeMinutes)
-                                {
-                                    _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
-                                    _state = ControlState.Off;
-                                    _sw.Reset();
-                                }
-
-                                break;
-                            }
-                        default:
-                            {
-                                Console.WriteLine($"Encountered an unhandled state {_state} in {nameof(BuildVolumeTemperatureClient)}.");
-
-                                break;
-                            }
-                    }
-
-                    Period = _hse.BuildVolumeBlowerSettings.ControlPeriod;
-                }
-                catch (Exception ex) { }
-            }
-
-            #endregion Methods
-
-            #region Nested
-
-            private enum ControlState
-            {
-                Unknown,
-                Idle,
-                On,
-                Off,
-            }
-
-            #endregion Nested
-        }
-
-        public class CanisterWatchdogClient : MonitorClientBase
-        {
-            #region Members
-
-            public event EventHandler<Canister> CanisterOpen;
-
-            private static Support.Enumerations.DigitalState Closed = Support.Enumerations.DigitalState.Low;
-            private static Support.Enumerations.DigitalState Open = Support.Enumerations.DigitalState.High;
-            private Dictionary<Canister, Support.Enumerations.DigitalState> _canisters;
-            private Hse240Base _hse;
-
-            #endregion Members
-
-            #region Constructor
-
-            public CanisterWatchdogClient(Hse240Base hse, TimeSpan interval) : base(interval)
-            {
-                _canisters = hse.HardwareDevices.All<Canister>().ToDictionary(t => t, t => t.State);
-                _hse = hse ?? throw new Exception("Hse object cannot be null");
-
-                Stop = new Action(() => { });
-                Callback = StateController;
-                Period = interval;
-            }
-
-            #endregion Constructor
-
-            #region Methods
-
-            private void StateController()
-            {
-                try
-                {
-                    var openCanister = _canisters.FirstOrDefault(t => t.Key.State == Open && t.Value == Open).Key;
-
-                    foreach (var canister in _canisters.Keys)
-                    {
-                        _canisters[canister] = canister.State;
-                    }
-
-                    if (openCanister != null)
-                    {
-                        OnCanisterOpen(openCanister);
-                    }
-                }
-                catch { }
-            }
-
-            private void OnCanisterOpen(Canister canister)
-            {
-                _hse.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.CANISTER_OPEN, "Smart Feeder", $"Canister {canister.ID} Open"));
-
-                CanisterOpen?.Invoke(this, canister);
-            }
-
-            #endregion Methods
-        }
-
-
-        public class IoBoardClient : MonitorClientBase
-        {
-            private Hse240 _hse;
-
-            public IoBoardClient(Hse240 hse, TimeSpan interval) : base(interval)
-            {
-                _hse = hse ?? throw new Exception("Hse object cannot be null");
-
-                Stop = new Action(() => { });
-                Callback = StateController;
-                Period = interval;
-            }
-
-            public void StateController()
-            {
-                // SD-1369 update status
-                //var status = _hse.DataManager.GetHardwareStateMap();
-            }
-        }
-
-        public abstract class MonitorClientBase : IMonitorClient
-        {
-            #region Members
-
-            private static int _id;
-
-            #endregion Members
-
-            #region Properties
-
-            public Action Callback { get; set; }
-            public TimeSpan Period { get; set; }
-            public Action Stop { get; set; }
-            public int Id { get; } = _id++;
-
-            #endregion Properties
-
-            #region Constructor
-
-            public MonitorClientBase(TimeSpan period)
-            {
-                Callback = new Action(() => { });
-                Stop = new Action(() => { });
-                Period = period;
-            }
-
-            #endregion Constructor
-
-            #region Methods
-
-            protected MonitorClientBase(TimeSpan period, Action callback, Action stop)
-            {
-                Callback = callback ?? throw new ArgumentNullException(nameof(callback));
-                Stop = stop ?? throw new ArgumentNullException(nameof(stop));
-                Period = period;
-            }
-
-            #endregion Methods
-        }
-
-        #endregion Nested
     }
 }

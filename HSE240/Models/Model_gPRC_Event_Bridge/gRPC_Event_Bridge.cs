@@ -15,9 +15,36 @@ namespace Model_gRPC_Event_Bridge
         public override bool Faulted { get { return false; } }      // Model doesn't have a fault state
 
         public GatedEventBase[] EventsList;
+        private string[] EventNames;
+
+        
 
         public gRPCEventBridge(string Name, List<Type> EventContainers) : base(Name)
         {
+            MakeEventsList(EventContainers);
+
+            CommonEvents.TerminateComplete.Event += TerminateCompleteHandler;
+        }
+
+        #region IEventsBridge
+
+        private void MakeEventsList(List<Type> EventContainers)
+        {
+            int[] values = (int[])Enum.GetValues(typeof(EventIDs));
+            int max = 0;
+            foreach (int value in values)
+                if (value > max)
+                    max = value;
+
+            EventsList = new GatedEventBase[max + 1];
+            string[] EventNameSource = System.Enum.GetNames(typeof(EventIDs));
+            EventNames = new string[max + 1];
+            for (int i = 0; i < EventNameSource.Length; i++)
+            {
+                int idx = values[i];
+                EventNames[idx] = EventNameSource[i].ToUpper();
+            }
+
             foreach (var EventContainer in EventContainers)
             {
                 SubscribeToEvents(EventContainer);
@@ -32,9 +59,9 @@ namespace Model_gRPC_Event_Bridge
             }
         }
 
-        #region IEventsBridge
-
         public BlockingCollection<EventsMsg> EventQueue { get; } = new BlockingCollection<EventsMsg>();
+
+        public IObserver<EventsMsg>  EventObserver { get; set; }
 
         public void Process(EventsMsg msg)
         {
@@ -78,23 +105,10 @@ namespace Model_gRPC_Event_Bridge
 
         #endregion
 
-        public void SubscribeToEvents(System.Type EventContainer)
-        {
-            int[] values = (int[]) Enum.GetValues(typeof(EventIDs));
-            int max = 0;
-            foreach(int value in values)
-                if (value > max)
-                    max = value;
-            
-            string[] EventNameSource = System.Enum.GetNames(typeof(EventIDs));
-            string[] EventNames = new string[max+1];
-            for (int i = 0; i < EventNameSource.Length; i++)
-            {
-                int idx = values[i];
-                EventNames[idx] = EventNameSource[i].ToUpper();
-            }
+        #region General Subscriptions
 
-            EventsList = new GatedEventBase[max+1];
+        private void SubscribeToEvents(System.Type EventContainer)
+        {
             FieldInfo[] Fields = EventContainer.GetFields();
             foreach (FieldInfo Field in Fields)
             {
@@ -327,8 +341,24 @@ namespace Model_gRPC_Event_Bridge
 
         public void QueueMessage(EventsMsg Msg)
         {
-            if (Msg != null)
-                EventQueue.Add(Msg);
+            if (Msg != null )
+            {
+                if (EventObserver is not null)
+                {
+                    EventObserver.OnNext(Msg);
+                }
+                else
+                {
+                    EventQueue.Add(Msg);
+                }
+            }
+        }
+
+        #endregion General Subscriptions
+
+        private void TerminateCompleteHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            EventQueue.CompleteAdding();
         }
 
         protected override void EnterIdleState()
@@ -338,11 +368,6 @@ namespace Model_gRPC_Event_Bridge
         protected override void EnterFaultState()
         {
             // No fault state in this model
-        }
-
-        public override void SoftInit()
-        {
-            System.Diagnostics.Debug.WriteLine("SoftInit");
         }
 
         protected override void Dispose(bool Disposing)

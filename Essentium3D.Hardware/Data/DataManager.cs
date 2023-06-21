@@ -127,6 +127,7 @@ namespace Essentium3D.Hardware.Data
             }
             catch (Exception ex)
             {
+                System.Diagnostics.Debug.WriteLine($"Clean Exception: {ex}");
                 // Com7 will be denined if port is not cleaned up in hse240base
 
                 return false;

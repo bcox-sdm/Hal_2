@@ -24,8 +24,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<Int2String2Args>   PartFanEnable;
         public static GatedEventWithArgs<BoolArgs>          TouchSensed;
         public static GatedEventWithArgs<BoolArgs>          TouchSensed1;
-        public static GatedEventWithArgs<BoolArgs>          HozzleSafety;
-        public static GatedEventWithArgs<BoolArgs>          HozzleSafety1;
+        public static GatedEventWithArgs<IntBoolArgs>       ToolHeadRelayOn;
         public static GatedEventWithArgs<IntArgs>           HomingStatX;                
         public static GatedEventWithArgs<IntArgs>           HomingStatY;                
         public static GatedEventWithArgs<IntArgs>           HomingStatZ;                
@@ -126,9 +125,6 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DoubleArgs>        PwmFan6DutyCycle;
 
         public static GatedEventWithArgs<BoolArgs>          IOBoardConnected;
-
-        public static GatedEventWithArgs<DigitalStateArgs>  ToolHead0RelayStatus;
-        public static GatedEventWithArgs<DigitalStateArgs>  ToolHead1RelayStatus;
 
         public static GatedEventWithArgs<IntIntArgs>        CanisterStatus;
         

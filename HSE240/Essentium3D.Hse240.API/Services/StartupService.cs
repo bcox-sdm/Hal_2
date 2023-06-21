@@ -6,6 +6,7 @@ using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Model;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
+using Essentium3D.Internal.Domain.Enums;
 
 namespace Essentium3D.Hse240.API.Services
 {
@@ -13,11 +14,13 @@ namespace Essentium3D.Hse240.API.Services
     {
         private readonly IPrinterStartupService _printerStartupService;
         private readonly IObservable<StatusUpdate> _observableStatus;
+        private readonly IObservable<EventsMsg> _observableEventMessages;
 
         public StartupService(IPrinterStartupService printerStartupService, ObserversList observableStatus)
         {
             _printerStartupService = printerStartupService;
             _observableStatus = observableStatus.GetObservable<StatusUpdate>();
+            _observableEventMessages= observableStatus.GetObservable<EventsMsg>();
         }
         public async override Task<Empty> Connect(Empty request, ServerCallContext context)
         {
@@ -89,26 +92,51 @@ namespace Essentium3D.Hse240.API.Services
 
         public async override Task EventsStream(IAsyncStreamReader<EventsMsg> requestStream, IServerStreamWriter<EventsMsg> responseStream, ServerCallContext context)
         {
-            Thread thread = new Thread(() => SendProcess(responseStream, context));
-            thread.Name = "BridgeProcessEvents";
-            thread.Start();
+            /* Thread thread = new Thread(() => SendProcess(responseStream, context));
+             thread.Name = "BridgeProcessEvents";
+             thread.Start();*/
 
-            await foreach (var request in requestStream.ReadAllAsync())
+            var subscription = _observableEventMessages.Subscribe(async s =>
+            {
+                if (!context.CancellationToken.IsCancellationRequested)
+                {
+                    try
+                    {
+                        await responseStream.WriteAsync(s);
+                    }
+                    catch { }
+                }
+            });
+
+
+            await foreach (var request in requestStream.ReadAllAsync() )
             {
                 Hse240.Models.Hse240.Bridge.Process(request);
             }
+
+            subscription.Dispose();
         }
 
         private void SendProcess(IServerStreamWriter<EventsMsg> responseStream, ServerCallContext context)
         {
-            while (!Hse240.Models.Hse240.Bridge.EventQueue.IsCompleted && !context.CancellationToken.IsCancellationRequested)
-            {
-                EventsMsg Msg = Hse240.Models.Hse240.Bridge.EventQueue.Take();
-                                                                    // Blocking method will wait until data available or terminated
 
-                if (Msg != null)
-                    responseStream.WriteAsync(Msg);
+            /*while (!Hse240.Models.Hse240.Bridge.EventQueue.IsCompleted && !context.CancellationToken.IsCancellationRequested)
+            try
+            {
+                while (!Hse240.Models.Hse240.Bridge.EventQueue.IsCompleted && !context.CancellationToken.IsCancellationRequested)
+                {
+                    EventsMsg Msg = Hse240.Models.Hse240.Bridge.EventQueue.Take();
+                    // Blocking method will wait until data available or terminated
+
+                    if (Msg != null)
+                        responseStream.WriteAsync(Msg);
+                }
             }
+            catch (InvalidOperationException ex) 
+            {
+                System.Diagnostics.Debug.WriteLine($"StartupService Bridge exiting");
+            }*/
+
         }
     }
 }

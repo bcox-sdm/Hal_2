@@ -22,7 +22,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
             //Arrange 
 
             //Act 
-            var InitEventProcessor = new InitEventProcessor(new List<Type>());
+            var InitEventProcessor = new InitEventProcessor("Test", new List<Type>());
 
             //Assert
             InitEventProcessor.Should().NotBeNull();
@@ -51,7 +51,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
         {
             //Arrange 
             GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
-            var initEventProcessor = new InitEventProcessor(new List<Type>() { typeof(CommonEvents) });
+            var initEventProcessor = new InitEventProcessor("Test", new List<Type>() { typeof(CommonEvents) });
 
             AutoResetEvent WaitForEvent = new AutoResetEvent(false);
             TestEventDispatchEvent.Event += TestEventDispatchEventHandler;
@@ -71,7 +71,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
             GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
             AutoResetEvent WaitForEvent = new AutoResetEvent(false);
 
-            var initEventProcessor = new InitEventProcessor(new List<Type>() { typeof(CommonEvents) });
+            var initEventProcessor = new InitEventProcessor("Test", new List<Type>() { typeof(CommonEvents) });
                                            
             TestEventDispatchEvent.Event += TestEventDispatchEventHandler;
             TestEventDispatchEvent.RegisterEventGate(this, TestEventDispatchGateHandler);
@@ -94,7 +94,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
             //Arrange 
 
             //Act 
-            var InitEventProcessor = new InitEventProcessor(new List<Type>());
+            var InitEventProcessor = new InitEventProcessor("Test", new List<Type>());
 
             //Assert
             CommonEvents.Processor.Should().NotBeNull();
@@ -121,7 +121,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
             //Arrange 
             GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
             AutoResetEvent WaitForEvent = new AutoResetEvent(false);
-            var InitEventProcessor = new InitEventProcessor(new List<Type>());
+            var InitEventProcessor = new InitEventProcessor("Test", new List<Type>());
             TestEventDispatchEvent.Event += TestEventDispatchEventHandler;
 
             //Act 
@@ -144,7 +144,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
             GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
             AutoResetEvent WaitForEvent = new AutoResetEvent(false);
 
-            var initEventProcessor = new InitEventProcessor(new List<Type>() { typeof(CommonEvents) });
+            var initEventProcessor = new InitEventProcessor("Test", new List<Type>() { typeof(CommonEvents) });
 
             TestEventDispatchEvent.Event += TestEventDispatchEventHandler;
             EventToCancel.RegisterEventGate(this, NullHandler);     // Gate first event (see below) so we can have time to cancel it

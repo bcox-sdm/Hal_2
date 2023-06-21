@@ -93,7 +93,7 @@ namespace Essentium3D.Hse.Models
 
             AgitoDigitalInput hozzleSafety = _toolHead.HozzleSafetyStatus as AgitoDigitalInput;
 
-            HozzleSafety = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(_toolHead, AppEvents.HozzleSafety, new BoolArgs() { B = x }));
+            HozzleSafety = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(_toolHead, AppEvents.ToolHeadRelayOn, new IntBoolArgs() {I = 0, B = x }));
 
             StatRegX = new AgitoStatusItem<StatReg>(_toolHead.X as AgitoMainAxis, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x }));
             StatRegY = new AgitoStatusItem<StatReg>(_toolHead.Y as AgitoMainAxis, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.Y, I2 = (int)x }));

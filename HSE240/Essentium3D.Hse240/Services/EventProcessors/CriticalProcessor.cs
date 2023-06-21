@@ -20,6 +20,7 @@ using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Hse.Models;
+using Essentium3D.IOBoard.IOBoardLib.Enums;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
@@ -75,71 +76,98 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
         };
 
-   
-    public async Task ProcessEvent(HseEventArgs args)
-    {
+        private List<uint> AxisErrors { get; set; } = new List<uint>() {
+                                                            (uint) HseEvents.AXES_CRITICAL_ERRORS ,
+                                                            (uint) HseEvents.AXES_NON_CRITICAL_ERROR ,
+                                                            (uint) HseEvents.SYNC_AXES_ERROR ,
+                                                            (uint) HseEvents.HOME_ERROR ,
+                                                            (uint) HseEvents.AXES_CALIBRATION_ERROR
+        };
 
-
-
-        if (_stateMachine.State == MainState.PRINTING && GoToPauseOnPrinting.Contains(args.ErrorCode))
+        public async Task ProcessEvent(HseEventArgs args)
         {
 
-               await _PrinteService.Pause();
+
+
+            //if (_stateMachine.State == MainState.PRINTING && GoToPauseOnPrinting.Contains(args.ErrorCode))
+            //{
+
+            //       await _PrinteService.Pause();
+            //        args.Severity = ErrorSeverity.Information;
+            //        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+            //        return;
+            //}
+
+            if (_stateMachine.State < MainState.HOMING && AxisErrors.Contains(args.ErrorCode))
+            {
                 args.Severity = ErrorSeverity.Information;
                 CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
                 return;
+            }
+
+            if(args.Model == "SafetyStatus")
+            {
+                var safetyStatus = (eSafetyStatus)args.ErrorCode;
+                var maintenanceAllowedErrors = new List<eSafetyStatus>() { eSafetyStatus.OpenLid, eSafetyStatus.OpenFrontDoor};
+                var maintenanceAllowed = maintenanceAllowedErrors.Contains(safetyStatus);
+                if (_stateMachine.State == MainState.MAINTENANCE && maintenanceAllowed)
+                {
+                    args.Severity = ErrorSeverity.Information;
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+                    return;
+                }
+
+            }
+
+            GoToRecoveryState(args);
         }
 
 
-        GoToRecoveryState(args);
-    }
-
-
-    private void GoToRecoveryState(HseEventArgs args)
-    {
+        private void GoToRecoveryState(HseEventArgs args)
+        {
             if (!_stateMachine.CanFire(MainTrigger.GO_TO_RECOVERY))
             {
                 CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
                 return;
             }
 
-        _controller.AbortAll();
-        _controller.DisableAll();
-        _cancellationTokenSource.GetValidToken().Cancel();
+            _controller.AbortAll();
+            _controller.DisableAll();
+            _cancellationTokenSource.GetValidToken().Cancel();
 
-        int CanisterIndex = 0;
-        for (CanisterIndex = 0; CanisterIndex < 4; CanisterIndex++)
-        {
-            _controller.CanisterStop(CanisterIndex);
+            int CanisterIndex = 0;
+            for (CanisterIndex = 0; CanisterIndex < 4; CanisterIndex++)
+            {
+                _controller.CanisterStop(CanisterIndex);
+            }
+
+            int prevState = (int)_stateMachine.State;
+
+            _stateMachine.Fire(MainTrigger.GO_TO_RECOVERY);
+
+            _observableStatus.OnNext(new StatusUpdate
+            {
+                PreviousState = prevState,
+                NewState = (int)_stateMachine.State,
+                EventDate = DateTime.UtcNow,
+            });
+
+            var dbUpdate = new LastExecutedStatus()
+            {
+                LastStatus = (int)_stateMachine.State,
+                ExceutionTime = DateTime.UtcNow,
+                PreviousStatus = prevState
+            };
+            //create scope to update the DB with the new state
+            using (IServiceScope scope = _serviceProvider.CreateScope())
+            {
+                IRepository<LastExecutedStatus> scopedRepository =
+                    scope.ServiceProvider.GetRequiredService<IRepository<LastExecutedStatus>>();
+
+                scopedRepository.DeleteAll();
+                scopedRepository.Add(dbUpdate);
+            }
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
         }
-
-        int prevState = (int)_stateMachine.State;
-
-        _stateMachine.Fire(MainTrigger.GO_TO_RECOVERY);
-
-        _observableStatus.OnNext(new StatusUpdate
-        {
-            PreviousState = prevState,
-            NewState = (int)_stateMachine.State,
-            EventDate = DateTime.UtcNow,
-        });
-
-        var dbUpdate = new LastExecutedStatus()
-        {
-            LastStatus = (int)_stateMachine.State,
-            ExceutionTime = DateTime.UtcNow,
-            PreviousStatus = prevState
-        };
-        //create scope to update the DB with the new state
-        using (IServiceScope scope = _serviceProvider.CreateScope())
-        {
-            IRepository<LastExecutedStatus> scopedRepository =
-                scope.ServiceProvider.GetRequiredService<IRepository<LastExecutedStatus>>();
-
-            scopedRepository.DeleteAll();
-            scopedRepository.Add(dbUpdate);
-        }
-        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
     }
-}
 }

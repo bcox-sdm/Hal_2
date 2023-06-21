@@ -1,4 +1,7 @@
 ﻿using Common.Events;
+using System;
+using System.Text.Json;
+using System.Threading.Tasks;
 
 namespace Common.GatedEvents
 {
@@ -31,10 +34,10 @@ namespace Common.GatedEvents
                     CommonEvents.DebugLog(obj, "Gate request: " + Describe() + ((Args != null) ? ", Args: " + Args.Describe() : "") + ", Gate List: " + GateList);
                 Gate(obj, this, (TArgs)Args);
 
-                bool HadToWait = false;
+                //bdcbool HadToWait = false;
                 while (!(GateOpen || TerminateFlag || CancellingEvent))
                 {
-                    HadToWait = true;
+                    //bdcHadToWait = true;
                     //bdcCommonEvents.Processor.AddTask(new TaskEvent(obj, CommonEvents.GateUpdate, new EventUpdateArgs(obj.Describe(), "Gates: " + GateList, "Event: " + Describe())) { LogThis = false });
                     WaitingForGate.WaitOne();                       // Suspend calling thread until gate is cleared or terminate is called and gate is released
                 }
@@ -66,8 +69,15 @@ namespace Common.GatedEvents
                 }
                 else
                 {
-                    System.Diagnostics.Debug.WriteLine($"OnEvent, Processing Event: {Name}, CancellingEvent: {CancellingEvent}");
-                    Event(obj, this, (TArgs)Args);
+                    //bdcSystem.Diagnostics.Debug.WriteLine($"OnEvent, Processing Event: {Name}, CancellingEvent: {CancellingEvent}");
+                    if (Name == "PrinterState") {
+
+                        System.Diagnostics.Debug.WriteLine($"New Status : { JsonSerializer.Serialize((TArgs)Args) }");
+                    }
+                    var delegates = Event.GetInvocationList();
+                    var results= Parallel.ForEach(delegates, d => {
+                            d.DynamicInvoke(obj, this, (TArgs)Args);
+                    });
                 }
             }
 

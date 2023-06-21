@@ -25,7 +25,7 @@ namespace Common.GatedEvents
         private int MaximumWaitTime = 0;
         private double AverageWaitTime = 1;
 
-        private int _MaxNumberOfThreads = 15;          // Default value.  Can set to a larger number or smaller number and the number of threads will adjust when at a breaking point
+        private int _MaxNumberOfThreads = 1;          // Default value.  Can set to a larger number or smaller number and the number of threads will adjust when at a breaking point
         public int MaxNumberOfThreads
         { 
             get { return _MaxNumberOfThreads; }
@@ -144,7 +144,7 @@ namespace Common.GatedEvents
             while (!TaskList.IsCompleted && ThreadNumber < MaxNumberOfThreads)
             {
                 // Terminate thread before getting another event to process if user reduces number of allowed threads for processor
-                CurrentTask = GetNextTask(ThreadNumber);            // Call will block.  If TaskList.CompleteAdding() is called, will generate InvalidOperationException
+                CurrentTask = GetNextTask(ThreadNumber);            // Call will block unitil a task is available or return null if machine terminating
                 TaskCancelled = false;
 
                 while (CurrentTask != null)                         // Will be null when thread is terminated
@@ -231,12 +231,13 @@ namespace Common.GatedEvents
                     WaitForChangeInTasks.WaitOne();
                 } while (!TaskList.IsCompleted);
             }
-            catch (InvalidOperationException e)
+            catch (InvalidOperationException)
             {
-                if (AllowToProcess)
-                    log.Debug("Terminating Event Processor Thread " + ThreadNumber + ", InvalidOperation", e);
-                else
-                    log.Debug("Terminating Event Processor Thread " + ThreadNumber);
+                System.Diagnostics.Debug.WriteLine($"GetNextTask, Thread {ThreadNumber}, InvalidOperationException");
+            }
+            catch (Exception e)
+            {
+                System.Diagnostics.Debug.WriteLine($"GetNextTask,  Thread {ThreadNumber}, Exception {e}");
             }
             return null;
         }
@@ -282,7 +283,7 @@ namespace Common.GatedEvents
             AutoResetEvent DoTaskWait = new AutoResetEvent(false);
 
             var WaitTask = new TaskEvent(this, CommonEvents.WaitForThisTaskToFinish, new WaitForEventArgs(DoTaskWait));
-            AddTask(Task.Add(WaitTask));
+            AddTask(Task.AddAsLastTask(WaitTask));
 
             while (!TaskList.IsCompleted)
             { 
@@ -308,17 +309,13 @@ namespace Common.GatedEvents
         /// </summary>
         public void WaitUntilDone()
         {
-            System.Diagnostics.Stopwatch Time = new System.Diagnostics.Stopwatch();
+            Stopwatch Time = new Stopwatch();
 
             Time.Start();
 
-            while (Time.ElapsedMilliseconds < WaitingTime)
+            while (Time.ElapsedMilliseconds < WaitingTime && TaskList.Count > 0)
             {
-                for (int i = 0; i < ThreadList.Count; i++)
-                {
-                    if (!ThreadList[i].IsAlive)
-                        WaitingForDone.WaitOne(200);                // Wait for events to process, limit max time waiting for this round
-                }
+                WaitingForDone.WaitOne(1000);                       // Wait for waiting events to process, each thread will open the WaitingForDone gate when exiting, so check if done then
             }
 
             Time.Stop();
@@ -337,15 +334,15 @@ namespace Common.GatedEvents
 
             // Now that the event queue is empty, let's wait for each processing thread to conclude
 
-            TerminateProcessing();
+            TerminateThreads();
         }
 
         /// <summary>
         /// Terminate processing.  Done for queue that should be stopped immediately without waiting for events to complete as WaitUntilDone does
         /// </summary>
-        public void TerminateProcessing()
+        public void TerminateThreads()
         {
-            System.Diagnostics.Stopwatch Time = new System.Diagnostics.Stopwatch();
+            Stopwatch Time = new Stopwatch();
 
             AllowToProcess = false;                             // We are discontinuing operations
 
@@ -353,8 +350,8 @@ namespace Common.GatedEvents
 
             Time.Start();
 
-            while ((ThreadList.Count > 0) && (Time.ElapsedMilliseconds < WaitingTime))
-            {
+            while ((ThreadList.Count > 1) && (Time.ElapsedMilliseconds < WaitingTime))
+            {                                                   // Terminate all threads except the one running this (the terminate event thread)
                 try
                 {
                     for (int i = 0; i < ThreadList.Count; i++)
@@ -393,11 +390,6 @@ namespace Common.GatedEvents
             {
                 if (EventStatsUpdate != null)
                     EventStatsUpdate.Dispose();
-                for (int i = 0; i < ThreadList.Count; i++)          // Terminate first so nothing else happens.  Then wait for each thread below.
-                {
-                    if (ThreadList[i].IsAlive)
-                        ThreadList[i].Abort();
-                }
                 TaskList.Dispose();
             }
         }

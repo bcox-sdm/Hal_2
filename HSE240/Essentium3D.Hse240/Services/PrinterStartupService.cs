@@ -95,6 +95,7 @@ namespace Essentium3D.Hse240.Services
         private void AutomaticConnectionRutines(AutomaticConnectionStep startIn,bool goToStandBy= false ) {
 
             _controller.CloseSafetyRelay();
+            _controller.CloseDoor();
 
             if ( startIn <= AutomaticConnectionStep.EnableHV ) 
             {
@@ -136,6 +137,11 @@ namespace Essentium3D.Hse240.Services
         {
             if( GetCurrentState() != MainState.ENABLING) 
                 TriggerState(MainTrigger.ENABLE_HV);
+            if (_controller.SafetyStatus != IOBoard.IOBoardLib.Enums.SafetyStatus.Normal)
+            {
+                throw new EssentiumHSE240Exception(80004);
+            }
+
             if (_workflowFlags.IsHVEnabled)
                 return;
            var result =  _controller.EnableHighVoltage();

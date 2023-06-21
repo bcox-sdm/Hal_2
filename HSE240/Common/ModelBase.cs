@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Xml.Linq;
 using Common.Events;
 using Common.GatedEvents;
 
@@ -21,24 +20,13 @@ namespace Common
         {
             Name = _Name;
             _log = log4net.LogManager.GetLogger(Name);
-
-            CommonEvents.SoftInit.Event += SoftInitHandler;
-            CommonEvents.SoftInitComplete.Event += StateMachine;
-            CommonEvents.Start.Event += StateMachine;
-            CommonEvents.Pause.Event += StateMachine;
-            CommonEvents.Resume.Event += StateMachine;
-            CommonEvents.Terminate.Event += StateMachine;
         }
 
         public string Describe(string Preface="")					// use to Overflow record of events processed to a log file
         {
                //string s = '.' + GetType().ToString();
                // s = s.Substring(s.LastIndexOf('.') + 1) + " " + Name;
-                return Name;
-        }
-
-        protected virtual void StateMachine(Object Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
+               return Name;
         }
 
         protected virtual void ErrorEventHandler(ErrorEventArgs e)
@@ -51,18 +39,6 @@ namespace Common
                     EnterFaultState();
             }
         }
-
-        /// <summary>
-        /// SoftInitHandler - Should reinitialize all device models with exception of subscribing to events and gates 
-        ///             Plug-ins should not be reloaded unless not loaded previously, settings should remain as-is
-        /// </summary>
-        protected void SoftInitHandler(Object Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            log.Debug("SoftInitHandler");
-            SoftInit();
-        }
-
-        public abstract void SoftInit();
 
         protected virtual void EnterIdleState()
         {
