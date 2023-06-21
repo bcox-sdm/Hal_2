@@ -42,9 +42,10 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         private readonly Mock<IWorkflowFlags> _mockWorkflowFlags;
         private readonly Mock<IHse240> _mockHse240;
         private readonly string _filePath;
-        private readonly Mock<IRepository<DB.PrinterModel>> _mockRepositoryPrinterModel;
+        private readonly GenericRepository<DB.PrinterModel> _RepositoryPrinterModel;
         private readonly Mock<IMaterialManagmentService> _mockMaterialManagmentService;
         private readonly GenericRepository<PreHeatRanges>  repository ;
+        private readonly GenericRepository<PrintJob> _RepositorPrintJob;
         private string connectionString = $"DataSource={Guid.NewGuid().ToString()};mode=memory;cache=shared";
         private SqliteConnection keepAliveConnection;
         public PrintServiceTest()
@@ -69,17 +70,19 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockPeripherals = new Mock<IHse240Peripherals>();
             _mockWorkflowFlags = new Mock<IWorkflowFlags>();
             _mockHse240 = new Mock<IHse240>();
-            _mockRepositoryPrinterModel = new Mock<IRepository<DB.PrinterModel>>();
+            _RepositoryPrinterModel = new GenericRepository<DB.PrinterModel>(_dbContext);
             _mockMaterialManagmentService = new Mock<IMaterialManagmentService>();
+            _RepositorPrintJob = new GenericRepository<PrintJob>(_dbContext);
             MockToolHeadProperty();
 
+            repository = new GenericRepository<PreHeatRanges>(_dbContext);
             repository = new GenericRepository<PreHeatRanges>(_dbContext);
             _filePath = AppDomain.CurrentDomain.SetupInformation.ApplicationBase + "Assets\\Bracket_v1_160C_120min.gcode";
 
         }
 
         private PrintService CreateObj() {
-            return new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object, _mockMaterialManagmentService.Object, _mockRepositoryPrinterModel.Object);
+            return new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object, _mockMaterialManagmentService.Object, _RepositoryPrinterModel, _RepositorPrintJob);
         }
 
         private void MockToolHeadProperty()
@@ -506,6 +509,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(s => s.StartCNC());
             _mockHse240.SetupGet(s => s.CncSettings).Returns(new Hse.Settings.CncSettingsCommon() { PrintLoopPeriod = 1 });
             _mockHse240.SetupGet(s => s.IsAborted).Returns(false);
+
 
             int count = 0;
 

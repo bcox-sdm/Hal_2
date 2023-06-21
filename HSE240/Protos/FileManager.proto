@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+option csharp_namespace = "Essentium3D.Hse240.API.gRPC";
+package Essentium3D.Hse240.API;
+
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/duration.proto";
+
+service FileManagerService{
+	rpc GetSources(google.protobuf.Empty) returns (ListGcodes);
+	rpc GetChilds(ItemGcodeID) returns (ListGcodes);
+	rpc ChangeName(ChangeNameRequest) returns (google.protobuf.Empty);
+	rpc Delete(ItemGcodeID) returns (google.protobuf.Empty);
+	rpc Move(MoveFileRequest) returns (google.protobuf.Empty);
+}
+
+
+message ItemGcodeID{
+       string Id =1;
+}
+
+
+message ListGcodes{
+       repeated ItemGcode Gcodes =1;
+}
+
+message ItemGcode{
+       string Id =1;
+       string Name  =2;
+       bool isFolder  =3;
+       double Size  =4;
+	   google.protobuf.Timestamp LastUpdate=5;
+}
+
+message ChangeNameRequest{
+       string Id =1;
+       string NewName  =2;
+}
+
+message MoveFileRequest{
+       string OriginFileID =1;
+       string DestinyParentID  =2;
+}

@@ -40,6 +40,7 @@ namespace Essentium3D.Hse240.Services
         private readonly IObserver<PreHeatStatus> _observerPrinterStatus;
         private readonly IMaterialManagmentService _materialManagmentService;
         private readonly IRepository<DB.PrinterModel> _repositoryPrinterModel;
+        private readonly  IRepository<PrintJob> _repositoryPrintJob;
 
         public PrintService(IRepository<PreHeatRanges> repository,
                ObserversList observersList,
@@ -49,7 +50,8 @@ namespace Essentium3D.Hse240.Services
                IWorkflowFlags workflowFlags,
                IHse240 controller,
                IMaterialManagmentService materialManagmentService,
-               IRepository<DB.PrinterModel> repositoryPrinterModel
+               IRepository<DB.PrinterModel> repositoryPrinterModel,
+               IRepository<PrintJob> repositoryPrintJob
                )
          : base(stateMachine, repositoryLastExecution, observersList)
         {
@@ -61,6 +63,7 @@ namespace Essentium3D.Hse240.Services
             _controller = controller;
             _materialManagmentService = materialManagmentService;
             _repositoryPrinterModel = repositoryPrinterModel;
+            _repositoryPrintJob = repositoryPrintJob;
         }
 
 
@@ -204,6 +207,23 @@ namespace Essentium3D.Hse240.Services
                 throw new EssentiumHSE240Exception(70104);
             }
 
+
+            FileInfo file = new FileInfo(selectedFile);
+            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+            if (printer is not null)
+            {
+                await _repositoryPrintJob.Add(new PrintJob()
+                {
+                    Description = selectedFile,
+                    Path = selectedFile,
+                    Name = file.Name,
+                    StartTime = DateTime.UtcNow,
+                    T1Material = printer.ToolHeads[1].Canisters[0].MaterialId,
+                    T1Nozzle = printer.ToolHeads[1].NozzleId,
+                    T0Material = printer.ToolHeads[1].Canisters[0].MaterialId,
+                    T0Nozzle = printer.ToolHeads[1].NozzleId,
+                });
+            }
             // Reset CNC controls
             _controller.StepMode = ON_OFF.OFF;
             _controller.FeedrateOverride = 100;
@@ -229,8 +249,6 @@ namespace Essentium3D.Hse240.Services
                 return;
             }
 
-            FileInfo file = new FileInfo(selectedFile);
-
             CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
             
             _controller.FileDirectory = file.DirectoryName;
@@ -246,6 +264,12 @@ namespace Essentium3D.Hse240.Services
                 _controller.ResetLatchedErrors();
                 if (!_controller.CheckAxesErrors())
                 {
+                    var lastexecution =await  _repositoryPrintJob.All().Where(D => D.EndTime == null).OrderByDescending(D => D.StartTime).FirstOrDefaultAsync();
+                    if (lastexecution is not null)
+                    {
+                        lastexecution.EndTime = DateTime.UtcNow;
+                        await _repositoryPrintJob.Update(lastexecution);
+                    }
                     TriggerState(MainTrigger.PRINT_DONE);
                     await Task.Delay(1000);
                     TriggerState(MainTrigger.GO_TO_STANDBY);
@@ -294,6 +318,10 @@ namespace Essentium3D.Hse240.Services
                 _controller.ResetLatchedErrors();
                 if (!_controller.CheckAxesErrors())
                 {
+                    var lastexecution = await _repositoryPrintJob.All().Where(D => D.EndTime == null).OrderByDescending(D => D.StartTime).FirstOrDefaultAsync();
+                    lastexecution.EndTime = DateTime.UtcNow;
+                    await _repositoryPrintJob.Update(lastexecution);
+
                     TriggerState(MainTrigger.PRINT_DONE);
                     await Task.Delay(1000);
                     TriggerState(MainTrigger.GO_TO_STANDBY);
