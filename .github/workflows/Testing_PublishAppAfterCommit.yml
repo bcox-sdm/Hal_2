@@ -91,7 +91,7 @@ jobs:
        
     - name: Create deployment
       run: |
-        echo "Deployment version: $NewVERSION"
+        echo "Deployment version: ${{env.NewVERSION}}"
 
     - name: Checkout
       uses: actions/checkout@v3
@@ -207,6 +207,6 @@ jobs:
       uses: negz/create-tag@v1
       if: success()
       with:
-        version: ${{ env.VERSION }}
+        version: ${{ env.NewVERSION }}
         message: "Testing "
         token: ${{  secrets.TOKEN_GITHUB }}
