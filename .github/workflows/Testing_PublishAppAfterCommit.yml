@@ -226,10 +226,3 @@ jobs:
         release_name: Release ${{ github.ref }}
         body: ${{ steps.changelog.outputs.changes }}
 
-    - name: Create Tag
-      uses: negz/create-tag@v1
-      if: success()
-      with:
-        version: ${{ env.TagVersion }}
-        message: "Automatic Generation Merge"
-        token: ${{  secrets.TOKEN_GITHUB }}
