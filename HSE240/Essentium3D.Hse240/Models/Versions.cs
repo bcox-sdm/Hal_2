@@ -5,7 +5,7 @@ namespace Essentium3D.Hse240.Models
     public static class Versions
     {
         public static Version MinFw = new Version("1.5.0.915");
-        public static Version MinUp = new Version("1.6.4.0");
+        public static Version MinUp = new Version("1.6.7.0");
         public static Version SmartFeeder = new Version("2.0.5");
     }
 }

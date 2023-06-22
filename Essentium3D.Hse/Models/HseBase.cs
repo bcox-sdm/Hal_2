@@ -111,7 +111,7 @@ namespace Essentium3D.Hse.Models
 
         #region Properties
 
-        public virtual bool IsPrintPaused { get; set; }
+        public virtual bool IsPaused { get; set; }
         public List<IToolAlarm> ToolHeadAlarmsList { get; } = new List<IToolAlarm>();
         public List<IControllerAlarm> ControllerAlarmList { get; } = new List<IControllerAlarm>();
         public EventSettingsCommon EventSettings { get; set; }
@@ -609,7 +609,7 @@ namespace Essentium3D.Hse.Models
 
                     while (freeMemory > (initialFreeMemory - initialLoadCount + nextMemory) && _gcodeSegmentStreamer.SegmentAvailable())
                     {
-                        if (IsAborted || IsPrintPaused)
+                        if (IsAborted || IsPaused)
                             break;
                         int usedMemory = 0;
                         while (usedMemory < (freeMemory - nextMemory) &&
