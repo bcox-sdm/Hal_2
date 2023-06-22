@@ -86,7 +86,7 @@ jobs:
     steps:
     - name: Set up environment
       run: |
-        echo "VERSION=$(($(echo "${{vars.TESTING_VERSION}}.${{ github.run_number }}") + 1))" 
+        echo "VERSION=$(($(echo "${{vars.TESTING_VERSION}}.${{ github.run_number }}")))" 
 
 
     - name: Checkout
@@ -132,19 +132,19 @@ jobs:
       
     # Publish Test HMI 2.X
     - name: Publish Test HMI 2.X
-      run: msbuild ./HSE240\Essentium3D.Hse240.TestHMI\Essentium3D.Hse240.TestHMI.csproj  /t:Publish /p:Configuration=$env:Configuration /p:Version=${{env.VERSION}} /p:DeployOnBuild=true /p:PublishProfile=./HSE240\Essentium3D.Hse240.TestHMI\Properties\PublishProfiles\FolderProfile.pubxml
+      run: msbuild ./HSE240\Essentium3D.Hse240.TestHMI\Essentium3D.Hse240.TestHMI.csproj  /t:Publish /p:Configuration=$env:Configuration /p:Version=$env:VERSION /p:DeployOnBuild=true /p:PublishProfile=./HSE240\Essentium3D.Hse240.TestHMI\Properties\PublishProfiles\FolderProfile.pubxml
       env:
         Configuration: ${{ matrix.configuration }}
     
     # Publish API
     - name: Publish API
-      run: msbuild ./HSE240\Essentium3D.Hse240.API\Essentium3D.Hse240.API.csproj /p:Configuration=$env:Configuration /p:Version=${{env.VERSION}} /p:DeployOnBuild=true /p:PublishProfile=./HSE240\Essentium3D.Hse240.API\Properties\PublishProfiles\FolderProfile.pubxml
+      run: msbuild ./HSE240\Essentium3D.Hse240.API\Essentium3D.Hse240.API.csproj /p:Configuration=$env:Configuration /p:Version=$env:VERSION /p:DeployOnBuild=true /p:PublishProfile=./HSE240\Essentium3D.Hse240.API\Properties\PublishProfiles\FolderProfile.pubxml
       env:
         Configuration: ${{ matrix.configuration }}
     
     # Publish Test HMI 1.X
     - name: Publish Test HMI 1.X
-      run: msbuild ./Essentium3D.AgitoHMI\Essentium3D.AgitoHMI\Essentium3D.AgitoHMI.csproj /p:Configuration=$env:Configuration /p:DeployOnBuild=true /p:PublishProfile=./Essentium3D.AgitoHMI\Essentium3D.AgitoHMI\Properties\PublishProfiles\FolderProfile.pubxml
+      run: msbuild ./Essentium3D.AgitoHMI\Essentium3D.AgitoHMI\Essentium3D.AgitoHMI.csproj /p:Configuration=$env:Configuration  /p:Version=$env:VERSION /p:DeployOnBuild=true /p:PublishProfile=./Essentium3D.AgitoHMI\Essentium3D.AgitoHMI\Properties\PublishProfiles\FolderProfile.pubxml
       env:
         Configuration: ${{ matrix.configuration }}
 
@@ -198,3 +198,11 @@ jobs:
       with:
         name: Bundle CD ${{env.GITHUB_SHA}}
         path: Essentium3D.Launcher\bin\Release\net6.0-windows\win-x64\
+    
+    - name: Create Tag
+      uses: negz/create-tag@v1
+      if: success()
+      with:
+        version: ${{ env.VERSION }}
+        message: "Testing "
+        token: ${{  secrets.TOKEN_GITHUB }}
