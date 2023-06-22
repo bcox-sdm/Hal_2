@@ -2738,7 +2738,7 @@ namespace Essentium3D.Hse240.Models
             _vacuumBed.Frequency = config.Frequency;
         }
 
-        private void SetSmartFeederParameters()
+        public void SetSmartFeederParameters()
         {
             SmartFeederSettings config;
             try

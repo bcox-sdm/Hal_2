@@ -26,5 +26,7 @@ namespace Essentium3D.Hse240.Interfaces
         void RecoverCanisters(int Canister);
 
         int GetCanisterNumber();
+
+        void SetSmartFeederParameters();
     }
 }
