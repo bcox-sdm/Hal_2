@@ -212,6 +212,7 @@ jobs:
 
     - name: Create changelog text
       id: changelog
+      if: success()
       uses: loopwerk/tag-changelog@v1
       with:
         token: ${{ secrets.TOKEN_GITHUB }}
@@ -219,6 +220,7 @@ jobs:
 
     - name: Create release
       uses: actions/create-release@latest
+      if: success()
       env:
         GITHUB_TOKEN: ${{ secrets.TOKEN_GITHUB }}
       with:
