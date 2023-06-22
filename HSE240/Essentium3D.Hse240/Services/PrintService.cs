@@ -241,6 +241,7 @@ namespace Essentium3D.Hse240.Services
             await StartPrintingRoutine();
             await WaitUnitlPrintEnd();
             cancellationTokenSource.Cancel();
+            await Task.Delay(2000);
             var pause = _controller.IsPaused;
             var abort = _controller.IsAborted;
             if (!_controller.IsAborted && !_controller.IsPaused)
@@ -292,6 +293,7 @@ namespace Essentium3D.Hse240.Services
             await StartPrintingRoutine();
             await WaitUnitlPrintEnd();
             cancellationTokenSource.Cancel();
+            await Task.Delay(2000);
             var pause = _controller.IsPaused;
             var abort = _controller.IsAborted;
             if (!_controller.IsAborted && !_controller.IsPaused)
@@ -376,10 +378,10 @@ namespace Essentium3D.Hse240.Services
             {
                 throw new EssentiumHSE240Exception(70001);
             }
-
+            _controller.IsPaused = true;
             _controller.StopCNC();
 
-            _controller.IsPaused = true;
+            
             TriggerState(MainTrigger.PAUSE);
             bool timedOut = SpinWait.SpinUntil(() => _controller.ToolHeads.All(t => !t.IsInMotion), 30 * 1000);
             _controller.PushPrintState();
@@ -442,6 +444,8 @@ namespace Essentium3D.Hse240.Services
 
                 _controller.ToolHeads[toolHead.Index].Heater.SetTemp(standbyTemp);
             }
+            _controller.IsPaused = true;
+            Thread.Sleep(200);
             TriggerState(MainTrigger.PAUSE_DONE);
         }
 
