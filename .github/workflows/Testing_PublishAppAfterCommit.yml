@@ -82,6 +82,8 @@ jobs:
       Wap_Project_Directory: Essentium3D.AgitoHMI\Essentium3D.AgitoHMI\    # Replace with the Wap project directory relative to the solution, i.e. MyWpfApp.Package.
       Wap_Project_Path: Essentium3D.AgitoHMI\Essentium3D.AgitoHMI\Essentium3D.AgitoHMI.csproj                # Replace with the path to your Wap project, i.e. MyWpf.App.Package\MyWpfApp.Package.wapproj.
       nuget_feed_name: 'Essentium3D_v2'
+      newVERSION: '2.0.0.0'  
+
 
     steps:
     - name: Set up environment
