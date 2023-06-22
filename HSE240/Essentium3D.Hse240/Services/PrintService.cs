@@ -235,7 +235,7 @@ namespace Essentium3D.Hse240.Services
             
             _controller.FileDirectory = file.DirectoryName;
             _controller.FileName= file.Name;
-            
+            _controller.StopAll();
             _controller.StartCNC();
             Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token, startTime, selectedFile));
             await StartPrintingRoutine();
@@ -282,6 +282,7 @@ namespace Essentium3D.Hse240.Services
             var selectedFile = Path.Combine(_controller.FileDirectory, _controller.FileName);
             DateTime startTime = DateTime.UtcNow;
             CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
+            _controller.StopAll();
             _controller.RestartCNC();
             TriggerState(MainTrigger.RESUME_DONE);
             await Task.Delay(1000);
