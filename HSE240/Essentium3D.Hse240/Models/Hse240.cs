@@ -139,7 +139,7 @@ namespace Essentium3D.Hse240.Models
 
         public bool IsPaused
         {
-            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPaused);
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPaused) && _axesPrintPositions.Count > 0;
 
             set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPaused, value);
         }
@@ -2410,7 +2410,7 @@ namespace Essentium3D.Hse240.Models
         {
             SwapToolhead(_currentToolhead.ID, SwapToolheadMode.PRINT_MODE);
 
-            IsPrintPaused = false;
+            IsPaused = false;
             // File Conversion
             Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
@@ -2476,7 +2476,7 @@ namespace Essentium3D.Hse240.Models
             PopPrintState();
             PauseCNC();
 
-            IsPrintPaused = false;
+            IsPaused = false;
 
             // Buffer Preparation (without clear)
             Controller101.CNCA.InvolvedAxes.ForEach(a => a.Enable());
@@ -2639,7 +2639,7 @@ namespace Essentium3D.Hse240.Models
                 OffSet = _currentToolhead.TriggerDistance,
                 Override = FeedrateOverride,
                 PartFan = statusToolHead.PartFanEnable.Value == ON_OFF.ON,
-                Pause = IsPrintPaused,
+                Pause = IsPaused,
                 PositionE = statusToolHead.PositionE.Value,
                 PositionLimits = new List<LimitValues>(new LimitValues[] {
                     new LimitValues {

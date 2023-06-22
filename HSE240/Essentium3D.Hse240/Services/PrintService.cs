@@ -232,7 +232,7 @@ namespace Essentium3D.Hse240.Services
             FileInfo file = new FileInfo(selectedFile);
 
             CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
-            
+            _controller.IsPaused = false;
             _controller.FileDirectory = file.DirectoryName;
             _controller.FileName= file.Name;
             _controller.StopAll();
@@ -241,7 +241,9 @@ namespace Essentium3D.Hse240.Services
             await StartPrintingRoutine();
             await WaitUnitlPrintEnd();
             cancellationTokenSource.Cancel();
-            if (!_controller.IsAborted && !_controller.IsPrintPaused)
+            var pause = _controller.IsPaused;
+            var abort = _controller.IsAborted;
+            if (!_controller.IsAborted && !_controller.IsPaused)
             {
                 _controller.ResetLatchedErrors();
                 if (!_controller.CheckAxesErrors())
@@ -255,7 +257,7 @@ namespace Essentium3D.Hse240.Services
 
         public async Task ResumePrinting()
         {
-
+            _controller.IsPaused = false;
             if (!CanTriggerState(MainTrigger.RESUME))
             {
                 throw new EssentiumHSE240Exception(70001);
@@ -290,7 +292,9 @@ namespace Essentium3D.Hse240.Services
             await StartPrintingRoutine();
             await WaitUnitlPrintEnd();
             cancellationTokenSource.Cancel();
-            if (!_controller.IsAborted && !_controller.IsPrintPaused)
+            var pause = _controller.IsPaused;
+            var abort = _controller.IsAborted;
+            if (!_controller.IsAborted && !_controller.IsPaused)
             {
                 _controller.ResetLatchedErrors();
                 if (!_controller.CheckAxesErrors())
@@ -375,7 +379,7 @@ namespace Essentium3D.Hse240.Services
 
             _controller.StopCNC();
 
-            _controller.IsPrintPaused = true;
+            _controller.IsPaused = true;
             TriggerState(MainTrigger.PAUSE);
             bool timedOut = SpinWait.SpinUntil(() => _controller.ToolHeads.All(t => !t.IsInMotion), 30 * 1000);
             _controller.PushPrintState();
@@ -444,7 +448,7 @@ namespace Essentium3D.Hse240.Services
         public async Task Cancel() {
             var machine = _controller as Essentium3D.Hse240.Models.Hse240;
             machine.CloseStream();
-            _controller.IsPrintPaused = false;
+            _controller.IsPaused = false;
         }
     }
 }

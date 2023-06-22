@@ -193,7 +193,7 @@ namespace Essentium3D.Hse240.Services
                 {
                     hse.DisableEvents = hse.DisableEvents.RemoveFlags(HseEvents.AXES_CRITICAL_ERRORS);
                     hse.DisableEvents = hse.DisableEvents.RemoveFlags(HseEvents.SAFETY_SYSTEM);
-                    if (hse.IsPrintPaused && hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
+                    if (hse.IsPaused && hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
                     {
                         TriggerState(MainTrigger.EXIT_MAINTENANCE);
                         return;
@@ -371,7 +371,7 @@ namespace Essentium3D.Hse240.Services
                 throw new EssentiumHSE240Exception(70010);
             if (!workflowFlags.IsHomed)
                 throw new EssentiumHSE240Exception(70011);
-            if (workflowFlags.IsPaused)
+            if ((_productBase as IHse).IsPaused)
                 throw new EssentiumHSE240Exception(70012);
 
             var hse = (_productBase as IHse240);

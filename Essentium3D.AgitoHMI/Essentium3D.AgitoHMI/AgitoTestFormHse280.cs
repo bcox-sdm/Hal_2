@@ -685,7 +685,7 @@ namespace Essentium3D.AgitoHMI
         {
             var z = _product.CurrentToolHead.Z;
 
-            if (_product.IsPrinting || _product.IsPrintPaused)
+            if (_product.IsPrinting || _product.IsPaused)
             {
                 // Max amount we can change in one instance. 
                 //z.MapErrOffset = (double)numUDfirstLayer.Value;
@@ -715,7 +715,7 @@ namespace Essentium3D.AgitoHMI
         {
             var z = _product.CurrentToolHead.Z;
 
-            if (_product.IsPrinting || _product.IsPrintPaused)
+            if (_product.IsPrinting || _product.IsPaused)
             {
                 // Max amount we can change in one instance. 
                 // z.MapErrOffset = -(double)numUDfirstLayer.Value; // Need to get rid of all the MapErrOffset code if it works in the UP.
