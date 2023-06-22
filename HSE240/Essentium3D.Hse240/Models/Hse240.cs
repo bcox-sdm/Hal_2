@@ -946,9 +946,14 @@ namespace Essentium3D.Hse240.Models
                     for (var j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
                     {
                         //var tempPnt = new double[] { xVal, yVal, -gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance + hozzleOffset };
-                        var tempPntT0 = new double[] { xVal, yVal, gpResults.ProbeMatrix[i, j] - sampleAverage};
+                        var tempPntT0 = new double[] { xVal, yVal, gpResults.ProbeMatrix[i, j] - sampleAverage + 10};
+                        var ZSample = gpResults.ProbeMatrix[i, j];
+                        var ZT0 = gpResults.ProbeMatrix[i, j] - sampleAverage;
                         bmResultsT0.Add(tempPntT0);
                         var tempPntT1 = new double[] { xVal + _toolHeads[toolHead1].Offsets[0], yVal + _toolHeads[toolHead1].Offsets[1], gpResults.ProbeMatrix[i, j] - sampleAverage };
+                        var XT1 = xVal + _toolHeads[toolHead1].Offsets[0];
+                        var YT1 = yVal + _toolHeads[toolHead1].Offsets[1];
+                        var ZT1 = gpResults.ProbeMatrix[i, j] - sampleAverage;
                         bmResultsT1.Add(tempPntT1);
 
                         xVal += xInc;
