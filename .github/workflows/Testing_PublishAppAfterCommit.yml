@@ -87,8 +87,9 @@ jobs:
 
     steps:
     - name: Set up environment
+      shell: bash
       run: |
-        echo "newVERSION=${{vars.TESTING_VERSION}}.${{ github.run_number }}" >> $GITHUB_ENV 
+        echo "{newVERSION}={2.0.0.1}" >> "$GITHUB_ENV" 
    
     - name: Create Version Variable
       shell: bash
