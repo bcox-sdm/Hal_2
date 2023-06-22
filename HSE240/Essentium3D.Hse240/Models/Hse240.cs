@@ -910,6 +910,14 @@ namespace Essentium3D.Hse240.Models
             // Reset position limits.
             SetDefaultLimits();
 
+
+
+            
+
+
+
+
+
             if (!gpResults.Aborted)
             {
                 // Calculate average of bed map Z samples
@@ -947,13 +955,13 @@ namespace Essentium3D.Hse240.Models
                     {
                         //var tempPnt = new double[] { xVal, yVal, -gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance + hozzleOffset };
                         var tempPntT0 = new double[] { xVal, yVal, gpResults.ProbeMatrix[i, j] - sampleAverage + 10};
-                        var ZSample = gpResults.ProbeMatrix[i, j];
-                        var ZT0 = gpResults.ProbeMatrix[i, j] - sampleAverage;
+                        //var ZSample = gpResults.ProbeMatrix[i, j];
+                        //var ZT0 = gpResults.ProbeMatrix[i, j] - sampleAverage;
                         bmResultsT0.Add(tempPntT0);
                         var tempPntT1 = new double[] { xVal + _toolHeads[toolHead1].Offsets[0], yVal + _toolHeads[toolHead1].Offsets[1], gpResults.ProbeMatrix[i, j] - sampleAverage };
-                        var XT1 = xVal + _toolHeads[toolHead1].Offsets[0];
-                        var YT1 = yVal + _toolHeads[toolHead1].Offsets[1];
-                        var ZT1 = gpResults.ProbeMatrix[i, j] - sampleAverage;
+                        //var XT1 = xVal + _toolHeads[toolHead1].Offsets[0];
+                        //var YT1 = yVal + _toolHeads[toolHead1].Offsets[1];
+                        //var ZT1 = gpResults.ProbeMatrix[i, j] - sampleAverage;
                         bmResultsT1.Add(tempPntT1);
 
                         xVal += xInc;
@@ -962,13 +970,16 @@ namespace Essentium3D.Hse240.Models
                     yVal += yInc;
                 }
 
+                string file = $"{ConfigFilePath}{FileNames.BED_MAP_RESULTS}";
+                BedMapResultSettings BedMapResults = BedMapResultSettings.Load(file);
+
                 //if (toolHead == 0)
                 //{
-                    BedMapResults.BedMapResultsT0 = bmResultsT0;
+                BedMapResults.BedMapResultsT0 = bmResultsT0;
                 //}
                 //else if (toolHead == 1)
                 //{
-                    BedMapResults.BedMapResultsT1 = bmResultsT1;
+                BedMapResults.BedMapResultsT1 = bmResultsT1;
                 //}
                 //else
                 //{
@@ -977,7 +988,9 @@ namespace Essentium3D.Hse240.Models
                 //    return;
                 //}
 
-                (BedMapResults as BedMapResultSettings).Save();
+                //(BedMapResults as BedMapResultSettings).Save();
+
+                BedMapResults.Save();
 
                 TopoDataWrite(toolHead0);
                 TopoDataWrite(toolHead1);
