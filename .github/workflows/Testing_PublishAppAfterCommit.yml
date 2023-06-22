@@ -90,7 +90,7 @@ jobs:
       shell: bash
       run: |
         echo "newVERSION=$(echo ${{vars.TESTING_VERSION}}.${{ github.run_number }})" >> "$GITHUB_ENV" 
-        echo "TagVersion=$(echo Testing HMI v${{vars.TESTING_VERSION}}.${{ github.run_number }})" >> "$GITHUB_ENV" 
+        echo "TagVersion=$(echo Testing_HMI_v${{vars.TESTING_VERSION}}.${{ github.run_number }})" >> "$GITHUB_ENV" 
    
     - name: Create Version Variable
       shell: bash
@@ -225,4 +225,5 @@ jobs:
         tag_name: ${{ env.TagVersion }}
         release_name: Release ${{ github.ref }}
         body: ${{ steps.changelog.outputs.changes }}
+        prerelease: false
 
