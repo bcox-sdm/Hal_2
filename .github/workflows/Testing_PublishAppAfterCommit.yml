@@ -90,7 +90,7 @@ jobs:
       shell: bash
       run: |
         echo "newVERSION=$(echo ${{vars.TESTING_VERSION}}.${{ github.run_number }})" >> "$GITHUB_ENV" 
-        echo "TagVersion=$(echo v${{vars.TESTING_VERSION}}.${{ github.run_number }}-Testing)" >> "$GITHUB_ENV" 
+        echo "TagVersion=$(echo Testing HMI v${{vars.TESTING_VERSION}}.${{ github.run_number }})" >> "$GITHUB_ENV" 
    
     - name: Create Version Variable
       shell: bash
@@ -209,6 +209,23 @@ jobs:
         name: Bundle CD ${{env.GITHUB_SHA}}
         path: Essentium3D.Launcher\bin\Release\net6.0-windows\win-x64\
     
+
+    - name: Create changelog text
+      id: changelog
+      uses: loopwerk/tag-changelog@v1
+      with:
+        token: ${{ secrets.TOKEN_GITHUB }}
+        exclude_types: other,doc,chore
+
+    - name: Create release
+      uses: actions/create-release@latest
+      env:
+        GITHUB_TOKEN: ${{ secrets.TOKEN_GITHUB }}
+      with:
+        tag_name: ${{ env.TagVersion }}
+        release_name: Release ${{ github.ref }}
+        body: ${{ steps.changelog.outputs.changes }}
+
     - name: Create Tag
       uses: negz/create-tag@v1
       if: success()
