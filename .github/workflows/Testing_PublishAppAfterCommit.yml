@@ -90,6 +90,7 @@ jobs:
       shell: bash
       run: |
         echo "newVERSION=$(echo ${{vars.TESTING_VERSION}}.${{ github.run_number }})" >> "$GITHUB_ENV" 
+        echo "newVERSIONWithV=$(echo v${{env.newVERSION}})" >> "$GITHUB_ENV" 
    
     - name: Create Version Variable
       shell: bash
@@ -212,6 +213,6 @@ jobs:
       uses: negz/create-tag@v1
       if: success()
       with:
-        version: ${{ env.newVERSION }}
+        version: ${{ env.newVERSIONWithV }}
         message: "Testing "
         token: ${{  secrets.TOKEN_GITHUB }}
