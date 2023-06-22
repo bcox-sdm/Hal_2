@@ -86,8 +86,12 @@ jobs:
     steps:
     - name: Set up environment
       run: |
-        echo "VERSION=$(($(echo "${{vars.TESTING_VERSION}}.${{ github.run_number }}")))" 
-
+        echo "NewVERSION=$(($(echo "${{vars.TESTING_VERSION}}.${{ github.run_number }}")))" 
+   
+       
+    - name: Create deployment
+      run: |
+        echo "Deployment version: $NewVERSION"
 
     - name: Checkout
       uses: actions/checkout@v3
@@ -132,19 +136,19 @@ jobs:
       
     # Publish Test HMI 2.X
     - name: Publish Test HMI 2.X
-      run: msbuild ./HSE240\Essentium3D.Hse240.TestHMI\Essentium3D.Hse240.TestHMI.csproj  /t:Publish /p:Configuration=$env:Configuration /p:Version=$env:VERSION /p:DeployOnBuild=true /p:PublishProfile=./HSE240\Essentium3D.Hse240.TestHMI\Properties\PublishProfiles\FolderProfile.pubxml
+      run: msbuild ./HSE240\Essentium3D.Hse240.TestHMI\Essentium3D.Hse240.TestHMI.csproj  /t:Publish /p:Configuration=$env:Configuration /p:Version=$env:NewVERSION /p:DeployOnBuild=true /p:PublishProfile=./HSE240\Essentium3D.Hse240.TestHMI\Properties\PublishProfiles\FolderProfile.pubxml
       env:
         Configuration: ${{ matrix.configuration }}
     
     # Publish API
     - name: Publish API
-      run: msbuild ./HSE240\Essentium3D.Hse240.API\Essentium3D.Hse240.API.csproj /p:Configuration=$env:Configuration /p:Version=$env:VERSION /p:DeployOnBuild=true /p:PublishProfile=./HSE240\Essentium3D.Hse240.API\Properties\PublishProfiles\FolderProfile.pubxml
+      run: msbuild ./HSE240\Essentium3D.Hse240.API\Essentium3D.Hse240.API.csproj /p:Configuration=$env:Configuration /p:Version=$env:NewVERSION /p:DeployOnBuild=true /p:PublishProfile=./HSE240\Essentium3D.Hse240.API\Properties\PublishProfiles\FolderProfile.pubxml
       env:
         Configuration: ${{ matrix.configuration }}
     
     # Publish Test HMI 1.X
     - name: Publish Test HMI 1.X
-      run: msbuild ./Essentium3D.AgitoHMI\Essentium3D.AgitoHMI\Essentium3D.AgitoHMI.csproj /p:Configuration=$env:Configuration  /p:Version=$env:VERSION /p:DeployOnBuild=true /p:PublishProfile=./Essentium3D.AgitoHMI\Essentium3D.AgitoHMI\Properties\PublishProfiles\FolderProfile.pubxml
+      run: msbuild ./Essentium3D.AgitoHMI\Essentium3D.AgitoHMI\Essentium3D.AgitoHMI.csproj /p:Configuration=$env:Configuration  /p:Version=$env:NewVERSION /p:DeployOnBuild=true /p:PublishProfile=./Essentium3D.AgitoHMI\Essentium3D.AgitoHMI\Properties\PublishProfiles\FolderProfile.pubxml
       env:
         Configuration: ${{ matrix.configuration }}
 
