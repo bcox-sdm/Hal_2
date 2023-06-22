@@ -42,7 +42,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 versions = _generalServiceClient.GetVersion(new Google.Protobuf.WellKnownTypes.Empty());
             }
 
-            Versions = $"HMI: {VersionHMI}\n" + JsonSerializer.Serialize(versions, new JsonSerializerOptions() { WriteIndented = true });
+            Versions = $"HMI 2 Version: {VersionHMI}\n" + JsonSerializer.Serialize(versions, new JsonSerializerOptions() { WriteIndented = true });
         }
 
         private void AddDirectoryItems(string path, ItemCollection parentItems)
