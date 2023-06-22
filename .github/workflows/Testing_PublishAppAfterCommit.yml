@@ -86,7 +86,7 @@ jobs:
     steps:
     - name: Set up environment
       run: |
-        echo "NewVERSION=$(($(echo "${{vars.TESTING_VERSION}}.${{ github.run_number }}"))) >> $GITHUB_ENV" 
+        echo "NewVERSION=$(($(echo "${{vars.TESTING_VERSION}}.${{ github.run_number }}"))) " >> $GITHUB_ENV 
    
        
     - name: Create deployment
