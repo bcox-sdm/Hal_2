@@ -220,6 +220,7 @@ jobs:
 
     - name: Create release
       uses: actions/create-release@latest
+      id: create_release 
       if: success()
       env:
         GITHUB_TOKEN: ${{ secrets.TOKEN_GITHUB }}
@@ -228,4 +229,20 @@ jobs:
         release_name: Release ${{ github.ref }}
         body: ${{ steps.changelog.outputs.changes }}
         prerelease: false
+    
+    - name: Create ankiaddon
+      if: success()
+      run: zip -r -q ${{ env.TagVersion }}.zip Essentium3D.Launcher\bin\Release\net6.0-windows\win-x64\
+
+    - name: Upload Release Asset
+      id: upload-release-asset 
+      if: success()
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ steps.create_release.outputs.upload_url }} # This pulls from the CREATE RELEASE step above, referencing it's ID to get its outputs object, which include a `upload_url`. See this blog post for more info: https://jasonet.co/posts/new-features-of-github-actions/#passing-data-to-future-steps 
+        asset_path: ./${{ env.TagVersion }}.zip
+        asset_name: ${{ env.TagVersion }}.zip
+        asset_content_type: application/zip
 
