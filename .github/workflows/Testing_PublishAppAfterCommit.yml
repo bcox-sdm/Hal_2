@@ -88,11 +88,13 @@ jobs:
       run: |
         echo "NewVERSION=$(($(echo "${{vars.TESTING_VERSION}}.${{ github.run_number }}"))) " >> $GITHUB_ENV 
    
-       
-    - name: Create deployment
+    - name: Create Version Variable
+      shell: bash
       run: |
-        echo "Deployment version: ${{env.NewVERSION}}"
-
+        echo "Deployment version: GH_Version"
+      env:
+          GH_Version:  ${{env.NewVERSION}}
+          
     - name: Checkout
       uses: actions/checkout@v3
       with:
