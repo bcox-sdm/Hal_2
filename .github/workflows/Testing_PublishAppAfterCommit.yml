@@ -64,7 +64,7 @@ on:
         description: 'Environment to run tests against'
         type: environment
         required: true 
-
+concurrency: Testing
 jobs:
 
   build:
@@ -84,6 +84,11 @@ jobs:
       nuget_feed_name: 'Essentium3D_v2'
 
     steps:
+    - name: Set up environment
+      run: |
+        echo "VERSION=$(($(echo "${{vars.TESTING_VERSION}}.${{ github.run_number }}") + 1))" 
+
+
     - name: Checkout
       uses: actions/checkout@v3
       with:
@@ -127,13 +132,13 @@ jobs:
       
     # Publish Test HMI 2.X
     - name: Publish Test HMI 2.X
-      run: msbuild ./HSE240\Essentium3D.Hse240.TestHMI\Essentium3D.Hse240.TestHMI.csproj /t:Publish /p:Configuration=$env:Configuration /p:DeployOnBuild=true /p:PublishProfile=./HSE240\Essentium3D.Hse240.TestHMI\Properties\PublishProfiles\FolderProfile.pubxml
+      run: msbuild ./HSE240\Essentium3D.Hse240.TestHMI\Essentium3D.Hse240.TestHMI.csproj  /t:Publish /p:Configuration=$env:Configuration /p:Version=${{env.VERSION}} /p:DeployOnBuild=true /p:PublishProfile=./HSE240\Essentium3D.Hse240.TestHMI\Properties\PublishProfiles\FolderProfile.pubxml
       env:
         Configuration: ${{ matrix.configuration }}
     
     # Publish API
     - name: Publish API
-      run: msbuild ./HSE240\Essentium3D.Hse240.API\Essentium3D.Hse240.API.csproj /p:Configuration=$env:Configuration /p:DeployOnBuild=true /p:PublishProfile=./HSE240\Essentium3D.Hse240.API\Properties\PublishProfiles\FolderProfile.pubxml
+      run: msbuild ./HSE240\Essentium3D.Hse240.API\Essentium3D.Hse240.API.csproj /p:Configuration=$env:Configuration /p:Version=${{env.VERSION}} /p:DeployOnBuild=true /p:PublishProfile=./HSE240\Essentium3D.Hse240.API\Properties\PublishProfiles\FolderProfile.pubxml
       env:
         Configuration: ${{ matrix.configuration }}
     
