@@ -3938,15 +3938,20 @@ namespace Essentium3D.Hse240.Models
                     var mcodeSetpoint = requestSetParam.SetpointMonitor.Value;
                     var mCodeSArgumentRequestRegister = requestSetParam.RequestRegister.ToString();
 
+                    var interfaceConnected = Hardware.Data.DataManager.Instance.IsPwmBoardConnected();
+                    var ioBoardConnected = DataManager.Instance.IoBoard.IsConnected();
+
                     if (mCode.Key == 106)
                     {
-                        SetPartBlowerFans((int)mcodeSetpoint, requestSetParam.ToolheadId);
+                        if(interfaceConnected)
+                            SetPartBlowerFans((int)mcodeSetpoint, requestSetParam.ToolheadId);
 
                         Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                     }
                     else if (mCode.Key == 107)
                     {
-                        SetPartBlowerFans(0, requestSetParam.ToolheadId);
+                        if (interfaceConnected)
+                            SetPartBlowerFans(0, requestSetParam.ToolheadId);
 
                         Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                     }
@@ -3958,12 +3963,16 @@ namespace Essentium3D.Hse240.Models
 
                         if (mCode.Key == 140)
                         {
-                            // Get bed heater object.
-                            var bedHeater = HardwareDevices.Single<InnerBedHeater>();
+                            if(ioBoardConnected)
+                            {
+                                // Get bed heater object.
+                                var bedHeater = HardwareDevices.Single<InnerBedHeater>();
 
-                            // Set and enable commanded bed temp.
-                            bedHeater.Setpoint = mcodeSetpoint;
-                            bedHeater.Enable = true;
+                                // Set and enable commanded bed temp.
+                                bedHeater.Setpoint = mcodeSetpoint;
+                                bedHeater.Enable = true;
+
+                            }
                         }
                         else if (mCode.Key == 141)
                         {
@@ -3995,16 +4004,24 @@ namespace Essentium3D.Hse240.Models
 
                         if (mCode.Key == 190)
                         {
-                            var bedHeater = HardwareDevices.Single<InnerBedHeater>();
+                            if(ioBoardConnected)
+                            {
+                                var bedHeater = HardwareDevices.Single<InnerBedHeater>();
 
-                            bedHeater.Setpoint = mcodeSetpoint;
-                            bedHeater.Enable = true;
+                                bedHeater.Setpoint = mcodeSetpoint;
+                                bedHeater.Enable = true;
+                                // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
+                                if (Math.Abs(bedHeater.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
+                                {
+                                    Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                            }
 
-                            // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
-                            if (Math.Abs(bedHeater.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
+                            }
+                            else
                             {
                                 Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                             }
+
                         }
                         else if (mCode.Key == 191)
                         {
