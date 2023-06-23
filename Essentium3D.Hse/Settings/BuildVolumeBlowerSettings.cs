@@ -32,12 +32,12 @@ namespace Essentium3D.Hse.Settings
         /// When false, the <see cref="AutoOnSpeed"/> and <see cref="AutoOnTemperature"/> are ignored. 
         /// NOTE: It is dangerous to disable monitoring because the heaters can burn out. 
         /// </summary>
-        public bool DisableTemperatureMonitoring { get; set; } = false;
+        public bool DisableTemperatureMonitoring { get; set; } = true;
 
         /// <summary>
         /// The amount of time the blowers will stay on for when triggered by monitoring
         /// </summary>
-        public double AutoOnTimeMinutes { get; set; } = 5;
+        public double AutoOnTimeMinutes { get; set; } = 1.0;
 
         /// <summary>
         /// The rate at which the control loop is updated.
