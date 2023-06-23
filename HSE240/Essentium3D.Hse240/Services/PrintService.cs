@@ -240,11 +240,12 @@ namespace Essentium3D.Hse240.Services
             Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token, startTime, selectedFile));
             await StartPrintingRoutine();
             await WaitUnitlPrintEnd();
-            cancellationTokenSource.Cancel();
             await Task.Delay(2000);
             var pause = _controller.IsPaused;
             var abort = _controller.IsAborted;
-            if (!_controller.IsAborted && !_controller.IsPaused)
+            cancellationTokenSource.Cancel();
+           
+            if (!abort && !pause)
             {
                 _controller.ResetLatchedErrors();
                 if (!_controller.CheckAxesErrors())
@@ -271,7 +272,7 @@ namespace Essentium3D.Hse240.Services
 
             try
             {
-                _controller.ToolHeads[1].Offsets[2] = _controller.DynamicZOffset;
+                //_controller.ToolHeads[1].Offsets[2] = _controller.DynamicZOffset;  // Not sure this is valid, need to check
 
                 // set printing position error limit
                 _controller.ToolHeads.ForEach(t => t.Extruder.SetMaxPositionError(t.MaxExtruderErrorMMPrinting));
@@ -292,11 +293,12 @@ namespace Essentium3D.Hse240.Services
             Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token, startTime, selectedFile));
             await StartPrintingRoutine();
             await WaitUnitlPrintEnd();
-            cancellationTokenSource.Cancel();
             await Task.Delay(2000);
             var pause = _controller.IsPaused;
             var abort = _controller.IsAborted;
-            if (!_controller.IsAborted && !_controller.IsPaused)
+            cancellationTokenSource.Cancel();
+           
+            if (!abort && !pause)
             {
                 _controller.ResetLatchedErrors();
                 if (!_controller.CheckAxesErrors())
@@ -349,6 +351,7 @@ namespace Essentium3D.Hse240.Services
                 {
                     Logger.WriteError($"Print Loop Exception Caught: {ex} {ex.StackTrace}");
                 }
+                await Task.Delay(1000);
             }
         }
 
