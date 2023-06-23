@@ -299,28 +299,28 @@ namespace Essentium3D.Storage.Migrations
                         {
                             Id = "Canister_1",
                             Index = 0L,
-                            NameIdentification = "Canister 0",
+                            NameIdentification = "Canister T0 A",
                             ToolHeadId = "ToolHead0_240"
                         },
                         new
                         {
                             Id = "Canister_2",
                             Index = 1L,
-                            NameIdentification = "Canister 1",
+                            NameIdentification = "Canister T0 B",
                             ToolHeadId = "ToolHead0_240"
                         },
                         new
                         {
                             Id = "Canister_3",
                             Index = 0L,
-                            NameIdentification = "Canister 2",
+                            NameIdentification = "Canister T1 A",
                             ToolHeadId = "ToolHead1_240"
                         },
                         new
                         {
                             Id = "Canister_4",
                             Index = 1L,
-                            NameIdentification = "Canister 3",
+                            NameIdentification = "Canister T1 B",
                             ToolHeadId = "ToolHead1_240"
                         });
                 });
@@ -3143,14 +3143,14 @@ namespace Essentium3D.Storage.Migrations
                         {
                             Id = "ToolHead0_240",
                             Index = 0,
-                            Name = "ToolHead 1 (T0)",
+                            Name = "ToolHead T0",
                             PrinterModelId = "240"
                         },
                         new
                         {
                             Id = "ToolHead1_240",
                             Index = 1,
-                            Name = "ToolHead 2 (T1)",
+                            Name = "ToolHead T1",
                             PrinterModelId = "240"
                         });
                 });

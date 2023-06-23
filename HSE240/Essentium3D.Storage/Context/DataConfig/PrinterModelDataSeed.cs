@@ -25,14 +25,14 @@ namespace Essentium3D.Storage.Context.DataConfig
                     new ToolHead()
                     {
                         Id = "ToolHead0_240",
-                        Name = "ToolHead 1 (T0)",
+                        Name = "ToolHead T0",
                         Index = 0,
                         PrinterModelId = "240"
                     },
                     new ToolHead()
                     {
                         Id = "ToolHead1_240",
-                        Name = "ToolHead 2 (T1)",
+                        Name = "ToolHead T1",
                         Index = 1,
                         PrinterModelId = "240"
                     }
@@ -44,28 +44,28 @@ namespace Essentium3D.Storage.Context.DataConfig
                    new Canister()
                    {
                        Id = "Canister_1",
-                       NameIdentification = "Canister 0",
+                       NameIdentification = "Canister T0 A",
                        Index = 0,
                        ToolHeadId= "ToolHead0_240"
                    },
                    new Canister()
                    {
                        Id = "Canister_2",
-                       NameIdentification = "Canister 1",
+                       NameIdentification = "Canister T0 B",
                        Index = 1,
                        ToolHeadId = "ToolHead0_240"
                    },
                    new Canister()
                    {
                        Id = "Canister_3",
-                       NameIdentification = "Canister 2",
+                       NameIdentification = "Canister T1 A",
                        Index = 0,
                        ToolHeadId = "ToolHead1_240"
                    },
                    new Canister()
                    {
                        Id = "Canister_4",
-                       NameIdentification = "Canister 3",
+                       NameIdentification = "Canister T1 B",
                        Index = 1,
                        ToolHeadId = "ToolHead1_240"
                    }
