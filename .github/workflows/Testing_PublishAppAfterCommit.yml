@@ -226,7 +226,7 @@ jobs:
         GITHUB_TOKEN: ${{ secrets.TOKEN_GITHUB }}
       with:
         tag_name: ${{ env.TagVersion }}
-        release_name: Release ${{ github.ref }}
+        release_name: Release ${{ env.TagVersion }}
         body: ${{ steps.changelog.outputs.changes }}
         prerelease: false
     

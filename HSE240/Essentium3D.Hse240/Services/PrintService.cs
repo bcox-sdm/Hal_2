@@ -258,13 +258,13 @@ namespace Essentium3D.Hse240.Services
 
         public async Task ResumePrinting()
         {
-            _controller.IsPaused = false;
+           
             if (!CanTriggerState(MainTrigger.RESUME))
             {
                 throw new EssentiumHSE240Exception(70001);
             }
 
-
+            _controller.IsPaused = false;
             TriggerState(MainTrigger.RESUME);
 
             _controller.ToolHeads.ForEach(t => t.Heater.Enable());
