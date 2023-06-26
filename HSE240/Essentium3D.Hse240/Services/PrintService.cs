@@ -351,7 +351,6 @@ namespace Essentium3D.Hse240.Services
                 {
                     Logger.WriteError($"Print Loop Exception Caught: {ex} {ex.StackTrace}");
                 }
-                await Task.Delay(1000);
             }
         }
 
