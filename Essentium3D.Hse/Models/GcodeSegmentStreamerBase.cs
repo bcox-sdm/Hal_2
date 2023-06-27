@@ -328,7 +328,7 @@ namespace Essentium3D.Hse.Models
                         // if it's the last segment in the buffer and the source gcode file has ended close debug file
                         if (_segmentBuffer.Count == 0)
                         {
-                            _debugStream.Close();
+                            Close();
                         }
                     }
 
