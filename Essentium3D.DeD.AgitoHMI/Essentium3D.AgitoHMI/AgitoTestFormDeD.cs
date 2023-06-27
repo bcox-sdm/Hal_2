@@ -473,7 +473,7 @@ namespace Essentium3D.AgitoHMI
 
                     if (!_product.IsAborted)
                     {
-                        if (_product.IsPrintPaused)
+                        if (_product.IsPaused)
                         {
                             _product.RestartCNC();
                         }
@@ -538,7 +538,7 @@ namespace Essentium3D.AgitoHMI
 
         private void Pause()
         {
-            _product.IsPrintPaused = true;
+            _product.IsPaused = true;
             _product.StopCNC();
 
             bool timedOut = SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 30 * 1000);

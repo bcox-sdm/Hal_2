@@ -43,14 +43,14 @@ namespace Essentium3D.Hse240.Services
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
             var toolHead = printer.ToolHeads.Where(th => th.Index == 0).FirstOrDefault();
             var canister = toolHead.Canisters.Where(cn => cn.Index == 0).FirstOrDefault();
-            if (string.IsNullOrEmpty(toolHead.NozzleId)) {
+            if (string.IsNullOrEmpty(toolHead.NozzleId))
+            {
                 toolHead.NozzleId = "GEN_V_0.8";
             }
             if (string.IsNullOrEmpty(canister.MaterialId))
             {
                 canister.MaterialId = "PCTG";
             }
-
             return GetParameter(toolHead.NozzleId, canister.MaterialId, parameter);
         }
 

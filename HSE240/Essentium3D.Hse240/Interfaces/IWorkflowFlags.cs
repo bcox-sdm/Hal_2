@@ -35,7 +35,7 @@ namespace Essentium3D.Hse240.Interfaces
         bool IsControlConfigured {get  ; set;}
 
         bool IsCalibrated        {get  ; set;}
-        bool IsPaused            { get; set; }
+        //bool IsPaused            { get; set; } // is causing ambiguity with IHse.IsPaused
         bool IsPreHeated         {get  ; set;}
         bool IsPrintAborted      {get  ; set;}
         bool IsPrintDone         {get  ; set;}

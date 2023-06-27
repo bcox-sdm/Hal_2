@@ -77,8 +77,6 @@ namespace Essentium3D.Hse240.Models
 
         public override long PrintCurrentLine { get => _gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.Value); }
 
-        public override bool IsPrintPaused { get => Messenger101.GetRegister<bool>(Registers240.Controller101.PRINT_PAUSED) && _axesPrintPositions.Count > 0; set => Messenger101.SetRegister(Registers240.Controller101.PRINT_PAUSED, value); }
-
         public override double DynamicZOffset { get; set; }
 
         public override double TopoDisipationDistance { get; set; }
@@ -147,13 +145,13 @@ namespace Essentium3D.Hse240.Models
 
         public override void AbortCalibrationRoutine()
         {
-            throw new BaseNotImplementedException();
+            _mre.Reset();
         }
 
         public override void AbortAll()
         {
             IsAborted = true;
-            IsPrintPaused = false;
+            IsPaused = false;
             AbortCalibrationRoutine();
             base.AbortAll();
             TopoEnable = TopoState.DisableHead;

@@ -148,6 +148,14 @@ namespace Essentium3D.Storage.Migrations
                             Description = "",
                             MaterialId = "PACF",
                             Name = "PACF"
+                        },
+                        new
+                        {
+                            Id = new Guid("9fa0d7df-9554-483f-bb8c-55ef80fafa11"),
+                            BedTypeId = "PEI_P",
+                            Description = "",
+                            MaterialId = "PET_CF",
+                            Name = "PET_CF"
                         });
                 });
 
@@ -241,6 +249,20 @@ namespace Essentium3D.Storage.Migrations
                             BedSetupId = new Guid("3fb4ce22-1539-4002-87d5-8e1607e16231"),
                             Parameter = "AnnealingTemp",
                             Value = 20.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF-PreHeatTemp",
+                            BedSetupId = new Guid("9fa0d7df-9554-483f-bb8c-55ef80fafa11"),
+                            Parameter = "PreHeatTemp",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CFF-AnnealingTemp",
+                            BedSetupId = new Guid("9fa0d7df-9554-483f-bb8c-55ef80fafa11"),
+                            Parameter = "AnnealingTemp",
+                            Value = 20.0
                         });
                 });
 
@@ -299,28 +321,28 @@ namespace Essentium3D.Storage.Migrations
                         {
                             Id = "Canister_1",
                             Index = 0L,
-                            NameIdentification = "Canister 0",
+                            NameIdentification = "Canister T0 A",
                             ToolHeadId = "ToolHead0_240"
                         },
                         new
                         {
                             Id = "Canister_2",
                             Index = 1L,
-                            NameIdentification = "Canister 1",
+                            NameIdentification = "Canister T0 B",
                             ToolHeadId = "ToolHead0_240"
                         },
                         new
                         {
                             Id = "Canister_3",
                             Index = 0L,
-                            NameIdentification = "Canister 2",
+                            NameIdentification = "Canister T1 A",
                             ToolHeadId = "ToolHead1_240"
                         },
                         new
                         {
                             Id = "Canister_4",
                             Index = 1L,
-                            NameIdentification = "Canister 3",
+                            NameIdentification = "Canister T1 B",
                             ToolHeadId = "ToolHead1_240"
                         });
                 });
@@ -365,6 +387,11 @@ namespace Essentium3D.Storage.Migrations
                         {
                             Id = new Guid("3fb4ce22-1539-4002-87d5-8e1607e16231"),
                             MaterialId = "PACF"
+                        },
+                        new
+                        {
+                            Id = new Guid("cb6b675e-07c6-401b-b842-ff0422a00375"),
+                            MaterialId = "PET_CF"
                         });
                 });
 
@@ -456,6 +483,20 @@ namespace Essentium3D.Storage.Migrations
                         {
                             Id_Combination = "PACF-AnnealingTemp",
                             ChamberSetupId = new Guid("3fb4ce22-1539-4002-87d5-8e1607e16231"),
+                            Parameter = "AnnealingTemp",
+                            Value = 20.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF-PreHeatTemp",
+                            ChamberSetupId = new Guid("cb6b675e-07c6-401b-b842-ff0422a00375"),
+                            Parameter = "PreHeatTemp",
+                            Value = 80.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF-AnnealingTemp",
+                            ChamberSetupId = new Guid("cb6b675e-07c6-401b-b842-ff0422a00375"),
                             Parameter = "AnnealingTemp",
                             Value = 20.0
                         });
@@ -607,6 +648,30 @@ namespace Essentium3D.Storage.Migrations
                             Id = new Guid("5f57c061-37ec-4415-b98f-269b568e024e"),
                             MaterialId = "PACF",
                             NozzleId = "GEN_VI_0.4"
+                        },
+                        new
+                        {
+                            Id = new Guid("2e221f28-f382-4c6b-9b19-503dec00bd35"),
+                            MaterialId = "PET_CF",
+                            NozzleId = "GEN_V_0.8"
+                        },
+                        new
+                        {
+                            Id = new Guid("de687a47-a03d-4954-9e56-7d8160b12910"),
+                            MaterialId = "PET_CF",
+                            NozzleId = "GEN_V_0.4"
+                        },
+                        new
+                        {
+                            Id = new Guid("47be0cbe-7267-47b0-b9a8-be20586e20f5"),
+                            MaterialId = "PET_CF",
+                            NozzleId = "GEN_VI_0.8"
+                        },
+                        new
+                        {
+                            Id = new Guid("41439354-87d3-40f0-b586-dd173b51184a"),
+                            MaterialId = "PET_CF",
+                            NozzleId = "GEN_VI_0.4"
                         });
                 });
 
@@ -636,7 +701,7 @@ namespace Essentium3D.Storage.Migrations
                             Id_Combination = "HTN_GEN_V_0.8_StandbyTemp",
                             HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7"),
                             Parameter = "StandbyTemp",
-                            Value = 233.0
+                            Value = 180.0
                         },
                         new
                         {
@@ -664,28 +729,28 @@ namespace Essentium3D.Storage.Migrations
                             Id_Combination = "HTN_GEN_V_0.8_PurgeLength",
                             HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7"),
                             Parameter = "PurgeLength",
-                            Value = 30.0
+                            Value = 50.0
                         },
                         new
                         {
                             Id_Combination = "HTN_GEN_V_0.8_UnloadTemp",
                             HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7"),
                             Parameter = "UnloadTemp",
-                            Value = 233.0
+                            Value = 255.0
                         },
                         new
                         {
                             Id_Combination = "HTN_GEN_V_0.8_UnloadCurrent",
                             HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7"),
                             Parameter = "UnloadCurrent",
-                            Value = 0.40000000000000002
+                            Value = 1.0
                         },
                         new
                         {
                             Id_Combination = "HTN_GEN_V_0.8_UnloadVelocity",
                             HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7"),
                             Parameter = "UnloadVelocity",
-                            Value = 30.0
+                            Value = 5.0
                         },
                         new
                         {
@@ -720,7 +785,7 @@ namespace Essentium3D.Storage.Migrations
                             Id_Combination = "HTN_GEN_V_0.8_ExtruderContinousCurrent",
                             HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7"),
                             Parameter = "ExtruderContinousCurrent",
-                            Value = 0.69999999999999996
+                            Value = 1.0
                         },
                         new
                         {
@@ -734,28 +799,28 @@ namespace Essentium3D.Storage.Migrations
                             Id_Combination = "HTN_GEN_V_0.8_LoadLength",
                             HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7"),
                             Parameter = "LoadLength",
-                            Value = 100.0
+                            Value = 150.0
                         },
                         new
                         {
                             Id_Combination = "HTN_GEN_V_0.8_VacuumIdleTime",
                             HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7"),
                             Parameter = "VacuumIdleTime",
-                            Value = 80.0
+                            Value = 50.0
                         },
                         new
                         {
                             Id_Combination = "HTN_GEN_V_0.8_VacuumPrintingTime",
                             HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7"),
                             Parameter = "VacuumPrintingTime",
-                            Value = 96.0
+                            Value = 90.0
                         },
                         new
                         {
                             Id_Combination = "HTN_GEN_V_0.4_StandbyTemp",
                             HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af"),
                             Parameter = "StandbyTemp",
-                            Value = 233.0
+                            Value = 180.0
                         },
                         new
                         {
@@ -769,7 +834,7 @@ namespace Essentium3D.Storage.Migrations
                             Id_Combination = "HTN_GEN_V_0.4_PurgeTemp",
                             HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af"),
                             Parameter = "PurgeTemp",
-                            Value = 285.0
+                            Value = 290.0
                         },
                         new
                         {
@@ -783,28 +848,28 @@ namespace Essentium3D.Storage.Migrations
                             Id_Combination = "HTN_GEN_V_0.4_PurgeLength",
                             HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af"),
                             Parameter = "PurgeLength",
-                            Value = 30.0
+                            Value = 50.0
                         },
                         new
                         {
                             Id_Combination = "HTN_GEN_V_0.4_UnloadTemp",
                             HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af"),
                             Parameter = "UnloadTemp",
-                            Value = 233.0
+                            Value = 255.0
                         },
                         new
                         {
                             Id_Combination = "HTN_GEN_V_0.4_UnloadCurrent",
                             HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af"),
                             Parameter = "UnloadCurrent",
-                            Value = 0.40000000000000002
+                            Value = 1.0
                         },
                         new
                         {
                             Id_Combination = "HTN_GEN_V_0.4_UnloadVelocity",
                             HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af"),
                             Parameter = "UnloadVelocity",
-                            Value = 30.0
+                            Value = 5.0
                         },
                         new
                         {
@@ -839,7 +904,7 @@ namespace Essentium3D.Storage.Migrations
                             Id_Combination = "HTN_GEN_V_0.4_ExtruderContinousCurrent",
                             HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af"),
                             Parameter = "ExtruderContinousCurrent",
-                            Value = 0.69999999999999996
+                            Value = 1.5
                         },
                         new
                         {
@@ -853,21 +918,21 @@ namespace Essentium3D.Storage.Migrations
                             Id_Combination = "HTN_GEN_V_0.4_LoadLength",
                             HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af"),
                             Parameter = "LoadLength",
-                            Value = 100.0
+                            Value = 150.0
                         },
                         new
                         {
                             Id_Combination = "HTN_GEN_V_0.4_VacuumIdleTime",
                             HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af"),
                             Parameter = "VacuumIdleTime",
-                            Value = 80.0
+                            Value = 50.0
                         },
                         new
                         {
                             Id_Combination = "HTN_GEN_V_0.4_VacuumPrintingTime",
                             HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af"),
                             Parameter = "VacuumPrintingTime",
-                            Value = 96.0
+                            Value = 90.0
                         },
                         new
                         {
@@ -1588,21 +1653,21 @@ namespace Essentium3D.Storage.Migrations
                             Id_Combination = "PCTG_GEN_V_0.8_StandbyTemp",
                             HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50"),
                             Parameter = "StandbyTemp",
-                            Value = 202.0
+                            Value = 180.0
                         },
                         new
                         {
                             Id_Combination = "PCTG_GEN_V_0.8_CalibrationTemp",
                             HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50"),
                             Parameter = "CalibrationTemp",
-                            Value = 202.0
+                            Value = 220.0
                         },
                         new
                         {
                             Id_Combination = "PCTG_GEN_V_0.8_PurgeTemp",
                             HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50"),
                             Parameter = "PurgeTemp",
-                            Value = 275.0
+                            Value = 280.0
                         },
                         new
                         {
@@ -1616,35 +1681,35 @@ namespace Essentium3D.Storage.Migrations
                             Id_Combination = "PCTG_GEN_V_0.8_PurgeLength",
                             HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50"),
                             Parameter = "PurgeLength",
-                            Value = 30.0
+                            Value = 50.0
                         },
                         new
                         {
                             Id_Combination = "PCTG_GEN_V_0.8_UnloadTemp",
                             HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50"),
                             Parameter = "UnloadTemp",
-                            Value = 202.0
+                            Value = 250.0
                         },
                         new
                         {
                             Id_Combination = "PCTG_GEN_V_0.8_UnloadCurrent",
                             HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50"),
                             Parameter = "UnloadCurrent",
-                            Value = 0.40000000000000002
+                            Value = 1.0
                         },
                         new
                         {
                             Id_Combination = "PCTG_GEN_V_0.8_UnloadVelocity",
                             HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50"),
                             Parameter = "UnloadVelocity",
-                            Value = 30.0
+                            Value = 10.0
                         },
                         new
                         {
                             Id_Combination = "PCTG_GEN_V_0.8_WipeTemp",
                             HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50"),
                             Parameter = "WipeTemp",
-                            Value = 202.0
+                            Value = 220.0
                         },
                         new
                         {
@@ -1672,7 +1737,7 @@ namespace Essentium3D.Storage.Migrations
                             Id_Combination = "PCTG_GEN_V_0.8_ExtruderContinousCurrent",
                             HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50"),
                             Parameter = "ExtruderContinousCurrent",
-                            Value = 0.69999999999999996
+                            Value = 1.0
                         },
                         new
                         {
@@ -1686,42 +1751,42 @@ namespace Essentium3D.Storage.Migrations
                             Id_Combination = "PCTG_GEN_V_0.8_LoadLength",
                             HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50"),
                             Parameter = "LoadLength",
-                            Value = 100.0
+                            Value = 150.0
                         },
                         new
                         {
                             Id_Combination = "PCTG_GEN_V_0.8_VacuumIdleTime",
                             HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50"),
                             Parameter = "VacuumIdleTime",
-                            Value = 80.0
+                            Value = 50.0
                         },
                         new
                         {
                             Id_Combination = "PCTG_GEN_V_0.8_VacuumPrintingTime",
                             HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50"),
                             Parameter = "VacuumPrintingTime",
-                            Value = 96.0
+                            Value = 80.0
                         },
                         new
                         {
                             Id_Combination = "PCTG_GEN_V_0.4_StandbyTemp",
                             HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96"),
                             Parameter = "StandbyTemp",
-                            Value = 202.0
+                            Value = 180.0
                         },
                         new
                         {
                             Id_Combination = "PCTG_GEN_V_0.4_CalibrationTemp",
                             HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96"),
                             Parameter = "CalibrationTemp",
-                            Value = 202.0
+                            Value = 220.0
                         },
                         new
                         {
                             Id_Combination = "PCTG_GEN_V_0.4_PurgeTemp",
                             HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96"),
                             Parameter = "PurgeTemp",
-                            Value = 280.0
+                            Value = 290.0
                         },
                         new
                         {
@@ -1735,35 +1800,35 @@ namespace Essentium3D.Storage.Migrations
                             Id_Combination = "PCTG_GEN_V_0.4_PurgeLength",
                             HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96"),
                             Parameter = "PurgeLength",
-                            Value = 30.0
+                            Value = 50.0
                         },
                         new
                         {
                             Id_Combination = "PCTG_GEN_V_0.4_UnloadTemp",
                             HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96"),
                             Parameter = "UnloadTemp",
-                            Value = 202.0
+                            Value = 250.0
                         },
                         new
                         {
                             Id_Combination = "PCTG_GEN_V_0.4_UnloadCurrent",
                             HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96"),
                             Parameter = "UnloadCurrent",
-                            Value = 0.40000000000000002
+                            Value = 1.0
                         },
                         new
                         {
                             Id_Combination = "PCTG_GEN_V_0.4_UnloadVelocity",
                             HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96"),
                             Parameter = "UnloadVelocity",
-                            Value = 30.0
+                            Value = 10.0
                         },
                         new
                         {
                             Id_Combination = "PCTG_GEN_V_0.4_WipeTemp",
                             HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96"),
                             Parameter = "WipeTemp",
-                            Value = 202.0
+                            Value = 220.0
                         },
                         new
                         {
@@ -1791,7 +1856,7 @@ namespace Essentium3D.Storage.Migrations
                             Id_Combination = "PCTG_GEN_V_0.4_ExtruderContinousCurrent",
                             HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96"),
                             Parameter = "ExtruderContinousCurrent",
-                            Value = 0.69999999999999996
+                            Value = 1.5
                         },
                         new
                         {
@@ -1805,21 +1870,21 @@ namespace Essentium3D.Storage.Migrations
                             Id_Combination = "PCTG_GEN_V_0.4_LoadLength",
                             HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96"),
                             Parameter = "LoadLength",
-                            Value = 100.0
+                            Value = 150.0
                         },
                         new
                         {
                             Id_Combination = "PCTG_GEN_V_0.4_VacuumIdleTime",
                             HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96"),
                             Parameter = "VacuumIdleTime",
-                            Value = 80.0
+                            Value = 50.0
                         },
                         new
                         {
                             Id_Combination = "PCTG_GEN_V_0.4_VacuumPrintingTime",
                             HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96"),
                             Parameter = "VacuumPrintingTime",
-                            Value = 96.0
+                            Value = 80.0
                         },
                         new
                         {
@@ -2537,6 +2602,482 @@ namespace Essentium3D.Storage.Migrations
                         },
                         new
                         {
+                            Id_Combination = "PET_CF_GEN_V_0.8_StandbyTemp",
+                            HeadSetupId = new Guid("2e221f28-f382-4c6b-9b19-503dec00bd35"),
+                            Parameter = "StandbyTemp",
+                            Value = 180.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.8_CalibrationTemp",
+                            HeadSetupId = new Guid("2e221f28-f382-4c6b-9b19-503dec00bd35"),
+                            Parameter = "CalibrationTemp",
+                            Value = 233.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.8_PurgeTemp",
+                            HeadSetupId = new Guid("2e221f28-f382-4c6b-9b19-503dec00bd35"),
+                            Parameter = "PurgeTemp",
+                            Value = 290.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.8_PurgeVelocity",
+                            HeadSetupId = new Guid("2e221f28-f382-4c6b-9b19-503dec00bd35"),
+                            Parameter = "PurgeVelocity",
+                            Value = 5.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.8_PurgeLength",
+                            HeadSetupId = new Guid("2e221f28-f382-4c6b-9b19-503dec00bd35"),
+                            Parameter = "PurgeLength",
+                            Value = 50.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.8_UnloadTemp",
+                            HeadSetupId = new Guid("2e221f28-f382-4c6b-9b19-503dec00bd35"),
+                            Parameter = "UnloadTemp",
+                            Value = 255.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.8_UnloadCurrent",
+                            HeadSetupId = new Guid("2e221f28-f382-4c6b-9b19-503dec00bd35"),
+                            Parameter = "UnloadCurrent",
+                            Value = 1.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.8_UnloadVelocity",
+                            HeadSetupId = new Guid("2e221f28-f382-4c6b-9b19-503dec00bd35"),
+                            Parameter = "UnloadVelocity",
+                            Value = 5.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.8_WipeTemp",
+                            HeadSetupId = new Guid("2e221f28-f382-4c6b-9b19-503dec00bd35"),
+                            Parameter = "WipeTemp",
+                            Value = 250.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.8_BrushTemp",
+                            HeadSetupId = new Guid("2e221f28-f382-4c6b-9b19-503dec00bd35"),
+                            Parameter = "BrushTemp",
+                            Value = 233.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.8_MaxExtruderCurrent",
+                            HeadSetupId = new Guid("2e221f28-f382-4c6b-9b19-503dec00bd35"),
+                            Parameter = "MaxExtruderCurrent",
+                            Value = 1.5
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.8_ExtruderPeakCurrent",
+                            HeadSetupId = new Guid("2e221f28-f382-4c6b-9b19-503dec00bd35"),
+                            Parameter = "ExtruderPeakCurrent",
+                            Value = 2.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.8_ExtruderContinousCurrent",
+                            HeadSetupId = new Guid("2e221f28-f382-4c6b-9b19-503dec00bd35"),
+                            Parameter = "ExtruderContinousCurrent",
+                            Value = 1.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.8_UnloadLength",
+                            HeadSetupId = new Guid("2e221f28-f382-4c6b-9b19-503dec00bd35"),
+                            Parameter = "UnloadLength",
+                            Value = 100.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.8_LoadLength",
+                            HeadSetupId = new Guid("2e221f28-f382-4c6b-9b19-503dec00bd35"),
+                            Parameter = "LoadLength",
+                            Value = 150.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.8_VacuumIdleTime",
+                            HeadSetupId = new Guid("2e221f28-f382-4c6b-9b19-503dec00bd35"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 50.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.8_VacuumPrintingTime",
+                            HeadSetupId = new Guid("2e221f28-f382-4c6b-9b19-503dec00bd35"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 90.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.4_StandbyTemp",
+                            HeadSetupId = new Guid("de687a47-a03d-4954-9e56-7d8160b12910"),
+                            Parameter = "StandbyTemp",
+                            Value = 180.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.4_CalibrationTemp",
+                            HeadSetupId = new Guid("de687a47-a03d-4954-9e56-7d8160b12910"),
+                            Parameter = "CalibrationTemp",
+                            Value = 233.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.4_PurgeTemp",
+                            HeadSetupId = new Guid("de687a47-a03d-4954-9e56-7d8160b12910"),
+                            Parameter = "PurgeTemp",
+                            Value = 300.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.4_PurgeVelocity",
+                            HeadSetupId = new Guid("de687a47-a03d-4954-9e56-7d8160b12910"),
+                            Parameter = "PurgeVelocity",
+                            Value = 3.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.4_PurgeLength",
+                            HeadSetupId = new Guid("de687a47-a03d-4954-9e56-7d8160b12910"),
+                            Parameter = "PurgeLength",
+                            Value = 50.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.4_UnloadTemp",
+                            HeadSetupId = new Guid("de687a47-a03d-4954-9e56-7d8160b12910"),
+                            Parameter = "UnloadTemp",
+                            Value = 255.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.4_UnloadCurrent",
+                            HeadSetupId = new Guid("de687a47-a03d-4954-9e56-7d8160b12910"),
+                            Parameter = "UnloadCurrent",
+                            Value = 1.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.4_UnloadVelocity",
+                            HeadSetupId = new Guid("de687a47-a03d-4954-9e56-7d8160b12910"),
+                            Parameter = "UnloadVelocity",
+                            Value = 5.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.4_WipeTemp",
+                            HeadSetupId = new Guid("de687a47-a03d-4954-9e56-7d8160b12910"),
+                            Parameter = "WipeTemp",
+                            Value = 250.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.4_BrushTemp",
+                            HeadSetupId = new Guid("de687a47-a03d-4954-9e56-7d8160b12910"),
+                            Parameter = "BrushTemp",
+                            Value = 233.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.4_MaxExtruderCurrent",
+                            HeadSetupId = new Guid("de687a47-a03d-4954-9e56-7d8160b12910"),
+                            Parameter = "MaxExtruderCurrent",
+                            Value = 1.5
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.4_ExtruderPeakCurrent",
+                            HeadSetupId = new Guid("de687a47-a03d-4954-9e56-7d8160b12910"),
+                            Parameter = "ExtruderPeakCurrent",
+                            Value = 2.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.4_ExtruderContinousCurrent",
+                            HeadSetupId = new Guid("de687a47-a03d-4954-9e56-7d8160b12910"),
+                            Parameter = "ExtruderContinousCurrent",
+                            Value = 1.5
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.4_UnloadLength",
+                            HeadSetupId = new Guid("de687a47-a03d-4954-9e56-7d8160b12910"),
+                            Parameter = "UnloadLength",
+                            Value = 100.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.4_LoadLength",
+                            HeadSetupId = new Guid("de687a47-a03d-4954-9e56-7d8160b12910"),
+                            Parameter = "LoadLength",
+                            Value = 150.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.4_VacuumIdleTime",
+                            HeadSetupId = new Guid("de687a47-a03d-4954-9e56-7d8160b12910"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 50.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_V_0.4_VacuumPrintingTime",
+                            HeadSetupId = new Guid("de687a47-a03d-4954-9e56-7d8160b12910"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 90.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.8_StandbyTemp",
+                            HeadSetupId = new Guid("47be0cbe-7267-47b0-b9a8-be20586e20f5"),
+                            Parameter = "StandbyTemp",
+                            Value = 180.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.8_CalibrationTemp",
+                            HeadSetupId = new Guid("47be0cbe-7267-47b0-b9a8-be20586e20f5"),
+                            Parameter = "CalibrationTemp",
+                            Value = 233.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.8_PurgeTemp",
+                            HeadSetupId = new Guid("47be0cbe-7267-47b0-b9a8-be20586e20f5"),
+                            Parameter = "PurgeTemp",
+                            Value = 290.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.8_PurgeVelocity",
+                            HeadSetupId = new Guid("47be0cbe-7267-47b0-b9a8-be20586e20f5"),
+                            Parameter = "PurgeVelocity",
+                            Value = 5.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.8_PurgeLength",
+                            HeadSetupId = new Guid("47be0cbe-7267-47b0-b9a8-be20586e20f5"),
+                            Parameter = "PurgeLength",
+                            Value = 50.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.8_UnloadTemp",
+                            HeadSetupId = new Guid("47be0cbe-7267-47b0-b9a8-be20586e20f5"),
+                            Parameter = "UnloadTemp",
+                            Value = 255.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.8_UnloadCurrent",
+                            HeadSetupId = new Guid("47be0cbe-7267-47b0-b9a8-be20586e20f5"),
+                            Parameter = "UnloadCurrent",
+                            Value = 1.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.8_UnloadVelocity",
+                            HeadSetupId = new Guid("47be0cbe-7267-47b0-b9a8-be20586e20f5"),
+                            Parameter = "UnloadVelocity",
+                            Value = 5.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.8_WipeTemp",
+                            HeadSetupId = new Guid("47be0cbe-7267-47b0-b9a8-be20586e20f5"),
+                            Parameter = "WipeTemp",
+                            Value = 250.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.8_BrushTemp",
+                            HeadSetupId = new Guid("47be0cbe-7267-47b0-b9a8-be20586e20f5"),
+                            Parameter = "BrushTemp",
+                            Value = 233.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.8_MaxExtruderCurrent",
+                            HeadSetupId = new Guid("47be0cbe-7267-47b0-b9a8-be20586e20f5"),
+                            Parameter = "MaxExtruderCurrent",
+                            Value = 1.5
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.8_ExtruderPeakCurrent",
+                            HeadSetupId = new Guid("47be0cbe-7267-47b0-b9a8-be20586e20f5"),
+                            Parameter = "ExtruderPeakCurrent",
+                            Value = 2.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.8_ExtruderContinousCurrent",
+                            HeadSetupId = new Guid("47be0cbe-7267-47b0-b9a8-be20586e20f5"),
+                            Parameter = "ExtruderContinousCurrent",
+                            Value = 1.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.8_UnloadLength",
+                            HeadSetupId = new Guid("47be0cbe-7267-47b0-b9a8-be20586e20f5"),
+                            Parameter = "UnloadLength",
+                            Value = 100.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.8_LoadLength",
+                            HeadSetupId = new Guid("47be0cbe-7267-47b0-b9a8-be20586e20f5"),
+                            Parameter = "LoadLength",
+                            Value = 150.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.8_VacuumIdleTime",
+                            HeadSetupId = new Guid("47be0cbe-7267-47b0-b9a8-be20586e20f5"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 50.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.8_VacuumPrintingTime",
+                            HeadSetupId = new Guid("47be0cbe-7267-47b0-b9a8-be20586e20f5"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 90.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.4_StandbyTemp",
+                            HeadSetupId = new Guid("41439354-87d3-40f0-b586-dd173b51184a"),
+                            Parameter = "StandbyTemp",
+                            Value = 180.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.4_CalibrationTemp",
+                            HeadSetupId = new Guid("41439354-87d3-40f0-b586-dd173b51184a"),
+                            Parameter = "CalibrationTemp",
+                            Value = 233.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.4_PurgeTemp",
+                            HeadSetupId = new Guid("41439354-87d3-40f0-b586-dd173b51184a"),
+                            Parameter = "PurgeTemp",
+                            Value = 300.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.4_PurgeVelocity",
+                            HeadSetupId = new Guid("41439354-87d3-40f0-b586-dd173b51184a"),
+                            Parameter = "PurgeVelocity",
+                            Value = 3.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.4_PurgeLength",
+                            HeadSetupId = new Guid("41439354-87d3-40f0-b586-dd173b51184a"),
+                            Parameter = "PurgeLength",
+                            Value = 50.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.4_UnloadTemp",
+                            HeadSetupId = new Guid("41439354-87d3-40f0-b586-dd173b51184a"),
+                            Parameter = "UnloadTemp",
+                            Value = 255.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.4_UnloadCurrent",
+                            HeadSetupId = new Guid("41439354-87d3-40f0-b586-dd173b51184a"),
+                            Parameter = "UnloadCurrent",
+                            Value = 1.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.4_UnloadVelocity",
+                            HeadSetupId = new Guid("41439354-87d3-40f0-b586-dd173b51184a"),
+                            Parameter = "UnloadVelocity",
+                            Value = 5.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.4_WipeTemp",
+                            HeadSetupId = new Guid("41439354-87d3-40f0-b586-dd173b51184a"),
+                            Parameter = "WipeTemp",
+                            Value = 250.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.4_BrushTemp",
+                            HeadSetupId = new Guid("41439354-87d3-40f0-b586-dd173b51184a"),
+                            Parameter = "BrushTemp",
+                            Value = 233.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.4_MaxExtruderCurrent",
+                            HeadSetupId = new Guid("41439354-87d3-40f0-b586-dd173b51184a"),
+                            Parameter = "MaxExtruderCurrent",
+                            Value = 1.5
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.4_ExtruderPeakCurrent",
+                            HeadSetupId = new Guid("41439354-87d3-40f0-b586-dd173b51184a"),
+                            Parameter = "ExtruderPeakCurrent",
+                            Value = 2.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.4_ExtruderContinousCurrent",
+                            HeadSetupId = new Guid("41439354-87d3-40f0-b586-dd173b51184a"),
+                            Parameter = "ExtruderContinousCurrent",
+                            Value = 1.5
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.4_UnloadLength",
+                            HeadSetupId = new Guid("41439354-87d3-40f0-b586-dd173b51184a"),
+                            Parameter = "UnloadLength",
+                            Value = 100.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.4_LoadLength",
+                            HeadSetupId = new Guid("41439354-87d3-40f0-b586-dd173b51184a"),
+                            Parameter = "LoadLength",
+                            Value = 150.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.4_VacuumIdleTime",
+                            HeadSetupId = new Guid("41439354-87d3-40f0-b586-dd173b51184a"),
+                            Parameter = "VacuumIdleTime",
+                            Value = 50.0
+                        },
+                        new
+                        {
+                            Id_Combination = "PET_CF_GEN_VI_0.4_VacuumPrintingTime",
+                            HeadSetupId = new Guid("41439354-87d3-40f0-b586-dd173b51184a"),
+                            Parameter = "VacuumPrintingTime",
+                            Value = 90.0
+                        },
+                        new
+                        {
                             Id_Combination = "PACF_GEN_V_0.8_StandbyTemp",
                             HeadSetupId = new Guid("9a51db98-f2ce-4a83-805c-837fc57d90b5"),
                             Parameter = "StandbyTemp",
@@ -3050,6 +3591,11 @@ namespace Essentium3D.Storage.Migrations
                         {
                             Name = "PACF",
                             Description = "PACF"
+                        },
+                        new
+                        {
+                            Name = "PET_CF",
+                            Description = "PET_CF"
                         });
                 });
 
@@ -3143,14 +3689,14 @@ namespace Essentium3D.Storage.Migrations
                         {
                             Id = "ToolHead0_240",
                             Index = 0,
-                            Name = "ToolHead 1 (T0)",
+                            Name = "ToolHead T0",
                             PrinterModelId = "240"
                         },
                         new
                         {
                             Id = "ToolHead1_240",
                             Index = 1,
-                            Name = "ToolHead 2 (T1)",
+                            Name = "ToolHead T1",
                             PrinterModelId = "240"
                         });
                 });

@@ -105,8 +105,10 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 return;
             }
 
+            // Check if model is safety status
             if(args.Model == "SafetyStatus")
             {
+                // Check if state is maintenance
                 var safetyStatus = (eSafetyStatus)args.ErrorCode;
                 var maintenanceAllowedErrors = new List<eSafetyStatus>() { eSafetyStatus.OpenLid, eSafetyStatus.OpenFrontDoor};
                 var maintenanceAllowed = maintenanceAllowedErrors.Contains(safetyStatus);

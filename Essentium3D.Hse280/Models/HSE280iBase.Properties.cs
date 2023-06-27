@@ -184,7 +184,7 @@ namespace Essentium3D.Hse280.Models
             }
         }
 
-        public override bool IsPrintPaused
+        public override bool IsPaused
         {
             get => Messenger101.GetRegister<bool>(registers.Controller101.PRINT_PAUSED);
             set => Messenger101.SetRegister<bool>(registers.Controller101.PRINT_PAUSED, value);

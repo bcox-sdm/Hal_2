@@ -250,16 +250,20 @@ namespace Essentium3D.Hse240.Services
             }
 
             CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
-            
+            _controller.IsPaused = false;
             _controller.FileDirectory = file.DirectoryName;
             _controller.FileName= file.Name;
-            
+            _controller.StopAll();
             _controller.StartCNC();
             Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token, startTime, selectedFile));
             await StartPrintingRoutine();
             await WaitUnitlPrintEnd();
+            await Task.Delay(2000);
+            var pause = _controller.IsPaused;
+            var abort = _controller.IsAborted;
             cancellationTokenSource.Cancel();
-            if (!_controller.IsAborted && !_controller.IsPrintPaused)
+           
+            if (!abort && !pause)
             {
                 _controller.ResetLatchedErrors();
                 if (!_controller.CheckAxesErrors())
@@ -279,20 +283,20 @@ namespace Essentium3D.Hse240.Services
 
         public async Task ResumePrinting()
         {
-
+           
             if (!CanTriggerState(MainTrigger.RESUME))
             {
                 throw new EssentiumHSE240Exception(70001);
             }
 
-
+            _controller.IsPaused = false;
             TriggerState(MainTrigger.RESUME);
 
             _controller.ToolHeads.ForEach(t => t.Heater.Enable());
 
             try
             {
-                _controller.ToolHeads[1].Offsets[2] = _controller.DynamicZOffset;
+                //_controller.ToolHeads[1].Offsets[2] = _controller.DynamicZOffset;  // Not sure this is valid, need to check
 
                 // set printing position error limit
                 _controller.ToolHeads.ForEach(t => t.Extruder.SetMaxPositionError(t.MaxExtruderErrorMMPrinting));
@@ -306,14 +310,19 @@ namespace Essentium3D.Hse240.Services
             var selectedFile = Path.Combine(_controller.FileDirectory, _controller.FileName);
             DateTime startTime = DateTime.UtcNow;
             CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
+            _controller.StopAll();
             _controller.RestartCNC();
             TriggerState(MainTrigger.RESUME_DONE);
             await Task.Delay(1000);
             Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token, startTime, selectedFile));
             await StartPrintingRoutine();
             await WaitUnitlPrintEnd();
+            await Task.Delay(2000);
+            var pause = _controller.IsPaused;
+            var abort = _controller.IsAborted;
             cancellationTokenSource.Cancel();
-            if (!_controller.IsAborted && !_controller.IsPrintPaused)
+           
+            if (!abort && !pause)
             {
                 _controller.ResetLatchedErrors();
                 if (!_controller.CheckAxesErrors())
@@ -399,10 +408,10 @@ namespace Essentium3D.Hse240.Services
             {
                 throw new EssentiumHSE240Exception(70001);
             }
-
+            _controller.IsPaused = true;
             _controller.StopCNC();
 
-            _controller.IsPrintPaused = true;
+            
             TriggerState(MainTrigger.PAUSE);
             bool timedOut = SpinWait.SpinUntil(() => _controller.ToolHeads.All(t => !t.IsInMotion), 30 * 1000);
             _controller.PushPrintState();
@@ -465,11 +474,15 @@ namespace Essentium3D.Hse240.Services
 
                 _controller.ToolHeads[toolHead.Index].Heater.SetTemp(standbyTemp);
             }
+            _controller.IsPaused = true;
+            Thread.Sleep(200);
             TriggerState(MainTrigger.PAUSE_DONE);
         }
 
         public async Task Cancel() {
-            _controller.IsPrintPaused = false;
+            var machine = _controller as Essentium3D.Hse240.Models.Hse240;
+            machine.CloseStream();
+            _controller.IsPaused = false;
         }
     }
 }
