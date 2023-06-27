@@ -31,7 +31,7 @@ namespace Essentium3D.Hse.Interfaces
         /// <summary>
         /// Is the printer paused during a print
         /// </summary>
-        bool IsPrintPaused { get; set; }
+        bool IsPaused { get; set; }
         #endregion CNC
 
 

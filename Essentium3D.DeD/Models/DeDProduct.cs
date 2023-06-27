@@ -399,7 +399,7 @@ namespace Essentium3D.DeD.Models
         
         public override void StartCNC()
         {
-            IsPrintPaused = false;
+            IsPaused = false;
             // File Conversion
             Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
@@ -424,7 +424,7 @@ namespace Essentium3D.DeD.Models
             PopPrintState();
             PauseCNC();
 
-            IsPrintPaused = false;
+            IsPaused = false;
 
             // Buffer Preparation (without clear)
             Controller101.CNCA.InvolvedAxes.ForEach(a => a.Enable());

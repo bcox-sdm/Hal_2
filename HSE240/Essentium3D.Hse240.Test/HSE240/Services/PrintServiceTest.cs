@@ -90,7 +90,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             var faker = new Faker("en");
             Mock<IToolhead> mock = new Mock<IToolhead>();
             Mock<IExtruder> mockExtruder = new Mock<IExtruder>();
-            mock.SetupGet(s => s.Offsets).Returns(new double[] { faker.Random.Double(), faker.Random.Double(), faker.Random.Double() });
+            mock.SetupGet(s => s.Offsets).Returns(new double[] { faker.Random.Double(), faker.Random.Double(), faker.Random.Double(), 0 });
 
             mock.SetupGet(s => s.Extruder).Returns(mockExtruder.Object);
 
@@ -500,7 +500,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             mockToolHead.SetupGet(s => s.Extruder).Returns(mockExtruder.Object);
 
 
-            mockToolHead.SetupGet(s => s.Offsets).Returns(new double[]{5,5,5 } );
+            mockToolHead.SetupGet(s => s.Offsets).Returns(new double[]{5,5,5, 0 } );
             var toolheadList = new List<IToolhead>();
             toolheadList.Add(mockToolHead.Object);
             toolheadList.Add(mockToolHead.Object);
