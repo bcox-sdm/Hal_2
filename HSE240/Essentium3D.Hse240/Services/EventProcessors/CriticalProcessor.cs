@@ -84,6 +84,11 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                                                             (uint) HseEvents.AXES_CALIBRATION_ERROR
         };
 
+
+        private List<uint> HadIsHowBehavior { get; set; } = new List<uint>() {
+                                                            (uint) HseEvents.FILAMENT_RUNOUT
+        };
+
         public async Task ProcessEvent(HseEventArgs args)
         {
 
@@ -118,6 +123,21 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 }
 
             }
+
+            //RunOutToutine
+            if (_stateMachine.State == MainState.PRINTING && args.ErrorCode == (uint)HseEvents.FILAMENT_RUNOUT)
+            {
+                await _PrinteService.Pause();
+                int canister = int.Parse(args.Model.Replace("CANISTER_", string.Empty));
+
+
+
+
+                args.Severity = ErrorSeverity.Information;
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+                return;
+            }
+
 
             GoToRecoveryState(args);
         }

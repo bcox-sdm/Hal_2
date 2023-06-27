@@ -238,7 +238,7 @@ namespace Essentium3D.SmartFeeder.Models
                                 Log.LogInformation($"HeadSwitch Pressed: {responseMsg.ModuleId}");
                                 break;
                             case Response.RUNOUT:
-                                var args = new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.FILAMENT_RUNOUT, 
+                                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.FILAMENT_RUNOUT, 
                                                             $"CANISTER_{responseMsg.ModuleId}", 
                                                             $"Filament Runout on Canister {responseMsg.ModuleId}");
                                 CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
