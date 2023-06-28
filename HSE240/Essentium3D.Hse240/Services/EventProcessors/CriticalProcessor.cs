@@ -138,54 +138,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             {
                 if (_stateMachine.State == MainState.PRINTING)
                 {
-                    await _PrinteService.Pause();
-                    using (IServiceScope scope = _serviceProvider.CreateScope())
-                    {
-                        IRepository<PrinterModel> scopedRepository =
-                            scope.ServiceProvider.GetRequiredService<IRepository<PrinterModel>>();
-                        int canister = int.Parse(args.Model.Replace("CANISTER_", string.Empty));
-                        int toolHead = canister / 2;
-                        int canisterId = canister - (toolHead * 2);
-                        int otherCanisterId = (canisterId == 0 ? 1 : 0) + (toolHead * 2);
-
-                        var printer = scopedRepository.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
-                        var toolHeadOBj = printer.ToolHeads.Where(th =>  th.Index == toolHead).FirstOrDefault();
-                        var canisterObj = toolHeadOBj.Canisters.Where(cn => cn.Index == canisterId).FirstOrDefault();
-                        var otherCanisterObj = toolHeadOBj.Canisters.Where(cn => cn.Index == (canisterId == 0 ? 1 : 0)).FirstOrDefault();
-                        IAutoFilamentSwap autoFilamentSwap = (_controller as IAutoFilamentSwap);
-
-                        CancellationTokenSource tokenSource = new CancellationTokenSource();
-                        await _maintenanceService.UnloadRoutine(canisterObj.NameIdentification, tokenSource.Token);
-
-                        int prevState = (int)_stateMachine.State;
-                        _stateMachine.Fire(MainTrigger.RECOVER_RUNOUT);
-
-                        _observableStatus.OnNext(new StatusUpdate
-                        {
-                            PreviousState = prevState,
-                            NewState = (int)_stateMachine.State,
-                            EventDate = DateTime.UtcNow,
-                        });
-
-                        //IF Other Canister is loaded and have same Material 
-                        var status = autoFilamentSwap.GetCanisterState(otherCanisterId);
-                        if (status == SmartFeeder.Enums.CanisterState.Preloaded && otherCanisterObj.Material == canisterObj.Material) {
-                            await  _maintenanceService.LoadRoutine(otherCanisterObj.NameIdentification, tokenSource.Token);
-                            await _PrinteService.ResumePrinting();
-                        }
-                        else{
-                            prevState = (int)_stateMachine.State;
-                            _stateMachine.Fire(MainTrigger.CANTRECOVER_RUNOUT);
-
-                            _observableStatus.OnNext(new StatusUpdate
-                            {
-                                PreviousState = prevState,
-                                NewState = (int)_stateMachine.State,
-                                EventDate = DateTime.UtcNow,
-                            });
-                        }
-
-                    }
+                   Task.Run(()=>FilamentRunOutLogic(args));
                 }
 
                 args.Severity = ErrorSeverity.Information;
@@ -195,6 +148,60 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
 
             GoToRecoveryState(args);
+        }
+
+        private async Task FilamentRunOutLogic(HseEventArgs args) {
+            await _PrinteService.Pause();
+            using (IServiceScope scope = _serviceProvider.CreateScope())
+            {
+                IRepository<PrinterModel> scopedRepository =
+                    scope.ServiceProvider.GetRequiredService<IRepository<PrinterModel>>();
+                int canister = int.Parse(args.Model.Replace("CANISTER_", string.Empty));
+                int toolHead = canister / 2;
+                int canisterId = canister - (toolHead * 2);
+                int otherCanisterId = (canisterId == 0 ? 1 : 0) + (toolHead * 2);
+
+                var printer = scopedRepository.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+                var toolHeadOBj = printer.ToolHeads.Where(th => th.Index == toolHead).FirstOrDefault();
+                var canisterObj = toolHeadOBj.Canisters.Where(cn => cn.Index == canisterId).FirstOrDefault();
+                var otherCanisterObj = toolHeadOBj.Canisters.Where(cn => cn.Index == (canisterId == 0 ? 1 : 0)).FirstOrDefault();
+                IAutoFilamentSwap autoFilamentSwap = (_controller as IAutoFilamentSwap);
+
+                CancellationTokenSource tokenSource = new CancellationTokenSource();
+                await _maintenanceService.UnloadRoutine(canisterObj.NameIdentification, tokenSource.Token);
+
+                int prevState = (int)_stateMachine.State;
+                _stateMachine.Fire(MainTrigger.RECOVER_RUNOUT);
+
+                _observableStatus.OnNext(new StatusUpdate
+                {
+                    PreviousState = prevState,
+                    NewState = (int)_stateMachine.State,
+                    EventDate = DateTime.UtcNow,
+                });
+
+                //IF Other Canister is loaded and have same Material 
+                var status = autoFilamentSwap.GetCanisterState(otherCanisterId);
+                if (status == SmartFeeder.Enums.CanisterState.Preloaded && otherCanisterObj.Material == canisterObj.Material)
+                {
+                    await _maintenanceService.LoadRoutine(otherCanisterObj.NameIdentification, tokenSource.Token);
+                    await _PrinteService.ResumePrinting();
+                }
+                else
+                {
+                    prevState = (int)_stateMachine.State;
+                    _stateMachine.Fire(MainTrigger.CANTRECOVER_RUNOUT);
+
+                    _observableStatus.OnNext(new StatusUpdate
+                    {
+                        PreviousState = prevState,
+                        NewState = (int)_stateMachine.State,
+                        EventDate = DateTime.UtcNow,
+                    });
+                }
+
+            }
+
         }
 
 
