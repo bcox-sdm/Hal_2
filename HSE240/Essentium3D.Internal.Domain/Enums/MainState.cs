@@ -24,7 +24,7 @@ namespace Essentium3D.Internal.Domain.Enums
         PAUSED          = (1 << 15),
         RECOVERING      = (1 << 16),
         RESUMING        = (1 << 17),
-        RECOVERINGRUNOUT= (1 << 18),
+        RECOVERING_RUNOUT= (1 << 18),
     }
 
     public static class PrinterStates
@@ -33,6 +33,6 @@ namespace Essentium3D.Internal.Domain.Enums
 
         public const MainState OperatingStates = MainState.HOMING | MainState.JOGGING | MainState.STANDBY | MainState.MAINTENANCE |
                                                  MainState.CALIBRATING | MainState.PRINTING | MainState.POSTPRINTING | MainState.PAUSING |
-                                                 MainState.PAUSED | MainState.RECOVERING | MainState.RESUMING | MainState.RECOVERINGRUNOUT;
+                                                 MainState.PAUSED | MainState.RECOVERING | MainState.RESUMING | MainState.RECOVERING_RUNOUT;
     }
 }

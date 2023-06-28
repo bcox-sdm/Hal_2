@@ -547,6 +547,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     case MainState.PAUSED:
                         HandlePauseEvent();
                         break;
+                    case MainState.PRINTING:
+                        //Try To reconect stream of printing ins case doesnt exist
+                        StartPrint(null);
+                        break;
                     case MainState.POSTPRINTING:
                         HandlePostPrintEvent();
                         break;

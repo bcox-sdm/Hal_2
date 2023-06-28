@@ -150,7 +150,7 @@ namespace Essentium3D.Hse240.StateMachine
                    .Permit(MainTrigger.RESUME, MainState.RESUMING)
                    .Permit(MainTrigger.GO_TO_MAINTENANCE, MainState.MAINTENANCE)
                    .Permit(MainTrigger.GO_TO_RECOVERY, MainState.RECOVERING)
-                   .Permit(MainTrigger.RECOVER_RUNOUT, MainState.RECOVERINGRUNOUT);
+                   .Permit(MainTrigger.RECOVER_RUNOUT, MainState.RECOVERING_RUNOUT);
         }
 
         private static void ConfigPostPrinting(this StateMachine<MainState, MainTrigger> machine)
@@ -163,7 +163,7 @@ namespace Essentium3D.Hse240.StateMachine
 
         private static void ConfigRecoverRunOut(this StateMachine<MainState, MainTrigger> machine)
         {
-            machine.Configure(MainState.RECOVERINGRUNOUT)
+            machine.Configure(MainState.RECOVERING_RUNOUT)
                    .Permit(MainTrigger.RESUME, MainState.RESUMING)
                    .Permit(MainTrigger.CANTRECOVER_RUNOUT, MainState.PAUSED);
         }
