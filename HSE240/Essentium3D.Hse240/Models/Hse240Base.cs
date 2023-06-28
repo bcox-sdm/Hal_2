@@ -108,19 +108,13 @@ namespace Essentium3D.Hse240.Models
 
             var gCodeUtilites = new GCodeUtilities();
 
-            var feedrate = T0.WipeFeedrate[wipeOptions];
-            var center = T0.WipePosition[wipeOptions];
-            var bladeMotion = T0.WipeMoves[wipeOptions];
-
             try
             {
                 Controller101.CNCB.InvolvedAxes = new List<Axis>() { X0, Y0, Z0 };
 
                 var initialParkSegments = gCodeUtilites.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId], 100);
-                initialParkSegments.AddRange(gCodeUtilites.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolHeadId], 100));
-                List<CNCSegment> wipeSegments = gCodeUtilites.GenerateWipeSegments(2, new List<AgitoToolheadBase> { _toolHeads[toolHeadId] });
+                List<CNCSegment> wipeSegments = gCodeUtilites.GenerateWipeSegments((int)wipeOptions, new List<AgitoToolheadBase> { _toolHeads[toolHeadId] });
                 List<CNCSegment> parkSegments = gCodeUtilites.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId]);
-                parkSegments.AddRange(gCodeUtilites.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolHeadId]));
 
                 Controller101.CNCB.PushMultipleSegments(initialParkSegments);
                 Controller101.CNCB.PushMultipleSegments(GCodeUtilities.GetPathVectorParameters(_toolHeads[toolHeadId], CncSettings));
