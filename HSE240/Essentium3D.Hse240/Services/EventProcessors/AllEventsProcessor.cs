@@ -22,6 +22,7 @@ using Essentium3D.Internal.Domain.Model.DTO;
 using System.Threading;
 using System.Linq;
 using Essentium3D.Internal.Domain.Error;
+using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
@@ -157,7 +158,8 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                     }
 
                     IEventProcessor objProcessor = (IEventProcessor)Activator.CreateInstance(processorType, objectArgs.ToArray());
-                    objProcessor.ProcessEvent(args);
+                    Task result = objProcessor.ProcessEvent(args);
+                    result.Wait();
                 }
             }
         }
