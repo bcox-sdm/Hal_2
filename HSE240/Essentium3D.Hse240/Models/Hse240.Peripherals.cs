@@ -252,6 +252,27 @@ namespace Essentium3D.Hse240.Models
             #endregion Methods
         }
 
+        private string CanisterHse240Map(int id)
+        {
+            switch (id)
+            {
+                case 0:
+                    return "T0-A";
+
+                case 1:
+                    return "T0-B";
+
+                case 2:
+                    return "T1-A";
+
+                case 3:
+                    return "T1-B";
+                default:
+                    return "Not Identified";
+
+            }
+        }
+
         #endregion Smart Feeder v2
 
         protected ISwapAxis SwapAxis { get; set; }

@@ -127,7 +127,10 @@ namespace Essentium3D.Hse240.Services
         
         private void DownloadConfigurations() {
             if (_workflowFlags.IsControlConfigured)
+            {
+                _controller.SetSmartFeederParameters();
                 return;
+            }
             _controller.DownloadConfigurations();
 
             _workflowFlags.IsControlConfigured = true;
