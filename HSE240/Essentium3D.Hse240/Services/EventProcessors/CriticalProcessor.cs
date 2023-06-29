@@ -117,15 +117,13 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             {
                 args.Severity = ErrorSeverity.Information;
                 CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
-
                 return;
             }
 
             // Check if model is safety status
             if (args.Model == "SafetyStatus")
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
+                
                 // Check if state is maintenance
                 var safetyStatus = (eSafetyStatus)args.ErrorCode;
                 var maintenanceAllowedErrors = new List<eSafetyStatus>() { eSafetyStatus.OpenLid, eSafetyStatus.OpenFrontDoor };
@@ -133,7 +131,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 if (_stateMachine.State == MainState.MAINTENANCE && maintenanceAllowed)
                 {
                     args.Severity = ErrorSeverity.Information;
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
                     return;
                 }
 
@@ -142,7 +140,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             //RunOutToutine
             if (args.ErrorCode == (uint)HseEvents.FILAMENT_RUNOUT)
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
+                
                 args.Severity = ErrorSeverity.Information;
                 CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
 
@@ -150,6 +148,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 {
                     try
                     {
+                        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
                         await FilamentRunOutLogic(args);
                     }
                     catch (Exception ex)
