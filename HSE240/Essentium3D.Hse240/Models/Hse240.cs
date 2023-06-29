@@ -856,12 +856,12 @@ namespace Essentium3D.Hse240.Models
 
             while (_currentToolhead.IsInMotion)
             {
-                if (_mre.WaitOne(100) == false)
+                if (!_mre.WaitOne(100))
                 {
                     return;
                 }
             }
-            if (_mre.WaitOne(100) == false)
+            if (!_mre.WaitOne(100))
             {
                 return;
             }
@@ -870,10 +870,10 @@ namespace Essentium3D.Hse240.Models
 
             while (Z0.IsInMotion)
             {
-                if (_mre.WaitOne(100) == false)
+                if (!_mre.WaitOne(100))
                     return;
             }
-            if (_mre.WaitOne(100) == false)
+            if (!_mre.WaitOne(100))
             {
                 return;
             }
@@ -885,10 +885,10 @@ namespace Essentium3D.Hse240.Models
             ToolHeads[toolHead0].Z.MoveAbsolute(BedMapSettings.SafeDistance, BedMapSettings.RoutineZSpeed);
             while (Z0.IsInMotion)
             {
-                if (_mre.WaitOne(100) == false)
+                if (!_mre.WaitOne(100))
                     return;
             }
-            if (_mre.WaitOne(100) == false)
+            if (!_mre.WaitOne(100))
                 return;
 
             // Park before exiting
@@ -896,27 +896,19 @@ namespace Essentium3D.Hse240.Models
 
             while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion)
             {
-                if (_mre.WaitOne(100) == false)
+                if (!_mre.WaitOne(100))
                 {
                     return;
                 }
             }
 
-            if (_mre.WaitOne(100) == false)
+            if (!_mre.WaitOne(100))
             {
                 return;
             }
 
             // Reset position limits.
             SetDefaultLimits();
-
-
-
-            
-
-
-
-
 
             if (!gpResults.Aborted)
             {
@@ -954,14 +946,9 @@ namespace Essentium3D.Hse240.Models
                     for (var j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
                     {
                         //var tempPnt = new double[] { xVal, yVal, -gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance + hozzleOffset };
-                        var tempPntT0 = new double[] { xVal, yVal, gpResults.ProbeMatrix[i, j] - sampleAverage + 10};
-                        //var ZSample = gpResults.ProbeMatrix[i, j];
-                        //var ZT0 = gpResults.ProbeMatrix[i, j] - sampleAverage;
+                        var tempPntT0 = new double[] { xVal, yVal, gpResults.ProbeMatrix[i, j] - sampleAverage};
                         bmResultsT0.Add(tempPntT0);
                         var tempPntT1 = new double[] { xVal + _toolHeads[toolHead1].Offsets[0], yVal + _toolHeads[toolHead1].Offsets[1], gpResults.ProbeMatrix[i, j] - sampleAverage };
-                        //var XT1 = xVal + _toolHeads[toolHead1].Offsets[0];
-                        //var YT1 = yVal + _toolHeads[toolHead1].Offsets[1];
-                        //var ZT1 = gpResults.ProbeMatrix[i, j] - sampleAverage;
                         bmResultsT1.Add(tempPntT1);
 
                         xVal += xInc;
@@ -969,9 +956,6 @@ namespace Essentium3D.Hse240.Models
 
                     yVal += yInc;
                 }
-
-                string file = $"{ConfigFilePath}{FileNames.BED_MAP_RESULTS}";
-                BedMapResultSettings BedMapResults = BedMapResultSettings.Load(file);
 
                 //if (toolHead == 0)
                 //{
@@ -988,9 +972,7 @@ namespace Essentium3D.Hse240.Models
                 //    return;
                 //}
 
-                //(BedMapResults as BedMapResultSettings).Save();
-
-                BedMapResults.Save();
+                (BedMapResults as BedMapResultSettings).Save();
 
                 TopoDataWrite(toolHead0);
                 TopoDataWrite(toolHead1);
