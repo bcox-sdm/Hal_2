@@ -3152,9 +3152,12 @@ namespace Essentium3D.Hse240.Models
         {
             for (int i = 0; i < SmartFeeder.NumberOfCanisters; i++)
             {
-                SmartFeeder.Jog(i, 10);
-                Thread.Sleep(200);
-                SmartFeeder.Stop(i);
+                if(SmartFeeder.GetHeadSwitch(i) == false)
+                {
+                    SmartFeeder.Jog(i, 10);
+                    Thread.Sleep(200);
+                    SmartFeeder.Stop(i);
+                }
             }
             Recover();
         }
