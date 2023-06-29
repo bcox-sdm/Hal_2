@@ -139,6 +139,9 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             //RunOutToutine
             if (args.ErrorCode == (uint)HseEvents.FILAMENT_RUNOUT)
             {
+                args.Severity = ErrorSeverity.Information;
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+
                 if (_stateMachine.State == MainState.PRINTING)
                 {
                     try
@@ -147,13 +150,8 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                     }
                     catch (Exception ex)
                     {
-
                     }
-
                 }
-
-                args.Severity = ErrorSeverity.Information;
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
                 return;
             }
 
@@ -195,10 +193,6 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 var status = autoFilamentSwap.GetCanisterState(otherCanisterId);
                 if (status == SmartFeeder.Enums.CanisterState.Preloaded && otherCanisterObj.Material == canisterObj.Material)
                 {
-                  
-                    
-
-
                     await _maintenanceService.LoadRoutine(otherCanisterObj.NameIdentification, tokenSource.Token);
                     await _PrinteService.ResumePrinting();
                 }
