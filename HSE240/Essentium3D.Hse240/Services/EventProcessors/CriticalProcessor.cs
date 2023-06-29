@@ -172,11 +172,12 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 int toolHead = canister / 2;
                 int canisterId = canister - (toolHead * 2);
                 int otherCanisterId = (canisterId == 0 ? 1 : 0) + (toolHead * 2);
+                int otherCanisterIdWithOutToolHead = (canisterId == 0 ? 1 : 0) ;
 
                 var printer = _repository.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
                 var toolHeadOBj = printer.ToolHeads.Where(th => th.Index == toolHead).FirstOrDefault();
                 var canisterObj = toolHeadOBj.Canisters.Where(cn => cn.Index == canisterId).FirstOrDefault();
-                var otherCanisterObj = toolHeadOBj.Canisters.Where(cn => cn.Index == (canisterId == 0 ? 1 : 0)).FirstOrDefault();
+                var otherCanisterObj = toolHeadOBj.Canisters.Where(cn => cn.Index == otherCanisterIdWithOutToolHead).FirstOrDefault();
                 IAutoFilamentSwap autoFilamentSwap = (_controller as IAutoFilamentSwap);
 
 
