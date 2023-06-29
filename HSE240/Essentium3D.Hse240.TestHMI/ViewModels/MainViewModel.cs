@@ -643,7 +643,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public void HandleRecoveryEvent()
         {
-
+            printStream?.Dispose();
+            printStream = null;
             _syncContext.Post(delegate
             {
                 this.navigationServiceEx.Navigate(new Uri("Views/RecoveryPage.xaml", UriKind.RelativeOrAbsolute));
