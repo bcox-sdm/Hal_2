@@ -35,8 +35,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
         private readonly IObserver<StatusUpdate> _observableStatus;
         private readonly IHse240 _controller;
         private readonly TokenHandler _cancellationTokenSource;
-        private readonly IPrintService _PrinteService;
-        private readonly IMaintenanceService _maintenanceService;
+      
 
         public CriticalProcessor(
                IServiceProvider serviceProvider,
@@ -44,8 +43,6 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                ObserversList observersList,
                IHse240 controller,
                TokenHandler cancellationTokenSource,
-               IPrintService PrinteService,
-               IMaintenanceService maintenanceService
                          )
         {
             _stateMachine = stateMachine;
@@ -53,8 +50,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             _observableStatus = observersList.GetObserver<StatusUpdate>();
             _controller = controller;
             _cancellationTokenSource = cancellationTokenSource;
-            _PrinteService = PrinteService;
-            _maintenanceService = maintenanceService;
+       
         }
 
 
@@ -151,9 +147,13 @@ namespace Essentium3D.Hse240.Services.EventProcessors
         }
 
         private async Task FilamentRunOutLogic(HseEventArgs args) {
-            await _PrinteService.Pause();
+           
             using (IServiceScope scope = _serviceProvider.CreateScope())
             {
+
+                var _PrinteService= scope.ServiceProvider.GetRequiredService<IPrintService>();
+                var _maintenanceService = scope.ServiceProvider.GetRequiredService<IMaintenanceService>();
+                await _PrinteService.Pause();
                 IRepository<PrinterModel> scopedRepository =
                     scope.ServiceProvider.GetRequiredService<IRepository<PrinterModel>>();
                 int canister = int.Parse(args.Model.Replace("CANISTER_", string.Empty));

@@ -32,15 +32,14 @@ namespace Essentium3D.Hse240.Services.EventProcessors
         private readonly IObserver<StatusUpdate> _observableStatus;
         private readonly IHse240 _controller;
         private readonly TokenHandler _cancellationTokenSource;
-        private readonly IPrintService _PrinteService;
+      
 
         public NonCriticalProcessor(
                IServiceProvider serviceProvider,
                StateMachine<MainState, MainTrigger> stateMachine,
                ObserversList observersList,
                IHse240 controller,
-               TokenHandler cancellationTokenSource,
-               IPrintService PrinteService
+               TokenHandler cancellationTokenSource
                          )
         {
             _stateMachine = stateMachine;
@@ -48,7 +47,6 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             _observableStatus = observersList.GetObserver<StatusUpdate>();
             _controller = controller;
             _cancellationTokenSource = cancellationTokenSource;
-            _PrinteService = PrinteService;
         }
 
         
@@ -80,11 +78,14 @@ namespace Essentium3D.Hse240.Services.EventProcessors
         {
             if (_stateMachine.State == MainState.PRINTING && GoToPauseOnPrinting.Contains(args.ErrorCode))
             {
-
-                await _PrinteService.Pause();
-                args.Severity = ErrorSeverity.Information;
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
-                return;
+                using (IServiceScope scope = _serviceProvider.CreateScope())
+                {
+                    var _PrinteService = scope.ServiceProvider.GetRequiredService<IPrintService>();
+                    await _PrinteService.Pause();
+                    args.Severity = ErrorSeverity.Information;
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+                    return;
+                }
             }
 
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
