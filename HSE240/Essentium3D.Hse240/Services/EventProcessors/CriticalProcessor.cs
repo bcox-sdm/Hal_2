@@ -143,7 +143,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 {
                     try
                     {
-                        FilamentRunOutLogic(args);
+                        await FilamentRunOutLogic(args);
                     }
                     catch (Exception ex)
                     {
