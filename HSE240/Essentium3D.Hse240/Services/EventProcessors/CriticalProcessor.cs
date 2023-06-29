@@ -25,31 +25,39 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Storage.Model.MaterialManagment;
 using Microsoft.EntityFrameworkCore;
 using Essentium3D.Hse.Interfaces;
+using static System.Formats.Asn1.AsnWriter;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
     public class CriticalProcessor : IEventProcessor, IDescribe
     {
-        private readonly IServiceProvider _serviceProvider;
+
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly IObserver<StatusUpdate> _observableStatus;
         private readonly IHse240 _controller;
         private readonly TokenHandler _cancellationTokenSource;
-
-
+        private readonly IPrintService _PrinteService;
+        private readonly IMaintenanceService _maintenanceService;
+        private readonly IRepository<PrinterModel> _repository;
+        private readonly IRepository<LastExecutedStatus> _repositoryLastStatus;
         public CriticalProcessor(
-               IServiceProvider serviceProvider,
                StateMachine<MainState, MainTrigger> stateMachine,
                ObserversList observersList,
                IHse240 controller,
-               TokenHandler cancellationTokenSource)
+               TokenHandler cancellationTokenSource,
+               IPrintService printeService,
+               IMaintenanceService maintenanceService,
+               IRepository<PrinterModel> repository,
+               IRepository<LastExecutedStatus> repositoryLastStatus)
         {
             _stateMachine = stateMachine;
-            _serviceProvider = serviceProvider;
             _observableStatus = observersList.GetObserver<StatusUpdate>();
             _controller = controller;
             _cancellationTokenSource = cancellationTokenSource;
-
+            _PrinteService = printeService;
+            _maintenanceService = maintenanceService;
+            _repository = repository;
+            _repositoryLastStatus = repositoryLastStatus;
         }
 
 
@@ -133,18 +141,15 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             {
                 if (_stateMachine.State == MainState.PRINTING)
                 {
-                    Task.Run(async () =>
+                    try
                     {
-                        try
-                        {
-                            FilamentRunOutLogic(args);
-                        }
-                        catch (Exception ex)
-                        {
-
-                        }
+                        FilamentRunOutLogic(args);
                     }
-                    );
+                    catch (Exception ex)
+                    {
+
+                    }
+
                 }
 
                 args.Severity = ErrorSeverity.Information;
@@ -160,30 +165,46 @@ namespace Essentium3D.Hse240.Services.EventProcessors
         {
             try
             {
-                using (IServiceScope scope = _serviceProvider.CreateScope())
+
+                await _PrinteService.Pause();
+
+                int canister = int.Parse(args.Model.Replace("CANISTER_", string.Empty));
+                int toolHead = canister / 2;
+                int canisterId = canister - (toolHead * 2);
+                int otherCanisterId = (canisterId == 0 ? 1 : 0) + (toolHead * 2);
+
+                var printer = _repository.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+                var toolHeadOBj = printer.ToolHeads.Where(th => th.Index == toolHead).FirstOrDefault();
+                var canisterObj = toolHeadOBj.Canisters.Where(cn => cn.Index == canisterId).FirstOrDefault();
+                var otherCanisterObj = toolHeadOBj.Canisters.Where(cn => cn.Index == (canisterId == 0 ? 1 : 0)).FirstOrDefault();
+                IAutoFilamentSwap autoFilamentSwap = (_controller as IAutoFilamentSwap);
+
+
+                CancellationTokenSource tokenSource = new CancellationTokenSource();
+                await _maintenanceService.UnloadRoutine(canisterObj.NameIdentification, tokenSource.Token);
+                int prevState = (int)_stateMachine.State;
+                _stateMachine.Fire(MainTrigger.RECOVER_RUNOUT);
+                _observableStatus.OnNext(new StatusUpdate
                 {
+                    PreviousState = prevState,
+                    NewState = (int)_stateMachine.State,
+                    EventDate = DateTime.UtcNow,
+                });
+                //IF Other Canister is loaded and have same Material 
+                var status = autoFilamentSwap.GetCanisterState(otherCanisterId);
+                if (status == SmartFeeder.Enums.CanisterState.Preloaded && otherCanisterObj.Material == canisterObj.Material)
+                {
+                  
+                    
 
-                    var _PrinteService = scope.ServiceProvider.GetRequiredService<IPrintService>();
-                    var _maintenanceService = scope.ServiceProvider.GetRequiredService<IMaintenanceService>();
-                    await _PrinteService.Pause();
-                    IRepository<PrinterModel> scopedRepository =
-                        scope.ServiceProvider.GetRequiredService<IRepository<PrinterModel>>();
-                    int canister = int.Parse(args.Model.Replace("CANISTER_", string.Empty));
-                    int toolHead = canister / 2;
-                    int canisterId = canister - (toolHead * 2);
-                    int otherCanisterId = (canisterId == 0 ? 1 : 0) + (toolHead * 2);
 
-                    var printer = scopedRepository.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
-                    var toolHeadOBj = printer.ToolHeads.Where(th => th.Index == toolHead).FirstOrDefault();
-                    var canisterObj = toolHeadOBj.Canisters.Where(cn => cn.Index == canisterId).FirstOrDefault();
-                    var otherCanisterObj = toolHeadOBj.Canisters.Where(cn => cn.Index == (canisterId == 0 ? 1 : 0)).FirstOrDefault();
-                    IAutoFilamentSwap autoFilamentSwap = (_controller as IAutoFilamentSwap);
-
-                    CancellationTokenSource tokenSource = new CancellationTokenSource();
-                    await _maintenanceService.UnloadRoutine(canisterObj.NameIdentification, tokenSource.Token);
-
-                    int prevState = (int)_stateMachine.State;
-                    _stateMachine.Fire(MainTrigger.RECOVER_RUNOUT);
+                    await _maintenanceService.LoadRoutine(otherCanisterObj.NameIdentification, tokenSource.Token);
+                    await _PrinteService.ResumePrinting();
+                }
+                else
+                {
+                    prevState = (int)_stateMachine.State;
+                    _stateMachine.Fire(MainTrigger.CANTRECOVER_RUNOUT);
 
                     _observableStatus.OnNext(new StatusUpdate
                     {
@@ -191,27 +212,8 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                         NewState = (int)_stateMachine.State,
                         EventDate = DateTime.UtcNow,
                     });
-
-                    //IF Other Canister is loaded and have same Material 
-                    var status = autoFilamentSwap.GetCanisterState(otherCanisterId);
-                    if (status == SmartFeeder.Enums.CanisterState.Preloaded && otherCanisterObj.Material == canisterObj.Material)
-                    {
-                        await _maintenanceService.LoadRoutine(otherCanisterObj.NameIdentification, tokenSource.Token);
-                        await _PrinteService.ResumePrinting();
-                    }
-                    else
-                    {
-                        prevState = (int)_stateMachine.State;
-                        _stateMachine.Fire(MainTrigger.CANTRECOVER_RUNOUT);
-
-                        _observableStatus.OnNext(new StatusUpdate
-                        {
-                            PreviousState = prevState,
-                            NewState = (int)_stateMachine.State,
-                            EventDate = DateTime.UtcNow,
-                        });
-                    }
                 }
+
             }
             catch (Exception ex)
             { }
@@ -255,15 +257,10 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 ExceutionTime = DateTime.UtcNow,
                 PreviousStatus = prevState
             };
-            //create scope to update the DB with the new state
-            using (IServiceScope scope = _serviceProvider.CreateScope())
-            {
-                IRepository<LastExecutedStatus> scopedRepository =
-                    scope.ServiceProvider.GetRequiredService<IRepository<LastExecutedStatus>>();
 
-                scopedRepository.DeleteAll();
-                scopedRepository.Add(dbUpdate);
-            }
+            _repositoryLastStatus.DeleteAll();
+            _repositoryLastStatus.Add(dbUpdate);
+
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
         }
     }

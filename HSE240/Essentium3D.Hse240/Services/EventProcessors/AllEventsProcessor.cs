@@ -68,7 +68,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             _controller.AbortAll();
             _controller.DisableAll();
             _cancellationTokenSource.GetValidToken().Cancel();
-            
+
             int CanisterIndex = 0;
             for (CanisterIndex = 0; CanisterIndex < 4; CanisterIndex++)
             {
@@ -104,9 +104,9 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
         }
 
-        public  void ClearLatchedErrors(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        public void ClearLatchedErrors(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-         
+
             _latchCriticalError = null;
         }
 
@@ -131,14 +131,14 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 // Triage error, modify args and post or ignore event
                 if (args.Severity == ErrorSeverity.Critical)
                 {
-                    if ( _latchCriticalError == null)
+                    if (_latchCriticalError == null)
                     {
                         _latchCriticalError = args;
                     }
                     else
                         return;                                     // swallow errors if already latched
                 }
-               
+
             }
 
             string processorName = "Essentium3D.Hse240.Services.EventProcessors." + args.Severity.ToString() + "Processor";
@@ -146,21 +146,23 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
             if (processorType != null)
             {
-                using (IServiceScope scope = _serviceProvider.CreateScope())
+                Task.Run(async () =>
                 {
-                    List<object> objectArgs = new List<object>();
-                    var contructorInfo = processorType.GetConstructors().FirstOrDefault();
-                    var parameters = contructorInfo.GetParameters();
-
-                    foreach (var param in parameters)
+                    using (IServiceScope scope = _serviceProvider.CreateScope())
                     {
-                        objectArgs.Add(scope.ServiceProvider.GetRequiredService(param.ParameterType));
-                    }
+                        List<object> objectArgs = new List<object>();
+                        var contructorInfo = processorType.GetConstructors().FirstOrDefault();
+                        var parameters = contructorInfo.GetParameters();
 
-                    IEventProcessor objProcessor = (IEventProcessor)Activator.CreateInstance(processorType, objectArgs.ToArray());
-                    Task result = objProcessor.ProcessEvent(args);
-                    result.Wait();
-                }
+                        foreach (var param in parameters)
+                        {
+                            objectArgs.Add(scope.ServiceProvider.GetRequiredService(param.ParameterType));
+                        }
+
+                        IEventProcessor objProcessor = (IEventProcessor)Activator.CreateInstance(processorType, objectArgs.ToArray());
+                        await objProcessor.ProcessEvent(args);
+                    }
+                });
             }
         }
 

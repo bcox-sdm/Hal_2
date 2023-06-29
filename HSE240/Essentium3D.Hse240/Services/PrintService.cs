@@ -182,7 +182,7 @@ namespace Essentium3D.Hse240.Services
                 await WaitUnitlPrintEnd();
                 return;
             }
-
+           
             if (!File.Exists(selectedFile)) {
                 throw new EssentiumHSE240Exception(70101);
             }
@@ -237,6 +237,14 @@ namespace Essentium3D.Hse240.Services
 
             DateTime startTime = DateTime.UtcNow; 
             TriggerState(MainTrigger.PRINT);
+
+
+            var args = new HseEventArgs(ErrorSeverity.Critical, (uint)(1 << 21),
+                                                         $"CANISTER_1",
+                                                         $"Filament Runout on Canister 1");
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
+            return;
+
 
             try
             {

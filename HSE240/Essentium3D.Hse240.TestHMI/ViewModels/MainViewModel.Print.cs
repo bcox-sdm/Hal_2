@@ -219,7 +219,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         break;
                 }
             }
-            printStream.Dispose();
+            printStream?.Dispose();
             printStream = null;
         }
     }
