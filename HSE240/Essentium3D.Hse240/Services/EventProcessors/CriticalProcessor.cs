@@ -174,7 +174,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 int toolHead = canister / 2;
                 int canisterId = canister - (toolHead * 2);
                 int otherCanisterId = (canisterId == 0 ? 1 : 0) + (toolHead * 2);
-                int otherCanisterIdWithOutToolHead = (canisterId == 0 ? 1 : 0) ;
+                int otherCanisterIdWithOutToolHead = (canisterId == 0 ? 1 : 0);
 
                 var printer = _repository.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
                 var toolHeadOBj = printer.ToolHeads.Where(th => th.Index == toolHead).FirstOrDefault();
@@ -198,20 +198,26 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 if (status == SmartFeeder.Enums.CanisterState.Preloaded && otherCanisterObj.Material == canisterObj.Material)
                 {
                     await _maintenanceService.LoadRoutine(otherCanisterObj.NameIdentification, tokenSource.Token);
-                    await _PrinteService.ResumePrinting();
-                }
-                else
-                {
-                    prevState = (int)_stateMachine.State;
-                    _stateMachine.Fire(MainTrigger.CANTRECOVER_RUNOUT);
 
-                    _observableStatus.OnNext(new StatusUpdate
+                    status = autoFilamentSwap.GetCanisterState(otherCanisterId);
+                    if (status == SmartFeeder.Enums.CanisterState.Loaded || status == SmartFeeder.Enums.CanisterState.AutoMode )
                     {
-                        PreviousState = prevState,
-                        NewState = (int)_stateMachine.State,
-                        EventDate = DateTime.UtcNow,
-                    });
+                        await _PrinteService.ResumePrinting();
+                        return; 
+                    }
+
                 }
+
+                prevState = (int)_stateMachine.State;
+                _stateMachine.Fire(MainTrigger.CANTRECOVER_RUNOUT);
+
+                _observableStatus.OnNext(new StatusUpdate
+                {
+                    PreviousState = prevState,
+                    NewState = (int)_stateMachine.State,
+                    EventDate = DateTime.UtcNow,
+                });
+
 
             }
             catch (Exception ex)
