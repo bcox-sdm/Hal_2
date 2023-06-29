@@ -429,8 +429,12 @@ namespace Essentium3D.Hse240.Services
 
             Thread.Sleep(500);
 
-            // Park everything after pausing print
+            log.Debug($"Controller is moving: {_controller.IsMoving}");
 
+            _controller.Park();
+
+            // Park everything after pausing print
+            /*
             SpinWait.SpinUntil(() => !_controller.CurrentToolHead.Z.IsInMotion, 10 * 1000);
 
             double parkZSpeed = _controller.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.ZSpeed];
@@ -444,7 +448,7 @@ namespace Essentium3D.Hse240.Services
             // Sleep here to settle Z axis if we do a small motion
 
             Thread.Sleep(500);
-
+            
             _controller.ToolHeads.ForEach(t => t.X.MoveAbsolute(
                 t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X],
                 t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.XYSpeed]));
@@ -458,8 +462,10 @@ namespace Essentium3D.Hse240.Services
                 t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.XYSpeed]));
 
             SpinWait.SpinUntil(() => _controller.ToolHeads.All(t => !t.IsInMotion), 60 * 1000);
-
+            */
             Thread.Sleep(500);
+
+            log.Debug("Pause Park Complete");
 
             // Lower temps last so we don't cool down then drag the print with a stuck hozzle
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
@@ -474,6 +480,8 @@ namespace Essentium3D.Hse240.Services
 
                 _controller.ToolHeads[toolHead.Index].Heater.SetTemp(standbyTemp);
             }
+
+            log.Debug("Standby Temp Set");
             _controller.IsPaused = true;
             Thread.Sleep(200);
             TriggerState(MainTrigger.PAUSE_DONE);
