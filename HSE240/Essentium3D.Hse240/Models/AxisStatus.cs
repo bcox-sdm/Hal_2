@@ -2,20 +2,30 @@
 using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
+using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Settings;
 using Essentium3D.Internal.Domain.Enums;
 using System;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class AxisStatus : IDescribe
+    public class AxisStatus : IToolAlarm, IDescribe
     {
-        private AgitoMainAxis Axis;
-        private ModelNames AxisName;
+        private Axis Axis;
+
+        public ToolHeadId ID { get; }
+        public ModelNames ModelName { get; }
+
+        public AxisErrorCodes X_Errors { get; }                     // Difficult to remove IToolAlarm without affecting 280, ded at lot.  Opted to just add unused values here to satisfy interface.
+        public AxisErrorCodes Y_Errors { get; }                     // Not used
+        public AxisErrorCodes Z_Errors { get; }                     // Not used
+        public List<AxisErrorCodes> AxisList { get; }               // Not used
+        public bool isAxisError { get; }                            // Not used
 
         protected AxisErrorCodes _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR;
         protected AxisErrorCodes _noncriticalAxisErrors => ~AxisErrorCodes.NO_ERROR & ~_criticalAxisErrors;
@@ -49,21 +59,19 @@ namespace Essentium3D.Hse240.Models
 
         internal AgitoStatusItem<CiStatus_1> CiStatus_1 { get; private set; }
 
+        public IStatusItem<int> BoardTemp { get; private set; }
+
         protected HseEvents ReportedEvents = HseEvents.NO_EVENT;
 
-        public AxisStatus(ModelNames axisName, AgitoMainAxis axis)
+        public static EventSettingsCommon EventSettings;
+
+        public AxisStatus(ModelNames axisName, Axis axis, AgitoStatusItem<int> boardTemp)
         {
             Axis = axis;
-            AxisName = axisName;
+            ModelName = axisName;
 
             _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR | AxisErrorCodes.POSITION_ERROR | AxisErrorCodes.MOTOR_OVERCURRENT | AxisErrorCodes.OVER_CURRENT | AxisErrorCodes.PHASE_OVER_CURRENT | AxisErrorCodes.VELOCITY_ERROR;
-            InitializeItems();
 
-            AppEvents.PrinterState.Event += PrinterStateHandler;
-        }
-
-        private void InitializeItems()
-        {
             ConFlt = new AgitoStatusItem<ConFlt>(Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(this, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }));
 
             HWProtectBits = new AgitoStatusItem<HWProtectBits>(Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(this, AppEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x }));
@@ -71,6 +79,10 @@ namespace Essentium3D.Hse240.Models
             StatReg = new AgitoStatusItem<StatReg>(Axis, "StatReg", x => (StatReg)x, x => new TaskEvent(this, AppEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x }));
 
             CiStatus_1 = new AgitoStatusItem<CiStatus_1>(Axis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(this, AppEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x }));
+
+            BoardTemp = boardTemp;
+
+            AppEvents.PrinterState.Event += PrinterStateHandler;
         }
 
         public List<IStatusItem> CreateStatusList()
@@ -99,24 +111,35 @@ namespace Essentium3D.Hse240.Models
             if (isAxisCriticalError)
 
             {
-                DoOneEvent(HseEvents.AXES_CRITICAL_ERRORS, AxisName, ReportVendorError(), ref Task);
+                DoOneEvent(HseEvents.AXES_CRITICAL_ERRORS, ModelName, ReportVendorError(), ref Task);
             }
             else if ((ReportedEvents & HseEvents.AXES_CRITICAL_ERRORS) != 0)
             {
                 ReportedEvents &= ~HseEvents.AXES_CRITICAL_ERRORS;
                 Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_CRITICAL_ERRORS,
-                                                                                AxisName, ""), Task);
+                                                                                ModelName, ""), Task);
             }
 
             if (isAxisNonCriticalError)
             {
-                DoOneEvent(HseEvents.AXES_NON_CRITICAL_ERROR, AxisName, ReportVendorError(), ref Task);
+                DoOneEvent(HseEvents.AXES_NON_CRITICAL_ERROR, ModelName, ReportVendorError(), ref Task);
             }
             else if ((ReportedEvents & HseEvents.AXES_NON_CRITICAL_ERROR) != 0)
             {
                 ReportedEvents &= ~HseEvents.AXES_NON_CRITICAL_ERROR;
                 Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_NON_CRITICAL_ERROR,
-                                                                                AxisName, ""), Task);
+                                                                                ModelName, ""), Task);
+            }
+
+            if (BoardTemp.Value > EventSettings.BoardTempAlert)
+            {
+                DoOneEvent(HseEvents.AMPLIFIER_OVERHEAT, ModelName, $"{ModelName} amplifier is overheating", ref Task);
+            }
+            else if ((ReportedEvents & HseEvents.AMPLIFIER_OVERHEAT) != 0)
+            {
+                ReportedEvents &= ~HseEvents.AMPLIFIER_OVERHEAT;
+                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
+                                                                                ModelName, ""), Task);
             }
 
             if (Task != null)
@@ -125,9 +148,9 @@ namespace Essentium3D.Hse240.Models
 
         protected void DoOneEvent(HseEvents EventToDo, ModelNames Model, string Message, ref TaskEvent Task)
         {
-            if (!DisableEvents.HasFlag(EventToDo))               // Not ignoring this event
+            if (!HseBase.DisableEvents.HasFlag(EventToDo))          // Not ignoring this event
             {
-                if (!ReportedEvents.HasFlag(EventToDo))          // Haven't reported yet
+                if (!ReportedEvents.HasFlag(EventToDo))             // Haven't reported yet
                 {
                     ReportedEvents |= EventToDo;
                     MainState ApplicableCriticalStates = PrinterStates.AllStates;
@@ -145,7 +168,7 @@ namespace Essentium3D.Hse240.Models
             string errorReport = "";
             if (Errors != AxisErrorCodes.NO_ERROR)
             {
-                errorReport = $"Axis {Axis.ID}: Error Report:\n";
+                errorReport = $"{ModelName} Error Report:\n";
                 if (ConFlt.Value != Agito.Domain.ConFlt.NO_FAULT)
                     errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFlt.Value) + "\n";
                 AxisErrorCodes error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatReg.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1.Value);
@@ -160,7 +183,7 @@ namespace Essentium3D.Hse240.Models
         protected readonly log4net.ILog _log;
         public log4net.ILog log { get { return CommonEvents.log; } }
 
-        public string Describe(string Preface = "") { return $"Axis {AxisName}"; }
+        public string Describe(string Preface = "") { return ModelName.ToString(); }
 
         #endregion
 

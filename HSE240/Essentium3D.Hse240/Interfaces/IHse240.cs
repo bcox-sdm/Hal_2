@@ -1,4 +1,5 @@
 ﻿// JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
+using CommonApp;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Interfaces;
 
@@ -9,6 +10,7 @@ namespace Essentium3D.Hse240.Interfaces
     /// </summary>
     public interface IHse240 : IHse, IWorkflowFlags, IHse240Peripherals, IToolheadCalibration//, IProductCnc, IToolheadCalibration, IAgitoProduct, IProductDepricated
     {
+        ModelNames ModelName { get; }
         bool CommutateMainAxes(ComtMode comtMode);
         bool FillBuffer(int initialLoadCount = 0);
         void StartCNC();

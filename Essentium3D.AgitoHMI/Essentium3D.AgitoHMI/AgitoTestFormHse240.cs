@@ -156,9 +156,24 @@ namespace Essentium3D.AgitoHMI
                     string title = $"Non Critical Event: {args.Model}-{args.ErrorCode}";
                     if (_product.IsPrinting && args.ErrorCode == (uint)HseEvents.FILAMENT_RUNOUT)
                     {
-                        var canisterNum = args.Model.Split('_').Last();
+                        switch (args.Model)
+                        {
+                            case ModelNames.Canister0:
+                                _swapCanisterNum = 0;
+                                break;
+                            case ModelNames.Canister1:
+                                _swapCanisterNum = 1;
+                                break;
+                            case ModelNames.Canister2:
+                                _swapCanisterNum = 2;
+                                break;
+                            case ModelNames.Canister3:
+                                _swapCanisterNum = 3;
+                                break;
+                            default:
+                                throw new Exception($"Unrecognized canister number: {args.Model}");
+                        }
                         _swapFilament = true;
-                        _swapCanisterNum = int.Parse(canisterNum);
                     }
                     else
                     {
@@ -311,7 +326,7 @@ namespace Essentium3D.AgitoHMI
                 // Initpasswordialize the Z offset variables
                 //dynamicAdjust = _product.DynamicZOffset;
 
-                _product.DisableEvents |= HseEvents.EXTRUDER_CURRENT_SATURATION;
+                Essentium3D.Hse.Models.HseBase.DisableEvents |= HseEvents.EXTRUDER_CURRENT_SATURATION;
                 //Logger.WriteInfo("Connected");
 
                 nudExtruderCurrent.Minimum = (_product.CurrentToolHead.Extruder as Axis).ContinuousCurrent + 100;
@@ -368,7 +383,7 @@ namespace Essentium3D.AgitoHMI
 
                     DisableAllHozzles();
 
-                    _product.DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
+                    Essentium3D.Hse.Models.HseBase.DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
                 }
             }
             finally
@@ -698,8 +713,7 @@ namespace Essentium3D.AgitoHMI
                 default:
                     _product.AbortCalibrationRoutine();
                     var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
-                    string location = "test HMI Button Touch Routine";
-                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, location, message));
+                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
                     break;
             }
 
@@ -986,9 +1000,8 @@ namespace Essentium3D.AgitoHMI
                     break;
                 default:
                     _product.AbortCalibrationRoutine();
-                    var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
-                    string location = "Start Calibration Touch, Test HMI";
-                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, location, message));
+                    var message = $"Start Calibration Touch, Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
+                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
                     break;
             }
 
@@ -2740,7 +2753,7 @@ namespace Essentium3D.AgitoHMI
                 lblBVH3Val.Text = GetTempText(_product.HardwareDevices.Single<InfraredHeater2>());
                 btnReset.ForeColor = _product.IsAborted ? Color.Red : Color.Black;
                 lbFeedrateOverride.Text = $@"{statusCNC.FeedRateOverride.Value}";
-                var hozzleSafety = _product.ActiveToolHeadId == 0 ?  alarmsT0.HozzleSafety.Value : alarmsT0.HozzleSafety1.Value;
+                var hozzleSafety = _product.ActiveToolHeadId == 0 ? alarmsT0.Hozzle0Safety.Value : alarmsT0.Hozzle1Safety.Value;
                 lbRelay.Text = $@"{(hozzleSafety ? "Open" : "Closed")}";
                 Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
                 Touch1Val.Text = $"{statusT0.TouchSensor1.Value}";

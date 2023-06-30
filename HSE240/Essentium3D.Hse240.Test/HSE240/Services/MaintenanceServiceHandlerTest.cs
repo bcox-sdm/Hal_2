@@ -116,7 +116,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.OpenDoor());
             _mockHse240.Setup(S => S.MoveToPoint(100, 100, 300, true));
             _mockHse240.SetupGet(S => S.IsMoving).Returns(false);
-            _mockHse240.SetupGet(S => S.DisableEvents).Returns(HseEvents.AXES_CRITICAL_ERRORS | HseEvents.SAFETY_SYSTEM);
 
             // Act
             obj = CreateMaintenanceServiceHandler();
@@ -124,8 +123,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             obj.Enter(MaintenanceModes.General, _cancellationTokenSource.Token);
 
             //Assert
-            Assert.True(_mockHse240.Object.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
-            Assert.True(_mockHse240.Object.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
+            Assert.True(HseBase.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
+            Assert.True(HseBase.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
 
         }
 
@@ -147,7 +146,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _mockHse240.Setup(S => S.CloseDoor());
             _mockHse240.Setup(S => S.EnableHighVoltage()).Returns(true);
-            _mockHse240.SetupGet(S => S.DisableEvents).Returns(HseEvents.NO_EVENT);
             _mockHse240.SetupGet(S => S.IsPrintPaused).Returns(true);
             _mockHse240.SetupGet(S => S.IsHVEnabled).Returns(true);
             _mockHse240.SetupGet(S => S.IsHomed).Returns(true);
@@ -161,8 +159,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             await obj.Exit(_cancellationTokenSource.Token);
 
             //Assert
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
+            Assert.True(!HseBase.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
+            Assert.True(!HseBase.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
             _mockHse240.Verify(S => S.CloseDoor(), Times.Once());
             _mockHse240.Verify(S => S.EnableHighVoltage(), Times.Once());
             _stateMachine.State.Should().Be(MainState.PAUSED);
@@ -200,8 +198,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Assert
             var currentState = _stateMachine.State;
 
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
+            Assert.True(!HseBase.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
+            Assert.True(!HseBase.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
             _mockHse240.Verify(S => S.CloseDoor(), Times.Once());
             _mockHse240.Verify(S => S.EnableHighVoltage(), Times.Once());
             _stateMachine.State.Should().Be(MainState.STANDBY);
@@ -238,8 +236,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             await obj.Exit(_cancellationTokenSource.Token );
 
             //Assert
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
+            Assert.True(!HseBase.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
+            Assert.True(!HseBase.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
             var currentState = _stateMachine.State;
             _mockHse240.Verify(S => S.CloseDoor(), Times.Once());
             _mockHse240.Verify(S => S.EnableHighVoltage(), Times.Once());
@@ -276,8 +274,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             //Assert
 
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
+            Assert.True(!HseBase.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
+            Assert.True(!HseBase.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
             var currentState = _stateMachine.State;
             _mockHse240.Verify(S => S.CloseDoor(), Times.Once());
             _mockHse240.Verify(S => S.EnableHighVoltage(), Times.Once());

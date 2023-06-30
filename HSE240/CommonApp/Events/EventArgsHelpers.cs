@@ -122,4 +122,88 @@ namespace CommonApp
         public override string Describe(string Preface = "") { return $"{Preface} ErrorEventArgs: {Model}-{ErrorCode}: {Message}"; }
     }
 
+    public static class ModelNameConversions
+    {
+        public static ModelNames Canister(int canister)
+        {
+            ModelNames ThisCanister;
+            switch (canister)
+            {
+                case 0:
+                    ThisCanister = ModelNames.Canister0;
+                    break;
+                case 1:
+                    ThisCanister = ModelNames.Canister1;
+                    break;
+                case 2:
+                    ThisCanister = ModelNames.Canister2;
+                    break;
+                case 3:
+                    ThisCanister = ModelNames.Canister3;
+                    break;
+                default:
+                    throw new NotImplementedException("Canister number does not exist");
+            }
+            return ThisCanister;
+        }
+
+        public static ModelNames Toolhead(int toolhead)
+        {
+            ModelNames ThisToolhead;
+            switch (toolhead)
+            {
+                case 0:
+                    ThisToolhead = ModelNames.ToolHead0;
+                    break;
+                case 1:
+                    ThisToolhead = ModelNames.ToolHead1;
+                    break;
+                default:
+                    throw new NotImplementedException("Toolhead number does not exist");
+            }
+            return ThisToolhead;
+        }
+
+        public static ModelNames Controller(int i)
+        {
+            ModelNames Response = ModelNames.NoName;
+            switch (i)
+            {
+                case 0:
+                    Response = ModelNames.Controller0;
+                    break;
+                case 1:
+                    Response = ModelNames.Controller1;
+                    break;
+            }
+            return Response;
+        }
+
+        public static ModelNames CNC(string cncName)
+        {
+            ModelNames ModelName = ModelNames.NoName;
+            switch (cncName)
+            {
+                case "X0":
+                    ModelName = ModelNames.AxisX;
+                    break;
+                case "Y0":
+                    ModelName = ModelNames.AxisY;
+                    break;
+                case "Z":
+                    ModelName = ModelNames.AxisZ;
+                    break;
+                case "E0":
+                    ModelName = ModelNames.Extruder;
+                    break;
+                case "H0":
+                    ModelName = ModelNames.Heater0;
+                    break;
+                case "H1":
+                    ModelName = ModelNames.Heater1;
+                    break;
+            }
+            return ModelName;
+        }
+    }
 }

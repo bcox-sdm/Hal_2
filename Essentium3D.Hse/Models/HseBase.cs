@@ -113,8 +113,7 @@ namespace Essentium3D.Hse.Models
         public List<IToolAlarm> ToolHeadAlarmsList { get; } = new List<IToolAlarm>();
         public List<IControllerAlarm> ControllerAlarmList { get; } = new List<IControllerAlarm>();
         public EventSettingsCommon EventSettings { get; set; }
-        //public HseEvents HseEvents { get; set; }
-        public HseEvents DisableEvents { get; set; }
+        public static HseEvents DisableEvents { get; set; }
         public string Location { get; set; }
         public string EventMessage { get; set; }
         public Dictionary<string, ICode> Codes { get; set; }
@@ -293,7 +292,7 @@ namespace Essentium3D.Hse.Models
             // Controller Alarms
             for(int i = 0; i < Controllers.Count; i++)
             {
-                var controllerAlarm = new AgitoControllerAlarms(ModelNameFromController(i), Controllers[i], controllerWareVersions);
+                var controllerAlarm = new AgitoControllerAlarms(CommonApp.ModelNameConversions.Controller(i), Controllers[i], controllerWareVersions);
 
                 ControllerAlarmList.Add(controllerAlarm);
 
@@ -304,22 +303,6 @@ namespace Essentium3D.Hse.Models
             _alarmsMonitor.UpdateBulkMessage();
         }
 
-        protected ModelNames ModelNameFromController(int i)
-        {
-            ModelNames Response = ModelNames.NoName;
-            switch (i)
-            {
-                case 0:
-                    Response = ModelNames.Controller0;
-                    break;
-                case 1:
-                    Response = ModelNames.Controller1;
-                    break;
-            }
-            return Response;
-        }
-
-
         public override void Connect()
         {
             bool successful = true;
@@ -328,8 +311,8 @@ namespace Essentium3D.Hse.Models
                 successful = successful ? Controllers[i].Connect() : false;
                 if (!successful)
                 {
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.COMMUNICATION,
-                                                ModelNameFromController(i),
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION,
+                                                CommonApp.ModelNameConversions.Controller(i),
                                                 "Not possible to Connect, Check connection and configuration"));
                 }
             }
@@ -366,7 +349,7 @@ namespace Essentium3D.Hse.Models
                 }
                 if (!axis.IsCommutated)
                 {
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNameFromCncName(axis.CNCName), "Missing Commutation"));
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNameConversions.CNC(axis.CNCName), "Missing Commutation"));
                 }
             }
 
@@ -377,37 +360,10 @@ namespace Essentium3D.Hse.Models
             {
                 if (!axis.NoFault)
                 { 
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNameFromCncName(axis.CNCName), $"{AgitoErrorMapper.ConFltToHSEAxisErrors(axis.ConFlt)}"));
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNameConversions.CNC(axis.CNCName), $"{AgitoErrorMapper.ConFltToHSEAxisErrors(axis.ConFlt)}"));
                 }
             }
             IsChecking = false;
-        }
-
-        private ModelNames ModelNameFromCncName(string cncName)
-        {
-            ModelNames ModelName = ModelNames.NoName;
-            switch(cncName)
-            {
-                case "X0":
-                    ModelName = ModelNames.AxisX;
-                    break;
-                case "Y0":
-                    ModelName = ModelNames.AxisY;
-                    break;
-                case "Z":
-                    ModelName = ModelNames.AxisZ;
-                    break;
-                case "E0":
-                    ModelName = ModelNames.Extruder;
-                    break;
-                case "H0":
-                    ModelName = ModelNames.Heater0;
-                    break;
-                case "H1":
-                    ModelName = ModelNames.Heater1;
-                    break;
-            }
-            return ModelName;
         }
 
         public abstract string ReportVendorSpecificError();

@@ -11,8 +11,6 @@ namespace Essentium3D.Hse.Interfaces
 
         List<IControllerAlarm> ControllerAlarmList { get; }
 
-        HseEvents DisableEvents { get; set; }
-
         string Location { get; set; }
 
         string EventMessage { get; set; }

@@ -278,6 +278,10 @@ enum ModelNames
 	ToolHead0 = 18;
 	ToolHead1 = 19;
 	BedLevel = 20;
+	SmartFeeder = 21;
+	IOBoard = 22;
+	InterfaceBoard = 23;
+	ChamberBoard = 24;
 }
 
 message HseEventArgs
