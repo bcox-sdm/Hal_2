@@ -127,15 +127,18 @@ namespace Essentium3D.Hse.Models
 
         public static AxisErrorCodes CIStatus_1ToHSEAxisErrors(CiStatus_1 ciStatus)
         {
-            return ciStatus != CiStatus_1.CONNECTED ? AxisErrorCodes.CONNECTION_ERROR : AxisErrorCodes.NO_ERROR;
+            return ciStatus != CiStatus_1.CONNECTED  && ciStatus != 0 ? AxisErrorCodes.CONNECTION_ERROR : AxisErrorCodes.NO_ERROR;
         }
 
         public static AxisErrorCodes StatRegToHSEAxisErrors(StatReg statReg)
         {
             AxisErrorCodes resultCode = AxisErrorCodes.NO_ERROR;
-            resultCode |= (statReg & StatReg.FWD_LIMIT) != StatReg.NO_STATUS ? AxisErrorCodes.FORWARD_LIMIT : AxisErrorCodes.NO_ERROR;
-            resultCode |= (statReg & StatReg.REV_LIMIT) != StatReg.NO_STATUS ? AxisErrorCodes.REVERSE_LIMIT : AxisErrorCodes.NO_ERROR;
-            resultCode |= (statReg & StatReg.COMMUTATION_DONE) != StatReg.COMMUTATION_DONE ? AxisErrorCodes.COMMUTATION_ERROR : AxisErrorCodes.NO_ERROR;
+            if (statReg != StatReg.NO_STATUS)
+            {
+                resultCode |= (statReg & StatReg.FWD_LIMIT) != StatReg.NO_STATUS ? AxisErrorCodes.FORWARD_LIMIT : AxisErrorCodes.NO_ERROR;
+                resultCode |= (statReg & StatReg.REV_LIMIT) != StatReg.NO_STATUS ? AxisErrorCodes.REVERSE_LIMIT : AxisErrorCodes.NO_ERROR;
+                resultCode |= (statReg & StatReg.COMMUTATION_DONE) != StatReg.COMMUTATION_DONE ? AxisErrorCodes.COMMUTATION_ERROR : AxisErrorCodes.NO_ERROR;
+            }
             return resultCode;
         }
 

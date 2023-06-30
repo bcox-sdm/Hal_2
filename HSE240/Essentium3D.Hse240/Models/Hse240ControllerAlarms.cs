@@ -49,6 +49,8 @@ namespace Essentium3D.Hse240.Models
             _minFirmwareVersion = minVersions[ControllerWareVersions.Firmware];
             _minUsuerProgramVersion = minVersions[ControllerWareVersions.UserProgram];
 
+            AppEvents.ResetEventLatch.Event += ResetEventLatchHandler;
+
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarms())));
         }
 
@@ -107,6 +109,9 @@ namespace Essentium3D.Hse240.Models
                 Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
                                                                                 ModelNames.SwapAxis, ""), Task);
             }
+
+            if (Task != null)
+                CommonEvents.Processor.AddTask(Task);
         }
 
         protected void DoOneEvent(HseEvents EventToDo, ModelNames Model, string Message, ref TaskEvent Task)
@@ -156,6 +161,11 @@ namespace Essentium3D.Hse240.Models
         public int CheckUserProgramVersion()
         {
             return _controller.UPManager.GetVersion().CompareTo(_minUsuerProgramVersion);
+        }
+
+        private void ResetEventLatchHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            ReportedEvents = HseEvents.NO_EVENT;
         }
 
         #region IDescribe

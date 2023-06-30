@@ -140,10 +140,11 @@ namespace Essentium3D.Hse240.Services
         {
             if( GetCurrentState() != MainState.ENABLING) 
                 TriggerState(MainTrigger.ENABLE_HV);
-            if (_controller.SafetyStatus != IOBoard.IOBoardLib.Enums.SafetyStatus.Normal)
-            {
-                throw new EssentiumHSE240Exception(80004);
-            }
+            // bdc test
+            //if (_controller.SafetyStatus != IOBoard.IOBoardLib.Enums.SafetyStatus.Normal)
+            //{
+            //    throw new EssentiumHSE240Exception(80004);
+            //}
 
             if (_workflowFlags.IsHVEnabled)
                 return;

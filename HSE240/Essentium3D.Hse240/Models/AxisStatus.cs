@@ -85,6 +85,7 @@ namespace Essentium3D.Hse240.Models
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarm())));
 
             AppEvents.PrinterState.Event += PrinterStateHandler;
+            AppEvents.ResetEventLatch.Event += ResetEventLatchHandler;
         }
 
         public List<IStatusItem> CreateStatusList()
@@ -106,12 +107,16 @@ namespace Essentium3D.Hse240.Models
             PrinterState = Args.PrinterState;
         }
 
+        private void ResetEventLatchHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            ReportedEvents = HseEvents.NO_EVENT;
+        }
+
         public void CheckAlarm()
         {
             TaskEvent Task = null;
 
             if (isAxisCriticalError)
-
             {
                 DoOneEvent(HseEvents.AXES_CRITICAL_ERRORS, ModelName, ReportVendorError(), ref Task);
             }

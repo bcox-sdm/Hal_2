@@ -32,6 +32,7 @@ namespace Essentium3D.Hardware.Models
         public SafetyStatusMonitor()
         {
             AppEvents.PrinterState.Event += PrinterStateHandler;
+            AppEvents.ResetEventLatch.Event += ResetEventLatchHandler;
 
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.SafetyStatus, new SafetyStatusArgs(eSafetyStatus.Unknown),
                                            new TaskEvent(this, AppEvents.AlarmMonitorAction, new MonitorActionArgs(() => ReportSafetyStatus()))));
@@ -42,6 +43,11 @@ namespace Essentium3D.Hardware.Models
         private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
         {
             PrinterState = Args.PrinterState;
+        }
+
+        private void ResetEventLatchHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            LastStatus = eSafetyStatus.Unknown;
         }
 
         private void ReportSafetyStatus()

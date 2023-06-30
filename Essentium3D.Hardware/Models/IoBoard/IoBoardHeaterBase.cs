@@ -57,25 +57,40 @@ namespace Essentium3D.Hardware.Models
             return _device.GetHeaterSetpoint(_channel);
         }
 
+        private double LastTemperature = -1;
         protected override double GetTemperature()
         {
             double NewValue = _device.GetHeaterTemperature(_channel);
-            CommonEvents.Processor.AddTask(new TaskEvent(this, HeaterTemperatureEvent, new DoubleArgs() { D = NewValue }));
+            if (NewValue != LastTemperature)
+            {
+                LastTemperature = NewValue;
+                CommonEvents.Processor.AddTask(new TaskEvent(this, HeaterTemperatureEvent, new DoubleArgs() { D = NewValue }));
+            }
             return NewValue;
         }
 
-        protected override void SetEnabled(bool enabled)
+        private bool LastEnable = false;
+        protected override void SetEnable(bool enable)
         {
-            _device.SetHeaterEnabled(_channel, enabled, !_enableIr2Follow);
-            CommonEvents.Processor.AddTask(new TaskEvent(this, HeaterEnabledEvent, new BoolArgs() { B = enabled })); 
+            if (enable != LastEnable)
+            {
+                LastEnable = enable;
+                _device.SetHeaterEnabled(_channel, enable, !_enableIr2Follow);
+                CommonEvents.Processor.AddTask(new TaskEvent(this, HeaterEnabledEvent, new BoolArgs() { B = enable }));
+            }
         }
 
+        private double LastTargetTemperature = -1;
         protected override void SetSetpoint(double targetTemperature)
         {
             targetTemperature = targetTemperature < 0? 0 : targetTemperature;
 
-            _device.SetHeaterSetpoint(_channel, (ushort)targetTemperature);
-            CommonEvents.Processor.AddTask(new TaskEvent(this, HeaterSetpointEvent, new DoubleArgs() { D = targetTemperature })); 
+            if (targetTemperature != LastTargetTemperature)
+            {
+                LastTargetTemperature = targetTemperature;
+                _device.SetHeaterSetpoint(_channel, (ushort)targetTemperature);
+                CommonEvents.Processor.AddTask(new TaskEvent(this, HeaterSetpointEvent, new DoubleArgs() { D = targetTemperature }));
+            }
         }
 
         public void EnableIr2Follow()

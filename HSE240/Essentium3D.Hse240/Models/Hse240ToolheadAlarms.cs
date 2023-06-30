@@ -46,6 +46,8 @@ namespace Essentium3D.Hse240.Models
 
             JammingCounter = new AgitoStatusItem<int>(toolhead.Extruder as AgitoExtruder, (toolhead.Extruder as AgitoExtruder).JamDetectionCounter.Mnemonic, x => x, x => new TaskEvent(toolhead, AppEvents.JammingCounter, new IntArgs() { I = x }));
 
+            AppEvents.ResetEventLatch.Event += ResetEventLatchHandler;
+
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarm())));
         }
 
@@ -108,6 +110,12 @@ namespace Essentium3D.Hse240.Models
         public new string ReportVendorError()
         {
              return "";
+        }
+
+        private void ResetEventLatchHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            ReportedEvents0 = HseEvents.NO_EVENT;
+            ReportedEvents1 = HseEvents.NO_EVENT;
         }
 
         #region IDescribe

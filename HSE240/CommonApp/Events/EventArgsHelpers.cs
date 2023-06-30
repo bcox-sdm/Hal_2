@@ -119,7 +119,7 @@ namespace CommonApp
             this.Message = Message;
         }
 
-        public override string Describe(string Preface = "") { return $"{Preface} ErrorEventArgs: {Model}-{ErrorCode}: {Message}"; }
+        public override string Describe(string Preface = "") { return $"{Preface} ErrorEventArgs: {Severity}, {Model}-{ErrorCode}: {Message}"; }
     }
 
     public static class ModelNameConversions
