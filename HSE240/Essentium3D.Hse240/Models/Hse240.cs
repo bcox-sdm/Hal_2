@@ -87,6 +87,7 @@ namespace Essentium3D.Hse240.Models
         private AxisStatus ExtruderAlarms;
         private AxisStatus H0Alarms;
         private AxisStatus H1Alarms;
+        private AxisStatus SwapAxisAlarms;
 
         #endregion Members
 
@@ -548,8 +549,9 @@ namespace Essentium3D.Hse240.Models
                 ExtruderAlarms = new AxisStatus(ModelNames.Extruder, Z0, new AgitoStatusItem<int>(Controllers[i].Messenger, "DBoardTemp", x => x));
                 H0Alarms = new AxisStatus(ModelNames.Heater0, H0, new AgitoStatusItem<int>(Controllers[i].Messenger, "EBoardTemp", x => x));
                 H1Alarms = new AxisStatus(ModelNames.Heater1, H1, new AgitoStatusItem<int>(Controllers[i].Messenger, "FBoardTemp", x => x));
+                SwapAxisAlarms = new AxisStatus(ModelNames.SwapAxis, SwapAxis as Axis, new AgitoStatusItem<int>(Controllers[i].Messenger, "GBoardTemp", x => x));
 
-                AxisAlarmsList = new List<AxisStatus>() { XAlarms, YAlarms, ZAlarms, ExtruderAlarms, H0Alarms, H1Alarms };
+                AxisAlarmsList = new List<AxisStatus>() { XAlarms, YAlarms, ZAlarms, ExtruderAlarms, H0Alarms, H1Alarms, SwapAxisAlarms};
                 foreach( AxisStatus ThisAxisStatus in AxisAlarmsList)
                 {
                     _alarmsMonitor.agitoStatusItems.Add(ThisAxisStatus.BoardTemp);
@@ -573,8 +575,8 @@ namespace Essentium3D.Hse240.Models
             CNCStatus = new AgitoCncStatus(Controller101);
             _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCncStatus).CreateStatusList());
 
-            SwapAxisStatus = new AgitoSwapAxisStatus(SwapAxis);
-            _statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());
+            //SwapAxisStatus = new AgitoSwapAxisStatus(SwapAxis);
+            //_statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());
 
             CreatePeripheralStatus();
 
@@ -2623,7 +2625,8 @@ namespace Essentium3D.Hse240.Models
             {
                 lightOnOff = false,
                 AbIndex = 0,
-                AblTouchSensor = statusToolHead.TouchSensor.Value,//SwapAxisStatus.TouchSensors[ActiveToolHeadId].Value,
+                AblTouchSensor = statusToolHead.TouchSensor.Value,
+                //SwapAxisStatus.TouchSensors[ActiveToolHeadId].Value,
                 ActiveAblDone = false, // TODO: need to pull out abl completion via z offsets or flag
                 ActiveTouchDone = true, // TODO: so we don't have to wait, needs to be implemented as it's own method or state
                 AutoBedLevelIterations = null,
