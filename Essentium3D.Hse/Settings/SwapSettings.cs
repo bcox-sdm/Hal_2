@@ -7,10 +7,10 @@ namespace Essentium3D.Hse.Settings
         // *****************SwapAxis*******************
         public int FastHome { get; set; } = 2000; // steps/s
         public int SlowHome { get; set; } = 1500; // steps/s
-        public int BacklashCompensation { get; set; } = 1267 ; // steps
+        public int BacklashCompensation { get; set; } = 1520 ; // steps
         public int JamRecoverSpeed { get; set; } = 2000; // steps/s
         public virtual int SwapMaxTries { get; set; } = 5;
-        public int SwapSpeed { get; set; } = 2000; // steps/s
+        public int SwapSpeed { get; set; } = 1456; // steps/s
         public int SlowFlagLift { get; set; } = 500; // steps/s
 
         // ****************Dither***********************
