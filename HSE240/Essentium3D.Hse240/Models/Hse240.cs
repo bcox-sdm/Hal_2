@@ -36,6 +36,8 @@ using Essentium3D.SmartFeeder.Models;
 using System.Net.NetworkInformation;
 using Essentium3D.SmartFeeder.Enums;
 using Essentium3D.SmartFeeder.Interfaces;
+using Microsoft.AspNetCore.Mvc;
+
 namespace Essentium3D.Hse240.Models
 {
     public partial class Hse240 : Hse240Base, IHse240, IDescribe
@@ -2764,6 +2766,9 @@ namespace Essentium3D.Hse240.Models
             }
 
             _vacuumBed.Frequency = config.Frequency;
+
+            PressureSensor.Gain = VacuumBedPWMSettings.Gain;
+            PressureSensor.Offset = VacuumBedPWMSettings.Offset;
         }
 
         private void SetSmartFeederParameters()
@@ -3940,6 +3945,20 @@ namespace Essentium3D.Hse240.Models
                 Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.HOZZLE_SAFETY_BOARD,
                                                                                 "H0 or H1", ""), Task);
             }
+
+            var hse240VacuumAlarm = new Hse240ToolheadAlarms(_toolHeads);
+            if (hse240VacuumAlarm.VacuumPressure.Value <= -70 /* & IsPrinting */)
+            {
+                var location = "Vacuum Bed";
+                var message = "Vaccum pressure has dropped below threshold during a print";
+                DoOneEvent(HseEvents.VACUUM_BED_PRESSURE, location, message, ref Task);
+            }
+            //else if ()
+            //{
+            //    ReportedEvents &= ~HseEvents.AMPLIFIER_OVERHEAT;
+            //    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
+            //                                                                    $"Controller {controller.ID}, Swap Amplifier", ""), Task);
+            //}
 
             if (Task != null)
                 CommonEvents.Processor.AddTask(Task);

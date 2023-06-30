@@ -6,6 +6,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse240.Settings;
 using Essentium3D.Storage.Model.MaterialManagment;
 using System.Collections.Generic;
 
@@ -25,6 +26,8 @@ namespace Essentium3D.Hse240.Models
         public IStatusItem<CiStatus_1> CiStatus_1_H1 { get; private set; }
 
         public IStatusItem<bool> HozzleSafety1 { get; private set; }
+
+        public IStatusItem<double> VacuumPressure { get; private set; }
 
         private readonly AgitoToolheadBase _toolHead1;
 
@@ -47,6 +50,8 @@ namespace Essentium3D.Hse240.Models
             StatRegH1 = new AgitoStatusItem<StatReg>(_toolHead1.Heater as AgitoHeater, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead1, AppEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.H1, I2 = (int)x }));
 
             CiStatus_1_H1 = new AgitoStatusItem<CiStatus_1>(_toolHead1.Heater as AgitoHeater, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead1, AppEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.H1, I2 = (int)x }));
+
+            VacuumPressure = new AgitoStatusItem<double>((_toolHead1.X as AgitoMainAxis).Messenger, "AAInPort[1]", x => x / 1000, x => new TaskEvent(_toolHead1, AppEvents.TargetVacuumPressure, new DoubleArgs() { D = x }));
         }
 
         public new List<IStatusItem> CreateStatusList()
