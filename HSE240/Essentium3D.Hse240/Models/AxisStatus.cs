@@ -82,6 +82,8 @@ namespace Essentium3D.Hse240.Models
 
             BoardTemp = boardTemp;
 
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarm())));
+
             AppEvents.PrinterState.Event += PrinterStateHandler;
         }
 

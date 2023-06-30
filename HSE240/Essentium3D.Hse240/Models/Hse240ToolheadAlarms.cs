@@ -15,8 +15,6 @@ namespace Essentium3D.Hse240.Models
         //public AxisErrorCodes H1_Errors => ConFltH1.Value | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegH1.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_H1.Value); //
 
         // Flags
-        public HseEvents DisableEvents { get; set; }
-
         public IStatusItem<bool> Hozzle0Safety { get; private set; }
         public IStatusItem<bool> Hozzle1Safety { get; private set; }
         public IStatusItem<int> JammingCounter { get; private set; }
@@ -47,6 +45,8 @@ namespace Essentium3D.Hse240.Models
             Hozzle1Safety = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(toolhead, AppEvents.ToolHeadRelayOn, new IntBoolArgs() { I = 1, B = x }));
 
             JammingCounter = new AgitoStatusItem<int>(toolhead.Extruder as AgitoExtruder, (toolhead.Extruder as AgitoExtruder).JamDetectionCounter.Mnemonic, x => x, x => new TaskEvent(toolhead, AppEvents.JammingCounter, new IntArgs() { I = x }));
+
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarm())));
         }
 
         public List<IStatusItem> CreateStatusList()
@@ -95,7 +95,7 @@ namespace Essentium3D.Hse240.Models
 
         protected void DoOneEvent(HseEvents EventToDo, ModelNames Model, string Message, ref TaskEvent Task, ref HseEvents ReportedEvents)
         {
-            if (!DisableEvents.HasFlag(EventToDo))               // Not ignoring this event
+            if (!HseBase.DisableEvents.HasFlag(EventToDo))       // Not ignoring this event
             {
                 if (!ReportedEvents.HasFlag(EventToDo))          // Haven't reported yet
                 {

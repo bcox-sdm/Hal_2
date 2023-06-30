@@ -523,7 +523,6 @@ namespace Essentium3D.Hse240.Models
             _statusMonitor.OnCycleEnded += CheckPeripheralMcodeStatus;
 
             _alarmsMonitor = new AgitoMonitor(_messengers, _eventSettingsCommon.EventRefreshPeriod);
-            _alarmsMonitor.OnCycleEnded += CheckAlarms;
 
             var controllerWareVersions = new Dictionary<ControllerWareVersions, Version>
             {
@@ -551,6 +550,10 @@ namespace Essentium3D.Hse240.Models
                 H1Alarms = new AxisStatus(ModelNames.Heater1, H1, new AgitoStatusItem<int>(Controllers[i].Messenger, "FBoardTemp", x => x));
 
                 AxisAlarmsList = new List<AxisStatus>() { XAlarms, YAlarms, ZAlarms, ExtruderAlarms, H0Alarms, H1Alarms };
+                foreach( AxisStatus ThisAxisStatus in AxisAlarmsList)
+                {
+                    _alarmsMonitor.agitoStatusItems.Add(ThisAxisStatus.BoardTemp);
+                }
             }
 
             // Toolhead status
@@ -570,8 +573,8 @@ namespace Essentium3D.Hse240.Models
             CNCStatus = new AgitoCncStatus(Controller101);
             _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCncStatus).CreateStatusList());
 
-            //SwapAxisStatus = new AgitoSwapAxisStatus(SwapAxis);
-            //_statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());
+            SwapAxisStatus = new AgitoSwapAxisStatus(SwapAxis);
+            _statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());
 
             CreatePeripheralStatus();
 
@@ -3821,55 +3824,11 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        public string Describe(string Preface = "") { return Preface + "MainWindow"; }
+        public new string Describe(string Preface = "") { return Preface + typeof(Hse240).Name; }
 
         #endregion Public
 
         #region Protected
-
-        protected override void CheckAlarms()
-        {
-            TaskEvent Task = null;
-
-            // General Controller Errors
-            foreach (AgitoControllerAlarms controller in ControllerAlarmList)
-            {
-                //bdc System.Diagnostics.Debug.WriteLine($"ControllerErrorCode: {controller.ControllerErrorCode}");
-
-                if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR)
-                {
-                    DoOneEvent(HseEvents.USER_PROGRAM_ERROR, controller.ModelName, $"{controller.ControllerErrorCode}", ref Task);
-                }
-                else if ((ReportedEvents & HseEvents.USER_PROGRAM_ERROR) != 0)
-                {
-                    ReportedEvents &= ~HseEvents.USER_PROGRAM_ERROR;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR,
-                                                                                    controller.ModelName, ""), Task);
-                }
-
-                if (controller.ControllerErrorCode == ControllerErrorCodes.DISCONNECTION)
-                {
-                    DoOneEvent(HseEvents.COMMUNICATION, controller.ModelName, $"{controller.ControllerErrorCode}", ref Task);
-                }
-                else if ((ReportedEvents & HseEvents.COMMUNICATION) != 0)
-                {
-                    ReportedEvents &= ~HseEvents.COMMUNICATION;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.COMMUNICATION,
-                                                                                    controller.ModelName, ""), Task);
-                }
-
-                if (controller.BoardTempSwap.Value > EventSettings.BoardTempAlert)
-                {
-                    DoOneEvent(HseEvents.AMPLIFIER_OVERHEAT, ModelNames.SwapAxis, "Hozzle swap axis amplifier is overheating", ref Task);
-                }
-                else if ((ReportedEvents & HseEvents.AMPLIFIER_OVERHEAT) != 0)
-                {
-                    ReportedEvents &= ~HseEvents.AMPLIFIER_OVERHEAT;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
-                                                                                    ModelNames.SwapAxis, ""), Task);
-                }
-            }
-        }
 
         protected override void CheckPeripheralMcodeStatus()
         {

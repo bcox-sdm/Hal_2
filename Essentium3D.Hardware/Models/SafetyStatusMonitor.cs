@@ -112,7 +112,7 @@ namespace Essentium3D.Hardware.Models
         #region IDescribe
 
         protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
+        public log4net.ILog log { get { return CommonEvents.log; } }
 
         public string Describe(string Preface = "")
         {

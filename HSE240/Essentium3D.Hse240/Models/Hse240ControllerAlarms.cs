@@ -1,16 +1,20 @@
-﻿using CommonApp;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse240.Models;
 using System;
 using System.Collections.Generic;
 using Axis = Essentium3D.Agito.Core.Axis;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class Hse240ControllerAlarms : IControllerAlarm
+    public class Hse240ControllerAlarms : IControllerAlarm, IDescribe
     {
         private readonly bool[] _userProgramsMask;
         public ModelNames ModelName { get; private set; }
@@ -45,6 +49,8 @@ namespace Essentium3D.Hse240.Models
             _userProgramsMask = controller.InitialConfiguration.UserProgramsEnabled;
             _minFirmwareVersion = minVersions[ControllerWareVersions.Firmware];
             _minUsuerProgramVersion = minVersions[ControllerWareVersions.UserProgram];
+
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarms())));
         }
 
         public List<IStatusItem> CreateStatusList()
@@ -63,9 +69,61 @@ namespace Essentium3D.Hse240.Models
             return statusItems;
         }
 
+        protected HseEvents ReportedEvents = HseEvents.NO_EVENT;
+        protected void CheckAlarms()
+        {
+            TaskEvent Task = null;
+
+            // General Controller Errors
+
+            if (ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR)
+            {
+                DoOneEvent(HseEvents.USER_PROGRAM_ERROR, ModelName, $"{ControllerErrorCode}", ref Task);
+            }
+            else if ((ReportedEvents & HseEvents.USER_PROGRAM_ERROR) != 0)
+            {
+                ReportedEvents &= ~HseEvents.USER_PROGRAM_ERROR;
+                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR,
+                                                                                ModelName, ""), Task);
+            }
+
+            if (ControllerErrorCode == ControllerErrorCodes.DISCONNECTION)
+            {
+                DoOneEvent(HseEvents.COMMUNICATION, ModelName, $"{ControllerErrorCode}", ref Task);
+            }
+            else if ((ReportedEvents & HseEvents.COMMUNICATION) != 0)
+            {
+                ReportedEvents &= ~HseEvents.COMMUNICATION;
+                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.COMMUNICATION,
+                                                                                ModelName, ""), Task);
+            }
+
+            if (BoardTempSwap.Value > AxisStatus.EventSettings.BoardTempAlert)
+            {
+                DoOneEvent(HseEvents.AMPLIFIER_OVERHEAT, ModelNames.SwapAxis, "Hozzle swap axis amplifier is overheating", ref Task);
+            }
+            else if ((ReportedEvents & HseEvents.AMPLIFIER_OVERHEAT) != 0)
+            {
+                ReportedEvents &= ~HseEvents.AMPLIFIER_OVERHEAT;
+                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
+                                                                                ModelNames.SwapAxis, ""), Task);
+            }
+        }
+
+        protected void DoOneEvent(HseEvents EventToDo, ModelNames Model, string Message, ref TaskEvent Task)
+        {
+            if (!HseBase.DisableEvents.HasFlag(EventToDo))       // Not ignoring this event
+            {
+                if (!ReportedEvents.HasFlag(EventToDo))          // Haven't reported yet
+                {
+                    ReportedEvents |= EventToDo;
+                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.NonCritical, (uint)EventToDo, Model, Message), Task);
+                }
+            }
+        }
+
         public string ReportVendorError()
         {
-
             string errorReport = "Controller Error Report:\n";
             bool noError = true;
             if (ProgramStatus.Value != ProgStat.RUNNING)
@@ -101,6 +159,17 @@ namespace Essentium3D.Hse240.Models
             return _controller.UPManager.GetVersion().CompareTo(_minUsuerProgramVersion);
         }
 
+        #region IDescribe
+
+        protected readonly log4net.ILog _log;
+        public log4net.ILog log { get { return CommonEvents.log; } }
+
+        public string Describe(string Preface = "")
+        {
+            return typeof(Hse240ControllerAlarms).Name;
+        }
+
+        #endregion IDescribe
     }
 
 }
