@@ -334,7 +334,7 @@ namespace Essentium3D.Hse240.Models
         public override void CreateCncAxes()
         {
             E0.CncTarget = new Register(Registers240.Controller101.EXTRUDER_TARGET_E0);
-            E0.CncKValue = new Register(Registers240.Controller101.EXTRUDER_KVALUE_E0);
+            E0.CncKValue = new Register(Registers240.Controller101.EXTRUDER_KVALUE_E0); // NOT VALID FOR 240
             E0.CncMotionMode = new Register(Registers240.Controller101.EXTRUDER_MOTION_MODE_E0);
             E0.CncRatio = new Register(Registers240.Controller101.EXTRUDER_RATIO_E0);
             E0.CncSpeed = new Register(Registers240.Controller101.EXTRUDER_SPEED_E0);
@@ -389,6 +389,10 @@ namespace Essentium3D.Hse240.Models
 
             // Add machine specific mcodes to dictionary
             Codes.Add("M107", M107);
+
+
+            // Replace Gcodes
+            Codes["M900"] = new Essentium3D.Hse240.Models.GCode.Mcode900();
 
             // Remove Unsupported MCodes
             Codes.Remove("M400");
