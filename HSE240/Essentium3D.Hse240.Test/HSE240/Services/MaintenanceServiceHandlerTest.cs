@@ -146,7 +146,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _mockHse240.Setup(S => S.CloseDoor());
             _mockHse240.Setup(S => S.EnableHighVoltage()).Returns(true);
-            _mockHse240.SetupGet(S => S.IsPrintPaused).Returns(true);
+            _mockHse240.SetupGet(S => S.IsPaused).Returns(true);
             _mockHse240.SetupGet(S => S.IsHVEnabled).Returns(true);
             _mockHse240.SetupGet(S => S.IsHomed).Returns(true);
             _mockHse240.SetupGet(S => S.IsCommutated).Returns(true);
@@ -183,7 +183,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _mockHse240.Setup(S => S.CloseDoor());
             _mockHse240.Setup(S => S.EnableHighVoltage()).Returns(true);
-            _mockHse240.SetupGet(S => S.IsPrintPaused).Returns(false);
+            _mockHse240.SetupGet(S => S.IsPaused).Returns(false);
             _mockHse240.SetupGet(S => S.IsHVEnabled).Returns(true);
             _mockHse240.SetupGet(S => S.IsHomed).Returns(true);
             _mockHse240.SetupGet(S => S.IsCommutated).Returns(true);
@@ -224,7 +224,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _mockHse240.Setup(S => S.CloseDoor());
             _mockHse240.Setup(S => S.EnableHighVoltage()).Returns(true);
-            _mockHse240.SetupGet(S => S.IsPrintPaused).Returns(false);
+            _mockHse240.SetupGet(S => S.IsPaused).Returns(false);
             _mockHse240.SetupGet(S => S.IsHVEnabled).Returns(false);
             _mockHse240.SetupGet(S => S.SafetyStatus).Returns(IOBoard.IOBoardLib.Enums.SafetyStatus.Normal);
 

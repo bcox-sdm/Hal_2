@@ -33,7 +33,7 @@
                                 <Label Content="Nozzle :"  Grid.Row="0"   />
                                 <Label Content="{Binding Nozzle}"  Grid.Row="0" Margin="150 0 0 0"  />
                                 <Label Content="Status :"  Grid.Row="1"   />
-                                <Label Content="{Binding Status}"  Grid.Row="1" Margin="150 0 0 0"  />
+                                <Label Content="{Binding RelayStatus}"  Grid.Row="1" Margin="150 0 0 0"  />
                             </Grid>
                         </GroupBox>
                     </DataTemplate>

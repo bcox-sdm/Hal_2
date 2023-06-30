@@ -150,7 +150,7 @@ namespace Essentium3D.Hse240.Models
 
         public bool IsPaused
         {
-            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPaused);
+            get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPaused) && _axesPrintPositions.Count > 0;
 
             set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsPaused, value);
         }
@@ -581,7 +581,7 @@ namespace Essentium3D.Hse240.Models
 
         public override void AbortCalibrationRoutine()
         {
-            _mre.Reset();
+            base.AbortCalibrationRoutine();
 
             // Reset position limits if aborted.
             SetDefaultLimits();
@@ -592,6 +592,7 @@ namespace Essentium3D.Hse240.Models
             Controller101.SetRegister(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_X, false);
             Controller101.SetRegister(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Y, false);
             Controller101.SetRegister(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Z, false);
+
         }
         public override void StartStatusMonitor()
         {
@@ -887,9 +888,9 @@ namespace Essentium3D.Hse240.Models
 
             if (mapCount > 500)
             {
-                AbortCalibrationRoutine();
+                AbortAll();
                 string message = $"Bed Mapping: Number of points in map exceeds 500. Must be less than 500.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNames.BlTouch, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNames.BlTouch, message));
                 return;
             }
 
@@ -1081,9 +1082,9 @@ namespace Essentium3D.Hse240.Models
             int mapCount = ErrMapInptsXAxis.NumberOfRows * ErrMapInptsYAxis.NumberOfRows * ErrMapInptsZAxis.NumberOfRows;
             if (mapCount > 500)
             {
-                AbortCalibrationRoutine();
+                AbortAll();
                 string message = $"Topo Data Write: Number of points in map exceeds 500. Must be less than 500.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNames.BlTouch, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNames.BlTouch, message));
                 return;
             }
             int Map0ZerosStartIndex = BedMapSettings.ErrMapStartIndexes[0] + mapCount;
@@ -1426,7 +1427,7 @@ namespace Essentium3D.Hse240.Models
 
                 // Return offsets
                 var T1Offsets = (xT1 - xT0, yT1 - yT0, zT1 - zT0);
-                _toolHeads[1].Offsets = new[] { xT1 - xT0, yT1 - yT0, zT1 - zT0 };
+                _toolHeads[1].Offsets = new[] { xT1 - xT0, yT1 - yT0, zT1 - zT0, 0 };  // Last 0 is for temperature offset
                 SaveOffsets(T1Offsets);
 
                 // Set the ref temp for CTE in the user programs if this routine runs. 
@@ -1586,17 +1587,6 @@ namespace Essentium3D.Hse240.Models
             var rawSamples = new List<(double, double, double, TriggerSourceType)>();
             var avgSamples = new List<(double, double, double, TriggerSourceType)>();
             var samples = new DenseMatrix(numY, numX);
-
-            if (!IsSynchronized)
-            {
-                AbortCalibrationRoutine();
-
-                var message = $"Grid Probe: Z axis not syncronized.";
-
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
-
-                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
-            }
 
             _mre.Set();
 
@@ -2462,10 +2452,15 @@ namespace Essentium3D.Hse240.Models
         {
             SwapToolhead(_currentToolhead.ID, SwapToolheadMode.PRINT_MODE);
 
-            IsPrintPaused = false;
+            IsPaused = false;
             // File Conversion
             Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
+            if (_gcodeSegmentStreamer  is not null)
+            {
+                _gcodeSegmentStreamer.Close();
+                _gcodeSegmentStreamer = null;
+            }
             _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, Codes);
 
 
@@ -2510,6 +2505,7 @@ namespace Essentium3D.Hse240.Models
         public void CloseStream()
         {
             _gcodeSegmentStreamer?.Close();
+            
         }
         public void AbortCNC()
         {
@@ -2522,7 +2518,7 @@ namespace Essentium3D.Hse240.Models
             PopPrintState();
             PauseCNC();
 
-            IsPrintPaused = false;
+            IsPaused = false;
 
             // Buffer Preparation (without clear)
             Controller101.CNCA.InvolvedAxes.ForEach(a => a.Enable());
@@ -2685,7 +2681,7 @@ namespace Essentium3D.Hse240.Models
                 OffSet = _currentToolhead.TriggerDistance,
                 Override = FeedrateOverride,
                 PartFan = statusToolHead.PartFanEnable.Value == ON_OFF.ON,
-                Pause = IsPrintPaused,
+                Pause = IsPaused,
                 PositionE = statusToolHead.PositionE.Value,
                 PositionLimits = new List<LimitValues>(new LimitValues[] {
                     new LimitValues {
@@ -2784,7 +2780,7 @@ namespace Essentium3D.Hse240.Models
             _vacuumBed.Frequency = config.Frequency;
         }
 
-        private void SetSmartFeederParameters()
+        public void SetSmartFeederParameters()
         {
             SmartFeederSettings config;
             try
@@ -3136,14 +3132,14 @@ namespace Essentium3D.Hse240.Models
             ToolHeads[toolheadId].Heater.Enable();
             var task = Task.Run(() =>
             {
-                while (ToolHeads[toolheadId].Heater.GetTemp() <= (tempRef - threashold))
+                while (Math.Abs(tempRef - ToolHeads[toolheadId].Heater.GetTemp()) > threashold)
                 {
                     if (ct.IsCancellationRequested)
                         break;
                     i = (i + 1) % 5;
                     if (i == 0)
                     {
-                        Logger.WriteInfo($" {ToolHeads[toolheadId].Heater.GetTemp()} <= {tempRef + threashold}, {ToolHeads[toolheadId].Heater.GetTemp() <= (tempRef - threashold)}");
+                        Logger.WriteInfo($"TempError = {Math.Abs(tempRef - ToolHeads[toolheadId].Heater.GetTemp())}, Threashold = {threashold}");
                     }
                     Task.Delay(1000).Wait();
 
@@ -3373,9 +3369,9 @@ namespace Essentium3D.Hse240.Models
             */
         }
 
-        public void FireCancellationToken(object sender, int canister)
+        public void InitiateTorqueErrorRecovery(object sender, int canister)
         {
-            ctSourceCanister[canister]?.Cancel();
+            SmartFeeder.CanRecover = true;
         }
 
         /// <summary>
@@ -3385,11 +3381,17 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public bool CanisterLoad(int canisterNum)
         {
-            SmartFeeder.TorqueErrorDetected += FireCancellationToken;
+            SmartFeeder.TorqueErrorDetected += InitiateTorqueErrorRecovery;
+
+            // Initiate new instance of cancellation token in each loop cycle
+            ctSourceCanister[canisterNum] = new CancellationTokenSource();
+            var ct = ctSourceCanister[canisterNum].Token;
+
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
             //int thID = GetToolheadFromCanister(canisterNum); // Currently not used in CanisterLoad
             SmartFeeder.RecoveryCount[canisterNum] = 0;
-            SmartFeeder.InRecovery = false;
+            SmartFeeder.CanHandleTorqueError = true;
+            SmartFeeder.CanRecover = false;
 
             SmartFeeder.Jog(canisterNum, 1);
             SmartFeeder.Stop(canisterNum);
@@ -3402,10 +3404,6 @@ namespace Essentium3D.Hse240.Models
 
             while (SmartFeeder.RecoveryCount[canisterNum] < SmartFeeder.RecoveryMax & GetCanisterState(canisterNum) != CanisterState.Loaded)
             {
-                // Initiate new instance of cancellation token in each loop cycle
-                ctSourceCanister[canisterNum] = new CancellationTokenSource();
-                var ct = ctSourceCanister[canisterNum].Token;
-
                 // Try to Load canister
                 if (!SmartFeeder.Load(canisterNum, CanisterJogSpeed))
                 {
@@ -3417,59 +3415,68 @@ namespace Essentium3D.Hse240.Models
                 // Wait for canister to load
                 var task = Task.Run(async () =>
                 {
-                    ct.ThrowIfCancellationRequested();
+                    
                     while (GetCanisterState(canisterNum) != CanisterState.Loaded)
                     {
-                        if (ct.IsCancellationRequested)
+                        if (SmartFeeder.CanRecover)
                         {
-                            ct.ThrowIfCancellationRequested();
-                            Logger.WriteDebug("Canister Load Cancelled");
+                            
+                            SmartFeeder.CanRecover = false;
+
+                            Thread.Sleep(400); // This delay is needed and 400 ms seems to be the samllest value that works
+                            
+                            SmartFeeder.Jog(canisterNum, -1 * SmartFeeder.RecoverySpeed);
+
+                            while (SmartFeeder.Torques[canisterNum] >= SmartFeeder.TorqueThreshold) Thread.Sleep(100);
+                            SmartFeeder.Stop(canisterNum);
+
+                            Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
+
+                            SmartFeeder.RecoveryCount[canisterNum]++;
+                            SmartFeeder.CanHandleTorqueError = true;
                             break;
                         }
+
+                        if (ct.IsCancellationRequested)
+                        {
+                            var error = $"Canister {CanisterHse240Map(canisterNum)} Load Cancelled";
+                            RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_LOAD_ERROR, "Load Canister", error));
+                            Logger.WriteDebug(error);
+                            break;
+                        }
+
                         await Task.Delay(500);
                     }
                 }, ct);
-                /*.ContinueWith((t) =>
-                {
-                    Thread.Sleep(400); // This delay is needed and 400 ms seems to be the samllest value that works
-
-                    SmartFeeder.InRecovery = true;
-                    SmartFeeder.Jog(canisterNum, -1 * SmartFeeder.RecoverySpeed);
-
-                    while (SmartFeeder.Torques[canisterNum] >= SmartFeeder.TorqueThreshold) Thread.Sleep(100);
-                    SmartFeeder.Stop(canisterNum);
-
-                    Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
-
-                    SmartFeeder.RecoveryCount[canisterNum]++;
-                    SmartFeeder.InRecovery = false;
-                }, TaskContinuationOptions.OnlyOnCanceled);*/
 
                 // Alarm out when loading times out
                 if (!task.Wait(config.LoadTimeOut * 1000))
                 {
                     CanisterStop(canisterNum);
                     var error = CanisterGenericError(canisterNum, "Load Timeout");
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, ModelNameConversions.Canister(canisterNum), error));
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, ModelNameConversions.Canister(canisterNum), error));
                     return false;
                 }
 
-                // Only allow execution flow to continue after retraction is done 
-                while (SmartFeeder.InRecovery) Thread.Sleep(100);
-
-                // Release resources used by current instance of Task
-                ctSourceCanister[canisterNum].Dispose();
-                ctSourceCanister[canisterNum] = null;
                 Thread.Sleep(700); // This delay is needed and 700 ms seems to be the samllest value that works
             }
+
+
+
+            // Release resources used by current instance of Task
+            ctSourceCanister[canisterNum].Dispose();
+            ctSourceCanister[canisterNum] = null;
 
             // Error out when recovery has exceeded attempt limit
             if (SmartFeeder.RecoveryCount[canisterNum] >= SmartFeeder.RecoveryMax)
             {
                 var error = CanisterGenericError(canisterNum, $"Canister {canisterNum} Has Exceeded Torque Error Recovery Max Try");
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SMARTFEEDER_TORQUE_ERROR, ModelNameConversions.Canister(canisterNum), error));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SMARTFEEDER_TORQUE_ERROR, ModelNameConversions.Canister(canisterNum), error));
                 return false;
             }
+        
+
+
 
             SmartFeeder.StartAutoFeed(canisterNum);
             return true;
@@ -3486,7 +3493,7 @@ namespace Essentium3D.Hse240.Models
 
             var ct = ctSourceCanister[canisterNum].Token;
 
-            SmartFeeder.TorqueErrorDetected += FireCancellationToken;
+            SmartFeeder.TorqueErrorDetected += InitiateTorqueErrorRecovery;
 
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}");
 
@@ -3508,7 +3515,10 @@ namespace Essentium3D.Hse240.Models
                 {
                     if (ct.IsCancellationRequested)
                     {
-                        Logger.WriteDebug("Canister UnLoad Cancelled");
+
+                        var error = $"Canister {CanisterHse240Map(canisterNum)} Unload Cancelled";
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_UNLOAD_ERROR, "Unload Canister", error));
+                        Logger.WriteDebug(error);
                         SmartFeeder.Stop(canisterNum);
                         return;
                     }
@@ -3771,10 +3781,10 @@ namespace Essentium3D.Hse240.Models
                 // Error out if max limit routine has timed out
                 if (!task.Wait((int)EventSettings.TimeOut_AxisCalibration))
                 {
-                    AbortCalibrationRoutine();
+                    AbortAll();
                     string location = $"{axisName} Axis";
                     string message = "Max limit routine has timed out";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CALIBRATION_ERROR, ModelNameConversions.CNC(axis.CNCName), message));
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_CALIBRATION_ERROR, ModelNameConversions.CNC(axis.CNCName), message));
                     return;
                 }
 
@@ -3891,15 +3901,20 @@ namespace Essentium3D.Hse240.Models
                     var mcodeSetpoint = requestSetParam.SetpointMonitor.Value;
                     var mCodeSArgumentRequestRegister = requestSetParam.RequestRegister.ToString();
 
+                    var interfaceConnected = Hardware.Data.DataManager.Instance.IsPwmBoardConnected();
+                    var ioBoardConnected = DataManager.Instance.IoBoard.IsConnected();
+
                     if (mCode.Key == 106)
                     {
-                        SetPartBlowerFans((int)mcodeSetpoint, requestSetParam.ToolheadId);
+                        if(interfaceConnected)
+                            SetPartBlowerFans((int)mcodeSetpoint, requestSetParam.ToolheadId);
 
                         Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                     }
                     else if (mCode.Key == 107)
                     {
-                        SetPartBlowerFans(0, requestSetParam.ToolheadId);
+                        if (interfaceConnected)
+                            SetPartBlowerFans(0, requestSetParam.ToolheadId);
 
                         Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                     }
@@ -3911,12 +3926,16 @@ namespace Essentium3D.Hse240.Models
 
                         if (mCode.Key == 140)
                         {
-                            // Get bed heater object.
-                            var bedHeater = HardwareDevices.Single<InnerBedHeater>();
+                            if(ioBoardConnected)
+                            {
+                                // Get bed heater object.
+                                var bedHeater = HardwareDevices.Single<InnerBedHeater>();
 
-                            // Set and enable commanded bed temp.
-                            bedHeater.Setpoint = mcodeSetpoint;
-                            bedHeater.Enable = true;
+                                // Set and enable commanded bed temp.
+                                bedHeater.Setpoint = mcodeSetpoint;
+                                bedHeater.Enable = true;
+
+                            }
                         }
                         else if (mCode.Key == 141)
                         {
@@ -3948,16 +3967,24 @@ namespace Essentium3D.Hse240.Models
 
                         if (mCode.Key == 190)
                         {
-                            var bedHeater = HardwareDevices.Single<InnerBedHeater>();
+                            if(ioBoardConnected)
+                            {
+                                var bedHeater = HardwareDevices.Single<InnerBedHeater>();
 
-                            bedHeater.Setpoint = mcodeSetpoint;
-                            bedHeater.Enable = true;
+                                bedHeater.Setpoint = mcodeSetpoint;
+                                bedHeater.Enable = true;
+                                // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
+                                if (Math.Abs(bedHeater.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
+                                {
+                                    Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                            }
 
-                            // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
-                            if (Math.Abs(bedHeater.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
+                            }
+                            else
                             {
                                 Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                             }
+
                         }
                         else if (mCode.Key == 191)
                         {

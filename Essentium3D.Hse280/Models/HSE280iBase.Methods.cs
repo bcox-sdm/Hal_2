@@ -251,7 +251,7 @@ namespace Essentium3D.Hse280.Models
                 OffSet = _currentToolhead.TriggerDistance,
                 Override = FeedrateOverride,
                 PartFan = statusToolHead.PartFanEnable.Value == ON_OFF.ON,
-                Pause = IsPrintPaused,
+                Pause = IsPaused,
                 PositionE = statusToolHead.PositionE.Value,
                 PositionLimits = new List<LimitValues>(new LimitValues[] {
                     new LimitValues {

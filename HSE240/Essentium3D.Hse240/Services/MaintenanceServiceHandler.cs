@@ -193,7 +193,7 @@ namespace Essentium3D.Hse240.Services
                 {
                     HseBase.DisableEvents = HseBase.DisableEvents.RemoveFlags(HseEvents.AXES_CRITICAL_ERRORS);
                     HseBase.DisableEvents = HseBase.DisableEvents.RemoveFlags(HseEvents.SAFETY_SYSTEM);
-                    if (hse.IsPrintPaused && hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
+                    if (hse.IsPaused && hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
                     {
                         TriggerState(MainTrigger.EXIT_MAINTENANCE);
                         return;
@@ -371,7 +371,7 @@ namespace Essentium3D.Hse240.Services
                 throw new EssentiumHSE240Exception(70010);
             if (!workflowFlags.IsHomed)
                 throw new EssentiumHSE240Exception(70011);
-            if (workflowFlags.IsPaused)
+            if ((_productBase as IHse).IsPaused)
                 throw new EssentiumHSE240Exception(70012);
 
             var hse = (_productBase as IHse240);
@@ -438,6 +438,7 @@ namespace Essentium3D.Hse240.Services
             // Check if routine aborted
             if (hse.IsAborted)
             {
+                hse.Park();
                 TriggerState(MainTrigger.GO_TO_STANDBY);
                 throw new EssentiumHSE240Exception(60002);
             }
@@ -449,6 +450,7 @@ namespace Essentium3D.Hse240.Services
                 // Check if routine aborted
                 if (hse.IsAborted)
                 {
+                    hse.Park();
                     TriggerState(MainTrigger.GO_TO_STANDBY);
                     throw new EssentiumHSE240Exception(60003);
                 }
@@ -461,10 +463,11 @@ namespace Essentium3D.Hse240.Services
             // Check if routine aborted
             if (hse.IsAborted)
             {
+                hse.Park();
                 TriggerState(MainTrigger.GO_TO_STANDBY);
                 throw new EssentiumHSE240Exception(60005);
             }
-
+            
             canToken.ThrowIfCancellationRequested();
             // Swap toolhead
             if (hse is IDexToolhead)
@@ -482,6 +485,7 @@ namespace Essentium3D.Hse240.Services
             // Check if routine aborted
             if (hse.IsAborted)
             {
+                hse.Park();
                 TriggerState(MainTrigger.GO_TO_STANDBY);
                 throw new EssentiumHSE240Exception(60005);
             }
@@ -758,7 +762,9 @@ namespace Essentium3D.Hse240.Services
 
             if (status == SmartFeeder.Enums.CanisterState.Preloaded)
             {
-                var result = autoFilamentSwap.CanisterLoad(canisterID);
+
+                    var result = autoFilamentSwap.CanisterLoad(canisterID);
+
             }
 
             status = autoFilamentSwap.GetCanisterState(canisterID);

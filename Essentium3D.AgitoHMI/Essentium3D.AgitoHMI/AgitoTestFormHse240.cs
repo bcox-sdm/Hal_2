@@ -508,7 +508,7 @@ namespace Essentium3D.AgitoHMI
                     _swapFilament = false;
                     while (!_product.IsAborted)
                     {
-                        if (_product.IsPrintPaused)
+                        if (_product.IsPaused)
                         {
                             _product.RestartCNC();
                         }
@@ -711,7 +711,7 @@ namespace Essentium3D.AgitoHMI
                     Logger.WriteInfo($"Sample: {_product.GetTouchSample()}");
                     break;
                 default:
-                    _product.AbortCalibrationRoutine();
+                    _product.AbortAll();
                     var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
                     _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
                     break;
@@ -2540,7 +2540,7 @@ namespace Essentium3D.AgitoHMI
 
         private void Pause()
         {
-            _product.IsPrintPaused = true;
+            _product.IsPaused = true;
             _product.StopCNC();
 
             bool timedOut = SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 30 * 1000);
@@ -2677,7 +2677,9 @@ namespace Essentium3D.AgitoHMI
             Version ver = new Version(buildVersion);
             return string.Format("{4}, Version: {0}.{1}.{2}.{3}", ver.Major, ver.Minor, ver.Build, ver.Revision, Assembly.GetEntryAssembly().GetName().Name);
 
-#else
+#endif
+#if DEBUG
+
             //Based on https://stackoverflow.com/questions/48421697/get-name-of-branch-into-code
             try
             {

@@ -90,7 +90,7 @@ namespace Essentium3D.Hse.Models
                     Logger.WriteInfo($"Sample: {GetTouchSample()}");
                     return false;
                 default:
-                    AbortCalibrationRoutine();
+                    AbortAll();
                     var message = $"{TouchStep}: Touch Routine T{ActiveToolHeadId} {result.ToString()}";
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
                     Z0.MinPositionLimit = Z0.InitialConfiguration.MinPositionLimit;

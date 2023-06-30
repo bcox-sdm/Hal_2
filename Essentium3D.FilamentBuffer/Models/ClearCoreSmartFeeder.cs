@@ -66,7 +66,9 @@ namespace Essentium3D.SmartFeeder.Models
         public int RecoverySpeed { get; set; } = 1000;
         public int RecoveryMax { get; set; } = 3;
         public int[] RecoveryCount { get; set; } = new int[4];
-        public bool InRecovery { get; set; } = false;
+        public bool CanHandleTorqueError { get; set; } = false;
+        public bool CanRecover { get; set; } = false;
+
         internal static Microsoft.Extensions.Logging.ILogger Log = null;
         #endregion
 
@@ -198,8 +200,10 @@ namespace Essentium3D.SmartFeeder.Models
                                 break;
                             case Response.TORQUE:
                                 Torques[responseMsg.ModuleId] = (double)(responseMsg.Parameters[0]/100.0);
-                                if (Math.Abs(Torques[responseMsg.ModuleId]) >= TorqueThreshold & !InRecovery)
+                                if (Math.Abs(Torques[responseMsg.ModuleId]) >= TorqueThreshold & CanHandleTorqueError)
                                 {
+                                    CanHandleTorqueError = false;
+
                                     Stop(responseMsg.ModuleId);
                                     OnTorqueErrorDetected(responseMsg.ModuleId);
 

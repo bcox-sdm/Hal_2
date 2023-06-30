@@ -33,7 +33,7 @@ namespace Essentium3D.DeD.Models
         public override bool IsHoming => base.IsHoming;
         public override bool IsHomeSuccessful => base.IsHomeSuccessful;
         public override double PrintProgress => throw new NotImplementedException();
-        public override bool IsPrintPaused { get => Messenger101.GetRegister<bool>(RegistersDeD.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(RegistersDeD.Controller101.PRINT_PAUSED, value); }
+        public override bool IsPaused { get => Messenger101.GetRegister<bool>(RegistersDeD.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(RegistersDeD.Controller101.PRINT_PAUSED, value); }
         public override double DynamicZOffset { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public override double TopoDisipationDistance { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public override string ConfigFilePath => $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}";
