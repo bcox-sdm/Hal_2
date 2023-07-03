@@ -546,7 +546,7 @@ namespace Essentium3D.Hse240.Models
                 XAlarms = new AxisStatus(ModelNames.AxisX, X0, new AgitoStatusItem<int>(Controllers[i].Messenger, "ABoardTemp", x => x));
                 YAlarms = new AxisStatus(ModelNames.AxisY, Y0, new AgitoStatusItem<int>(Controllers[i].Messenger, "BBoardTemp", x => x));
                 ZAlarms = new AxisStatus(ModelNames.AxisZ, Z0, new AgitoStatusItem<int>(Controllers[i].Messenger, "CBoardTemp", x => x));
-                ExtruderAlarms = new AxisStatus(ModelNames.Extruder, Z0, new AgitoStatusItem<int>(Controllers[i].Messenger, "DBoardTemp", x => x));
+                ExtruderAlarms = new AxisStatus(ModelNames.Extruder, E0, new AgitoStatusItem<int>(Controllers[i].Messenger, "DBoardTemp", x => x));
                 H0Alarms = new AxisStatus(ModelNames.Heater0, H0, new AgitoStatusItem<int>(Controllers[i].Messenger, "EBoardTemp", x => x));
                 H1Alarms = new AxisStatus(ModelNames.Heater1, H1, new AgitoStatusItem<int>(Controllers[i].Messenger, "FBoardTemp", x => x));
                 SwapAxisAlarms = new AxisStatus(ModelNames.SwapAxis, SwapAxis as Axis, new AgitoStatusItem<int>(Controllers[i].Messenger, "GBoardTemp", x => x));
