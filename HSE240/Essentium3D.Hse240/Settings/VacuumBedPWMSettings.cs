@@ -9,7 +9,11 @@ namespace Essentium3D.Hse240.Settings
 
         public double Gain { get; set; }
 
+        public bool IsVacuumMonitorEnabled { get; set; }
+
         public int Offset { get; set; }
+
+        public double MinVacuumPressure { get; set; } = 7.0;
 
         public double TargetVacuumPressure { get; set; }
     }
