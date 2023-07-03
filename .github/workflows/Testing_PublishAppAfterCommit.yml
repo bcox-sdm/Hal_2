@@ -185,6 +185,7 @@ jobs:
         cp -r ./HSE240\Essentium3D.Hse240.API\bin\Release\net6.0\publish/*.*                             ./Essentium3D.Launcher\bin\Release\net6.0-windows\win-x64\API\
         cp -r ./HSE240\Essentium3D.Hse240.TestHMI\bin\Release\net6.0-windows\publish\win-x64/*.*         ./Essentium3D.Launcher\bin\Release\net6.0-windows\win-x64\Test_HMI_2\
         cp -r ./Essentium3D.AgitoHMI\Essentium3D.AgitoHMI\bin\Release\net6.0-windows\win-x64\*.* ./Essentium3D.Launcher\bin\Release\net6.0-windows\win-x64\Test_HMI_1\
+        cp -r ./Essentium3D.AgitoHMI\Essentium3D.AgitoHMI\bin\Release\net6.0-windows\win-x64\MachineConfiguration/. ./Essentium3D.Launcher\bin\Release\net6.0-windows\win-x64\
         # Missing AgitHMI 1.0
         
     # Publish Artifacts
