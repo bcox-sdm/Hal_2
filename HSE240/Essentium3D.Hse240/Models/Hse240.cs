@@ -3357,8 +3357,10 @@ namespace Essentium3D.Hse240.Models
 
             SmartFeeder.Jog(canisterNum, 1);
             SmartFeeder.Stop(canisterNum);
+            Thread.Sleep(500);
+            SmartFeeder.Stop(canisterNum);
 
-            if(GetCanisterState(canisterNum) == CanisterState.Loaded)
+            if (GetCanisterState(canisterNum) == CanisterState.Loaded)
             {
                 Logger.WriteInfo($"Canister {canisterNum} is already loaded");
                 return true;

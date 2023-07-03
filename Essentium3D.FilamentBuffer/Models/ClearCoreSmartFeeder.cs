@@ -401,7 +401,13 @@ namespace Essentium3D.SmartFeeder.Models
             DisableAutoMode(canisterNum);
 
             if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Load))
+            {
+                var args = new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.FILAMENT_LOAD_TIMEOUT,
+                                                          $"Canister in wrong state {_canisterSM[canisterNum].State.ToString()}",
+                                                          $"Canister in wrong state {_canisterSM[canisterNum].State.ToString()}");
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
                 return false;
+            }
 
             SendCommand(CommandFactory.Load(canisterNum, speed));
 
