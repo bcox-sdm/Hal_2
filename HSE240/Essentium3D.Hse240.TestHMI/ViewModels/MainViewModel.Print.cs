@@ -25,7 +25,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _ShowPrintProgress, value);
         }
 
-        private double? _Percentage=0;
+        private double? _Percentage = 0;
         public double? Percentage
         {
             get => _Percentage;
@@ -67,7 +67,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _ShowPause, value);
         }
 
-        private Visibility _ShowCancelAndResume =  Visibility.Collapsed;
+        private Visibility _ShowCancelAndResume = Visibility.Collapsed;
         public Visibility ShowCancelAndResume
         {
             get => _ShowCancelAndResume;
@@ -116,24 +116,30 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         AsyncServerStreamingCall<PrintStatus> printStream = null;
         public async Task StartPrint(object obj)
         {
+            if (printStream is not null)
+            {
+                return;
+            }
             printStream = _printServiceClient.StartPrinting(new API.gRPC.StartPrintingMessage() { File = _SelectedFileFullPath });
             await ProcessPrintStream(printStream);
-
         }
 
-        public void HidePrintingSectionsValues(MainState state) {
-            if (state == MainState.PAUSED) {
+        public void HidePrintingSectionsValues(MainState state)
+        {
+            if (state == MainState.PAUSED)
+            {
 
                 ShowCancelAndResume = Visibility.Visible;
             }
-            else {
+            else
+            {
                 ShowCancelAndResume = Visibility.Collapsed;
             }
 
             if (state == MainState.PRINTING)
             {
                 ShowPause = Visibility.Visible;
-                
+
             }
             else
             {
@@ -145,7 +151,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 ShowPauseSecction = Visibility.Visible;
                 ShowPrintProgress = Visibility.Visible;
             }
-            else {
+            else
+            {
                 ShowPauseSecction = Visibility.Collapsed;
                 ShowPrintProgress = Visibility.Collapsed;
             }
@@ -159,7 +166,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public async Task CancelPrintMethod(object obj)
         {
             await _printServiceClient.CancelAsync(new Google.Protobuf.WellKnownTypes.Empty());
-            printStream.Dispose();
             _syncContext.Post(delegate
             {
                 this.navigationServiceEx.Navigate(new Uri("Views/MachineSetupPage.xaml", UriKind.RelativeOrAbsolute));
@@ -178,7 +184,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 Percentage = 0;
                 CurrentLine = 0;
-                TotalLines = 0 ;
+                TotalLines = 0;
                 StartPrintTime = DateTime.Now;
                 ElapsedPrintTime = DateTime.Now - DateTime.Now;
                 while (await preHeatStream.ResponseStream.MoveNext())
@@ -213,6 +219,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         break;
                 }
             }
+            printStream?.Dispose();
+            printStream = null;
         }
     }
 }

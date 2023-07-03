@@ -3152,9 +3152,12 @@ namespace Essentium3D.Hse240.Models
         {
             for (int i = 0; i < SmartFeeder.NumberOfCanisters; i++)
             {
-                SmartFeeder.Jog(i, 10);
-                Thread.Sleep(200);
-                SmartFeeder.Stop(i);
+                if(SmartFeeder.GetHeadSwitch(i) == false)
+                {
+                    SmartFeeder.Jog(i, 10);
+                    Thread.Sleep(200);
+                    SmartFeeder.Stop(i);
+                }
             }
             Recover();
         }
@@ -3354,8 +3357,10 @@ namespace Essentium3D.Hse240.Models
 
             SmartFeeder.Jog(canisterNum, 1);
             SmartFeeder.Stop(canisterNum);
+            Thread.Sleep(500);
+            SmartFeeder.Stop(canisterNum);
 
-            if(GetCanisterState(canisterNum) == CanisterState.Loaded)
+            if (GetCanisterState(canisterNum) == CanisterState.Loaded)
             {
                 Logger.WriteInfo($"Canister {canisterNum} is already loaded");
                 return true;

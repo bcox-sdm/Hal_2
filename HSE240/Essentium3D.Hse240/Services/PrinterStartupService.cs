@@ -83,10 +83,16 @@ namespace Essentium3D.Hse240.Services
 
             if (lastState == MainState.PRINTING)
             {
+                _workflowFlags.IsPrintDisconnected = false;
+                // TODO: ABORT WHILE DEFINE RECOVERING PRINT ROUTINE
+                _controller.AbortAll();
                 throw new EssentiumHSE240Exception(70002);
             }
             if (_workflowFlags.IsPrintDisconnected)
             {
+                _workflowFlags.IsPrintDisconnected = false;
+                // TODO: ABORT WHILE DEFINE RECOVERING PRINT ROUTINE
+                _controller.AbortAll();
                 throw new EssentiumHSE240Exception(70002);
             }
             AutomaticConnectionRutines(AutomaticConnectionStep.EnableHV);

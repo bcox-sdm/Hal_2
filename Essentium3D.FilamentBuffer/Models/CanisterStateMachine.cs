@@ -95,7 +95,9 @@ namespace Essentium3D.SmartFeeder.Models
         {
             Configure(CanisterState.RunOutError)
                 .Ignore(CanisterTriggers.Stop)
-                .Permit(CanisterTriggers.Unload, CanisterState.Unloading);
+                .Ignore(CanisterTriggers.Runout)
+                .Permit(CanisterTriggers.Unload, CanisterState.Unloading)
+                .Permit(CanisterTriggers.StartAuto, CanisterState.AutoMode);
         }
 
 
