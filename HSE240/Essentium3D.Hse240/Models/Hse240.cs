@@ -554,6 +554,7 @@ namespace Essentium3D.Hse240.Models
                 AxisAlarmsList = new List<AxisStatus>() { XAlarms, YAlarms, ZAlarms, ExtruderAlarms, H0Alarms, H1Alarms, SwapAxisAlarms};
                 foreach( AxisStatus ThisAxisStatus in AxisAlarmsList)
                 {
+                    _alarmsMonitor.agitoStatusItems.AddRange(ThisAxisStatus.CreateStatusList());
                     _alarmsMonitor.agitoStatusItems.Add(ThisAxisStatus.BoardTemp);
                 }
             }

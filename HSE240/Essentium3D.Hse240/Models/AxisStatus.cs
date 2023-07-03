@@ -72,13 +72,13 @@ namespace Essentium3D.Hse240.Models
 
             _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR | AxisErrorCodes.POSITION_ERROR | AxisErrorCodes.MOTOR_OVERCURRENT | AxisErrorCodes.OVER_CURRENT | AxisErrorCodes.PHASE_OVER_CURRENT | AxisErrorCodes.VELOCITY_ERROR;
 
-            ConFlt = new AgitoStatusItem<ConFlt>(Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(this, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }));
+            ConFlt = new AgitoStatusItem<ConFlt>(Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(this, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)Axis.PortId, I2 = (int)x }));
 
-            HWProtectBits = new AgitoStatusItem<HWProtectBits>(Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(this, AppEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x }));
+            HWProtectBits = new AgitoStatusItem<HWProtectBits>(Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(this, AppEvents.HWProtectBits, new IntIntArgs() { I = (int)Axis.PortId, I2 = (int)x }));
 
-            StatReg = new AgitoStatusItem<StatReg>(Axis, "StatReg", x => (StatReg)x, x => new TaskEvent(this, AppEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x }));
+            StatReg = new AgitoStatusItem<StatReg>(Axis, "StatReg", x => (StatReg)x, x => new TaskEvent(this, AppEvents.StatusRegister, new IntIntArgs() { I = (int)Axis.PortId, I2 = (int)x }));
 
-            CiStatus_1 = new AgitoStatusItem<CiStatus_1>(Axis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(this, AppEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x }));
+            CiStatus_1 = new AgitoStatusItem<CiStatus_1>(Axis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(this, AppEvents.CiStatus1, new IntIntArgs() { I = (int)Axis.PortId, I2 = (int)x }));
 
             BoardTemp = boardTemp;
 
