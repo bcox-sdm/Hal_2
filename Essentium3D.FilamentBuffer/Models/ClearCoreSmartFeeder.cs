@@ -244,6 +244,10 @@ namespace Essentium3D.SmartFeeder.Models
                                 CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Runout);
                                 PreloadSensors[responseMsg.ModuleId] = false;
+                                Task.Run(() =>
+                                {
+                                    Stop(responseMsg.ModuleId);
+                                });
                                 break;
                             case Response.LOADING:
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Load);
