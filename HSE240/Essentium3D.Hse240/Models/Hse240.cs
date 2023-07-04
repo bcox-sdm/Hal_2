@@ -1902,9 +1902,11 @@ namespace Essentium3D.Hse240.Models
             else
             {
                 Park();
+                AbortAll();
                 string location = "Offset Sampling Routine";
                 string message = $"Incorrect Start Position: Source: {touchSource}";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, location, message));
+                Z0.MinPositionLimit = Z0.InitialConfiguration.MinPositionLimit;
                 return (-1, -1, -1);
             }
 
