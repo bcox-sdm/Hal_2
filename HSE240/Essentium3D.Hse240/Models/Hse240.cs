@@ -334,7 +334,7 @@ namespace Essentium3D.Hse240.Models
         public override void CreateCncAxes()
         {
             E0.CncTarget = new Register(Registers240.Controller101.EXTRUDER_TARGET_E0);
-            E0.CncKValue = new Register(Registers240.Controller101.EXTRUDER_KVALUE_E0);
+            E0.CncKValue = new Register(Registers240.Controller101.EXTRUDER_KVALUE_E0); // NOT VALID FOR 240
             E0.CncMotionMode = new Register(Registers240.Controller101.EXTRUDER_MOTION_MODE_E0);
             E0.CncRatio = new Register(Registers240.Controller101.EXTRUDER_RATIO_E0);
             E0.CncSpeed = new Register(Registers240.Controller101.EXTRUDER_SPEED_E0);
@@ -389,6 +389,10 @@ namespace Essentium3D.Hse240.Models
 
             // Add machine specific mcodes to dictionary
             Codes.Add("M107", M107);
+
+
+            // Replace Gcodes
+            Codes["M900"] = new Essentium3D.Hse240.Models.GCode.Mcode900();
 
             // Remove Unsupported MCodes
             Codes.Remove("M400");
@@ -1956,9 +1960,11 @@ namespace Essentium3D.Hse240.Models
             else
             {
                 Park();
+                AbortAll();
                 string location = "Offset Sampling Routine";
                 string message = $"Incorrect Start Position: Source: {touchSource}";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, location, message));
+                Z0.MinPositionLimit = Z0.InitialConfiguration.MinPositionLimit;
                 return (-1, -1, -1);
             }
 
@@ -3212,9 +3218,12 @@ namespace Essentium3D.Hse240.Models
         {
             for (int i = 0; i < SmartFeeder.NumberOfCanisters; i++)
             {
-                SmartFeeder.Jog(i, 10);
-                Thread.Sleep(200);
-                SmartFeeder.Stop(i);
+                if(SmartFeeder.GetHeadSwitch(i) == false)
+                {
+                    SmartFeeder.Jog(i, 10);
+                    Thread.Sleep(200);
+                    SmartFeeder.Stop(i);
+                }
             }
             Recover();
         }
@@ -3415,8 +3424,10 @@ namespace Essentium3D.Hse240.Models
 
             SmartFeeder.Jog(canisterNum, 1);
             SmartFeeder.Stop(canisterNum);
+            Thread.Sleep(500);
+            SmartFeeder.Stop(canisterNum);
 
-            if(GetCanisterState(canisterNum) == CanisterState.Loaded)
+            if (GetCanisterState(canisterNum) == CanisterState.Loaded)
             {
                 Logger.WriteInfo($"Canister {canisterNum} is already loaded");
                 return true;

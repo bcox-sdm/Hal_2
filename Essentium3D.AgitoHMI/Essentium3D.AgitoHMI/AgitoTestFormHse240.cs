@@ -2742,7 +2742,7 @@ namespace Essentium3D.AgitoHMI
                 lblBVH3Val.Text = GetTempText(_product.HardwareDevices.Single<InfraredHeater2>());
                 btnReset.ForeColor = _product.IsAborted ? Color.Red : Color.Black;
                 lbFeedrateOverride.Text = $@"{statusCNC.FeedRateOverride.Value}";
-                var hozzleSafety = _product.ActiveToolHeadId == 0 ?  alarmsT0.HozzleSafety.Value : alarmsT0.HozzleSafety1.Value;
+                var hozzleSafety = _product.ActiveToolHeadId == 0 ? alarmsT0.HozzleSafety.Value : alarmsT0.HozzleSafety1.Value;
                 lbRelay.Text = $@"{(hozzleSafety ? "Open" : "Closed")}";
                 Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
                 Touch1Val.Text = $"{statusT0.TouchSensor1.Value}";
@@ -3017,6 +3017,11 @@ namespace Essentium3D.AgitoHMI
         public string Describe(string Preface = "") { return "AgitoTestFormHse240"; }
 
         #endregion
+
+        private void btnWipe_Click(object sender, EventArgs e)
+        {
+            _product.Wipe(_product.ActiveToolHeadId);
+        }
     }
 }
 
