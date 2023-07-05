@@ -60,6 +60,21 @@ namespace Essentium3D.Hse240.API.Services.FileManager
                 result.Add(new FileManagersDetails() { Name = "Usb Drive", Id = _encoder.EncodeToString(usbPrintInner), isFolder = true, Size = 0 });
             }
 
+            List<string> networkDrives = GetNetworkDrivesInfo("", "", "");
+
+            foreach (string networkDrive in networkDrives)
+            {
+
+                FileInnerDetails usbPrintInner = new FileInnerDetails()
+                {
+                    isRoot = true,
+                    isFolder = true,
+                    Path = networkDrive,
+                    ClassHandler = "Essentium3D.Hse240.API.Services.FileManager.LocalFilesHandler"
+                };
+                result.Add(new FileManagersDetails() { Name = "Usb Drive", Id = _encoder.EncodeToString(usbPrintInner), isFolder = true, Size = 0 });
+            }
+            
             return result;
         }
 
@@ -217,7 +232,7 @@ namespace Essentium3D.Hse240.API.Services.FileManager
             {
                 if (d.DriveType == DriveType.Removable)
                 {
-                    Usbs.Add(d.RootDirectory.FullName);
+                    Usbs.Add("USB :"+d.RootDirectory.FullName);
                 }
 
             }
@@ -226,7 +241,25 @@ namespace Essentium3D.Hse240.API.Services.FileManager
 
         }
 
-       
+
+        private List<string> GetNetworkDrivesInfo(string userName, string password, string domain)
+        {
+            var Usbs = new List<string>();
+            DriveInfo[] allDrives = DriveInfo.GetDrives();
+            foreach (DriveInfo d in allDrives)
+            {
+                if (d.DriveType == DriveType.Network)
+                {
+                    Usbs.Add("NETWORK :" + d.RootDirectory.FullName);
+                }
+
+            }
+
+            return Usbs;
+
+        }
+
+
     }
 }
 

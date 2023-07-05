@@ -83,10 +83,16 @@ namespace Essentium3D.Hse240.Services
 
             if (lastState == MainState.PRINTING)
             {
+                _workflowFlags.IsPrintDisconnected = false;
+                // TODO: ABORT WHILE DEFINE RECOVERING PRINT ROUTINE
+                _controller.AbortAll();
                 throw new EssentiumHSE240Exception(70002);
             }
             if (_workflowFlags.IsPrintDisconnected)
             {
+                _workflowFlags.IsPrintDisconnected = false;
+                // TODO: ABORT WHILE DEFINE RECOVERING PRINT ROUTINE
+                _controller.AbortAll();
                 throw new EssentiumHSE240Exception(70002);
             }
             AutomaticConnectionRutines(AutomaticConnectionStep.EnableHV);
@@ -156,15 +162,16 @@ namespace Essentium3D.Hse240.Services
         }
 
         private void TryRecover() {
-
-            if (!_controller.GetAxisFault())
+            
+            _controller.Recover();
+            /*if (!_controller.GetAxisFault())
             {
                 return;
-            }
+            }*/
 
             IAutoFilamentSwap autoFilamentSwap = (_controller as IAutoFilamentSwap);
 
-            _controller.Recover();
+           
             var index = 0;
             for (index = 0; index < autoFilamentSwap.GetCanisterNumber(); index++)
             {

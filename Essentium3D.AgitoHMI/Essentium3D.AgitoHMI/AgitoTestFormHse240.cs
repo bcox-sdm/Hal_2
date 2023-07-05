@@ -3030,6 +3030,11 @@ namespace Essentium3D.AgitoHMI
         public string Describe(string Preface = "") { return "AgitoTestFormHse240"; }
 
         #endregion
+
+        private void btnWipe_Click(object sender, EventArgs e)
+        {
+            _product.Wipe(_product.ActiveToolHeadId);
+        }
     }
 }
 

@@ -144,7 +144,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
 
             ReplaceSpoolTransationIndex = 1;
-            MaterialAction = "Purgin Material";
+            MaterialAction = "Purging Material";
             await PurgeMaterialMethod();
             ReplaceSpoolTransationIndex = 0;
 
