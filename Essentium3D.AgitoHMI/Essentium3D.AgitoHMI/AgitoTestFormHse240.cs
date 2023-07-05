@@ -631,7 +631,7 @@ namespace Essentium3D.AgitoHMI
                 {
                     ToolheadDropdown.Enabled = false;
                 });
-                _product.BedHomeRoughTouch();
+                _product.BedHomeRoughTouch(null,null);
                 ToolheadDropdown.TryInvoke(() =>
                 {
                     ToolheadDropdown.Enabled = true;
@@ -641,7 +641,7 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnBedMapping_Click(object sender, EventArgs e)
         {
-            await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId));
+            await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId,null,null));
         }
 
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
@@ -1074,7 +1074,7 @@ namespace Essentium3D.AgitoHMI
 
             Task t = Task.Run(() =>
             {
-                var results = _product.OffsetsAutoCalibrationRoutine();
+                var results = _product.OffsetsAutoCalibrationRoutine(null,null);
                 if (!(results.Item1 == double.NaN || results.Item2 == double.NaN || results.Item3 == double.NaN))
                 {
                     tbXoffsetT1.TryInvoke(
@@ -1330,7 +1330,7 @@ namespace Essentium3D.AgitoHMI
                     if (!_product.IsAborted)
                     {
 
-                        _product.BedMapping(_product.ActiveToolHeadId);
+                        _product.BedMapping(_product.ActiveToolHeadId, null, null);
                     }
                     else
                     {
@@ -3020,7 +3020,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnWipe_Click(object sender, EventArgs e)
         {
-            _product.Wipe(_product.ActiveToolHeadId);
+            _product.Wipe(_product.ActiveToolHeadId,null,null);
         }
     }
 }
