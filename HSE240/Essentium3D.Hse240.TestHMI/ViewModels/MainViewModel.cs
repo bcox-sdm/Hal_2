@@ -187,7 +187,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     break;
                 case ErrorSeverity.Critical:
                     foreach (Notification thisNotification in foundNotifications)
-                        AtLeastOneNotificationActive |= thisNotification.ActionTaken;
+                        AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
                     if (!AtLeastOneNotificationActive)
                     {
                         Notifications.Add(new Notification()
@@ -210,7 +210,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     break;
                 default: 
                     foreach (Notification thisNotification in foundNotifications)
-                        AtLeastOneNotificationActive |= thisNotification.ActionTaken;
+                        AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
                     if (!AtLeastOneNotificationActive)
                     {
                         Notifications.Add(new Notification()
