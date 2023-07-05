@@ -80,14 +80,14 @@ namespace Essentium3D.Hse240.Models
         private GeneralMonitor Monitor;
         private GeneralMonitor AlarmMonitor;
 
-        private List<AxisStatus> AxisAlarmsList;
-        private AxisStatus XAlarms;
-        private AxisStatus YAlarms;
-        private AxisStatus ZAlarms;
-        private AxisStatus ExtruderAlarms;
-        private AxisStatus H0Alarms;
-        private AxisStatus H1Alarms;
-        private AxisStatus SwapAxisAlarms;
+        private List<AxisAlarms> AxisAlarmsList;
+        private AxisAlarms XAlarms;
+        private AxisAlarms YAlarms;
+        private AxisAlarms ZAlarms;
+        private AxisAlarms ExtruderAlarms;
+        private AxisAlarms H0Alarms;
+        private AxisAlarms H1Alarms;
+        private AxisAlarms SwapAxisAlarms;
 
         #endregion Members
 
@@ -545,18 +545,18 @@ namespace Essentium3D.Hse240.Models
                 _alarmsMonitor.agitoStatusItems.AddRange(controllerAlarm.CreateStatusList());
 
                 // Axes Alarms
-                AxisStatus.EventSettings = EventSettings;
+                AxisAlarms.EventSettings = EventSettings;
 
-                XAlarms = new AxisStatus(ModelNames.AxisX, X0, new AgitoStatusItem<int>(Controllers[i].Messenger, "ABoardTemp", x => x));
-                YAlarms = new AxisStatus(ModelNames.AxisY, Y0, new AgitoStatusItem<int>(Controllers[i].Messenger, "BBoardTemp", x => x));
-                ZAlarms = new AxisStatus(ModelNames.AxisZ, Z0, new AgitoStatusItem<int>(Controllers[i].Messenger, "CBoardTemp", x => x));
-                ExtruderAlarms = new AxisStatus(ModelNames.Extruder, E0, new AgitoStatusItem<int>(Controllers[i].Messenger, "DBoardTemp", x => x));
-                H0Alarms = new AxisStatus(ModelNames.Heater0, H0, new AgitoStatusItem<int>(Controllers[i].Messenger, "EBoardTemp", x => x));
-                H1Alarms = new AxisStatus(ModelNames.Heater1, H1, new AgitoStatusItem<int>(Controllers[i].Messenger, "FBoardTemp", x => x));
-                SwapAxisAlarms = new AxisStatus(ModelNames.SwapAxis, SwapAxis as Axis, new AgitoStatusItem<int>(Controllers[i].Messenger, "GBoardTemp", x => x));
+                XAlarms = new AxisAlarms(ModelNames.AxisX, X0, new AgitoStatusItem<int>(Controllers[i].Messenger, "ABoardTemp", x => x));
+                YAlarms = new AxisAlarms(ModelNames.AxisY, Y0, new AgitoStatusItem<int>(Controllers[i].Messenger, "BBoardTemp", x => x));
+                ZAlarms = new AxisAlarms(ModelNames.AxisZ, Z0, new AgitoStatusItem<int>(Controllers[i].Messenger, "CBoardTemp", x => x));
+                ExtruderAlarms = new AxisAlarms(ModelNames.Extruder, E0, new AgitoStatusItem<int>(Controllers[i].Messenger, "DBoardTemp", x => x));
+                H0Alarms = new AxisAlarms(ModelNames.Heater0, H0, new AgitoStatusItem<int>(Controllers[i].Messenger, "EBoardTemp", x => x));
+                H1Alarms = new AxisAlarms(ModelNames.Heater1, H1, new AgitoStatusItem<int>(Controllers[i].Messenger, "FBoardTemp", x => x));
+                SwapAxisAlarms = new AxisAlarms(ModelNames.SwapAxis, SwapAxis as Axis, new AgitoStatusItem<int>(Controllers[i].Messenger, "GBoardTemp", x => x));
 
-                AxisAlarmsList = new List<AxisStatus>() { XAlarms, YAlarms, ZAlarms, ExtruderAlarms, H0Alarms, H1Alarms, SwapAxisAlarms};
-                foreach( AxisStatus ThisAxisStatus in AxisAlarmsList)
+                AxisAlarmsList = new List<AxisAlarms>() { XAlarms, YAlarms, ZAlarms, ExtruderAlarms, H0Alarms, H1Alarms, SwapAxisAlarms};
+                foreach( AxisAlarms ThisAxisStatus in AxisAlarmsList)
                 {
                     _alarmsMonitor.agitoStatusItems.AddRange(ThisAxisStatus.CreateStatusList());
                     _alarmsMonitor.agitoStatusItems.Add(ThisAxisStatus.BoardTemp);

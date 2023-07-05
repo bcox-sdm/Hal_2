@@ -99,7 +99,7 @@ namespace Essentium3D.Hse240.Models
                                                                                 ModelName, ""), Task);
             }
 
-            if (BoardTempSwap.Value > AxisStatus.EventSettings.BoardTempAlert)
+            if (BoardTempSwap.Value > AxisAlarms.EventSettings.BoardTempAlert)
             {
                 DoOneEvent(HseEvents.AMPLIFIER_OVERHEAT, ModelNames.SwapAxis, "Hozzle swap axis amplifier is overheating", ref Task);
             }

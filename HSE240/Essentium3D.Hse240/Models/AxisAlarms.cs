@@ -14,7 +14,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class AxisStatus : IToolAlarm, IDescribe
+    public class AxisAlarms : IToolAlarm, IDescribe
     {
         private Axis Axis;
 
@@ -38,7 +38,8 @@ namespace Essentium3D.Hse240.Models
 
         private Dictionary<HseEvents, MainState> CriticalStates = new Dictionary<HseEvents, MainState>()
         {
-            {HseEvents.AXES_CRITICAL_ERRORS, PrinterStates.AllStates & ~(MainState.SHUTTING_DOWN | MainState.INITIALIZING | MainState.DISCONNECTED | MainState.STANDBY | MainState.MAINTENANCE | MainState.PAUSED | MainState.ENABLING | MainState.COMMUTATING) },
+            {HseEvents.AXES_CRITICAL_ERRORS, PrinterStates.AllStates & ~(MainState.SHUTTING_DOWN | MainState.INITIALIZING | MainState.DISCONNECTED | MainState.STANDBY | 
+                                                                         MainState.MAINTENANCE | MainState.PAUSED | MainState.ENABLING | MainState.COMMUTATING | MainState.CONNECTING) },
             {HseEvents.AXES_NON_CRITICAL_ERROR, MainState.UNKNOWN},
             {HseEvents.USER_PROGRAM_ERROR, PrinterStates.AllStates & ~(MainState.DISCONNECTED)},
             {HseEvents.COMMUNICATION, PrinterStates.AllStates & ~(MainState.PAUSED)},
@@ -65,7 +66,7 @@ namespace Essentium3D.Hse240.Models
 
         public static EventSettingsCommon EventSettings;
 
-        public AxisStatus(ModelNames axisName, Axis axis, AgitoStatusItem<int> boardTemp)
+        public AxisAlarms(ModelNames axisName, Axis axis, AgitoStatusItem<int> boardTemp)
         {
             Axis = axis;
             ModelName = axisName;
