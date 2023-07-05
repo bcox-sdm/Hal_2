@@ -678,7 +678,7 @@ namespace Essentium3D.Hse240.Models
         /// <summary>
         /// Does a single touch in center of bed to update Z zero, home position and limits.
         /// </summary>
-        public override void BedHomeRoughTouch()
+        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp)
         {
             //TODO:  BedHomeRoughTouch is too different between HSE 280 and HSE 240, I added this not implemented as a reminder to check which is the best of the two -- JM
             //throw new NotImplementedException();
@@ -705,17 +705,12 @@ namespace Essentium3D.Hse240.Models
 
             // Heat hozzle to reference temp to account for thermal expansion
             double refTemp = UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()];
-            _toolHeads[ActiveToolHeadId].Heater.SetTemp(refTemp);
-            _toolHeads[ActiveToolHeadId].Heater.Enable();
+            if (CalibrationTemp is not null) {
+                refTemp = CalibrationTemp.Value;
+            }
+            this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, refTemp);
             _toolHeads[ActiveToolHeadId].Extruder.Disable();
 
-            Logger.WriteDebug($"Tool heating up");
-
-            // wait for hozzle heat up or cool down
-            while (Math.Abs(_toolHeads[ActiveToolHeadId].Heater.GetTemp() - _toolHeads[0].Heater.GetSetPoint()) > 10.0)
-            {
-                if (!_mre.WaitOne(100)) return;
-            }
 
             // Make sure mapping isnt applied while sampling
             TopoEnable = TopoState.Disabled;
@@ -793,7 +788,18 @@ namespace Essentium3D.Hse240.Models
             _currentToolhead.Z.MoveAbsolute(BedSettings.SafeDistance, BedSettings.RoutineZSpeed);
             while (_currentToolhead.Z.IsInMotion)
             {
-                if (!_mre.WaitOne(100)) return;
+                if (!_mre.WaitOne(100))
+                {
+                    if (StandByTemp is not null)
+                    {
+                        this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, StandByTemp.Value);
+                    }
+                    return;
+                }
+            }
+            if (StandByTemp is not null)
+            {
+                this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, StandByTemp.Value);
             }
             if (!_mre.WaitOne(100)) return;
         }
@@ -802,7 +808,7 @@ namespace Essentium3D.Hse240.Models
         /// Bed map for given tool head in a grid based on config parameters.
         /// </summary>
         /// <param name="toolHead"></param>
-        public override void BedMapping(int toolHead = 0)
+        public override void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp)
         {
             _mre.Set();
 
@@ -812,20 +818,14 @@ namespace Essentium3D.Hse240.Models
             SwapToolhead((ToolHeadId)toolHead, SwapToolheadMode.TOUCH_MODE);
 
             var refTemp = UserSettings.ToolheadStandbyTemps[toolHead];
-
-            // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[toolHead].Heater.SetTemp(refTemp);
-            _toolHeads[toolHead].Heater.Enable();
-            _toolHeads[toolHead].Extruder.Disable();
-
-            // wait for hozzle heat up or cool down
-            while (Math.Abs(_toolHeads[toolHead].Heater.GetTemp() - _toolHeads[toolHead].Heater.GetSetPoint()) > 10.0)
+            if (CalibrationTemp is not null)
             {
-                if (!_mre.WaitOne(100))
-                {
-                    return;
-                }
+                refTemp = CalibrationTemp.Value;
             }
+            // heat hozzle to reference temp to account for thermal expansion
+            this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, refTemp);
+            _toolHeads[toolHead].Extruder.Disable();
+           
 
             // Set X grid start parameter based on head
             var startX = ToolHeads[toolHead].MappingXStart;
@@ -845,6 +845,10 @@ namespace Essentium3D.Hse240.Models
                 string location = "Bed Mapping";
                 string message = $"Number of points in map exceeds 500. Must be less than 500.";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.ROUTINE_ERROR, location, message));
+                if (StandByTemp is not null)
+                {
+                    this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, StandByTemp.Value);
+                }
                 return;
             }
 
@@ -856,11 +860,19 @@ namespace Essentium3D.Hse240.Models
             {
                 if (_mre.WaitOne(100) == false)
                 {
+                    if (StandByTemp is not null)
+                    {
+                        this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, StandByTemp.Value);
+                    }
                     return;
                 }
             }
             if (_mre.WaitOne(100) == false)
             {
+                if (StandByTemp is not null)
+                {
+                    this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, StandByTemp.Value);
+                }
                 return;
             }
 
@@ -869,10 +881,21 @@ namespace Essentium3D.Hse240.Models
             while (Z0.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
+                {
+                    if (StandByTemp is not null)
+                    {
+                        this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, StandByTemp.Value);
+                    }
                     return;
+                }
+                    
             }
             if (_mre.WaitOne(100) == false)
             {
+                if (StandByTemp is not null)
+                {
+                    this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, StandByTemp.Value);
+                }
                 return;
             }
 
@@ -884,10 +907,22 @@ namespace Essentium3D.Hse240.Models
             while (Z0.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
+                {
+                    if (StandByTemp is not null)
+                    {
+                        this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, StandByTemp.Value);
+                    }
                     return;
+                }
             }
             if (_mre.WaitOne(100) == false)
+            {
+                if (StandByTemp is not null)
+                {
+                    this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, StandByTemp.Value);
+                }
                 return;
+            }
 
             // Park before exiting
             Park();
@@ -896,12 +931,20 @@ namespace Essentium3D.Hse240.Models
             {
                 if (_mre.WaitOne(100) == false)
                 {
+                    if (StandByTemp is not null)
+                    {
+                        this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, StandByTemp.Value);
+                    }
                     return;
                 }
             }
 
             if (_mre.WaitOne(100) == false)
             {
+                if (StandByTemp is not null)
+                {
+                    this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, StandByTemp.Value);
+                }
                 return;
             }
 
@@ -947,7 +990,10 @@ namespace Essentium3D.Hse240.Models
                 else
                 {
                     Logger.WriteDebug("Invalid toolhead input for writing output file. Contact Essentium");
-
+                    if (StandByTemp is not null)
+                    {
+                        this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, StandByTemp.Value);
+                    }
                     return;
                 }
 
@@ -957,6 +1003,10 @@ namespace Essentium3D.Hse240.Models
 
                 // Set the ref temp for CTE in the user programs if this routine runs. 
                 Controller101.SetRegister(_currentToolhead.Reg_RefTemp.ToString(), (int)refTemp);
+            }
+            if (StandByTemp is not null)
+            {
+                this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, StandByTemp.Value);
             }
         }
 
@@ -1215,7 +1265,7 @@ namespace Essentium3D.Hse240.Models
         /// https://essentium3d.atlassian.net/l/cp/1V51uJeq
         /// </summary>
         /// <returns></returns>
-        public (double, double, double) OffsetsAutoCalibrationRoutine()
+        public (double, double, double) OffsetsAutoCalibrationRoutine(double? CalibrationTemp, double? StandByTemp)
         {
             _mre.Set();
 
@@ -1265,9 +1315,13 @@ namespace Essentium3D.Hse240.Models
                 }
 
                 // Preheat T0 to reference temp to account for thermal expansion
+                double refTemp = UserSettings.ToolheadStandbyTemps[0];
                 Console.WriteLine("Heating T0");
-                _toolHeads[0].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[0]);
-                _toolHeads[0].Heater.Enable();
+                if (CalibrationTemp is not null)
+                {
+                    refTemp = CalibrationTemp.Value;
+                }
+                this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, refTemp);
                 _toolHeads[0].Extruder.Disable();
 
                 // Set T0 to touch mode 
@@ -1302,8 +1356,7 @@ namespace Essentium3D.Hse240.Models
 
                 // Heat T1 to reference temp to account for thermal expansion
                 Console.WriteLine("Heating T1");
-                _toolHeads[1].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[1]);
-                _toolHeads[1].Heater.Enable();
+                this.EnableHeaterAndWaitTemperature(1, refTemp);
                 _toolHeads[1].Extruder.Disable();
 
                 // Move down to safe Z distance
@@ -1390,6 +1443,11 @@ namespace Essentium3D.Hse240.Models
                 {
                     Controller101.SetRegister(t.Reg_RefTemp.ToString(), (int)UserSettings.ToolheadStandbyTemps[t.GetId()]);
                 });
+
+                if (StandByTemp is not null)
+                {
+                    this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, StandByTemp.Value);
+                }
 
                 return T1Offsets;
 
@@ -3075,6 +3133,8 @@ namespace Essentium3D.Hse240.Models
             */
         }
 
+    
+
         public override bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length)
         {
             int i = 0;
@@ -3158,6 +3218,7 @@ namespace Essentium3D.Hse240.Models
             }
             Recover();
         }
+
 
         public override bool LoadToolhead(int toolheadId, double tempRef, double speed, double length)
         {

@@ -1275,7 +1275,7 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteError($"{ex}");
             }
 
-            Task t = Task.Run(_product.OffsetsAutoCalibrationRoutine);
+            Task t = Task.Run(()=>_product.OffsetsAutoCalibrationRoutine(null,null));
         }
 
         private void btnSetPartFan_Click(object sender, EventArgs e)

@@ -156,7 +156,7 @@ namespace Essentium3D.Hse240.API.Services
         public async override Task<Empty> StartCalibration(Empty request, ServerCallContext context)
         {
             using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken, _cancellationTokenSource.GetValidToken().Token);
-            _serviceHandler.CalibrateMachine( linkedCts.Token);
+            await _serviceHandler.CalibrateMachine( linkedCts.Token);
             return new Empty();
         }
 
