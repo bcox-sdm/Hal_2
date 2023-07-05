@@ -422,7 +422,7 @@ namespace Essentium3D.Hse240.Services
             // Perform Wipe and check no error
             if (hse is IWipeStation)
             {
-                if (!hse.Wipe(0, wipeTemp0, standByTemp0))
+                if (!hse.Wipe(0, wipeTemp0, null))
                 {
                     TriggerState(MainTrigger.GO_TO_STANDBY);
                     throw new EssentiumHSE240Exception(60001);
@@ -445,7 +445,7 @@ namespace Essentium3D.Hse240.Services
             // Perform Wipe and check no error
             if (hse is IWipeStation)
             {
-                if (!hse.Wipe(1, wipeTemp1, standByTemp0))
+                if (!hse.Wipe(1, wipeTemp1, null))
                 {
                     TriggerState(MainTrigger.GO_TO_STANDBY);
                     throw new EssentiumHSE240Exception(60001);
@@ -453,7 +453,7 @@ namespace Essentium3D.Hse240.Services
             }
 
             canToken.ThrowIfCancellationRequested();
-            hse.BedHomeRoughTouch(calibrationTemp,standByTemp0);
+            hse.BedHomeRoughTouch(calibrationTemp,null);
             // Check if routine aborted
             if (hse.IsAborted)
             {

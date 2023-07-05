@@ -3020,7 +3020,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnWipe_Click(object sender, EventArgs e)
         {
-            _product.Wipe(_product.ActiveToolHeadId);
+            _product.Wipe(_product.ActiveToolHeadId,null,null);
         }
     }
 }
