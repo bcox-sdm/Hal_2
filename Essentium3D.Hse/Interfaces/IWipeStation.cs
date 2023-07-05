@@ -10,6 +10,6 @@ namespace Essentium3D.Hse.Interfaces
 {
     public interface IWipeStation
     {
-        bool Wipe(int toolHeadId, WipeOptions wipeOptions = WipeOptions.Blade);
+        bool Wipe(int toolHeadId, double? Temperature, double? StandByTemperature, WipeOptions wipeOptions = WipeOptions.Blade);
     }
 }

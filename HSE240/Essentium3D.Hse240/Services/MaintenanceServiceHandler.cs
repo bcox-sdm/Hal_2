@@ -55,6 +55,7 @@ namespace Essentium3D.Hse240.Services
         private readonly OverrideFlows _overrideFlows;
         private readonly IMaterialManagmentService _materialManagmentService;
         private readonly TokenHandler _cancellationTokenSource;
+        private readonly IMaterialConfigurationService _materialConfigurationService;
         public ILog log => CommonEvents.log;
 
         public MaintenanceServiceHandler(IProductBase productBase, StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository
@@ -64,7 +65,8 @@ namespace Essentium3D.Hse240.Services
                                                     , OverrideFlows overrideFlows
                                                     , IRepository<DB.PrinterModel> repositoryPrinterModel
                                                     , IMaterialManagmentService materialManagmentService
-                                                    , TokenHandler cancellationTokenSource)
+                                                    , TokenHandler cancellationTokenSource
+                                                    , IMaterialConfigurationService materialConfigurationService)
         : base(stateMachine, repository, observer)
         {
             _stateMachine = stateMachine;
@@ -78,6 +80,7 @@ namespace Essentium3D.Hse240.Services
             _repositoryPrinterModel = repositoryPrinterModel;
             _materialManagmentService = materialManagmentService;
             _cancellationTokenSource = cancellationTokenSource;
+            _materialConfigurationService = materialConfigurationService;
         }
 
         /// <summary>
@@ -350,7 +353,7 @@ namespace Essentium3D.Hse240.Services
         /// Returns true if calibration is aborted
         /// </summary>
         /// <returns></returns>
-        public bool CalibrateMachine(CancellationToken canToken)
+        public async Task<bool> CalibrateMachine(CancellationToken canToken)
         {
             //Check state
             if (GetCurrentState() != MainState.STANDBY)
@@ -400,10 +403,26 @@ namespace Essentium3D.Hse240.Services
 
             }
             canToken.ThrowIfCancellationRequested();
+
+            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+
+            var toolHead0 = printer.ToolHeads.Where(D => D.Index == 0).FirstOrDefault();
+            var toolHead1 = printer.ToolHeads.Where(D => D.Index == 1).FirstOrDefault();
+
+            var material0 = toolHead0.Canisters.Where(D=>!string.IsNullOrEmpty(D.MaterialId)).OrderBy(D=>D.Index).FirstOrDefault();
+            var material1 = toolHead1.Canisters.Where(D => !string.IsNullOrEmpty(D.MaterialId)).OrderBy(D => D.Index).FirstOrDefault();
+            double wipeTemp0= await _materialConfigurationService.GetParameterAsync(toolHead0.NozzleId, material0.MaterialId, "WipeTemp");
+            double wipeTemp1 = await _materialConfigurationService.GetParameterAsync(toolHead1.NozzleId, material1.MaterialId, "WipeTemp");
+
+
+            double standByTemp0 = await _materialConfigurationService.GetParameterAsync(toolHead0.NozzleId, material0.MaterialId, "StandbyTemp");
+
+            double calibrationTemp = await _materialConfigurationService.GetParameterAsync(toolHead0.NozzleId, material0.MaterialId, "CalibrationTemp");
+            
             // Perform Wipe and check no error
             if (hse is IWipeStation)
             {
-                if (!hse.Wipe(0))
+                if (!hse.Wipe(0, wipeTemp0, null))
                 {
                     TriggerState(MainTrigger.GO_TO_STANDBY);
                     throw new EssentiumHSE240Exception(60001);
@@ -426,7 +445,7 @@ namespace Essentium3D.Hse240.Services
             // Perform Wipe and check no error
             if (hse is IWipeStation)
             {
-                if (!hse.Wipe(1))
+                if (!hse.Wipe(1, wipeTemp1, null))
                 {
                     TriggerState(MainTrigger.GO_TO_STANDBY);
                     throw new EssentiumHSE240Exception(60001);
@@ -434,7 +453,7 @@ namespace Essentium3D.Hse240.Services
             }
 
             canToken.ThrowIfCancellationRequested();
-            hse.BedHomeRoughTouch();
+            hse.BedHomeRoughTouch(calibrationTemp,null);
             // Check if routine aborted
             if (hse.IsAborted)
             {
@@ -446,7 +465,7 @@ namespace Essentium3D.Hse240.Services
             canToken.ThrowIfCancellationRequested();
             if (hse is IToolheadCalibration)
             {
-                var offsets = hse.OffsetsAutoCalibrationRoutine();
+                var offsets = hse.OffsetsAutoCalibrationRoutine(calibrationTemp, standByTemp0);
                 // Check if routine aborted
                 if (hse.IsAborted)
                 {
@@ -459,7 +478,7 @@ namespace Essentium3D.Hse240.Services
             }
 
             canToken.ThrowIfCancellationRequested();
-            hse.BedMapping(0);
+            hse.BedMapping(0, calibrationTemp, standByTemp0);
             // Check if routine aborted
             if (hse.IsAborted)
             {
@@ -481,7 +500,7 @@ namespace Essentium3D.Hse240.Services
             }
 
             canToken.ThrowIfCancellationRequested();
-            hse.BedMapping(1);
+            hse.BedMapping(1, calibrationTemp, standByTemp0);
             // Check if routine aborted
             if (hse.IsAborted)
             {
@@ -783,21 +802,21 @@ namespace Essentium3D.Hse240.Services
                     throw new EssentiumHSE240Exception(70014);
                 }
 
-                var materialSpecification = await _materialManagmentService.GetMaterialSpecification(toolHead.NozzleId, canister.MaterialId);
+                
 
+                double PurgeTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "PurgeTemp");
+                double PurgeVelocity = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "PurgeVelocity");
+                double LoadLength = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "LoadLength");
+                double PurgeLength = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "PurgeLength");
 
-                double PurgeTemp = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "PurgeTemp").Select(D => D.Value).FirstOrDefault();
-                double PurgeVelocity = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "PurgeVelocity").Select(D => D.Value).FirstOrDefault();
-                double LoadLength = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "LoadLength").Select(D => D.Value).FirstOrDefault();
-
-                double PurgeLength = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "PurgeLength").Select(D => D.Value).FirstOrDefault();
                 if (Purge)
                 {
                     LoadLength = PurgeLength;
                 }
 
-                double extruderContinousCurrent = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "ExtruderContinousCurrent").Select(D => D.Value).FirstOrDefault();
-                double extruderPeakCurrent = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "ExtruderPeakCurrent").Select(D => D.Value).FirstOrDefault();
+
+                double extruderContinousCurrent = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "ExtruderContinousCurrent");
+                double extruderPeakCurrent = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "ExtruderPeakCurrent");
 
                 (_productBase.ToolHeads[toolHeadID].Extruder as Acore.Axis).MaxMotorCurrent = (int)(1000 * extruderPeakCurrent) + 1500;
                 (_productBase.ToolHeads[toolHeadID].Extruder as Acore.Axis).ContinuousCurrent = (int)(1000 * extruderContinousCurrent);
@@ -809,8 +828,11 @@ namespace Essentium3D.Hse240.Services
             canToken.ThrowIfCancellationRequested();
             if (complete)
             {
+                double wipeTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "WipeTemp");
+                double standNyTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "StandbyTemp");
+
                 IWipeStation wipeStation = (_productBase as IWipeStation);
-                wipeStation.Wipe(toolHeadID, WipeOptions.Both);
+                wipeStation.Wipe(toolHeadID, wipeTemp, standNyTemp, WipeOptions.Both);
             }
 
         }

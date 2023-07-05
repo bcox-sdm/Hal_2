@@ -64,7 +64,7 @@ namespace Essentium3D.Hse.Interfaces
         /// <summary>
         /// Starts Bed Mapping Routine in grid based on config file. DEPRECATED
         /// </summary>
-        void BedMapping(int toolHead = 0);
+        void BedMapping(int toolHead , double? CalibrationTemp, double? StandByTemp);
         /// <summary>
         /// Aborts ABL and Offset Calibration Routines
         /// </summary>
@@ -72,7 +72,7 @@ namespace Essentium3D.Hse.Interfaces
         /// <summary>
         /// Starts the rough touch Routine
         /// </summary>
-        void BedHomeRoughTouch();  // Not currently in any HMI for this branch but is in the 240
+        void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp);  // Not currently in any HMI for this branch but is in the 240
         /// <summary>
         /// Close the Relay for the Safety Hozzle
         /// </summary>

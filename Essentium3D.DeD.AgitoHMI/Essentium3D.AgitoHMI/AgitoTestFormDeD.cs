@@ -678,7 +678,7 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnBedMapping_Click(object sender, EventArgs e)
         {
-            await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId));
+            await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId, null, null));
         }
 
         //readonly HSE_240 _product = new HSE_240();
@@ -1272,7 +1272,7 @@ namespace Essentium3D.AgitoHMI
                     if (!_product.IsAborted)
                     {
 
-                        _product.BedMapping(_product.ActiveToolHeadId);
+                        _product.BedMapping(_product.ActiveToolHeadId, null, null);
                     }
                     else
                     {

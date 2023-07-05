@@ -17,9 +17,11 @@ using Essentium3D.Support.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -94,8 +96,48 @@ namespace Essentium3D.Hse240.Models
         #endregion Properties
 
         #region Methods
-         
+
         #region Public
+
+        public bool EnableHeaterAndWaitTemperature(int toolheadId, double tempRef)
+        {
+            var tokenSource2 = new CancellationTokenSource();
+            CancellationToken ct = tokenSource2.Token;
+            int timeout = 30000;
+            int threashold = 5;
+            int i = 0;
+
+            ToolHeads[toolheadId].Heater.SetTemp(tempRef);
+            ToolHeads[toolheadId].Heater.Enable();
+            var task = Task.Run(() =>
+            {
+                while (Math.Abs(tempRef - ToolHeads[toolheadId].Heater.GetTemp()) > threashold)
+                {
+                    if (ct.IsCancellationRequested)
+                        break;
+                    i = (i + 1) % 5;
+                    if (i == 0)
+                    {
+                        Logger.WriteInfo($"TempError = {Math.Abs(tempRef - ToolHeads[toolheadId].Heater.GetTemp())}, Threashold = {threashold}");
+                    }
+                    Task.Delay(1000).Wait();
+
+                };
+                Logger.WriteInfo($"Temp Ok");
+            }, ct);
+
+            if (!task.Wait(TimeSpan.FromMilliseconds(timeout)))
+            {
+                ToolHeads[toolheadId].Heater.Disable();
+                Logger.WriteError($"Thermal-runaway detected on UnLoad Routine: TempRef={tempRef}, Temp={ToolHeads[toolheadId].Heater.GetTemp()}, Timeout={(double)timeout / 1000}");
+                string location = "Unload Routine";
+                string message = $"Thermal - runaway detected on Unload Routine";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.THERMAL_RUNAWAY, location, message));
+                tokenSource2.Cancel();
+                return false;
+            }
+            return true;
+        }
 
         /// <summary>
         /// Returns true if Routine succesfull, Perform Wipe Motion using the CNCB for fluid motion
@@ -103,8 +145,16 @@ namespace Essentium3D.Hse240.Models
         /// <param name="toolHeadId"></param>
         /// <param name="wipeOptions"></param>
         /// <returns></returns>
-        public bool Wipe(int toolHeadId, WipeOptions wipeOptions = WipeOptions.Blade)
+        public bool Wipe(int toolHeadId, double? Temperature, double? StandByTemperature, WipeOptions wipeOptions = WipeOptions.Blade)
         {
+            if (Temperature is not null)
+            {
+                bool Heater = EnableHeaterAndWaitTemperature(toolHeadId, Temperature.Value);
+                if (!Heater)
+                {
+                    return Heater;
+                }
+            }
 
             var gCodeUtilites = new GCodeUtilities();
 
@@ -127,6 +177,15 @@ namespace Essentium3D.Hse240.Models
                 while(Controller101.CNCB.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION)
                 {
                     Thread.Sleep(100);
+                }
+
+                if (StandByTemperature is not null)
+                {
+                    bool Heater = EnableHeaterAndWaitTemperature(toolHeadId, StandByTemperature.Value);
+                    if (!Heater)
+                    {
+                        return Heater;
+                    }
                 }
                 return true;
             }
@@ -152,12 +211,12 @@ namespace Essentium3D.Hse240.Models
             ResetMcodeRequests();
         }
 
-        public override void BedHomeRoughTouch()
+        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp)
         {
             throw new BaseNotImplementedException();
         }
 
-        public override void BedMapping(int toolHead = 0)
+        public override void BedMapping(int toolHead , double? CalibrationTemp, double? StandByTemp)
         {
             throw new BaseNotImplementedException();
         }
