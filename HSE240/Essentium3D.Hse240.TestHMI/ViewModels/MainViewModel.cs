@@ -13,6 +13,7 @@ using Essentium3D.Hse240.TestHMI.Encapsulate;
 using Essentium3D.Hse240.TestHMI.Views;
 using Essentium3D.Hse240.TestHMI.Models;
 using Essentium3D.Internal.Domain.Enums;
+using Common.Events;
 using Grpc.Core;
 using Grpc.Net.Client;
 using MahApps.Metro.IconPacks;
@@ -36,7 +37,7 @@ using static Essentium3D.Hse240.API.gRPC.RecoveryService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
-    public partial class MainViewModel : IDisposable, INotifyPropertyChanged
+    public partial class MainViewModel : IDescribe, IDisposable, INotifyPropertyChanged
     {
         #region SubViewModels
 
@@ -195,13 +196,23 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                                 await TryToRecoverSmallMethod(null);
                             }
                             removeNotification(id);
+                            CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.ResetEventLatch));
                         }
                     });
                     HseEventCritical = args.Message;
                     SelectedIndex = (int)Tabs.Recovery;
                     break;
                 default:
-                    Notifications.Add(new Notification() { Id = id, Args = args, Action = () => removeNotification(id) }); ;
+                    Notifications.Add(new Notification()
+                    {
+                        Id = id,
+                        Args = args,
+                        Action = () =>
+                        {
+                            removeNotification(id);
+                            CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.ResetEventLatch));
+                        }
+                    });
                     break;
             }
             var aux = Notifications.Select(D => D).ToList();
@@ -623,6 +634,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public Frame navigationServiceEx { get; set; }
 
         #endregion Menu
+
+        #region IDescribe
+
+        protected readonly log4net.ILog _log;
+        public log4net.ILog log { get { return CommonEvents.log; } }
+
+        public string Describe(string Preface = "") { return "TestHMI"; }
+
+        #endregion
 
         public void Dispose()
         {
