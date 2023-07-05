@@ -35,7 +35,7 @@ namespace Essentium3D.Hse240.TestHMI.UserControls.Notifications
                         break;
                 }
 
-                color.A = (Resolved ? (byte)0x40 : (byte)0x80);
+                color.A = (Resolved ? (byte)0x10 : (byte)0x80);
                 return new SolidColorBrush(color);
             }
         }

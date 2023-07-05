@@ -118,7 +118,6 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
             // Pass all messages while missing the Triage business rules
 
-
             lock (this)
             {
                 // Triage error, modify args and post or ignore event
@@ -131,7 +130,10 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                     else
                         return;                                     // swallow errors if already latched
                 }
-               
+                if (args.Severity == ErrorSeverity.ResolveError)    // Resolve error
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+                }
             }
 
             string processorName = "Essentium3D.Hse240.Services.EventProcessors." + args.Severity.ToString() + "Processor";

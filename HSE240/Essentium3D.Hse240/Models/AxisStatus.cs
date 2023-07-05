@@ -30,7 +30,7 @@ namespace Essentium3D.Hse240.Models
         protected AxisErrorCodes _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR;
         protected AxisErrorCodes _noncriticalAxisErrors => ~AxisErrorCodes.NO_ERROR & ~_criticalAxisErrors;
 
-        protected AxisErrorCodes Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFlt.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatReg.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1.Value);
+        protected AxisErrorCodes Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(FaultStatus.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatReg.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1.Value);
 
         // Flags
         public bool isAxisCriticalError => (Errors & _criticalAxisErrors) != AxisErrorCodes.NO_ERROR;
@@ -51,7 +51,7 @@ namespace Essentium3D.Hse240.Models
             {HseEvents.AXES_CALIBRATION_ERROR, MainState.UNKNOWN},
         };
 
-        internal AgitoStatusItem<ConFlt> ConFlt { get; private set; }
+        internal AgitoStatusItem<ConFlt> FaultStatus { get; private set; }
 
         internal AgitoStatusItem<HWProtectBits> HWProtectBits { get; private set; }
 
@@ -72,7 +72,7 @@ namespace Essentium3D.Hse240.Models
 
             _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR | AxisErrorCodes.POSITION_ERROR | AxisErrorCodes.MOTOR_OVERCURRENT | AxisErrorCodes.OVER_CURRENT | AxisErrorCodes.PHASE_OVER_CURRENT | AxisErrorCodes.VELOCITY_ERROR;
 
-            ConFlt = new AgitoStatusItem<ConFlt>(Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(this, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)Axis.PortId, I2 = (int)x }));
+            FaultStatus = new AgitoStatusItem<ConFlt>(Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(this, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)Axis.PortId, I2 = (int)x }));
 
             HWProtectBits = new AgitoStatusItem<HWProtectBits>(Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(this, AppEvents.HWProtectBits, new IntIntArgs() { I = (int)Axis.PortId, I2 = (int)x }));
 
@@ -92,7 +92,7 @@ namespace Essentium3D.Hse240.Models
         {
             List<IStatusItem> statusItems = new List<IStatusItem>
             {
-                ConFlt,
+                FaultStatus,
                 HWProtectBits,
                 StatReg,
                 CiStatus_1
@@ -118,7 +118,7 @@ namespace Essentium3D.Hse240.Models
 
             if (isAxisCriticalError)
             {
-                DoOneEvent(HseEvents.AXES_CRITICAL_ERRORS, ModelName, ReportVendorError(), ref Task);
+                DoOneEvent(HseEvents.AXES_CRITICAL_ERRORS, ModelName, ReportVendorError(), ref Task, ErrorSeverity.Critical);
             }
             else if ((ReportedEvents & HseEvents.AXES_CRITICAL_ERRORS) != 0)
             {
@@ -129,7 +129,7 @@ namespace Essentium3D.Hse240.Models
 
             if (isAxisNonCriticalError)
             {
-                DoOneEvent(HseEvents.AXES_NON_CRITICAL_ERROR, ModelName, ReportVendorError(), ref Task);
+                DoOneEvent(HseEvents.AXES_NON_CRITICAL_ERROR, ModelName, ReportVendorError(), ref Task, ErrorSeverity.NonCritical);
             }
             else if ((ReportedEvents & HseEvents.AXES_NON_CRITICAL_ERROR) != 0)
             {
@@ -140,7 +140,7 @@ namespace Essentium3D.Hse240.Models
 
             if (BoardTemp.Value > EventSettings.BoardTempAlert)
             {
-                DoOneEvent(HseEvents.AMPLIFIER_OVERHEAT, ModelName, $"{ModelName} amplifier is overheating", ref Task);
+                DoOneEvent(HseEvents.AMPLIFIER_OVERHEAT, ModelName, $"{ModelName} amplifier is overheating", ref Task, ErrorSeverity.Critical);
             }
             else if ((ReportedEvents & HseEvents.AMPLIFIER_OVERHEAT) != 0)
             {
@@ -153,7 +153,7 @@ namespace Essentium3D.Hse240.Models
                 CommonEvents.Processor.AddTask(Task);
         }
 
-        protected void DoOneEvent(HseEvents EventToDo, ModelNames Model, string Message, ref TaskEvent Task)
+        protected void DoOneEvent(HseEvents EventToDo, ModelNames Model, string Message, ref TaskEvent Task, ErrorSeverity severity)
         {
             if (!HseBase.DisableEvents.HasFlag(EventToDo))          // Not ignoring this event
             {
@@ -163,7 +163,7 @@ namespace Essentium3D.Hse240.Models
                     MainState ApplicableCriticalStates = PrinterStates.AllStates;
                     CriticalStates.TryGetValue(EventToDo, out ApplicableCriticalStates);
 
-                    ErrorSeverity Severity = (ApplicableCriticalStates & PrinterState) != 0 ? ErrorSeverity.Critical : ErrorSeverity.Information;
+                    ErrorSeverity Severity = (ApplicableCriticalStates & PrinterState) != 0 ? severity : ErrorSeverity.Information;
 
                     Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(Severity, (uint)EventToDo, Model, Message), Task);
                 }
@@ -176,8 +176,8 @@ namespace Essentium3D.Hse240.Models
             if (Errors != AxisErrorCodes.NO_ERROR)
             {
                 errorReport = $"{ModelName} Error Report:\n";
-                if (ConFlt.Value != Agito.Domain.ConFlt.NO_FAULT)
-                    errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFlt.Value) + "\n";
+                if (FaultStatus.Value != Agito.Domain.ConFlt.NO_FAULT)
+                    errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)FaultStatus.Value) + "\n";
                 AxisErrorCodes error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatReg.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1.Value);
                 if (error != AxisErrorCodes.NO_ERROR)
                     errorReport += $"{error} \n";
