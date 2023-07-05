@@ -161,15 +161,16 @@ namespace Essentium3D.Hse240.Services
         }
 
         private void TryRecover() {
-
-            if (!_controller.GetAxisFault())
+            
+            _controller.Recover();
+            /*if (!_controller.GetAxisFault())
             {
                 return;
-            }
+            }*/
 
             IAutoFilamentSwap autoFilamentSwap = (_controller as IAutoFilamentSwap);
 
-            _controller.Recover();
+           
             var index = 0;
             for (index = 0; index < autoFilamentSwap.GetCanisterNumber(); index++)
             {
