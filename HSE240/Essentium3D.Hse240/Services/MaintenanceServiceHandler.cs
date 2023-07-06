@@ -364,8 +364,8 @@ namespace Essentium3D.Hse240.Services
             var workflowFlags = (_productBase as IWorkflowFlags);
 
             //Check conditions
-            //if (!workflowFlags.IsPreHeated)
-            //    throw new EssentiumHSE240Exception(70007);
+            if (!workflowFlags.IsPreHeated)
+                throw new EssentiumHSE240Exception(70007);
             if (!workflowFlags.IsMaterialOk)
                 throw new EssentiumHSE240Exception(70008);
             if (!workflowFlags.IsNozzlesOk)
