@@ -63,6 +63,12 @@ namespace Essentium3D.Hse240.Services
             _cancellationTokenSource = cancellationTokenSource;
         }
 
+        public async Task ResetAxes()
+        {
+            _controller.ResetAxes();
+            _controller.ResetLatchedErrors();
+        }
+
         public async Task TryRecover(bool Complete)
         {
             
