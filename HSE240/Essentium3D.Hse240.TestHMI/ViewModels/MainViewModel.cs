@@ -201,7 +201,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                                     await TryToRecoverSmallMethod(null);
                                 }
                                 removeNotification(id);
-                                CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.ResetEventLatch));
+                                await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                                //CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.ResetEventLatch));
                             }
                         });
                     }
@@ -217,10 +218,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         {
                             Id = id,
                             Args = args,
-                            Action = () =>
+                            Action = async () =>
                             {
                                 removeNotification(id);
-                                CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.ResetEventLatch));
+                                await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                                //CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.ResetEventLatch));
                             }
                         });
                     }

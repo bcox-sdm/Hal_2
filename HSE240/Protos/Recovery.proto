@@ -10,4 +10,5 @@ import "google/protobuf/wrappers.proto";
 service RecoveryService{
 	rpc TryRecover(google.protobuf.Empty) returns (google.protobuf.Empty);
 	rpc TryRecoverWithOutChangeState(google.protobuf.Empty) returns (google.protobuf.Empty);
+	rpc ResetAxes(google.protobuf.Empty) returns (google.protobuf.Empty);
 }
