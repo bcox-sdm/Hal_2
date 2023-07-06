@@ -133,9 +133,8 @@ namespace Essentium3D.DeD.Models
             {
                 AbortCalibrationRoutine();
 
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, 
-                                               "Start Cal Touch Routine", 
-                                               "Z axis not syncronized."));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch,
+                                               "Start Cal Touch Routine: Z axis not syncronized."));
                 return;
             }
 

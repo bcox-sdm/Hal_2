@@ -11,11 +11,6 @@ namespace Essentium3D.Hardware.Models
 {
     public class SafetyStatusMonitor : IHardware, IDescribe
     {
-        private enum ErrorCodes
-        {
-            Unsafe = 100,
-        }
-
         public eSafetyStatus LastStatus = eSafetyStatus.Unknown;
 
         /// <summary>
@@ -31,14 +26,16 @@ namespace Essentium3D.Hardware.Models
             {SafetyStatus.OpenLid, PrinterStates.OperatingStates },
             {SafetyStatus.OpenEStop, PrinterStates.OperatingStates },
         };
+        List<eSafetyStatus> MaintenanceAllowedErrors = new List<eSafetyStatus>() { eSafetyStatus.OpenLid, eSafetyStatus.OpenFrontDoor };
 
 
         public SafetyStatusMonitor()
         {
             AppEvents.PrinterState.Event += PrinterStateHandler;
+            AppEvents.ResetEventLatch.Event += ResetEventLatchHandler;
 
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.SafetyStatus, new SafetyStatusArgs(eSafetyStatus.Unknown),
-                                           new TaskEvent(this, AppEvents.MonitorAction, new MonitorActionArgs(() => ReportSafetyStatus()))));
+                                           new TaskEvent(this, AppEvents.AlarmMonitorAction, new MonitorActionArgs(() => ReportSafetyStatus()))));
         }
 
         MainState PrinterState = MainState.INITIALIZING;
@@ -48,15 +45,16 @@ namespace Essentium3D.Hardware.Models
             PrinterState = Args.PrinterState;
         }
 
+        private void ResetEventLatchHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            LastStatus = eSafetyStatus.Unknown;
+        }
+
         private void ReportSafetyStatus()
         {
             SafetyStatus NewSafetyStatus = IoBoardV1.Instance.GetSafetyFlags();
 
             eSafetyStatus safetyStatus;
-            MainState ApplicableCriticalStates = PrinterStates.AllStates;
-            CriticalStates.TryGetValue(NewSafetyStatus, out ApplicableCriticalStates);
-
-            ErrorSeverity Severity = (ApplicableCriticalStates & PrinterState) != 0 ? ErrorSeverity.Critical : ErrorSeverity.Critical;
 
             switch (NewSafetyStatus)
             {
@@ -83,6 +81,18 @@ namespace Essentium3D.Hardware.Models
                     break;
             }
 
+            MainState ApplicableCriticalStates = PrinterStates.AllStates;
+            CriticalStates.TryGetValue(NewSafetyStatus, out ApplicableCriticalStates);
+            ErrorSeverity Severity = (ApplicableCriticalStates & PrinterState) != 0 ? ErrorSeverity.Critical : ErrorSeverity.NonCritical;
+
+            if (PrinterState == MainState.MAINTENANCE)
+            {
+                if (MaintenanceAllowedErrors.Contains(safetyStatus))
+                {
+                    Severity = ErrorSeverity.Information;
+                }
+            }
+
             if (safetyStatus != LastStatus)
             {
                 TaskEvent Task = new TaskEvent(this, AppEvents.SafetyStatus, new SafetyStatusArgs(safetyStatus));
@@ -91,12 +101,12 @@ namespace Essentium3D.Hardware.Models
                 {                                                   // Transition from normal to a new error
                                                                     // Ignore unknown, likely temporary disconnection, dealt with elsewhere
                     Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(Severity, (uint)safetyStatus, 
-                                                                                    Describe(), $"Machine safety issue {safetyStatus}"), Task);
+                                                                                    ModelNames.SafetyMonitor, $"Machine safety issue {safetyStatus}"), Task);
                 }
                 else if (safetyStatus == eSafetyStatus.Normal && LastStatus != eSafetyStatus.Unknown)
                 {                                                   // Transition from error to normal
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)safetyStatus, 
-                                                                                    Describe(), ""), Task);
+                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)safetyStatus,
+                                                                                    ModelNames.SafetyMonitor, ""), Task);
                 }
 
                 CommonEvents.Processor.AddTask(Task);
@@ -108,7 +118,7 @@ namespace Essentium3D.Hardware.Models
         #region IDescribe
 
         protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
+        public log4net.ILog log { get { return CommonEvents.log; } }
 
         public string Describe(string Preface = "")
         {

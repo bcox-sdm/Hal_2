@@ -78,6 +78,16 @@ namespace Essentium3D.Hse240.Models
         public static gRPCEventBridge Bridge;
 
         private GeneralMonitor Monitor;
+        private GeneralMonitor AlarmMonitor;
+
+        private List<AxisAlarms> AxisAlarmsList;
+        private AxisAlarms XAlarms;
+        private AxisAlarms YAlarms;
+        private AxisAlarms ZAlarms;
+        private AxisAlarms ExtruderAlarms;
+        private AxisAlarms H0Alarms;
+        private AxisAlarms H1Alarms;
+        private AxisAlarms SwapAxisAlarms;
 
         #endregion Members
 
@@ -85,6 +95,8 @@ namespace Essentium3D.Hse240.Models
 
 
         // HSE 240 Properties
+
+        public ModelNames ModelName {  get { return ModelNames.Controller0; } }
 
         public bool ToolHeadToggling => SwapAxis.SwapToolHeadList.Any(th => th.IsMoving);
 
@@ -218,7 +230,8 @@ namespace Essentium3D.Hse240.Models
 
         public Hse240()
         {
-            Monitor = new GeneralMonitor();
+            Monitor = new GeneralMonitor(AppEvents.MonitorAction);
+            AlarmMonitor = new GeneralMonitor(AppEvents.AlarmMonitorAction);
             HardwareDevices = DataManager.Instance.Peripherals;
 
             _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}");
@@ -506,16 +519,57 @@ namespace Essentium3D.Hse240.Models
 
         public override void CreateStatus()
         {
-            base.CreateStatus();
-
-            // Instiate
+            // Load Configuration 
+            // Instantiate
             ToolHeadStatusList = new List<IToolStatus>();
 
+            // create a monitor
+            _statusMonitor = new AgitoMonitor(_messengers, _statusSettings.StatusRefreshPeriod);
+            _statusMonitor.OnCycleEnded += CheckPeripheralMcodeStatus;
+
+            _alarmsMonitor = new AgitoMonitor(_messengers, _eventSettingsCommon.EventRefreshPeriod);
+
+            var controllerWareVersions = new Dictionary<ControllerWareVersions, Version>
+            {
+                {ControllerWareVersions.Firmware, MinFirmwareVersion },
+                {ControllerWareVersions.UserProgram, MinUserProgramVersion }
+            };
+
+            // Controller Alarms
+            for (int i = 0; i < Controllers.Count; i++)
+            {
+                var controllerAlarm = new Hse240ControllerAlarms(CommonApp.ModelNameConversions.Controller(i), Controllers[i], controllerWareVersions);
+
+                ControllerAlarmList.Add(controllerAlarm);
+
+                _alarmsMonitor.agitoStatusItems.AddRange(controllerAlarm.CreateStatusList());
+
+                // Axes Alarms
+                AxisAlarms.EventSettings = EventSettings;
+
+                XAlarms = new AxisAlarms(ModelNames.AxisX, X0, new AgitoStatusItem<int>(Controllers[i].Messenger, "ABoardTemp", x => x));
+                YAlarms = new AxisAlarms(ModelNames.AxisY, Y0, new AgitoStatusItem<int>(Controllers[i].Messenger, "BBoardTemp", x => x));
+                ZAlarms = new AxisAlarms(ModelNames.AxisZ, Z0, new AgitoStatusItem<int>(Controllers[i].Messenger, "CBoardTemp", x => x));
+                ExtruderAlarms = new AxisAlarms(ModelNames.Extruder, E0, new AgitoStatusItem<int>(Controllers[i].Messenger, "DBoardTemp", x => x));
+                H0Alarms = new AxisAlarms(ModelNames.Heater0, H0, new AgitoStatusItem<int>(Controllers[i].Messenger, "EBoardTemp", x => x));
+                H1Alarms = new AxisAlarms(ModelNames.Heater1, H1, new AgitoStatusItem<int>(Controllers[i].Messenger, "FBoardTemp", x => x));
+                SwapAxisAlarms = new AxisAlarms(ModelNames.SwapAxis, SwapAxis as Axis, new AgitoStatusItem<int>(Controllers[i].Messenger, "GBoardTemp", x => x));
+
+                AxisAlarmsList = new List<AxisAlarms>() { XAlarms, YAlarms, ZAlarms, ExtruderAlarms, H0Alarms, H1Alarms, SwapAxisAlarms};
+                foreach( AxisAlarms ThisAxisStatus in AxisAlarmsList)
+                {
+                    _alarmsMonitor.agitoStatusItems.AddRange(ThisAxisStatus.CreateStatusList());
+                    _alarmsMonitor.agitoStatusItems.Add(ThisAxisStatus.BoardTemp);
+                }
+            }
+
+            // Toolhead status
             var toolHeadStatus = new Hse240ToolheadStatus(_toolHeads);
 
             ToolHeadStatusList.Add(toolHeadStatus);
             _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
 
+            // Toolhead Alarms
             //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
             var toolHeadAlarms = new Hse240ToolheadAlarms(_toolHeads);
 
@@ -755,7 +809,7 @@ namespace Essentium3D.Hse240.Models
             {
                 string location = "Bed Home Rough Touch";
                 string message = $"Rough Touch Error: Offset exceeds limit: Z1:{printSurfaceOffset:F2}";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, location, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, ModelNames.BlTouch, message));
 
                 // Restore position limits on Z axis before terminating execution
                 _currentToolhead.Z.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit, _currentToolhead.Z.MaxPositionLimit);
@@ -772,9 +826,8 @@ namespace Essentium3D.Hse240.Models
             if (Math.Abs(BedSettings.HomePositionNominal - _currentToolhead.Z.HomePosition) > BedSettings.HomePositionTolerance)
             {
                 _currentToolhead.Z.HomePosition += printSurfaceOffset; // Restore previous home position before erroring out
-                string location = "Bed Home Rough Touch";
                 string message = $"Rough Touch Error: Home position out of range: Z1: error = {Math.Abs(zSettings.HomePosition - _currentToolhead.Z.HomePosition):F2}";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, location, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, ModelNames.BlTouch, message));
             }
 
             // Save new home position
@@ -846,9 +899,8 @@ namespace Essentium3D.Hse240.Models
             if (mapCount > 500)
             {
                 AbortAll();
-                string location = "Bed Mapping";
-                string message = $"Number of points in map exceeds 500. Must be less than 500.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.ROUTINE_ERROR, location, message));
+                string message = $"Bed Mapping: Number of points in map exceeds 500. Must be less than 500.";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.ROUTINE_ERROR, ModelNames.BlTouch, message));
                 if (StandByTemp is not null)
                 {
                     this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, StandByTemp.Value);
@@ -1091,9 +1143,8 @@ namespace Essentium3D.Hse240.Models
             if (mapCount > 500)
             {
                 AbortAll();
-                string location = "Topo Data Write";
-                string message = $"Number of points in map exceeds 500. Must be less than 500.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.ROUTINE_ERROR, location, message));
+                string message = $"Topo Data Write: Number of points in map exceeds 500. Must be less than 500.";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNames.BlTouch, message));
                 return;
             }
             int Map0ZerosStartIndex = BedMapSettings.ErrMapStartIndexes[0] + mapCount;
@@ -1961,9 +2012,8 @@ namespace Essentium3D.Hse240.Models
             {
                 Park();
                 AbortAll();
-                string location = "Offset Sampling Routine";
-                string message = $"Incorrect Start Position: Source: {touchSource}";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, location, message));
+                string message = $"Offset Sampling Routine, Incorrect Start Position: Source: {touchSource}";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, ModelNames.BlTouch, message));
                 Z0.MinPositionLimit = Z0.InitialConfiguration.MinPositionLimit;
                 return (-1, -1, -1);
             }
@@ -2200,9 +2250,8 @@ namespace Essentium3D.Hse240.Models
             {
                 SwapAxis.SwapToolHeadList[toolHead].StartFlagLift = false;
                 SwapAxis.SwapToolHeadList[toolHead].FlagLifted = false; // Reset flag state
-                string location = "Trigger Distance Calibration";
-                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, location, message));
+                string message = $"Trigger Distance Calibration, Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
                 return false;
             }
 
@@ -2247,9 +2296,8 @@ namespace Essentium3D.Hse240.Models
             // Verify active touch sensor state
             if (SwapAxis.SwapToolHeadList[toolHead].TouchSensor.GetState().ToLogicalState())
             {
-                string location = "Trigger Distance Calibration";
-                string message = $"Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, location, message));
+                string message = $"Trigger Distance Calibration, Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
                 return false;
             }
 
@@ -2642,7 +2690,8 @@ namespace Essentium3D.Hse240.Models
             {
                 lightOnOff = false,
                 AbIndex = 0,
-                AblTouchSensor = statusToolHead.TouchSensor.Value,//SwapAxisStatus.TouchSensors[ActiveToolHeadId].Value,
+                AblTouchSensor = statusToolHead.TouchSensor.Value,
+                //SwapAxisStatus.TouchSensors[ActiveToolHeadId].Value,
                 ActiveAblDone = false, // TODO: need to pull out abl completion via z offsets or flag
                 ActiveTouchDone = true, // TODO: so we don't have to wait, needs to be implemented as it's own method or state
                 AutoBedLevelIterations = null,
@@ -3050,7 +3099,8 @@ namespace Essentium3D.Hse240.Models
 
         private void SmartFeeder_FilamentRunout(object sender, int canister)
         {
-            RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_RUNOUT, $"CANISTER_{canister}", $"Filament Runout on Canister {canister}"));
+            RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_RUNOUT, ModelNameConversions.Canister(canister), 
+                                           $"Filament Runout on Canister {canister}"));
         }
 
         public void JogDexExtruder(double velocity, Directions direction)
@@ -3174,9 +3224,8 @@ namespace Essentium3D.Hse240.Models
             {
                 ToolHeads[toolheadId].Heater.Disable();
                 Logger.WriteError($"Thermal-runaway detected on UnLoad Routine: TempRef={tempRef}, Temp={ToolHeads[toolheadId].Heater.GetTemp()}, Timeout={(double)timeout / 1000}");
-                string location = "Unload Routine";
-                string message = $"Thermal - runaway detected on Unload Routine";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.THERMAL_RUNAWAY, location, message));
+                string message = $"Unload Routine, Thermal - runaway detected on Unload Routine";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.THERMAL_RUNAWAY, ModelNameConversions.Toolhead(toolheadId), message));
                 tokenSource2.Cancel();
                 return false;
             }
@@ -3262,9 +3311,8 @@ namespace Essentium3D.Hse240.Models
             {
                 ToolHeads[toolheadId].Heater.Disable();
                 Logger.WriteError($"Thermal-runaway detected on Load Routine: TempRef={tempRef}, Temp={ToolHeads[toolheadId].Heater.GetTemp()}, Timeout={(double)timeout / 1000}");
-                string location = "load Routine";
-                string message = $"Thermal - runaway detected on Unload Routine";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.THERMAL_RUNAWAY, location, message));
+                string message = $"Load Routine, Thermal - runaway detected on Unload Routine";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.THERMAL_RUNAWAY, ModelNameConversions.Toolhead(toolheadId), message));
                 tokenSource2.Cancel();
                 return false;
             }
@@ -3471,7 +3519,7 @@ namespace Essentium3D.Hse240.Models
                         if (ct.IsCancellationRequested)
                         {
                             var error = $"Canister {CanisterHse240Map(canisterNum)} Load Cancelled";
-                            RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_LOAD_ERROR, "Load Canister", error));
+                            RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_LOAD_ERROR, ModelNameConversions.Canister(canisterNum), error));
                             Logger.WriteDebug(error);
                             break;
                         }
@@ -3485,7 +3533,7 @@ namespace Essentium3D.Hse240.Models
                 {
                     CanisterStop(canisterNum);
                     var error = CanisterGenericError(canisterNum, "Load Timeout");
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, "Load Canister", error));
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, ModelNameConversions.Canister(canisterNum), error));
                     return false;
                 }
 
@@ -3502,7 +3550,7 @@ namespace Essentium3D.Hse240.Models
             if (SmartFeeder.RecoveryCount[canisterNum] >= SmartFeeder.RecoveryMax)
             {
                 var error = CanisterGenericError(canisterNum, $"Canister {canisterNum} Has Exceeded Torque Error Recovery Max Try");
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SMARTFEEDER_TORQUE_ERROR, "Canister Recover", error));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SMARTFEEDER_TORQUE_ERROR, ModelNameConversions.Canister(canisterNum), error));
                 return false;
             }
         
@@ -3548,7 +3596,7 @@ namespace Essentium3D.Hse240.Models
                     {
 
                         var error = $"Canister {CanisterHse240Map(canisterNum)} Unload Cancelled";
-                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_UNLOAD_ERROR, "Unload Canister", error));
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_UNLOAD_ERROR, ModelNameConversions.Canister(canisterNum), error));
                         Logger.WriteDebug(error);
                         SmartFeeder.Stop(canisterNum);
                         return;
@@ -3561,7 +3609,7 @@ namespace Essentium3D.Hse240.Models
             {
                 SmartFeeder.Stop(canisterNum);
                 var error = CanisterGenericError(canisterNum, "Unload Timeout");
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, "UnLoad Canister", error));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, ModelNameConversions.Canister(canisterNum), error));
                 return false;
             }
 
@@ -3624,11 +3672,11 @@ namespace Essentium3D.Hse240.Models
             base.Connect();
 
             if (!InitializeSmartFeeder())
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, "Smart Feeder", "Smart Feeder connection error"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, ModelNames.SmartFeeder, "Smart Feeder connection error"));
             if (!InitializeIOBoard())
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, "IO Board", "IO Board connection error"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, ModelNames.Ioboard, "IO Board connection error"));
             if (!InitializePwmBoard())
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, "Interface Board", "Interface Board connection error"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, ModelNames.InterfaceBoard, "Interface Board connection error"));
 
             SmartFeederSettings smartFeederConfig;
             try
@@ -3650,6 +3698,7 @@ namespace Essentium3D.Hse240.Models
             _peripheralsController.Start(true);
 
             _statusMonitor.OnCycleEnded += Monitor.DoMonitorActions;
+            _alarmsMonitor.OnCycleEnded += AlarmMonitor.DoMonitorActions;
         }
 
 
@@ -3814,7 +3863,7 @@ namespace Essentium3D.Hse240.Models
                     AbortAll();
                     string location = $"{axisName} Axis";
                     string message = "Max limit routine has timed out";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_CALIBRATION_ERROR, location, message));
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_CALIBRATION_ERROR, ModelNameConversions.CNC(axis.CNCName), message));
                     return;
                 }
 
@@ -3851,166 +3900,11 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        public string Describe(string Preface = "") { return Preface + "MainWindow"; }
+        public new string Describe(string Preface = "") { return Preface + typeof(Hse240).Name; }
 
         #endregion Public
 
         #region Protected
-
-        protected override void CheckAlarms()
-        {
-            TaskEvent Task = null;
-
-            // General Axes Errors
-            foreach (IToolAlarm thAlarm in ToolHeadAlarmsList)
-            {
-                if (thAlarm.isAxisCriticalError)
-                {
-                    DoOneEvent(HseEvents.AXES_CRITICAL_ERRORS, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task);
-                }
-                else if ((ReportedEvents & HseEvents.AXES_CRITICAL_ERRORS) != 0)
-                {
-                    ReportedEvents &= ~HseEvents.AXES_CRITICAL_ERRORS;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_CRITICAL_ERRORS,
-                                                                                    $"ToolHead {thAlarm.ID}", ""), Task);
-                    continue;
-                }
-
-                if (thAlarm.isAxisNonCriticalError)
-                { 
-                    DoOneEvent(HseEvents.AXES_NON_CRITICAL_ERROR, $"ToolHead {thAlarm.ID}", thAlarm.ReportVendorError(), ref Task);
-                }
-                else if ((ReportedEvents & HseEvents.AXES_NON_CRITICAL_ERROR) != 0)
-                {
-                    ReportedEvents &= ~HseEvents.AXES_NON_CRITICAL_ERROR;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_NON_CRITICAL_ERROR,
-                                                                                    $"ToolHead {thAlarm.ID}", ""), Task);
-                }
-            }
-
-            // General Controller Errors
-            foreach (AgitoControllerAlarms controller in ControllerAlarmList)
-            {
-                //bdc System.Diagnostics.Debug.WriteLine($"ControllerErrorCode: {controller.ControllerErrorCode}");
-
-                if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR)
-                {
-                    DoOneEvent(HseEvents.USER_PROGRAM_ERROR, $"Controller {controller.ID}", $"{controller.ControllerErrorCode}", ref Task);
-                }
-                else if ((ReportedEvents & HseEvents.USER_PROGRAM_ERROR) != 0)
-                {
-                    ReportedEvents &= ~HseEvents.USER_PROGRAM_ERROR;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR,
-                                                                                    $"Controller {controller.ID}", ""), Task);
-                }
-
-                if (controller.ControllerErrorCode == ControllerErrorCodes.DISCONNECTION)
-                {
-                    DoOneEvent(HseEvents.COMMUNICATION, $"Controller {controller.ID}", $"{controller.ControllerErrorCode}", ref Task);
-                }
-                else if ((ReportedEvents & HseEvents.COMMUNICATION) != 0)
-                {
-                    ReportedEvents &= ~HseEvents.COMMUNICATION;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.COMMUNICATION,
-                                                                                    $"Controller {controller.ID}", ""), Task);
-                }
-
-                if (controller.BoardTempX.Value > EventSettings.BoardTempAlert)
-                {
-                    DoOneEvent(HseEvents.AMPLIFIER_OVERHEAT, $"Controller {controller.ID}, X Amplifier", "X axis amplifier is overheating", ref Task);
-                }
-                else if ((ReportedEvents & HseEvents.AMPLIFIER_OVERHEAT) != 0)
-                {
-                    ReportedEvents &= ~HseEvents.AMPLIFIER_OVERHEAT;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
-                                                                                    $"Controller {controller.ID}, X Amplifier", ""), Task);
-                }
-                //bdc need a separate code for x,y,z
-                if (controller.BoardTempY.Value > EventSettings.BoardTempAlert)
-                {
-                    DoOneEvent(HseEvents.AMPLIFIER_OVERHEAT, $"Controller {controller.ID}, Y Amplifier", "Y axis amplifier is overheating", ref Task);
-                }
-                else if ((ReportedEvents & HseEvents.AMPLIFIER_OVERHEAT) != 0)
-                {
-                    ReportedEvents &= ~HseEvents.AMPLIFIER_OVERHEAT;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
-                                                                                    $"Controller {controller.ID}, Y Amplifier", ""), Task);
-                }
-
-                if (controller.BoardTempZ.Value > EventSettings.BoardTempAlert)
-                {
-                    DoOneEvent(HseEvents.AMPLIFIER_OVERHEAT, $"Controller {controller.ID}, Z Amplifier", "Z axis amplifier is overheating", ref Task);
-                }
-                else if ((ReportedEvents & HseEvents.AMPLIFIER_OVERHEAT) != 0)
-                {
-                    ReportedEvents &= ~HseEvents.AMPLIFIER_OVERHEAT;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
-                                                                                    $"Controller {controller.ID}, Z Amplifier", ""), Task);
-                }
-
-                if (controller.BoardTempE.Value > EventSettings.BoardTempAlert)
-                {
-                    DoOneEvent(HseEvents.AMPLIFIER_OVERHEAT, $"Controller {controller.ID}, E Amplifier", "E axis amplifier is overheating", ref Task);
-                }
-                else if ((ReportedEvents & HseEvents.AMPLIFIER_OVERHEAT) != 0)
-                {
-                    ReportedEvents &= ~HseEvents.AMPLIFIER_OVERHEAT;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
-                                                                                    $"Controller {controller.ID}, E Amplifier", ""), Task);
-                }
-
-                if (controller.BoardTempH0.Value > EventSettings.BoardTempAlert)
-                {
-                    DoOneEvent(HseEvents.AMPLIFIER_OVERHEAT, $"Controller {controller.ID}, H0 Amplifier", "Hozzle0 axis amplifier is overheating", ref Task);
-                }
-                else if ((ReportedEvents & HseEvents.AMPLIFIER_OVERHEAT) != 0)
-                {
-                    ReportedEvents &= ~HseEvents.AMPLIFIER_OVERHEAT;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
-                                                                                    $"Controller {controller.ID}, H0 Amplifier", ""), Task);
-                }
-
-                if (controller.BoardTempH1.Value > EventSettings.BoardTempAlert)
-                {
-                    DoOneEvent(HseEvents.AMPLIFIER_OVERHEAT, $"Controller {controller.ID}, H1 Amplifier", "Hozzle1 axis amplifier is overheating", ref Task);
-                }
-                else if ((ReportedEvents & HseEvents.AMPLIFIER_OVERHEAT) != 0)
-                {
-                    ReportedEvents &= ~HseEvents.AMPLIFIER_OVERHEAT;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
-                                                                                    $"Controller {controller.ID}, H1 Amplifier", ""), Task);
-                }
-
-                if (controller.BoardTempSwap.Value > EventSettings.BoardTempAlert)
-                {
-                    DoOneEvent(HseEvents.AMPLIFIER_OVERHEAT, $"Controller {controller.ID}, Swap Amplifier", "Hozzle swap axis amplifier is overheating", ref Task);
-                }
-                else if ((ReportedEvents & HseEvents.AMPLIFIER_OVERHEAT) != 0)
-                {
-                    ReportedEvents &= ~HseEvents.AMPLIFIER_OVERHEAT;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
-                                                                                    $"Controller {controller.ID}, Swap Amplifier", ""), Task);
-                }
-            }
-
-            //Peripherals on controller
-            var hse240ToolAlarms = (ToolHeadAlarmsList[0] as Hse240ToolheadAlarms);
-            if (hse240ToolAlarms.HozzleSafety.Value || hse240ToolAlarms.HozzleSafety1.Value)
-            {
-                var location = hse240ToolAlarms.HozzleSafety.Value ? "H0 " : "";
-                location += hse240ToolAlarms.HozzleSafety1.Value ? "H1 " : "";
-                DoOneEvent(HseEvents.HOZZLE_SAFETY_BOARD, $"{location}", "Hozzle Temperature read is out of limits or disconnected", ref Task);
-            }
-            else if ((ReportedEvents & HseEvents.HOZZLE_SAFETY_BOARD) != 0)
-            {
-                ReportedEvents &= ~HseEvents.HOZZLE_SAFETY_BOARD;
-                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.HOZZLE_SAFETY_BOARD,
-                                                                                "H0 or H1", ""), Task);
-            }
-
-            if (Task != null)
-                CommonEvents.Processor.AddTask(Task);
-        }
 
         protected override void CheckPeripheralMcodeStatus()
         {
@@ -4273,8 +4167,7 @@ namespace Essentium3D.Hse240.Models
                 {
                     var version = SmartFeeder.GetVersion();
                     if (Versions.SmartFeeder > version)
-                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR,
-                                                       "Smart Feeder",
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR, ModelNames.SmartFeeder,
                                                        $"Expected Version: {Versions.SmartFeeder}\n Smart Feeder Version:{version}"));
                 }
                 return true;
@@ -4303,7 +4196,9 @@ namespace Essentium3D.Hse240.Models
                 DisconnectIOBoard();
             }
 
-            _alarmsMonitor.OnCycleEnded -= Monitor.DoMonitorActions;
+            _statusMonitor.OnCycleEnded -= Monitor.DoMonitorActions;
+            _alarmsMonitor.OnCycleEnded -= AlarmMonitor.DoMonitorActions;
+
             Thread.Sleep(_statusMonitor.RefreshTime);               // Allow last cycle to complete before disconnect
 
             SmartFeeder.Disconnect();

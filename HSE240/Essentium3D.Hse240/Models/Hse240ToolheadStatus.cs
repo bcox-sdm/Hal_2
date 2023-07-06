@@ -38,6 +38,7 @@ namespace Essentium3D.Hse240.Models
         public List<IStatusItem> CreateStatusList()
         {
             List<IStatusItem> statusItems = base.CreateStatusList();
+
             ActiveToolhead = new AgitoStatusItem<int>((_toolHead1.Extruder as AgitoExtruder).Messenger, _registers240.Controller101.ACTIVE_TOOL_HEAD, x => x, x=> new TaskEvent(_toolHead1, AppEvents.ActiveToolhead, new IntArgs() { I = x}));
             PositionE = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "Pos", x => _toolHead.Extruder.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, AppEvents.ExtruderPosition, new IntDoubleArgs() { I = ActiveToolhead.Value, D = x }));
             AgitoDigitalInput touchSensor = _toolHead1.TouchSensor as AgitoDigitalInput;

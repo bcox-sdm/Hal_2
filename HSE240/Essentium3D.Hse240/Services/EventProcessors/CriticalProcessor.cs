@@ -2,30 +2,23 @@
 using Common.GatedEvents;
 using CommonApp.Events;
 using CommonApp;
-using log4net;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Internal.Domain.Enums;
+using Essentium3D.Internal.Domain.Error;
+using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
-using Microsoft.Extensions.DependencyInjection;
-using Stateless;
-using System.Threading;
-using Essentium3D.Hse240.Interfaces;
-using Essentium3D.Hse240.Models.Observers;
-using Essentium3D.Internal.Domain.Error;
-using Essentium3D.Internal.Domain.Interfaces.Service;
-using Essentium3D.Hse.Models;
-using Essentium3D.IOBoard.IOBoardLib.Enums;
-using Essentium3D.Hse.Enumerations;
 using Essentium3D.Storage.Model.MaterialManagment;
+using Stateless;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using Essentium3D.Hse.Interfaces;
-using static System.Formats.Asn1.AsnWriter;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
@@ -116,25 +109,9 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             if (_stateMachine.State < MainState.HOMING && AxisErrors.Contains(args.ErrorCode))
             {
                 args.Severity = ErrorSeverity.Information;
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args,
+                                               new TaskEvent(this, AppEvents.ResetEventLatch)));
                 return;
-            }
-
-            // Check if model is safety status
-            if (args.Model == "SafetyStatus")
-            {
-                
-                // Check if state is maintenance
-                var safetyStatus = (eSafetyStatus)args.ErrorCode;
-                var maintenanceAllowedErrors = new List<eSafetyStatus>() { eSafetyStatus.OpenLid, eSafetyStatus.OpenFrontDoor };
-                var maintenanceAllowed = maintenanceAllowedErrors.Contains(safetyStatus);
-                if (_stateMachine.State == MainState.MAINTENANCE && maintenanceAllowed)
-                {
-                    args.Severity = ErrorSeverity.Information;
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
-                    return;
-                }
-
             }
 
             //RunOutToutine
@@ -169,7 +146,24 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
                 await _PrinteService.Pause();
 
-                int canister = int.Parse(args.Model.Replace("CANISTER_", string.Empty));
+                int canister;
+                switch (args.Model)
+                {
+                    case ModelNames.Canister0:
+                        canister = 0;
+                        break;
+                    case ModelNames.Canister1:
+                        canister = 1;
+                        break;
+                    case ModelNames.Canister2:
+                        canister = 2;
+                        break;
+                    case ModelNames.Canister3:
+                        canister = 3;
+                        break;
+                    default:
+                        throw new Exception($"Unrecognized canister number: {args.Model}");
+                }
                 int toolHead = canister / 2;
                 int canisterId = canister - (toolHead * 2);
                 int otherCanisterId = (canisterId == 0 ? 1 : 0) + (toolHead * 2);

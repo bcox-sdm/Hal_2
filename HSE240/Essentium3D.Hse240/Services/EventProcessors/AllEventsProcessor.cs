@@ -7,7 +7,6 @@ using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
-using Essentium3D.Storage.Model;
 using Microsoft.Extensions.DependencyInjection;
 using Stateless;
 using System;
@@ -15,11 +14,6 @@ using System;
 using System.Collections.Generic;
 using Essentium3D.Hse.Models;
 using Common.Events;
-using log4net;
-using Essentium3D.Hse240.Services.EventProcessors;
-using System.Reflection;
-using Essentium3D.Internal.Domain.Model.DTO;
-using System.Threading;
 using System.Linq;
 using Essentium3D.Internal.Domain.Error;
 using System.Threading.Tasks;
@@ -125,7 +119,6 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
             // Pass all messages while missing the Triage business rules
 
-
             lock (this)
             {
                 // Triage error, modify args and post or ignore event
@@ -138,7 +131,10 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                     else
                         return;                                     // swallow errors if already latched
                 }
-
+                if (args.Severity == ErrorSeverity.ResolveError)    // Resolve error
+                {
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+                }
             }
 
             string processorName = "Essentium3D.Hse240.Services.EventProcessors." + args.Severity.ToString() + "Processor";

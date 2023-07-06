@@ -230,7 +230,7 @@ namespace Essentium3D.Hse240.Services
 
             // Make sure Event Handler is activated
             _controller.ResetLatchedErrors();
-            _controller.DisableEvents = 0;
+            HseBase.DisableEvents = 0;
 
             // Enable heaters
             _controller.ToolHeads.ForEach(t => t.Heater.Enable());
@@ -406,7 +406,7 @@ namespace Essentium3D.Hse240.Services
 
         public async Task Abort()
         {
-            _controller.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.USER_ABORT, "Aborted","User Aborted"));
+            _controller.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.USER_ABORT, _controller.ModelName,"User Aborted"));
            
         }
 

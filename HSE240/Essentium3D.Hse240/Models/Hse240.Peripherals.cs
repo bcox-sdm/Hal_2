@@ -244,7 +244,7 @@ namespace Essentium3D.Hse240.Models
 
             private void OnCanisterOpen(Canister canister)
             {
-                _hse.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.CANISTER_OPEN, "Smart Feeder", $"Canister {CanisterMap(canister.ID)} Open"));
+                _hse.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.CANISTER_OPEN, ModelNames.SmartFeeder, $"Canister {CanisterMap(canister.ID)} Open"));
 
                 CanisterOpen?.Invoke(this, canister);
             }

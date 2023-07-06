@@ -136,8 +136,8 @@ namespace Essentium3D.Hse240.Services
                     }
 
                 }
-                hse.DisableEvents = hse.DisableEvents.CombineFlags(HseEvents.AXES_CRITICAL_ERRORS);
-                hse.DisableEvents = hse.DisableEvents.CombineFlags(HseEvents.SAFETY_SYSTEM);
+                HseBase.DisableEvents = HseBase.DisableEvents.CombineFlags(HseEvents.AXES_CRITICAL_ERRORS);
+                HseBase.DisableEvents = HseBase.DisableEvents.CombineFlags(HseEvents.SAFETY_SYSTEM);
                 (_productBase as ISafetyDoor).OpenDoor();
             }
             catch (Exception)
@@ -194,8 +194,8 @@ namespace Essentium3D.Hse240.Services
                 var hse = (_productBase as IHse240);
                 if (_productBase.EnableHighVoltage())
                 {
-                    hse.DisableEvents = hse.DisableEvents.RemoveFlags(HseEvents.AXES_CRITICAL_ERRORS);
-                    hse.DisableEvents = hse.DisableEvents.RemoveFlags(HseEvents.SAFETY_SYSTEM);
+                    HseBase.DisableEvents = HseBase.DisableEvents.RemoveFlags(HseEvents.AXES_CRITICAL_ERRORS);
+                    HseBase.DisableEvents = HseBase.DisableEvents.RemoveFlags(HseEvents.SAFETY_SYSTEM);
                     if (hse.IsPaused && hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
                     {
                         TriggerState(MainTrigger.EXIT_MAINTENANCE);
@@ -209,8 +209,8 @@ namespace Essentium3D.Hse240.Services
                     }
                 }
 
-                hse.DisableEvents = hse.DisableEvents.RemoveFlags(HseEvents.AXES_CRITICAL_ERRORS);
-                hse.DisableEvents = hse.DisableEvents.RemoveFlags(HseEvents.SAFETY_SYSTEM);
+                HseBase.DisableEvents = HseBase.DisableEvents.RemoveFlags(HseEvents.AXES_CRITICAL_ERRORS);
+                HseBase.DisableEvents = HseBase.DisableEvents.RemoveFlags(HseEvents.SAFETY_SYSTEM);
                 TriggerState(MainTrigger.ENABLE_HV);
                 return;
 
