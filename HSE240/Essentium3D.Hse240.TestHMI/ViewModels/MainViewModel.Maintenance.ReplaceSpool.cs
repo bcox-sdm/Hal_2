@@ -111,7 +111,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             ReplaceSpoolTransationIndex = 1;
             MaterialAction = "Loading Material";
             await CallReplaceSpoolMethod();
-            await CallStorePrinterMaterialSetupConfigurationAsync();
+            var canister = PrinterMaterialSetupConfiguration.Canisters.Where(C => C.NameIdentification == SelectedCanisterSwap.NameIdentification).FirstOrDefault();
+            canister.Material = NewMaterialSelection;
+            // await CallStorePrinterMaterialSetupConfigurationAsync();
             ReplaceSpoolTransationIndex = 0;
 
         }
