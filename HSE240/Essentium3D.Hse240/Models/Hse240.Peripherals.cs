@@ -19,6 +19,7 @@ using System;
 using Essentium3D.Hse240.Data;
 using Essentium3D.Hardware.Interfaces;
 using Essentium3D.Support.Extensions;
+using Essentium3D.Agito.Domain.Utilities;
 
 namespace Essentium3D.Hse240.Models
 {
