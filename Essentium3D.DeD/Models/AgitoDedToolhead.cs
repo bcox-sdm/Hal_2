@@ -6,11 +6,11 @@ using System.Collections.Generic;
 
 namespace Essentium3D.DeD.Models
 {
-    public class AgitoToolhead : AgitoToolheadBase
+    public class AgitoDedToolhead : AgitoToolheadBase
     {
         public new IToolheadDeDSettings Settings { get; protected set; }
 
-        public AgitoToolhead(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, AgitoSlowPwm partFan, IToolheadSettings toolHeadConfig) : base(axes, extruder, heater, partFan, toolHeadConfig)
+        public AgitoDedToolhead(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IToolheadSettings toolHeadConfig) : base(axes, extruder, heater, toolHeadConfig)
         {
             Settings = base.Settings as IToolheadDeDSettings;
         }

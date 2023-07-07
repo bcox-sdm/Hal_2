@@ -14,7 +14,7 @@ namespace Essentium3D.Hse.Interfaces
         IMainAxis X { get; }
         IMainAxis Y { get; }
         IMainAxis Z { get; }
-        IPulseWidthModulation PartFan { get; }
+        IPulseWidthModulation PartFan { get; set; }
         double Speed { get; }
         double TriggerDistance { get; set; }
         Dictionary<ParkOptions, double[]> ParkParameters { get; set; }

@@ -3,6 +3,7 @@ using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
 using System.Collections.Generic;
 
 
@@ -25,14 +26,26 @@ namespace Essentium3D.Hse.Models
             // Populate the RequestSetParameterList with this MCodes possible request sets. One per argument per head. 
             foreach (AgitoToolheadBase toolHead in toolHeads)
             {
-                AgitoSlowPwm partFan = (AgitoSlowPwm)toolHead.PartFan;
-
                 RequestSetParameters requestSetParameters = new RequestSetParameters();
 
                 requestSetParameters.CodeChar = 'S';
                 requestSetParameters.ToolheadId = toolHead.ID;
-                requestSetParameters.RequestRegister = partFan.getRegEnable();
-                requestSetParameters.SetpointRegister = partFan.getRegDutyCycle();
+                switch (toolHead.ID)
+                {
+                    case ToolHeadId.T0:
+                        requestSetParameters.RequestRegister = new Register(registers.PART_FAN_T0_ENABLE);// Enable registers is used as request
+                        requestSetParameters.SetpointRegister = new Register(registers.PART_FAN_T0_DUTY);
+                        break;
+                    case ToolHeadId.T1:
+
+                        requestSetParameters.RequestRegister = new Register(registers.PART_FAN_T1_ENABLE); // Enable registers is used as request
+                        requestSetParameters.SetpointRegister = new Register(registers.PART_FAN_T1_DUTY);
+                        break;
+                    case ToolHeadId.NoHead:
+                        break;
+                    default:
+                        break;
+                }
 
                 RequestSetParameterList.Add(requestSetParameters);
             }

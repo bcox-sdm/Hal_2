@@ -185,8 +185,7 @@ namespace Essentium3D.DeD.Models
         {
             var settingsT0 = ToolheadT0Settings.Load($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_0}").Backup().Save();
 
-            AgitoSlowPwm partFanT0 = new AgitoSlowPwm(Messenger101, new Register(RegistersDeD.Controller101.PART_FAN_T0_ENABLE), new Register(RegistersDeD.Controller101.PART_FAN_T0_DUTY));
-            T0 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, E0 }, E0, H0, partFanT0, settingsT0);
+            T0 = new AgitoDedToolhead(new List<Axis> { X0, Y0, Z0, E0 }, E0, H0, settingsT0);
             T0.Reg_StartTouchRoutine = new Register(RegistersDeD.Controller101.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(RegistersDeD.Controller101.TOUCH_DONE_T0);
             T0.Reg_TouchSample = new Register(RegistersDeD.Controller101.SAMPLE_T0);
@@ -1474,7 +1473,7 @@ namespace Essentium3D.DeD.Models
             
             SetDefaultLimits();
 
-            foreach (AgitoToolhead th in _toolHeads)
+            foreach (AgitoDedToolhead th in _toolHeads)
             {
                 th.X.Disable();
                 th.Y.Disable();

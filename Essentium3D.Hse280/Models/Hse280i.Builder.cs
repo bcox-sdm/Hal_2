@@ -90,8 +90,10 @@ namespace Essentium3D.Hse280.Models
             base.CreateToolHead();
 
             var settings = ToolheadT1Settings.Load($"{ConfigFilePath}{FilePaths.AGITO_FOLDER}{FileNames.TOOLHEAD_1}");
-            AgitoSlowPwm partFanT0 = new AgitoSlowPwm(Messenger101, new Register(registers.Controller101.PART_FAN_T1_ENABLE), new Register(registers.Controller101.PART_FAN_T1_DUTY));
-            T1 = new AgitoToolhead(new List<Axis> { X1, Y1, Z0 }, E1, H1, partFanT0, settings);
+            T1 = new AgitoHse280Toolhead(new List<Axis> { X1, Y1, Z0 }, E1, H1, settings)
+            {
+                PartFan = new AgitoSlowPwm(Messenger101, new Register(registers.Controller101.PART_FAN_T1_ENABLE), new Register(registers.Controller101.PART_FAN_T1_DUTY))
+            };
             T1.Reg_StartTouchRoutine = new Register(registers.Controller101.START_TOUCH_ROUTINE_T1);
             T1.Reg_TouchDone = new Register(registers.Controller101.TOUCH_DONE_T1);
             T1.Reg_TouchSample = new Register(registers.Controller101.SAMPLE_T1);

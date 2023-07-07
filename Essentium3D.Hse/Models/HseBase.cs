@@ -6,6 +6,7 @@ using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Hardware.Models;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Settings;
@@ -266,7 +267,7 @@ namespace Essentium3D.Hse.Models
             }
         }
 
-        protected virtual void CheckPeripheralMcodeStatus()
+        protected virtual void StatusMonitor_OnCycleEnded()
         {
 
         }
@@ -281,9 +282,11 @@ namespace Essentium3D.Hse.Models
 
             // create a monitor
             _statusMonitor = new AgitoMonitor(_messengers, _statusSettings.StatusRefreshPeriod);
-            _statusMonitor.OnCycleEnded += CheckPeripheralMcodeStatus;
+            _statusMonitor.OnCycleEnded -= StatusMonitor_OnCycleEnded;
+            _statusMonitor.OnCycleEnded += StatusMonitor_OnCycleEnded;
 
             _alarmsMonitor = new AgitoMonitor(_messengers, _eventSettingsCommon.EventRefreshPeriod);
+            _alarmsMonitor.OnCycleEnded -= CheckAlarms;
             _alarmsMonitor.OnCycleEnded += CheckAlarms;
 
             var controllerWareVersions = new Dictionary<ControllerWareVersions, Version>

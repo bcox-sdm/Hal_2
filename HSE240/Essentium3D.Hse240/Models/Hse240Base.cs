@@ -4,6 +4,7 @@ using CommonApp;
 using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
+using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
@@ -11,6 +12,7 @@ using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Support.Extensions;
 using Essentium3D.Support.Interfaces;
 
@@ -103,22 +105,36 @@ namespace Essentium3D.Hse240.Models
         {
             var tokenSource2 = new CancellationTokenSource();
             CancellationToken ct = tokenSource2.Token;
-            int timeout = 30000;
+            int timeout = 60000;
             int threashold = 5;
             int i = 0;
 
-            ToolHeads[toolheadId].Heater.SetTemp(tempRef);
-            ToolHeads[toolheadId].Heater.Enable();
+
+            var tool = ToolHeads[toolheadId];
+            tool.Heater.SetTemp(tempRef);
+            tool.Heater.Enable();
             var task = Task.Run(() =>
             {
-                while (Math.Abs(tempRef - ToolHeads[toolheadId].Heater.GetTemp()) > threashold)
+                while (Math.Abs(tempRef - tool.Heater.GetTemp()) > threashold)
                 {
                     if (ct.IsCancellationRequested)
                         break;
+
+                    // Turn on fan if cooling is needed
+                    if (tempRef - tool.Heater.GetTemp() > 0) // Does it needs to heat up?
+                    {
+                        tool.PartFan.Enable = false;
+                    }
+                    else // Needs to cool down
+                    {
+                        tool.PartFan.Enable = true;
+                        tool.PartFan.DutyCycle = 100;
+                    }
+
                     i = (i + 1) % 5;
                     if (i == 0)
                     {
-                        Logger.WriteInfo($"TempError = {Math.Abs(tempRef - ToolHeads[toolheadId].Heater.GetTemp())}, Threashold = {threashold}");
+                        Logger.WriteInfo($"TempError = {Math.Abs(tempRef - tool.Heater.GetTemp())}, Threashold = {threashold}");
                     }
                     Task.Delay(1000).Wait();
 
@@ -128,8 +144,8 @@ namespace Essentium3D.Hse240.Models
 
             if (!task.Wait(TimeSpan.FromMilliseconds(timeout)))
             {
-                ToolHeads[toolheadId].Heater.Disable();
-                Logger.WriteError($"Thermal-runaway detected on UnLoad Routine: TempRef={tempRef}, Temp={ToolHeads[toolheadId].Heater.GetTemp()}, Timeout={(double)timeout / 1000}");
+                tool.Heater.Disable();
+                Logger.WriteError($"Thermal-runaway detected on UnLoad Routine: TempRef={tempRef}, Temp={tool.Heater.GetTemp()}, Timeout={(double)timeout / 1000}");
                 string message = $"Thermal - runaway detected on Unload Routine";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.THERMAL_RUNAWAY, (toolheadId == 0 ? ModelNames.Heater0 : ModelNames.Heater1), message));
                 tokenSource2.Cancel();
@@ -161,13 +177,26 @@ namespace Essentium3D.Hse240.Models
             {
                 Controller101.CNCB.InvolvedAxes = new List<Axis>() { X0, Y0, Z0 };
 
+
                 var initialParkSegments = gCodeUtilites.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId], 100);
                 List<CNCSegment> wipeSegments = gCodeUtilites.GenerateWipeSegments((int)wipeOptions, new List<AgitoToolheadBase> { _toolHeads[toolHeadId] });
                 List<CNCSegment> parkSegments = gCodeUtilites.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId]);
 
                 Controller101.CNCB.PushMultipleSegments(initialParkSegments);
                 Controller101.CNCB.PushMultipleSegments(GCodeUtilities.GetPathVectorParameters(_toolHeads[toolHeadId], CncSettings));
-                Controller101.CNCB.PushMultipleSegments(GCodeUtilities.GetJumpVelocityParameters(_toolHeads[toolHeadId]));
+
+                // Jump Velocity 0
+                List<CNCSegment> configuration = new List<CNCSegment>();
+                List<AxisMove> auxMoves = new List<AxisMove>();
+
+                // Get Jump Velocities from the Axis information
+                auxMoves.Add(new AxisMove() { Port = X0.PortId, TargetPosition = 0 });
+                auxMoves.Add(new AxisMove() { Port = Y0.PortId, TargetPosition = 0 });
+                auxMoves.Add(new AxisMove() { Port = Z0.PortId, TargetPosition = 0 });
+
+                //Create Segment and return
+                T15SetMaximalVelocityJumpParams jumpVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
+                Controller101.CNCB.PushMultipleSegments(new List<CNCSegment>() { jumpVelocityConfiguration.GetSegment() });
                 Controller101.CNCB.PushMultipleSegments(wipeSegments);
                 Controller101.CNCB.PushMultipleSegments(parkSegments);
 
@@ -180,11 +209,7 @@ namespace Essentium3D.Hse240.Models
 
                 if (StandByTemperature is not null)
                 {
-                    bool Heater = EnableHeaterAndWaitTemperature(toolHeadId, StandByTemperature.Value);
-                    if (!Heater)
-                    {
-                        return Heater;
-                    }
+                    ToolHeads[toolHeadId].Heater.SetTemp(StandByTemperature.Value);
                 }
                 return true;
             }
