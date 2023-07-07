@@ -474,7 +474,6 @@ namespace Essentium3D.Hse240.Models
                 SlowFlagLift_Reg = new Register(Registers240.Controller101.SlowFlagLift),
             };
 
-            var partFanT0 = new AgitoSlowPwm(Messenger101, new Register(Registers240.Controller101.PART_FAN_T0_ENABLE), new Register(Registers240.Controller101.PART_FAN_T0_DUTY));
 
             T0 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis as Axis }, E0, H0, settingsT0);
             T0.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T0);
@@ -484,7 +483,6 @@ namespace Essentium3D.Hse240.Models
             T0.Reg_HozzleCTE_Den = new Register(Registers240.Controller101.HOZZLE_CTE_DEN_T0);
             T0.Reg_RefTemp = new Register(Registers240.Controller101.HOZZLE_REF_TEMP_T0);
 
-            var partFanT1 = new AgitoSlowPwm(Messenger101, new Register(Registers240.Controller101.PART_FAN_T1_ENABLE), new Register(Registers240.Controller101.PART_FAN_T1_DUTY));
 
             T1 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis as Axis }, E0, H1, settingsT1);
             T1.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T1);
@@ -493,6 +491,11 @@ namespace Essentium3D.Hse240.Models
             T1.Reg_HozzleCTE_Num = new Register(Registers240.Controller101.HOZZLE_CTE_NUM_T1);
             T1.Reg_HozzleCTE_Den = new Register(Registers240.Controller101.HOZZLE_CTE_DEN_T1);
             T1.Reg_RefTemp = new Register(Registers240.Controller101.HOZZLE_REF_TEMP_T1);
+
+
+            // Aggregate PartFan to Toolhead
+            T0.PartFan = HardwareDevices.Single<PwmFan2>();
+            T1.PartFan = HardwareDevices.Single<PwmFan4>();
 
             SwapAxis.SwapToolHeadList[0].TouchSensor = new AgitoDigitalInput(new Axis((PortId)Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum);
             SwapAxis.SwapToolHeadList[1].TouchSensor = new AgitoDigitalInput(new Axis((PortId)Enum.Parse(typeof(PortId), T1.Settings.TouchSensorPort.ToString()), Messenger101), T1.Settings.TouchSensorInputNum);
@@ -2724,7 +2727,7 @@ namespace Essentium3D.Hse240.Models
                 Enable = false, // should likely get filled by state machine
                 EnableTopo = false,
                 Error = new ErrorInformation(), // no errors
-                FanDuty = statusToolHead.PartFanDuty.Value,
+                FanDuty = 0,
                 //FirstLayerOffset = 0,
                 Hozzle = statusToolHead.HEnable.Value == ON_OFF.ON,
                 //HozzleCTE = 0,
@@ -2752,7 +2755,7 @@ namespace Essentium3D.Hse240.Models
                 Model = ModelLibrary.Printer.Enums.ModelsEnum.HT,
                 OffSet = _currentToolhead.TriggerDistance,
                 Override = FeedrateOverride,
-                PartFan = statusToolHead.PartFanEnable.Value == ON_OFF.ON,
+                PartFan = false,
                 Pause = IsPaused,
                 PositionE = statusToolHead.PositionE.Value,
                 PositionLimits = new List<LimitValues>(new LimitValues[] {

@@ -64,9 +64,6 @@ namespace Essentium3D.Hse240.Models
                 TorqueThreshold = config.TorqueThreshold
             };
 
-            // Add to toolhead model to simplify usage
-            T0.PartFan = HardwareDevices.Single<PwmFan2>();
-            T1.PartFan = HardwareDevices.Single<PwmFan4>();
 
         }
 
@@ -74,8 +71,23 @@ namespace Essentium3D.Hse240.Models
 
         public SerialFanDevice InterfaceBoard => SerialPwmDeviceV1.Instance;
 
-        public bool InterfaceConnected => Hardware.Data.DataManager.Instance.IsPwmBoardConnected();
-        public bool IoBoardConnected = DataManager.Instance.IoBoard.IsConnected();
+        public bool InterfaceConnected
+        {
+            get
+            {
+                if (Hardware.Data.DataManager.Instance is not null)
+                    return Hardware.Data.DataManager.Instance.IsPwmBoardConnected();
+                return false;
+            }
+        }
+        public bool IoBoardConnected {
+            get
+            {
+                if(Hardware.Data.DataManager.Instance is not null)
+                   return DataManager.Instance.IoBoard.IsConnected();
+                return false;
+            }
+        }
 
         public IOBoardStatus IOBoardStatus
         {
