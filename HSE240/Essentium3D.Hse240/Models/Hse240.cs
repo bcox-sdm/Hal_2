@@ -838,7 +838,7 @@ namespace Essentium3D.Hse240.Models
 
             // Save new home position
             zSettings.HomePosition = _currentToolhead.Z.HomePosition;
-            zSettings.Save();this.EnableHeaterAndWaitTemperature
+            zSettings.Save();
 
             // Apply the offset
             _currentToolhead.Z.Disable();
