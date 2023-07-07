@@ -103,22 +103,36 @@ namespace Essentium3D.Hse240.Models
         {
             var tokenSource2 = new CancellationTokenSource();
             CancellationToken ct = tokenSource2.Token;
-            int timeout = 30000;
+            int timeout = 60000;
             int threashold = 5;
             int i = 0;
 
-            ToolHeads[toolheadId].Heater.SetTemp(tempRef);
-            ToolHeads[toolheadId].Heater.Enable();
+
+            var tool = ToolHeads[toolheadId];
+            tool.Heater.SetTemp(tempRef);
+            tool.Heater.Enable();
             var task = Task.Run(() =>
             {
-                while (Math.Abs(tempRef - ToolHeads[toolheadId].Heater.GetTemp()) > threashold)
+                while (Math.Abs(tempRef - tool.Heater.GetTemp()) > threashold)
                 {
                     if (ct.IsCancellationRequested)
                         break;
+
+                    // Turn on fan if cooling is needed
+                    if (tempRef - tool.Heater.GetTemp() > 0) // Does it needs to heat up?
+                    {
+                        tool.PartFan.Enable = false;
+                    }
+                    else // Needs to cool down
+                    {
+                        tool.PartFan.Enable = true;
+                        tool.PartFan.DutyCycle = 100;
+                    }
+
                     i = (i + 1) % 5;
                     if (i == 0)
                     {
-                        Logger.WriteInfo($"TempError = {Math.Abs(tempRef - ToolHeads[toolheadId].Heater.GetTemp())}, Threashold = {threashold}");
+                        Logger.WriteInfo($"TempError = {Math.Abs(tempRef - tool.Heater.GetTemp())}, Threashold = {threashold}");
                     }
                     Task.Delay(1000).Wait();
 
@@ -128,8 +142,8 @@ namespace Essentium3D.Hse240.Models
 
             if (!task.Wait(TimeSpan.FromMilliseconds(timeout)))
             {
-                ToolHeads[toolheadId].Heater.Disable();
-                Logger.WriteError($"Thermal-runaway detected on UnLoad Routine: TempRef={tempRef}, Temp={ToolHeads[toolheadId].Heater.GetTemp()}, Timeout={(double)timeout / 1000}");
+                tool.Heater.Disable();
+                Logger.WriteError($"Thermal-runaway detected on UnLoad Routine: TempRef={tempRef}, Temp={tool.Heater.GetTemp()}, Timeout={(double)timeout / 1000}");
                 string message = $"Thermal - runaway detected on Unload Routine";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.THERMAL_RUNAWAY, (toolheadId == 0 ? ModelNames.Heater0 : ModelNames.Heater1), message));
                 tokenSource2.Cancel();

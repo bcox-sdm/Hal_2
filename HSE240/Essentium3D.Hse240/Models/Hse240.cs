@@ -476,7 +476,7 @@ namespace Essentium3D.Hse240.Models
 
             var partFanT0 = new AgitoSlowPwm(Messenger101, new Register(Registers240.Controller101.PART_FAN_T0_ENABLE), new Register(Registers240.Controller101.PART_FAN_T0_DUTY));
 
-            T0 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis as Axis }, E0, H0, partFanT0, settingsT0);
+            T0 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis as Axis }, E0, H0, settingsT0);
             T0.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T0);
             T0.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T0);
@@ -486,7 +486,7 @@ namespace Essentium3D.Hse240.Models
 
             var partFanT1 = new AgitoSlowPwm(Messenger101, new Register(Registers240.Controller101.PART_FAN_T1_ENABLE), new Register(Registers240.Controller101.PART_FAN_T1_DUTY));
 
-            T1 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis as Axis }, E0, H1, partFanT1, settingsT1);
+            T1 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis as Axis }, E0, H1, settingsT1);
             T1.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T1);
             T1.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T1);
             T1.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T1);
@@ -525,7 +525,8 @@ namespace Essentium3D.Hse240.Models
 
             // create a monitor
             _statusMonitor = new AgitoMonitor(_messengers, _statusSettings.StatusRefreshPeriod);
-            _statusMonitor.OnCycleEnded += CheckPeripheralMcodeStatus;
+            _statusMonitor.OnCycleEnded -= StatusMonitor_OnCycleEnded;
+            _statusMonitor.OnCycleEnded += StatusMonitor_OnCycleEnded;
 
             _alarmsMonitor = new AgitoMonitor(_messengers, _eventSettingsCommon.EventRefreshPeriod);
 
@@ -3697,127 +3698,13 @@ namespace Essentium3D.Hse240.Models
 
             _peripheralsController.Start(true);
 
+            _statusMonitor.OnCycleEnded -= Monitor.DoMonitorActions;
             _statusMonitor.OnCycleEnded += Monitor.DoMonitorActions;
+            _alarmsMonitor.OnCycleEnded -= AlarmMonitor.DoMonitorActions;
             _alarmsMonitor.OnCycleEnded += AlarmMonitor.DoMonitorActions;
         }
 
 
-        public bool InitializePwmBoard()
-        {
-            /*
-                Please default the BV Blower PWM Frequency to 8KHz
-                Please restrict the BV Blower Duty to 60% maximum, otherwise it just draws too much current flow and will burn the fuse.
-                For Part Blower Fans, please default the frequency to 4KHz
-                For BV Light, please default the PWM frequency to 10KHz, and Duty to 50%
-                For Heat Break Fans, it doesn't matter as it is just ON/OFF control
-                Interface Board (HSE 240)
-
-                Fan 1 (Head 0 (T0) Heat Break Fan) 100%/10000
-                Fan 2 (Head 0 (T0) Part Blower Fan) 100%/4000
-
-                Fan 3 (Head 1 (T1) Heat Break Fan) 100%/10000
-                Fan 3 (Head 1 (T1) Part Blower Fan) 100%/4000
-
-                Fan 7 (Left BV DC Blower Fan) 50%/8000
-                Fan 8 (Right BV DC Blower Fan) 50%/8000
-
-                Lght 1 (Left side BV Light) 50%/10000
-                Lght 2 (Right side BV Light) 50%/10000
-            */
-
-            var connected = Hardware.Data.DataManager.Instance.ConnectPwmBoard();
-
-            if (connected)
-            {
-                HardwareDevices.All<IPwmBlower>().Select(t => (t as PwmIoDeviceBase).Initialize(8000, 0, false)).ToList();
-                HardwareDevices.All<IPwmLight>().Select(t => (t as PwmIoDeviceBase).Initialize(10000, 50, true)).ToList();
-                HardwareDevices.All<IPwmFan>().Select(t => (t as PwmIoDeviceBase).Initialize(4000, 100, false)).ToList();
-
-                Logger.WriteInfo("Fan Board Setup");
-            }
-            return connected;
-        }
-
-        /// <summary>
-        /// Please restrict the BV Blower Duty to 60% maximum, otherwise it just draws too much current flow and will burn the fuse.
-        /// </summary>
-        public void SetAllBuildVolumeBlowerFans(double dutyCycle)
-        {
-            var maxSpeed = BuildVolumeBlowerSettings.MaxSpeed;
-            var minSpeed = 0;
-
-            if (!InterfaceBoard.IsConnected())
-                return;
-
-            foreach (var device in HardwareDevices.All<IPwmBlower>())
-            {
-                device.DutyCycle = dutyCycle.Clamp(minSpeed, maxSpeed);
-                device.Enable = true;
-            }
-        }
-
-        public void SetPartBlowerFans(int fanSpeed, ToolHeadId toolHeadId)
-        {
-            var fan2 = HardwareDevices.Single<PwmFan2>();
-            var fan4 = HardwareDevices.Single<PwmFan4>();
-
-            switch (toolHeadId)
-            {
-                case ToolHeadId.T0:
-
-                    fan2.Enable = fanSpeed > 0;
-                    fan2.DutyCycle = fanSpeed;
-
-                    break;
-
-                case ToolHeadId.T1:
-
-                    fan4.Enable = fanSpeed > 0;
-                    fan4.DutyCycle = fanSpeed;
-
-                    break;
-            }
-        }
-
-        public void UpdatePartBlowerFans()
-        {
-            var fan2 = HardwareDevices.Single<PwmFan2>();
-            var fan4 = HardwareDevices.Single<PwmFan4>();
-
-            fan2.Enable = _toolHeads[0].PartFan.Enable;
-            fan2.DutyCycle = _toolHeads[0].PartFan.DutyCycle;
-
-            fan4.Enable = _toolHeads[1].PartFan.Enable;
-            fan4.DutyCycle = _toolHeads[1].PartFan.DutyCycle;
-        }
-
-        public void ShutOffPartBlowerFans()
-        {
-            var fan2 = HardwareDevices.Single<PwmFan2>();
-            var fan4 = HardwareDevices.Single<PwmFan4>();
-
-            fan2.DutyCycle = (int)ON_OFF.OFF;
-            fan4.DutyCycle = (int)ON_OFF.OFF;
-        }
-
-        public void ControlHeatbreakFan(double h0Temp, double h1Temp)
-        {
-            var fan1 = HardwareDevices.Single<PwmFan1>();
-            var fan3 = HardwareDevices.Single<PwmFan3>();
-
-            fan1.Enable = h0Temp > 40.0;
-            fan3.Enable = h1Temp > 40.0;
-        }
-
-        public void SetBuildVolumeLights(bool lightsChecked)
-        {
-            foreach (var device in HardwareDevices.All<IPwmLight>())
-            {
-                device.Enable = lightsChecked;
-            }
-
-            Logger.WriteInfo($"Build Volume Lights {(lightsChecked ? "Enabled" : "Disabled")}");
-        }
 
         public void StartDither()
         {
@@ -3902,11 +3789,13 @@ namespace Essentium3D.Hse240.Models
 
         public new string Describe(string Preface = "") { return Preface + typeof(Hse240).Name; }
 
+
         #endregion Public
 
         #region Protected
 
-        protected override void CheckPeripheralMcodeStatus()
+
+        protected override void StatusMonitor_OnCycleEnded()
         {
             if (_statusMonitor == null)
             {
@@ -3916,9 +3805,17 @@ namespace Essentium3D.Hse240.Models
             //Reset Watchdog
             Messenger101.SetRegister<int>(Registers240.Controller101.WATCHDOG_COUNTER, 0);
 
+            // Check Connectivity
+
             var bvHeater1 = HardwareDevices.Single<OuterBedHeater>(); // Left RTD and left 3 heater bank
             var bvHeater2 = HardwareDevices.Single<InfraredHeater1>(); // Right RTD and right 3 heater bank
             var bvHeater3 = HardwareDevices.Single<InfraredHeater2>(); // Back RTD and back heater
+
+            if (InterfaceConnected)
+            {
+                var toolStatus = ToolHeadStatusList[0] as Hse240ToolheadStatus;
+                ControlHeatbreakFan(toolStatus.HTemperature.Value, toolStatus.H1Temperature.Value);
+            }
 
             foreach (var mCode in PeripheralMCode)
             {
@@ -3936,20 +3833,20 @@ namespace Essentium3D.Hse240.Models
                     var mcodeSetpoint = requestSetParam.SetpointMonitor.Value;
                     var mCodeSArgumentRequestRegister = requestSetParam.RequestRegister.ToString();
 
-                    var interfaceConnected = Hardware.Data.DataManager.Instance.IsPwmBoardConnected();
-                    var ioBoardConnected = DataManager.Instance.IoBoard.IsConnected();
-
                     if (mCode.Key == 106)
                     {
-                        if(interfaceConnected)
-                            SetPartBlowerFans((int)mcodeSetpoint, requestSetParam.ToolheadId);
+                        if (InterfaceConnected)
+                        {
+                            ToolHeads[(int)requestSetParam.ToolheadId].PartFan.Enable = false; 
+                            ToolHeads[(int)requestSetParam.ToolheadId].PartFan.DutyCycle = (int)mcodeSetpoint;
+                        }
 
                         Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                     }
                     else if (mCode.Key == 107)
                     {
-                        if (interfaceConnected)
-                            SetPartBlowerFans(0, requestSetParam.ToolheadId);
+                        if (InterfaceConnected)
+                            ToolHeads[(int)requestSetParam.ToolheadId].PartFan.Enable = false; 
 
                         Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                     }
@@ -3961,7 +3858,7 @@ namespace Essentium3D.Hse240.Models
 
                         if (mCode.Key == 140)
                         {
-                            if(ioBoardConnected)
+                            if(IoBoardConnected)
                             {
                                 // Get bed heater object.
                                 var bedHeater = HardwareDevices.Single<InnerBedHeater>();
@@ -4002,7 +3899,7 @@ namespace Essentium3D.Hse240.Models
 
                         if (mCode.Key == 190)
                         {
-                            if(ioBoardConnected)
+                            if(IoBoardConnected)
                             {
                                 var bedHeater = HardwareDevices.Single<InnerBedHeater>();
 

@@ -569,7 +569,7 @@ namespace Essentium3D.AgitoHMI
                             if (cbAutoStartStop.Checked)
                                 _product.StopDataLogging();
 
-                            _product.ShutOffPartBlowerFans();
+                            _product.ToolHeads.ForEach(t => t.PartFan.Enable = false);
                             break;
                         }
                     }
@@ -646,7 +646,7 @@ namespace Essentium3D.AgitoHMI
                 {
                     ToolheadDropdown.Enabled = false;
                 });
-                _product.BedHomeRoughTouch(null,null);
+                _product.BedHomeRoughTouch(null, null);
                 ToolheadDropdown.TryInvoke(() =>
                 {
                     ToolheadDropdown.Enabled = true;
@@ -656,7 +656,7 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnBedMapping_Click(object sender, EventArgs e)
         {
-            await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId,null,null));
+            await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId, null, null));
         }
 
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
@@ -1087,7 +1087,7 @@ namespace Essentium3D.AgitoHMI
 
             Task t = Task.Run(() =>
             {
-                var results = _product.OffsetsAutoCalibrationRoutine(null,null);
+                var results = _product.OffsetsAutoCalibrationRoutine(null, null);
                 if (!(results.Item1 == double.NaN || results.Item2 == double.NaN || results.Item3 == double.NaN))
                 {
                     tbXoffsetT1.TryInvoke(
@@ -1105,7 +1105,16 @@ namespace Essentium3D.AgitoHMI
 
         private void btnSetPartFan_Click(object sender, EventArgs e)
         {
-            _product.SetPartBlowerFans((int)partFanUpDown.Value, _product.CurrentToolHead.ID);
+            var duty = (int)partFanUpDown.Value;
+            if (duty > 0)
+            {
+                _product.ToolHeads[_product.ActiveToolHeadId].PartFan.Enable = true;
+                _product.ToolHeads[_product.ActiveToolHeadId].PartFan.DutyCycle = duty;
+            }
+            else
+            {
+                _product.ToolHeads[_product.ActiveToolHeadId].PartFan.Enable = false;
+            }
         }
 
         private void btnSetBVFans_Click(object sender, EventArgs e)
@@ -2786,7 +2795,6 @@ namespace Essentium3D.AgitoHMI
                     }
                 }
 
-                _product.ControlHeatbreakFan(statusT0.HTemperature.Value, statusT0.HTemperature.Value);
             }
             catch (AgitoException ex)
             {
@@ -3033,7 +3041,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnWipe_Click(object sender, EventArgs e)
         {
-            _product.Wipe(_product.ActiveToolHeadId,null,null);
+            _product.Wipe(_product.ActiveToolHeadId, null, null);
         }
     }
 }
