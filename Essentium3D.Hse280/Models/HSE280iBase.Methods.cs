@@ -222,7 +222,7 @@ namespace Essentium3D.Hse280.Models
                 Enable = false, // should likely get filled by state machine
                 EnableTopo = false,
                 Error = new ErrorInformation(), // no errors
-                FanDuty = statusToolHead.PartFanDuty.Value,
+                FanDuty = 0,// statusToolHead.PartFanDuty.Value,
                 //FirstLayerOffset = 0,
                 Hozzle = statusToolHead.HEnable.Value == ON_OFF.ON,
                 //HozzleCTE = 0,
@@ -250,7 +250,7 @@ namespace Essentium3D.Hse280.Models
                 Model = ModelLibrary.Printer.Enums.ModelsEnum.HT,
                 OffSet = _currentToolhead.TriggerDistance,
                 Override = FeedrateOverride,
-                PartFan = statusToolHead.PartFanEnable.Value == ON_OFF.ON,
+                PartFan = false,// statusToolHead.PartFanEnable.Value == ON_OFF.ON,
                 Pause = IsPaused,
                 PositionE = statusToolHead.PositionE.Value,
                 PositionLimits = new List<LimitValues>(new LimitValues[] {

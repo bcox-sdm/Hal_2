@@ -2249,7 +2249,7 @@ namespace Essentium3D.AgitoHMI
             splitContainer1.Format(4, splitterColor);
             splitContainer1.SplitterDistance = 1000;
             splitContainer1.Panel2MinSize = 200;
-            splitContainer1.SplitterDistance = 265;
+            //splitContainer1.SplitterDistance = 265;
             richTextBoxConsole.BorderStyle = BorderStyle.None;
             richTextBoxConsole.BackColor = BackColor;
             panelFunctions.BorderStyle = BorderStyle.None;

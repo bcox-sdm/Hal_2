@@ -4,6 +4,7 @@ using CommonApp;
 using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
+using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
@@ -11,6 +12,7 @@ using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Support.Extensions;
 using Essentium3D.Support.Interfaces;
 
@@ -175,13 +177,26 @@ namespace Essentium3D.Hse240.Models
             {
                 Controller101.CNCB.InvolvedAxes = new List<Axis>() { X0, Y0, Z0 };
 
+
                 var initialParkSegments = gCodeUtilites.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId], 100);
                 List<CNCSegment> wipeSegments = gCodeUtilites.GenerateWipeSegments((int)wipeOptions, new List<AgitoToolheadBase> { _toolHeads[toolHeadId] });
                 List<CNCSegment> parkSegments = gCodeUtilites.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId]);
 
                 Controller101.CNCB.PushMultipleSegments(initialParkSegments);
                 Controller101.CNCB.PushMultipleSegments(GCodeUtilities.GetPathVectorParameters(_toolHeads[toolHeadId], CncSettings));
-                Controller101.CNCB.PushMultipleSegments(GCodeUtilities.GetJumpVelocityParameters(_toolHeads[toolHeadId]));
+
+                // Jump Velocity 0
+                List<CNCSegment> configuration = new List<CNCSegment>();
+                List<AxisMove> auxMoves = new List<AxisMove>();
+
+                // Get Jump Velocities from the Axis information
+                auxMoves.Add(new AxisMove() { Port = X0.PortId, TargetPosition = 0 });
+                auxMoves.Add(new AxisMove() { Port = Y0.PortId, TargetPosition = 0 });
+                auxMoves.Add(new AxisMove() { Port = Z0.PortId, TargetPosition = 0 });
+
+                //Create Segment and return
+                T15SetMaximalVelocityJumpParams jumpVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
+                Controller101.CNCB.PushMultipleSegments(new List<CNCSegment>() { jumpVelocityConfiguration.GetSegment() });
                 Controller101.CNCB.PushMultipleSegments(wipeSegments);
                 Controller101.CNCB.PushMultipleSegments(parkSegments);
 
@@ -194,11 +209,7 @@ namespace Essentium3D.Hse240.Models
 
                 if (StandByTemperature is not null)
                 {
-                    bool Heater = EnableHeaterAndWaitTemperature(toolHeadId, StandByTemperature.Value);
-                    if (!Heater)
-                    {
-                        return Heater;
-                    }
+                    ToolHeads[toolHeadId].Heater.SetTemp(StandByTemperature.Value);
                 }
                 return true;
             }
