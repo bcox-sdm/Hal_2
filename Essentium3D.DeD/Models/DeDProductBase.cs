@@ -33,7 +33,7 @@ namespace Essentium3D.DeD.Models
         public override bool IsHoming => base.IsHoming;
         public override bool IsHomeSuccessful => base.IsHomeSuccessful;
         public override double PrintProgress => throw new NotImplementedException();
-        public override bool IsPrintPaused { get => Messenger101.GetRegister<bool>(RegistersDeD.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(RegistersDeD.Controller101.PRINT_PAUSED, value); }
+        public override bool IsPaused { get => Messenger101.GetRegister<bool>(RegistersDeD.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(RegistersDeD.Controller101.PRINT_PAUSED, value); }
         public override double DynamicZOffset { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public override double TopoDisipationDistance { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public override string ConfigFilePath => $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}";
@@ -133,9 +133,8 @@ namespace Essentium3D.DeD.Models
             {
                 AbortCalibrationRoutine();
 
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, 
-                                               "Start Cal Touch Routine", 
-                                               "Z axis not syncronized."));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch,
+                                               "Start Cal Touch Routine: Z axis not syncronized."));
                 return;
             }
 
@@ -146,11 +145,11 @@ namespace Essentium3D.DeD.Models
             Controller101.SetRegister<bool>(RegistersDeD.Controller101.START_TOUCH_ROUTINE_CAL, true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
-        public override void BedMapping(int toolHead = 0)
+        public override void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp)
         {
             throw new NotImplementedException();
         }
-        public override void BedHomeRoughTouch()
+        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp)
         {
             throw new NotImplementedException();
         }

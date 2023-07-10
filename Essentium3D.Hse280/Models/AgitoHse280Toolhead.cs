@@ -6,12 +6,12 @@ using System.Collections.Generic;
 
 namespace Essentium3D.Hse280.Models
 {
-    public class AgitoToolhead : AgitoToolheadBase
+    public class AgitoHse280Toolhead : AgitoToolheadBase
     {
         public new IToolHeadSettings280 Settings { get; protected set; }
         internal IAnalogInput RTD_103 { get; private set; }
 
-        public AgitoToolhead(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, AgitoSlowPwm partFan, IToolHeadSettings280 toolHeadConfig) : base(axes, extruder, heater, partFan, toolHeadConfig)
+        public AgitoHse280Toolhead(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IToolHeadSettings280 toolHeadConfig) : base(axes, extruder, heater, toolHeadConfig)
         {
             Settings = base.Settings as IToolHeadSettings280;
             RTD_103 = new AnalogInput(_heater, 1);

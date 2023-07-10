@@ -18,7 +18,7 @@ namespace Essentium3D.Hse.Models
         protected AgitoConverterBase _converter { get; set; }
         private StreamReader _fileStream { get; }
         private StreamWriter _debugStream { get; }
-        private List<CNCSegment> _segmentBuffer;
+        protected List<CNCSegment> _segmentBuffer;
         private Dictionary<int, Gnode.Gnode> _gnodeBuffer { get; }
         private readonly GnodeFactory _gnodeFactory;
         private readonly CncSettingsCommon _cncParameters;
@@ -26,7 +26,7 @@ namespace Essentium3D.Hse.Models
         private readonly List<AgitoToolheadBase> _toolheads;
         private int _bufSize { get; }
         private int _currentSegment { get; set; }
-        private readonly List<int> _segmentToGcodeLine = new List<int>();
+        protected readonly List<int> _segmentToGcodeLine = new List<int>();
         private bool _closed;
 
         public GcodeSegmentStreamerBase(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false)
@@ -81,7 +81,7 @@ namespace Essentium3D.Hse.Models
         /// <summary>
         /// Populates Segment Buffer with initial path segments and Extruder axis segments
         /// </summary>
-        public void CreateInitialPrintSegments()
+        public virtual void CreateInitialPrintSegments()
         {
             _segmentBuffer = _converter.CreateInitialConfigurations();
             _segmentBuffer.AddRange(_converter.GetInitialESync());
@@ -328,7 +328,7 @@ namespace Essentium3D.Hse.Models
                         // if it's the last segment in the buffer and the source gcode file has ended close debug file
                         if (_segmentBuffer.Count == 0)
                         {
-                            _debugStream.Close();
+                            Close();
                         }
                     }
 
@@ -361,6 +361,8 @@ namespace Essentium3D.Hse.Models
         {
             _fileStream?.Close();
             _debugStream?.Close();
+            _fileStream.Dispose();
+            _debugStream.Dispose();
             _closed = true;
         }
 

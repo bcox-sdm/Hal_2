@@ -1,101 +1,152 @@
-﻿using Common.GatedEvents;
+﻿using Common.Events;
+using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
-using Essentium3D.Agito.Core;
-using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
+using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.Storage.Model.MaterialManagment;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class Hse240ToolheadAlarms : AgitoToolheadAlarms
+    public class Hse240ToolheadAlarms : IToolAlarm, IDescribe
     {
-        public AxisErrorCodes H1_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltH1.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegH1.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_H1.Value); //
+        //public AxisErrorCodes H1_Errors => ConFltH1.Value | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegH1.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_H1.Value); //
 
         // Flags
-        internal AgitoStatusItem<ConFlt> ConFltH1 { get; private set; }
+        public IStatusItem<bool> Hozzle0Safety { get; private set; }
+        public IStatusItem<bool> Hozzle1Safety { get; private set; }
+        public IStatusItem<int> JammingCounter { get; private set; }
 
-        public AgitoStatusItem<HWProtectBits> HWProtectBitsH1 { get; private set; }
+        //public bool _jamCounterActivated = false;
 
-        public IStatusItem<StatReg> StatRegH1 { get; private set; }
+        //public bool IsJammed { get => _jamCounterActivated || E_Errors.HasFlag(AxisErrorCodes.POSITION_ERROR); }
 
-        public IStatusItem<CiStatus_1> CiStatus_1_H1 { get; private set; }
+        public ToolHeadId ID { get; }
+        public ModelNames ModelName { get; }
 
-        public IStatusItem<bool> HozzleSafety1 { get; private set; }
+        public AxisErrorCodes X_Errors { get; }                     // Difficult to remove IToolAlarm without affecting 280, ded at lot.  Opted to just add unused values here to satisfy interface.
+        public AxisErrorCodes Y_Errors { get; }                     // Not used
+        public AxisErrorCodes Z_Errors { get; }                     // Not used
+        public List<AxisErrorCodes> AxisList { get; }               // Not used
+        public bool isAxisError { get; }                            // Not used
+        public bool isAxisCriticalError => false;                   // Not used
+        public bool isAxisNonCriticalError => false;                // Not used
 
         public IStatusItem<double> VacuumPressure { get; private set; }
+        private VacuumBedPWMSettings VacuumBedSettings;
 
-        private readonly AgitoToolheadBase _toolHead1;
-
-        public Hse240ToolheadAlarms(List<AgitoToolheadBase> toolheads, bool enableZMonitor = true) : base(toolheads[0], enableZMonitor)
+        public Hse240ToolheadAlarms(List<AgitoToolheadBase> toolheads, VacuumBedPWMSettings vacuumBedSettings, bool enableZMonitor = true)
         {
-            _toolHead1 = toolheads[1];
+            VacuumBedSettings = vacuumBedSettings;
+            var toolhead = toolheads[0];
+            var hozzleSafety = toolhead.HozzleSafetyStatus as AgitoDigitalInput;
+            Hozzle0Safety = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(toolhead, AppEvents.ToolHeadRelayOn, new IntBoolArgs() {I = 0, B = x }));
 
-            InitializeItems();
-        }
-        private void InitializeItems()
-        {
-            AgitoDigitalInput hozzleSafety = _toolHead1.HozzleSafetyStatus as AgitoDigitalInput;
+            toolhead = toolheads[1];
+            hozzleSafety = toolhead.HozzleSafetyStatus as AgitoDigitalInput;
+            Hozzle1Safety = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(toolhead, AppEvents.ToolHeadRelayOn, new IntBoolArgs() { I = 1, B = x }));
 
-            HozzleSafety1 = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(_toolHead1, AppEvents.ToolHeadRelayOn, new IntBoolArgs() { I = 1, B = x }));
+            JammingCounter = new AgitoStatusItem<int>(toolhead.Extruder as AgitoExtruder, (toolhead.Extruder as AgitoExtruder).JamDetectionCounter.Mnemonic, x => x, x => new TaskEvent(toolhead, AppEvents.JammingCounter, new IntArgs() { I = x }));            
+            VacuumPressure = new AgitoStatusItem<double>((toolhead.X as AgitoMainAxis).Messenger, "AAInPort[1]", x => x, x => new TaskEvent(toolhead, AppEvents.VacuumPressure, new DoubleArgs() { D = x }));       
 
-            ConFltH1 = new AgitoStatusItem<ConFlt>(_toolHead1.Heater as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead1, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.H1, I2 = (int)x }));
+            AppEvents.ResetEventLatch.Event += ResetEventLatchHandler;
 
-            HWProtectBitsH1 = new AgitoStatusItem<HWProtectBits>(_toolHead1.Heater as Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(_toolHead1, AppEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.H1, I2 = (int)x }));
-
-            StatRegH1 = new AgitoStatusItem<StatReg>(_toolHead1.Heater as AgitoHeater, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead1, AppEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.H1, I2 = (int)x }));
-
-            CiStatus_1_H1 = new AgitoStatusItem<CiStatus_1>(_toolHead1.Heater as AgitoHeater, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead1, AppEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.H1, I2 = (int)x }));
-
-            VacuumPressure = new AgitoStatusItem<double>((_toolHead1.X as AgitoMainAxis).Messenger, "AAInPort[1]", x => x, x => new TaskEvent(_toolHead1, AppEvents.VacuumPressure, new DoubleArgs() { D = x }));       
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarm())));
         }
 
-        public new List<IStatusItem> CreateStatusList()
+        public List<IStatusItem> CreateStatusList()
         {
-            List<IStatusItem> statusItems = base.CreateStatusList();
-
-            statusItems.Add(HozzleSafety1);
-            statusItems.Add(ConFltH1);
-            statusItems.Add(HWProtectBitsH1);
-            statusItems.Add(StatRegH1);
-            statusItems.Add(CiStatus_1_H1);
-            statusItems.Add(VacuumPressure);
+            List<IStatusItem> statusItems = new List<IStatusItem>()
+            {
+                Hozzle0Safety,
+                Hozzle1Safety,
+                VacuumPressure,
+            };
 
             return statusItems;
         }
 
-        private new List<AxisErrorCodes> GetAxisList()
+        protected HseEvents ReportedEvents0 = HseEvents.NO_EVENT;
+        protected HseEvents ReportedEvents1 = HseEvents.NO_EVENT;
+        public void CheckAlarm()
         {
-            List<AxisErrorCodes> axisList = base.GetAxisList();
-            axisList.Add(H1_Errors);
-            return axisList;
+            TaskEvent Task = null;
+
+            if (Hozzle0Safety.Value)
+            {
+                DoOneEvent(HseEvents.HOZZLE_SAFETY_BOARD, ModelNames.ToolHead0, "Hozzle Temperature read is out of limits or disconnected", ref Task, ref ReportedEvents0);
+            }
+            else if ((ReportedEvents0 & HseEvents.HOZZLE_SAFETY_BOARD) != 0)
+            {
+                ReportedEvents0 &= ~HseEvents.HOZZLE_SAFETY_BOARD;
+                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.HOZZLE_SAFETY_BOARD,
+                                                                                ModelNames.ToolHead0, ""), Task);
+            }
+ 
+            if (Hozzle1Safety.Value)
+            {
+                DoOneEvent(HseEvents.HOZZLE_SAFETY_BOARD, ModelNames.ToolHead1, "Hozzle Temperature read is out of limits or disconnected", ref Task, ref ReportedEvents1);
+            }
+            else if ((ReportedEvents1 & HseEvents.HOZZLE_SAFETY_BOARD) != 0)
+            {
+                ReportedEvents1 &= ~HseEvents.HOZZLE_SAFETY_BOARD;
+                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.HOZZLE_SAFETY_BOARD,
+                                                                                ModelNames.ToolHead1, ""), Task);
+            }
+
+            // Vacuum bed pressure monitor
+            if (VacuumPressure.Value >= VacuumBedSettings.MinVacuumPressure & VacuumBedSettings.IsVacuumMonitorEnabled)
+            {
+                var message = "Vaccum pressure has dropped below threshold";
+                DoOneEvent(HseEvents.VACUUM_BED_PRESSURE, ModelNames.ToolHead0, message, ref Task, ref ReportedEvents0);
+            }
+            else if ((ReportedEvents0 & HseEvents.VACUUM_BED_PRESSURE) != 0)
+            {
+                ReportedEvents0 &= ~HseEvents.VACUUM_BED_PRESSURE;
+                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.VACUUM_BED_PRESSURE,
+                                                                                ModelNames.ToolHead0, ""), Task);
+            }
+
+            if (Task != null)
+                CommonEvents.Processor.AddTask(Task);
+        }
+
+
+        protected void DoOneEvent(HseEvents EventToDo, ModelNames Model, string Message, ref TaskEvent Task, ref HseEvents ReportedEvents)
+        {
+            if (!HseBase.DisableEvents.HasFlag(EventToDo))       // Not ignoring this event
+            {
+                if (!ReportedEvents.HasFlag(EventToDo))          // Haven't reported yet
+                {
+                    ReportedEvents |= EventToDo;
+                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.NonCritical, (uint)EventToDo, Model, Message), Task);
+                }
+            }
         }
 
         public new string ReportVendorError()
         {
-            string errorReport = base.ReportVendorError();
-
-            errorReport += $"\nToolHead {_toolHead1.ID} Error Report:\n";
-
-            if (H1_Errors != AxisErrorCodes.NO_ERROR)
-            {
-                errorReport += "Heater: ";
-                if (ConFltH1.Value != ConFlt.NO_FAULT)
-                    errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltH1.Value) + "\n";
-                AxisErrorCodes error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegH1.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_H1.Value);
-                if (error != AxisErrorCodes.NO_ERROR)
-                    errorReport += $"{error} \n";
-            }
-            else
-            {
-                errorReport += "No Error";
-            }
-
-            return errorReport;
+             return "";
         }
+
+        private void ResetEventLatchHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            ReportedEvents0 = HseEvents.NO_EVENT;
+            ReportedEvents1 = HseEvents.NO_EVENT;
+        }
+
+        #region IDescribe
+
+        protected readonly log4net.ILog _log;
+        public log4net.ILog log { get { return CommonEvents.log; } }
+
+        public string Describe(string Preface = "") { return "Toolhead"; }
+
+        #endregion
+
     }
 }

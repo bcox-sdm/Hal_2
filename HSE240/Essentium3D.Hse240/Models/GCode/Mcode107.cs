@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse240.Models;
 using System.Collections.Generic;
 
@@ -24,14 +25,29 @@ namespace Essentium3D.Hse.Models
             // Populate the RequestSetParameterList with this MCodes possible request sets. One per argument per head. 
             foreach (AgitoToolheadBase toolHead in toolHeads)
             {
-                AgitoSlowPwm partFan = (AgitoSlowPwm)toolHead.PartFan;
 
                 RequestSetParameters requestSetParameters = new RequestSetParameters();
 
                 requestSetParameters.CodeChar = 'S';
                 requestSetParameters.ToolheadId = toolHead.ID;
-                requestSetParameters.RequestRegister = new Register(registers.Controller101.PART_FAN_T0_M107_REQUEST);
-                requestSetParameters.SetpointRegister = partFan.getRegDutyCycle();
+
+                switch (toolHead.ID)
+                {
+                    case ToolHeadId.T0:
+                        requestSetParameters.RequestRegister = new Register(registers.Controller101.PART_FAN_T0_M107_REQUEST);
+                        requestSetParameters.SetpointRegister = new Register(registers.Controller101.PART_FAN_T0_M107_REQUEST);
+
+                        break;
+                    case ToolHeadId.T1:
+
+                        requestSetParameters.RequestRegister = new Register(registers.Controller101.PART_FAN_T1_M107_REQUEST); 
+                        requestSetParameters.SetpointRegister = new Register(registers.Controller101.PART_FAN_T1_M107_REQUEST); 
+                        break;
+                    case ToolHeadId.NoHead:
+                        break;
+                    default:
+                        break;
+                }
 
                 RequestSetParameterList.Add(requestSetParameters);
             }
@@ -56,7 +72,6 @@ namespace Essentium3D.Hse.Models
             {
                 // Update request setpoint for S argument, per head, with new request and setpoint values. 
                 ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = 1;
-                ArgumentsRequestSetParams('S', toolHead.ID).SetpointValue = (int)ON_OFF.OFF;
             }
 
             // Generates segments based on defined registers and values from above. 

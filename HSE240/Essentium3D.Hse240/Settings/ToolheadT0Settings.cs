@@ -42,7 +42,7 @@ namespace Essentium3D.Hse240.Settings
 
         public override Dictionary<WipeOptions, List<double[]>> WipeMovements { get; set; } = GetWipeMovements();
 
-        public override double MappingXStart { get; set; } = 96;
+        public override double MappingXStart { get; set; } = 60;
 
         public override double MaxExtruderErrorMMDefault { get; set; } = 130;
 
@@ -84,9 +84,9 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<WipeOptions, double[]>()
             {
-                [WipeOptions.Blade] = new double[] { 215, 383 },
+                [WipeOptions.Blade] = new double[] { 242, 383 },
                 [WipeOptions.Brush] = new double[] { 215, 383 },
-                [WipeOptions.Both] = new double[] { 215, 383 }
+                [WipeOptions.Both] = new double[] { 242, 383 }
             };
         }
 
@@ -94,10 +94,10 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<ParkOptions, double[]>()
             {
-                [ParkOptions.G27_M125] = new double[] { 215, 370, 0, 5, 200, 30, 30 },
-                [ParkOptions.Purge] = new double[] { 215, 380, 0, 5, 60, 50, 30 },
-                [ParkOptions.Door] = new double[] { 250, 250, 250, 5, 60, 50, 30 },
-                [ParkOptions.Bellows] = new double[] { 250, 250, 250, 0, 60, 30, 30 }
+                [ParkOptions.G27_M125] = new double[] { 220, 370, 0, 5, 500, 30, 30 },
+                [ParkOptions.Purge] = new double[] { 220, 380, 0, 5, 500, 50, 30 },
+                [ParkOptions.Door] = new double[] { 250, 250, 250, 5, 500, 50, 30 },
+                [ParkOptions.Bellows] = new double[] { 250, 250, 250, 0, 500, 30, 30 }
             };
         }
     }

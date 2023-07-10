@@ -16,9 +16,8 @@ namespace Essentium3D.Hse280.Models
         {
             if (!IsSynchronized)
             {
-                string location = "Park";
-                string message = $"Z axis not syncronized.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, location, message));
+                string message = $"Park, Z axis not syncronized.";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, message));
                 return;
             }
 
@@ -62,9 +61,8 @@ namespace Essentium3D.Hse280.Models
             {
                 AbortCalibrationRoutine();
 
-                string location = "Auto Bed Level";
-                string message = $"Z axis not syncronized.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, location, message));
+                string message = $"Auto Bed Level, Z axis not syncronized.";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, message));
                 return;
             }
 
@@ -136,15 +134,14 @@ namespace Essentium3D.Hse280.Models
             }
         }
 
-        public override void BedHomeRoughTouch()
+        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp)
         {
             if (!IsSynchronized)
             {
                 AbortCalibrationRoutine();
 
-                string location = "Z Home Rough Touch";
-                string message = $"Z axis not syncronized.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, location, message));
+                string message = $"Z Home Rough Touch, Z axis not syncronized.";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, message));
                 return;
             }
 
@@ -184,7 +181,7 @@ namespace Essentium3D.Hse280.Models
                 return;
 
             ActiveToolHeadId = 0;
-            base.BedHomeRoughTouch();
+            base.BedHomeRoughTouch(null,null);
 
             EnableDynamicJogLimits = true;
         }
@@ -194,9 +191,8 @@ namespace Essentium3D.Hse280.Models
             {
                 AbortCalibrationRoutine();
 
-                string location = "Auto Bed Level";
-                string message = $"Z axis not syncronized.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, location, message));
+                string message = $"Auto Bed Level, Z axis not syncronized.";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, message));
                 return;
             }
 
@@ -242,15 +238,14 @@ namespace Essentium3D.Hse280.Models
             EnableDynamicJogLimits = true;
         }
 
-        public override void BedMapping(int toolHead = 0)
+        public override void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp)
         {
             if (!IsSynchronized)
             {
                 AbortCalibrationRoutine();
 
-                string location = "Bed Mapping";
-                string message = $"Z axis not syncronized.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, location, message));
+                string message = $"Bed Mapping, Z axis not syncronized.";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, message));
                 return;
             }
 
@@ -292,7 +287,7 @@ namespace Essentium3D.Hse280.Models
             // Set active toolhead back to the one being used for bed mapping.
             ActiveToolHeadId = toolHead;
 
-            base.BedMapping(toolHead);
+            base.BedMapping(toolHead,null,null);
 
             EnableDynamicJogLimits = true;
         }
@@ -303,9 +298,8 @@ namespace Essentium3D.Hse280.Models
             {
                 AbortCalibrationRoutine();
 
-                string location = "Bed Mapping";
-                string message = $"Z axis not syncronized.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, location, message));
+                string message = $"Bed Mapping, Z axis not syncronized.";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, message));
                 return;
             }
 

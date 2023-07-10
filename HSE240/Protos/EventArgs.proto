@@ -255,10 +255,39 @@ enum ErrorSeverity
 	AcknowledgeError = 4;
 }
 
+enum ModelNames
+{
+	NoName = 0;
+	AxisX = 1;
+	AxisY = 2;
+	AxisZ = 3;
+	AxisZ2 = 4;
+	AxisZ3 = 5;
+	Extruder = 6;
+	Heater0 = 7;
+	Heater1 = 8;
+	SwapAxis = 9;
+	SafetyMonitor = 10;
+	Canister0 = 11;
+	Canister1 = 12;
+	Canister2 = 13;
+	Canister3 = 14;
+	Controller0 = 15;
+	Controller1 = 16;
+	BlTouch = 17;
+	ToolHead0 = 18;
+	ToolHead1 = 19;
+	BedLevel = 20;
+	SmartFeeder = 21;
+	IOBoard = 22;
+	InterfaceBoard = 23;
+	ChamberBoard = 24;
+}
+
 message HseEventArgs
 {
 	ErrorSeverity Severity = 1;
-	string Model = 2;
+	ModelNames Model = 2;
 	uint32 ErrorCode = 3;
 	string Message = 4;
 }

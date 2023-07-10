@@ -26,6 +26,7 @@ message ProductVersion{
 	google.protobuf.StringValue FilamentFeed=5; 
 	google.protobuf.StringValue InterfaceBoard=6; 
 	google.protobuf.StringValue MaterialMaster=7; 
+	google.protobuf.StringValue APIVersion=8; 
 }
 
 message ConfigPath{

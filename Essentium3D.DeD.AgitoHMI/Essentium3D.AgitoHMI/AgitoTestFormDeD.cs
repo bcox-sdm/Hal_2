@@ -311,7 +311,7 @@ namespace Essentium3D.AgitoHMI
 
                 btnConnect.Text = "Disconnect";
 
-                _product.DisableEvents |= HseEvents.EXTRUDER_CURRENT_SATURATION;
+                Essentium3D.Hse.Models.HseBase.DisableEvents |= HseEvents.EXTRUDER_CURRENT_SATURATION;
 
                 _product.Laser.Disable();
                 cbEnableLaser.Checked = false;
@@ -376,7 +376,7 @@ namespace Essentium3D.AgitoHMI
 
             _product.EnableAll();
             DisableAllHozzles();
-            _product.DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
+            Essentium3D.Hse.Models.HseBase.DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
 
             EnableUIButtons(true);
         }
@@ -473,7 +473,7 @@ namespace Essentium3D.AgitoHMI
 
                     if (!_product.IsAborted)
                     {
-                        if (_product.IsPrintPaused)
+                        if (_product.IsPaused)
                         {
                             _product.RestartCNC();
                         }
@@ -538,7 +538,7 @@ namespace Essentium3D.AgitoHMI
 
         private void Pause()
         {
-            _product.IsPrintPaused = true;
+            _product.IsPaused = true;
             _product.StopCNC();
 
             bool timedOut = SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 30 * 1000);
@@ -678,7 +678,7 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnBedMapping_Click(object sender, EventArgs e)
         {
-            await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId));
+            await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId, null, null));
         }
 
         //readonly HSE_240 _product = new HSE_240();
@@ -1272,7 +1272,7 @@ namespace Essentium3D.AgitoHMI
                     if (!_product.IsAborted)
                     {
 
-                        _product.BedMapping(_product.ActiveToolHeadId);
+                        _product.BedMapping(_product.ActiveToolHeadId, null, null);
                     }
                     else
                     {

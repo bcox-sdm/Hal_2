@@ -82,7 +82,7 @@ namespace Essentium3D.Hse.Models
         /// </summary>
         /// <param name="result"></param>
         /// <param name="location"></param>
-        protected bool CheckTouchSensorError(TouchRoutineResult result, string location)
+        protected bool CheckTouchSensorError(TouchRoutineResult result, string TouchStep)
         {
             switch (result)
             {
@@ -90,9 +90,9 @@ namespace Essentium3D.Hse.Models
                     Logger.WriteInfo($"Sample: {GetTouchSample()}");
                     return false;
                 default:
-                    AbortCalibrationRoutine();
-                    var message = $"Touch Routine T{ActiveToolHeadId} {result.ToString()}";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.TOUCHSENSOR_ERROR, location, message));
+                    AbortAll();
+                    var message = $"{TouchStep}: Touch Routine T{ActiveToolHeadId} {result.ToString()}";
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
                     Z0.MinPositionLimit = Z0.InitialConfiguration.MinPositionLimit;
                     return true;
             }

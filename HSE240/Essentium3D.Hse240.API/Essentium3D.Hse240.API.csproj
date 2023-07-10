@@ -34,6 +34,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="stateless" Version="5.13.0" />
+    <PackageReference Include="System.Management" Version="7.0.2" />
     <PackageReference Include="System.Reactive" Version="5.0.0" />
     <PackageReference Include="Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers" Version="0.4.410601">
       <PrivateAssets>all</PrivateAssets>
@@ -50,6 +51,9 @@
     <ProjectReference Include="..\Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Protobuf Include="..\Protos\FileManager.proto" GrpcServices="Server">
+      <Link>Protos\FileManager.proto</Link>
+    </Protobuf>
     <Protobuf Include="..\Protos\General.proto" GrpcServices="Server">
       <Link>Protos\General.proto</Link>
     </Protobuf>
@@ -72,6 +76,9 @@
   <ItemGroup>
     <None Update="db.realm">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Install_API.ps1">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
 </Project>

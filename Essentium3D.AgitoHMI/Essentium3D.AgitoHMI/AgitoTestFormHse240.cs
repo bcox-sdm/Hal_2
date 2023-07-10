@@ -156,9 +156,24 @@ namespace Essentium3D.AgitoHMI
                     string title = $"Non Critical Event: {args.Model}-{args.ErrorCode}";
                     if (_product.IsPrinting && args.ErrorCode == (uint)HseEvents.FILAMENT_RUNOUT)
                     {
-                        var canisterNum = args.Model.Split('_').Last();
+                        switch (args.Model)
+                        {
+                            case ModelNames.Canister0:
+                                _swapCanisterNum = 0;
+                                break;
+                            case ModelNames.Canister1:
+                                _swapCanisterNum = 1;
+                                break;
+                            case ModelNames.Canister2:
+                                _swapCanisterNum = 2;
+                                break;
+                            case ModelNames.Canister3:
+                                _swapCanisterNum = 3;
+                                break;
+                            default:
+                                throw new Exception($"Unrecognized canister number: {args.Model}");
+                        }
                         _swapFilament = true;
-                        _swapCanisterNum = int.Parse(canisterNum);
                     }
                     else
                     {
@@ -311,7 +326,7 @@ namespace Essentium3D.AgitoHMI
                 // Initpasswordialize the Z offset variables
                 //dynamicAdjust = _product.DynamicZOffset;
 
-                _product.DisableEvents |= HseEvents.EXTRUDER_CURRENT_SATURATION;
+                Essentium3D.Hse.Models.HseBase.DisableEvents |= HseEvents.EXTRUDER_CURRENT_SATURATION;
                 //Logger.WriteInfo("Connected");
 
                 nudExtruderCurrent.Minimum = (_product.CurrentToolHead.Extruder as Axis).ContinuousCurrent + 100;
@@ -368,7 +383,7 @@ namespace Essentium3D.AgitoHMI
 
                     DisableAllHozzles();
 
-                    _product.DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
+                    Essentium3D.Hse.Models.HseBase.DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
                 }
             }
             finally
@@ -493,7 +508,7 @@ namespace Essentium3D.AgitoHMI
                     _swapFilament = false;
                     while (!_product.IsAborted)
                     {
-                        if (_product.IsPrintPaused)
+                        if (_product.IsPaused)
                         {
                             _product.RestartCNC();
                         }
@@ -554,7 +569,7 @@ namespace Essentium3D.AgitoHMI
                             if (cbAutoStartStop.Checked)
                                 _product.StopDataLogging();
 
-                            _product.ShutOffPartBlowerFans();
+                            _product.ToolHeads.ForEach(t => t.PartFan.Enable = false);
                             break;
                         }
                     }
@@ -631,7 +646,7 @@ namespace Essentium3D.AgitoHMI
                 {
                     ToolheadDropdown.Enabled = false;
                 });
-                _product.BedHomeRoughTouch();
+                _product.BedHomeRoughTouch(null, null);
                 ToolheadDropdown.TryInvoke(() =>
                 {
                     ToolheadDropdown.Enabled = true;
@@ -646,7 +661,7 @@ namespace Essentium3D.AgitoHMI
                 throw new HseException($"Wrong tool head selected for bed mapping");
             }
 
-            await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId));
+            await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId, null, null));
         }
 
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
@@ -701,10 +716,9 @@ namespace Essentium3D.AgitoHMI
                     Logger.WriteInfo($"Sample: {_product.GetTouchSample()}");
                     break;
                 default:
-                    _product.AbortCalibrationRoutine();
+                    _product.AbortAll();
                     var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
-                    string location = "test HMI Button Touch Routine";
-                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, location, message));
+                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
                     break;
             }
 
@@ -991,9 +1005,8 @@ namespace Essentium3D.AgitoHMI
                     break;
                 default:
                     _product.AbortCalibrationRoutine();
-                    var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
-                    string location = "Start Calibration Touch, Test HMI";
-                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, location, message));
+                    var message = $"Start Calibration Touch, Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
+                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
                     break;
             }
 
@@ -1079,7 +1092,7 @@ namespace Essentium3D.AgitoHMI
 
             Task t = Task.Run(() =>
             {
-                var results = _product.OffsetsAutoCalibrationRoutine();
+                var results = _product.OffsetsAutoCalibrationRoutine(null, null);
                 if (!(results.Item1 == double.NaN || results.Item2 == double.NaN || results.Item3 == double.NaN))
                 {
                     tbXoffsetT1.TryInvoke(
@@ -1097,7 +1110,16 @@ namespace Essentium3D.AgitoHMI
 
         private void btnSetPartFan_Click(object sender, EventArgs e)
         {
-            _product.SetPartBlowerFans((int)partFanUpDown.Value, _product.CurrentToolHead.ID);
+            var duty = (int)partFanUpDown.Value;
+            if (duty > 0)
+            {
+                _product.ToolHeads[_product.ActiveToolHeadId].PartFan.Enable = true;
+                _product.ToolHeads[_product.ActiveToolHeadId].PartFan.DutyCycle = duty;
+            }
+            else
+            {
+                _product.ToolHeads[_product.ActiveToolHeadId].PartFan.Enable = false;
+            }
         }
 
         private void btnSetBVFans_Click(object sender, EventArgs e)
@@ -1339,7 +1361,8 @@ namespace Essentium3D.AgitoHMI
                 {
                     if (!_product.IsAborted)
                     {
-                        _product.BedMapping(_product.ActiveToolHeadId);
+
+                        _product.BedMapping(_product.ActiveToolHeadId, null, null);
                     }
                     else
                     {
@@ -2236,7 +2259,7 @@ namespace Essentium3D.AgitoHMI
             splitContainer1.Format(4, splitterColor);
             splitContainer1.SplitterDistance = 1000;
             splitContainer1.Panel2MinSize = 200;
-            splitContainer1.SplitterDistance = 265;
+            //splitContainer1.SplitterDistance = 265;
             richTextBoxConsole.BorderStyle = BorderStyle.None;
             richTextBoxConsole.BackColor = BackColor;
             panelFunctions.BorderStyle = BorderStyle.None;
@@ -2536,7 +2559,7 @@ namespace Essentium3D.AgitoHMI
 
         private void Pause()
         {
-            _product.IsPrintPaused = true;
+            _product.IsPaused = true;
             _product.StopCNC();
 
             bool timedOut = SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 30 * 1000);
@@ -2673,7 +2696,9 @@ namespace Essentium3D.AgitoHMI
             Version ver = new Version(buildVersion);
             return string.Format("{4}, Version: {0}.{1}.{2}.{3}", ver.Major, ver.Minor, ver.Build, ver.Revision, Assembly.GetEntryAssembly().GetName().Name);
 
-#else
+#endif
+#if DEBUG
+
             //Based on https://stackoverflow.com/questions/48421697/get-name-of-branch-into-code
             try
             {
@@ -2749,7 +2774,7 @@ namespace Essentium3D.AgitoHMI
                 lblBVH3Val.Text = GetTempText(_product.HardwareDevices.Single<InfraredHeater2>());
                 btnReset.ForeColor = _product.IsAborted ? Color.Red : Color.Black;
                 lbFeedrateOverride.Text = $@"{statusCNC.FeedRateOverride.Value}";
-                var hozzleSafety = _product.ActiveToolHeadId == 0 ?  alarmsT0.HozzleSafety.Value : alarmsT0.HozzleSafety1.Value;
+                var hozzleSafety = _product.ActiveToolHeadId == 0 ? alarmsT0.Hozzle0Safety.Value : alarmsT0.Hozzle1Safety.Value;
                 lbRelay.Text = $@"{(hozzleSafety ? "Open" : "Closed")}";
                 Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
                 Touch1Val.Text = $"{statusT0.TouchSensor1.Value}";
@@ -2780,7 +2805,6 @@ namespace Essentium3D.AgitoHMI
                     }
                 }
 
-                _product.ControlHeatbreakFan(statusT0.HTemperature.Value, statusT0.HTemperature.Value);
             }
             catch (AgitoException ex)
             {
@@ -3024,6 +3048,11 @@ namespace Essentium3D.AgitoHMI
         public string Describe(string Preface = "") { return "AgitoTestFormHse240"; }
 
         #endregion
+
+        private void btnWipe_Click(object sender, EventArgs e)
+        {
+            _product.Wipe(_product.ActiveToolHeadId, null, null);
+        }
     }
 }
 

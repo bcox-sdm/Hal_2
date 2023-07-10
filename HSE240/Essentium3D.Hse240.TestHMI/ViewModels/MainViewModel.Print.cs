@@ -1,9 +1,11 @@
 ﻿using Essentium3D.DesktopApps.Domain;
 using Essentium3D.Hse240.API.gRPC;
+using Essentium3D.Internal.Domain.Enums;
 using Grpc.Core;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.DirectoryServices.Protocols;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -23,7 +25,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _ShowPrintProgress, value);
         }
 
-        private double? _Percentage=0;
+        private double? _Percentage = 0;
         public double? Percentage
         {
             get => _Percentage;
@@ -65,7 +67,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _ShowPause, value);
         }
 
-        private Visibility _ShowCancelAndResume =  Visibility.Collapsed;
+        private Visibility _ShowCancelAndResume = Visibility.Collapsed;
         public Visibility ShowCancelAndResume
         {
             get => _ShowCancelAndResume;
@@ -114,26 +116,56 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         AsyncServerStreamingCall<PrintStatus> printStream = null;
         public async Task StartPrint(object obj)
         {
-            ShowPause = Visibility.Visible;
-            ShowCancelAndResume = Visibility.Collapsed;
+            if (printStream is not null)
+            {
+                return;
+            }
             printStream = _printServiceClient.StartPrinting(new API.gRPC.StartPrintingMessage() { File = _SelectedFileFullPath });
             await ProcessPrintStream(printStream);
+        }
 
+        public void HidePrintingSectionsValues(MainState state)
+        {
+            if (state == MainState.PAUSED)
+            {
+
+                ShowCancelAndResume = Visibility.Visible;
+            }
+            else
+            {
+                ShowCancelAndResume = Visibility.Collapsed;
+            }
+
+            if (state == MainState.PRINTING)
+            {
+                ShowPause = Visibility.Visible;
+
+            }
+            else
+            {
+                ShowPause = Visibility.Collapsed;
+            }
+
+            if (state == MainState.PRINTING || state == MainState.PAUSED || state == MainState.PAUSING)
+            {
+                ShowPauseSecction = Visibility.Visible;
+                ShowPrintProgress = Visibility.Visible;
+            }
+            else
+            {
+                ShowPauseSecction = Visibility.Collapsed;
+                ShowPrintProgress = Visibility.Collapsed;
+            }
         }
 
         public async Task PausePrintMethod(object obj)
         {
             await _printServiceClient.PauseAsync(new Google.Protobuf.WellKnownTypes.Empty());
-            ShowPause= Visibility.Collapsed;
-            ShowCancelAndResume = Visibility.Visible;
         }
 
         public async Task CancelPrintMethod(object obj)
         {
             await _printServiceClient.CancelAsync(new Google.Protobuf.WellKnownTypes.Empty());
-            ShowPause = Visibility.Collapsed;
-            ShowCancelAndResume = Visibility.Collapsed;
-            printStream.Dispose();
             _syncContext.Post(delegate
             {
                 this.navigationServiceEx.Navigate(new Uri("Views/MachineSetupPage.xaml", UriKind.RelativeOrAbsolute));
@@ -142,8 +174,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public async Task ResumePrintMethod(object obj)
         {
-            ShowPause = Visibility.Visible;
-            ShowCancelAndResume = Visibility.Collapsed;
             var printStream = _printServiceClient.ResumePrinting(new Google.Protobuf.WellKnownTypes.Empty());
             await ProcessPrintStream(printStream);
         }
@@ -152,8 +182,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             try
             {
-                ShowPrintProgress = Visibility.Visible;
-                ShowPauseSecction = Visibility.Visible;
+                Percentage = 0;
+                CurrentLine = 0;
+                TotalLines = 0;
+                StartPrintTime = DateTime.Now;
+                ElapsedPrintTime = DateTime.Now - DateTime.Now;
                 while (await preHeatStream.ResponseStream.MoveNext())
                 {
                     var current = preHeatStream.ResponseStream.Current;
@@ -167,7 +200,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (RpcException ex)
             {
-                ShowPauseSecction = Visibility.Collapsed;
                 if (ex.StatusCode == StatusCode.Cancelled)
                     return;
                 var essentiumCode = ex.Trailers.Where(d => d.Key == "essentiumcode").Select(D => int.Parse(D.Value)).FirstOrDefault();
@@ -187,8 +219,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         break;
                 }
             }
-            ShowPrintProgress = Visibility.Collapsed;
-           
+            printStream?.Dispose();
+            printStream = null;
         }
     }
 }

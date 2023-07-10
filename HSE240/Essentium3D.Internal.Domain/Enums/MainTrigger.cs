@@ -29,6 +29,8 @@ namespace Essentium3D.Internal.Domain.Enums
         RESUME_DONE,
         PRINT_DONE,
         SHUTDOWN,
-        GO_TO_RECOVERY
+        GO_TO_RECOVERY,
+        RECOVER_RUNOUT,
+        CANTRECOVER_RUNOUT,
     }
 }

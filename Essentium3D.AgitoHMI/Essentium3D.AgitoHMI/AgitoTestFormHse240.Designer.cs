@@ -28,5176 +28,5186 @@
         /// </summary>
         private void InitializeComponent()
         {
-            global::System.ComponentModel.ComponentResourceManager resources = new global::System.ComponentModel.ComponentResourceManager(typeof(global::Essentium3D.AgitoHMI.AgitoTestFormHse240));
-            this.btnConnect = (new global::System.Windows.Forms.Button());
-            this.btnHome = (new global::System.Windows.Forms.Button());
-            this.btnJogRelative = (new global::System.Windows.Forms.Button());
-            this.btnZero = (new global::System.Windows.Forms.Button());
-            this.btnSelectFile = (new global::System.Windows.Forms.Button());
-            this.btnPrint = (new global::System.Windows.Forms.Button());
-            this.openFileDialog1 = (new global::System.Windows.Forms.OpenFileDialog());
-            this.btnJogToPoint = (new global::System.Windows.Forms.Button());
-            this.lblJogRelative = (new global::System.Windows.Forms.Label());
-            this.lblJogToPoint = (new global::System.Windows.Forms.Label());
-            this.jogRelativeX = (new global::System.Windows.Forms.TextBox());
-            this.jogRelativeY = (new global::System.Windows.Forms.TextBox());
-            this.jogRelativeZ = (new global::System.Windows.Forms.TextBox());
-            this.lblRelativeX = (new global::System.Windows.Forms.Label());
-            this.lblRelativeY = (new global::System.Windows.Forms.Label());
-            this.lblRelativeZ = (new global::System.Windows.Forms.Label());
-            this.lblPointZ = (new global::System.Windows.Forms.Label());
-            this.lblPointY = (new global::System.Windows.Forms.Label());
-            this.lblPointX = (new global::System.Windows.Forms.Label());
-            this.jogPointZ = (new global::System.Windows.Forms.TextBox());
-            this.jogPointY = (new global::System.Windows.Forms.TextBox());
-            this.jogPointX = (new global::System.Windows.Forms.TextBox());
-            this.ToolheadXLimit = (new global::System.Windows.Forms.TrackBar());
-            this.lblLimitX = (new global::System.Windows.Forms.Label());
-            this.LimitValue = (new global::System.Windows.Forms.Label());
-            this.btnAbort = (new global::System.Windows.Forms.Button());
-            this.btnResetLimit = (new global::System.Windows.Forms.Button());
-            this.btnReset = (new global::System.Windows.Forms.Button());
-            this.btnRecover = (new global::System.Windows.Forms.Button());
-            this.tbZJogSpeed = (new global::System.Windows.Forms.TextBox());
-            this.label4 = (new global::System.Windows.Forms.Label());
-            this.label5 = (new global::System.Windows.Forms.Label());
-            this.tbXYJogSpeed = (new global::System.Windows.Forms.TextBox());
-            this.numUDfirstLayer = (new global::System.Windows.Forms.NumericUpDown());
-            this.label6 = (new global::System.Windows.Forms.Label());
-            this.label7 = (new global::System.Windows.Forms.Label());
-            this.btnBedLevel = (new global::System.Windows.Forms.Button());
-            this.lbTotalAdjustment = (new global::System.Windows.Forms.Label());
-            this.label37 = (new global::System.Windows.Forms.Label());
-            this.btnPark = (new global::System.Windows.Forms.Button());
-            this.btnCheckSystem = (new global::System.Windows.Forms.Button());
-            this.btnPrepareMachine = (new global::System.Windows.Forms.Button());
-            this.btnStartCalTouch = (new global::System.Windows.Forms.Button());
-            this.btnOpenLatestDataLog = (new global::System.Windows.Forms.Button());
-            this.btnStopDataLogging = (new global::System.Windows.Forms.Button());
-            this.btnStartDataLogging = (new global::System.Windows.Forms.Button());
-            this.cbAutoStartStop = (new global::System.Windows.Forms.CheckBox());
-            this.yellowLight = (new global::System.Windows.Forms.CheckBox());
-            this.greenLight = (new global::System.Windows.Forms.CheckBox());
-            this.redLight = (new global::System.Windows.Forms.CheckBox());
-            this.dryerFan2 = (new global::System.Windows.Forms.CheckBox());
-            this.dryerFan1 = (new global::System.Windows.Forms.CheckBox());
-            this.checkBoxDoor = (new global::System.Windows.Forms.CheckBox());
-            this.udBuildVolumeTempManual = (new global::System.Windows.Forms.NumericUpDown());
-            this.btnBVTempManualSet = (new global::System.Windows.Forms.Button());
-            this.lblBVTempManual = (new global::System.Windows.Forms.Label());
-            this.lblBVTempScaler = (new global::System.Windows.Forms.Label());
-            this.btnBuildVolumeTempScaler = (new global::System.Windows.Forms.Button());
-            this.udBuildVolumeTempScaler = (new global::System.Windows.Forms.NumericUpDown());
-            this.lblWarningHeatOffsets = (new global::System.Windows.Forms.Label());
-            this.udBuildVolumeH3Offset = (new global::System.Windows.Forms.NumericUpDown());
-            this.lblBVH1Offset = (new global::System.Windows.Forms.Label());
-            this.lblBVH3Offset = (new global::System.Windows.Forms.Label());
-            this.udBuildVolumeH1Offset = (new global::System.Windows.Forms.NumericUpDown());
-            this.udBuildVolumeH2Offset = (new global::System.Windows.Forms.NumericUpDown());
-            this.lblBVH2Offset = (new global::System.Windows.Forms.Label());
-            this.udBedTempManual = (new global::System.Windows.Forms.NumericUpDown());
-            this.btnBedTempManualSet = (new global::System.Windows.Forms.Button());
-            this.lblBedTempManual = (new global::System.Windows.Forms.Label());
-            this.buildVolumeFanUpDown = (new global::System.Windows.Forms.NumericUpDown());
-            this.partFanUpDown = (new global::System.Windows.Forms.NumericUpDown());
-            this.btnSetBVFans = (new global::System.Windows.Forms.Button());
-            this.cbBVLights = (new global::System.Windows.Forms.CheckBox());
-            this.cbVacuumBed = (new global::System.Windows.Forms.CheckBox());
-            this.lblBVFans = (new global::System.Windows.Forms.Label());
-            this.label14 = (new global::System.Windows.Forms.Label());
-            this.btnSetPartFan = (new global::System.Windows.Forms.Button());
-            this.lbRelay = (new global::System.Windows.Forms.Label());
-            this.label12 = (new global::System.Windows.Forms.Label());
-            this.btnCloseRelay = (new global::System.Windows.Forms.Button());
-            this.label22 = (new global::System.Windows.Forms.Label());
-            this.tbCalSamples = (new global::System.Windows.Forms.TextBox());
-            this.label21 = (new global::System.Windows.Forms.Label());
-            this.tbCalMinZ = (new global::System.Windows.Forms.TextBox());
-            this.btnStartGridProbe = (new global::System.Windows.Forms.Button());
-            this.label17 = (new global::System.Windows.Forms.Label());
-            this.label20 = (new global::System.Windows.Forms.Label());
-            this.tbCalGridY = (new global::System.Windows.Forms.TextBox());
-            this.tbCalGridX = (new global::System.Windows.Forms.TextBox());
-            this.label18 = (new global::System.Windows.Forms.Label());
-            this.label19 = (new global::System.Windows.Forms.Label());
-            this.tbCalIncY = (new global::System.Windows.Forms.TextBox());
-            this.tbCalIncX = (new global::System.Windows.Forms.TextBox());
-            this.labelGridStartZ = (new global::System.Windows.Forms.Label());
-            this.label16 = (new global::System.Windows.Forms.Label());
-            this.tbCalStartZ = (new global::System.Windows.Forms.TextBox());
-            this.tbCalStartY = (new global::System.Windows.Forms.TextBox());
-            this.tbCalStartX = (new global::System.Windows.Forms.TextBox());
-            this.tabControl1 = (new global::System.Windows.Forms.TabControl());
-            this.tabPage2 = (new global::System.Windows.Forms.TabPage());
-            this.tbAutoRefTemp1 = (new global::System.Windows.Forms.TextBox());
-            this.lblRefTemp1 = (new global::System.Windows.Forms.Label());
-            this.btnSaveCalConfig = (new global::System.Windows.Forms.Button());
-            this.T1CalType = (new global::System.Windows.Forms.ComboBox());
-            this.T0CalType = (new global::System.Windows.Forms.ComboBox());
-            this.tcCalSettings = (new global::System.Windows.Forms.TabControl());
-            this.tabPage3 = (new global::System.Windows.Forms.TabPage());
-            this.label30 = (new global::System.Windows.Forms.Label());
-            this.label31 = (new global::System.Windows.Forms.Label());
-            this.label38 = (new global::System.Windows.Forms.Label());
-            this.tbACSmallIncFine = (new global::System.Windows.Forms.TextBox());
-            this.tbACSmallGridNFine = (new global::System.Windows.Forms.TextBox());
-            this.label39 = (new global::System.Windows.Forms.Label());
-            this.tbACSmallIncCoarse = (new global::System.Windows.Forms.TextBox());
-            this.tbACSmallGridNCoarse = (new global::System.Windows.Forms.TextBox());
-            this.tabPage4 = (new global::System.Windows.Forms.TabPage());
-            this.label28 = (new global::System.Windows.Forms.Label());
-            this.label29 = (new global::System.Windows.Forms.Label());
-            this.label36 = (new global::System.Windows.Forms.Label());
-            this.tbACIncFine = (new global::System.Windows.Forms.TextBox());
-            this.tbACGridNFine = (new global::System.Windows.Forms.TextBox());
-            this.label40 = (new global::System.Windows.Forms.Label());
-            this.tbACIncCoarse = (new global::System.Windows.Forms.TextBox());
-            this.tbACGridNCoarse = (new global::System.Windows.Forms.TextBox());
-            this.tabPage5 = (new global::System.Windows.Forms.TabPage());
-            this.label41 = (new global::System.Windows.Forms.Label());
-            this.label42 = (new global::System.Windows.Forms.Label());
-            this.tbACFlatInc = (new global::System.Windows.Forms.TextBox());
-            this.tbACFlatN = (new global::System.Windows.Forms.TextBox());
-            this.btnAutoCal = (new global::System.Windows.Forms.Button());
-            this.tbAutoRefTemp0 = (new global::System.Windows.Forms.TextBox());
-            this.lblRefTemp0 = (new global::System.Windows.Forms.Label());
-            this.tbAutoMinZ = (new global::System.Windows.Forms.TextBox());
-            this.label32 = (new global::System.Windows.Forms.Label());
-            this.label27 = (new global::System.Windows.Forms.Label());
-            this.tbAutoT1X = (new global::System.Windows.Forms.TextBox());
-            this.tbAutoT1Y = (new global::System.Windows.Forms.TextBox());
-            this.tbAutoT1Z = (new global::System.Windows.Forms.TextBox());
-            this.label26 = (new global::System.Windows.Forms.Label());
-            this.label23 = (new global::System.Windows.Forms.Label());
-            this.tbAutoT0X = (new global::System.Windows.Forms.TextBox());
-            this.tbAutoT0Y = (new global::System.Windows.Forms.TextBox());
-            this.tbAutoT0Z = (new global::System.Windows.Forms.TextBox());
-            this.label24 = (new global::System.Windows.Forms.Label());
-            this.label25 = (new global::System.Windows.Forms.Label());
-            this.tabPage1 = (new global::System.Windows.Forms.TabPage());
-            this.btnLockDistanceCalibration = (new global::System.Windows.Forms.Button());
-            this.btnTriggerDistanceCalibration = (new global::System.Windows.Forms.Button());
-            this.label34 = (new global::System.Windows.Forms.Label());
-            this.tbCSVPrefix = (new global::System.Windows.Forms.TextBox());
-            this.cbSaveGridCSV = (new global::System.Windows.Forms.CheckBox());
-            this.label35 = (new global::System.Windows.Forms.Label());
-            this.btnBedMapping = (new global::System.Windows.Forms.Button());
-            this.bgTopoControls = (new global::System.Windows.Forms.GroupBox());
-            this.rbtnEnableT0_Topo = (new global::System.Windows.Forms.RadioButton());
-            this.rbtnEnableT1_Topo = (new global::System.Windows.Forms.RadioButton());
-            this.rbtnEnable_Topo = (new global::System.Windows.Forms.RadioButton());
-            this.rbtnDisableTopo = (new global::System.Windows.Forms.RadioButton());
-            this.richTextBoxConsole = (new global::System.Windows.Forms.RichTextBox());
-            this.textBoxMapSettings = (new global::System.Windows.Forms.TextBox());
-            this.textBoxGainSettings = (new global::System.Windows.Forms.TextBox());
-            this.textBoxMuxConfig = (new global::System.Windows.Forms.TextBox());
-            this.buttonSaveSettings = (new global::System.Windows.Forms.Button());
-            this.buttonSetMapSettings = (new global::System.Windows.Forms.Button());
-            this.buttonSetGainSettings = (new global::System.Windows.Forms.Button());
-            this.buttonSetMux = (new global::System.Windows.Forms.Button());
-            this.panel2 = (new global::System.Windows.Forms.Panel());
-            this.btnBedHomeRoughTouch = (new global::System.Windows.Forms.Button());
-            this.label8 = (new global::System.Windows.Forms.Label());
-            this.groupBox3 = (new global::System.Windows.Forms.GroupBox());
-            this.btnDownFirstLayer = (new global::System.Windows.Forms.Button());
-            this.btnUpFirstLayer = (new global::System.Windows.Forms.Button());
-            this.panelFunctions = (new global::System.Windows.Forms.Panel());
-            this.tableLayoutPanel1 = (new global::System.Windows.Forms.TableLayoutPanel());
-            this.panel33 = (new global::System.Windows.Forms.Panel());
-            this.panel34 = (new global::System.Windows.Forms.Panel());
-            this.panel4 = (new global::System.Windows.Forms.Panel());
-            this.buttonBlowerAutoFanSpeedSet = (new global::System.Windows.Forms.Button());
-            this.label60 = (new global::System.Windows.Forms.Label());
-            this.numericUpDownBlowerAutoSpeed = (new global::System.Windows.Forms.NumericUpDown());
-            this.numericUpDownVacuum = (new global::System.Windows.Forms.NumericUpDown());
-            this.label58 = (new global::System.Windows.Forms.Label());
-            this.panel5 = (new global::System.Windows.Forms.Panel());
-            this.btnFindAxesMaxLimit = (new global::System.Windows.Forms.Button());
-            this.textBoxLoopIterations = (new global::System.Windows.Forms.TextBox());
-            this.label56 = (new global::System.Windows.Forms.Label());
-            this.groupBox1 = (new global::System.Windows.Forms.GroupBox());
-            this.btnDoStep = (new global::System.Windows.Forms.Button());
-            this.btnPauseCNC = (new global::System.Windows.Forms.Button());
-            this.btnResumeCNC = (new global::System.Windows.Forms.Button());
-            this.btnStopCNC = (new global::System.Windows.Forms.Button());
-            this.cbStepMode = (new global::System.Windows.Forms.CheckBox());
-            this.tbIterations = (new global::System.Windows.Forms.TextBox());
-            this.label43 = (new global::System.Windows.Forms.Label());
-            this.LoopSwap = (new global::System.Windows.Forms.Button());
-            this.btnResetUP = (new global::System.Windows.Forms.Button());
-            this.btnStartTouch = (new global::System.Windows.Forms.Button());
-            this.btnMapBedIteration = (new global::System.Windows.Forms.Button());
-            this.btnConnectAxes = (new global::System.Windows.Forms.Button());
-            this.btnCommutateAxes = (new global::System.Windows.Forms.Button());
-            this.buttonHelp = (new global::System.Windows.Forms.Button());
-            this.panel7 = (new global::System.Windows.Forms.Panel());
-            this.panelSidePanel = (new global::System.Windows.Forms.Panel());
-            this.panel32 = (new global::System.Windows.Forms.Panel());
-            this.button8 = (new global::System.Windows.Forms.Button());
-            this.button6 = (new global::System.Windows.Forms.Button());
-            this.button4 = (new global::System.Windows.Forms.Button());
-            this.button5 = (new global::System.Windows.Forms.Button());
-            this.button3 = (new global::System.Windows.Forms.Button());
-            this.button2 = (new global::System.Windows.Forms.Button());
-            this.button1 = (new global::System.Windows.Forms.Button());
-            this.panel9 = (new global::System.Windows.Forms.Panel());
-            this.panel27 = (new global::System.Windows.Forms.Panel());
-            this.pictureBox1 = (new global::System.Windows.Forms.PictureBox());
-            this.panelMain = (new global::System.Windows.Forms.Panel());
-            this.splitContainer1 = (new global::System.Windows.Forms.SplitContainer());
-            this.panelTabControlBottom = (new global::System.Windows.Forms.Panel());
-            this.panelTabControlRight = (new global::System.Windows.Forms.Panel());
-            this.panelTabControlLeft = (new global::System.Windows.Forms.Panel());
-            this.tabControl2 = (new global::System.Windows.Forms.TabControl());
-            this.tabPage6 = (new global::System.Windows.Forms.TabPage());
-            this.label64 = (new global::System.Windows.Forms.Label());
-            this.panel6 = (new global::System.Windows.Forms.Panel());
-            this.label62 = (new global::System.Windows.Forms.Label());
-            this.nudExtruderCurrent = (new global::System.Windows.Forms.NumericUpDown());
-            this.panel36 = (new global::System.Windows.Forms.Panel());
-            this.rbTouchMode = (new global::System.Windows.Forms.RadioButton());
-            this.rbPrintMode = (new global::System.Windows.Forms.RadioButton());
-            this.panel35 = (new global::System.Windows.Forms.Panel());
-            this.rbT0 = (new global::System.Windows.Forms.RadioButton());
-            this.rbT1 = (new global::System.Windows.Forms.RadioButton());
-            this.label11 = (new global::System.Windows.Forms.Label());
-            this.label33 = (new global::System.Windows.Forms.Label());
-            this.btnSaveOffsets = (new global::System.Windows.Forms.Button());
-            this.lblSelectToolhead = (new global::System.Windows.Forms.Label());
-            this.label15 = (new global::System.Windows.Forms.Label());
-            this.label13 = (new global::System.Windows.Forms.Label());
-            this.ToolheadDropdown = (new global::System.Windows.Forms.ComboBox());
-            this.tbHoffsetT1 = (new global::System.Windows.Forms.TextBox());
-            this.btnRetract = (new global::System.Windows.Forms.Button());
-            this.label1 = (new global::System.Windows.Forms.Label());
-            this.label2 = (new global::System.Windows.Forms.Label());
-            this.btnExtrude = (new global::System.Windows.Forms.Button());
-            this.lblExtrusionSpeed = (new global::System.Windows.Forms.Label());
-            this.label3 = (new global::System.Windows.Forms.Label());
-            this.extruderUpDown = (new global::System.Windows.Forms.NumericUpDown());
-            this.tbZoffsetT1 = (new global::System.Windows.Forms.TextBox());
-            this.lblEnableSetHozzle = (new global::System.Windows.Forms.Label());
-            this.tbYoffsetT1 = (new global::System.Windows.Forms.TextBox());
-            this.HozzleSetTemp = (new global::System.Windows.Forms.NumericUpDown());
-            this.tbXoffsetT1 = (new global::System.Windows.Forms.TextBox());
-            this.tbFeedrateOverride = (new global::System.Windows.Forms.TrackBar());
-            this.btnStopDither = (new global::System.Windows.Forms.Button());
-            this.lbFeedrateOverride = (new global::System.Windows.Forms.Label());
-            this.btnSetHeaterTemp = (new global::System.Windows.Forms.Button());
-            this.label10 = (new global::System.Windows.Forms.Label());
-            this.btnStartDither = (new global::System.Windows.Forms.Button());
-            this.lbFeedrate = (new global::System.Windows.Forms.Label());
-            this.btnEnableHeater = (new global::System.Windows.Forms.Button());
-            this.label9 = (new global::System.Windows.Forms.Label());
-            this.btnTriggerSwap = (new global::System.Windows.Forms.Button());
-            this.tabPage7 = (new global::System.Windows.Forms.TabPage());
-            this.tabPage8 = (new global::System.Windows.Forms.TabPage());
-            this.tabPage9 = (new global::System.Windows.Forms.TabPage());
-            this.tabPage10 = (new global::System.Windows.Forms.TabPage());
-            this.panel25 = (new global::System.Windows.Forms.Panel());
-            this.btnResetCanister = (new global::System.Windows.Forms.Button());
-            this.btnRetractCanister = (new global::System.Windows.Forms.Button());
-            this.btnExtrudeCanister = (new global::System.Windows.Forms.Button());
-            this.btnSetAutoMode = (new global::System.Windows.Forms.Button());
-            this.btnCanisterStop = (new global::System.Windows.Forms.Button());
-            this.tcCanisters = (new global::System.Windows.Forms.TabControl());
-            this.tbCanister1 = (new global::System.Windows.Forms.TabPage());
-            this.lbCanister0Torque = (new global::System.Windows.Forms.Label());
-            this.label70 = (new global::System.Windows.Forms.Label());
-            this.lbCanister0State = (new global::System.Windows.Forms.Label());
-            this.label66 = (new global::System.Windows.Forms.Label());
-            this.btnUnloadCan1 = (new global::System.Windows.Forms.Button());
-            this.btnLoadCan1 = (new global::System.Windows.Forms.Button());
-            this.cbMaterial1 = (new global::System.Windows.Forms.ComboBox());
-            this.tbCanister2 = (new global::System.Windows.Forms.TabPage());
-            this.lbCanister1Torque = (new global::System.Windows.Forms.Label());
-            this.label72 = (new global::System.Windows.Forms.Label());
-            this.lbCanister1State = (new global::System.Windows.Forms.Label());
-            this.label76 = (new global::System.Windows.Forms.Label());
-            this.cbMaterial2 = (new global::System.Windows.Forms.ComboBox());
-            this.btnUnloadCan2 = (new global::System.Windows.Forms.Button());
-            this.btnLoadCan2 = (new global::System.Windows.Forms.Button());
-            this.tbCanister3 = (new global::System.Windows.Forms.TabPage());
-            this.lbCanister2Torque = (new global::System.Windows.Forms.Label());
-            this.label74 = (new global::System.Windows.Forms.Label());
-            this.lbCanister2State = (new global::System.Windows.Forms.Label());
-            this.label81 = (new global::System.Windows.Forms.Label());
-            this.btnUnloadCan3 = (new global::System.Windows.Forms.Button());
-            this.btnLoadCan3 = (new global::System.Windows.Forms.Button());
-            this.cbMaterial3 = (new global::System.Windows.Forms.ComboBox());
-            this.tbCanister4 = (new global::System.Windows.Forms.TabPage());
-            this.lbCanister3Torque = (new global::System.Windows.Forms.Label());
-            this.label79 = (new global::System.Windows.Forms.Label());
-            this.lbCanister3State = (new global::System.Windows.Forms.Label());
-            this.label83 = (new global::System.Windows.Forms.Label());
-            this.btnUnloadCan4 = (new global::System.Windows.Forms.Button());
-            this.btnLoadCan4 = (new global::System.Windows.Forms.Button());
-            this.cbMaterial4 = (new global::System.Windows.Forms.ComboBox());
-            this.btnJogDown = (new global::System.Windows.Forms.Button());
-            this.btnJogUp = (new global::System.Windows.Forms.Button());
-            this.btnSwapLaneT1 = (new global::System.Windows.Forms.Button());
-            this.btnSwapLaneT0 = (new global::System.Windows.Forms.Button());
-            this.tabPage11 = (new global::System.Windows.Forms.TabPage());
-            this.tabPage12 = (new global::System.Windows.Forms.TabPage());
-            this.panel26 = (new global::System.Windows.Forms.Panel());
-            this.tabPage13 = (new global::System.Windows.Forms.TabPage());
-            this.panel28 = (new global::System.Windows.Forms.Panel());
-            this.tabPage14 = (new global::System.Windows.Forms.TabPage());
-            this.panel29 = (new global::System.Windows.Forms.Panel());
-            this.tabPage15 = (new global::System.Windows.Forms.TabPage());
-            this.panel30 = (new global::System.Windows.Forms.Panel());
-            this.panelTabControlTop = (new global::System.Windows.Forms.Panel());
-            this.tableLayoutPanel5 = (new global::System.Windows.Forms.TableLayoutPanel());
-            this.panel31 = (new global::System.Windows.Forms.Panel());
-            this.panel3 = (new global::System.Windows.Forms.Panel());
-            this.panel10 = (new global::System.Windows.Forms.Panel());
-            this.button7 = (new global::System.Windows.Forms.Button());
-            this.tableLayoutPanel2 = (new global::System.Windows.Forms.TableLayoutPanel());
-            this.panel8 = (new global::System.Windows.Forms.Panel());
-            this.lblBVH3Val = (new global::System.Windows.Forms.Label());
-            this.lblBVH1Val = (new global::System.Windows.Forms.Label());
-            this.lblBVH2Val = (new global::System.Windows.Forms.Label());
-            this.lbCalVal = (new global::System.Windows.Forms.Label());
-            this.lblBedTempVal = (new global::System.Windows.Forms.Label());
-            this.label54 = (new global::System.Windows.Forms.Label());
-            this.label52 = (new global::System.Windows.Forms.Label());
-            this.label50 = (new global::System.Windows.Forms.Label());
-            this.label48 = (new global::System.Windows.Forms.Label());
-            this.label46 = (new global::System.Windows.Forms.Label());
-            this.panel24 = (new global::System.Windows.Forms.Panel());
-            this.tableLayoutPanel3 = (new global::System.Windows.Forms.TableLayoutPanel());
-            this.panel17 = (new global::System.Windows.Forms.Panel());
-            this.label57 = (new global::System.Windows.Forms.Label());
-            this.Touch0Val = (new global::System.Windows.Forms.Label());
-            this.panel18 = (new global::System.Windows.Forms.Panel());
-            this.label61 = (new global::System.Windows.Forms.Label());
-            this.T0Val = (new global::System.Windows.Forms.Label());
-            this.panel19 = (new global::System.Windows.Forms.Panel());
-            this.label65 = (new global::System.Windows.Forms.Label());
-            this.E0Val = (new global::System.Windows.Forms.Label());
-            this.panel20 = (new global::System.Windows.Forms.Panel());
-            this.label69 = (new global::System.Windows.Forms.Label());
-            this.lbZ0Home = (new global::System.Windows.Forms.Label());
-            this.label71 = (new global::System.Windows.Forms.Label());
-            this.Z0Val = (new global::System.Windows.Forms.Label());
-            this.panel21 = (new global::System.Windows.Forms.Panel());
-            this.label73 = (new global::System.Windows.Forms.Label());
-            this.lbY0Home = (new global::System.Windows.Forms.Label());
-            this.label75 = (new global::System.Windows.Forms.Label());
-            this.Y0Val = (new global::System.Windows.Forms.Label());
-            this.panel22 = (new global::System.Windows.Forms.Panel());
-            this.label77 = (new global::System.Windows.Forms.Label());
-            this.panel23 = (new global::System.Windows.Forms.Panel());
-            this.label78 = (new global::System.Windows.Forms.Label());
-            this.lbX0Home = (new global::System.Windows.Forms.Label());
-            this.label80 = (new global::System.Windows.Forms.Label());
-            this.X0Val = (new global::System.Windows.Forms.Label());
-            this.tableLayoutPanel4 = (new global::System.Windows.Forms.TableLayoutPanel());
-            this.panel16 = (new global::System.Windows.Forms.Panel());
-            this.label67 = (new global::System.Windows.Forms.Label());
-            this.Touch1Val = (new global::System.Windows.Forms.Label());
-            this.panel15 = (new global::System.Windows.Forms.Panel());
-            this.label63 = (new global::System.Windows.Forms.Label());
-            this.T1Val = (new global::System.Windows.Forms.Label());
-            this.panel14 = (new global::System.Windows.Forms.Panel());
-            this.label59 = (new global::System.Windows.Forms.Label());
-            this.E1Val = (new global::System.Windows.Forms.Label());
-            this.panel13 = (new global::System.Windows.Forms.Panel());
-            this.label53 = (new global::System.Windows.Forms.Label());
-            this.lbZ1Home = (new global::System.Windows.Forms.Label());
-            this.label55 = (new global::System.Windows.Forms.Label());
-            this.Z1Val = (new global::System.Windows.Forms.Label());
-            this.panel11 = (new global::System.Windows.Forms.Panel());
-            this.label49 = (new global::System.Windows.Forms.Label());
-            this.lbY1Home = (new global::System.Windows.Forms.Label());
-            this.label51 = (new global::System.Windows.Forms.Label());
-            this.Y1Val = (new global::System.Windows.Forms.Label());
-            this.panel12 = (new global::System.Windows.Forms.Panel());
-            this.label44 = (new global::System.Windows.Forms.Label());
-            this.panel1 = (new global::System.Windows.Forms.Panel());
-            this.label45 = (new global::System.Windows.Forms.Label());
-            this.lbX1Home = (new global::System.Windows.Forms.Label());
-            this.label47 = (new global::System.Windows.Forms.Label());
-            this.X1Val = (new global::System.Windows.Forms.Label());
-            this.statusStripWorker = (new global::System.ComponentModel.BackgroundWorker());
-            ((global::System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.numUDfirstLayer)).BeginInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.udBuildVolumeTempManual)).BeginInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.udBuildVolumeTempScaler)).BeginInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.udBuildVolumeH3Offset)).BeginInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.udBuildVolumeH1Offset)).BeginInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.udBuildVolumeH2Offset)).BeginInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.udBedTempManual)).BeginInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.buildVolumeFanUpDown)).BeginInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.partFanUpDown)).BeginInit();
-            this.tabControl1.SuspendLayout();
-            this.tabPage2.SuspendLayout();
-            this.tcCalSettings.SuspendLayout();
-            this.tabPage3.SuspendLayout();
-            this.tabPage4.SuspendLayout();
-            this.tabPage5.SuspendLayout();
-            this.tabPage1.SuspendLayout();
-            this.bgTopoControls.SuspendLayout();
-            this.panel2.SuspendLayout();
-            this.groupBox3.SuspendLayout();
-            this.panelFunctions.SuspendLayout();
-            this.tableLayoutPanel1.SuspendLayout();
-            this.panel4.SuspendLayout();
-            ((global::System.ComponentModel.ISupportInitialize)(this.numericUpDownBlowerAutoSpeed)).BeginInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.numericUpDownVacuum)).BeginInit();
-            this.panel5.SuspendLayout();
-            this.groupBox1.SuspendLayout();
-            this.panel7.SuspendLayout();
-            this.panelSidePanel.SuspendLayout();
-            this.panel32.SuspendLayout();
-            this.panel27.SuspendLayout();
-            ((global::System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
-            this.panelMain.SuspendLayout();
-            ((global::System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
-            this.splitContainer1.Panel1.SuspendLayout();
-            this.splitContainer1.Panel2.SuspendLayout();
-            this.splitContainer1.SuspendLayout();
-            this.tabControl2.SuspendLayout();
-            this.tabPage6.SuspendLayout();
-            this.panel6.SuspendLayout();
-            ((global::System.ComponentModel.ISupportInitialize)(this.nudExtruderCurrent)).BeginInit();
-            this.panel36.SuspendLayout();
-            this.panel35.SuspendLayout();
-            ((global::System.ComponentModel.ISupportInitialize)(this.extruderUpDown)).BeginInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.tbFeedrateOverride)).BeginInit();
-            this.tabPage7.SuspendLayout();
-            this.tabPage8.SuspendLayout();
-            this.tabPage9.SuspendLayout();
-            this.tabPage10.SuspendLayout();
-            this.panel25.SuspendLayout();
-            this.tcCanisters.SuspendLayout();
-            this.tbCanister1.SuspendLayout();
-            this.tbCanister2.SuspendLayout();
-            this.tbCanister3.SuspendLayout();
-            this.tbCanister4.SuspendLayout();
-            this.tabPage11.SuspendLayout();
-            this.tabPage12.SuspendLayout();
-            this.tabPage13.SuspendLayout();
-            this.tabPage14.SuspendLayout();
-            this.tabPage15.SuspendLayout();
-            this.tableLayoutPanel5.SuspendLayout();
-            this.panel10.SuspendLayout();
-            this.tableLayoutPanel2.SuspendLayout();
-            this.panel8.SuspendLayout();
-            this.panel24.SuspendLayout();
-            this.tableLayoutPanel3.SuspendLayout();
-            this.panel17.SuspendLayout();
-            this.panel18.SuspendLayout();
-            this.panel19.SuspendLayout();
-            this.panel20.SuspendLayout();
-            this.panel21.SuspendLayout();
-            this.panel22.SuspendLayout();
-            this.panel23.SuspendLayout();
-            this.tableLayoutPanel4.SuspendLayout();
-            this.panel16.SuspendLayout();
-            this.panel15.SuspendLayout();
-            this.panel14.SuspendLayout();
-            this.panel13.SuspendLayout();
-            this.panel11.SuspendLayout();
-            this.panel12.SuspendLayout();
-            this.panel1.SuspendLayout();
-            this.SuspendLayout();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(AgitoTestFormHse240));
+            btnConnect = new System.Windows.Forms.Button();
+            btnHome = new System.Windows.Forms.Button();
+            btnJogRelative = new System.Windows.Forms.Button();
+            btnZero = new System.Windows.Forms.Button();
+            btnSelectFile = new System.Windows.Forms.Button();
+            btnPrint = new System.Windows.Forms.Button();
+            openFileDialog1 = new System.Windows.Forms.OpenFileDialog();
+            btnJogToPoint = new System.Windows.Forms.Button();
+            lblJogRelative = new System.Windows.Forms.Label();
+            lblJogToPoint = new System.Windows.Forms.Label();
+            jogRelativeX = new System.Windows.Forms.TextBox();
+            jogRelativeY = new System.Windows.Forms.TextBox();
+            jogRelativeZ = new System.Windows.Forms.TextBox();
+            lblRelativeX = new System.Windows.Forms.Label();
+            lblRelativeY = new System.Windows.Forms.Label();
+            lblRelativeZ = new System.Windows.Forms.Label();
+            lblPointZ = new System.Windows.Forms.Label();
+            lblPointY = new System.Windows.Forms.Label();
+            lblPointX = new System.Windows.Forms.Label();
+            jogPointZ = new System.Windows.Forms.TextBox();
+            jogPointY = new System.Windows.Forms.TextBox();
+            jogPointX = new System.Windows.Forms.TextBox();
+            ToolheadXLimit = new System.Windows.Forms.TrackBar();
+            lblLimitX = new System.Windows.Forms.Label();
+            LimitValue = new System.Windows.Forms.Label();
+            btnAbort = new System.Windows.Forms.Button();
+            btnResetLimit = new System.Windows.Forms.Button();
+            btnReset = new System.Windows.Forms.Button();
+            btnRecover = new System.Windows.Forms.Button();
+            tbZJogSpeed = new System.Windows.Forms.TextBox();
+            label4 = new System.Windows.Forms.Label();
+            label5 = new System.Windows.Forms.Label();
+            tbXYJogSpeed = new System.Windows.Forms.TextBox();
+            numUDfirstLayer = new System.Windows.Forms.NumericUpDown();
+            label6 = new System.Windows.Forms.Label();
+            label7 = new System.Windows.Forms.Label();
+            btnBedLevel = new System.Windows.Forms.Button();
+            lbTotalAdjustment = new System.Windows.Forms.Label();
+            label37 = new System.Windows.Forms.Label();
+            btnPark = new System.Windows.Forms.Button();
+            btnCheckSystem = new System.Windows.Forms.Button();
+            btnPrepareMachine = new System.Windows.Forms.Button();
+            btnStartCalTouch = new System.Windows.Forms.Button();
+            btnOpenLatestDataLog = new System.Windows.Forms.Button();
+            btnStopDataLogging = new System.Windows.Forms.Button();
+            btnStartDataLogging = new System.Windows.Forms.Button();
+            cbAutoStartStop = new System.Windows.Forms.CheckBox();
+            yellowLight = new System.Windows.Forms.CheckBox();
+            greenLight = new System.Windows.Forms.CheckBox();
+            redLight = new System.Windows.Forms.CheckBox();
+            dryerFan2 = new System.Windows.Forms.CheckBox();
+            dryerFan1 = new System.Windows.Forms.CheckBox();
+            checkBoxDoor = new System.Windows.Forms.CheckBox();
+            udBuildVolumeTempManual = new System.Windows.Forms.NumericUpDown();
+            btnBVTempManualSet = new System.Windows.Forms.Button();
+            lblBVTempManual = new System.Windows.Forms.Label();
+            lblBVTempScaler = new System.Windows.Forms.Label();
+            btnBuildVolumeTempScaler = new System.Windows.Forms.Button();
+            udBuildVolumeTempScaler = new System.Windows.Forms.NumericUpDown();
+            lblWarningHeatOffsets = new System.Windows.Forms.Label();
+            udBuildVolumeH3Offset = new System.Windows.Forms.NumericUpDown();
+            lblBVH1Offset = new System.Windows.Forms.Label();
+            lblBVH3Offset = new System.Windows.Forms.Label();
+            udBuildVolumeH1Offset = new System.Windows.Forms.NumericUpDown();
+            udBuildVolumeH2Offset = new System.Windows.Forms.NumericUpDown();
+            lblBVH2Offset = new System.Windows.Forms.Label();
+            udBedTempManual = new System.Windows.Forms.NumericUpDown();
+            btnBedTempManualSet = new System.Windows.Forms.Button();
+            lblBedTempManual = new System.Windows.Forms.Label();
+            buildVolumeFanUpDown = new System.Windows.Forms.NumericUpDown();
+            partFanUpDown = new System.Windows.Forms.NumericUpDown();
+            btnSetBVFans = new System.Windows.Forms.Button();
+            cbBVLights = new System.Windows.Forms.CheckBox();
+            cbVacuumBed = new System.Windows.Forms.CheckBox();
+            lblBVFans = new System.Windows.Forms.Label();
+            label14 = new System.Windows.Forms.Label();
+            btnSetPartFan = new System.Windows.Forms.Button();
+            lbRelay = new System.Windows.Forms.Label();
+            label12 = new System.Windows.Forms.Label();
+            btnCloseRelay = new System.Windows.Forms.Button();
+            label22 = new System.Windows.Forms.Label();
+            tbCalSamples = new System.Windows.Forms.TextBox();
+            label21 = new System.Windows.Forms.Label();
+            tbCalMinZ = new System.Windows.Forms.TextBox();
+            btnStartGridProbe = new System.Windows.Forms.Button();
+            label17 = new System.Windows.Forms.Label();
+            label20 = new System.Windows.Forms.Label();
+            tbCalGridY = new System.Windows.Forms.TextBox();
+            tbCalGridX = new System.Windows.Forms.TextBox();
+            label18 = new System.Windows.Forms.Label();
+            label19 = new System.Windows.Forms.Label();
+            tbCalIncY = new System.Windows.Forms.TextBox();
+            tbCalIncX = new System.Windows.Forms.TextBox();
+            labelGridStartZ = new System.Windows.Forms.Label();
+            label16 = new System.Windows.Forms.Label();
+            tbCalStartZ = new System.Windows.Forms.TextBox();
+            tbCalStartY = new System.Windows.Forms.TextBox();
+            tbCalStartX = new System.Windows.Forms.TextBox();
+            tabControl1 = new System.Windows.Forms.TabControl();
+            tabPage2 = new System.Windows.Forms.TabPage();
+            tbAutoRefTemp1 = new System.Windows.Forms.TextBox();
+            lblRefTemp1 = new System.Windows.Forms.Label();
+            btnSaveCalConfig = new System.Windows.Forms.Button();
+            T1CalType = new System.Windows.Forms.ComboBox();
+            T0CalType = new System.Windows.Forms.ComboBox();
+            tcCalSettings = new System.Windows.Forms.TabControl();
+            tabPage3 = new System.Windows.Forms.TabPage();
+            label30 = new System.Windows.Forms.Label();
+            label31 = new System.Windows.Forms.Label();
+            label38 = new System.Windows.Forms.Label();
+            tbACSmallIncFine = new System.Windows.Forms.TextBox();
+            tbACSmallGridNFine = new System.Windows.Forms.TextBox();
+            label39 = new System.Windows.Forms.Label();
+            tbACSmallIncCoarse = new System.Windows.Forms.TextBox();
+            tbACSmallGridNCoarse = new System.Windows.Forms.TextBox();
+            tabPage4 = new System.Windows.Forms.TabPage();
+            label28 = new System.Windows.Forms.Label();
+            label29 = new System.Windows.Forms.Label();
+            label36 = new System.Windows.Forms.Label();
+            tbACIncFine = new System.Windows.Forms.TextBox();
+            tbACGridNFine = new System.Windows.Forms.TextBox();
+            label40 = new System.Windows.Forms.Label();
+            tbACIncCoarse = new System.Windows.Forms.TextBox();
+            tbACGridNCoarse = new System.Windows.Forms.TextBox();
+            tabPage5 = new System.Windows.Forms.TabPage();
+            label41 = new System.Windows.Forms.Label();
+            label42 = new System.Windows.Forms.Label();
+            tbACFlatInc = new System.Windows.Forms.TextBox();
+            tbACFlatN = new System.Windows.Forms.TextBox();
+            btnAutoCal = new System.Windows.Forms.Button();
+            tbAutoRefTemp0 = new System.Windows.Forms.TextBox();
+            lblRefTemp0 = new System.Windows.Forms.Label();
+            tbAutoMinZ = new System.Windows.Forms.TextBox();
+            label32 = new System.Windows.Forms.Label();
+            label27 = new System.Windows.Forms.Label();
+            tbAutoT1X = new System.Windows.Forms.TextBox();
+            tbAutoT1Y = new System.Windows.Forms.TextBox();
+            tbAutoT1Z = new System.Windows.Forms.TextBox();
+            label26 = new System.Windows.Forms.Label();
+            label23 = new System.Windows.Forms.Label();
+            tbAutoT0X = new System.Windows.Forms.TextBox();
+            tbAutoT0Y = new System.Windows.Forms.TextBox();
+            tbAutoT0Z = new System.Windows.Forms.TextBox();
+            label24 = new System.Windows.Forms.Label();
+            label25 = new System.Windows.Forms.Label();
+            tabPage1 = new System.Windows.Forms.TabPage();
+            btnLockDistanceCalibration = new System.Windows.Forms.Button();
+            btnTriggerDistanceCalibration = new System.Windows.Forms.Button();
+            label34 = new System.Windows.Forms.Label();
+            tbCSVPrefix = new System.Windows.Forms.TextBox();
+            cbSaveGridCSV = new System.Windows.Forms.CheckBox();
+            label35 = new System.Windows.Forms.Label();
+            btnBedMapping = new System.Windows.Forms.Button();
+            bgTopoControls = new System.Windows.Forms.GroupBox();
+            rbtnEnableT0_Topo = new System.Windows.Forms.RadioButton();
+            rbtnEnableT1_Topo = new System.Windows.Forms.RadioButton();
+            rbtnEnable_Topo = new System.Windows.Forms.RadioButton();
+            rbtnDisableTopo = new System.Windows.Forms.RadioButton();
+            richTextBoxConsole = new System.Windows.Forms.RichTextBox();
+            textBoxMapSettings = new System.Windows.Forms.TextBox();
+            textBoxGainSettings = new System.Windows.Forms.TextBox();
+            textBoxMuxConfig = new System.Windows.Forms.TextBox();
+            buttonSaveSettings = new System.Windows.Forms.Button();
+            buttonSetMapSettings = new System.Windows.Forms.Button();
+            buttonSetGainSettings = new System.Windows.Forms.Button();
+            buttonSetMux = new System.Windows.Forms.Button();
+            panel2 = new System.Windows.Forms.Panel();
+            btnBedHomeRoughTouch = new System.Windows.Forms.Button();
+            label8 = new System.Windows.Forms.Label();
+            groupBox3 = new System.Windows.Forms.GroupBox();
+            btnDownFirstLayer = new System.Windows.Forms.Button();
+            btnUpFirstLayer = new System.Windows.Forms.Button();
+            panelFunctions = new System.Windows.Forms.Panel();
+            tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
+            panel33 = new System.Windows.Forms.Panel();
+            panel34 = new System.Windows.Forms.Panel();
+            panel4 = new System.Windows.Forms.Panel();
+            buttonBlowerAutoFanSpeedSet = new System.Windows.Forms.Button();
+            label60 = new System.Windows.Forms.Label();
+            numericUpDownBlowerAutoSpeed = new System.Windows.Forms.NumericUpDown();
+            numericUpDownVacuum = new System.Windows.Forms.NumericUpDown();
+            label58 = new System.Windows.Forms.Label();
+            panel5 = new System.Windows.Forms.Panel();
+            btnFindAxesMaxLimit = new System.Windows.Forms.Button();
+            textBoxLoopIterations = new System.Windows.Forms.TextBox();
+            label56 = new System.Windows.Forms.Label();
+            groupBox1 = new System.Windows.Forms.GroupBox();
+            btnDoStep = new System.Windows.Forms.Button();
+            btnPauseCNC = new System.Windows.Forms.Button();
+            btnResumeCNC = new System.Windows.Forms.Button();
+            btnStopCNC = new System.Windows.Forms.Button();
+            cbStepMode = new System.Windows.Forms.CheckBox();
+            tbIterations = new System.Windows.Forms.TextBox();
+            label43 = new System.Windows.Forms.Label();
+            LoopSwap = new System.Windows.Forms.Button();
+            btnResetUP = new System.Windows.Forms.Button();
+            btnStartTouch = new System.Windows.Forms.Button();
+            btnMapBedIteration = new System.Windows.Forms.Button();
+            btnConnectAxes = new System.Windows.Forms.Button();
+            btnCommutateAxes = new System.Windows.Forms.Button();
+            buttonHelp = new System.Windows.Forms.Button();
+            panel7 = new System.Windows.Forms.Panel();
+            panelSidePanel = new System.Windows.Forms.Panel();
+            panel32 = new System.Windows.Forms.Panel();
+            button8 = new System.Windows.Forms.Button();
+            button6 = new System.Windows.Forms.Button();
+            button4 = new System.Windows.Forms.Button();
+            button5 = new System.Windows.Forms.Button();
+            button3 = new System.Windows.Forms.Button();
+            button2 = new System.Windows.Forms.Button();
+            button1 = new System.Windows.Forms.Button();
+            panel9 = new System.Windows.Forms.Panel();
+            panel27 = new System.Windows.Forms.Panel();
+            pictureBox1 = new System.Windows.Forms.PictureBox();
+            panelMain = new System.Windows.Forms.Panel();
+            splitContainer1 = new System.Windows.Forms.SplitContainer();
+            panelTabControlBottom = new System.Windows.Forms.Panel();
+            panelTabControlRight = new System.Windows.Forms.Panel();
+            panelTabControlLeft = new System.Windows.Forms.Panel();
+            tabControl2 = new System.Windows.Forms.TabControl();
+            tabPage6 = new System.Windows.Forms.TabPage();
+            btnWipe = new System.Windows.Forms.Button();
+            label64 = new System.Windows.Forms.Label();
+            panel6 = new System.Windows.Forms.Panel();
+            label62 = new System.Windows.Forms.Label();
+            nudExtruderCurrent = new System.Windows.Forms.NumericUpDown();
+            panel36 = new System.Windows.Forms.Panel();
+            rbTouchMode = new System.Windows.Forms.RadioButton();
+            rbPrintMode = new System.Windows.Forms.RadioButton();
+            panel35 = new System.Windows.Forms.Panel();
+            rbT0 = new System.Windows.Forms.RadioButton();
+            rbT1 = new System.Windows.Forms.RadioButton();
+            label11 = new System.Windows.Forms.Label();
+            label33 = new System.Windows.Forms.Label();
+            btnSaveOffsets = new System.Windows.Forms.Button();
+            lblSelectToolhead = new System.Windows.Forms.Label();
+            label15 = new System.Windows.Forms.Label();
+            label13 = new System.Windows.Forms.Label();
+            ToolheadDropdown = new System.Windows.Forms.ComboBox();
+            tbHoffsetT1 = new System.Windows.Forms.TextBox();
+            btnRetract = new System.Windows.Forms.Button();
+            label1 = new System.Windows.Forms.Label();
+            label2 = new System.Windows.Forms.Label();
+            btnExtrude = new System.Windows.Forms.Button();
+            lblExtrusionSpeed = new System.Windows.Forms.Label();
+            label3 = new System.Windows.Forms.Label();
+            extruderUpDown = new System.Windows.Forms.NumericUpDown();
+            tbZoffsetT1 = new System.Windows.Forms.TextBox();
+            lblEnableSetHozzle = new System.Windows.Forms.Label();
+            tbYoffsetT1 = new System.Windows.Forms.TextBox();
+            HozzleSetTemp = new System.Windows.Forms.NumericUpDown();
+            tbXoffsetT1 = new System.Windows.Forms.TextBox();
+            tbFeedrateOverride = new System.Windows.Forms.TrackBar();
+            btnStopDither = new System.Windows.Forms.Button();
+            lbFeedrateOverride = new System.Windows.Forms.Label();
+            btnSetHeaterTemp = new System.Windows.Forms.Button();
+            label10 = new System.Windows.Forms.Label();
+            btnStartDither = new System.Windows.Forms.Button();
+            lbFeedrate = new System.Windows.Forms.Label();
+            btnEnableHeater = new System.Windows.Forms.Button();
+            label9 = new System.Windows.Forms.Label();
+            btnTriggerSwap = new System.Windows.Forms.Button();
+            tabPage7 = new System.Windows.Forms.TabPage();
+            tabPage8 = new System.Windows.Forms.TabPage();
+            tabPage9 = new System.Windows.Forms.TabPage();
+            tabPage10 = new System.Windows.Forms.TabPage();
+            panel25 = new System.Windows.Forms.Panel();
+            btnResetCanister = new System.Windows.Forms.Button();
+            btnRetractCanister = new System.Windows.Forms.Button();
+            btnExtrudeCanister = new System.Windows.Forms.Button();
+            btnSetAutoMode = new System.Windows.Forms.Button();
+            btnCanisterStop = new System.Windows.Forms.Button();
+            tcCanisters = new System.Windows.Forms.TabControl();
+            tbCanister1 = new System.Windows.Forms.TabPage();
+            lbCanister0Torque = new System.Windows.Forms.Label();
+            label70 = new System.Windows.Forms.Label();
+            lbCanister0State = new System.Windows.Forms.Label();
+            label66 = new System.Windows.Forms.Label();
+            btnUnloadCan1 = new System.Windows.Forms.Button();
+            btnLoadCan1 = new System.Windows.Forms.Button();
+            cbMaterial1 = new System.Windows.Forms.ComboBox();
+            tbCanister2 = new System.Windows.Forms.TabPage();
+            lbCanister1Torque = new System.Windows.Forms.Label();
+            label72 = new System.Windows.Forms.Label();
+            lbCanister1State = new System.Windows.Forms.Label();
+            label76 = new System.Windows.Forms.Label();
+            cbMaterial2 = new System.Windows.Forms.ComboBox();
+            btnUnloadCan2 = new System.Windows.Forms.Button();
+            btnLoadCan2 = new System.Windows.Forms.Button();
+            tbCanister3 = new System.Windows.Forms.TabPage();
+            lbCanister2Torque = new System.Windows.Forms.Label();
+            label74 = new System.Windows.Forms.Label();
+            lbCanister2State = new System.Windows.Forms.Label();
+            label81 = new System.Windows.Forms.Label();
+            btnUnloadCan3 = new System.Windows.Forms.Button();
+            btnLoadCan3 = new System.Windows.Forms.Button();
+            cbMaterial3 = new System.Windows.Forms.ComboBox();
+            tbCanister4 = new System.Windows.Forms.TabPage();
+            lbCanister3Torque = new System.Windows.Forms.Label();
+            label79 = new System.Windows.Forms.Label();
+            lbCanister3State = new System.Windows.Forms.Label();
+            label83 = new System.Windows.Forms.Label();
+            btnUnloadCan4 = new System.Windows.Forms.Button();
+            btnLoadCan4 = new System.Windows.Forms.Button();
+            cbMaterial4 = new System.Windows.Forms.ComboBox();
+            btnJogDown = new System.Windows.Forms.Button();
+            btnJogUp = new System.Windows.Forms.Button();
+            btnSwapLaneT1 = new System.Windows.Forms.Button();
+            btnSwapLaneT0 = new System.Windows.Forms.Button();
+            tabPage11 = new System.Windows.Forms.TabPage();
+            tabPage12 = new System.Windows.Forms.TabPage();
+            panel26 = new System.Windows.Forms.Panel();
+            tabPage13 = new System.Windows.Forms.TabPage();
+            panel28 = new System.Windows.Forms.Panel();
+            tabPage14 = new System.Windows.Forms.TabPage();
+            panel29 = new System.Windows.Forms.Panel();
+            tabPage15 = new System.Windows.Forms.TabPage();
+            panel30 = new System.Windows.Forms.Panel();
+            panelTabControlTop = new System.Windows.Forms.Panel();
+            tableLayoutPanel5 = new System.Windows.Forms.TableLayoutPanel();
+            panel31 = new System.Windows.Forms.Panel();
+            panel3 = new System.Windows.Forms.Panel();
+            panel10 = new System.Windows.Forms.Panel();
+            button7 = new System.Windows.Forms.Button();
+            tableLayoutPanel2 = new System.Windows.Forms.TableLayoutPanel();
+            panel8 = new System.Windows.Forms.Panel();
+            lblBVH3Val = new System.Windows.Forms.Label();
+            lblBVH1Val = new System.Windows.Forms.Label();
+            lblBVH2Val = new System.Windows.Forms.Label();
+            lbCalVal = new System.Windows.Forms.Label();
+            lblBedTempVal = new System.Windows.Forms.Label();
+            label54 = new System.Windows.Forms.Label();
+            label52 = new System.Windows.Forms.Label();
+            label50 = new System.Windows.Forms.Label();
+            label48 = new System.Windows.Forms.Label();
+            label46 = new System.Windows.Forms.Label();
+            panel24 = new System.Windows.Forms.Panel();
+            tableLayoutPanel3 = new System.Windows.Forms.TableLayoutPanel();
+            panel17 = new System.Windows.Forms.Panel();
+            label57 = new System.Windows.Forms.Label();
+            Touch0Val = new System.Windows.Forms.Label();
+            panel18 = new System.Windows.Forms.Panel();
+            label61 = new System.Windows.Forms.Label();
+            T0Val = new System.Windows.Forms.Label();
+            panel19 = new System.Windows.Forms.Panel();
+            label65 = new System.Windows.Forms.Label();
+            E0Val = new System.Windows.Forms.Label();
+            panel20 = new System.Windows.Forms.Panel();
+            label69 = new System.Windows.Forms.Label();
+            lbZ0Home = new System.Windows.Forms.Label();
+            label71 = new System.Windows.Forms.Label();
+            Z0Val = new System.Windows.Forms.Label();
+            panel21 = new System.Windows.Forms.Panel();
+            label73 = new System.Windows.Forms.Label();
+            lbY0Home = new System.Windows.Forms.Label();
+            label75 = new System.Windows.Forms.Label();
+            Y0Val = new System.Windows.Forms.Label();
+            panel22 = new System.Windows.Forms.Panel();
+            label77 = new System.Windows.Forms.Label();
+            panel23 = new System.Windows.Forms.Panel();
+            label78 = new System.Windows.Forms.Label();
+            lbX0Home = new System.Windows.Forms.Label();
+            label80 = new System.Windows.Forms.Label();
+            X0Val = new System.Windows.Forms.Label();
+            tableLayoutPanel4 = new System.Windows.Forms.TableLayoutPanel();
+            panel16 = new System.Windows.Forms.Panel();
+            label67 = new System.Windows.Forms.Label();
+            Touch1Val = new System.Windows.Forms.Label();
+            panel15 = new System.Windows.Forms.Panel();
+            label63 = new System.Windows.Forms.Label();
+            T1Val = new System.Windows.Forms.Label();
+            panel14 = new System.Windows.Forms.Panel();
+            label59 = new System.Windows.Forms.Label();
+            E1Val = new System.Windows.Forms.Label();
+            panel13 = new System.Windows.Forms.Panel();
+            label53 = new System.Windows.Forms.Label();
+            lbZ1Home = new System.Windows.Forms.Label();
+            label55 = new System.Windows.Forms.Label();
+            Z1Val = new System.Windows.Forms.Label();
+            panel11 = new System.Windows.Forms.Panel();
+            label49 = new System.Windows.Forms.Label();
+            lbY1Home = new System.Windows.Forms.Label();
+            label51 = new System.Windows.Forms.Label();
+            Y1Val = new System.Windows.Forms.Label();
+            panel12 = new System.Windows.Forms.Panel();
+            label44 = new System.Windows.Forms.Label();
+            panel1 = new System.Windows.Forms.Panel();
+            label45 = new System.Windows.Forms.Label();
+            lbX1Home = new System.Windows.Forms.Label();
+            label47 = new System.Windows.Forms.Label();
+            X1Val = new System.Windows.Forms.Label();
+            statusStripWorker = new System.ComponentModel.BackgroundWorker();
+            ((System.ComponentModel.ISupportInitialize)ToolheadXLimit).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)numUDfirstLayer).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)udBuildVolumeTempManual).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)udBuildVolumeTempScaler).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)udBuildVolumeH3Offset).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)udBuildVolumeH1Offset).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)udBuildVolumeH2Offset).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)udBedTempManual).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)buildVolumeFanUpDown).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)partFanUpDown).BeginInit();
+            tabControl1.SuspendLayout();
+            tabPage2.SuspendLayout();
+            tcCalSettings.SuspendLayout();
+            tabPage3.SuspendLayout();
+            tabPage4.SuspendLayout();
+            tabPage5.SuspendLayout();
+            tabPage1.SuspendLayout();
+            bgTopoControls.SuspendLayout();
+            panel2.SuspendLayout();
+            groupBox3.SuspendLayout();
+            panelFunctions.SuspendLayout();
+            tableLayoutPanel1.SuspendLayout();
+            panel4.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)numericUpDownBlowerAutoSpeed).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)numericUpDownVacuum).BeginInit();
+            panel5.SuspendLayout();
+            groupBox1.SuspendLayout();
+            panel7.SuspendLayout();
+            panelSidePanel.SuspendLayout();
+            panel32.SuspendLayout();
+            panel27.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
+            panelMain.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
+            splitContainer1.Panel1.SuspendLayout();
+            splitContainer1.Panel2.SuspendLayout();
+            splitContainer1.SuspendLayout();
+            tabControl2.SuspendLayout();
+            tabPage6.SuspendLayout();
+            panel6.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)nudExtruderCurrent).BeginInit();
+            panel36.SuspendLayout();
+            panel35.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)extruderUpDown).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)HozzleSetTemp).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)tbFeedrateOverride).BeginInit();
+            tabPage7.SuspendLayout();
+            tabPage8.SuspendLayout();
+            tabPage9.SuspendLayout();
+            tabPage10.SuspendLayout();
+            panel25.SuspendLayout();
+            tcCanisters.SuspendLayout();
+            tbCanister1.SuspendLayout();
+            tbCanister2.SuspendLayout();
+            tbCanister3.SuspendLayout();
+            tbCanister4.SuspendLayout();
+            tabPage11.SuspendLayout();
+            tabPage12.SuspendLayout();
+            tabPage13.SuspendLayout();
+            tabPage14.SuspendLayout();
+            tabPage15.SuspendLayout();
+            tableLayoutPanel5.SuspendLayout();
+            panel10.SuspendLayout();
+            tableLayoutPanel2.SuspendLayout();
+            panel8.SuspendLayout();
+            panel24.SuspendLayout();
+            tableLayoutPanel3.SuspendLayout();
+            panel17.SuspendLayout();
+            panel18.SuspendLayout();
+            panel19.SuspendLayout();
+            panel20.SuspendLayout();
+            panel21.SuspendLayout();
+            panel22.SuspendLayout();
+            panel23.SuspendLayout();
+            tableLayoutPanel4.SuspendLayout();
+            panel16.SuspendLayout();
+            panel15.SuspendLayout();
+            panel14.SuspendLayout();
+            panel13.SuspendLayout();
+            panel11.SuspendLayout();
+            panel12.SuspendLayout();
+            panel1.SuspendLayout();
+            SuspendLayout();
             // 
             // btnConnect
             // 
-            this.btnConnect.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.btnConnect.Location = (new global::System.Drawing.Point(834, 6));
-            this.btnConnect.Margin = (new global::System.Windows.Forms.Padding(6));
-            this.btnConnect.MinimumSize = (new global::System.Drawing.Size(149, 52));
-            this.btnConnect.Name = ("btnConnect");
-            this.btnConnect.Size = (new global::System.Drawing.Size(197, 52));
-            this.btnConnect.TabIndex = (0);
-            this.btnConnect.Text = ("Connect");
-            this.btnConnect.UseVisualStyleBackColor = (true);
-            this.btnConnect.Click += (this.btnConnect_Click);
+            btnConnect.Dock = System.Windows.Forms.DockStyle.Fill;
+            btnConnect.Location = new System.Drawing.Point(454, 6);
+            btnConnect.Margin = new System.Windows.Forms.Padding(6);
+            btnConnect.MinimumSize = new System.Drawing.Size(149, 52);
+            btnConnect.Name = "btnConnect";
+            btnConnect.Size = new System.Drawing.Size(149, 52);
+            btnConnect.TabIndex = 0;
+            btnConnect.Text = "Connect";
+            btnConnect.UseVisualStyleBackColor = true;
+            btnConnect.Click += btnConnect_Click;
             // 
             // btnHome
             // 
-            this.btnHome.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.btnHome.Location = (new global::System.Drawing.Point(213, 68));
-            this.btnHome.Margin = (new global::System.Windows.Forms.Padding(6));
-            this.btnHome.MinimumSize = (new global::System.Drawing.Size(149, 52));
-            this.btnHome.Name = ("btnHome");
-            this.btnHome.Size = (new global::System.Drawing.Size(195, 52));
-            this.btnHome.TabIndex = (2);
-            this.btnHome.Text = ("Home");
-            this.btnHome.UseVisualStyleBackColor = (true);
-            this.btnHome.Click += (this.btnHome_Click);
+            btnHome.Dock = System.Windows.Forms.DockStyle.Fill;
+            btnHome.Location = new System.Drawing.Point(118, 68);
+            btnHome.Margin = new System.Windows.Forms.Padding(6);
+            btnHome.MinimumSize = new System.Drawing.Size(149, 52);
+            btnHome.Name = "btnHome";
+            btnHome.Size = new System.Drawing.Size(149, 52);
+            btnHome.TabIndex = 2;
+            btnHome.Text = "Home";
+            btnHome.UseVisualStyleBackColor = true;
+            btnHome.Click += btnHome_Click;
             // 
             // btnJogRelative
             // 
-            this.btnJogRelative.Enabled = (false);
-            this.btnJogRelative.Location = (new global::System.Drawing.Point(559, 9));
-            this.btnJogRelative.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnJogRelative.Name = ("btnJogRelative");
-            this.btnJogRelative.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnJogRelative.TabIndex = (3);
-            this.btnJogRelative.Text = ("Jog Relative");
-            this.btnJogRelative.UseVisualStyleBackColor = (true);
-            this.btnJogRelative.Click += (this.btnJog_Click);
+            btnJogRelative.Enabled = false;
+            btnJogRelative.Location = new System.Drawing.Point(559, 9);
+            btnJogRelative.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnJogRelative.Name = "btnJogRelative";
+            btnJogRelative.Size = new System.Drawing.Size(149, 52);
+            btnJogRelative.TabIndex = 3;
+            btnJogRelative.Text = "Jog Relative";
+            btnJogRelative.UseVisualStyleBackColor = true;
+            btnJogRelative.Click += btnJog_Click;
             // 
             // btnZero
             // 
-            this.btnZero.Enabled = (false);
-            this.btnZero.Location = (new global::System.Drawing.Point(385, 138));
-            this.btnZero.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnZero.Name = ("btnZero");
-            this.btnZero.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnZero.TabIndex = (4);
-            this.btnZero.Text = ("Zero Bed");
-            this.btnZero.UseVisualStyleBackColor = (true);
-            this.btnZero.Click += (this.btnZero_Click);
+            btnZero.Enabled = false;
+            btnZero.Location = new System.Drawing.Point(385, 138);
+            btnZero.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnZero.Name = "btnZero";
+            btnZero.Size = new System.Drawing.Size(149, 52);
+            btnZero.TabIndex = 4;
+            btnZero.Text = "Zero Bed";
+            btnZero.UseVisualStyleBackColor = true;
+            btnZero.Click += btnZero_Click;
             // 
             // btnSelectFile
             // 
-            this.btnSelectFile.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.btnSelectFile.Location = (new global::System.Drawing.Point(627, 68));
-            this.btnSelectFile.Margin = (new global::System.Windows.Forms.Padding(6));
-            this.btnSelectFile.MinimumSize = (new global::System.Drawing.Size(149, 52));
-            this.btnSelectFile.Name = ("btnSelectFile");
-            this.btnSelectFile.Size = (new global::System.Drawing.Size(195, 52));
-            this.btnSelectFile.TabIndex = (5);
-            this.btnSelectFile.Text = ("Select File");
-            this.btnSelectFile.UseVisualStyleBackColor = (true);
-            this.btnSelectFile.Click += (this.btnSelectFile_Click);
+            btnSelectFile.Dock = System.Windows.Forms.DockStyle.Fill;
+            btnSelectFile.Location = new System.Drawing.Point(342, 68);
+            btnSelectFile.Margin = new System.Windows.Forms.Padding(6);
+            btnSelectFile.MinimumSize = new System.Drawing.Size(149, 52);
+            btnSelectFile.Name = "btnSelectFile";
+            btnSelectFile.Size = new System.Drawing.Size(149, 52);
+            btnSelectFile.TabIndex = 5;
+            btnSelectFile.Text = "Select File";
+            btnSelectFile.UseVisualStyleBackColor = true;
+            btnSelectFile.Click += btnSelectFile_Click;
             // 
             // btnPrint
             // 
-            this.btnPrint.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.btnPrint.Location = (new global::System.Drawing.Point(834, 68));
-            this.btnPrint.Margin = (new global::System.Windows.Forms.Padding(6));
-            this.btnPrint.MinimumSize = (new global::System.Drawing.Size(149, 52));
-            this.btnPrint.Name = ("btnPrint");
-            this.btnPrint.Size = (new global::System.Drawing.Size(197, 52));
-            this.btnPrint.TabIndex = (6);
-            this.btnPrint.Text = ("Print");
-            this.btnPrint.UseVisualStyleBackColor = (true);
-            this.btnPrint.Click += (this.btnPrint_Click);
+            btnPrint.Dock = System.Windows.Forms.DockStyle.Fill;
+            btnPrint.Location = new System.Drawing.Point(454, 68);
+            btnPrint.Margin = new System.Windows.Forms.Padding(6);
+            btnPrint.MinimumSize = new System.Drawing.Size(149, 52);
+            btnPrint.Name = "btnPrint";
+            btnPrint.Size = new System.Drawing.Size(149, 52);
+            btnPrint.TabIndex = 6;
+            btnPrint.Text = "Print";
+            btnPrint.UseVisualStyleBackColor = true;
+            btnPrint.Click += btnPrint_Click;
             // 
             // openFileDialog1
             // 
-            this.openFileDialog1.FileName = ("openFileDialog1");
+            openFileDialog1.FileName = "openFileDialog1";
             // 
             // btnJogToPoint
             // 
-            this.btnJogToPoint.Location = (new global::System.Drawing.Point(716, 9));
-            this.btnJogToPoint.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnJogToPoint.Name = ("btnJogToPoint");
-            this.btnJogToPoint.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnJogToPoint.TabIndex = (17);
-            this.btnJogToPoint.Text = ("Jog to Point");
-            this.btnJogToPoint.UseVisualStyleBackColor = (true);
-            this.btnJogToPoint.Click += (this.btnJogToPoint_Click);
+            btnJogToPoint.Location = new System.Drawing.Point(716, 9);
+            btnJogToPoint.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnJogToPoint.Name = "btnJogToPoint";
+            btnJogToPoint.Size = new System.Drawing.Size(149, 52);
+            btnJogToPoint.TabIndex = 17;
+            btnJogToPoint.Text = "Jog to Point";
+            btnJogToPoint.UseVisualStyleBackColor = true;
+            btnJogToPoint.Click += btnJogToPoint_Click;
             // 
             // lblJogRelative
             // 
-            this.lblJogRelative.AutoSize = (true);
-            this.lblJogRelative.Location = (new global::System.Drawing.Point(6, 17));
-            this.lblJogRelative.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblJogRelative.Name = ("lblJogRelative");
-            this.lblJogRelative.Size = (new global::System.Drawing.Size(125, 15));
-            this.lblJogRelative.TabIndex = (18);
-            this.lblJogRelative.Text = ("Relative Jog Distances:");
+            lblJogRelative.AutoSize = true;
+            lblJogRelative.Location = new System.Drawing.Point(6, 17);
+            lblJogRelative.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblJogRelative.Name = "lblJogRelative";
+            lblJogRelative.Size = new System.Drawing.Size(125, 15);
+            lblJogRelative.TabIndex = 18;
+            lblJogRelative.Text = "Relative Jog Distances:";
             // 
             // lblJogToPoint
             // 
-            this.lblJogToPoint.AutoSize = (true);
-            this.lblJogToPoint.Location = (new global::System.Drawing.Point(6, 52));
-            this.lblJogToPoint.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblJogToPoint.Name = ("lblJogToPoint");
-            this.lblJogToPoint.Size = (new global::System.Drawing.Size(140, 15));
-            this.lblJogToPoint.TabIndex = (19);
-            this.lblJogToPoint.Text = ("Jog to Point Coordinates:");
+            lblJogToPoint.AutoSize = true;
+            lblJogToPoint.Location = new System.Drawing.Point(6, 52);
+            lblJogToPoint.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblJogToPoint.Name = "lblJogToPoint";
+            lblJogToPoint.Size = new System.Drawing.Size(140, 15);
+            lblJogToPoint.TabIndex = 19;
+            lblJogToPoint.Text = "Jog to Point Coordinates:";
             // 
             // jogRelativeX
             // 
-            this.jogRelativeX.Location = (new global::System.Drawing.Point(173, 9));
-            this.jogRelativeX.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.jogRelativeX.Name = ("jogRelativeX");
-            this.jogRelativeX.Size = (new global::System.Drawing.Size(62, 23));
-            this.jogRelativeX.TabIndex = (20);
-            this.jogRelativeX.Text = ("0");
+            jogRelativeX.Location = new System.Drawing.Point(173, 9);
+            jogRelativeX.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            jogRelativeX.Name = "jogRelativeX";
+            jogRelativeX.Size = new System.Drawing.Size(62, 23);
+            jogRelativeX.TabIndex = 20;
+            jogRelativeX.Text = "0";
             // 
             // jogRelativeY
             // 
-            this.jogRelativeY.Location = (new global::System.Drawing.Point(266, 9));
-            this.jogRelativeY.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.jogRelativeY.Name = ("jogRelativeY");
-            this.jogRelativeY.Size = (new global::System.Drawing.Size(62, 23));
-            this.jogRelativeY.TabIndex = (21);
-            this.jogRelativeY.Text = ("0");
+            jogRelativeY.Location = new System.Drawing.Point(266, 9);
+            jogRelativeY.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            jogRelativeY.Name = "jogRelativeY";
+            jogRelativeY.Size = new System.Drawing.Size(62, 23);
+            jogRelativeY.TabIndex = 21;
+            jogRelativeY.Text = "0";
             // 
             // jogRelativeZ
             // 
-            this.jogRelativeZ.Location = (new global::System.Drawing.Point(359, 9));
-            this.jogRelativeZ.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.jogRelativeZ.Name = ("jogRelativeZ");
-            this.jogRelativeZ.Size = (new global::System.Drawing.Size(62, 23));
-            this.jogRelativeZ.TabIndex = (22);
-            this.jogRelativeZ.Text = ("0");
+            jogRelativeZ.Location = new System.Drawing.Point(359, 9);
+            jogRelativeZ.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            jogRelativeZ.Name = "jogRelativeZ";
+            jogRelativeZ.Size = new System.Drawing.Size(62, 23);
+            jogRelativeZ.TabIndex = 22;
+            jogRelativeZ.Text = "0";
             // 
             // lblRelativeX
             // 
-            this.lblRelativeX.AutoSize = (true);
-            this.lblRelativeX.Location = (new global::System.Drawing.Point(149, 17));
-            this.lblRelativeX.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblRelativeX.Name = ("lblRelativeX");
-            this.lblRelativeX.Size = (new global::System.Drawing.Size(14, 15));
-            this.lblRelativeX.TabIndex = (23);
-            this.lblRelativeX.Text = ("X");
+            lblRelativeX.AutoSize = true;
+            lblRelativeX.Location = new System.Drawing.Point(149, 17);
+            lblRelativeX.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblRelativeX.Name = "lblRelativeX";
+            lblRelativeX.Size = new System.Drawing.Size(14, 15);
+            lblRelativeX.TabIndex = 23;
+            lblRelativeX.Text = "X";
             // 
             // lblRelativeY
             // 
-            this.lblRelativeY.AutoSize = (true);
-            this.lblRelativeY.Location = (new global::System.Drawing.Point(243, 13));
-            this.lblRelativeY.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblRelativeY.Name = ("lblRelativeY");
-            this.lblRelativeY.Size = (new global::System.Drawing.Size(14, 15));
-            this.lblRelativeY.TabIndex = (24);
-            this.lblRelativeY.Text = ("Y");
+            lblRelativeY.AutoSize = true;
+            lblRelativeY.Location = new System.Drawing.Point(243, 13);
+            lblRelativeY.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblRelativeY.Name = "lblRelativeY";
+            lblRelativeY.Size = new System.Drawing.Size(14, 15);
+            lblRelativeY.TabIndex = 24;
+            lblRelativeY.Text = "Y";
             // 
             // lblRelativeZ
             // 
-            this.lblRelativeZ.AutoSize = (true);
-            this.lblRelativeZ.Location = (new global::System.Drawing.Point(336, 13));
-            this.lblRelativeZ.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblRelativeZ.Name = ("lblRelativeZ");
-            this.lblRelativeZ.Size = (new global::System.Drawing.Size(14, 15));
-            this.lblRelativeZ.TabIndex = (25);
-            this.lblRelativeZ.Text = ("Z");
+            lblRelativeZ.AutoSize = true;
+            lblRelativeZ.Location = new System.Drawing.Point(336, 13);
+            lblRelativeZ.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblRelativeZ.Name = "lblRelativeZ";
+            lblRelativeZ.Size = new System.Drawing.Size(14, 15);
+            lblRelativeZ.TabIndex = 25;
+            lblRelativeZ.Text = "Z";
             // 
             // lblPointZ
             // 
-            this.lblPointZ.AutoSize = (true);
-            this.lblPointZ.Location = (new global::System.Drawing.Point(336, 47));
-            this.lblPointZ.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblPointZ.Name = ("lblPointZ");
-            this.lblPointZ.Size = (new global::System.Drawing.Size(14, 15));
-            this.lblPointZ.TabIndex = (31);
-            this.lblPointZ.Text = ("Z");
+            lblPointZ.AutoSize = true;
+            lblPointZ.Location = new System.Drawing.Point(336, 47);
+            lblPointZ.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblPointZ.Name = "lblPointZ";
+            lblPointZ.Size = new System.Drawing.Size(14, 15);
+            lblPointZ.TabIndex = 31;
+            lblPointZ.Text = "Z";
             // 
             // lblPointY
             // 
-            this.lblPointY.AutoSize = (true);
-            this.lblPointY.Location = (new global::System.Drawing.Point(243, 47));
-            this.lblPointY.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblPointY.Name = ("lblPointY");
-            this.lblPointY.Size = (new global::System.Drawing.Size(14, 15));
-            this.lblPointY.TabIndex = (30);
-            this.lblPointY.Text = ("Y");
+            lblPointY.AutoSize = true;
+            lblPointY.Location = new System.Drawing.Point(243, 47);
+            lblPointY.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblPointY.Name = "lblPointY";
+            lblPointY.Size = new System.Drawing.Size(14, 15);
+            lblPointY.TabIndex = 30;
+            lblPointY.Text = "Y";
             // 
             // lblPointX
             // 
-            this.lblPointX.AutoSize = (true);
-            this.lblPointX.Location = (new global::System.Drawing.Point(149, 55));
-            this.lblPointX.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblPointX.Name = ("lblPointX");
-            this.lblPointX.Size = (new global::System.Drawing.Size(14, 15));
-            this.lblPointX.TabIndex = (29);
-            this.lblPointX.Text = ("X");
+            lblPointX.AutoSize = true;
+            lblPointX.Location = new System.Drawing.Point(149, 55);
+            lblPointX.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblPointX.Name = "lblPointX";
+            lblPointX.Size = new System.Drawing.Size(14, 15);
+            lblPointX.TabIndex = 29;
+            lblPointX.Text = "X";
             // 
             // jogPointZ
             // 
-            this.jogPointZ.Location = (new global::System.Drawing.Point(359, 44));
-            this.jogPointZ.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.jogPointZ.Name = ("jogPointZ");
-            this.jogPointZ.Size = (new global::System.Drawing.Size(62, 23));
-            this.jogPointZ.TabIndex = (28);
-            this.jogPointZ.Text = ("200");
+            jogPointZ.Location = new System.Drawing.Point(359, 44);
+            jogPointZ.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            jogPointZ.Name = "jogPointZ";
+            jogPointZ.Size = new System.Drawing.Size(62, 23);
+            jogPointZ.TabIndex = 28;
+            jogPointZ.Text = "200";
             // 
             // jogPointY
             // 
-            this.jogPointY.Location = (new global::System.Drawing.Point(266, 44));
-            this.jogPointY.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.jogPointY.Name = ("jogPointY");
-            this.jogPointY.Size = (new global::System.Drawing.Size(62, 23));
-            this.jogPointY.TabIndex = (27);
-            this.jogPointY.Text = ("250");
+            jogPointY.Location = new System.Drawing.Point(266, 44);
+            jogPointY.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            jogPointY.Name = "jogPointY";
+            jogPointY.Size = new System.Drawing.Size(62, 23);
+            jogPointY.TabIndex = 27;
+            jogPointY.Text = "250";
             // 
             // jogPointX
             // 
-            this.jogPointX.Location = (new global::System.Drawing.Point(173, 44));
-            this.jogPointX.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.jogPointX.Name = ("jogPointX");
-            this.jogPointX.Size = (new global::System.Drawing.Size(62, 23));
-            this.jogPointX.TabIndex = (26);
-            this.jogPointX.Text = ("250");
+            jogPointX.Location = new System.Drawing.Point(173, 44);
+            jogPointX.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            jogPointX.Name = "jogPointX";
+            jogPointX.Size = new System.Drawing.Size(62, 23);
+            jogPointX.TabIndex = 26;
+            jogPointX.Text = "250";
             // 
             // ToolheadXLimit
             // 
-            this.ToolheadXLimit.LargeChange = (75);
-            this.ToolheadXLimit.Location = (new global::System.Drawing.Point(173, 180));
-            this.ToolheadXLimit.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.ToolheadXLimit.Maximum = (830);
-            this.ToolheadXLimit.Minimum = (70);
-            this.ToolheadXLimit.Name = ("ToolheadXLimit");
-            this.ToolheadXLimit.Size = (new global::System.Drawing.Size(693, 45));
-            this.ToolheadXLimit.TabIndex = (32);
-            this.ToolheadXLimit.TickFrequency = (10);
-            this.ToolheadXLimit.Value = (75);
-            this.ToolheadXLimit.Scroll += (this.ToolheadXLimit_Scroll);
+            ToolheadXLimit.LargeChange = 75;
+            ToolheadXLimit.Location = new System.Drawing.Point(173, 180);
+            ToolheadXLimit.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            ToolheadXLimit.Maximum = 830;
+            ToolheadXLimit.Minimum = 70;
+            ToolheadXLimit.Name = "ToolheadXLimit";
+            ToolheadXLimit.Size = new System.Drawing.Size(693, 45);
+            ToolheadXLimit.TabIndex = 32;
+            ToolheadXLimit.TickFrequency = 10;
+            ToolheadXLimit.Value = 75;
+            ToolheadXLimit.Scroll += ToolheadXLimit_Scroll;
             // 
             // lblLimitX
             // 
-            this.lblLimitX.AutoSize = (true);
-            this.lblLimitX.Location = (new global::System.Drawing.Point(6, 194));
-            this.lblLimitX.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblLimitX.Name = ("lblLimitX");
-            this.lblLimitX.Size = (new global::System.Drawing.Size(99, 15));
-            this.lblLimitX.TabIndex = (33);
-            this.lblLimitX.Text = ("Toolhead X Limit:");
+            lblLimitX.AutoSize = true;
+            lblLimitX.Location = new System.Drawing.Point(6, 194);
+            lblLimitX.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblLimitX.Name = "lblLimitX";
+            lblLimitX.Size = new System.Drawing.Size(99, 15);
+            lblLimitX.TabIndex = 33;
+            lblLimitX.Text = "Toolhead X Limit:";
             // 
             // LimitValue
             // 
-            this.LimitValue.AutoSize = (true);
-            this.LimitValue.Location = (new global::System.Drawing.Point(110, 194));
-            this.LimitValue.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.LimitValue.Name = ("LimitValue");
-            this.LimitValue.Size = (new global::System.Drawing.Size(45, 15));
-            this.LimitValue.TabIndex = (34);
-            this.LimitValue.Text = ("Default");
+            LimitValue.AutoSize = true;
+            LimitValue.Location = new System.Drawing.Point(110, 194);
+            LimitValue.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            LimitValue.Name = "LimitValue";
+            LimitValue.Size = new System.Drawing.Size(45, 15);
+            LimitValue.TabIndex = 34;
+            LimitValue.Text = "Default";
             // 
             // btnAbort
             // 
-            this.btnAbort.BackColor = (global::System.Drawing.Color.FromArgb((global::System.Int32)((global::System.Byte)(255)), (global::System.Int32)((global::System.Byte)(60)), (global::System.Int32)((global::System.Byte)(60))));
-            this.btnAbort.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.btnAbort.Location = (new global::System.Drawing.Point(6, 6));
-            this.btnAbort.Margin = (new global::System.Windows.Forms.Padding(6));
-            this.btnAbort.MinimumSize = (new global::System.Drawing.Size(149, 52));
-            this.btnAbort.Name = ("btnAbort");
-            this.btnAbort.Size = (new global::System.Drawing.Size(195, 52));
-            this.btnAbort.TabIndex = (36);
-            this.btnAbort.Text = ("ABORT");
-            this.btnAbort.UseVisualStyleBackColor = (false);
-            this.btnAbort.Click += (this.btnAbort_Click);
+            btnAbort.BackColor = System.Drawing.Color.FromArgb(255, 60, 60);
+            btnAbort.Dock = System.Windows.Forms.DockStyle.Fill;
+            btnAbort.Location = new System.Drawing.Point(6, 6);
+            btnAbort.Margin = new System.Windows.Forms.Padding(6);
+            btnAbort.MinimumSize = new System.Drawing.Size(149, 52);
+            btnAbort.Name = "btnAbort";
+            btnAbort.Size = new System.Drawing.Size(149, 52);
+            btnAbort.TabIndex = 36;
+            btnAbort.Text = "ABORT";
+            btnAbort.UseVisualStyleBackColor = false;
+            btnAbort.Click += btnAbort_Click;
             // 
             // btnResetLimit
             // 
-            this.btnResetLimit.Location = (new global::System.Drawing.Point(716, 127));
-            this.btnResetLimit.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnResetLimit.Name = ("btnResetLimit");
-            this.btnResetLimit.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnResetLimit.TabIndex = (44);
-            this.btnResetLimit.Text = ("Reset Limit");
-            this.btnResetLimit.UseVisualStyleBackColor = (true);
-            this.btnResetLimit.Click += (this.btnResetLimit_Click);
+            btnResetLimit.Location = new System.Drawing.Point(716, 127);
+            btnResetLimit.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnResetLimit.Name = "btnResetLimit";
+            btnResetLimit.Size = new System.Drawing.Size(149, 52);
+            btnResetLimit.TabIndex = 44;
+            btnResetLimit.Text = "Reset Limit";
+            btnResetLimit.UseVisualStyleBackColor = true;
+            btnResetLimit.Click += btnResetLimit_Click;
             // 
             // btnReset
             // 
-            this.btnReset.BackColor = (global::System.Drawing.Color.FromArgb((global::System.Int32)((global::System.Byte)(255)), (global::System.Int32)((global::System.Byte)(255)), (global::System.Int32)((global::System.Byte)(128))));
-            this.btnReset.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.btnReset.Location = (new global::System.Drawing.Point(6, 68));
-            this.btnReset.Margin = (new global::System.Windows.Forms.Padding(6));
-            this.btnReset.MinimumSize = (new global::System.Drawing.Size(149, 52));
-            this.btnReset.Name = ("btnReset");
-            this.btnReset.Size = (new global::System.Drawing.Size(195, 52));
-            this.btnReset.TabIndex = (45);
-            this.btnReset.Text = ("Release Abort Latch");
-            this.btnReset.UseVisualStyleBackColor = (false);
-            this.btnReset.Click += (this.BtnReset_Click);
+            btnReset.BackColor = System.Drawing.Color.FromArgb(255, 255, 128);
+            btnReset.Dock = System.Windows.Forms.DockStyle.Fill;
+            btnReset.Location = new System.Drawing.Point(6, 68);
+            btnReset.Margin = new System.Windows.Forms.Padding(6);
+            btnReset.MinimumSize = new System.Drawing.Size(149, 52);
+            btnReset.Name = "btnReset";
+            btnReset.Size = new System.Drawing.Size(149, 52);
+            btnReset.TabIndex = 45;
+            btnReset.Text = "Release Abort Latch";
+            btnReset.UseVisualStyleBackColor = false;
+            btnReset.Click += BtnReset_Click;
             // 
             // btnRecover
             // 
-            this.btnRecover.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.btnRecover.Location = (new global::System.Drawing.Point(627, 6));
-            this.btnRecover.Margin = (new global::System.Windows.Forms.Padding(6));
-            this.btnRecover.MinimumSize = (new global::System.Drawing.Size(149, 52));
-            this.btnRecover.Name = ("btnRecover");
-            this.btnRecover.Size = (new global::System.Drawing.Size(195, 52));
-            this.btnRecover.TabIndex = (46);
-            this.btnRecover.Text = ("Recover HSE");
-            this.btnRecover.UseVisualStyleBackColor = (true);
-            this.btnRecover.Click += (this.btnRecover_Click);
+            btnRecover.Dock = System.Windows.Forms.DockStyle.Fill;
+            btnRecover.Location = new System.Drawing.Point(342, 6);
+            btnRecover.Margin = new System.Windows.Forms.Padding(6);
+            btnRecover.MinimumSize = new System.Drawing.Size(149, 52);
+            btnRecover.Name = "btnRecover";
+            btnRecover.Size = new System.Drawing.Size(149, 52);
+            btnRecover.TabIndex = 46;
+            btnRecover.Text = "Recover HSE";
+            btnRecover.UseVisualStyleBackColor = true;
+            btnRecover.Click += btnRecover_Click;
             // 
             // tbZJogSpeed
             // 
-            this.tbZJogSpeed.Location = (new global::System.Drawing.Point(173, 78));
-            this.tbZJogSpeed.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbZJogSpeed.Name = ("tbZJogSpeed");
-            this.tbZJogSpeed.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbZJogSpeed.TabIndex = (56);
-            this.tbZJogSpeed.Text = ("30");
+            tbZJogSpeed.Location = new System.Drawing.Point(173, 78);
+            tbZJogSpeed.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbZJogSpeed.Name = "tbZJogSpeed";
+            tbZJogSpeed.Size = new System.Drawing.Size(62, 23);
+            tbZJogSpeed.TabIndex = 56;
+            tbZJogSpeed.Text = "30";
             // 
             // label4
             // 
-            this.label4.AutoSize = (true);
-            this.label4.Location = (new global::System.Drawing.Point(6, 87));
-            this.label4.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label4.Name = ("label4");
-            this.label4.Size = (new global::System.Drawing.Size(67, 15));
-            this.label4.TabIndex = (57);
-            this.label4.Text = ("Z JogSpeed");
+            label4.AutoSize = true;
+            label4.Location = new System.Drawing.Point(6, 87);
+            label4.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label4.Name = "label4";
+            label4.Size = new System.Drawing.Size(67, 15);
+            label4.TabIndex = 57;
+            label4.Text = "Z JogSpeed";
             // 
             // label5
             // 
-            this.label5.AutoSize = (true);
-            this.label5.Location = (new global::System.Drawing.Point(6, 121));
-            this.label5.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label5.Name = ("label5");
-            this.label5.Size = (new global::System.Drawing.Size(74, 15));
-            this.label5.TabIndex = (59);
-            this.label5.Text = ("XY JogSpeed");
+            label5.AutoSize = true;
+            label5.Location = new System.Drawing.Point(6, 121);
+            label5.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label5.Name = "label5";
+            label5.Size = new System.Drawing.Size(74, 15);
+            label5.TabIndex = 59;
+            label5.Text = "XY JogSpeed";
             // 
             // tbXYJogSpeed
             // 
-            this.tbXYJogSpeed.Location = (new global::System.Drawing.Point(173, 113));
-            this.tbXYJogSpeed.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbXYJogSpeed.Name = ("tbXYJogSpeed");
-            this.tbXYJogSpeed.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbXYJogSpeed.TabIndex = (58);
-            this.tbXYJogSpeed.Text = ("50");
+            tbXYJogSpeed.Location = new System.Drawing.Point(173, 113);
+            tbXYJogSpeed.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbXYJogSpeed.Name = "tbXYJogSpeed";
+            tbXYJogSpeed.Size = new System.Drawing.Size(62, 23);
+            tbXYJogSpeed.TabIndex = 58;
+            tbXYJogSpeed.Text = "50";
             // 
             // numUDfirstLayer
             // 
-            this.numUDfirstLayer.DecimalPlaces = (2);
-            this.numUDfirstLayer.Increment = (new global::System.Decimal(new global::System.Int32[] { 5, 0, 0, 131072 }));
-            this.numUDfirstLayer.Location = (new global::System.Drawing.Point(55, 42));
-            this.numUDfirstLayer.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.numUDfirstLayer.Maximum = (new global::System.Decimal(new global::System.Int32[] { 2, 0, 0, 0 }));
-            this.numUDfirstLayer.Name = ("numUDfirstLayer");
-            this.numUDfirstLayer.Size = (new global::System.Drawing.Size(66, 23));
-            this.numUDfirstLayer.TabIndex = (62);
-            this.numUDfirstLayer.Value = (new global::System.Decimal(new global::System.Int32[] { 5, 0, 0, 131072 }));
+            numUDfirstLayer.DecimalPlaces = 2;
+            numUDfirstLayer.Increment = new decimal(new int[] { 5, 0, 0, 131072 });
+            numUDfirstLayer.Location = new System.Drawing.Point(55, 42);
+            numUDfirstLayer.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            numUDfirstLayer.Maximum = new decimal(new int[] { 2, 0, 0, 0 });
+            numUDfirstLayer.Name = "numUDfirstLayer";
+            numUDfirstLayer.Size = new System.Drawing.Size(66, 23);
+            numUDfirstLayer.TabIndex = 62;
+            numUDfirstLayer.Value = new decimal(new int[] { 5, 0, 0, 131072 });
             // 
             // label6
             // 
-            this.label6.AutoSize = (true);
-            this.label6.Location = (new global::System.Drawing.Point(12, 24));
-            this.label6.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label6.Name = ("label6");
-            this.label6.Size = (new global::System.Drawing.Size(48, 15));
-            this.label6.TabIndex = (63);
-            this.label6.Text = ("Thinner");
+            label6.AutoSize = true;
+            label6.Location = new System.Drawing.Point(12, 24);
+            label6.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label6.Name = "label6";
+            label6.Size = new System.Drawing.Size(48, 15);
+            label6.TabIndex = 63;
+            label6.Text = "Thinner";
             // 
             // label7
             // 
-            this.label7.AutoSize = (true);
-            this.label7.Location = (new global::System.Drawing.Point(116, 24));
-            this.label7.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label7.Name = ("label7");
-            this.label7.Size = (new global::System.Drawing.Size(46, 15));
-            this.label7.TabIndex = (64);
-            this.label7.Text = ("Thicker");
+            label7.AutoSize = true;
+            label7.Location = new System.Drawing.Point(116, 24);
+            label7.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label7.Name = "label7";
+            label7.Size = new System.Drawing.Size(46, 15);
+            label7.TabIndex = 64;
+            label7.Text = "Thicker";
             // 
             // btnBedLevel
             // 
-            this.btnBedLevel.Location = (new global::System.Drawing.Point(559, 127));
-            this.btnBedLevel.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnBedLevel.Name = ("btnBedLevel");
-            this.btnBedLevel.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnBedLevel.TabIndex = (79);
-            this.btnBedLevel.Text = ("Manual Bed Level");
-            this.btnBedLevel.UseVisualStyleBackColor = (true);
-            this.btnBedLevel.Click += (this.btnBedLevel_Click);
+            btnBedLevel.Location = new System.Drawing.Point(559, 127);
+            btnBedLevel.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnBedLevel.Name = "btnBedLevel";
+            btnBedLevel.Size = new System.Drawing.Size(149, 52);
+            btnBedLevel.TabIndex = 79;
+            btnBedLevel.Text = "Manual Bed Level";
+            btnBedLevel.UseVisualStyleBackColor = true;
+            btnBedLevel.Click += btnBedLevel_Click;
             // 
             // lbTotalAdjustment
             // 
-            this.lbTotalAdjustment.AutoSize = (true);
-            this.lbTotalAdjustment.Location = (new global::System.Drawing.Point(117, 75));
-            this.lbTotalAdjustment.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lbTotalAdjustment.Name = ("lbTotalAdjustment");
-            this.lbTotalAdjustment.Size = (new global::System.Drawing.Size(13, 15));
-            this.lbTotalAdjustment.TabIndex = (84);
-            this.lbTotalAdjustment.Text = ("0");
+            lbTotalAdjustment.AutoSize = true;
+            lbTotalAdjustment.Location = new System.Drawing.Point(117, 75);
+            lbTotalAdjustment.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lbTotalAdjustment.Name = "lbTotalAdjustment";
+            lbTotalAdjustment.Size = new System.Drawing.Size(13, 15);
+            lbTotalAdjustment.TabIndex = 84;
+            lbTotalAdjustment.Text = "0";
             // 
             // label37
             // 
-            this.label37.AutoSize = (true);
-            this.label37.Location = (new global::System.Drawing.Point(33, 75));
-            this.label37.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label37.Name = ("label37");
-            this.label37.Size = (new global::System.Drawing.Size(73, 15));
-            this.label37.TabIndex = (83);
-            this.label37.Text = ("Total Adjust:");
+            label37.AutoSize = true;
+            label37.Location = new System.Drawing.Point(33, 75);
+            label37.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label37.Name = "label37";
+            label37.Size = new System.Drawing.Size(73, 15);
+            label37.TabIndex = 83;
+            label37.Text = "Total Adjust:";
             // 
             // btnPark
             // 
-            this.btnPark.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.btnPark.Location = (new global::System.Drawing.Point(420, 68));
-            this.btnPark.Margin = (new global::System.Windows.Forms.Padding(6));
-            this.btnPark.MinimumSize = (new global::System.Drawing.Size(149, 52));
-            this.btnPark.Name = ("btnPark");
-            this.btnPark.Size = (new global::System.Drawing.Size(195, 52));
-            this.btnPark.TabIndex = (60);
-            this.btnPark.Text = ("Park");
-            this.btnPark.UseVisualStyleBackColor = (true);
-            this.btnPark.Click += (this.btnPark_Click);
+            btnPark.Dock = System.Windows.Forms.DockStyle.Fill;
+            btnPark.Location = new System.Drawing.Point(230, 68);
+            btnPark.Margin = new System.Windows.Forms.Padding(6);
+            btnPark.MinimumSize = new System.Drawing.Size(149, 52);
+            btnPark.Name = "btnPark";
+            btnPark.Size = new System.Drawing.Size(149, 52);
+            btnPark.TabIndex = 60;
+            btnPark.Text = "Park";
+            btnPark.UseVisualStyleBackColor = true;
+            btnPark.Click += btnPark_Click;
             // 
             // btnCheckSystem
             // 
-            this.btnCheckSystem.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.btnCheckSystem.Location = (new global::System.Drawing.Point(420, 6));
-            this.btnCheckSystem.Margin = (new global::System.Windows.Forms.Padding(6));
-            this.btnCheckSystem.MinimumSize = (new global::System.Drawing.Size(149, 52));
-            this.btnCheckSystem.Name = ("btnCheckSystem");
-            this.btnCheckSystem.Size = (new global::System.Drawing.Size(195, 52));
-            this.btnCheckSystem.TabIndex = (50);
-            this.btnCheckSystem.Text = ("CheckSystem");
-            this.btnCheckSystem.UseVisualStyleBackColor = (true);
-            this.btnCheckSystem.Click += (this.btnCheckSystem_Click);
+            btnCheckSystem.Dock = System.Windows.Forms.DockStyle.Fill;
+            btnCheckSystem.Location = new System.Drawing.Point(230, 6);
+            btnCheckSystem.Margin = new System.Windows.Forms.Padding(6);
+            btnCheckSystem.MinimumSize = new System.Drawing.Size(149, 52);
+            btnCheckSystem.Name = "btnCheckSystem";
+            btnCheckSystem.Size = new System.Drawing.Size(149, 52);
+            btnCheckSystem.TabIndex = 50;
+            btnCheckSystem.Text = "CheckSystem";
+            btnCheckSystem.UseVisualStyleBackColor = true;
+            btnCheckSystem.Click += btnCheckSystem_Click;
             // 
             // btnPrepareMachine
             // 
-            this.btnPrepareMachine.BackColor = (global::System.Drawing.SystemColors.ControlLight);
-            this.btnPrepareMachine.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.btnPrepareMachine.Location = (new global::System.Drawing.Point(213, 6));
-            this.btnPrepareMachine.Margin = (new global::System.Windows.Forms.Padding(6));
-            this.btnPrepareMachine.MinimumSize = (new global::System.Drawing.Size(149, 52));
-            this.btnPrepareMachine.Name = ("btnPrepareMachine");
-            this.btnPrepareMachine.Size = (new global::System.Drawing.Size(195, 52));
-            this.btnPrepareMachine.TabIndex = (49);
-            this.btnPrepareMachine.Text = ("PrepareMachine");
-            this.btnPrepareMachine.UseVisualStyleBackColor = (false);
-            this.btnPrepareMachine.Click += (this.btnPrepareMachine_Enter);
+            btnPrepareMachine.BackColor = System.Drawing.SystemColors.ControlLight;
+            btnPrepareMachine.Dock = System.Windows.Forms.DockStyle.Fill;
+            btnPrepareMachine.Location = new System.Drawing.Point(118, 6);
+            btnPrepareMachine.Margin = new System.Windows.Forms.Padding(6);
+            btnPrepareMachine.MinimumSize = new System.Drawing.Size(149, 52);
+            btnPrepareMachine.Name = "btnPrepareMachine";
+            btnPrepareMachine.Size = new System.Drawing.Size(149, 52);
+            btnPrepareMachine.TabIndex = 49;
+            btnPrepareMachine.Text = "PrepareMachine";
+            btnPrepareMachine.UseVisualStyleBackColor = false;
+            btnPrepareMachine.Click += btnPrepareMachine_Enter;
             // 
             // btnStartCalTouch
             // 
-            this.btnStartCalTouch.Location = (new global::System.Drawing.Point(10, 130));
-            this.btnStartCalTouch.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnStartCalTouch.Name = ("btnStartCalTouch");
-            this.btnStartCalTouch.Size = (new global::System.Drawing.Size(111, 27));
-            this.btnStartCalTouch.TabIndex = (51);
-            this.btnStartCalTouch.Text = ("Start Cal Touch");
-            this.btnStartCalTouch.UseVisualStyleBackColor = (true);
-            this.btnStartCalTouch.Click += (this.btnStartCalTouch_Click);
+            btnStartCalTouch.Location = new System.Drawing.Point(10, 130);
+            btnStartCalTouch.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnStartCalTouch.Name = "btnStartCalTouch";
+            btnStartCalTouch.Size = new System.Drawing.Size(111, 27);
+            btnStartCalTouch.TabIndex = 51;
+            btnStartCalTouch.Text = "Start Cal Touch";
+            btnStartCalTouch.UseVisualStyleBackColor = true;
+            btnStartCalTouch.Click += btnStartCalTouch_Click;
             // 
             // btnOpenLatestDataLog
             // 
-            this.btnOpenLatestDataLog.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.btnOpenLatestDataLog.Location = (new global::System.Drawing.Point(4, 119));
-            this.btnOpenLatestDataLog.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnOpenLatestDataLog.MinimumSize = (new global::System.Drawing.Size(149, 52));
-            this.btnOpenLatestDataLog.Name = ("btnOpenLatestDataLog");
-            this.btnOpenLatestDataLog.Size = (new global::System.Drawing.Size(217, 52));
-            this.btnOpenLatestDataLog.TabIndex = (53);
-            this.btnOpenLatestDataLog.Text = ("Open Log");
-            this.btnOpenLatestDataLog.UseVisualStyleBackColor = (true);
-            this.btnOpenLatestDataLog.Click += (this.btnOpenLatestDataLog_Click);
+            btnOpenLatestDataLog.Dock = System.Windows.Forms.DockStyle.Fill;
+            btnOpenLatestDataLog.Location = new System.Drawing.Point(4, 119);
+            btnOpenLatestDataLog.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnOpenLatestDataLog.MinimumSize = new System.Drawing.Size(149, 52);
+            btnOpenLatestDataLog.Name = "btnOpenLatestDataLog";
+            btnOpenLatestDataLog.Size = new System.Drawing.Size(217, 52);
+            btnOpenLatestDataLog.TabIndex = 53;
+            btnOpenLatestDataLog.Text = "Open Log";
+            btnOpenLatestDataLog.UseVisualStyleBackColor = true;
+            btnOpenLatestDataLog.Click += btnOpenLatestDataLog_Click;
             // 
             // btnStopDataLogging
             // 
-            this.btnStopDataLogging.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.btnStopDataLogging.Location = (new global::System.Drawing.Point(4, 61));
-            this.btnStopDataLogging.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnStopDataLogging.MinimumSize = (new global::System.Drawing.Size(149, 52));
-            this.btnStopDataLogging.Name = ("btnStopDataLogging");
-            this.btnStopDataLogging.Size = (new global::System.Drawing.Size(217, 52));
-            this.btnStopDataLogging.TabIndex = (52);
-            this.btnStopDataLogging.Text = ("Stop Logging");
-            this.btnStopDataLogging.UseVisualStyleBackColor = (true);
-            this.btnStopDataLogging.Click += (this.btnStopDataLogging_Click);
+            btnStopDataLogging.Dock = System.Windows.Forms.DockStyle.Fill;
+            btnStopDataLogging.Location = new System.Drawing.Point(4, 61);
+            btnStopDataLogging.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnStopDataLogging.MinimumSize = new System.Drawing.Size(149, 52);
+            btnStopDataLogging.Name = "btnStopDataLogging";
+            btnStopDataLogging.Size = new System.Drawing.Size(217, 52);
+            btnStopDataLogging.TabIndex = 52;
+            btnStopDataLogging.Text = "Stop Logging";
+            btnStopDataLogging.UseVisualStyleBackColor = true;
+            btnStopDataLogging.Click += btnStopDataLogging_Click;
             // 
             // btnStartDataLogging
             // 
-            this.btnStartDataLogging.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.btnStartDataLogging.Location = (new global::System.Drawing.Point(4, 3));
-            this.btnStartDataLogging.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnStartDataLogging.MinimumSize = (new global::System.Drawing.Size(149, 52));
-            this.btnStartDataLogging.Name = ("btnStartDataLogging");
-            this.btnStartDataLogging.Size = (new global::System.Drawing.Size(217, 52));
-            this.btnStartDataLogging.TabIndex = (51);
-            this.btnStartDataLogging.Text = ("Start Logging");
-            this.btnStartDataLogging.UseVisualStyleBackColor = (true);
-            this.btnStartDataLogging.Click += (this.btnStartDataLogging_Click);
+            btnStartDataLogging.Dock = System.Windows.Forms.DockStyle.Fill;
+            btnStartDataLogging.Location = new System.Drawing.Point(4, 3);
+            btnStartDataLogging.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnStartDataLogging.MinimumSize = new System.Drawing.Size(149, 52);
+            btnStartDataLogging.Name = "btnStartDataLogging";
+            btnStartDataLogging.Size = new System.Drawing.Size(217, 52);
+            btnStartDataLogging.TabIndex = 51;
+            btnStartDataLogging.Text = "Start Logging";
+            btnStartDataLogging.UseVisualStyleBackColor = true;
+            btnStartDataLogging.Click += btnStartDataLogging_Click;
             // 
             // cbAutoStartStop
             // 
-            this.cbAutoStartStop.AutoSize = (true);
-            this.cbAutoStartStop.Checked = (true);
-            this.cbAutoStartStop.CheckState = (global::System.Windows.Forms.CheckState.Checked);
-            this.cbAutoStartStop.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.cbAutoStartStop.Location = (new global::System.Drawing.Point(4, 171));
-            this.cbAutoStartStop.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.cbAutoStartStop.MinimumSize = (new global::System.Drawing.Size(0, 52));
-            this.cbAutoStartStop.Name = ("cbAutoStartStop");
-            this.cbAutoStartStop.Padding = (new global::System.Windows.Forms.Padding(23, 0, 0, 0));
-            this.cbAutoStartStop.Size = (new global::System.Drawing.Size(217, 52));
-            this.cbAutoStartStop.TabIndex = (54);
-            this.cbAutoStartStop.Text = ("Auto Log");
-            this.cbAutoStartStop.UseVisualStyleBackColor = (true);
+            cbAutoStartStop.AutoSize = true;
+            cbAutoStartStop.Checked = true;
+            cbAutoStartStop.CheckState = System.Windows.Forms.CheckState.Checked;
+            cbAutoStartStop.Dock = System.Windows.Forms.DockStyle.Fill;
+            cbAutoStartStop.Location = new System.Drawing.Point(4, 171);
+            cbAutoStartStop.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            cbAutoStartStop.MinimumSize = new System.Drawing.Size(0, 52);
+            cbAutoStartStop.Name = "cbAutoStartStop";
+            cbAutoStartStop.Padding = new System.Windows.Forms.Padding(23, 0, 0, 0);
+            cbAutoStartStop.Size = new System.Drawing.Size(217, 52);
+            cbAutoStartStop.TabIndex = 54;
+            cbAutoStartStop.Text = "Auto Log";
+            cbAutoStartStop.UseVisualStyleBackColor = true;
             // 
             // yellowLight
             // 
-            this.yellowLight.AutoSize = (true);
-            this.yellowLight.Location = (new global::System.Drawing.Point(138, 271));
-            this.yellowLight.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.yellowLight.Name = ("yellowLight");
-            this.yellowLight.Size = (new global::System.Drawing.Size(87, 19));
-            this.yellowLight.TabIndex = (126);
-            this.yellowLight.Text = ("YellowLight");
-            this.yellowLight.UseVisualStyleBackColor = (true);
-            this.yellowLight.CheckedChanged += (this.yellowLight_CheckedChanged);
+            yellowLight.AutoSize = true;
+            yellowLight.Location = new System.Drawing.Point(138, 271);
+            yellowLight.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            yellowLight.Name = "yellowLight";
+            yellowLight.Size = new System.Drawing.Size(87, 19);
+            yellowLight.TabIndex = 126;
+            yellowLight.Text = "YellowLight";
+            yellowLight.UseVisualStyleBackColor = true;
+            yellowLight.CheckedChanged += yellowLight_CheckedChanged;
             // 
             // greenLight
             // 
-            this.greenLight.AutoSize = (true);
-            this.greenLight.Location = (new global::System.Drawing.Point(8, 273));
-            this.greenLight.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.greenLight.Name = ("greenLight");
-            this.greenLight.Size = (new global::System.Drawing.Size(87, 19));
-            this.greenLight.TabIndex = (125);
-            this.greenLight.Text = ("Green Light");
-            this.greenLight.UseVisualStyleBackColor = (true);
-            this.greenLight.CheckedChanged += (this.greenLight_CheckedChanged);
+            greenLight.AutoSize = true;
+            greenLight.Location = new System.Drawing.Point(8, 273);
+            greenLight.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            greenLight.Name = "greenLight";
+            greenLight.Size = new System.Drawing.Size(87, 19);
+            greenLight.TabIndex = 125;
+            greenLight.Text = "Green Light";
+            greenLight.UseVisualStyleBackColor = true;
+            greenLight.CheckedChanged += greenLight_CheckedChanged;
             // 
             // redLight
             // 
-            this.redLight.AutoSize = (true);
-            this.redLight.Location = (new global::System.Drawing.Point(138, 245));
-            this.redLight.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.redLight.Name = ("redLight");
-            this.redLight.Size = (new global::System.Drawing.Size(76, 19));
-            this.redLight.TabIndex = (124);
-            this.redLight.Text = ("Red Light");
-            this.redLight.UseVisualStyleBackColor = (true);
-            this.redLight.CheckedChanged += (this.redLight_CheckedChanged);
+            redLight.AutoSize = true;
+            redLight.Location = new System.Drawing.Point(138, 245);
+            redLight.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            redLight.Name = "redLight";
+            redLight.Size = new System.Drawing.Size(76, 19);
+            redLight.TabIndex = 124;
+            redLight.Text = "Red Light";
+            redLight.UseVisualStyleBackColor = true;
+            redLight.CheckedChanged += redLight_CheckedChanged;
             // 
             // dryerFan2
             // 
-            this.dryerFan2.AutoSize = (true);
-            this.dryerFan2.Location = (new global::System.Drawing.Point(8, 246));
-            this.dryerFan2.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.dryerFan2.Name = ("dryerFan2");
-            this.dryerFan2.Size = (new global::System.Drawing.Size(63, 19));
-            this.dryerFan2.TabIndex = (123);
-            this.dryerFan2.Text = ("Dryer 2");
-            this.dryerFan2.UseVisualStyleBackColor = (true);
-            this.dryerFan2.CheckedChanged += (this.dryerFan2_CheckedChanged);
+            dryerFan2.AutoSize = true;
+            dryerFan2.Location = new System.Drawing.Point(8, 246);
+            dryerFan2.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            dryerFan2.Name = "dryerFan2";
+            dryerFan2.Size = new System.Drawing.Size(63, 19);
+            dryerFan2.TabIndex = 123;
+            dryerFan2.Text = "Dryer 2";
+            dryerFan2.UseVisualStyleBackColor = true;
+            dryerFan2.CheckedChanged += dryerFan2_CheckedChanged;
             // 
             // dryerFan1
             // 
-            this.dryerFan1.AutoSize = (true);
-            this.dryerFan1.Location = (new global::System.Drawing.Point(138, 218));
-            this.dryerFan1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.dryerFan1.Name = ("dryerFan1");
-            this.dryerFan1.Size = (new global::System.Drawing.Size(63, 19));
-            this.dryerFan1.TabIndex = (122);
-            this.dryerFan1.Text = ("Dryer 1");
-            this.dryerFan1.UseVisualStyleBackColor = (true);
-            this.dryerFan1.CheckedChanged += (this.dryerFan1_CheckedChanged);
+            dryerFan1.AutoSize = true;
+            dryerFan1.Location = new System.Drawing.Point(138, 218);
+            dryerFan1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            dryerFan1.Name = "dryerFan1";
+            dryerFan1.Size = new System.Drawing.Size(63, 19);
+            dryerFan1.TabIndex = 122;
+            dryerFan1.Text = "Dryer 1";
+            dryerFan1.UseVisualStyleBackColor = true;
+            dryerFan1.CheckedChanged += dryerFan1_CheckedChanged;
             // 
             // checkBoxDoor
             // 
-            this.checkBoxDoor.AutoSize = (true);
-            this.checkBoxDoor.Location = (new global::System.Drawing.Point(8, 218));
-            this.checkBoxDoor.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.checkBoxDoor.Name = ("checkBoxDoor");
-            this.checkBoxDoor.Size = (new global::System.Drawing.Size(72, 19));
-            this.checkBoxDoor.TabIndex = (121);
-            this.checkBoxDoor.Text = ("Door Pin");
-            this.checkBoxDoor.UseVisualStyleBackColor = (true);
-            this.checkBoxDoor.CheckedChanged += (this.checkBoxDoor_CheckedChanged);
+            checkBoxDoor.AutoSize = true;
+            checkBoxDoor.Location = new System.Drawing.Point(8, 218);
+            checkBoxDoor.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            checkBoxDoor.Name = "checkBoxDoor";
+            checkBoxDoor.Size = new System.Drawing.Size(72, 19);
+            checkBoxDoor.TabIndex = 121;
+            checkBoxDoor.Text = "Door Pin";
+            checkBoxDoor.UseVisualStyleBackColor = true;
+            checkBoxDoor.CheckedChanged += checkBoxDoor_CheckedChanged;
             // 
             // udBuildVolumeTempManual
             // 
-            this.udBuildVolumeTempManual.Location = (new global::System.Drawing.Point(138, 120));
-            this.udBuildVolumeTempManual.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.udBuildVolumeTempManual.Maximum = (new global::System.Decimal(new global::System.Int32[] { 220, 0, 0, 0 }));
-            this.udBuildVolumeTempManual.Name = ("udBuildVolumeTempManual");
-            this.udBuildVolumeTempManual.Size = (new global::System.Drawing.Size(47, 23));
-            this.udBuildVolumeTempManual.TabIndex = (120);
+            udBuildVolumeTempManual.Location = new System.Drawing.Point(138, 120);
+            udBuildVolumeTempManual.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            udBuildVolumeTempManual.Maximum = new decimal(new int[] { 220, 0, 0, 0 });
+            udBuildVolumeTempManual.Name = "udBuildVolumeTempManual";
+            udBuildVolumeTempManual.Size = new System.Drawing.Size(47, 23);
+            udBuildVolumeTempManual.TabIndex = 120;
             // 
             // btnBVTempManualSet
             // 
-            this.btnBVTempManualSet.Location = (new global::System.Drawing.Point(195, 121));
-            this.btnBVTempManualSet.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnBVTempManualSet.Name = ("btnBVTempManualSet");
-            this.btnBVTempManualSet.Size = (new global::System.Drawing.Size(57, 23));
-            this.btnBVTempManualSet.TabIndex = (119);
-            this.btnBVTempManualSet.Text = ("Set");
-            this.btnBVTempManualSet.UseVisualStyleBackColor = (true);
-            this.btnBVTempManualSet.Click += (this.btnBVTempManualSet_Click);
+            btnBVTempManualSet.Location = new System.Drawing.Point(195, 121);
+            btnBVTempManualSet.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnBVTempManualSet.Name = "btnBVTempManualSet";
+            btnBVTempManualSet.Size = new System.Drawing.Size(57, 23);
+            btnBVTempManualSet.TabIndex = 119;
+            btnBVTempManualSet.Text = "Set";
+            btnBVTempManualSet.UseVisualStyleBackColor = true;
+            btnBVTempManualSet.Click += btnBVTempManualSet_Click;
             // 
             // lblBVTempManual
             // 
-            this.lblBVTempManual.AutoSize = (true);
-            this.lblBVTempManual.Location = (new global::System.Drawing.Point(6, 123));
-            this.lblBVTempManual.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblBVTempManual.Name = ("lblBVTempManual");
-            this.lblBVTempManual.Size = (new global::System.Drawing.Size(129, 15));
-            this.lblBVTempManual.TabIndex = (118);
-            this.lblBVTempManual.Text = ("Build Volume Temp (C)");
+            lblBVTempManual.AutoSize = true;
+            lblBVTempManual.Location = new System.Drawing.Point(6, 123);
+            lblBVTempManual.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblBVTempManual.Name = "lblBVTempManual";
+            lblBVTempManual.Size = new System.Drawing.Size(129, 15);
+            lblBVTempManual.TabIndex = 118;
+            lblBVTempManual.Text = "Build Volume Temp (C)";
             // 
             // lblBVTempScaler
             // 
-            this.lblBVTempScaler.AutoSize = (true);
-            this.lblBVTempScaler.Location = (new global::System.Drawing.Point(280, 35));
-            this.lblBVTempScaler.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblBVTempScaler.Name = ("lblBVTempScaler");
-            this.lblBVTempScaler.Size = (new global::System.Drawing.Size(88, 15));
-            this.lblBVTempScaler.TabIndex = (118);
-            this.lblBVTempScaler.Text = ("BV Temp Scaler");
+            lblBVTempScaler.AutoSize = true;
+            lblBVTempScaler.Location = new System.Drawing.Point(280, 35);
+            lblBVTempScaler.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblBVTempScaler.Name = "lblBVTempScaler";
+            lblBVTempScaler.Size = new System.Drawing.Size(88, 15);
+            lblBVTempScaler.TabIndex = 118;
+            lblBVTempScaler.Text = "BV Temp Scaler";
             // 
             // btnBuildVolumeTempScaler
             // 
-            this.btnBuildVolumeTempScaler.Location = (new global::System.Drawing.Point(461, 33));
-            this.btnBuildVolumeTempScaler.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnBuildVolumeTempScaler.Name = ("btnBuildVolumeTempScaler");
-            this.btnBuildVolumeTempScaler.Size = (new global::System.Drawing.Size(77, 111));
-            this.btnBuildVolumeTempScaler.TabIndex = (119);
-            this.btnBuildVolumeTempScaler.Text = ("Set Scaler and Offsets");
-            this.btnBuildVolumeTempScaler.UseVisualStyleBackColor = (true);
-            this.btnBuildVolumeTempScaler.Click += (this.btnBuildVolumeTempScaler_Click);
+            btnBuildVolumeTempScaler.Location = new System.Drawing.Point(461, 33);
+            btnBuildVolumeTempScaler.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnBuildVolumeTempScaler.Name = "btnBuildVolumeTempScaler";
+            btnBuildVolumeTempScaler.Size = new System.Drawing.Size(77, 111);
+            btnBuildVolumeTempScaler.TabIndex = 119;
+            btnBuildVolumeTempScaler.Text = "Set Scaler and Offsets";
+            btnBuildVolumeTempScaler.UseVisualStyleBackColor = true;
+            btnBuildVolumeTempScaler.Click += btnBuildVolumeTempScaler_Click;
             // 
             // udBuildVolumeTempScaler
             // 
-            this.udBuildVolumeTempScaler.DecimalPlaces = (2);
-            this.udBuildVolumeTempScaler.Increment = (new global::System.Decimal(new global::System.Int32[] { 5, 0, 0, 131072 }));
-            this.udBuildVolumeTempScaler.Location = (new global::System.Drawing.Point(405, 30));
-            this.udBuildVolumeTempScaler.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.udBuildVolumeTempScaler.Maximum = (new global::System.Decimal(new global::System.Int32[] { 12, 0, 0, 65536 }));
-            this.udBuildVolumeTempScaler.Name = ("udBuildVolumeTempScaler");
-            this.udBuildVolumeTempScaler.Size = (new global::System.Drawing.Size(49, 23));
-            this.udBuildVolumeTempScaler.TabIndex = (120);
-            this.udBuildVolumeTempScaler.Value = (new global::System.Decimal(new global::System.Int32[] { 1, 0, 0, 0 }));
+            udBuildVolumeTempScaler.DecimalPlaces = 2;
+            udBuildVolumeTempScaler.Increment = new decimal(new int[] { 5, 0, 0, 131072 });
+            udBuildVolumeTempScaler.Location = new System.Drawing.Point(405, 30);
+            udBuildVolumeTempScaler.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            udBuildVolumeTempScaler.Maximum = new decimal(new int[] { 12, 0, 0, 65536 });
+            udBuildVolumeTempScaler.Name = "udBuildVolumeTempScaler";
+            udBuildVolumeTempScaler.Size = new System.Drawing.Size(49, 23);
+            udBuildVolumeTempScaler.TabIndex = 120;
+            udBuildVolumeTempScaler.Value = new decimal(new int[] { 1, 0, 0, 0 });
             // 
             // lblWarningHeatOffsets
             // 
-            this.lblWarningHeatOffsets.AutoSize = (true);
-            this.lblWarningHeatOffsets.BackColor = (global::System.Drawing.Color.DarkOrange);
-            this.lblWarningHeatOffsets.Location = (new global::System.Drawing.Point(278, 12));
-            this.lblWarningHeatOffsets.Margin = (new global::System.Windows.Forms.Padding(2, 0, 2, 0));
-            this.lblWarningHeatOffsets.Name = ("lblWarningHeatOffsets");
-            this.lblWarningHeatOffsets.Size = (new global::System.Drawing.Size(247, 15));
-            this.lblWarningHeatOffsets.TabIndex = (117);
-            this.lblWarningHeatOffsets.Text = ("Warning: Changes affect heating perfomance");
+            lblWarningHeatOffsets.AutoSize = true;
+            lblWarningHeatOffsets.BackColor = System.Drawing.Color.DarkOrange;
+            lblWarningHeatOffsets.Location = new System.Drawing.Point(278, 12);
+            lblWarningHeatOffsets.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            lblWarningHeatOffsets.Name = "lblWarningHeatOffsets";
+            lblWarningHeatOffsets.Size = new System.Drawing.Size(247, 15);
+            lblWarningHeatOffsets.TabIndex = 117;
+            lblWarningHeatOffsets.Text = "Warning: Changes affect heating perfomance";
             // 
             // udBuildVolumeH3Offset
             // 
-            this.udBuildVolumeH3Offset.Location = (new global::System.Drawing.Point(405, 120));
-            this.udBuildVolumeH3Offset.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.udBuildVolumeH3Offset.Maximum = (new global::System.Decimal(new global::System.Int32[] { 200, 0, 0, 0 }));
-            this.udBuildVolumeH3Offset.Minimum = (new global::System.Decimal(new global::System.Int32[] { 200, 0, 0, global::System.Int32.MinValue }));
-            this.udBuildVolumeH3Offset.Name = ("udBuildVolumeH3Offset");
-            this.udBuildVolumeH3Offset.Size = (new global::System.Drawing.Size(47, 23));
-            this.udBuildVolumeH3Offset.TabIndex = (116);
+            udBuildVolumeH3Offset.Location = new System.Drawing.Point(405, 120);
+            udBuildVolumeH3Offset.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            udBuildVolumeH3Offset.Maximum = new decimal(new int[] { 200, 0, 0, 0 });
+            udBuildVolumeH3Offset.Minimum = new decimal(new int[] { 200, 0, 0, int.MinValue });
+            udBuildVolumeH3Offset.Name = "udBuildVolumeH3Offset";
+            udBuildVolumeH3Offset.Size = new System.Drawing.Size(47, 23);
+            udBuildVolumeH3Offset.TabIndex = 116;
             // 
             // lblBVH1Offset
             // 
-            this.lblBVH1Offset.AutoSize = (true);
-            this.lblBVH1Offset.Location = (new global::System.Drawing.Point(280, 65));
-            this.lblBVH1Offset.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblBVH1Offset.Name = ("lblBVH1Offset");
-            this.lblBVH1Offset.Size = (new global::System.Drawing.Size(105, 15));
-            this.lblBVH1Offset.TabIndex = (108);
-            this.lblBVH1Offset.Text = ("Heater Offset 1 (C)");
+            lblBVH1Offset.AutoSize = true;
+            lblBVH1Offset.Location = new System.Drawing.Point(280, 65);
+            lblBVH1Offset.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblBVH1Offset.Name = "lblBVH1Offset";
+            lblBVH1Offset.Size = new System.Drawing.Size(105, 15);
+            lblBVH1Offset.TabIndex = 108;
+            lblBVH1Offset.Text = "Heater Offset 1 (C)";
             // 
             // lblBVH3Offset
             // 
-            this.lblBVH3Offset.AutoSize = (true);
-            this.lblBVH3Offset.Location = (new global::System.Drawing.Point(280, 125));
-            this.lblBVH3Offset.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblBVH3Offset.Name = ("lblBVH3Offset");
-            this.lblBVH3Offset.Size = (new global::System.Drawing.Size(105, 15));
-            this.lblBVH3Offset.TabIndex = (114);
-            this.lblBVH3Offset.Text = ("Heater Offset 3 (C)");
+            lblBVH3Offset.AutoSize = true;
+            lblBVH3Offset.Location = new System.Drawing.Point(280, 125);
+            lblBVH3Offset.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblBVH3Offset.Name = "lblBVH3Offset";
+            lblBVH3Offset.Size = new System.Drawing.Size(105, 15);
+            lblBVH3Offset.TabIndex = 114;
+            lblBVH3Offset.Text = "Heater Offset 3 (C)";
             // 
             // udBuildVolumeH1Offset
             // 
-            this.udBuildVolumeH1Offset.Location = (new global::System.Drawing.Point(405, 60));
-            this.udBuildVolumeH1Offset.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.udBuildVolumeH1Offset.Maximum = (new global::System.Decimal(new global::System.Int32[] { 200, 0, 0, 0 }));
-            this.udBuildVolumeH1Offset.Minimum = (new global::System.Decimal(new global::System.Int32[] { 200, 0, 0, global::System.Int32.MinValue }));
-            this.udBuildVolumeH1Offset.Name = ("udBuildVolumeH1Offset");
-            this.udBuildVolumeH1Offset.Size = (new global::System.Drawing.Size(47, 23));
-            this.udBuildVolumeH1Offset.TabIndex = (110);
+            udBuildVolumeH1Offset.Location = new System.Drawing.Point(405, 60);
+            udBuildVolumeH1Offset.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            udBuildVolumeH1Offset.Maximum = new decimal(new int[] { 200, 0, 0, 0 });
+            udBuildVolumeH1Offset.Minimum = new decimal(new int[] { 200, 0, 0, int.MinValue });
+            udBuildVolumeH1Offset.Name = "udBuildVolumeH1Offset";
+            udBuildVolumeH1Offset.Size = new System.Drawing.Size(47, 23);
+            udBuildVolumeH1Offset.TabIndex = 110;
             // 
             // udBuildVolumeH2Offset
             // 
-            this.udBuildVolumeH2Offset.Location = (new global::System.Drawing.Point(405, 90));
-            this.udBuildVolumeH2Offset.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.udBuildVolumeH2Offset.Maximum = (new global::System.Decimal(new global::System.Int32[] { 200, 0, 0, 0 }));
-            this.udBuildVolumeH2Offset.Minimum = (new global::System.Decimal(new global::System.Int32[] { 200, 0, 0, global::System.Int32.MinValue }));
-            this.udBuildVolumeH2Offset.Name = ("udBuildVolumeH2Offset");
-            this.udBuildVolumeH2Offset.Size = (new global::System.Drawing.Size(47, 23));
-            this.udBuildVolumeH2Offset.TabIndex = (113);
+            udBuildVolumeH2Offset.Location = new System.Drawing.Point(405, 90);
+            udBuildVolumeH2Offset.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            udBuildVolumeH2Offset.Maximum = new decimal(new int[] { 200, 0, 0, 0 });
+            udBuildVolumeH2Offset.Minimum = new decimal(new int[] { 200, 0, 0, int.MinValue });
+            udBuildVolumeH2Offset.Name = "udBuildVolumeH2Offset";
+            udBuildVolumeH2Offset.Size = new System.Drawing.Size(47, 23);
+            udBuildVolumeH2Offset.TabIndex = 113;
             // 
             // lblBVH2Offset
             // 
-            this.lblBVH2Offset.AutoSize = (true);
-            this.lblBVH2Offset.Location = (new global::System.Drawing.Point(280, 95));
-            this.lblBVH2Offset.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblBVH2Offset.Name = ("lblBVH2Offset");
-            this.lblBVH2Offset.Size = (new global::System.Drawing.Size(105, 15));
-            this.lblBVH2Offset.TabIndex = (111);
-            this.lblBVH2Offset.Text = ("Heater Offset 2 (C)");
+            lblBVH2Offset.AutoSize = true;
+            lblBVH2Offset.Location = new System.Drawing.Point(280, 95);
+            lblBVH2Offset.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblBVH2Offset.Name = "lblBVH2Offset";
+            lblBVH2Offset.Size = new System.Drawing.Size(105, 15);
+            lblBVH2Offset.TabIndex = 111;
+            lblBVH2Offset.Text = "Heater Offset 2 (C)";
             // 
             // udBedTempManual
             // 
-            this.udBedTempManual.Location = (new global::System.Drawing.Point(138, 90));
-            this.udBedTempManual.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.udBedTempManual.Maximum = (new global::System.Decimal(new global::System.Int32[] { 200, 0, 0, 0 }));
-            this.udBedTempManual.Name = ("udBedTempManual");
-            this.udBedTempManual.Size = (new global::System.Drawing.Size(47, 23));
-            this.udBedTempManual.TabIndex = (107);
+            udBedTempManual.Location = new System.Drawing.Point(138, 90);
+            udBedTempManual.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            udBedTempManual.Maximum = new decimal(new int[] { 200, 0, 0, 0 });
+            udBedTempManual.Name = "udBedTempManual";
+            udBedTempManual.Size = new System.Drawing.Size(47, 23);
+            udBedTempManual.TabIndex = 107;
             // 
             // btnBedTempManualSet
             // 
-            this.btnBedTempManualSet.Location = (new global::System.Drawing.Point(195, 90));
-            this.btnBedTempManualSet.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnBedTempManualSet.Name = ("btnBedTempManualSet");
-            this.btnBedTempManualSet.Size = (new global::System.Drawing.Size(57, 23));
-            this.btnBedTempManualSet.TabIndex = (106);
-            this.btnBedTempManualSet.Text = ("Set");
-            this.btnBedTempManualSet.UseVisualStyleBackColor = (true);
-            this.btnBedTempManualSet.Click += (this.btnBedTempManualSet_Click);
+            btnBedTempManualSet.Location = new System.Drawing.Point(195, 90);
+            btnBedTempManualSet.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnBedTempManualSet.Name = "btnBedTempManualSet";
+            btnBedTempManualSet.Size = new System.Drawing.Size(57, 23);
+            btnBedTempManualSet.TabIndex = 106;
+            btnBedTempManualSet.Text = "Set";
+            btnBedTempManualSet.UseVisualStyleBackColor = true;
+            btnBedTempManualSet.Click += btnBedTempManualSet_Click;
             // 
             // lblBedTempManual
             // 
-            this.lblBedTempManual.AutoSize = (true);
-            this.lblBedTempManual.Location = (new global::System.Drawing.Point(6, 92));
-            this.lblBedTempManual.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblBedTempManual.Name = ("lblBedTempManual");
-            this.lblBedTempManual.Size = (new global::System.Drawing.Size(79, 15));
-            this.lblBedTempManual.TabIndex = (105);
-            this.lblBedTempManual.Text = ("Bed Temp (C)");
+            lblBedTempManual.AutoSize = true;
+            lblBedTempManual.Location = new System.Drawing.Point(6, 92);
+            lblBedTempManual.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblBedTempManual.Name = "lblBedTempManual";
+            lblBedTempManual.Size = new System.Drawing.Size(79, 15);
+            lblBedTempManual.TabIndex = 105;
+            lblBedTempManual.Text = "Bed Temp (C)";
             // 
             // buildVolumeFanUpDown
             // 
-            this.buildVolumeFanUpDown.Location = (new global::System.Drawing.Point(138, 57));
-            this.buildVolumeFanUpDown.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.buildVolumeFanUpDown.Name = ("buildVolumeFanUpDown");
-            this.buildVolumeFanUpDown.Size = (new global::System.Drawing.Size(47, 23));
-            this.buildVolumeFanUpDown.TabIndex = (104);
+            buildVolumeFanUpDown.Location = new System.Drawing.Point(138, 57);
+            buildVolumeFanUpDown.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            buildVolumeFanUpDown.Name = "buildVolumeFanUpDown";
+            buildVolumeFanUpDown.Size = new System.Drawing.Size(47, 23);
+            buildVolumeFanUpDown.TabIndex = 104;
             // 
             // partFanUpDown
             // 
-            this.partFanUpDown.Location = (new global::System.Drawing.Point(138, 23));
-            this.partFanUpDown.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.partFanUpDown.Name = ("partFanUpDown");
-            this.partFanUpDown.Size = (new global::System.Drawing.Size(47, 23));
-            this.partFanUpDown.TabIndex = (103);
+            partFanUpDown.Location = new System.Drawing.Point(138, 23);
+            partFanUpDown.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            partFanUpDown.Name = "partFanUpDown";
+            partFanUpDown.Size = new System.Drawing.Size(47, 23);
+            partFanUpDown.TabIndex = 103;
             // 
             // btnSetBVFans
             // 
-            this.btnSetBVFans.Location = (new global::System.Drawing.Point(195, 57));
-            this.btnSetBVFans.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnSetBVFans.Name = ("btnSetBVFans");
-            this.btnSetBVFans.Size = (new global::System.Drawing.Size(57, 23));
-            this.btnSetBVFans.TabIndex = (95);
-            this.btnSetBVFans.Text = ("Set");
-            this.btnSetBVFans.UseVisualStyleBackColor = (true);
-            this.btnSetBVFans.Click += (this.btnSetBVFans_Click);
+            btnSetBVFans.Location = new System.Drawing.Point(195, 57);
+            btnSetBVFans.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnSetBVFans.Name = "btnSetBVFans";
+            btnSetBVFans.Size = new System.Drawing.Size(57, 23);
+            btnSetBVFans.TabIndex = 95;
+            btnSetBVFans.Text = "Set";
+            btnSetBVFans.UseVisualStyleBackColor = true;
+            btnSetBVFans.Click += btnSetBVFans_Click;
             // 
             // cbBVLights
             // 
-            this.cbBVLights.AutoSize = (true);
-            this.cbBVLights.Checked = (true);
-            this.cbBVLights.CheckState = (global::System.Windows.Forms.CheckState.Checked);
-            this.cbBVLights.Location = (new global::System.Drawing.Point(138, 192));
-            this.cbBVLights.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.cbBVLights.Name = ("cbBVLights");
-            this.cbBVLights.Size = (new global::System.Drawing.Size(75, 19));
-            this.cbBVLights.TabIndex = (89);
-            this.cbBVLights.Text = ("BV Lights");
-            this.cbBVLights.UseVisualStyleBackColor = (true);
-            this.cbBVLights.CheckedChanged += (this.cbBVLights_CheckedChanged);
+            cbBVLights.AutoSize = true;
+            cbBVLights.Checked = true;
+            cbBVLights.CheckState = System.Windows.Forms.CheckState.Checked;
+            cbBVLights.Location = new System.Drawing.Point(138, 192);
+            cbBVLights.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            cbBVLights.Name = "cbBVLights";
+            cbBVLights.Size = new System.Drawing.Size(75, 19);
+            cbBVLights.TabIndex = 89;
+            cbBVLights.Text = "BV Lights";
+            cbBVLights.UseVisualStyleBackColor = true;
+            cbBVLights.CheckedChanged += cbBVLights_CheckedChanged;
             // 
             // cbVacuumBed
             // 
-            this.cbVacuumBed.AutoSize = (true);
-            this.cbVacuumBed.Location = (new global::System.Drawing.Point(8, 190));
-            this.cbVacuumBed.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.cbVacuumBed.Name = ("cbVacuumBed");
-            this.cbVacuumBed.Size = (new global::System.Drawing.Size(92, 19));
-            this.cbVacuumBed.TabIndex = (88);
-            this.cbVacuumBed.Text = ("Vacuum Bed");
-            this.cbVacuumBed.UseVisualStyleBackColor = (true);
-            this.cbVacuumBed.CheckedChanged += (this.cbVacuumBed_CheckedChanged);
+            cbVacuumBed.AutoSize = true;
+            cbVacuumBed.Location = new System.Drawing.Point(8, 190);
+            cbVacuumBed.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            cbVacuumBed.Name = "cbVacuumBed";
+            cbVacuumBed.Size = new System.Drawing.Size(92, 19);
+            cbVacuumBed.TabIndex = 88;
+            cbVacuumBed.Text = "Vacuum Bed";
+            cbVacuumBed.UseVisualStyleBackColor = true;
+            cbVacuumBed.CheckedChanged += cbVacuumBed_CheckedChanged;
             // 
             // lblBVFans
             // 
-            this.lblBVFans.AutoSize = (true);
-            this.lblBVFans.Location = (new global::System.Drawing.Point(5, 59));
-            this.lblBVFans.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblBVFans.Name = ("lblBVFans");
-            this.lblBVFans.Size = (new global::System.Drawing.Size(125, 15));
-            this.lblBVFans.TabIndex = (93);
-            this.lblBVFans.Text = ("Build Volume Fans (%)");
+            lblBVFans.AutoSize = true;
+            lblBVFans.Location = new System.Drawing.Point(5, 59);
+            lblBVFans.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblBVFans.Name = "lblBVFans";
+            lblBVFans.Size = new System.Drawing.Size(125, 15);
+            lblBVFans.TabIndex = 93;
+            lblBVFans.Text = "Build Volume Fans (%)";
             // 
             // label14
             // 
-            this.label14.AutoSize = (true);
-            this.label14.Location = (new global::System.Drawing.Point(122, 297));
-            this.label14.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label14.Name = ("label14");
-            this.label14.Size = (new global::System.Drawing.Size(74, 15));
-            this.label14.TabIndex = (79);
-            this.label14.Text = ("Safety Status");
+            label14.AutoSize = true;
+            label14.Location = new System.Drawing.Point(122, 297);
+            label14.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label14.Name = "label14";
+            label14.Size = new System.Drawing.Size(74, 15);
+            label14.TabIndex = 79;
+            label14.Text = "Safety Status";
             // 
             // btnSetPartFan
             // 
-            this.btnSetPartFan.Location = (new global::System.Drawing.Point(195, 23));
-            this.btnSetPartFan.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnSetPartFan.Name = ("btnSetPartFan");
-            this.btnSetPartFan.Size = (new global::System.Drawing.Size(57, 23));
-            this.btnSetPartFan.TabIndex = (92);
-            this.btnSetPartFan.Text = ("Set");
-            this.btnSetPartFan.UseVisualStyleBackColor = (true);
-            this.btnSetPartFan.Click += (this.btnSetPartFan_Click);
+            btnSetPartFan.Location = new System.Drawing.Point(195, 23);
+            btnSetPartFan.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnSetPartFan.Name = "btnSetPartFan";
+            btnSetPartFan.Size = new System.Drawing.Size(57, 23);
+            btnSetPartFan.TabIndex = 92;
+            btnSetPartFan.Text = "Set";
+            btnSetPartFan.UseVisualStyleBackColor = true;
+            btnSetPartFan.Click += btnSetPartFan_Click;
             // 
             // lbRelay
             // 
-            this.lbRelay.AutoSize = (true);
-            this.lbRelay.Location = (new global::System.Drawing.Point(205, 297));
-            this.lbRelay.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lbRelay.Name = ("lbRelay");
-            this.lbRelay.Size = (new global::System.Drawing.Size(23, 15));
-            this.lbRelay.TabIndex = (79);
-            this.lbRelay.Text = ("OK");
+            lbRelay.AutoSize = true;
+            lbRelay.Location = new System.Drawing.Point(205, 297);
+            lbRelay.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lbRelay.Name = "lbRelay";
+            lbRelay.Size = new System.Drawing.Size(23, 15);
+            lbRelay.TabIndex = 79;
+            lbRelay.Text = "OK";
             // 
             // label12
             // 
-            this.label12.AutoSize = (true);
-            this.label12.Location = (new global::System.Drawing.Point(5, 27));
-            this.label12.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label12.Name = ("label12");
-            this.label12.Size = (new global::System.Drawing.Size(76, 15));
-            this.label12.TabIndex = (91);
-            this.label12.Text = ("Part Fans (%)");
+            label12.AutoSize = true;
+            label12.Location = new System.Drawing.Point(5, 27);
+            label12.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label12.Name = "label12";
+            label12.Size = new System.Drawing.Size(76, 15);
+            label12.TabIndex = 91;
+            label12.Text = "Part Fans (%)";
             // 
             // btnCloseRelay
             // 
-            this.btnCloseRelay.Location = (new global::System.Drawing.Point(5, 297));
-            this.btnCloseRelay.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnCloseRelay.Name = ("btnCloseRelay");
-            this.btnCloseRelay.Size = (new global::System.Drawing.Size(111, 27));
-            this.btnCloseRelay.TabIndex = (51);
-            this.btnCloseRelay.Text = ("Close Relay");
-            this.btnCloseRelay.UseVisualStyleBackColor = (true);
-            this.btnCloseRelay.Click += (this.btnCloseRelay_Click);
+            btnCloseRelay.Location = new System.Drawing.Point(5, 297);
+            btnCloseRelay.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnCloseRelay.Name = "btnCloseRelay";
+            btnCloseRelay.Size = new System.Drawing.Size(111, 27);
+            btnCloseRelay.TabIndex = 51;
+            btnCloseRelay.Text = "Close Relay";
+            btnCloseRelay.UseVisualStyleBackColor = true;
+            btnCloseRelay.Click += btnCloseRelay_Click;
             // 
             // label22
             // 
-            this.label22.AutoSize = (true);
-            this.label22.Location = (new global::System.Drawing.Point(122, 70));
-            this.label22.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label22.Name = ("label22");
-            this.label22.Size = (new global::System.Drawing.Size(51, 15));
-            this.label22.TabIndex = (69);
-            this.label22.Text = ("Samples");
+            label22.AutoSize = true;
+            label22.Location = new System.Drawing.Point(122, 70);
+            label22.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label22.Name = "label22";
+            label22.Size = new System.Drawing.Size(51, 15);
+            label22.TabIndex = 69;
+            label22.Text = "Samples";
             // 
             // tbCalSamples
             // 
-            this.tbCalSamples.Location = (new global::System.Drawing.Point(183, 67));
-            this.tbCalSamples.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbCalSamples.Name = ("tbCalSamples");
-            this.tbCalSamples.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbCalSamples.TabIndex = (68);
-            this.tbCalSamples.Text = ("3");
+            tbCalSamples.Location = new System.Drawing.Point(183, 67);
+            tbCalSamples.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbCalSamples.Name = "tbCalSamples";
+            tbCalSamples.Size = new System.Drawing.Size(62, 23);
+            tbCalSamples.TabIndex = 68;
+            tbCalSamples.Text = "3";
             // 
             // label21
             // 
-            this.label21.AutoSize = (true);
-            this.label21.Location = (new global::System.Drawing.Point(268, 70));
-            this.label21.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label21.Name = ("label21");
-            this.label21.Size = (new global::System.Drawing.Size(38, 15));
-            this.label21.TabIndex = (67);
-            this.label21.Text = ("Min Z");
+            label21.AutoSize = true;
+            label21.Location = new System.Drawing.Point(268, 70);
+            label21.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label21.Name = "label21";
+            label21.Size = new System.Drawing.Size(38, 15);
+            label21.TabIndex = 67;
+            label21.Text = "Min Z";
             // 
             // tbCalMinZ
             // 
-            this.tbCalMinZ.Location = (new global::System.Drawing.Point(313, 67));
-            this.tbCalMinZ.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbCalMinZ.Name = ("tbCalMinZ");
-            this.tbCalMinZ.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbCalMinZ.TabIndex = (66);
-            this.tbCalMinZ.Text = ("-1");
+            tbCalMinZ.Location = new System.Drawing.Point(313, 67);
+            tbCalMinZ.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbCalMinZ.Name = "tbCalMinZ";
+            tbCalMinZ.Size = new System.Drawing.Size(62, 23);
+            tbCalMinZ.TabIndex = 66;
+            tbCalMinZ.Text = "-1";
             // 
             // btnStartGridProbe
             // 
-            this.btnStartGridProbe.Location = (new global::System.Drawing.Point(10, 97));
-            this.btnStartGridProbe.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnStartGridProbe.Name = ("btnStartGridProbe");
-            this.btnStartGridProbe.Size = (new global::System.Drawing.Size(111, 27));
-            this.btnStartGridProbe.TabIndex = (65);
-            this.btnStartGridProbe.Text = ("Start Grid Probe");
-            this.btnStartGridProbe.UseVisualStyleBackColor = (true);
-            this.btnStartGridProbe.Click += (this.btnStartGridProbe_Click);
+            btnStartGridProbe.Location = new System.Drawing.Point(10, 97);
+            btnStartGridProbe.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnStartGridProbe.Name = "btnStartGridProbe";
+            btnStartGridProbe.Size = new System.Drawing.Size(111, 27);
+            btnStartGridProbe.TabIndex = 65;
+            btnStartGridProbe.Text = "Start Grid Probe";
+            btnStartGridProbe.UseVisualStyleBackColor = true;
+            btnStartGridProbe.Click += btnStartGridProbe_Click;
             // 
             // label17
             // 
-            this.label17.AutoSize = (true);
-            this.label17.Location = (new global::System.Drawing.Point(262, 40));
-            this.label17.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label17.Name = ("label17");
-            this.label17.Size = (new global::System.Drawing.Size(44, 15));
-            this.label17.TabIndex = (64);
-            this.label17.Text = ("Y Num");
+            label17.AutoSize = true;
+            label17.Location = new System.Drawing.Point(262, 40);
+            label17.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label17.Name = "label17";
+            label17.Size = new System.Drawing.Size(44, 15);
+            label17.TabIndex = 64;
+            label17.Text = "Y Num";
             // 
             // label20
             // 
-            this.label20.AutoSize = (true);
-            this.label20.Location = (new global::System.Drawing.Point(262, 10));
-            this.label20.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label20.Name = ("label20");
-            this.label20.Size = (new global::System.Drawing.Size(44, 15));
-            this.label20.TabIndex = (63);
-            this.label20.Text = ("X Num");
+            label20.AutoSize = true;
+            label20.Location = new System.Drawing.Point(262, 10);
+            label20.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label20.Name = "label20";
+            label20.Size = new System.Drawing.Size(44, 15);
+            label20.TabIndex = 63;
+            label20.Text = "X Num";
             // 
             // tbCalGridY
             // 
-            this.tbCalGridY.Location = (new global::System.Drawing.Point(313, 37));
-            this.tbCalGridY.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbCalGridY.Name = ("tbCalGridY");
-            this.tbCalGridY.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbCalGridY.TabIndex = (62);
-            this.tbCalGridY.Text = ("5");
+            tbCalGridY.Location = new System.Drawing.Point(313, 37);
+            tbCalGridY.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbCalGridY.Name = "tbCalGridY";
+            tbCalGridY.Size = new System.Drawing.Size(62, 23);
+            tbCalGridY.TabIndex = 62;
+            tbCalGridY.Text = "5";
             // 
             // tbCalGridX
             // 
-            this.tbCalGridX.Location = (new global::System.Drawing.Point(313, 7));
-            this.tbCalGridX.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbCalGridX.Name = ("tbCalGridX");
-            this.tbCalGridX.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbCalGridX.TabIndex = (61);
-            this.tbCalGridX.Text = ("5");
+            tbCalGridX.Location = new System.Drawing.Point(313, 7);
+            tbCalGridX.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbCalGridX.Name = "tbCalGridX";
+            tbCalGridX.Size = new System.Drawing.Size(62, 23);
+            tbCalGridX.TabIndex = 61;
+            tbCalGridX.Text = "5";
             // 
             // label18
             // 
-            this.label18.AutoSize = (true);
-            this.label18.Location = (new global::System.Drawing.Point(140, 40));
-            this.label18.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label18.Name = ("label18");
-            this.label18.Size = (new global::System.Drawing.Size(33, 15));
-            this.label18.TabIndex = (60);
-            this.label18.Text = ("Y Inc");
+            label18.AutoSize = true;
+            label18.Location = new System.Drawing.Point(140, 40);
+            label18.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label18.Name = "label18";
+            label18.Size = new System.Drawing.Size(33, 15);
+            label18.TabIndex = 60;
+            label18.Text = "Y Inc";
             // 
             // label19
             // 
-            this.label19.AutoSize = (true);
-            this.label19.Location = (new global::System.Drawing.Point(140, 10));
-            this.label19.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label19.Name = ("label19");
-            this.label19.Size = (new global::System.Drawing.Size(33, 15));
-            this.label19.TabIndex = (59);
-            this.label19.Text = ("X Inc");
+            label19.AutoSize = true;
+            label19.Location = new System.Drawing.Point(140, 10);
+            label19.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label19.Name = "label19";
+            label19.Size = new System.Drawing.Size(33, 15);
+            label19.TabIndex = 59;
+            label19.Text = "X Inc";
             // 
             // tbCalIncY
             // 
-            this.tbCalIncY.Location = (new global::System.Drawing.Point(183, 37));
-            this.tbCalIncY.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbCalIncY.Name = ("tbCalIncY");
-            this.tbCalIncY.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbCalIncY.TabIndex = (57);
-            this.tbCalIncY.Text = ("1.0");
+            tbCalIncY.Location = new System.Drawing.Point(183, 37);
+            tbCalIncY.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbCalIncY.Name = "tbCalIncY";
+            tbCalIncY.Size = new System.Drawing.Size(62, 23);
+            tbCalIncY.TabIndex = 57;
+            tbCalIncY.Text = "1.0";
             // 
             // tbCalIncX
             // 
-            this.tbCalIncX.Location = (new global::System.Drawing.Point(183, 7));
-            this.tbCalIncX.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbCalIncX.Name = ("tbCalIncX");
-            this.tbCalIncX.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbCalIncX.TabIndex = (56);
-            this.tbCalIncX.Text = ("1.0");
+            tbCalIncX.Location = new System.Drawing.Point(183, 7);
+            tbCalIncX.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbCalIncX.Name = "tbCalIncX";
+            tbCalIncX.Size = new System.Drawing.Size(62, 23);
+            tbCalIncX.TabIndex = 56;
+            tbCalIncX.Text = "1.0";
             // 
             // labelGridStartZ
             // 
-            this.labelGridStartZ.AutoSize = (true);
-            this.labelGridStartZ.Location = (new global::System.Drawing.Point(8, 70));
-            this.labelGridStartZ.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.labelGridStartZ.Name = ("labelGridStartZ");
-            this.labelGridStartZ.Size = (new global::System.Drawing.Size(41, 15));
-            this.labelGridStartZ.TabIndex = (55);
-            this.labelGridStartZ.Text = ("Start Z");
+            labelGridStartZ.AutoSize = true;
+            labelGridStartZ.Location = new System.Drawing.Point(8, 70);
+            labelGridStartZ.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            labelGridStartZ.Name = "labelGridStartZ";
+            labelGridStartZ.Size = new System.Drawing.Size(41, 15);
+            labelGridStartZ.TabIndex = 55;
+            labelGridStartZ.Text = "Start Z";
             // 
             // label16
             // 
-            this.label16.AutoSize = (true);
-            this.label16.Location = (new global::System.Drawing.Point(8, 10));
-            this.label16.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label16.Name = ("label16");
-            this.label16.Size = (new global::System.Drawing.Size(41, 15));
-            this.label16.TabIndex = (53);
-            this.label16.Text = ("Start X");
+            label16.AutoSize = true;
+            label16.Location = new System.Drawing.Point(8, 10);
+            label16.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label16.Name = "label16";
+            label16.Size = new System.Drawing.Size(41, 15);
+            label16.TabIndex = 53;
+            label16.Text = "Start X";
             // 
             // tbCalStartZ
             // 
-            this.tbCalStartZ.Location = (new global::System.Drawing.Point(58, 67));
-            this.tbCalStartZ.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbCalStartZ.Name = ("tbCalStartZ");
-            this.tbCalStartZ.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbCalStartZ.TabIndex = (51);
-            this.tbCalStartZ.Text = ("0");
+            tbCalStartZ.Location = new System.Drawing.Point(58, 67);
+            tbCalStartZ.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbCalStartZ.Name = "tbCalStartZ";
+            tbCalStartZ.Size = new System.Drawing.Size(62, 23);
+            tbCalStartZ.TabIndex = 51;
+            tbCalStartZ.Text = "0";
             // 
             // tbCalStartY
             // 
-            this.tbCalStartY.Location = (new global::System.Drawing.Point(58, 37));
-            this.tbCalStartY.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbCalStartY.Name = ("tbCalStartY");
-            this.tbCalStartY.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbCalStartY.TabIndex = (50);
-            this.tbCalStartY.Text = ("0");
+            tbCalStartY.Location = new System.Drawing.Point(58, 37);
+            tbCalStartY.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbCalStartY.Name = "tbCalStartY";
+            tbCalStartY.Size = new System.Drawing.Size(62, 23);
+            tbCalStartY.TabIndex = 50;
+            tbCalStartY.Text = "0";
             // 
             // tbCalStartX
             // 
-            this.tbCalStartX.Location = (new global::System.Drawing.Point(58, 7));
-            this.tbCalStartX.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbCalStartX.Name = ("tbCalStartX");
-            this.tbCalStartX.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbCalStartX.TabIndex = (49);
-            this.tbCalStartX.Text = ("100");
+            tbCalStartX.Location = new System.Drawing.Point(58, 7);
+            tbCalStartX.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbCalStartX.Name = "tbCalStartX";
+            tbCalStartX.Size = new System.Drawing.Size(62, 23);
+            tbCalStartX.TabIndex = 49;
+            tbCalStartX.Text = "100";
             // 
             // tabControl1
             // 
-            this.tabControl1.Controls.Add(this.tabPage2);
-            this.tabControl1.Controls.Add(this.tabPage1);
-            this.tabControl1.Location = (new global::System.Drawing.Point(6, 3));
-            this.tabControl1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabControl1.Name = ("tabControl1");
-            this.tabControl1.SelectedIndex = (0);
-            this.tabControl1.Size = (new global::System.Drawing.Size(410, 227));
-            this.tabControl1.TabIndex = (91);
-            this.tabControl1.Tag = ("center");
+            tabControl1.Controls.Add(tabPage2);
+            tabControl1.Controls.Add(tabPage1);
+            tabControl1.Location = new System.Drawing.Point(6, 3);
+            tabControl1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabControl1.Name = "tabControl1";
+            tabControl1.SelectedIndex = 0;
+            tabControl1.Size = new System.Drawing.Size(410, 227);
+            tabControl1.TabIndex = 91;
+            tabControl1.Tag = "center";
             // 
             // tabPage2
             // 
-            this.tabPage2.Controls.Add(this.tbAutoRefTemp1);
-            this.tabPage2.Controls.Add(this.lblRefTemp1);
-            this.tabPage2.Controls.Add(this.btnSaveCalConfig);
-            this.tabPage2.Controls.Add(this.T1CalType);
-            this.tabPage2.Controls.Add(this.T0CalType);
-            this.tabPage2.Controls.Add(this.tcCalSettings);
-            this.tabPage2.Controls.Add(this.btnAutoCal);
-            this.tabPage2.Controls.Add(this.tbAutoRefTemp0);
-            this.tabPage2.Controls.Add(this.lblRefTemp0);
-            this.tabPage2.Controls.Add(this.tbAutoMinZ);
-            this.tabPage2.Controls.Add(this.label32);
-            this.tabPage2.Controls.Add(this.label27);
-            this.tabPage2.Controls.Add(this.tbAutoT1X);
-            this.tabPage2.Controls.Add(this.tbAutoT1Y);
-            this.tabPage2.Controls.Add(this.tbAutoT1Z);
-            this.tabPage2.Controls.Add(this.label26);
-            this.tabPage2.Controls.Add(this.label23);
-            this.tabPage2.Controls.Add(this.tbAutoT0X);
-            this.tabPage2.Controls.Add(this.tbAutoT0Y);
-            this.tabPage2.Controls.Add(this.tbAutoT0Z);
-            this.tabPage2.Controls.Add(this.label24);
-            this.tabPage2.Controls.Add(this.label25);
-            this.tabPage2.Location = (new global::System.Drawing.Point(4, 24));
-            this.tabPage2.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage2.Name = ("tabPage2");
-            this.tabPage2.Padding = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage2.Size = (new global::System.Drawing.Size(402, 199));
-            this.tabPage2.TabIndex = (1);
-            this.tabPage2.Text = ("Auto Calibration");
-            this.tabPage2.UseVisualStyleBackColor = (true);
+            tabPage2.Controls.Add(tbAutoRefTemp1);
+            tabPage2.Controls.Add(lblRefTemp1);
+            tabPage2.Controls.Add(btnSaveCalConfig);
+            tabPage2.Controls.Add(T1CalType);
+            tabPage2.Controls.Add(T0CalType);
+            tabPage2.Controls.Add(tcCalSettings);
+            tabPage2.Controls.Add(btnAutoCal);
+            tabPage2.Controls.Add(tbAutoRefTemp0);
+            tabPage2.Controls.Add(lblRefTemp0);
+            tabPage2.Controls.Add(tbAutoMinZ);
+            tabPage2.Controls.Add(label32);
+            tabPage2.Controls.Add(label27);
+            tabPage2.Controls.Add(tbAutoT1X);
+            tabPage2.Controls.Add(tbAutoT1Y);
+            tabPage2.Controls.Add(tbAutoT1Z);
+            tabPage2.Controls.Add(label26);
+            tabPage2.Controls.Add(label23);
+            tabPage2.Controls.Add(tbAutoT0X);
+            tabPage2.Controls.Add(tbAutoT0Y);
+            tabPage2.Controls.Add(tbAutoT0Z);
+            tabPage2.Controls.Add(label24);
+            tabPage2.Controls.Add(label25);
+            tabPage2.Location = new System.Drawing.Point(4, 24);
+            tabPage2.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage2.Name = "tabPage2";
+            tabPage2.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage2.Size = new System.Drawing.Size(402, 199);
+            tabPage2.TabIndex = 1;
+            tabPage2.Text = "Auto Calibration";
+            tabPage2.UseVisualStyleBackColor = true;
             // 
             // tbAutoRefTemp1
             // 
-            this.tbAutoRefTemp1.Location = (new global::System.Drawing.Point(329, 166));
-            this.tbAutoRefTemp1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbAutoRefTemp1.Name = ("tbAutoRefTemp1");
-            this.tbAutoRefTemp1.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbAutoRefTemp1.TabIndex = (97);
-            this.tbAutoRefTemp1.Text = ("100");
+            tbAutoRefTemp1.Location = new System.Drawing.Point(329, 166);
+            tbAutoRefTemp1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbAutoRefTemp1.Name = "tbAutoRefTemp1";
+            tbAutoRefTemp1.Size = new System.Drawing.Size(62, 23);
+            tbAutoRefTemp1.TabIndex = 97;
+            tbAutoRefTemp1.Text = "100";
             // 
             // lblRefTemp1
             // 
-            this.lblRefTemp1.AutoSize = (true);
-            this.lblRefTemp1.Location = (new global::System.Drawing.Point(245, 170));
-            this.lblRefTemp1.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblRefTemp1.Name = ("lblRefTemp1");
-            this.lblRefTemp1.Size = (new global::System.Drawing.Size(73, 15));
-            this.lblRefTemp1.TabIndex = (98);
-            this.lblRefTemp1.Text = ("Ref Temp T1");
+            lblRefTemp1.AutoSize = true;
+            lblRefTemp1.Location = new System.Drawing.Point(245, 170);
+            lblRefTemp1.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblRefTemp1.Name = "lblRefTemp1";
+            lblRefTemp1.Size = new System.Drawing.Size(73, 15);
+            lblRefTemp1.TabIndex = 98;
+            lblRefTemp1.Text = "Ref Temp T1";
             // 
             // btnSaveCalConfig
             // 
-            this.btnSaveCalConfig.Location = (new global::System.Drawing.Point(10, 153));
-            this.btnSaveCalConfig.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnSaveCalConfig.Name = ("btnSaveCalConfig");
-            this.btnSaveCalConfig.Size = (new global::System.Drawing.Size(111, 27));
-            this.btnSaveCalConfig.TabIndex = (96);
-            this.btnSaveCalConfig.Text = ("Save Cal Config");
-            this.btnSaveCalConfig.UseVisualStyleBackColor = (true);
-            this.btnSaveCalConfig.Click += (this.btnSaveCalConfig_Click);
+            btnSaveCalConfig.Location = new System.Drawing.Point(10, 153);
+            btnSaveCalConfig.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnSaveCalConfig.Name = "btnSaveCalConfig";
+            btnSaveCalConfig.Size = new System.Drawing.Size(111, 27);
+            btnSaveCalConfig.TabIndex = 96;
+            btnSaveCalConfig.Text = "Save Cal Config";
+            btnSaveCalConfig.UseVisualStyleBackColor = true;
+            btnSaveCalConfig.Click += btnSaveCalConfig_Click;
             // 
             // T1CalType
             // 
-            this.T1CalType.FormattingEnabled = (true);
-            this.T1CalType.Items.AddRange(new global::System.Object[] { "T0 0.4mm", "T0 0.8-1.2mm", "T0 Flat" });
-            this.T1CalType.Location = (new global::System.Drawing.Point(127, 149));
-            this.T1CalType.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.T1CalType.Name = ("T1CalType");
-            this.T1CalType.Size = (new global::System.Drawing.Size(100, 23));
-            this.T1CalType.TabIndex = (95);
+            T1CalType.FormattingEnabled = true;
+            T1CalType.Items.AddRange(new object[] { "T0 0.4mm", "T0 0.8-1.2mm", "T0 Flat" });
+            T1CalType.Location = new System.Drawing.Point(127, 149);
+            T1CalType.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            T1CalType.Name = "T1CalType";
+            T1CalType.Size = new System.Drawing.Size(100, 23);
+            T1CalType.TabIndex = 95;
             // 
             // T0CalType
             // 
-            this.T0CalType.FormattingEnabled = (true);
-            this.T0CalType.Items.AddRange(new global::System.Object[] { "T0 0.4mm", "T0 0.8-1.2mm", "T0 Flat" });
-            this.T0CalType.Location = (new global::System.Drawing.Point(127, 122));
-            this.T0CalType.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.T0CalType.Name = ("T0CalType");
-            this.T0CalType.Size = (new global::System.Drawing.Size(100, 23));
-            this.T0CalType.TabIndex = (94);
+            T0CalType.FormattingEnabled = true;
+            T0CalType.Items.AddRange(new object[] { "T0 0.4mm", "T0 0.8-1.2mm", "T0 Flat" });
+            T0CalType.Location = new System.Drawing.Point(127, 122);
+            T0CalType.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            T0CalType.Name = "T0CalType";
+            T0CalType.Size = new System.Drawing.Size(100, 23);
+            T0CalType.TabIndex = 94;
             // 
             // tcCalSettings
             // 
-            this.tcCalSettings.Controls.Add(this.tabPage3);
-            this.tcCalSettings.Controls.Add(this.tabPage4);
-            this.tcCalSettings.Controls.Add(this.tabPage5);
-            this.tcCalSettings.Location = (new global::System.Drawing.Point(196, 3));
-            this.tcCalSettings.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tcCalSettings.Name = ("tcCalSettings");
-            this.tcCalSettings.SelectedIndex = (0);
-            this.tcCalSettings.Size = (new global::System.Drawing.Size(201, 111));
-            this.tcCalSettings.TabIndex = (93);
+            tcCalSettings.Controls.Add(tabPage3);
+            tcCalSettings.Controls.Add(tabPage4);
+            tcCalSettings.Controls.Add(tabPage5);
+            tcCalSettings.Location = new System.Drawing.Point(196, 3);
+            tcCalSettings.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tcCalSettings.Name = "tcCalSettings";
+            tcCalSettings.SelectedIndex = 0;
+            tcCalSettings.Size = new System.Drawing.Size(201, 111);
+            tcCalSettings.TabIndex = 93;
             // 
             // tabPage3
             // 
-            this.tabPage3.Controls.Add(this.label30);
-            this.tabPage3.Controls.Add(this.label31);
-            this.tabPage3.Controls.Add(this.label38);
-            this.tabPage3.Controls.Add(this.tbACSmallIncFine);
-            this.tabPage3.Controls.Add(this.tbACSmallGridNFine);
-            this.tabPage3.Controls.Add(this.label39);
-            this.tabPage3.Controls.Add(this.tbACSmallIncCoarse);
-            this.tabPage3.Controls.Add(this.tbACSmallGridNCoarse);
-            this.tabPage3.Location = (new global::System.Drawing.Point(4, 24));
-            this.tabPage3.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage3.Name = ("tabPage3");
-            this.tabPage3.Padding = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage3.Size = (new global::System.Drawing.Size(193, 83));
-            this.tabPage3.TabIndex = (0);
-            this.tabPage3.Text = ("0.4");
-            this.tabPage3.UseVisualStyleBackColor = (true);
+            tabPage3.Controls.Add(label30);
+            tabPage3.Controls.Add(label31);
+            tabPage3.Controls.Add(label38);
+            tabPage3.Controls.Add(tbACSmallIncFine);
+            tabPage3.Controls.Add(tbACSmallGridNFine);
+            tabPage3.Controls.Add(label39);
+            tabPage3.Controls.Add(tbACSmallIncCoarse);
+            tabPage3.Controls.Add(tbACSmallGridNCoarse);
+            tabPage3.Location = new System.Drawing.Point(4, 24);
+            tabPage3.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage3.Name = "tabPage3";
+            tabPage3.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage3.Size = new System.Drawing.Size(193, 83);
+            tabPage3.TabIndex = 0;
+            tabPage3.Text = "0.4";
+            tabPage3.UseVisualStyleBackColor = true;
             // 
             // label30
             // 
-            this.label30.AutoSize = (true);
-            this.label30.Location = (new global::System.Drawing.Point(16, 27));
-            this.label30.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label30.Name = ("label30");
-            this.label30.Size = (new global::System.Drawing.Size(23, 15));
-            this.label30.TabIndex = (92);
-            this.label30.Text = ("Inc");
+            label30.AutoSize = true;
+            label30.Location = new System.Drawing.Point(16, 27);
+            label30.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label30.Name = "label30";
+            label30.Size = new System.Drawing.Size(23, 15);
+            label30.TabIndex = 92;
+            label30.Text = "Inc";
             // 
             // label31
             // 
-            this.label31.AutoSize = (true);
-            this.label31.Location = (new global::System.Drawing.Point(-1, 57));
-            this.label31.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label31.Name = ("label31");
-            this.label31.Size = (new global::System.Drawing.Size(41, 15));
-            this.label31.TabIndex = (93);
-            this.label31.Text = ("Grid N");
+            label31.AutoSize = true;
+            label31.Location = new System.Drawing.Point(-1, 57);
+            label31.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label31.Name = "label31";
+            label31.Size = new System.Drawing.Size(41, 15);
+            label31.TabIndex = 93;
+            label31.Text = "Grid N";
             // 
             // label38
             // 
-            this.label38.AutoSize = (true);
-            this.label38.Location = (new global::System.Drawing.Point(116, 5));
-            this.label38.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label38.Name = ("label38");
-            this.label38.Size = (new global::System.Drawing.Size(29, 15));
-            this.label38.TabIndex = (91);
-            this.label38.Text = ("Fine");
+            label38.AutoSize = true;
+            label38.Location = new System.Drawing.Point(116, 5);
+            label38.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label38.Name = "label38";
+            label38.Size = new System.Drawing.Size(29, 15);
+            label38.TabIndex = 91;
+            label38.Text = "Fine";
             // 
             // tbACSmallIncFine
             // 
-            this.tbACSmallIncFine.Location = (new global::System.Drawing.Point(119, 23));
-            this.tbACSmallIncFine.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbACSmallIncFine.Name = ("tbACSmallIncFine");
-            this.tbACSmallIncFine.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbACSmallIncFine.TabIndex = (89);
-            this.tbACSmallIncFine.Text = ("0.1");
+            tbACSmallIncFine.Location = new System.Drawing.Point(119, 23);
+            tbACSmallIncFine.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbACSmallIncFine.Name = "tbACSmallIncFine";
+            tbACSmallIncFine.Size = new System.Drawing.Size(62, 23);
+            tbACSmallIncFine.TabIndex = 89;
+            tbACSmallIncFine.Text = "0.1";
             // 
             // tbACSmallGridNFine
             // 
-            this.tbACSmallGridNFine.Location = (new global::System.Drawing.Point(119, 53));
-            this.tbACSmallGridNFine.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbACSmallGridNFine.Name = ("tbACSmallGridNFine");
-            this.tbACSmallGridNFine.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbACSmallGridNFine.TabIndex = (90);
-            this.tbACSmallGridNFine.Text = ("11");
+            tbACSmallGridNFine.Location = new System.Drawing.Point(119, 53);
+            tbACSmallGridNFine.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbACSmallGridNFine.Name = "tbACSmallGridNFine";
+            tbACSmallGridNFine.Size = new System.Drawing.Size(62, 23);
+            tbACSmallGridNFine.TabIndex = 90;
+            tbACSmallGridNFine.Text = "11";
             // 
             // label39
             // 
-            this.label39.AutoSize = (true);
-            this.label39.Location = (new global::System.Drawing.Point(46, 5));
-            this.label39.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label39.Name = ("label39");
-            this.label39.Size = (new global::System.Drawing.Size(43, 15));
-            this.label39.TabIndex = (88);
-            this.label39.Text = ("Coarse");
+            label39.AutoSize = true;
+            label39.Location = new System.Drawing.Point(46, 5);
+            label39.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label39.Name = "label39";
+            label39.Size = new System.Drawing.Size(43, 15);
+            label39.TabIndex = 88;
+            label39.Text = "Coarse";
             // 
             // tbACSmallIncCoarse
             // 
-            this.tbACSmallIncCoarse.Location = (new global::System.Drawing.Point(49, 23));
-            this.tbACSmallIncCoarse.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbACSmallIncCoarse.Name = ("tbACSmallIncCoarse");
-            this.tbACSmallIncCoarse.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbACSmallIncCoarse.TabIndex = (86);
-            this.tbACSmallIncCoarse.Text = ("1");
+            tbACSmallIncCoarse.Location = new System.Drawing.Point(49, 23);
+            tbACSmallIncCoarse.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbACSmallIncCoarse.Name = "tbACSmallIncCoarse";
+            tbACSmallIncCoarse.Size = new System.Drawing.Size(62, 23);
+            tbACSmallIncCoarse.TabIndex = 86;
+            tbACSmallIncCoarse.Text = "1";
             // 
             // tbACSmallGridNCoarse
             // 
-            this.tbACSmallGridNCoarse.Location = (new global::System.Drawing.Point(49, 53));
-            this.tbACSmallGridNCoarse.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbACSmallGridNCoarse.Name = ("tbACSmallGridNCoarse");
-            this.tbACSmallGridNCoarse.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbACSmallGridNCoarse.TabIndex = (87);
-            this.tbACSmallGridNCoarse.Text = ("5");
+            tbACSmallGridNCoarse.Location = new System.Drawing.Point(49, 53);
+            tbACSmallGridNCoarse.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbACSmallGridNCoarse.Name = "tbACSmallGridNCoarse";
+            tbACSmallGridNCoarse.Size = new System.Drawing.Size(62, 23);
+            tbACSmallGridNCoarse.TabIndex = 87;
+            tbACSmallGridNCoarse.Text = "5";
             // 
             // tabPage4
             // 
-            this.tabPage4.Controls.Add(this.label28);
-            this.tabPage4.Controls.Add(this.label29);
-            this.tabPage4.Controls.Add(this.label36);
-            this.tabPage4.Controls.Add(this.tbACIncFine);
-            this.tabPage4.Controls.Add(this.tbACGridNFine);
-            this.tabPage4.Controls.Add(this.label40);
-            this.tabPage4.Controls.Add(this.tbACIncCoarse);
-            this.tabPage4.Controls.Add(this.tbACGridNCoarse);
-            this.tabPage4.Location = (new global::System.Drawing.Point(4, 24));
-            this.tabPage4.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage4.Name = ("tabPage4");
-            this.tabPage4.Padding = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage4.Size = (new global::System.Drawing.Size(193, 83));
-            this.tabPage4.TabIndex = (1);
-            this.tabPage4.Text = ("0.8+");
-            this.tabPage4.UseVisualStyleBackColor = (true);
+            tabPage4.Controls.Add(label28);
+            tabPage4.Controls.Add(label29);
+            tabPage4.Controls.Add(label36);
+            tabPage4.Controls.Add(tbACIncFine);
+            tabPage4.Controls.Add(tbACGridNFine);
+            tabPage4.Controls.Add(label40);
+            tabPage4.Controls.Add(tbACIncCoarse);
+            tabPage4.Controls.Add(tbACGridNCoarse);
+            tabPage4.Location = new System.Drawing.Point(4, 24);
+            tabPage4.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage4.Name = "tabPage4";
+            tabPage4.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage4.Size = new System.Drawing.Size(193, 83);
+            tabPage4.TabIndex = 1;
+            tabPage4.Text = "0.8+";
+            tabPage4.UseVisualStyleBackColor = true;
             // 
             // label28
             // 
-            this.label28.AutoSize = (true);
-            this.label28.Location = (new global::System.Drawing.Point(16, 27));
-            this.label28.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label28.Name = ("label28");
-            this.label28.Size = (new global::System.Drawing.Size(23, 15));
-            this.label28.TabIndex = (86);
-            this.label28.Text = ("Inc");
+            label28.AutoSize = true;
+            label28.Location = new System.Drawing.Point(16, 27);
+            label28.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label28.Name = "label28";
+            label28.Size = new System.Drawing.Size(23, 15);
+            label28.TabIndex = 86;
+            label28.Text = "Inc";
             // 
             // label29
             // 
-            this.label29.AutoSize = (true);
-            this.label29.Location = (new global::System.Drawing.Point(-1, 57));
-            this.label29.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label29.Name = ("label29");
-            this.label29.Size = (new global::System.Drawing.Size(41, 15));
-            this.label29.TabIndex = (87);
-            this.label29.Text = ("Grid N");
+            label29.AutoSize = true;
+            label29.Location = new System.Drawing.Point(-1, 57);
+            label29.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label29.Name = "label29";
+            label29.Size = new System.Drawing.Size(41, 15);
+            label29.TabIndex = 87;
+            label29.Text = "Grid N";
             // 
             // label36
             // 
-            this.label36.AutoSize = (true);
-            this.label36.Location = (new global::System.Drawing.Point(116, 5));
-            this.label36.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label36.Name = ("label36");
-            this.label36.Size = (new global::System.Drawing.Size(29, 15));
-            this.label36.TabIndex = (85);
-            this.label36.Text = ("Fine");
+            label36.AutoSize = true;
+            label36.Location = new System.Drawing.Point(116, 5);
+            label36.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label36.Name = "label36";
+            label36.Size = new System.Drawing.Size(29, 15);
+            label36.TabIndex = 85;
+            label36.Text = "Fine";
             // 
             // tbACIncFine
             // 
-            this.tbACIncFine.Location = (new global::System.Drawing.Point(119, 23));
-            this.tbACIncFine.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbACIncFine.Name = ("tbACIncFine");
-            this.tbACIncFine.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbACIncFine.TabIndex = (83);
-            this.tbACIncFine.Text = ("0.1");
+            tbACIncFine.Location = new System.Drawing.Point(119, 23);
+            tbACIncFine.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbACIncFine.Name = "tbACIncFine";
+            tbACIncFine.Size = new System.Drawing.Size(62, 23);
+            tbACIncFine.TabIndex = 83;
+            tbACIncFine.Text = "0.1";
             // 
             // tbACGridNFine
             // 
-            this.tbACGridNFine.Location = (new global::System.Drawing.Point(119, 53));
-            this.tbACGridNFine.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbACGridNFine.Name = ("tbACGridNFine");
-            this.tbACGridNFine.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbACGridNFine.TabIndex = (84);
-            this.tbACGridNFine.Text = ("11");
+            tbACGridNFine.Location = new System.Drawing.Point(119, 53);
+            tbACGridNFine.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbACGridNFine.Name = "tbACGridNFine";
+            tbACGridNFine.Size = new System.Drawing.Size(62, 23);
+            tbACGridNFine.TabIndex = 84;
+            tbACGridNFine.Text = "11";
             // 
             // label40
             // 
-            this.label40.AutoSize = (true);
-            this.label40.Location = (new global::System.Drawing.Point(46, 5));
-            this.label40.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label40.Name = ("label40");
-            this.label40.Size = (new global::System.Drawing.Size(43, 15));
-            this.label40.TabIndex = (82);
-            this.label40.Text = ("Coarse");
+            label40.AutoSize = true;
+            label40.Location = new System.Drawing.Point(46, 5);
+            label40.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label40.Name = "label40";
+            label40.Size = new System.Drawing.Size(43, 15);
+            label40.TabIndex = 82;
+            label40.Text = "Coarse";
             // 
             // tbACIncCoarse
             // 
-            this.tbACIncCoarse.Location = (new global::System.Drawing.Point(49, 23));
-            this.tbACIncCoarse.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbACIncCoarse.Name = ("tbACIncCoarse");
-            this.tbACIncCoarse.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbACIncCoarse.TabIndex = (78);
-            this.tbACIncCoarse.Text = ("1");
+            tbACIncCoarse.Location = new System.Drawing.Point(49, 23);
+            tbACIncCoarse.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbACIncCoarse.Name = "tbACIncCoarse";
+            tbACIncCoarse.Size = new System.Drawing.Size(62, 23);
+            tbACIncCoarse.TabIndex = 78;
+            tbACIncCoarse.Text = "1";
             // 
             // tbACGridNCoarse
             // 
-            this.tbACGridNCoarse.Location = (new global::System.Drawing.Point(49, 53));
-            this.tbACGridNCoarse.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbACGridNCoarse.Name = ("tbACGridNCoarse");
-            this.tbACGridNCoarse.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbACGridNCoarse.TabIndex = (79);
-            this.tbACGridNCoarse.Text = ("5");
+            tbACGridNCoarse.Location = new System.Drawing.Point(49, 53);
+            tbACGridNCoarse.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbACGridNCoarse.Name = "tbACGridNCoarse";
+            tbACGridNCoarse.Size = new System.Drawing.Size(62, 23);
+            tbACGridNCoarse.TabIndex = 79;
+            tbACGridNCoarse.Text = "5";
             // 
             // tabPage5
             // 
-            this.tabPage5.Controls.Add(this.label41);
-            this.tabPage5.Controls.Add(this.label42);
-            this.tabPage5.Controls.Add(this.tbACFlatInc);
-            this.tabPage5.Controls.Add(this.tbACFlatN);
-            this.tabPage5.Location = (new global::System.Drawing.Point(4, 24));
-            this.tabPage5.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.tabPage5.Name = ("tabPage5");
-            this.tabPage5.Size = (new global::System.Drawing.Size(193, 83));
-            this.tabPage5.TabIndex = (2);
-            this.tabPage5.Text = ("Flat");
-            this.tabPage5.UseVisualStyleBackColor = (true);
+            tabPage5.Controls.Add(label41);
+            tabPage5.Controls.Add(label42);
+            tabPage5.Controls.Add(tbACFlatInc);
+            tabPage5.Controls.Add(tbACFlatN);
+            tabPage5.Location = new System.Drawing.Point(4, 24);
+            tabPage5.Margin = new System.Windows.Forms.Padding(2);
+            tabPage5.Name = "tabPage5";
+            tabPage5.Size = new System.Drawing.Size(193, 83);
+            tabPage5.TabIndex = 2;
+            tabPage5.Text = "Flat";
+            tabPage5.UseVisualStyleBackColor = true;
             // 
             // label41
             // 
-            this.label41.AutoSize = (true);
-            this.label41.Location = (new global::System.Drawing.Point(16, 27));
-            this.label41.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label41.Name = ("label41");
-            this.label41.Size = (new global::System.Drawing.Size(23, 15));
-            this.label41.TabIndex = (90);
-            this.label41.Text = ("Inc");
+            label41.AutoSize = true;
+            label41.Location = new System.Drawing.Point(16, 27);
+            label41.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label41.Name = "label41";
+            label41.Size = new System.Drawing.Size(23, 15);
+            label41.TabIndex = 90;
+            label41.Text = "Inc";
             // 
             // label42
             // 
-            this.label42.AutoSize = (true);
-            this.label42.Location = (new global::System.Drawing.Point(-1, 57));
-            this.label42.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label42.Name = ("label42");
-            this.label42.Size = (new global::System.Drawing.Size(41, 15));
-            this.label42.TabIndex = (91);
-            this.label42.Text = ("Grid N");
+            label42.AutoSize = true;
+            label42.Location = new System.Drawing.Point(-1, 57);
+            label42.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label42.Name = "label42";
+            label42.Size = new System.Drawing.Size(41, 15);
+            label42.TabIndex = 91;
+            label42.Text = "Grid N";
             // 
             // tbACFlatInc
             // 
-            this.tbACFlatInc.Location = (new global::System.Drawing.Point(49, 23));
-            this.tbACFlatInc.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbACFlatInc.Name = ("tbACFlatInc");
-            this.tbACFlatInc.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbACFlatInc.TabIndex = (88);
-            this.tbACFlatInc.Text = ("1");
+            tbACFlatInc.Location = new System.Drawing.Point(49, 23);
+            tbACFlatInc.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbACFlatInc.Name = "tbACFlatInc";
+            tbACFlatInc.Size = new System.Drawing.Size(62, 23);
+            tbACFlatInc.TabIndex = 88;
+            tbACFlatInc.Text = "1";
             // 
             // tbACFlatN
             // 
-            this.tbACFlatN.Location = (new global::System.Drawing.Point(49, 53));
-            this.tbACFlatN.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbACFlatN.Name = ("tbACFlatN");
-            this.tbACFlatN.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbACFlatN.TabIndex = (89);
-            this.tbACFlatN.Text = ("5");
+            tbACFlatN.Location = new System.Drawing.Point(49, 53);
+            tbACFlatN.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbACFlatN.Name = "tbACFlatN";
+            tbACFlatN.Size = new System.Drawing.Size(62, 23);
+            tbACFlatN.TabIndex = 89;
+            tbACFlatN.Text = "5";
             // 
             // btnAutoCal
             // 
-            this.btnAutoCal.Location = (new global::System.Drawing.Point(9, 117));
-            this.btnAutoCal.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnAutoCal.Name = ("btnAutoCal");
-            this.btnAutoCal.Size = (new global::System.Drawing.Size(111, 27));
-            this.btnAutoCal.TabIndex = (51);
-            this.btnAutoCal.Text = ("Start AutoCal");
-            this.btnAutoCal.UseVisualStyleBackColor = (true);
-            this.btnAutoCal.Click += (this.btnAutoCal_Click);
+            btnAutoCal.Location = new System.Drawing.Point(9, 117);
+            btnAutoCal.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnAutoCal.Name = "btnAutoCal";
+            btnAutoCal.Size = new System.Drawing.Size(111, 27);
+            btnAutoCal.TabIndex = 51;
+            btnAutoCal.Text = "Start AutoCal";
+            btnAutoCal.UseVisualStyleBackColor = true;
+            btnAutoCal.Click += btnAutoCal_Click;
             // 
             // tbAutoRefTemp0
             // 
-            this.tbAutoRefTemp0.Location = (new global::System.Drawing.Point(329, 141));
-            this.tbAutoRefTemp0.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbAutoRefTemp0.Name = ("tbAutoRefTemp0");
-            this.tbAutoRefTemp0.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbAutoRefTemp0.TabIndex = (78);
-            this.tbAutoRefTemp0.Text = ("100");
+            tbAutoRefTemp0.Location = new System.Drawing.Point(329, 141);
+            tbAutoRefTemp0.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbAutoRefTemp0.Name = "tbAutoRefTemp0";
+            tbAutoRefTemp0.Size = new System.Drawing.Size(62, 23);
+            tbAutoRefTemp0.TabIndex = 78;
+            tbAutoRefTemp0.Text = "100";
             // 
             // lblRefTemp0
             // 
-            this.lblRefTemp0.AutoSize = (true);
-            this.lblRefTemp0.Location = (new global::System.Drawing.Point(245, 144));
-            this.lblRefTemp0.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblRefTemp0.Name = ("lblRefTemp0");
-            this.lblRefTemp0.Size = (new global::System.Drawing.Size(73, 15));
-            this.lblRefTemp0.TabIndex = (79);
-            this.lblRefTemp0.Text = ("Ref Temp T0");
+            lblRefTemp0.AutoSize = true;
+            lblRefTemp0.Location = new System.Drawing.Point(245, 144);
+            lblRefTemp0.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblRefTemp0.Name = "lblRefTemp0";
+            lblRefTemp0.Size = new System.Drawing.Size(73, 15);
+            lblRefTemp0.TabIndex = 79;
+            lblRefTemp0.Text = "Ref Temp T0";
             // 
             // tbAutoMinZ
             // 
-            this.tbAutoMinZ.Location = (new global::System.Drawing.Point(329, 114));
-            this.tbAutoMinZ.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbAutoMinZ.Name = ("tbAutoMinZ");
-            this.tbAutoMinZ.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbAutoMinZ.TabIndex = (69);
-            this.tbAutoMinZ.Text = ("-1");
+            tbAutoMinZ.Location = new System.Drawing.Point(329, 114);
+            tbAutoMinZ.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbAutoMinZ.Name = "tbAutoMinZ";
+            tbAutoMinZ.Size = new System.Drawing.Size(62, 23);
+            tbAutoMinZ.TabIndex = 69;
+            tbAutoMinZ.Text = "-1";
             // 
             // label32
             // 
-            this.label32.AutoSize = (true);
-            this.label32.Location = (new global::System.Drawing.Point(285, 118));
-            this.label32.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label32.Name = ("label32");
-            this.label32.Size = (new global::System.Drawing.Size(38, 15));
-            this.label32.TabIndex = (72);
-            this.label32.Text = ("Min Z");
+            label32.AutoSize = true;
+            label32.Location = new System.Drawing.Point(285, 118);
+            label32.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label32.Name = "label32";
+            label32.Size = new System.Drawing.Size(38, 15);
+            label32.TabIndex = 72;
+            label32.Text = "Min Z";
             // 
             // label27
             // 
-            this.label27.AutoSize = (true);
-            this.label27.Location = (new global::System.Drawing.Point(122, 3));
-            this.label27.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label27.Name = ("label27");
-            this.label27.Size = (new global::System.Drawing.Size(20, 15));
-            this.label27.TabIndex = (66);
-            this.label27.Text = ("T1");
+            label27.AutoSize = true;
+            label27.Location = new System.Drawing.Point(122, 3);
+            label27.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label27.Name = "label27";
+            label27.Size = new System.Drawing.Size(20, 15);
+            label27.TabIndex = 66;
+            label27.Text = "T1";
             // 
             // tbAutoT1X
             // 
-            this.tbAutoT1X.Location = (new global::System.Drawing.Point(126, 22));
-            this.tbAutoT1X.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbAutoT1X.Name = ("tbAutoT1X");
-            this.tbAutoT1X.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbAutoT1X.TabIndex = (63);
-            this.tbAutoT1X.Text = ("315");
+            tbAutoT1X.Location = new System.Drawing.Point(126, 22);
+            tbAutoT1X.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbAutoT1X.Name = "tbAutoT1X";
+            tbAutoT1X.Size = new System.Drawing.Size(62, 23);
+            tbAutoT1X.TabIndex = 63;
+            tbAutoT1X.Text = "315";
             // 
             // tbAutoT1Y
             // 
-            this.tbAutoT1Y.Location = (new global::System.Drawing.Point(126, 52));
-            this.tbAutoT1Y.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbAutoT1Y.Name = ("tbAutoT1Y");
-            this.tbAutoT1Y.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbAutoT1Y.TabIndex = (64);
-            this.tbAutoT1Y.Text = ("-1");
+            tbAutoT1Y.Location = new System.Drawing.Point(126, 52);
+            tbAutoT1Y.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbAutoT1Y.Name = "tbAutoT1Y";
+            tbAutoT1Y.Size = new System.Drawing.Size(62, 23);
+            tbAutoT1Y.TabIndex = 64;
+            tbAutoT1Y.Text = "-1";
             // 
             // tbAutoT1Z
             // 
-            this.tbAutoT1Z.Location = (new global::System.Drawing.Point(126, 82));
-            this.tbAutoT1Z.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbAutoT1Z.Name = ("tbAutoT1Z");
-            this.tbAutoT1Z.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbAutoT1Z.TabIndex = (65);
-            this.tbAutoT1Z.Text = ("5");
+            tbAutoT1Z.Location = new System.Drawing.Point(126, 82);
+            tbAutoT1Z.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbAutoT1Z.Name = "tbAutoT1Z";
+            tbAutoT1Z.Size = new System.Drawing.Size(62, 23);
+            tbAutoT1Z.TabIndex = 65;
+            tbAutoT1Z.Text = "5";
             // 
             // label26
             // 
-            this.label26.AutoSize = (true);
-            this.label26.Location = (new global::System.Drawing.Point(52, 3));
-            this.label26.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label26.Name = ("label26");
-            this.label26.Size = (new global::System.Drawing.Size(20, 15));
-            this.label26.TabIndex = (62);
-            this.label26.Text = ("T0");
+            label26.AutoSize = true;
+            label26.Location = new System.Drawing.Point(52, 3);
+            label26.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label26.Name = "label26";
+            label26.Size = new System.Drawing.Size(20, 15);
+            label26.TabIndex = 62;
+            label26.Text = "T0";
             // 
             // label23
             // 
-            this.label23.AutoSize = (true);
-            this.label23.Location = (new global::System.Drawing.Point(6, 25));
-            this.label23.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label23.Name = ("label23");
-            this.label23.Size = (new global::System.Drawing.Size(41, 15));
-            this.label23.TabIndex = (59);
-            this.label23.Text = ("Start X");
+            label23.AutoSize = true;
+            label23.Location = new System.Drawing.Point(6, 25);
+            label23.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label23.Name = "label23";
+            label23.Size = new System.Drawing.Size(41, 15);
+            label23.TabIndex = 59;
+            label23.Text = "Start X";
             // 
             // tbAutoT0X
             // 
-            this.tbAutoT0X.Location = (new global::System.Drawing.Point(56, 22));
-            this.tbAutoT0X.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbAutoT0X.Name = ("tbAutoT0X");
-            this.tbAutoT0X.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbAutoT0X.TabIndex = (56);
-            this.tbAutoT0X.Text = ("325");
+            tbAutoT0X.Location = new System.Drawing.Point(56, 22);
+            tbAutoT0X.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbAutoT0X.Name = "tbAutoT0X";
+            tbAutoT0X.Size = new System.Drawing.Size(62, 23);
+            tbAutoT0X.TabIndex = 56;
+            tbAutoT0X.Text = "325";
             // 
             // tbAutoT0Y
             // 
-            this.tbAutoT0Y.Location = (new global::System.Drawing.Point(56, 52));
-            this.tbAutoT0Y.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbAutoT0Y.Name = ("tbAutoT0Y");
-            this.tbAutoT0Y.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbAutoT0Y.TabIndex = (57);
-            this.tbAutoT0Y.Text = ("-2");
+            tbAutoT0Y.Location = new System.Drawing.Point(56, 52);
+            tbAutoT0Y.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbAutoT0Y.Name = "tbAutoT0Y";
+            tbAutoT0Y.Size = new System.Drawing.Size(62, 23);
+            tbAutoT0Y.TabIndex = 57;
+            tbAutoT0Y.Text = "-2";
             // 
             // tbAutoT0Z
             // 
-            this.tbAutoT0Z.Location = (new global::System.Drawing.Point(56, 82));
-            this.tbAutoT0Z.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbAutoT0Z.Name = ("tbAutoT0Z");
-            this.tbAutoT0Z.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbAutoT0Z.TabIndex = (58);
-            this.tbAutoT0Z.Text = ("5");
+            tbAutoT0Z.Location = new System.Drawing.Point(56, 82);
+            tbAutoT0Z.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbAutoT0Z.Name = "tbAutoT0Z";
+            tbAutoT0Z.Size = new System.Drawing.Size(62, 23);
+            tbAutoT0Z.TabIndex = 58;
+            tbAutoT0Z.Text = "5";
             // 
             // label24
             // 
-            this.label24.AutoSize = (true);
-            this.label24.Location = (new global::System.Drawing.Point(6, 55));
-            this.label24.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label24.Name = ("label24");
-            this.label24.Size = (new global::System.Drawing.Size(41, 15));
-            this.label24.TabIndex = (60);
-            this.label24.Text = ("Start Y");
+            label24.AutoSize = true;
+            label24.Location = new System.Drawing.Point(6, 55);
+            label24.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label24.Name = "label24";
+            label24.Size = new System.Drawing.Size(41, 15);
+            label24.TabIndex = 60;
+            label24.Text = "Start Y";
             // 
             // label25
             // 
-            this.label25.AutoSize = (true);
-            this.label25.Location = (new global::System.Drawing.Point(6, 85));
-            this.label25.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label25.Name = ("label25");
-            this.label25.Size = (new global::System.Drawing.Size(41, 15));
-            this.label25.TabIndex = (61);
-            this.label25.Text = ("Start Z");
+            label25.AutoSize = true;
+            label25.Location = new System.Drawing.Point(6, 85);
+            label25.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label25.Name = "label25";
+            label25.Size = new System.Drawing.Size(41, 15);
+            label25.TabIndex = 61;
+            label25.Text = "Start Z";
             // 
             // tabPage1
             // 
-            this.tabPage1.Controls.Add(this.btnLockDistanceCalibration);
-            this.tabPage1.Controls.Add(this.btnTriggerDistanceCalibration);
-            this.tabPage1.Controls.Add(this.label34);
-            this.tabPage1.Controls.Add(this.tbCSVPrefix);
-            this.tabPage1.Controls.Add(this.cbSaveGridCSV);
-            this.tabPage1.Controls.Add(this.label16);
-            this.tabPage1.Controls.Add(this.label22);
-            this.tabPage1.Controls.Add(this.tbCalStartX);
-            this.tabPage1.Controls.Add(this.tbCalSamples);
-            this.tabPage1.Controls.Add(this.tbCalStartY);
-            this.tabPage1.Controls.Add(this.label21);
-            this.tabPage1.Controls.Add(this.tbCalStartZ);
-            this.tabPage1.Controls.Add(this.tbCalMinZ);
-            this.tabPage1.Controls.Add(this.label35);
-            this.tabPage1.Controls.Add(this.btnStartCalTouch);
-            this.tabPage1.Controls.Add(this.labelGridStartZ);
-            this.tabPage1.Controls.Add(this.btnStartGridProbe);
-            this.tabPage1.Controls.Add(this.tbCalIncX);
-            this.tabPage1.Controls.Add(this.label17);
-            this.tabPage1.Controls.Add(this.tbCalIncY);
-            this.tabPage1.Controls.Add(this.label20);
-            this.tabPage1.Controls.Add(this.label19);
-            this.tabPage1.Controls.Add(this.tbCalGridY);
-            this.tabPage1.Controls.Add(this.label18);
-            this.tabPage1.Controls.Add(this.tbCalGridX);
-            this.tabPage1.Location = (new global::System.Drawing.Point(4, 24));
-            this.tabPage1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage1.Name = ("tabPage1");
-            this.tabPage1.Padding = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage1.Size = (new global::System.Drawing.Size(402, 199));
-            this.tabPage1.TabIndex = (0);
-            this.tabPage1.Text = ("Manual Calibration");
-            this.tabPage1.UseVisualStyleBackColor = (true);
+            tabPage1.Controls.Add(btnLockDistanceCalibration);
+            tabPage1.Controls.Add(btnTriggerDistanceCalibration);
+            tabPage1.Controls.Add(label34);
+            tabPage1.Controls.Add(tbCSVPrefix);
+            tabPage1.Controls.Add(cbSaveGridCSV);
+            tabPage1.Controls.Add(label16);
+            tabPage1.Controls.Add(label22);
+            tabPage1.Controls.Add(tbCalStartX);
+            tabPage1.Controls.Add(tbCalSamples);
+            tabPage1.Controls.Add(tbCalStartY);
+            tabPage1.Controls.Add(label21);
+            tabPage1.Controls.Add(tbCalStartZ);
+            tabPage1.Controls.Add(tbCalMinZ);
+            tabPage1.Controls.Add(label35);
+            tabPage1.Controls.Add(btnStartCalTouch);
+            tabPage1.Controls.Add(labelGridStartZ);
+            tabPage1.Controls.Add(btnStartGridProbe);
+            tabPage1.Controls.Add(tbCalIncX);
+            tabPage1.Controls.Add(label17);
+            tabPage1.Controls.Add(tbCalIncY);
+            tabPage1.Controls.Add(label20);
+            tabPage1.Controls.Add(label19);
+            tabPage1.Controls.Add(tbCalGridY);
+            tabPage1.Controls.Add(label18);
+            tabPage1.Controls.Add(tbCalGridX);
+            tabPage1.Location = new System.Drawing.Point(4, 24);
+            tabPage1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage1.Name = "tabPage1";
+            tabPage1.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage1.Size = new System.Drawing.Size(402, 199);
+            tabPage1.TabIndex = 0;
+            tabPage1.Text = "Manual Calibration";
+            tabPage1.UseVisualStyleBackColor = true;
             // 
             // btnLockDistanceCalibration
             // 
-            this.btnLockDistanceCalibration.Location = (new global::System.Drawing.Point(127, 162));
-            this.btnLockDistanceCalibration.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnLockDistanceCalibration.Name = ("btnLockDistanceCalibration");
-            this.btnLockDistanceCalibration.Size = (new global::System.Drawing.Size(111, 27));
-            this.btnLockDistanceCalibration.TabIndex = (73);
-            this.btnLockDistanceCalibration.Text = ("Lock Dist Cal");
-            this.btnLockDistanceCalibration.UseVisualStyleBackColor = (true);
-            this.btnLockDistanceCalibration.Click += (this.btnLockDistanceCalibration_Click);
+            btnLockDistanceCalibration.Location = new System.Drawing.Point(127, 162);
+            btnLockDistanceCalibration.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnLockDistanceCalibration.Name = "btnLockDistanceCalibration";
+            btnLockDistanceCalibration.Size = new System.Drawing.Size(111, 27);
+            btnLockDistanceCalibration.TabIndex = 73;
+            btnLockDistanceCalibration.Text = "Lock Dist Cal";
+            btnLockDistanceCalibration.UseVisualStyleBackColor = true;
+            btnLockDistanceCalibration.Click += btnLockDistanceCalibration_Click;
             // 
             // btnTriggerDistanceCalibration
             // 
-            this.btnTriggerDistanceCalibration.Location = (new global::System.Drawing.Point(12, 162));
-            this.btnTriggerDistanceCalibration.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnTriggerDistanceCalibration.Name = ("btnTriggerDistanceCalibration");
-            this.btnTriggerDistanceCalibration.Size = (new global::System.Drawing.Size(111, 27));
-            this.btnTriggerDistanceCalibration.TabIndex = (51);
-            this.btnTriggerDistanceCalibration.Text = ("Trigger Dist Cal");
-            this.btnTriggerDistanceCalibration.UseVisualStyleBackColor = (true);
-            this.btnTriggerDistanceCalibration.Click += (this.btnTriggerDistanceCalibration_Click);
+            btnTriggerDistanceCalibration.Location = new System.Drawing.Point(12, 162);
+            btnTriggerDistanceCalibration.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnTriggerDistanceCalibration.Name = "btnTriggerDistanceCalibration";
+            btnTriggerDistanceCalibration.Size = new System.Drawing.Size(111, 27);
+            btnTriggerDistanceCalibration.TabIndex = 51;
+            btnTriggerDistanceCalibration.Text = "Trigger Dist Cal";
+            btnTriggerDistanceCalibration.UseVisualStyleBackColor = true;
+            btnTriggerDistanceCalibration.Click += btnTriggerDistanceCalibration_Click;
             // 
             // label34
             // 
-            this.label34.AutoSize = (true);
-            this.label34.Location = (new global::System.Drawing.Point(239, 127));
-            this.label34.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label34.Name = ("label34");
-            this.label34.Size = (new global::System.Drawing.Size(60, 15));
-            this.label34.TabIndex = (72);
-            this.label34.Text = ("CSV Prefix");
+            label34.AutoSize = true;
+            label34.Location = new System.Drawing.Point(239, 127);
+            label34.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label34.Name = "label34";
+            label34.Size = new System.Drawing.Size(60, 15);
+            label34.TabIndex = 72;
+            label34.Text = "CSV Prefix";
             // 
             // tbCSVPrefix
             // 
-            this.tbCSVPrefix.Location = (new global::System.Drawing.Point(313, 123));
-            this.tbCSVPrefix.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbCSVPrefix.Name = ("tbCSVPrefix");
-            this.tbCSVPrefix.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbCSVPrefix.TabIndex = (71);
-            this.tbCSVPrefix.Text = ("3");
+            tbCSVPrefix.Location = new System.Drawing.Point(313, 123);
+            tbCSVPrefix.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbCSVPrefix.Name = "tbCSVPrefix";
+            tbCSVPrefix.Size = new System.Drawing.Size(62, 23);
+            tbCSVPrefix.TabIndex = 71;
+            tbCSVPrefix.Text = "3";
             // 
             // cbSaveGridCSV
             // 
-            this.cbSaveGridCSV.AutoSize = (true);
-            this.cbSaveGridCSV.Location = (new global::System.Drawing.Point(243, 97));
-            this.cbSaveGridCSV.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.cbSaveGridCSV.Name = ("cbSaveGridCSV");
-            this.cbSaveGridCSV.Size = (new global::System.Drawing.Size(99, 19));
-            this.cbSaveGridCSV.TabIndex = (70);
-            this.cbSaveGridCSV.Text = ("Save Grid CSV");
-            this.cbSaveGridCSV.UseVisualStyleBackColor = (true);
+            cbSaveGridCSV.AutoSize = true;
+            cbSaveGridCSV.Location = new System.Drawing.Point(243, 97);
+            cbSaveGridCSV.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            cbSaveGridCSV.Name = "cbSaveGridCSV";
+            cbSaveGridCSV.Size = new System.Drawing.Size(99, 19);
+            cbSaveGridCSV.TabIndex = 70;
+            cbSaveGridCSV.Text = "Save Grid CSV";
+            cbSaveGridCSV.UseVisualStyleBackColor = true;
             // 
             // label35
             // 
-            this.label35.AutoSize = (true);
-            this.label35.Location = (new global::System.Drawing.Point(8, 40));
-            this.label35.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label35.Name = ("label35");
-            this.label35.Size = (new global::System.Drawing.Size(41, 15));
-            this.label35.TabIndex = (54);
-            this.label35.Text = ("Start Y");
+            label35.AutoSize = true;
+            label35.Location = new System.Drawing.Point(8, 40);
+            label35.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label35.Name = "label35";
+            label35.Size = new System.Drawing.Size(41, 15);
+            label35.TabIndex = 54;
+            label35.Text = "Start Y";
             // 
             // btnBedMapping
             // 
-            this.btnBedMapping.Location = (new global::System.Drawing.Point(559, 69));
-            this.btnBedMapping.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnBedMapping.Name = ("btnBedMapping");
-            this.btnBedMapping.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnBedMapping.TabIndex = (93);
-            this.btnBedMapping.Text = ("Map Bed");
-            this.btnBedMapping.UseVisualStyleBackColor = (true);
-            this.btnBedMapping.Click += (this.btnBedMapping_Click);
+            btnBedMapping.Location = new System.Drawing.Point(559, 69);
+            btnBedMapping.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnBedMapping.Name = "btnBedMapping";
+            btnBedMapping.Size = new System.Drawing.Size(149, 52);
+            btnBedMapping.TabIndex = 93;
+            btnBedMapping.Text = "Map Bed";
+            btnBedMapping.UseVisualStyleBackColor = true;
+            btnBedMapping.Click += btnBedMapping_Click;
             // 
             // bgTopoControls
             // 
-            this.bgTopoControls.BackColor = (global::System.Drawing.Color.White);
-            this.bgTopoControls.Controls.Add(this.rbtnEnableT0_Topo);
-            this.bgTopoControls.Controls.Add(this.rbtnEnableT1_Topo);
-            this.bgTopoControls.Controls.Add(this.rbtnEnable_Topo);
-            this.bgTopoControls.Controls.Add(this.rbtnDisableTopo);
-            this.bgTopoControls.Location = (new global::System.Drawing.Point(441, 9));
-            this.bgTopoControls.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.bgTopoControls.Name = ("bgTopoControls");
-            this.bgTopoControls.Padding = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.bgTopoControls.Size = (new global::System.Drawing.Size(100, 167));
-            this.bgTopoControls.TabIndex = (94);
-            this.bgTopoControls.TabStop = (false);
-            this.bgTopoControls.Text = ("Topo Enable");
+            bgTopoControls.BackColor = System.Drawing.Color.White;
+            bgTopoControls.Controls.Add(rbtnEnableT0_Topo);
+            bgTopoControls.Controls.Add(rbtnEnableT1_Topo);
+            bgTopoControls.Controls.Add(rbtnEnable_Topo);
+            bgTopoControls.Controls.Add(rbtnDisableTopo);
+            bgTopoControls.Location = new System.Drawing.Point(441, 9);
+            bgTopoControls.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            bgTopoControls.Name = "bgTopoControls";
+            bgTopoControls.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            bgTopoControls.Size = new System.Drawing.Size(100, 167);
+            bgTopoControls.TabIndex = 94;
+            bgTopoControls.TabStop = false;
+            bgTopoControls.Text = "Topo Enable";
             // 
             // rbtnEnableT0_Topo
             // 
-            this.rbtnEnableT0_Topo.AutoSize = (true);
-            this.rbtnEnableT0_Topo.Location = (new global::System.Drawing.Point(8, 77));
-            this.rbtnEnableT0_Topo.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.rbtnEnableT0_Topo.Name = ("rbtnEnableT0_Topo");
-            this.rbtnEnableT0_Topo.Size = (new global::System.Drawing.Size(76, 19));
-            this.rbtnEnableT0_Topo.TabIndex = (3);
-            this.rbtnEnableT0_Topo.Text = ("Enable T0");
-            this.rbtnEnableT0_Topo.UseVisualStyleBackColor = (true);
-            this.rbtnEnableT0_Topo.CheckedChanged += (this.rbtnEnableT0_Topo_CheckedChanged);
+            rbtnEnableT0_Topo.AutoSize = true;
+            rbtnEnableT0_Topo.Location = new System.Drawing.Point(8, 77);
+            rbtnEnableT0_Topo.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            rbtnEnableT0_Topo.Name = "rbtnEnableT0_Topo";
+            rbtnEnableT0_Topo.Size = new System.Drawing.Size(76, 19);
+            rbtnEnableT0_Topo.TabIndex = 3;
+            rbtnEnableT0_Topo.Text = "Enable T0";
+            rbtnEnableT0_Topo.UseVisualStyleBackColor = true;
+            rbtnEnableT0_Topo.CheckedChanged += rbtnEnableT0_Topo_CheckedChanged;
             // 
             // rbtnEnableT1_Topo
             // 
-            this.rbtnEnableT1_Topo.AutoSize = (true);
-            this.rbtnEnableT1_Topo.Location = (new global::System.Drawing.Point(7, 104));
-            this.rbtnEnableT1_Topo.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.rbtnEnableT1_Topo.Name = ("rbtnEnableT1_Topo");
-            this.rbtnEnableT1_Topo.Size = (new global::System.Drawing.Size(76, 19));
-            this.rbtnEnableT1_Topo.TabIndex = (2);
-            this.rbtnEnableT1_Topo.Text = ("Enable T1");
-            this.rbtnEnableT1_Topo.UseVisualStyleBackColor = (true);
-            this.rbtnEnableT1_Topo.CheckedChanged += (this.rbtnEnableT1_Topo_CheckedChanged);
+            rbtnEnableT1_Topo.AutoSize = true;
+            rbtnEnableT1_Topo.Location = new System.Drawing.Point(7, 104);
+            rbtnEnableT1_Topo.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            rbtnEnableT1_Topo.Name = "rbtnEnableT1_Topo";
+            rbtnEnableT1_Topo.Size = new System.Drawing.Size(76, 19);
+            rbtnEnableT1_Topo.TabIndex = 2;
+            rbtnEnableT1_Topo.Text = "Enable T1";
+            rbtnEnableT1_Topo.UseVisualStyleBackColor = true;
+            rbtnEnableT1_Topo.CheckedChanged += rbtnEnableT1_Topo_CheckedChanged;
             // 
             // rbtnEnable_Topo
             // 
-            this.rbtnEnable_Topo.AutoSize = (true);
-            this.rbtnEnable_Topo.Enabled = (false);
-            this.rbtnEnable_Topo.Location = (new global::System.Drawing.Point(7, 51));
-            this.rbtnEnable_Topo.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.rbtnEnable_Topo.Name = ("rbtnEnable_Topo");
-            this.rbtnEnable_Topo.Size = (new global::System.Drawing.Size(60, 19));
-            this.rbtnEnable_Topo.TabIndex = (1);
-            this.rbtnEnable_Topo.Text = ("Enable");
-            this.rbtnEnable_Topo.UseVisualStyleBackColor = (true);
-            this.rbtnEnable_Topo.CheckedChanged += (this.rbtnEnable_Topo_CheckedChanged);
+            rbtnEnable_Topo.AutoSize = true;
+            rbtnEnable_Topo.Enabled = false;
+            rbtnEnable_Topo.Location = new System.Drawing.Point(7, 51);
+            rbtnEnable_Topo.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            rbtnEnable_Topo.Name = "rbtnEnable_Topo";
+            rbtnEnable_Topo.Size = new System.Drawing.Size(60, 19);
+            rbtnEnable_Topo.TabIndex = 1;
+            rbtnEnable_Topo.Text = "Enable";
+            rbtnEnable_Topo.UseVisualStyleBackColor = true;
+            rbtnEnable_Topo.CheckedChanged += rbtnEnable_Topo_CheckedChanged;
             // 
             // rbtnDisableTopo
             // 
-            this.rbtnDisableTopo.AutoSize = (true);
-            this.rbtnDisableTopo.Enabled = (false);
-            this.rbtnDisableTopo.Location = (new global::System.Drawing.Point(8, 27));
-            this.rbtnDisableTopo.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.rbtnDisableTopo.Name = ("rbtnDisableTopo");
-            this.rbtnDisableTopo.Size = (new global::System.Drawing.Size(63, 19));
-            this.rbtnDisableTopo.TabIndex = (0);
-            this.rbtnDisableTopo.TabStop = (true);
-            this.rbtnDisableTopo.Text = ("Disable");
-            this.rbtnDisableTopo.UseVisualStyleBackColor = (true);
-            this.rbtnDisableTopo.CheckedChanged += (this.rbtnDisableTopo_CheckedChanged);
+            rbtnDisableTopo.AutoSize = true;
+            rbtnDisableTopo.Enabled = false;
+            rbtnDisableTopo.Location = new System.Drawing.Point(8, 27);
+            rbtnDisableTopo.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            rbtnDisableTopo.Name = "rbtnDisableTopo";
+            rbtnDisableTopo.Size = new System.Drawing.Size(63, 19);
+            rbtnDisableTopo.TabIndex = 0;
+            rbtnDisableTopo.TabStop = true;
+            rbtnDisableTopo.Text = "Disable";
+            rbtnDisableTopo.UseVisualStyleBackColor = true;
+            rbtnDisableTopo.CheckedChanged += rbtnDisableTopo_CheckedChanged;
             // 
             // richTextBoxConsole
             // 
-            this.richTextBoxConsole.BorderStyle = (global::System.Windows.Forms.BorderStyle.FixedSingle);
-            this.richTextBoxConsole.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.richTextBoxConsole.Location = (new global::System.Drawing.Point(26, 25));
-            this.richTextBoxConsole.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.richTextBoxConsole.Name = ("richTextBoxConsole");
-            this.richTextBoxConsole.Size = (new global::System.Drawing.Size(887, 58));
-            this.richTextBoxConsole.TabIndex = (103);
-            this.richTextBoxConsole.Text = ("");
-            this.richTextBoxConsole.MouseClick += (this.richTextBoxConsole_MouseClick);
+            richTextBoxConsole.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            richTextBoxConsole.Dock = System.Windows.Forms.DockStyle.Fill;
+            richTextBoxConsole.Location = new System.Drawing.Point(26, 25);
+            richTextBoxConsole.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            richTextBoxConsole.Name = "richTextBoxConsole";
+            richTextBoxConsole.Size = new System.Drawing.Size(413, 0);
+            richTextBoxConsole.TabIndex = 103;
+            richTextBoxConsole.Text = "";
+            richTextBoxConsole.MouseClick += richTextBoxConsole_MouseClick;
             // 
             // textBoxMapSettings
             // 
-            this.textBoxMapSettings.BackColor = (global::System.Drawing.SystemColors.Control);
-            this.textBoxMapSettings.Enabled = (false);
-            this.textBoxMapSettings.Font = (new global::System.Drawing.Font("Microsoft Sans Serif", 9F, global::System.Drawing.FontStyle.Regular, global::System.Drawing.GraphicsUnit.Point));
-            this.textBoxMapSettings.Location = (new global::System.Drawing.Point(444, 255));
-            this.textBoxMapSettings.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.textBoxMapSettings.Name = ("textBoxMapSettings");
-            this.textBoxMapSettings.Size = (new global::System.Drawing.Size(196, 21));
-            this.textBoxMapSettings.TabIndex = (6);
+            textBoxMapSettings.BackColor = System.Drawing.SystemColors.Control;
+            textBoxMapSettings.Enabled = false;
+            textBoxMapSettings.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
+            textBoxMapSettings.Location = new System.Drawing.Point(444, 255);
+            textBoxMapSettings.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            textBoxMapSettings.Name = "textBoxMapSettings";
+            textBoxMapSettings.Size = new System.Drawing.Size(196, 21);
+            textBoxMapSettings.TabIndex = 6;
             // 
             // textBoxGainSettings
             // 
-            this.textBoxGainSettings.BackColor = (global::System.Drawing.SystemColors.Control);
-            this.textBoxGainSettings.Enabled = (false);
-            this.textBoxGainSettings.Font = (new global::System.Drawing.Font("Microsoft Sans Serif", 9F, global::System.Drawing.FontStyle.Regular, global::System.Drawing.GraphicsUnit.Point));
-            this.textBoxGainSettings.Location = (new global::System.Drawing.Point(444, 222));
-            this.textBoxGainSettings.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.textBoxGainSettings.Name = ("textBoxGainSettings");
-            this.textBoxGainSettings.Size = (new global::System.Drawing.Size(196, 21));
-            this.textBoxGainSettings.TabIndex = (5);
+            textBoxGainSettings.BackColor = System.Drawing.SystemColors.Control;
+            textBoxGainSettings.Enabled = false;
+            textBoxGainSettings.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
+            textBoxGainSettings.Location = new System.Drawing.Point(444, 222);
+            textBoxGainSettings.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            textBoxGainSettings.Name = "textBoxGainSettings";
+            textBoxGainSettings.Size = new System.Drawing.Size(196, 21);
+            textBoxGainSettings.TabIndex = 5;
             // 
             // textBoxMuxConfig
             // 
-            this.textBoxMuxConfig.BackColor = (global::System.Drawing.SystemColors.Control);
-            this.textBoxMuxConfig.Enabled = (false);
-            this.textBoxMuxConfig.Font = (new global::System.Drawing.Font("Microsoft Sans Serif", 9F, global::System.Drawing.FontStyle.Regular, global::System.Drawing.GraphicsUnit.Point));
-            this.textBoxMuxConfig.Location = (new global::System.Drawing.Point(444, 190));
-            this.textBoxMuxConfig.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.textBoxMuxConfig.Name = ("textBoxMuxConfig");
-            this.textBoxMuxConfig.Size = (new global::System.Drawing.Size(196, 21));
-            this.textBoxMuxConfig.TabIndex = (4);
+            textBoxMuxConfig.BackColor = System.Drawing.SystemColors.Control;
+            textBoxMuxConfig.Enabled = false;
+            textBoxMuxConfig.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
+            textBoxMuxConfig.Location = new System.Drawing.Point(444, 190);
+            textBoxMuxConfig.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            textBoxMuxConfig.Name = "textBoxMuxConfig";
+            textBoxMuxConfig.Size = new System.Drawing.Size(196, 21);
+            textBoxMuxConfig.TabIndex = 4;
             // 
             // buttonSaveSettings
             // 
-            this.buttonSaveSettings.Location = (new global::System.Drawing.Point(280, 288));
-            this.buttonSaveSettings.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.buttonSaveSettings.Name = ("buttonSaveSettings");
-            this.buttonSaveSettings.Size = (new global::System.Drawing.Size(362, 31));
-            this.buttonSaveSettings.TabIndex = (3);
-            this.buttonSaveSettings.Text = ("Save All");
-            this.buttonSaveSettings.UseVisualStyleBackColor = (true);
-            this.buttonSaveSettings.Click += (this.buttonSaveSettings_Click);
+            buttonSaveSettings.Location = new System.Drawing.Point(280, 288);
+            buttonSaveSettings.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            buttonSaveSettings.Name = "buttonSaveSettings";
+            buttonSaveSettings.Size = new System.Drawing.Size(362, 31);
+            buttonSaveSettings.TabIndex = 3;
+            buttonSaveSettings.Text = "Save All";
+            buttonSaveSettings.UseVisualStyleBackColor = true;
+            buttonSaveSettings.Click += buttonSaveSettings_Click;
             // 
             // buttonSetMapSettings
             // 
-            this.buttonSetMapSettings.Location = (new global::System.Drawing.Point(280, 255));
-            this.buttonSetMapSettings.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.buttonSetMapSettings.Name = ("buttonSetMapSettings");
-            this.buttonSetMapSettings.Size = (new global::System.Drawing.Size(158, 27));
-            this.buttonSetMapSettings.TabIndex = (2);
-            this.buttonSetMapSettings.Text = ("Select Map Settings");
-            this.buttonSetMapSettings.UseVisualStyleBackColor = (true);
-            this.buttonSetMapSettings.Click += (this.buttonSetMapSettings_Click);
+            buttonSetMapSettings.Location = new System.Drawing.Point(280, 255);
+            buttonSetMapSettings.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            buttonSetMapSettings.Name = "buttonSetMapSettings";
+            buttonSetMapSettings.Size = new System.Drawing.Size(158, 27);
+            buttonSetMapSettings.TabIndex = 2;
+            buttonSetMapSettings.Text = "Select Map Settings";
+            buttonSetMapSettings.UseVisualStyleBackColor = true;
+            buttonSetMapSettings.Click += buttonSetMapSettings_Click;
             // 
             // buttonSetGainSettings
             // 
-            this.buttonSetGainSettings.Location = (new global::System.Drawing.Point(280, 222));
-            this.buttonSetGainSettings.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.buttonSetGainSettings.Name = ("buttonSetGainSettings");
-            this.buttonSetGainSettings.Size = (new global::System.Drawing.Size(158, 27));
-            this.buttonSetGainSettings.TabIndex = (1);
-            this.buttonSetGainSettings.Text = ("Select Gain Settings");
-            this.buttonSetGainSettings.UseVisualStyleBackColor = (true);
-            this.buttonSetGainSettings.Click += (this.buttonSetGainSettings_Click);
+            buttonSetGainSettings.Location = new System.Drawing.Point(280, 222);
+            buttonSetGainSettings.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            buttonSetGainSettings.Name = "buttonSetGainSettings";
+            buttonSetGainSettings.Size = new System.Drawing.Size(158, 27);
+            buttonSetGainSettings.TabIndex = 1;
+            buttonSetGainSettings.Text = "Select Gain Settings";
+            buttonSetGainSettings.UseVisualStyleBackColor = true;
+            buttonSetGainSettings.Click += buttonSetGainSettings_Click;
             // 
             // buttonSetMux
             // 
-            this.buttonSetMux.Location = (new global::System.Drawing.Point(280, 188));
-            this.buttonSetMux.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.buttonSetMux.Name = ("buttonSetMux");
-            this.buttonSetMux.Size = (new global::System.Drawing.Size(158, 27));
-            this.buttonSetMux.TabIndex = (0);
-            this.buttonSetMux.Text = ("Select Mux Settings");
-            this.buttonSetMux.UseVisualStyleBackColor = (true);
-            this.buttonSetMux.Click += (this.buttonSetMuxSettings_Click);
+            buttonSetMux.Location = new System.Drawing.Point(280, 188);
+            buttonSetMux.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            buttonSetMux.Name = "buttonSetMux";
+            buttonSetMux.Size = new System.Drawing.Size(158, 27);
+            buttonSetMux.TabIndex = 0;
+            buttonSetMux.Text = "Select Mux Settings";
+            buttonSetMux.UseVisualStyleBackColor = true;
+            buttonSetMux.Click += buttonSetMuxSettings_Click;
             // 
             // panel2
             // 
-            this.panel2.BackColor = (global::System.Drawing.Color.White);
-            this.panel2.BorderStyle = (global::System.Windows.Forms.BorderStyle.FixedSingle);
-            this.panel2.Controls.Add(this.btnBedHomeRoughTouch);
-            this.panel2.Controls.Add(this.label8);
-            this.panel2.Controls.Add(this.bgTopoControls);
-            this.panel2.Controls.Add(this.lblJogRelative);
-            this.panel2.Controls.Add(this.label5);
-            this.panel2.Controls.Add(this.tbXYJogSpeed);
-            this.panel2.Controls.Add(this.btnBedMapping);
-            this.panel2.Controls.Add(this.label4);
-            this.panel2.Controls.Add(this.btnJogRelative);
-            this.panel2.Controls.Add(this.btnJogToPoint);
-            this.panel2.Controls.Add(this.btnBedLevel);
-            this.panel2.Controls.Add(this.lblJogToPoint);
-            this.panel2.Controls.Add(this.tbZJogSpeed);
-            this.panel2.Controls.Add(this.groupBox3);
-            this.panel2.Controls.Add(this.jogRelativeX);
-            this.panel2.Controls.Add(this.lblPointZ);
-            this.panel2.Controls.Add(this.jogRelativeY);
-            this.panel2.Controls.Add(this.lblPointY);
-            this.panel2.Controls.Add(this.jogRelativeZ);
-            this.panel2.Controls.Add(this.lblPointX);
-            this.panel2.Controls.Add(this.lblRelativeX);
-            this.panel2.Controls.Add(this.jogPointZ);
-            this.panel2.Controls.Add(this.lblRelativeY);
-            this.panel2.Controls.Add(this.jogPointY);
-            this.panel2.Controls.Add(this.lblRelativeZ);
-            this.panel2.Controls.Add(this.jogPointX);
-            this.panel2.Controls.Add(this.ToolheadXLimit);
-            this.panel2.Controls.Add(this.btnResetLimit);
-            this.panel2.Controls.Add(this.lblLimitX);
-            this.panel2.Controls.Add(this.LimitValue);
-            this.panel2.Location = (new global::System.Drawing.Point(131, 50));
-            this.panel2.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel2.Name = ("panel2");
-            this.panel2.Size = (new global::System.Drawing.Size(884, 244));
-            this.panel2.TabIndex = (0);
-            this.panel2.Tag = ("center");
+            panel2.BackColor = System.Drawing.Color.White;
+            panel2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            panel2.Controls.Add(btnBedHomeRoughTouch);
+            panel2.Controls.Add(label8);
+            panel2.Controls.Add(bgTopoControls);
+            panel2.Controls.Add(lblJogRelative);
+            panel2.Controls.Add(label5);
+            panel2.Controls.Add(tbXYJogSpeed);
+            panel2.Controls.Add(btnBedMapping);
+            panel2.Controls.Add(label4);
+            panel2.Controls.Add(btnJogRelative);
+            panel2.Controls.Add(btnJogToPoint);
+            panel2.Controls.Add(btnBedLevel);
+            panel2.Controls.Add(lblJogToPoint);
+            panel2.Controls.Add(tbZJogSpeed);
+            panel2.Controls.Add(groupBox3);
+            panel2.Controls.Add(jogRelativeX);
+            panel2.Controls.Add(lblPointZ);
+            panel2.Controls.Add(jogRelativeY);
+            panel2.Controls.Add(lblPointY);
+            panel2.Controls.Add(jogRelativeZ);
+            panel2.Controls.Add(lblPointX);
+            panel2.Controls.Add(lblRelativeX);
+            panel2.Controls.Add(jogPointZ);
+            panel2.Controls.Add(lblRelativeY);
+            panel2.Controls.Add(jogPointY);
+            panel2.Controls.Add(lblRelativeZ);
+            panel2.Controls.Add(jogPointX);
+            panel2.Controls.Add(ToolheadXLimit);
+            panel2.Controls.Add(btnResetLimit);
+            panel2.Controls.Add(lblLimitX);
+            panel2.Controls.Add(LimitValue);
+            panel2.Location = new System.Drawing.Point(131, 50);
+            panel2.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel2.Name = "panel2";
+            panel2.Size = new System.Drawing.Size(884, 244);
+            panel2.TabIndex = 0;
+            panel2.Tag = "center";
             // 
             // btnBedHomeRoughTouch
             // 
-            this.btnBedHomeRoughTouch.Location = (new global::System.Drawing.Point(716, 67));
-            this.btnBedHomeRoughTouch.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnBedHomeRoughTouch.Name = ("btnBedHomeRoughTouch");
-            this.btnBedHomeRoughTouch.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnBedHomeRoughTouch.TabIndex = (37);
-            this.btnBedHomeRoughTouch.Text = ("Find Z Zero");
-            this.btnBedHomeRoughTouch.UseVisualStyleBackColor = (true);
-            this.btnBedHomeRoughTouch.Click += (this.btnBedHomeRoughTouch_Click);
+            btnBedHomeRoughTouch.Location = new System.Drawing.Point(716, 67);
+            btnBedHomeRoughTouch.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnBedHomeRoughTouch.Name = "btnBedHomeRoughTouch";
+            btnBedHomeRoughTouch.Size = new System.Drawing.Size(149, 52);
+            btnBedHomeRoughTouch.TabIndex = 37;
+            btnBedHomeRoughTouch.Text = "Find Z Zero";
+            btnBedHomeRoughTouch.UseVisualStyleBackColor = true;
+            btnBedHomeRoughTouch.Click += btnBedHomeRoughTouch_Click;
             // 
             // label8
             // 
-            this.label8.AutoSize = (true);
-            this.label8.Location = (new global::System.Drawing.Point(6, 194));
-            this.label8.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label8.Name = ("label8");
-            this.label8.Size = (new global::System.Drawing.Size(0, 15));
-            this.label8.TabIndex = (98);
+            label8.AutoSize = true;
+            label8.Location = new System.Drawing.Point(6, 194);
+            label8.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label8.Name = "label8";
+            label8.Size = new System.Drawing.Size(0, 15);
+            label8.TabIndex = 98;
             // 
             // groupBox3
             // 
-            this.groupBox3.Controls.Add(this.lbTotalAdjustment);
-            this.groupBox3.Controls.Add(this.label37);
-            this.groupBox3.Controls.Add(this.label7);
-            this.groupBox3.Controls.Add(this.label6);
-            this.groupBox3.Controls.Add(this.numUDfirstLayer);
-            this.groupBox3.Controls.Add(this.btnDownFirstLayer);
-            this.groupBox3.Controls.Add(this.btnUpFirstLayer);
-            this.groupBox3.Location = (new global::System.Drawing.Point(248, 80));
-            this.groupBox3.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.groupBox3.Name = ("groupBox3");
-            this.groupBox3.Padding = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.groupBox3.Size = (new global::System.Drawing.Size(174, 97));
-            this.groupBox3.TabIndex = (75);
-            this.groupBox3.TabStop = (false);
-            this.groupBox3.Text = ("Bed Adjustment");
+            groupBox3.Controls.Add(lbTotalAdjustment);
+            groupBox3.Controls.Add(label37);
+            groupBox3.Controls.Add(label7);
+            groupBox3.Controls.Add(label6);
+            groupBox3.Controls.Add(numUDfirstLayer);
+            groupBox3.Controls.Add(btnDownFirstLayer);
+            groupBox3.Controls.Add(btnUpFirstLayer);
+            groupBox3.Location = new System.Drawing.Point(248, 80);
+            groupBox3.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            groupBox3.Name = "groupBox3";
+            groupBox3.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            groupBox3.Size = new System.Drawing.Size(174, 97);
+            groupBox3.TabIndex = 75;
+            groupBox3.TabStop = false;
+            groupBox3.Text = "Bed Adjustment";
             // 
             // btnDownFirstLayer
             // 
-            this.btnDownFirstLayer.Image = (global::Essentium3D.AgitoHMI.Properties.Resources.down);
-            this.btnDownFirstLayer.Location = (new global::System.Drawing.Point(128, 43));
-            this.btnDownFirstLayer.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnDownFirstLayer.Name = ("btnDownFirstLayer");
-            this.btnDownFirstLayer.Size = (new global::System.Drawing.Size(26, 18));
-            this.btnDownFirstLayer.TabIndex = (61);
-            this.btnDownFirstLayer.UseVisualStyleBackColor = (true);
-            this.btnDownFirstLayer.Click += (this.btnDownFirstLayer_Click);
+            btnDownFirstLayer.Image = Properties.Resources.down;
+            btnDownFirstLayer.Location = new System.Drawing.Point(128, 43);
+            btnDownFirstLayer.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnDownFirstLayer.Name = "btnDownFirstLayer";
+            btnDownFirstLayer.Size = new System.Drawing.Size(26, 18);
+            btnDownFirstLayer.TabIndex = 61;
+            btnDownFirstLayer.UseVisualStyleBackColor = true;
+            btnDownFirstLayer.Click += btnDownFirstLayer_Click;
             // 
             // btnUpFirstLayer
             // 
-            this.btnUpFirstLayer.Image = (global::Essentium3D.AgitoHMI.Properties.Resources.up);
-            this.btnUpFirstLayer.Location = (new global::System.Drawing.Point(22, 43));
-            this.btnUpFirstLayer.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnUpFirstLayer.Name = ("btnUpFirstLayer");
-            this.btnUpFirstLayer.Size = (new global::System.Drawing.Size(26, 18));
-            this.btnUpFirstLayer.TabIndex = (60);
-            this.btnUpFirstLayer.UseVisualStyleBackColor = (true);
-            this.btnUpFirstLayer.Click += (this.btnUpFirstLayer_Click);
+            btnUpFirstLayer.Image = Properties.Resources.up;
+            btnUpFirstLayer.Location = new System.Drawing.Point(22, 43);
+            btnUpFirstLayer.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnUpFirstLayer.Name = "btnUpFirstLayer";
+            btnUpFirstLayer.Size = new System.Drawing.Size(26, 18);
+            btnUpFirstLayer.TabIndex = 60;
+            btnUpFirstLayer.UseVisualStyleBackColor = true;
+            btnUpFirstLayer.Click += btnUpFirstLayer_Click;
             // 
             // panelFunctions
             // 
-            this.panelFunctions.BackColor = (global::System.Drawing.Color.White);
-            this.panelFunctions.BorderStyle = (global::System.Windows.Forms.BorderStyle.FixedSingle);
-            this.panelFunctions.Controls.Add(this.tableLayoutPanel1);
-            this.panelFunctions.Controls.Add(this.panel33);
-            this.panelFunctions.Controls.Add(this.panel34);
-            this.panelFunctions.Dock = (global::System.Windows.Forms.DockStyle.Bottom);
-            this.panelFunctions.Location = (new global::System.Drawing.Point(175, 442));
-            this.panelFunctions.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panelFunctions.MinimumSize = (new global::System.Drawing.Size(2, 127));
-            this.panelFunctions.Name = ("panelFunctions");
-            this.panelFunctions.Size = (new global::System.Drawing.Size(1091, 127));
-            this.panelFunctions.TabIndex = (108);
+            panelFunctions.BackColor = System.Drawing.Color.White;
+            panelFunctions.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            panelFunctions.Controls.Add(tableLayoutPanel1);
+            panelFunctions.Controls.Add(panel33);
+            panelFunctions.Controls.Add(panel34);
+            panelFunctions.Dock = System.Windows.Forms.DockStyle.Bottom;
+            panelFunctions.Location = new System.Drawing.Point(175, 169);
+            panelFunctions.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panelFunctions.MinimumSize = new System.Drawing.Size(2, 127);
+            panelFunctions.Name = "panelFunctions";
+            panelFunctions.Size = new System.Drawing.Size(617, 127);
+            panelFunctions.TabIndex = 108;
             // 
             // tableLayoutPanel1
             // 
-            this.tableLayoutPanel1.ColumnCount = (5);
-            this.tableLayoutPanel1.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Percent, 20F));
-            this.tableLayoutPanel1.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Percent, 20F));
-            this.tableLayoutPanel1.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Percent, 20F));
-            this.tableLayoutPanel1.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Percent, 20F));
-            this.tableLayoutPanel1.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Percent, 20F));
-            this.tableLayoutPanel1.Controls.Add(this.btnAbort, 0, 0);
-            this.tableLayoutPanel1.Controls.Add(this.btnHome, 1, 1);
-            this.tableLayoutPanel1.Controls.Add(this.btnPark, 2, 1);
-            this.tableLayoutPanel1.Controls.Add(this.btnPrint, 4, 1);
-            this.tableLayoutPanel1.Controls.Add(this.btnPrepareMachine, 1, 0);
-            this.tableLayoutPanel1.Controls.Add(this.btnSelectFile, 3, 1);
-            this.tableLayoutPanel1.Controls.Add(this.btnRecover, 3, 0);
-            this.tableLayoutPanel1.Controls.Add(this.btnConnect, 4, 0);
-            this.tableLayoutPanel1.Controls.Add(this.btnCheckSystem, 2, 0);
-            this.tableLayoutPanel1.Controls.Add(this.btnReset, 0, 1);
-            this.tableLayoutPanel1.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.tableLayoutPanel1.Location = (new global::System.Drawing.Point(26, 0));
-            this.tableLayoutPanel1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tableLayoutPanel1.Name = ("tableLayoutPanel1");
-            this.tableLayoutPanel1.RowCount = (2);
-            this.tableLayoutPanel1.RowStyles.Add(new global::System.Windows.Forms.RowStyle(global::System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel1.RowStyles.Add(new global::System.Windows.Forms.RowStyle(global::System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel1.Size = (new global::System.Drawing.Size(1037, 125));
-            this.tableLayoutPanel1.TabIndex = (114);
+            tableLayoutPanel1.ColumnCount = 5;
+            tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
+            tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
+            tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
+            tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
+            tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
+            tableLayoutPanel1.Controls.Add(btnAbort, 0, 0);
+            tableLayoutPanel1.Controls.Add(btnHome, 1, 1);
+            tableLayoutPanel1.Controls.Add(btnPark, 2, 1);
+            tableLayoutPanel1.Controls.Add(btnPrint, 4, 1);
+            tableLayoutPanel1.Controls.Add(btnPrepareMachine, 1, 0);
+            tableLayoutPanel1.Controls.Add(btnSelectFile, 3, 1);
+            tableLayoutPanel1.Controls.Add(btnRecover, 3, 0);
+            tableLayoutPanel1.Controls.Add(btnConnect, 4, 0);
+            tableLayoutPanel1.Controls.Add(btnCheckSystem, 2, 0);
+            tableLayoutPanel1.Controls.Add(btnReset, 0, 1);
+            tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
+            tableLayoutPanel1.Location = new System.Drawing.Point(26, 0);
+            tableLayoutPanel1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tableLayoutPanel1.Name = "tableLayoutPanel1";
+            tableLayoutPanel1.RowCount = 2;
+            tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            tableLayoutPanel1.Size = new System.Drawing.Size(563, 125);
+            tableLayoutPanel1.TabIndex = 114;
             // 
             // panel33
             // 
-            this.panel33.BackColor = (global::System.Drawing.Color.LightGray);
-            this.panel33.Dock = (global::System.Windows.Forms.DockStyle.Left);
-            this.panel33.Location = (new global::System.Drawing.Point(0, 0));
-            this.panel33.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel33.Name = ("panel33");
-            this.panel33.Size = (new global::System.Drawing.Size(26, 125));
-            this.panel33.TabIndex = (116);
+            panel33.BackColor = System.Drawing.Color.LightGray;
+            panel33.Dock = System.Windows.Forms.DockStyle.Left;
+            panel33.Location = new System.Drawing.Point(0, 0);
+            panel33.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel33.Name = "panel33";
+            panel33.Size = new System.Drawing.Size(26, 125);
+            panel33.TabIndex = 116;
             // 
             // panel34
             // 
-            this.panel34.BackColor = (global::System.Drawing.Color.LightGray);
-            this.panel34.Dock = (global::System.Windows.Forms.DockStyle.Right);
-            this.panel34.Location = (new global::System.Drawing.Point(1063, 0));
-            this.panel34.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel34.Name = ("panel34");
-            this.panel34.Size = (new global::System.Drawing.Size(26, 125));
-            this.panel34.TabIndex = (118);
+            panel34.BackColor = System.Drawing.Color.LightGray;
+            panel34.Dock = System.Windows.Forms.DockStyle.Right;
+            panel34.Location = new System.Drawing.Point(589, 0);
+            panel34.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel34.Name = "panel34";
+            panel34.Size = new System.Drawing.Size(26, 125);
+            panel34.TabIndex = 118;
             // 
             // panel4
             // 
-            this.panel4.BackColor = (global::System.Drawing.Color.White);
-            this.panel4.BorderStyle = (global::System.Windows.Forms.BorderStyle.FixedSingle);
-            this.panel4.Controls.Add(this.buttonBlowerAutoFanSpeedSet);
-            this.panel4.Controls.Add(this.label60);
-            this.panel4.Controls.Add(this.numericUpDownBlowerAutoSpeed);
-            this.panel4.Controls.Add(this.numericUpDownVacuum);
-            this.panel4.Controls.Add(this.label58);
-            this.panel4.Controls.Add(this.textBoxMapSettings);
-            this.panel4.Controls.Add(this.label14);
-            this.panel4.Controls.Add(this.textBoxGainSettings);
-            this.panel4.Controls.Add(this.lblBVTempScaler);
-            this.panel4.Controls.Add(this.textBoxMuxConfig);
-            this.panel4.Controls.Add(this.lbRelay);
-            this.panel4.Controls.Add(this.buttonSaveSettings);
-            this.panel4.Controls.Add(this.btnBuildVolumeTempScaler);
-            this.panel4.Controls.Add(this.buttonSetMapSettings);
-            this.panel4.Controls.Add(this.btnCloseRelay);
-            this.panel4.Controls.Add(this.buttonSetGainSettings);
-            this.panel4.Controls.Add(this.yellowLight);
-            this.panel4.Controls.Add(this.buttonSetMux);
-            this.panel4.Controls.Add(this.udBuildVolumeTempScaler);
-            this.panel4.Controls.Add(this.udBuildVolumeTempManual);
-            this.panel4.Controls.Add(this.lblWarningHeatOffsets);
-            this.panel4.Controls.Add(this.cbVacuumBed);
-            this.panel4.Controls.Add(this.btnBVTempManualSet);
-            this.panel4.Controls.Add(this.udBuildVolumeH3Offset);
-            this.panel4.Controls.Add(this.lblBVTempManual);
-            this.panel4.Controls.Add(this.greenLight);
-            this.panel4.Controls.Add(this.lblBVH1Offset);
-            this.panel4.Controls.Add(this.udBedTempManual);
-            this.panel4.Controls.Add(this.cbBVLights);
-            this.panel4.Controls.Add(this.lblBVH3Offset);
-            this.panel4.Controls.Add(this.btnBedTempManualSet);
-            this.panel4.Controls.Add(this.redLight);
-            this.panel4.Controls.Add(this.udBuildVolumeH1Offset);
-            this.panel4.Controls.Add(this.lblBedTempManual);
-            this.panel4.Controls.Add(this.udBuildVolumeH2Offset);
-            this.panel4.Controls.Add(this.checkBoxDoor);
-            this.panel4.Controls.Add(this.buildVolumeFanUpDown);
-            this.panel4.Controls.Add(this.lblBVH2Offset);
-            this.panel4.Controls.Add(this.partFanUpDown);
-            this.panel4.Controls.Add(this.dryerFan2);
-            this.panel4.Controls.Add(this.btnSetBVFans);
-            this.panel4.Controls.Add(this.label12);
-            this.panel4.Controls.Add(this.lblBVFans);
-            this.panel4.Controls.Add(this.dryerFan1);
-            this.panel4.Controls.Add(this.btnSetPartFan);
-            this.panel4.Location = (new global::System.Drawing.Point(187, 6));
-            this.panel4.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel4.Name = ("panel4");
-            this.panel4.Size = (new global::System.Drawing.Size(656, 334));
-            this.panel4.TabIndex = (109);
-            this.panel4.Tag = ("center");
+            panel4.BackColor = System.Drawing.Color.White;
+            panel4.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            panel4.Controls.Add(buttonBlowerAutoFanSpeedSet);
+            panel4.Controls.Add(label60);
+            panel4.Controls.Add(numericUpDownBlowerAutoSpeed);
+            panel4.Controls.Add(numericUpDownVacuum);
+            panel4.Controls.Add(label58);
+            panel4.Controls.Add(textBoxMapSettings);
+            panel4.Controls.Add(label14);
+            panel4.Controls.Add(textBoxGainSettings);
+            panel4.Controls.Add(lblBVTempScaler);
+            panel4.Controls.Add(textBoxMuxConfig);
+            panel4.Controls.Add(lbRelay);
+            panel4.Controls.Add(buttonSaveSettings);
+            panel4.Controls.Add(btnBuildVolumeTempScaler);
+            panel4.Controls.Add(buttonSetMapSettings);
+            panel4.Controls.Add(btnCloseRelay);
+            panel4.Controls.Add(buttonSetGainSettings);
+            panel4.Controls.Add(yellowLight);
+            panel4.Controls.Add(buttonSetMux);
+            panel4.Controls.Add(udBuildVolumeTempScaler);
+            panel4.Controls.Add(udBuildVolumeTempManual);
+            panel4.Controls.Add(lblWarningHeatOffsets);
+            panel4.Controls.Add(cbVacuumBed);
+            panel4.Controls.Add(btnBVTempManualSet);
+            panel4.Controls.Add(udBuildVolumeH3Offset);
+            panel4.Controls.Add(lblBVTempManual);
+            panel4.Controls.Add(greenLight);
+            panel4.Controls.Add(lblBVH1Offset);
+            panel4.Controls.Add(udBedTempManual);
+            panel4.Controls.Add(cbBVLights);
+            panel4.Controls.Add(lblBVH3Offset);
+            panel4.Controls.Add(btnBedTempManualSet);
+            panel4.Controls.Add(redLight);
+            panel4.Controls.Add(udBuildVolumeH1Offset);
+            panel4.Controls.Add(lblBedTempManual);
+            panel4.Controls.Add(udBuildVolumeH2Offset);
+            panel4.Controls.Add(checkBoxDoor);
+            panel4.Controls.Add(buildVolumeFanUpDown);
+            panel4.Controls.Add(lblBVH2Offset);
+            panel4.Controls.Add(partFanUpDown);
+            panel4.Controls.Add(dryerFan2);
+            panel4.Controls.Add(btnSetBVFans);
+            panel4.Controls.Add(label12);
+            panel4.Controls.Add(lblBVFans);
+            panel4.Controls.Add(dryerFan1);
+            panel4.Controls.Add(btnSetPartFan);
+            panel4.Location = new System.Drawing.Point(187, 6);
+            panel4.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel4.Name = "panel4";
+            panel4.Size = new System.Drawing.Size(656, 334);
+            panel4.TabIndex = 109;
+            panel4.Tag = "center";
             // 
             // buttonBlowerAutoFanSpeedSet
             // 
-            this.buttonBlowerAutoFanSpeedSet.Location = (new global::System.Drawing.Point(458, 151));
-            this.buttonBlowerAutoFanSpeedSet.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.buttonBlowerAutoFanSpeedSet.Name = ("buttonBlowerAutoFanSpeedSet");
-            this.buttonBlowerAutoFanSpeedSet.Size = (new global::System.Drawing.Size(78, 23));
-            this.buttonBlowerAutoFanSpeedSet.TabIndex = (131);
-            this.buttonBlowerAutoFanSpeedSet.Text = ("Set");
-            this.buttonBlowerAutoFanSpeedSet.UseVisualStyleBackColor = (true);
-            this.buttonBlowerAutoFanSpeedSet.Click += (this.buttonBlowerAutoFanSpeedSet_Click);
+            buttonBlowerAutoFanSpeedSet.Location = new System.Drawing.Point(458, 151);
+            buttonBlowerAutoFanSpeedSet.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            buttonBlowerAutoFanSpeedSet.Name = "buttonBlowerAutoFanSpeedSet";
+            buttonBlowerAutoFanSpeedSet.Size = new System.Drawing.Size(78, 23);
+            buttonBlowerAutoFanSpeedSet.TabIndex = 131;
+            buttonBlowerAutoFanSpeedSet.Text = "Set";
+            buttonBlowerAutoFanSpeedSet.UseVisualStyleBackColor = true;
+            buttonBlowerAutoFanSpeedSet.Click += buttonBlowerAutoFanSpeedSet_Click;
             // 
             // label60
             // 
-            this.label60.AutoSize = (true);
-            this.label60.Location = (new global::System.Drawing.Point(280, 156));
-            this.label60.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label60.Name = ("label60");
-            this.label60.Size = (new global::System.Drawing.Size(98, 15));
-            this.label60.TabIndex = (130);
-            this.label60.Text = ("BV Auto Fans (%)");
+            label60.AutoSize = true;
+            label60.Location = new System.Drawing.Point(280, 156);
+            label60.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label60.Name = "label60";
+            label60.Size = new System.Drawing.Size(98, 15);
+            label60.TabIndex = 130;
+            label60.Text = "BV Auto Fans (%)";
             // 
             // numericUpDownBlowerAutoSpeed
             // 
-            this.numericUpDownBlowerAutoSpeed.Increment = (new global::System.Decimal(new global::System.Int32[] { 5, 0, 0, 0 }));
-            this.numericUpDownBlowerAutoSpeed.Location = (new global::System.Drawing.Point(405, 151));
-            this.numericUpDownBlowerAutoSpeed.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.numericUpDownBlowerAutoSpeed.Minimum = (new global::System.Decimal(new global::System.Int32[] { 25, 0, 0, 0 }));
-            this.numericUpDownBlowerAutoSpeed.Name = ("numericUpDownBlowerAutoSpeed");
-            this.numericUpDownBlowerAutoSpeed.Size = (new global::System.Drawing.Size(47, 23));
-            this.numericUpDownBlowerAutoSpeed.TabIndex = (129);
-            this.numericUpDownBlowerAutoSpeed.Value = (new global::System.Decimal(new global::System.Int32[] { 25, 0, 0, 0 }));
+            numericUpDownBlowerAutoSpeed.Increment = new decimal(new int[] { 5, 0, 0, 0 });
+            numericUpDownBlowerAutoSpeed.Location = new System.Drawing.Point(405, 151);
+            numericUpDownBlowerAutoSpeed.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            numericUpDownBlowerAutoSpeed.Minimum = new decimal(new int[] { 25, 0, 0, 0 });
+            numericUpDownBlowerAutoSpeed.Name = "numericUpDownBlowerAutoSpeed";
+            numericUpDownBlowerAutoSpeed.Size = new System.Drawing.Size(47, 23);
+            numericUpDownBlowerAutoSpeed.TabIndex = 129;
+            numericUpDownBlowerAutoSpeed.Value = new decimal(new int[] { 25, 0, 0, 0 });
             // 
             // numericUpDownVacuum
             // 
-            this.numericUpDownVacuum.DecimalPlaces = (2);
-            this.numericUpDownVacuum.Increment = (new global::System.Decimal(new global::System.Int32[] { 5, 0, 0, 0 }));
-            this.numericUpDownVacuum.Location = (new global::System.Drawing.Point(138, 150));
-            this.numericUpDownVacuum.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.numericUpDownVacuum.Minimum = (new global::System.Decimal(new global::System.Int32[] { 60, 0, 0, 0 }));
-            this.numericUpDownVacuum.Name = ("numericUpDownVacuum");
-            this.numericUpDownVacuum.Size = (new global::System.Drawing.Size(114, 23));
-            this.numericUpDownVacuum.TabIndex = (128);
-            this.numericUpDownVacuum.Value = (new global::System.Decimal(new global::System.Int32[] { 96, 0, 0, 0 }));
-            this.numericUpDownVacuum.ValueChanged += (this.numericUpDownVacuum_ValueChanged);
+            numericUpDownVacuum.DecimalPlaces = 2;
+            numericUpDownVacuum.Increment = new decimal(new int[] { 5, 0, 0, 0 });
+            numericUpDownVacuum.Location = new System.Drawing.Point(138, 150);
+            numericUpDownVacuum.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            numericUpDownVacuum.Minimum = new decimal(new int[] { 60, 0, 0, 0 });
+            numericUpDownVacuum.Name = "numericUpDownVacuum";
+            numericUpDownVacuum.Size = new System.Drawing.Size(114, 23);
+            numericUpDownVacuum.TabIndex = 128;
+            numericUpDownVacuum.Value = new decimal(new int[] { 96, 0, 0, 0 });
+            numericUpDownVacuum.ValueChanged += numericUpDownVacuum_ValueChanged;
             // 
             // label58
             // 
-            this.label58.AutoSize = (true);
-            this.label58.Location = (new global::System.Drawing.Point(5, 153));
-            this.label58.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label58.Name = ("label58");
-            this.label58.Size = (new global::System.Drawing.Size(131, 15));
-            this.label58.TabIndex = (127);
-            this.label58.Text = ("Vacuum Duty Cycle (%)");
+            label58.AutoSize = true;
+            label58.Location = new System.Drawing.Point(5, 153);
+            label58.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label58.Name = "label58";
+            label58.Size = new System.Drawing.Size(131, 15);
+            label58.TabIndex = 127;
+            label58.Text = "Vacuum Duty Cycle (%)";
             // 
             // panel5
             // 
-            this.panel5.BackColor = (global::System.Drawing.Color.White);
-            this.panel5.BorderStyle = (global::System.Windows.Forms.BorderStyle.FixedSingle);
-            this.panel5.Controls.Add(this.btnFindAxesMaxLimit);
-            this.panel5.Controls.Add(this.textBoxLoopIterations);
-            this.panel5.Controls.Add(this.label56);
-            this.panel5.Controls.Add(this.groupBox1);
-            this.panel5.Controls.Add(this.cbStepMode);
-            this.panel5.Controls.Add(this.tbIterations);
-            this.panel5.Controls.Add(this.label43);
-            this.panel5.Controls.Add(this.btnZero);
-            this.panel5.Controls.Add(this.LoopSwap);
-            this.panel5.Controls.Add(this.btnResetUP);
-            this.panel5.Controls.Add(this.btnStartTouch);
-            this.panel5.Controls.Add(this.btnMapBedIteration);
-            this.panel5.Controls.Add(this.btnConnectAxes);
-            this.panel5.Controls.Add(this.btnCommutateAxes);
-            this.panel5.Controls.Add(this.buttonHelp);
-            this.panel5.Location = (new global::System.Drawing.Point(66, 9));
-            this.panel5.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel5.Name = ("panel5");
-            this.panel5.Size = (new global::System.Drawing.Size(867, 272));
-            this.panel5.TabIndex = (110);
-            this.panel5.Tag = ("center");
+            panel5.BackColor = System.Drawing.Color.White;
+            panel5.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            panel5.Controls.Add(btnFindAxesMaxLimit);
+            panel5.Controls.Add(textBoxLoopIterations);
+            panel5.Controls.Add(label56);
+            panel5.Controls.Add(groupBox1);
+            panel5.Controls.Add(cbStepMode);
+            panel5.Controls.Add(tbIterations);
+            panel5.Controls.Add(label43);
+            panel5.Controls.Add(btnZero);
+            panel5.Controls.Add(LoopSwap);
+            panel5.Controls.Add(btnResetUP);
+            panel5.Controls.Add(btnStartTouch);
+            panel5.Controls.Add(btnMapBedIteration);
+            panel5.Controls.Add(btnConnectAxes);
+            panel5.Controls.Add(btnCommutateAxes);
+            panel5.Controls.Add(buttonHelp);
+            panel5.Location = new System.Drawing.Point(66, 9);
+            panel5.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel5.Name = "panel5";
+            panel5.Size = new System.Drawing.Size(867, 272);
+            panel5.TabIndex = 110;
+            panel5.Tag = "center";
             // 
             // btnFindAxesMaxLimit
             // 
-            this.btnFindAxesMaxLimit.Location = (new global::System.Drawing.Point(700, 17));
-            this.btnFindAxesMaxLimit.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnFindAxesMaxLimit.Name = ("btnFindAxesMaxLimit");
-            this.btnFindAxesMaxLimit.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnFindAxesMaxLimit.TabIndex = (107);
-            this.btnFindAxesMaxLimit.Text = ("Find Axes Max Limit");
-            this.btnFindAxesMaxLimit.UseVisualStyleBackColor = (true);
-            this.btnFindAxesMaxLimit.Click += (this.btnFindAxesMaxLimit_Click);
+            btnFindAxesMaxLimit.Location = new System.Drawing.Point(700, 17);
+            btnFindAxesMaxLimit.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnFindAxesMaxLimit.Name = "btnFindAxesMaxLimit";
+            btnFindAxesMaxLimit.Size = new System.Drawing.Size(149, 52);
+            btnFindAxesMaxLimit.TabIndex = 107;
+            btnFindAxesMaxLimit.Text = "Find Axes Max Limit";
+            btnFindAxesMaxLimit.UseVisualStyleBackColor = true;
+            btnFindAxesMaxLimit.Click += btnFindAxesMaxLimit_Click;
             // 
             // textBoxLoopIterations
             // 
-            this.textBoxLoopIterations.Location = (new global::System.Drawing.Point(126, 50));
-            this.textBoxLoopIterations.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.textBoxLoopIterations.Name = ("textBoxLoopIterations");
-            this.textBoxLoopIterations.Size = (new global::System.Drawing.Size(62, 23));
-            this.textBoxLoopIterations.TabIndex = (105);
-            this.textBoxLoopIterations.Text = ("10");
+            textBoxLoopIterations.Location = new System.Drawing.Point(126, 50);
+            textBoxLoopIterations.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            textBoxLoopIterations.Name = "textBoxLoopIterations";
+            textBoxLoopIterations.Size = new System.Drawing.Size(62, 23);
+            textBoxLoopIterations.TabIndex = 105;
+            textBoxLoopIterations.Text = "10";
             // 
             // label56
             // 
-            this.label56.AutoSize = (true);
-            this.label56.Location = (new global::System.Drawing.Point(4, 53));
-            this.label56.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label56.Name = ("label56");
-            this.label56.Size = (new global::System.Drawing.Size(86, 15));
-            this.label56.TabIndex = (106);
-            this.label56.Text = ("Loop Iterations");
+            label56.AutoSize = true;
+            label56.Location = new System.Drawing.Point(4, 53);
+            label56.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label56.Name = "label56";
+            label56.Size = new System.Drawing.Size(86, 15);
+            label56.TabIndex = 106;
+            label56.Text = "Loop Iterations";
             // 
             // groupBox1
             // 
-            this.groupBox1.Controls.Add(this.btnDoStep);
-            this.groupBox1.Controls.Add(this.btnPauseCNC);
-            this.groupBox1.Controls.Add(this.btnResumeCNC);
-            this.groupBox1.Controls.Add(this.btnStopCNC);
-            this.groupBox1.Enabled = (false);
-            this.groupBox1.Location = (new global::System.Drawing.Point(210, 10));
-            this.groupBox1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.groupBox1.Name = ("groupBox1");
-            this.groupBox1.Padding = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.groupBox1.Size = (new global::System.Drawing.Size(164, 249));
-            this.groupBox1.TabIndex = (104);
-            this.groupBox1.TabStop = (false);
+            groupBox1.Controls.Add(btnDoStep);
+            groupBox1.Controls.Add(btnPauseCNC);
+            groupBox1.Controls.Add(btnResumeCNC);
+            groupBox1.Controls.Add(btnStopCNC);
+            groupBox1.Enabled = false;
+            groupBox1.Location = new System.Drawing.Point(210, 10);
+            groupBox1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            groupBox1.Name = "groupBox1";
+            groupBox1.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            groupBox1.Size = new System.Drawing.Size(164, 249);
+            groupBox1.TabIndex = 104;
+            groupBox1.TabStop = false;
             // 
             // btnDoStep
             // 
-            this.btnDoStep.Location = (new global::System.Drawing.Point(9, 7));
-            this.btnDoStep.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnDoStep.Name = ("btnDoStep");
-            this.btnDoStep.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnDoStep.TabIndex = (86);
-            this.btnDoStep.Text = ("Do Step");
-            this.btnDoStep.UseVisualStyleBackColor = (true);
-            this.btnDoStep.Click += (this.btnDoStep_Click);
+            btnDoStep.Location = new System.Drawing.Point(9, 7);
+            btnDoStep.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnDoStep.Name = "btnDoStep";
+            btnDoStep.Size = new System.Drawing.Size(149, 52);
+            btnDoStep.TabIndex = 86;
+            btnDoStep.Text = "Do Step";
+            btnDoStep.UseVisualStyleBackColor = true;
+            btnDoStep.Click += btnDoStep_Click;
             // 
             // btnPauseCNC
             // 
-            this.btnPauseCNC.Location = (new global::System.Drawing.Point(9, 68));
-            this.btnPauseCNC.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnPauseCNC.Name = ("btnPauseCNC");
-            this.btnPauseCNC.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnPauseCNC.TabIndex = (79);
-            this.btnPauseCNC.Text = ("Pause");
-            this.btnPauseCNC.UseVisualStyleBackColor = (true);
-            this.btnPauseCNC.Click += (this.btnPauseCNC_Click);
+            btnPauseCNC.Location = new System.Drawing.Point(9, 68);
+            btnPauseCNC.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnPauseCNC.Name = "btnPauseCNC";
+            btnPauseCNC.Size = new System.Drawing.Size(149, 52);
+            btnPauseCNC.TabIndex = 79;
+            btnPauseCNC.Text = "Pause";
+            btnPauseCNC.UseVisualStyleBackColor = true;
+            btnPauseCNC.Click += btnPauseCNC_Click;
             // 
             // btnResumeCNC
             // 
-            this.btnResumeCNC.Location = (new global::System.Drawing.Point(9, 128));
-            this.btnResumeCNC.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnResumeCNC.Name = ("btnResumeCNC");
-            this.btnResumeCNC.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnResumeCNC.TabIndex = (80);
-            this.btnResumeCNC.Text = ("Resume");
-            this.btnResumeCNC.UseVisualStyleBackColor = (true);
-            this.btnResumeCNC.Click += (this.btnResumeCNC_Click);
+            btnResumeCNC.Location = new System.Drawing.Point(9, 128);
+            btnResumeCNC.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnResumeCNC.Name = "btnResumeCNC";
+            btnResumeCNC.Size = new System.Drawing.Size(149, 52);
+            btnResumeCNC.TabIndex = 80;
+            btnResumeCNC.Text = "Resume";
+            btnResumeCNC.UseVisualStyleBackColor = true;
+            btnResumeCNC.Click += btnResumeCNC_Click;
             // 
             // btnStopCNC
             // 
-            this.btnStopCNC.Location = (new global::System.Drawing.Point(9, 189));
-            this.btnStopCNC.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnStopCNC.Name = ("btnStopCNC");
-            this.btnStopCNC.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnStopCNC.TabIndex = (51);
-            this.btnStopCNC.Text = ("Stop");
-            this.btnStopCNC.UseVisualStyleBackColor = (true);
-            this.btnStopCNC.Click += (this.btnStopCNC_Click);
+            btnStopCNC.Location = new System.Drawing.Point(9, 189);
+            btnStopCNC.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnStopCNC.Name = "btnStopCNC";
+            btnStopCNC.Size = new System.Drawing.Size(149, 52);
+            btnStopCNC.TabIndex = 51;
+            btnStopCNC.Text = "Stop";
+            btnStopCNC.UseVisualStyleBackColor = true;
+            btnStopCNC.Click += btnStopCNC_Click;
             // 
             // cbStepMode
             // 
-            this.cbStepMode.AutoSize = (true);
-            this.cbStepMode.Location = (new global::System.Drawing.Point(7, 92));
-            this.cbStepMode.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.cbStepMode.Name = ("cbStepMode");
-            this.cbStepMode.Size = (new global::System.Drawing.Size(83, 19));
-            this.cbStepMode.TabIndex = (87);
-            this.cbStepMode.Text = ("Step Mode");
-            this.cbStepMode.UseVisualStyleBackColor = (true);
-            this.cbStepMode.CheckedChanged += (this.cbStepMode_CheckedChanged);
+            cbStepMode.AutoSize = true;
+            cbStepMode.Location = new System.Drawing.Point(7, 92);
+            cbStepMode.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            cbStepMode.Name = "cbStepMode";
+            cbStepMode.Size = new System.Drawing.Size(83, 19);
+            cbStepMode.TabIndex = 87;
+            cbStepMode.Text = "Step Mode";
+            cbStepMode.UseVisualStyleBackColor = true;
+            cbStepMode.CheckedChanged += cbStepMode_CheckedChanged;
             // 
             // tbIterations
             // 
-            this.tbIterations.Location = (new global::System.Drawing.Point(126, 12));
-            this.tbIterations.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbIterations.Name = ("tbIterations");
-            this.tbIterations.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbIterations.TabIndex = (61);
-            this.tbIterations.Text = ("30");
+            tbIterations.Location = new System.Drawing.Point(126, 12);
+            tbIterations.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbIterations.Name = "tbIterations";
+            tbIterations.Size = new System.Drawing.Size(62, 23);
+            tbIterations.TabIndex = 61;
+            tbIterations.Text = "30";
             // 
             // label43
             // 
-            this.label43.AutoSize = (true);
-            this.label43.Location = (new global::System.Drawing.Point(4, 12));
-            this.label43.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label43.Name = ("label43");
-            this.label43.Size = (new global::System.Drawing.Size(109, 15));
-            this.label43.TabIndex = (97);
-            this.label43.Text = ("Map Bed Iterations:");
+            label43.AutoSize = true;
+            label43.Location = new System.Drawing.Point(4, 12);
+            label43.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label43.Name = "label43";
+            label43.Size = new System.Drawing.Size(109, 15);
+            label43.TabIndex = 97;
+            label43.Text = "Map Bed Iterations:";
             // 
             // LoopSwap
             // 
-            this.LoopSwap.Location = (new global::System.Drawing.Point(385, 198));
-            this.LoopSwap.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.LoopSwap.Name = ("LoopSwap");
-            this.LoopSwap.Size = (new global::System.Drawing.Size(149, 52));
-            this.LoopSwap.TabIndex = (102);
-            this.LoopSwap.Text = ("Loop Swap");
-            this.LoopSwap.UseVisualStyleBackColor = (true);
-            this.LoopSwap.Click += (this.LoopSwap_Click);
+            LoopSwap.Location = new System.Drawing.Point(385, 198);
+            LoopSwap.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            LoopSwap.Name = "LoopSwap";
+            LoopSwap.Size = new System.Drawing.Size(149, 52);
+            LoopSwap.TabIndex = 102;
+            LoopSwap.Text = "Loop Swap";
+            LoopSwap.UseVisualStyleBackColor = true;
+            LoopSwap.Click += LoopSwap_Click;
             // 
             // btnResetUP
             // 
-            this.btnResetUP.Location = (new global::System.Drawing.Point(385, 77));
-            this.btnResetUP.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnResetUP.Name = ("btnResetUP");
-            this.btnResetUP.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnResetUP.TabIndex = (48);
-            this.btnResetUP.Text = ("Reset UP");
-            this.btnResetUP.UseVisualStyleBackColor = (true);
-            this.btnResetUP.Click += (this.btnResetUP_Click);
+            btnResetUP.Location = new System.Drawing.Point(385, 77);
+            btnResetUP.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnResetUP.Name = "btnResetUP";
+            btnResetUP.Size = new System.Drawing.Size(149, 52);
+            btnResetUP.TabIndex = 48;
+            btnResetUP.Text = "Reset UP";
+            btnResetUP.UseVisualStyleBackColor = true;
+            btnResetUP.Click += btnResetUP_Click;
             // 
             // btnStartTouch
             // 
-            this.btnStartTouch.Location = (new global::System.Drawing.Point(542, 17));
-            this.btnStartTouch.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnStartTouch.Name = ("btnStartTouch");
-            this.btnStartTouch.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnStartTouch.TabIndex = (47);
-            this.btnStartTouch.Text = ("Start Touch");
-            this.btnStartTouch.UseVisualStyleBackColor = (true);
-            this.btnStartTouch.Click += (this.btnStartTouch_Click);
+            btnStartTouch.Location = new System.Drawing.Point(542, 17);
+            btnStartTouch.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnStartTouch.Name = "btnStartTouch";
+            btnStartTouch.Size = new System.Drawing.Size(149, 52);
+            btnStartTouch.TabIndex = 47;
+            btnStartTouch.Text = "Start Touch";
+            btnStartTouch.UseVisualStyleBackColor = true;
+            btnStartTouch.Click += btnStartTouch_Click;
             // 
             // btnMapBedIteration
             // 
-            this.btnMapBedIteration.Location = (new global::System.Drawing.Point(385, 17));
-            this.btnMapBedIteration.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnMapBedIteration.Name = ("btnMapBedIteration");
-            this.btnMapBedIteration.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnMapBedIteration.TabIndex = (95);
-            this.btnMapBedIteration.Text = ("Map Bed Iterative");
-            this.btnMapBedIteration.UseVisualStyleBackColor = (true);
-            this.btnMapBedIteration.Click += (this.btnMapBedIteration_Click);
+            btnMapBedIteration.Location = new System.Drawing.Point(385, 17);
+            btnMapBedIteration.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnMapBedIteration.Name = "btnMapBedIteration";
+            btnMapBedIteration.Size = new System.Drawing.Size(149, 52);
+            btnMapBedIteration.TabIndex = 95;
+            btnMapBedIteration.Text = "Map Bed Iterative";
+            btnMapBedIteration.UseVisualStyleBackColor = true;
+            btnMapBedIteration.Click += btnMapBedIteration_Click;
             // 
             // btnConnectAxes
             // 
-            this.btnConnectAxes.Location = (new global::System.Drawing.Point(542, 138));
-            this.btnConnectAxes.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnConnectAxes.Name = ("btnConnectAxes");
-            this.btnConnectAxes.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnConnectAxes.TabIndex = (51);
-            this.btnConnectAxes.Text = ("Connect Axes");
-            this.btnConnectAxes.UseVisualStyleBackColor = (true);
-            this.btnConnectAxes.Click += (this.btnConnectAxes_Click);
+            btnConnectAxes.Location = new System.Drawing.Point(542, 138);
+            btnConnectAxes.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnConnectAxes.Name = "btnConnectAxes";
+            btnConnectAxes.Size = new System.Drawing.Size(149, 52);
+            btnConnectAxes.TabIndex = 51;
+            btnConnectAxes.Text = "Connect Axes";
+            btnConnectAxes.UseVisualStyleBackColor = true;
+            btnConnectAxes.Click += btnConnectAxes_Click;
             // 
             // btnCommutateAxes
             // 
-            this.btnCommutateAxes.Location = (new global::System.Drawing.Point(542, 77));
-            this.btnCommutateAxes.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnCommutateAxes.Name = ("btnCommutateAxes");
-            this.btnCommutateAxes.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnCommutateAxes.TabIndex = (52);
-            this.btnCommutateAxes.Text = ("Phase XY Axes");
-            this.btnCommutateAxes.UseVisualStyleBackColor = (true);
-            this.btnCommutateAxes.Click += (this.btnCommutateAxes_Click);
+            btnCommutateAxes.Location = new System.Drawing.Point(542, 77);
+            btnCommutateAxes.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnCommutateAxes.Name = "btnCommutateAxes";
+            btnCommutateAxes.Size = new System.Drawing.Size(149, 52);
+            btnCommutateAxes.TabIndex = 52;
+            btnCommutateAxes.Text = "Phase XY Axes";
+            btnCommutateAxes.UseVisualStyleBackColor = true;
+            btnCommutateAxes.Click += btnCommutateAxes_Click;
             // 
             // buttonHelp
             // 
-            this.buttonHelp.Location = (new global::System.Drawing.Point(542, 198));
-            this.buttonHelp.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.buttonHelp.Name = ("buttonHelp");
-            this.buttonHelp.Size = (new global::System.Drawing.Size(149, 52));
-            this.buttonHelp.TabIndex = (103);
-            this.buttonHelp.Text = ("Help");
-            this.buttonHelp.UseVisualStyleBackColor = (true);
-            this.buttonHelp.Click += (this.buttonHelp_Click);
+            buttonHelp.Location = new System.Drawing.Point(542, 198);
+            buttonHelp.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            buttonHelp.Name = "buttonHelp";
+            buttonHelp.Size = new System.Drawing.Size(149, 52);
+            buttonHelp.TabIndex = 103;
+            buttonHelp.Text = "Help";
+            buttonHelp.UseVisualStyleBackColor = true;
+            buttonHelp.Click += buttonHelp_Click;
             // 
             // panel7
             // 
-            this.panel7.BackColor = (global::System.Drawing.Color.White);
-            this.panel7.BorderStyle = (global::System.Windows.Forms.BorderStyle.FixedSingle);
-            this.panel7.Controls.Add(this.tabControl1);
-            this.panel7.Location = (new global::System.Drawing.Point(278, 68));
-            this.panel7.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel7.Name = ("panel7");
-            this.panel7.Size = (new global::System.Drawing.Size(420, 239));
-            this.panel7.TabIndex = (112);
-            this.panel7.Tag = ("center");
+            panel7.BackColor = System.Drawing.Color.White;
+            panel7.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            panel7.Controls.Add(tabControl1);
+            panel7.Location = new System.Drawing.Point(278, 68);
+            panel7.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel7.Name = "panel7";
+            panel7.Size = new System.Drawing.Size(420, 239);
+            panel7.TabIndex = 112;
+            panel7.Tag = "center";
             // 
             // panelSidePanel
             // 
-            this.panelSidePanel.BackColor = (global::System.Drawing.Color.White);
-            this.panelSidePanel.Controls.Add(this.panel32);
-            this.panelSidePanel.Controls.Add(this.panel27);
-            this.panelSidePanel.Dock = (global::System.Windows.Forms.DockStyle.Left);
-            this.panelSidePanel.Location = (new global::System.Drawing.Point(0, 0));
-            this.panelSidePanel.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panelSidePanel.Name = ("panelSidePanel");
-            this.panelSidePanel.Size = (new global::System.Drawing.Size(175, 661));
-            this.panelSidePanel.TabIndex = (115);
+            panelSidePanel.BackColor = System.Drawing.Color.White;
+            panelSidePanel.Controls.Add(panel32);
+            panelSidePanel.Controls.Add(panel27);
+            panelSidePanel.Dock = System.Windows.Forms.DockStyle.Left;
+            panelSidePanel.Location = new System.Drawing.Point(0, 0);
+            panelSidePanel.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panelSidePanel.Name = "panelSidePanel";
+            panelSidePanel.Size = new System.Drawing.Size(175, 388);
+            panelSidePanel.TabIndex = 115;
             // 
             // panel32
             // 
-            this.panel32.Controls.Add(this.button8);
-            this.panel32.Controls.Add(this.button6);
-            this.panel32.Controls.Add(this.button4);
-            this.panel32.Controls.Add(this.button5);
-            this.panel32.Controls.Add(this.button3);
-            this.panel32.Controls.Add(this.button2);
-            this.panel32.Controls.Add(this.button1);
-            this.panel32.Controls.Add(this.panel9);
-            this.panel32.Dock = (global::System.Windows.Forms.DockStyle.Top);
-            this.panel32.Location = (new global::System.Drawing.Point(0, 134));
-            this.panel32.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel32.Name = ("panel32");
-            this.panel32.Size = (new global::System.Drawing.Size(175, 710));
-            this.panel32.TabIndex = (136);
+            panel32.Controls.Add(button8);
+            panel32.Controls.Add(button6);
+            panel32.Controls.Add(button4);
+            panel32.Controls.Add(button5);
+            panel32.Controls.Add(button3);
+            panel32.Controls.Add(button2);
+            panel32.Controls.Add(button1);
+            panel32.Controls.Add(panel9);
+            panel32.Dock = System.Windows.Forms.DockStyle.Top;
+            panel32.Location = new System.Drawing.Point(0, 134);
+            panel32.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel32.Name = "panel32";
+            panel32.Size = new System.Drawing.Size(175, 710);
+            panel32.TabIndex = 136;
             // 
             // button8
             // 
-            this.button8.BackColor = (global::System.Drawing.Color.White);
-            this.button8.Dock = (global::System.Windows.Forms.DockStyle.Top);
-            this.button8.FlatAppearance.BorderSize = (0);
-            this.button8.FlatStyle = (global::System.Windows.Forms.FlatStyle.Flat);
-            this.button8.Font = (new global::System.Drawing.Font("Times New Roman", 12F, global::System.Drawing.FontStyle.Bold, global::System.Drawing.GraphicsUnit.Point));
-            this.button8.Location = (new global::System.Drawing.Point(0, 348));
-            this.button8.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.button8.MaximumSize = (new global::System.Drawing.Size(0, 52));
-            this.button8.MinimumSize = (new global::System.Drawing.Size(0, 52));
-            this.button8.Name = ("button8");
-            this.button8.Padding = (new global::System.Windows.Forms.Padding(18, 0, 0, 0));
-            this.button8.Size = (new global::System.Drawing.Size(175, 52));
-            this.button8.TabIndex = (138);
-            this.button8.Tag = ("6");
-            this.button8.Text = ("Console");
-            this.button8.TextAlign = (global::System.Drawing.ContentAlignment.MiddleLeft);
-            this.button8.UseVisualStyleBackColor = (false);
+            button8.BackColor = System.Drawing.Color.White;
+            button8.Dock = System.Windows.Forms.DockStyle.Top;
+            button8.FlatAppearance.BorderSize = 0;
+            button8.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            button8.Font = new System.Drawing.Font("Times New Roman", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
+            button8.Location = new System.Drawing.Point(0, 348);
+            button8.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            button8.MaximumSize = new System.Drawing.Size(0, 52);
+            button8.MinimumSize = new System.Drawing.Size(0, 52);
+            button8.Name = "button8";
+            button8.Padding = new System.Windows.Forms.Padding(18, 0, 0, 0);
+            button8.Size = new System.Drawing.Size(175, 52);
+            button8.TabIndex = 138;
+            button8.Tag = "6";
+            button8.Text = "Console";
+            button8.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            button8.UseVisualStyleBackColor = false;
             // 
             // button6
             // 
-            this.button6.BackColor = (global::System.Drawing.Color.White);
-            this.button6.Dock = (global::System.Windows.Forms.DockStyle.Top);
-            this.button6.FlatAppearance.BorderSize = (0);
-            this.button6.FlatStyle = (global::System.Windows.Forms.FlatStyle.Flat);
-            this.button6.Font = (new global::System.Drawing.Font("Times New Roman", 12F, global::System.Drawing.FontStyle.Bold, global::System.Drawing.GraphicsUnit.Point));
-            this.button6.Location = (new global::System.Drawing.Point(0, 296));
-            this.button6.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.button6.MaximumSize = (new global::System.Drawing.Size(0, 52));
-            this.button6.MinimumSize = (new global::System.Drawing.Size(0, 52));
-            this.button6.Name = ("button6");
-            this.button6.Padding = (new global::System.Windows.Forms.Padding(18, 0, 0, 0));
-            this.button6.Size = (new global::System.Drawing.Size(175, 52));
-            this.button6.TabIndex = (5);
-            this.button6.Tag = ("5");
-            this.button6.Text = ("Utilities");
-            this.button6.TextAlign = (global::System.Drawing.ContentAlignment.MiddleLeft);
-            this.button6.UseVisualStyleBackColor = (false);
+            button6.BackColor = System.Drawing.Color.White;
+            button6.Dock = System.Windows.Forms.DockStyle.Top;
+            button6.FlatAppearance.BorderSize = 0;
+            button6.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            button6.Font = new System.Drawing.Font("Times New Roman", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
+            button6.Location = new System.Drawing.Point(0, 296);
+            button6.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            button6.MaximumSize = new System.Drawing.Size(0, 52);
+            button6.MinimumSize = new System.Drawing.Size(0, 52);
+            button6.Name = "button6";
+            button6.Padding = new System.Windows.Forms.Padding(18, 0, 0, 0);
+            button6.Size = new System.Drawing.Size(175, 52);
+            button6.TabIndex = 5;
+            button6.Tag = "5";
+            button6.Text = "Utilities";
+            button6.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            button6.UseVisualStyleBackColor = false;
             // 
             // button4
             // 
-            this.button4.BackColor = (global::System.Drawing.Color.White);
-            this.button4.Dock = (global::System.Windows.Forms.DockStyle.Top);
-            this.button4.FlatAppearance.BorderSize = (0);
-            this.button4.FlatStyle = (global::System.Windows.Forms.FlatStyle.Flat);
-            this.button4.Font = (new global::System.Drawing.Font("Times New Roman", 12F, global::System.Drawing.FontStyle.Bold, global::System.Drawing.GraphicsUnit.Point));
-            this.button4.Location = (new global::System.Drawing.Point(0, 244));
-            this.button4.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.button4.MaximumSize = (new global::System.Drawing.Size(0, 52));
-            this.button4.MinimumSize = (new global::System.Drawing.Size(0, 52));
-            this.button4.Name = ("button4");
-            this.button4.Padding = (new global::System.Windows.Forms.Padding(18, 0, 0, 0));
-            this.button4.Size = (new global::System.Drawing.Size(175, 52));
-            this.button4.TabIndex = (4);
-            this.button4.Tag = ("3");
-            this.button4.Text = ("Calibration");
-            this.button4.TextAlign = (global::System.Drawing.ContentAlignment.MiddleLeft);
-            this.button4.UseVisualStyleBackColor = (false);
+            button4.BackColor = System.Drawing.Color.White;
+            button4.Dock = System.Windows.Forms.DockStyle.Top;
+            button4.FlatAppearance.BorderSize = 0;
+            button4.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            button4.Font = new System.Drawing.Font("Times New Roman", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
+            button4.Location = new System.Drawing.Point(0, 244);
+            button4.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            button4.MaximumSize = new System.Drawing.Size(0, 52);
+            button4.MinimumSize = new System.Drawing.Size(0, 52);
+            button4.Name = "button4";
+            button4.Padding = new System.Windows.Forms.Padding(18, 0, 0, 0);
+            button4.Size = new System.Drawing.Size(175, 52);
+            button4.TabIndex = 4;
+            button4.Tag = "3";
+            button4.Text = "Calibration";
+            button4.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            button4.UseVisualStyleBackColor = false;
             // 
             // button5
             // 
-            this.button5.BackColor = (global::System.Drawing.Color.White);
-            this.button5.Dock = (global::System.Windows.Forms.DockStyle.Top);
-            this.button5.FlatAppearance.BorderSize = (0);
-            this.button5.FlatStyle = (global::System.Windows.Forms.FlatStyle.Flat);
-            this.button5.Font = (new global::System.Drawing.Font("Times New Roman", 12F, global::System.Drawing.FontStyle.Bold, global::System.Drawing.GraphicsUnit.Point));
-            this.button5.Location = (new global::System.Drawing.Point(0, 192));
-            this.button5.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.button5.MaximumSize = (new global::System.Drawing.Size(0, 52));
-            this.button5.MinimumSize = (new global::System.Drawing.Size(0, 52));
-            this.button5.Name = ("button5");
-            this.button5.Padding = (new global::System.Windows.Forms.Padding(18, 0, 0, 0));
-            this.button5.Size = (new global::System.Drawing.Size(175, 52));
-            this.button5.TabIndex = (3);
-            this.button5.Tag = ("4");
-            this.button5.Text = ("Canisters");
-            this.button5.TextAlign = (global::System.Drawing.ContentAlignment.MiddleLeft);
-            this.button5.UseVisualStyleBackColor = (false);
+            button5.BackColor = System.Drawing.Color.White;
+            button5.Dock = System.Windows.Forms.DockStyle.Top;
+            button5.FlatAppearance.BorderSize = 0;
+            button5.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            button5.Font = new System.Drawing.Font("Times New Roman", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
+            button5.Location = new System.Drawing.Point(0, 192);
+            button5.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            button5.MaximumSize = new System.Drawing.Size(0, 52);
+            button5.MinimumSize = new System.Drawing.Size(0, 52);
+            button5.Name = "button5";
+            button5.Padding = new System.Windows.Forms.Padding(18, 0, 0, 0);
+            button5.Size = new System.Drawing.Size(175, 52);
+            button5.TabIndex = 3;
+            button5.Tag = "4";
+            button5.Text = "Canisters";
+            button5.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            button5.UseVisualStyleBackColor = false;
             // 
             // button3
             // 
-            this.button3.BackColor = (global::System.Drawing.Color.White);
-            this.button3.Dock = (global::System.Windows.Forms.DockStyle.Top);
-            this.button3.FlatAppearance.BorderSize = (0);
-            this.button3.FlatStyle = (global::System.Windows.Forms.FlatStyle.Flat);
-            this.button3.Font = (new global::System.Drawing.Font("Times New Roman", 12F, global::System.Drawing.FontStyle.Bold, global::System.Drawing.GraphicsUnit.Point));
-            this.button3.Location = (new global::System.Drawing.Point(0, 140));
-            this.button3.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.button3.MaximumSize = (new global::System.Drawing.Size(0, 52));
-            this.button3.MinimumSize = (new global::System.Drawing.Size(0, 52));
-            this.button3.Name = ("button3");
-            this.button3.Padding = (new global::System.Windows.Forms.Padding(18, 0, 0, 0));
-            this.button3.Size = (new global::System.Drawing.Size(175, 52));
-            this.button3.TabIndex = (2);
-            this.button3.Tag = ("2");
-            this.button3.Text = ("Peripherals");
-            this.button3.TextAlign = (global::System.Drawing.ContentAlignment.MiddleLeft);
-            this.button3.UseVisualStyleBackColor = (false);
+            button3.BackColor = System.Drawing.Color.White;
+            button3.Dock = System.Windows.Forms.DockStyle.Top;
+            button3.FlatAppearance.BorderSize = 0;
+            button3.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            button3.Font = new System.Drawing.Font("Times New Roman", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
+            button3.Location = new System.Drawing.Point(0, 140);
+            button3.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            button3.MaximumSize = new System.Drawing.Size(0, 52);
+            button3.MinimumSize = new System.Drawing.Size(0, 52);
+            button3.Name = "button3";
+            button3.Padding = new System.Windows.Forms.Padding(18, 0, 0, 0);
+            button3.Size = new System.Drawing.Size(175, 52);
+            button3.TabIndex = 2;
+            button3.Tag = "2";
+            button3.Text = "Peripherals";
+            button3.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            button3.UseVisualStyleBackColor = false;
             // 
             // button2
             // 
-            this.button2.BackColor = (global::System.Drawing.Color.White);
-            this.button2.Dock = (global::System.Windows.Forms.DockStyle.Top);
-            this.button2.FlatAppearance.BorderSize = (0);
-            this.button2.FlatStyle = (global::System.Windows.Forms.FlatStyle.Flat);
-            this.button2.Font = (new global::System.Drawing.Font("Times New Roman", 12F, global::System.Drawing.FontStyle.Bold, global::System.Drawing.GraphicsUnit.Point));
-            this.button2.Location = (new global::System.Drawing.Point(0, 88));
-            this.button2.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.button2.MaximumSize = (new global::System.Drawing.Size(0, 52));
-            this.button2.MinimumSize = (new global::System.Drawing.Size(0, 52));
-            this.button2.Name = ("button2");
-            this.button2.Padding = (new global::System.Windows.Forms.Padding(18, 0, 0, 0));
-            this.button2.Size = (new global::System.Drawing.Size(175, 52));
-            this.button2.TabIndex = (1);
-            this.button2.Tag = ("1");
-            this.button2.Text = ("Jogging");
-            this.button2.TextAlign = (global::System.Drawing.ContentAlignment.MiddleLeft);
-            this.button2.UseVisualStyleBackColor = (false);
+            button2.BackColor = System.Drawing.Color.White;
+            button2.Dock = System.Windows.Forms.DockStyle.Top;
+            button2.FlatAppearance.BorderSize = 0;
+            button2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            button2.Font = new System.Drawing.Font("Times New Roman", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
+            button2.Location = new System.Drawing.Point(0, 88);
+            button2.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            button2.MaximumSize = new System.Drawing.Size(0, 52);
+            button2.MinimumSize = new System.Drawing.Size(0, 52);
+            button2.Name = "button2";
+            button2.Padding = new System.Windows.Forms.Padding(18, 0, 0, 0);
+            button2.Size = new System.Drawing.Size(175, 52);
+            button2.TabIndex = 1;
+            button2.Tag = "1";
+            button2.Text = "Jogging";
+            button2.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            button2.UseVisualStyleBackColor = false;
             // 
             // button1
             // 
-            this.button1.BackColor = (global::System.Drawing.Color.White);
-            this.button1.Dock = (global::System.Windows.Forms.DockStyle.Top);
-            this.button1.FlatAppearance.BorderSize = (0);
-            this.button1.FlatStyle = (global::System.Windows.Forms.FlatStyle.Flat);
-            this.button1.Font = (new global::System.Drawing.Font("Times New Roman", 12F, global::System.Drawing.FontStyle.Bold, global::System.Drawing.GraphicsUnit.Point));
-            this.button1.Location = (new global::System.Drawing.Point(0, 36));
-            this.button1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.button1.MaximumSize = (new global::System.Drawing.Size(0, 52));
-            this.button1.MinimumSize = (new global::System.Drawing.Size(0, 52));
-            this.button1.Name = ("button1");
-            this.button1.Padding = (new global::System.Windows.Forms.Padding(18, 0, 0, 0));
-            this.button1.Size = (new global::System.Drawing.Size(175, 52));
-            this.button1.TabIndex = (0);
-            this.button1.Tag = ("0");
-            this.button1.Text = ("Toolhead");
-            this.button1.TextAlign = (global::System.Drawing.ContentAlignment.MiddleLeft);
-            this.button1.UseVisualStyleBackColor = (false);
+            button1.BackColor = System.Drawing.Color.White;
+            button1.Dock = System.Windows.Forms.DockStyle.Top;
+            button1.FlatAppearance.BorderSize = 0;
+            button1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            button1.Font = new System.Drawing.Font("Times New Roman", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
+            button1.Location = new System.Drawing.Point(0, 36);
+            button1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            button1.MaximumSize = new System.Drawing.Size(0, 52);
+            button1.MinimumSize = new System.Drawing.Size(0, 52);
+            button1.Name = "button1";
+            button1.Padding = new System.Windows.Forms.Padding(18, 0, 0, 0);
+            button1.Size = new System.Drawing.Size(175, 52);
+            button1.TabIndex = 0;
+            button1.Tag = "0";
+            button1.Text = "Toolhead";
+            button1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            button1.UseVisualStyleBackColor = false;
             // 
             // panel9
             // 
-            this.panel9.Dock = (global::System.Windows.Forms.DockStyle.Top);
-            this.panel9.Location = (new global::System.Drawing.Point(0, 0));
-            this.panel9.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel9.Name = ("panel9");
-            this.panel9.Size = (new global::System.Drawing.Size(175, 36));
-            this.panel9.TabIndex = (137);
+            panel9.Dock = System.Windows.Forms.DockStyle.Top;
+            panel9.Location = new System.Drawing.Point(0, 0);
+            panel9.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel9.Name = "panel9";
+            panel9.Size = new System.Drawing.Size(175, 36);
+            panel9.TabIndex = 137;
             // 
             // panel27
             // 
-            this.panel27.Controls.Add(this.pictureBox1);
-            this.panel27.Dock = (global::System.Windows.Forms.DockStyle.Top);
-            this.panel27.Location = (new global::System.Drawing.Point(0, 0));
-            this.panel27.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel27.Name = ("panel27");
-            this.panel27.Size = (new global::System.Drawing.Size(175, 134));
-            this.panel27.TabIndex = (128);
+            panel27.Controls.Add(pictureBox1);
+            panel27.Dock = System.Windows.Forms.DockStyle.Top;
+            panel27.Location = new System.Drawing.Point(0, 0);
+            panel27.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel27.Name = "panel27";
+            panel27.Size = new System.Drawing.Size(175, 134);
+            panel27.TabIndex = 128;
             // 
             // pictureBox1
             // 
-            this.pictureBox1.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.pictureBox1.Image = (global::Essentium3D.AgitoHMI.Properties.Resources.Essentium_Logo_wide_300x216);
-            this.pictureBox1.Location = (new global::System.Drawing.Point(0, 0));
-            this.pictureBox1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.pictureBox1.Name = ("pictureBox1");
-            this.pictureBox1.Size = (new global::System.Drawing.Size(175, 134));
-            this.pictureBox1.SizeMode = (global::System.Windows.Forms.PictureBoxSizeMode.StretchImage);
-            this.pictureBox1.TabIndex = (0);
-            this.pictureBox1.TabStop = (false);
+            pictureBox1.Dock = System.Windows.Forms.DockStyle.Fill;
+            pictureBox1.Image = Properties.Resources.Essentium_Logo_wide_300x216;
+            pictureBox1.Location = new System.Drawing.Point(0, 0);
+            pictureBox1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            pictureBox1.Name = "pictureBox1";
+            pictureBox1.Size = new System.Drawing.Size(175, 134);
+            pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
+            pictureBox1.TabIndex = 0;
+            pictureBox1.TabStop = false;
             // 
             // panelMain
             // 
-            this.panelMain.Controls.Add(this.splitContainer1);
-            this.panelMain.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.panelMain.Location = (new global::System.Drawing.Point(175, 0));
-            this.panelMain.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panelMain.Name = ("panelMain");
-            this.panelMain.Size = (new global::System.Drawing.Size(1091, 442));
-            this.panelMain.TabIndex = (116);
+            panelMain.Controls.Add(splitContainer1);
+            panelMain.Dock = System.Windows.Forms.DockStyle.Fill;
+            panelMain.Location = new System.Drawing.Point(175, 0);
+            panelMain.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panelMain.Name = "panelMain";
+            panelMain.Size = new System.Drawing.Size(617, 169);
+            panelMain.TabIndex = 116;
             // 
             // splitContainer1
             // 
-            this.splitContainer1.BackColor = (global::System.Drawing.Color.Black);
-            this.splitContainer1.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.splitContainer1.Location = (new global::System.Drawing.Point(0, 0));
-            this.splitContainer1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.splitContainer1.Name = ("splitContainer1");
-            this.splitContainer1.Orientation = (global::System.Windows.Forms.Orientation.Horizontal);
+            splitContainer1.BackColor = System.Drawing.Color.Black;
+            splitContainer1.Dock = System.Windows.Forms.DockStyle.Fill;
+            splitContainer1.Location = new System.Drawing.Point(0, 0);
+            splitContainer1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            splitContainer1.Name = "splitContainer1";
+            splitContainer1.Orientation = System.Windows.Forms.Orientation.Horizontal;
             // 
             // splitContainer1.Panel1
             // 
-            this.splitContainer1.Panel1.AutoScroll = (true);
-            this.splitContainer1.Panel1.BackColor = (global::System.Drawing.Color.White);
-            this.splitContainer1.Panel1.Controls.Add(this.panelTabControlBottom);
-            this.splitContainer1.Panel1.Controls.Add(this.panelTabControlRight);
-            this.splitContainer1.Panel1.Controls.Add(this.panelTabControlLeft);
-            this.splitContainer1.Panel1.Controls.Add(this.tabControl2);
-            this.splitContainer1.Panel1.Controls.Add(this.panelTabControlTop);
-            this.splitContainer1.Panel1MinSize = (250);
+            splitContainer1.Panel1.AutoScroll = true;
+            splitContainer1.Panel1.BackColor = System.Drawing.Color.White;
+            splitContainer1.Panel1.Controls.Add(panelTabControlBottom);
+            splitContainer1.Panel1.Controls.Add(panelTabControlRight);
+            splitContainer1.Panel1.Controls.Add(panelTabControlLeft);
+            splitContainer1.Panel1.Controls.Add(tabControl2);
+            splitContainer1.Panel1.Controls.Add(panelTabControlTop);
             // 
             // splitContainer1.Panel2
             // 
-            this.splitContainer1.Panel2.AutoScroll = (true);
-            this.splitContainer1.Panel2.BackColor = (global::System.Drawing.Color.White);
-            this.splitContainer1.Panel2.Controls.Add(this.richTextBoxConsole);
-            this.splitContainer1.Panel2.Controls.Add(this.tableLayoutPanel5);
-            this.splitContainer1.Panel2.Controls.Add(this.panel31);
-            this.splitContainer1.Panel2.Controls.Add(this.panel3);
-            this.splitContainer1.Panel2.Controls.Add(this.panel10);
-            this.splitContainer1.Panel2MinSize = (50);
-            this.splitContainer1.Size = (new global::System.Drawing.Size(1091, 442));
-            this.splitContainer1.SplitterDistance = (357);
-            this.splitContainer1.SplitterWidth = (2);
-            this.splitContainer1.TabIndex = (0);
+            splitContainer1.Panel2.AutoScroll = true;
+            splitContainer1.Panel2.BackColor = System.Drawing.Color.White;
+            splitContainer1.Panel2.Controls.Add(richTextBoxConsole);
+            splitContainer1.Panel2.Controls.Add(tableLayoutPanel5);
+            splitContainer1.Panel2.Controls.Add(panel31);
+            splitContainer1.Panel2.Controls.Add(panel3);
+            splitContainer1.Panel2.Controls.Add(panel10);
+            splitContainer1.Size = new System.Drawing.Size(617, 169);
+            splitContainer1.SplitterDistance = 140;
+            splitContainer1.TabIndex = 0;
             // 
             // panelTabControlBottom
             // 
-            this.panelTabControlBottom.BackColor = (global::System.Drawing.Color.LightGray);
-            this.panelTabControlBottom.Dock = (global::System.Windows.Forms.DockStyle.Bottom);
-            this.panelTabControlBottom.Location = (new global::System.Drawing.Point(26, 332));
-            this.panelTabControlBottom.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panelTabControlBottom.Name = ("panelTabControlBottom");
-            this.panelTabControlBottom.Size = (new global::System.Drawing.Size(1039, 25));
-            this.panelTabControlBottom.TabIndex = (115);
+            panelTabControlBottom.BackColor = System.Drawing.Color.LightGray;
+            panelTabControlBottom.Dock = System.Windows.Forms.DockStyle.Bottom;
+            panelTabControlBottom.Location = new System.Drawing.Point(26, 115);
+            panelTabControlBottom.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panelTabControlBottom.Name = "panelTabControlBottom";
+            panelTabControlBottom.Size = new System.Drawing.Size(565, 25);
+            panelTabControlBottom.TabIndex = 115;
             // 
             // panelTabControlRight
             // 
-            this.panelTabControlRight.BackColor = (global::System.Drawing.Color.LightGray);
-            this.panelTabControlRight.Dock = (global::System.Windows.Forms.DockStyle.Right);
-            this.panelTabControlRight.Location = (new global::System.Drawing.Point(1065, 25));
-            this.panelTabControlRight.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panelTabControlRight.Name = ("panelTabControlRight");
-            this.panelTabControlRight.Size = (new global::System.Drawing.Size(26, 332));
-            this.panelTabControlRight.TabIndex = (116);
+            panelTabControlRight.BackColor = System.Drawing.Color.LightGray;
+            panelTabControlRight.Dock = System.Windows.Forms.DockStyle.Right;
+            panelTabControlRight.Location = new System.Drawing.Point(591, 25);
+            panelTabControlRight.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panelTabControlRight.Name = "panelTabControlRight";
+            panelTabControlRight.Size = new System.Drawing.Size(26, 115);
+            panelTabControlRight.TabIndex = 116;
             // 
             // panelTabControlLeft
             // 
-            this.panelTabControlLeft.BackColor = (global::System.Drawing.Color.LightGray);
-            this.panelTabControlLeft.Dock = (global::System.Windows.Forms.DockStyle.Left);
-            this.panelTabControlLeft.Location = (new global::System.Drawing.Point(0, 25));
-            this.panelTabControlLeft.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panelTabControlLeft.Name = ("panelTabControlLeft");
-            this.panelTabControlLeft.Size = (new global::System.Drawing.Size(26, 332));
-            this.panelTabControlLeft.TabIndex = (112);
+            panelTabControlLeft.BackColor = System.Drawing.Color.LightGray;
+            panelTabControlLeft.Dock = System.Windows.Forms.DockStyle.Left;
+            panelTabControlLeft.Location = new System.Drawing.Point(0, 25);
+            panelTabControlLeft.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panelTabControlLeft.Name = "panelTabControlLeft";
+            panelTabControlLeft.Size = new System.Drawing.Size(26, 115);
+            panelTabControlLeft.TabIndex = 112;
             // 
             // tabControl2
             // 
-            this.tabControl2.Controls.Add(this.tabPage6);
-            this.tabControl2.Controls.Add(this.tabPage7);
-            this.tabControl2.Controls.Add(this.tabPage8);
-            this.tabControl2.Controls.Add(this.tabPage9);
-            this.tabControl2.Controls.Add(this.tabPage10);
-            this.tabControl2.Controls.Add(this.tabPage11);
-            this.tabControl2.Controls.Add(this.tabPage12);
-            this.tabControl2.Controls.Add(this.tabPage13);
-            this.tabControl2.Controls.Add(this.tabPage14);
-            this.tabControl2.Controls.Add(this.tabPage15);
-            this.tabControl2.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.tabControl2.Location = (new global::System.Drawing.Point(0, 25));
-            this.tabControl2.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabControl2.Name = ("tabControl2");
-            this.tabControl2.SelectedIndex = (0);
-            this.tabControl2.Size = (new global::System.Drawing.Size(1091, 332));
-            this.tabControl2.TabIndex = (114);
-            this.tabControl2.Tag = ("");
+            tabControl2.Controls.Add(tabPage6);
+            tabControl2.Controls.Add(tabPage7);
+            tabControl2.Controls.Add(tabPage8);
+            tabControl2.Controls.Add(tabPage9);
+            tabControl2.Controls.Add(tabPage10);
+            tabControl2.Controls.Add(tabPage11);
+            tabControl2.Controls.Add(tabPage12);
+            tabControl2.Controls.Add(tabPage13);
+            tabControl2.Controls.Add(tabPage14);
+            tabControl2.Controls.Add(tabPage15);
+            tabControl2.Dock = System.Windows.Forms.DockStyle.Fill;
+            tabControl2.Location = new System.Drawing.Point(0, 25);
+            tabControl2.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabControl2.Name = "tabControl2";
+            tabControl2.SelectedIndex = 0;
+            tabControl2.Size = new System.Drawing.Size(617, 115);
+            tabControl2.TabIndex = 114;
+            tabControl2.Tag = "";
             // 
             // tabPage6
             // 
-            this.tabPage6.Controls.Add(this.label64);
-            this.tabPage6.Controls.Add(this.panel6);
-            this.tabPage6.Location = (new global::System.Drawing.Point(4, 24));
-            this.tabPage6.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage6.Name = ("tabPage6");
-            this.tabPage6.Padding = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage6.Size = (new global::System.Drawing.Size(1083, 304));
-            this.tabPage6.TabIndex = (0);
-            this.tabPage6.Text = ("tabPage6");
-            this.tabPage6.UseVisualStyleBackColor = (true);
+            tabPage6.Controls.Add(btnWipe);
+            tabPage6.Controls.Add(label64);
+            tabPage6.Controls.Add(panel6);
+            tabPage6.Location = new System.Drawing.Point(4, 24);
+            tabPage6.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage6.Name = "tabPage6";
+            tabPage6.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage6.Size = new System.Drawing.Size(609, 87);
+            tabPage6.TabIndex = 0;
+            tabPage6.Text = "tabPage6";
+            tabPage6.UseVisualStyleBackColor = true;
+            // 
+            // btnWipe
+            // 
+            btnWipe.Location = new System.Drawing.Point(926, 14);
+            btnWipe.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnWipe.Name = "btnWipe";
+            btnWipe.Size = new System.Drawing.Size(104, 52);
+            btnWipe.TabIndex = 119;
+            btnWipe.Text = "Wipe";
+            btnWipe.UseVisualStyleBackColor = true;
+            btnWipe.Click += btnWipe_Click;
             // 
             // label64
             // 
-            this.label64.AutoSize = (true);
-            this.label64.Location = (new global::System.Drawing.Point(863, 220));
-            this.label64.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label64.Name = ("label64");
-            this.label64.Size = (new global::System.Drawing.Size(26, 15));
-            this.label64.TabIndex = (119);
-            this.label64.Text = ("mA");
+            label64.AutoSize = true;
+            label64.Location = new System.Drawing.Point(863, 220);
+            label64.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label64.Name = "label64";
+            label64.Size = new System.Drawing.Size(26, 15);
+            label64.TabIndex = 119;
+            label64.Text = "mA";
             // 
             // panel6
             // 
-            this.panel6.BackColor = (global::System.Drawing.Color.White);
-            this.panel6.BorderStyle = (global::System.Windows.Forms.BorderStyle.FixedSingle);
-            this.panel6.Controls.Add(this.label62);
-            this.panel6.Controls.Add(this.nudExtruderCurrent);
-            this.panel6.Controls.Add(this.panel36);
-            this.panel6.Controls.Add(this.panel35);
-            this.panel6.Controls.Add(this.label11);
-            this.panel6.Controls.Add(this.label33);
-            this.panel6.Controls.Add(this.btnSaveOffsets);
-            this.panel6.Controls.Add(this.lblSelectToolhead);
-            this.panel6.Controls.Add(this.label15);
-            this.panel6.Controls.Add(this.label13);
-            this.panel6.Controls.Add(this.ToolheadDropdown);
-            this.panel6.Controls.Add(this.tbHoffsetT1);
-            this.panel6.Controls.Add(this.btnRetract);
-            this.panel6.Controls.Add(this.label1);
-            this.panel6.Controls.Add(this.label2);
-            this.panel6.Controls.Add(this.btnExtrude);
-            this.panel6.Controls.Add(this.lblExtrusionSpeed);
-            this.panel6.Controls.Add(this.label3);
-            this.panel6.Controls.Add(this.extruderUpDown);
-            this.panel6.Controls.Add(this.tbZoffsetT1);
-            this.panel6.Controls.Add(this.lblEnableSetHozzle);
-            this.panel6.Controls.Add(this.tbYoffsetT1);
-            this.panel6.Controls.Add(this.HozzleSetTemp);
-            this.panel6.Controls.Add(this.tbXoffsetT1);
-            this.panel6.Controls.Add(this.tbFeedrateOverride);
-            this.panel6.Controls.Add(this.btnStopDither);
-            this.panel6.Controls.Add(this.lbFeedrateOverride);
-            this.panel6.Controls.Add(this.btnSetHeaterTemp);
-            this.panel6.Controls.Add(this.label10);
-            this.panel6.Controls.Add(this.btnStartDither);
-            this.panel6.Controls.Add(this.lbFeedrate);
-            this.panel6.Controls.Add(this.btnEnableHeater);
-            this.panel6.Controls.Add(this.label9);
-            this.panel6.Controls.Add(this.btnTriggerSwap);
-            this.panel6.Location = (new global::System.Drawing.Point(122, 7));
-            this.panel6.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel6.Name = ("panel6");
-            this.panel6.Size = (new global::System.Drawing.Size(792, 244));
-            this.panel6.TabIndex = (111);
-            this.panel6.Tag = ("center");
+            panel6.BackColor = System.Drawing.Color.White;
+            panel6.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            panel6.Controls.Add(label62);
+            panel6.Controls.Add(nudExtruderCurrent);
+            panel6.Controls.Add(panel36);
+            panel6.Controls.Add(panel35);
+            panel6.Controls.Add(label11);
+            panel6.Controls.Add(label33);
+            panel6.Controls.Add(btnSaveOffsets);
+            panel6.Controls.Add(lblSelectToolhead);
+            panel6.Controls.Add(label15);
+            panel6.Controls.Add(label13);
+            panel6.Controls.Add(ToolheadDropdown);
+            panel6.Controls.Add(tbHoffsetT1);
+            panel6.Controls.Add(btnRetract);
+            panel6.Controls.Add(label1);
+            panel6.Controls.Add(label2);
+            panel6.Controls.Add(btnExtrude);
+            panel6.Controls.Add(lblExtrusionSpeed);
+            panel6.Controls.Add(label3);
+            panel6.Controls.Add(extruderUpDown);
+            panel6.Controls.Add(tbZoffsetT1);
+            panel6.Controls.Add(lblEnableSetHozzle);
+            panel6.Controls.Add(tbYoffsetT1);
+            panel6.Controls.Add(HozzleSetTemp);
+            panel6.Controls.Add(tbXoffsetT1);
+            panel6.Controls.Add(tbFeedrateOverride);
+            panel6.Controls.Add(btnStopDither);
+            panel6.Controls.Add(lbFeedrateOverride);
+            panel6.Controls.Add(btnSetHeaterTemp);
+            panel6.Controls.Add(label10);
+            panel6.Controls.Add(btnStartDither);
+            panel6.Controls.Add(lbFeedrate);
+            panel6.Controls.Add(btnEnableHeater);
+            panel6.Controls.Add(label9);
+            panel6.Controls.Add(btnTriggerSwap);
+            panel6.Location = new System.Drawing.Point(122, 7);
+            panel6.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel6.Name = "panel6";
+            panel6.Size = new System.Drawing.Size(792, 244);
+            panel6.TabIndex = 111;
+            panel6.Tag = "center";
             // 
             // label62
             // 
-            this.label62.AutoSize = (true);
-            this.label62.Location = (new global::System.Drawing.Point(642, 189));
-            this.label62.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label62.Name = ("label62");
-            this.label62.Size = (new global::System.Drawing.Size(121, 15));
-            this.label62.TabIndex = (117);
-            this.label62.Text = ("Extruder Peak Current");
+            label62.AutoSize = true;
+            label62.Location = new System.Drawing.Point(642, 189);
+            label62.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label62.Name = "label62";
+            label62.Size = new System.Drawing.Size(121, 15);
+            label62.TabIndex = 117;
+            label62.Text = "Extruder Peak Current";
             // 
             // nudExtruderCurrent
             // 
-            this.nudExtruderCurrent.Location = (new global::System.Drawing.Point(645, 210));
-            this.nudExtruderCurrent.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.nudExtruderCurrent.Maximum = (new global::System.Decimal(new global::System.Int32[] { 17000, 0, 0, 0 }));
-            this.nudExtruderCurrent.Minimum = (new global::System.Decimal(new global::System.Int32[] { 3500, 0, 0, 0 }));
-            this.nudExtruderCurrent.Name = ("nudExtruderCurrent");
-            this.nudExtruderCurrent.Size = (new global::System.Drawing.Size(93, 23));
-            this.nudExtruderCurrent.TabIndex = (118);
-            this.nudExtruderCurrent.Value = (new global::System.Decimal(new global::System.Int32[] { 6000, 0, 0, 0 }));
-            this.nudExtruderCurrent.ValueChanged += (this.nudExtruderCurrent_ValueChanged);
+            nudExtruderCurrent.Location = new System.Drawing.Point(645, 210);
+            nudExtruderCurrent.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            nudExtruderCurrent.Maximum = new decimal(new int[] { 17000, 0, 0, 0 });
+            nudExtruderCurrent.Minimum = new decimal(new int[] { 3500, 0, 0, 0 });
+            nudExtruderCurrent.Name = "nudExtruderCurrent";
+            nudExtruderCurrent.Size = new System.Drawing.Size(93, 23);
+            nudExtruderCurrent.TabIndex = 118;
+            nudExtruderCurrent.Value = new decimal(new int[] { 6000, 0, 0, 0 });
+            nudExtruderCurrent.ValueChanged += nudExtruderCurrent_ValueChanged;
             // 
             // panel36
             // 
-            this.panel36.Controls.Add(this.rbTouchMode);
-            this.panel36.Controls.Add(this.rbPrintMode);
-            this.panel36.Location = (new global::System.Drawing.Point(502, 207));
-            this.panel36.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.panel36.Name = ("panel36");
-            this.panel36.Size = (new global::System.Drawing.Size(124, 23));
-            this.panel36.TabIndex = (116);
+            panel36.Controls.Add(rbTouchMode);
+            panel36.Controls.Add(rbPrintMode);
+            panel36.Location = new System.Drawing.Point(502, 207);
+            panel36.Margin = new System.Windows.Forms.Padding(2);
+            panel36.Name = "panel36";
+            panel36.Size = new System.Drawing.Size(124, 23);
+            panel36.TabIndex = 116;
             // 
             // rbTouchMode
             // 
-            this.rbTouchMode.AutoSize = (true);
-            this.rbTouchMode.Location = (new global::System.Drawing.Point(60, 3));
-            this.rbTouchMode.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.rbTouchMode.Name = ("rbTouchMode");
-            this.rbTouchMode.Size = (new global::System.Drawing.Size(58, 19));
-            this.rbTouchMode.TabIndex = (2);
-            this.rbTouchMode.Text = ("Touch");
-            this.rbTouchMode.UseVisualStyleBackColor = (true);
+            rbTouchMode.AutoSize = true;
+            rbTouchMode.Location = new System.Drawing.Point(60, 3);
+            rbTouchMode.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            rbTouchMode.Name = "rbTouchMode";
+            rbTouchMode.Size = new System.Drawing.Size(58, 19);
+            rbTouchMode.TabIndex = 2;
+            rbTouchMode.Text = "Touch";
+            rbTouchMode.UseVisualStyleBackColor = true;
             // 
             // rbPrintMode
             // 
-            this.rbPrintMode.AutoSize = (true);
-            this.rbPrintMode.Checked = (true);
-            this.rbPrintMode.Location = (new global::System.Drawing.Point(4, 3));
-            this.rbPrintMode.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.rbPrintMode.Name = ("rbPrintMode");
-            this.rbPrintMode.Size = (new global::System.Drawing.Size(50, 19));
-            this.rbPrintMode.TabIndex = (1);
-            this.rbPrintMode.TabStop = (true);
-            this.rbPrintMode.Text = ("Print");
-            this.rbPrintMode.UseVisualStyleBackColor = (true);
+            rbPrintMode.AutoSize = true;
+            rbPrintMode.Checked = true;
+            rbPrintMode.Location = new System.Drawing.Point(4, 3);
+            rbPrintMode.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            rbPrintMode.Name = "rbPrintMode";
+            rbPrintMode.Size = new System.Drawing.Size(50, 19);
+            rbPrintMode.TabIndex = 1;
+            rbPrintMode.TabStop = true;
+            rbPrintMode.Text = "Print";
+            rbPrintMode.UseVisualStyleBackColor = true;
             // 
             // panel35
             // 
-            this.panel35.Controls.Add(this.rbT0);
-            this.panel35.Controls.Add(this.rbT1);
-            this.panel35.Location = (new global::System.Drawing.Point(502, 148));
-            this.panel35.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.panel35.Name = ("panel35");
-            this.panel35.Size = (new global::System.Drawing.Size(102, 23));
-            this.panel35.TabIndex = (115);
+            panel35.Controls.Add(rbT0);
+            panel35.Controls.Add(rbT1);
+            panel35.Location = new System.Drawing.Point(502, 148);
+            panel35.Margin = new System.Windows.Forms.Padding(2);
+            panel35.Name = "panel35";
+            panel35.Size = new System.Drawing.Size(102, 23);
+            panel35.TabIndex = 115;
             // 
             // rbT0
             // 
-            this.rbT0.AutoSize = (true);
-            this.rbT0.Location = (new global::System.Drawing.Point(2, 3));
-            this.rbT0.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.rbT0.Name = ("rbT0");
-            this.rbT0.Size = (new global::System.Drawing.Size(38, 19));
-            this.rbT0.TabIndex = (113);
-            this.rbT0.TabStop = (true);
-            this.rbT0.Text = ("T0");
-            this.rbT0.UseVisualStyleBackColor = (true);
+            rbT0.AutoSize = true;
+            rbT0.Location = new System.Drawing.Point(2, 3);
+            rbT0.Margin = new System.Windows.Forms.Padding(2);
+            rbT0.Name = "rbT0";
+            rbT0.Size = new System.Drawing.Size(38, 19);
+            rbT0.TabIndex = 113;
+            rbT0.TabStop = true;
+            rbT0.Text = "T0";
+            rbT0.UseVisualStyleBackColor = true;
             // 
             // rbT1
             // 
-            this.rbT1.AutoSize = (true);
-            this.rbT1.Location = (new global::System.Drawing.Point(58, 3));
-            this.rbT1.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.rbT1.Name = ("rbT1");
-            this.rbT1.Size = (new global::System.Drawing.Size(38, 19));
-            this.rbT1.TabIndex = (114);
-            this.rbT1.TabStop = (true);
-            this.rbT1.Text = ("T1");
-            this.rbT1.UseVisualStyleBackColor = (true);
+            rbT1.AutoSize = true;
+            rbT1.Location = new System.Drawing.Point(58, 3);
+            rbT1.Margin = new System.Windows.Forms.Padding(2);
+            rbT1.Name = "rbT1";
+            rbT1.Size = new System.Drawing.Size(38, 19);
+            rbT1.TabIndex = 114;
+            rbT1.TabStop = true;
+            rbT1.Text = "T1";
+            rbT1.UseVisualStyleBackColor = true;
             // 
             // label11
             // 
-            this.label11.AutoSize = (true);
-            this.label11.Location = (new global::System.Drawing.Point(6, 135));
-            this.label11.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label11.Name = ("label11");
-            this.label11.Size = (new global::System.Drawing.Size(63, 15));
-            this.label11.TabIndex = (103);
-            this.label11.Text = ("T1 Offsets:");
+            label11.AutoSize = true;
+            label11.Location = new System.Drawing.Point(6, 135);
+            label11.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label11.Name = "label11";
+            label11.Size = new System.Drawing.Size(63, 15);
+            label11.TabIndex = 103;
+            label11.Text = "T1 Offsets:";
             // 
             // label33
             // 
-            this.label33.AutoSize = (true);
-            this.label33.Location = (new global::System.Drawing.Point(500, 189));
-            this.label33.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label33.Name = ("label33");
-            this.label33.Size = (new global::System.Drawing.Size(90, 15));
-            this.label33.TabIndex = (112);
-            this.label33.Text = ("Toolhead Mode");
+            label33.AutoSize = true;
+            label33.Location = new System.Drawing.Point(500, 189);
+            label33.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label33.Name = "label33";
+            label33.Size = new System.Drawing.Size(90, 15);
+            label33.TabIndex = 112;
+            label33.Text = "Toolhead Mode";
             // 
             // btnSaveOffsets
             // 
-            this.btnSaveOffsets.Location = (new global::System.Drawing.Point(634, 63));
-            this.btnSaveOffsets.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnSaveOffsets.Name = ("btnSaveOffsets");
-            this.btnSaveOffsets.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnSaveOffsets.TabIndex = (58);
-            this.btnSaveOffsets.Text = ("Save T1 Offsets");
-            this.btnSaveOffsets.UseVisualStyleBackColor = (true);
-            this.btnSaveOffsets.Click += (this.btnSaveOffsets_Click);
+            btnSaveOffsets.Location = new System.Drawing.Point(634, 63);
+            btnSaveOffsets.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnSaveOffsets.Name = "btnSaveOffsets";
+            btnSaveOffsets.Size = new System.Drawing.Size(149, 52);
+            btnSaveOffsets.TabIndex = 58;
+            btnSaveOffsets.Text = "Save T1 Offsets";
+            btnSaveOffsets.UseVisualStyleBackColor = true;
+            btnSaveOffsets.Click += btnSaveOffsets_Click;
             // 
             // lblSelectToolhead
             // 
-            this.lblSelectToolhead.AutoSize = (true);
-            this.lblSelectToolhead.Location = (new global::System.Drawing.Point(6, 6));
-            this.lblSelectToolhead.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblSelectToolhead.Name = ("lblSelectToolhead");
-            this.lblSelectToolhead.Size = (new global::System.Drawing.Size(93, 15));
-            this.lblSelectToolhead.TabIndex = (13);
-            this.lblSelectToolhead.Text = ("Select Toolhead:");
+            lblSelectToolhead.AutoSize = true;
+            lblSelectToolhead.Location = new System.Drawing.Point(6, 6);
+            lblSelectToolhead.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblSelectToolhead.Name = "lblSelectToolhead";
+            lblSelectToolhead.Size = new System.Drawing.Size(93, 15);
+            lblSelectToolhead.TabIndex = 13;
+            lblSelectToolhead.Text = "Select Toolhead:";
             // 
             // label15
             // 
-            this.label15.AutoSize = (true);
-            this.label15.Location = (new global::System.Drawing.Point(392, 135));
-            this.label15.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label15.Name = ("label15");
-            this.label15.Size = (new global::System.Drawing.Size(16, 15));
-            this.label15.TabIndex = (57);
-            this.label15.Text = ("H");
+            label15.AutoSize = true;
+            label15.Location = new System.Drawing.Point(392, 135);
+            label15.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label15.Name = "label15";
+            label15.Size = new System.Drawing.Size(16, 15);
+            label15.TabIndex = 57;
+            label15.Text = "H";
             // 
             // label13
             // 
-            this.label13.AutoSize = (true);
-            this.label13.Location = (new global::System.Drawing.Point(503, 130));
-            this.label13.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label13.Name = ("label13");
-            this.label13.Size = (new global::System.Drawing.Size(92, 15));
-            this.label13.TabIndex = (104);
-            this.label13.Text = ("Active Toolhead");
+            label13.AutoSize = true;
+            label13.Location = new System.Drawing.Point(503, 130);
+            label13.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label13.Name = "label13";
+            label13.Size = new System.Drawing.Size(92, 15);
+            label13.TabIndex = 104;
+            label13.Text = "Active Toolhead";
             // 
             // ToolheadDropdown
             // 
-            this.ToolheadDropdown.DropDownStyle = (global::System.Windows.Forms.ComboBoxStyle.DropDownList);
-            this.ToolheadDropdown.FormattingEnabled = (true);
-            this.ToolheadDropdown.Location = (new global::System.Drawing.Point(113, 6));
-            this.ToolheadDropdown.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.ToolheadDropdown.Name = ("ToolheadDropdown");
-            this.ToolheadDropdown.Size = (new global::System.Drawing.Size(110, 23));
-            this.ToolheadDropdown.TabIndex = (12);
-            this.ToolheadDropdown.SelectedIndexChanged += (this.ToolheadDropdown_SelectedIndexChanged);
+            ToolheadDropdown.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            ToolheadDropdown.FormattingEnabled = true;
+            ToolheadDropdown.Location = new System.Drawing.Point(113, 6);
+            ToolheadDropdown.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            ToolheadDropdown.Name = "ToolheadDropdown";
+            ToolheadDropdown.Size = new System.Drawing.Size(110, 23);
+            ToolheadDropdown.TabIndex = 12;
+            ToolheadDropdown.SelectedIndexChanged += ToolheadDropdown_SelectedIndexChanged;
             // 
             // tbHoffsetT1
             // 
-            this.tbHoffsetT1.Location = (new global::System.Drawing.Point(415, 130));
-            this.tbHoffsetT1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbHoffsetT1.Name = ("tbHoffsetT1");
-            this.tbHoffsetT1.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbHoffsetT1.TabIndex = (56);
-            this.tbHoffsetT1.Text = ("0");
+            tbHoffsetT1.Location = new System.Drawing.Point(415, 130);
+            tbHoffsetT1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbHoffsetT1.Name = "tbHoffsetT1";
+            tbHoffsetT1.Size = new System.Drawing.Size(62, 23);
+            tbHoffsetT1.TabIndex = 56;
+            tbHoffsetT1.Text = "0";
             // 
             // btnRetract
             // 
-            this.btnRetract.Image = (global::Essentium3D.AgitoHMI.Properties.Resources.up);
-            this.btnRetract.Location = (new global::System.Drawing.Point(713, 125));
-            this.btnRetract.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnRetract.Name = ("btnRetract");
-            this.btnRetract.Size = (new global::System.Drawing.Size(70, 52));
-            this.btnRetract.TabIndex = (39);
-            this.btnRetract.UseVisualStyleBackColor = (true);
-            this.btnRetract.MouseDown += (this.btnRetract_MouseDown);
-            this.btnRetract.MouseUp += (this.btnRetract_MouseUp);
+            btnRetract.Image = Properties.Resources.up;
+            btnRetract.Location = new System.Drawing.Point(713, 125);
+            btnRetract.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnRetract.Name = "btnRetract";
+            btnRetract.Size = new System.Drawing.Size(70, 52);
+            btnRetract.TabIndex = 39;
+            btnRetract.UseVisualStyleBackColor = true;
+            btnRetract.MouseDown += btnRetract_MouseDown;
+            btnRetract.MouseUp += btnRetract_MouseUp;
             // 
             // label1
             // 
-            this.label1.AutoSize = (true);
-            this.label1.Location = (new global::System.Drawing.Point(204, 135));
-            this.label1.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label1.Name = ("label1");
-            this.label1.Size = (new global::System.Drawing.Size(14, 15));
-            this.label1.TabIndex = (55);
-            this.label1.Text = ("Z");
+            label1.AutoSize = true;
+            label1.Location = new System.Drawing.Point(204, 135);
+            label1.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label1.Name = "label1";
+            label1.Size = new System.Drawing.Size(14, 15);
+            label1.TabIndex = 55;
+            label1.Text = "Z";
             // 
             // label2
             // 
-            this.label2.AutoSize = (true);
-            this.label2.Location = (new global::System.Drawing.Point(299, 135));
-            this.label2.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label2.Name = ("label2");
-            this.label2.Size = (new global::System.Drawing.Size(14, 15));
-            this.label2.TabIndex = (54);
-            this.label2.Text = ("Y");
+            label2.AutoSize = true;
+            label2.Location = new System.Drawing.Point(299, 135);
+            label2.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label2.Name = "label2";
+            label2.Size = new System.Drawing.Size(14, 15);
+            label2.TabIndex = 54;
+            label2.Text = "Y";
             // 
             // btnExtrude
             // 
-            this.btnExtrude.Image = (global::Essentium3D.AgitoHMI.Properties.Resources.down);
-            this.btnExtrude.Location = (new global::System.Drawing.Point(634, 125));
-            this.btnExtrude.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnExtrude.Name = ("btnExtrude");
-            this.btnExtrude.Size = (new global::System.Drawing.Size(70, 52));
-            this.btnExtrude.TabIndex = (40);
-            this.btnExtrude.UseVisualStyleBackColor = (true);
-            this.btnExtrude.MouseDown += (this.btnExtrude_MouseDown);
-            this.btnExtrude.MouseLeave += (this.btnExtrude_MouseLeave);
-            this.btnExtrude.MouseUp += (this.btnExtrude_MouseUp);
+            btnExtrude.Image = Properties.Resources.down;
+            btnExtrude.Location = new System.Drawing.Point(634, 125);
+            btnExtrude.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnExtrude.Name = "btnExtrude";
+            btnExtrude.Size = new System.Drawing.Size(70, 52);
+            btnExtrude.TabIndex = 40;
+            btnExtrude.UseVisualStyleBackColor = true;
+            btnExtrude.MouseDown += btnExtrude_MouseDown;
+            btnExtrude.MouseLeave += btnExtrude_MouseLeave;
+            btnExtrude.MouseUp += btnExtrude_MouseUp;
             // 
             // lblExtrusionSpeed
             // 
-            this.lblExtrusionSpeed.AutoSize = (true);
-            this.lblExtrusionSpeed.Location = (new global::System.Drawing.Point(6, 48));
-            this.lblExtrusionSpeed.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblExtrusionSpeed.Name = ("lblExtrusionSpeed");
-            this.lblExtrusionSpeed.Size = (new global::System.Drawing.Size(93, 15));
-            this.lblExtrusionSpeed.TabIndex = (42);
-            this.lblExtrusionSpeed.Text = ("Extrusion Speed:");
+            lblExtrusionSpeed.AutoSize = true;
+            lblExtrusionSpeed.Location = new System.Drawing.Point(6, 48);
+            lblExtrusionSpeed.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblExtrusionSpeed.Name = "lblExtrusionSpeed";
+            lblExtrusionSpeed.Size = new System.Drawing.Size(93, 15);
+            lblExtrusionSpeed.TabIndex = 42;
+            lblExtrusionSpeed.Text = "Extrusion Speed:";
             // 
             // label3
             // 
-            this.label3.AutoSize = (true);
-            this.label3.Location = (new global::System.Drawing.Point(111, 135));
-            this.label3.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label3.Name = ("label3");
-            this.label3.Size = (new global::System.Drawing.Size(14, 15));
-            this.label3.TabIndex = (53);
-            this.label3.Text = ("X");
+            label3.AutoSize = true;
+            label3.Location = new System.Drawing.Point(111, 135);
+            label3.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label3.Name = "label3";
+            label3.Size = new System.Drawing.Size(14, 15);
+            label3.TabIndex = 53;
+            label3.Text = "X";
             // 
             // extruderUpDown
             // 
-            this.extruderUpDown.Location = (new global::System.Drawing.Point(113, 48));
-            this.extruderUpDown.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.extruderUpDown.Maximum = (new global::System.Decimal(new global::System.Int32[] { 25, 0, 0, 0 }));
-            this.extruderUpDown.Minimum = (new global::System.Decimal(new global::System.Int32[] { 1, 0, 0, 0 }));
-            this.extruderUpDown.Name = ("extruderUpDown");
-            this.extruderUpDown.Size = (new global::System.Drawing.Size(111, 23));
-            this.extruderUpDown.TabIndex = (43);
-            this.extruderUpDown.Value = (new global::System.Decimal(new global::System.Int32[] { 1, 0, 0, 0 }));
+            extruderUpDown.Location = new System.Drawing.Point(113, 48);
+            extruderUpDown.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            extruderUpDown.Maximum = new decimal(new int[] { 25, 0, 0, 0 });
+            extruderUpDown.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            extruderUpDown.Name = "extruderUpDown";
+            extruderUpDown.Size = new System.Drawing.Size(111, 23);
+            extruderUpDown.TabIndex = 43;
+            extruderUpDown.Value = new decimal(new int[] { 1, 0, 0, 0 });
             // 
             // tbZoffsetT1
             // 
-            this.tbZoffsetT1.Location = (new global::System.Drawing.Point(228, 130));
-            this.tbZoffsetT1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbZoffsetT1.Name = ("tbZoffsetT1");
-            this.tbZoffsetT1.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbZoffsetT1.TabIndex = (51);
-            this.tbZoffsetT1.Text = ("0");
+            tbZoffsetT1.Location = new System.Drawing.Point(228, 130);
+            tbZoffsetT1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbZoffsetT1.Name = "tbZoffsetT1";
+            tbZoffsetT1.Size = new System.Drawing.Size(62, 23);
+            tbZoffsetT1.TabIndex = 51;
+            tbZoffsetT1.Text = "0";
             // 
             // lblEnableSetHozzle
             // 
-            this.lblEnableSetHozzle.AutoSize = (true);
-            this.lblEnableSetHozzle.Location = (new global::System.Drawing.Point(6, 91));
-            this.lblEnableSetHozzle.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblEnableSetHozzle.Name = ("lblEnableSetHozzle");
-            this.lblEnableSetHozzle.Size = (new global::System.Drawing.Size(78, 15));
-            this.lblEnableSetHozzle.TabIndex = (16);
-            this.lblEnableSetHozzle.Text = ("Hozzle Temp:");
+            lblEnableSetHozzle.AutoSize = true;
+            lblEnableSetHozzle.Location = new System.Drawing.Point(6, 91);
+            lblEnableSetHozzle.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblEnableSetHozzle.Name = "lblEnableSetHozzle";
+            lblEnableSetHozzle.Size = new System.Drawing.Size(78, 15);
+            lblEnableSetHozzle.TabIndex = 16;
+            lblEnableSetHozzle.Text = "Hozzle Temp:";
             // 
             // tbYoffsetT1
             // 
-            this.tbYoffsetT1.Location = (new global::System.Drawing.Point(322, 130));
-            this.tbYoffsetT1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbYoffsetT1.Name = ("tbYoffsetT1");
-            this.tbYoffsetT1.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbYoffsetT1.TabIndex = (50);
-            this.tbYoffsetT1.Text = ("0");
+            tbYoffsetT1.Location = new System.Drawing.Point(322, 130);
+            tbYoffsetT1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbYoffsetT1.Name = "tbYoffsetT1";
+            tbYoffsetT1.Size = new System.Drawing.Size(62, 23);
+            tbYoffsetT1.TabIndex = 50;
+            tbYoffsetT1.Text = "0";
             // 
             // HozzleSetTemp
             // 
-            this.HozzleSetTemp.Location = (new global::System.Drawing.Point(113, 89));
-            this.HozzleSetTemp.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.HozzleSetTemp.Maximum = (new global::System.Decimal(new global::System.Int32[] { 600, 0, 0, 0 }));
-            this.HozzleSetTemp.Name = ("HozzleSetTemp");
-            this.HozzleSetTemp.Size = (new global::System.Drawing.Size(111, 23));
-            this.HozzleSetTemp.TabIndex = (11);
-            this.HozzleSetTemp.Value = (new global::System.Decimal(new global::System.Int32[] { 220, 0, 0, 0 }));
+            HozzleSetTemp.Location = new System.Drawing.Point(113, 89);
+            HozzleSetTemp.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            HozzleSetTemp.Maximum = new decimal(new int[] { 600, 0, 0, 0 });
+            HozzleSetTemp.Name = "HozzleSetTemp";
+            HozzleSetTemp.Size = new System.Drawing.Size(111, 23);
+            HozzleSetTemp.TabIndex = 11;
+            HozzleSetTemp.Value = new decimal(new int[] { 220, 0, 0, 0 });
             // 
             // tbXoffsetT1
             // 
-            this.tbXoffsetT1.Location = (new global::System.Drawing.Point(134, 130));
-            this.tbXoffsetT1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbXoffsetT1.Name = ("tbXoffsetT1");
-            this.tbXoffsetT1.Size = (new global::System.Drawing.Size(62, 23));
-            this.tbXoffsetT1.TabIndex = (49);
-            this.tbXoffsetT1.Text = ("0");
+            tbXoffsetT1.Location = new System.Drawing.Point(134, 130);
+            tbXoffsetT1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbXoffsetT1.Name = "tbXoffsetT1";
+            tbXoffsetT1.Size = new System.Drawing.Size(62, 23);
+            tbXoffsetT1.TabIndex = 49;
+            tbXoffsetT1.Text = "0";
             // 
             // tbFeedrateOverride
             // 
-            this.tbFeedrateOverride.LargeChange = (20);
-            this.tbFeedrateOverride.Location = (new global::System.Drawing.Point(135, 179));
-            this.tbFeedrateOverride.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tbFeedrateOverride.Maximum = (100);
-            this.tbFeedrateOverride.Minimum = (10);
-            this.tbFeedrateOverride.Name = ("tbFeedrateOverride");
-            this.tbFeedrateOverride.Size = (new global::System.Drawing.Size(343, 45));
-            this.tbFeedrateOverride.TabIndex = (83);
-            this.tbFeedrateOverride.TickFrequency = (10);
-            this.tbFeedrateOverride.Value = (100);
-            this.tbFeedrateOverride.Scroll += (this.tbFeedrateOverride_Scroll);
+            tbFeedrateOverride.LargeChange = 20;
+            tbFeedrateOverride.Location = new System.Drawing.Point(135, 179);
+            tbFeedrateOverride.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbFeedrateOverride.Maximum = 100;
+            tbFeedrateOverride.Minimum = 10;
+            tbFeedrateOverride.Name = "tbFeedrateOverride";
+            tbFeedrateOverride.Size = new System.Drawing.Size(343, 45);
+            tbFeedrateOverride.TabIndex = 83;
+            tbFeedrateOverride.TickFrequency = 10;
+            tbFeedrateOverride.Value = 100;
+            tbFeedrateOverride.Scroll += tbFeedrateOverride_Scroll;
             // 
             // btnStopDither
             // 
-            this.btnStopDither.Location = (new global::System.Drawing.Point(476, 63));
-            this.btnStopDither.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnStopDither.Name = ("btnStopDither");
-            this.btnStopDither.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnStopDither.TabIndex = (99);
-            this.btnStopDither.Text = ("Stop Dither");
-            this.btnStopDither.UseVisualStyleBackColor = (true);
-            this.btnStopDither.Click += (this.btnStopDither_Click);
+            btnStopDither.Location = new System.Drawing.Point(476, 63);
+            btnStopDither.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnStopDither.Name = "btnStopDither";
+            btnStopDither.Size = new System.Drawing.Size(149, 52);
+            btnStopDither.TabIndex = 99;
+            btnStopDither.Text = "Stop Dither";
+            btnStopDither.UseVisualStyleBackColor = true;
+            btnStopDither.Click += btnStopDither_Click;
             // 
             // lbFeedrateOverride
             // 
-            this.lbFeedrateOverride.AutoSize = (true);
-            this.lbFeedrateOverride.Location = (new global::System.Drawing.Point(113, 217));
-            this.lbFeedrateOverride.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lbFeedrateOverride.Name = ("lbFeedrateOverride");
-            this.lbFeedrateOverride.Size = (new global::System.Drawing.Size(13, 15));
-            this.lbFeedrateOverride.TabIndex = (85);
-            this.lbFeedrateOverride.Text = ("0");
+            lbFeedrateOverride.AutoSize = true;
+            lbFeedrateOverride.Location = new System.Drawing.Point(113, 217);
+            lbFeedrateOverride.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lbFeedrateOverride.Name = "lbFeedrateOverride";
+            lbFeedrateOverride.Size = new System.Drawing.Size(13, 15);
+            lbFeedrateOverride.TabIndex = 85;
+            lbFeedrateOverride.Text = "0";
             // 
             // btnSetHeaterTemp
             // 
-            this.btnSetHeaterTemp.Location = (new global::System.Drawing.Point(316, 63));
-            this.btnSetHeaterTemp.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnSetHeaterTemp.Name = ("btnSetHeaterTemp");
-            this.btnSetHeaterTemp.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnSetHeaterTemp.TabIndex = (15);
-            this.btnSetHeaterTemp.Text = ("Set");
-            this.btnSetHeaterTemp.UseVisualStyleBackColor = (true);
-            this.btnSetHeaterTemp.Click += (this.SetHeaterTemp_Click);
+            btnSetHeaterTemp.Location = new System.Drawing.Point(316, 63);
+            btnSetHeaterTemp.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnSetHeaterTemp.Name = "btnSetHeaterTemp";
+            btnSetHeaterTemp.Size = new System.Drawing.Size(149, 52);
+            btnSetHeaterTemp.TabIndex = 15;
+            btnSetHeaterTemp.Text = "Set";
+            btnSetHeaterTemp.UseVisualStyleBackColor = true;
+            btnSetHeaterTemp.Click += SetHeaterTemp_Click;
             // 
             // label10
             // 
-            this.label10.AutoSize = (true);
-            this.label10.Location = (new global::System.Drawing.Point(6, 217));
-            this.label10.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label10.Name = ("label10");
-            this.label10.Size = (new global::System.Drawing.Size(55, 15));
-            this.label10.TabIndex = (84);
-            this.label10.Text = ("Override:");
+            label10.AutoSize = true;
+            label10.Location = new System.Drawing.Point(6, 217);
+            label10.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label10.Name = "label10";
+            label10.Size = new System.Drawing.Size(55, 15);
+            label10.TabIndex = 84;
+            label10.Text = "Override:";
             // 
             // btnStartDither
             // 
-            this.btnStartDither.Location = (new global::System.Drawing.Point(476, 5));
-            this.btnStartDither.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnStartDither.Name = ("btnStartDither");
-            this.btnStartDither.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnStartDither.TabIndex = (98);
-            this.btnStartDither.Text = ("Start Dither");
-            this.btnStartDither.UseVisualStyleBackColor = (true);
-            this.btnStartDither.Click += (this.btnStartDither_Click);
+            btnStartDither.Location = new System.Drawing.Point(476, 5);
+            btnStartDither.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnStartDither.Name = "btnStartDither";
+            btnStartDither.Size = new System.Drawing.Size(149, 52);
+            btnStartDither.TabIndex = 98;
+            btnStartDither.Text = "Start Dither";
+            btnStartDither.UseVisualStyleBackColor = true;
+            btnStartDither.Click += btnStartDither_Click;
             // 
             // lbFeedrate
             // 
-            this.lbFeedrate.AutoSize = (true);
-            this.lbFeedrate.Location = (new global::System.Drawing.Point(113, 179));
-            this.lbFeedrate.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lbFeedrate.Name = ("lbFeedrate");
-            this.lbFeedrate.Size = (new global::System.Drawing.Size(13, 15));
-            this.lbFeedrate.TabIndex = (82);
-            this.lbFeedrate.Text = ("0");
+            lbFeedrate.AutoSize = true;
+            lbFeedrate.Location = new System.Drawing.Point(113, 179);
+            lbFeedrate.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lbFeedrate.Name = "lbFeedrate";
+            lbFeedrate.Size = new System.Drawing.Size(13, 15);
+            lbFeedrate.TabIndex = 82;
+            lbFeedrate.Text = "0";
             // 
             // btnEnableHeater
             // 
-            this.btnEnableHeater.Location = (new global::System.Drawing.Point(316, 6));
-            this.btnEnableHeater.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnEnableHeater.Name = ("btnEnableHeater");
-            this.btnEnableHeater.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnEnableHeater.TabIndex = (14);
-            this.btnEnableHeater.Text = ("Enable");
-            this.btnEnableHeater.UseVisualStyleBackColor = (true);
-            this.btnEnableHeater.Click += (this.EnableHeater_Click);
+            btnEnableHeater.Location = new System.Drawing.Point(316, 6);
+            btnEnableHeater.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnEnableHeater.Name = "btnEnableHeater";
+            btnEnableHeater.Size = new System.Drawing.Size(149, 52);
+            btnEnableHeater.TabIndex = 14;
+            btnEnableHeater.Text = "Enable";
+            btnEnableHeater.UseVisualStyleBackColor = true;
+            btnEnableHeater.Click += EnableHeater_Click;
             // 
             // label9
             // 
-            this.label9.AutoSize = (true);
-            this.label9.Location = (new global::System.Drawing.Point(6, 179));
-            this.label9.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label9.Name = ("label9");
-            this.label9.Size = (new global::System.Drawing.Size(55, 15));
-            this.label9.TabIndex = (81);
-            this.label9.Text = ("Feedrate:");
+            label9.AutoSize = true;
+            label9.Location = new System.Drawing.Point(6, 179);
+            label9.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label9.Name = "label9";
+            label9.Size = new System.Drawing.Size(55, 15);
+            label9.TabIndex = 81;
+            label9.Text = "Feedrate:";
             // 
             // btnTriggerSwap
             // 
-            this.btnTriggerSwap.Location = (new global::System.Drawing.Point(634, 6));
-            this.btnTriggerSwap.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnTriggerSwap.Name = ("btnTriggerSwap");
-            this.btnTriggerSwap.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnTriggerSwap.TabIndex = (100);
-            this.btnTriggerSwap.Text = ("Trigger Swap");
-            this.btnTriggerSwap.UseVisualStyleBackColor = (true);
-            this.btnTriggerSwap.Click += (this.btnTriggerSwap_Click);
+            btnTriggerSwap.Location = new System.Drawing.Point(634, 6);
+            btnTriggerSwap.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnTriggerSwap.Name = "btnTriggerSwap";
+            btnTriggerSwap.Size = new System.Drawing.Size(149, 52);
+            btnTriggerSwap.TabIndex = 100;
+            btnTriggerSwap.Text = "Trigger Swap";
+            btnTriggerSwap.UseVisualStyleBackColor = true;
+            btnTriggerSwap.Click += btnTriggerSwap_Click;
             // 
             // tabPage7
             // 
-            this.tabPage7.AutoScroll = (true);
-            this.tabPage7.Controls.Add(this.panel2);
-            this.tabPage7.Location = (new global::System.Drawing.Point(4, 24));
-            this.tabPage7.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage7.Name = ("tabPage7");
-            this.tabPage7.Padding = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage7.Size = (new global::System.Drawing.Size(1083, 304));
-            this.tabPage7.TabIndex = (1);
-            this.tabPage7.Text = ("tabPage7");
-            this.tabPage7.UseVisualStyleBackColor = (true);
+            tabPage7.AutoScroll = true;
+            tabPage7.Controls.Add(panel2);
+            tabPage7.Location = new System.Drawing.Point(4, 24);
+            tabPage7.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage7.Name = "tabPage7";
+            tabPage7.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage7.Size = new System.Drawing.Size(609, 87);
+            tabPage7.TabIndex = 1;
+            tabPage7.Text = "tabPage7";
+            tabPage7.UseVisualStyleBackColor = true;
             // 
             // tabPage8
             // 
-            this.tabPage8.Controls.Add(this.panel4);
-            this.tabPage8.Location = (new global::System.Drawing.Point(4, 24));
-            this.tabPage8.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage8.Name = ("tabPage8");
-            this.tabPage8.Padding = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage8.Size = (new global::System.Drawing.Size(1083, 304));
-            this.tabPage8.TabIndex = (2);
-            this.tabPage8.Text = ("tabPage8");
-            this.tabPage8.UseVisualStyleBackColor = (true);
+            tabPage8.Controls.Add(panel4);
+            tabPage8.Location = new System.Drawing.Point(4, 24);
+            tabPage8.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage8.Name = "tabPage8";
+            tabPage8.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage8.Size = new System.Drawing.Size(609, 87);
+            tabPage8.TabIndex = 2;
+            tabPage8.Text = "tabPage8";
+            tabPage8.UseVisualStyleBackColor = true;
             // 
             // tabPage9
             // 
-            this.tabPage9.Controls.Add(this.panel7);
-            this.tabPage9.Location = (new global::System.Drawing.Point(4, 24));
-            this.tabPage9.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage9.Name = ("tabPage9");
-            this.tabPage9.Padding = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage9.Size = (new global::System.Drawing.Size(1083, 304));
-            this.tabPage9.TabIndex = (3);
-            this.tabPage9.Text = ("tabPage9");
-            this.tabPage9.UseVisualStyleBackColor = (true);
+            tabPage9.Controls.Add(panel7);
+            tabPage9.Location = new System.Drawing.Point(4, 24);
+            tabPage9.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage9.Name = "tabPage9";
+            tabPage9.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage9.Size = new System.Drawing.Size(609, 87);
+            tabPage9.TabIndex = 3;
+            tabPage9.Text = "tabPage9";
+            tabPage9.UseVisualStyleBackColor = true;
             // 
             // tabPage10
             // 
-            this.tabPage10.Controls.Add(this.panel25);
-            this.tabPage10.Location = (new global::System.Drawing.Point(4, 24));
-            this.tabPage10.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage10.Name = ("tabPage10");
-            this.tabPage10.Padding = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage10.Size = (new global::System.Drawing.Size(1083, 304));
-            this.tabPage10.TabIndex = (4);
-            this.tabPage10.Text = ("tabPage10");
-            this.tabPage10.UseVisualStyleBackColor = (true);
+            tabPage10.Controls.Add(panel25);
+            tabPage10.Location = new System.Drawing.Point(4, 24);
+            tabPage10.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage10.Name = "tabPage10";
+            tabPage10.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage10.Size = new System.Drawing.Size(609, 87);
+            tabPage10.TabIndex = 4;
+            tabPage10.Text = "tabPage10";
+            tabPage10.UseVisualStyleBackColor = true;
             // 
             // panel25
             // 
-            this.panel25.BorderStyle = (global::System.Windows.Forms.BorderStyle.FixedSingle);
-            this.panel25.Controls.Add(this.btnResetCanister);
-            this.panel25.Controls.Add(this.btnRetractCanister);
-            this.panel25.Controls.Add(this.btnExtrudeCanister);
-            this.panel25.Controls.Add(this.btnSetAutoMode);
-            this.panel25.Controls.Add(this.btnCanisterStop);
-            this.panel25.Controls.Add(this.tcCanisters);
-            this.panel25.Controls.Add(this.btnJogDown);
-            this.panel25.Controls.Add(this.btnJogUp);
-            this.panel25.Controls.Add(this.btnSwapLaneT1);
-            this.panel25.Controls.Add(this.btnSwapLaneT0);
-            this.panel25.Location = (new global::System.Drawing.Point(188, 65));
-            this.panel25.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel25.Name = ("panel25");
-            this.panel25.Size = (new global::System.Drawing.Size(767, 255));
-            this.panel25.TabIndex = (91);
-            this.panel25.Tag = ("center");
-            this.panel25.Paint += (this.panel25_Paint);
+            panel25.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            panel25.Controls.Add(btnResetCanister);
+            panel25.Controls.Add(btnRetractCanister);
+            panel25.Controls.Add(btnExtrudeCanister);
+            panel25.Controls.Add(btnSetAutoMode);
+            panel25.Controls.Add(btnCanisterStop);
+            panel25.Controls.Add(tcCanisters);
+            panel25.Controls.Add(btnJogDown);
+            panel25.Controls.Add(btnJogUp);
+            panel25.Controls.Add(btnSwapLaneT1);
+            panel25.Controls.Add(btnSwapLaneT0);
+            panel25.Location = new System.Drawing.Point(188, 65);
+            panel25.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel25.Name = "panel25";
+            panel25.Size = new System.Drawing.Size(767, 255);
+            panel25.TabIndex = 91;
+            panel25.Tag = "center";
+            panel25.Paint += panel25_Paint;
             // 
             // btnResetCanister
             // 
-            this.btnResetCanister.Location = (new global::System.Drawing.Point(612, 183));
-            this.btnResetCanister.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnResetCanister.Name = ("btnResetCanister");
-            this.btnResetCanister.Size = (new global::System.Drawing.Size(139, 52));
-            this.btnResetCanister.TabIndex = (94);
-            this.btnResetCanister.Text = ("Reset");
-            this.btnResetCanister.UseVisualStyleBackColor = (true);
-            this.btnResetCanister.Click += (this.btnResetCanister_Click);
+            btnResetCanister.Location = new System.Drawing.Point(612, 183);
+            btnResetCanister.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnResetCanister.Name = "btnResetCanister";
+            btnResetCanister.Size = new System.Drawing.Size(139, 52);
+            btnResetCanister.TabIndex = 94;
+            btnResetCanister.Text = "Reset";
+            btnResetCanister.UseVisualStyleBackColor = true;
+            btnResetCanister.Click += btnResetCanister_Click;
             // 
             // btnRetractCanister
             // 
-            this.btnRetractCanister.Image = (global::Essentium3D.AgitoHMI.Properties.Resources.up);
-            this.btnRetractCanister.Location = (new global::System.Drawing.Point(691, 125));
-            this.btnRetractCanister.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnRetractCanister.Name = ("btnRetractCanister");
-            this.btnRetractCanister.Size = (new global::System.Drawing.Size(70, 52));
-            this.btnRetractCanister.TabIndex = (92);
-            this.btnRetractCanister.UseVisualStyleBackColor = (true);
-            this.btnRetractCanister.MouseDown += (this.btnRetractCanister_MouseDown);
-            this.btnRetractCanister.MouseUp += (this.btnRetractCanister_MouseUp);
+            btnRetractCanister.Image = Properties.Resources.up;
+            btnRetractCanister.Location = new System.Drawing.Point(691, 125);
+            btnRetractCanister.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnRetractCanister.Name = "btnRetractCanister";
+            btnRetractCanister.Size = new System.Drawing.Size(70, 52);
+            btnRetractCanister.TabIndex = 92;
+            btnRetractCanister.UseVisualStyleBackColor = true;
+            btnRetractCanister.MouseDown += btnRetractCanister_MouseDown;
+            btnRetractCanister.MouseUp += btnRetractCanister_MouseUp;
             // 
             // btnExtrudeCanister
             // 
-            this.btnExtrudeCanister.Image = (global::Essentium3D.AgitoHMI.Properties.Resources.down);
-            this.btnExtrudeCanister.Location = (new global::System.Drawing.Point(612, 125));
-            this.btnExtrudeCanister.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnExtrudeCanister.Name = ("btnExtrudeCanister");
-            this.btnExtrudeCanister.Size = (new global::System.Drawing.Size(70, 52));
-            this.btnExtrudeCanister.TabIndex = (93);
-            this.btnExtrudeCanister.UseVisualStyleBackColor = (true);
-            this.btnExtrudeCanister.MouseDown += (this.btnExtrudeCanister_MouseDown);
-            this.btnExtrudeCanister.MouseUp += (this.btnExtrudeCanister_MouseUp);
+            btnExtrudeCanister.Image = Properties.Resources.down;
+            btnExtrudeCanister.Location = new System.Drawing.Point(612, 125);
+            btnExtrudeCanister.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnExtrudeCanister.Name = "btnExtrudeCanister";
+            btnExtrudeCanister.Size = new System.Drawing.Size(70, 52);
+            btnExtrudeCanister.TabIndex = 93;
+            btnExtrudeCanister.UseVisualStyleBackColor = true;
+            btnExtrudeCanister.MouseDown += btnExtrudeCanister_MouseDown;
+            btnExtrudeCanister.MouseUp += btnExtrudeCanister_MouseUp;
             // 
             // btnSetAutoMode
             // 
-            this.btnSetAutoMode.Location = (new global::System.Drawing.Point(608, 65));
-            this.btnSetAutoMode.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnSetAutoMode.Name = ("btnSetAutoMode");
-            this.btnSetAutoMode.Size = (new global::System.Drawing.Size(139, 52));
-            this.btnSetAutoMode.TabIndex = (91);
-            this.btnSetAutoMode.Text = ("Set AutoMode");
-            this.btnSetAutoMode.UseVisualStyleBackColor = (true);
-            this.btnSetAutoMode.Click += (this.btnSetAutoMode_Click);
+            btnSetAutoMode.Location = new System.Drawing.Point(608, 65);
+            btnSetAutoMode.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnSetAutoMode.Name = "btnSetAutoMode";
+            btnSetAutoMode.Size = new System.Drawing.Size(139, 52);
+            btnSetAutoMode.TabIndex = 91;
+            btnSetAutoMode.Text = "Set AutoMode";
+            btnSetAutoMode.UseVisualStyleBackColor = true;
+            btnSetAutoMode.Click += btnSetAutoMode_Click;
             // 
             // btnCanisterStop
             // 
-            this.btnCanisterStop.Location = (new global::System.Drawing.Point(607, 7));
-            this.btnCanisterStop.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnCanisterStop.Name = ("btnCanisterStop");
-            this.btnCanisterStop.Size = (new global::System.Drawing.Size(139, 52));
-            this.btnCanisterStop.TabIndex = (5);
-            this.btnCanisterStop.Text = ("Stop");
-            this.btnCanisterStop.UseVisualStyleBackColor = (true);
-            this.btnCanisterStop.Click += (this.btnCanisterStop_Click);
+            btnCanisterStop.Location = new System.Drawing.Point(607, 7);
+            btnCanisterStop.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnCanisterStop.Name = "btnCanisterStop";
+            btnCanisterStop.Size = new System.Drawing.Size(139, 52);
+            btnCanisterStop.TabIndex = 5;
+            btnCanisterStop.Text = "Stop";
+            btnCanisterStop.UseVisualStyleBackColor = true;
+            btnCanisterStop.Click += btnCanisterStop_Click;
             // 
             // tcCanisters
             // 
-            this.tcCanisters.Controls.Add(this.tbCanister1);
-            this.tcCanisters.Controls.Add(this.tbCanister2);
-            this.tcCanisters.Controls.Add(this.tbCanister3);
-            this.tcCanisters.Controls.Add(this.tbCanister4);
-            this.tcCanisters.Dock = (global::System.Windows.Forms.DockStyle.Left);
-            this.tcCanisters.Location = (new global::System.Drawing.Point(0, 0));
-            this.tcCanisters.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.tcCanisters.Name = ("tcCanisters");
-            this.tcCanisters.SelectedIndex = (0);
-            this.tcCanisters.Size = (new global::System.Drawing.Size(444, 253));
-            this.tcCanisters.TabIndex = (88);
-            this.tcCanisters.SelectedIndexChanged += (this.tcCanisterSelect);
+            tcCanisters.Controls.Add(tbCanister1);
+            tcCanisters.Controls.Add(tbCanister2);
+            tcCanisters.Controls.Add(tbCanister3);
+            tcCanisters.Controls.Add(tbCanister4);
+            tcCanisters.Dock = System.Windows.Forms.DockStyle.Left;
+            tcCanisters.Location = new System.Drawing.Point(0, 0);
+            tcCanisters.Margin = new System.Windows.Forms.Padding(2);
+            tcCanisters.Name = "tcCanisters";
+            tcCanisters.SelectedIndex = 0;
+            tcCanisters.Size = new System.Drawing.Size(444, 253);
+            tcCanisters.TabIndex = 88;
+            tcCanisters.SelectedIndexChanged += tcCanisterSelect;
             // 
             // tbCanister1
             // 
-            this.tbCanister1.Controls.Add(this.lbCanister0Torque);
-            this.tbCanister1.Controls.Add(this.label70);
-            this.tbCanister1.Controls.Add(this.lbCanister0State);
-            this.tbCanister1.Controls.Add(this.label66);
-            this.tbCanister1.Controls.Add(this.btnUnloadCan1);
-            this.tbCanister1.Controls.Add(this.btnLoadCan1);
-            this.tbCanister1.Controls.Add(this.cbMaterial1);
-            this.tbCanister1.Location = (new global::System.Drawing.Point(4, 24));
-            this.tbCanister1.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.tbCanister1.Name = ("tbCanister1");
-            this.tbCanister1.Padding = (new global::System.Windows.Forms.Padding(2));
-            this.tbCanister1.Size = (new global::System.Drawing.Size(436, 225));
-            this.tbCanister1.TabIndex = (0);
-            this.tbCanister1.Text = ("Canister T0-A");
-            this.tbCanister1.UseVisualStyleBackColor = (true);
+            tbCanister1.Controls.Add(lbCanister0Torque);
+            tbCanister1.Controls.Add(label70);
+            tbCanister1.Controls.Add(lbCanister0State);
+            tbCanister1.Controls.Add(label66);
+            tbCanister1.Controls.Add(btnUnloadCan1);
+            tbCanister1.Controls.Add(btnLoadCan1);
+            tbCanister1.Controls.Add(cbMaterial1);
+            tbCanister1.Location = new System.Drawing.Point(4, 24);
+            tbCanister1.Margin = new System.Windows.Forms.Padding(2);
+            tbCanister1.Name = "tbCanister1";
+            tbCanister1.Padding = new System.Windows.Forms.Padding(2);
+            tbCanister1.Size = new System.Drawing.Size(436, 225);
+            tbCanister1.TabIndex = 0;
+            tbCanister1.Text = "Canister T0-A";
+            tbCanister1.UseVisualStyleBackColor = true;
             // 
             // lbCanister0Torque
             // 
-            this.lbCanister0Torque.AutoSize = (true);
-            this.lbCanister0Torque.Location = (new global::System.Drawing.Point(66, 42));
-            this.lbCanister0Torque.Name = ("lbCanister0Torque");
-            this.lbCanister0Torque.Size = (new global::System.Drawing.Size(58, 15));
-            this.lbCanister0Torque.TabIndex = (8);
-            this.lbCanister0Torque.Text = ("Unknown");
+            lbCanister0Torque.AutoSize = true;
+            lbCanister0Torque.Location = new System.Drawing.Point(66, 42);
+            lbCanister0Torque.Name = "lbCanister0Torque";
+            lbCanister0Torque.Size = new System.Drawing.Size(58, 15);
+            lbCanister0Torque.TabIndex = 8;
+            lbCanister0Torque.Text = "Unknown";
             // 
             // label70
             // 
-            this.label70.AutoSize = (true);
-            this.label70.Location = (new global::System.Drawing.Point(24, 42));
-            this.label70.Name = ("label70");
-            this.label70.Size = (new global::System.Drawing.Size(44, 15));
-            this.label70.TabIndex = (7);
-            this.label70.Text = ("Torque");
+            label70.AutoSize = true;
+            label70.Location = new System.Drawing.Point(24, 42);
+            label70.Name = "label70";
+            label70.Size = new System.Drawing.Size(44, 15);
+            label70.TabIndex = 7;
+            label70.Text = "Torque";
             // 
             // lbCanister0State
             // 
-            this.lbCanister0State.AutoSize = (true);
-            this.lbCanister0State.Location = (new global::System.Drawing.Point(66, 25));
-            this.lbCanister0State.Name = ("lbCanister0State");
-            this.lbCanister0State.Size = (new global::System.Drawing.Size(58, 15));
-            this.lbCanister0State.TabIndex = (6);
-            this.lbCanister0State.Text = ("Unknown");
+            lbCanister0State.AutoSize = true;
+            lbCanister0State.Location = new System.Drawing.Point(66, 25);
+            lbCanister0State.Name = "lbCanister0State";
+            lbCanister0State.Size = new System.Drawing.Size(58, 15);
+            lbCanister0State.TabIndex = 6;
+            lbCanister0State.Text = "Unknown";
             // 
             // label66
             // 
-            this.label66.AutoSize = (true);
-            this.label66.Location = (new global::System.Drawing.Point(24, 25));
-            this.label66.Name = ("label66");
-            this.label66.Size = (new global::System.Drawing.Size(36, 15));
-            this.label66.TabIndex = (5);
-            this.label66.Text = ("State:");
+            label66.AutoSize = true;
+            label66.Location = new System.Drawing.Point(24, 25);
+            label66.Name = "label66";
+            label66.Size = new System.Drawing.Size(36, 15);
+            label66.TabIndex = 5;
+            label66.Text = "State:";
             // 
             // btnUnloadCan1
             // 
-            this.btnUnloadCan1.Location = (new global::System.Drawing.Point(286, 85));
-            this.btnUnloadCan1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnUnloadCan1.Name = ("btnUnloadCan1");
-            this.btnUnloadCan1.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnUnloadCan1.TabIndex = (4);
-            this.btnUnloadCan1.Text = ("Unload");
-            this.btnUnloadCan1.UseVisualStyleBackColor = (true);
-            this.btnUnloadCan1.Click += (this.btnUnloadCan1_Click);
+            btnUnloadCan1.Location = new System.Drawing.Point(286, 85);
+            btnUnloadCan1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnUnloadCan1.Name = "btnUnloadCan1";
+            btnUnloadCan1.Size = new System.Drawing.Size(149, 52);
+            btnUnloadCan1.TabIndex = 4;
+            btnUnloadCan1.Text = "Unload";
+            btnUnloadCan1.UseVisualStyleBackColor = true;
+            btnUnloadCan1.Click += btnUnloadCan1_Click;
             // 
             // btnLoadCan1
             // 
-            this.btnLoadCan1.Location = (new global::System.Drawing.Point(130, 85));
-            this.btnLoadCan1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnLoadCan1.Name = ("btnLoadCan1");
-            this.btnLoadCan1.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnLoadCan1.TabIndex = (1);
-            this.btnLoadCan1.Text = ("Load");
-            this.btnLoadCan1.UseVisualStyleBackColor = (true);
-            this.btnLoadCan1.Click += (this.btnLoadCan1_Click);
+            btnLoadCan1.Location = new System.Drawing.Point(130, 85);
+            btnLoadCan1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnLoadCan1.Name = "btnLoadCan1";
+            btnLoadCan1.Size = new System.Drawing.Size(149, 52);
+            btnLoadCan1.TabIndex = 1;
+            btnLoadCan1.Text = "Load";
+            btnLoadCan1.UseVisualStyleBackColor = true;
+            btnLoadCan1.Click += btnLoadCan1_Click;
             // 
             // cbMaterial1
             // 
-            this.cbMaterial1.FormattingEnabled = (true);
-            this.cbMaterial1.Location = (new global::System.Drawing.Point(15, 87));
-            this.cbMaterial1.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.cbMaterial1.Name = ("cbMaterial1");
-            this.cbMaterial1.Size = (new global::System.Drawing.Size(107, 23));
-            this.cbMaterial1.TabIndex = (0);
-            this.cbMaterial1.SelectionChangeCommitted += (this.cbMaterial1_SelectedIndexChanged);
+            cbMaterial1.FormattingEnabled = true;
+            cbMaterial1.Location = new System.Drawing.Point(15, 87);
+            cbMaterial1.Margin = new System.Windows.Forms.Padding(2);
+            cbMaterial1.Name = "cbMaterial1";
+            cbMaterial1.Size = new System.Drawing.Size(107, 23);
+            cbMaterial1.TabIndex = 0;
+            cbMaterial1.SelectionChangeCommitted += cbMaterial1_SelectedIndexChanged;
             // 
             // tbCanister2
             // 
-            this.tbCanister2.Controls.Add(this.lbCanister1Torque);
-            this.tbCanister2.Controls.Add(this.label72);
-            this.tbCanister2.Controls.Add(this.lbCanister1State);
-            this.tbCanister2.Controls.Add(this.label76);
-            this.tbCanister2.Controls.Add(this.cbMaterial2);
-            this.tbCanister2.Controls.Add(this.btnUnloadCan2);
-            this.tbCanister2.Controls.Add(this.btnLoadCan2);
-            this.tbCanister2.Location = (new global::System.Drawing.Point(4, 24));
-            this.tbCanister2.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.tbCanister2.Name = ("tbCanister2");
-            this.tbCanister2.Padding = (new global::System.Windows.Forms.Padding(2));
-            this.tbCanister2.Size = (new global::System.Drawing.Size(436, 225));
-            this.tbCanister2.TabIndex = (1);
-            this.tbCanister2.Text = ("Canister T0-B");
-            this.tbCanister2.UseVisualStyleBackColor = (true);
+            tbCanister2.Controls.Add(lbCanister1Torque);
+            tbCanister2.Controls.Add(label72);
+            tbCanister2.Controls.Add(lbCanister1State);
+            tbCanister2.Controls.Add(label76);
+            tbCanister2.Controls.Add(cbMaterial2);
+            tbCanister2.Controls.Add(btnUnloadCan2);
+            tbCanister2.Controls.Add(btnLoadCan2);
+            tbCanister2.Location = new System.Drawing.Point(4, 24);
+            tbCanister2.Margin = new System.Windows.Forms.Padding(2);
+            tbCanister2.Name = "tbCanister2";
+            tbCanister2.Padding = new System.Windows.Forms.Padding(2);
+            tbCanister2.Size = new System.Drawing.Size(436, 225);
+            tbCanister2.TabIndex = 1;
+            tbCanister2.Text = "Canister T0-B";
+            tbCanister2.UseVisualStyleBackColor = true;
             // 
             // lbCanister1Torque
             // 
-            this.lbCanister1Torque.AutoSize = (true);
-            this.lbCanister1Torque.Location = (new global::System.Drawing.Point(54, 33));
-            this.lbCanister1Torque.Name = ("lbCanister1Torque");
-            this.lbCanister1Torque.Size = (new global::System.Drawing.Size(58, 15));
-            this.lbCanister1Torque.TabIndex = (99);
-            this.lbCanister1Torque.Text = ("Unknown");
+            lbCanister1Torque.AutoSize = true;
+            lbCanister1Torque.Location = new System.Drawing.Point(54, 33);
+            lbCanister1Torque.Name = "lbCanister1Torque";
+            lbCanister1Torque.Size = new System.Drawing.Size(58, 15);
+            lbCanister1Torque.TabIndex = 99;
+            lbCanister1Torque.Text = "Unknown";
             // 
             // label72
             // 
-            this.label72.AutoSize = (true);
-            this.label72.Location = (new global::System.Drawing.Point(12, 33));
-            this.label72.Name = ("label72");
-            this.label72.Size = (new global::System.Drawing.Size(44, 15));
-            this.label72.TabIndex = (98);
-            this.label72.Text = ("Torque");
+            label72.AutoSize = true;
+            label72.Location = new System.Drawing.Point(12, 33);
+            label72.Name = "label72";
+            label72.Size = new System.Drawing.Size(44, 15);
+            label72.TabIndex = 98;
+            label72.Text = "Torque";
             // 
             // lbCanister1State
             // 
-            this.lbCanister1State.AutoSize = (true);
-            this.lbCanister1State.Location = (new global::System.Drawing.Point(54, 16));
-            this.lbCanister1State.Name = ("lbCanister1State");
-            this.lbCanister1State.Size = (new global::System.Drawing.Size(58, 15));
-            this.lbCanister1State.TabIndex = (97);
-            this.lbCanister1State.Text = ("Unknown");
+            lbCanister1State.AutoSize = true;
+            lbCanister1State.Location = new System.Drawing.Point(54, 16);
+            lbCanister1State.Name = "lbCanister1State";
+            lbCanister1State.Size = new System.Drawing.Size(58, 15);
+            lbCanister1State.TabIndex = 97;
+            lbCanister1State.Text = "Unknown";
             // 
             // label76
             // 
-            this.label76.AutoSize = (true);
-            this.label76.Location = (new global::System.Drawing.Point(12, 16));
-            this.label76.Name = ("label76");
-            this.label76.Size = (new global::System.Drawing.Size(36, 15));
-            this.label76.TabIndex = (96);
-            this.label76.Text = ("State:");
+            label76.AutoSize = true;
+            label76.Location = new System.Drawing.Point(12, 16);
+            label76.Name = "label76";
+            label76.Size = new System.Drawing.Size(36, 15);
+            label76.TabIndex = 96;
+            label76.Text = "State:";
             // 
             // cbMaterial2
             // 
-            this.cbMaterial2.FormattingEnabled = (true);
-            this.cbMaterial2.Location = (new global::System.Drawing.Point(15, 88));
-            this.cbMaterial2.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.cbMaterial2.Name = ("cbMaterial2");
-            this.cbMaterial2.Size = (new global::System.Drawing.Size(109, 23));
-            this.cbMaterial2.TabIndex = (4);
-            this.cbMaterial2.SelectionChangeCommitted += (this.cbMaterial2_SelectedIndexChanged);
+            cbMaterial2.FormattingEnabled = true;
+            cbMaterial2.Location = new System.Drawing.Point(15, 88);
+            cbMaterial2.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            cbMaterial2.Name = "cbMaterial2";
+            cbMaterial2.Size = new System.Drawing.Size(109, 23);
+            cbMaterial2.TabIndex = 4;
+            cbMaterial2.SelectionChangeCommitted += cbMaterial2_SelectedIndexChanged;
             // 
             // btnUnloadCan2
             // 
-            this.btnUnloadCan2.Location = (new global::System.Drawing.Point(294, 88));
-            this.btnUnloadCan2.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnUnloadCan2.Name = ("btnUnloadCan2");
-            this.btnUnloadCan2.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnUnloadCan2.TabIndex = (3);
-            this.btnUnloadCan2.Text = ("Unload");
-            this.btnUnloadCan2.UseVisualStyleBackColor = (true);
-            this.btnUnloadCan2.Click += (this.btnUnloadCan2_Click);
+            btnUnloadCan2.Location = new System.Drawing.Point(294, 88);
+            btnUnloadCan2.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnUnloadCan2.Name = "btnUnloadCan2";
+            btnUnloadCan2.Size = new System.Drawing.Size(149, 52);
+            btnUnloadCan2.TabIndex = 3;
+            btnUnloadCan2.Text = "Unload";
+            btnUnloadCan2.UseVisualStyleBackColor = true;
+            btnUnloadCan2.Click += btnUnloadCan2_Click;
             // 
             // btnLoadCan2
             // 
-            this.btnLoadCan2.Location = (new global::System.Drawing.Point(132, 88));
-            this.btnLoadCan2.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnLoadCan2.Name = ("btnLoadCan2");
-            this.btnLoadCan2.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnLoadCan2.TabIndex = (2);
-            this.btnLoadCan2.Text = ("Load");
-            this.btnLoadCan2.UseVisualStyleBackColor = (true);
-            this.btnLoadCan2.Click += (this.btnLoadCan2_Click);
+            btnLoadCan2.Location = new System.Drawing.Point(132, 88);
+            btnLoadCan2.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnLoadCan2.Name = "btnLoadCan2";
+            btnLoadCan2.Size = new System.Drawing.Size(149, 52);
+            btnLoadCan2.TabIndex = 2;
+            btnLoadCan2.Text = "Load";
+            btnLoadCan2.UseVisualStyleBackColor = true;
+            btnLoadCan2.Click += btnLoadCan2_Click;
             // 
             // tbCanister3
             // 
-            this.tbCanister3.Controls.Add(this.lbCanister2Torque);
-            this.tbCanister3.Controls.Add(this.label74);
-            this.tbCanister3.Controls.Add(this.lbCanister2State);
-            this.tbCanister3.Controls.Add(this.label81);
-            this.tbCanister3.Controls.Add(this.btnUnloadCan3);
-            this.tbCanister3.Controls.Add(this.btnLoadCan3);
-            this.tbCanister3.Controls.Add(this.cbMaterial3);
-            this.tbCanister3.Location = (new global::System.Drawing.Point(4, 24));
-            this.tbCanister3.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.tbCanister3.Name = ("tbCanister3");
-            this.tbCanister3.Padding = (new global::System.Windows.Forms.Padding(2));
-            this.tbCanister3.Size = (new global::System.Drawing.Size(436, 225));
-            this.tbCanister3.TabIndex = (2);
-            this.tbCanister3.Text = ("Canister T1-A");
-            this.tbCanister3.UseVisualStyleBackColor = (true);
+            tbCanister3.Controls.Add(lbCanister2Torque);
+            tbCanister3.Controls.Add(label74);
+            tbCanister3.Controls.Add(lbCanister2State);
+            tbCanister3.Controls.Add(label81);
+            tbCanister3.Controls.Add(btnUnloadCan3);
+            tbCanister3.Controls.Add(btnLoadCan3);
+            tbCanister3.Controls.Add(cbMaterial3);
+            tbCanister3.Location = new System.Drawing.Point(4, 24);
+            tbCanister3.Margin = new System.Windows.Forms.Padding(2);
+            tbCanister3.Name = "tbCanister3";
+            tbCanister3.Padding = new System.Windows.Forms.Padding(2);
+            tbCanister3.Size = new System.Drawing.Size(436, 225);
+            tbCanister3.TabIndex = 2;
+            tbCanister3.Text = "Canister T1-A";
+            tbCanister3.UseVisualStyleBackColor = true;
             // 
             // lbCanister2Torque
             // 
-            this.lbCanister2Torque.AutoSize = (true);
-            this.lbCanister2Torque.Location = (new global::System.Drawing.Point(58, 33));
-            this.lbCanister2Torque.Name = ("lbCanister2Torque");
-            this.lbCanister2Torque.Size = (new global::System.Drawing.Size(58, 15));
-            this.lbCanister2Torque.TabIndex = (99);
-            this.lbCanister2Torque.Text = ("Unknown");
+            lbCanister2Torque.AutoSize = true;
+            lbCanister2Torque.Location = new System.Drawing.Point(58, 33);
+            lbCanister2Torque.Name = "lbCanister2Torque";
+            lbCanister2Torque.Size = new System.Drawing.Size(58, 15);
+            lbCanister2Torque.TabIndex = 99;
+            lbCanister2Torque.Text = "Unknown";
             // 
             // label74
             // 
-            this.label74.AutoSize = (true);
-            this.label74.Location = (new global::System.Drawing.Point(16, 33));
-            this.label74.Name = ("label74");
-            this.label74.Size = (new global::System.Drawing.Size(44, 15));
-            this.label74.TabIndex = (98);
-            this.label74.Text = ("Torque");
+            label74.AutoSize = true;
+            label74.Location = new System.Drawing.Point(16, 33);
+            label74.Name = "label74";
+            label74.Size = new System.Drawing.Size(44, 15);
+            label74.TabIndex = 98;
+            label74.Text = "Torque";
             // 
             // lbCanister2State
             // 
-            this.lbCanister2State.AutoSize = (true);
-            this.lbCanister2State.Location = (new global::System.Drawing.Point(58, 16));
-            this.lbCanister2State.Name = ("lbCanister2State");
-            this.lbCanister2State.Size = (new global::System.Drawing.Size(58, 15));
-            this.lbCanister2State.TabIndex = (97);
-            this.lbCanister2State.Text = ("Unknown");
+            lbCanister2State.AutoSize = true;
+            lbCanister2State.Location = new System.Drawing.Point(58, 16);
+            lbCanister2State.Name = "lbCanister2State";
+            lbCanister2State.Size = new System.Drawing.Size(58, 15);
+            lbCanister2State.TabIndex = 97;
+            lbCanister2State.Text = "Unknown";
             // 
             // label81
             // 
-            this.label81.AutoSize = (true);
-            this.label81.Location = (new global::System.Drawing.Point(16, 16));
-            this.label81.Name = ("label81");
-            this.label81.Size = (new global::System.Drawing.Size(36, 15));
-            this.label81.TabIndex = (96);
-            this.label81.Text = ("State:");
+            label81.AutoSize = true;
+            label81.Location = new System.Drawing.Point(16, 16);
+            label81.Name = "label81";
+            label81.Size = new System.Drawing.Size(36, 15);
+            label81.TabIndex = 96;
+            label81.Text = "State:";
             // 
             // btnUnloadCan3
             // 
-            this.btnUnloadCan3.Location = (new global::System.Drawing.Point(288, 96));
-            this.btnUnloadCan3.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnUnloadCan3.Name = ("btnUnloadCan3");
-            this.btnUnloadCan3.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnUnloadCan3.TabIndex = (5);
-            this.btnUnloadCan3.Text = ("Unload");
-            this.btnUnloadCan3.UseVisualStyleBackColor = (true);
-            this.btnUnloadCan3.Click += (this.btnUnloadCan3_Click);
+            btnUnloadCan3.Location = new System.Drawing.Point(288, 96);
+            btnUnloadCan3.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnUnloadCan3.Name = "btnUnloadCan3";
+            btnUnloadCan3.Size = new System.Drawing.Size(149, 52);
+            btnUnloadCan3.TabIndex = 5;
+            btnUnloadCan3.Text = "Unload";
+            btnUnloadCan3.UseVisualStyleBackColor = true;
+            btnUnloadCan3.Click += btnUnloadCan3_Click;
             // 
             // btnLoadCan3
             // 
-            this.btnLoadCan3.Location = (new global::System.Drawing.Point(127, 96));
-            this.btnLoadCan3.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnLoadCan3.Name = ("btnLoadCan3");
-            this.btnLoadCan3.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnLoadCan3.TabIndex = (4);
-            this.btnLoadCan3.Text = ("Load");
-            this.btnLoadCan3.UseVisualStyleBackColor = (true);
-            this.btnLoadCan3.Click += (this.btnLoadCan3_Click);
+            btnLoadCan3.Location = new System.Drawing.Point(127, 96);
+            btnLoadCan3.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnLoadCan3.Name = "btnLoadCan3";
+            btnLoadCan3.Size = new System.Drawing.Size(149, 52);
+            btnLoadCan3.TabIndex = 4;
+            btnLoadCan3.Text = "Load";
+            btnLoadCan3.UseVisualStyleBackColor = true;
+            btnLoadCan3.Click += btnLoadCan3_Click;
             // 
             // cbMaterial3
             // 
-            this.cbMaterial3.FormattingEnabled = (true);
-            this.cbMaterial3.Location = (new global::System.Drawing.Point(5, 96));
-            this.cbMaterial3.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.cbMaterial3.Name = ("cbMaterial3");
-            this.cbMaterial3.Size = (new global::System.Drawing.Size(107, 23));
-            this.cbMaterial3.TabIndex = (0);
-            this.cbMaterial3.SelectionChangeCommitted += (this.cbMaterial3_SelectedIndexChanged);
+            cbMaterial3.FormattingEnabled = true;
+            cbMaterial3.Location = new System.Drawing.Point(5, 96);
+            cbMaterial3.Margin = new System.Windows.Forms.Padding(2);
+            cbMaterial3.Name = "cbMaterial3";
+            cbMaterial3.Size = new System.Drawing.Size(107, 23);
+            cbMaterial3.TabIndex = 0;
+            cbMaterial3.SelectionChangeCommitted += cbMaterial3_SelectedIndexChanged;
             // 
             // tbCanister4
             // 
-            this.tbCanister4.Controls.Add(this.lbCanister3Torque);
-            this.tbCanister4.Controls.Add(this.label79);
-            this.tbCanister4.Controls.Add(this.lbCanister3State);
-            this.tbCanister4.Controls.Add(this.label83);
-            this.tbCanister4.Controls.Add(this.btnUnloadCan4);
-            this.tbCanister4.Controls.Add(this.btnLoadCan4);
-            this.tbCanister4.Controls.Add(this.cbMaterial4);
-            this.tbCanister4.Location = (new global::System.Drawing.Point(4, 24));
-            this.tbCanister4.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.tbCanister4.Name = ("tbCanister4");
-            this.tbCanister4.Padding = (new global::System.Windows.Forms.Padding(2));
-            this.tbCanister4.Size = (new global::System.Drawing.Size(436, 225));
-            this.tbCanister4.TabIndex = (3);
-            this.tbCanister4.Text = ("Canister T1-B");
-            this.tbCanister4.UseVisualStyleBackColor = (true);
+            tbCanister4.Controls.Add(lbCanister3Torque);
+            tbCanister4.Controls.Add(label79);
+            tbCanister4.Controls.Add(lbCanister3State);
+            tbCanister4.Controls.Add(label83);
+            tbCanister4.Controls.Add(btnUnloadCan4);
+            tbCanister4.Controls.Add(btnLoadCan4);
+            tbCanister4.Controls.Add(cbMaterial4);
+            tbCanister4.Location = new System.Drawing.Point(4, 24);
+            tbCanister4.Margin = new System.Windows.Forms.Padding(2);
+            tbCanister4.Name = "tbCanister4";
+            tbCanister4.Padding = new System.Windows.Forms.Padding(2);
+            tbCanister4.Size = new System.Drawing.Size(436, 225);
+            tbCanister4.TabIndex = 3;
+            tbCanister4.Text = "Canister T1-B";
+            tbCanister4.UseVisualStyleBackColor = true;
             // 
             // lbCanister3Torque
             // 
-            this.lbCanister3Torque.AutoSize = (true);
-            this.lbCanister3Torque.Location = (new global::System.Drawing.Point(58, 33));
-            this.lbCanister3Torque.Name = ("lbCanister3Torque");
-            this.lbCanister3Torque.Size = (new global::System.Drawing.Size(58, 15));
-            this.lbCanister3Torque.TabIndex = (99);
-            this.lbCanister3Torque.Text = ("Unknown");
+            lbCanister3Torque.AutoSize = true;
+            lbCanister3Torque.Location = new System.Drawing.Point(58, 33);
+            lbCanister3Torque.Name = "lbCanister3Torque";
+            lbCanister3Torque.Size = new System.Drawing.Size(58, 15);
+            lbCanister3Torque.TabIndex = 99;
+            lbCanister3Torque.Text = "Unknown";
             // 
             // label79
             // 
-            this.label79.AutoSize = (true);
-            this.label79.Location = (new global::System.Drawing.Point(16, 33));
-            this.label79.Name = ("label79");
-            this.label79.Size = (new global::System.Drawing.Size(44, 15));
-            this.label79.TabIndex = (98);
-            this.label79.Text = ("Torque");
+            label79.AutoSize = true;
+            label79.Location = new System.Drawing.Point(16, 33);
+            label79.Name = "label79";
+            label79.Size = new System.Drawing.Size(44, 15);
+            label79.TabIndex = 98;
+            label79.Text = "Torque";
             // 
             // lbCanister3State
             // 
-            this.lbCanister3State.AutoSize = (true);
-            this.lbCanister3State.Location = (new global::System.Drawing.Point(58, 16));
-            this.lbCanister3State.Name = ("lbCanister3State");
-            this.lbCanister3State.Size = (new global::System.Drawing.Size(58, 15));
-            this.lbCanister3State.TabIndex = (97);
-            this.lbCanister3State.Text = ("Unknown");
+            lbCanister3State.AutoSize = true;
+            lbCanister3State.Location = new System.Drawing.Point(58, 16);
+            lbCanister3State.Name = "lbCanister3State";
+            lbCanister3State.Size = new System.Drawing.Size(58, 15);
+            lbCanister3State.TabIndex = 97;
+            lbCanister3State.Text = "Unknown";
             // 
             // label83
             // 
-            this.label83.AutoSize = (true);
-            this.label83.Location = (new global::System.Drawing.Point(16, 16));
-            this.label83.Name = ("label83");
-            this.label83.Size = (new global::System.Drawing.Size(36, 15));
-            this.label83.TabIndex = (96);
-            this.label83.Text = ("State:");
+            label83.AutoSize = true;
+            label83.Location = new System.Drawing.Point(16, 16);
+            label83.Name = "label83";
+            label83.Size = new System.Drawing.Size(36, 15);
+            label83.TabIndex = 96;
+            label83.Text = "State:";
             // 
             // btnUnloadCan4
             // 
-            this.btnUnloadCan4.Location = (new global::System.Drawing.Point(279, 84));
-            this.btnUnloadCan4.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnUnloadCan4.Name = ("btnUnloadCan4");
-            this.btnUnloadCan4.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnUnloadCan4.TabIndex = (7);
-            this.btnUnloadCan4.Text = ("Unload");
-            this.btnUnloadCan4.UseVisualStyleBackColor = (true);
-            this.btnUnloadCan4.Click += (this.btnUnloadCan4_Click);
+            btnUnloadCan4.Location = new System.Drawing.Point(279, 84);
+            btnUnloadCan4.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnUnloadCan4.Name = "btnUnloadCan4";
+            btnUnloadCan4.Size = new System.Drawing.Size(149, 52);
+            btnUnloadCan4.TabIndex = 7;
+            btnUnloadCan4.Text = "Unload";
+            btnUnloadCan4.UseVisualStyleBackColor = true;
+            btnUnloadCan4.Click += btnUnloadCan4_Click;
             // 
             // btnLoadCan4
             // 
-            this.btnLoadCan4.Location = (new global::System.Drawing.Point(122, 84));
-            this.btnLoadCan4.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnLoadCan4.Name = ("btnLoadCan4");
-            this.btnLoadCan4.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnLoadCan4.TabIndex = (6);
-            this.btnLoadCan4.Text = ("Load");
-            this.btnLoadCan4.UseVisualStyleBackColor = (true);
-            this.btnLoadCan4.Click += (this.btnLoadCan4_Click);
+            btnLoadCan4.Location = new System.Drawing.Point(122, 84);
+            btnLoadCan4.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnLoadCan4.Name = "btnLoadCan4";
+            btnLoadCan4.Size = new System.Drawing.Size(149, 52);
+            btnLoadCan4.TabIndex = 6;
+            btnLoadCan4.Text = "Load";
+            btnLoadCan4.UseVisualStyleBackColor = true;
+            btnLoadCan4.Click += btnLoadCan4_Click;
             // 
             // cbMaterial4
             // 
-            this.cbMaterial4.FormattingEnabled = (true);
-            this.cbMaterial4.Location = (new global::System.Drawing.Point(9, 89));
-            this.cbMaterial4.Margin = (new global::System.Windows.Forms.Padding(2));
-            this.cbMaterial4.Name = ("cbMaterial4");
-            this.cbMaterial4.Size = (new global::System.Drawing.Size(107, 23));
-            this.cbMaterial4.TabIndex = (0);
-            this.cbMaterial4.SelectionChangeCommitted += (this.cbMaterial4_SelectedIndexChanged);
+            cbMaterial4.FormattingEnabled = true;
+            cbMaterial4.Location = new System.Drawing.Point(9, 89);
+            cbMaterial4.Margin = new System.Windows.Forms.Padding(2);
+            cbMaterial4.Name = "cbMaterial4";
+            cbMaterial4.Size = new System.Drawing.Size(107, 23);
+            cbMaterial4.TabIndex = 0;
+            cbMaterial4.SelectionChangeCommitted += cbMaterial4_SelectedIndexChanged;
             // 
             // btnJogDown
             // 
-            this.btnJogDown.Location = (new global::System.Drawing.Point(450, 66));
-            this.btnJogDown.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnJogDown.Name = ("btnJogDown");
-            this.btnJogDown.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnJogDown.TabIndex = (90);
-            this.btnJogDown.Text = ("Jog Down");
-            this.btnJogDown.UseVisualStyleBackColor = (true);
-            this.btnJogDown.MouseDown += (this.btnJogDownClick);
-            this.btnJogDown.MouseUp += (this.btnJogDownRelease);
+            btnJogDown.Location = new System.Drawing.Point(450, 66);
+            btnJogDown.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnJogDown.Name = "btnJogDown";
+            btnJogDown.Size = new System.Drawing.Size(149, 52);
+            btnJogDown.TabIndex = 90;
+            btnJogDown.Text = "Jog Down";
+            btnJogDown.UseVisualStyleBackColor = true;
+            btnJogDown.MouseDown += btnJogDownClick;
+            btnJogDown.MouseUp += btnJogDownRelease;
             // 
             // btnJogUp
             // 
-            this.btnJogUp.Location = (new global::System.Drawing.Point(450, 7));
-            this.btnJogUp.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnJogUp.Name = ("btnJogUp");
-            this.btnJogUp.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnJogUp.TabIndex = (89);
-            this.btnJogUp.Text = ("Jog Up");
-            this.btnJogUp.UseVisualStyleBackColor = (true);
-            this.btnJogUp.MouseDown += (this.btnJogUpClick);
-            this.btnJogUp.MouseUp += (this.btnJogUpRelease);
+            btnJogUp.Location = new System.Drawing.Point(450, 7);
+            btnJogUp.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnJogUp.Name = "btnJogUp";
+            btnJogUp.Size = new System.Drawing.Size(149, 52);
+            btnJogUp.TabIndex = 89;
+            btnJogUp.Text = "Jog Up";
+            btnJogUp.UseVisualStyleBackColor = true;
+            btnJogUp.MouseDown += btnJogUpClick;
+            btnJogUp.MouseUp += btnJogUpRelease;
             // 
             // btnSwapLaneT1
             // 
-            this.btnSwapLaneT1.Location = (new global::System.Drawing.Point(450, 183));
-            this.btnSwapLaneT1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnSwapLaneT1.Name = ("btnSwapLaneT1");
-            this.btnSwapLaneT1.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnSwapLaneT1.TabIndex = (5);
-            this.btnSwapLaneT1.Text = ("Swap Lanes T1");
-            this.btnSwapLaneT1.UseVisualStyleBackColor = (true);
-            this.btnSwapLaneT1.Click += (this.btnSwapLaneT1_Click);
+            btnSwapLaneT1.Location = new System.Drawing.Point(450, 183);
+            btnSwapLaneT1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnSwapLaneT1.Name = "btnSwapLaneT1";
+            btnSwapLaneT1.Size = new System.Drawing.Size(149, 52);
+            btnSwapLaneT1.TabIndex = 5;
+            btnSwapLaneT1.Text = "Swap Lanes T1";
+            btnSwapLaneT1.UseVisualStyleBackColor = true;
+            btnSwapLaneT1.Click += btnSwapLaneT1_Click;
             // 
             // btnSwapLaneT0
             // 
-            this.btnSwapLaneT0.Location = (new global::System.Drawing.Point(450, 125));
-            this.btnSwapLaneT0.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.btnSwapLaneT0.Name = ("btnSwapLaneT0");
-            this.btnSwapLaneT0.Size = (new global::System.Drawing.Size(149, 52));
-            this.btnSwapLaneT0.TabIndex = (4);
-            this.btnSwapLaneT0.Text = ("Swap Lanes T0");
-            this.btnSwapLaneT0.UseVisualStyleBackColor = (true);
-            this.btnSwapLaneT0.Click += (this.btnSwapLaneT0_Click);
+            btnSwapLaneT0.Location = new System.Drawing.Point(450, 125);
+            btnSwapLaneT0.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnSwapLaneT0.Name = "btnSwapLaneT0";
+            btnSwapLaneT0.Size = new System.Drawing.Size(149, 52);
+            btnSwapLaneT0.TabIndex = 4;
+            btnSwapLaneT0.Text = "Swap Lanes T0";
+            btnSwapLaneT0.UseVisualStyleBackColor = true;
+            btnSwapLaneT0.Click += btnSwapLaneT0_Click;
             // 
             // tabPage11
             // 
-            this.tabPage11.Controls.Add(this.panel5);
-            this.tabPage11.Location = (new global::System.Drawing.Point(4, 24));
-            this.tabPage11.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage11.Name = ("tabPage11");
-            this.tabPage11.Padding = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage11.Size = (new global::System.Drawing.Size(1083, 304));
-            this.tabPage11.TabIndex = (5);
-            this.tabPage11.Text = ("tabPage11");
-            this.tabPage11.UseVisualStyleBackColor = (true);
+            tabPage11.Controls.Add(panel5);
+            tabPage11.Location = new System.Drawing.Point(4, 24);
+            tabPage11.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage11.Name = "tabPage11";
+            tabPage11.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage11.Size = new System.Drawing.Size(609, 87);
+            tabPage11.TabIndex = 5;
+            tabPage11.Text = "tabPage11";
+            tabPage11.UseVisualStyleBackColor = true;
             // 
             // tabPage12
             // 
-            this.tabPage12.Controls.Add(this.panel26);
-            this.tabPage12.Location = (new global::System.Drawing.Point(4, 24));
-            this.tabPage12.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage12.Name = ("tabPage12");
-            this.tabPage12.Padding = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage12.Size = (new global::System.Drawing.Size(1083, 304));
-            this.tabPage12.TabIndex = (6);
-            this.tabPage12.Text = ("tabPage12");
-            this.tabPage12.UseVisualStyleBackColor = (true);
+            tabPage12.Controls.Add(panel26);
+            tabPage12.Location = new System.Drawing.Point(4, 24);
+            tabPage12.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage12.Name = "tabPage12";
+            tabPage12.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage12.Size = new System.Drawing.Size(609, 87);
+            tabPage12.TabIndex = 6;
+            tabPage12.Text = "tabPage12";
+            tabPage12.UseVisualStyleBackColor = true;
             // 
             // panel26
             // 
-            this.panel26.BorderStyle = (global::System.Windows.Forms.BorderStyle.FixedSingle);
-            this.panel26.Location = (new global::System.Drawing.Point(136, 42));
-            this.panel26.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel26.Name = ("panel26");
-            this.panel26.Size = (new global::System.Drawing.Size(750, 312));
-            this.panel26.TabIndex = (1);
+            panel26.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            panel26.Location = new System.Drawing.Point(136, 42);
+            panel26.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel26.Name = "panel26";
+            panel26.Size = new System.Drawing.Size(750, 312);
+            panel26.TabIndex = 1;
             // 
             // tabPage13
             // 
-            this.tabPage13.Controls.Add(this.panel28);
-            this.tabPage13.Location = (new global::System.Drawing.Point(4, 24));
-            this.tabPage13.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage13.Name = ("tabPage13");
-            this.tabPage13.Padding = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage13.Size = (new global::System.Drawing.Size(1083, 304));
-            this.tabPage13.TabIndex = (7);
-            this.tabPage13.Text = ("tabPage13");
-            this.tabPage13.UseVisualStyleBackColor = (true);
+            tabPage13.Controls.Add(panel28);
+            tabPage13.Location = new System.Drawing.Point(4, 24);
+            tabPage13.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage13.Name = "tabPage13";
+            tabPage13.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage13.Size = new System.Drawing.Size(609, 87);
+            tabPage13.TabIndex = 7;
+            tabPage13.Text = "tabPage13";
+            tabPage13.UseVisualStyleBackColor = true;
             // 
             // panel28
             // 
-            this.panel28.BorderStyle = (global::System.Windows.Forms.BorderStyle.FixedSingle);
-            this.panel28.Location = (new global::System.Drawing.Point(147, 69));
-            this.panel28.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel28.Name = ("panel28");
-            this.panel28.Size = (new global::System.Drawing.Size(750, 312));
-            this.panel28.TabIndex = (0);
+            panel28.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            panel28.Location = new System.Drawing.Point(147, 69);
+            panel28.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel28.Name = "panel28";
+            panel28.Size = new System.Drawing.Size(750, 312);
+            panel28.TabIndex = 0;
             // 
             // tabPage14
             // 
-            this.tabPage14.Controls.Add(this.panel29);
-            this.tabPage14.Location = (new global::System.Drawing.Point(4, 24));
-            this.tabPage14.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage14.Name = ("tabPage14");
-            this.tabPage14.Padding = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage14.Size = (new global::System.Drawing.Size(1083, 304));
-            this.tabPage14.TabIndex = (8);
-            this.tabPage14.Text = ("tabPage14");
-            this.tabPage14.UseVisualStyleBackColor = (true);
+            tabPage14.Controls.Add(panel29);
+            tabPage14.Location = new System.Drawing.Point(4, 24);
+            tabPage14.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage14.Name = "tabPage14";
+            tabPage14.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage14.Size = new System.Drawing.Size(609, 87);
+            tabPage14.TabIndex = 8;
+            tabPage14.Text = "tabPage14";
+            tabPage14.UseVisualStyleBackColor = true;
             // 
             // panel29
             // 
-            this.panel29.BorderStyle = (global::System.Windows.Forms.BorderStyle.FixedSingle);
-            this.panel29.Location = (new global::System.Drawing.Point(212, 77));
-            this.panel29.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel29.Name = ("panel29");
-            this.panel29.Size = (new global::System.Drawing.Size(750, 312));
-            this.panel29.TabIndex = (1);
+            panel29.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            panel29.Location = new System.Drawing.Point(212, 77);
+            panel29.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel29.Name = "panel29";
+            panel29.Size = new System.Drawing.Size(750, 312);
+            panel29.TabIndex = 1;
             // 
             // tabPage15
             // 
-            this.tabPage15.Controls.Add(this.panel30);
-            this.tabPage15.Location = (new global::System.Drawing.Point(4, 24));
-            this.tabPage15.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage15.Name = ("tabPage15");
-            this.tabPage15.Padding = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tabPage15.Size = (new global::System.Drawing.Size(1083, 304));
-            this.tabPage15.TabIndex = (9);
-            this.tabPage15.Text = ("tabPage15");
-            this.tabPage15.UseVisualStyleBackColor = (true);
+            tabPage15.Controls.Add(panel30);
+            tabPage15.Location = new System.Drawing.Point(4, 24);
+            tabPage15.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage15.Name = "tabPage15";
+            tabPage15.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tabPage15.Size = new System.Drawing.Size(609, 87);
+            tabPage15.TabIndex = 9;
+            tabPage15.Text = "tabPage15";
+            tabPage15.UseVisualStyleBackColor = true;
             // 
             // panel30
             // 
-            this.panel30.BorderStyle = (global::System.Windows.Forms.BorderStyle.FixedSingle);
-            this.panel30.Location = (new global::System.Drawing.Point(212, 77));
-            this.panel30.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel30.Name = ("panel30");
-            this.panel30.Size = (new global::System.Drawing.Size(750, 312));
-            this.panel30.TabIndex = (1);
+            panel30.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            panel30.Location = new System.Drawing.Point(212, 77);
+            panel30.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel30.Name = "panel30";
+            panel30.Size = new System.Drawing.Size(750, 312);
+            panel30.TabIndex = 1;
             // 
             // panelTabControlTop
             // 
-            this.panelTabControlTop.BackColor = (global::System.Drawing.Color.LightGray);
-            this.panelTabControlTop.Dock = (global::System.Windows.Forms.DockStyle.Top);
-            this.panelTabControlTop.Location = (new global::System.Drawing.Point(0, 0));
-            this.panelTabControlTop.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panelTabControlTop.Name = ("panelTabControlTop");
-            this.panelTabControlTop.Size = (new global::System.Drawing.Size(1091, 25));
-            this.panelTabControlTop.TabIndex = (112);
+            panelTabControlTop.BackColor = System.Drawing.Color.LightGray;
+            panelTabControlTop.Dock = System.Windows.Forms.DockStyle.Top;
+            panelTabControlTop.Location = new System.Drawing.Point(0, 0);
+            panelTabControlTop.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panelTabControlTop.Name = "panelTabControlTop";
+            panelTabControlTop.Size = new System.Drawing.Size(617, 25);
+            panelTabControlTop.TabIndex = 112;
             // 
             // tableLayoutPanel5
             // 
-            this.tableLayoutPanel5.ColumnCount = (1);
-            this.tableLayoutPanel5.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle());
-            this.tableLayoutPanel5.Controls.Add(this.cbAutoStartStop, 0, 4);
-            this.tableLayoutPanel5.Controls.Add(this.btnStartDataLogging, 0, 0);
-            this.tableLayoutPanel5.Controls.Add(this.btnStopDataLogging, 0, 2);
-            this.tableLayoutPanel5.Controls.Add(this.btnOpenLatestDataLog, 0, 3);
-            this.tableLayoutPanel5.Dock = (global::System.Windows.Forms.DockStyle.Right);
-            this.tableLayoutPanel5.Location = (new global::System.Drawing.Point(913, 25));
-            this.tableLayoutPanel5.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tableLayoutPanel5.MinimumSize = (new global::System.Drawing.Size(152, 0));
-            this.tableLayoutPanel5.Name = ("tableLayoutPanel5");
-            this.tableLayoutPanel5.RowCount = (5);
-            this.tableLayoutPanel5.RowStyles.Add(new global::System.Windows.Forms.RowStyle());
-            this.tableLayoutPanel5.RowStyles.Add(new global::System.Windows.Forms.RowStyle());
-            this.tableLayoutPanel5.RowStyles.Add(new global::System.Windows.Forms.RowStyle());
-            this.tableLayoutPanel5.RowStyles.Add(new global::System.Windows.Forms.RowStyle(global::System.Windows.Forms.SizeType.Absolute, 52F));
-            this.tableLayoutPanel5.RowStyles.Add(new global::System.Windows.Forms.RowStyle(global::System.Windows.Forms.SizeType.Absolute, 14F));
-            this.tableLayoutPanel5.Size = (new global::System.Drawing.Size(152, 58));
-            this.tableLayoutPanel5.TabIndex = (114);
+            tableLayoutPanel5.ColumnCount = 1;
+            tableLayoutPanel5.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
+            tableLayoutPanel5.Controls.Add(cbAutoStartStop, 0, 4);
+            tableLayoutPanel5.Controls.Add(btnStartDataLogging, 0, 0);
+            tableLayoutPanel5.Controls.Add(btnStopDataLogging, 0, 2);
+            tableLayoutPanel5.Controls.Add(btnOpenLatestDataLog, 0, 3);
+            tableLayoutPanel5.Dock = System.Windows.Forms.DockStyle.Right;
+            tableLayoutPanel5.Location = new System.Drawing.Point(439, 25);
+            tableLayoutPanel5.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tableLayoutPanel5.MinimumSize = new System.Drawing.Size(152, 0);
+            tableLayoutPanel5.Name = "tableLayoutPanel5";
+            tableLayoutPanel5.RowCount = 5;
+            tableLayoutPanel5.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            tableLayoutPanel5.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            tableLayoutPanel5.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            tableLayoutPanel5.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 52F));
+            tableLayoutPanel5.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 14F));
+            tableLayoutPanel5.Size = new System.Drawing.Size(152, 0);
+            tableLayoutPanel5.TabIndex = 114;
             // 
             // panel31
             // 
-            this.panel31.BackColor = (global::System.Drawing.Color.LightGray);
-            this.panel31.Dock = (global::System.Windows.Forms.DockStyle.Right);
-            this.panel31.Location = (new global::System.Drawing.Point(1065, 25));
-            this.panel31.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel31.Name = ("panel31");
-            this.panel31.Size = (new global::System.Drawing.Size(26, 58));
-            this.panel31.TabIndex = (117);
+            panel31.BackColor = System.Drawing.Color.LightGray;
+            panel31.Dock = System.Windows.Forms.DockStyle.Right;
+            panel31.Location = new System.Drawing.Point(591, 25);
+            panel31.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel31.Name = "panel31";
+            panel31.Size = new System.Drawing.Size(26, 0);
+            panel31.TabIndex = 117;
             // 
             // panel3
             // 
-            this.panel3.BackColor = (global::System.Drawing.Color.LightGray);
-            this.panel3.Dock = (global::System.Windows.Forms.DockStyle.Left);
-            this.panel3.Location = (new global::System.Drawing.Point(0, 25));
-            this.panel3.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel3.Name = ("panel3");
-            this.panel3.Size = (new global::System.Drawing.Size(26, 58));
-            this.panel3.TabIndex = (115);
+            panel3.BackColor = System.Drawing.Color.LightGray;
+            panel3.Dock = System.Windows.Forms.DockStyle.Left;
+            panel3.Location = new System.Drawing.Point(0, 25);
+            panel3.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel3.Name = "panel3";
+            panel3.Size = new System.Drawing.Size(26, 0);
+            panel3.TabIndex = 115;
             // 
             // panel10
             // 
-            this.panel10.BackColor = (global::System.Drawing.Color.LightGray);
-            this.panel10.Controls.Add(this.button7);
-            this.panel10.Dock = (global::System.Windows.Forms.DockStyle.Top);
-            this.panel10.Location = (new global::System.Drawing.Point(0, 0));
-            this.panel10.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel10.Name = ("panel10");
-            this.panel10.Size = (new global::System.Drawing.Size(1091, 25));
-            this.panel10.TabIndex = (116);
-            this.panel10.Tag = ("");
+            panel10.BackColor = System.Drawing.Color.LightGray;
+            panel10.Controls.Add(button7);
+            panel10.Dock = System.Windows.Forms.DockStyle.Top;
+            panel10.Location = new System.Drawing.Point(0, 0);
+            panel10.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel10.Name = "panel10";
+            panel10.Size = new System.Drawing.Size(617, 25);
+            panel10.TabIndex = 116;
+            panel10.Tag = "";
             // 
             // button7
             // 
-            this.button7.Dock = (global::System.Windows.Forms.DockStyle.Right);
-            this.button7.FlatAppearance.BorderSize = (0);
-            this.button7.FlatStyle = (global::System.Windows.Forms.FlatStyle.Flat);
-            this.button7.Font = (new global::System.Drawing.Font("Microsoft Sans Serif", 10F, global::System.Drawing.FontStyle.Bold, global::System.Drawing.GraphicsUnit.Point));
-            this.button7.Location = (new global::System.Drawing.Point(1065, 0));
-            this.button7.Margin = (new global::System.Windows.Forms.Padding(0));
-            this.button7.Name = ("button7");
-            this.button7.Size = (new global::System.Drawing.Size(26, 25));
-            this.button7.TabIndex = (1);
-            this.button7.Tag = ("ignore");
-            this.button7.Text = ("X");
-            this.button7.UseVisualStyleBackColor = (true);
-            this.button7.Click += (this.button7_Click);
+            button7.Dock = System.Windows.Forms.DockStyle.Right;
+            button7.FlatAppearance.BorderSize = 0;
+            button7.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            button7.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
+            button7.Location = new System.Drawing.Point(591, 0);
+            button7.Margin = new System.Windows.Forms.Padding(0);
+            button7.Name = "button7";
+            button7.Size = new System.Drawing.Size(26, 25);
+            button7.TabIndex = 1;
+            button7.Tag = "ignore";
+            button7.Text = "X";
+            button7.UseVisualStyleBackColor = true;
+            button7.Click += button7_Click;
             // 
             // tableLayoutPanel2
             // 
-            this.tableLayoutPanel2.ColumnCount = (2);
-            this.tableLayoutPanel2.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel2.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Absolute, 149F));
-            this.tableLayoutPanel2.Controls.Add(this.panel8, 1, 0);
-            this.tableLayoutPanel2.Controls.Add(this.panel24, 0, 0);
-            this.tableLayoutPanel2.Dock = (global::System.Windows.Forms.DockStyle.Bottom);
-            this.tableLayoutPanel2.Location = (new global::System.Drawing.Point(175, 569));
-            this.tableLayoutPanel2.Margin = (new global::System.Windows.Forms.Padding(0));
-            this.tableLayoutPanel2.MaximumSize = (new global::System.Drawing.Size(0, 92));
-            this.tableLayoutPanel2.Name = ("tableLayoutPanel2");
-            this.tableLayoutPanel2.RowCount = (1);
-            this.tableLayoutPanel2.RowStyles.Add(new global::System.Windows.Forms.RowStyle(global::System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel2.Size = (new global::System.Drawing.Size(1091, 92));
-            this.tableLayoutPanel2.TabIndex = (118);
+            tableLayoutPanel2.ColumnCount = 2;
+            tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 149F));
+            tableLayoutPanel2.Controls.Add(panel8, 1, 0);
+            tableLayoutPanel2.Controls.Add(panel24, 0, 0);
+            tableLayoutPanel2.Dock = System.Windows.Forms.DockStyle.Bottom;
+            tableLayoutPanel2.Location = new System.Drawing.Point(175, 296);
+            tableLayoutPanel2.Margin = new System.Windows.Forms.Padding(0);
+            tableLayoutPanel2.MaximumSize = new System.Drawing.Size(0, 92);
+            tableLayoutPanel2.Name = "tableLayoutPanel2";
+            tableLayoutPanel2.RowCount = 1;
+            tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            tableLayoutPanel2.Size = new System.Drawing.Size(617, 92);
+            tableLayoutPanel2.TabIndex = 118;
             // 
             // panel8
             // 
-            this.panel8.Controls.Add(this.lblBVH3Val);
-            this.panel8.Controls.Add(this.lblBVH1Val);
-            this.panel8.Controls.Add(this.lblBVH2Val);
-            this.panel8.Controls.Add(this.lbCalVal);
-            this.panel8.Controls.Add(this.lblBedTempVal);
-            this.panel8.Controls.Add(this.label54);
-            this.panel8.Controls.Add(this.label52);
-            this.panel8.Controls.Add(this.label50);
-            this.panel8.Controls.Add(this.label48);
-            this.panel8.Controls.Add(this.label46);
-            this.panel8.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.panel8.Location = (new global::System.Drawing.Point(942, 0));
-            this.panel8.Margin = (new global::System.Windows.Forms.Padding(0));
-            this.panel8.Name = ("panel8");
-            this.panel8.Size = (new global::System.Drawing.Size(149, 92));
-            this.panel8.TabIndex = (0);
+            panel8.Controls.Add(lblBVH3Val);
+            panel8.Controls.Add(lblBVH1Val);
+            panel8.Controls.Add(lblBVH2Val);
+            panel8.Controls.Add(lbCalVal);
+            panel8.Controls.Add(lblBedTempVal);
+            panel8.Controls.Add(label54);
+            panel8.Controls.Add(label52);
+            panel8.Controls.Add(label50);
+            panel8.Controls.Add(label48);
+            panel8.Controls.Add(label46);
+            panel8.Dock = System.Windows.Forms.DockStyle.Fill;
+            panel8.Location = new System.Drawing.Point(468, 0);
+            panel8.Margin = new System.Windows.Forms.Padding(0);
+            panel8.Name = "panel8";
+            panel8.Size = new System.Drawing.Size(149, 92);
+            panel8.TabIndex = 0;
             // 
             // lblBVH3Val
             // 
-            this.lblBVH3Val.AutoSize = (true);
-            this.lblBVH3Val.Location = (new global::System.Drawing.Point(79, 70));
-            this.lblBVH3Val.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblBVH3Val.Name = ("lblBVH3Val");
-            this.lblBVH3Val.Size = (new global::System.Drawing.Size(13, 15));
-            this.lblBVH3Val.TabIndex = (9);
-            this.lblBVH3Val.Text = ("0");
+            lblBVH3Val.AutoSize = true;
+            lblBVH3Val.Location = new System.Drawing.Point(79, 70);
+            lblBVH3Val.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblBVH3Val.Name = "lblBVH3Val";
+            lblBVH3Val.Size = new System.Drawing.Size(13, 15);
+            lblBVH3Val.TabIndex = 9;
+            lblBVH3Val.Text = "0";
             // 
             // lblBVH1Val
             // 
-            this.lblBVH1Val.AutoSize = (true);
-            this.lblBVH1Val.Location = (new global::System.Drawing.Point(79, 40));
-            this.lblBVH1Val.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblBVH1Val.Name = ("lblBVH1Val");
-            this.lblBVH1Val.Size = (new global::System.Drawing.Size(13, 15));
-            this.lblBVH1Val.TabIndex = (8);
-            this.lblBVH1Val.Text = ("0");
+            lblBVH1Val.AutoSize = true;
+            lblBVH1Val.Location = new System.Drawing.Point(79, 40);
+            lblBVH1Val.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblBVH1Val.Name = "lblBVH1Val";
+            lblBVH1Val.Size = new System.Drawing.Size(13, 15);
+            lblBVH1Val.TabIndex = 8;
+            lblBVH1Val.Text = "0";
             // 
             // lblBVH2Val
             // 
-            this.lblBVH2Val.AutoSize = (true);
-            this.lblBVH2Val.Location = (new global::System.Drawing.Point(79, 55));
-            this.lblBVH2Val.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblBVH2Val.Name = ("lblBVH2Val");
-            this.lblBVH2Val.Size = (new global::System.Drawing.Size(13, 15));
-            this.lblBVH2Val.TabIndex = (7);
-            this.lblBVH2Val.Text = ("0");
+            lblBVH2Val.AutoSize = true;
+            lblBVH2Val.Location = new System.Drawing.Point(79, 55);
+            lblBVH2Val.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblBVH2Val.Name = "lblBVH2Val";
+            lblBVH2Val.Size = new System.Drawing.Size(13, 15);
+            lblBVH2Val.TabIndex = 7;
+            lblBVH2Val.Text = "0";
             // 
             // lbCalVal
             // 
-            this.lbCalVal.AutoSize = (true);
-            this.lbCalVal.Location = (new global::System.Drawing.Point(82, 25));
-            this.lbCalVal.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lbCalVal.Name = ("lbCalVal");
-            this.lbCalVal.Size = (new global::System.Drawing.Size(31, 15));
-            this.lbCalVal.TabIndex = (6);
-            this.lbCalVal.Text = ("false");
-            this.lbCalVal.TextAlign = (global::System.Drawing.ContentAlignment.MiddleRight);
+            lbCalVal.AutoSize = true;
+            lbCalVal.Location = new System.Drawing.Point(82, 25);
+            lbCalVal.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lbCalVal.Name = "lbCalVal";
+            lbCalVal.Size = new System.Drawing.Size(31, 15);
+            lbCalVal.TabIndex = 6;
+            lbCalVal.Text = "false";
+            lbCalVal.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // lblBedTempVal
             // 
-            this.lblBedTempVal.AutoSize = (true);
-            this.lblBedTempVal.Location = (new global::System.Drawing.Point(79, 10));
-            this.lblBedTempVal.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lblBedTempVal.Name = ("lblBedTempVal");
-            this.lblBedTempVal.Size = (new global::System.Drawing.Size(13, 15));
-            this.lblBedTempVal.TabIndex = (5);
-            this.lblBedTempVal.Text = ("0");
+            lblBedTempVal.AutoSize = true;
+            lblBedTempVal.Location = new System.Drawing.Point(79, 10);
+            lblBedTempVal.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblBedTempVal.Name = "lblBedTempVal";
+            lblBedTempVal.Size = new System.Drawing.Size(13, 15);
+            lblBedTempVal.TabIndex = 5;
+            lblBedTempVal.Text = "0";
             // 
             // label54
             // 
-            this.label54.AutoSize = (true);
-            this.label54.Location = (new global::System.Drawing.Point(4, 69));
-            this.label54.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label54.Name = ("label54");
-            this.label54.Size = (new global::System.Drawing.Size(51, 15));
-            this.label54.TabIndex = (4);
-            this.label54.Text = ("Heater 3");
+            label54.AutoSize = true;
+            label54.Location = new System.Drawing.Point(4, 69);
+            label54.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label54.Name = "label54";
+            label54.Size = new System.Drawing.Size(51, 15);
+            label54.TabIndex = 4;
+            label54.Text = "Heater 3";
             // 
             // label52
             // 
-            this.label52.AutoSize = (true);
-            this.label52.Location = (new global::System.Drawing.Point(4, 39));
-            this.label52.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label52.Name = ("label52");
-            this.label52.Size = (new global::System.Drawing.Size(51, 15));
-            this.label52.TabIndex = (3);
-            this.label52.Text = ("Heater 1");
+            label52.AutoSize = true;
+            label52.Location = new System.Drawing.Point(4, 39);
+            label52.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label52.Name = "label52";
+            label52.Size = new System.Drawing.Size(51, 15);
+            label52.TabIndex = 3;
+            label52.Text = "Heater 1";
             // 
             // label50
             // 
-            this.label50.AutoSize = (true);
-            this.label50.Location = (new global::System.Drawing.Point(4, 54));
-            this.label50.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label50.Name = ("label50");
-            this.label50.Size = (new global::System.Drawing.Size(51, 15));
-            this.label50.TabIndex = (2);
-            this.label50.Text = ("Heater 2");
+            label50.AutoSize = true;
+            label50.Location = new System.Drawing.Point(4, 54);
+            label50.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label50.Name = "label50";
+            label50.Size = new System.Drawing.Size(51, 15);
+            label50.TabIndex = 2;
+            label50.Text = "Heater 2";
             // 
             // label48
             // 
-            this.label48.AutoSize = (true);
-            this.label48.Location = (new global::System.Drawing.Point(4, 24));
-            this.label48.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label48.Name = ("label48");
-            this.label48.Size = (new global::System.Drawing.Size(65, 15));
-            this.label48.TabIndex = (1);
-            this.label48.Text = ("Calibration");
+            label48.AutoSize = true;
+            label48.Location = new System.Drawing.Point(4, 24);
+            label48.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label48.Name = "label48";
+            label48.Size = new System.Drawing.Size(65, 15);
+            label48.TabIndex = 1;
+            label48.Text = "Calibration";
             // 
             // label46
             // 
-            this.label46.AutoSize = (true);
-            this.label46.Location = (new global::System.Drawing.Point(4, 9));
-            this.label46.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label46.Name = ("label46");
-            this.label46.Size = (new global::System.Drawing.Size(60, 15));
-            this.label46.TabIndex = (0);
-            this.label46.Text = ("Bed Temp");
+            label46.AutoSize = true;
+            label46.Location = new System.Drawing.Point(4, 9);
+            label46.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label46.Name = "label46";
+            label46.Size = new System.Drawing.Size(60, 15);
+            label46.TabIndex = 0;
+            label46.Text = "Bed Temp";
             // 
             // panel24
             // 
-            this.panel24.Controls.Add(this.tableLayoutPanel3);
-            this.panel24.Controls.Add(this.tableLayoutPanel4);
-            this.panel24.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.panel24.Location = (new global::System.Drawing.Point(0, 0));
-            this.panel24.Margin = (new global::System.Windows.Forms.Padding(0));
-            this.panel24.Name = ("panel24");
-            this.panel24.Size = (new global::System.Drawing.Size(942, 92));
-            this.panel24.TabIndex = (1);
+            panel24.Controls.Add(tableLayoutPanel3);
+            panel24.Controls.Add(tableLayoutPanel4);
+            panel24.Dock = System.Windows.Forms.DockStyle.Fill;
+            panel24.Location = new System.Drawing.Point(0, 0);
+            panel24.Margin = new System.Windows.Forms.Padding(0);
+            panel24.Name = "panel24";
+            panel24.Size = new System.Drawing.Size(468, 92);
+            panel24.TabIndex = 1;
             // 
             // tableLayoutPanel3
             // 
-            this.tableLayoutPanel3.ColumnCount = (7);
-            this.tableLayoutPanel3.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Absolute, 58F));
-            this.tableLayoutPanel3.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Percent, 16.66667F));
-            this.tableLayoutPanel3.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Percent, 16.66667F));
-            this.tableLayoutPanel3.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Percent, 16.66667F));
-            this.tableLayoutPanel3.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Percent, 16.66667F));
-            this.tableLayoutPanel3.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Percent, 16.66667F));
-            this.tableLayoutPanel3.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Percent, 16.66667F));
-            this.tableLayoutPanel3.Controls.Add(this.panel17, 6, 0);
-            this.tableLayoutPanel3.Controls.Add(this.panel18, 5, 0);
-            this.tableLayoutPanel3.Controls.Add(this.panel19, 4, 0);
-            this.tableLayoutPanel3.Controls.Add(this.panel20, 3, 0);
-            this.tableLayoutPanel3.Controls.Add(this.panel21, 2, 0);
-            this.tableLayoutPanel3.Controls.Add(this.panel22, 0, 0);
-            this.tableLayoutPanel3.Controls.Add(this.panel23, 1, 0);
-            this.tableLayoutPanel3.Dock = (global::System.Windows.Forms.DockStyle.Top);
-            this.tableLayoutPanel3.Location = (new global::System.Drawing.Point(0, 0));
-            this.tableLayoutPanel3.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tableLayoutPanel3.MaximumSize = (new global::System.Drawing.Size(0, 46));
-            this.tableLayoutPanel3.Name = ("tableLayoutPanel3");
-            this.tableLayoutPanel3.RowCount = (1);
-            this.tableLayoutPanel3.RowStyles.Add(new global::System.Windows.Forms.RowStyle(global::System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel3.Size = (new global::System.Drawing.Size(942, 46));
-            this.tableLayoutPanel3.TabIndex = (117);
+            tableLayoutPanel3.ColumnCount = 7;
+            tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 58F));
+            tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.66667F));
+            tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.66667F));
+            tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.66667F));
+            tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.66667F));
+            tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.66667F));
+            tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.66667F));
+            tableLayoutPanel3.Controls.Add(panel17, 6, 0);
+            tableLayoutPanel3.Controls.Add(panel18, 5, 0);
+            tableLayoutPanel3.Controls.Add(panel19, 4, 0);
+            tableLayoutPanel3.Controls.Add(panel20, 3, 0);
+            tableLayoutPanel3.Controls.Add(panel21, 2, 0);
+            tableLayoutPanel3.Controls.Add(panel22, 0, 0);
+            tableLayoutPanel3.Controls.Add(panel23, 1, 0);
+            tableLayoutPanel3.Dock = System.Windows.Forms.DockStyle.Top;
+            tableLayoutPanel3.Location = new System.Drawing.Point(0, 0);
+            tableLayoutPanel3.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tableLayoutPanel3.MaximumSize = new System.Drawing.Size(0, 46);
+            tableLayoutPanel3.Name = "tableLayoutPanel3";
+            tableLayoutPanel3.RowCount = 1;
+            tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            tableLayoutPanel3.Size = new System.Drawing.Size(468, 46);
+            tableLayoutPanel3.TabIndex = 117;
             // 
             // panel17
             // 
-            this.panel17.Controls.Add(this.label57);
-            this.panel17.Controls.Add(this.Touch0Val);
-            this.panel17.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.panel17.Location = (new global::System.Drawing.Point(797, 3));
-            this.panel17.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel17.MinimumSize = (new global::System.Drawing.Size(117, 0));
-            this.panel17.Name = ("panel17");
-            this.panel17.Size = (new global::System.Drawing.Size(141, 40));
-            this.panel17.TabIndex = (116);
+            panel17.Controls.Add(label57);
+            panel17.Controls.Add(Touch0Val);
+            panel17.Dock = System.Windows.Forms.DockStyle.Fill;
+            panel17.Location = new System.Drawing.Point(402, 3);
+            panel17.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel17.MinimumSize = new System.Drawing.Size(117, 0);
+            panel17.Name = "panel17";
+            panel17.Size = new System.Drawing.Size(117, 40);
+            panel17.TabIndex = 116;
             // 
             // label57
             // 
-            this.label57.AutoSize = (true);
-            this.label57.Location = (new global::System.Drawing.Point(4, 7));
-            this.label57.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label57.Name = ("label57");
-            this.label57.Size = (new global::System.Drawing.Size(46, 15));
-            this.label57.TabIndex = (2);
-            this.label57.Text = ("Touch: ");
+            label57.AutoSize = true;
+            label57.Location = new System.Drawing.Point(4, 7);
+            label57.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label57.Name = "label57";
+            label57.Size = new System.Drawing.Size(46, 15);
+            label57.TabIndex = 2;
+            label57.Text = "Touch: ";
             // 
             // Touch0Val
             // 
-            this.Touch0Val.AutoSize = (true);
-            this.Touch0Val.Location = (new global::System.Drawing.Point(55, 7));
-            this.Touch0Val.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.Touch0Val.Name = ("Touch0Val");
-            this.Touch0Val.Size = (new global::System.Drawing.Size(13, 15));
-            this.Touch0Val.TabIndex = (1);
-            this.Touch0Val.Text = ("0");
+            Touch0Val.AutoSize = true;
+            Touch0Val.Location = new System.Drawing.Point(55, 7);
+            Touch0Val.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            Touch0Val.Name = "Touch0Val";
+            Touch0Val.Size = new System.Drawing.Size(13, 15);
+            Touch0Val.TabIndex = 1;
+            Touch0Val.Text = "0";
             // 
             // panel18
             // 
-            this.panel18.Controls.Add(this.label61);
-            this.panel18.Controls.Add(this.T0Val);
-            this.panel18.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.panel18.Location = (new global::System.Drawing.Point(650, 3));
-            this.panel18.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel18.MinimumSize = (new global::System.Drawing.Size(117, 0));
-            this.panel18.Name = ("panel18");
-            this.panel18.Size = (new global::System.Drawing.Size(139, 40));
-            this.panel18.TabIndex = (116);
+            panel18.Controls.Add(label61);
+            panel18.Controls.Add(T0Val);
+            panel18.Dock = System.Windows.Forms.DockStyle.Fill;
+            panel18.Location = new System.Drawing.Point(334, 3);
+            panel18.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel18.MinimumSize = new System.Drawing.Size(117, 0);
+            panel18.Name = "panel18";
+            panel18.Size = new System.Drawing.Size(117, 40);
+            panel18.TabIndex = 116;
             // 
             // label61
             // 
-            this.label61.AutoSize = (true);
-            this.label61.Location = (new global::System.Drawing.Point(4, 7));
-            this.label61.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label61.Name = ("label61");
-            this.label61.Size = (new global::System.Drawing.Size(74, 15));
-            this.label61.TabIndex = (2);
-            this.label61.Text = ("Temperature");
+            label61.AutoSize = true;
+            label61.Location = new System.Drawing.Point(4, 7);
+            label61.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label61.Name = "label61";
+            label61.Size = new System.Drawing.Size(74, 15);
+            label61.TabIndex = 2;
+            label61.Text = "Temperature";
             // 
             // T0Val
             // 
-            this.T0Val.AutoSize = (true);
-            this.T0Val.Location = (new global::System.Drawing.Point(84, 8));
-            this.T0Val.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.T0Val.Name = ("T0Val");
-            this.T0Val.Size = (new global::System.Drawing.Size(13, 15));
-            this.T0Val.TabIndex = (1);
-            this.T0Val.Text = ("0");
+            T0Val.AutoSize = true;
+            T0Val.Location = new System.Drawing.Point(84, 8);
+            T0Val.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            T0Val.Name = "T0Val";
+            T0Val.Size = new System.Drawing.Size(13, 15);
+            T0Val.TabIndex = 1;
+            T0Val.Text = "0";
             // 
             // panel19
             // 
-            this.panel19.Controls.Add(this.label65);
-            this.panel19.Controls.Add(this.E0Val);
-            this.panel19.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.panel19.Location = (new global::System.Drawing.Point(503, 3));
-            this.panel19.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel19.MinimumSize = (new global::System.Drawing.Size(117, 0));
-            this.panel19.Name = ("panel19");
-            this.panel19.Size = (new global::System.Drawing.Size(139, 40));
-            this.panel19.TabIndex = (116);
+            panel19.Controls.Add(label65);
+            panel19.Controls.Add(E0Val);
+            panel19.Dock = System.Windows.Forms.DockStyle.Fill;
+            panel19.Location = new System.Drawing.Point(266, 3);
+            panel19.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel19.MinimumSize = new System.Drawing.Size(117, 0);
+            panel19.Name = "panel19";
+            panel19.Size = new System.Drawing.Size(117, 40);
+            panel19.TabIndex = 116;
             // 
             // label65
             // 
-            this.label65.AutoSize = (true);
-            this.label65.Location = (new global::System.Drawing.Point(4, 7));
-            this.label65.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label65.Name = ("label65");
-            this.label65.Size = (new global::System.Drawing.Size(62, 15));
-            this.label65.TabIndex = (2);
-            this.label65.Text = ("E Position:");
+            label65.AutoSize = true;
+            label65.Location = new System.Drawing.Point(4, 7);
+            label65.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label65.Name = "label65";
+            label65.Size = new System.Drawing.Size(62, 15);
+            label65.TabIndex = 2;
+            label65.Text = "E Position:";
             // 
             // E0Val
             // 
-            this.E0Val.AutoSize = (true);
-            this.E0Val.Location = (new global::System.Drawing.Point(70, 7));
-            this.E0Val.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.E0Val.Name = ("E0Val");
-            this.E0Val.Size = (new global::System.Drawing.Size(13, 15));
-            this.E0Val.TabIndex = (1);
-            this.E0Val.Text = ("0");
+            E0Val.AutoSize = true;
+            E0Val.Location = new System.Drawing.Point(70, 7);
+            E0Val.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            E0Val.Name = "E0Val";
+            E0Val.Size = new System.Drawing.Size(13, 15);
+            E0Val.TabIndex = 1;
+            E0Val.Text = "0";
             // 
             // panel20
             // 
-            this.panel20.Controls.Add(this.label69);
-            this.panel20.Controls.Add(this.lbZ0Home);
-            this.panel20.Controls.Add(this.label71);
-            this.panel20.Controls.Add(this.Z0Val);
-            this.panel20.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.panel20.Location = (new global::System.Drawing.Point(356, 3));
-            this.panel20.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel20.MinimumSize = (new global::System.Drawing.Size(117, 0));
-            this.panel20.Name = ("panel20");
-            this.panel20.Size = (new global::System.Drawing.Size(139, 40));
-            this.panel20.TabIndex = (116);
+            panel20.Controls.Add(label69);
+            panel20.Controls.Add(lbZ0Home);
+            panel20.Controls.Add(label71);
+            panel20.Controls.Add(Z0Val);
+            panel20.Dock = System.Windows.Forms.DockStyle.Fill;
+            panel20.Location = new System.Drawing.Point(198, 3);
+            panel20.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel20.MinimumSize = new System.Drawing.Size(117, 0);
+            panel20.Name = "panel20";
+            panel20.Size = new System.Drawing.Size(117, 40);
+            panel20.TabIndex = 116;
             // 
             // label69
             // 
-            this.label69.AutoSize = (true);
-            this.label69.Location = (new global::System.Drawing.Point(4, 27));
-            this.label69.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label69.Name = ("label69");
-            this.label69.Size = (new global::System.Drawing.Size(46, 15));
-            this.label69.TabIndex = (2);
-            this.label69.Text = ("Home: ");
+            label69.AutoSize = true;
+            label69.Location = new System.Drawing.Point(4, 27);
+            label69.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label69.Name = "label69";
+            label69.Size = new System.Drawing.Size(46, 15);
+            label69.TabIndex = 2;
+            label69.Text = "Home: ";
             // 
             // lbZ0Home
             // 
-            this.lbZ0Home.AutoSize = (true);
-            this.lbZ0Home.Location = (new global::System.Drawing.Point(70, 27));
-            this.lbZ0Home.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lbZ0Home.Name = ("lbZ0Home");
-            this.lbZ0Home.Size = (new global::System.Drawing.Size(28, 15));
-            this.lbZ0Home.TabIndex = (1);
-            this.lbZ0Home.Text = ("OFF");
+            lbZ0Home.AutoSize = true;
+            lbZ0Home.Location = new System.Drawing.Point(70, 27);
+            lbZ0Home.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lbZ0Home.Name = "lbZ0Home";
+            lbZ0Home.Size = new System.Drawing.Size(28, 15);
+            lbZ0Home.TabIndex = 1;
+            lbZ0Home.Text = "OFF";
             // 
             // label71
             // 
-            this.label71.AutoSize = (true);
-            this.label71.Location = (new global::System.Drawing.Point(4, 7));
-            this.label71.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label71.Name = ("label71");
-            this.label71.Size = (new global::System.Drawing.Size(63, 15));
-            this.label71.TabIndex = (2);
-            this.label71.Text = ("Z Position:");
+            label71.AutoSize = true;
+            label71.Location = new System.Drawing.Point(4, 7);
+            label71.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label71.Name = "label71";
+            label71.Size = new System.Drawing.Size(63, 15);
+            label71.TabIndex = 2;
+            label71.Text = "Z Position:";
             // 
             // Z0Val
             // 
-            this.Z0Val.AutoSize = (true);
-            this.Z0Val.Location = (new global::System.Drawing.Point(86, 7));
-            this.Z0Val.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.Z0Val.Name = ("Z0Val");
-            this.Z0Val.Size = (new global::System.Drawing.Size(13, 15));
-            this.Z0Val.TabIndex = (1);
-            this.Z0Val.Text = ("0");
+            Z0Val.AutoSize = true;
+            Z0Val.Location = new System.Drawing.Point(86, 7);
+            Z0Val.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            Z0Val.Name = "Z0Val";
+            Z0Val.Size = new System.Drawing.Size(13, 15);
+            Z0Val.TabIndex = 1;
+            Z0Val.Text = "0";
             // 
             // panel21
             // 
-            this.panel21.Controls.Add(this.label73);
-            this.panel21.Controls.Add(this.lbY0Home);
-            this.panel21.Controls.Add(this.label75);
-            this.panel21.Controls.Add(this.Y0Val);
-            this.panel21.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.panel21.Location = (new global::System.Drawing.Point(209, 3));
-            this.panel21.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel21.MinimumSize = (new global::System.Drawing.Size(117, 0));
-            this.panel21.Name = ("panel21");
-            this.panel21.Size = (new global::System.Drawing.Size(139, 40));
-            this.panel21.TabIndex = (116);
+            panel21.Controls.Add(label73);
+            panel21.Controls.Add(lbY0Home);
+            panel21.Controls.Add(label75);
+            panel21.Controls.Add(Y0Val);
+            panel21.Dock = System.Windows.Forms.DockStyle.Fill;
+            panel21.Location = new System.Drawing.Point(130, 3);
+            panel21.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel21.MinimumSize = new System.Drawing.Size(117, 0);
+            panel21.Name = "panel21";
+            panel21.Size = new System.Drawing.Size(117, 40);
+            panel21.TabIndex = 116;
             // 
             // label73
             // 
-            this.label73.AutoSize = (true);
-            this.label73.Location = (new global::System.Drawing.Point(4, 27));
-            this.label73.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label73.Name = ("label73");
-            this.label73.Size = (new global::System.Drawing.Size(46, 15));
-            this.label73.TabIndex = (2);
-            this.label73.Text = ("Home: ");
+            label73.AutoSize = true;
+            label73.Location = new System.Drawing.Point(4, 27);
+            label73.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label73.Name = "label73";
+            label73.Size = new System.Drawing.Size(46, 15);
+            label73.TabIndex = 2;
+            label73.Text = "Home: ";
             // 
             // lbY0Home
             // 
-            this.lbY0Home.AutoSize = (true);
-            this.lbY0Home.Location = (new global::System.Drawing.Point(70, 27));
-            this.lbY0Home.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lbY0Home.Name = ("lbY0Home");
-            this.lbY0Home.Size = (new global::System.Drawing.Size(28, 15));
-            this.lbY0Home.TabIndex = (1);
-            this.lbY0Home.Text = ("OFF");
+            lbY0Home.AutoSize = true;
+            lbY0Home.Location = new System.Drawing.Point(70, 27);
+            lbY0Home.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lbY0Home.Name = "lbY0Home";
+            lbY0Home.Size = new System.Drawing.Size(28, 15);
+            lbY0Home.TabIndex = 1;
+            lbY0Home.Text = "OFF";
             // 
             // label75
             // 
-            this.label75.AutoSize = (true);
-            this.label75.Location = (new global::System.Drawing.Point(4, 7));
-            this.label75.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label75.Name = ("label75");
-            this.label75.Size = (new global::System.Drawing.Size(63, 15));
-            this.label75.TabIndex = (2);
-            this.label75.Text = ("Y Position:");
+            label75.AutoSize = true;
+            label75.Location = new System.Drawing.Point(4, 7);
+            label75.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label75.Name = "label75";
+            label75.Size = new System.Drawing.Size(63, 15);
+            label75.TabIndex = 2;
+            label75.Text = "Y Position:";
             // 
             // Y0Val
             // 
-            this.Y0Val.AutoSize = (true);
-            this.Y0Val.Location = (new global::System.Drawing.Point(86, 7));
-            this.Y0Val.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.Y0Val.Name = ("Y0Val");
-            this.Y0Val.Size = (new global::System.Drawing.Size(13, 15));
-            this.Y0Val.TabIndex = (1);
-            this.Y0Val.Text = ("0");
+            Y0Val.AutoSize = true;
+            Y0Val.Location = new System.Drawing.Point(86, 7);
+            Y0Val.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            Y0Val.Name = "Y0Val";
+            Y0Val.Size = new System.Drawing.Size(13, 15);
+            Y0Val.TabIndex = 1;
+            Y0Val.Text = "0";
             // 
             // panel22
             // 
-            this.panel22.Controls.Add(this.label77);
-            this.panel22.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.panel22.Location = (new global::System.Drawing.Point(4, 3));
-            this.panel22.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel22.Name = ("panel22");
-            this.panel22.Size = (new global::System.Drawing.Size(50, 40));
-            this.panel22.TabIndex = (115);
+            panel22.Controls.Add(label77);
+            panel22.Dock = System.Windows.Forms.DockStyle.Fill;
+            panel22.Location = new System.Drawing.Point(4, 3);
+            panel22.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel22.Name = "panel22";
+            panel22.Size = new System.Drawing.Size(50, 40);
+            panel22.TabIndex = 115;
             // 
             // label77
             // 
-            this.label77.AutoSize = (true);
-            this.label77.Location = (new global::System.Drawing.Point(2, 1));
-            this.label77.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label77.Name = ("label77");
-            this.label77.Padding = (new global::System.Windows.Forms.Padding(12));
-            this.label77.Size = (new global::System.Drawing.Size(44, 39));
-            this.label77.TabIndex = (0);
-            this.label77.Text = ("T0");
+            label77.AutoSize = true;
+            label77.Location = new System.Drawing.Point(2, 1);
+            label77.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label77.Name = "label77";
+            label77.Padding = new System.Windows.Forms.Padding(12);
+            label77.Size = new System.Drawing.Size(44, 39);
+            label77.TabIndex = 0;
+            label77.Text = "T0";
             // 
             // panel23
             // 
-            this.panel23.Controls.Add(this.label78);
-            this.panel23.Controls.Add(this.lbX0Home);
-            this.panel23.Controls.Add(this.label80);
-            this.panel23.Controls.Add(this.X0Val);
-            this.panel23.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.panel23.Location = (new global::System.Drawing.Point(62, 3));
-            this.panel23.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel23.MinimumSize = (new global::System.Drawing.Size(117, 0));
-            this.panel23.Name = ("panel23");
-            this.panel23.Size = (new global::System.Drawing.Size(139, 40));
-            this.panel23.TabIndex = (115);
+            panel23.Controls.Add(label78);
+            panel23.Controls.Add(lbX0Home);
+            panel23.Controls.Add(label80);
+            panel23.Controls.Add(X0Val);
+            panel23.Dock = System.Windows.Forms.DockStyle.Fill;
+            panel23.Location = new System.Drawing.Point(62, 3);
+            panel23.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel23.MinimumSize = new System.Drawing.Size(117, 0);
+            panel23.Name = "panel23";
+            panel23.Size = new System.Drawing.Size(117, 40);
+            panel23.TabIndex = 115;
             // 
             // label78
             // 
-            this.label78.AutoSize = (true);
-            this.label78.Location = (new global::System.Drawing.Point(4, 27));
-            this.label78.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label78.Name = ("label78");
-            this.label78.Size = (new global::System.Drawing.Size(46, 15));
-            this.label78.TabIndex = (2);
-            this.label78.Text = ("Home: ");
+            label78.AutoSize = true;
+            label78.Location = new System.Drawing.Point(4, 27);
+            label78.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label78.Name = "label78";
+            label78.Size = new System.Drawing.Size(46, 15);
+            label78.TabIndex = 2;
+            label78.Text = "Home: ";
             // 
             // lbX0Home
             // 
-            this.lbX0Home.AutoSize = (true);
-            this.lbX0Home.Location = (new global::System.Drawing.Point(70, 27));
-            this.lbX0Home.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lbX0Home.Name = ("lbX0Home");
-            this.lbX0Home.Size = (new global::System.Drawing.Size(28, 15));
-            this.lbX0Home.TabIndex = (1);
-            this.lbX0Home.Text = ("OFF");
+            lbX0Home.AutoSize = true;
+            lbX0Home.Location = new System.Drawing.Point(70, 27);
+            lbX0Home.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lbX0Home.Name = "lbX0Home";
+            lbX0Home.Size = new System.Drawing.Size(28, 15);
+            lbX0Home.TabIndex = 1;
+            lbX0Home.Text = "OFF";
             // 
             // label80
             // 
-            this.label80.AutoSize = (true);
-            this.label80.Location = (new global::System.Drawing.Point(4, 7));
-            this.label80.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label80.Name = ("label80");
-            this.label80.Size = (new global::System.Drawing.Size(63, 15));
-            this.label80.TabIndex = (2);
-            this.label80.Text = ("X Position:");
+            label80.AutoSize = true;
+            label80.Location = new System.Drawing.Point(4, 7);
+            label80.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label80.Name = "label80";
+            label80.Size = new System.Drawing.Size(63, 15);
+            label80.TabIndex = 2;
+            label80.Text = "X Position:";
             // 
             // X0Val
             // 
-            this.X0Val.AutoSize = (true);
-            this.X0Val.Location = (new global::System.Drawing.Point(86, 7));
-            this.X0Val.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.X0Val.Name = ("X0Val");
-            this.X0Val.Size = (new global::System.Drawing.Size(13, 15));
-            this.X0Val.TabIndex = (1);
-            this.X0Val.Text = ("0");
+            X0Val.AutoSize = true;
+            X0Val.Location = new System.Drawing.Point(86, 7);
+            X0Val.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            X0Val.Name = "X0Val";
+            X0Val.Size = new System.Drawing.Size(13, 15);
+            X0Val.TabIndex = 1;
+            X0Val.Text = "0";
             // 
             // tableLayoutPanel4
             // 
-            this.tableLayoutPanel4.ColumnCount = (7);
-            this.tableLayoutPanel4.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Absolute, 58F));
-            this.tableLayoutPanel4.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Percent, 16.66667F));
-            this.tableLayoutPanel4.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Percent, 16.66667F));
-            this.tableLayoutPanel4.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Percent, 16.66667F));
-            this.tableLayoutPanel4.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Percent, 16.66667F));
-            this.tableLayoutPanel4.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Percent, 16.66667F));
-            this.tableLayoutPanel4.ColumnStyles.Add(new global::System.Windows.Forms.ColumnStyle(global::System.Windows.Forms.SizeType.Percent, 16.66667F));
-            this.tableLayoutPanel4.Controls.Add(this.panel16, 6, 0);
-            this.tableLayoutPanel4.Controls.Add(this.panel15, 5, 0);
-            this.tableLayoutPanel4.Controls.Add(this.panel14, 4, 0);
-            this.tableLayoutPanel4.Controls.Add(this.panel13, 3, 0);
-            this.tableLayoutPanel4.Controls.Add(this.panel11, 2, 0);
-            this.tableLayoutPanel4.Controls.Add(this.panel12, 0, 0);
-            this.tableLayoutPanel4.Controls.Add(this.panel1, 1, 0);
-            this.tableLayoutPanel4.Dock = (global::System.Windows.Forms.DockStyle.Bottom);
-            this.tableLayoutPanel4.Location = (new global::System.Drawing.Point(0, 46));
-            this.tableLayoutPanel4.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.tableLayoutPanel4.MaximumSize = (new global::System.Drawing.Size(0, 46));
-            this.tableLayoutPanel4.Name = ("tableLayoutPanel4");
-            this.tableLayoutPanel4.RowCount = (1);
-            this.tableLayoutPanel4.RowStyles.Add(new global::System.Windows.Forms.RowStyle(global::System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel4.Size = (new global::System.Drawing.Size(942, 46));
-            this.tableLayoutPanel4.TabIndex = (115);
+            tableLayoutPanel4.ColumnCount = 7;
+            tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 58F));
+            tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.66667F));
+            tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.66667F));
+            tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.66667F));
+            tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.66667F));
+            tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.66667F));
+            tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.66667F));
+            tableLayoutPanel4.Controls.Add(panel16, 6, 0);
+            tableLayoutPanel4.Controls.Add(panel15, 5, 0);
+            tableLayoutPanel4.Controls.Add(panel14, 4, 0);
+            tableLayoutPanel4.Controls.Add(panel13, 3, 0);
+            tableLayoutPanel4.Controls.Add(panel11, 2, 0);
+            tableLayoutPanel4.Controls.Add(panel12, 0, 0);
+            tableLayoutPanel4.Controls.Add(panel1, 1, 0);
+            tableLayoutPanel4.Dock = System.Windows.Forms.DockStyle.Bottom;
+            tableLayoutPanel4.Location = new System.Drawing.Point(0, 46);
+            tableLayoutPanel4.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tableLayoutPanel4.MaximumSize = new System.Drawing.Size(0, 46);
+            tableLayoutPanel4.Name = "tableLayoutPanel4";
+            tableLayoutPanel4.RowCount = 1;
+            tableLayoutPanel4.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            tableLayoutPanel4.Size = new System.Drawing.Size(468, 46);
+            tableLayoutPanel4.TabIndex = 115;
             // 
             // panel16
             // 
-            this.panel16.Controls.Add(this.label67);
-            this.panel16.Controls.Add(this.Touch1Val);
-            this.panel16.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.panel16.Location = (new global::System.Drawing.Point(797, 3));
-            this.panel16.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel16.MinimumSize = (new global::System.Drawing.Size(117, 0));
-            this.panel16.Name = ("panel16");
-            this.panel16.Size = (new global::System.Drawing.Size(141, 40));
-            this.panel16.TabIndex = (116);
+            panel16.Controls.Add(label67);
+            panel16.Controls.Add(Touch1Val);
+            panel16.Dock = System.Windows.Forms.DockStyle.Fill;
+            panel16.Location = new System.Drawing.Point(402, 3);
+            panel16.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel16.MinimumSize = new System.Drawing.Size(117, 0);
+            panel16.Name = "panel16";
+            panel16.Size = new System.Drawing.Size(117, 40);
+            panel16.TabIndex = 116;
             // 
             // label67
             // 
-            this.label67.AutoSize = (true);
-            this.label67.Location = (new global::System.Drawing.Point(4, 7));
-            this.label67.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label67.Name = ("label67");
-            this.label67.Size = (new global::System.Drawing.Size(46, 15));
-            this.label67.TabIndex = (2);
-            this.label67.Text = ("Touch: ");
+            label67.AutoSize = true;
+            label67.Location = new System.Drawing.Point(4, 7);
+            label67.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label67.Name = "label67";
+            label67.Size = new System.Drawing.Size(46, 15);
+            label67.TabIndex = 2;
+            label67.Text = "Touch: ";
             // 
             // Touch1Val
             // 
-            this.Touch1Val.AutoSize = (true);
-            this.Touch1Val.Location = (new global::System.Drawing.Point(55, 7));
-            this.Touch1Val.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.Touch1Val.Name = ("Touch1Val");
-            this.Touch1Val.Size = (new global::System.Drawing.Size(13, 15));
-            this.Touch1Val.TabIndex = (1);
-            this.Touch1Val.Text = ("0");
+            Touch1Val.AutoSize = true;
+            Touch1Val.Location = new System.Drawing.Point(55, 7);
+            Touch1Val.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            Touch1Val.Name = "Touch1Val";
+            Touch1Val.Size = new System.Drawing.Size(13, 15);
+            Touch1Val.TabIndex = 1;
+            Touch1Val.Text = "0";
             // 
             // panel15
             // 
-            this.panel15.Controls.Add(this.label63);
-            this.panel15.Controls.Add(this.T1Val);
-            this.panel15.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.panel15.Location = (new global::System.Drawing.Point(650, 3));
-            this.panel15.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel15.MinimumSize = (new global::System.Drawing.Size(117, 0));
-            this.panel15.Name = ("panel15");
-            this.panel15.Size = (new global::System.Drawing.Size(139, 40));
-            this.panel15.TabIndex = (116);
+            panel15.Controls.Add(label63);
+            panel15.Controls.Add(T1Val);
+            panel15.Dock = System.Windows.Forms.DockStyle.Fill;
+            panel15.Location = new System.Drawing.Point(334, 3);
+            panel15.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel15.MinimumSize = new System.Drawing.Size(117, 0);
+            panel15.Name = "panel15";
+            panel15.Size = new System.Drawing.Size(117, 40);
+            panel15.TabIndex = 116;
             // 
             // label63
             // 
-            this.label63.AutoSize = (true);
-            this.label63.Location = (new global::System.Drawing.Point(4, 7));
-            this.label63.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label63.Name = ("label63");
-            this.label63.Size = (new global::System.Drawing.Size(74, 15));
-            this.label63.TabIndex = (2);
-            this.label63.Text = ("Temperature");
+            label63.AutoSize = true;
+            label63.Location = new System.Drawing.Point(4, 7);
+            label63.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label63.Name = "label63";
+            label63.Size = new System.Drawing.Size(74, 15);
+            label63.TabIndex = 2;
+            label63.Text = "Temperature";
             // 
             // T1Val
             // 
-            this.T1Val.AutoSize = (true);
-            this.T1Val.Location = (new global::System.Drawing.Point(84, 8));
-            this.T1Val.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.T1Val.Name = ("T1Val");
-            this.T1Val.Size = (new global::System.Drawing.Size(13, 15));
-            this.T1Val.TabIndex = (1);
-            this.T1Val.Text = ("0");
+            T1Val.AutoSize = true;
+            T1Val.Location = new System.Drawing.Point(84, 8);
+            T1Val.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            T1Val.Name = "T1Val";
+            T1Val.Size = new System.Drawing.Size(13, 15);
+            T1Val.TabIndex = 1;
+            T1Val.Text = "0";
             // 
             // panel14
             // 
-            this.panel14.Controls.Add(this.label59);
-            this.panel14.Controls.Add(this.E1Val);
-            this.panel14.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.panel14.Location = (new global::System.Drawing.Point(503, 3));
-            this.panel14.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel14.MinimumSize = (new global::System.Drawing.Size(117, 0));
-            this.panel14.Name = ("panel14");
-            this.panel14.Size = (new global::System.Drawing.Size(139, 40));
-            this.panel14.TabIndex = (116);
+            panel14.Controls.Add(label59);
+            panel14.Controls.Add(E1Val);
+            panel14.Dock = System.Windows.Forms.DockStyle.Fill;
+            panel14.Location = new System.Drawing.Point(266, 3);
+            panel14.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel14.MinimumSize = new System.Drawing.Size(117, 0);
+            panel14.Name = "panel14";
+            panel14.Size = new System.Drawing.Size(117, 40);
+            panel14.TabIndex = 116;
             // 
             // label59
             // 
-            this.label59.AutoSize = (true);
-            this.label59.Location = (new global::System.Drawing.Point(4, 7));
-            this.label59.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label59.Name = ("label59");
-            this.label59.Size = (new global::System.Drawing.Size(62, 15));
-            this.label59.TabIndex = (2);
-            this.label59.Text = ("E Position:");
+            label59.AutoSize = true;
+            label59.Location = new System.Drawing.Point(4, 7);
+            label59.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label59.Name = "label59";
+            label59.Size = new System.Drawing.Size(62, 15);
+            label59.TabIndex = 2;
+            label59.Text = "E Position:";
             // 
             // E1Val
             // 
-            this.E1Val.AutoSize = (true);
-            this.E1Val.Location = (new global::System.Drawing.Point(70, 7));
-            this.E1Val.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.E1Val.Name = ("E1Val");
-            this.E1Val.Size = (new global::System.Drawing.Size(13, 15));
-            this.E1Val.TabIndex = (1);
-            this.E1Val.Text = ("0");
+            E1Val.AutoSize = true;
+            E1Val.Location = new System.Drawing.Point(70, 7);
+            E1Val.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            E1Val.Name = "E1Val";
+            E1Val.Size = new System.Drawing.Size(13, 15);
+            E1Val.TabIndex = 1;
+            E1Val.Text = "0";
             // 
             // panel13
             // 
-            this.panel13.Controls.Add(this.label53);
-            this.panel13.Controls.Add(this.lbZ1Home);
-            this.panel13.Controls.Add(this.label55);
-            this.panel13.Controls.Add(this.Z1Val);
-            this.panel13.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.panel13.Location = (new global::System.Drawing.Point(356, 3));
-            this.panel13.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel13.MinimumSize = (new global::System.Drawing.Size(117, 0));
-            this.panel13.Name = ("panel13");
-            this.panel13.Size = (new global::System.Drawing.Size(139, 40));
-            this.panel13.TabIndex = (116);
+            panel13.Controls.Add(label53);
+            panel13.Controls.Add(lbZ1Home);
+            panel13.Controls.Add(label55);
+            panel13.Controls.Add(Z1Val);
+            panel13.Dock = System.Windows.Forms.DockStyle.Fill;
+            panel13.Location = new System.Drawing.Point(198, 3);
+            panel13.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel13.MinimumSize = new System.Drawing.Size(117, 0);
+            panel13.Name = "panel13";
+            panel13.Size = new System.Drawing.Size(117, 40);
+            panel13.TabIndex = 116;
             // 
             // label53
             // 
-            this.label53.AutoSize = (true);
-            this.label53.Location = (new global::System.Drawing.Point(4, 27));
-            this.label53.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label53.Name = ("label53");
-            this.label53.Size = (new global::System.Drawing.Size(46, 15));
-            this.label53.TabIndex = (2);
-            this.label53.Text = ("Home: ");
+            label53.AutoSize = true;
+            label53.Location = new System.Drawing.Point(4, 27);
+            label53.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label53.Name = "label53";
+            label53.Size = new System.Drawing.Size(46, 15);
+            label53.TabIndex = 2;
+            label53.Text = "Home: ";
             // 
             // lbZ1Home
             // 
-            this.lbZ1Home.AutoSize = (true);
-            this.lbZ1Home.Location = (new global::System.Drawing.Point(70, 27));
-            this.lbZ1Home.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lbZ1Home.Name = ("lbZ1Home");
-            this.lbZ1Home.Size = (new global::System.Drawing.Size(28, 15));
-            this.lbZ1Home.TabIndex = (1);
-            this.lbZ1Home.Text = ("OFF");
+            lbZ1Home.AutoSize = true;
+            lbZ1Home.Location = new System.Drawing.Point(70, 27);
+            lbZ1Home.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lbZ1Home.Name = "lbZ1Home";
+            lbZ1Home.Size = new System.Drawing.Size(28, 15);
+            lbZ1Home.TabIndex = 1;
+            lbZ1Home.Text = "OFF";
             // 
             // label55
             // 
-            this.label55.AutoSize = (true);
-            this.label55.Location = (new global::System.Drawing.Point(4, 7));
-            this.label55.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label55.Name = ("label55");
-            this.label55.Size = (new global::System.Drawing.Size(63, 15));
-            this.label55.TabIndex = (2);
-            this.label55.Text = ("Z Position:");
+            label55.AutoSize = true;
+            label55.Location = new System.Drawing.Point(4, 7);
+            label55.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label55.Name = "label55";
+            label55.Size = new System.Drawing.Size(63, 15);
+            label55.TabIndex = 2;
+            label55.Text = "Z Position:";
             // 
             // Z1Val
             // 
-            this.Z1Val.AutoSize = (true);
-            this.Z1Val.Location = (new global::System.Drawing.Point(86, 7));
-            this.Z1Val.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.Z1Val.Name = ("Z1Val");
-            this.Z1Val.Size = (new global::System.Drawing.Size(13, 15));
-            this.Z1Val.TabIndex = (1);
-            this.Z1Val.Text = ("0");
+            Z1Val.AutoSize = true;
+            Z1Val.Location = new System.Drawing.Point(86, 7);
+            Z1Val.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            Z1Val.Name = "Z1Val";
+            Z1Val.Size = new System.Drawing.Size(13, 15);
+            Z1Val.TabIndex = 1;
+            Z1Val.Text = "0";
             // 
             // panel11
             // 
-            this.panel11.Controls.Add(this.label49);
-            this.panel11.Controls.Add(this.lbY1Home);
-            this.panel11.Controls.Add(this.label51);
-            this.panel11.Controls.Add(this.Y1Val);
-            this.panel11.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.panel11.Location = (new global::System.Drawing.Point(209, 3));
-            this.panel11.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel11.MinimumSize = (new global::System.Drawing.Size(117, 0));
-            this.panel11.Name = ("panel11");
-            this.panel11.Size = (new global::System.Drawing.Size(139, 40));
-            this.panel11.TabIndex = (116);
+            panel11.Controls.Add(label49);
+            panel11.Controls.Add(lbY1Home);
+            panel11.Controls.Add(label51);
+            panel11.Controls.Add(Y1Val);
+            panel11.Dock = System.Windows.Forms.DockStyle.Fill;
+            panel11.Location = new System.Drawing.Point(130, 3);
+            panel11.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel11.MinimumSize = new System.Drawing.Size(117, 0);
+            panel11.Name = "panel11";
+            panel11.Size = new System.Drawing.Size(117, 40);
+            panel11.TabIndex = 116;
             // 
             // label49
             // 
-            this.label49.AutoSize = (true);
-            this.label49.Location = (new global::System.Drawing.Point(4, 27));
-            this.label49.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label49.Name = ("label49");
-            this.label49.Size = (new global::System.Drawing.Size(46, 15));
-            this.label49.TabIndex = (2);
-            this.label49.Text = ("Home: ");
+            label49.AutoSize = true;
+            label49.Location = new System.Drawing.Point(4, 27);
+            label49.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label49.Name = "label49";
+            label49.Size = new System.Drawing.Size(46, 15);
+            label49.TabIndex = 2;
+            label49.Text = "Home: ";
             // 
             // lbY1Home
             // 
-            this.lbY1Home.AutoSize = (true);
-            this.lbY1Home.Location = (new global::System.Drawing.Point(70, 27));
-            this.lbY1Home.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lbY1Home.Name = ("lbY1Home");
-            this.lbY1Home.Size = (new global::System.Drawing.Size(28, 15));
-            this.lbY1Home.TabIndex = (1);
-            this.lbY1Home.Text = ("OFF");
+            lbY1Home.AutoSize = true;
+            lbY1Home.Location = new System.Drawing.Point(70, 27);
+            lbY1Home.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lbY1Home.Name = "lbY1Home";
+            lbY1Home.Size = new System.Drawing.Size(28, 15);
+            lbY1Home.TabIndex = 1;
+            lbY1Home.Text = "OFF";
             // 
             // label51
             // 
-            this.label51.AutoSize = (true);
-            this.label51.Location = (new global::System.Drawing.Point(4, 7));
-            this.label51.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label51.Name = ("label51");
-            this.label51.Size = (new global::System.Drawing.Size(63, 15));
-            this.label51.TabIndex = (2);
-            this.label51.Text = ("Y Position:");
+            label51.AutoSize = true;
+            label51.Location = new System.Drawing.Point(4, 7);
+            label51.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label51.Name = "label51";
+            label51.Size = new System.Drawing.Size(63, 15);
+            label51.TabIndex = 2;
+            label51.Text = "Y Position:";
             // 
             // Y1Val
             // 
-            this.Y1Val.AutoSize = (true);
-            this.Y1Val.Location = (new global::System.Drawing.Point(86, 7));
-            this.Y1Val.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.Y1Val.Name = ("Y1Val");
-            this.Y1Val.Size = (new global::System.Drawing.Size(13, 15));
-            this.Y1Val.TabIndex = (1);
-            this.Y1Val.Text = ("0");
+            Y1Val.AutoSize = true;
+            Y1Val.Location = new System.Drawing.Point(86, 7);
+            Y1Val.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            Y1Val.Name = "Y1Val";
+            Y1Val.Size = new System.Drawing.Size(13, 15);
+            Y1Val.TabIndex = 1;
+            Y1Val.Text = "0";
             // 
             // panel12
             // 
-            this.panel12.Controls.Add(this.label44);
-            this.panel12.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.panel12.Location = (new global::System.Drawing.Point(4, 3));
-            this.panel12.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel12.Name = ("panel12");
-            this.panel12.Size = (new global::System.Drawing.Size(50, 40));
-            this.panel12.TabIndex = (115);
+            panel12.Controls.Add(label44);
+            panel12.Dock = System.Windows.Forms.DockStyle.Fill;
+            panel12.Location = new System.Drawing.Point(4, 3);
+            panel12.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel12.Name = "panel12";
+            panel12.Size = new System.Drawing.Size(50, 40);
+            panel12.TabIndex = 115;
             // 
             // label44
             // 
-            this.label44.AutoSize = (true);
-            this.label44.Location = (new global::System.Drawing.Point(2, 1));
-            this.label44.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label44.Name = ("label44");
-            this.label44.Padding = (new global::System.Windows.Forms.Padding(12));
-            this.label44.Size = (new global::System.Drawing.Size(44, 39));
-            this.label44.TabIndex = (0);
-            this.label44.Text = ("T1");
+            label44.AutoSize = true;
+            label44.Location = new System.Drawing.Point(2, 1);
+            label44.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label44.Name = "label44";
+            label44.Padding = new System.Windows.Forms.Padding(12);
+            label44.Size = new System.Drawing.Size(44, 39);
+            label44.TabIndex = 0;
+            label44.Text = "T1";
             // 
             // panel1
             // 
-            this.panel1.Controls.Add(this.label45);
-            this.panel1.Controls.Add(this.lbX1Home);
-            this.panel1.Controls.Add(this.label47);
-            this.panel1.Controls.Add(this.X1Val);
-            this.panel1.Dock = (global::System.Windows.Forms.DockStyle.Fill);
-            this.panel1.Location = (new global::System.Drawing.Point(62, 3));
-            this.panel1.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.panel1.MinimumSize = (new global::System.Drawing.Size(117, 0));
-            this.panel1.Name = ("panel1");
-            this.panel1.Size = (new global::System.Drawing.Size(139, 40));
-            this.panel1.TabIndex = (115);
+            panel1.Controls.Add(label45);
+            panel1.Controls.Add(lbX1Home);
+            panel1.Controls.Add(label47);
+            panel1.Controls.Add(X1Val);
+            panel1.Dock = System.Windows.Forms.DockStyle.Fill;
+            panel1.Location = new System.Drawing.Point(62, 3);
+            panel1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            panel1.MinimumSize = new System.Drawing.Size(117, 0);
+            panel1.Name = "panel1";
+            panel1.Size = new System.Drawing.Size(117, 40);
+            panel1.TabIndex = 115;
             // 
             // label45
             // 
-            this.label45.AutoSize = (true);
-            this.label45.Location = (new global::System.Drawing.Point(4, 27));
-            this.label45.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label45.Name = ("label45");
-            this.label45.Size = (new global::System.Drawing.Size(46, 15));
-            this.label45.TabIndex = (2);
-            this.label45.Text = ("Home: ");
+            label45.AutoSize = true;
+            label45.Location = new System.Drawing.Point(4, 27);
+            label45.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label45.Name = "label45";
+            label45.Size = new System.Drawing.Size(46, 15);
+            label45.TabIndex = 2;
+            label45.Text = "Home: ";
             // 
             // lbX1Home
             // 
-            this.lbX1Home.AutoSize = (true);
-            this.lbX1Home.Location = (new global::System.Drawing.Point(70, 27));
-            this.lbX1Home.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.lbX1Home.Name = ("lbX1Home");
-            this.lbX1Home.Size = (new global::System.Drawing.Size(28, 15));
-            this.lbX1Home.TabIndex = (1);
-            this.lbX1Home.Text = ("OFF");
+            lbX1Home.AutoSize = true;
+            lbX1Home.Location = new System.Drawing.Point(70, 27);
+            lbX1Home.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lbX1Home.Name = "lbX1Home";
+            lbX1Home.Size = new System.Drawing.Size(28, 15);
+            lbX1Home.TabIndex = 1;
+            lbX1Home.Text = "OFF";
             // 
             // label47
             // 
-            this.label47.AutoSize = (true);
-            this.label47.Location = (new global::System.Drawing.Point(4, 7));
-            this.label47.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.label47.Name = ("label47");
-            this.label47.Size = (new global::System.Drawing.Size(63, 15));
-            this.label47.TabIndex = (2);
-            this.label47.Text = ("X Position:");
+            label47.AutoSize = true;
+            label47.Location = new System.Drawing.Point(4, 7);
+            label47.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label47.Name = "label47";
+            label47.Size = new System.Drawing.Size(63, 15);
+            label47.TabIndex = 2;
+            label47.Text = "X Position:";
             // 
             // X1Val
             // 
-            this.X1Val.AutoSize = (true);
-            this.X1Val.Location = (new global::System.Drawing.Point(86, 7));
-            this.X1Val.Margin = (new global::System.Windows.Forms.Padding(4, 0, 4, 0));
-            this.X1Val.Name = ("X1Val");
-            this.X1Val.Size = (new global::System.Drawing.Size(13, 15));
-            this.X1Val.TabIndex = (1);
-            this.X1Val.Text = ("0");
+            X1Val.AutoSize = true;
+            X1Val.Location = new System.Drawing.Point(86, 7);
+            X1Val.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            X1Val.Name = "X1Val";
+            X1Val.Size = new System.Drawing.Size(13, 15);
+            X1Val.TabIndex = 1;
+            X1Val.Text = "0";
             // 
             // statusStripWorker
             // 
-            this.statusStripWorker.WorkerReportsProgress = (true);
-            this.statusStripWorker.DoWork += (this.MonProc);
+            statusStripWorker.WorkerReportsProgress = true;
+            statusStripWorker.DoWork += MonProc;
             // 
             // AgitoTestFormHse240
             // 
-            this.AutoScaleDimensions = (new global::System.Drawing.SizeF(7F, 15F));
-            this.AutoScaleMode = (global::System.Windows.Forms.AutoScaleMode.Font);
-            this.AutoScroll = (true);
-            this.BackColor = (global::System.Drawing.Color.Gainsboro);
-            this.ClientSize = (new global::System.Drawing.Size(1266, 661));
-            this.Controls.Add(this.panelMain);
-            this.Controls.Add(this.panelFunctions);
-            this.Controls.Add(this.tableLayoutPanel2);
-            this.Controls.Add(this.panelSidePanel);
-            this.Icon = ((global::System.Drawing.Icon)(resources.GetObject("$this.Icon")));
-            this.Margin = (new global::System.Windows.Forms.Padding(4, 3, 4, 3));
-            this.MinimumSize = (new global::System.Drawing.Size(1200, 700));
-            this.Name = ("AgitoTestFormHse240");
-            this.Text = ("Agito HAL HMI Version: 0.0.0");
-            this.FormClosed += (this.AgitoTestFormHse240_FormClosed);
-            this.Load += (this.Form1_Load);
-            this.MouseDoubleClick += (this.Form1_MouseDoubleClick);
-            ((global::System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).EndInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.numUDfirstLayer)).EndInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.udBuildVolumeTempManual)).EndInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.udBuildVolumeTempScaler)).EndInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.udBuildVolumeH3Offset)).EndInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.udBuildVolumeH1Offset)).EndInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.udBuildVolumeH2Offset)).EndInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.udBedTempManual)).EndInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.buildVolumeFanUpDown)).EndInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.partFanUpDown)).EndInit();
-            this.tabControl1.ResumeLayout(false);
-            this.tabPage2.ResumeLayout(false);
-            this.tabPage2.PerformLayout();
-            this.tcCalSettings.ResumeLayout(false);
-            this.tabPage3.ResumeLayout(false);
-            this.tabPage3.PerformLayout();
-            this.tabPage4.ResumeLayout(false);
-            this.tabPage4.PerformLayout();
-            this.tabPage5.ResumeLayout(false);
-            this.tabPage5.PerformLayout();
-            this.tabPage1.ResumeLayout(false);
-            this.tabPage1.PerformLayout();
-            this.bgTopoControls.ResumeLayout(false);
-            this.bgTopoControls.PerformLayout();
-            this.panel2.ResumeLayout(false);
-            this.panel2.PerformLayout();
-            this.groupBox3.ResumeLayout(false);
-            this.groupBox3.PerformLayout();
-            this.panelFunctions.ResumeLayout(false);
-            this.tableLayoutPanel1.ResumeLayout(false);
-            this.panel4.ResumeLayout(false);
-            this.panel4.PerformLayout();
-            ((global::System.ComponentModel.ISupportInitialize)(this.numericUpDownBlowerAutoSpeed)).EndInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.numericUpDownVacuum)).EndInit();
-            this.panel5.ResumeLayout(false);
-            this.panel5.PerformLayout();
-            this.groupBox1.ResumeLayout(false);
-            this.panel7.ResumeLayout(false);
-            this.panelSidePanel.ResumeLayout(false);
-            this.panel32.ResumeLayout(false);
-            this.panel27.ResumeLayout(false);
-            ((global::System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
-            this.panelMain.ResumeLayout(false);
-            this.splitContainer1.Panel1.ResumeLayout(false);
-            this.splitContainer1.Panel2.ResumeLayout(false);
-            ((global::System.ComponentModel.ISupportInitialize)(this.splitContainer1)).EndInit();
-            this.splitContainer1.ResumeLayout(false);
-            this.tabControl2.ResumeLayout(false);
-            this.tabPage6.ResumeLayout(false);
-            this.tabPage6.PerformLayout();
-            this.panel6.ResumeLayout(false);
-            this.panel6.PerformLayout();
-            ((global::System.ComponentModel.ISupportInitialize)(this.nudExtruderCurrent)).EndInit();
-            this.panel36.ResumeLayout(false);
-            this.panel36.PerformLayout();
-            this.panel35.ResumeLayout(false);
-            this.panel35.PerformLayout();
-            ((global::System.ComponentModel.ISupportInitialize)(this.extruderUpDown)).EndInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).EndInit();
-            ((global::System.ComponentModel.ISupportInitialize)(this.tbFeedrateOverride)).EndInit();
-            this.tabPage7.ResumeLayout(false);
-            this.tabPage8.ResumeLayout(false);
-            this.tabPage9.ResumeLayout(false);
-            this.tabPage10.ResumeLayout(false);
-            this.panel25.ResumeLayout(false);
-            this.tcCanisters.ResumeLayout(false);
-            this.tbCanister1.ResumeLayout(false);
-            this.tbCanister1.PerformLayout();
-            this.tbCanister2.ResumeLayout(false);
-            this.tbCanister2.PerformLayout();
-            this.tbCanister3.ResumeLayout(false);
-            this.tbCanister3.PerformLayout();
-            this.tbCanister4.ResumeLayout(false);
-            this.tbCanister4.PerformLayout();
-            this.tabPage11.ResumeLayout(false);
-            this.tabPage12.ResumeLayout(false);
-            this.tabPage13.ResumeLayout(false);
-            this.tabPage14.ResumeLayout(false);
-            this.tabPage15.ResumeLayout(false);
-            this.tableLayoutPanel5.ResumeLayout(false);
-            this.tableLayoutPanel5.PerformLayout();
-            this.panel10.ResumeLayout(false);
-            this.tableLayoutPanel2.ResumeLayout(false);
-            this.panel8.ResumeLayout(false);
-            this.panel8.PerformLayout();
-            this.panel24.ResumeLayout(false);
-            this.tableLayoutPanel3.ResumeLayout(false);
-            this.panel17.ResumeLayout(false);
-            this.panel17.PerformLayout();
-            this.panel18.ResumeLayout(false);
-            this.panel18.PerformLayout();
-            this.panel19.ResumeLayout(false);
-            this.panel19.PerformLayout();
-            this.panel20.ResumeLayout(false);
-            this.panel20.PerformLayout();
-            this.panel21.ResumeLayout(false);
-            this.panel21.PerformLayout();
-            this.panel22.ResumeLayout(false);
-            this.panel22.PerformLayout();
-            this.panel23.ResumeLayout(false);
-            this.panel23.PerformLayout();
-            this.tableLayoutPanel4.ResumeLayout(false);
-            this.panel16.ResumeLayout(false);
-            this.panel16.PerformLayout();
-            this.panel15.ResumeLayout(false);
-            this.panel15.PerformLayout();
-            this.panel14.ResumeLayout(false);
-            this.panel14.PerformLayout();
-            this.panel13.ResumeLayout(false);
-            this.panel13.PerformLayout();
-            this.panel11.ResumeLayout(false);
-            this.panel11.PerformLayout();
-            this.panel12.ResumeLayout(false);
-            this.panel12.PerformLayout();
-            this.panel1.ResumeLayout(false);
-            this.panel1.PerformLayout();
-            this.ResumeLayout(false);
+            AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
+            AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            AutoScroll = true;
+            BackColor = System.Drawing.Color.Gainsboro;
+            ClientSize = new System.Drawing.Size(792, 388);
+            Controls.Add(panelMain);
+            Controls.Add(panelFunctions);
+            Controls.Add(tableLayoutPanel2);
+            Controls.Add(panelSidePanel);
+            Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
+            Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            MinimumSize = new System.Drawing.Size(799, 404);
+            Name = "AgitoTestFormHse240";
+            Text = "Agito HAL HMI Version: 0.0.0";
+            FormClosed += AgitoTestFormHse240_FormClosed;
+            Load += Form1_Load;
+            MouseDoubleClick += Form1_MouseDoubleClick;
+            ((System.ComponentModel.ISupportInitialize)ToolheadXLimit).EndInit();
+            ((System.ComponentModel.ISupportInitialize)numUDfirstLayer).EndInit();
+            ((System.ComponentModel.ISupportInitialize)udBuildVolumeTempManual).EndInit();
+            ((System.ComponentModel.ISupportInitialize)udBuildVolumeTempScaler).EndInit();
+            ((System.ComponentModel.ISupportInitialize)udBuildVolumeH3Offset).EndInit();
+            ((System.ComponentModel.ISupportInitialize)udBuildVolumeH1Offset).EndInit();
+            ((System.ComponentModel.ISupportInitialize)udBuildVolumeH2Offset).EndInit();
+            ((System.ComponentModel.ISupportInitialize)udBedTempManual).EndInit();
+            ((System.ComponentModel.ISupportInitialize)buildVolumeFanUpDown).EndInit();
+            ((System.ComponentModel.ISupportInitialize)partFanUpDown).EndInit();
+            tabControl1.ResumeLayout(false);
+            tabPage2.ResumeLayout(false);
+            tabPage2.PerformLayout();
+            tcCalSettings.ResumeLayout(false);
+            tabPage3.ResumeLayout(false);
+            tabPage3.PerformLayout();
+            tabPage4.ResumeLayout(false);
+            tabPage4.PerformLayout();
+            tabPage5.ResumeLayout(false);
+            tabPage5.PerformLayout();
+            tabPage1.ResumeLayout(false);
+            tabPage1.PerformLayout();
+            bgTopoControls.ResumeLayout(false);
+            bgTopoControls.PerformLayout();
+            panel2.ResumeLayout(false);
+            panel2.PerformLayout();
+            groupBox3.ResumeLayout(false);
+            groupBox3.PerformLayout();
+            panelFunctions.ResumeLayout(false);
+            tableLayoutPanel1.ResumeLayout(false);
+            panel4.ResumeLayout(false);
+            panel4.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)numericUpDownBlowerAutoSpeed).EndInit();
+            ((System.ComponentModel.ISupportInitialize)numericUpDownVacuum).EndInit();
+            panel5.ResumeLayout(false);
+            panel5.PerformLayout();
+            groupBox1.ResumeLayout(false);
+            panel7.ResumeLayout(false);
+            panelSidePanel.ResumeLayout(false);
+            panel32.ResumeLayout(false);
+            panel27.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
+            panelMain.ResumeLayout(false);
+            splitContainer1.Panel1.ResumeLayout(false);
+            splitContainer1.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)splitContainer1).EndInit();
+            splitContainer1.ResumeLayout(false);
+            tabControl2.ResumeLayout(false);
+            tabPage6.ResumeLayout(false);
+            tabPage6.PerformLayout();
+            panel6.ResumeLayout(false);
+            panel6.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)nudExtruderCurrent).EndInit();
+            panel36.ResumeLayout(false);
+            panel36.PerformLayout();
+            panel35.ResumeLayout(false);
+            panel35.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)extruderUpDown).EndInit();
+            ((System.ComponentModel.ISupportInitialize)HozzleSetTemp).EndInit();
+            ((System.ComponentModel.ISupportInitialize)tbFeedrateOverride).EndInit();
+            tabPage7.ResumeLayout(false);
+            tabPage8.ResumeLayout(false);
+            tabPage9.ResumeLayout(false);
+            tabPage10.ResumeLayout(false);
+            panel25.ResumeLayout(false);
+            tcCanisters.ResumeLayout(false);
+            tbCanister1.ResumeLayout(false);
+            tbCanister1.PerformLayout();
+            tbCanister2.ResumeLayout(false);
+            tbCanister2.PerformLayout();
+            tbCanister3.ResumeLayout(false);
+            tbCanister3.PerformLayout();
+            tbCanister4.ResumeLayout(false);
+            tbCanister4.PerformLayout();
+            tabPage11.ResumeLayout(false);
+            tabPage12.ResumeLayout(false);
+            tabPage13.ResumeLayout(false);
+            tabPage14.ResumeLayout(false);
+            tabPage15.ResumeLayout(false);
+            tableLayoutPanel5.ResumeLayout(false);
+            tableLayoutPanel5.PerformLayout();
+            panel10.ResumeLayout(false);
+            tableLayoutPanel2.ResumeLayout(false);
+            panel8.ResumeLayout(false);
+            panel8.PerformLayout();
+            panel24.ResumeLayout(false);
+            tableLayoutPanel3.ResumeLayout(false);
+            panel17.ResumeLayout(false);
+            panel17.PerformLayout();
+            panel18.ResumeLayout(false);
+            panel18.PerformLayout();
+            panel19.ResumeLayout(false);
+            panel19.PerformLayout();
+            panel20.ResumeLayout(false);
+            panel20.PerformLayout();
+            panel21.ResumeLayout(false);
+            panel21.PerformLayout();
+            panel22.ResumeLayout(false);
+            panel22.PerformLayout();
+            panel23.ResumeLayout(false);
+            panel23.PerformLayout();
+            tableLayoutPanel4.ResumeLayout(false);
+            panel16.ResumeLayout(false);
+            panel16.PerformLayout();
+            panel15.ResumeLayout(false);
+            panel15.PerformLayout();
+            panel14.ResumeLayout(false);
+            panel14.PerformLayout();
+            panel13.ResumeLayout(false);
+            panel13.PerformLayout();
+            panel11.ResumeLayout(false);
+            panel11.PerformLayout();
+            panel12.ResumeLayout(false);
+            panel12.PerformLayout();
+            panel1.ResumeLayout(false);
+            panel1.PerformLayout();
+            ResumeLayout(false);
         }
 
         #endregion
@@ -5593,6 +5603,7 @@
         private global::System.Windows.Forms.Button btnRetractCanister;
         private global::System.Windows.Forms.Button btnExtrudeCanister;
         private global::System.Windows.Forms.Button btnResetCanister;
+        private System.Windows.Forms.Button btnWipe;
     }
 }
 

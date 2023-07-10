@@ -24,8 +24,8 @@ namespace Essentium3D.Hse.Models
 
         #region Methods
         public abstract void AbortCalibrationRoutine();
-        public abstract void BedHomeRoughTouch();
-        public abstract void BedMapping(int toolHead = 0);
+        public abstract void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp);
+        public abstract void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp);
         public abstract List<double> CreateBedMapDataTable(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, List<double> bedMapData, bool decayThirdDim = true);
         public abstract void CloseSafetyRelay();
         public abstract void OpenSafetyRelay();
