@@ -7,14 +7,12 @@ namespace Essentium3D.Hse240.Settings
     {
         public int Frequency { get; set; } = 1000;
 
-        public double Gain { get; set; }
+        public double Gain { get; set; } = 0.05;
 
-        public bool IsVacuumMonitorEnabled { get; set; }
+        public bool IsVacuumMonitorEnabled { get; set; } = true;
 
-        public int Offset { get; set; }
+        public int Offset { get; set; } = -2500;
 
-        public double MinVacuumPressure { get; set; } = 7.0;
-
-        public double TargetVacuumPressure { get; set; }
+        public double MinVacuumPressure { get; set; } = -70.0; // Vacuum pressure in kPa
     }
 }

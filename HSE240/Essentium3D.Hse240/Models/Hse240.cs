@@ -3945,8 +3945,8 @@ namespace Essentium3D.Hse240.Models
                                                                                 "H0 or H1", ""), Task);
             }
 
-            var hse240VacuumAlarm = new Hse240ToolheadAlarms(_toolHeads);
-            if (hse240VacuumAlarm.VacuumPressure.Value <= VacuumBedPWMSettings.MinVacuumPressure & VacuumBedPWMSettings.IsVacuumMonitorEnabled)
+            //
+            if (hse240ToolAlarms.VacuumPressure.Value >= VacuumBedPWMSettings.MinVacuumPressure & VacuumBedPWMSettings.IsVacuumMonitorEnabled)
             {
                 var location = "Vacuum Bed";
                 var message = "Vaccum pressure has dropped below threshold";

@@ -51,7 +51,7 @@ namespace Essentium3D.Hse240.Models
 
             CiStatus_1_H1 = new AgitoStatusItem<CiStatus_1>(_toolHead1.Heater as AgitoHeater, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead1, AppEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.H1, I2 = (int)x }));
 
-            VacuumPressure = new AgitoStatusItem<double>((_toolHead1.X as AgitoMainAxis).Messenger, "AAInPort[1]", x => x / 1000, x => new TaskEvent(_toolHead1, AppEvents.TargetVacuumPressure, new DoubleArgs() { D = x }));
+            VacuumPressure = new AgitoStatusItem<double>((_toolHead1.X as AgitoMainAxis).Messenger, "AAInPort[1]", x => x, x => new TaskEvent(_toolHead1, AppEvents.VacuumPressure, new DoubleArgs() { D = x }));       
         }
 
         public new List<IStatusItem> CreateStatusList()
@@ -63,6 +63,7 @@ namespace Essentium3D.Hse240.Models
             statusItems.Add(HWProtectBitsH1);
             statusItems.Add(StatRegH1);
             statusItems.Add(CiStatus_1_H1);
+            statusItems.Add(VacuumPressure);
 
             return statusItems;
         }

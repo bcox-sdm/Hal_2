@@ -19,7 +19,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DoubleArgs>        H0TargetTemperature;     // Report Temperature, Deg C
         public static GatedEventWithArgs<DoubleArgs>        H1Temperature;           // Report Temperature, Deg C
         public static GatedEventWithArgs<DoubleArgs>        H1TargetTemperature;     // Report Temperature, Deg C
-        public static GatedEventWithArgs<DoubleArgs>        TargetVacuumPressure;    // Report Pressure, kPa
+        public static GatedEventWithArgs<DoubleArgs>        VacuumPressure;          // Report Pressure, kPa
         public static GatedEventWithArgs<Int2String2Args>   MotorOn;               
         public static GatedEventWithArgs<IntArgs>           ActiveToolhead;                
         public static GatedEventWithArgs<IntArgs>           PartFanDuty;                
