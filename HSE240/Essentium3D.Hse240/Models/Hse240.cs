@@ -2766,6 +2766,7 @@ namespace Essentium3D.Hse240.Models
 
             _vacuumBed.Frequency = config.Frequency;
 
+            // Configure parameters for vacuum pressure reading 
             PressureSensor.Gain = VacuumBedPWMSettings.Gain;
             PressureSensor.Offset = VacuumBedPWMSettings.Offset;
         }
@@ -3945,7 +3946,7 @@ namespace Essentium3D.Hse240.Models
                                                                                 "H0 or H1", ""), Task);
             }
 
-            //
+            // Vacuum bed pressure monitor
             if (hse240ToolAlarms.VacuumPressure.Value >= VacuumBedPWMSettings.MinVacuumPressure & VacuumBedPWMSettings.IsVacuumMonitorEnabled)
             {
                 var location = "Vacuum Bed";

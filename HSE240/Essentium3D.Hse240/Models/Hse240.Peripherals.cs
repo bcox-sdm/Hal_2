@@ -60,7 +60,7 @@ namespace Essentium3D.Hse240.Models
                 TorqueThreshold = config.TorqueThreshold
             };
 
-            //
+            // Configure vacuum bed pressure sensor
             VacuumBedPWMSettings = VacuumBedPWMSettings.Load($"{_featuresPath}{FileNames.VACUUM_BED_PARAMS}").Save();
             PressureSensor = new AnalogInput(X0, 1);
 
