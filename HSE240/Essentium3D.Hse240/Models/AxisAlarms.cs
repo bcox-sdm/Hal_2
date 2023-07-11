@@ -41,7 +41,9 @@ namespace Essentium3D.Hse240.Models
 
         // There are several issues and multiple points of truth here.
         //  1) the boolean flags above try to define what is critical and satisfy the IToolAlarm used in the past, but they ignore the current printer state
-        //  2) The HseEvents AXES_CRITICAL_ERRORS and AXES_NON_CRITICAL_ERROR enum values agglomerate multiple errors to hide the original error and also designate whether the error is critical or noncritical
+        //  2) The HseEvents AXES_CRITICAL_ERRORS and AXES_NON_CRITICAL_ERROR enum values agglomerate multiple errors.
+        //          This hides the original error, making it more difficult to test and diagnose.
+        //          It also designates whether the error is critical or noncritical without regard to the current printer state.
         //  3) The criticality of each error is also stated by the ErrorSeverity enum specified as part of HseEventArgs and perhaps modified in later error triage routines
         //  4) IToolAlarm contains information about multiple models.  It would be more modular if it contained information about only the model implementing it.
         //  5) Currently all machines except the 240 depend on IToolAlarm being implemented.
