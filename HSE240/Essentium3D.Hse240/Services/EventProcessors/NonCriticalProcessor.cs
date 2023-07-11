@@ -158,18 +158,29 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 CancellationTokenSource tokenSource = new CancellationTokenSource();
                 await _maintenanceService.UnloadRoutine(canisterObj.NameIdentification, tokenSource.Token);
                 int prevState = (int)_stateMachine.State;
-                _stateMachine.Fire(MainTrigger.RECOVER_RUNOUT);
-                _observableStatus.OnNext(new StatusUpdate
-                {
-                    PreviousState = prevState,
-                    NewState = (int)_stateMachine.State,
-                    EventDate = DateTime.UtcNow,
-                });
+               
                 //IF Other Canister is loaded and have same Material 
                 var status = autoFilamentSwap.GetCanisterState(otherCanisterId);
                 if (status == SmartFeeder.Enums.CanisterState.Preloaded && otherCanisterObj.Material == canisterObj.Material)
                 {
+                    _stateMachine.Fire(MainTrigger.RECOVER_RUNOUT);
+                    _observableStatus.OnNext(new StatusUpdate
+                    {
+                        PreviousState = prevState,
+                        NewState = (int)_stateMachine.State,
+                        EventDate = DateTime.UtcNow,
+                    });
+
                     await _maintenanceService.LoadRoutine(otherCanisterObj.NameIdentification, tokenSource.Token);
+
+                    prevState = (int)_stateMachine.State;
+                    _stateMachine.Fire(MainTrigger.CANTRECOVER_RUNOUT);
+                    _observableStatus.OnNext(new StatusUpdate
+                    {
+                        PreviousState = prevState,
+                        NewState = (int)_stateMachine.State,
+                        EventDate = DateTime.UtcNow,
+                    });
 
                     status = autoFilamentSwap.GetCanisterState(otherCanisterId);
                     if (status == SmartFeeder.Enums.CanisterState.Loaded || status == SmartFeeder.Enums.CanisterState.AutoMode)
@@ -180,15 +191,9 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
                 }
 
-                prevState = (int)_stateMachine.State;
-                _stateMachine.Fire(MainTrigger.CANTRECOVER_RUNOUT);
+               
 
-                _observableStatus.OnNext(new StatusUpdate
-                {
-                    PreviousState = prevState,
-                    NewState = (int)_stateMachine.State,
-                    EventDate = DateTime.UtcNow,
-                });
+                
 
 
             }
