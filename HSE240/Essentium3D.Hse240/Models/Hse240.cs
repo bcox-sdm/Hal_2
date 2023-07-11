@@ -2620,6 +2620,14 @@ namespace Essentium3D.Hse240.Models
 
         public void PopPrintState()
         {
+            double parkZSpeed = ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.ZSpeed];
+
+            double parkZRelativeMove = ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z] < 5.0 ? 5.0 : ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z];
+
+            ToolHeads[0].Z.MoveRelative(Directions.POSITIVE, parkZRelativeMove, parkZSpeed);
+
+            SpinWait.SpinUntil(() => !ToolHeads[0].Z.IsInMotion, 10 * 1000);
+
             // Do XY motions first
             foreach (AgitoToolheadBase t in _toolHeads)
             {
@@ -2634,6 +2642,7 @@ namespace Essentium3D.Hse240.Models
                 t.X.MoveAbsolute(xPos, XYSpeed);
                 t.Y.MoveAbsolute(yPos, XYSpeed);
             }
+
 
             // Wait for everything
             foreach (AgitoToolheadBase t in _toolHeads)
@@ -3480,6 +3489,10 @@ namespace Essentium3D.Hse240.Models
             SmartFeeder.Stop(canisterNum);
             Thread.Sleep(500);
             SmartFeeder.Stop(canisterNum);
+            //Wait Until joggin end
+            while (GetCanisterState(canisterNum) == CanisterState.Jogging) {
+                Thread.Sleep(200);
+            }
 
             if (GetCanisterState(canisterNum) == CanisterState.Loaded)
             {
@@ -3619,7 +3632,7 @@ namespace Essentium3D.Hse240.Models
                 return false;
             }
 
-            ctSourceCanister[canisterNum].Dispose();
+            ctSourceCanister[canisterNum]?.Dispose();
             ctSourceCanister[canisterNum] = null;
             return true;
         }
