@@ -86,9 +86,9 @@ namespace Essentium3D.Hse240.Models
         private AxisAlarms XAlarms;
         private AxisAlarms YAlarms;
         private AxisAlarms ZAlarms;
-        private AxisAlarms ExtruderAlarms;
-        private AxisAlarms H0Alarms;
-        private AxisAlarms H1Alarms;
+        private AxisAlarmsExtruder ExtruderAlarms;
+        private AxisAlarmsHeater H0Alarms;
+        private AxisAlarmsHeater H1Alarms;
         private AxisAlarms SwapAxisAlarms;
 
         #endregion Members
@@ -556,9 +556,9 @@ namespace Essentium3D.Hse240.Models
                 XAlarms = new AxisAlarms(ModelNames.AxisX, X0, new AgitoStatusItem<int>(Controllers[i].Messenger, "ABoardTemp", x => x));
                 YAlarms = new AxisAlarms(ModelNames.AxisY, Y0, new AgitoStatusItem<int>(Controllers[i].Messenger, "BBoardTemp", x => x));
                 ZAlarms = new AxisAlarms(ModelNames.AxisZ, Z0, new AgitoStatusItem<int>(Controllers[i].Messenger, "CBoardTemp", x => x));
-                ExtruderAlarms = new AxisAlarms(ModelNames.Extruder, E0, new AgitoStatusItem<int>(Controllers[i].Messenger, "DBoardTemp", x => x));
-                H0Alarms = new AxisAlarms(ModelNames.Heater0, H0, new AgitoStatusItem<int>(Controllers[i].Messenger, "EBoardTemp", x => x));
-                H1Alarms = new AxisAlarms(ModelNames.Heater1, H1, new AgitoStatusItem<int>(Controllers[i].Messenger, "FBoardTemp", x => x));
+                ExtruderAlarms = new AxisAlarmsExtruder(ModelNames.Extruder, E0, new AgitoStatusItem<int>(Controllers[i].Messenger, "DBoardTemp", x => x));
+                H0Alarms = new AxisAlarmsHeater(ModelNames.Heater0, H0, new AgitoStatusItem<int>(Controllers[i].Messenger, "EBoardTemp", x => x));
+                H1Alarms = new AxisAlarmsHeater(ModelNames.Heater1, H1, new AgitoStatusItem<int>(Controllers[i].Messenger, "FBoardTemp", x => x));
                 SwapAxisAlarms = new AxisAlarms(ModelNames.SwapAxis, SwapAxis as Axis, new AgitoStatusItem<int>(Controllers[i].Messenger, "GBoardTemp", x => x));
 
                 AxisAlarmsList = new List<AxisAlarms>() { XAlarms, YAlarms, ZAlarms, ExtruderAlarms, H0Alarms, H1Alarms, SwapAxisAlarms};

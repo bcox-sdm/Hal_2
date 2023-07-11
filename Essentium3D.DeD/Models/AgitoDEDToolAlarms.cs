@@ -23,8 +23,6 @@ namespace Essentium3D.Hse.Models
         public List<AxisErrorCodes> AxisList => GetAxisList();
 
         // Flags
-        public bool isAxisError => AxisList.Any(a => a != AxisErrorCodes.NO_ERROR);
-
         public bool isAxisCriticalError => AxisList.Any(a => (a & _criticalAxisErrors) != AxisErrorCodes.NO_ERROR);
         public bool isAxisNonCriticalError => AxisList.Any(a => (a & _noncriticalAxisErrors) != AxisErrorCodes.NO_ERROR);
 

@@ -30,7 +30,6 @@ namespace Essentium3D.Hse240.Models
         public AxisErrorCodes Y_Errors { get; }                     // Not used
         public AxisErrorCodes Z_Errors { get; }                     // Not used
         public List<AxisErrorCodes> AxisList { get; }               // Not used
-        public bool isAxisError { get; }                            // Not used
         public bool isAxisCriticalError => false;                   // Not used
         public bool isAxisNonCriticalError => false;                // Not used
 
