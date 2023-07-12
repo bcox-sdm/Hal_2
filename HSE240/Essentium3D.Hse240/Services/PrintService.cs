@@ -282,9 +282,12 @@ namespace Essentium3D.Hse240.Services
                         lastexecution.EndTime = DateTime.UtcNow;
                         await _repositoryPrintJob.Update(lastexecution);
                     }
-                    TriggerState(MainTrigger.PRINT_DONE);
-                    await Task.Delay(1000);
-                    TriggerState(MainTrigger.GO_TO_STANDBY);
+                    if (CanTriggerState(MainTrigger.PRINT_DONE))
+                    {
+                        TriggerState(MainTrigger.PRINT_DONE);
+                        await Task.Delay(1000);
+                        TriggerState(MainTrigger.GO_TO_STANDBY);
+                    }
                 }
             }
         }
@@ -297,7 +300,7 @@ namespace Essentium3D.Hse240.Services
                 throw new EssentiumHSE240Exception(70001);
             }
 
-            _controller.IsPaused = false;
+           
             TriggerState(MainTrigger.RESUME);
 
             _controller.ToolHeads.ForEach(t => t.Heater.Enable());
@@ -320,9 +323,11 @@ namespace Essentium3D.Hse240.Services
             CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
             _controller.StopAll();
             _controller.RestartCNC();
+            _controller.IsPaused = false;
             TriggerState(MainTrigger.RESUME_DONE);
             await Task.Delay(1000);
             Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token, startTime, selectedFile));
+
             await StartPrintingRoutine();
             await WaitUnitlPrintEnd();
             await Task.Delay(2000);
@@ -339,9 +344,12 @@ namespace Essentium3D.Hse240.Services
                     lastexecution.EndTime = DateTime.UtcNow;
                     await _repositoryPrintJob.Update(lastexecution);
 
-                    TriggerState(MainTrigger.PRINT_DONE);
-                    await Task.Delay(1000);
-                    TriggerState(MainTrigger.GO_TO_STANDBY);
+                    if (CanTriggerState(MainTrigger.PRINT_DONE))
+                    {
+                        TriggerState(MainTrigger.PRINT_DONE);
+                        await Task.Delay(1000);
+                        TriggerState(MainTrigger.GO_TO_STANDBY);
+                    }
                 }
             }
         }
