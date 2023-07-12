@@ -2641,8 +2641,12 @@ namespace Essentium3D.Hse240.Models
                 t.Heater.SetTemp(hSet);
 
                 // Move
-                t.X.MoveAbsolute(xPos, XYSpeed);
-                t.Y.MoveAbsolute(yPos, XYSpeed);
+                if (t.ID == 0)
+                {
+                    t.X.MoveAbsolute(xPos, XYSpeed);
+                    t.Y.MoveAbsolute(yPos, XYSpeed);
+                }
+                Logger.WriteInfo($"Loaded {t.ID}: X{xPos} Y{yPos}  H{hSet}");
             }
 
 
