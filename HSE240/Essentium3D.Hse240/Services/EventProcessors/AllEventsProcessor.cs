@@ -100,7 +100,6 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
         public void ClearLatchedErrors(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-
             _latchCriticalError = null;
         }
 

@@ -378,7 +378,7 @@ namespace Essentium3D.Hse.Models
         {
             IsAborted = false;
             ClearLatchedErrors();
-            ReportedEvents = HseEvents.NO_EVENT;
+            CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.ResetEventLatch));
         }
 
         public virtual void RaiseHseEvent(HseEventArgs Args)
@@ -413,10 +413,7 @@ namespace Essentium3D.Hse.Models
 
         public void ResetEventLatchHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            lock(this)
-            {
-                ResetLatchedErrors();
-            }
+            ReportedEvents = HseEvents.NO_EVENT;
         }
 
         public void TerminateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
