@@ -14,6 +14,5 @@ namespace Essentium3D.Hse.Interfaces
         List<AxisErrorCodes> AxisList { get; }
         bool isAxisCriticalError { get; }
         bool isAxisNonCriticalError { get; }
-        bool isAxisError { get; }
     }
 }
