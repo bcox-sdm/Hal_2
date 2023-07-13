@@ -101,6 +101,13 @@ namespace Essentium3D.Hse240.Services
                 throw new EssentiumHSE240Exception(70001);
 
             var hse = (_productBase as IHse240);
+
+
+
+            if (hse.IsPaused && mode == MaintenanceModes.WipeStation)
+                throw new EssentiumHSE240Exception(70001);
+
+
             canToken.ThrowIfCancellationRequested();
             TriggerState(MainTrigger.GO_TO_MAINTENANCE);
             try
@@ -862,6 +869,12 @@ namespace Essentium3D.Hse240.Services
         public async Task SwapNozzlePrepareToolHead(int toolHeadID, CancellationToken canToken)
         {
             if (GetCurrentState() != MainState.MAINTENANCE)
+                throw new EssentiumHSE240Exception(70001);
+
+
+            IHse240 controller = (IHse240)_productBase;
+
+            if (controller.IsPaused)
                 throw new EssentiumHSE240Exception(70001);
 
             _observerSwapToolHeadStatus.OnNext(new SwapToolHeadStatus()

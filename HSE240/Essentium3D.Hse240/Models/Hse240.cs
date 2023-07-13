@@ -3221,41 +3221,13 @@ namespace Essentium3D.Hse240.Models
             var tokenSource2 = new CancellationTokenSource();
             CancellationToken ct = tokenSource2.Token;
 
-
-            ToolHeads[toolheadId].Heater.SetTemp(tempRef);
-            ToolHeads[toolheadId].Heater.Enable();
-            var task = Task.Run(() =>
-            {
-                while (Math.Abs(tempRef - ToolHeads[toolheadId].Heater.GetTemp()) > threashold)
-                {
-                    if (ct.IsCancellationRequested)
-                        break;
-                    i = (i + 1) % 5;
-                    if (i == 0)
-                    {
-                        Logger.WriteInfo($"TempError = {Math.Abs(tempRef - ToolHeads[toolheadId].Heater.GetTemp())}, Threashold = {threashold}");
-                    }
-                    Task.Delay(1000).Wait();
-
-                };
-                Logger.WriteInfo($"Temp Ok");
-            }, ct);
-
-            if (!task.Wait(TimeSpan.FromMilliseconds(timeout)))
-            {
-                ToolHeads[toolheadId].Heater.Disable();
-                Logger.WriteError($"Thermal-runaway detected on UnLoad Routine: TempRef={tempRef}, Temp={ToolHeads[toolheadId].Heater.GetTemp()}, Timeout={(double)timeout / 1000}");
-                string message = $"Unload Routine, Thermal - runaway detected on Unload Routine";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.THERMAL_RUNAWAY, ModelNameConversions.Toolhead(toolheadId), message));
-                tokenSource2.Cancel();
-                return false;
-            }
+            this.EnableHeaterAndWaitTemperature(toolheadId, tempRef);
 
             Logger.WriteInfo("Starting Extruder Unload");
             MoveDexExtruder(speed, Directions.NEGATIVE, length);
 
             Logger.WriteInfo("Unloading...");
-            task = Task.Run(() =>
+            var task = Task.Run(() =>
             {
                 while (ToolHeads[toolheadId].Extruder.IsInMotion)
                 {
@@ -3308,35 +3280,8 @@ namespace Essentium3D.Hse240.Models
             var tokenSource2 = new CancellationTokenSource();
             CancellationToken ct = tokenSource2.Token;
 
-
-            ToolHeads[toolheadId].Heater.SetTemp(tempRef);
-            ToolHeads[toolheadId].Heater.Enable();
-            var task = Task.Run(() =>
-            {
-                while (ToolHeads[toolheadId].Heater.GetTemp() <= (tempRef - threashold))
-                {
-                    if (ct.IsCancellationRequested)
-                        break;
-                    i = (i + 1) % 5;
-                    if (i == 0)
-                    {
-                        Logger.WriteInfo($" {ToolHeads[toolheadId].Heater.GetTemp()} <= {tempRef + threashold}, {ToolHeads[toolheadId].Heater.GetTemp() <= (tempRef - threashold)}");
-                    }
-                    Task.Delay(1000).Wait();
-
-                };
-                Logger.WriteInfo($"Temp Ok");
-            }, ct);
-
-            if (!task.Wait(TimeSpan.FromMilliseconds(timeout)))
-            {
-                ToolHeads[toolheadId].Heater.Disable();
-                Logger.WriteError($"Thermal-runaway detected on Load Routine: TempRef={tempRef}, Temp={ToolHeads[toolheadId].Heater.GetTemp()}, Timeout={(double)timeout / 1000}");
-                string message = $"Load Routine, Thermal - runaway detected on Unload Routine";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.THERMAL_RUNAWAY, ModelNameConversions.Toolhead(toolheadId), message));
-                tokenSource2.Cancel();
-                return false;
-            }
+            this.EnableHeaterAndWaitTemperature(toolheadId, tempRef);
+           
 
             Logger.WriteInfo("Starting Extruder load");
 
