@@ -114,110 +114,13 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 return;
             }
 
-            //RunOutToutine
-            if (args.ErrorCode == (uint)HseEvents.FILAMENT_RUNOUT)
-            {
-                
-                args.Severity = ErrorSeverity.Information;
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
-
-                if (_stateMachine.State == MainState.PRINTING)
-                {
-                    try
-                    {
-                        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
-                        await FilamentRunOutLogic(args);
-                    }
-                    catch (Exception ex)
-                    {
-                    }
-                }
-                return;
-            }
+            
 
 
             GoToRecoveryState(args);
         }
 
-        private async Task FilamentRunOutLogic(HseEventArgs args)
-        {
-            try
-            {
-
-                await _PrinteService.Pause();
-
-                int canister;
-                switch (args.Model)
-                {
-                    case ModelNames.Canister0:
-                        canister = 0;
-                        break;
-                    case ModelNames.Canister1:
-                        canister = 1;
-                        break;
-                    case ModelNames.Canister2:
-                        canister = 2;
-                        break;
-                    case ModelNames.Canister3:
-                        canister = 3;
-                        break;
-                    default:
-                        throw new Exception($"Unrecognized canister number: {args.Model}");
-                }
-                int toolHead = canister / 2;
-                int canisterId = canister - (toolHead * 2);
-                int otherCanisterId = (canisterId == 0 ? 1 : 0) + (toolHead * 2);
-                int otherCanisterIdWithOutToolHead = (canisterId == 0 ? 1 : 0);
-
-                var printer = _repository.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
-                var toolHeadOBj = printer.ToolHeads.Where(th => th.Index == toolHead).FirstOrDefault();
-                var canisterObj = toolHeadOBj.Canisters.Where(cn => cn.Index == canisterId).FirstOrDefault();
-                var otherCanisterObj = toolHeadOBj.Canisters.Where(cn => cn.Index == otherCanisterIdWithOutToolHead).FirstOrDefault();
-                IAutoFilamentSwap autoFilamentSwap = (_controller as IAutoFilamentSwap);
-
-
-                CancellationTokenSource tokenSource = new CancellationTokenSource();
-                await _maintenanceService.UnloadRoutine(canisterObj.NameIdentification, tokenSource.Token);
-                int prevState = (int)_stateMachine.State;
-                _stateMachine.Fire(MainTrigger.RECOVER_RUNOUT);
-                _observableStatus.OnNext(new StatusUpdate
-                {
-                    PreviousState = prevState,
-                    NewState = (int)_stateMachine.State,
-                    EventDate = DateTime.UtcNow,
-                });
-                //IF Other Canister is loaded and have same Material 
-                var status = autoFilamentSwap.GetCanisterState(otherCanisterId);
-                if (status == SmartFeeder.Enums.CanisterState.Preloaded && otherCanisterObj.Material == canisterObj.Material)
-                {
-                    await _maintenanceService.LoadRoutine(otherCanisterObj.NameIdentification, tokenSource.Token);
-
-                    status = autoFilamentSwap.GetCanisterState(otherCanisterId);
-                    if (status == SmartFeeder.Enums.CanisterState.Loaded || status == SmartFeeder.Enums.CanisterState.AutoMode )
-                    {
-                        await _PrinteService.ResumePrinting();
-                        return; 
-                    }
-
-                }
-
-                prevState = (int)_stateMachine.State;
-                _stateMachine.Fire(MainTrigger.CANTRECOVER_RUNOUT);
-
-                _observableStatus.OnNext(new StatusUpdate
-                {
-                    PreviousState = prevState,
-                    NewState = (int)_stateMachine.State,
-                    EventDate = DateTime.UtcNow,
-                });
-
-
-            }
-            catch (Exception ex)
-            { }
-
-
-        }
+  
 
 
         private void GoToRecoveryState(HseEventArgs args)

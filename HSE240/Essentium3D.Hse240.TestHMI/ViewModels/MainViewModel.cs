@@ -202,7 +202,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                                 }
                                 removeNotification(id);
                                 await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
-                                //CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.ResetEventLatch));
                             }
                         });
                     }
@@ -222,7 +221,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                             {
                                 removeNotification(id);
                                 await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
-                                //CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.ResetEventLatch));
                             }
                         });
                     }

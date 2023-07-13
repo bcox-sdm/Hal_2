@@ -140,7 +140,8 @@ enum EventIDs {
 	
 	SafetyStatus = 97;
 	PrinterState = 98;
-	ResetEventLatch = 99;
+
+	//99 unused
 
 	TerminateMachine = 100;
 }

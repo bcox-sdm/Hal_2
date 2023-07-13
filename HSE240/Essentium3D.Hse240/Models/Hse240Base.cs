@@ -107,7 +107,7 @@ namespace Essentium3D.Hse240.Models
         {
             var tokenSource2 = new CancellationTokenSource();
             CancellationToken ct = tokenSource2.Token;
-            int timeout = 60000;
+            int timeout = 240000;
             int threashold = 5;
             int i = 0;
 
@@ -147,8 +147,8 @@ namespace Essentium3D.Hse240.Models
             if (!task.Wait(TimeSpan.FromMilliseconds(timeout)))
             {
                 tool.Heater.Disable();
-                Logger.WriteError($"Thermal-runaway detected on UnLoad Routine: TempRef={tempRef}, Temp={tool.Heater.GetTemp()}, Timeout={(double)timeout / 1000}");
-                string message = $"Thermal - runaway detected on Unload Routine";
+                Logger.WriteError($"Thermal - runaway detected on EnableHeaterAndWaitTemperature: TempRef={tempRef}, Temp={tool.Heater.GetTemp()}, Timeout={(double)timeout / 1000}");
+                string message = $"Thermal - runaway detected on EnableHeaterAndWaitTemperature";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.THERMAL_RUNAWAY, (toolheadId == 0 ? ModelNames.Heater0 : ModelNames.Heater1), message));
                 tokenSource2.Cancel();
                 return false;
