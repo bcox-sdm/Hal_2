@@ -3289,7 +3289,7 @@ namespace Essentium3D.Hse240.Models
 
 
             Logger.WriteInfo("loading...");
-            task = Task.Run(() =>
+            var task = Task.Run(() =>
             {
                 while (ToolHeads[toolheadId].Extruder.IsInMotion)
                 {
