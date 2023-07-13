@@ -376,7 +376,7 @@ namespace Essentium3D.Hse240.Services
             while (!_controller.IsPrinting)
             {
                 await Task.Delay(200);
-                Logger.WriteInfo($"Waiting IsPrinting");
+                //Logger.WriteInfo($"Waiting IsPrinting");
             }
             _controller.ResetLatchedErrors();
             await Task.Delay(100);
@@ -389,7 +389,7 @@ namespace Essentium3D.Hse240.Services
             bool segmentsRemain = true;
             while ( isPrinting)
             {
-                Logger.WriteInfo($"Printing WaitUnitlPrintEnd IsPrinting");
+                //Logger.WriteInfo($"Printing WaitUnitlPrintEnd IsPrinting");
                 try
                 {
                     isPrinting = ProcessSegmentsAndContinuePrinting(ref segmentsRemain);
@@ -405,7 +405,7 @@ namespace Essentium3D.Hse240.Services
             if (segmentsRemain)
             {
                 segmentsRemain = _controller.FillBuffer(1000);
-                Logger.WriteInfo($"Printing SegmentsRemaining {segmentsRemain}");
+                //Logger.WriteInfo($"Printing SegmentsRemaining {segmentsRemain}");
             }
             Thread.Sleep(_controller.CncSettings.PrintLoopPeriod ?? 100);
             if (_controller.IsAborted)
