@@ -11,9 +11,13 @@ using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Internal.Domain.Model.Config;
+using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
+using Essentium3D.Storage.Repository;
 using FluentAssertions;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using Realms;
 using Stateless;
@@ -33,13 +37,31 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         private readonly Mock<IWorkflowFlags> _mockWorkflowFlags;
         private readonly Mock<ObserversList> _mockObserversList;
         private readonly OverrideFlows _overrideFlows;
-        private readonly Mock<IRepository<DB.PrinterModel>> _repositoryPrinterModel;
+        private readonly IRepository<DB.PrinterModel> _repositoryPrinterModel;
         private readonly Mock<IMaterialManagmentService> _materialManagmentService;
-        private Realm _dbContext;
+        private readonly Mock<IMaterialConfigurationService> _materialConfigurationService;
+        private readonly PrinterDBContext _dbContext;
+        private string connectionString = $"DataSource={Guid.NewGuid().ToString()};mode=memory;cache=shared";
+        private SqliteConnection keepAliveConnection;
+
         private readonly CancellationTokenSource _cancellationTokenSource;
         private readonly TokenHandler _tokenHandler;
         public MaintenanceServiceHandlerTest()
         {
+            keepAliveConnection = new SqliteConnection(connectionString);
+            keepAliveConnection.Open();
+
+            _dbContext = new PrinterDBContext(connectionString);
+            _dbContext.Database.EnsureCreated();
+
+            var ToolHeads = _dbContext.ToolHeads.ToList();
+            ToolHeads.ForEach(T => T.NozzleId = "GEN_V_0.8");
+
+            var canisters = _dbContext.Canisters.ToList();
+            canisters.ForEach(C => C.MaterialId = "PCTG");
+
+            _dbContext.SaveChanges();
+
             _mockRepository = new Mock<IRepository<LastExecutedStatus>>();
             _mockRepositoryModes = new Mock<IRepository<MaintenanceModeTable>>();
             _stateMachine = new StateMachine<MainState, MainTrigger>(MainState.DISCONNECTED);
@@ -47,10 +69,11 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockWorkflowFlags = new Mock<IWorkflowFlags>();
             _mockHse240 = new Mock<IHse240>();
             _mockObserversList = new Mock<ObserversList>();
-            _repositoryPrinterModel = new Mock<IRepository<DB.PrinterModel>>();
+            _repositoryPrinterModel = new GenericRepository<DB.PrinterModel>(_dbContext);
             _materialManagmentService = new Mock<IMaterialManagmentService>();
             Mock<IObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>> mockObservable = new Mock<IObserver<Internal.Domain.Model.StatusUpdate>>();
             _mockObserversList.Setup(S => S.GetObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>()).Returns(mockObservable.Object);
+            _materialConfigurationService = new Mock<IMaterialConfigurationService>();
             _overrideFlows = new OverrideFlows() { Calibration = false };
             _cancellationTokenSource = new CancellationTokenSource();
             _tokenHandler= new TokenHandler();
@@ -58,7 +81,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
         private MaintenanceServiceHandler CreateMaintenanceServiceHandler() {
 
-          return  new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _overrideFlows, _repositoryPrinterModel.Object, _materialManagmentService.Object, _tokenHandler);
+          return  new MaintenanceServiceHandler(_mockHse240.Object, _stateMachine, _mockRepository.Object, _mockRepositoryModes.Object, _mockObserversList.Object, _mockWorkflowFlags.Object, _overrideFlows, _repositoryPrinterModel, _materialManagmentService.Object, _tokenHandler, _materialConfigurationService.Object);
         }
 
         [Fact]
@@ -116,7 +139,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(S => S.OpenDoor());
             _mockHse240.Setup(S => S.MoveToPoint(100, 100, 300, true));
             _mockHse240.SetupGet(S => S.IsMoving).Returns(false);
-            _mockHse240.SetupGet(S => S.DisableEvents).Returns(HseEvents.AXES_CRITICAL_ERRORS | HseEvents.SAFETY_SYSTEM);
 
             // Act
             obj = CreateMaintenanceServiceHandler();
@@ -124,8 +146,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             obj.Enter(MaintenanceModes.General, _cancellationTokenSource.Token);
 
             //Assert
-            Assert.True(_mockHse240.Object.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
-            Assert.True(_mockHse240.Object.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
+            Assert.True(HseBase.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
+            Assert.True(HseBase.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
 
         }
 
@@ -147,7 +169,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _mockHse240.Setup(S => S.CloseDoor());
             _mockHse240.Setup(S => S.EnableHighVoltage()).Returns(true);
-            _mockHse240.SetupGet(S => S.DisableEvents).Returns(HseEvents.NO_EVENT);
             _mockHse240.SetupGet(S => S.IsPaused).Returns(true);
             _mockHse240.SetupGet(S => S.IsHVEnabled).Returns(true);
             _mockHse240.SetupGet(S => S.IsHomed).Returns(true);
@@ -161,8 +182,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             await obj.Exit(_cancellationTokenSource.Token);
 
             //Assert
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
+            Assert.True(!HseBase.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
+            Assert.True(!HseBase.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
             _mockHse240.Verify(S => S.CloseDoor(), Times.Once());
             _mockHse240.Verify(S => S.EnableHighVoltage(), Times.Once());
             _stateMachine.State.Should().Be(MainState.PAUSED);
@@ -200,8 +221,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Assert
             var currentState = _stateMachine.State;
 
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
+            Assert.True(!HseBase.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
+            Assert.True(!HseBase.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
             _mockHse240.Verify(S => S.CloseDoor(), Times.Once());
             _mockHse240.Verify(S => S.EnableHighVoltage(), Times.Once());
             _stateMachine.State.Should().Be(MainState.STANDBY);
@@ -238,8 +259,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             await obj.Exit(_cancellationTokenSource.Token );
 
             //Assert
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
+            Assert.True(!HseBase.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
+            Assert.True(!HseBase.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
             var currentState = _stateMachine.State;
             _mockHse240.Verify(S => S.CloseDoor(), Times.Once());
             _mockHse240.Verify(S => S.EnableHighVoltage(), Times.Once());
@@ -276,8 +297,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             //Assert
 
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
-            Assert.True(!_mockHse240.Object.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
+            Assert.True(!HseBase.DisableEvents.HasFlag(HseEvents.AXES_CRITICAL_ERRORS));
+            Assert.True(!HseBase.DisableEvents.HasFlag(HseEvents.SAFETY_SYSTEM));
             var currentState = _stateMachine.State;
             _mockHse240.Verify(S => S.CloseDoor(), Times.Once());
             _mockHse240.Verify(S => S.EnableHighVoltage(), Times.Once());
@@ -455,12 +476,12 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(true);
-            _mockHse240.Setup(S => S.Wipe(1, WipeOptions.Blade)).Returns(true);
+            _mockHse240.Setup(S => S.Wipe(0,It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade)).Returns(true);
+            _mockHse240.Setup(S => S.Wipe(1, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade)).Returns(true);
             
-            _mockHse240.Setup(S => S.BedHomeRoughTouch());
-            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine()).Returns((0, 0, 0));
-            _mockHse240.Setup(S => S.BedMapping(0));
+            _mockHse240.Setup(S => S.BedHomeRoughTouch(It.IsAny<double?>(), It.IsAny<double?>()));
+            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>())).Returns((0, 0, 0));
+            _mockHse240.Setup(S => S.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>()));
 
             _stateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
@@ -471,7 +492,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             obj = CreateMaintenanceServiceHandler();
             //Act 
-            obj.CalibrateMachine(_cancellationTokenSource.Token);
+            await obj.CalibrateMachine(_cancellationTokenSource.Token);
 
             //Assert
             _stateMachine.State.Should().Be(MainState.STANDBY);
@@ -479,12 +500,12 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Verify(s => s.SwapToolhead(ToolHeadId.T0, SwapToolheadMode.PRINT_MODE), Times.Once());
             _mockHse240.Verify(s => s.SwapToolhead(ToolHeadId.T1, SwapToolheadMode.PRINT_MODE), Times.Once());
             _mockHse240.Verify(s => s.SwapToolhead(ToolHeadId.T1, SwapToolheadMode.TOUCH_MODE), Times.Once());
-            _mockHse240.Verify(s => s.Wipe(0, WipeOptions.Blade), Times.Once());
-            _mockHse240.Verify(s => s.Wipe(0, WipeOptions.Blade), Times.Once());
-            _mockHse240.Verify(s => s.BedHomeRoughTouch(), Times.Once());
-            _mockHse240.Verify(s => s.OffsetsAutoCalibrationRoutine(), Times.Once());
-            _mockHse240.Verify(s => s.BedMapping(0), Times.Once());
-            _mockHse240.Verify(s => s.BedMapping(1), Times.Once());
+            _mockHse240.Verify(s => s.Wipe(0, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade), Times.Once());
+            _mockHse240.Verify(s => s.Wipe(0, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade), Times.Once());
+            _mockHse240.Verify(s => s.BedHomeRoughTouch(It.IsAny<double?>(), It.IsAny<double?>()), Times.Once());
+            _mockHse240.Verify(s => s.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>()), Times.Once());
+            _mockHse240.Verify(s => s.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>()), Times.Once());
+            _mockHse240.Verify(s => s.BedMapping(1, It.IsAny<double?>(), It.IsAny<double?>()), Times.Once());
 
         }
         
@@ -505,12 +526,12 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
-            _mockHse240.Setup(S => S.Wipe(1, WipeOptions.Blade)).Returns(false);
+            _mockHse240.Setup(S => S.Wipe(0, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade)).Returns(false);
+            _mockHse240.Setup(S => S.Wipe(1, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade)).Returns(false);
 
-            _mockHse240.Setup(S => S.BedHomeRoughTouch());
-            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine()).Returns((0,0,0));
-            _mockHse240.Setup(S => S.BedMapping(0));
+            _mockHse240.Setup(S => S.BedHomeRoughTouch(It.IsAny<double?>(), It.IsAny<double?>()));
+            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>())).Returns((0,0,0));
+            _mockHse240.Setup(S => S.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>()));
 
             _stateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
@@ -522,8 +543,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             obj = CreateMaintenanceServiceHandler();
             //Act 
             //Assert
-            Action act = () => obj.CalibrateMachine(_cancellationTokenSource.Token);
-            act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(60001);
+            Func<Task<bool>> act = async () => { return await obj.CalibrateMachine(_cancellationTokenSource.Token); };
+            (await act.Should().ThrowAsync<EssentiumException>()).Which.ErrorCode.Should().Be(60001);
 
         }
 
@@ -544,12 +565,12 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(true);
-            _mockHse240.Setup(S => S.Wipe(1, WipeOptions.Blade)).Returns(true);
+            _mockHse240.Setup(S => S.Wipe(0, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade)).Returns(true);
+            _mockHse240.Setup(S => S.Wipe(1, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade)).Returns(true);
 
-            _mockHse240.Setup(S => S.BedHomeRoughTouch());
-            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine()).Returns((double.NaN, double.NaN, double.NaN));
-            _mockHse240.Setup(S => S.BedMapping(0));
+            _mockHse240.Setup(S => S.BedHomeRoughTouch(It.IsAny<double?>(), It.IsAny<double?>()));
+            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>())).Returns((double.NaN, double.NaN, double.NaN));
+            _mockHse240.Setup(S => S.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>()));
 
             _stateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
@@ -561,8 +582,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             obj = CreateMaintenanceServiceHandler();
             //Act 
             //Assert
-            Action act = () => obj.CalibrateMachine(_cancellationTokenSource.Token);
-            act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(60004);
+            Func<Task<bool>> act = async () => { return await obj.CalibrateMachine(_cancellationTokenSource.Token); };
+            (await act.Should().ThrowAsync<EssentiumException>()).Which.ErrorCode.Should().Be(60004);
 
         }
 
@@ -582,8 +603,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Act 
 
             //Assert
-            Action act = () => obj.CalibrateMachine(_cancellationTokenSource.Token);
-            act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70001);
+            Func<Task<bool>> act = async () => { return await obj.CalibrateMachine(_cancellationTokenSource.Token); };
+            (await act.Should().ThrowAsync<EssentiumException>()).Which.ErrorCode.Should().Be(70001);
         }
 
         [Fact(Skip = "Now we Can run the calibration without preheat")]
@@ -604,11 +625,11 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
+            _mockHse240.Setup(S => S.Wipe(0, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade)).Returns(false);
 
-            _mockHse240.Setup(S => S.BedHomeRoughTouch());
-            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine());
-            _mockHse240.Setup(S => S.BedMapping(0));
+            _mockHse240.Setup(S => S.BedHomeRoughTouch(It.IsAny<double?>(), It.IsAny<double?>()));
+            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>()));
+            _mockHse240.Setup(S => S.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>()));
 
             _stateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
@@ -621,8 +642,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Act 
 
             //Assert
-            Action act = () => obj.CalibrateMachine(_cancellationTokenSource.Token);
-            act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70007);
+            Func<Task<bool>> act = async () => { return await obj.CalibrateMachine(_cancellationTokenSource.Token); };
+            (await act.Should().ThrowAsync<EssentiumException>()).Which.ErrorCode.Should().Be(70007);
         }
 
         [Fact]
@@ -643,11 +664,11 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
+            _mockHse240.Setup(S => S.Wipe(0, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade)).Returns(false);
 
-            _mockHse240.Setup(S => S.BedHomeRoughTouch());
-            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine());
-            _mockHse240.Setup(S => S.BedMapping(0));
+            _mockHse240.Setup(S => S.BedHomeRoughTouch(It.IsAny<double?>(), It.IsAny<double?>()));
+            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>()));
+            _mockHse240.Setup(S => S.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>()));
 
             _stateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
@@ -660,8 +681,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Act 
 
             //Assert
-            Action act = () => obj.CalibrateMachine(_cancellationTokenSource.Token);
-            act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70008);
+            Func<Task<bool>> act = async () => { return await obj.CalibrateMachine(_cancellationTokenSource.Token); };
+            (await act.Should().ThrowAsync<EssentiumException>()).Which.ErrorCode.Should().Be(70008);
         }
 
         [Fact]
@@ -682,11 +703,11 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
+            _mockHse240.Setup(S => S.Wipe(0, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade)).Returns(false);
 
-            _mockHse240.Setup(S => S.BedHomeRoughTouch());
-            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine());
-            _mockHse240.Setup(S => S.BedMapping(0));
+            _mockHse240.Setup(S => S.BedHomeRoughTouch(It.IsAny<double?>(), It.IsAny<double?>()));
+            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>()));
+            _mockHse240.Setup(S => S.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>()));
 
             _stateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
@@ -699,8 +720,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Act 
 
             //Assert
-            Action act = () => obj.CalibrateMachine(_cancellationTokenSource.Token);
-            act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70009);
+            Func<Task<bool>> act = async () => { return await obj.CalibrateMachine(_cancellationTokenSource.Token); };
+            (await act.Should().ThrowAsync<EssentiumException>()).Which.ErrorCode.Should().Be(70009);
         }
 
         [Fact]
@@ -721,11 +742,11 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
+            _mockHse240.Setup(S => S.Wipe(0, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade)).Returns(false);
 
-            _mockHse240.Setup(S => S.BedHomeRoughTouch());
-            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine());
-            _mockHse240.Setup(S => S.BedMapping(0));
+            _mockHse240.Setup(S => S.BedHomeRoughTouch(It.IsAny<double?>(), It.IsAny<double?>()));
+            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>()));
+            _mockHse240.Setup(S => S.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>()));
 
             _stateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
@@ -738,8 +759,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Act 
 
             //Assert
-            Action act = () => obj.CalibrateMachine(_cancellationTokenSource.Token);
-            act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70010);
+            Func<Task<bool>> act = async () => { return await obj.CalibrateMachine(_cancellationTokenSource.Token); };
+            (await act.Should().ThrowAsync<EssentiumException>()).Which.ErrorCode.Should().Be(70010);
         }
 
         [Fact]
@@ -760,11 +781,11 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
+            _mockHse240.Setup(S => S.Wipe(0, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade)).Returns(false);
 
-            _mockHse240.Setup(S => S.BedHomeRoughTouch());
-            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine());
-            _mockHse240.Setup(S => S.BedMapping(0));
+            _mockHse240.Setup(S => S.BedHomeRoughTouch(It.IsAny<double?>(), It.IsAny<double?>()));
+            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>()));
+            _mockHse240.Setup(S => S.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>()));
 
             _stateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
@@ -777,8 +798,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Act 
 
             //Assert
-            Action act = () => obj.CalibrateMachine(_cancellationTokenSource.Token);
-            act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70011);
+            Func<Task<bool>> act = async () => { return await obj.CalibrateMachine(_cancellationTokenSource.Token); };
+            (await act.Should().ThrowAsync<EssentiumException>()).Which.ErrorCode.Should().Be(70011);
         }
 
         [Fact]
@@ -799,11 +820,11 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(S => S.IsCalibrated).Returns(false);
 
 
-            _mockHse240.Setup(S => S.Wipe(0, WipeOptions.Blade)).Returns(false);
+            _mockHse240.Setup(S => S.Wipe(0, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade)).Returns(false);
 
-            _mockHse240.Setup(S => S.BedHomeRoughTouch());
-            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine());
-            _mockHse240.Setup(S => S.BedMapping(0));
+            _mockHse240.Setup(S => S.BedHomeRoughTouch(It.IsAny<double?>(), It.IsAny<double?>()));
+            _mockHse240.Setup(S => S.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>()));
+            _mockHse240.Setup(S => S.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>()));
 
             _stateMachine.Configure(MainState.CALIBRATING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
@@ -816,8 +837,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Act 
 
             //Assert
-            Action act = () => obj.CalibrateMachine(_cancellationTokenSource.Token);
-            act.Should().Throw<EssentiumException>().Which.ErrorCode.Should().Be(70012);
+            Func<Task<bool>> act = async () => { return await obj.CalibrateMachine(_cancellationTokenSource.Token); };
+            (await act.Should().ThrowAsync<EssentiumException>()).Which.ErrorCode.Should().Be(70012);
         }
 
 

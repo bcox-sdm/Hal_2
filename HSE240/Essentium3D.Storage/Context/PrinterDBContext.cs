@@ -34,6 +34,8 @@ namespace Essentium3D.Storage.Context
         public DbSet<BedType> BedTypes { get; set; }
         public DbSet<BedSetupParameter> BedSetupParameters { get; set; }
         public DbSet<BedSetup> BedSetups { get; set; }
+        public DbSet<PrintJob> PrintJobs { get; set; }
+        
         #endregion
 
         public PrinterDBContext()

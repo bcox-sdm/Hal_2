@@ -19,7 +19,7 @@ namespace Essentium3D.Hse.Models
         public IMainAxis X => _x;
         public IMainAxis Y => _y;
         public IMainAxis Z => _z;
-        public IPulseWidthModulation PartFan => _partFan;
+        public IPulseWidthModulation PartFan { get; set; }
         public IDigitalInput TouchSensor { get; }
         public IDigitalInput HozzleSafetyStatus { get; }
         public IDigitalOutput HozzleSafetyRelayClose { get; set; }
@@ -62,7 +62,7 @@ namespace Essentium3D.Hse.Models
         public double MaxExtruderErrorMMPrinting { get; set; }
         public IToolheadSettings Settings { get; }
 
-        public AgitoToolheadBase(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, AgitoSlowPwm partFan, IToolheadSettings settings)
+        public AgitoToolheadBase(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IToolheadSettings settings)
         {
             Settings = settings ?? throw new Exception($@"Settings cannot be null");
 
@@ -75,7 +75,6 @@ namespace Essentium3D.Hse.Models
             G27_P0_1_Z = settings.G27_P0_1_Z;
             _extruder = extruder;
             _heater = heater;
-            _partFan = partFan;
             RTD_101 = new AnalogInput(_extruder, 1);
             ID = (ToolHeadId)settings.Id;
             TouchSensor = new AgitoDigitalInput(axes.First(axis => axis.PortIdChar == settings.TouchSensorPort), settings.TouchSensorInputNum);

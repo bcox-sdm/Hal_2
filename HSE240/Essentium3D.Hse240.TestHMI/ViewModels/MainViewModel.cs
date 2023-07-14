@@ -13,6 +13,7 @@ using Essentium3D.Hse240.TestHMI.Encapsulate;
 using Essentium3D.Hse240.TestHMI.Views;
 using Essentium3D.Hse240.TestHMI.Models;
 using Essentium3D.Internal.Domain.Enums;
+using Common.Events;
 using Grpc.Core;
 using Grpc.Net.Client;
 using MahApps.Metro.IconPacks;
@@ -36,7 +37,7 @@ using static Essentium3D.Hse240.API.gRPC.RecoveryService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
-    public partial class MainViewModel : IDisposable, INotifyPropertyChanged
+    public partial class MainViewModel : IDescribe, IDisposable, INotifyPropertyChanged
     {
         #region SubViewModels
 
@@ -175,33 +176,54 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             Guid id = Guid.NewGuid();
             bool TryRecover = args.ErrorCode != (1 << 1);
+            bool AtLeastOneNotificationActive = false;
+            var foundNotifications = Notifications.FindAll(x => x.Args.Model == args.Model && x.Args.ErrorCode == args.ErrorCode);
             switch (args.Severity)
             {
                 case ErrorSeverity.ResolveError:
-                    var foundNotifications = Notifications.FindAll(x => x.Args.Model == args.Model && x.Args.ErrorCode == args.ErrorCode);
                     foreach (Notification thisNotification in foundNotifications)
                         thisNotification.Resolved = true;
                     HseEventCritical = "";
                     break;
                 case ErrorSeverity.Critical:
-                    Notifications.Add(new Notification()
+                    foreach (Notification thisNotification in foundNotifications)
+                        AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
+                    if (!AtLeastOneNotificationActive)
                     {
-                        Id = id,
-                        Args = args,
-                        Action = async () =>
+                        Notifications.Add(new Notification()
                         {
-                            if (TryRecover)
+                            Id = id,
+                            Args = args,
+                            Action = async () =>
                             {
-                                await TryToRecoverSmallMethod(null);
+                                if (TryRecover)
+                                {
+                                    await TryToRecoverSmallMethod(null);
+                                }
+                                removeNotification(id);
+                                await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
                             }
-                            removeNotification(id);
-                        }
-                    });
+                        });
+                    }
                     HseEventCritical = args.Message;
                     SelectedIndex = (int)Tabs.Recovery;
                     break;
-                default:
-                    Notifications.Add(new Notification() { Id = id, Args = args, Action = () => removeNotification(id) }); ;
+                default: 
+                    foreach (Notification thisNotification in foundNotifications)
+                        AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
+                    if (!AtLeastOneNotificationActive)
+                    {
+                        Notifications.Add(new Notification()
+                        {
+                            Id = id,
+                            Args = args,
+                            Action = async () =>
+                            {
+                                removeNotification(id);
+                                await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                            }
+                        });
+                    }
                     break;
             }
             var aux = Notifications.Select(D => D).ToList();
@@ -547,6 +569,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     case MainState.PAUSED:
                         HandlePauseEvent();
                         break;
+                    case MainState.PRINTING:
+                        //Try To reconect stream of printing ins case doesnt exist
+                        StartPrint(null);
+                        break;
                     case MainState.POSTPRINTING:
                         HandlePostPrintEvent();
                         break;
@@ -620,6 +646,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #endregion Menu
 
+        #region IDescribe
+
+        protected readonly log4net.ILog _log;
+        public log4net.ILog log { get { return CommonEvents.log; } }
+
+        public string Describe(string Preface = "") { return "TestHMI"; }
+
+        #endregion
+
         public void Dispose()
         {
 
@@ -639,7 +674,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public void HandleRecoveryEvent()
         {
-
+            printStream?.Dispose();
+            printStream = null;
             _syncContext.Post(delegate
             {
                 this.navigationServiceEx.Navigate(new Uri("Views/RecoveryPage.xaml", UriKind.RelativeOrAbsolute));

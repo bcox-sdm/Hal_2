@@ -22,7 +22,7 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
 
         int GetCurrentStatus();
 
-        bool CalibrateMachine(CancellationToken canToken);
+        Task<bool> CalibrateMachine(CancellationToken canToken);
 
         void SetChamberTemperature(double temperature);
 

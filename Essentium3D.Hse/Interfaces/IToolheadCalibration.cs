@@ -37,7 +37,7 @@ namespace Essentium3D.Hse.Interfaces
         /// Long blocking method, use a task and monitor progress
         /// </summary>
         /// <returns></returns>
-        (double, double, double) OffsetsAutoCalibrationRoutine();  // TODO: Move to HSE240 and HSE280 individually.
+        (double, double, double) OffsetsAutoCalibrationRoutine(double? CalibrationTemp, double? StandByTemp);  // TODO: Move to HSE240 and HSE280 individually.
         /// <summary>
         /// Returns true if the touch routine is active
         /// </summary>

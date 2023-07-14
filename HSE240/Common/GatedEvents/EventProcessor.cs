@@ -224,7 +224,7 @@ namespace Common.GatedEvents
                     TaskEvent CurrentTask = TaskList.Take();             // Call will block.  If TaskList.CompleteAdding() is called, will generate InvalidOperationException
                     if (CurrentTask.CanProcess())
                     {
-                        System.Diagnostics.Debug.WriteLine($"GetNextTask ({ThreadNumber}), event: {CurrentTask.Event}, number of tasks: {TaskList.Count}");
+                        System.Diagnostics.Debug.WriteLine($"GetNextTask ({ThreadNumber}, {TaskList.Count}), event: {CurrentTask.Describe()}");
                         return CurrentTask;                         // **** Successful return ****
                     }
                     TaskList.Add(CurrentTask);                      // Add task back on the queue to get another chance. Remember task order is not guaranteed unless linked in the task itself

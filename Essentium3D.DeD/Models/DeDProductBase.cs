@@ -133,9 +133,8 @@ namespace Essentium3D.DeD.Models
             {
                 AbortCalibrationRoutine();
 
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, 
-                                               "Start Cal Touch Routine", 
-                                               "Z axis not syncronized."));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch,
+                                               "Start Cal Touch Routine: Z axis not syncronized."));
                 return;
             }
 
@@ -146,11 +145,11 @@ namespace Essentium3D.DeD.Models
             Controller101.SetRegister<bool>(RegistersDeD.Controller101.START_TOUCH_ROUTINE_CAL, true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
-        public override void BedMapping(int toolHead = 0)
+        public override void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp)
         {
             throw new NotImplementedException();
         }
-        public override void BedHomeRoughTouch()
+        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp)
         {
             throw new NotImplementedException();
         }

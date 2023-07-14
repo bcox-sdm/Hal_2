@@ -21,7 +21,11 @@ namespace Essentium3D.SmartFeeder.Interfaces
         int RecoverySpeed { get; set; }
         int RecoveryMax { get; set; }
         int[] RecoveryCount { get; set; }
-        bool InRecovery { get; set; }
+        bool CanHandleTorqueError { get; set; }
+        bool CanRecover { get; set; }
+
+        //public bool IsTorqueErrorHandled { get; set; };
+
         double PulsesPerMM_Numerator { get; set; } 
         double PulsesPerMM_Denominator { get; set; }
         double FeedSpeed { get; set; }

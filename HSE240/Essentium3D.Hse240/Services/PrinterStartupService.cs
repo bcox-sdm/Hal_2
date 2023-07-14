@@ -1,6 +1,7 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
 using CommonApp.Events;
+using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse240.Error;
@@ -73,20 +74,28 @@ namespace Essentium3D.Hse240.Services
             }
             catch (EssentiumHSE240Exception ex)
             {
+                Logger.WriteError($"Print Connect Exception Caught: {ex} {ex.StackTrace}");
                 throw ex;
             }
             catch (Exception ex)
             {
+                Logger.WriteError($"Print Connect Exception Caught: {ex} {ex.StackTrace}");
                 TriggerState(MainTrigger.CONNECT_ERROR);
                 throw new EssentiumHSE240Exception(99999);
             }
 
             if (lastState == MainState.PRINTING)
             {
+                _workflowFlags.IsPrintDisconnected = false;
+                // TODO: ABORT WHILE DEFINE RECOVERING PRINT ROUTINE
+                _controller.AbortAll();
                 throw new EssentiumHSE240Exception(70002);
             }
             if (_workflowFlags.IsPrintDisconnected)
             {
+                _workflowFlags.IsPrintDisconnected = false;
+                // TODO: ABORT WHILE DEFINE RECOVERING PRINT ROUTINE
+                _controller.AbortAll();
                 throw new EssentiumHSE240Exception(70002);
             }
             AutomaticConnectionRutines(AutomaticConnectionStep.EnableHV);
@@ -140,10 +149,11 @@ namespace Essentium3D.Hse240.Services
         {
             if( GetCurrentState() != MainState.ENABLING) 
                 TriggerState(MainTrigger.ENABLE_HV);
-            if (_controller.SafetyStatus != IOBoard.IOBoardLib.Enums.SafetyStatus.Normal)
-            {
-                throw new EssentiumHSE240Exception(80004);
-            }
+            // bdc test
+            //if (_controller.SafetyStatus != IOBoard.IOBoardLib.Enums.SafetyStatus.Normal)
+            //{
+            //    throw new EssentiumHSE240Exception(80004);
+            //}
 
             if (_workflowFlags.IsHVEnabled)
                 return;

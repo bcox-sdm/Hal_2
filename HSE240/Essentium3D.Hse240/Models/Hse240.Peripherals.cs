@@ -16,6 +16,10 @@ using Essentium3D.Support.Models;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System;
+using Essentium3D.Hse240.Data;
+using Essentium3D.Hardware.Interfaces;
+using Essentium3D.Support.Extensions;
+using Essentium3D.Agito.Domain.Utilities;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -67,6 +71,24 @@ namespace Essentium3D.Hse240.Models
 
         public SerialFanDevice InterfaceBoard => SerialPwmDeviceV1.Instance;
 
+        public bool InterfaceConnected
+        {
+            get
+            {
+                if (Hardware.Data.DataManager.Instance is not null)
+                    return Hardware.Data.DataManager.Instance.IsPwmBoardConnected();
+                return false;
+            }
+        }
+        public bool IoBoardConnected {
+            get
+            {
+                if(Hardware.Data.DataManager.Instance is not null)
+                   return DataManager.Instance.IoBoard.IsConnected();
+                return false;
+            }
+        }
+
         public IOBoardStatus IOBoardStatus
         {
             get
@@ -87,6 +109,17 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         public SafetyStatus SafetyStatus => IoBoardV1.Instance.GetSafetyFlags();
 
+        // Controls the heatbreak Fan on every status update
+        public void ControlHeatbreakFan(double h0Temp, double h1Temp)
+        {
+            var fan1 = HardwareDevices.Single<PwmFan1>();
+            var fan3 = HardwareDevices.Single<PwmFan3>();
+
+            fan1.Enable = h0Temp > 40.0;
+            fan3.Enable = h1Temp > 40.0;
+            fan1.DutyCycle = 100;
+            fan3.DutyCycle = 100;
+        }
 
         public class IoBoardClient : MonitorClientBase
         {
@@ -244,7 +277,7 @@ namespace Essentium3D.Hse240.Models
 
             private void OnCanisterOpen(Canister canister)
             {
-                _hse.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.CANISTER_OPEN, "Smart Feeder", $"Canister {CanisterMap(canister.ID)} Open"));
+                _hse.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.CANISTER_OPEN, ModelNames.SmartFeeder, $"Canister {CanisterMap(canister.ID)} Open"));
 
                 CanisterOpen?.Invoke(this, canister);
             }
@@ -393,6 +426,69 @@ namespace Essentium3D.Hse240.Models
             SetAllBuildVolumeBlowerFans(blowerSpeed);
         }
 
+        public bool InitializePwmBoard()
+        {
+            /*
+                Please default the BV Blower PWM Frequency to 8KHz
+                Please restrict the BV Blower Duty to 60% maximum, otherwise it just draws too much current flow and will burn the fuse.
+                For Part Blower Fans, please default the frequency to 4KHz
+                For BV Light, please default the PWM frequency to 10KHz, and Duty to 50%
+                For Heat Break Fans, it doesn't matter as it is just ON/OFF control
+                Interface Board (HSE 240)
+
+                Fan 1 (Head 0 (T0) Heat Break Fan) 100%/10000
+                Fan 2 (Head 0 (T0) Part Blower Fan) 100%/4000
+
+                Fan 3 (Head 1 (T1) Heat Break Fan) 100%/10000
+                Fan 3 (Head 1 (T1) Part Blower Fan) 100%/4000
+
+                Fan 7 (Left BV DC Blower Fan) 50%/8000
+                Fan 8 (Right BV DC Blower Fan) 50%/8000
+
+                Lght 1 (Left side BV Light) 50%/10000
+                Lght 2 (Right side BV Light) 50%/10000
+            */
+
+            var connected = Hardware.Data.DataManager.Instance.ConnectPwmBoard();
+
+            if (connected)
+            {
+                HardwareDevices.All<IPwmBlower>().Select(t => (t as PwmIoDeviceBase).Initialize(8000, 0, false)).ToList();
+                HardwareDevices.All<IPwmLight>().Select(t => (t as PwmIoDeviceBase).Initialize(10000, 50, true)).ToList();
+                HardwareDevices.All<IPwmFan>().Select(t => (t as PwmIoDeviceBase).Initialize(4000, 100, false)).ToList();
+
+                Logger.WriteInfo("Fan Board Setup");
+            }
+            return connected;
+        }
+
+        /// <summary>
+        /// Please restrict the BV Blower Duty to 60% maximum, otherwise it just draws too much current flow and will burn the fuse.
+        /// </summary>
+        public void SetAllBuildVolumeBlowerFans(double dutyCycle)
+        {
+            var maxSpeed = BuildVolumeBlowerSettings.MaxSpeed;
+            var minSpeed = 0;
+
+            if (!InterfaceBoard.IsConnected())
+                return;
+
+            foreach (var device in HardwareDevices.All<IPwmBlower>())
+            {
+                device.DutyCycle = dutyCycle.Clamp(minSpeed, maxSpeed);
+                device.Enable = true;
+            }
+        }
+
+        public void SetBuildVolumeLights(bool lightsChecked)
+        {
+            foreach (var device in HardwareDevices.All<IPwmLight>())
+            {
+                device.Enable = lightsChecked;
+            }
+
+            Logger.WriteInfo($"Build Volume Lights {(lightsChecked ? "Enabled" : "Disabled")}");
+        }
 
         /// <summary>
         /// Basic temperature control of the build volume. 

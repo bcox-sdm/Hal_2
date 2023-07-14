@@ -66,7 +66,9 @@ namespace Essentium3D.SmartFeeder.Models
         public int RecoverySpeed { get; set; } = 1000;
         public int RecoveryMax { get; set; } = 3;
         public int[] RecoveryCount { get; set; } = new int[4];
-        public bool InRecovery { get; set; } = false;
+        public bool CanHandleTorqueError { get; set; } = false;
+        public bool CanRecover { get; set; } = false;
+
         internal static Microsoft.Extensions.Logging.ILogger Log = null;
         #endregion
 
@@ -198,14 +200,16 @@ namespace Essentium3D.SmartFeeder.Models
                                 break;
                             case Response.TORQUE:
                                 Torques[responseMsg.ModuleId] = (double)(responseMsg.Parameters[0]/100.0);
-                                if (Math.Abs(Torques[responseMsg.ModuleId]) >= TorqueThreshold & !InRecovery)
+                                if (Math.Abs(Torques[responseMsg.ModuleId]) >= TorqueThreshold & CanHandleTorqueError)
                                 {
+                                    CanHandleTorqueError = false;
+
                                     Stop(responseMsg.ModuleId);
                                     OnTorqueErrorDetected(responseMsg.ModuleId);
 
                                     HseEventArgs torqueErrorInfo = new HseEventArgs(ErrorSeverity.NonCritical,
                                                                                     (uint)ErrorCodes.SMARTFEEDER_TORQUE_ERROR,
-                                                                                    $"CANISTER_{responseMsg.ModuleId}",
+                                                                                    ModelNameFromCanisterNumber(responseMsg.ModuleId),
                                                                                     $"Canister {responseMsg.ModuleId} torque has exceeded threshold {TorqueThreshold}%");
                                     CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, torqueErrorInfo));
                                 }
@@ -235,11 +239,15 @@ namespace Essentium3D.SmartFeeder.Models
                                 break;
                             case Response.RUNOUT:
                                 var args = new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.FILAMENT_RUNOUT, 
-                                                            $"CANISTER_{responseMsg.ModuleId}", 
+                                                            ModelNameFromCanisterNumber(responseMsg.ModuleId), 
                                                             $"Filament Runout on Canister {responseMsg.ModuleId}");
                                 CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Runout);
                                 PreloadSensors[responseMsg.ModuleId] = false;
+                                Task.Run(() =>
+                                {
+                                    Stop(responseMsg.ModuleId);
+                                });
                                 break;
                             case Response.LOADING:
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Load);
@@ -322,6 +330,28 @@ namespace Essentium3D.SmartFeeder.Models
 
 
         }
+
+        private ModelNames ModelNameFromCanisterNumber(int canisterNumber)
+        {
+            ModelNames Response = ModelNames.NoName;
+            switch (canisterNumber)
+            {
+                case 0:
+                    Response = ModelNames.Canister0;
+                    break;
+                case 1:
+                    Response = ModelNames.Canister1;
+                    break;
+                case 2:
+                    Response = ModelNames.Canister2;
+                    break;
+                case 3:
+                    Response = ModelNames.Canister3;
+                    break;
+            }
+            return Response;
+        }
+
         #endregion
 
         #region Methods
@@ -397,7 +427,13 @@ namespace Essentium3D.SmartFeeder.Models
             DisableAutoMode(canisterNum);
 
             if (!_canisterSM[canisterNum].CanFire(CanisterTriggers.Load))
+            {
+                var args = new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.FILAMENT_LOAD_TIMEOUT,
+                                            ModelNameFromCanisterNumber(canisterNum),
+                                            $"Canister in wrong state {_canisterSM[canisterNum].State.ToString()}");
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
                 return false;
+            }
 
             SendCommand(CommandFactory.Load(canisterNum, speed));
 

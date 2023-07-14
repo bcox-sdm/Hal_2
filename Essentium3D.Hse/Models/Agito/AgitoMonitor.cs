@@ -57,7 +57,8 @@ namespace Essentium3D.Hse.Models
 
             //CheckAACommConnectionStatus();
             UpdateStatusItems();
-            OnCycleEnded();
+            if (OnCycleEnded != null)
+                OnCycleEnded();
 
             _Timer.Start();
 

@@ -1,16 +1,17 @@
-﻿using Essentium3D.Agito.Core;
+﻿using CommonApp;
+using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Essentium3D.Hse.Models
 {
     public class AgitoControllerAlarms : IControllerAlarm
     {
         private readonly bool[] _userProgramsMask;
+        public ModelNames ModelName { get; private set; }
         private readonly Controller _controller;
         protected Version _minFirmwareVersion;
         protected Version _minUsuerProgramVersion;
@@ -39,8 +40,9 @@ namespace Essentium3D.Hse.Models
                 return errorCode;
             }
         }
-        public AgitoControllerAlarms(Controller controller, Dictionary<ControllerWareVersions, Version> minVersions)
+        public AgitoControllerAlarms(ModelNames modelName, Controller controller, Dictionary<ControllerWareVersions, Version> minVersions)
         {
+            ModelName = modelName;
             _controller = controller;
             ID = controller.Messenger.IpAddress;
             _userProgramsMask = controller.InitialConfiguration.UserProgramsEnabled;

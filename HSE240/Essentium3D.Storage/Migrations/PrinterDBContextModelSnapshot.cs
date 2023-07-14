@@ -3766,6 +3766,44 @@ namespace Essentium3D.Storage.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Essentium3D.Storage.Model.PrintJob", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("EndTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Path")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("StartTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("T0Material")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("T0Nozzle")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("T1Material")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("T1Nozzle")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PrintJobs");
+                });
+
             modelBuilder.Entity("Essentium3D.Storage.Model.PrinterStatus.LastExecutedStatus", b =>
                 {
                     b.Property<Guid>("Id")

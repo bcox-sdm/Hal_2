@@ -41,6 +41,7 @@ namespace Essentium3D.Hardware.Models
             return _device.GetPWMChannelDutyCycle(_channel, _boardAddress);
         }
 
+        private double LastDutyCycle = -1;
         protected override void SetDutyCycle(double dutyCycle)
         {
             if (dutyCycle > 100 || dutyCycle < 0)
@@ -48,8 +49,12 @@ namespace Essentium3D.Hardware.Models
                 throw new ArgumentOutOfRangeException($"Duty cycle of {dutyCycle} is out of bounds.");
             }
 
-            _device.SetPWMChannelDutyCycle(_channel, dutyCycle, _boardAddress);
-            CommonEvents.Processor.AddTask(new TaskEvent(this, DutyCycleEvent, new DoubleArgs() { D =  dutyCycle }));
+            if (dutyCycle != LastDutyCycle)
+            {
+                LastDutyCycle = dutyCycle;
+                _device.SetPWMChannelDutyCycle(_channel, dutyCycle, _boardAddress);
+                CommonEvents.Processor.AddTask(new TaskEvent(this, DutyCycleEvent, new DoubleArgs() { D = dutyCycle }));
+            }
         }
 
         protected override bool GetEnable()
@@ -57,10 +62,15 @@ namespace Essentium3D.Hardware.Models
             return _device.GetPWMChannelEnable(_channel, _boardAddress);
         }
 
+        private bool LastEnable = false;
         protected override void SetEnable(bool enable)
         {
-            _device.SetPWMChannelEnable(_channel, enable, _boardAddress);
-            CommonEvents.Processor.AddTask(new TaskEvent(this, EnableEvent, new BoolArgs() { B =  enable }));
+            if (enable != LastEnable)
+            {
+                LastEnable = enable;
+                _device.SetPWMChannelEnable(_channel, enable, _boardAddress);
+                CommonEvents.Processor.AddTask(new TaskEvent(this, EnableEvent, new BoolArgs() { B = enable }));
+            }
         }
 
         protected override int GetFrequency()
@@ -68,10 +78,15 @@ namespace Essentium3D.Hardware.Models
             return _device.GetPWMChannelFrequency(_channel, _boardAddress);
         }
 
+        private int LastValue = -1;
         protected override void SetFrequency(int value)
         {
-            _device.SetPWMChannelFrequency(_channel, value, _boardAddress);
-            CommonEvents.Processor.AddTask(new TaskEvent(this, FrequencyEvent, new IntArgs() { I =  value }));
+            if (value != LastValue)
+            {
+                LastValue = value;
+                _device.SetPWMChannelFrequency(_channel, value, _boardAddress);
+                CommonEvents.Processor.AddTask(new TaskEvent(this, FrequencyEvent, new IntArgs() { I = value }));
+            }
         }
     }
 }

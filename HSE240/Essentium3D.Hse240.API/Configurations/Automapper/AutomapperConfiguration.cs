@@ -9,7 +9,7 @@ namespace Essentium3D.Hse240.API.Configurations.Automapper
         {
             services.AddAutoMapper(typeof(MaterialManagmentProfile));
             services.AddAutoMapper(typeof(MachineSetupParametersProfile));
-
+            services.AddAutoMapper(typeof(FileManagerProfile));
         }
     }
 }
