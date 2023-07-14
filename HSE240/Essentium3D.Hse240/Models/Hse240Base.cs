@@ -95,6 +95,8 @@ namespace Essentium3D.Hse240.Models
 
         public Registers Registers240 { get; } = new Registers();
 
+        public IAnalogInput PressureSensor { get; protected set; }
+
         #endregion Properties
 
         #region Methods

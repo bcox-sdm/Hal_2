@@ -6,6 +6,8 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Internal.Domain.Enums;
+using Essentium3D.Hse240.Settings;
+using Essentium3D.Storage.Model.MaterialManagment;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse240.Models
@@ -33,8 +35,12 @@ namespace Essentium3D.Hse240.Models
         public bool isAxisCriticalError => false;                   // Not used
         public bool isAxisNonCriticalError => false;                // Not used
 
-        public Hse240ToolheadAlarms(List<AgitoToolheadBase> toolheads, bool enableZMonitor = true)
+        public IStatusItem<double> VacuumPressure { get; private set; }
+        private VacuumBedPWMSettings VacuumBedSettings;
+
+        public Hse240ToolheadAlarms(List<AgitoToolheadBase> toolheads, VacuumBedPWMSettings vacuumBedSettings, bool enableZMonitor = true)
         {
+            VacuumBedSettings = vacuumBedSettings;
             var toolhead = toolheads[0];
             var hozzleSafety = toolhead.HozzleSafetyStatus as AgitoDigitalInput;
             Hozzle0Safety = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(toolhead, AppEvents.ToolHeadRelayOn, new IntBoolArgs() {I = 0, B = x }));
@@ -43,7 +49,8 @@ namespace Essentium3D.Hse240.Models
             hozzleSafety = toolhead.HozzleSafetyStatus as AgitoDigitalInput;
             Hozzle1Safety = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(toolhead, AppEvents.ToolHeadRelayOn, new IntBoolArgs() { I = 1, B = x }));
 
-            JammingCounter = new AgitoStatusItem<int>(toolhead.Extruder as AgitoExtruder, (toolhead.Extruder as AgitoExtruder).JamDetectionCounter.Mnemonic, x => x, x => new TaskEvent(toolhead, AppEvents.JammingCounter, new IntArgs() { I = x }));
+            JammingCounter = new AgitoStatusItem<int>(toolhead.Extruder as AgitoExtruder, (toolhead.Extruder as AgitoExtruder).JamDetectionCounter.Mnemonic, x => x, x => new TaskEvent(toolhead, AppEvents.JammingCounter, new IntArgs() { I = x }));            
+            VacuumPressure = new AgitoStatusItem<double>((toolhead.X as AgitoMainAxis).Messenger, "AAInPort[1]", x => x, x => new TaskEvent(toolhead, AppEvents.VacuumPressure, new DoubleArgs() { D = x }));       
 
             AppEvents.ResetEventLatch.Event += ResetEventLatchHandler;
 
@@ -56,6 +63,7 @@ namespace Essentium3D.Hse240.Models
             {
                 Hozzle0Safety,
                 Hozzle1Safety,
+                VacuumPressure,
             };
 
             return statusItems;
@@ -87,6 +95,19 @@ namespace Essentium3D.Hse240.Models
                 ReportedEvents1 &= ~HseEvents.HOZZLE_SAFETY_BOARD;
                 Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.HOZZLE_SAFETY_BOARD,
                                                                                 ModelNames.ToolHead1, ""), Task);
+            }
+
+            // Vacuum bed pressure monitor
+            if (VacuumPressure.Value >= VacuumBedSettings.MinVacuumPressure & VacuumBedSettings.IsVacuumMonitorEnabled)
+            {
+                var message = "Vaccum pressure has dropped below threshold";
+                DoOneEvent(HseEvents.VACUUM_BED_PRESSURE, ModelNames.ToolHead0, message, ref Task, ref ReportedEvents0);
+            }
+            else if ((ReportedEvents0 & HseEvents.VACUUM_BED_PRESSURE) != 0)
+            {
+                ReportedEvents0 &= ~HseEvents.VACUUM_BED_PRESSURE;
+                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.VACUUM_BED_PRESSURE,
+                                                                                ModelNames.ToolHead0, ""), Task);
             }
 
             if (Task != null)

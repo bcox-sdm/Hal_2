@@ -578,7 +578,7 @@ namespace Essentium3D.Hse240.Models
 
             // Toolhead Alarms
             //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
-            var toolHeadAlarms = new Hse240ToolheadAlarms(_toolHeads);
+            var toolHeadAlarms = new Hse240ToolheadAlarms(_toolHeads, VacuumBedPWMSettings);
 
             ToolHeadAlarmsList.Add(toolHeadAlarms);
             _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
@@ -2870,6 +2870,10 @@ namespace Essentium3D.Hse240.Models
             }
 
             _vacuumBed.Frequency = config.Frequency;
+
+            // Configure parameters for vacuum pressure reading 
+            PressureSensor.Gain = VacuumBedPWMSettings.Gain;
+            PressureSensor.Offset = VacuumBedPWMSettings.Offset;
         }
 
         public void SetSmartFeederParameters()
@@ -3776,7 +3780,6 @@ namespace Essentium3D.Hse240.Models
         #endregion Public
 
         #region Protected
-
 
         protected override void StatusMonitor_OnCycleEnded()
         {
