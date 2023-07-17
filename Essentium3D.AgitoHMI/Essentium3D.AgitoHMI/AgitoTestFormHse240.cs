@@ -1192,7 +1192,7 @@ namespace Essentium3D.AgitoHMI
             var vacuum = (_product as IVacuumBedPWM);
             var dutyCycle = (double)numericUpDownVacuum.Value;
             vacuum.VacuumBedSetDutyCycle(dutyCycle);
-            vacuum.VacuumBedSetEnable(true);
+            vacuum.VacuumBedSetEnable(vacuum.VacuumBedGetEnable() ^ true);
         }
 
         private void numericUpDownVacuum_ValueChanged(object sender, EventArgs e)
