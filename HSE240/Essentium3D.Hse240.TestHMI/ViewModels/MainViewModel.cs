@@ -416,6 +416,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly IMapper _mapper;
         private readonly RecoveryServiceClient _recoveryserviceClient;
 
+#if DEBUG
+        private static string configPath = $"{Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)}\\Essentium\\"; // Use Main repository during debugging.  Config files are in repository
+#else
+        private static string configPath = @"..\MachineConfiguration\"; 
+#endif
+
         private bool _IsPrinterMaterialSetupConfigurationConfigured = false;
 
 
@@ -513,7 +519,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             VersionHMI = Assembly.GetExecutingAssembly().GetName().Version.ToString();
 
             //Set Default Path
-            var configPath = @"C:\Essentium\ConfigurationFiles\ConfigurationFiles_HSE240";
+
+       
 
             //Get FilePath and Versions
             if (Directory.Exists(configPath))
