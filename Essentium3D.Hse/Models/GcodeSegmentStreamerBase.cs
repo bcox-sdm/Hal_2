@@ -24,17 +24,31 @@ namespace Essentium3D.Hse.Models
         private readonly CncSettingsCommon _cncParameters;
         private readonly IBedSettings _bedParameters;
         private readonly List<AgitoToolheadBase> _toolheads;
+        private AdjustZOffsetDelegate _adjustZOffset;
         private int _bufSize { get; }
         private int _currentSegment { get; set; }
         protected readonly List<int> _segmentToGcodeLine = new List<int>();
         private bool _closed;
 
-        public GcodeSegmentStreamerBase(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false)
+        /// <summary>
+        /// AdjustZOffsetDelegate - Measure Z height at x,y and adjust for subsequent printing
+        /// </summary>
+        /// <param name="x">x coordinate to measure z at on part</param>
+        /// <param name="y">x coordinate to measure z at on part</param>
+        /// <param name="z">Current ideal z coordinate.  If all layers are done perfectly, the measured z height will equal this value and the calculated offset will be zero</param>
+        public delegate void AdjustZOffsetDelegate(double x, double y, double z);
+
+
+        public GcodeSegmentStreamerBase(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, 
+                                        IBedSettings bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false, 
+                                        AdjustZOffsetDelegate adjustZOffset = null)
         {
             FileName = gcodeFileName;
             _cncParameters = cncParameters;
             _bedParameters = bedParameters;
             _toolheads = toolheads;
+            _adjustZOffset = adjustZOffset;
+
             int bufferSize = cncParameters.StreamBufferSize ?? 50;
             _bufSize = bufferSize == 0 ? 50 : bufferSize;
             LastProcessedGcodeLine = 0;
@@ -117,6 +131,7 @@ namespace Essentium3D.Hse.Models
 
                     List<CNCSegment> segmentList =
                         ConvertFileLine(line, LastProcessedGcodeLine, _fileStream.Peek() == -1);
+
                     if (segmentList != null && segmentList.Count > 0)
                     {
                         foreach (CNCSegment cs in segmentList)
@@ -379,6 +394,8 @@ namespace Essentium3D.Hse.Models
 
                 if (gnode.Code != -1)
                 {
+                    CheckZOffset(gnode);                    
+
                     List<CNCSegment> list = _converter.ParseGnodeToSegment(gnode);
 
                     if (list != null)
@@ -392,7 +409,7 @@ namespace Essentium3D.Hse.Models
                         // Set end velocity to 0 of last motion (Using Last to cover G12 case where it returns a list of multiple motions using the same involved axes)
                         CNCSegment currentMotion = list.FirstOrDefault(s => s.isMotion); // Get current motion segment (if exists)
                         CNCSegment lastMotion = _segmentBuffer.LastOrDefault(s => s.isMotion); // Pull last movement off buffer
-                        CNCSegment penultimateMotion = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(1).Take(1).SingleOrDefault(); // Pull last movement off buffer
+                        // bdc does not appear to be used // CNCSegment penultimateMotion = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(1).Take(1).SingleOrDefault(); // Pull last movement off buffer
 
                         // Involved Axis conditions
                         bool notSameInvolvedAxes = false;
@@ -439,6 +456,74 @@ namespace Essentium3D.Hse.Models
             {
                 throw new Exception($"Error in Segment Conversion on line:{line} \n Base Error{ex}");
             }
+        }
+
+        private const double LayerZTolerance = 0.05;
+        private double LastZ = 0;
+
+        private const int MaxLines = 10;
+        private int LineIdx = -1;                                   // Index of last (shortest) line in list, -1 if no lines in the list
+        private Gnode.Gnode[] TopLines = new Gnode.Gnode[MaxLines+1];
+                                                                    // Keep top MaxLines longest lines in descending order based on length
+                                                                    // One extra element to ease edge conditions below
+
+        private void CheckZOffset(Gnode.Gnode gnode)
+        {
+            if (gnode.Z - LastZ > LayerZTolerance)
+            {
+                Gnode.Gnode PointToMeasure = SamplingPoint(false);
+
+                if (PointToMeasure != null)
+                {
+                    double x = (PointToMeasure.Machine.EndPosition[0] + PointToMeasure.Machine.StartPosition[0]) / 2;
+                    double y = (PointToMeasure.Machine.EndPosition[1] + PointToMeasure.Machine.StartPosition[1]) / 2;
+
+                    if (_adjustZOffset == null)
+                        _adjustZOffset(x, y, LastZ);
+                }
+
+                LastZ = gnode.Z;
+                LineIdx = -1;
+            }
+
+            if (gnode.IsPrintMove)
+            {
+                int i = LineIdx;
+
+                while (i >= 0)
+                {
+                    if (gnode.Length > TopLines[i].Length)
+                    {
+                        TopLines[i + 1] = TopLines[i];
+                        i--;
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+                TopLines[i + 1] = gnode;
+                if (LineIdx < MaxLines - 1)
+                    LineIdx++;
+            }
+        }
+
+        private Random Picker = new Random();
+
+        /// <summary>
+        /// Pick a sampling point from the middle of one of the top MaxLines weld traces
+        /// </summary>
+        ///
+        /// <param name="PickRandomly">true if to pick randomly, returns longest line if not random</param>
+        /// <returns>Gnode to sample, null if no weld traces on this layer</returns>
+        /// 
+        public Gnode.Gnode SamplingPoint(bool PickRandomly)
+        {
+            if (LineIdx < 0)
+                return null;
+
+            int idx = PickRandomly ? Picker.Next(LineIdx + 1) : 0;
+                return TopLines[idx];
         }
     }
 }

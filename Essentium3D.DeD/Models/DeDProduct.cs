@@ -402,7 +402,7 @@ namespace Essentium3D.DeD.Models
             // File Conversion
             Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, LaserSettings, Codes);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, LaserSettings, Codes, false, AdjustZOffset);
 
 
             // Buffer Preparation
@@ -469,6 +469,20 @@ namespace Essentium3D.DeD.Models
             SpinWait.SpinUntil(() => !Z0.IsInMotion, 60 * 1000);
         }
 
+        /// <summary>
+        /// AdjustZOffset - Measure part height at x,y and set offset from ideal height z
+        /// </summary>
+        /// <param name="x"></param>
+        /// <param name="y"></param>
+        /// <param name="z"></param>
+        private void AdjustZOffset(double x, double y, double z)
+        {
+            //todo measure here
+            double zoffset=0;
+
+            foreach (AgitoToolheadBase t in _toolHeads)
+                t.Offsets[2] = zoffset;
+        }
 
         public GridProbeResult GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1, bool dumpToCsv = false, string filenamePrefix = "", bool isBedMapping = false)
         {

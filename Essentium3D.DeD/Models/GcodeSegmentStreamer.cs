@@ -13,7 +13,9 @@ namespace Essentium3D.DeD.Models
 {
     public class GcodeSegmentStreamer : GcodeSegmentStreamerBase
     {
-        public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, IBedSettings bedParameters, LaserSettings laserSettings, Dictionary<string, ICode> codes, bool attachToPrint = false) : base(gcodeFileName, toolheads, cncParameters, bedParameters, codes, attachToPrint)
+        public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, 
+                                    IBedSettings bedParameters, LaserSettings laserSettings, Dictionary<string, ICode> codes, bool attachToPrint = false, AdjustZOffsetDelegate adjustZOffset = null) 
+                                        : base(gcodeFileName, toolheads, cncParameters, bedParameters, codes, attachToPrint, adjustZOffset)
         {
             _converter = new AgitoConverter(toolheads, cncParameters, bedParameters, laserSettings, codes);
 
