@@ -3689,9 +3689,14 @@ namespace Essentium3D.Hse240.Models
             _statusMonitor.OnCycleEnded += Monitor.DoMonitorActions;
             _alarmsMonitor.OnCycleEnded -= AlarmMonitor.DoMonitorActions;
             _alarmsMonitor.OnCycleEnded += AlarmMonitor.DoMonitorActions;
+
+            TurnOnOffDryer1(true);
         }
 
-
+        private  void TurnOnOffDryer1(bool state) {
+            var dryer = HardwareDevices.Single<Dryer1>();
+            dryer.SetState(DigitalHardwareBase.FromLogicalState(state));
+        }
 
         public void StartDither()
         {
