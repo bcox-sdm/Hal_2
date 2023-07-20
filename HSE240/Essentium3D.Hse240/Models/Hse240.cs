@@ -627,9 +627,12 @@ namespace Essentium3D.Hse240.Models
             return Controller101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString());
         }
 
-        public double GetCalibrationTouchSample()
+        public double GetCalibrationTouchSample(int toolHead = -1, bool isCalibration = false)
         {
-            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Registers240.Controller101.SAMPLE_CAL));
+            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            var touchSample = isCalibration ? Registers240.Controller101.SAMPLE_CAL : currentToolhead.Reg_TouchSample.ToString();
+
+            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(touchSample));
         }
 
         public TriggerSourceType GetCalibrationTouchSource()
@@ -946,7 +949,7 @@ namespace Essentium3D.Hse240.Models
                     for (var j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
                     {
                         //var tempPnt = new double[] { xVal, yVal, -gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance + hozzleOffset };
-                        var tempPntT0 = new double[] { xVal, yVal, gpResults.ProbeMatrix[i, j] - sampleAverage};
+                        var tempPntT0 = new double[] { xVal, yVal, gpResults.ProbeMatrix[i, j] - sampleAverage };
                         bmResultsT0.Add(tempPntT0);
                         var tempPntT1 = new double[] { xVal + _toolHeads[toolHead1].Offsets[0], yVal + _toolHeads[toolHead1].Offsets[1], gpResults.ProbeMatrix[i, j] - sampleAverage };
                         bmResultsT1.Add(tempPntT1);
@@ -1719,7 +1722,7 @@ namespace Essentium3D.Hse240.Models
                             }
                         }
 
-                        var sample = GetCalibrationTouchSample();
+                        var sample = GetCalibrationTouchSample(toolHead, isCalibration: !isBedMapping);
                         source = GetCalibrationTouchSource();
 
                         Logger.WriteDebug($"Sample @ ({xc:F3} {yc:F3}): {sample:F3} type: {source}");
@@ -1918,7 +1921,7 @@ namespace Essentium3D.Hse240.Models
 
             Console.WriteLine("Done");
 
-            double touchSample = GetCalibrationTouchSample();
+            double touchSample = GetCalibrationTouchSample(toolHead, isCalibration: true);
             TriggerSourceType touchSource = GetCalibrationTouchSource();  // Opposite tool head trigger is always pressed, so touch source records that. 
 
             // Find Z probe start position
@@ -2017,7 +2020,7 @@ namespace Essentium3D.Hse240.Models
 
             Console.WriteLine("Done");
 
-            double printSample = GetCalibrationTouchSample();
+            double printSample = GetCalibrationTouchSample(toolHead, isCalibration: true);
             double zProbeHeight = printSample;
             TriggerSourceType printSource = GetCalibrationTouchSource();
 
@@ -2102,7 +2105,7 @@ namespace Essentium3D.Hse240.Models
             Console.WriteLine("Done");
             Thread.Sleep(50);
 
-            double printModeProbeSample = GetCalibrationTouchSample();
+            double printModeProbeSample = GetCalibrationTouchSample(toolHead, isCalibration: true);
             TriggerSourceType touchModeProbeSource = GetCalibrationTouchSource();
             Console.WriteLine($" Source: {touchModeProbeSource}");
 
@@ -2144,7 +2147,7 @@ namespace Essentium3D.Hse240.Models
             Console.WriteLine("Done");
             Thread.Sleep(50);
 
-            double touchModeProbeSample = GetCalibrationTouchSample();
+            double touchModeProbeSample = GetCalibrationTouchSample(toolHead, isCalibration: true);
             TriggerSourceType printModeProbeSource = GetCalibrationTouchSource();
             Console.WriteLine($" Source: {printModeProbeSource}");
 
@@ -2223,7 +2226,7 @@ namespace Essentium3D.Hse240.Models
                 return false;
             }
 
-            double touchModeFlagUpProbeSample = GetCalibrationTouchSample();
+            double touchModeFlagUpProbeSample = GetCalibrationTouchSample(toolHead, isCalibration: true);
             TriggerSourceType touchModeFlagUpProbeSource = GetCalibrationTouchSource();
             Console.WriteLine($" Source: {touchModeFlagUpProbeSource}");
 
@@ -2330,7 +2333,7 @@ namespace Essentium3D.Hse240.Models
 
             Thread.Sleep(50);
 
-            double printModeSample = GetCalibrationTouchSample();
+            double printModeSample = GetCalibrationTouchSample(toolHead, isCalibration: true);
             TriggerSourceType source_PrintMode = GetCalibrationTouchSource();
 
             _currentToolhead.TriggerDistance = 0;
@@ -2363,7 +2366,7 @@ namespace Essentium3D.Hse240.Models
 
             Thread.Sleep(50);
 
-            double touchModeSample = GetCalibrationTouchSample();
+            double touchModeSample = GetCalibrationTouchSample(toolHead, isCalibration: true);
             TriggerSourceType source_TouchMode = GetCalibrationTouchSource();
 
             SetDefaultLimits();

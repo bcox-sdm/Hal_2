@@ -153,9 +153,15 @@ namespace Essentium3D.Hse280.Models
             return Messenger101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString());
         }
 
-        public double GetCalibrationTouchSample() => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(registers.Controller101.SAMPLE_CAL));
+        public double GetCalibrationTouchSample(int toolHead = -1, bool isCalibration = false) //=> Z0.ConvertToUserUnits(Controller101.GetRegister<int>(registers.Controller101.SAMPLE_CAL));
+        {
+            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            var touchSample = isCalibration ? registers.Controller101.SAMPLE_CAL : currentToolhead.Reg_TouchSample.ToString();
 
-        public TriggerSourceType GetCalibrationTouchSource() => (TriggerSourceType)(object)Controller101.GetRegister<int>(registers.Controller101.PROBE_SOURCE_CAL);
+            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(touchSample));
+        }
+
+    public TriggerSourceType GetCalibrationTouchSource() => (TriggerSourceType)(object)Controller101.GetRegister<int>(registers.Controller101.PROBE_SOURCE_CAL);
 
         /// <summary>
         /// Triggers ZhomeRoughTouch routine. Single sample in center of bed to compensate the offset from homing
@@ -1612,7 +1618,7 @@ namespace Essentium3D.Hse280.Models
 
                         Console.WriteLine("Done");
 
-                        double sample = GetCalibrationTouchSample();
+                        double sample = GetCalibrationTouchSample(toolHead, isCalibration: !isBedMapping);
                         source = GetCalibrationTouchSource();
 
                         Logger.WriteDebug($"Sample @ ({xc:F3} {yc:F3}): {sample:F3} type: {source}");
@@ -1802,7 +1808,7 @@ namespace Essentium3D.Hse280.Models
 
             Console.WriteLine("Done");
 
-            double sample = GetCalibrationTouchSample();
+            double sample = GetCalibrationTouchSample(toolHead, isCalibration: true);
             TriggerSourceType source = GetCalibrationTouchSource();
             double newStartZ = startZ;
 
@@ -2305,7 +2311,7 @@ namespace Essentium3D.Hse280.Models
 
             Thread.Sleep(50);
 
-            double calSample = GetCalibrationTouchSample();
+            double calSample = GetCalibrationTouchSample(toolHead, isCalibration: true);
             var source = GetCalibrationTouchSource();
 
             _currentToolhead.TriggerDistance = 0;

@@ -1166,7 +1166,7 @@ namespace Essentium3D.AgitoHMI
                 switch (result)
                 {
                     case TouchRoutineResult.Successful:
-                        Logger.WriteInfo($"Sample: {_product.GetCalibrationTouchSample()}");
+                        Logger.WriteInfo($"Sample: {_product.GetCalibrationTouchSample(_product.ActiveToolHeadId, isCalibration: true)}");
                         Logger.WriteInfo($"Source: {_product.GetCalibrationTouchSource()}");
                         break;
                     default:
