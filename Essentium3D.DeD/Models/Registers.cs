@@ -63,6 +63,8 @@ namespace Essentium3D.DeD.Models
             public string MIN_Z_CAL { get; }                              = "AGenData[524]";	//From file: controller101.routines.pup2
             public string PROBE_SOURCE_CAL { get; }                       = "AGenData[525]";	//From file: controller101.routines.pup2
             public string TRIGGER_CAL { get; }                            = "AGenData[526]";	//From file: controller101.routines.pup2
+            public string MOVE_TO_TOUCH{ get; }                           = "AGenData[532]";	//From file: controller101.routines.pup2
+            public string MAX_MOVE_TO_TOUCH { get; }                      = "AGenData[533]";	//From file: controller101.routines.pup2
             public string LAST_HEAD_ERR_MAP { get; }                      = "AGenData[951]";	//From file: controller101.routines.pup2
             public string TARGET_Z_OFFSET { get; }                        = "AGenData[952]";	//From file: controller101.routines.pup2
             public string CTE_OFFSET { get; }                             = "AGenData[953]";	//From file: controller101.routines.pup2

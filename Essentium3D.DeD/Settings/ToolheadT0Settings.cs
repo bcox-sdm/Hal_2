@@ -10,6 +10,10 @@ namespace Essentium3D.DeD.Settings
     {
         public override int Id { get; set; } = 0;
 
+        public char WireContactInputPort { get; set; } = 'G';
+
+        public int WireContactInputNum { get; set; } = 9;
+
         public override char TouchSensorPort { get; set; } = 'G';
 
         public override int TouchSensorInputNum { get; set; } = 1;

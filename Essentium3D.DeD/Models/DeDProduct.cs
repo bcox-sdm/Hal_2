@@ -189,6 +189,8 @@ namespace Essentium3D.DeD.Models
             T0.Reg_StartTouchRoutine = new Register(RegistersDeD.Controller101.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(RegistersDeD.Controller101.TOUCH_DONE_T0);
             T0.Reg_TouchSample = new Register(RegistersDeD.Controller101.SAMPLE_T0);
+            ((AgitoDedToolhead) T0).Reg_MoveToTouch = new Register(RegistersDeD.Controller101.MOVE_TO_TOUCH);
+            ((AgitoDedToolhead) T0).Reg_MaxMoveToTouch = new Register(RegistersDeD.Controller101.MAX_MOVE_TO_TOUCH);
 
             _toolHeads.Add(T0);
         }
@@ -221,12 +223,16 @@ namespace Essentium3D.DeD.Models
             PeripheralMCode.Remove(191);
 
             // Create insances of machine specific gcode classes
-            Gcode1 G1 = new Gcode1();
-            Gcode27 G27 = new Gcode27();
+            var G1 = new Gcode1();
+            var G27 = new Gcode27();
+            var G38 = new Gcode38();
+
             // Add machine specific gcodes to dictionary
             Codes.Add("G0", G1);
             Codes.Add("G1", G1);
             Codes.Add("G27", G27);
+            Codes.Add("G38", G38);
+
             // Create instances of machine specific mcode classes  
             //Mcode107 M107 = new Mcode107(_toolHeads);
 
@@ -266,7 +272,10 @@ namespace Essentium3D.DeD.Models
 
             foreach (var toolHead in _toolHeads)
             {
-                var toolHeadStatus = new AgitoDEDToolStatus(toolHead);
+                var dedToolHead = toolHead as AgitoDedToolhead;
+                if (dedToolHead == null)
+                    throw new Exception($"Must specify {typeof(AgitoDedToolhead).Name}");
+                var toolHeadStatus = new AgitoDEDToolStatus(dedToolHead);
 
                 ToolHeadStatusList.Add(toolHeadStatus);
                 _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
