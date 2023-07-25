@@ -481,7 +481,7 @@ namespace Essentium3D.DeD.Models
             double zoffset=0;
 
             foreach (AgitoToolheadBase t in _toolHeads)
-                t.Offsets[2] = zoffset;
+                t.Offsets[2] = zoffset;                             // Set new z offset for each toolhead
         }
 
         public GridProbeResult GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1, bool dumpToCsv = false, string filenamePrefix = "", bool isBedMapping = false)

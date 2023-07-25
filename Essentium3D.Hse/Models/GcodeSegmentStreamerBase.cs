@@ -35,7 +35,7 @@ namespace Essentium3D.Hse.Models
         /// </summary>
         /// <param name="x">x coordinate to measure z at on part</param>
         /// <param name="y">x coordinate to measure z at on part</param>
-        /// <param name="z">Current ideal z coordinate.  If all layers are done perfectly, the measured z height will equal this value and the calculated offset will be zero</param>
+        /// <param name="z">Ideal z coordinate for layer being measured.  If all layers are done perfectly, the measured z height will equal this value and the calculated offset will be zero</param>
         public delegate void AdjustZOffsetDelegate(double x, double y, double z);
 
 
@@ -100,7 +100,6 @@ namespace Essentium3D.Hse.Models
             _segmentBuffer = _converter.CreateInitialConfigurations();
             _segmentBuffer.AddRange(_converter.GetInitialESync());
             _converter.InitializeBedPosition();
-
 
             foreach (CNCSegment cs in _segmentBuffer)
             {
@@ -469,6 +468,9 @@ namespace Essentium3D.Hse.Models
 
         private void CheckZOffset(Gnode.Gnode gnode)
         {
+            if (_adjustZOffset == null)                             // No way to measure Z, so don't save lines for measurement points
+                return;
+
             if (gnode.Z - LastZ > LayerZTolerance)
             {
                 Gnode.Gnode PointToMeasure = SamplingPoint(false);
@@ -478,8 +480,7 @@ namespace Essentium3D.Hse.Models
                     double x = (PointToMeasure.Machine.EndPosition[0] + PointToMeasure.Machine.StartPosition[0]) / 2;
                     double y = (PointToMeasure.Machine.EndPosition[1] + PointToMeasure.Machine.StartPosition[1]) / 2;
 
-                    if (_adjustZOffset == null)
-                        _adjustZOffset(x, y, LastZ);
+                    _adjustZOffset(x, y, LastZ);
                 }
 
                 LastZ = gnode.Z;
