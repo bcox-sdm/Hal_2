@@ -68,26 +68,13 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             return $"{Preface}_NonCriticalProcessor";
         }
 
-        private List<uint> GoToPauseOnPrinting { get; set; } = new List<uint>() {
-                                                            (uint) HseEvents.HOZZLE_SAFETY_BOARD ,
-                                                            (uint) HseEvents.VACUUM_BED_PRESSURE ,
-                                                            (uint) HseEvents.SOFTWARE_ERROR ,
-                                                            (uint) HseEvents.USER_PROGRAM_ERROR ,
-                                                            (uint) HseEvents.EXTRUDER_CURRENT_SATURATION ,
-                                                            (uint) HseEvents.EXTRUDER_JAM_DETECTION ,
-                                                            (uint) HseEvents.AMPLIFIER_OVERHEAT ,
-                                                            (uint) HseEvents.AXES_CALIBRATION_ERROR ,
-                                                            (uint) HseEvents.AXES_NON_CRITICAL_ERROR,
-                                                            (uint) HseEvents.FILAMENT_LOAD_TIMEOUT ,
-                                                            (uint) HseEvents.FILAMENT_UNLOAD_TIMEOUT ,
-                                                            (uint) HseEvents.THERMAL_RUNAWAY ,
-                                                            (uint) HseEvents.SMARTFEEDER_TORQUE_ERROR ,
-
+        private List<uint> ExcludeGoToPauseOnPrinting { get; set; } = new List<uint>() {
+                                                            (uint) HseEvents.FILAMENT_RUNOUT
         };
 
         public async Task ProcessEvent(HseEventArgs args)
         {
-            if (_stateMachine.State == MainState.PRINTING && GoToPauseOnPrinting.Contains(args.ErrorCode))
+            if (_stateMachine.State == MainState.PRINTING && !ExcludeGoToPauseOnPrinting.Contains(args.ErrorCode))
             {
                 await _PrinteService.Pause();
                 args.Severity = ErrorSeverity.Information;
