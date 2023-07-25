@@ -77,6 +77,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                                                             (uint) HseEvents.EXTRUDER_JAM_DETECTION ,
                                                             (uint) HseEvents.AMPLIFIER_OVERHEAT ,
                                                             (uint) HseEvents.AXES_CALIBRATION_ERROR ,
+                                                            (uint) HseEvents.AXES_NON_CRITICAL_ERROR,
                                                             (uint) HseEvents.FILAMENT_LOAD_TIMEOUT ,
                                                             (uint) HseEvents.FILAMENT_UNLOAD_TIMEOUT ,
                                                             (uint) HseEvents.THERMAL_RUNAWAY ,
