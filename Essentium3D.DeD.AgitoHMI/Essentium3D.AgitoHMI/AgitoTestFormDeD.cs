@@ -440,7 +440,7 @@ namespace Essentium3D.AgitoHMI
         }
 
         private int LayerCount = 0;
-        private string LayerFileName(int layer) { return Path.Combine(_product.FileDirectory, $"Layer {layer}.gcode");  }
+        private string LayerFileName(int layer) { return $"Layer {layer}.gcode"; }
         private void btnSelectFile_Click(object sender, EventArgs e)
         {
             string file = string.Empty;
@@ -452,16 +452,17 @@ namespace Essentium3D.AgitoHMI
                 _product.FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), Path.GetFileNameWithoutExtension(filePath));
                 Directory.CreateDirectory(_product.FileDirectory);
                 StreamReader In = new StreamReader(filePath);
-                StreamWriter Out = new StreamWriter(LayerFileName(LayerCount++), false);
+                StreamWriter Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(LayerCount++)), false);
                 while (!In.EndOfStream)
                 {
                     string s = In.ReadLine();
-                    if (s.IndexOf("Z") > 0 && s.IndexOf("Layer") > 0)
+                    string su = s.ToLower();
+                    if (su.IndexOf("z") > 0 && su.IndexOf("layer") > 0)
                     {
                         Out.Close();
-                        Out = new StreamWriter(LayerFileName(LayerCount++), false);
+                        Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(LayerCount++)), false);
                     }
-                    Out.Write(s);
+                    Out.WriteLine(s);
                 }
                 In.Close();
                 Out.Close();
@@ -489,69 +490,69 @@ namespace Essentium3D.AgitoHMI
                     if (cbAutoStartStop.Checked)
                         _product.StartDataLogging();
 
-                    for (int CurrentLayer = 0; CurrentLayer < LayerCount; CurrentLayer++) 
+                    for (int CurrentLayer = 0; CurrentLayer < LayerCount; CurrentLayer++)
                     {
                         _product.FileName = LayerFileName(CurrentLayer);
 
-                        if (!_product.IsAborted)
+                        if (_product.IsAborted)
+                            break;
+
+                        if (_product.IsPaused)
                         {
-                            if (_product.IsPaused)
+                            _product.RestartCNC();
+                        }
+                        else
+                        {
+                            _product.StartCNC();
+                        }
+                        bool segmentsRemain = true;
+                        bool isprinting = _product.IsPrinting;
+                        int i = 0;
+                        while (isprinting)
+                        {
+                            try
                             {
-                                _product.RestartCNC();
-                            }
-                            else
-                            {
-                                _product.StartCNC();
-                            }
-                            bool segmentsRemain = true;
-                            bool isprinting = _product.IsPrinting;
-                            int i = 0;
-                            while (isprinting)
-                            {
-                                try
+                                if (segmentsRemain)
                                 {
-                                    if (segmentsRemain)
-                                    {
-                                        segmentsRemain = _product.FillBuffer(1000);
-                                    }
-
-                                    if (_product.IsAborted)
-                                    {
-                                        break;
-                                    }
-                                    i = (i + 1) % 60; //Log every minute
-                                    if (i == 0)
-                                    {
-                                        Logger.WriteInfo($"{_product.ReportPrintProgress()}");
-                                    }
-                                    isprinting = _product.IsPrinting;
-
-
-                                    Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
+                                    segmentsRemain = _product.FillBuffer(1000);
                                 }
-                                catch (Exception ex)
+
+                                if (_product.IsAborted)
                                 {
-                                    Logger.WriteError($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
-                                    if (cbAutoStartStop.Checked)
-                                        _product.StopDataLogging();
+                                    break;
                                 }
+                                i = (i + 1) % 60; //Log every minute
+                                if (i == 0)
+                                {
+                                    Logger.WriteInfo($"{_product.ReportPrintProgress()}");
+                                }
+                                isprinting = _product.IsPrinting;
+
+
+                                Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
                             }
-
-
-                            this.Invoke((Action)(() =>
+                            catch (Exception ex)
                             {
-                                tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
-                            }));
+                                Logger.WriteError($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+                                if (cbAutoStartStop.Checked)
+                                    _product.StopDataLogging();
+                            }
                         }
 
-                        Logger.WriteInfo($"Finished on:\n {_product.ReportPrintProgress()}");
 
-                        _wireCounter += _product.ToolHeads[0].Extruder.Position;
-
-                        // Put things in here that need to happen on exiting a print.
-                        if (cbAutoStartStop.Checked)
-                            _product.StopDataLogging();
+                        this.Invoke((Action)(() =>
+                        {
+                            tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
+                        }));
                     }
+
+                    Logger.WriteInfo($"Finished on:\n {_product.ReportPrintProgress()}");
+
+                    _wireCounter += _product.ToolHeads[0].Extruder.Position;
+
+                    // Put things in here that need to happen on exiting a print.
+                    if (cbAutoStartStop.Checked)
+                        _product.StopDataLogging();
 
                     _product.CloseGCodeStream(); // This definition is in IHse280iBase and I think should be moved to a lower class. 
                 });
