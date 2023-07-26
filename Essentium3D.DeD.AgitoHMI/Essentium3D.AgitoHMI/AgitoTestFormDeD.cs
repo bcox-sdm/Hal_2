@@ -190,6 +190,9 @@ namespace Essentium3D.AgitoHMI
             tbT0offsetY.Text = $"{_product.ToolHeads[0].Settings.Offsets[1]:F2}";
             tbT0offsetZ.Text = $"{_product.ToolHeads[0].Settings.Offsets[2]:F2}";
 
+            TouchOffsetX.Text = $"{_product.CalibrationSettings.TouchSensorXOffset:F2}";
+            TouchOffsetY.Text = $"{_product.CalibrationSettings.TouchSensorYOffset:F2}";
+            TouchOffsetZ.Text = $"{_product.CalibrationSettings.TouchSensorZOffset:F2}";
 
             double[] p00 = new double[] { double.Parse(tbP00x.Text), double.Parse(tbP00y.Text) };
             double[] p11 = new double[] { double.Parse(tbP11x.Text), double.Parse(tbP11y.Text) };
@@ -1151,6 +1154,9 @@ namespace Essentium3D.AgitoHMI
                 _product.ToolHeads[0].Settings.Offsets[2] = double.Parse(tbT0offsetZ.Text);
                 _product.ToolHeads[0].Offsets = _product.ToolHeads[0].Settings.Offsets;
 
+                _product.CalibrationSettings.TouchSensorXOffset = double.Parse(TouchOffsetX.Text);
+                _product.CalibrationSettings.TouchSensorYOffset = double.Parse(TouchOffsetY.Text);
+                _product.CalibrationSettings.TouchSensorZOffset = double.Parse(TouchOffsetZ.Text);
             }
             catch (Exception ex)
             {

@@ -44,7 +44,6 @@ namespace Essentium3D.DeD.Models
         public int ABLIndex { get; set; }
         public override HardwareCollection HardwareDevices { get; } = DataManager.Instance.Peripherals;
         public double ABLLastSample { get; set; }
-        public double[] BLTouchOffset { get; set; }
 
         #region FOR PRODUCTS WITH SYNC BED 
 
@@ -776,8 +775,7 @@ namespace Essentium3D.DeD.Models
 
             _mre.Set();
 
-            var MinimumZ = toolhead.Z.Position + BLTouchOffset[2] + CalibrationSettings.SafeDistance;
-            // TODO put minimum amount above part in config?
+
             var safeDistance = CalibrationSettings.SafeDistance;
             var routineXYSpeed = CalibrationSettings.RoutineXYSpeed;
             var routineZSpeed = CalibrationSettings.RoutineZSpeed;
@@ -793,8 +791,10 @@ namespace Essentium3D.DeD.Models
                 }
             }
 
-            toolhead.X.MoveAbsolute(SamplePoint[0] + BLTouchOffset[0], routineXYSpeed);
-            toolhead.Y.MoveAbsolute(SamplePoint[1] + BLTouchOffset[1], routineXYSpeed);
+            var SafeZ = toolhead.Z.Position;
+
+            toolhead.X.MoveAbsolute(SamplePoint[0] - CalibrationSettings.TouchSensorXOffset, routineXYSpeed);
+            toolhead.Y.MoveAbsolute(SamplePoint[1] - CalibrationSettings.TouchSensorYOffset, routineXYSpeed);
 
             while (toolhead.IsInMotion)
             {
@@ -821,31 +821,13 @@ namespace Essentium3D.DeD.Models
                 }
             }
 
-            while (toolhead.Z.IsInMotion)
-            {
-                if (!_mre.WaitOne(100))
-                {
-                    //todo error
-                    return;
-                }
-            }
-
             Console.WriteLine("Done");
 
             var sample = GetCalibrationTouchSample();
 
             Logger.WriteDebug($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {sample:F3}");
 
-            while (toolhead.Z.IsInMotion)
-            {
-                if (!_mre.WaitOne(100))
-                {
-                    //todo error
-                    return;
-                }
-            }
-
-            toolhead.Z.MoveAbsolute(MinimumZ, routineZSpeed);
+            toolhead.Z.MoveAbsolute(SafeZ, routineZSpeed);
 
             while (toolhead.Z.IsInMotion)
             {
@@ -857,7 +839,7 @@ namespace Essentium3D.DeD.Models
             }
 
             foreach (AgitoToolheadBase t in ToolHeads)
-                t.Offsets[2] = SamplePoint[2] - sample - BLTouchOffset[2];
+                t.Offsets[2] = SamplePoint[2] - sample - CalibrationSettings.TouchSensorZOffset;
                                                                     // Set new z offset for each toolhead
         }
 
