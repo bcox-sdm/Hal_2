@@ -439,6 +439,8 @@ namespace Essentium3D.AgitoHMI
             lbTotalAdjustment.Text = "0";
         }
 
+        private int LayerCount = 0;
+        private string LayerFileName(int layer) { return Path.Combine(_product.FileDirectory, $"Layer {layer}.gcode");  }
         private void btnSelectFile_Click(object sender, EventArgs e)
         {
             string file = string.Empty;
@@ -447,13 +449,29 @@ namespace Essentium3D.AgitoHMI
                 filePath = openFileDialog1.FileName;
                 file = Path.GetFileName(filePath);
 
-                _product.FileDirectory = Path.GetDirectoryName(filePath);
-                _product.FileName = file;
+                _product.FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), Path.GetFileNameWithoutExtension(filePath));
+                Directory.CreateDirectory(_product.FileDirectory);
+                StreamReader In = new StreamReader(filePath);
+                StreamWriter Out = new StreamWriter(LayerFileName(LayerCount++), false);
+                while (!In.EndOfStream)
+                {
+                    string s = In.ReadLine();
+                    if (s.IndexOf("Z") > 0 && s.IndexOf("Layer") > 0)
+                    {
+                        Out.Close();
+                        Out = new StreamWriter(LayerFileName(LayerCount++), false);
+                    }
+                    Out.Write(s);
+                }
+                In.Close();
+                Out.Close();
+
                 CurrentFile.Text = filePath;
             }
             btnPrint.Enabled = !string.IsNullOrEmpty(file);
         }
 
+        private int CurrentLayer = 0;
         private void btnPrint_Click(object sender, EventArgs e)
         {
             DialogResult dialogResult = MessageBox.Show("Do you have the correct topo selected for this print?", "Topo Status", MessageBoxButtons.YesNo);
@@ -471,55 +489,60 @@ namespace Essentium3D.AgitoHMI
                     if (cbAutoStartStop.Checked)
                         _product.StartDataLogging();
 
-                    if (!_product.IsAborted)
+                    for (int CurrentLayer = 0; CurrentLayer < LayerCount; CurrentLayer++) 
                     {
-                        if (_product.IsPaused)
+                        _product.FileName = LayerFileName(CurrentLayer);
+
+                        if (!_product.IsAborted)
                         {
-                            _product.RestartCNC();
-                        }
-                        else
-                        {
-                            _product.StartCNC();
-                        }
-                        bool segmentsRemain = true;
-                        bool isprinting = _product.IsPrinting;
-                        int i = 0;
-                        while (isprinting)
-                        {
-                            try
+                            if (_product.IsPaused)
                             {
-                                if (segmentsRemain)
-                                {
-                                    segmentsRemain = _product.FillBuffer(1000);
-                                }
-
-                                if (_product.IsAborted)
-                                {
-                                    break;
-                                }
-                                i = (i + 1) % 60; //Log every minute
-                                if (i == 0)
-                                {
-                                    Logger.WriteInfo($"{_product.ReportPrintProgress()}");
-                                }
-                                isprinting = _product.IsPrinting;
-
-
-                                Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
+                                _product.RestartCNC();
                             }
-                            catch (Exception ex)
+                            else
                             {
-                                Logger.WriteError($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
-                                if (cbAutoStartStop.Checked)
-                                    _product.StopDataLogging();
+                                _product.StartCNC();
                             }
+                            bool segmentsRemain = true;
+                            bool isprinting = _product.IsPrinting;
+                            int i = 0;
+                            while (isprinting)
+                            {
+                                try
+                                {
+                                    if (segmentsRemain)
+                                    {
+                                        segmentsRemain = _product.FillBuffer(1000);
+                                    }
+
+                                    if (_product.IsAborted)
+                                    {
+                                        break;
+                                    }
+                                    i = (i + 1) % 60; //Log every minute
+                                    if (i == 0)
+                                    {
+                                        Logger.WriteInfo($"{_product.ReportPrintProgress()}");
+                                    }
+                                    isprinting = _product.IsPrinting;
+
+
+                                    Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
+                                }
+                                catch (Exception ex)
+                                {
+                                    Logger.WriteError($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+                                    if (cbAutoStartStop.Checked)
+                                        _product.StopDataLogging();
+                                }
+                            }
+
+
+                            this.Invoke((Action)(() =>
+                            {
+                                tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
+                            }));
                         }
-
-
-                        this.Invoke((Action)(() =>
-                        {
-                            tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
-                        }));
 
                         Logger.WriteInfo($"Finished on:\n {_product.ReportPrintProgress()}");
 
