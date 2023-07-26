@@ -456,8 +456,8 @@ namespace Essentium3D.AgitoHMI
                 while (!In.EndOfStream)
                 {
                     string s = In.ReadLine();
-                    string su = s.ToLower();
-                    if (su.IndexOf("z") > 0 && su.IndexOf("layer") > 0)
+                    string sl = s.ToLower();
+                    if (sl.IndexOf("z") > 0 && sl.IndexOf("layer") > 0)
                     {
                         Out.Close();
                         Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(LayerCount++)), false);
@@ -544,6 +544,8 @@ namespace Essentium3D.AgitoHMI
                         {
                             tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
                         }));
+
+                        _product.AdjustZOffset();
                     }
 
                     Logger.WriteInfo($"Finished on:\n {_product.ReportPrintProgress()}");

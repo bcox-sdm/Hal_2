@@ -1,5 +1,4 @@
 ﻿using CommonApp;
-using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
@@ -18,15 +17,12 @@ using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary;
 using System.Numerics;
 using Essentium3D.Algorithms.BedLeveling;
-using Newtonsoft.Json;
 using System.Threading;
 using System.IO;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Support.Enumerations;
 using Essentium3D.Support.Models;
 using Essentium3D.DeD.Data;
-using Essentium3D.Hardware;
-using Essentium3D.Hardware.Enums;
 
 
 namespace Essentium3D.DeD.Models
@@ -48,6 +44,7 @@ namespace Essentium3D.DeD.Models
         public int ABLIndex { get; set; }
         public override HardwareCollection HardwareDevices { get; } = DataManager.Instance.Peripherals;
         public double ABLLastSample { get; set; }
+        public double[] BLTouchOffset { get; set; }
 
         #region FOR PRODUCTS WITH SYNC BED 
 
@@ -133,7 +130,7 @@ namespace Essentium3D.DeD.Models
 
         public override void CreateAxesList()
         {
-            Controller101Axes = new List<Axis> { X0, Y0, Z0, E0}; //H0 - Need to figure out H0, this is not a driver but an IO module and does not have the same available commands.
+            Controller101Axes = new List<Axis> { X0, Y0, Z0, E0 }; //H0 - Need to figure out H0, this is not a driver but an IO module and does not have the same available commands.
             MainAxes = new List<AgitoMainAxis> { X0, Y0, Z0 };
             SynchronizedAxes = new List<Axis> { Z2, Z3 };
             Heaters = new List<AgitoHeater> { H0 };  // Make an AgitoLaser class and make this a list of those. 
@@ -177,7 +174,7 @@ namespace Essentium3D.DeD.Models
 
         private void CreateLaser()
         {
-            LaserSettings =  LaserSettings.Load($"{_featuresPath}{FileNames.LASER_PARAMS}").Backup().Save();
+            LaserSettings = LaserSettings.Load($"{_featuresPath}{FileNames.LASER_PARAMS}").Backup().Save();
             Laser = new AgitoNuburoLaser(LaserSettings, Messenger101);
         }
 
@@ -199,7 +196,7 @@ namespace Essentium3D.DeD.Models
         {
             // Create base G/M/Tcodes
             base.CreateGcodes();
-            
+
             //TODO: Refactor Codes to avoid having HSE mcodes on DED
             Codes.Remove("M104");
             Codes.Remove("M106");
@@ -316,7 +313,7 @@ namespace Essentium3D.DeD.Models
                     _statusMonitor.agitoStatusItems.Add(requestSetParams.SetpointMonitor);
                 }
             }
-           
+
             LaserStatus = new AgitoStatusItem<bool>(Messenger101, $"{LaserSettings.Port}DInPort", x => (x & (1 << LaserSettings.LaserStatusDIn - 1)) != 0);
             _statusMonitor.agitoStatusItems.Add(LaserStatus);
 
@@ -337,7 +334,7 @@ namespace Essentium3D.DeD.Models
             sb.Append($"Sync_Enabled: {Controller101.GetRegister<int>(Extruders[extruderId].CncSynchronizationEnabled.ToString())} | ");
             sb.Append($"Ratio: {Controller101.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
             sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
-            sb.Append($"Speed: { Extruders[extruderId].Velocity} |");
+            sb.Append($"Speed: {Extruders[extruderId].Velocity} |");
             return sb.ToString();
         }
         public override void StartDataLogging()
@@ -382,7 +379,7 @@ namespace Essentium3D.DeD.Models
             // ADD Misc: CNC Segment ID, LaserPower
             int group = 5;
             controller.DataLogger.ConfigureLogDataEntry((_toolHeads[0].X as Axis), $"CNCAStatus", isArray: true, 9, group: group, 1);
-            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser) Laser)._IOPort, "AOutPort", true, index: 1, group: group, entryNum: 2);
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, "AOutPort", true, index: 1, group: group, entryNum: 2);
         }
 
         public override void StopDataLogging()
@@ -395,14 +392,14 @@ namespace Essentium3D.DeD.Models
             Process.Start(UserSettings.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
         }
 
-        
+
         public override void StartCNC()
         {
             IsPaused = false;
             // File Conversion
             Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, LaserSettings, Codes, false, AdjustZOffset);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, LaserSettings, Codes);
 
 
             // Buffer Preparation
@@ -469,21 +466,6 @@ namespace Essentium3D.DeD.Models
             SpinWait.SpinUntil(() => !Z0.IsInMotion, 60 * 1000);
         }
 
-        /// <summary>
-        /// AdjustZOffset - Measure part height at x,y and set offset from ideal height z
-        /// </summary>
-        /// <param name="x"></param>
-        /// <param name="y"></param>
-        /// <param name="z"></param>
-        private void AdjustZOffset(double x, double y, double z)
-        {
-            //todo measure here
-            double zoffset=0;
-
-            foreach (AgitoToolheadBase t in _toolHeads)
-                t.Offsets[2] = zoffset;                             // Set new z offset for each toolhead
-        }
-
         public GridProbeResult GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1, bool dumpToCsv = false, string filenamePrefix = "", bool isBedMapping = false)
         {
             (var startX, var startY, var startZ) = startCord;
@@ -501,7 +483,7 @@ namespace Essentium3D.DeD.Models
 
                 var message = $"Grid Probe: Z axis not syncronized.";
 
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
 
                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
             }
@@ -773,6 +755,112 @@ namespace Essentium3D.DeD.Models
 
             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = false };
         }
+
+        /// <summary>
+        /// AdjustZOffset - Measure part height and set offset from ideal height specified
+        /// </summary>
+        public void AdjustZOffset()
+        {
+            double[] SamplePoint = _gcodeSegmentStreamer.SamplingPoint(false);
+
+            var toolhead = _toolHeads[0] as AgitoDedToolhead;
+
+            if (!IsSynchronized)
+            {
+                var message = $"AdjustZOffset: Z axis not syncronized.";
+
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
+
+                return;
+            }
+
+            _mre.Set();
+
+            var MinimumZ = toolhead.Z.Position + BLTouchOffset[2] + CalibrationSettings.SafeDistance;
+            // TODO put minimum amount above part in config?
+            var safeDistance = CalibrationSettings.SafeDistance;
+            var routineXYSpeed = CalibrationSettings.RoutineXYSpeed;
+            var routineZSpeed = CalibrationSettings.RoutineZSpeed;
+
+            toolhead.Z.MoveRelative(Directions.POSITIVE, safeDistance, routineZSpeed);
+
+            while (toolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                {
+                    //todo error
+                    return;
+                }
+            }
+
+            toolhead.X.MoveAbsolute(SamplePoint[0] + BLTouchOffset[0], routineXYSpeed);
+            toolhead.Y.MoveAbsolute(SamplePoint[1] + BLTouchOffset[1], routineXYSpeed);
+
+            while (toolhead.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                {
+                    //todo error
+                    return;
+                }
+            }
+
+            Thread.Sleep(500);
+
+            StartCalibrationTouchRoutine();
+
+            Console.Write("Probing");
+
+            // Wait for routine
+            while (!IsCalibrationTouchActive)
+            {
+                if (!_mre.WaitOne(100))
+                {
+                    //todo error
+                    return;
+                }
+            }
+
+            while (toolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                {
+                    //todo error
+                    return;
+                }
+            }
+
+            Console.WriteLine("Done");
+
+            var sample = GetCalibrationTouchSample();
+
+            Logger.WriteDebug($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {sample:F3}");
+
+            while (toolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                {
+                    //todo error
+                    return;
+                }
+            }
+
+            toolhead.Z.MoveAbsolute(MinimumZ, routineZSpeed);
+
+            while (toolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                {
+                    //todo error
+                    return;
+                }
+            }
+
+            foreach (AgitoToolheadBase t in ToolHeads)
+                t.Offsets[2] = SamplePoint[2] - sample - BLTouchOffset[2];
+                                                                    // Set new z offset for each toolhead
+        }
+
         /// <summary>
         /// Event wrapper for progress updates during calibration
         /// </summary>

@@ -24,30 +24,18 @@ namespace Essentium3D.Hse.Models
         private readonly CncSettingsCommon _cncParameters;
         private readonly IBedSettings _bedParameters;
         private readonly List<AgitoToolheadBase> _toolheads;
-        private AdjustZOffsetDelegate _adjustZOffset;
         private int _bufSize { get; }
         private int _currentSegment { get; set; }
         protected readonly List<int> _segmentToGcodeLine = new List<int>();
         private bool _closed;
 
-        /// <summary>
-        /// AdjustZOffsetDelegate - Measure Z height at x,y and adjust for subsequent printing
-        /// </summary>
-        /// <param name="x">x coordinate to measure z at on part</param>
-        /// <param name="y">x coordinate to measure z at on part</param>
-        /// <param name="z">Ideal z coordinate for layer being measured.  If all layers are done perfectly, the measured z height will equal this value and the calculated offset will be zero</param>
-        public delegate void AdjustZOffsetDelegate(double x, double y, double z);
-
-
         public GcodeSegmentStreamerBase(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, 
-                                        IBedSettings bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false, 
-                                        AdjustZOffsetDelegate adjustZOffset = null)
+                                        IBedSettings bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false)
         {
             FileName = gcodeFileName;
             _cncParameters = cncParameters;
             _bedParameters = bedParameters;
             _toolheads = toolheads;
-            _adjustZOffset = adjustZOffset;
 
             int bufferSize = cncParameters.StreamBufferSize ?? 50;
             _bufSize = bufferSize == 0 ? 50 : bufferSize;
@@ -393,7 +381,7 @@ namespace Essentium3D.Hse.Models
 
                 if (gnode.Code != -1)
                 {
-                    CheckZOffset(gnode);                    
+                    RecordSamplePoints(gnode);                      // Check if we are on a new line and, if so, measure part Z height and adjust Z offset      
 
                     List<CNCSegment> list = _converter.ParseGnodeToSegment(gnode);
 
@@ -459,34 +447,14 @@ namespace Essentium3D.Hse.Models
 
         private const double LayerZTolerance = 0.05;
         private double LastZ = 0;
-
         private const int MaxLines = 10;
         private int LineIdx = -1;                                   // Index of last (shortest) line in list, -1 if no lines in the list
         private Gnode.Gnode[] TopLines = new Gnode.Gnode[MaxLines+1];
                                                                     // Keep top MaxLines longest lines in descending order based on length
                                                                     // One extra element to ease edge conditions below
 
-        private void CheckZOffset(Gnode.Gnode gnode)
+        private void RecordSamplePoints(Gnode.Gnode gnode)
         {
-            if (_adjustZOffset == null)                             // No way to measure Z, so don't save lines for measurement points
-                return;
-
-            if (gnode.Z - LastZ > LayerZTolerance)
-            {
-                Gnode.Gnode PointToMeasure = SamplingPoint(false);
-
-                if (PointToMeasure != null)
-                {
-                    double x = (PointToMeasure.Machine.EndPosition[0] + PointToMeasure.Machine.StartPosition[0]) / 2;
-                    double y = (PointToMeasure.Machine.EndPosition[1] + PointToMeasure.Machine.StartPosition[1]) / 2;
-
-                    _adjustZOffset(x, y, LastZ);
-                }
-
-                LastZ = gnode.Z;
-                LineIdx = -1;
-            }
-
             if (gnode.IsPrintMove)
             {
                 int i = LineIdx;
@@ -505,26 +473,46 @@ namespace Essentium3D.Hse.Models
                 }
                 TopLines[i + 1] = gnode;
                 if (LineIdx < MaxLines - 1)
+                {
                     LineIdx++;
+                    LastZ = gnode.Z;
+                }
             }
         }
 
         private Random Picker = new Random();
-
         /// <summary>
-        /// Pick a sampling point from the middle of one of the top MaxLines weld traces
+        /// Return x,y coordinates for measuring and ideal height (z) 
+        /// 
+        /// Call at the end of each layer to return sampling point and reset for next layer
         /// </summary>
         ///
         /// <param name="PickRandomly">true if to pick randomly, returns longest line if not random</param>
-        /// <returns>Gnode to sample, null if no weld traces on this layer</returns>
+        /// <returns>x,y coordinates to measure part height, Z is ideal height for this layer</returns>
         /// 
-        public Gnode.Gnode SamplingPoint(bool PickRandomly)
+        public double[] SamplingPoint(bool PickRandomly)
         {
             if (LineIdx < 0)
                 return null;
 
             int idx = PickRandomly ? Picker.Next(LineIdx + 1) : 0;
-                return TopLines[idx];
+
+            double[] result = null;
+
+            Gnode.Gnode PointToMeasure = TopLines[idx];
+
+            if (PointToMeasure != null)
+            {
+                result = new double[]
+                    {
+                        (PointToMeasure.Machine.EndPosition[0] + PointToMeasure.Machine.StartPosition[0]) / 2,
+                        (PointToMeasure.Machine.EndPosition[1] + PointToMeasure.Machine.StartPosition[1]) / 2,
+                        LastZ
+                    };
+            }
+
+            LineIdx = -1;
+            return result;
         }
     }
 }
