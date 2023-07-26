@@ -482,7 +482,10 @@ namespace Essentium3D.Hse240.Services
                     throw new EssentiumHSE240Exception(60003);
                 }
                 if (double.IsNaN(offsets.Item1) || double.IsNaN(offsets.Item2) || double.IsNaN(offsets.Item3))
+                {
+                    TriggerState(MainTrigger.GO_TO_STANDBY);
                     throw new EssentiumHSE240Exception(60004);
+                }
             }
 
             canToken.ThrowIfCancellationRequested();
