@@ -886,14 +886,14 @@ namespace Essentium3D.Hse240.Models
             var toolHead0 = (int)ToolHeadId.T0;
             var toolHead1 = (int)ToolHeadId.T1;
 
-            var refTemp = UserSettings.ToolheadStandbyTemps[toolHead];
+            var refTemp = UserSettings.ToolheadStandbyTemps[toolHead0];
             if (CalibrationTemp is not null)
             {
                 refTemp = CalibrationTemp.Value;
             }
             // heat hozzle to reference temp to account for thermal expansion
-            this.EnableHeaterAndWaitTemperature(toolHead, refTemp);
-            _toolHeads[toolHead].Extruder.Disable();
+            this.EnableHeaterAndWaitTemperature(toolHead0, refTemp);
+            _toolHeads[toolHead0].Extruder.Disable();
 
 
             // Set X grid start parameter based on head
@@ -912,13 +912,15 @@ namespace Essentium3D.Hse240.Models
             {
                 AbortAll();
                 string message = $"Bed Mapping: Number of points in map exceeds 500. Must be less than 500.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.ROUTINE_ERROR, ModelNames.BlTouch, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.ROUTINE_ERROR, ModelNames.Calibrations, message));
                 if (StandByTemp is not null)
                 {
-                    ToolHeads[toolHead].Heater.SetTemp(StandByTemp.Value);
+                    ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
                 }
                 return;
             }
+
+            this.SwapToolhead(ToolHeadId.T0, SwapToolheadMode.TOUCH_MODE);
 
             TopoEnable = TopoEnable == TopoState.Disabled ? TopoState.Disabled : TopoState.DisableHead;
 
@@ -930,7 +932,7 @@ namespace Essentium3D.Hse240.Models
                 {
                     if (StandByTemp is not null)
                     {
-                        ToolHeads[toolHead].Heater.SetTemp(StandByTemp.Value);
+                        ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
                     }
                     return;
                 }
@@ -939,12 +941,12 @@ namespace Essentium3D.Hse240.Models
             {
                 if (StandByTemp is not null)
                 {
-                    ToolHeads[toolHead].Heater.SetTemp(StandByTemp.Value);
+                    ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
                 }
                 return;
             }
 
-            ToolHeads[toolHead].Z.MoveAbsolute(BedMapSettings.SafeDistance, BedMapSettings.RoutineZSpeed);
+            ToolHeads[toolHead0].Z.MoveAbsolute(BedMapSettings.SafeDistance, BedMapSettings.RoutineZSpeed);
 
             while (Z0.IsInMotion)
             {
@@ -952,7 +954,7 @@ namespace Essentium3D.Hse240.Models
                 {
                     if (StandByTemp is not null)
                     {
-                        ToolHeads[toolHead].Heater.SetTemp(StandByTemp.Value);
+                        ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
                     }
                     return;
                 }
@@ -962,7 +964,7 @@ namespace Essentium3D.Hse240.Models
             {
                 if (StandByTemp is not null)
                 {
-                    ToolHeads[toolHead].Heater.SetTemp(StandByTemp.Value);
+                    ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
                 }
                 return;
             }
@@ -977,14 +979,14 @@ namespace Essentium3D.Hse240.Models
                                                     dumpToCsv: enableLog, filenamePrefix: prefix, isBedMapping: true);
 
             // Move Z down to avoid collision with calibration sensor.
-            ToolHeads[toolHead].Z.MoveAbsolute(BedMapSettings.SafeDistance, BedMapSettings.RoutineZSpeed);
+            ToolHeads[toolHead0].Z.MoveAbsolute(BedMapSettings.SafeDistance, BedMapSettings.RoutineZSpeed);
             while (Z0.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
                 {
                     if (StandByTemp is not null)
                     {
-                        ToolHeads[toolHead].Heater.SetTemp(StandByTemp.Value);
+                        ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
                     }
                     return;
                 }
@@ -993,7 +995,7 @@ namespace Essentium3D.Hse240.Models
             {
                 if (StandByTemp is not null)
                 {
-                    ToolHeads[toolHead].Heater.SetTemp(StandByTemp.Value);
+                    ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
                 }
                 return;
             }
@@ -1007,7 +1009,7 @@ namespace Essentium3D.Hse240.Models
                 {
                     if (StandByTemp is not null)
                     {
-                        ToolHeads[toolHead].Heater.SetTemp(StandByTemp.Value);
+                        ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
                     }
                     return;
                 }
@@ -1017,7 +1019,7 @@ namespace Essentium3D.Hse240.Models
             {
                 if (StandByTemp is not null)
                 {
-                    ToolHeads[toolHead].Heater.SetTemp(StandByTemp.Value);
+                    ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
                 }
                 return;
             }
@@ -1081,7 +1083,7 @@ namespace Essentium3D.Hse240.Models
             }
             if (StandByTemp is not null)
             {
-                ToolHeads[toolHead].Heater.SetTemp(StandByTemp.Value);
+                ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
             }
         }
 
