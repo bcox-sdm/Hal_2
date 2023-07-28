@@ -399,6 +399,8 @@ namespace Essentium3D.Hse240.Services
                 return false;
             }
 
+            hse.TopoEnable = TopoState.Disabled;
+
             // Swap toolhead
             if (hse is IDexToolhead)
             {
