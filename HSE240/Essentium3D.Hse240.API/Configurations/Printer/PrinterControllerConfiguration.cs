@@ -17,6 +17,7 @@ using Stateless;
 using Essentium3D.Hse240.API.Emulators;
 using Essentium3D.Hse240.Services.EventProcessors;
 using Essentium3D.Internal.Domain.Error;
+using Essentium3D.Hse240.API.Services.FileManager;
 
 namespace Essentium3D.Hse240.API.Configurations.Printer
 {
@@ -77,6 +78,10 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
 
             //Vacuum Event Processor
             services.AddSingleton<VacuumService>();
+
+
+            //FileManager Handler
+            services.AddScoped<IFileManagerHandler, FileManagerHandler>();
         }
     }
 }

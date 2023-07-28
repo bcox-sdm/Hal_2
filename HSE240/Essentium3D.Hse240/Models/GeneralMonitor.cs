@@ -1,6 +1,5 @@
 ﻿using Common.GatedEvents;
 using CommonApp;
-using CommonApp.Events;
 using System;
 using System.Collections.Generic;
 
@@ -10,9 +9,9 @@ namespace Essentium3D.Hse240.Models
     {
         private List<Action> MonitorActions = new List<Action>();
 
-        public GeneralMonitor() 
+        public GeneralMonitor(GatedEventWithArgs<MonitorActionArgs> MonitorSetupEvent) 
         {
-            AppEvents.MonitorAction.Event += MonitorActionHandler;
+            MonitorSetupEvent.Event += MonitorActionHandler;
         }
 
         public void DoMonitorActions()

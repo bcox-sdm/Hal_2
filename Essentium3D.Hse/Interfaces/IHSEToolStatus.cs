@@ -13,10 +13,6 @@ namespace Essentium3D.Hse.Interfaces
 
         IStatusItem<ON_OFF> HEnable { get; }
 
-        IStatusItem<int> PartFanDuty { get; }
-
-        IStatusItem<ON_OFF> PartFanEnable { get; }
-
         IStatusItem<bool> TouchSensor { get; }
 
         IStatusItem<double> ECurrent { get; }

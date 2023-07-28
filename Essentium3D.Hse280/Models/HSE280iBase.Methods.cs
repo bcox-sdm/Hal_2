@@ -119,7 +119,7 @@ namespace Essentium3D.Hse280.Models
                 return;
             else
             {
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, "SyncAxes Reset", "Timeout"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, "SyncAxes Reset Timeout"));
                 return;
             }
         }
@@ -164,7 +164,7 @@ namespace Essentium3D.Hse280.Models
                 return false;
             else
             {
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, "SyncAxes Wait_Desync", "Timeout"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, "SyncAxes Reset Timeout"));
                 return true;
             }
         }
@@ -222,7 +222,7 @@ namespace Essentium3D.Hse280.Models
                 Enable = false, // should likely get filled by state machine
                 EnableTopo = false,
                 Error = new ErrorInformation(), // no errors
-                FanDuty = statusToolHead.PartFanDuty.Value,
+                FanDuty = 0,// statusToolHead.PartFanDuty.Value,
                 //FirstLayerOffset = 0,
                 Hozzle = statusToolHead.HEnable.Value == ON_OFF.ON,
                 //HozzleCTE = 0,
@@ -250,8 +250,8 @@ namespace Essentium3D.Hse280.Models
                 Model = ModelLibrary.Printer.Enums.ModelsEnum.HT,
                 OffSet = _currentToolhead.TriggerDistance,
                 Override = FeedrateOverride,
-                PartFan = statusToolHead.PartFanEnable.Value == ON_OFF.ON,
-                Pause = IsPrintPaused,
+                PartFan = false,// statusToolHead.PartFanEnable.Value == ON_OFF.ON,
+                Pause = IsPaused,
                 PositionE = statusToolHead.PositionE.Value,
                 PositionLimits = new List<LimitValues>(new LimitValues[] {
                     new LimitValues {
@@ -330,9 +330,8 @@ namespace Essentium3D.Hse280.Models
 
             if (!IsSynchronized)
             {
-                string location = "Homing";
-                string message = $"Z axis not syncronized.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, location, message));
+                string message = $"Homing, Z axis not syncronized.";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, message));
                 return false;
             }
 
@@ -898,7 +897,7 @@ namespace Essentium3D.Hse280.Models
 
         public bool CommutateMainAxes(ComtMode mode)
         {
-            this.DisableEvents |= HseEvents.AXES_CRITICAL_ERRORS;
+            HseBase.DisableEvents |= HseEvents.AXES_CRITICAL_ERRORS;
             foreach (AgitoToolheadBase th in _toolHeads)
             {
                 (th.X as AgitoMainAxis).CommutationMode = mode;
@@ -916,13 +915,14 @@ namespace Essentium3D.Hse280.Models
             });
             if (task.Wait(TimeSpan.FromMilliseconds((EventSettings as EventSettings).TimeOut_ResetPrograms)))
             {
-                this.DisableEvents &= ~HseEvents.AXES_CRITICAL_ERRORS;
+                HseBase.DisableEvents &= ~HseEvents.AXES_CRITICAL_ERRORS;
                 return true;
             }
             else
             {
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.AXES_NON_CRITICAL_ERROR, "Main Axis Commutation", "Timeout"));
-                this.DisableEvents &= ~HseEvents.AXES_CRITICAL_ERRORS;
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.AXES_NON_CRITICAL_ERROR, ModelNames.AxisX, "Main Axis Commutation, Timeout"));
+                // todo really needs to be on individual axis
+                HseBase.DisableEvents &= ~HseEvents.AXES_CRITICAL_ERRORS;
                 return false;
             }
         }

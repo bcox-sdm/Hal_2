@@ -25,9 +25,8 @@ namespace Essentium3D.DeD.Models
 
         protected override void HandleError()
         {
-            string location = "BLTouch Communication";
             string message = "Error in communicating with BLTouch, check sensor.";
-            _errorCallback(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.TOUCHSENSOR_ERROR, location, message));
+            _errorCallback(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
         }
     }
 }

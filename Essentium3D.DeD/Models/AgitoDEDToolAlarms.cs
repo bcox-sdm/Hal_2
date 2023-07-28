@@ -1,7 +1,9 @@
-﻿using Essentium3D.Agito.Core;
+﻿using CommonApp;
+using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -12,6 +14,8 @@ namespace Essentium3D.Hse.Models
         AxisErrorCodes _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR;
         AxisErrorCodes _noncriticalAxisErrors => ~AxisErrorCodes.NO_ERROR & ~_criticalAxisErrors;
         public ToolHeadId ID => _toolHead.ID;
+        public ModelNames ModelName { get { return ModelNameFromToolhead(ID); } }
+
         public AxisErrorCodes X_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltX.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegX.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_X.Value);
         public AxisErrorCodes Y_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltY.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegY.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Y.Value);
         public AxisErrorCodes Z_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltZ.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegZ.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Z.Value);
@@ -19,8 +23,6 @@ namespace Essentium3D.Hse.Models
         public List<AxisErrorCodes> AxisList => GetAxisList();
 
         // Flags
-        public bool isAxisError => AxisList.Any(a => a != AxisErrorCodes.NO_ERROR);
-
         public bool isAxisCriticalError => AxisList.Any(a => (a & _criticalAxisErrors) != AxisErrorCodes.NO_ERROR);
         public bool isAxisNonCriticalError => AxisList.Any(a => (a & _noncriticalAxisErrors) != AxisErrorCodes.NO_ERROR);
 
@@ -118,6 +120,19 @@ namespace Essentium3D.Hse.Models
         {
             List<AxisErrorCodes> axisList = new List<AxisErrorCodes>() { X_Errors, Y_Errors, Z_Errors, E_Errors };
             return axisList;
+        }
+
+        public ModelNames ModelNameFromToolhead(ToolHeadId toolhead)
+        {
+            switch (toolhead)
+            {
+                case ToolHeadId.T0:
+                    return ModelNames.ToolHead0;
+                case ToolHeadId.T1:
+                    return ModelNames.ToolHead1;
+                default:
+                    throw new NotImplementedException("Toolhead number does not exist");
+            }
         }
 
         public string ReportVendorError()

@@ -295,7 +295,7 @@ namespace Essentium3D.AgitoHMI
                 // Initialize the Z offset variables
                 dynamicAdjust = _product.DynamicZOffset;
 
-                _product.DisableEvents |= HseEvents.EXTRUDER_CURRENT_SATURATION;
+                Essentium3D.Hse.Models.HseBase.DisableEvents |= HseEvents.EXTRUDER_CURRENT_SATURATION;
                 //Logger.WriteInfo("Connected");
             }
 
@@ -359,7 +359,7 @@ namespace Essentium3D.AgitoHMI
 
             _product.EnableAll();
             DisableAllHozzles();
-            _product.DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
+            Essentium3D.Hse.Models.HseBase.DisableEvents &= ~HseEvents.SYNC_AXES_ERROR;
 
             EnableUIButtons(true);
         }
@@ -668,8 +668,7 @@ namespace Essentium3D.AgitoHMI
                 default:
                     _product.AbortCalibrationRoutine();
                     var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
-                    string location = "test HMI Button Touch Routine";
-                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.TOUCHSENSOR_ERROR, location, message));
+                    _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
                     break;
             }
         }
@@ -685,7 +684,7 @@ namespace Essentium3D.AgitoHMI
         {
             var z = _product.CurrentToolHead.Z;
 
-            if (_product.IsPrinting || _product.IsPrintPaused)
+            if (_product.IsPrinting || _product.IsPaused)
             {
                 // Max amount we can change in one instance. 
                 //z.MapErrOffset = (double)numUDfirstLayer.Value;
@@ -715,7 +714,7 @@ namespace Essentium3D.AgitoHMI
         {
             var z = _product.CurrentToolHead.Z;
 
-            if (_product.IsPrinting || _product.IsPrintPaused)
+            if (_product.IsPrinting || _product.IsPaused)
             {
                 // Max amount we can change in one instance. 
                 // z.MapErrOffset = -(double)numUDfirstLayer.Value; // Need to get rid of all the MapErrOffset code if it works in the UP.
@@ -1172,8 +1171,7 @@ namespace Essentium3D.AgitoHMI
                     default:
                         _product.AbortCalibrationRoutine();
                         var message = $"Touch Routine T{_product.ActiveToolHeadId} {result.ToString()}";
-                        string location = "Start Calibration Touch, Test HMI";
-                        _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.TOUCHSENSOR_ERROR, location, message));
+                        _product.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
                         break;
                 }
             });
@@ -1275,7 +1273,7 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteError($"{ex}");
             }
 
-            Task t = Task.Run(_product.OffsetsAutoCalibrationRoutine);
+            Task t = Task.Run(()=>_product.OffsetsAutoCalibrationRoutine(null,null));
         }
 
         private void btnSetPartFan_Click(object sender, EventArgs e)

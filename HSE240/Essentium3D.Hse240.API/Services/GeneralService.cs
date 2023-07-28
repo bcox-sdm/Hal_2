@@ -50,6 +50,7 @@ namespace Essentium3D.Hse240.API.Services
                 IOBoard = versions.TryGetValue("IOBoard", out value) ? value.ToString() : new Version().ToString(),
                 MaterialMaster = versions.TryGetValue("MaterialMaster", out value) ? value.ToString() : new Version().ToString(),
                 UserPrograms = versions.TryGetValue("UserPrograms", out value) ? value.ToString() : new Version().ToString(),
+                APIVersion = this.GetType().Assembly.GetName().Version.ToString()
             };
 
         }

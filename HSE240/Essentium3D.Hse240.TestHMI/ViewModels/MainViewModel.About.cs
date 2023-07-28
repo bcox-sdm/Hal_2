@@ -17,6 +17,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using static NetMQ.NetMQSelector;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -42,7 +43,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 versions = _generalServiceClient.GetVersion(new Google.Protobuf.WellKnownTypes.Empty());
             }
 
-            Versions = $"HMI: {VersionHMI}\n" + JsonSerializer.Serialize(versions, new JsonSerializerOptions() { WriteIndented = true });
+            Versions = $"HMI 2 Version: {VersionHMI}\n" + JsonSerializer.Serialize(versions, new JsonSerializerOptions() { WriteIndented = true });
         }
 
         private void AddDirectoryItems(string path, ItemCollection parentItems)
@@ -64,6 +65,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 fileItem.Header = System.IO.Path.GetFileName(file);
                 fileItem.ToolTip = file;
                 fileItem.Tag = file;
+                fileItem.MouseDoubleClick += treeViewConfig_MouseDoubleClick;
                 var extension = System.IO.Path.GetExtension(file);
                 if (extension == ".bak")
                     continue;
@@ -71,9 +73,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
         }
 
-        #endregion Private
+        private void treeViewConfig_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            var item = (TreeViewItem)sender;
+            if (item.Tag != null)
+            {
+                Process.Start("notepad", item.Tag.ToString());
+            }
+        }
 
-        #endregion Methods
+            #endregion Private
 
-    }
+            #endregion Methods
+
+        }
 }

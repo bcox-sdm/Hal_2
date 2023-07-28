@@ -1,10 +1,12 @@
-﻿using Essentium3D.Hse.Enumerations;
+﻿using CommonApp;
+using Essentium3D.Hse.Enumerations;
 
 namespace Essentium3D.Hse.Interfaces
 {
     public interface IControllerAlarm : IStatus, IAlarm
     {
         string ID { get; }
+        ModelNames ModelName { get; }
         ControllerErrorCodes ControllerErrorCode { get; }
 
         /// <summary>
