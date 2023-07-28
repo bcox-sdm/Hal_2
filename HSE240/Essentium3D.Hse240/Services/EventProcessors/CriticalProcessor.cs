@@ -19,6 +19,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Essentium3D.Hse.Enumerations;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
@@ -133,6 +134,8 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
             _controller.AbortAll();
             _controller.DisableAll();
+            _controller.TopoEnable = TopoState.Disabled;
+            _controller.StopDataLogging();
             _cancellationTokenSource.GetValidToken().Cancel();
 
             int CanisterIndex = 0;
