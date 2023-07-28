@@ -1062,7 +1062,6 @@ namespace Essentium3D.Hse240.Models
                         var tempPntT1 = new double[] { xVal + _toolHeads[toolHead1].Offsets[0], yVal + _toolHeads[toolHead1].Offsets[1], gpResults.ProbeMatrix[i, j] - sampleAverage };
                         bmResultsT1.Add(tempPntT1);
 
-                        bmResults.Add(tempPnt);
                         xVal += xInc;
                     }
 
