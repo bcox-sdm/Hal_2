@@ -18,6 +18,8 @@ namespace Essentium3D.Hse.Models
         protected AgitoConverterBase _converter { get; set; }
         private StreamReader _fileStream { get; }
         private StreamWriter _debugStream { get; }
+        private FileStream _innerfileStream { get; }
+        private FileStream _innerdebugStream { get; }
         protected List<CNCSegment> _segmentBuffer;
         private Dictionary<int, Gnode.Gnode> _gnodeBuffer { get; }
         private readonly GnodeFactory _gnodeFactory;
@@ -53,7 +55,8 @@ namespace Essentium3D.Hse.Models
             }
            _gnodeBuffer = new Dictionary<int, Gnode.Gnode>();
 
-            _fileStream =new StreamReader(  new FileStream(FileName, FileMode.Open,FileAccess.Read, FileShare.ReadWrite));
+            _innerfileStream = new FileStream(FileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            _fileStream =new StreamReader(_innerfileStream);
 
             string fullFileName = gcodeFileName + "_DEBUG.txt";
 
@@ -74,8 +77,8 @@ namespace Essentium3D.Hse.Models
             }
 
             File.Delete(fullFileName);
-
-            _debugStream = new StreamWriter( new FileStream(fullFileName, FileMode.Append, FileAccess.Write, FileShare.ReadWrite)); 
+            _innerdebugStream = new FileStream(fullFileName, FileMode.Append, FileAccess.Write, FileShare.ReadWrite);
+            _debugStream = new StreamWriter(_innerdebugStream); 
         }
 
         /// <summary>
@@ -359,10 +362,14 @@ namespace Essentium3D.Hse.Models
 
         public void Close()
         {
+            _innerdebugStream?.Close();
+            _innerfileStream?.Close();
             _fileStream?.Close();
             _debugStream?.Close();
             _fileStream.Dispose();
             _debugStream.Dispose();
+            _innerdebugStream?.Dispose();
+            _innerfileStream?.Dispose();
             _closed = true;
         }
 
