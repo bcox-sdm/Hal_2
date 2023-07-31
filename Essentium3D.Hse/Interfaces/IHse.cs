@@ -23,6 +23,8 @@ namespace Essentium3D.Hse.Interfaces
 
         bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length);
         bool LoadToolhead(int toolheadId, double tempRef, double speed, double length);
+        public bool EnableHeaterAndWaitTemperature(int toolheadId, double tempRef);
+        public bool EnableHeaterWithoutWaitToReachTemperature(int toolheadId, double tempRef);
         List<int> GetInvolvedToolheadsOnGcode(string gcode);
 
         #region CNC
