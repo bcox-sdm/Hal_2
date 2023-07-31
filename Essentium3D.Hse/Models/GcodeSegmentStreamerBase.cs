@@ -53,13 +53,13 @@ namespace Essentium3D.Hse.Models
             }
            _gnodeBuffer = new Dictionary<int, Gnode.Gnode>();
 
-            _fileStream = new StreamReader(FileName);
+            _fileStream =new StreamReader(  new FileStream(FileName, FileMode.Open,FileAccess.Read, FileShare.ReadWrite));
 
             string fullFileName = gcodeFileName + "_DEBUG.txt";
 
             // count lines since we won't be able to estimate progress via segments
             int tempLines = 0;
-            using (StreamReader reader = new StreamReader(File.Open(FileName, FileMode.Open, FileAccess.Read, FileShare.Read)))
+            using (StreamReader reader = new StreamReader(File.Open(FileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)))
             {
                 TotalGcodeLines = 0;
                 string line;
@@ -75,7 +75,7 @@ namespace Essentium3D.Hse.Models
 
             File.Delete(fullFileName);
 
-            _debugStream = File.AppendText(fullFileName);
+            _debugStream = new StreamWriter( new FileStream(fullFileName, FileMode.Append, FileAccess.Write, FileShare.ReadWrite)); 
         }
 
         /// <summary>
