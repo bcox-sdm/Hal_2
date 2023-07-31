@@ -789,6 +789,9 @@ namespace Essentium3D.Hse240.Services
 
             canToken.ThrowIfCancellationRequested();
             var toolHeadID = GetToolHeadID(canister.Id);
+
+            double StandbyTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "StandbyTemp");
+            hse.EnableHeaterWithoutWaitToReachTemperature(toolHeadID, StandbyTemp);
             hse240.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
 
 

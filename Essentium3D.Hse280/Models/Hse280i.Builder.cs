@@ -112,5 +112,15 @@ namespace Essentium3D.Hse280.Models
         {
             throw new NotImplementedException();
         }
+
+        public override bool EnableHeaterAndWaitTemperature(int toolheadId, double tempRef)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool EnableHeaterWithoutWaitToReachTemperature(int toolheadId, double tempRef)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
