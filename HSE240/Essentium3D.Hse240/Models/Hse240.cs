@@ -1059,9 +1059,10 @@ namespace Essentium3D.Hse240.Models
                     for (var j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
                     {
                         double sample = gpResults.ProbeMatrix[i, j] - sampleAverage;
-                        var tempPntT0 = new double[] { xVal, yVal, gpResults.ProbeMatrix[i, j] - sampleAverage };
+                        // Sample should be inverted to compensate on Error Map
+                        var tempPntT0 = new double[] { xVal, yVal, -sample };
                         bmResultsT0.Add(tempPntT0);
-                        var tempPntT1 = new double[] { xVal + _toolHeads[toolHead1].Offsets[0], yVal + _toolHeads[toolHead1].Offsets[1], gpResults.ProbeMatrix[i, j] - sampleAverage };
+                        var tempPntT1 = new double[] { xVal + _toolHeads[toolHead1].Offsets[0], yVal + _toolHeads[toolHead1].Offsets[1], -sample };
                         bmResultsT1.Add(tempPntT1);
 
                         xVal += xInc;
