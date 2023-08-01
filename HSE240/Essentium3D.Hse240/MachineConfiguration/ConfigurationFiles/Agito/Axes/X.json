@@ -10,7 +10,7 @@
   "HomePosition": 0.0,
   "MinPositionLimit": 5.0,
   "MaxPositionLimit": 498.072,
-  "JumpVelocity": 0.0,
+  "JumpVelocity": 7.0,
   "HomeSensorInput": 5,
   "ErrorMapType": "NoMapping",
   "InTargetTol": 10,
