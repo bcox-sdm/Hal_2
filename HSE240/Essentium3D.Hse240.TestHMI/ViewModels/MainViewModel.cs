@@ -178,6 +178,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             bool TryRecover = args.ErrorCode != (1 << 1);
             bool AtLeastOneNotificationActive = false;
             var foundNotifications = Notifications.FindAll(x => x.Args.Model == args.Model && x.Args.ErrorCode == args.ErrorCode);
+            var notAciontStates = new List<MainState>() {
+                                                            MainState.PRINTING,
+                                                            MainState.DISCONNECTED,
+                                                            MainState.CALIBRATING,
+                                                            MainState.HOMING,
+                                                            MainState.RESUMING,
+                                                            MainState.PAUSING
+                                                        };
             switch (args.Severity)
             {
                 case ErrorSeverity.ResolveError:
@@ -196,11 +204,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                             Args = args,
                             Action = async () =>
                             {
+                                removeNotification(id);
+                                if (notAciontStates.Contains( PrinterState ))
+                                {
+                                    return;
+                                }
                                 if (TryRecover)
                                 {
                                     await TryToRecoverSmallMethod(null);
                                 }
-                                removeNotification(id);
                                 await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
                             }
                         });
@@ -220,6 +232,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                             Action = async () =>
                             {
                                 removeNotification(id);
+                                if (notAciontStates.Contains(PrinterState))
+                                {
+                                    return;
+                                }
                                 await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
                             }
                         });

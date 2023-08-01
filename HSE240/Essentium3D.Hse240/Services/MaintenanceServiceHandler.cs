@@ -482,7 +482,10 @@ namespace Essentium3D.Hse240.Services
                     throw new EssentiumHSE240Exception(60003);
                 }
                 if (double.IsNaN(offsets.Item1) || double.IsNaN(offsets.Item2) || double.IsNaN(offsets.Item3))
+                {
+                    TriggerState(MainTrigger.GO_TO_STANDBY);
                     throw new EssentiumHSE240Exception(60004);
+                }
             }
 
             canToken.ThrowIfCancellationRequested();
@@ -786,6 +789,9 @@ namespace Essentium3D.Hse240.Services
 
             canToken.ThrowIfCancellationRequested();
             var toolHeadID = GetToolHeadID(canister.Id);
+
+            double StandbyTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "StandbyTemp");
+            hse.EnableHeaterWithoutWaitToReachTemperature(toolHeadID, StandbyTemp);
             hse240.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
 
 

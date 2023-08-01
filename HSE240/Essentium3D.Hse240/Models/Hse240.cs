@@ -2534,11 +2534,7 @@ namespace Essentium3D.Hse240.Models
             // File Conversion
             Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            if (_gcodeSegmentStreamer is not null)
-            {
-                _gcodeSegmentStreamer.Close();
-                _gcodeSegmentStreamer = null;
-            }
+            _gcodeSegmentStreamer?.Close();
             _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, Codes);
 
 
@@ -3689,9 +3685,14 @@ namespace Essentium3D.Hse240.Models
             _statusMonitor.OnCycleEnded += Monitor.DoMonitorActions;
             _alarmsMonitor.OnCycleEnded -= AlarmMonitor.DoMonitorActions;
             _alarmsMonitor.OnCycleEnded += AlarmMonitor.DoMonitorActions;
+
+            TurnOnOffDryer1(true);
         }
 
-
+        private  void TurnOnOffDryer1(bool state) {
+            var dryer = HardwareDevices.Single<Dryer1>();
+            dryer.SetState(DigitalHardwareBase.FromLogicalState(state));
+        }
 
         public void StartDither()
         {

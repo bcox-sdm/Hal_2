@@ -35,14 +35,22 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public async Task CancelMethod(object arg)
         {
-            DialogHost.Close(null);
-            Task.SetResult(false);
+            try
+            {
+                DialogHost.Close(null);
+                Task.SetResult(false);
+            }
+            catch { }
         }
 
         public async Task OkMethod(object arg)
         {
-            DialogHost.Close(null);
-            Task.SetResult(true);
+            try
+            {
+                DialogHost.Close(null);
+                Task.SetResult(true);
+            }
+            catch { }
         }
     }
 }

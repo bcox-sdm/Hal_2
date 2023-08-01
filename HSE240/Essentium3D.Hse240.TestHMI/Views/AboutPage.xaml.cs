@@ -39,10 +39,12 @@ namespace Essentium3D.Hse240.TestHMI.Views
         /// <param name="e"></param>
         private void treeViewConfig_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
-            lbTest.Content = "Double Click";
+           
             try
             {
                 var mainItem = (TreeViewItem)sender;
+
+                lbTest.Content = mainItem.Header;
                 if (mainItem.Items.Count > 0)
                 {
                     foreach (TreeViewItem item in mainItem.Items)
