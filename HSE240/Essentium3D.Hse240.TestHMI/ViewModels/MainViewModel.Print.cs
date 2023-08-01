@@ -128,6 +128,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             btnChangeNozzleEnable = true;
             btnCleanWipeStationEnable = true;
+
+            if (state == MainState.CALIBRATING)
+            {
+                btnChangeNozzleEnable = false;
+                btnCleanWipeStationEnable = false;
+            }
             if (state == MainState.PAUSED)
             {
 
