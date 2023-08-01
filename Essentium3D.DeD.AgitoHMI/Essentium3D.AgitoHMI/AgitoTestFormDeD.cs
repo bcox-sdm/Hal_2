@@ -1575,5 +1575,12 @@ namespace Essentium3D.AgitoHMI
                 throw;
             }
         }
+
+        private void btnSaveMeltPoolConstants_Click(object sender, EventArgs e)
+        {
+            // bdc(_product)?.SaveMeltPoolConstants((double.Parse(tbxDesiredMeltPoolD.Text), double.Parse(tbxMeltPoolCorrectionFactor.Text)));
+
+            _product.ToolHeads[1].Offsets = new[] { double.Parse(tbxDesiredMeltPoolD.Text), double.Parse(tbxMeltPoolCorrectionFactor.Text) };
+        }
     }
 }

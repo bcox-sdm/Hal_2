@@ -112,7 +112,7 @@ namespace Essentium3D.DeD.Models
             public string EXTRUDER_K_VALUE_DEBUG { get; }                 = "DUserParam[50]";   //From file: controller101.cnc_extruder.pup2
 
 
-            // UserParam F - Laser
+            // UserParam G - Laser
             public string LASER_ENABLE { get; }                           = "GUserParam[1]";	//From file: controller101.lasercontrol.pup2
             public string LASER_PULSE { get; }                            = "GUserParam[2]";	//From file: controller101.lasercontrol.pup2
             public string LASER_SCALE { get; }                            = "GUserParam[3]";	//From file: controller101.lasercontrol.pup2
@@ -122,6 +122,9 @@ namespace Essentium3D.DeD.Models
             public string LASER_OFFSET { get; }                           = "GUserParam[7]";	//From file: controller101.lasercontrol.pup2
             public string LASER_OVERRIDE { get; }                         = "GUserParam[8]";	//From file: controller101.lasercontrol.pup2
             public string LASER_POWER { get; }                            = "GUserParam[20]";   //From file: controller101.lasercontrol.pup2
+
+            public string MELT_POOL_LASER_FACTOR { get; }                 = "GUserParam[22]";   //From file: controller101.lasercontrol.pup2
+                                                                                                //Up through 25 free
 
 
 
