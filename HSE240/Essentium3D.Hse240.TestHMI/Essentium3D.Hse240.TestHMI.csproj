@@ -18,7 +18,7 @@
   <ItemGroup>
     <PackageReference Include="AutoMapper" Version="12.0.1" />
     <PackageReference Include="CompareNETObjects" Version="4.79.0" />
-    <PackageReference Include="Essentium3D.Agito.Core" Version="1.3.4" />
+    <PackageReference Include="Essentium3D.Agito.Core" Version="1.3.5" />
     <PackageReference Include="Essentium3D.Agito.Domain" Version="1.3.4" />
     <PackageReference Include="Essentium3D.DesktopApps.Domain" Version="1.0.0" />
     <PackageReference Include="Google.Protobuf" Version="3.22.1" />
