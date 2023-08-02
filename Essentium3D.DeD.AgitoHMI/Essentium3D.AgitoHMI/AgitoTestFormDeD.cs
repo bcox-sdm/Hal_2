@@ -530,7 +530,7 @@ namespace Essentium3D.AgitoHMI
                             _product.StopDataLogging();
                     }
 
-                    _product.CloseGCodeStream(); // This definition is in IHse280iBase and I think should be moved to a lower class. 
+//                    _product.CloseGCodeStream(); // This definition is in IHse280iBase and I think should be moved to a lower class. 
                 });
             }
         }

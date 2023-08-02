@@ -97,9 +97,9 @@ namespace Essentium3D.Hse.Models
             }
         }
 
+        bool fileEnd = false;
         public CNCSegment GetSegment()
         {
-            bool fileEnd = false;
             lock (_segmentBuffer)
             {
                 while (_segmentBuffer.Count < _bufSize)
@@ -350,7 +350,7 @@ namespace Essentium3D.Hse.Models
 
         public bool SegmentAvailable()
         {
-            return _segmentBuffer.Count > 0;
+            return _segmentBuffer.Count > 0 && !fileEnd;
         }
 
         public int SegmentToGcodeLine(int segmentId)
