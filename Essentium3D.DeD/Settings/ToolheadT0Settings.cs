@@ -10,7 +10,7 @@ namespace Essentium3D.DeD.Settings
     {
         public override int Id { get; set; } = 0;
 
-        public char WireContactInputPort { get; set; } = 'G';
+        public string WireContactInputPort { get; set; } = "G";
 
         public int WireContactInputNum { get; set; } = 9;
 
