@@ -762,6 +762,9 @@ namespace Essentium3D.DeD.Models
         {
             double[] SamplePoint = _gcodeSegmentStreamer.SamplingPoint(false);
 
+            if (SamplePoint == null)                                // No printing on that layer, so no need to adjust offset
+                return;                
+
             var toolhead = _toolHeads[0] as AgitoDedToolhead;
 
             if (!IsSynchronized)
