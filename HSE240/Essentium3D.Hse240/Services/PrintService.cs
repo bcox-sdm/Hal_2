@@ -25,7 +25,7 @@ using EnumsNET;
 using Common.Events;
 using Common.GatedEvents;
 using CommonApp.Events;
-
+using Essentium3D.Internal.Domain.Model.Config;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -42,6 +42,7 @@ namespace Essentium3D.Hse240.Services
         private readonly IMaterialManagmentService _materialManagmentService;
         private readonly IRepository<DB.PrinterModel> _repositoryPrinterModel;
         private readonly  IRepository<PrintJob> _repositoryPrintJob;
+        private readonly OverrideFlows _overrideFlows;
 
         public PrintService(IRepository<PreHeatRanges> repository,
                ObserversList observersList,
@@ -52,7 +53,8 @@ namespace Essentium3D.Hse240.Services
                IHse240 controller,
                IMaterialManagmentService materialManagmentService,
                IRepository<DB.PrinterModel> repositoryPrinterModel,
-               IRepository<PrintJob> repositoryPrintJob
+               IRepository<PrintJob> repositoryPrintJob,
+               OverrideFlows overrideFlows
                )
          : base(stateMachine, repositoryLastExecution, observersList)
         {
@@ -65,6 +67,7 @@ namespace Essentium3D.Hse240.Services
             _materialManagmentService = materialManagmentService;
             _repositoryPrinterModel = repositoryPrinterModel;
             _repositoryPrintJob = repositoryPrintJob;
+            _overrideFlows= overrideFlows;
         }
 
 
@@ -203,7 +206,7 @@ namespace Essentium3D.Hse240.Services
 
             // Check that involved toolheads have canisters on automode
             var involvedToolheads = _controller.GetInvolvedToolheadsOnGcode(selectedFile);
-            if (!_controller.ValidateCanistersReadyToPrint(involvedToolheads))
+            if (!_controller.ValidateCanistersReadyToPrint(involvedToolheads) && !_overrideFlows.EmulationFLows)
             {
                 throw new EssentiumHSE240Exception(70104);
             }
@@ -300,8 +303,14 @@ namespace Essentium3D.Hse240.Services
             {
                 throw new EssentiumHSE240Exception(70001);
             }
+            var selectedFile = Path.Combine(_controller.FileDirectory, _controller.FileName);
 
-           
+            var involvedToolheads = _controller.GetInvolvedToolheadsOnGcode(selectedFile);
+            if (!_controller.ValidateCanistersReadyToPrint(involvedToolheads) && !_overrideFlows.EmulationFLows)
+            {
+                throw new EssentiumHSE240Exception(70104);
+            }
+
             TriggerState(MainTrigger.RESUME);
 
             _controller.ToolHeads.ForEach(t => t.Heater.Enable());
@@ -319,7 +328,7 @@ namespace Essentium3D.Hse240.Services
                 return;
             }
 
-            var selectedFile = Path.Combine(_controller.FileDirectory, _controller.FileName);
+           
             DateTime startTime = DateTime.UtcNow;
             CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
             _controller.StopAll();
