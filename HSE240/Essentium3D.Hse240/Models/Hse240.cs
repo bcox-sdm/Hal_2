@@ -1071,6 +1071,9 @@ namespace Essentium3D.Hse240.Models
                     yVal += yInc;
                 }
 
+                ToolHeads[1].MappingXStart = ToolHeads[0].MappingXStart + _toolHeads[toolHead1].Offsets[0];
+
+
                 BedMapResults.BedMapResultsT0 = bmResultsT0;
                 BedMapResults.BedMapResultsT1 = bmResultsT1;
 
@@ -1127,10 +1130,8 @@ namespace Essentium3D.Hse240.Models
         /// <summary>
         /// Reads bed map data from config file and writes to allocated memory on controller, if writeToErrMap is true it will directly write data to the err map too.
         /// </summary>
-        public void TopoDataWrite(int toolHead = 0)
+        private void TopoDataWrite(int toolHead = 0)
         {
-            // JJF -- There's also a TopoDataWrite that is in HseCommon but the implementations
-            // are not identical. What do we want to do?
 
             var ErrMapInptsXAxis = new ErrorMapInputs();
             var ErrMapInptsYAxis = new ErrorMapInputs();
@@ -1141,24 +1142,24 @@ namespace Essentium3D.Hse240.Models
 
             ErrMapInptsXAxis.PortID = (_toolHeads[toolHead].X as AgitoMainAxis).PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsXAxis.StartPos = _toolHeads[toolHead].X.ConvertToCounts(_toolHeads[toolHead].MappingXStart);
+            ErrMapInptsXAxis.StartPos =  _toolHeads[toolHead].X.ConvertToCounts(_toolHeads[toolHead].MappingXStart);
             ErrMapInptsXAxis.NumberOfRows = BedMapSettings.GridNxM[0];
             ErrMapInptsXAxis.Increment = _toolHeads[toolHead].X.ConvertToCounts(BedMapSettings.IncrementX);
 
             ErrMapInptsYAxis.PortID = (_toolHeads[toolHead].Y as AgitoMainAxis).PortId;
             ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsYAxis.StartPos = _toolHeads[toolHead].Y.ConvertToCounts(BedMapSettings.MappingGridStartY);
+            ErrMapInptsYAxis.StartPos = _toolHeads[toolHead].Y.ConvertToCounts(BedMapSettings.MappingGridStartY + _toolHeads[toolHead].Offsets[1]);
             ErrMapInptsYAxis.NumberOfRows = BedMapSettings.GridNxM[1];
             ErrMapInptsYAxis.Increment = _toolHeads[toolHead].Y.ConvertToCounts(BedMapSettings.IncrementY);
 
             ErrMapInptsZAxis.PortID = (_toolHeads[toolHead].Z as AgitoMainAxis).PortId;
             ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsZAxis.StartPos = _toolHeads[toolHead].Z.ConvertToCounts(_toolHeads[toolHead].Offsets[2]);
+            ErrMapInptsZAxis.StartPos = _toolHeads[toolHead].Z.ConvertToCounts(_toolHeads[toolHead].Offsets[2]); // Compensate starting from bed in touch with nozzle
             ErrMapInptsZAxis.NumberOfRows = 2;
             ErrMapInptsZAxis.Increment = _toolHeads[toolHead].Z.ConvertToCounts(BedMapSettings.ZTopoDisipationPosition);
 
-            // This is to make room for the extra row of zeros.
-            ErrMapInptsYAxis.NumberOfRows += 1;
+            // This is to make room for the extra row of zeros. Unique solution for HSE 240
+            ErrMapInptsYAxis.NumberOfRows ++;
 
             // Get the count of the full data table. Used to offset data index for Zeros tables.
             int mapCount = ErrMapInptsXAxis.NumberOfRows * ErrMapInptsYAxis.NumberOfRows * ErrMapInptsZAxis.NumberOfRows;
