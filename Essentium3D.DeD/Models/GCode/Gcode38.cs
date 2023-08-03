@@ -3,6 +3,7 @@ using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Models;
+using Essentium3D.Support.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -116,8 +117,12 @@ namespace Essentium3D.DeD.Models
             {
                 result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(dedToolHead.Reg_MaxMoveToTouch.ArrayType,
                                                                    dedToolHead.Reg_MaxMoveToTouch.Index,
-                                                                   eAxis.ConvertToCounts(3)));
+                                                                   eAxis.ConvertToCounts(5)));
                                                                     // Hard code max wire extrusion for now
+                result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(dedToolHead.Reg_MaxMoveToTouch.ArrayType,
+                                                                   dedToolHead.Reg_TouchSpeed.Index,
+                                                                   eAxis.ConvertToCounts(10)));
+                                                                    // Hard code speed for now
                                                                     // ToDo put in configuration or add to gcode decoding
                 result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(dedToolHead.Reg_MoveToTouch.ArrayType,
                                                                    dedToolHead.Reg_MoveToTouch.Index,

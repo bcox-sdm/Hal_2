@@ -191,6 +191,7 @@ namespace Essentium3D.DeD.Models
             T0.Reg_TouchSample = new Register(RegistersDeD.Controller101.SAMPLE_T0);
             ((AgitoDedToolhead) T0).Reg_MoveToTouch = new Register(RegistersDeD.Controller101.MOVE_TO_TOUCH);
             ((AgitoDedToolhead) T0).Reg_MaxMoveToTouch = new Register(RegistersDeD.Controller101.MAX_MOVE_TO_TOUCH);
+            ((AgitoDedToolhead) T0).Reg_TouchSpeed = new Register(RegistersDeD.Controller101.TOUCH_SPEED);
 
             _toolHeads.Add(T0);
         }

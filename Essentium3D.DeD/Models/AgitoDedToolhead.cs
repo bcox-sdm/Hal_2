@@ -14,6 +14,7 @@ namespace Essentium3D.DeD.Models
         public new IToolheadDeDSettings Settings { get; protected set; }
         public Register Reg_MoveToTouch { get; set; }
         public Register Reg_MaxMoveToTouch { get; set; }
+        public Register Reg_TouchSpeed { get; set; }
         public IDigitalInput WireInContact { get; set; }
 
         public AgitoDedToolhead(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IToolheadDeDSettings toolHeadConfig) : base(axes, extruder, heater, toolHeadConfig)
