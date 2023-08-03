@@ -115,13 +115,15 @@ namespace Essentium3D.DeD.Models
             var dedToolHead = toolHeads[0] as AgitoDedToolhead;
             if (dedToolHead != null)                                // Add signal to user program to move down to contact wire to substrate and wait until done
             {
+                double MaxMovement = (node.Arguments.ContainsKey('M') ? node.Arguments['M'].Value : 5);
                 result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(dedToolHead.Reg_MaxMoveToTouch.ArrayType,
                                                                    dedToolHead.Reg_MaxMoveToTouch.Index,
-                                                                   eAxis.ConvertToCounts(5)));
+                                                                   eAxis.ConvertToCounts(MaxMovement)));
                                                                     // Hard code max wire extrusion for now
+                double speed = (node.Arguments.ContainsKey('S') ? node.Arguments['S'].Value : 10);
                 result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(dedToolHead.Reg_MaxMoveToTouch.ArrayType,
                                                                    dedToolHead.Reg_TouchSpeed.Index,
-                                                                   eAxis.ConvertToCounts(10)));
+                                                                   eAxis.ConvertToCounts(speed)));
                                                                     // Hard code speed for now
                                                                     // ToDo put in configuration or add to gcode decoding
                 result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(dedToolHead.Reg_MoveToTouch.ArrayType,
