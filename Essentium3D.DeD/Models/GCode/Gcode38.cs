@@ -3,7 +3,6 @@ using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Models;
-using Essentium3D.Support.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,7 +14,10 @@ namespace Essentium3D.DeD.Models
     /// 
     /// 1) Move to x,y,z if specified, without welding
     /// 2) Feed wire until contact is made with a maximum movement of xxx specified
-    ///     If contact not made before maximum movement, generate an error
+    /// 3) Parameters X, Y, Z for initial move before wire touch, 
+    ///               M: maximum wire extrusion for touch attempt (default 5mm), 
+    ///               S: speed for wire extrusion (default 10mm/sec)
+    ///     If contact not made before maximum movement, servo control for wire will be turned off to generate an error
     /// 
     /// </summary>
     public class Gcode38 : Gcode
