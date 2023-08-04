@@ -1,0 +1,143 @@
+﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Core.Segments;
+using Essentium3D.Agito.Core.Segments.Factory;
+using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Essentium3D.DeD.Models
+{
+    /// <summary>
+    /// Move to contact wire to substrate
+    /// 
+    /// 1) Move to x,y,z if specified, without welding
+    /// 2) Feed wire until contact is made with a maximum movement of xxx specified
+    /// 3) Parameters X, Y, Z for initial move before wire touch, 
+    ///               M: maximum wire extrusion for touch attempt (default 5mm), 
+    ///               S: speed for wire extrusion (default 10mm/sec)
+    ///     If contact not made before maximum movement, servo control for wire will be turned off to generate an error
+    /// 
+    /// </summary>
+    public class Gcode38 : Gcode
+    {
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        {
+            // Local list to collect all commands
+            var result = new List<CNCSegment>();
+            var axis = new List<AxisMove>();
+            var postCommands = new List<CNCSegment>();
+            var gCodeUtilites = new GCodeUtilities();
+
+            //For Shared Z, extruder Axis
+            var zAxis = (Axis)toolHeads[0].Z;
+            var eAxis = (AgitoExtruder)toolHeads[0].Extruder;
+
+            // Get involved Tool Heads depending of Print Mode
+            var involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, conversionState);
+            var feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);
+
+            // Precalculate feedrate
+            int XYVectorUnitsToCounts(double x) => toolHeads[0].X.ConvertToCounts(x);
+            int ZVectorUnitsToCounts(double x) => toolHeads[0].Z.ConvertToCounts(x);
+
+            var unitVector = node.UnitVector;
+
+            double[] projectedVels = new double[] { node.Machine.Feedrate*unitVector.X,
+                                                            node.Machine.Feedrate*unitVector.Y,
+                                                            node.Machine.Feedrate*unitVector.Z };
+
+            double[] projectedVelInCounts = new double[]
+            {
+                    XYVectorUnitsToCounts(projectedVels[0]),
+                    XYVectorUnitsToCounts(projectedVels[1]),
+                    ZVectorUnitsToCounts(projectedVels[2]),
+            };
+
+            // Check that Max velocities are not exceeded
+            double maxZVelInCounts = ZVectorUnitsToCounts(conversionState.CNCParameters.VerticalMaxVelocity);
+            double maxPathVelocity = XYVectorUnitsToCounts(conversionState.CNCParameters.PathMaxVelocity);
+            projectedVelInCounts[2] = Math.Min(Math.Abs(projectedVelInCounts[2]), maxZVelInCounts);
+
+            double s = 0;
+            for (int i = 0; i < projectedVelInCounts.Count(); i++)
+            {
+                s += Math.Pow(projectedVelInCounts[i], 2);
+            }
+
+            int feedRateInCounts = (int)Math.Sqrt(s); // vector counts/s
+            var vectorUnitsPerCount = node.Machine.Feedrate / feedRateInCounts; // mm/s / counts/s
+
+            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            {
+                var offsets = toolHead.Offsets;
+
+                gCodeUtilites.SetERatio(result, eAxis.CncRatio, 0, (int)toolHead.ID, conversionState);
+                                                                    // Always a move, not a weld.  Do not feed wire during move to probe place
+                if (node.Arguments.ContainsKey('X'))
+                {
+                    var xAxis = toolHead.X as AgitoMainAxis;
+                    axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X + offsets[0]) });
+                }
+                if (node.Arguments.ContainsKey('Y'))
+                {
+                    var yAxis = toolHead.Y as AgitoMainAxis;
+                    axis.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(node.Y + offsets[1]) });
+                }
+                if (node.Arguments.ContainsKey('Z'))
+                {
+                    axis.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = zAxis.ConvertToCounts(node.Z + offsets[2]) });
+                }
+            }
+
+            // Add Path Vector Parameters and combine all axis motions in a single Linear Motion Command
+            if (axis.Count > 0)
+            {
+
+                //For XY Vector Parameters Conversions
+                int pathVectorUnitsToCounts(double x) => toolHeads[0].X.ConvertToCounts(x);
+
+                if (conversionState.IsLastZMotion) //Check if last is Z Motion
+                {
+                    //Recover Path Vector Parameters
+                    result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                    pathVectorUnitsToCounts(conversionState.CNCParameters.PathAcceleration),
+                                                                    pathVectorUnitsToCounts(conversionState.CNCParameters.PathDeceleration),
+                                                                    (JerkType)conversionState.CNCParameters.PathJerk));
+
+                    conversionState.IsLastZMotion = false;
+                }
+                int feedRate = pathVectorUnitsToCounts(node.Machine.Feedrate / feedRateFactor);
+                T1LinearMove newSegment = new T1LinearMove(axis, feedRate, feedRate);
+
+                result.Add(newSegment.GetSegment());
+            }
+
+            var dedToolHead = toolHeads[0] as AgitoDedToolhead;
+            if (dedToolHead != null)                                // Add signal to user program to move down to contact wire to substrate and wait until done
+            {
+                double MaxMovement = (node.Arguments.ContainsKey('M') ? node.Arguments['M'].Value : 5);
+                result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(dedToolHead.Reg_MaxMoveToTouch.ArrayType,
+                                                                   dedToolHead.Reg_MaxMoveToTouch.Index,
+                                                                   eAxis.ConvertToCounts(MaxMovement)));
+                                                                    // Hard code max wire extrusion for now
+                double speed = (node.Arguments.ContainsKey('S') ? node.Arguments['S'].Value : 10);
+                result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(dedToolHead.Reg_MaxMoveToTouch.ArrayType,
+                                                                   dedToolHead.Reg_TouchSpeed.Index,
+                                                                   eAxis.ConvertToCounts(speed)));
+                                                                    // Hard code speed for now
+                                                                    // ToDo put in configuration or add to gcode decoding
+                result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(dedToolHead.Reg_MoveToTouch.ArrayType,
+                                                                   dedToolHead.Reg_MoveToTouch.Index,
+                                                                   1));
+                result.Add(CNCSegmentTypes.Get_T12_WaitUsingArray(dedToolHead.Reg_MoveToTouch.ArrayType,
+                                                                  dedToolHead.Reg_MoveToTouch.Index,
+                                                                  TriggerType.EqualTo,
+                                                                  0));
+            }
+
+            return result;
+        }
+    }
+}

@@ -222,6 +222,7 @@
             btnResetWire = new System.Windows.Forms.Button();
             CurrentFile = new System.Windows.Forms.Label();
             label32 = new System.Windows.Forms.Label();
+            richTextBox1 = new System.Windows.Forms.RichTextBox();
             ((System.ComponentModel.ISupportInitialize)HozzleSetTemp).BeginInit();
             ((System.ComponentModel.ISupportInitialize)ToolheadXLimit).BeginInit();
             statusStrip1.SuspendLayout();
@@ -2301,11 +2302,21 @@
             label32.TabIndex = 100;
             label32.Text = "File name loaded:";
             // 
+            // richTextBox1
+            // 
+            richTextBox1.Location = new System.Drawing.Point(14, 340);
+            richTextBox1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            richTextBox1.Name = "richTextBox1";
+            richTextBox1.Size = new System.Drawing.Size(834, 299);
+            richTextBox1.TabIndex = 113;
+            richTextBox1.Text = "";
+            // 
             // AgitoTestFormDeD
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             ClientSize = new System.Drawing.Size(1770, 703);
+            Controls.Add(richTextBox1);
             Controls.Add(CurrentFile);
             Controls.Add(btnResetWire);
             Controls.Add(label32);

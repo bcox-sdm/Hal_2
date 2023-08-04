@@ -84,9 +84,9 @@
         public string TEMPERATURE_REFERENCE_LAST_H1 { get; } = "AGenData[215]";            //From file: controller101.cnc_heater.pup2
         public string TEMPERATURE_MAX_LIMIT_H1 { get; } = "AGenData[217]";                 //From file: controller101.cnc_heater.pup2
         public string EXTRUDER_MOTION_MODE_E0 { get; } = "DUserParam[4]";                  //From file: controller101.cnc_extruder.pup2
-        public string START_TOUCH_ROUTINE_CAL { get; } = "AGenData[520]";                  //From file: controller101.routines.pup2
-        public string START_TOUCH_ROUTINE_T1 { get; } = "AGenData[510]";                   //From file: controller101.routines.pup2
         public string START_TOUCH_ROUTINE_T0 { get; } = "AGenData[500]";                   //From file: controller101.routines.pup2
+        public string START_TOUCH_ROUTINE_T1 { get; } = "AGenData[510]";                   //From file: controller101.routines.pup2
+        public string START_TOUCH_ROUTINE_CAL { get; } = "AGenData[520]";                  //From file: controller101.routines.pup2
         public string ABOVE_TEMPERATURE_H1 { get; } = "AGenData[213]";                     //From file: controller101.cnc_heater.pup2
         public string TEMPERATURE_MIN_LIMIT_H0 { get; } = "AGenData[208]";                 //From file: controller101.cnc_heater.pup2
         public string TEMPERATURE_MIN_LIMIT_H1 { get; } = "AGenData[218]";                 //From file: controller101.cnc_heater.pup2

@@ -23,10 +23,10 @@ namespace Essentium3D.Hse.Models
             Update(0);
         }
 
-        public AgitoStatusItem(Axis axis, string mnemonic, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
+        public AgitoStatusItem(IOModule IOSource, string mnemonic, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
         {
-            Messenger = axis.Messenger;
-            Message = axis.PortIdChar + mnemonic;
+            Messenger = IOSource.Messenger;
+            Message = IOSource.PortIdChar + mnemonic;
             ConvertValue = convertFunc;
             CreateTaskEvent = createTaskEvent;
             Update(0);
