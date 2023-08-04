@@ -42,10 +42,22 @@ namespace Essentium3D.Hse240.TestHMI.Encapsulate
             => DialogHost.Show(content, openedEventHandler, closingEventHandler, closedEventHandler);
 
         public void Close(object? dialogIdentifier)
-            => DialogHost.Close(dialogIdentifier, null);
+        {
+            try
+            {
+                DialogHost.Close(dialogIdentifier, null);
+            }
+            catch { }
+        }
 
         public void Close(object? dialogIdentifier, object? parameter)
-            => DialogHost.Close(dialogIdentifier, parameter);
+        {
+            try
+            {
+                DialogHost.Close(dialogIdentifier, parameter);
+            }
+            catch { }
+        }
 
         public DialogSession? GetDialogSession(object? dialogIdentifier)
             => DialogHost.GetDialogSession(dialogIdentifier);

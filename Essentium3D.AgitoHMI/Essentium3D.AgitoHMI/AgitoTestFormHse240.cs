@@ -1192,7 +1192,7 @@ namespace Essentium3D.AgitoHMI
             var vacuum = (_product as IVacuumBedPWM);
             var dutyCycle = (double)numericUpDownVacuum.Value;
             vacuum.VacuumBedSetDutyCycle(dutyCycle);
-            vacuum.VacuumBedSetEnable(vacuum.VacuumBedGetEnable() ^ true);
+            vacuum.VacuumBedSetEnable(cbVacuumBed.Checked);
         }
 
         private void numericUpDownVacuum_ValueChanged(object sender, EventArgs e)
@@ -2740,7 +2740,6 @@ namespace Essentium3D.AgitoHMI
                 var statusCNC = _product.CNCStatus;
                 var alarmsT0 = _product.ToolHeadAlarmsList[0] as Hse240ToolheadAlarms;
                 var alarmsController101 = _product.ControllerAlarmList[0];
-                var activeToolAlarms = (_product.ToolHeadAlarmsList[_product.ActiveToolHeadId] as IHSEToolAlarms);
 
                 X1Val.Text = $@"{statusT0.PositionX.Value}";
                 Y1Val.Text = $@"{statusT0.PositionY.Value}";

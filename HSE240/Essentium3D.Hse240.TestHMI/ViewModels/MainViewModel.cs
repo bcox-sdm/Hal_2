@@ -178,6 +178,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             bool TryRecover = args.ErrorCode != (1 << 1);
             bool AtLeastOneNotificationActive = false;
             var foundNotifications = Notifications.FindAll(x => x.Args.Model == args.Model && x.Args.ErrorCode == args.ErrorCode);
+            var notAciontStates = new List<MainState>() {
+                                                            MainState.PRINTING,
+                                                            MainState.DISCONNECTED,
+                                                            MainState.CALIBRATING,
+                                                            MainState.HOMING,
+                                                            MainState.RESUMING,
+                                                            MainState.PAUSING
+                                                        };
             switch (args.Severity)
             {
                 case ErrorSeverity.ResolveError:
@@ -196,11 +204,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                             Args = args,
                             Action = async () =>
                             {
+                                removeNotification(id);
+                                if (notAciontStates.Contains( PrinterState ))
+                                {
+                                    return;
+                                }
                                 if (TryRecover)
                                 {
                                     await TryToRecoverSmallMethod(null);
                                 }
-                                removeNotification(id);
                                 await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
                             }
                         });
@@ -220,6 +232,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                             Action = async () =>
                             {
                                 removeNotification(id);
+                                if (notAciontStates.Contains(PrinterState))
+                                {
+                                    return;
+                                }
                                 await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
                             }
                         });
@@ -416,6 +432,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly IMapper _mapper;
         private readonly RecoveryServiceClient _recoveryserviceClient;
 
+#if DEBUG
+        private static string configPath = $"{Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)}\\Essentium\\"; // Use Main repository during debugging.  Config files are in repository
+#else
+        private static string configPath = @"..\MachineConfiguration\"; 
+#endif
+
         private bool _IsPrinterMaterialSetupConfigurationConfigured = false;
 
 
@@ -513,7 +535,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             VersionHMI = Assembly.GetExecutingAssembly().GetName().Version.ToString();
 
             //Set Default Path
-            var configPath = @"C:\Essentium\ConfigurationFiles\ConfigurationFiles_HSE240";
+
+       
 
             //Get FilePath and Versions
             if (Directory.Exists(configPath))

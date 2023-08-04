@@ -18,6 +18,8 @@ namespace Essentium3D.Hse.Models
         protected AgitoConverterBase _converter { get; set; }
         private StreamReader _fileStream { get; }
         private StreamWriter _debugStream { get; }
+        private FileStream _innerfileStream { get; }
+        private FileStream _innerdebugStream { get; }
         protected List<CNCSegment> _segmentBuffer;
         private Dictionary<int, Gnode.Gnode> _gnodeBuffer { get; }
         private readonly GnodeFactory _gnodeFactory;
@@ -55,13 +57,14 @@ namespace Essentium3D.Hse.Models
             }
            _gnodeBuffer = new Dictionary<int, Gnode.Gnode>();
 
-            _fileStream = new StreamReader(FileName);
+            _innerfileStream = new FileStream(FileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            _fileStream =new StreamReader(_innerfileStream);
 
             string fullFileName = gcodeFileName + "_DEBUG.txt";
 
             // count lines since we won't be able to estimate progress via segments
             int tempLines = 0;
-            using (StreamReader reader = new StreamReader(File.Open(FileName, FileMode.Open, FileAccess.Read, FileShare.Read)))
+            using (StreamReader reader = new StreamReader(File.Open(FileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)))
             {
                 TotalGcodeLines = 0;
                 string line;
@@ -76,8 +79,8 @@ namespace Essentium3D.Hse.Models
             }
 
             File.Delete(fullFileName);
-
-            _debugStream = File.AppendText(fullFileName);
+            _innerdebugStream = new FileStream(fullFileName, FileMode.Append, FileAccess.Write, FileShare.ReadWrite);
+            _debugStream = new StreamWriter(_innerdebugStream); 
         }
 
         /// <summary>
@@ -361,10 +364,14 @@ namespace Essentium3D.Hse.Models
 
         public void Close()
         {
+            _innerdebugStream?.Close();
+            _innerfileStream?.Close();
             _fileStream?.Close();
             _debugStream?.Close();
             _fileStream.Dispose();
             _debugStream.Dispose();
+            _innerdebugStream?.Dispose();
+            _innerfileStream?.Dispose();
             _closed = true;
         }
 

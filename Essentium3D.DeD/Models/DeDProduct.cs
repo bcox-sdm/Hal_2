@@ -1743,5 +1743,15 @@ namespace Essentium3D.DeD.Models
         {
             throw new NotImplementedException();
         }
+
+        public override bool EnableHeaterAndWaitTemperature(int toolheadId, double tempRef)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool EnableHeaterWithoutWaitToReachTemperature(int toolheadId, double tempRef)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
