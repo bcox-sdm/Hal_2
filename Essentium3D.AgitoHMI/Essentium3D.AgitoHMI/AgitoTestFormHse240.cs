@@ -1114,6 +1114,7 @@ namespace Essentium3D.AgitoHMI
             else
             {
                 _product.ToolHeads[_product.ActiveToolHeadId].PartFan.Enable = false;
+                _product.ToolHeads[_product.ActiveToolHeadId].PartFan.DutyCycle = 0;
             }
         }
 
