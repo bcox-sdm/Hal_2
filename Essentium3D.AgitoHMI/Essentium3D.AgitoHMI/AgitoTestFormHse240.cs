@@ -1099,6 +1099,18 @@ namespace Essentium3D.AgitoHMI
                     tbZoffsetT1.TryInvoke(
                         () => tbZoffsetT1.Text = $"{results.Item3}"
                         );
+                    tbAutoT0X.TryInvoke(
+                        () => tbAutoT0X.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[0]}"
+                                );
+                    tbAutoT0Y.TryInvoke(
+                        () => tbAutoT0Y.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[1]}"
+                                );
+                    tbAutoT1X.TryInvoke(
+                        () => tbAutoT1X.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[0]}"
+                        );
+                    tbAutoT1Y.TryInvoke(
+                        () => tbAutoT1Y.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[1]}"
+                        );
                 }
             });
         }

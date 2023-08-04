@@ -1516,6 +1516,10 @@ namespace Essentium3D.Hse240.Models
                 _toolHeads[1].Offsets = new[] { xT1 - xT0, yT1 - yT0, zT1 - zT0, 0 };  // Last 0 is for temperature offset
                 SaveOffsets(T1Offsets);
 
+                //Update Centers
+                SaveCalStartPoints(0, xT0, yT0);
+                SaveCalStartPoints(1, xT1, yT1);
+
                 // Set the ref temp for CTE in the user programs if this routine runs. 
                 _toolHeads.ForEach(t =>
                 {
@@ -1525,6 +1529,31 @@ namespace Essentium3D.Hse240.Models
                 if (StandByTemp is not null)
                 {
                     ToolHeads[ActiveToolHeadId].Heater.SetTemp(StandByTemp.Value);
+                }
+
+
+                string _logPath = "c:\\Essentium\\LoggingData\\History\\";
+                if (!Directory.Exists(_logPath))
+                {
+                    Directory.CreateDirectory(_logPath);
+                }
+
+                var fullName = Path.Combine(_logPath, "ToolheadOffset.csv");
+                if (!File.Exists(fullName))
+                {
+                    File.WriteAllText(fullName, "TimeStamp(ms),X_Offset, Y_Offset, Z_Offset, T0_X, T0_Y, T1_X, T1_Y\n");
+
+                }
+                // avoid crashing the application because someone opened the file
+                try
+                {
+                    using (StreamWriter streamWriter = File.AppendText(fullName))
+                    {
+                        streamWriter.WriteLine($"{DateTime.Now:MM-dd-HH-mm},{T1Offsets.Item1:0.000},{T1Offsets.Item2:0.000},{T1Offsets.Item3:0.000},{xT0:0.00},{yT0:0.00},{xT1:0.00}, {yT1:0.00}");
+                    }
+                }
+                catch (Exception)
+                {
                 }
 
                 return T1Offsets;
@@ -2539,6 +2568,30 @@ namespace Essentium3D.Hse240.Models
 
             settings.Offsets = new double[] { offsets.Item1, offsets.Item2, offsets.Item3, settings.Offsets[3] };
             settings.Save();
+        }
+
+        public void SaveCalStartPoints(int toolhead, double x, double y)
+        {
+            
+            switch (toolhead)
+            {
+                case 0:
+                    var file0 = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{( FileNames.TOOLHEAD_0)}";
+                    var settings0 = ToolheadT0Settings.Load(file0);
+                    settings0.CalibrationStartPoints[0] = x;
+                    settings0.CalibrationStartPoints[1] = y;
+                    settings0.Save();
+                    break;
+                case 1:
+                    var file1 = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{(FileNames.TOOLHEAD_1)}";
+                    var settings1 = ToolheadT1Settings.Load(file1);
+                    settings1.CalibrationStartPoints[0] = x;
+                    settings1.CalibrationStartPoints[1] = y;
+                    settings1.Save();
+                    break;
+                default:
+                    break;
+            }
         }
 
         public override void StartCNC()
