@@ -484,7 +484,8 @@ namespace Essentium3D.Hse.Models
         /// <summary>
         /// Return x,y coordinates for measuring and ideal height (z) 
         /// 
-        /// Call at the end of each layer to return sampling point and reset for next layer
+        /// Call at the end of each layer to return sampling point.
+        ///     Will automatically reset for next layer
         /// </summary>
         ///
         /// <param name="PickRandomly">true if to pick randomly, returns longest line if not random</param>
