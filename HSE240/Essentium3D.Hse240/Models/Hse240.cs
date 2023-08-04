@@ -3113,7 +3113,7 @@ namespace Essentium3D.Hse240.Models
                 "H0_TempRef", "H0_Temp", "T0_PartFanDuty", "T0_PartFanEnable", "H0_Current",
                 "H1_TempRef", "H1_Temp", "T1_PartFanDuty", "T1_PartFanEnable", "H1_Current",
                 "Swap_PosRef", "Swap_Pos", "Swap_VelRef", "Swap_Vel", "Swap_Current",
-                "CNC_SegmentID", "ActiveHead", "Z_BeforeMap"};
+                "CNC_SegmentID", "ActiveHead", "Z_BeforeMap", "Z_Offset"};
 
             LoggerHeader loggerHeader = new LoggerHeader
             {
@@ -4009,6 +4009,7 @@ namespace Essentium3D.Hse240.Models
             controller.DataLogger.ConfigureLogDataEntry((_toolHeads[0].X as Axis), $"CNCAStatus", isArray: true, index: 9, group: group, 1);
             controller.DataLogger.ConfigureLogDataEntry((_toolHeads[0].X as Axis), $"{activeHeadReg.ArrayType}", isArray: true, activeHeadReg.Index, group, 2);
             controller.DataLogger.ConfigureLogDataEntry((_toolHeads[0].Z as Axis), $"PosBeforeMap", isArray: false, 0, group, 3);
+            controller.DataLogger.ConfigureLogDataEntry((_toolHeads[0].Z as Axis), $"MapErrOffset", isArray: false, 0, group, 4);
 
             // controller.DataLogger.ConfigureLogDataEntry(SwapAxis, $"UserParam", isArray: true, index: 35, group: group, 2);
         }
