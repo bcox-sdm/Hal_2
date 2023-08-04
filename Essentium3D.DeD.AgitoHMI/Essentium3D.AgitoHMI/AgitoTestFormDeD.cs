@@ -442,7 +442,7 @@ namespace Essentium3D.AgitoHMI
             lbTotalAdjustment.Text = "0";
         }
 
-        private int LayerCount = 0;
+        private int LayerCount;
         private string LayerFileName(int layer) { return $"Layer {layer}.gcode"; }
         private void btnSelectFile_Click(object sender, EventArgs e)
         {
@@ -451,6 +451,7 @@ namespace Essentium3D.AgitoHMI
             {
                 filePath = openFileDialog1.FileName;
                 file = Path.GetFileName(filePath);
+                LayerCount = 0;
 
                 _product.FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), Path.GetFileNameWithoutExtension(filePath));
                 Directory.CreateDirectory(_product.FileDirectory);
