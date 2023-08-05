@@ -97,9 +97,9 @@ namespace Essentium3D.Hse.Models
             }
         }
 
+        bool fileEnd = false;
         public CNCSegment GetSegment()
         {
-            bool fileEnd = false;
             lock (_segmentBuffer)
             {
                 while (_segmentBuffer.Count < _bufSize)
@@ -326,19 +326,9 @@ namespace Essentium3D.Hse.Models
                         _gnodeBuffer.Remove(seg.GcodeLine);
                     }
 
-                    if (fileEnd)
-                    {
-                        // if it's the last segment in the buffer and the source gcode file has ended close debug file
-                        if (_segmentBuffer.Count == 0)
-                        {
-                            Close();
-                        }
-                    }
-
                     return seg;
                 }
             }
-
 
             return null;
         }
@@ -362,13 +352,13 @@ namespace Essentium3D.Hse.Models
 
         public void Close()
         {
-            _innerdebugStream?.Close();
-            _innerfileStream?.Close();
-            _fileStream?.Close();
             _debugStream?.Close();
-            _fileStream.Dispose();
+            _innerdebugStream?.Close();
+            _fileStream?.Close();
+            _innerfileStream?.Close();
             _debugStream.Dispose();
             _innerdebugStream?.Dispose();
+            _fileStream.Dispose();
             _innerfileStream?.Dispose();
             _closed = true;
         }

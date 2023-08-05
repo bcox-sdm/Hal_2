@@ -27,6 +27,8 @@ namespace Essentium3D.DeD.Models
 
         public IStatusItem<bool> TouchSensor { get; private set; }
 
+        public IStatusItem<bool> WireInContact { get; private set; }
+
         public IStatusItem<double> ECurrent { get; private set; }
 
         public IStatusItem<HomingStatType> HomingStatX { get; private set; }
@@ -38,19 +40,15 @@ namespace Essentium3D.DeD.Models
         public IStatusItem<double> Speed => new AgitoStatusItem<double>((_toolHead.X as AgitoMainAxis), "Vel[1]", x => Math.Sqrt(Math.Pow(VelX.Value, 2) + Math.Pow(VelY.Value, 2)));
 
 
-        private readonly AgitoToolheadBase _toolHead;
+        private readonly AgitoDedToolhead _toolHead;
 
-        public AgitoDEDToolStatus(AgitoToolheadBase toolhead)
+        public AgitoDEDToolStatus(AgitoDedToolhead toolhead)
         {
             _toolHead = toolhead;
         }
 
         public List<IStatusItem> CreateStatusList()
         {
-
-            AgitoDigitalInput touchSensor = _toolHead.TouchSensor as AgitoDigitalInput;
-            AgitoDigitalInput hozzleSafety = _toolHead.HozzleSafetyStatus as AgitoDigitalInput;
-
             PositionX = new AgitoStatusItem<double>(_toolHead.X as AgitoMainAxis, "Pos", x => _toolHead.X.ConvertToUserUnits(x));
             PositionY = new AgitoStatusItem<double>(_toolHead.Y as AgitoMainAxis, "Pos", x => _toolHead.Y.ConvertToUserUnits(x));
             PositionZ = new AgitoStatusItem<double>(_toolHead.Z as AgitoMainAxis, "Pos", x => _toolHead.Z.ConvertToUserUnits(x));
@@ -58,7 +56,14 @@ namespace Essentium3D.DeD.Models
             VelX = new AgitoStatusItem<double>(_toolHead.X as AgitoMainAxis, "Vel[3]", x => _toolHead.X.ConvertToUserUnits(x));
             VelY = new AgitoStatusItem<double>(_toolHead.Y as AgitoMainAxis, "Vel[3]", x => _toolHead.Y.ConvertToUserUnits(x));
             VelZ = new AgitoStatusItem<double>(_toolHead.Z as AgitoMainAxis, "Vel[3]", x => _toolHead.Z.ConvertToUserUnits(x));
-            VelE = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "Vel[3]", x => _toolHead.Extruder.ConvertToUserUnits(x));TouchSensor = new AgitoStatusItem<bool>(touchSensor.Axis, "DInPort", x => (x & 1 << touchSensor.InputNum - 1) != 0);
+            VelE = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "Vel[3]", x => _toolHead.Extruder.ConvertToUserUnits(x));
+
+            AgitoDigitalInput touchSensor = _toolHead.TouchSensor as AgitoDigitalInput;
+            TouchSensor = new AgitoStatusItem<bool>(touchSensor.IOSource, "DInPort", x => (x & 1 << touchSensor.InputNum - 1) != 0);
+
+            AgitoDigitalInput wireContactInput = _toolHead.WireInContact as AgitoDigitalInput;
+            WireInContact = new AgitoStatusItem<bool>(wireContactInput.IOSource, "DInPort", x => (x & 1 << wireContactInput.InputNum - 1) != 0);
+
             ECurrent = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER);
             HomingStatX = new AgitoStatusItem<HomingStatType>(_toolHead.X as AgitoMainAxis, "HomingStat", x => (HomingStatType)x);
             HomingStatY = new AgitoStatusItem<HomingStatType>(_toolHead.Y as AgitoMainAxis, "HomingStat", x => (HomingStatType)x);
@@ -75,6 +80,7 @@ namespace Essentium3D.DeD.Models
                 VelZ,
                 VelE,
                 TouchSensor,
+                WireInContact,
                 ECurrent,
                 HomingStatX,
                 HomingStatY,
