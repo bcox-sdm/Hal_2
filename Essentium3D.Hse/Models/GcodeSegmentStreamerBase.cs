@@ -352,16 +352,20 @@ namespace Essentium3D.Hse.Models
 
         public void Close()
         {
-            _debugStream?.Close();
-            _innerdebugStream?.Close();
-            _fileStream?.Close();
-            _innerfileStream?.Close();
-            _debugStream.Dispose();
-            _innerdebugStream?.Dispose();
-            _fileStream.Dispose();
-            _innerfileStream?.Dispose();
+            closeStream(_innerdebugStream);
+            closeStream(_innerfileStream);
             _closed = true;
         }
+
+        private void closeStream(Stream? stream) {
+            try
+            {
+                stream?.Close();
+                stream?.Dispose();
+            }
+            catch { }
+        }
+
 
         private List<CNCSegment> ConvertFileLine(string line, int lineNo, bool lastline)
         {
