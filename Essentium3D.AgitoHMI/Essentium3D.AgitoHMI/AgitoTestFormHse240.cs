@@ -1031,9 +1031,7 @@ namespace Essentium3D.AgitoHMI
                     int nSamples = int.Parse(tbCalSamples.Text);
 
                     double minZ = double.Parse(tbCalMinZ.Text);
-
-                    var probeResults = _product.GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), nSamples, minZ,
-                                                                                                            dumpToCsv: cbSaveGridCSV.Checked, filenamePrefix: tbCSVPrefix.Text);
+                    var probeResults = _product.GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), nSamples, dumpToCsv: cbSaveGridCSV.Checked, filenamePrefix: tbCSVPrefix.Text);
 
                     Console.WriteLine($"Result Matrix:\n{probeResults.ProbeMatrix.ToMatrixString()}");
                 }

@@ -874,6 +874,7 @@ namespace Essentium3D.Hse240.Models
 
         /// <summary>
         /// Bed map for given tool head in a grid based on config parameters.
+        /// Routine details could be found here: https://essentium3d.atlassian.net/l/cp/DZ6FRic1
         /// </summary>
         /// <param name="toolHead"></param>
         public override void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp)
@@ -972,10 +973,10 @@ namespace Essentium3D.Hse240.Models
 
             var enableLog = (this.BedMapSettings as BedMapSettings).EnableDebugLogging;
             var prefix = $"BedMapRaw";
-
+            Z0.MinPositionLimit = minZ; // Touch Routine stops in Reverse Limit + 500 counts
             // Start grid point aquisition.
-            var gpResults = GridProbe( startCord: (startX, startY, startZ), increments: (xInc, yInc), nxn: (xN, yN), nSamples: 1,
-                                                    minZ, toolHead: toolHead0,
+            var gpResults = GridProbe( startCord: (startX, startY, startZ), increments: (xInc, yInc), nxn: (xN, yN), nSamples: 1
+                                                    , toolHead: toolHead0,
                                                     dumpToCsv: enableLog, filenamePrefix: prefix, isBedMapping: true);
 
             // Move Z down to avoid collision with calibration sensor.
@@ -1029,6 +1030,7 @@ namespace Essentium3D.Hse240.Models
 
             if (!gpResults.Aborted)
             {
+                /* // REMOVING AVERAGE METHOD
                 // Calculate average of bed map Z samples
                 var sampleCount = 0;
                 var sampleSum = 0.0;
@@ -1044,6 +1046,7 @@ namespace Essentium3D.Hse240.Models
 
                 var sampleAverage = sampleSum / sampleCount;
                 log.Debug($"Map Offset = {sampleAverage}");
+                */
 
                 // Write out Bed Map results to json object
                 var bmResultsT0 = new List<double[]>();
@@ -1058,11 +1061,11 @@ namespace Essentium3D.Hse240.Models
                     // iterate on columns => X axis
                     for (var j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
                     {
-                        double sample = gpResults.ProbeMatrix[i, j] - sampleAverage;
+                        double sample = gpResults.ProbeMatrix[i, j] + _toolHeads[0].TriggerDistance + _toolHeads[0].ToolOffset;
                         // Sample should be inverted to compensate on Error Map
-                        var tempPntT0 = new double[] { xVal, yVal, -sample };
+                        var tempPntT0 = new double[] { xVal, yVal, - sample };
                         bmResultsT0.Add(tempPntT0);
-                        var tempPntT1 = new double[] { xVal + _toolHeads[toolHead1].Offsets[0], yVal + _toolHeads[toolHead1].Offsets[1], -sample };
+                        var tempPntT1 = new double[] { xVal + _toolHeads[toolHead1].Offsets[0], yVal + _toolHeads[toolHead1].Offsets[1], - (sample + _toolHeads[toolHead1].Offsets[2]) };
                         bmResultsT1.Add(tempPntT1);
 
                         xVal += xInc;
@@ -1697,8 +1700,10 @@ namespace Essentium3D.Hse240.Models
         /// <param name="dumpToCsv">if specified, a csv will be output to the LoggingData folder with the formatted data</param>
         /// <param name="filenamePrefix">a string which will be prepended to csv filename</param>
         /// <returns>Returns GridProbeResult containing matrix and list of sampled points</returns>
-        public GridProbeResult GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1, bool dumpToCsv = false, string filenamePrefix = "", bool isBedMapping = false)
+        public GridProbeResult GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, int nSamples = 1, int toolHead = -1, bool dumpToCsv = false, string filenamePrefix = "", bool isBedMapping = false)
         {
+
+            #region Initialize variables
             (var startX, var startY, var startZ) = startCord;
             (var incX, var incY) = increments;
             (var numX, var numY) = nxn;
@@ -1714,9 +1719,15 @@ namespace Essentium3D.Hse240.Models
             var routineZSpeed = 0.00;
             var routineXYSpeed = 0.00;
 
+
+            // progress monitoring
+            var n = 0;
+            _currentProbeSample = 0;
+            _totalProbeSamples = numX * numY * nSamples;
+
+
             if (isBedMapping)
             {
-                Z0.MinPositionLimit = minZ; // Touch Routine stops in Reverse Limit + 500 counts
                 safeDistance = BedMapSettings.SafeDistance;
                 routineXYSpeed = BedMapSettings.RoutineXYSpeed;
                 routineZSpeed = BedMapSettings.RoutineZSpeed;
@@ -1729,6 +1740,11 @@ namespace Essentium3D.Hse240.Models
                 routineXYSpeed = CalibrationSettings.RoutineXYSpeed;
                 routineZSpeed = CalibrationSettings.RoutineZSpeed;
             }
+
+
+            #endregion
+
+            #region Move to start position X Y
 
             // If not called from bed mapping, move away in Z
             if (!isBedMapping)
@@ -1746,11 +1762,12 @@ namespace Essentium3D.Hse240.Models
             }
             else
             {
-                // Setup information to hand to Thales
+                // Setup information variables to handle to WPF HMI
                 BedMappingPoints.Edited = true;
                 BedMappingPoints.Values.Clear();
                 BedMappingResults.Values.Clear();
 
+                //
                 for (int x = 0; x < numX; x++)
                 {
                     for (var y = 0; y < numY; y++)
@@ -1772,7 +1789,9 @@ namespace Essentium3D.Hse240.Models
                         });
                     }
                 }
+
             }
+            */
 
             Logger.WriteDebug($"Starting At: {startX} {startY}");
 
@@ -1788,12 +1807,9 @@ namespace Essentium3D.Hse240.Models
             }
 
             Thread.Sleep(500);
+            #endregion
 
-            // point count
-            var n = 0;
-
-            _currentProbeSample = 0;
-            _totalProbeSamples = numX * numY * nSamples;
+            #region Sample Grid
 
             OnRaiseCalibrationProgressUpdate();
 
@@ -1824,6 +1840,7 @@ namespace Essentium3D.Hse240.Models
 
                     var cumsum = 0.0;
                     TriggerSourceType source = default;
+
                     // multi-sample point
                     for (var s = 0; s < nSamples; s++)
                     {
@@ -1861,6 +1878,7 @@ namespace Essentium3D.Hse240.Models
                         // add to sample list
                         rawSamples.Add((xc, yc, sample, source));
 
+                        // Store in samples array
                         if (x % 2 == 0)
                         {
 
@@ -1871,6 +1889,7 @@ namespace Essentium3D.Hse240.Models
                             samples[numY - y - 1, x] = sample;
                         }
 
+                        // Wait for z motion to finish
                         while (currentToolhead.Z.IsInMotion)
                         {
                             if (!_mre.WaitOne(100))
@@ -1879,8 +1898,10 @@ namespace Essentium3D.Hse240.Models
                             }
                         }
 
+                        // Move back to start z position
                         currentToolhead.Z.MoveAbsolute(startZ, routineZSpeed);
 
+                        // Wait for z motion to finish
                         while (currentToolhead.Z.IsInMotion)
                         {
                             if (!_mre.WaitOne(100))
@@ -1890,13 +1911,14 @@ namespace Essentium3D.Hse240.Models
                         }
                     }
 
+                    // Update bed mapping monitoring variables
                     if (isBedMapping)
                     {
                         BedMappingResults.Values.Add(new Point3D()
                         {
                             X = xc,
                             Y = yc,
-                            Z = rawSamples.Last().Item3 + currentToolhead.TriggerDistance
+                            Z = rawSamples.Last().Item3
                         });
 
                         BedMappingPoints.Values.First(p => p.X == xc && p.Y == yc).Sample = true;
@@ -1911,6 +1933,7 @@ namespace Essentium3D.Hse240.Models
                         currentToolhead.Y.MoveRelative(x % 2 == 0 ? Directions.POSITIVE : Directions.NEGATIVE, incY, routineXYSpeed);
                     }
 
+                    // wait for travel to finish
                     while (currentToolhead.IsInMotion)
                     {
                         if (!_mre.WaitOne(100))
@@ -1937,6 +1960,9 @@ namespace Essentium3D.Hse240.Models
                 }
             }
 
+            #endregion
+
+            #region Report results
             BedMappingResults.Edited = true;
 
             var results = new StringWriter();
@@ -1966,7 +1992,9 @@ namespace Essentium3D.Hse240.Models
                 }
             }
 
-            return new Hse.Models.GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = false };
+            #endregion
+
+            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = false };
         }
 
         /// <summary>
@@ -2080,11 +2108,11 @@ namespace Essentium3D.Hse240.Models
             CalibrationMinZ = Math.Round(touchSample - CalibrationSettings.ButtonHeight, 2);
 
             // X linear probe
-            List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX - buttonDiameter, startY, probeStart), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
+            List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX - buttonDiameter, startY, probeStart), (increment, 0), (n, 1), 1, toolHead, true, "X").ProbeList;
             if (!_mre.WaitOne(100)) return (-1, -1, -1);
 
             // Y linear probe
-            List<(double, double, double, TriggerSourceType)> yResult = GridProbe((startX, startY - buttonDiameter, probeStart), (0, increment), (1, n), 1, minZ, toolHead, true, "Y").ProbeList;
+            List<(double, double, double, TriggerSourceType)> yResult = GridProbe((startX, startY - buttonDiameter, probeStart), (0, increment), (1, n), 1, toolHead, true, "Y").ProbeList;
             if (!_mre.WaitOne(100)) return (-1, -1, -1);
 
             // Search for edges
