@@ -1065,7 +1065,7 @@ namespace Essentium3D.Hse240.Models
                         // Sample should be inverted to compensate on Error Map
                         var tempPntT0 = new double[] { xVal, yVal, - sample };
                         bmResultsT0.Add(tempPntT0);
-                        var tempPntT1 = new double[] { xVal + _toolHeads[toolHead1].Offsets[0], yVal + _toolHeads[toolHead1].Offsets[1], - (sample + _toolHeads[toolHead1].Offsets[2]) };
+                        var tempPntT1 = new double[] { xVal + _toolHeads[toolHead1].Offsets[0], yVal + _toolHeads[toolHead1].Offsets[1], - sample};
                         bmResultsT1.Add(tempPntT1);
 
                         xVal += xInc;
