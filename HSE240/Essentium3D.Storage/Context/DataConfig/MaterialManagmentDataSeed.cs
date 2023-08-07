@@ -149,6 +149,23 @@ namespace Essentium3D.Storage.Context.DataConfig
                         Description = string.Empty,
                         Name = "PET_CF",
                         MaterialId = "PET_CF"
+                    },
+                    new BedSetup()
+                    {
+                        Id = new Guid("80a4060a-7cde-4a6f-ada7-d47492f2db51"),
+                        BedTypeId = "PEI_P",
+                        Description = string.Empty,
+                        Name = "TPU_74D",
+                        MaterialId = "TPU_74D"
+                    }
+                    ,
+                    new BedSetup()
+                    {
+                        Id = new Guid("e3aa34cf-6e2d-4204-b8ca-cc15d1aaebbb"),
+                        BedTypeId = "PEI_F",
+                        Description = string.Empty,
+                        Name = "9085",
+                        MaterialId = "9085"
                     }
                 );
 
@@ -236,6 +253,34 @@ namespace Essentium3D.Storage.Context.DataConfig
                         Parameter = "AnnealingTemp",
                         Value = 20,
                         BedSetupId = new Guid("9fa0d7df-9554-483f-bb8c-55ef80fafa11")
+                    },
+                    new BedSetupParameter()
+                    {
+                        Id_Combination = "TPU_74D-PreHeatTemp",
+                        Parameter = "PreHeatTemp",
+                        Value = 80,
+                        BedSetupId = new Guid("80a4060a-7cde-4a6f-ada7-d47492f2db51")
+                    },
+                    new BedSetupParameter()
+                    {
+                        Id_Combination = "TPU_74D-AnnealingTemp",
+                        Parameter = "AnnealingTemp",
+                        Value = 20,
+                        BedSetupId = new Guid("80a4060a-7cde-4a6f-ada7-d47492f2db51")
+                    },
+                    new BedSetupParameter()
+                    {
+                        Id_Combination = "9085-PreHeatTemp",
+                        Parameter = "PreHeatTemp",
+                        Value = 80,
+                        BedSetupId = new Guid("e3aa34cf-6e2d-4204-b8ca-cc15d1aaebbb")
+                    },
+                    new BedSetupParameter()
+                    {
+                        Id_Combination = "9085-AnnealingTemp",
+                        Parameter = "AnnealingTemp",
+                        Value = 20,
+                        BedSetupId = new Guid("e3aa34cf-6e2d-4204-b8ca-cc15d1aaebbb")
                     }
                 );
         }
@@ -272,6 +317,16 @@ namespace Essentium3D.Storage.Context.DataConfig
                     {
                         Id = new Guid("CB6B675E-07C6-401B-B842-FF0422A00375"),
                         MaterialId = "PET_CF"
+                    },
+                    new ChamberSetup()
+                    {
+                        Id = new Guid("6708255d-91fd-4d59-bca2-6fd211cf65cd"),
+                        MaterialId = "TPU_74D"
+                    },
+                    new ChamberSetup()
+                    {
+                        Id = new Guid("a5c703d5-771b-48a7-bc31-e462e0d18b34"),
+                        MaterialId = "9085"
                     }
                 );
 
@@ -360,6 +415,34 @@ namespace Essentium3D.Storage.Context.DataConfig
                         Parameter = "AnnealingTemp",
                         Value = 20,
                         ChamberSetupId = new Guid("CB6B675E-07C6-401B-B842-FF0422A00375")
+                    },
+                    new ChamberSetupParameter()
+                    {
+                        Id_Combination = "TPU_74D-PreHeatTemp",
+                        Parameter = "PreHeatTemp",
+                        Value = 80,
+                        ChamberSetupId = new Guid("6708255d-91fd-4d59-bca2-6fd211cf65cd")
+                    },
+                    new ChamberSetupParameter()
+                    {
+                        Id_Combination = "TPU_74D-AnnealingTemp",
+                        Parameter = "AnnealingTemp",
+                        Value = 20,
+                        ChamberSetupId = new Guid("6708255d-91fd-4d59-bca2-6fd211cf65cd")
+                    },
+                    new ChamberSetupParameter()
+                    {
+                        Id_Combination = "9085-PreHeatTemp",
+                        Parameter = "PreHeatTemp",
+                        Value = 80,
+                        ChamberSetupId = new Guid("a5c703d5-771b-48a7-bc31-e462e0d18b34")
+                    },
+                    new ChamberSetupParameter()
+                    {
+                        Id_Combination = "9085-AnnealingTemp",
+                        Parameter = "AnnealingTemp",
+                        Value = 20,
+                        ChamberSetupId = new Guid("a5c703d5-771b-48a7-bc31-e462e0d18b34")
                     }
                 );
         }
