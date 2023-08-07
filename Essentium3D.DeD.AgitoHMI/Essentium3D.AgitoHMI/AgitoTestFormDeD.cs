@@ -381,7 +381,7 @@ namespace Essentium3D.AgitoHMI
             EnableUIButtons(true);
         }
 
-        // Renammed the button it connects to to btnJogRelative but I can't seem to rename this to match it
+        // Renamed the button it connects to to btnJogRelative but I can't seem to rename this to match it
         private void btnJog_Click(object sender, EventArgs e)
         {
             if (_product.IsMoving)

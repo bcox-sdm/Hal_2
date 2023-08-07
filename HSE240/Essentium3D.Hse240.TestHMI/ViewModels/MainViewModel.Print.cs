@@ -129,20 +129,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public void HidePrintingSectionsValues(MainState state)
         {
-            btnChangeNozzleEnable = true;
-            btnCleanWipeStationEnable = true;
-
-            if (state == MainState.CALIBRATING)
-            {
-                btnChangeNozzleEnable = false;
-                btnCleanWipeStationEnable = false;
-            }
             if (state == MainState.PAUSED)
             {
-
                 ShowCancelAndResume = Visibility.Visible;
-                btnChangeNozzleEnable = false;
-                btnCleanWipeStationEnable = false;
             }
             else
             {
@@ -152,7 +141,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             if (state == MainState.PRINTING)
             {
                 ShowPause = Visibility.Visible;
-
             }
             else
             {
