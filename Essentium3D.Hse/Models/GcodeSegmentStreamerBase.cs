@@ -328,14 +328,14 @@ namespace Essentium3D.Hse.Models
                         _gnodeBuffer.Remove(seg.GcodeLine);
                     }
 
-                    //if (fileEnd)
-                    //{
-                    //    // if it's the last segment in the buffer and the source gcode file has ended close debug file
-                    //    if (_segmentBuffer.Count == 0)
-                    //    {
-                    //        Close();
-                    //    }
-                    //}
+                    if (fileEnd)
+                    {
+                        // if it's the last segment in the buffer and the source gcode file has ended close debug file
+                        if (_segmentBuffer.Count == 0)
+                        {
+                            Close();
+                        }
+                    }
 
                     return seg;
                 }

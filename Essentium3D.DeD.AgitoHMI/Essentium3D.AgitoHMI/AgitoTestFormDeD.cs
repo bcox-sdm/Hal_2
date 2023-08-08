@@ -479,12 +479,15 @@ namespace Essentium3D.AgitoHMI
         private int _CurrentLayer = 0;
         public int CurrentLayer
         {
-            get { return CurrentLayer; }
+            get { return _CurrentLayer; }
             set
             {
                 _CurrentLayer = value;
-                CurrentLayerText.Text = CurrentLayer.ToString();
-                CurrentLayerText.Update();
+                this.Invoke((Action)(() =>
+                {
+                    CurrentLayerText.Text = _CurrentLayer.ToString();
+                    CurrentLayerText?.Update();
+                }));
             }
         }
 
@@ -560,10 +563,14 @@ namespace Essentium3D.AgitoHMI
                         }));
 
                         _product.AdjustZOffset();
-                        TouchOffsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
-                        TouchOffsetZ.Update();
 
-                        LayerCount++;
+                        this.Invoke((Action)(() =>
+                        {
+                            TouchOffsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
+                            TouchOffsetZ?.Update();
+                        }));
+
+                        CurrentLayer++;
                     }
 
                     Logger.WriteInfo($"Finished on:\n {_product.ReportPrintProgress()}");
