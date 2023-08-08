@@ -476,7 +476,18 @@ namespace Essentium3D.AgitoHMI
             btnPrint.Enabled = !string.IsNullOrEmpty(file);
         }
 
-        private int CurrentLayer = 0;
+        private int _CurrentLayer = 0;
+        public int CurrentLayer
+        {
+            get { return CurrentLayer; }
+            set
+            {
+                _CurrentLayer = value;
+                CurrentLayerText.Text = CurrentLayer.ToString();
+                CurrentLayerText.Update();
+            }
+        }
+
         private void btnPrint_Click(object sender, EventArgs e)
         {
             DialogResult dialogResult = MessageBox.Show("Do you have the correct topo selected for this print?", "Topo Status", MessageBoxButtons.YesNo);
@@ -494,10 +505,9 @@ namespace Essentium3D.AgitoHMI
                     if (cbAutoStartStop.Checked)
                         _product.StartDataLogging();
 
-                    for (int CurrentLayer = 0; CurrentLayer < LayerCount; CurrentLayer++)
+                    while (CurrentLayer < LayerCount)
                     {
                         _product.FileName = LayerFileName(CurrentLayer);
-
                         if (_product.IsAborted)
                             break;
 
@@ -550,6 +560,10 @@ namespace Essentium3D.AgitoHMI
                         }));
 
                         _product.AdjustZOffset();
+                        TouchOffsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
+                        TouchOffsetZ.Update();
+
+                        LayerCount++;
                     }
 
                     Logger.WriteInfo($"Finished on:\n {_product.ReportPrintProgress()}");

@@ -105,6 +105,8 @@
             label7 = new System.Windows.Forms.Label();
             btnBedLevel = new System.Windows.Forms.Button();
             groupBox3 = new System.Windows.Forms.GroupBox();
+            CurrentLayerText = new System.Windows.Forms.Label();
+            label36 = new System.Windows.Forms.Label();
             btnForceZPos = new System.Windows.Forms.Button();
             nupForceZPosition = new System.Windows.Forms.NumericUpDown();
             lbTotalAdjustment = new System.Windows.Forms.Label();
@@ -970,13 +972,13 @@
             // 
             groupBox3.Controls.Add(btnForceZPos);
             groupBox3.Controls.Add(nupForceZPosition);
-            groupBox3.Controls.Add(lbTotalAdjustment);
-            groupBox3.Controls.Add(label37);
             groupBox3.Controls.Add(label7);
             groupBox3.Controls.Add(label6);
             groupBox3.Controls.Add(numUDfirstLayer);
             groupBox3.Controls.Add(btnDownFirstLayer);
+            groupBox3.Controls.Add(lbTotalAdjustment);
             groupBox3.Controls.Add(btnUpFirstLayer);
+            groupBox3.Controls.Add(label37);
             groupBox3.Location = new System.Drawing.Point(1150, 21);
             groupBox3.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             groupBox3.Name = "groupBox3";
@@ -985,6 +987,27 @@
             groupBox3.TabIndex = 75;
             groupBox3.TabStop = false;
             groupBox3.Text = "Bed Adjustment";
+            // 
+            // CurrentLayerText
+            // 
+            CurrentLayerText.AccessibleRole = System.Windows.Forms.AccessibleRole.None;
+            CurrentLayerText.AutoSize = true;
+            CurrentLayerText.Location = new System.Drawing.Point(1101, 158);
+            CurrentLayerText.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            CurrentLayerText.Name = "CurrentLayerText";
+            CurrentLayerText.Size = new System.Drawing.Size(13, 15);
+            CurrentLayerText.TabIndex = 101;
+            CurrentLayerText.Text = "0";
+            // 
+            // label36
+            // 
+            label36.AutoSize = true;
+            label36.Location = new System.Drawing.Point(1017, 158);
+            label36.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label36.Name = "label36";
+            label36.Size = new System.Drawing.Size(72, 15);
+            label36.TabIndex = 100;
+            label36.Text = "Total Adjust:";
             // 
             // btnForceZPos
             // 
@@ -1012,7 +1035,7 @@
             // lbTotalAdjustment
             // 
             lbTotalAdjustment.AutoSize = true;
-            lbTotalAdjustment.Location = new System.Drawing.Point(138, 72);
+            lbTotalAdjustment.Location = new System.Drawing.Point(110, 73);
             lbTotalAdjustment.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             lbTotalAdjustment.Name = "lbTotalAdjustment";
             lbTotalAdjustment.Size = new System.Drawing.Size(13, 15);
@@ -1022,7 +1045,7 @@
             // label37
             // 
             label37.AutoSize = true;
-            label37.Location = new System.Drawing.Point(54, 72);
+            label37.Location = new System.Drawing.Point(33, 73);
             label37.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label37.Name = "label37";
             label37.Size = new System.Drawing.Size(72, 15);
@@ -1369,7 +1392,7 @@
             groupBox8.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             groupBox8.Name = "groupBox8";
             groupBox8.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            groupBox8.Size = new System.Drawing.Size(257, 397);
+            groupBox8.Size = new System.Drawing.Size(257, 355);
             groupBox8.TabIndex = 89;
             groupBox8.TabStop = false;
             groupBox8.Text = "Peripherals";
@@ -1377,7 +1400,7 @@
             // lbLaserOverride
             // 
             lbLaserOverride.AutoSize = true;
-            lbLaserOverride.Location = new System.Drawing.Point(232, 308);
+            lbLaserOverride.Location = new System.Drawing.Point(224, 277);
             lbLaserOverride.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             lbLaserOverride.Name = "lbLaserOverride";
             lbLaserOverride.Size = new System.Drawing.Size(25, 15);
@@ -1387,7 +1410,7 @@
             // tbarLaserOverride
             // 
             tbarLaserOverride.LargeChange = 20;
-            tbarLaserOverride.Location = new System.Drawing.Point(15, 336);
+            tbarLaserOverride.Location = new System.Drawing.Point(7, 305);
             tbarLaserOverride.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             tbarLaserOverride.Maximum = 200;
             tbarLaserOverride.Minimum = 10;
@@ -1401,7 +1424,7 @@
             // label31
             // 
             label31.AutoSize = true;
-            label31.Location = new System.Drawing.Point(163, 309);
+            label31.Location = new System.Drawing.Point(155, 278);
             label31.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label31.Name = "label31";
             label31.Size = new System.Drawing.Size(55, 15);
@@ -1411,7 +1434,7 @@
             // label11
             // 
             label11.AutoSize = true;
-            label11.Location = new System.Drawing.Point(211, 243);
+            label11.Location = new System.Drawing.Point(203, 212);
             label11.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label11.Name = "label11";
             label11.Size = new System.Drawing.Size(32, 15);
@@ -1421,7 +1444,7 @@
             // lbVolts
             // 
             lbVolts.AutoSize = true;
-            lbVolts.Location = new System.Drawing.Point(176, 243);
+            lbVolts.Location = new System.Drawing.Point(168, 212);
             lbVolts.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             lbVolts.Name = "lbVolts";
             lbVolts.Size = new System.Drawing.Size(13, 15);
@@ -1431,7 +1454,7 @@
             // label3
             // 
             label3.AutoSize = true;
-            label3.Location = new System.Drawing.Point(217, 183);
+            label3.Location = new System.Drawing.Point(209, 152);
             label3.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label3.Name = "label3";
             label3.Size = new System.Drawing.Size(23, 15);
@@ -1440,7 +1463,7 @@
             // 
             // nudTestTime
             // 
-            nudTestTime.Location = new System.Drawing.Point(111, 183);
+            nudTestTime.Location = new System.Drawing.Point(103, 152);
             nudTestTime.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             nudTestTime.Maximum = new decimal(new int[] { 1000000, 0, 0, 0 });
             nudTestTime.Name = "nudTestTime";
@@ -1451,7 +1474,7 @@
             // lbWarningStatus
             // 
             lbWarningStatus.AutoSize = true;
-            lbWarningStatus.Location = new System.Drawing.Point(108, 309);
+            lbWarningStatus.Location = new System.Drawing.Point(100, 278);
             lbWarningStatus.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             lbWarningStatus.Name = "lbWarningStatus";
             lbWarningStatus.Size = new System.Drawing.Size(29, 15);
@@ -1461,7 +1484,7 @@
             // label13
             // 
             label13.AutoSize = true;
-            label13.Location = new System.Drawing.Point(12, 309);
+            label13.Location = new System.Drawing.Point(4, 278);
             label13.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label13.Name = "label13";
             label13.Size = new System.Drawing.Size(87, 15);
@@ -1471,7 +1494,7 @@
             // lbLaserStatus
             // 
             lbLaserStatus.AutoSize = true;
-            lbLaserStatus.Location = new System.Drawing.Point(108, 283);
+            lbLaserStatus.Location = new System.Drawing.Point(100, 252);
             lbLaserStatus.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             lbLaserStatus.Name = "lbLaserStatus";
             lbLaserStatus.Size = new System.Drawing.Size(25, 15);
@@ -1481,7 +1504,7 @@
             // label8
             // 
             label8.AutoSize = true;
-            label8.Location = new System.Drawing.Point(12, 283);
+            label8.Location = new System.Drawing.Point(4, 252);
             label8.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label8.Name = "label8";
             label8.Size = new System.Drawing.Size(69, 15);
@@ -1491,7 +1514,7 @@
             // label1
             // 
             label1.AutoSize = true;
-            label1.Location = new System.Drawing.Point(12, 260);
+            label1.Location = new System.Drawing.Point(4, 229);
             label1.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label1.Name = "label1";
             label1.Size = new System.Drawing.Size(67, 15);
@@ -1501,7 +1524,7 @@
             // lbLaserErrorSignal
             // 
             lbLaserErrorSignal.AutoSize = true;
-            lbLaserErrorSignal.Location = new System.Drawing.Point(108, 260);
+            lbLaserErrorSignal.Location = new System.Drawing.Point(100, 229);
             lbLaserErrorSignal.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             lbLaserErrorSignal.Name = "lbLaserErrorSignal";
             lbLaserErrorSignal.Size = new System.Drawing.Size(29, 15);
@@ -1511,7 +1534,7 @@
             // cbLaserAiming
             // 
             cbLaserAiming.AutoSize = true;
-            cbLaserAiming.Location = new System.Drawing.Point(121, 148);
+            cbLaserAiming.Location = new System.Drawing.Point(113, 117);
             cbLaserAiming.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             cbLaserAiming.Name = "cbLaserAiming";
             cbLaserAiming.Size = new System.Drawing.Size(103, 19);
@@ -1523,7 +1546,7 @@
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new System.Drawing.Point(212, 219);
+            label2.Location = new System.Drawing.Point(204, 188);
             label2.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label2.Name = "label2";
             label2.Size = new System.Drawing.Size(37, 15);
@@ -1533,7 +1556,7 @@
             // lbLaserPower
             // 
             lbLaserPower.AutoSize = true;
-            lbLaserPower.Location = new System.Drawing.Point(176, 219);
+            lbLaserPower.Location = new System.Drawing.Point(168, 188);
             lbLaserPower.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             lbLaserPower.Name = "lbLaserPower";
             lbLaserPower.Size = new System.Drawing.Size(13, 15);
@@ -1542,7 +1565,7 @@
             // 
             // btnStartLaser
             // 
-            btnStartLaser.Location = new System.Drawing.Point(14, 179);
+            btnStartLaser.Location = new System.Drawing.Point(6, 148);
             btnStartLaser.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             btnStartLaser.Name = "btnStartLaser";
             btnStartLaser.Size = new System.Drawing.Size(88, 27);
@@ -1553,7 +1576,7 @@
             // 
             // tbLaserPower
             // 
-            tbLaserPower.Location = new System.Drawing.Point(9, 219);
+            tbLaserPower.Location = new System.Drawing.Point(1, 188);
             tbLaserPower.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             tbLaserPower.Maximum = 100;
             tbLaserPower.Name = "tbLaserPower";
@@ -1566,7 +1589,7 @@
             // cbEnableLaser
             // 
             cbEnableLaser.AutoSize = true;
-            cbEnableLaser.Location = new System.Drawing.Point(14, 149);
+            cbEnableLaser.Location = new System.Drawing.Point(6, 118);
             cbEnableLaser.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             cbEnableLaser.Name = "cbEnableLaser";
             cbEnableLaser.Size = new System.Drawing.Size(91, 19);
@@ -1580,7 +1603,7 @@
             cbBVLights.AutoSize = true;
             cbBVLights.Checked = true;
             cbBVLights.CheckState = System.Windows.Forms.CheckState.Checked;
-            cbBVLights.Location = new System.Drawing.Point(130, 72);
+            cbBVLights.Location = new System.Drawing.Point(120, 77);
             cbBVLights.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             cbBVLights.Name = "cbBVLights";
             cbBVLights.Size = new System.Drawing.Size(75, 19);
@@ -1592,7 +1615,7 @@
             // cbArgonValve
             // 
             cbArgonValve.AutoSize = true;
-            cbArgonValve.Location = new System.Drawing.Point(18, 72);
+            cbArgonValve.Location = new System.Drawing.Point(8, 77);
             cbArgonValve.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             cbArgonValve.Name = "cbArgonValve";
             cbArgonValve.Size = new System.Drawing.Size(89, 19);
@@ -2046,7 +2069,7 @@
             bgTopoControls.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             bgTopoControls.Name = "bgTopoControls";
             bgTopoControls.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            bgTopoControls.Size = new System.Drawing.Size(124, 135);
+            bgTopoControls.Size = new System.Drawing.Size(124, 107);
             bgTopoControls.TabIndex = 94;
             bgTopoControls.TabStop = false;
             bgTopoControls.Text = "Topo Enable";
@@ -2316,7 +2339,9 @@
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             ClientSize = new System.Drawing.Size(1770, 703);
+            Controls.Add(CurrentLayerText);
             Controls.Add(richTextBox1);
+            Controls.Add(label36);
             Controls.Add(CurrentFile);
             Controls.Add(btnResetWire);
             Controls.Add(label32);
@@ -2615,6 +2640,8 @@
         private System.Windows.Forms.TextBox TouchOffsetX;
         private System.Windows.Forms.TextBox TouchOffsetY;
         private System.Windows.Forms.TextBox TouchOffsetZ;
+        private System.Windows.Forms.Label CurrentLayerText;
+        private System.Windows.Forms.Label label36;
     }
 }
 

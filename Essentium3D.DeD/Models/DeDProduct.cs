@@ -2,28 +2,27 @@
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Algorithms.BedLeveling;
+using Essentium3D.DeD.Data;
 using Essentium3D.DeD.Settings;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Settings;
-using Essentium3D.Hse.Enumerations;
+using Essentium3D.ModelLibrary;
+using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.Support.Enumerations;
+using Essentium3D.Support.Models;
+using MathNet.Numerics.LinearAlgebra.Double;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using MathNet.Numerics.LinearAlgebra.Double;
-using Essentium3D.ModelLibrary.Printer.Client;
-using Essentium3D.ModelLibrary;
-using System.Numerics;
-using Essentium3D.Algorithms.BedLeveling;
-using System.Threading;
 using System.IO;
-using Essentium3D.Hse.Interfaces;
-using Essentium3D.Support.Enumerations;
-using Essentium3D.Support.Models;
-using Essentium3D.DeD.Data;
-
+using System.Linq;
+using System.Numerics;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Essentium3D.DeD.Models
 {
@@ -842,12 +841,12 @@ namespace Essentium3D.DeD.Models
                 if (MotionResult())
                     throw new Exception("Error moving back to original position");
 
+                // Set new z offset for each toolhead
                 foreach (AgitoToolheadBase t in ToolHeads)
                 {
                     t.Offsets[2] -= SamplePoint[2] - sample - CalibrationSettings.TouchSensorZOffset;
                     Logger.WriteDebug($"Done.  New offset: {t.Offsets[2]:F3}");
                 }
-                // Set new z offset for each toolhead
             }
             catch (Exception ex)
             {
