@@ -305,11 +305,6 @@ namespace Essentium3D.Hse240.Services
             }
             var selectedFile = Path.Combine(_controller.FileDirectory, _controller.FileName);
 
-            var involvedToolheads = _controller.GetInvolvedToolheadsOnGcode(selectedFile);
-            if (!_controller.ValidateCanistersReadyToPrint(involvedToolheads) && !_overrideFlows.EmulationFLows)
-            {
-                throw new EssentiumHSE240Exception(70104);
-            }
 
             TriggerState(MainTrigger.RESUME);
 
