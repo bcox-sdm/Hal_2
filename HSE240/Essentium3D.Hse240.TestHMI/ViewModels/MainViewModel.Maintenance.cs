@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Navigation;
 using Essentium3D.DesktopApps.Domain;
 using Essentium3D.Hse240.API.gRPC;
+using Essentium3D.Internal.Domain.Enums;
 using Grpc.Core;
 using MahApps.Metro.Controls.Dialogs;
 
@@ -243,9 +245,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             var resultConfirmation = await _dialogCoordinator.ShowConfirmation( "Bed will move up to clear the wipe station bucket, make sure there is no part or object on the bed. Do you want to continue?", "Wipe Station");
             if (!resultConfirmation) return;
-
-            await _maintenanceServiceClient.EnterAsync(new EnterMode() { Mode = MaintenanceModesEnum.WipeStation });
-            MessageQueue.Enqueue("Please Remove, Empty, and Replace the Filament Purge Bucket", "Complete", (S) => MessageQueue.Clear(), null, true, false, TimeSpan.FromDays(15));
+            try
+            {
+                await _maintenanceServiceClient.EnterAsync(new EnterMode() { Mode = MaintenanceModesEnum.WipeStation });
+                MessageQueue.Enqueue("Please Remove, Empty, and Replace the Filament Purge Bucket", "Complete", (S) => MessageQueue.Clear(), null, true, false, TimeSpan.FromDays(15));
+            }catch(Exception ex)
+            {
+                await _dialogCoordinator.Show(new DialogMessage(ex.Message, "Error"));
+            }
         }
 
         private string PreviusBedTypeID = string.Empty;
@@ -299,6 +306,28 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             WarnigToolTipChangeBedTypeButton = result.BedTypeMessage;
             WarnigToolTipChangeCanisterButton = result.MaterialsMessage;
             WarnigToolTipChangeNozzleButton = result.ToolHeadsMessage;
+        }
+
+        public void EnableCalibrateButtonsPerState(MainState state)
+        {
+            UpdateStatusAllButtons(true);
+
+            if (state == MainState.CALIBRATING)
+            {
+                UpdateStatusAllButtons(false);
+            }
+
+            if (state == MainState.PAUSED)
+            {
+                btnChangeNozzleEnable = false;
+                btnCleanWipeStationEnable = false;
+            }
+
+            if (state == MainState.PRINTING)
+            {
+                UpdateStatusAllButtons(false);
+            }
+
         }
 
     }

@@ -2630,11 +2630,7 @@ namespace Essentium3D.Hse240.Models
             // File Conversion
             Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            if (_gcodeSegmentStreamer is not null)
-            {
-                _gcodeSegmentStreamer.Close();
-                _gcodeSegmentStreamer = null;
-            }
+            _gcodeSegmentStreamer?.Close();
             _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, Codes);
 
 
@@ -4100,7 +4096,7 @@ namespace Essentium3D.Hse240.Models
             LoggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
             _statusMonitor.agitoStatusItems.Add(LoggerState);
 
-            CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as AgitoDigitalInput).Axis, "DInPort", x => (x & 1 << (CalibrationSensor as AgitoDigitalInput).InputNum - 1) != 0);
+            CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as AgitoDigitalInput).IOSource, "DInPort", x => (x & 1 << (CalibrationSensor as AgitoDigitalInput).InputNum - 1) != 0);
             _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
 
 

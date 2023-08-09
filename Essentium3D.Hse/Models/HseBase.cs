@@ -272,6 +272,8 @@ namespace Essentium3D.Hse.Models
 
         }
 
+        public abstract bool EnableHeaterAndWaitTemperature(int toolheadId, double tempRef);
+        public abstract bool EnableHeaterWithoutWaitToReachTemperature(int toolheadId, double tempRef);
         protected abstract void CreatePeripheralStatus();
 
         public override void CreateStatus()

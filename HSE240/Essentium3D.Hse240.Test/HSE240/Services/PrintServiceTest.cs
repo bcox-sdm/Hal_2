@@ -12,6 +12,7 @@ using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
+using Essentium3D.Internal.Domain.Model.Config;
 using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
@@ -48,6 +49,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         private readonly GenericRepository<PrintJob> _RepositorPrintJob;
         private string connectionString = $"DataSource={Guid.NewGuid().ToString()};mode=memory;cache=shared";
         private SqliteConnection keepAliveConnection;
+        private readonly OverrideFlows _overrideFlows;
         public PrintServiceTest()
         {
             keepAliveConnection = new SqliteConnection(connectionString);
@@ -74,7 +76,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockMaterialManagmentService = new Mock<IMaterialManagmentService>();
             _RepositorPrintJob = new GenericRepository<PrintJob>(_dbContext);
             MockToolHeadProperty();
-
+            _overrideFlows = new OverrideFlows() { EmulationFLows = false };
             repository = new GenericRepository<PreHeatRanges>(_dbContext);
             repository = new GenericRepository<PreHeatRanges>(_dbContext);
             _filePath = AppDomain.CurrentDomain.SetupInformation.ApplicationBase + "Assets\\Bracket_v1_160C_120min.gcode";
@@ -82,7 +84,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         }
 
         private PrintService CreateObj() {
-            return new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object, _mockMaterialManagmentService.Object, _RepositoryPrinterModel, _RepositorPrintJob);
+            return new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object, _mockMaterialManagmentService.Object, _RepositoryPrinterModel, _RepositorPrintJob, _overrideFlows);
         }
 
         private void MockToolHeadProperty()

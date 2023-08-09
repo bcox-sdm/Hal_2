@@ -38,6 +38,7 @@ using CommonApp;
 using log4net;
 using Essentium3D.Hse240.Models;
 using Essentium3D.Internal.Domain.Error;
+using System.Runtime.Intrinsics.X86;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -392,7 +393,7 @@ namespace Essentium3D.Hse240.Services
 
             canToken.ThrowIfCancellationRequested();
             TriggerState(MainTrigger.CALIBRATE);
-            if (_overrideFlows.Calibration)
+            if (_overrideFlows.EmulationFLows)
             {
                 TriggerState(MainTrigger.GO_TO_STANDBY);
                 hse.IsCalibrated = true;
@@ -579,6 +580,11 @@ namespace Essentium3D.Hse240.Services
 
         public async Task ReplaceSpool(string Canister, string Material, CancellationToken canToken)
         {
+            if (GetCurrentState() == MainState.PRINTING)
+            {
+                throw new EssentiumHSE240Exception(70001);
+            }
+
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
             var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
             var canister = toolHead.Canisters.Where(cn => cn.NameIdentification == Canister).FirstOrDefault();
@@ -609,9 +615,14 @@ namespace Essentium3D.Hse240.Services
         public async Task UnloadRoutine(string Canister, CancellationToken canToken)
         {
 
+            if (GetCurrentState() == MainState.PRINTING)
+            {
+                throw new EssentiumHSE240Exception(70001);
+            }
+
             IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
-
-
+            IHse hse = (_productBase as IHse);
+            hse.Park();
             var UnloadStatus = await UnloadToolHeadByCanister(Canister);
 
             int canisterID = UnloadStatus.Item1;
@@ -732,6 +743,11 @@ namespace Essentium3D.Hse240.Services
 
         public async Task LoadRoutine(string Canister, CancellationToken canToken, bool Purge = false)
         {
+            if (GetCurrentState() == MainState.PRINTING)
+            {
+                throw new EssentiumHSE240Exception(70001);
+            }
+
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
             var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
             var canister = toolHead.Canisters.Where(cn => cn.NameIdentification == Canister).FirstOrDefault();
@@ -740,7 +756,7 @@ namespace Essentium3D.Hse240.Services
             IHse hse = (_productBase as IHse);
             var hse240 = _productBase as IHse240;
             var complete = false;
-
+           
             var status = autoFilamentSwap.GetCanisterState(canisterID);
 
             toolHead.Canisters.ToList().ForEach(cn =>
@@ -769,9 +785,13 @@ namespace Essentium3D.Hse240.Services
                     throw new EssentiumHSE240Exception(70018);
                 }
             });
+            hse.Park();
 
             canToken.ThrowIfCancellationRequested();
             var toolHeadID = GetToolHeadID(canister.Id);
+
+            double StandbyTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "StandbyTemp");
+            hse.EnableHeaterWithoutWaitToReachTemperature(toolHeadID, StandbyTemp);
             hse240.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
 
 
