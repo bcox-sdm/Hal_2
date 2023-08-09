@@ -813,8 +813,8 @@ namespace Essentium3D.Hse240.Models
 
             if (!_mre.WaitOne(100)) return;
 
-            double sample = GetTouchSample();
-            double printSurfaceOffset = sample + _currentToolhead.ToolOffset;
+            double sample = GetTouchSample(ActiveToolHeadId); // Trigger Distance is added to sample on GetTouchSample
+            double printSurfaceOffset = sample + _currentToolhead.ToolOffset;  // ToolOffset is distance from TouchMode to PrintMode
 
             if (Math.Abs(printSurfaceOffset) > BedSettings.MaxOffsetCompensationLimit)
             {
@@ -1065,7 +1065,7 @@ namespace Essentium3D.Hse240.Models
                         // Sample should be inverted to compensate on Error Map
                         var tempPntT0 = new double[] { xVal, yVal, - sample };
                         bmResultsT0.Add(tempPntT0);
-                        var tempPntT1 = new double[] { xVal + _toolHeads[toolHead1].Offsets[0], yVal + _toolHeads[toolHead1].Offsets[1], - sample};
+                        var tempPntT1 = new double[] { xVal + _toolHeads[toolHead1].Offsets[0], yVal + _toolHeads[toolHead1].Offsets[1], - sample}; // Offset[2] = ZOffset is added on Gcode Conversion
                         bmResultsT1.Add(tempPntT1);
 
                         xVal += xInc;
