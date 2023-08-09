@@ -123,10 +123,8 @@ namespace Essentium3D.DeD.Models
             public string LASER_OVERRIDE { get; }                         = "GUserParam[8]";	//From file: controller101.lasercontrol.pup2
             public string LASER_POWER { get; }                            = "GUserParam[20]";   //From file: controller101.lasercontrol.pup2
 
-            public string MELT_POOL_LASER_FACTOR { get; }                 = "GUserParam[22]";   //From file: controller101.lasercontrol.pup2
+            public string MELT_POOL_LASER_FACTOR { get; }                 = "GUserParam[22]";   //From file: Essentium.c
                                                                                                 //Up through 25 free
-
-
 
             // TODO: Remove this unused variables after refactoring HSE_Base Create MCodes
             public string PART_FAN_T0_ENABLE { get; } = "HUserParam[100]";

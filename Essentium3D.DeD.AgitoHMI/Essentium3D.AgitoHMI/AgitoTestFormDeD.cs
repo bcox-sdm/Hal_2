@@ -1166,6 +1166,18 @@ namespace Essentium3D.AgitoHMI
             (_product.ToolHeads[0].Settings as DeD.Settings.ToolheadT0Settings).Save();
         }
 
+        private void btnSaveMeltPoolConstants_Click1(object sender, EventArgs e)
+        {
+            try
+            {
+                _product?.Laser?.SaveMeltPoolConstants(double.Parse(tbxDesiredMeltPoolD.Text), double.Parse(tbxMeltPoolCorrectionFactor.Text));
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteError($"{ex}");
+            }
+        }
+
         private void btnSetPartFan_Click(object sender, EventArgs e)
         {
             Logger.WriteInfo("No implementation for DeD.");
@@ -1574,13 +1586,6 @@ namespace Essentium3D.AgitoHMI
 
                 throw;
             }
-        }
-
-        private void btnSaveMeltPoolConstants_Click(object sender, EventArgs e)
-        {
-            // bdc(_product)?.SaveMeltPoolConstants((double.Parse(tbxDesiredMeltPoolD.Text), double.Parse(tbxMeltPoolCorrectionFactor.Text)));
-
-            _product.ToolHeads[1].Offsets = new[] { double.Parse(tbxDesiredMeltPoolD.Text), double.Parse(tbxMeltPoolCorrectionFactor.Text) };
         }
     }
 }
