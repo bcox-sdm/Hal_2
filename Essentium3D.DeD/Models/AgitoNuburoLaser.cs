@@ -2,13 +2,14 @@
 using System.Threading.Tasks;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
+using Essentium3D.DeD.Interfaces;
 using Essentium3D.DeD.Settings;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Support.Extensions;
 
 namespace Essentium3D.DeD.Models
 {
-    public class AgitoNuburoLaser : NuburoA0650laser
+    public class AgitoNuburoLaser : NuburoA0650laser, IDedLaser
     {
 
         public Registers RegistersDeD { get; } = new Registers();

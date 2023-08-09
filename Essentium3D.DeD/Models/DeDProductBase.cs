@@ -14,6 +14,7 @@ using Essentium3D.Agito.Core;
 using Essentium3D.Hardware.Interfaces;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary;
+using Essentium3D.DeD.Interfaces;
 
 namespace Essentium3D.DeD.Models
 {
@@ -55,7 +56,7 @@ namespace Essentium3D.DeD.Models
         public IStatusItem<bool> CalibrationSensorStatus { get; protected set; }
         public IDigitalInput CalibrationSensor { get; protected set; }
 
-        public ILaser Laser { get; protected set; }
+        public IDedLaser Laser { get; protected set; }
         public IStatusItem<bool> LaserStatus { get; protected set; }
         public IStatusItem<bool> LaserWarningSignal { get; protected set; }
         public IStatusItem<bool> LaserErrorSignal { get; protected set; }

@@ -1166,7 +1166,7 @@ namespace Essentium3D.AgitoHMI
             (_product.ToolHeads[0].Settings as DeD.Settings.ToolheadT0Settings).Save();
         }
 
-        private void btnSaveMeltPoolConstants_Click1(object sender, EventArgs e)
+        private void btnSaveMeltPoolConstants_Click(object sender, EventArgs e)
         {
             try
             {
