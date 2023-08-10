@@ -121,7 +121,7 @@ namespace Essentium3D.Hse.Models
         public string Location { get; set; }
         public string EventMessage { get; set; }
         public Dictionary<string, ICode> Codes { get; set; }
-        public Dictionary<int, Mcode> PeripheralMCode { get; set; }  = new Dictionary<int, Mcode>();
+        public Dictionary<int, Mcode> PeripheralMCode { get; set; } = new Dictionary<int, Mcode>();
         public Dictionary<int, PeripheralRegister> PeripheralMcodeRegisters { get; set; } // DEPRICATED, replaced by PeripheralMCode used in the HAL. TODO: delete references.
         public Version MinFirmwareVersion { get; set; }
         public Version MinUserProgramVersion { get; set; }
@@ -298,7 +298,7 @@ namespace Essentium3D.Hse.Models
             };
 
             // Controller Alarms
-            for(int i = 0; i < Controllers.Count; i++)
+            for (int i = 0; i < Controllers.Count; i++)
             {
                 var controllerAlarm = new AgitoControllerAlarms(CommonApp.ModelNameConversions.Controller(i), Controllers[i], controllerWareVersions);
 
@@ -314,8 +314,8 @@ namespace Essentium3D.Hse.Models
         public override void Connect()
         {
             bool successful = true;
-            for (int i=0; i < Controllers.Count; i++)
-            { 
+            for (int i = 0; i < Controllers.Count; i++)
+            {
                 successful = successful ? Controllers[i].Connect() : false;
                 if (!successful)
                 {
@@ -367,7 +367,7 @@ namespace Essentium3D.Hse.Models
                                  select axis)
             {
                 if (!axis.NoFault)
-                { 
+                {
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNameConversions.CNC(axis.CNCName), $"{AgitoErrorMapper.ConFltToHSEAxisErrors(axis.ConFlt)}"));
                 }
             }
@@ -545,7 +545,7 @@ namespace Essentium3D.Hse.Models
             if (!File.Exists(gcode))
                 return involvedToolheads;
 
-            using (FileStream fs = File.Open(gcode, FileMode.Open))
+            using (FileStream fs = File.Open(gcode, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
             using (BufferedStream bs = new BufferedStream(fs))
             using (StreamReader sr = new StreamReader(bs))
             {
@@ -556,10 +556,19 @@ namespace Essentium3D.Hse.Models
                     if (s.StartsWith(";"))
                         continue;
                     if (s.StartsWith("T0") && !involvedToolheads.Contains(0))
-                        involvedToolheads.Add(0);
+                    {
+                        if (!involvedToolheads.Contains(0))
+                        {
+                            involvedToolheads.Add(0);
+                        }
+                    }
                     if (s.StartsWith("T1") && !involvedToolheads.Contains(1))
-                        involvedToolheads.Add(1);
-
+                    {
+                        if (!involvedToolheads.Contains(1))
+                        {
+                            involvedToolheads.Add(1);
+                        }
+                    }
                 }
             }
             return involvedToolheads;
@@ -698,7 +707,7 @@ namespace Essentium3D.Hse.Models
             }
             else
             {
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.USER_PROGRAM_ERROR, ModelNames.Controller0, "Reset Programs Timeout"));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.USER_PROGRAM_ERROR, ModelNames.Controller0, "Reset Programs Timeout"));
                 return false;
             }
         }
@@ -751,7 +760,7 @@ namespace Essentium3D.Hse.Models
                 Logger.WriteInfo($"Checking Controller with IP: {ControllerAlarmList[i].ID} ");
                 if (ControllerAlarmList[i].CheckFirmwareVersion() < 0)
                 {
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.SOFTWARE_ERROR,
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR,
                                                 ControllerAlarmList[i].ModelName,
                                                 $"Firmware needs to be upgraded to {MinFirmwareVersion}"));
                     Logger.WriteError("Firmware Version: Older than expected or error parsing version");
@@ -769,7 +778,7 @@ namespace Essentium3D.Hse.Models
                 }
                 if (ControllerAlarmList[i].CheckUserProgramVersion() < 0)
                 {
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint) HseEvents.SOFTWARE_ERROR,
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR,
                                                 ControllerAlarmList[i].ModelName,
                                                 $"UP version needs to be upgraded to {MinUserProgramVersion}"));
                     Logger.WriteError("User Program Version: Older than expected or error parsing version");

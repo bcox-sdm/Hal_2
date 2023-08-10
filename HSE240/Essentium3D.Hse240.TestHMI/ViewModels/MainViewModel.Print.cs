@@ -175,8 +175,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public async Task ResumePrintMethod(object obj)
         {
+            if (processPrinting is not null)
+            {
+                return;
+            }
             var printStream = _printServiceClient.ResumePrinting(new Google.Protobuf.WellKnownTypes.Empty());
-            await ProcessPrintStream(printStream);
+            processPrinting = ProcessPrintStream(printStream);
+            await processPrinting;
+            processPrinting = null;
         }
 
         private async Task ProcessPrintStream(AsyncServerStreamingCall<PrintStatus> preHeatStream)
@@ -214,6 +220,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         break;
                     case 70103:
                         _dialogCoordinator.ShowError("Error", "Please Calibrate the machine before print");
+                        break;
+                    case 70104:
+                        _dialogCoordinator.ShowError("Error", "Please load Material on the toolheads");
                         break;
                     default:
                         await ProcessRpcExceptionsGlobal(ex);
