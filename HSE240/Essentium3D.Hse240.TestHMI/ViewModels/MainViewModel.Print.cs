@@ -114,32 +114,24 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         #endregion
 
         AsyncServerStreamingCall<PrintStatus> printStream = null;
+        Task processPrinting;
         public async Task StartPrint(object obj)
         {
-            if (printStream is not null)
+            if (processPrinting is not null)
             {
-                return;
+                    return;
             }
             printStream = _printServiceClient.StartPrinting(new API.gRPC.StartPrintingMessage() { File = _SelectedFileFullPath });
-            await ProcessPrintStream(printStream);
+            processPrinting =  ProcessPrintStream(printStream);
+            await processPrinting;
+            processPrinting = null;
         }
 
         public void HidePrintingSectionsValues(MainState state)
         {
-            btnChangeNozzleEnable = true;
-            btnCleanWipeStationEnable = true;
-
-            if (state == MainState.CALIBRATING)
-            {
-                btnChangeNozzleEnable = false;
-                btnCleanWipeStationEnable = false;
-            }
             if (state == MainState.PAUSED)
             {
-
                 ShowCancelAndResume = Visibility.Visible;
-                btnChangeNozzleEnable = false;
-                btnCleanWipeStationEnable = false;
             }
             else
             {
@@ -149,7 +141,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             if (state == MainState.PRINTING)
             {
                 ShowPause = Visibility.Visible;
-
             }
             else
             {

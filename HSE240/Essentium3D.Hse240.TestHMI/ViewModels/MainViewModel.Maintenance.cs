@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Navigation;
 using Essentium3D.DesktopApps.Domain;
 using Essentium3D.Hse240.API.gRPC;
+using Essentium3D.Internal.Domain.Enums;
 using Grpc.Core;
 using MahApps.Metro.Controls.Dialogs;
 
@@ -304,6 +306,28 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             WarnigToolTipChangeBedTypeButton = result.BedTypeMessage;
             WarnigToolTipChangeCanisterButton = result.MaterialsMessage;
             WarnigToolTipChangeNozzleButton = result.ToolHeadsMessage;
+        }
+
+        public void EnableCalibrateButtonsPerState(MainState state)
+        {
+            UpdateStatusAllButtons(true);
+
+            if (state == MainState.CALIBRATING)
+            {
+                UpdateStatusAllButtons(false);
+            }
+
+            if (state == MainState.PAUSED)
+            {
+                btnChangeNozzleEnable = false;
+                btnCleanWipeStationEnable = false;
+            }
+
+            if (state == MainState.PRINTING)
+            {
+                UpdateStatusAllButtons(false);
+            }
+
         }
 
     }

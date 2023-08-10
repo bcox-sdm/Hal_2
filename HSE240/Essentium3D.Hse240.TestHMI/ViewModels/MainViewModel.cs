@@ -581,6 +581,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 PrinterStateStr = $"{(MainState)eventStatus.CurrentStatus}";
                 PrinterState = (MainState)eventStatus.CurrentStatus.Value;
                 HidePrintingSectionsValues(PrinterState);
+                EnableCalibrateButtonsPerState(PrinterState);
                 switch (PrinterState)
                 {
                     case MainState.STANDBY:
