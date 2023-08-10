@@ -283,6 +283,7 @@ enum ModelNames
 	IOBoard = 22;
 	InterfaceBoard = 23;
 	ChamberBoard = 24;
+	Calibrations = 25;
 }
 
 message HseEventArgs
