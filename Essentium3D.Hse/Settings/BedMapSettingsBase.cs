@@ -62,5 +62,7 @@ namespace Essentium3D.Hse.Settings
         /// Default Z Speed for Mapping Routines
         /// </summary>
         public virtual double RoutineZSpeed { get; set; } = 10;
+
+        public bool EnableDebugLogging { get; set; } = false;
     }
 }

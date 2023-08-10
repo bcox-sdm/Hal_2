@@ -31,20 +31,13 @@
                     <Grid>
                         <StackPanel Orientation="Vertical">
 
-                            <TreeView x:Name="treeViewConfig" ItemsSource="{Binding ConfigItems}" SelectedItemChanged="treeViewConfig_SelectedItemChanged" IsEnabled="true">
-                                <TreeView.ItemContainerStyle>
-                                    <Style TargetType="TreeViewItem">
-                                        <EventSetter Event="MouseDoubleClick" 
-                                    Handler="treeViewConfig_MouseDoubleClick" />
-                                        <EventSetter Event="MouseUp"
-                                                 Handler="TreeViewItem_MouseEnter"/>
-                                    </Style>
-                                </TreeView.ItemContainerStyle>
-                                <TreeView.Resources>
+                            <TreeView x:Name="treeViewConfig" ItemsSource="{Binding ConfigItems}"  SelectedItemChanged="treeViewConfig_SelectedItemChanged" IsEnabled="true" >
+                                <!--<TreeView.ItemContainerStyle>
                                     <Style TargetType="{x:Type TreeViewItem}">
-                                        <EventSetter Event="Selected" Handler="TreeViewItem_Selected" />
+                                        <EventSetter Event="MouseDoubleClick"
+                                                Handler="treeViewConfig_MouseDoubleClick"/>
                                     </Style>
-                                </TreeView.Resources>
+                                </TreeView.ItemContainerStyle>-->
 
                             </TreeView>
 

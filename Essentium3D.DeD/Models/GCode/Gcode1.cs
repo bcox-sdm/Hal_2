@@ -81,11 +81,10 @@ namespace Essentium3D.DeD.Models
                 var registerExtTarget = eAxis.CncTarget;
                 var registerMotionMode = eAxis.CncMotionMode;
                 var registerExtSpeed = eAxis.CncSpeed;
-                var xPosition = node.X + offsets[0];
 
                 if (node.Arguments.ContainsKey('X'))
                 {
-                    axis.Add(new AxisMove() { Port = (xAxis as AgitoMainAxis).PortId, TargetPosition = xAxis.ConvertToCounts(xPosition) });
+                    axis.Add(new AxisMove() { Port = (xAxis as AgitoMainAxis).PortId, TargetPosition = xAxis.ConvertToCounts(node.X + offsets[0]) });
                 }
                 if (node.Arguments.ContainsKey('Y'))
                 {

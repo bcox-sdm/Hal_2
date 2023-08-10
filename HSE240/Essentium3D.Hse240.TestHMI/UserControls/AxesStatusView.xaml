@@ -18,7 +18,7 @@
         <Converters:DigitalStateToBoolConverter x:Key="DigitalStateToBool"/>
     </UserControl.Resources>
 
-    <StackPanel Width="850" Height="840">
+    <StackPanel Width="850" Height="911">
         <GroupBox Header="Printer Status" >
             <StackPanel Orientation="Horizontal">
                 <Label>Printer Status: </Label>
@@ -226,6 +226,24 @@
                     <ToggleButton IsChecked="{Binding Alarm1LightOn, Converter={StaticResource DigitalStateToBool}}" Grid.Column="7" ></ToggleButton>
                     <Label VerticalAlignment="Center" Grid.Column="8"  HorizontalAlignment="Right">Alarm2</Label>
                     <ToggleButton IsChecked="{Binding Alarm2LightOn, Converter={StaticResource DigitalStateToBool}}"  Grid.Column="9" ></ToggleButton>
+                </Grid>
+            </GroupBox>
+            <GroupBox Header="Dryers" >
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <Label VerticalAlignment="Center" Grid.Column="0" HorizontalAlignment="Right">Dryer 1</Label>
+                    <ToggleButton IsChecked="{Binding Dryer1On, Converter={StaticResource DigitalStateToBool}}" Grid.Column="1" ></ToggleButton>
                 </Grid>
             </GroupBox>
         </StackPanel>

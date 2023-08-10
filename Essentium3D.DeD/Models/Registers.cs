@@ -63,6 +63,11 @@ namespace Essentium3D.DeD.Models
             public string MIN_Z_CAL { get; }                              = "AGenData[524]";	//From file: controller101.routines.pup2
             public string PROBE_SOURCE_CAL { get; }                       = "AGenData[525]";	//From file: controller101.routines.pup2
             public string TRIGGER_CAL { get; }                            = "AGenData[526]";	//From file: controller101.routines.pup2
+            public string MOVE_TO_TOUCH{ get; }                           = "AGenData[532]";	//From file: controller101.CNC_Extruder.pup2
+            public string MAX_MOVE_TO_TOUCH { get; }                      = "AGenData[533]";	//From file: controller101.CNC_Extruder.pup2
+            public string POS_LATCH { get; }                              = "AGenData[534]";	//From file: controller101.CNC_Extruder.pup2
+            public string ORIGINAL_MODE { get; }                          = "AGenData[535]";	//From file: controller101.CNC_Extruder.pup2
+            public string TOUCH_SPEED { get; }                            = "AGenData[536]";	//From file: controller101.CNC_Extruder.pup2
             public string LAST_HEAD_ERR_MAP { get; }                      = "AGenData[951]";	//From file: controller101.routines.pup2
             public string TARGET_Z_OFFSET { get; }                        = "AGenData[952]";	//From file: controller101.routines.pup2
             public string CTE_OFFSET { get; }                             = "AGenData[953]";	//From file: controller101.routines.pup2
@@ -71,11 +76,11 @@ namespace Essentium3D.DeD.Models
             public string CURRENT_OFFSET { get; }                         = "AGenData[956]";	//From file: controller101.routines.pup2
             public string HOZZLE_TEMP { get; }                            = "AGenData[957]";	//From file: controller101.routines.pup2
             public string SYNC_AXES_SPEED { get; }                        = "AGenData[958]";	//From file: controller101.zaxes_synchronization.pup2
-            public string AXES_VALID_Z { get; }                           = "AGenData[1]";	//From file: controller101.zaxes_synchronization.pup2
-            public string AXES_RESET_Z { get; }                           = "AGenData[2]";	//From file: controller101.zaxes_synchronization.pup2
-            public string AXES_SYNCHRONIZE_Z { get; }                     = "AGenData[3]";	//From file: controller101.zaxes_synchronization.pup2
-            public string AXES_HOME_Z { get; }                            = "AGenData[4]";	//From file: controller101.zaxes_synchronization.pup2
-            public string AXES_ABORT_Z { get; }                           = "AGenData[5]";	//From file: controller101.zaxes_synchronization.pup2
+            public string AXES_VALID_Z { get; }                           = "AGenData[1]";	    //From file: controller101.zaxes_synchronization.pup2
+            public string AXES_RESET_Z { get; }                           = "AGenData[2]";	    //From file: controller101.zaxes_synchronization.pup2
+            public string AXES_SYNCHRONIZE_Z { get; }                     = "AGenData[3]";	    //From file: controller101.zaxes_synchronization.pup2
+            public string AXES_HOME_Z { get; }                            = "AGenData[4]";	    //From file: controller101.zaxes_synchronization.pup2
+            public string AXES_ABORT_Z { get; }                           = "AGenData[5]";	    //From file: controller101.zaxes_synchronization.pup2
             public string POSITION_Z1 { get; }                            = "AGenData[303]";	//From file: controller101.zaxes_synchronization.pup2
             public string PREV_Z1_FAULT { get; }                          = "AGenData[401]";	//From file: controller101.zaxes_synchronization.pup2
             public string E_C_A_M_TABLE1_Y1 { get; }                      = "AGenData[700]";	//From file: controller101.zaxes_synchronization.pup2
@@ -85,7 +90,7 @@ namespace Essentium3D.DeD.Models
             public string DEBUG_STAT_Z3 { get; }                          = "AGenData[772]";	//From file: controller101.zaxes_synchronization.pup2
             public string DEBUG_HOME_STAT_Z2 { get; }                     = "AGenData[773]";	//From file: controller101.zaxes_synchronization.pup2
             public string DEBUG_HOME_STAT_Z3 { get; }                     = "AGenData[774]";	//From file: controller101.zaxes_synchronization.pup2
-            public string POSITION_LAST_Z1 { get; }                       = "AGenData[781]"; //From file: controller101.zaxes_synchronization.pup2
+            public string POSITION_LAST_Z1 { get; }                       = "AGenData[781]";    //From file: controller101.zaxes_synchronization.pup2
 
 
             // UserParam D - Z2
