@@ -502,6 +502,7 @@ namespace Essentium3D.AgitoHMI
                 _product.FeedrateOverride = 100;
 
                 _product.ActiveToolHeadId = 0;
+                CurrentLayer = 0;
 
                 Task.Run(() =>
                 {

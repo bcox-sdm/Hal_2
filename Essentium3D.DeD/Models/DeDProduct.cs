@@ -776,7 +776,7 @@ namespace Essentium3D.DeD.Models
 
             if (!IsSynchronized)
             {
-                var message = $"AdjustZOffset: Z axis not syncronized.";
+                var message = $"AdjustZOffset: Z axis not synchronized.";
 
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
 
@@ -793,6 +793,7 @@ namespace Essentium3D.DeD.Models
             {
                 Logger.WriteDebug($"Moving Z relative {safeDistance:F3}");
 
+                CalibrationMinZ = CurrentToolHead.Z.Position - 1;   // Only permit 1mm past where it was last printing to avoid collisions.
                 CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, safeDistance, routineZSpeed);
 
                 if (MotionResult())
@@ -805,9 +806,9 @@ namespace Essentium3D.DeD.Models
                 if (MotionResult())
                     throw new Exception("Still in motion at beginning");
 
-                Logger.WriteDebug($"Moving x,y {SamplePoint[0] + CurrentToolHead.Offsets[0] + CalibrationSettings.TouchSensorXOffset:F3}, {SamplePoint[1] + CurrentToolHead.Offsets[1] + CalibrationSettings.TouchSensorYOffset:F3}");
-                CurrentToolHead.X.MoveAbsolute(SamplePoint[0] + CurrentToolHead.Offsets[0] + CalibrationSettings.TouchSensorXOffset, routineXYSpeed);
-                CurrentToolHead.Y.MoveAbsolute(SamplePoint[1] + CurrentToolHead.Offsets[1] + CalibrationSettings.TouchSensorYOffset, routineXYSpeed);
+                Logger.WriteDebug($"Moving x,y {SamplePoint[0] + CurrentToolHead.Offsets[0] - CalibrationSettings.TouchSensorXOffset:F3}, {SamplePoint[1] + CurrentToolHead.Offsets[1] - CalibrationSettings.TouchSensorYOffset:F3}");
+                CurrentToolHead.X.MoveAbsolute(SamplePoint[0] + CurrentToolHead.Offsets[0] - CalibrationSettings.TouchSensorXOffset, routineXYSpeed);
+                CurrentToolHead.Y.MoveAbsolute(SamplePoint[1] + CurrentToolHead.Offsets[1] - CalibrationSettings.TouchSensorYOffset, routineXYSpeed);
 
                 if (MotionResult())
                     throw new Exception("Error moving to touch Sensor");
