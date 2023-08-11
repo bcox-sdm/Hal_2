@@ -643,6 +643,9 @@ namespace Essentium3D.Hse240.Models
 
             Logger.WriteInfo($"Starting {(isCalibration ? "Calibration" : "Toolhead" + currentToolhead.ID.ToString() + " Touch")} Routine");
             Z0.Enable();
+
+            CalibrationMinZ = CurrentToolHead.Z.MinPositionLimit;   // This limit can be set to limit travel.  Don't limit in this case until end of travel.
+
             Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
             Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
             Controller101.SetRegister(touchRoutine_Reg, true);

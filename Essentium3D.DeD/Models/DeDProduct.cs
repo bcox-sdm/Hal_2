@@ -813,9 +813,6 @@ namespace Essentium3D.DeD.Models
                 if (MotionResult())
                     throw new Exception("Error moving to touch Sensor");
 
-                if (!IsBLTouchReady())
-                    return;
-
                 Logger.WriteDebug($"Starting Touch");
                 if (!StartTouchRoutine())
                     throw new Exception("Error getting touch sample");
@@ -851,8 +848,10 @@ namespace Essentium3D.DeD.Models
             }
             catch (Exception ex)
             {
-                // todo put out error event
-                Logger.WriteError($"Error measuring Z Offset: \n{ex.Message}");
+                string s = $"Error measuring Z Offset: {ex.Message}";
+                Logger.WriteError(s);
+                var message = $"Touch Routine T{ActiveToolHeadId} {s}";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
             }
             finally
             {
