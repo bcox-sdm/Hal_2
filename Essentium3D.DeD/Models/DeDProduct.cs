@@ -1,33 +1,28 @@
 ﻿using CommonApp;
-using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Algorithms.BedLeveling;
+using Essentium3D.DeD.Data;
 using Essentium3D.DeD.Settings;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Settings;
-using Essentium3D.Hse.Enumerations;
+using Essentium3D.ModelLibrary;
+using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.Support.Enumerations;
+using Essentium3D.Support.Models;
+using MathNet.Numerics.LinearAlgebra.Double;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using MathNet.Numerics.LinearAlgebra.Double;
-using Essentium3D.ModelLibrary.Printer.Client;
-using Essentium3D.ModelLibrary;
-using System.Numerics;
-using Essentium3D.Algorithms.BedLeveling;
-using Newtonsoft.Json;
-using System.Threading;
 using System.IO;
-using Essentium3D.Hse.Interfaces;
-using Essentium3D.Support.Enumerations;
-using Essentium3D.Support.Models;
-using Essentium3D.DeD.Data;
-using Essentium3D.Hardware;
-using Essentium3D.Hardware.Enums;
-
+using System.Linq;
+using System.Numerics;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Essentium3D.DeD.Models
 {
@@ -133,7 +128,7 @@ namespace Essentium3D.DeD.Models
 
         public override void CreateAxesList()
         {
-            Controller101Axes = new List<Axis> { X0, Y0, Z0, E0}; //H0 - Need to figure out H0, this is not a driver but an IO module and does not have the same available commands.
+            Controller101Axes = new List<Axis> { X0, Y0, Z0, E0 }; //H0 - Need to figure out H0, this is not a driver but an IO module and does not have the same available commands.
             MainAxes = new List<AgitoMainAxis> { X0, Y0, Z0 };
             SynchronizedAxes = new List<Axis> { Z2, Z3 };
             Heaters = new List<AgitoHeater> { H0 };  // Make an AgitoLaser class and make this a list of those. 
@@ -177,7 +172,7 @@ namespace Essentium3D.DeD.Models
 
         private void CreateLaser()
         {
-            LaserSettings =  LaserSettings.Load($"{_featuresPath}{FileNames.LASER_PARAMS}").Backup().Save();
+            LaserSettings = LaserSettings.Load($"{_featuresPath}{FileNames.LASER_PARAMS}").Backup().Save();
             Laser = new AgitoNuburoLaser(LaserSettings, Messenger101);
         }
 
@@ -202,7 +197,7 @@ namespace Essentium3D.DeD.Models
         {
             // Create base G/M/Tcodes
             base.CreateGcodes();
-            
+
             //TODO: Refactor Codes to avoid having HSE mcodes on DED
             Codes.Remove("M104");
             Codes.Remove("M106");
@@ -326,7 +321,7 @@ namespace Essentium3D.DeD.Models
                     _statusMonitor.agitoStatusItems.Add(requestSetParams.SetpointMonitor);
                 }
             }
-           
+
             LaserStatus = new AgitoStatusItem<bool>(Messenger101, $"{LaserSettings.Port}DInPort", x => (x & (1 << LaserSettings.LaserStatusDIn - 1)) != 0);
             _statusMonitor.agitoStatusItems.Add(LaserStatus);
 
@@ -347,7 +342,7 @@ namespace Essentium3D.DeD.Models
             sb.Append($"Sync_Enabled: {Controller101.GetRegister<int>(Extruders[extruderId].CncSynchronizationEnabled.ToString())} | ");
             sb.Append($"Ratio: {Controller101.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
             sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
-            sb.Append($"Speed: { Extruders[extruderId].Velocity} |");
+            sb.Append($"Speed: {Extruders[extruderId].Velocity} |");
             return sb.ToString();
         }
         public override void StartDataLogging()
@@ -392,7 +387,7 @@ namespace Essentium3D.DeD.Models
             // ADD Misc: CNC Segment ID, LaserPower
             int group = 5;
             controller.DataLogger.ConfigureLogDataEntry((_toolHeads[0].X as Axis), $"CNCAStatus", isArray: true, 9, group: group, 1);
-            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser) Laser)._IOPort, "AOutPort", true, index: 1, group: group, entryNum: 2);
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, "AOutPort", true, index: 1, group: group, entryNum: 2);
         }
 
         public override void StopDataLogging()
@@ -405,7 +400,7 @@ namespace Essentium3D.DeD.Models
             Process.Start(UserSettings.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
         }
 
-        
+
         public override void StartCNC()
         {
             IsPaused = false;
@@ -479,7 +474,6 @@ namespace Essentium3D.DeD.Models
             SpinWait.SpinUntil(() => !Z0.IsInMotion, 60 * 1000);
         }
 
-
         public GridProbeResult GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1, bool dumpToCsv = false, string filenamePrefix = "", bool isBedMapping = false)
         {
             (var startX, var startY, var startZ) = startCord;
@@ -497,7 +491,7 @@ namespace Essentium3D.DeD.Models
 
                 var message = $"Grid Probe: Z axis not syncronized.";
 
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
 
                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
             }
@@ -769,6 +763,154 @@ namespace Essentium3D.DeD.Models
 
             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = false };
         }
+
+        /// <summary>
+        /// AdjustZOffset - Measure part height and set offset from ideal height specified
+        /// </summary>
+        public void AdjustZOffset()
+        {
+            double[] SamplePoint = _gcodeSegmentStreamer.SamplingPoint(false);
+
+            if (SamplePoint == null)                                // No printing on that layer, so no need to adjust offset
+                return;
+
+            if (!IsSynchronized)
+            {
+                var message = $"AdjustZOffset: Z axis not synchronized.";
+
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
+
+                return;
+            }
+
+            _mre.Set();
+
+            var safeDistance = CalibrationSettings.SafeDistance;
+            var routineXYSpeed = CalibrationSettings.RoutineXYSpeed;
+            var routineZSpeed = CalibrationSettings.RoutineZSpeed;
+
+            try
+            {
+                Logger.WriteDebug($"Moving Z relative {safeDistance:F3}");
+
+                CalibrationMinZ = CurrentToolHead.Z.Position - 1;   // Only permit 1mm past where it was last printing to avoid collisions.
+                CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, safeDistance, routineZSpeed);
+
+                if (MotionResult())
+                    throw new Exception("Error moving Z to safe distance");
+
+                var SaveX = CurrentToolHead.X.Position;
+                var SaveY = CurrentToolHead.Y.Position;
+                var SaveZ = CurrentToolHead.Z.Position;
+
+                if (MotionResult())
+                    throw new Exception("Still in motion at beginning");
+
+                Logger.WriteDebug($"Moving x,y {SamplePoint[0] + CurrentToolHead.Offsets[0] - CalibrationSettings.TouchSensorXOffset:F3}, {SamplePoint[1] + CurrentToolHead.Offsets[1] - CalibrationSettings.TouchSensorYOffset:F3}");
+                CurrentToolHead.X.MoveAbsolute(SamplePoint[0] + CurrentToolHead.Offsets[0] - CalibrationSettings.TouchSensorXOffset, routineXYSpeed);
+                CurrentToolHead.Y.MoveAbsolute(SamplePoint[1] + CurrentToolHead.Offsets[1] - CalibrationSettings.TouchSensorYOffset, routineXYSpeed);
+
+                if (MotionResult())
+                    throw new Exception("Error moving to touch Sensor");
+
+                Logger.WriteDebug($"Starting Touch");
+                if (!StartTouchRoutine())
+                    throw new Exception("Error getting touch sample");
+
+                Console.WriteLine("Done");
+
+                if (GetAxisFault())
+                    throw new Exception("Error touching part surface");
+
+                var sample = GetTouchSample();
+
+                Logger.WriteDebug($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {sample:F3}");
+
+                Logger.WriteDebug($"Moving Z {SaveZ:F3}");
+                CurrentToolHead.Z.MoveAbsolute(SaveZ, routineZSpeed);
+
+                if (MotionResult())
+                    throw new Exception("Error moving Z back to safe distance");
+
+                Logger.WriteDebug($"Moving x,y {SaveX:F3}, {SaveY:F3}");
+                CurrentToolHead.X.MoveAbsolute(SaveX, routineXYSpeed);
+                CurrentToolHead.Y.MoveAbsolute(SaveY, routineXYSpeed);
+
+                if (MotionResult())
+                    throw new Exception("Error moving back to original position");
+
+                // Set new z offset for each toolhead
+                foreach (AgitoToolheadBase t in ToolHeads)
+                {
+                    t.Offsets[2] -= SamplePoint[2] - sample - CalibrationSettings.TouchSensorZOffset;
+                    Logger.WriteDebug($"Done.  New offset: {t.Offsets[2]:F3}");
+                }
+            }
+            catch (Exception ex)
+            {
+                string s = $"Error measuring Z Offset: {ex.Message}";
+                Logger.WriteError(s);
+                var message = $"Touch Routine T{ActiveToolHeadId} {s}";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
+            }
+            finally
+            {
+                BLTouch.StowPin();
+            }
+        }
+
+        /// <summary>
+        /// Move between head and BL Touch sensor
+        /// </summary>
+        /// <param name="MoveToBLTouch">True if to move to head, false otherwise</param>
+        public void MoveBetweenBLTouchAndHead(bool MoveToBLTouch)
+        {
+            var safeDistance = CalibrationSettings.SafeDistance;
+            var routineXYSpeed = CalibrationSettings.RoutineXYSpeed;
+
+            bool SensorWasDeployed = IsBLTouchExtended;
+            try
+            {
+                BLTouch.StowPin();
+
+                Directions ThisMoveDirection = MoveToBLTouch ? Directions.NEGATIVE : Directions.POSITIVE;
+                CurrentToolHead.X.MoveRelative(ThisMoveDirection, CalibrationSettings.TouchSensorXOffset, routineXYSpeed);
+                CurrentToolHead.Y.MoveRelative(ThisMoveDirection, CalibrationSettings.TouchSensorYOffset, routineXYSpeed);
+
+                if (MotionResult())
+                    throw new Exception("Error moving to touch Sensor");
+            }
+            catch (Exception ex)
+            {
+                string s = $"Error moving to head: {ex.Message}";
+                Logger.WriteError(s);
+                var message = $"Touch Routine T{ActiveToolHeadId} {s}";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
+            }
+            finally
+            {
+                if (SensorWasDeployed)
+                    BLTouch.DeployTouch();
+            }
+        }
+
+
+        /// <summary>
+        /// Wait for motion to end, return result
+        /// </summary>
+        /// <returns>True if error on Move, false if move successful</returns>
+        private bool MotionResult()
+        {
+            while (CurrentToolHead.IsInMotion)
+            {
+                Thread.Sleep(100);
+            }
+
+            Thread.Sleep(500);
+
+            return !CurrentToolHead.Z.IsInTarget || !CurrentToolHead.X.IsInTarget || !CurrentToolHead.Y.IsInTarget || GetAxisFault();
+        }
+
         /// <summary>
         /// Event wrapper for progress updates during calibration
         /// </summary>
@@ -796,15 +938,16 @@ namespace Essentium3D.DeD.Models
             }
         }
 
+        bool IsBLTouchExtended => _currentToolhead.TouchSensor.GetState() == DigitalState.High ? false : true;
+
         bool IsBLTouchReady()
         {
             BLTouch.AlarmRelease();
             Thread.Sleep(10);
             BLTouch.DeployTouch();
             Thread.Sleep(100);
-            bool isBLTouchReady = _currentToolhead.TouchSensor.GetState() == DigitalState.High ? false : true;
 
-            return isBLTouchReady;
+            return IsBLTouchExtended;
         }
        
 

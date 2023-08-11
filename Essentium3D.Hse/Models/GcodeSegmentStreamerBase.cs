@@ -31,12 +31,14 @@ namespace Essentium3D.Hse.Models
         protected readonly List<int> _segmentToGcodeLine = new List<int>();
         private bool _closed;
 
-        public GcodeSegmentStreamerBase(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false)
+        public GcodeSegmentStreamerBase(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, 
+                                        IBedSettings bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false)
         {
             FileName = gcodeFileName;
             _cncParameters = cncParameters;
             _bedParameters = bedParameters;
             _toolheads = toolheads;
+
             int bufferSize = cncParameters.StreamBufferSize ?? 50;
             _bufSize = bufferSize == 0 ? 50 : bufferSize;
             LastProcessedGcodeLine = 0;
@@ -90,7 +92,6 @@ namespace Essentium3D.Hse.Models
             _segmentBuffer.AddRange(_converter.GetInitialESync());
             _converter.InitializeBedPosition();
 
-
             foreach (CNCSegment cs in _segmentBuffer)
             {
                 _segmentToGcodeLine.Add(0);
@@ -120,6 +121,7 @@ namespace Essentium3D.Hse.Models
 
                     List<CNCSegment> segmentList =
                         ConvertFileLine(line, LastProcessedGcodeLine, _fileStream.Peek() == -1);
+
                     if (segmentList != null && segmentList.Count > 0)
                     {
                         foreach (CNCSegment cs in segmentList)
@@ -326,6 +328,15 @@ namespace Essentium3D.Hse.Models
                         _gnodeBuffer.Remove(seg.GcodeLine);
                     }
 
+                    if (fileEnd)
+                    {
+                        // if it's the last segment in the buffer and the source gcode file has ended close debug file
+                        if (_segmentBuffer.Count == 0)
+                        {
+                            Close();
+                        }
+                    }
+
                     return seg;
                 }
             }
@@ -380,6 +391,8 @@ namespace Essentium3D.Hse.Models
 
                 if (gnode.Code != -1)
                 {
+                    RecordSamplePoints(gnode);                      // Check if we are on a new line and, if so, measure part Z height and adjust Z offset      
+
                     List<CNCSegment> list = _converter.ParseGnodeToSegment(gnode);
 
                     if (list != null)
@@ -393,7 +406,7 @@ namespace Essentium3D.Hse.Models
                         // Set end velocity to 0 of last motion (Using Last to cover G12 case where it returns a list of multiple motions using the same involved axes)
                         CNCSegment currentMotion = list.FirstOrDefault(s => s.isMotion); // Get current motion segment (if exists)
                         CNCSegment lastMotion = _segmentBuffer.LastOrDefault(s => s.isMotion); // Pull last movement off buffer
-                        CNCSegment penultimateMotion = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(1).Take(1).SingleOrDefault(); // Pull last movement off buffer
+                        // bdc does not appear to be used // CNCSegment penultimateMotion = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(1).Take(1).SingleOrDefault(); // Pull last movement off buffer
 
                         // Involved Axis conditions
                         bool notSameInvolvedAxes = false;
@@ -440,6 +453,77 @@ namespace Essentium3D.Hse.Models
             {
                 throw new Exception($"Error in Segment Conversion on line:{line} \n Base Error{ex}");
             }
+        }
+
+        private const double LayerZTolerance = 0.05;
+        private double LastZ = 0;
+        private const int MaxLines = 10;
+        private int LineIdx = -1;                                   // Index of last (shortest) line in list, -1 if no lines in the list
+        private Gnode.Gnode[] TopLines = new Gnode.Gnode[MaxLines+1];
+                                                                    // Keep top MaxLines longest lines in descending order based on length
+                                                                    // One extra element to ease edge conditions below
+
+        private void RecordSamplePoints(Gnode.Gnode gnode)
+        {
+            if (gnode.IsPrintMove)
+            {
+                int i = LineIdx;
+
+                while (i >= 0)
+                {
+                    if (gnode.Length > TopLines[i].Length)
+                    {
+                        TopLines[i + 1] = TopLines[i];
+                        i--;
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+                TopLines[i + 1] = gnode;
+                if (LineIdx < MaxLines - 1)
+                {
+                    LineIdx++;
+                    LastZ = gnode.Z;
+                }
+            }
+        }
+
+        private Random Picker = new Random();
+        /// <summary>
+        /// Return x,y coordinates for measuring and ideal height (z) 
+        /// 
+        /// Call at the end of each layer to return sampling point.
+        ///     Will automatically reset for next layer
+        /// </summary>
+        ///
+        /// <param name="PickRandomly">true if to pick randomly, returns longest line if not random</param>
+        /// <returns>x,y coordinates to measure part height, Z is ideal height for this layer</returns>
+        /// 
+        public double[] SamplingPoint(bool PickRandomly)
+        {
+            if (LineIdx < 0)
+                return null;
+
+            int idx = PickRandomly ? Picker.Next(LineIdx + 1) : 0;
+
+            double[] result = null;
+
+            Gnode.Gnode PointToMeasure = TopLines[idx];
+
+            if (PointToMeasure != null)
+            {
+                result = new double[]
+                    {
+                        (PointToMeasure.Machine.EndPosition[0] + PointToMeasure.Machine.StartPosition[0]) / 2,
+                        (PointToMeasure.Machine.EndPosition[1] + PointToMeasure.Machine.StartPosition[1]) / 2,
+                        LastZ
+                    };
+            }
+
+            LineIdx = -1;
+            return result;
         }
     }
 }
