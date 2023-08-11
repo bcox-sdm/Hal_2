@@ -442,6 +442,8 @@ namespace Essentium3D.AgitoHMI
             lbTotalAdjustment.Text = "0";
         }
 
+        private int LayerCount;
+        private string LayerFileName(int layer) { return $"Layer {layer}.gcode"; }
         private void btnSelectFile_Click(object sender, EventArgs e)
         {
             string file = string.Empty;
@@ -449,12 +451,44 @@ namespace Essentium3D.AgitoHMI
             {
                 filePath = openFileDialog1.FileName;
                 file = Path.GetFileName(filePath);
+                LayerCount = 0;
 
-                _product.FileDirectory = Path.GetDirectoryName(filePath);
-                _product.FileName = file;
+                _product.FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), Path.GetFileNameWithoutExtension(filePath));
+                Directory.CreateDirectory(_product.FileDirectory);
+                StreamReader In = new StreamReader(filePath);
+                StreamWriter Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(LayerCount++)), false);
+                while (!In.EndOfStream)
+                {
+                    string s = In.ReadLine();
+                    string sl = s.ToLower();
+                    if (sl.IndexOf("z") > 0 && sl.IndexOf("layer") > 0)
+                    {
+                        Out.Close();
+                        Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(LayerCount++)), false);
+                    }
+                    Out.WriteLine(s);
+                }
+                In.Close();
+                Out.Close();
+
                 CurrentFile.Text = filePath;
             }
             btnPrint.Enabled = !string.IsNullOrEmpty(file);
+        }
+
+        private int _CurrentLayer = 0;
+        public int CurrentLayer
+        {
+            get { return _CurrentLayer; }
+            set
+            {
+                _CurrentLayer = value;
+                this.Invoke((Action)(() =>
+                {
+                    CurrentLayerText.Text = _CurrentLayer.ToString();
+                    CurrentLayerText?.Update();
+                }));
+            }
         }
 
         private void btnPrint_Click(object sender, EventArgs e)
@@ -468,14 +502,19 @@ namespace Essentium3D.AgitoHMI
                 _product.FeedrateOverride = 100;
 
                 _product.ActiveToolHeadId = 0;
+                CurrentLayer = 0;
 
                 Task.Run(() =>
                 {
                     if (cbAutoStartStop.Checked)
                         _product.StartDataLogging();
 
-                    if (!_product.IsAborted)
+                    while (CurrentLayer < LayerCount)
                     {
+                        _product.FileName = LayerFileName(CurrentLayer);
+                        if (_product.IsAborted)
+                            break;
+
                         if (_product.IsPaused)
                         {
                             _product.RestartCNC();
@@ -524,14 +563,24 @@ namespace Essentium3D.AgitoHMI
                             tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
                         }));
 
-                        Logger.WriteInfo($"Finished on:\n {_product.ReportPrintProgress()}");
+                        _product.AdjustZOffset();
 
-                        _wireCounter += _product.ToolHeads[0].Extruder.Position;
+                        this.Invoke((Action)(() =>
+                        {
+                            TouchOffsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
+                            TouchOffsetZ?.Update();
+                        }));
 
-                        // Put things in here that need to happen on exiting a print.
-                        if (cbAutoStartStop.Checked)
-                            _product.StopDataLogging();
+                        CurrentLayer++;
                     }
+
+                    Logger.WriteInfo($"Finished on:\n {_product.ReportPrintProgress()}");
+
+                    _wireCounter += _product.ToolHeads[0].Extruder.Position;
+
+                    // Put things in here that need to happen on exiting a print.
+                    if (cbAutoStartStop.Checked)
+                        _product.StopDataLogging();
 
                     _product.CloseGCodeStream(); // This definition is in IHse280iBase and I think should be moved to a lower class. 
                 });

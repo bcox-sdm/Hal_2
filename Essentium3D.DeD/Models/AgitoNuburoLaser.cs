@@ -34,11 +34,11 @@ namespace Essentium3D.DeD.Models
             _settings = settings;
             _IOPort = new IOModule(_port, messenger);
 
-            _laserMask |= 1 << (settings.AimingLaserDOut -1); 
-            _laserMask |= 1 << (settings.PulseSignalDOut - 1); 
-            _laserMask |= 1 << (settings.EnableDOut - 1);
-            _laserMask |= 1 << (settings.GasValveDOut - 1);
-            _laserMask = ~_laserMask;
+            _laserMask = ~((1 << (settings.AimingLaserDOut - 1)) |
+                           (1 << (settings.PulseSignalDOut - 1)) |
+                           (1 << (settings.EnableDOut - 1)) |
+                           (1 << (settings.GasValveDOut - 1))
+                          );
         }
 
         /// <summary>
