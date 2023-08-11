@@ -860,6 +860,42 @@ namespace Essentium3D.DeD.Models
         }
 
         /// <summary>
+        /// Move between head and BL Touch sensor
+        /// </summary>
+        /// <param name="MoveToBLTouch">True if to move to head, false otherwise</param>
+        public void MoveBetweenBLTouchAndHead(bool MoveToBLTouch)
+        {
+            var safeDistance = CalibrationSettings.SafeDistance;
+            var routineXYSpeed = CalibrationSettings.RoutineXYSpeed;
+
+            bool SensorWasDeployed = IsBLTouchExtended;
+            try
+            {
+                BLTouch.StowPin();
+
+                Directions ThisMoveDirection = MoveToBLTouch ? Directions.NEGATIVE : Directions.POSITIVE;
+                CurrentToolHead.X.MoveRelative(ThisMoveDirection, CalibrationSettings.TouchSensorXOffset, routineXYSpeed);
+                CurrentToolHead.Y.MoveRelative(ThisMoveDirection, CalibrationSettings.TouchSensorYOffset, routineXYSpeed);
+
+                if (MotionResult())
+                    throw new Exception("Error moving to touch Sensor");
+            }
+            catch (Exception ex)
+            {
+                string s = $"Error moving to head: {ex.Message}";
+                Logger.WriteError(s);
+                var message = $"Touch Routine T{ActiveToolHeadId} {s}";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
+            }
+            finally
+            {
+                if (SensorWasDeployed)
+                    BLTouch.DeployTouch();
+            }
+        }
+
+
+        /// <summary>
         /// Wait for motion to end, return result
         /// </summary>
         /// <returns>True if error on Move, false if move successful</returns>
@@ -902,15 +938,16 @@ namespace Essentium3D.DeD.Models
             }
         }
 
+        bool IsBLTouchExtended => _currentToolhead.TouchSensor.GetState() == DigitalState.High ? false : true;
+
         bool IsBLTouchReady()
         {
             BLTouch.AlarmRelease();
             Thread.Sleep(10);
             BLTouch.DeployTouch();
             Thread.Sleep(100);
-            bool isBLTouchReady = _currentToolhead.TouchSensor.GetState() == DigitalState.High ? false : true;
 
-            return isBLTouchReady;
+            return IsBLTouchExtended;
         }
        
 
