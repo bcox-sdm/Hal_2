@@ -112,7 +112,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             {
 
                 await _PrinteService.Pause();
-
+                _stateMachine.Fire(MainTrigger.RECOVER_RUNOUT);
                 int canister;
                 switch (args.Model)
                 {
@@ -146,7 +146,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 CancellationTokenSource tokenSource = new CancellationTokenSource();
                 await _maintenanceService.UnloadRoutine(canisterObj.NameIdentification, tokenSource.Token);
                 int prevState = (int)_stateMachine.State;
-               
+                _stateMachine.Fire(MainTrigger.CANTRECOVER_RUNOUT);
                 //IF Other Canister is loaded and have same Material 
                 var status = autoFilamentSwap.GetCanisterState(otherCanisterId);
                 if (status == SmartFeeder.Enums.CanisterState.Preloaded && otherCanisterObj.Material == canisterObj.Material)
