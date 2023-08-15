@@ -40,28 +40,28 @@
                     </Grid.ColumnDefinitions>
 
                     <!--Jog XY -->
-                    <Button Grid.Row="0" Grid.Column="0" Margin="97,50,97,165" Width="55" Height="35">
+                    <Button Grid.Row="0" Grid.Column="0" Margin="97,50,97,165" Width="55" Height="35" Command="{Binding JogYLess}">
                         <materialDesign:PackIcon
                             Margin="0"
                             Width="25"
                             Height="25"
                         Kind="ArrowUpThick" />
                     </Button>
-                    <Button Grid.Row="0" Grid.Column="0" Margin="36,100,158,115" Width="56" Height="35">
+                    <Button Grid.Row="0" Grid.Column="0" Margin="36,100,158,115" Width="56" Height="35" Command="{Binding JogXLess}">
                         <materialDesign:PackIcon
                             Margin="0"
                             Width="25"
                             Height="25"
                         Kind="ArrowLeftThick" />
                     </Button>
-                    <Button Grid.Row="0" Grid.Column="0" Margin="158,100,36,115" Width="55" Height="35">
+                    <Button Grid.Row="0" Grid.Column="0" Margin="158,100,36,115" Width="55" Height="35" Command="{Binding JogXPlus}">
                         <materialDesign:PackIcon
                             Margin="0"
                             Width="25"
                             Height="25"
                         Kind="ArrowRightThick" />
                     </Button>
-                    <Button Grid.Row="0" Grid.Column="0" Margin="97,150,97,65" Width="55" Height="35">
+                    <Button Grid.Row="0" Grid.Column="0" Margin="97,150,97,65" Width="55" Height="35" Command="{Binding JogYPlus}">
                         <materialDesign:PackIcon
                             Margin="0"
                             Width="25"
@@ -77,11 +77,11 @@
                     </Button>
 
                     <ListBox Grid.Row="0" Grid.ColumnSpan="3"
-                          SelectedIndex="0"
+                          SelectedIndex="{Binding JogDistanceIndex}"
                           Height="35"
                              Margin="126,200,97,15"
                         Style="{StaticResource MaterialDesignToolToggleListBox}">
-                        <ListBoxItem Content="0.1" />
+                        <ListBoxItem  Content="0.1" />
                         <ListBoxItem Content="1" />
                         <ListBoxItem Content="10" />
                         <ListBoxItem Content="25" />
@@ -91,15 +91,15 @@
 
                     <!--Jog Z -->
 
-                    <Button Grid.Row="0" Grid.Column="1" Margin="97,50,97,165" Width="55" Height="35">
+                    <Button Grid.Row="0" Grid.Column="1" Margin="97,50,97,165" Width="55" Height="35" Command="{Binding JogZLess }">
                         <materialDesign:PackIcon
                             Margin="0"
                             Width="25"
                             Height="25"
                         Kind="ArrowUpThick" />
                     </Button>
-                   
-                    <Button Grid.Row="0" Grid.Column="1" Margin="97,150,97,65" Width="55" Height="35">
+
+                    <Button Grid.Row="0" Grid.Column="1" Margin="97,150,97,65" Width="55" Height="35" Command="{Binding JogZPlus}">
                         <materialDesign:PackIcon
                             Margin="0"
                             Width="25"

@@ -1,0 +1,16 @@
+﻿using Essentium3D.Internal.Domain.Enums;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Essentium3D.Internal.Domain.Interfaces.Service
+{
+    public interface IAdvanceService
+    {
+        Task Jog(JogDirection jogDirection,double Distance);
+        Task Extrude(double Velocity, double Distance);
+        Task Retract(double Velocity, double Distance);
+        Task MoveToPosition(double X, double Y,double Z);
+    }
+}

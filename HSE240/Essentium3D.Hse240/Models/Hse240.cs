@@ -3018,6 +3018,54 @@ namespace Essentium3D.Hse240.Models
 
         }
 
+        private IMainAxis GetTOAxisByAxisId(AxisId id) {
+            switch (id)
+            {
+                case AxisId.X0:
+                    return ToolHeads[0].X;
+                case AxisId.Y0:
+                    return ToolHeads[0].Y;
+                case AxisId.Z1:
+                    return ToolHeads[0].Z;
+            }
+            return null;
+        }
+
+        public async Task JogDistance(AxisId id, Directions direction, double distance) {
+            var axis = GetTOAxisByAxisId(id);
+            double  speed;
+            speed = XYSpeed;
+
+            switch (id)
+            {
+                case AxisId.X0:
+                case AxisId.Y0:
+                case AxisId.X1:
+                case AxisId.Y1:
+                    speed = XYSpeed;
+                    break;
+                case AxisId.E0:
+                case AxisId.E1:
+                    speed = ESpeed;
+                    break;
+                case AxisId.Z1:
+                    speed = ZSpeed;
+                    break;
+                default:
+                    distance = 0;
+                    speed = 0;
+                    break;
+            }
+
+            axis.MoveRelative(direction, distance, speed);
+
+            await Task.Run(() => {
+                while (axis.IsInMotion) {
+                    Task.Delay(1000);
+                }
+            });
+        }
+
         public void Jog(AxisId id, JogType jogType, Directions direction)
         {
             var axis = GetAxisByAxisId(id);
