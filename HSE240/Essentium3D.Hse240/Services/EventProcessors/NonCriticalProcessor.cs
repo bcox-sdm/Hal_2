@@ -110,8 +110,8 @@ namespace Essentium3D.Hse240.Services.EventProcessors
         {
             try
             {
-                int prevState = (int)_stateMachine.State;
                 await _PrinteService.Pause();
+                int prevState = (int)_stateMachine.State;
                 _stateMachine.Fire(MainTrigger.RECOVER_RUNOUT);
                 _observableStatus.OnNext(new StatusUpdate
                 {
@@ -153,6 +153,12 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 await _maintenanceService.UnloadRoutine(canisterObj.NameIdentification, tokenSource.Token);
                 prevState = (int)_stateMachine.State;
                 _stateMachine.Fire(MainTrigger.CANTRECOVER_RUNOUT);
+                _observableStatus.OnNext(new StatusUpdate
+                {
+                    PreviousState = prevState,
+                    NewState = (int)_stateMachine.State,
+                    EventDate = DateTime.UtcNow,
+                });
                 //IF Other Canister is loaded and have same Material 
                 var status = autoFilamentSwap.GetCanisterState(otherCanisterId);
                 var statusActualCanister = autoFilamentSwap.GetCanisterState(canisterId);
