@@ -664,6 +664,7 @@ namespace Essentium3D.Hse240.Services
             {
                 complete = false;
                 autoFilamentSwap.CanisterSetAuto(canisterID);
+                await Task.Delay(500);
             }
 
             status = autoFilamentSwap.GetCanisterState(canisterID);
@@ -811,6 +812,7 @@ namespace Essentium3D.Hse240.Services
             if (status == SmartFeeder.Enums.CanisterState.Loaded)
             {
                 autoFilamentSwap.CanisterSetAuto(canisterID);
+                await Task.Delay(500);
             }
 
             status = autoFilamentSwap.GetCanisterState(canisterID);
