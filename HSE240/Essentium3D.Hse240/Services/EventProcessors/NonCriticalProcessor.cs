@@ -159,6 +159,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                     NewState = (int)_stateMachine.State,
                     EventDate = DateTime.UtcNow,
                 });
+                await Task.Delay(1000);
                 //IF Other Canister is loaded and have same Material 
                 var status = autoFilamentSwap.GetCanisterState(otherCanisterId);
                 var statusActualCanister = autoFilamentSwap.GetCanisterState(canisterId);
