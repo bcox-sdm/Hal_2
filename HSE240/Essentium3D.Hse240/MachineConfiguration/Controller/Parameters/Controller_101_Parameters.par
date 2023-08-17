@@ -3,7 +3,7 @@
 //
 // PCSuite version:		11.4.0-4.0
 // Controller type:		AGM800
-// Date:				23 May 2023, 10:58:03
+// Date:				17 August 2023, 10:48:52
 // Firmware version:	1.5.0.2-915 (ALPHA)
 // FPGA version:		0.1.0
 //
@@ -21,12 +21,12 @@
 // Port K:				Not connected
 // Port L:				Not connected
 //
-// File Checksum: 		0x9119
+// File Checksum: 		0x7747
 //
 // Controller parameters Checksum:
-// Without EthernetMAC and EthernetIP:	0x8F2D (36653)
-// Without EthernetMAC:					0x9040 (36928)
-// All parameters:						0x9349 (37705)
+// Without EthernetMAC and EthernetIP:	0x7240 (29248)
+// Without EthernetMAC:					0x7353 (29523)
+// All parameters:						0x75D4 (30164)
 // Note:
 // File Checksum should be equal to one of Controller Checksums if:
 //		The relevant Checksum is used, depending on the uploaded parameters to the file.
@@ -25361,7 +25361,7 @@ IEmulRat=0
 JEmulRat=0
 KEmulRat=0
 LEmulRat=0
-AEncFilt=0
+AEncFilt=4
 BEncFilt=4
 CEncFilt=0
 DEncFilt=0
@@ -26273,7 +26273,7 @@ AGenData[849]=0
 AGenData[850]=1
 AGenData[851]=0
 AGenData[852]=2
-AGenData[853]=0
+AGenData[853]=1
 AGenData[854]=0
 AGenData[855]=0
 AGenData[856]=0
@@ -26377,7 +26377,7 @@ AGenData[953]=0
 AGenData[954]=5
 AGenData[955]=10000
 AGenData[956]=-29
-AGenData[957]=35
+AGenData[957]=23
 AGenData[958]=0
 AGenData[959]=0
 AGenData[960]=0
@@ -50825,7 +50825,7 @@ AComtMode[15]=0
 AComtMode[16]=0
 AComtMode[17]=0
 AComtMode[18]=25
-AComtMode[19]=2
+AComtMode[19]=1
 AComtMode[20]=0
 AComtMode[21]=0
 AComtMode[22]=0
@@ -50849,7 +50849,7 @@ BComtMode[15]=0
 BComtMode[16]=0
 BComtMode[17]=0
 BComtMode[18]=25
-BComtMode[19]=2
+BComtMode[19]=1
 BComtMode[20]=0
 BComtMode[21]=0
 BComtMode[22]=0
@@ -78879,7 +78879,7 @@ DUserParam[247]=0
 DUserParam[248]=0
 DUserParam[249]=0
 DUserParam[250]=0
-EUserParam[1]=35068
+EUserParam[1]=23196
 EUserParam[2]=221631
 EUserParam[3]=0
 EUserParam[4]=-946644
@@ -78888,7 +78888,7 @@ EUserParam[6]=1000
 EUserParam[7]=4
 EUserParam[8]=0
 EUserParam[9]=22791
-EUserParam[10]=0
+EUserParam[10]=16
 EUserParam[11]=0
 EUserParam[12]=0
 EUserParam[13]=38369
@@ -79129,7 +79129,7 @@ EUserParam[247]=0
 EUserParam[248]=0
 EUserParam[249]=0
 EUserParam[250]=0
-FUserParam[1]=21899
+FUserParam[1]=27138
 FUserParam[2]=-19821
 FUserParam[3]=0
 FUserParam[4]=1040
@@ -79138,7 +79138,7 @@ FUserParam[6]=1000
 FUserParam[7]=4
 FUserParam[8]=0
 FUserParam[9]=22791
-FUserParam[10]=0
+FUserParam[10]=16
 FUserParam[11]=0
 FUserParam[12]=0
 FUserParam[13]=19821
