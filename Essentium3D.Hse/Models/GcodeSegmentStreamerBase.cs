@@ -328,6 +328,15 @@ namespace Essentium3D.Hse.Models
                         _gnodeBuffer.Remove(seg.GcodeLine);
                     }
 
+                    if (fileEnd)
+                    {
+                        // if it's the last segment in the buffer and the source gcode file has ended close debug file
+                        if (_segmentBuffer.Count == 0)
+                        {
+                            Close();
+                        }
+                    }
+
                     return seg;
                 }
             }
@@ -446,74 +455,18 @@ namespace Essentium3D.Hse.Models
             }
         }
 
-        private const double LayerZTolerance = 0.05;
-        private double LastZ = 0;
-        private const int MaxLines = 10;
-        private int LineIdx = -1;                                   // Index of last (shortest) line in list, -1 if no lines in the list
-        private Gnode.Gnode[] TopLines = new Gnode.Gnode[MaxLines+1];
-                                                                    // Keep top MaxLines longest lines in descending order based on length
-                                                                    // One extra element to ease edge conditions below
-
-        private void RecordSamplePoints(Gnode.Gnode gnode)
-        {
-            if (gnode.IsPrintMove)
-            {
-                int i = LineIdx;
-
-                while (i >= 0)
-                {
-                    if (gnode.Length > TopLines[i].Length)
-                    {
-                        TopLines[i + 1] = TopLines[i];
-                        i--;
-                    }
-                    else
-                    {
-                        break;
-                    }
-                }
-                TopLines[i + 1] = gnode;
-                if (LineIdx < MaxLines - 1)
-                {
-                    LineIdx++;
-                    LastZ = gnode.Z;
-                }
-            }
-        }
-
-        private Random Picker = new Random();
         /// <summary>
-        /// Return x,y coordinates for measuring and ideal height (z) 
-        /// 
-        /// Call at the end of each layer to return sampling point and reset for next layer
+        /// Stub to record sample points for a later operation measuring height of the actual layer
+        /// Override in machines that have this capability
         /// </summary>
-        ///
-        /// <param name="PickRandomly">true if to pick randomly, returns longest line if not random</param>
-        /// <returns>x,y coordinates to measure part height, Z is ideal height for this layer</returns>
-        /// 
-        public double[] SamplingPoint(bool PickRandomly)
-        {
-            if (LineIdx < 0)
-                return null;
+        /// <param name="gnode">Gnode motion element</param>
+        protected virtual void RecordSamplePoints(Gnode.Gnode gnode) { }
 
-            int idx = PickRandomly ? Picker.Next(LineIdx + 1) : 0;
-
-            double[] result = null;
-
-            Gnode.Gnode PointToMeasure = TopLines[idx];
-
-            if (PointToMeasure != null)
-            {
-                result = new double[]
-                    {
-                        (PointToMeasure.Machine.EndPosition[0] + PointToMeasure.Machine.StartPosition[0]) / 2,
-                        (PointToMeasure.Machine.EndPosition[1] + PointToMeasure.Machine.StartPosition[1]) / 2,
-                        LastZ
-                    };
-            }
-
-            LineIdx = -1;
-            return result;
-        }
+        /// <summary>
+        /// Stub to return coordinates of sampling point to measure height at for machines that have this capability
+        /// </summary>
+        /// <param name="PickRandomly"></param>
+        /// <returns>0-x 1-y coordinates of sampling point. 2-Z represents the expected ideal part height</returns>
+        public virtual double[] SamplingPoint(bool PickRandomly) { return null; }
     }
 }

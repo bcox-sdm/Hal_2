@@ -2,28 +2,27 @@
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Algorithms.BedLeveling;
+using Essentium3D.DeD.Data;
 using Essentium3D.DeD.Settings;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Settings;
-using Essentium3D.Hse.Enumerations;
+using Essentium3D.ModelLibrary;
+using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.Support.Enumerations;
+using Essentium3D.Support.Models;
+using MathNet.Numerics.LinearAlgebra.Double;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using MathNet.Numerics.LinearAlgebra.Double;
-using Essentium3D.ModelLibrary.Printer.Client;
-using Essentium3D.ModelLibrary;
-using System.Numerics;
-using Essentium3D.Algorithms.BedLeveling;
-using System.Threading;
 using System.IO;
-using Essentium3D.Hse.Interfaces;
-using Essentium3D.Support.Enumerations;
-using Essentium3D.Support.Models;
-using Essentium3D.DeD.Data;
-
+using System.Linq;
+using System.Numerics;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Essentium3D.DeD.Models
 {
@@ -772,11 +771,12 @@ namespace Essentium3D.DeD.Models
         {
             double[] SamplePoint = _gcodeSegmentStreamer.SamplingPoint(false);
 
-            var toolhead = _toolHeads[0] as AgitoDedToolhead;
+            if (SamplePoint == null)                                // No printing on that layer, so no need to adjust offset
+                return;
 
             if (!IsSynchronized)
             {
-                var message = $"AdjustZOffset: Z axis not syncronized.";
+                var message = $"AdjustZOffset: Z axis not synchronized.";
 
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
 
@@ -785,72 +785,94 @@ namespace Essentium3D.DeD.Models
 
             _mre.Set();
 
-
             var safeDistance = CalibrationSettings.SafeDistance;
             var routineXYSpeed = CalibrationSettings.RoutineXYSpeed;
             var routineZSpeed = CalibrationSettings.RoutineZSpeed;
 
-            toolhead.Z.MoveRelative(Directions.POSITIVE, safeDistance, routineZSpeed);
-
-            while (toolhead.Z.IsInMotion)
+            try
             {
-                if (!_mre.WaitOne(100))
+                Logger.WriteDebug($"Moving Z relative {safeDistance:F3}");
+
+                CalibrationMinZ = CurrentToolHead.Z.Position - 1;   // Only permit 1mm past where it was last printing to avoid collisions.
+                CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, safeDistance, routineZSpeed);
+
+                if (MotionResult())
+                    throw new Exception("Error moving Z to safe distance");
+
+                var SaveX = CurrentToolHead.X.Position;
+                var SaveY = CurrentToolHead.Y.Position;
+                var SaveZ = CurrentToolHead.Z.Position;
+
+                if (MotionResult())
+                    throw new Exception("Still in motion at beginning");
+
+                Logger.WriteDebug($"Moving x,y {SamplePoint[0] + CurrentToolHead.Offsets[0] - CalibrationSettings.TouchSensorXOffset:F3}, {SamplePoint[1] + CurrentToolHead.Offsets[1] - CalibrationSettings.TouchSensorYOffset:F3}");
+                CurrentToolHead.X.MoveAbsolute(SamplePoint[0] + CurrentToolHead.Offsets[0] - CalibrationSettings.TouchSensorXOffset, routineXYSpeed);
+                CurrentToolHead.Y.MoveAbsolute(SamplePoint[1] + CurrentToolHead.Offsets[1] - CalibrationSettings.TouchSensorYOffset, routineXYSpeed);
+
+                if (MotionResult())
+                    throw new Exception("Error moving to touch Sensor");
+
+                Logger.WriteDebug($"Starting Touch");
+                if (!StartTouchRoutine())
+                    throw new Exception("Error getting touch sample");
+
+                Console.WriteLine("Done");
+
+                if (GetAxisFault())
+                    throw new Exception("Error touching part surface");
+
+                var sample = GetTouchSample();
+
+                Logger.WriteDebug($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {sample:F3}");
+
+                Logger.WriteDebug($"Moving Z {SaveZ:F3}");
+                CurrentToolHead.Z.MoveAbsolute(SaveZ, routineZSpeed);
+
+                if (MotionResult())
+                    throw new Exception("Error moving Z back to safe distance");
+
+                Logger.WriteDebug($"Moving x,y {SaveX:F3}, {SaveY:F3}");
+                CurrentToolHead.X.MoveAbsolute(SaveX, routineXYSpeed);
+                CurrentToolHead.Y.MoveAbsolute(SaveY, routineXYSpeed);
+
+                if (MotionResult())
+                    throw new Exception("Error moving back to original position");
+
+                // Set new z offset for each toolhead
+                foreach (AgitoToolheadBase t in ToolHeads)
                 {
-                    //todo error
-                    return;
+                    t.Offsets[2] -= SamplePoint[2] - sample - CalibrationSettings.TouchSensorZOffset;
+                    Logger.WriteDebug($"Done.  New offset: {t.Offsets[2]:F3}");
                 }
             }
-
-            var SafeZ = toolhead.Z.Position;
-
-            toolhead.X.MoveAbsolute(SamplePoint[0] - CalibrationSettings.TouchSensorXOffset, routineXYSpeed);
-            toolhead.Y.MoveAbsolute(SamplePoint[1] - CalibrationSettings.TouchSensorYOffset, routineXYSpeed);
-
-            while (toolhead.IsInMotion)
+            catch (Exception ex)
             {
-                if (!_mre.WaitOne(100))
-                {
-                    //todo error
-                    return;
-                }
+                string s = $"Error measuring Z Offset: {ex.Message}";
+                Logger.WriteError(s);
+                var message = $"Touch Routine T{ActiveToolHeadId} {s}";
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
+            }
+            finally
+            {
+                BLTouch.StowPin();
+            }
+        }
+
+        /// <summary>
+        /// Wait for motion to end, return result
+        /// </summary>
+        /// <returns>True if error on Move, false if move successful</returns>
+        private bool MotionResult()
+        {
+            while (CurrentToolHead.IsInMotion)
+            {
+                Thread.Sleep(100);
             }
 
             Thread.Sleep(500);
 
-            StartCalibrationTouchRoutine();
-
-            Console.Write("Probing");
-
-            // Wait for routine
-            while (!IsCalibrationTouchActive)
-            {
-                if (!_mre.WaitOne(100))
-                {
-                    //todo error
-                    return;
-                }
-            }
-
-            Console.WriteLine("Done");
-
-            var sample = GetCalibrationTouchSample();
-
-            Logger.WriteDebug($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {sample:F3}");
-
-            toolhead.Z.MoveAbsolute(SafeZ, routineZSpeed);
-
-            while (toolhead.Z.IsInMotion)
-            {
-                if (!_mre.WaitOne(100))
-                {
-                    //todo error
-                    return;
-                }
-            }
-
-            foreach (AgitoToolheadBase t in ToolHeads)
-                t.Offsets[2] = SamplePoint[2] - sample - CalibrationSettings.TouchSensorZOffset;
-                                                                    // Set new z offset for each toolhead
+            return !CurrentToolHead.Z.IsInTarget || !CurrentToolHead.X.IsInTarget || !CurrentToolHead.Y.IsInTarget || GetAxisFault();
         }
 
         /// <summary>

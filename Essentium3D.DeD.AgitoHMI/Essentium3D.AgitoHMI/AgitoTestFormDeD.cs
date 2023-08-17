@@ -442,7 +442,7 @@ namespace Essentium3D.AgitoHMI
             lbTotalAdjustment.Text = "0";
         }
 
-        private int LayerCount = 0;
+        private int LayerCount;
         private string LayerFileName(int layer) { return $"Layer {layer}.gcode"; }
         private void btnSelectFile_Click(object sender, EventArgs e)
         {
@@ -451,6 +451,7 @@ namespace Essentium3D.AgitoHMI
             {
                 filePath = openFileDialog1.FileName;
                 file = Path.GetFileName(filePath);
+                LayerCount = 0;
 
                 _product.FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), Path.GetFileNameWithoutExtension(filePath));
                 Directory.CreateDirectory(_product.FileDirectory);
@@ -475,7 +476,21 @@ namespace Essentium3D.AgitoHMI
             btnPrint.Enabled = !string.IsNullOrEmpty(file);
         }
 
-        private int CurrentLayer = 0;
+        private int _CurrentLayer = 0;
+        public int CurrentLayer
+        {
+            get { return _CurrentLayer; }
+            set
+            {
+                _CurrentLayer = value;
+                this.Invoke((Action)(() =>
+                {
+                    CurrentLayerText.Text = _CurrentLayer.ToString();
+                    CurrentLayerText?.Update();
+                }));
+            }
+        }
+
         private void btnPrint_Click(object sender, EventArgs e)
         {
             DialogResult dialogResult = MessageBox.Show("Do you have the correct topo selected for this print?", "Topo Status", MessageBoxButtons.YesNo);
@@ -487,16 +502,16 @@ namespace Essentium3D.AgitoHMI
                 _product.FeedrateOverride = 100;
 
                 _product.ActiveToolHeadId = 0;
+                CurrentLayer = 0;
 
                 Task.Run(() =>
                 {
                     if (cbAutoStartStop.Checked)
                         _product.StartDataLogging();
 
-                    for (int CurrentLayer = 0; CurrentLayer < LayerCount; CurrentLayer++)
+                    while (CurrentLayer < LayerCount)
                     {
                         _product.FileName = LayerFileName(CurrentLayer);
-
                         if (_product.IsAborted)
                             break;
 
@@ -549,6 +564,14 @@ namespace Essentium3D.AgitoHMI
                         }));
 
                         _product.AdjustZOffset();
+
+                        this.Invoke((Action)(() =>
+                        {
+                            TouchOffsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
+                            TouchOffsetZ?.Update();
+                        }));
+
+                        CurrentLayer++;
                     }
 
                     Logger.WriteInfo($"Finished on:\n {_product.ReportPrintProgress()}");
