@@ -1570,6 +1570,22 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+        private void btnMoveToBLTouch_Click(object sender, EventArgs e)
+        {
+            if (_product.IsConnected)
+            {
+                _product.MoveBetweenBLTouchAndHead(true);
+            }
+        }
+
+        private void btnMoveToHead_Click(object sender, EventArgs e)
+        {
+            if (_product.IsConnected)
+            {
+                _product.MoveBetweenBLTouchAndHead(false);
+            }
+        }
+
         double _wireCounter;
 
         private void btnResetWire_Click(object sender, EventArgs e)

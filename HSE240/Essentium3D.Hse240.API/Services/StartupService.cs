@@ -82,10 +82,14 @@ namespace Essentium3D.Hse240.API.Services
                 LastStatus = 0
             });
 
-            while (!context.CancellationToken.IsCancellationRequested)
+            try
             {
-                await Task.Delay(1000);
+                while (!context.CancellationToken.IsCancellationRequested)
+                {
+                    await Task.Delay(1000);
+                }
             }
+            catch { }
 
             subscription.Dispose();
         }
@@ -95,7 +99,7 @@ namespace Essentium3D.Hse240.API.Services
             /* Thread thread = new Thread(() => SendProcess(responseStream, context));
              thread.Name = "BridgeProcessEvents";
              thread.Start();*/
-
+            
             var subscription = _observableEventMessages.Subscribe(async s =>
             {
                 if (!context.CancellationToken.IsCancellationRequested)
@@ -104,7 +108,9 @@ namespace Essentium3D.Hse240.API.Services
                     {
                         await responseStream.WriteAsync(s);
                     }
-                    catch { }
+                    catch {
+                      
+                    }
                 }
             });
 

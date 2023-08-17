@@ -325,7 +325,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public void CancelPreheat()
         {
-            cancellationTokenPreheat.Cancel();
+            cancellationTokenPreheat?.Cancel();
             cancellationTokenPreheat = null;
             MessageQueue.Clear();
             // _dialogCoordinator.Close( null);

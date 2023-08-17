@@ -232,6 +232,8 @@
             CurrentFile = new System.Windows.Forms.Label();
             label32 = new System.Windows.Forms.Label();
             richTextBox1 = new System.Windows.Forms.RichTextBox();
+            btnMoveToHead = new System.Windows.Forms.Button();
+            btnMoveToBLTouchSensor = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)HozzleSetTemp).BeginInit();
             ((System.ComponentModel.ISupportInitialize)ToolheadXLimit).BeginInit();
             statusStrip1.SuspendLayout();
@@ -356,7 +358,7 @@
             lblSelectToolhead.Location = new System.Drawing.Point(350, 14);
             lblSelectToolhead.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             lblSelectToolhead.Name = "lblSelectToolhead";
-            lblSelectToolhead.Size = new System.Drawing.Size(93, 15);
+            lblSelectToolhead.Size = new System.Drawing.Size(92, 15);
             lblSelectToolhead.TabIndex = 13;
             lblSelectToolhead.Text = "Select Toolhead:";
             // 
@@ -388,7 +390,7 @@
             lblEnableSetHozzle.Location = new System.Drawing.Point(558, 14);
             lblEnableSetHozzle.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             lblEnableSetHozzle.Name = "lblEnableSetHozzle";
-            lblEnableSetHozzle.Size = new System.Drawing.Size(143, 15);
+            lblEnableSetHozzle.Size = new System.Drawing.Size(142, 15);
             lblEnableSetHozzle.TabIndex = 16;
             lblEnableSetHozzle.Text = "Enable / Set Hozzle Temp:";
             // 
@@ -685,7 +687,7 @@
             // lblT0
             // 
             lblT0.Name = "lblT0";
-            lblT0.Size = new System.Drawing.Size(17, 49);
+            lblT0.Size = new System.Drawing.Size(16, 49);
             lblT0.Text = "T:";
             // 
             // T0Val
@@ -697,7 +699,7 @@
             // lbTouch0
             // 
             lbTouch0.Name = "lbTouch0";
-            lbTouch0.Size = new System.Drawing.Size(40, 49);
+            lbTouch0.Size = new System.Drawing.Size(39, 49);
             lbTouch0.Text = "Touch";
             // 
             // Touch0Val
@@ -721,7 +723,7 @@
             // lblBedTemp
             // 
             lblBedTemp.Name = "lblBedTemp";
-            lblBedTemp.Size = new System.Drawing.Size(63, 49);
+            lblBedTemp.Size = new System.Drawing.Size(62, 49);
             lblBedTemp.Text = "Bed Temp:";
             // 
             // lblBedTempVal
@@ -793,7 +795,7 @@
             lblExtrude.Location = new System.Drawing.Point(803, 74);
             lblExtrude.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             lblExtrude.Name = "lblExtrude";
-            lblExtrude.Size = new System.Drawing.Size(46, 15);
+            lblExtrude.Size = new System.Drawing.Size(47, 15);
             lblExtrude.TabIndex = 41;
             lblExtrude.Text = "Extrude";
             // 
@@ -803,7 +805,7 @@
             lblExtrusionSpeed.Location = new System.Drawing.Point(555, 74);
             lblExtrusionSpeed.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             lblExtrusionSpeed.Name = "lblExtrusionSpeed";
-            lblExtrusionSpeed.Size = new System.Drawing.Size(93, 15);
+            lblExtrusionSpeed.Size = new System.Drawing.Size(94, 15);
             lblExtrusionSpeed.TabIndex = 42;
             lblExtrusionSpeed.Text = "Extrusion Speed:";
             // 
@@ -951,7 +953,7 @@
             label6.Location = new System.Drawing.Point(33, 21);
             label6.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label6.Name = "label6";
-            label6.Size = new System.Drawing.Size(48, 15);
+            label6.Size = new System.Drawing.Size(47, 15);
             label6.TabIndex = 63;
             label6.Text = "Thinner";
             // 
@@ -961,7 +963,7 @@
             label7.Location = new System.Drawing.Point(138, 21);
             label7.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label7.Name = "label7";
-            label7.Size = new System.Drawing.Size(46, 15);
+            label7.Size = new System.Drawing.Size(45, 15);
             label7.TabIndex = 64;
             label7.Text = "Thicker";
             // 
@@ -1035,7 +1037,7 @@
             label37.Location = new System.Drawing.Point(33, 73);
             label37.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label37.Name = "label37";
-            label37.Size = new System.Drawing.Size(73, 15);
+            label37.Size = new System.Drawing.Size(72, 15);
             label37.TabIndex = 83;
             label37.Text = "Total Adjust:";
             // 
@@ -1485,7 +1487,7 @@
             lbWarningStatus.Location = new System.Drawing.Point(100, 278);
             lbWarningStatus.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             lbWarningStatus.Name = "lbWarningStatus";
-            lbWarningStatus.Size = new System.Drawing.Size(30, 15);
+            lbWarningStatus.Size = new System.Drawing.Size(29, 15);
             lbWarningStatus.TabIndex = 107;
             lbWarningStatus.Text = "True";
             // 
@@ -1535,7 +1537,7 @@
             lbLaserErrorSignal.Location = new System.Drawing.Point(100, 229);
             lbLaserErrorSignal.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             lbLaserErrorSignal.Name = "lbLaserErrorSignal";
-            lbLaserErrorSignal.Size = new System.Drawing.Size(30, 15);
+            lbLaserErrorSignal.Size = new System.Drawing.Size(29, 15);
             lbLaserErrorSignal.TabIndex = 103;
             lbLaserErrorSignal.Text = "True";
             // 
@@ -1876,7 +1878,7 @@
             label30.Location = new System.Drawing.Point(124, 3);
             label30.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label30.Name = "label30";
-            label30.Size = new System.Drawing.Size(78, 15);
+            label30.Size = new System.Drawing.Size(77, 15);
             label30.TabIndex = 66;
             label30.Text = "Touch Sensor";
             // 
@@ -1909,10 +1911,10 @@
             // 
             // btnSaveOffset
             // 
-            btnSaveOffset.Location = new System.Drawing.Point(9, 117);
+            btnSaveOffset.Location = new System.Drawing.Point(56, 121);
             btnSaveOffset.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             btnSaveOffset.Name = "btnSaveOffset";
-            btnSaveOffset.Size = new System.Drawing.Size(110, 27);
+            btnSaveOffset.Size = new System.Drawing.Size(134, 40);
             btnSaveOffset.TabIndex = 51;
             btnSaveOffset.Text = "Save Offsets";
             btnSaveOffset.UseVisualStyleBackColor = true;
@@ -2024,7 +2026,7 @@
             label34.Location = new System.Drawing.Point(240, 127);
             label34.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label34.Name = "label34";
-            label34.Size = new System.Drawing.Size(60, 15);
+            label34.Size = new System.Drawing.Size(61, 15);
             label34.TabIndex = 72;
             label34.Text = "CSV Prefix";
             // 
@@ -2164,7 +2166,7 @@
             rbtnEnableT0_Topo.Location = new System.Drawing.Point(8, 77);
             rbtnEnableT0_Topo.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             rbtnEnableT0_Topo.Name = "rbtnEnableT0_Topo";
-            rbtnEnableT0_Topo.Size = new System.Drawing.Size(76, 19);
+            rbtnEnableT0_Topo.Size = new System.Drawing.Size(75, 19);
             rbtnEnableT0_Topo.TabIndex = 3;
             rbtnEnableT0_Topo.Text = "Enable T0";
             rbtnEnableT0_Topo.UseVisualStyleBackColor = true;
@@ -2311,7 +2313,7 @@
             label27.Location = new System.Drawing.Point(1625, 204);
             label27.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label27.Name = "label27";
-            label27.Size = new System.Drawing.Size(12, 15);
+            label27.Size = new System.Drawing.Size(13, 15);
             label27.TabIndex = 106;
             label27.Text = "x";
             // 
@@ -2349,7 +2351,7 @@
             // 
             // btnStowBLT
             // 
-            btnStowBLT.Location = new System.Drawing.Point(1564, 460);
+            btnStowBLT.Location = new System.Drawing.Point(1564, 455);
             btnStowBLT.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             btnStowBLT.Name = "btnStowBLT";
             btnStowBLT.Size = new System.Drawing.Size(167, 27);
@@ -2361,7 +2363,7 @@
             // label29
             // 
             label29.AutoSize = true;
-            label29.Location = new System.Drawing.Point(1564, 548);
+            label29.Location = new System.Drawing.Point(1564, 558);
             label29.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label29.Name = "label29";
             label29.Size = new System.Drawing.Size(93, 15);
@@ -2371,7 +2373,7 @@
             // lbWireCounter
             // 
             lbWireCounter.AutoSize = true;
-            lbWireCounter.Location = new System.Drawing.Point(1605, 571);
+            lbWireCounter.Location = new System.Drawing.Point(1605, 581);
             lbWireCounter.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             lbWireCounter.Name = "lbWireCounter";
             lbWireCounter.Size = new System.Drawing.Size(13, 15);
@@ -2380,7 +2382,7 @@
             // 
             // btnResetWire
             // 
-            btnResetWire.Location = new System.Drawing.Point(1668, 563);
+            btnResetWire.Location = new System.Drawing.Point(1668, 573);
             btnResetWire.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             btnResetWire.Name = "btnResetWire";
             btnResetWire.Size = new System.Drawing.Size(84, 27);
@@ -2418,12 +2420,36 @@
             richTextBox1.TabIndex = 113;
             richTextBox1.Text = "";
             // 
+            // btnMoveToHead
+            // 
+            btnMoveToHead.Location = new System.Drawing.Point(1565, 488);
+            btnMoveToHead.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnMoveToHead.Name = "btnMoveToHead";
+            btnMoveToHead.Size = new System.Drawing.Size(165, 27);
+            btnMoveToHead.TabIndex = 67;
+            btnMoveToHead.Text = "Move to Head";
+            btnMoveToHead.UseVisualStyleBackColor = true;
+            btnMoveToHead.Click += btnMoveToHead_Click;
+            // 
+            // btnMoveToBLTouchSensor
+            // 
+            btnMoveToBLTouchSensor.Location = new System.Drawing.Point(1565, 521);
+            btnMoveToBLTouchSensor.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnMoveToBLTouchSensor.Name = "btnMoveToBLTouchSensor";
+            btnMoveToBLTouchSensor.Size = new System.Drawing.Size(165, 27);
+            btnMoveToBLTouchSensor.TabIndex = 68;
+            btnMoveToBLTouchSensor.Text = "Move to BLT";
+            btnMoveToBLTouchSensor.UseVisualStyleBackColor = true;
+            btnMoveToBLTouchSensor.Click += btnMoveToBLTouch_Click;
+            // 
             // AgitoTestFormDeD
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             ClientSize = new System.Drawing.Size(1770, 703);
+            Controls.Add(btnMoveToBLTouchSensor);
             Controls.Add(CurrentLayerText);
+            Controls.Add(btnMoveToHead);
             Controls.Add(richTextBox1);
             Controls.Add(label36);
             Controls.Add(CurrentFile);
@@ -2735,6 +2761,8 @@
         private System.Windows.Forms.TextBox tbxMeltPoolCorrectionFactor;
         private System.Windows.Forms.Label label38;
         private System.Windows.Forms.Button btnSaveMeltPoolConstants;
+        private System.Windows.Forms.Button btnMoveToBLTouchSensor;
+        private System.Windows.Forms.Button btnMoveToHead;
     }
 }
 
