@@ -304,7 +304,7 @@ namespace Essentium3D.Hse240.Services
             bool findHeader = false;
             bool findFooter = false;
             StringBuilder sb = new StringBuilder();
-            using (FileStream fs = File.Open(fullName, FileMode.Open))
+            using (FileStream fs = File.Open(fullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
             using (BufferedStream bs = new BufferedStream(fs))
             using (StreamReader sr = new StreamReader(bs))
             {

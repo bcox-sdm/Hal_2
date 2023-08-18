@@ -4,7 +4,8 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
       xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
       Title="Settings"
       d:DesignHeight="880" 
       d:DesignWidth="800"
@@ -133,9 +134,47 @@
                             <TextBlock Text="Y" />
                         </StackPanel>
                     </Button>
+
+                    <!--Move Position-->
+
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="3"  Orientation="Horizontal">
+                        <TextBox materialDesign:HintAssist.Hint="X" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50" Margin="10" />
+                        <TextBox materialDesign:HintAssist.Hint="Y" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50" Margin="10"/>
+                        <TextBox materialDesign:HintAssist.Hint="Z" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50"  Margin="10"/>
+                        <Button   Margin="10" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}"  >
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Axis" />
+                            </StackPanel>
+                        </Button>
+                        <Button  Margin="10" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}"  >
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Margin="4,.5,5,0" Kind="VectorLine" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Grid.ColumnSpan="3" Margin="15,16,5,268" Height="80">
+                        <TextBox materialDesign:HintAssist.Hint="Extruder Length" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50"  Margin="10"/>
+                        <Button   Margin="10" Width="115" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}"   >
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="RETRACT" />
+                                <materialDesign:PackIcon Margin="4,.5,5,0" Kind="ChevronUp" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Grid.ColumnSpan="3" Margin="15,96,5,188" Height="80">
+                        <TextBox materialDesign:HintAssist.Hint="Extruder Speed" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50"  Margin="10"/>
+                        <Button   Margin="10" Width="115" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}"   >
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="EXTRUDE" />
+                                <materialDesign:PackIcon Margin="4,.5,5,0" Kind="ChevronDown" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
                 </Grid>
-                
-                
+
+
             </TabItem>
             <TabItem Header="Offset"></TabItem>
             <TabItem Header="Temperatures"></TabItem>
