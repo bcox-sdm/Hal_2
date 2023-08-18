@@ -1,5 +1,9 @@
 ﻿using System;
 using System.Threading.Tasks;
+using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.DeD.Interfaces;
@@ -36,6 +40,8 @@ namespace Essentium3D.DeD.Models
                            (1 << (settings.EnableDOut - 1)) |
                            (1 << (settings.GasValveDOut - 1))
                           );
+
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserPowerControlMethod, new DoubleMethodArgs(AdjustMeltPoolFactor)));
         }
 
         /// <summary>
@@ -82,10 +88,6 @@ namespace Essentium3D.DeD.Models
         /// </summary>
         public override void Enable()
         {
-            if (!IsEnabled)
-            {
-                Task.Run((Action)(() => AdjustMeltPoolFactor()));
-            }
             StopLaser();
             _IOPort.SetDigitalOutput(_settings.EnableDOut, true);
             Task.Delay(_settings.EnableDelay).Wait();
@@ -129,22 +131,32 @@ namespace Essentium3D.DeD.Models
             SetPower(0);
         }
 
-        private void AdjustMeltPoolFactor()
+        /// <summary>
+        /// Adjust laser power based on melt pool Area, specified in mm2
+        /// </summary>
+        /// <param name="Area">Area of melt pool, specified in mm2</param>
+        private void AdjustMeltPoolFactor(double Area)
         {
-            while (IsEnabled)                                       // Run continuously as long as laser is enabled
-            {
-                double D = _settings.DesiredD;
-                //todo measure/input current melt pool diameter
-
-                MeltPoolCorrectionFactor = (uint) Math.Round(_settings.CorrectionFactor * (D - _settings.DesiredD) + 1000);
-            }
+            MeltPoolCorrectionFactor = (uint) Math.Round(_settings.CorrectionFactor * (_settings.DesiredArea - Area) + 1000);
         }
 
-        public void SaveMeltPoolConstants(double desiredD, double correctionFactor)
+        public void SaveMeltPoolConstants(double desiredArea, double correctionFactor)
         {
-            _settings.DesiredD = desiredD;
+            _settings.DesiredArea = desiredArea;
             _settings.CorrectionFactor = correctionFactor;
             _settings.Save();
         }
+
+        #region IDescribe
+
+        protected readonly log4net.ILog _log;
+        public log4net.ILog log { get { return _log; } }
+
+        public string Describe(string Preface = "")
+        {
+            return typeof(DataManager).Name;
+        }
+
+        #endregion IDescribe
     }
 }

@@ -131,6 +131,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<BoolArgs>          IOBoardConnected;
 
         public static GatedEventWithArgs<IntIntArgs>        CanisterStatus;
+        public static GatedEventWithArgs<DoubleMethodArgs>  LaserPowerControlMethod;
         
         // ******************************************************
         //

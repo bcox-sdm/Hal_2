@@ -194,6 +194,10 @@ namespace Essentium3D.AgitoHMI
             TouchOffsetY.Text = $"{_product.CalibrationSettings.TouchSensorYOffset:F2}";
             TouchOffsetZ.Text = $"{_product.CalibrationSettings.TouchSensorZOffset:F2}";
 
+            double D = Math.Sqrt(_product.LaserSettings.DesiredArea / 3.1415 * 4);
+            tbxDesiredMeltPoolD.Text = $"{D:F2}";
+            tbxMeltPoolCorrectionFactor.Text = $"{_product.LaserSettings.CorrectionFactor:F3}";
+
             double[] p00 = new double[] { double.Parse(tbP00x.Text), double.Parse(tbP00y.Text) };
             double[] p11 = new double[] { double.Parse(tbP11x.Text), double.Parse(tbP11y.Text) };
 
@@ -1193,7 +1197,9 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                _product?.Laser?.SaveMeltPoolConstants(double.Parse(tbxDesiredMeltPoolD.Text), double.Parse(tbxMeltPoolCorrectionFactor.Text));
+                double D = double.Parse(tbxDesiredMeltPoolD.Text);
+                double DesiredArea = 3.1415 / 4 * D * D;
+                _product?.Laser?.SaveMeltPoolConstants(DesiredArea, double.Parse(tbxMeltPoolCorrectionFactor.Text));
             }
             catch (Exception ex)
             {
