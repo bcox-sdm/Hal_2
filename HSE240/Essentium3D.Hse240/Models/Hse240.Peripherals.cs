@@ -64,6 +64,9 @@ namespace Essentium3D.Hse240.Models
                 TorqueThreshold = config.TorqueThreshold
             };
 
+            // Configure vacuum bed pressure sensor
+            VacuumBedPWMSettings = VacuumBedPWMSettings.Load($"{_featuresPath}{FileNames.VACUUM_BED_PARAMS}").Save();
+            PressureSensor = new AnalogInput(X0, 1);
 
         }
 
@@ -344,6 +347,9 @@ namespace Essentium3D.Hse240.Models
         #endregion Safety Door
 
         #region VacuumBed
+
+        public VacuumBedPWMSettings VacuumBedPWMSettings { get; internal set; }
+
         PwmFan5 _vacuumBed => HardwareDevices.Single<PwmFan5>();
         public void VacuumBedSetDutyCycle(double dutyCycle)
         {
@@ -362,6 +368,7 @@ namespace Essentium3D.Hse240.Models
             _vacuumBed.Enable = enable;
         }
         public bool VacuumBedGetEnable() => _vacuumBed.Enable;
+
         #endregion VacuumBed
 
         #region Heated Bed

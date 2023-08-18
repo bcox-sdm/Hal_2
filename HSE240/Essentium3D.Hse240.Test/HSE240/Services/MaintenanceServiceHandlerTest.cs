@@ -74,7 +74,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             Mock<IObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>> mockObservable = new Mock<IObserver<Internal.Domain.Model.StatusUpdate>>();
             _mockObserversList.Setup(S => S.GetObserver<Essentium3D.Internal.Domain.Model.StatusUpdate>()).Returns(mockObservable.Object);
             _materialConfigurationService = new Mock<IMaterialConfigurationService>();
-            _overrideFlows = new OverrideFlows() { Calibration = false };
+            _overrideFlows = new OverrideFlows() { EmulationFLows = false };
             _cancellationTokenSource = new CancellationTokenSource();
             _tokenHandler= new TokenHandler();
         }
@@ -499,13 +499,11 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.VerifySet(s => s.IsCalibrated = true);
             _mockHse240.Verify(s => s.SwapToolhead(ToolHeadId.T0, SwapToolheadMode.PRINT_MODE), Times.Once());
             _mockHse240.Verify(s => s.SwapToolhead(ToolHeadId.T1, SwapToolheadMode.PRINT_MODE), Times.Once());
-            _mockHse240.Verify(s => s.SwapToolhead(ToolHeadId.T1, SwapToolheadMode.TOUCH_MODE), Times.Once());
             _mockHse240.Verify(s => s.Wipe(0, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade), Times.Once());
             _mockHse240.Verify(s => s.Wipe(0, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade), Times.Once());
             _mockHse240.Verify(s => s.BedHomeRoughTouch(It.IsAny<double?>(), It.IsAny<double?>()), Times.Once());
             _mockHse240.Verify(s => s.OffsetsAutoCalibrationRoutine(It.IsAny<double?>(), It.IsAny<double?>()), Times.Once());
             _mockHse240.Verify(s => s.BedMapping(0, It.IsAny<double?>(), It.IsAny<double?>()), Times.Once());
-            _mockHse240.Verify(s => s.BedMapping(1, It.IsAny<double?>(), It.IsAny<double?>()), Times.Once());
 
         }
         

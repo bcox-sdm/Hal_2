@@ -508,11 +508,11 @@
             // btnConnect
             // 
             btnConnect.Dock = System.Windows.Forms.DockStyle.Fill;
-            btnConnect.Location = new System.Drawing.Point(454, 6);
+            btnConnect.Location = new System.Drawing.Point(846, 6);
             btnConnect.Margin = new System.Windows.Forms.Padding(6);
             btnConnect.MinimumSize = new System.Drawing.Size(149, 52);
             btnConnect.Name = "btnConnect";
-            btnConnect.Size = new System.Drawing.Size(149, 52);
+            btnConnect.Size = new System.Drawing.Size(202, 52);
             btnConnect.TabIndex = 0;
             btnConnect.Text = "Connect";
             btnConnect.UseVisualStyleBackColor = true;
@@ -521,11 +521,11 @@
             // btnHome
             // 
             btnHome.Dock = System.Windows.Forms.DockStyle.Fill;
-            btnHome.Location = new System.Drawing.Point(118, 68);
+            btnHome.Location = new System.Drawing.Point(216, 68);
             btnHome.Margin = new System.Windows.Forms.Padding(6);
             btnHome.MinimumSize = new System.Drawing.Size(149, 52);
             btnHome.Name = "btnHome";
-            btnHome.Size = new System.Drawing.Size(149, 52);
+            btnHome.Size = new System.Drawing.Size(198, 52);
             btnHome.TabIndex = 2;
             btnHome.Text = "Home";
             btnHome.UseVisualStyleBackColor = true;
@@ -558,11 +558,11 @@
             // btnSelectFile
             // 
             btnSelectFile.Dock = System.Windows.Forms.DockStyle.Fill;
-            btnSelectFile.Location = new System.Drawing.Point(342, 68);
+            btnSelectFile.Location = new System.Drawing.Point(636, 68);
             btnSelectFile.Margin = new System.Windows.Forms.Padding(6);
             btnSelectFile.MinimumSize = new System.Drawing.Size(149, 52);
             btnSelectFile.Name = "btnSelectFile";
-            btnSelectFile.Size = new System.Drawing.Size(149, 52);
+            btnSelectFile.Size = new System.Drawing.Size(198, 52);
             btnSelectFile.TabIndex = 5;
             btnSelectFile.Text = "Select File";
             btnSelectFile.UseVisualStyleBackColor = true;
@@ -571,11 +571,11 @@
             // btnPrint
             // 
             btnPrint.Dock = System.Windows.Forms.DockStyle.Fill;
-            btnPrint.Location = new System.Drawing.Point(454, 68);
+            btnPrint.Location = new System.Drawing.Point(846, 68);
             btnPrint.Margin = new System.Windows.Forms.Padding(6);
             btnPrint.MinimumSize = new System.Drawing.Size(149, 52);
             btnPrint.Name = "btnPrint";
-            btnPrint.Size = new System.Drawing.Size(149, 52);
+            btnPrint.Size = new System.Drawing.Size(202, 52);
             btnPrint.TabIndex = 6;
             btnPrint.Text = "Print";
             btnPrint.UseVisualStyleBackColor = true;
@@ -772,7 +772,7 @@
             btnAbort.Margin = new System.Windows.Forms.Padding(6);
             btnAbort.MinimumSize = new System.Drawing.Size(149, 52);
             btnAbort.Name = "btnAbort";
-            btnAbort.Size = new System.Drawing.Size(149, 52);
+            btnAbort.Size = new System.Drawing.Size(198, 52);
             btnAbort.TabIndex = 36;
             btnAbort.Text = "ABORT";
             btnAbort.UseVisualStyleBackColor = false;
@@ -797,7 +797,7 @@
             btnReset.Margin = new System.Windows.Forms.Padding(6);
             btnReset.MinimumSize = new System.Drawing.Size(149, 52);
             btnReset.Name = "btnReset";
-            btnReset.Size = new System.Drawing.Size(149, 52);
+            btnReset.Size = new System.Drawing.Size(198, 52);
             btnReset.TabIndex = 45;
             btnReset.Text = "Release Abort Latch";
             btnReset.UseVisualStyleBackColor = false;
@@ -806,11 +806,11 @@
             // btnRecover
             // 
             btnRecover.Dock = System.Windows.Forms.DockStyle.Fill;
-            btnRecover.Location = new System.Drawing.Point(342, 6);
+            btnRecover.Location = new System.Drawing.Point(636, 6);
             btnRecover.Margin = new System.Windows.Forms.Padding(6);
             btnRecover.MinimumSize = new System.Drawing.Size(149, 52);
             btnRecover.Name = "btnRecover";
-            btnRecover.Size = new System.Drawing.Size(149, 52);
+            btnRecover.Size = new System.Drawing.Size(198, 52);
             btnRecover.TabIndex = 46;
             btnRecover.Text = "Recover HSE";
             btnRecover.UseVisualStyleBackColor = true;
@@ -920,11 +920,11 @@
             // btnPark
             // 
             btnPark.Dock = System.Windows.Forms.DockStyle.Fill;
-            btnPark.Location = new System.Drawing.Point(230, 68);
+            btnPark.Location = new System.Drawing.Point(426, 68);
             btnPark.Margin = new System.Windows.Forms.Padding(6);
             btnPark.MinimumSize = new System.Drawing.Size(149, 52);
             btnPark.Name = "btnPark";
-            btnPark.Size = new System.Drawing.Size(149, 52);
+            btnPark.Size = new System.Drawing.Size(198, 52);
             btnPark.TabIndex = 60;
             btnPark.Text = "Park";
             btnPark.UseVisualStyleBackColor = true;
@@ -933,11 +933,11 @@
             // btnCheckSystem
             // 
             btnCheckSystem.Dock = System.Windows.Forms.DockStyle.Fill;
-            btnCheckSystem.Location = new System.Drawing.Point(230, 6);
+            btnCheckSystem.Location = new System.Drawing.Point(426, 6);
             btnCheckSystem.Margin = new System.Windows.Forms.Padding(6);
             btnCheckSystem.MinimumSize = new System.Drawing.Size(149, 52);
             btnCheckSystem.Name = "btnCheckSystem";
-            btnCheckSystem.Size = new System.Drawing.Size(149, 52);
+            btnCheckSystem.Size = new System.Drawing.Size(198, 52);
             btnCheckSystem.TabIndex = 50;
             btnCheckSystem.Text = "CheckSystem";
             btnCheckSystem.UseVisualStyleBackColor = true;
@@ -947,11 +947,11 @@
             // 
             btnPrepareMachine.BackColor = System.Drawing.SystemColors.ControlLight;
             btnPrepareMachine.Dock = System.Windows.Forms.DockStyle.Fill;
-            btnPrepareMachine.Location = new System.Drawing.Point(118, 6);
+            btnPrepareMachine.Location = new System.Drawing.Point(216, 6);
             btnPrepareMachine.Margin = new System.Windows.Forms.Padding(6);
             btnPrepareMachine.MinimumSize = new System.Drawing.Size(149, 52);
             btnPrepareMachine.Name = "btnPrepareMachine";
-            btnPrepareMachine.Size = new System.Drawing.Size(149, 52);
+            btnPrepareMachine.Size = new System.Drawing.Size(198, 52);
             btnPrepareMachine.TabIndex = 49;
             btnPrepareMachine.Text = "PrepareMachine";
             btnPrepareMachine.UseVisualStyleBackColor = false;
@@ -2231,7 +2231,7 @@
             richTextBoxConsole.Location = new System.Drawing.Point(26, 25);
             richTextBoxConsole.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             richTextBoxConsole.Name = "richTextBoxConsole";
-            richTextBoxConsole.Size = new System.Drawing.Size(413, 0);
+            richTextBoxConsole.Size = new System.Drawing.Size(904, 49);
             richTextBoxConsole.TabIndex = 103;
             richTextBoxConsole.Text = "";
             richTextBoxConsole.MouseClick += richTextBoxConsole_MouseClick;
@@ -2422,11 +2422,11 @@
             panelFunctions.Controls.Add(panel33);
             panelFunctions.Controls.Add(panel34);
             panelFunctions.Dock = System.Windows.Forms.DockStyle.Bottom;
-            panelFunctions.Location = new System.Drawing.Point(175, 169);
+            panelFunctions.Location = new System.Drawing.Point(175, 454);
             panelFunctions.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panelFunctions.MinimumSize = new System.Drawing.Size(2, 127);
             panelFunctions.Name = "panelFunctions";
-            panelFunctions.Size = new System.Drawing.Size(617, 127);
+            panelFunctions.Size = new System.Drawing.Size(1108, 127);
             panelFunctions.TabIndex = 108;
             // 
             // tableLayoutPanel1
@@ -2454,7 +2454,7 @@
             tableLayoutPanel1.RowCount = 2;
             tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
             tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            tableLayoutPanel1.Size = new System.Drawing.Size(563, 125);
+            tableLayoutPanel1.Size = new System.Drawing.Size(1054, 125);
             tableLayoutPanel1.TabIndex = 114;
             // 
             // panel33
@@ -2471,7 +2471,7 @@
             // 
             panel34.BackColor = System.Drawing.Color.LightGray;
             panel34.Dock = System.Windows.Forms.DockStyle.Right;
-            panel34.Location = new System.Drawing.Point(589, 0);
+            panel34.Location = new System.Drawing.Point(1080, 0);
             panel34.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panel34.Name = "panel34";
             panel34.Size = new System.Drawing.Size(26, 125);
@@ -2832,7 +2832,7 @@
             panelSidePanel.Location = new System.Drawing.Point(0, 0);
             panelSidePanel.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panelSidePanel.Name = "panelSidePanel";
-            panelSidePanel.Size = new System.Drawing.Size(175, 388);
+            panelSidePanel.Size = new System.Drawing.Size(175, 673);
             panelSidePanel.TabIndex = 115;
             // 
             // panel32
@@ -3030,7 +3030,7 @@
             panelMain.Location = new System.Drawing.Point(175, 0);
             panelMain.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panelMain.Name = "panelMain";
-            panelMain.Size = new System.Drawing.Size(617, 169);
+            panelMain.Size = new System.Drawing.Size(1108, 454);
             panelMain.TabIndex = 116;
             // 
             // splitContainer1
@@ -3061,28 +3061,28 @@
             splitContainer1.Panel2.Controls.Add(panel31);
             splitContainer1.Panel2.Controls.Add(panel3);
             splitContainer1.Panel2.Controls.Add(panel10);
-            splitContainer1.Size = new System.Drawing.Size(617, 169);
-            splitContainer1.SplitterDistance = 140;
+            splitContainer1.Size = new System.Drawing.Size(1108, 454);
+            splitContainer1.SplitterDistance = 376;
             splitContainer1.TabIndex = 0;
             // 
             // panelTabControlBottom
             // 
             panelTabControlBottom.BackColor = System.Drawing.Color.LightGray;
             panelTabControlBottom.Dock = System.Windows.Forms.DockStyle.Bottom;
-            panelTabControlBottom.Location = new System.Drawing.Point(26, 115);
+            panelTabControlBottom.Location = new System.Drawing.Point(26, 351);
             panelTabControlBottom.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panelTabControlBottom.Name = "panelTabControlBottom";
-            panelTabControlBottom.Size = new System.Drawing.Size(565, 25);
+            panelTabControlBottom.Size = new System.Drawing.Size(1056, 25);
             panelTabControlBottom.TabIndex = 115;
             // 
             // panelTabControlRight
             // 
             panelTabControlRight.BackColor = System.Drawing.Color.LightGray;
             panelTabControlRight.Dock = System.Windows.Forms.DockStyle.Right;
-            panelTabControlRight.Location = new System.Drawing.Point(591, 25);
+            panelTabControlRight.Location = new System.Drawing.Point(1082, 25);
             panelTabControlRight.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panelTabControlRight.Name = "panelTabControlRight";
-            panelTabControlRight.Size = new System.Drawing.Size(26, 115);
+            panelTabControlRight.Size = new System.Drawing.Size(26, 351);
             panelTabControlRight.TabIndex = 116;
             // 
             // panelTabControlLeft
@@ -3092,7 +3092,7 @@
             panelTabControlLeft.Location = new System.Drawing.Point(0, 25);
             panelTabControlLeft.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panelTabControlLeft.Name = "panelTabControlLeft";
-            panelTabControlLeft.Size = new System.Drawing.Size(26, 115);
+            panelTabControlLeft.Size = new System.Drawing.Size(26, 351);
             panelTabControlLeft.TabIndex = 112;
             // 
             // tabControl2
@@ -3112,7 +3112,7 @@
             tabControl2.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             tabControl2.Name = "tabControl2";
             tabControl2.SelectedIndex = 0;
-            tabControl2.Size = new System.Drawing.Size(617, 115);
+            tabControl2.Size = new System.Drawing.Size(1108, 351);
             tabControl2.TabIndex = 114;
             tabControl2.Tag = "";
             // 
@@ -3125,7 +3125,7 @@
             tabPage6.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             tabPage6.Name = "tabPage6";
             tabPage6.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            tabPage6.Size = new System.Drawing.Size(609, 87);
+            tabPage6.Size = new System.Drawing.Size(1100, 323);
             tabPage6.TabIndex = 0;
             tabPage6.Text = "tabPage6";
             tabPage6.UseVisualStyleBackColor = true;
@@ -3607,7 +3607,7 @@
             tabPage7.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             tabPage7.Name = "tabPage7";
             tabPage7.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            tabPage7.Size = new System.Drawing.Size(609, 87);
+            tabPage7.Size = new System.Drawing.Size(1100, 323);
             tabPage7.TabIndex = 1;
             tabPage7.Text = "tabPage7";
             tabPage7.UseVisualStyleBackColor = true;
@@ -3619,7 +3619,7 @@
             tabPage8.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             tabPage8.Name = "tabPage8";
             tabPage8.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            tabPage8.Size = new System.Drawing.Size(609, 87);
+            tabPage8.Size = new System.Drawing.Size(1100, 323);
             tabPage8.TabIndex = 2;
             tabPage8.Text = "tabPage8";
             tabPage8.UseVisualStyleBackColor = true;
@@ -3631,7 +3631,7 @@
             tabPage9.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             tabPage9.Name = "tabPage9";
             tabPage9.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            tabPage9.Size = new System.Drawing.Size(609, 87);
+            tabPage9.Size = new System.Drawing.Size(1100, 323);
             tabPage9.TabIndex = 3;
             tabPage9.Text = "tabPage9";
             tabPage9.UseVisualStyleBackColor = true;
@@ -3643,7 +3643,7 @@
             tabPage10.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             tabPage10.Name = "tabPage10";
             tabPage10.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            tabPage10.Size = new System.Drawing.Size(609, 87);
+            tabPage10.Size = new System.Drawing.Size(1100, 323);
             tabPage10.TabIndex = 4;
             tabPage10.Text = "tabPage10";
             tabPage10.UseVisualStyleBackColor = true;
@@ -4138,7 +4138,7 @@
             tabPage11.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             tabPage11.Name = "tabPage11";
             tabPage11.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            tabPage11.Size = new System.Drawing.Size(609, 87);
+            tabPage11.Size = new System.Drawing.Size(1100, 323);
             tabPage11.TabIndex = 5;
             tabPage11.Text = "tabPage11";
             tabPage11.UseVisualStyleBackColor = true;
@@ -4150,7 +4150,7 @@
             tabPage12.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             tabPage12.Name = "tabPage12";
             tabPage12.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            tabPage12.Size = new System.Drawing.Size(609, 87);
+            tabPage12.Size = new System.Drawing.Size(1100, 323);
             tabPage12.TabIndex = 6;
             tabPage12.Text = "tabPage12";
             tabPage12.UseVisualStyleBackColor = true;
@@ -4171,7 +4171,7 @@
             tabPage13.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             tabPage13.Name = "tabPage13";
             tabPage13.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            tabPage13.Size = new System.Drawing.Size(609, 87);
+            tabPage13.Size = new System.Drawing.Size(1100, 323);
             tabPage13.TabIndex = 7;
             tabPage13.Text = "tabPage13";
             tabPage13.UseVisualStyleBackColor = true;
@@ -4192,7 +4192,7 @@
             tabPage14.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             tabPage14.Name = "tabPage14";
             tabPage14.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            tabPage14.Size = new System.Drawing.Size(609, 87);
+            tabPage14.Size = new System.Drawing.Size(1100, 323);
             tabPage14.TabIndex = 8;
             tabPage14.Text = "tabPage14";
             tabPage14.UseVisualStyleBackColor = true;
@@ -4213,7 +4213,7 @@
             tabPage15.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             tabPage15.Name = "tabPage15";
             tabPage15.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            tabPage15.Size = new System.Drawing.Size(609, 87);
+            tabPage15.Size = new System.Drawing.Size(1100, 323);
             tabPage15.TabIndex = 9;
             tabPage15.Text = "tabPage15";
             tabPage15.UseVisualStyleBackColor = true;
@@ -4234,7 +4234,7 @@
             panelTabControlTop.Location = new System.Drawing.Point(0, 0);
             panelTabControlTop.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panelTabControlTop.Name = "panelTabControlTop";
-            panelTabControlTop.Size = new System.Drawing.Size(617, 25);
+            panelTabControlTop.Size = new System.Drawing.Size(1108, 25);
             panelTabControlTop.TabIndex = 112;
             // 
             // tableLayoutPanel5
@@ -4246,7 +4246,7 @@
             tableLayoutPanel5.Controls.Add(btnStopDataLogging, 0, 2);
             tableLayoutPanel5.Controls.Add(btnOpenLatestDataLog, 0, 3);
             tableLayoutPanel5.Dock = System.Windows.Forms.DockStyle.Right;
-            tableLayoutPanel5.Location = new System.Drawing.Point(439, 25);
+            tableLayoutPanel5.Location = new System.Drawing.Point(930, 25);
             tableLayoutPanel5.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             tableLayoutPanel5.MinimumSize = new System.Drawing.Size(152, 0);
             tableLayoutPanel5.Name = "tableLayoutPanel5";
@@ -4256,17 +4256,17 @@
             tableLayoutPanel5.RowStyles.Add(new System.Windows.Forms.RowStyle());
             tableLayoutPanel5.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 52F));
             tableLayoutPanel5.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 14F));
-            tableLayoutPanel5.Size = new System.Drawing.Size(152, 0);
+            tableLayoutPanel5.Size = new System.Drawing.Size(152, 49);
             tableLayoutPanel5.TabIndex = 114;
             // 
             // panel31
             // 
             panel31.BackColor = System.Drawing.Color.LightGray;
             panel31.Dock = System.Windows.Forms.DockStyle.Right;
-            panel31.Location = new System.Drawing.Point(591, 25);
+            panel31.Location = new System.Drawing.Point(1082, 25);
             panel31.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panel31.Name = "panel31";
-            panel31.Size = new System.Drawing.Size(26, 0);
+            panel31.Size = new System.Drawing.Size(26, 49);
             panel31.TabIndex = 117;
             // 
             // panel3
@@ -4276,7 +4276,7 @@
             panel3.Location = new System.Drawing.Point(0, 25);
             panel3.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panel3.Name = "panel3";
-            panel3.Size = new System.Drawing.Size(26, 0);
+            panel3.Size = new System.Drawing.Size(26, 49);
             panel3.TabIndex = 115;
             // 
             // panel10
@@ -4287,7 +4287,7 @@
             panel10.Location = new System.Drawing.Point(0, 0);
             panel10.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panel10.Name = "panel10";
-            panel10.Size = new System.Drawing.Size(617, 25);
+            panel10.Size = new System.Drawing.Size(1108, 25);
             panel10.TabIndex = 116;
             panel10.Tag = "";
             // 
@@ -4297,7 +4297,7 @@
             button7.FlatAppearance.BorderSize = 0;
             button7.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             button7.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
-            button7.Location = new System.Drawing.Point(591, 0);
+            button7.Location = new System.Drawing.Point(1082, 0);
             button7.Margin = new System.Windows.Forms.Padding(0);
             button7.Name = "button7";
             button7.Size = new System.Drawing.Size(26, 25);
@@ -4315,13 +4315,13 @@
             tableLayoutPanel2.Controls.Add(panel8, 1, 0);
             tableLayoutPanel2.Controls.Add(panel24, 0, 0);
             tableLayoutPanel2.Dock = System.Windows.Forms.DockStyle.Bottom;
-            tableLayoutPanel2.Location = new System.Drawing.Point(175, 296);
+            tableLayoutPanel2.Location = new System.Drawing.Point(175, 581);
             tableLayoutPanel2.Margin = new System.Windows.Forms.Padding(0);
             tableLayoutPanel2.MaximumSize = new System.Drawing.Size(0, 92);
             tableLayoutPanel2.Name = "tableLayoutPanel2";
             tableLayoutPanel2.RowCount = 1;
             tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            tableLayoutPanel2.Size = new System.Drawing.Size(617, 92);
+            tableLayoutPanel2.Size = new System.Drawing.Size(1108, 92);
             tableLayoutPanel2.TabIndex = 118;
             // 
             // panel8
@@ -4337,7 +4337,7 @@
             panel8.Controls.Add(label48);
             panel8.Controls.Add(label46);
             panel8.Dock = System.Windows.Forms.DockStyle.Fill;
-            panel8.Location = new System.Drawing.Point(468, 0);
+            panel8.Location = new System.Drawing.Point(959, 0);
             panel8.Margin = new System.Windows.Forms.Padding(0);
             panel8.Name = "panel8";
             panel8.Size = new System.Drawing.Size(149, 92);
@@ -4452,7 +4452,7 @@
             panel24.Location = new System.Drawing.Point(0, 0);
             panel24.Margin = new System.Windows.Forms.Padding(0);
             panel24.Name = "panel24";
-            panel24.Size = new System.Drawing.Size(468, 92);
+            panel24.Size = new System.Drawing.Size(959, 92);
             panel24.TabIndex = 1;
             // 
             // tableLayoutPanel3
@@ -4479,7 +4479,7 @@
             tableLayoutPanel3.Name = "tableLayoutPanel3";
             tableLayoutPanel3.RowCount = 1;
             tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            tableLayoutPanel3.Size = new System.Drawing.Size(468, 46);
+            tableLayoutPanel3.Size = new System.Drawing.Size(959, 46);
             tableLayoutPanel3.TabIndex = 117;
             // 
             // panel17
@@ -4487,11 +4487,11 @@
             panel17.Controls.Add(label57);
             panel17.Controls.Add(Touch0Val);
             panel17.Dock = System.Windows.Forms.DockStyle.Fill;
-            panel17.Location = new System.Drawing.Point(402, 3);
+            panel17.Location = new System.Drawing.Point(812, 3);
             panel17.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panel17.MinimumSize = new System.Drawing.Size(117, 0);
             panel17.Name = "panel17";
-            panel17.Size = new System.Drawing.Size(117, 40);
+            panel17.Size = new System.Drawing.Size(143, 40);
             panel17.TabIndex = 116;
             // 
             // label57
@@ -4519,11 +4519,11 @@
             panel18.Controls.Add(label61);
             panel18.Controls.Add(T0Val);
             panel18.Dock = System.Windows.Forms.DockStyle.Fill;
-            panel18.Location = new System.Drawing.Point(334, 3);
+            panel18.Location = new System.Drawing.Point(662, 3);
             panel18.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panel18.MinimumSize = new System.Drawing.Size(117, 0);
             panel18.Name = "panel18";
-            panel18.Size = new System.Drawing.Size(117, 40);
+            panel18.Size = new System.Drawing.Size(142, 40);
             panel18.TabIndex = 116;
             // 
             // label61
@@ -4551,11 +4551,11 @@
             panel19.Controls.Add(label65);
             panel19.Controls.Add(E0Val);
             panel19.Dock = System.Windows.Forms.DockStyle.Fill;
-            panel19.Location = new System.Drawing.Point(266, 3);
+            panel19.Location = new System.Drawing.Point(512, 3);
             panel19.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panel19.MinimumSize = new System.Drawing.Size(117, 0);
             panel19.Name = "panel19";
-            panel19.Size = new System.Drawing.Size(117, 40);
+            panel19.Size = new System.Drawing.Size(142, 40);
             panel19.TabIndex = 116;
             // 
             // label65
@@ -4585,11 +4585,11 @@
             panel20.Controls.Add(label71);
             panel20.Controls.Add(Z0Val);
             panel20.Dock = System.Windows.Forms.DockStyle.Fill;
-            panel20.Location = new System.Drawing.Point(198, 3);
+            panel20.Location = new System.Drawing.Point(362, 3);
             panel20.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panel20.MinimumSize = new System.Drawing.Size(117, 0);
             panel20.Name = "panel20";
-            panel20.Size = new System.Drawing.Size(117, 40);
+            panel20.Size = new System.Drawing.Size(142, 40);
             panel20.TabIndex = 116;
             // 
             // label69
@@ -4639,11 +4639,11 @@
             panel21.Controls.Add(label75);
             panel21.Controls.Add(Y0Val);
             panel21.Dock = System.Windows.Forms.DockStyle.Fill;
-            panel21.Location = new System.Drawing.Point(130, 3);
+            panel21.Location = new System.Drawing.Point(212, 3);
             panel21.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panel21.MinimumSize = new System.Drawing.Size(117, 0);
             panel21.Name = "panel21";
-            panel21.Size = new System.Drawing.Size(117, 40);
+            panel21.Size = new System.Drawing.Size(142, 40);
             panel21.TabIndex = 116;
             // 
             // label73
@@ -4718,7 +4718,7 @@
             panel23.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panel23.MinimumSize = new System.Drawing.Size(117, 0);
             panel23.Name = "panel23";
-            panel23.Size = new System.Drawing.Size(117, 40);
+            panel23.Size = new System.Drawing.Size(142, 40);
             panel23.TabIndex = 115;
             // 
             // label78
@@ -4785,7 +4785,7 @@
             tableLayoutPanel4.Name = "tableLayoutPanel4";
             tableLayoutPanel4.RowCount = 1;
             tableLayoutPanel4.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            tableLayoutPanel4.Size = new System.Drawing.Size(468, 46);
+            tableLayoutPanel4.Size = new System.Drawing.Size(959, 46);
             tableLayoutPanel4.TabIndex = 115;
             // 
             // panel16
@@ -4793,11 +4793,11 @@
             panel16.Controls.Add(label67);
             panel16.Controls.Add(Touch1Val);
             panel16.Dock = System.Windows.Forms.DockStyle.Fill;
-            panel16.Location = new System.Drawing.Point(402, 3);
+            panel16.Location = new System.Drawing.Point(812, 3);
             panel16.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panel16.MinimumSize = new System.Drawing.Size(117, 0);
             panel16.Name = "panel16";
-            panel16.Size = new System.Drawing.Size(117, 40);
+            panel16.Size = new System.Drawing.Size(143, 40);
             panel16.TabIndex = 116;
             // 
             // label67
@@ -4825,11 +4825,11 @@
             panel15.Controls.Add(label63);
             panel15.Controls.Add(T1Val);
             panel15.Dock = System.Windows.Forms.DockStyle.Fill;
-            panel15.Location = new System.Drawing.Point(334, 3);
+            panel15.Location = new System.Drawing.Point(662, 3);
             panel15.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panel15.MinimumSize = new System.Drawing.Size(117, 0);
             panel15.Name = "panel15";
-            panel15.Size = new System.Drawing.Size(117, 40);
+            panel15.Size = new System.Drawing.Size(142, 40);
             panel15.TabIndex = 116;
             // 
             // label63
@@ -4857,11 +4857,11 @@
             panel14.Controls.Add(label59);
             panel14.Controls.Add(E1Val);
             panel14.Dock = System.Windows.Forms.DockStyle.Fill;
-            panel14.Location = new System.Drawing.Point(266, 3);
+            panel14.Location = new System.Drawing.Point(512, 3);
             panel14.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panel14.MinimumSize = new System.Drawing.Size(117, 0);
             panel14.Name = "panel14";
-            panel14.Size = new System.Drawing.Size(117, 40);
+            panel14.Size = new System.Drawing.Size(142, 40);
             panel14.TabIndex = 116;
             // 
             // label59
@@ -4891,11 +4891,11 @@
             panel13.Controls.Add(label55);
             panel13.Controls.Add(Z1Val);
             panel13.Dock = System.Windows.Forms.DockStyle.Fill;
-            panel13.Location = new System.Drawing.Point(198, 3);
+            panel13.Location = new System.Drawing.Point(362, 3);
             panel13.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panel13.MinimumSize = new System.Drawing.Size(117, 0);
             panel13.Name = "panel13";
-            panel13.Size = new System.Drawing.Size(117, 40);
+            panel13.Size = new System.Drawing.Size(142, 40);
             panel13.TabIndex = 116;
             // 
             // label53
@@ -4945,11 +4945,11 @@
             panel11.Controls.Add(label51);
             panel11.Controls.Add(Y1Val);
             panel11.Dock = System.Windows.Forms.DockStyle.Fill;
-            panel11.Location = new System.Drawing.Point(130, 3);
+            panel11.Location = new System.Drawing.Point(212, 3);
             panel11.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panel11.MinimumSize = new System.Drawing.Size(117, 0);
             panel11.Name = "panel11";
-            panel11.Size = new System.Drawing.Size(117, 40);
+            panel11.Size = new System.Drawing.Size(142, 40);
             panel11.TabIndex = 116;
             // 
             // label49
@@ -5024,7 +5024,7 @@
             panel1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             panel1.MinimumSize = new System.Drawing.Size(117, 0);
             panel1.Name = "panel1";
-            panel1.Size = new System.Drawing.Size(117, 40);
+            panel1.Size = new System.Drawing.Size(142, 40);
             panel1.TabIndex = 115;
             // 
             // label45
@@ -5078,7 +5078,7 @@
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             AutoScroll = true;
             BackColor = System.Drawing.Color.Gainsboro;
-            ClientSize = new System.Drawing.Size(792, 388);
+            ClientSize = new System.Drawing.Size(1283, 673);
             Controls.Add(panelMain);
             Controls.Add(panelFunctions);
             Controls.Add(tableLayoutPanel2);

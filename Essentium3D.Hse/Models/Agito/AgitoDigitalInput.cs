@@ -10,17 +10,17 @@ namespace Essentium3D.Hse.Models
     /// </summary>
     public class AgitoDigitalInput : IDigitalInput
     {
-        public Axis Axis { get; }
+        public IOModule IOSource { get; }
         public int InputNum { get; }
 
         /// <summary>
         /// Ctor for Digital Output requires an Axis and an output number
         /// </summary>
-        /// <param name="axis"></param>
+        /// <param name="IOSource"></param>
         /// <param name="inputNum"></param>
-        public AgitoDigitalInput(Axis axis, int inputNum)
+        public AgitoDigitalInput(IOModule IOSource, int inputNum)
         {
-            Axis = axis;
+            this.IOSource = IOSource;
             InputNum = inputNum;
         }
 
@@ -30,7 +30,7 @@ namespace Essentium3D.Hse.Models
         /// <param name="state"></param>
         public DigitalState GetState()
         {
-            var state = Axis.GetDigitalInput(InputNum);
+            var state = IOSource.GetDigitalInput(InputNum);
 
             return DigitalInputBase.FromLogicalState(state);
         }

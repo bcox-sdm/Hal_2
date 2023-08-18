@@ -87,13 +87,21 @@ namespace Essentium3D.Hse240.Models
 
         public double CalibrationProgress => GetCalibrationStatus();
 
+        /// <summary>
+        /// Variables used to live monitor the bed sampling
+        /// </summary>
         public FileWatcherList<GoToPoint> BedMappingPoints = new FileWatcherList<GoToPoint>();
 
+        /// <summary>
+        /// Variable used to live monitor the bed mapping results
+        /// </summary>
         public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
 
         public IStatusItem<LoggerState> LoggerState { get; protected set; }
 
         public Registers Registers240 { get; } = new Registers();
+
+        public IAnalogInput PressureSensor { get; protected set; }
 
         #endregion Properties
 
@@ -101,7 +109,7 @@ namespace Essentium3D.Hse240.Models
 
         #region Public
 
-        public bool EnableHeaterAndWaitTemperature(int toolheadId, double tempRef)
+        public override bool EnableHeaterAndWaitTemperature(int toolheadId, double tempRef)
         {
             var tokenSource2 = new CancellationTokenSource();
             CancellationToken ct = tokenSource2.Token;
@@ -151,6 +159,53 @@ namespace Essentium3D.Hse240.Models
                 tokenSource2.Cancel();
                 return false;
             }
+            return true;
+        }
+
+
+
+        public override bool EnableHeaterWithoutWaitToReachTemperature(int toolheadId, double tempRef)
+        {
+            var tokenSource2 = new CancellationTokenSource();
+            CancellationToken ct = tokenSource2.Token;
+            int timeout = 240000;
+            int threashold = 5;
+            int i = 0;
+
+
+            var tool = ToolHeads[toolheadId];
+            tool.Heater.SetTemp(tempRef);
+            tool.Heater.Enable();
+            var task = Task.Run(() =>
+            {
+                while (Math.Abs(tempRef - tool.Heater.GetTemp()) > threashold)
+                {
+                    if (ct.IsCancellationRequested)
+                        break;
+
+                    // Turn on fan if cooling is needed
+                    if (tempRef - tool.Heater.GetTemp() > 0) // Does it needs to heat up?
+                    {
+                        tool.PartFan.Enable = false;
+                    }
+                    else // Needs to cool down
+                    {
+                        tool.PartFan.Enable = true;
+                        tool.PartFan.DutyCycle = 100;
+                    }
+
+                    i = (i + 1) % 5;
+                    if (i == 0)
+                    {
+                        Logger.WriteInfo($"TempError = {Math.Abs(tempRef - tool.Heater.GetTemp())}, Threashold = {threashold}");
+                    }
+                    Task.Delay(1000).Wait();
+
+                };
+                Logger.WriteInfo($"Temp Ok");
+            }, ct);
+
+         
             return true;
         }
 

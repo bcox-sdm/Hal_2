@@ -68,25 +68,13 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             return $"{Preface}_NonCriticalProcessor";
         }
 
-        private List<uint> GoToPauseOnPrinting { get; set; } = new List<uint>() {
-                                                            (uint) HseEvents.HOZZLE_SAFETY_BOARD ,
-                                                            (uint) HseEvents.VACUUM_BED_PRESSURE ,
-                                                            (uint) HseEvents.SOFTWARE_ERROR ,
-                                                            (uint) HseEvents.USER_PROGRAM_ERROR ,
-                                                            (uint) HseEvents.EXTRUDER_CURRENT_SATURATION ,
-                                                            (uint) HseEvents.EXTRUDER_JAM_DETECTION ,
-                                                            (uint) HseEvents.AMPLIFIER_OVERHEAT ,
-                                                            (uint) HseEvents.AXES_CALIBRATION_ERROR ,
-                                                            (uint) HseEvents.FILAMENT_LOAD_TIMEOUT ,
-                                                            (uint) HseEvents.FILAMENT_UNLOAD_TIMEOUT ,
-                                                            (uint) HseEvents.THERMAL_RUNAWAY ,
-                                                            (uint) HseEvents.SMARTFEEDER_TORQUE_ERROR ,
-
+        private List<uint> ExcludeGoToPauseOnPrinting { get; set; } = new List<uint>() {
+                                                            (uint) HseEvents.FILAMENT_RUNOUT
         };
 
         public async Task ProcessEvent(HseEventArgs args)
         {
-            if (_stateMachine.State == MainState.PRINTING && GoToPauseOnPrinting.Contains(args.ErrorCode))
+            if (_stateMachine.State == MainState.PRINTING && !ExcludeGoToPauseOnPrinting.Contains(args.ErrorCode))
             {
                 await _PrinteService.Pause();
                 args.Severity = ErrorSeverity.Information;
@@ -122,9 +110,15 @@ namespace Essentium3D.Hse240.Services.EventProcessors
         {
             try
             {
-
                 await _PrinteService.Pause();
-
+                int prevState = (int)_stateMachine.State;
+                _stateMachine.Fire(MainTrigger.RECOVER_RUNOUT);
+                _observableStatus.OnNext(new StatusUpdate
+                {
+                    PreviousState = prevState,
+                    NewState = (int)_stateMachine.State,
+                    EventDate = DateTime.UtcNow,
+                });
                 int canister;
                 switch (args.Model)
                 {
@@ -157,11 +151,19 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
                 CancellationTokenSource tokenSource = new CancellationTokenSource();
                 await _maintenanceService.UnloadRoutine(canisterObj.NameIdentification, tokenSource.Token);
-                int prevState = (int)_stateMachine.State;
-               
+                prevState = (int)_stateMachine.State;
+                _stateMachine.Fire(MainTrigger.CANTRECOVER_RUNOUT);
+                _observableStatus.OnNext(new StatusUpdate
+                {
+                    PreviousState = prevState,
+                    NewState = (int)_stateMachine.State,
+                    EventDate = DateTime.UtcNow,
+                });
+                await Task.Delay(1000);
                 //IF Other Canister is loaded and have same Material 
                 var status = autoFilamentSwap.GetCanisterState(otherCanisterId);
-                if (status == SmartFeeder.Enums.CanisterState.Preloaded && otherCanisterObj.Material == canisterObj.Material)
+                var statusActualCanister = autoFilamentSwap.GetCanisterState(canisterId);
+                if (status == SmartFeeder.Enums.CanisterState.Preloaded && otherCanisterObj.Material == canisterObj.Material && statusActualCanister == SmartFeeder.Enums.CanisterState.Empty)
                 {
                     _stateMachine.Fire(MainTrigger.RECOVER_RUNOUT);
                     _observableStatus.OnNext(new StatusUpdate
@@ -183,7 +185,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                     });
 
                     status = autoFilamentSwap.GetCanisterState(otherCanisterId);
-                    if (status == SmartFeeder.Enums.CanisterState.Loaded || status == SmartFeeder.Enums.CanisterState.AutoMode)
+                    if (status == SmartFeeder.Enums.CanisterState.AutoMode)
                     {
                         await _PrinteService.ResumePrinting();
                         return;

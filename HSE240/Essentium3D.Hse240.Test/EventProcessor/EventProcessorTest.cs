@@ -119,6 +119,9 @@ namespace Essentium3D.Hse240.Test.EventProcessor
         public void EventsShouldNotProcessUntilStarted()
         {
             //Arrange 
+            CommonEvents.WaitForThisTaskToFinish = new GatedEventWithArgs<WaitForEventArgs>("Test1");
+            CommonEvents.CallBack = new GatedEventWithArgs<CallBackArgs>("Test2");
+            CommonEvents.InitializeEvents(typeof(EventProcessorTest));
             GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
             AutoResetEvent WaitForEvent = new AutoResetEvent(false);
             var InitEventProcessor = new InitEventProcessor("Test", new List<Type>());

@@ -44,7 +44,7 @@ namespace Essentium3D.Internal.Domain.Utils
             }
             catch (Exception ex)
             {
-
+                System.Diagnostics.Debug.WriteLine($"DecodeFromString exception: {ex}");
             }
             return result;
         }
@@ -73,7 +73,7 @@ namespace Essentium3D.Internal.Domain.Utils
             }
             catch (Exception ex)
             {
-
+                System.Diagnostics.Debug.WriteLine($"EncodeToString exception: {ex}");
             }
             return string.Empty;
         }

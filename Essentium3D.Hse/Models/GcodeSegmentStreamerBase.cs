@@ -18,6 +18,8 @@ namespace Essentium3D.Hse.Models
         protected AgitoConverterBase _converter { get; set; }
         private StreamReader _fileStream { get; }
         private StreamWriter _debugStream { get; }
+        private FileStream _innerfileStream { get; }
+        private FileStream _innerdebugStream { get; }
         protected List<CNCSegment> _segmentBuffer;
         private Dictionary<int, Gnode.Gnode> _gnodeBuffer { get; }
         private readonly GnodeFactory _gnodeFactory;
@@ -29,12 +31,14 @@ namespace Essentium3D.Hse.Models
         protected readonly List<int> _segmentToGcodeLine = new List<int>();
         private bool _closed;
 
-        public GcodeSegmentStreamerBase(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false)
+        public GcodeSegmentStreamerBase(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, 
+                                        IBedSettings bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false)
         {
             FileName = gcodeFileName;
             _cncParameters = cncParameters;
             _bedParameters = bedParameters;
             _toolheads = toolheads;
+
             int bufferSize = cncParameters.StreamBufferSize ?? 50;
             _bufSize = bufferSize == 0 ? 50 : bufferSize;
             LastProcessedGcodeLine = 0;
@@ -53,13 +57,14 @@ namespace Essentium3D.Hse.Models
             }
            _gnodeBuffer = new Dictionary<int, Gnode.Gnode>();
 
-            _fileStream = new StreamReader(FileName);
+            _innerfileStream = new FileStream(FileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            _fileStream =new StreamReader(_innerfileStream);
 
             string fullFileName = gcodeFileName + "_DEBUG.txt";
 
             // count lines since we won't be able to estimate progress via segments
             int tempLines = 0;
-            using (StreamReader reader = new StreamReader(File.Open(FileName, FileMode.Open, FileAccess.Read, FileShare.Read)))
+            using (StreamReader reader = new StreamReader(File.Open(FileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)))
             {
                 TotalGcodeLines = 0;
                 string line;
@@ -74,8 +79,8 @@ namespace Essentium3D.Hse.Models
             }
 
             File.Delete(fullFileName);
-
-            _debugStream = File.AppendText(fullFileName);
+            _innerdebugStream = new FileStream(fullFileName, FileMode.Append, FileAccess.Write, FileShare.ReadWrite);
+            _debugStream = new StreamWriter(_innerdebugStream); 
         }
 
         /// <summary>
@@ -87,16 +92,15 @@ namespace Essentium3D.Hse.Models
             _segmentBuffer.AddRange(_converter.GetInitialESync());
             _converter.InitializeBedPosition();
 
-
             foreach (CNCSegment cs in _segmentBuffer)
             {
                 _segmentToGcodeLine.Add(0);
             }
         }
 
+        bool fileEnd = false;
         public CNCSegment GetSegment()
         {
-            bool fileEnd = false;
             lock (_segmentBuffer)
             {
                 while (_segmentBuffer.Count < _bufSize)
@@ -117,6 +121,7 @@ namespace Essentium3D.Hse.Models
 
                     List<CNCSegment> segmentList =
                         ConvertFileLine(line, LastProcessedGcodeLine, _fileStream.Peek() == -1);
+
                     if (segmentList != null && segmentList.Count > 0)
                     {
                         foreach (CNCSegment cs in segmentList)
@@ -336,7 +341,6 @@ namespace Essentium3D.Hse.Models
                 }
             }
 
-
             return null;
         }
 
@@ -359,12 +363,20 @@ namespace Essentium3D.Hse.Models
 
         public void Close()
         {
-            _fileStream?.Close();
-            _debugStream?.Close();
-            _fileStream.Dispose();
-            _debugStream.Dispose();
+            closeStream(_innerdebugStream);
+            closeStream(_innerfileStream);
             _closed = true;
         }
+
+        private void closeStream(Stream? stream) {
+            try
+            {
+                stream?.Close();
+                stream?.Dispose();
+            }
+            catch { }
+        }
+
 
         private List<CNCSegment> ConvertFileLine(string line, int lineNo, bool lastline)
         {
@@ -379,6 +391,8 @@ namespace Essentium3D.Hse.Models
 
                 if (gnode.Code != -1)
                 {
+                    RecordSamplePoints(gnode);                      // Check if we are on a new line and, if so, measure part Z height and adjust Z offset      
+
                     List<CNCSegment> list = _converter.ParseGnodeToSegment(gnode);
 
                     if (list != null)
@@ -392,7 +406,7 @@ namespace Essentium3D.Hse.Models
                         // Set end velocity to 0 of last motion (Using Last to cover G12 case where it returns a list of multiple motions using the same involved axes)
                         CNCSegment currentMotion = list.FirstOrDefault(s => s.isMotion); // Get current motion segment (if exists)
                         CNCSegment lastMotion = _segmentBuffer.LastOrDefault(s => s.isMotion); // Pull last movement off buffer
-                        CNCSegment penultimateMotion = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(1).Take(1).SingleOrDefault(); // Pull last movement off buffer
+                        // bdc does not appear to be used // CNCSegment penultimateMotion = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(1).Take(1).SingleOrDefault(); // Pull last movement off buffer
 
                         // Involved Axis conditions
                         bool notSameInvolvedAxes = false;
@@ -440,5 +454,19 @@ namespace Essentium3D.Hse.Models
                 throw new Exception($"Error in Segment Conversion on line:{line} \n Base Error{ex}");
             }
         }
+
+        /// <summary>
+        /// Stub to record sample points for a later operation measuring height of the actual layer
+        /// Override in machines that have this capability
+        /// </summary>
+        /// <param name="gnode">Gnode motion element</param>
+        protected virtual void RecordSamplePoints(Gnode.Gnode gnode) { }
+
+        /// <summary>
+        /// Stub to return coordinates of sampling point to measure height at for machines that have this capability
+        /// </summary>
+        /// <param name="PickRandomly"></param>
+        /// <returns>0-x 1-y coordinates of sampling point. 2-Z represents the expected ideal part height</returns>
+        public virtual double[] SamplingPoint(bool PickRandomly) { return null; }
     }
 }
