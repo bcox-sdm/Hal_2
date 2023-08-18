@@ -13,7 +13,7 @@ using Essentium3D.Support.Extensions;
 
 namespace Essentium3D.DeD.Models
 {
-    public class AgitoNuburoLaser : NuburoA0650laser, IDedLaser
+    public class AgitoNuburoLaser : NuburoA0650laser, IDedLaser, IDescribe
     {
 
         public Registers RegistersDeD { get; } = new Registers();
@@ -154,7 +154,7 @@ namespace Essentium3D.DeD.Models
 
         public string Describe(string Preface = "")
         {
-            return typeof(DataManager).Name;
+            return typeof(AgitoNuburoLaser).Name;
         }
 
         #endregion IDescribe
