@@ -9,8 +9,9 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
     public interface IAdvanceService
     {
         Task Jog(JogDirection jogDirection,double Distance);
-        Task Extrude(double Velocity, double Distance);
-        Task Retract(double Velocity, double Distance);
+        Task Extrude(double Velocity, double Distance, int toolHeadID);
+        Task Retract(double Velocity, double Distance, int toolHeadID);
         Task MoveToPosition(double X, double Y,double Z);
+        Task Home(HomeAxis homeAxis);
     }
 }

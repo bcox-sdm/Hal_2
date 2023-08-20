@@ -2,8 +2,10 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse240.Models;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Service;
+using Essentium3D.Storage.Model.MaterialManagment;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,9 +24,15 @@ namespace Essentium3D.Hse240.Services
             _controller = controller;
         }
 
-        public Task Extrude(double Velocity, double Distance)
+        public async Task Extrude(double Velocity, double Distance, int toolHeadID)
         {
-            throw new NotImplementedException();
+            var hse240 = _controller as IHse240;
+            hse240.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
+            _controller.MoveDexExtruder(Velocity, Directions.POSITIVE, Distance);
+            while (_controller.ToolHeads[toolHeadID].Extruder.IsInMotion)
+            {
+                await Task.Delay(500);
+            }
         }
 
         private AxisId getAgisxID(JogDirection jogDirection) {
@@ -67,15 +75,30 @@ namespace Essentium3D.Hse240.Services
             Directions direction= getDirections(jogDirection);
             await _controller.JogDistance(id, direction, Distance);
         }
-
-        public Task MoveToPosition(double X, double Y, double Z)
+        public async Task Home(HomeAxis homeAxis) {
+            switch(homeAxis){
+                case HomeAxis.All:
+                    _controller.HomeAll();
+                    break;
+            }
+        }
+        public async Task MoveToPosition(double X, double Y, double Z)
         {
-            throw new NotImplementedException();
+          _controller.MoveToPoint(X, Y, Z);
+            while (_controller.ToolHeads[0].IsInMotion) {
+                await Task.Delay(500);
+            }
         }
 
-        public Task Retract(double Velocity, double Distance)
+        public async Task Retract(double Velocity, double Distance,int toolHeadID)
         {
-            throw new NotImplementedException();
+            var hse240 = _controller as IHse240;
+            hse240.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
+            _controller.MoveDexExtruder( Velocity,Directions.NEGATIVE, Distance);
+            while (_controller.ToolHeads[toolHeadID].Extruder.IsInMotion)
+            {
+                await Task.Delay(500);
+            }
         }
     }
 }

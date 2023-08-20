@@ -20,7 +20,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 			_JogYLess = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Yless), (object o) => true);
 			_JogZPlus = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Zplus), (object o) => true);
 			_JogZLess = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Zless), (object o) => true);
-		}
+
+            _HomeX = new DelegateCommand(async p => await HomeMethod(API.gRPC.HomeAxis.X), (object o) => true);
+            _HomeY = new DelegateCommand(async p => await HomeMethod(API.gRPC.HomeAxis.Y), (object o) => true);
+            _HomeZ = new DelegateCommand(async p => await HomeMethod(API.gRPC.HomeAxis.Z), (object o) => true);
+            _HomeXY = new DelegateCommand(async p => await HomeMethod(API.gRPC.HomeAxis.Xy), (object o) => true);
+            _HomeAll = new DelegateCommand(async p => await HomeMethod(API.gRPC.HomeAxis.All), (object o) => true);
+            // HomeX
+
+        }
 
 		public ICommand JogXPlus => _JogXPlus;
 		private DelegateCommand _JogXPlus;
@@ -40,16 +48,36 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 		public ICommand JogZLess => _JogZLess;
 		private DelegateCommand _JogZLess;
 
+        public ICommand HomeX => _HomeX;
+        private DelegateCommand _HomeX;
+
+        public ICommand HomeY => _HomeY;
+        private DelegateCommand _HomeY;
+
+        public ICommand HomeZ => _HomeZ;
+        private DelegateCommand _HomeZ;
+
+        public ICommand HomeXY => _HomeXY;
+        private DelegateCommand _HomeXY;
+
+        public ICommand HomeAll => _HomeAll;
+        private DelegateCommand _HomeAll;
+
 		#endregion
 
 		#region Methods
 
-		Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> Jogging;
+		private bool ValidateIsSomethingRunning() {
+			return Jogging is not null || Homing is not null;
+
+        }
+
+        Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> Jogging;
 		public async Task JogMethod(API.gRPC.JogDirectionEnum Direction)
 		{
 			try
 			{
-				if (Jogging is not null)
+				if (ValidateIsSomethingRunning())
 				{
 					return;
 				}
@@ -64,7 +92,27 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 		}
 
 
-		private double distanceIndexToDistance()
+        Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> Homing;
+        public async Task HomeMethod(API.gRPC.HomeAxis Direction) {
+            try
+            {
+                if (ValidateIsSomethingRunning())
+                {
+                    return;
+                }
+                Homing = _advanceServiceClient.HomeAsync(new API.gRPC.HomeRequest() { Axis = Direction });
+                await Homing;
+            }
+            catch (Exception ex)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Error on Jog:\n {ex.Message}");
+            }
+            Jogging = null;
+        }
+
+
+
+        private double distanceIndexToDistance()
 		{
 			switch (JogDistanceIndex)
 			{
