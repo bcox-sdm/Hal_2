@@ -8,9 +8,20 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="SharpGL" Version="3.1.1" />
+    <PackageReference Include="SharpGL.WPF" Version="3.1.1" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Essentium3D.WeldView\Essentium3D.WeldView.csproj" />
     <ProjectReference Include="..\HSE240\CommonApp\CommonApp.csproj" />
     <ProjectReference Include="..\HSE240\Common\Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="XirisWeldSDK">
+      <HintPath>..\..\..\..\..\Program Files\Xiris Automation Inc\Xiris WeldSDK 2\bin\XirisWeldSDK.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
 </Project>

@@ -3,12 +3,11 @@ using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
 using DeviceArduino;
-using Essentium3D.WeldView;
 using System.Diagnostics;
 using XirisWeldSDK;
 using XirisWeldSDK.MV;
 
-namespace Essentium3D.DeD.Models
+namespace Essentium3D.WeldView
 {
     public class WeldView : IDescribe
     {
