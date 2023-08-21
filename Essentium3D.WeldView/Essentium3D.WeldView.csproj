@@ -11,8 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\HSE240\CommonApp\CommonApp.csproj" />
-    <ProjectReference Include="..\HSE240\Common\Common.csproj" />
+    <ProjectReference Include="..\Ded\CommonApp\CommonApp.csproj" />
   </ItemGroup>
 
   <ItemGroup>
