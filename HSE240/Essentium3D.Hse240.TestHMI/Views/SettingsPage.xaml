@@ -69,7 +69,7 @@
                             Height="25"
                         Kind="ArrowDownThick" />
                     </Button>
-                    <Button Grid.Row="0" Grid.Column="0" Margin="97,100,97,115" Width="55" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa">
+                    <Button Grid.Row="0" Grid.Column="0" Margin="97,100,97,115" Width="55" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeXY}">
                         <materialDesign:PackIcon
                             Margin="0"
                             Width="25"
@@ -107,7 +107,7 @@
                             Height="25"
                         Kind="ArrowDownThick" />
                     </Button>
-                    <Button Grid.Row="0" Grid.Column="1" Margin="97,100,97,115" Width="55" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa">
+                    <Button Grid.Row="0" Grid.Column="1" Margin="97,100,97,115" Width="55" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeZ}">
                         <materialDesign:PackIcon
                             Margin="0"
                             Width="25"
@@ -116,19 +116,19 @@
                     </Button>
 
                     <!--Home -->
-                    <Button Grid.Row="0" Grid.Column="2" Margin="97,50,48,165" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa">
+                    <Button Grid.Row="0" Grid.Column="2" Margin="97,50,48,165" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeAll}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
                             <TextBlock Text="All" />
                         </StackPanel>
                     </Button>
-                    <Button Grid.Row="0" Grid.Column="2" Margin="97,100,48,115" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa">
+                    <Button Grid.Row="0" Grid.Column="2" Margin="97,100,48,115" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeX}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
                             <TextBlock Text="X" />
                         </StackPanel>
                     </Button>
-                    <Button Grid.Row="0" Grid.Column="2" Margin="97,150,48,65" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa">
+                    <Button Grid.Row="0" Grid.Column="2" Margin="97,150,48,65" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeY}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
                             <TextBlock Text="Y" />
@@ -138,10 +138,10 @@
                     <!--Move Position-->
 
                     <StackPanel Grid.Row="1" Grid.ColumnSpan="3"  Orientation="Horizontal">
-                        <TextBox materialDesign:HintAssist.Hint="X" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50" Margin="10" />
-                        <TextBox materialDesign:HintAssist.Hint="Y" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50" Margin="10"/>
-                        <TextBox materialDesign:HintAssist.Hint="Z" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50"  Margin="10"/>
-                        <Button   Margin="10" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}"  >
+                        <TextBox materialDesign:HintAssist.Hint="X" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50" Margin="10" Text="{Binding MovePositionX}" />
+                        <TextBox materialDesign:HintAssist.Hint="Y" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50" Margin="10" Text="{Binding MovePositionY}"/>
+                        <TextBox materialDesign:HintAssist.Hint="Z" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50" Margin="10" Text="{Binding MovePositionZ}"/>
+                        <Button   Margin="10" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}"  Command="{Binding MovetoPoint}" >
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Axis" />
                             </StackPanel>
@@ -154,18 +154,26 @@
                     </StackPanel>
 
                     <StackPanel Grid.Row="2" Orientation="Horizontal" Grid.ColumnSpan="3" Margin="15,16,5,268" Height="80">
-                        <TextBox materialDesign:HintAssist.Hint="Extruder Length" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50"  Margin="10"/>
-                        <Button   Margin="10" Width="115" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}"   >
+                        <TextBox materialDesign:HintAssist.Hint="Extruder Length" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50"  Margin="10" Text="{Binding ExtruderDistance}"/>
+                        <Button   Margin="10" Width="115" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding Retract}"   >
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="RETRACT" />
                                 <materialDesign:PackIcon Margin="4,.5,5,0" Kind="ChevronUp" />
                             </StackPanel>
                         </Button>
+                        <ListBox Grid.Row="0" Grid.ColumnSpan="3"
+                          SelectedIndex="{Binding ExtrudeToolHeadIndex}"
+                          Height="35"
+                             Margin="10"
+                        Style="{StaticResource MaterialDesignToolToggleListBox}">
+                            <ListBoxItem  Content="T0" />
+                            <ListBoxItem Content="T1" />
+                        </ListBox>
                     </StackPanel>
 
                     <StackPanel Grid.Row="2" Orientation="Horizontal" Grid.ColumnSpan="3" Margin="15,96,5,188" Height="80">
-                        <TextBox materialDesign:HintAssist.Hint="Extruder Speed" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50"  Margin="10"/>
-                        <Button   Margin="10" Width="115" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}"   >
+                        <TextBox materialDesign:HintAssist.Hint="Extruder Speed" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50"  Margin="10" Text="{Binding ExtruderVelocity}"/>
+                        <Button   Margin="10" Width="115" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding Extrude}"   >
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="EXTRUDE" />
                                 <materialDesign:PackIcon Margin="4,.5,5,0" Kind="ChevronDown" />

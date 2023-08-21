@@ -27,7 +27,11 @@ namespace Essentium3D.Hse240.Services
         public async Task Extrude(double Velocity, double Distance, int toolHeadID)
         {
             var hse240 = _controller as IHse240;
-            hse240.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
+
+            if (_controller.ActiveToolHeadId != toolHeadID)
+            {
+                hse240.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
+            }
             _controller.MoveDexExtruder(Velocity, Directions.POSITIVE, Distance);
             while (_controller.ToolHeads[toolHeadID].Extruder.IsInMotion)
             {
@@ -77,6 +81,18 @@ namespace Essentium3D.Hse240.Services
         }
         public async Task Home(HomeAxis homeAxis) {
             switch(homeAxis){
+                case HomeAxis.X:
+                    await _controller.HomeAxis(new List<AxisId>() { AxisId.X0 });
+                    break;
+                case HomeAxis.Y:
+                    await _controller.HomeAxis(new List<AxisId>() { AxisId.Y0 });
+                    break;
+                case HomeAxis.Z:
+                    await _controller.HomeAxis(new List<AxisId>() { AxisId.Z1 });
+                    break;
+                case HomeAxis.XY:
+                    await _controller.HomeAxis(new List<AxisId>() { AxisId.X0, AxisId.Y0 });
+                    break;
                 case HomeAxis.All:
                     _controller.HomeAll();
                     break;
@@ -93,7 +109,10 @@ namespace Essentium3D.Hse240.Services
         public async Task Retract(double Velocity, double Distance,int toolHeadID)
         {
             var hse240 = _controller as IHse240;
-            hse240.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
+            if (_controller.ActiveToolHeadId != toolHeadID)
+            {
+                hse240.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
+            }
             _controller.MoveDexExtruder( Velocity,Directions.NEGATIVE, Distance);
             while (_controller.ToolHeads[toolHeadID].Extruder.IsInMotion)
             {

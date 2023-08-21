@@ -26,8 +26,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _HomeZ = new DelegateCommand(async p => await HomeMethod(API.gRPC.HomeAxis.Z), (object o) => true);
             _HomeXY = new DelegateCommand(async p => await HomeMethod(API.gRPC.HomeAxis.Xy), (object o) => true);
             _HomeAll = new DelegateCommand(async p => await HomeMethod(API.gRPC.HomeAxis.All), (object o) => true);
-            // HomeX
 
+            _MovetoPoint = new DelegateCommand(async p => await MoveToPointMethod(), (object o) => true);
+            _Extrude = new DelegateCommand(async p => await ExtrudeMethod(), (object o) => true);
+            _Retract = new DelegateCommand(async p => await RetractMethod(), (object o) => true);
         }
 
 		public ICommand JogXPlus => _JogXPlus;
@@ -63,13 +65,22 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public ICommand HomeAll => _HomeAll;
         private DelegateCommand _HomeAll;
 
-		#endregion
+        public ICommand MovetoPoint => _MovetoPoint;
+        private DelegateCommand _MovetoPoint;
 
-		#region Methods
 
-		private bool ValidateIsSomethingRunning() {
-			return Jogging is not null || Homing is not null;
+        public ICommand Extrude => _Extrude;
+        private DelegateCommand _Extrude;
 
+        public ICommand Retract => _Retract;
+        private DelegateCommand _Retract;
+
+        #endregion
+
+        #region Methods
+
+        private bool ValidateIsSomethingRunning() {
+			return Jogging is not null || Homing is not null || MoveToPoint is not null || Extruding is not null || Retracting is not null;
         }
 
         Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> Jogging;
@@ -107,10 +118,65 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 _dialogCoordinator.ShowError("Error message", $"Error on Jog:\n {ex.Message}");
             }
-            Jogging = null;
+            Homing = null;
         }
 
+        Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> MoveToPoint;
+        public async Task MoveToPointMethod()
+        {
+            try
+            {
+                if (ValidateIsSomethingRunning())
+                {
+                    return;
+                }
+                MoveToPoint = _advanceServiceClient.MoveToPositionAsync(new API.gRPC.Position() { X= MovePositionX , Y = MovePositionY, Z = MovePositionZ});
+                await MoveToPoint;
+            }
+            catch (Exception ex)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Error on Jog:\n {ex.Message}");
+            }
+            MoveToPoint = null;
+        }
 
+        Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> Extruding;
+        public async Task ExtrudeMethod()
+        {
+            try
+            {
+                if (ValidateIsSomethingRunning())
+                {
+                    return;
+                }
+                Extruding = _advanceServiceClient.ExtrudeAsync(new API.gRPC.JogExtruderRequest() { Distance = ExtruderDistance, Velocity = ExtruderVelocity , Toolhead = ExtrudeToolHeadIndex  });
+                await Extruding;
+            }
+            catch (Exception ex)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Error on Jog:\n {ex.Message}");
+            }
+            Extruding = null;
+        }
+
+        Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> Retracting;
+        public async Task RetractMethod()
+        {
+            try
+            {
+                if (ValidateIsSomethingRunning())
+                {
+                    return;
+                }
+                Retracting = _advanceServiceClient.RetractAsync(new API.gRPC.JogExtruderRequest() { Distance = ExtruderDistance, Velocity = ExtruderVelocity, Toolhead = ExtrudeToolHeadIndex });
+                await Retracting;
+            }
+            catch (Exception ex)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Error on Jog:\n {ex.Message}");
+            }
+            Retracting = null;
+        }
 
         private double distanceIndexToDistance()
 		{
@@ -151,6 +217,48 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 			set => SetProperty(ref _JogDistance, value);
 		}
 
-		#endregion
-	}
+
+        private int _ExtrudeToolHeadIndex = 0;
+        public int ExtrudeToolHeadIndex
+        {
+            get => _ExtrudeToolHeadIndex;
+            set => SetProperty(ref _ExtrudeToolHeadIndex, value);
+        }
+
+        private double _MovePositionX = 0;
+        public double MovePositionX
+        {
+            get => _MovePositionX;
+            set => SetProperty(ref _MovePositionX, value);
+        }
+
+        private double _MovePositionY = 0;
+        public double MovePositionY
+        {
+            get => _MovePositionY;
+            set => SetProperty(ref _MovePositionY, value);
+        }
+
+        private double _MovePositionZ = 0;
+        public double MovePositionZ
+        {
+            get => _MovePositionZ;
+            set => SetProperty(ref _MovePositionZ, value);
+        }
+
+        private double _ExtruderDistance = 10;
+        public double ExtruderDistance
+        {
+            get => _ExtruderDistance;
+            set => SetProperty(ref _ExtruderDistance, value);
+        }
+
+        private double _ExtruderVelocity = 10;
+        public double ExtruderVelocity
+        {
+            get => _ExtruderVelocity;
+            set => SetProperty(ref _ExtruderVelocity, value);
+        }
+        #endregion
+    }
 }
