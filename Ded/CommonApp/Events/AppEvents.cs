@@ -136,7 +136,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<BoolArgs>          ShutterMode;
         public static GatedEventWithArgs<DoubleArgs>        ExposureTime;
         public static GatedEventWithArgs<BoolArgs>          FrameRateLimitEnable;
-        public static GatedEventWithArgs<DoubleArgs>        FrameRateLimit;
+        public static GatedEventWithArgs<IntArgs>           FrameRateLimit;
         public static GatedEventWithArgs<BoolArgs>          BitDepth;
         public static GatedEventWithArgs<BoolArgs>          TriggerMode;
         public static GatedEventWithArgs<BoolArgs>          FrameRateEnable;
@@ -148,6 +148,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<BoolArgs>          BlobProcessAsType;
         public static GatedEventWithArgs<DoubleArgs>        LowerThreshold;
         public static GatedEventWithArgs<DoubleArgs>        HigherThreshold;
+        public static GatedEventWithArgs<BlobArgs>          BlobFound;
 
         
         // ******************************************************

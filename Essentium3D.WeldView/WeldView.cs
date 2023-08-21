@@ -3,6 +3,7 @@ using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
 using DeviceArduino;
+using System;
 using System.Diagnostics;
 using XirisWeldSDK;
 using XirisWeldSDK.MV;
@@ -39,6 +40,9 @@ namespace Essentium3D.WeldView
             CameraDetector.Instance.CameraDetected += Instance_CameraDetected;
 
             AppEvents.LaserPowerControlMethod.Event += LaserPowerControlMethodHandler;
+            AppEvents.HardwareTriggerFPS.Event += HardwareTriggerFPSHandler;
+            AppEvents.HardwareTriggerStart.Event += HardwareTriggerStartHandler;
+            AppEvents.HardwareTriggerSingle.Event += HardwareTriggerSingleHandler;
         }
 
         // Async initialize and connect
@@ -161,7 +165,7 @@ namespace Essentium3D.WeldView
             }
         }
     
-        private async void HardwareTriggerHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private async void HardwareTriggerStartHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             if (Args.B)
                 await arduinoController.StartTrigger();
@@ -169,9 +173,9 @@ namespace Essentium3D.WeldView
                 await arduinoController.StopTrigger();
         }
 
-        private void HardwareTriggerSingleHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        private async void HardwareTriggerSingleHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            arduinoController.SingleTrigger();
+            await arduinoController.SingleTrigger();
         }
 
         /// <summary>

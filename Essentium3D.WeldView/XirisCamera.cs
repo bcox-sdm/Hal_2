@@ -2,6 +2,8 @@
 using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
+using CommonApp.Events;
+using System;
 using XirisWeldSDK;
 using XirisWeldSDK.MV;
 
@@ -24,11 +26,11 @@ namespace Essentium3D.WeldView
         /// Return Blob found
         /// </summary>
         /// <param name="blob">blob found or null if no blob found</param>
-        public delegate void dBlobFound(MBlob blob);
+        public delegate void BlobFoundMethod(MBlob blob);
 
-        event dBlobFound BlobFound;
+        event BlobFoundMethod BlobFound;
 
-        public XirisCamera(dBlobFound BlobFound, CameraDetector.CameraEventArgs e)
+        public XirisCamera(BlobFoundMethod BlobFound, CameraDetector.CameraEventArgs e)
         {
             try
             {
@@ -40,6 +42,16 @@ namespace Essentium3D.WeldView
                 {
                     Cam.BufferReady += Camera_BufferReady;       // Assign function to the Xiris event handler
                 }
+
+                AppEvents.ShutterMode.Event += ShutterModeHandler;
+                AppEvents.ExposureTime.Event += ExposureTimeHandler;
+                AppEvents.FrameRateLimitEnable.Event += FrameRateLimitEnableHandler;
+                AppEvents.FrameRateLimit.Event += FrameRateLimitHandler;
+                AppEvents.BitDepth.Event += BitDepthHandler;
+                AppEvents.TriggerMode.Event += TriggerModeHandler;
+                AppEvents.BlobProcessAsType.Event += BlobProcessAsTypeHandler;
+                AppEvents.LowerThreshold.Event += LowerThresholdSliderHandler;
+                AppEvents.HigherThreshold.Event += HigherThresholdSliderHandler;
             }
             catch (Exception ex)
             {
@@ -226,7 +238,7 @@ namespace Essentium3D.WeldView
             }
         }
 
-        private void BlobProcessAsType_Checked(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private void BlobProcessAsTypeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             if (CameraBlobParameters != null)
             {
@@ -234,7 +246,7 @@ namespace Essentium3D.WeldView
             }
         }
 
-        private void LowerThresholdSlider_ValueChanged(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        private void LowerThresholdSliderHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             if (CameraBlobParameters != null)
             {
@@ -242,7 +254,7 @@ namespace Essentium3D.WeldView
             }
         }
 
-        private void HigherThresholdSlider_ValueChanged(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        private void HigherThresholdSliderHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             if (CameraBlobParameters != null)
             {

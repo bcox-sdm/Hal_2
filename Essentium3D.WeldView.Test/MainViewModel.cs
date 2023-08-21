@@ -1,17 +1,14 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.ComponentModel;
-using Essentium3D.WeldView;
+using System.Drawing;
 using System.Runtime.CompilerServices;
-using System.Windows.Threading;
-using System.Windows.Controls;
-using System.Windows;
+using CommonApp.Events;
+using XirisWeldSDK.MV;
+using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+using System;
 
 namespace Essentium3D.WeldView.Test
 {
@@ -22,26 +19,20 @@ namespace Essentium3D.WeldView.Test
 
         public MainViewModel()
         {
+            AppEvents.FrameRateEnable.Event += FrameRateEnableHandler;
+            AppEvents.ShutterMode.Event += ShutterModeHandler;
+            AppEvents.ExposureTime.Event += ExposureTimeHandler;
+            AppEvents.FrameRateLimit.Event += FrameRateLimitHandler;
+            AppEvents.BitDepth.Event += BitDepthHandler;
+            AppEvents.TriggerMode.Event += TriggerModeHandler;
+            AppEvents.HardwareTriggerFPS.Event += HardwareTriggerFPSHandler;
+            AppEvents.BlobProcessAsType.Event += BlobProcessAsTypeHandler;
+            AppEvents.LowerThreshold.Event += LowerThresholdHandler;
+            AppEvents.HigherThreshold.Event += HigherThresholdHandler;
+            AppEvents.BlobFound.Event += BlobFoundHandler;
         }
 
-        private bool _RollingFrameRateEnabled;
-        public bool RollingFrameRateEnabled
-        {
-            get
-            {
-                return _RollingFrameRateEnabled;
-            }
-            set
-            {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.RollingFrameRateEnabled, new BoolArgs() {B = value}));
-            }
-        }
-
-        private void RollingFrameRateEnabledHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
-        {
-            _RollingFrameRateEnabled = Args.B;
-            OnPropertyChanged(nameof(RollingFrameRateEnabled));
-        }
+        #region Properties
 
         private bool _ShutterMode;
         public bool ShutterMode
@@ -62,33 +53,307 @@ namespace Essentium3D.WeldView.Test
             OnPropertyChanged(nameof(ShutterMode));
         }
 
-        private double _eccentricity;
-
-        public double Eccentricity
+        private double _ExposureTime;
+        public double ExposureTime
         {
             get
             {
-                return _eccentricity;
+                return _ExposureTime;
             }
             set
             {
-                _eccentricity = value;
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ExposureTime, new DoubleArgs() { D = value }));
+            }
+        }
+
+        private void ExposureTimeHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _ExposureTime = Args.D;
+            OnPropertyChanged(nameof(ExposureTime));
+        }
+
+        private bool _FrameRateEnable;
+        public bool FrameRateEnable
+        {
+            get
+            {
+                return _FrameRateEnable;
+            }
+            set
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.FrameRateEnable, new BoolArgs() { B = value }));
+            }
+        }
+
+        private void FrameRateEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            _FrameRateEnable = Args.B;
+            OnPropertyChanged(nameof(FrameRateEnable));
+        }
+
+        private int _FrameRateLimit;
+        public int FrameRateLimit
+        {
+            get
+            {
+                return _FrameRateLimit;
+            }
+            set
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.FrameRateLimit, new IntArgs() { I = value }));
+            }
+        }
+
+        private void FrameRateLimitHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        {
+            _FrameRateLimit = Args.I;
+            OnPropertyChanged(nameof(FrameRateLimit));
+        }
+
+        private bool _BitDepth;
+        public bool BitDepth
+        {
+            get
+            {
+                return _BitDepth;
+            }
+            set
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.BitDepth, new BoolArgs() { B = value }));
+            }
+        }
+
+        private void BitDepthHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            _BitDepth = Args.B;
+            OnPropertyChanged(nameof(BitDepth));
+        }
+
+        private bool _TriggerMode;
+        public bool TriggerMode
+        {
+            get
+            {
+                return _TriggerMode;
+            }
+            set
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriggerMode, new BoolArgs() { B = value }));
+            }
+        }
+
+        private void TriggerModeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            _TriggerMode = Args.B;
+            OnPropertyChanged(nameof(TriggerMode));
+        }
+
+        private int _HardwareTriggerFPS;
+        public int HardwareTriggerFPS
+        {
+            get
+            {
+                return _HardwareTriggerFPS;
+            }
+            set
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HardwareTriggerFPS, new IntArgs() { I = value }));
+            }
+        }
+
+        private void HardwareTriggerFPSHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        {
+            _HardwareTriggerFPS = Args.I;
+            OnPropertyChanged(nameof(HardwareTriggerFPS));
+        }
+
+        private bool _BlobProcessAsType;
+        public bool BlobProcessAsType
+        {
+            get
+            {
+                return _BlobProcessAsType;
+            }
+            set
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.BlobProcessAsType, new BoolArgs() { B = value }));
+            }
+        }
+
+        private void BlobProcessAsTypeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            _BlobProcessAsType = Args.B;
+            OnPropertyChanged(nameof(BlobProcessAsType));
+        }
+
+        private double _LowerThreshold;
+        public double LowerThreshold
+        {
+            get
+            {
+                return _LowerThreshold;
+            }
+            set
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LowerThreshold, new DoubleArgs() { D = value }));
+            }
+        }
+
+        private void LowerThresholdHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _LowerThreshold = Args.D;
+            OnPropertyChanged(nameof(LowerThreshold));
+        }
+
+        private double _HigherThreshold;
+        public double HigherThreshold
+        {
+            get
+            {
+                return _HigherThreshold;
+            }
+            set
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HigherThreshold, new DoubleArgs() { D = value }));
+            }
+        }
+
+        private void HigherThresholdHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _HigherThreshold = Args.D;
+            OnPropertyChanged(nameof(HigherThreshold));
+        }
+
+        private MBlob _LeftBlob;
+        public MBlob LeftBlob
+        {
+            get { return _LeftBlob; }
+            set
+            {
+                _LeftBlob = value;
                 OnPropertyChanged();
             }
         }
 
-        private int _holeCount;
-
-        public int HoleCount
+        private string _LeftBlobCenter;
+        public string LeftBlobCenter
         {
-            get
-            {
-                return _holeCount;
-            }
+            get { return _LeftBlobCenter; }
             set
             {
-                _holeCount = value;
+                _LeftBlobCenter = value;
                 OnPropertyChanged();
+            }
+        }
+
+        private BitmapSource _LeftImage;
+        public BitmapSource LeftImage
+        {
+            get { return _LeftImage; }
+            set
+            {
+                _LeftImage = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private BitmapSource _LeftBlobImage;
+        public BitmapSource LeftBlobImage
+        {
+            get { return _LeftBlobImage; }
+            set
+            {
+                _LeftBlobImage = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private MBlob _RightBlob;
+        public MBlob RightBlob
+        {
+            get { return _RightBlob; }
+            set
+            {
+                _RightBlob = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private string _RightBlobCenter;
+        public string RightBlobCenter
+        {
+            get { return _RightBlobCenter; }
+            set
+            {
+                _RightBlobCenter = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private BitmapSource _RightImage;
+        public BitmapSource RightImage
+        {
+            get { return _RightImage; }
+            set
+            {
+                _RightImage = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private BitmapSource _RightBlobImage;
+        public BitmapSource RightBlobImage
+        {
+            get { return _RightBlobImage; }
+            set
+            {
+                _RightBlobImage = value;
+                OnPropertyChanged();
+            }
+        }
+
+        #endregion Properties
+
+        /// <summary>
+        /// The callback handler for when the camera buffer is ready to begin video transfer
+        /// </summary>
+        /// <param name="sender">The camera whose buffer is ready.</param>
+        /// <param name="e">Arguments describing the buffer and its contents.</param>
+        private void BlobFoundHandler(IDescribe Sender, GatedEventBase ThisEvent, BlobArgs Args)
+        {
+            if (Args.Blob != null)
+            {
+                // Convert the image to be compatible with a WPF Image control
+
+                // Update UI using Dispatcher.Invoke()
+                //Dispatcher.Invoke(() =>
+                //{
+                    System.Drawing.Pen pen = new System.Drawing.Pen(Args.IsLeftCamera ? System.Drawing.Color.Red : System.Drawing.Color.Blue, 2);
+                    System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(Args.bitmap);
+
+                    System.Drawing.Rectangle rect = (System.Drawing.Rectangle)Args.Blob.BoundingBox;
+                    var bitmapSource = ImageHelpers.ConvertBitmapToBitmapSource(Args.bitmap);
+                    var blobSource = ImageHelpers.ConvertBitmapToBitmapSource((Bitmap)(Args.Blob.Contour));
+
+                    if (Args.IsLeftCamera)
+                    {
+                        LeftBlob = Args.Blob;
+                        LeftBlobCenter = $"{Args.Blob.Cx}, {Args.Blob.Cy}";
+                        LeftImage = bitmapSource;
+                        LeftBlobImage = blobSource;
+                    }
+                    else
+                    {
+                        RightBlob = Args.Blob;
+                        RightBlobCenter = $"{Args.Blob.Cx}, {Args.Blob.Cy}";
+                        RightImage = bitmapSource;
+                        RightBlobImage = blobSource;
+                    }
+
+                    g.DrawRectangle(pen, rect);
+
+                    g.Dispose();
+                //});
             }
         }
 
@@ -97,7 +362,7 @@ namespace Essentium3D.WeldView.Test
         protected readonly log4net.ILog _log;
         public log4net.ILog log { get { return CommonEvents.log; } }
 
-        public string Describe(string Preface = "") { return "WeldViewTest"; }
+        public string Describe(string Preface = "") { return "WeldViewTestVM"; }
 
         #endregion
 
