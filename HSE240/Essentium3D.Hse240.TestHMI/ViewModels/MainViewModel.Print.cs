@@ -119,10 +119,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             if (processPrinting is not null)
             {
-                    return;
+                return;
             }
             printStream = _printServiceClient.StartPrinting(new API.gRPC.StartPrintingMessage() { File = _SelectedFileFullPath });
-            processPrinting =  ProcessPrintStream(printStream);
+            processPrinting = ProcessPrintStream(printStream);
             await processPrinting;
             processPrinting = null;
         }
@@ -166,17 +166,33 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public async Task CancelPrintMethod(object obj)
         {
-            await _printServiceClient.CancelAsync(new Google.Protobuf.WellKnownTypes.Empty());
-            _syncContext.Post(delegate
+            try
             {
-                this.navigationServiceEx.Navigate(new Uri("Views/MachineSetupPage.xaml", UriKind.RelativeOrAbsolute));
-            }, null);
+                await _printServiceClient.CancelAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                _syncContext.Post(delegate
+                {
+                    this.navigationServiceEx.Navigate(new Uri("Views/MachineSetupPage.xaml", UriKind.RelativeOrAbsolute));
+                }, null);
+            }
+            catch (RpcException ex)
+            {
+                if (ex.StatusCode == StatusCode.Cancelled)
+                    return;
+                var essentiumCode = ex.Trailers.Where(d => d.Key == "essentiumcode").Select(D => int.Parse(D.Value)).FirstOrDefault();
+                await ProcessRpcExceptionsGlobal(ex);
+            }
         }
 
         public async Task ResumePrintMethod(object obj)
         {
+            if (processPrinting is not null)
+            {
+                return;
+            }
             var printStream = _printServiceClient.ResumePrinting(new Google.Protobuf.WellKnownTypes.Empty());
-            await ProcessPrintStream(printStream);
+            processPrinting = ProcessPrintStream(printStream);
+            await processPrinting;
+            processPrinting = null;
         }
 
         private async Task ProcessPrintStream(AsyncServerStreamingCall<PrintStatus> preHeatStream)
@@ -214,6 +230,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         break;
                     case 70103:
                         _dialogCoordinator.ShowError("Error", "Please Calibrate the machine before print");
+                        break;
+                    case 70104:
+                        _dialogCoordinator.ShowError("Error", "Please load Material on the toolheads");
                         break;
                     default:
                         await ProcessRpcExceptionsGlobal(ex);

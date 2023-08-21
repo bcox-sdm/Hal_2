@@ -1165,7 +1165,7 @@ namespace Essentium3D.AgitoHMI
                 switch (result)
                 {
                     case TouchRoutineResult.Successful:
-                        Logger.WriteInfo($"Sample: {_product.GetCalibrationTouchSample()}");
+                        Logger.WriteInfo($"Sample: {_product.GetCalibrationTouchSample(_product.ActiveToolHeadId, isCalibration: true)}");
                         Logger.WriteInfo($"Source: {_product.GetCalibrationTouchSource()}");
                         break;
                     default:
@@ -1273,7 +1273,14 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteError($"{ex}");
             }
 
-            Task t = Task.Run(()=>_product.OffsetsAutoCalibrationRoutine(null,null));
+            Task t = Task.Run(()=> {
+                _product.OffsetsAutoCalibrationRoutine(null, null);
+                tbAutoT0X.Text = $"{ _product.ToolHeads[0].Settings.CalibrationStartPoints[0]}";
+                tbAutoT0Y.Text = $"{ _product.ToolHeads[0].Settings.CalibrationStartPoints[1]}";
+                tbAutoT1X.Text = $"{ _product.ToolHeads[1].Settings.CalibrationStartPoints[0]}";
+                tbAutoT1Y.Text = $"{ _product.ToolHeads[1].Settings.CalibrationStartPoints[1]}";
+                }
+            );
         }
 
         private void btnSetPartFan_Click(object sender, EventArgs e)
@@ -1324,7 +1331,7 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteError($"{ex}");
             }
 
-            string machineParamsPath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FileNames.CALIBRATION_PARAMS}";
+            string machineParamsPath = $"{Essentium3D.Hse280.Models.FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FileNames.CALIBRATION_PARAMS}";
             File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(_product.CalibrationParameters, Formatting.Indented));
         }
 

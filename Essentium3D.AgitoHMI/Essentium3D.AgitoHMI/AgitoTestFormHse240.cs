@@ -995,7 +995,7 @@ namespace Essentium3D.AgitoHMI
             switch (result)
             {
                 case TouchRoutineResult.Successful:
-                    Logger.WriteInfo($"Sample: {_product.GetCalibrationTouchSample()}");
+                    Logger.WriteInfo($"Sample: {_product.GetCalibrationTouchSample(_product.ActiveToolHeadId, isCalibration: true)}");
                     Logger.WriteInfo($"Source: {_product.GetCalibrationTouchSource()}");
                     break;
                 default:
@@ -1031,9 +1031,7 @@ namespace Essentium3D.AgitoHMI
                     int nSamples = int.Parse(tbCalSamples.Text);
 
                     double minZ = double.Parse(tbCalMinZ.Text);
-
-                    var probeResults = _product.GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), nSamples, minZ,
-                                                                                                            dumpToCsv: cbSaveGridCSV.Checked, filenamePrefix: tbCSVPrefix.Text);
+                    var probeResults = _product.GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), nSamples, dumpToCsv: cbSaveGridCSV.Checked, filenamePrefix: tbCSVPrefix.Text);
 
                     Console.WriteLine($"Result Matrix:\n{probeResults.ProbeMatrix.ToMatrixString()}");
                 }
@@ -1099,6 +1097,18 @@ namespace Essentium3D.AgitoHMI
                     tbZoffsetT1.TryInvoke(
                         () => tbZoffsetT1.Text = $"{results.Item3}"
                         );
+                    tbAutoT0X.TryInvoke(
+                        () => tbAutoT0X.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[0]}"
+                                );
+                    tbAutoT0Y.TryInvoke(
+                        () => tbAutoT0Y.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[1]}"
+                                );
+                    tbAutoT1X.TryInvoke(
+                        () => tbAutoT1X.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[0]}"
+                        );
+                    tbAutoT1Y.TryInvoke(
+                        () => tbAutoT1Y.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[1]}"
+                        );
                 }
             });
         }
@@ -1114,6 +1124,7 @@ namespace Essentium3D.AgitoHMI
             else
             {
                 _product.ToolHeads[_product.ActiveToolHeadId].PartFan.Enable = false;
+                _product.ToolHeads[_product.ActiveToolHeadId].PartFan.DutyCycle = 0;
             }
         }
 
@@ -1192,7 +1203,7 @@ namespace Essentium3D.AgitoHMI
             var vacuum = (_product as IVacuumBedPWM);
             var dutyCycle = (double)numericUpDownVacuum.Value;
             vacuum.VacuumBedSetDutyCycle(dutyCycle);
-            vacuum.VacuumBedSetEnable(cbVacuumBed.Checked);
+            vacuum.VacuumBedSetEnable(cbVacuumBed.Checked); //SD-2100 Vacuum Bed disable fix
         }
 
         private void numericUpDownVacuum_ValueChanged(object sender, EventArgs e)

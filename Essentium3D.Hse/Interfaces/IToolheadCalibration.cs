@@ -26,7 +26,7 @@ namespace Essentium3D.Hse.Interfaces
         /// Returns the last sample value from the calibration sensor
         /// </summary>
         /// <returns></returns>
-        double GetCalibrationTouchSample();
+        double GetCalibrationTouchSample(int toolHead = -1, bool isCalibration = false);
         /// <summary>
         /// Returns the source of the last calibration probe (t0abl, t1abl, cal button, etc.)
         /// </summary>

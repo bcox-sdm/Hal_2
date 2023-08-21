@@ -190,6 +190,9 @@ namespace Essentium3D.AgitoHMI
             tbT0offsetY.Text = $"{_product.ToolHeads[0].Settings.Offsets[1]:F2}";
             tbT0offsetZ.Text = $"{_product.ToolHeads[0].Settings.Offsets[2]:F2}";
 
+            TouchOffsetX.Text = $"{_product.CalibrationSettings.TouchSensorXOffset:F2}";
+            TouchOffsetY.Text = $"{_product.CalibrationSettings.TouchSensorYOffset:F2}";
+            TouchOffsetZ.Text = $"{_product.CalibrationSettings.TouchSensorZOffset:F2}";
 
             double[] p00 = new double[] { double.Parse(tbP00x.Text), double.Parse(tbP00y.Text) };
             double[] p11 = new double[] { double.Parse(tbP11x.Text), double.Parse(tbP11y.Text) };
@@ -439,6 +442,8 @@ namespace Essentium3D.AgitoHMI
             lbTotalAdjustment.Text = "0";
         }
 
+        private int LayerCount;
+        private string LayerFileName(int layer) { return $"Layer {layer}.gcode"; }
         private void btnSelectFile_Click(object sender, EventArgs e)
         {
             string file = string.Empty;
@@ -446,12 +451,44 @@ namespace Essentium3D.AgitoHMI
             {
                 filePath = openFileDialog1.FileName;
                 file = Path.GetFileName(filePath);
+                LayerCount = 0;
 
-                _product.FileDirectory = Path.GetDirectoryName(filePath);
-                _product.FileName = file;
+                _product.FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), Path.GetFileNameWithoutExtension(filePath));
+                Directory.CreateDirectory(_product.FileDirectory);
+                StreamReader In = new StreamReader(filePath);
+                StreamWriter Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(LayerCount++)), false);
+                while (!In.EndOfStream)
+                {
+                    string s = In.ReadLine();
+                    string sl = s.ToLower();
+                    if (sl.IndexOf("z") > 0 && sl.IndexOf("layer") > 0)
+                    {
+                        Out.Close();
+                        Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(LayerCount++)), false);
+                    }
+                    Out.WriteLine(s);
+                }
+                In.Close();
+                Out.Close();
+
                 CurrentFile.Text = filePath;
             }
             btnPrint.Enabled = !string.IsNullOrEmpty(file);
+        }
+
+        private int _CurrentLayer = 0;
+        public int CurrentLayer
+        {
+            get { return _CurrentLayer; }
+            set
+            {
+                _CurrentLayer = value;
+                this.Invoke((Action)(() =>
+                {
+                    CurrentLayerText.Text = _CurrentLayer.ToString();
+                    CurrentLayerText?.Update();
+                }));
+            }
         }
 
         private void btnPrint_Click(object sender, EventArgs e)
@@ -465,14 +502,19 @@ namespace Essentium3D.AgitoHMI
                 _product.FeedrateOverride = 100;
 
                 _product.ActiveToolHeadId = 0;
+                CurrentLayer = 0;
 
                 Task.Run(() =>
                 {
                     if (cbAutoStartStop.Checked)
                         _product.StartDataLogging();
 
-                    if (!_product.IsAborted)
+                    while (CurrentLayer < LayerCount)
                     {
+                        _product.FileName = LayerFileName(CurrentLayer);
+                        if (_product.IsAborted)
+                            break;
+
                         if (_product.IsPaused)
                         {
                             _product.RestartCNC();
@@ -521,14 +563,24 @@ namespace Essentium3D.AgitoHMI
                             tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
                         }));
 
-                        Logger.WriteInfo($"Finished on:\n {_product.ReportPrintProgress()}");
+                        _product.AdjustZOffset();
 
-                        _wireCounter += _product.ToolHeads[0].Extruder.Position;
+                        this.Invoke((Action)(() =>
+                        {
+                            TouchOffsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
+                            TouchOffsetZ?.Update();
+                        }));
 
-                        // Put things in here that need to happen on exiting a print.
-                        if (cbAutoStartStop.Checked)
-                            _product.StopDataLogging();
+                        CurrentLayer++;
                     }
+
+                    Logger.WriteInfo($"Finished on:\n {_product.ReportPrintProgress()}");
+
+                    _wireCounter += _product.ToolHeads[0].Extruder.Position;
+
+                    // Put things in here that need to happen on exiting a print.
+                    if (cbAutoStartStop.Checked)
+                        _product.StopDataLogging();
 
                     _product.CloseGCodeStream(); // This definition is in IHse280iBase and I think should be moved to a lower class. 
                 });
@@ -943,6 +995,7 @@ namespace Essentium3D.AgitoHMI
 
                     //Sensors
                     Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
+                    WireTouchVal.Text = $"{statusT0.WireInContact.Value}";
 
                     if (statusCNC.IsPrinting.Value)
                     {
@@ -1125,6 +1178,9 @@ namespace Essentium3D.AgitoHMI
                 _product.ToolHeads[0].Settings.Offsets[2] = double.Parse(tbT0offsetZ.Text);
                 _product.ToolHeads[0].Offsets = _product.ToolHeads[0].Settings.Offsets;
 
+                _product.CalibrationSettings.TouchSensorXOffset = double.Parse(TouchOffsetX.Text);
+                _product.CalibrationSettings.TouchSensorYOffset = double.Parse(TouchOffsetY.Text);
+                _product.CalibrationSettings.TouchSensorZOffset = double.Parse(TouchOffsetZ.Text);
             }
             catch (Exception ex)
             {
@@ -1500,6 +1556,22 @@ namespace Essentium3D.AgitoHMI
             if (_product.IsConnected)
             {
                 _product.BLTouch.StowPin();
+            }
+        }
+
+        private void btnMoveToBLTouch_Click(object sender, EventArgs e)
+        {
+            if (_product.IsConnected)
+            {
+                _product.MoveBetweenBLTouchAndHead(true);
+            }
+        }
+
+        private void btnMoveToHead_Click(object sender, EventArgs e)
+        {
+            if (_product.IsConnected)
+            {
+                _product.MoveBetweenBLTouchAndHead(false);
             }
         }
 

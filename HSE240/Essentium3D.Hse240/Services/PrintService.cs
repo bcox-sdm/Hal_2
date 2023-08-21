@@ -265,7 +265,7 @@ namespace Essentium3D.Hse240.Services
             _controller.IsPaused = false;
             _controller.FileDirectory = file.DirectoryName;
             _controller.FileName= file.Name;
-            _controller.StopAll();
+            StartPrintSetup();
             _controller.StartCNC();
             Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token, startTime, selectedFile));
             await StartPrintingRoutine();
@@ -274,7 +274,9 @@ namespace Essentium3D.Hse240.Services
             var pause = _controller.IsPaused;
             var abort = _controller.IsAborted;
             cancellationTokenSource.Cancel();
-           
+
+
+            StopPrintSetup();
             if (!abort && !pause)
             {
                 _controller.ResetLatchedErrors();
@@ -294,11 +296,12 @@ namespace Essentium3D.Hse240.Services
                     }
                 }
             }
+
         }
 
         public async Task ResumePrinting()
         {
-           
+
             if (!CanTriggerState(MainTrigger.RESUME))
             {
                 throw new EssentiumHSE240Exception(70001);
@@ -310,6 +313,9 @@ namespace Essentium3D.Hse240.Services
             {
                 throw new EssentiumHSE240Exception(70104);
             }
+
+            
+
 
             TriggerState(MainTrigger.RESUME);
 
@@ -331,7 +337,8 @@ namespace Essentium3D.Hse240.Services
            
             DateTime startTime = DateTime.UtcNow;
             CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
-            _controller.StopAll();
+
+            StartPrintSetup();
             _controller.RestartCNC();
             _controller.IsPaused = false;
             TriggerState(MainTrigger.RESUME_DONE);
@@ -344,7 +351,9 @@ namespace Essentium3D.Hse240.Services
             var pause = _controller.IsPaused;
             var abort = _controller.IsAborted;
             cancellationTokenSource.Cancel();
-           
+
+            StopPrintSetup();
+
             if (!abort && !pause)
             {
                 _controller.ResetLatchedErrors();
@@ -362,7 +371,28 @@ namespace Essentium3D.Hse240.Services
                     }
                 }
             }
+
         }
+
+        /// <summary>
+        /// Helper function to call all necessary configuration for printing
+        /// </summary>
+        private void StartPrintSetup()
+        {
+            _controller.TopoEnable = TopoState.Enabled;
+            _controller.StartDataLogging();
+            _controller.StopAll();
+        }
+
+        /// <summary>
+        /// Helper function to call all necessary configuration for not printing
+        /// </summary>
+        private void StopPrintSetup()
+        {
+            _controller.TopoEnable = TopoState.Disabled;
+            _controller.StopDataLogging();
+        }
+
         private async Task  PushPrintStatus(CancellationToken cancellationToken,DateTime startTime,string SelectedFile) {
 
             while (!cancellationToken.IsCancellationRequested)
@@ -455,6 +485,8 @@ namespace Essentium3D.Hse240.Services
                 Logger.WriteInfo("Motion Wait TimedOut");
                 _controller.AbortCNC();
             }
+
+            StopPrintSetup();
 
             Thread.Sleep(500);
 
