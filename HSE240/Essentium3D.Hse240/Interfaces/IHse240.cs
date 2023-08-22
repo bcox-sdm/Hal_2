@@ -1,7 +1,10 @@
 ﻿// JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
 using CommonApp;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Interfaces
 {
@@ -19,5 +22,7 @@ namespace Essentium3D.Hse240.Interfaces
         void AbortCNC();
         void PushPrintState();
         void RestartCNC();
+        Task HomeAxis(List<AxisId> axisList);
+        Task JogDistance(AxisId id, Directions direction,double distance);
     }
 }

@@ -1,0 +1,264 @@
+﻿using Essentium3D.DesktopApps.Domain;
+using Grpc.Core;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Input;
+
+namespace Essentium3D.Hse240.TestHMI.ViewModels
+{
+	public partial class MainViewModel
+	{
+		#region Commands
+		private void ConfigurAdvanceCommands()
+		{
+			_JogXPlus = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Xplus), (object o) => true);
+			_JogXLess = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Xless), (object o) => true);
+			_JogYPlus = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Yplus), (object o) => true);
+			_JogYLess = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Yless), (object o) => true);
+			_JogZPlus = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Zplus), (object o) => true);
+			_JogZLess = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Zless), (object o) => true);
+
+            _HomeX = new DelegateCommand(async p => await HomeMethod(API.gRPC.HomeAxis.X), (object o) => true);
+            _HomeY = new DelegateCommand(async p => await HomeMethod(API.gRPC.HomeAxis.Y), (object o) => true);
+            _HomeZ = new DelegateCommand(async p => await HomeMethod(API.gRPC.HomeAxis.Z), (object o) => true);
+            _HomeXY = new DelegateCommand(async p => await HomeMethod(API.gRPC.HomeAxis.Xy), (object o) => true);
+            _HomeAll = new DelegateCommand(async p => await HomeMethod(API.gRPC.HomeAxis.All), (object o) => true);
+
+            _MovetoPoint = new DelegateCommand(async p => await MoveToPointMethod(), (object o) => true);
+            _Extrude = new DelegateCommand(async p => await ExtrudeMethod(), (object o) => true);
+            _Retract = new DelegateCommand(async p => await RetractMethod(), (object o) => true);
+        }
+
+		public ICommand JogXPlus => _JogXPlus;
+		private DelegateCommand _JogXPlus;
+
+		public ICommand JogXLess => _JogXLess;
+		private DelegateCommand _JogXLess;
+
+		public ICommand JogYPlus => _JogYPlus;
+		private DelegateCommand _JogYPlus;
+
+		public ICommand JogYLess => _JogYLess;
+		private DelegateCommand _JogYLess;
+
+		public ICommand JogZPlus => _JogZPlus;
+		private DelegateCommand _JogZPlus;
+
+		public ICommand JogZLess => _JogZLess;
+		private DelegateCommand _JogZLess;
+
+        public ICommand HomeX => _HomeX;
+        private DelegateCommand _HomeX;
+
+        public ICommand HomeY => _HomeY;
+        private DelegateCommand _HomeY;
+
+        public ICommand HomeZ => _HomeZ;
+        private DelegateCommand _HomeZ;
+
+        public ICommand HomeXY => _HomeXY;
+        private DelegateCommand _HomeXY;
+
+        public ICommand HomeAll => _HomeAll;
+        private DelegateCommand _HomeAll;
+
+        public ICommand MovetoPoint => _MovetoPoint;
+        private DelegateCommand _MovetoPoint;
+
+
+        public ICommand Extrude => _Extrude;
+        private DelegateCommand _Extrude;
+
+        public ICommand Retract => _Retract;
+        private DelegateCommand _Retract;
+
+        #endregion
+
+        #region Methods
+
+        private bool ValidateIsSomethingRunning() {
+			return Jogging is not null || Homing is not null || MoveToPoint is not null || Extruding is not null || Retracting is not null;
+        }
+
+        Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> Jogging;
+		public async Task JogMethod(API.gRPC.JogDirectionEnum Direction)
+		{
+			try
+			{
+				if (ValidateIsSomethingRunning())
+				{
+					return;
+				}
+				Jogging = _advanceServiceClient.JogAsync(new API.gRPC.JogRequest() { Direction = Direction, Distance= distanceIndexToDistance() });
+				await Jogging;
+			}
+			catch (Exception ex)
+			{
+				_dialogCoordinator.ShowError("Error message", $"Error on Jog:\n {ex.Message}");
+			}
+			Jogging = null;
+		}
+
+
+        Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> Homing;
+        public async Task HomeMethod(API.gRPC.HomeAxis Direction) {
+            try
+            {
+                if (ValidateIsSomethingRunning())
+                {
+                    return;
+                }
+                Homing = _advanceServiceClient.HomeAsync(new API.gRPC.HomeRequest() { Axis = Direction });
+                await Homing;
+            }
+            catch (Exception ex)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Error on Jog:\n {ex.Message}");
+            }
+            Homing = null;
+        }
+
+        Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> MoveToPoint;
+        public async Task MoveToPointMethod()
+        {
+            try
+            {
+                if (ValidateIsSomethingRunning())
+                {
+                    return;
+                }
+                MoveToPoint = _advanceServiceClient.MoveToPositionAsync(new API.gRPC.Position() { X= MovePositionX , Y = MovePositionY, Z = MovePositionZ});
+                await MoveToPoint;
+            }
+            catch (Exception ex)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Error on Jog:\n {ex.Message}");
+            }
+            MoveToPoint = null;
+        }
+
+        Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> Extruding;
+        public async Task ExtrudeMethod()
+        {
+            try
+            {
+                if (ValidateIsSomethingRunning())
+                {
+                    return;
+                }
+                Extruding = _advanceServiceClient.ExtrudeAsync(new API.gRPC.JogExtruderRequest() { Distance = ExtruderDistance, Velocity = ExtruderVelocity , Toolhead = ExtrudeToolHeadIndex  });
+                await Extruding;
+            }
+            catch (Exception ex)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Error on Jog:\n {ex.Message}");
+            }
+            Extruding = null;
+        }
+
+        Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> Retracting;
+        public async Task RetractMethod()
+        {
+            try
+            {
+                if (ValidateIsSomethingRunning())
+                {
+                    return;
+                }
+                Retracting = _advanceServiceClient.RetractAsync(new API.gRPC.JogExtruderRequest() { Distance = ExtruderDistance, Velocity = ExtruderVelocity, Toolhead = ExtrudeToolHeadIndex });
+                await Retracting;
+            }
+            catch (Exception ex)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Error on Jog:\n {ex.Message}");
+            }
+            Retracting = null;
+        }
+
+        private double distanceIndexToDistance()
+		{
+			switch (JogDistanceIndex)
+			{
+				case 0:
+					return 0.1;
+				case 1:
+					return 1;
+				case 2:
+					return 10;
+				case 3:
+					return 25;
+				case 4:
+					return 50;
+				case 5:
+					return 100;
+			}
+
+			return 10;
+		}
+
+		#endregion
+
+		#region Notify Properties
+		private int _JogDistanceIndex = 0;
+		public int JogDistanceIndex
+		{
+			get => _JogDistanceIndex;
+			set => SetProperty(ref _JogDistanceIndex, value);
+		}
+
+
+		private double _JogDistance = 10;
+		public double JogDistance
+		{
+			get => _JogDistance;
+			set => SetProperty(ref _JogDistance, value);
+		}
+
+
+        private int _ExtrudeToolHeadIndex = 0;
+        public int ExtrudeToolHeadIndex
+        {
+            get => _ExtrudeToolHeadIndex;
+            set => SetProperty(ref _ExtrudeToolHeadIndex, value);
+        }
+
+        private double _MovePositionX = 0;
+        public double MovePositionX
+        {
+            get => _MovePositionX;
+            set => SetProperty(ref _MovePositionX, value);
+        }
+
+        private double _MovePositionY = 0;
+        public double MovePositionY
+        {
+            get => _MovePositionY;
+            set => SetProperty(ref _MovePositionY, value);
+        }
+
+        private double _MovePositionZ = 0;
+        public double MovePositionZ
+        {
+            get => _MovePositionZ;
+            set => SetProperty(ref _MovePositionZ, value);
+        }
+
+        private double _ExtruderDistance = 10;
+        public double ExtruderDistance
+        {
+            get => _ExtruderDistance;
+            set => SetProperty(ref _ExtruderDistance, value);
+        }
+
+        private double _ExtruderVelocity = 10;
+        public double ExtruderVelocity
+        {
+            get => _ExtruderVelocity;
+            set => SetProperty(ref _ExtruderVelocity, value);
+        }
+        #endregion
+    }
+}

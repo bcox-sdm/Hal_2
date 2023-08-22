@@ -34,6 +34,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using static Essentium3D.Hse240.API.gRPC.RecoveryService;
+using static Essentium3D.Hse240.API.gRPC.AdvanceService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -425,6 +426,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly MaintenanceServiceClient _maintenanceServiceClient;
         private readonly PrintServiceClient _printServiceClient;
         private readonly MaterialManagmentServiceClient _materialManagmentServiceclient;
+        private readonly AdvanceServiceClient _advanceServiceClient;
         private readonly IDialogHostEncapsulate _dialogCoordinator;
         private readonly DialogResolver _dialogResolver;
         private readonly gRPCEventBridge _bridge;
@@ -506,6 +508,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             ConfigureMaintenanceCommands();
             ConfigureMaintenanceReplaceSpoolommands();
             ConfigureRecoveryCommands();
+            ConfigurAdvanceCommands();
 
             //Initializa Dialogs
             _dialogPreviousSessionContent = _dialogResolver.Resolve("Dialog_ContinueConnectingOrMaintenance");
@@ -523,7 +526,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 _printServiceClient = new PrintServiceClient(_channel);
                 _materialManagmentServiceclient = new MaterialManagmentServiceClient(_channel);
                 _recoveryserviceClient = new RecoveryServiceClient(_channel);
-
+                _advanceServiceClient = new AdvanceServiceClient(_channel);
 
                 _bridge = bridge;
                 _printer = new Hse240gRPC(_startupPrinterServiceClient, _bridge);
