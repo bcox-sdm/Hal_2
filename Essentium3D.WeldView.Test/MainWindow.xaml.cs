@@ -5,6 +5,7 @@ using CommonApp.Events;
 using System;
 using System.Windows;
 using System.Drawing;
+using System.Collections.Generic;
 
 namespace Essentium3D.WeldView.Test
 {
@@ -13,6 +14,8 @@ namespace Essentium3D.WeldView.Test
     /// </summary>
     public partial class MainWindow : Window, IDescribe
     {
+        private InitEventProcessor MachineMaker;
+
         private MainViewModel _viewModel;
 
         public MainWindow()
@@ -21,13 +24,25 @@ namespace Essentium3D.WeldView.Test
             {
                 InitializeComponent();
 
+                var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
+                MachineMaker = new InitEventProcessor("Main Window", EventContainers);
+
                 _viewModel = new MainViewModel();
                 this.DataContext = _viewModel;
+
+                MachineMaker.DoSoftInit();
+                Application.Current.Exit += OnApplicationExit;
             }
             catch (Exception ex)
             {
                 Console.WriteLine("Initialization error: {0}", ex.Message);
             }
+        }
+
+        private void OnApplicationExit(object sender, EventArgs e)
+        {
+            MachineMaker.Shutdown(true);
+            Application.Current.Exit -= OnApplicationExit;          // Handling is static, must remove handler or it will continue to consume memory
         }
 
         /// <summary>
