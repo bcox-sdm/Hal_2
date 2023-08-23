@@ -51,6 +51,8 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
             services.AddScoped<IPrinterMaterialSetupConfigurationService, PrinterMaterialSetupConfigurationService>();
             services.AddScoped<IRecoveryService, RecoveryService>();
             services.AddScoped<IMaterialConfigurationService, MaterialConfigurationService>();
+            services.AddScoped<IAdvanceService, AdvanceService>();
+
             
             //Material Managment Service
             string MaterialManagmentAPIURL = configuration.GetValue<string>("MaterialManagment:URLBase");

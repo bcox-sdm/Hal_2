@@ -3058,6 +3058,43 @@ namespace Essentium3D.Hse240.Models
             Logger.WriteDebug("Tool Swap Complete!");
         }
 
+        public async Task HomeAxis(List<AxisId> axisList)
+        {
+            foreach (AxisId axisId in axisList)
+            {
+                foreach (var axis in MainAxes)
+                {
+                    if (axis.ID == axisId) {
+                        axis.Home();
+                    }
+                }
+            }
+
+            await Task.Run(() => {
+                while (AxisOnMotion(axisList))
+                {
+                    Task.Delay(1000);
+                }
+            });
+        }
+
+        public bool AxisOnMotion(List<AxisId> axisList) {
+
+            foreach (AxisId axisId in axisList)
+            {
+                foreach (var axis in MainAxes)
+                {
+                    if (axis.ID == axisId)
+                    {
+                        if (axis.IsInMotion) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false; 
+        }
+
         public override bool HomeAll()
         {
 
@@ -3113,6 +3150,58 @@ namespace Essentium3D.Hse240.Models
             th.Y.SetPosition(th.Y.HomePosition);
             th.Z.SetPosition(th.Z.HomePosition);
 
+        }
+
+        private IMainAxis GetTOAxisByAxisId(AxisId id)
+        {
+            switch (id)
+            {
+                case AxisId.X0:
+                    return ToolHeads[0].X;
+                case AxisId.Y0:
+                    return ToolHeads[0].Y;
+                case AxisId.Z1:
+                    return ToolHeads[0].Z;
+            }
+            return null;
+        }
+
+        public async Task JogDistance(AxisId id, Directions direction, double distance)
+        {
+            var axis = GetTOAxisByAxisId(id);
+            double speed;
+            speed = XYSpeed;
+
+            switch (id)
+            {
+                case AxisId.X0:
+                case AxisId.Y0:
+                case AxisId.X1:
+                case AxisId.Y1:
+                    speed = XYSpeed;
+                    break;
+                case AxisId.E0:
+                case AxisId.E1:
+                    speed = ESpeed;
+                    break;
+                case AxisId.Z1:
+                    speed = ZSpeed;
+                    break;
+                default:
+                    distance = 0;
+                    speed = 0;
+                    break;
+            }
+
+            axis.MoveRelative(direction, distance, speed);
+
+            await Task.Run(() =>
+            {
+                while (axis.IsInMotion)
+                {
+                    Task.Delay(1000);
+                }
+            });
         }
 
         public void Jog(AxisId id, JogType jogType, Directions direction)
@@ -3378,7 +3467,7 @@ namespace Essentium3D.Hse240.Models
             CancellationToken ct = tokenSource2.Token;
 
             this.EnableHeaterAndWaitTemperature(toolheadId, tempRef);
-           
+
 
             Logger.WriteInfo("Starting Extruder load");
 
@@ -3611,7 +3700,8 @@ namespace Essentium3D.Hse240.Models
 
                 Thread.Sleep(700); // This delay is needed and 700 ms seems to be the samllest value that works
 
-                if (GetCanisterState(canisterNum) == CanisterState.Loaded) {
+                if (GetCanisterState(canisterNum) == CanisterState.Loaded)
+                {
                     return true;
                 }
 
@@ -3786,7 +3876,8 @@ namespace Essentium3D.Hse240.Models
             TurnOnOffDryer1(true);
         }
 
-        private  void TurnOnOffDryer1(bool state) {
+        private void TurnOnOffDryer1(bool state)
+        {
             var dryer = HardwareDevices.Single<Dryer1>();
             dryer.SetState(DigitalHardwareBase.FromLogicalState(state));
         }

@@ -81,6 +81,8 @@
             lbCalVal = new System.Windows.Forms.ToolStripStatusLabel();
             lblBedTemp = new System.Windows.Forms.ToolStripStatusLabel();
             lblBedTempVal = new System.Windows.Forms.ToolStripStatusLabel();
+            lblWireTouch = new System.Windows.Forms.ToolStripStatusLabel();
+            WireTouchVal = new System.Windows.Forms.ToolStripStatusLabel();
             btnAbort = new System.Windows.Forms.Button();
             btnAutoBedLevel = new System.Windows.Forms.Button();
             lblRetract = new System.Windows.Forms.Label();
@@ -586,7 +588,7 @@
             // statusStrip1
             // 
             statusStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
-            statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { T0, lblX0, X0Val, lbX0Home, lblY0, Y0Val, lbY0Home, lblZ0, Z0Val, lbZ1Home, toolStripStatusLabel2, E0Val, lblT0, T0Val, lbTouch0, Touch0Val, toolStripStatusLabel1, lbCalVal, lblBedTemp, lblBedTempVal });
+            statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { T0, lblX0, X0Val, lbX0Home, lblY0, Y0Val, lbY0Home, lblZ0, Z0Val, lbZ1Home, toolStripStatusLabel2, E0Val, lblT0, T0Val, lbTouch0, Touch0Val, toolStripStatusLabel1, lbCalVal, lblBedTemp, lblBedTempVal, lblWireTouch, WireTouchVal });
             statusStrip1.Location = new System.Drawing.Point(0, 649);
             statusStrip1.Name = "statusStrip1";
             statusStrip1.Padding = new System.Windows.Forms.Padding(2, 0, 16, 0);
@@ -699,8 +701,8 @@
             // lbTouch0
             // 
             lbTouch0.Name = "lbTouch0";
-            lbTouch0.Size = new System.Drawing.Size(39, 49);
-            lbTouch0.Text = "Touch";
+            lbTouch0.Size = new System.Drawing.Size(54, 49);
+            lbTouch0.Text = "BLTouch:";
             // 
             // Touch0Val
             // 
@@ -731,6 +733,18 @@
             lblBedTempVal.AutoSize = false;
             lblBedTempVal.Name = "lblBedTempVal";
             lblBedTempVal.Size = new System.Drawing.Size(80, 49);
+            // 
+            // lblWireTouch
+            // 
+            lblWireTouch.Name = "lblWireTouch";
+            lblWireTouch.Size = new System.Drawing.Size(69, 49);
+            lblWireTouch.Text = "Wire Touch:";
+            // 
+            // WireTouchVal
+            // 
+            WireTouchVal.AutoSize = false;
+            WireTouchVal.Name = "WireTouchVal";
+            WireTouchVal.Size = new System.Drawing.Size(50, 49);
             // 
             // btnAbort
             // 
@@ -2413,10 +2427,10 @@
             // 
             // richTextBox1
             // 
-            richTextBox1.Location = new System.Drawing.Point(14, 340);
+            richTextBox1.Location = new System.Drawing.Point(16, 341);
             richTextBox1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             richTextBox1.Name = "richTextBox1";
-            richTextBox1.Size = new System.Drawing.Size(834, 299);
+            richTextBox1.Size = new System.Drawing.Size(836, 299);
             richTextBox1.TabIndex = 113;
             richTextBox1.Text = "";
             // 
@@ -2763,6 +2777,8 @@
         private System.Windows.Forms.Button btnSaveMeltPoolConstants;
         private System.Windows.Forms.Button btnMoveToBLTouchSensor;
         private System.Windows.Forms.Button btnMoveToHead;
+        private System.Windows.Forms.ToolStripStatusLabel lblWireTouch;
+        private System.Windows.Forms.ToolStripStatusLabel WireTouchVal;
     }
 }
 

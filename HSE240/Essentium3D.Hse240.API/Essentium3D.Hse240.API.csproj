@@ -50,6 +50,9 @@
     <ProjectReference Include="..\Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Protobuf Include="..\Protos\Advance.proto" GrpcServices="Server">
+      <Link>Protos\Advance.proto</Link>
+    </Protobuf>
     <Protobuf Include="..\Protos\FileManager.proto" GrpcServices="Server">
       <Link>Protos\FileManager.proto</Link>
     </Protobuf>

@@ -44,6 +44,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "HSE240", "HSE240", "{839907
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Protos", "Protos", "{F9E89059-1C9F-47A6-B33C-E222027BC838}"
 	ProjectSection(SolutionItems) = preProject
+		HSE240\Protos\Advance.proto = HSE240\Protos\Advance.proto
 		HSE240\Protos\Calibrate.proto = HSE240\Protos\Calibrate.proto
 		HSE240\Protos\EventArgs.proto = HSE240\Protos\EventArgs.proto
 		HSE240\Protos\FileManager.proto = HSE240\Protos\FileManager.proto
