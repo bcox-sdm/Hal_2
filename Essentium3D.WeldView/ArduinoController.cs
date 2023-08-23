@@ -34,6 +34,8 @@ public class ArduinoController
 
                 //if( _serialPort.IsOpen ) { Console.WriteLine("Serial port is opened."); }
 
+                Thread.Sleep(500);  // Wait to give the device time to respond
+
                 _serialPort.WriteLine("IDENTIFY");
 
                 Thread.Sleep(500);  // Wait to give the device time to respond
