@@ -87,7 +87,6 @@ namespace Essentium3D.Hse280.Models
             public string BM_ENABLE_E1 { get; } = "GUserParam[10]";
             public string LAST_Z1_POSITION { get; } = "AGenData[400]";  //From file: controller0.cnc_to_com.pup2
             public string G_TXBUFFER { get; } = "AGenData[300]";   //From file: controller0.main.pup2
-            public string USER_Z_OFFSET { get; } = "AGenData[345]";  //From file: Controller0.Routines.pup2
             public string ERR_MAP_SWAP_ACTIVE { get; } = "AGenData[348]";  //From file: Controller0.Routines.pup2 (Used in M420 Mcode)
             public string ENABLE_TOPO { get; } = "AGenData[349]";  //From file: Controller0.Routines.pup2
             public string ERRMAP_TOOLHEAD { get; } = "AGenData[350]";   //From file: Controller0.Routines.pup2 (Used in M420 Mcode)
