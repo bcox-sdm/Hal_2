@@ -81,8 +81,6 @@ namespace Essentium3D.Hse240.Models
 
         public override long PrintCurrentLine { get => _gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.Value); }
 
-        public override double DynamicZOffset { get; set; }
-
         public override double TopoDisipationDistance { get; set; }
 
         public double CalibrationProgress => GetCalibrationStatus();

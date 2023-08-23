@@ -16,6 +16,9 @@ namespace Essentium3D.Hse240.Models
         {
             #region Properties
 
+            #region Heater Control
+
+            //---------------------- Heaters Control-------------------------/
             public string FEED_FORWARD_COMPENSATION_H1       {get; } = "FUserParam[14]";  //From file: controller101.cnc_heater.pup2
             public string FEED_FORWARD_COMPENSATION_H0       {get; } = "EUserParam[14]";  //From file: controller101.cnc_heater.pup2
             public string TEMPERATURE_ERROR_LAST_H0          {get; } = "EUserParam[9]";  //From file: controller101.cnc_heater.pup2
@@ -35,8 +38,6 @@ namespace Essentium3D.Hse240.Models
             public string OPEN_LOOP_RATIO_H0                 {get; } = "EUserParam[35]";    //From file: controller101.cnc_heater.pup2
             public string OPEN_LOOP_RATIO_H1                 {get; } = "FUserParam[35]";    //From file: controller101.cnc_heater.pup2
             public string CONTROL_PID_OUT_H0                 {get; } = "EUserParam[8]";     //From file: controller101.cnc_heater.pup2
-            public string TOOL_HEAD_TRIGGER                  {get; } = "AGenData[530]";  //From file: controller101.main.pup2
-            public string HEAD_STATE                         {get; } = "AGenData[531]";     //From file: controller101.main.pup2
             public string SQUARE_TEST_H0                     {get; } = "EUserParam[34]";    //From file: controller101.cnc_heater.pup2
             public string SQUARE_TEST_H1                     {get; } = "FUserParam[34]";    //From file: controller101.cnc_heater.pup2
             public string TEMP_SENSOR_H0                     {get; } = "AGenData[950]";     //From file: controller101.cnc_heater.pup2
@@ -51,6 +52,10 @@ namespace Essentium3D.Hse240.Models
             public string KP_H1                              {get; } = "FUserParam[5]";  //From file: controller101.cnc_heater.pup2
             public string KD_H0                              {get; } = "EUserParam[7]";  //From file: controller101.cnc_heater.pup2
             public string KP_H0                              {get; } = "EUserParam[5]";  //From file: controller101.cnc_heater.pup2
+
+            #endregion Heater Control
+
+            #region Mcode Peripheral Requests
             public string PART_FAN_T0_M107_REQUEST           {get; } = "DUserParam[22]";
             public string PART_FAN_T1_M107_REQUEST           {get; } = "GUserParam[22]";
             public string MCODE_REQUEST_BV_HEATER3           {get; } = "AGenData[614]";
@@ -58,8 +63,13 @@ namespace Essentium3D.Hse240.Models
             public string BLOCKING_MCODE_REQUEST_BV_HEATER3  {get; } = "AGenData[622]";
             public string BLOCKING_MCODE_SETPOINT_BV_HEATER3 {get; } = "AGenData[623]";
 
+            #endregion Mcode Peripheral Requests
 
+            #region Swap Registers
             // ---------------------- Swap Axis Registers -------------------------//
+            public string TOOL_HEAD_TRIGGER { get; } = "AGenData[530]";  //From file: controller101.main.pup2
+            public string HEAD_STATE { get; } = "AGenData[531]";     //From file: controller101.main.pup2
+
             public string T0_StartPrintMode                  {get; } = "GUserParam[1]";
             public string T0_StartTouchMode                  {get; } = "GUserParam[2]";
             public string T0_StartHome				         {get; } = "GUserParam[3]";
@@ -92,8 +102,11 @@ namespace Essentium3D.Hse240.Models
             public string DitherWait                         {get; } = "GUserParam[48]";
             public string SwapMaxTries                       {get; } = "GUserParam[49]";
 
+            #endregion Swap Registers
 
+            #region Workflow Flags
             // ------------------------Workflow Flags ------------------------------//
+
             public string IsPrintDisconnection               {get; } = "AGenData[651]";
             public string IsControlConfigured                {get; } = "AGenData[652]";
             public string IsPowerFail                        {get; } = "AGenData[653]";
@@ -104,6 +117,10 @@ namespace Essentium3D.Hse240.Models
             public string IsPrintDone                        {get; } = "AGenData[658]";
             public string WATCHDOG_COUNTER                   {get; } = "ACounterUp[1]";
             public string WATCHDOG_ALARM                     {get; } = "AGenData[807]";
+
+            #endregion Workflow Flags
+
+
 
             #endregion Properties
         }
