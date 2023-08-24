@@ -25,7 +25,7 @@ namespace Essentium3D.Hse240.Services
         private readonly IHse240 _controller;
         private readonly IServiceProvider _serviceProvider;
 
-        public ILog log => throw new NotImplementedException();
+        public log4net.ILog log { get { return CommonEvents.log; } }
 
         public AdvanceService(IHse240 controller, IServiceProvider serviceProvider)
         {
@@ -137,7 +137,6 @@ namespace Essentium3D.Hse240.Services
             var offset = _controller.DynamicZOffset;
             offset = isIncrement ? offset + ammount : offset - ammount;
             _controller.DynamicZOffset = offset;
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T0ZOffset, new DoubleArgs() {  D = offset }));
         }
 
         public async Task UpdateT1Offset(double ammount, bool isIncrement)
