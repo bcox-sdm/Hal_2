@@ -23,6 +23,7 @@ using System.Numerics;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.WeldView;
 
 namespace Essentium3D.DeD.Models
 {
@@ -168,6 +169,7 @@ namespace Essentium3D.DeD.Models
             BLTouch = new TouchSensor(RaiseHseEvent, BLTouchSettings.Load($"{_featuresPath}{FileNames.BLTOUCH}").Backup().Save());//BlTouchDeviceBase();
             CreateLaser();
 
+            WView = new WeldView4();        
         }
 
         private void CreateLaser()

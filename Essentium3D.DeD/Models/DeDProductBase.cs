@@ -15,6 +15,7 @@ using Essentium3D.Hardware.Interfaces;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary;
 using Essentium3D.DeD.Interfaces;
+using Essentium3D.WeldView;
 
 namespace Essentium3D.DeD.Models
 {
@@ -61,8 +62,10 @@ namespace Essentium3D.DeD.Models
         public IStatusItem<bool> LaserWarningSignal { get; protected set; }
         public IStatusItem<bool> LaserErrorSignal { get; protected set; }
 
-
         public TouchSensor BLTouch;
+
+        public WeldView4 WView;
+
         #endregion
 
 
@@ -233,6 +236,7 @@ namespace Essentium3D.DeD.Models
         {
             base.Disconnect();
             BLTouch.Disconnect();
+            WView.Disconnect();
         }
 
         public override void EnableAll()

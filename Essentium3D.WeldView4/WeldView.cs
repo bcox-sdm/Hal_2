@@ -163,7 +163,7 @@ namespace Essentium3D.WeldView
         {
             try
             {
-                arduinoController.SetFrequency(Args.I);
+                await arduinoController.SetFrequency(Args.I);
             }
             catch (Exception ex)
             {
@@ -189,7 +189,7 @@ namespace Essentium3D.WeldView
         /// </summary>
         /// <param name="sender">The form which is being closed.</param>
         /// <param name="e">Arguments describing the form closing event.</param>
-        void MainWindow_Closed(object sender, EventArgs e)
+        public void Disconnect()
         {
             arduinoController.Disconnect();
 

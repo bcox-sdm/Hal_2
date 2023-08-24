@@ -139,13 +139,13 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Ded\Common4\Common4.csproj">
+    <ProjectReference Include="..\Common\Common.csproj">
       <Project>{07d32e1d-47da-40ab-a158-b10d6161a85d}</Project>
-      <Name>Common4</Name>
+      <Name>Common</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Ded\CommonApp4\CommonApp4.csproj">
-      <Project>{88d3fd57-5bf9-4b58-aa76-3c4ae9015c54}</Project>
-      <Name>CommonApp4</Name>
+    <ProjectReference Include="..\Ded\CommonApp\CommonApp.csproj">
+      <Project>{4da75be8-8d44-4cf7-b0f3-e63676d66d62}</Project>
+      <Name>CommonApp</Name>
     </ProjectReference>
     <ProjectReference Include="..\Essentium3D.WeldView4\Essentium3D.WeldView4.csproj">
       <Project>{ccd2e352-6d67-4a60-ac5b-a9487e42b030}</Project>

@@ -14,7 +14,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Ded\CommonApp\CommonApp.csproj" />
-    <ProjectReference Include="..\Essentium3D.WeldView\Essentium3D.WeldView.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,15 +1,12 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
+using CommonApp.Events;
 using System.ComponentModel;
 using System.Drawing;
 using System.Runtime.CompilerServices;
-using CommonApp.Events;
-using XirisWeldSDK;
-using XirisWeldSDK.MV;
 using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
-using System;
+using XirisWeldSDK.MV;
 
 namespace Essentium3D.WeldView.Test
 {

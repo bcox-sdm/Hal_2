@@ -4,10 +4,7 @@ using CommonApp;
 using CommonApp.Events;
 using System;
 using System.Windows;
-using System.Drawing;
 using System.Collections.Generic;
-using XirisWeldSDK;
-using XirisWeldSDK.MV;
 
 namespace Essentium3D.WeldView.Test
 {

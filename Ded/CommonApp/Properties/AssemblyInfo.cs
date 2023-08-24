@@ -1,5 +1,4 @@
 ﻿using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 // General Information about an assembly is controlled through the following
@@ -20,7 +19,7 @@ using System.Runtime.InteropServices;
 [assembly: ComVisible(false)]
 
 // The following GUID is for the ID of the typelib if this project is exposed to COM
-[assembly: Guid("428b467e-a732-4fdb-b202-23502468e9f9")]
+[assembly: Guid("88d3fd57-5bf9-4b58-aa76-3c4ae9015c54")]
 
 // Version information for an assembly consists of the following four values:
 //

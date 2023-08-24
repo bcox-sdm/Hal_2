@@ -1,7 +1,5 @@
 ﻿using Common.GatedEvents;
 
-using Microsoft.AspNetCore.Http;
-
 namespace CommonApp.Events
 {
     public static class AppEvents
