@@ -1,0 +1,217 @@
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
+using DeviceArduino;
+using System;
+using System.Diagnostics;
+using System.Threading;
+using System.Threading.Tasks;
+using XirisWeldSDK;
+using XirisWeldSDK.MV;
+
+namespace Essentium3D.WeldView
+{
+    public class WeldView4 : IDescribe
+    {
+        // MAC addresses of the networked cameras so we can distinguish between them
+        private const string expectedMAC_Left = "00:11:1C:05:23:67";
+        private const string expectedMAC_Right = "00:11:1C:05:23:75";
+
+        // Trigger mode constants
+        private const int DEFAULT_FREQUENCY = 30; // Replace with your default frequency in Hz
+
+        /// <summary>
+        /// The cameras which is later set by CameraDetector.
+        /// </summary>
+        private XirisCamera leftCamera, rightCamera;
+
+        private DoubleMethod AdjustLaserPower;
+
+        private ArduinoController arduinoController;
+
+        public WeldView4()
+        {
+            CommonEvents.SoftInit.Event += SoftInitHandler;
+            AppEvents.LaserPowerControlMethod.Event += LaserPowerControlMethodHandler;
+            AppEvents.HardwareTriggerFPS.Event += HardwareTriggerFPSHandler;
+            AppEvents.HardwareTriggerStart.Event += HardwareTriggerStartHandler;
+            AppEvents.HardwareTriggerSingle.Event += HardwareTriggerSingleHandler;
+        }
+
+        private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+/*            InitializeArduinoController();
+
+            SetArduinoDefaultValues();
+
+*/            Task.Run(() => ProcessBlobs());
+            // Add a callback function to the Xiris CameraDetected event
+            CameraDetector.Instance.CameraDetected += Instance_CameraDetected;
+        }
+
+        // Async initialize and connect
+        private void InitializeArduinoController()
+        {
+            try
+            {
+                // This software will auto-search for the correct port
+                arduinoController = new ArduinoController();
+                arduinoController.Connect();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Failed to connect: {ex.Message}");
+            }
+        }
+
+        // Sets the default values defined at the top of this file.
+        private async void SetArduinoDefaultValues()
+        {
+            try
+            {
+                // Set the default values on Arduino
+                await arduinoController.SetFrequency(DEFAULT_FREQUENCY);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Failed to set default values: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// The handler for when CameraDetector detects a new camera.
+        /// </summary>
+        /// <param name="sender">The singleton CameraDetector instance.</param>
+        /// <param name="e">Arguments describing the detected camera.</param>
+        private void Instance_CameraDetected(object sender, CameraDetector.CameraEventArgs e)
+        {
+            if (e.CanConnect)
+            {
+                if (e.CameraMACAddress.ToUpper() == expectedMAC_Left.ToUpper())
+                {
+                    leftCamera = new XirisCamera(ProcessLeftBlob, e);
+                }
+                else if (e.CameraMACAddress.ToUpper() == expectedMAC_Right.ToUpper())
+                {
+                    rightCamera = new XirisCamera(ProcessRightBlob, e);
+                }
+                else
+                {
+                    Trace.WriteLine("Unexpected camera: " + e.CameraMACAddress);
+                    Console.WriteLine("Unexpected camera: {0}", e.CameraMACAddress);
+                }
+            }
+        }
+
+        private bool Processing = true;
+        private AutoResetEvent LeftBlobWait = new AutoResetEvent(false);
+        private AutoResetEvent RightBlobWait = new AutoResetEvent(false);
+        private int LeftArea = 0;
+        private int RightArea = 0;
+        private void ProcessBlobs()
+        {
+            while (Processing)
+            {
+                if (LeftBlobWait.WaitOne(200))
+                {
+                    if (RightBlobWait.WaitOne(200))
+                    {
+                        Double result;
+                        if (LeftArea > 0)
+                        {
+                            if (RightArea > 0)
+                            {
+                                result = (LeftArea + RightArea) / 2.0;
+                            }
+                            else
+                                result = LeftArea;
+                        }
+                        else if (RightArea > 0)
+                        {
+                            result = RightArea;
+                        }
+                        else
+                        {
+                            result = 0;
+                        }
+                        if (AdjustLaserPower != null)
+                            AdjustLaserPower(result);
+                    }
+                    else
+                        Thread.Sleep(1000);
+                }
+                else
+                    Thread.Sleep(1000);
+            }
+        }
+
+        private void ProcessLeftBlob(MBlob blobFound)
+        {
+            LeftArea = blobFound != null ? blobFound.Area : 0;
+            LeftBlobWait.Set();
+        }
+
+        private void ProcessRightBlob(MBlob blobFound)
+        {
+            RightArea = blobFound != null ? blobFound.Area : 0;
+            RightBlobWait.Set();
+        }
+
+        private async void HardwareTriggerFPSHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        {
+            try
+            {
+                arduinoController.SetFrequency(Args.I);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Failed to set frequency: {ex.Message}");
+            }
+        }
+    
+        private async void HardwareTriggerStartHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            if (Args.B)
+                await arduinoController.StartTrigger();
+            else
+                await arduinoController.StopTrigger();
+        }
+
+        private async void HardwareTriggerSingleHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            await arduinoController.SingleTrigger();
+        }
+
+        /// <summary>
+        /// A function to handle cleanup when the form closes.
+        /// </summary>
+        /// <param name="sender">The form which is being closed.</param>
+        /// <param name="e">Arguments describing the form closing event.</param>
+        void MainWindow_Closed(object sender, EventArgs e)
+        {
+            arduinoController.Disconnect();
+
+            leftCamera.Disconnect();
+
+            rightCamera.Disconnect();
+
+            Thread.Sleep(200);                                      // Allow last reports to return
+            Processing = false;                                     // Exit blob processing
+        }
+
+        private void LaserPowerControlMethodHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleMethodArgs Args)
+        {
+            AdjustLaserPower = Args.ThisDoubleMethod;
+        }
+
+        #region IDescribe
+
+        protected readonly log4net.ILog _log;
+        public log4net.ILog log { get { return CommonEvents.log; } }
+
+        public string Describe(string Preface = "") { return "AgitoTestFormHse240"; }
+
+        #endregion
+    }
+}

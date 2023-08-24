@@ -7,27 +7,29 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Windows.Media.Imaging;
 
-namespace Essentium3D.WeldView.Test;
-
-public static class ImageHelpers
+namespace Essentium3D.WeldView.Test
 {
-    public static BitmapSource ConvertBitmapToBitmapSource(System.Drawing.Bitmap bitmap)
+
+    public static class ImageHelpers
     {
-        using (var memoryStream = new MemoryStream())
+        public static BitmapSource ConvertBitmapToBitmapSource(System.Drawing.Bitmap bitmap)
         {
-            bitmap.Save(memoryStream, ImageFormat.Bmp);
-            memoryStream.Position = 0;
+            using (var memoryStream = new MemoryStream())
+            {
+                bitmap.Save(memoryStream, ImageFormat.Bmp);
+                memoryStream.Position = 0;
 
-            var bitmapImage = new BitmapImage();
-            bitmapImage.BeginInit();
-            bitmapImage.StreamSource = memoryStream;
-            bitmapImage.CacheOption = BitmapCacheOption.OnLoad;
-            bitmapImage.EndInit();
-            bitmapImage.Freeze();
+                var bitmapImage = new BitmapImage();
+                bitmapImage.BeginInit();
+                bitmapImage.StreamSource = memoryStream;
+                bitmapImage.CacheOption = BitmapCacheOption.OnLoad;
+                bitmapImage.EndInit();
+                bitmapImage.Freeze();
 
-            return bitmapImage;
+                return bitmapImage;
+            }
         }
-    }
 
-    // Add any other helper functions here
+        // Add any other helper functions here
+    }
 }

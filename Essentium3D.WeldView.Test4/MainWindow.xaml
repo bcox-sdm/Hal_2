@@ -1,0 +1,256 @@
+﻿<Window x:Class="Essentium3D.WeldView.Test.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sharpGL="clr-namespace:SharpGL.WPF;assembly=SharpGL.WPF"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Essentium3D.WeldView.Test" d:DataContext="{d:DesignInstance Type=local:MainViewModel}"
+        mc:Ignorable="d"
+        Title="WeldView Test" Height="600" Width="800">
+    <Window.Resources>
+        <local:NotConverter x:Key="NotConverter" />
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300" />
+            <ColumnDefinition Width="5" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="5" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <TabControl  Grid.Column="0">
+            <TabItem Header="Controls">
+                <StackPanel>
+                    <GroupBox Header="Shutter" Margin="5">
+                        <StackPanel Margin="5,0,5,5">
+                            <StackPanel  Orientation="Horizontal">
+                                <RadioButton Margin="5" Name="ShutterModeRolling" GroupName="ShutterMode" IsChecked="{Binding ShutterMode}">Rolling</RadioButton>
+                                <RadioButton Margin="5" Name="ShutterModeGlobal" GroupName="ShutterMode" IsChecked="{Binding ShutterMode, Converter={StaticResource NotConverter}}">Global</RadioButton>
+                            </StackPanel>
+                            <GroupBox Header="Exposure">
+                                <StackPanel Margin="5,0,5,5">
+                                    <TextBlock Text="0.0125 to 53 ms" Margin="0,5,5,5"/>
+                                    <StackPanel  Orientation="Horizontal">
+                                        <TextBox Width="100" Margin="5" Name="ExposureTime" Text="{Binding ExposureTime}" />
+                                        <TextBlock Text="ms" Margin="0,5,5,5"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="Rolling Framerate Limit">
+                                <StackPanel>
+                                    <CheckBox Margin="5" Name="FrameRateLimitEnable" IsChecked="{Binding FrameRateEnabled}">Enable</CheckBox>
+                                    <StackPanel  Orientation="Horizontal">
+                                        <TextBox Width="100" Margin="5" Name="FrameRateLimit" Text="{Binding FrameRateLimit}" />
+                                        <TextBlock Text="FPS" Margin="0,5,5,5"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </GroupBox>
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Bit Depth" Margin="5" BorderThickness="1" BorderBrush="LightGray">
+                        <StackPanel>
+                            <RadioButton Margin="5" Name="Bpp8" GroupName="BitDepth" IsChecked="{Binding BitDepth}">8-Bit</RadioButton>
+                            <RadioButton Margin="5" Name="Bpp12" GroupName="BitDepth" IsChecked="{Binding BitDepth, Converter={StaticResource NotConverter}}">12-Bit</RadioButton>
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Trigger Mode" Margin="5" BorderThickness="1" BorderBrush="LightGray">
+                        <StackPanel>
+                            <RadioButton Margin="5" Name="FreeRunning" GroupName="TriggerMode" IsChecked="{Binding TriggerMode}">Free Running</RadioButton>
+                            <RadioButton Margin="5" Name="FixedExposure" GroupName="TriggerMode" IsChecked="{Binding TriggerMode, Converter={StaticResource NotConverter}}">Fixed Exposure</RadioButton>
+                            <StackPanel  Orientation="Horizontal">
+                                <TextBox Width="100" Margin="5" Name="HardwareTriggerFPS" Text="{Binding HardwareTriggerFPS}" />
+                                <TextBlock Text="FPS" Margin="0,5,5,5"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Hardware Trigger" Margin="5" BorderThickness="1" BorderBrush="LightGray">
+                        <StackPanel>
+                            <Button Margin="5" Name="Start" Click="HardwareTriggerStart_Click">Start</Button>
+                            <Button Margin="5" Name="Stop" Click="HardwareTriggerStop_Click">Stop</Button>
+                            <Button Margin="5" Name="Single" Click="HardwareTriggerSingle_Click">Single</Button>
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="AOI">
+                <StackPanel>
+                    <GroupBox Header="Left Camera AOI" Margin="5" Padding="5">
+                        <StackPanel Orientation="Vertical">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Top" Margin="0,5,5,5"/>
+                                <TextBox Width="100" Margin="5" Name="LeftCamAOITop" Text="0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Right" Margin="0,5,5,5"/>
+                                <TextBox Width="100" Margin="5" Name="LeftCamAOIRight" Text="1280"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Bottom" Margin="0,5,5,5"/>
+                                <TextBox Width="100" Margin="5" Name="LeftCamAOIBottom" Text="1024"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Left" Margin="0,5,5,5"/>
+                                <TextBox Width="100" Margin="5" Name="LeftCamAOILeft" Text="0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Right Camera AOI" Margin="5" Padding="5">
+                        <StackPanel Orientation="Vertical">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Top" Margin="0,5,5,5"/>
+                                <TextBox Width="100" Margin="5" Name="RightCamAOITop" Text="0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Right" Margin="0,5,5,5"/>
+                                <TextBox Width="100" Margin="5" Name="RightCamAOIRight" Text="1280"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Bottom" Margin="0,5,5,5"/>
+                                <TextBox Width="100" Margin="5" Name="RightCamAOIBottom" Text="1024"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Left" Margin="0,5,5,5"/>
+                                <TextBox Width="100" Margin="5" Name="RightCamAOILeft" Text="0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+                    <Button Margin="5" Name="ApplyAOI" Click="ApplyAOI_Click">Apply</Button>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Blob">
+                <StackPanel>
+                    <GroupBox Header="Image To Process" Margin="5">
+                        <StackPanel  Orientation="Horizontal">
+                            <RadioButton Margin="5" Name="BlobProcessAsRAW" GroupName="BlobProcessAsType" IsChecked="{Binding BlobProcessAsType}" >RAW</RadioButton>
+                            <RadioButton Margin="5" Name="BlobProcessAsToneMapped" GroupName="BlobProcessAsType" IsChecked="{Binding BlobProcessAsType, Converter={StaticResource NotConverter}}" >Tone-Mapped</RadioButton>
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Region of Interest" Margin="5">
+                    </GroupBox>
+                    <GroupBox Header="Ranges" Margin="5">
+                        <StackPanel Orientation="Vertical">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Lower Threshold" Margin="0,5,5,5"/>
+                                <TextBox Text="{Binding ElementName=LowerThresholdSlider, Path=Value, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}" DockPanel.Dock="Right" TextAlignment="Right" Width="40" />
+                            </StackPanel>
+                            <Slider Maximum="1" Minimum="0" Name="LowerThresholdSlider" Value="{Binding LowerThreshold}"/>
+
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Higher Threshold" Margin="0,5,5,5"/>
+                                <TextBox Text="{Binding ElementName=HigherThresholdSlider, Path=Value, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}" DockPanel.Dock="Right" TextAlignment="Right" Width="40" />
+                            </StackPanel>
+                            <Slider Maximum="1" Minimum="0" Name="HigherThresholdSlider" Value="{Binding HigherThreshold}"/>
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Blob Data" Margin="5" Padding="5">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="Left Cam"/>
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="Right Cam"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Blob Area: "/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="LeftBlobArea" Text="{Binding LeftBlob.Area}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="2" x:Name="RightBlobArea" Text="{Binding RightBlob.Area}"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Compactness: "/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" x:Name="LeftBlobCompactness" Text="{Binding LeftBlob.Compactness}"/>
+                            <TextBlock Grid.Row="2" Grid.Column="2" x:Name="RightBlobCompactness" Text="{Binding RightBlob.Compactness}"/>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Center (X,Y): "/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" x:Name="LeftBlobCenter" Text="{Binding LeftBlobCenter}"/>
+                            <TextBlock Grid.Row="3" Grid.Column="2" x:Name="RightBlobCenter" Text="{Binding RightBlobCenter}"/>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Eccentricity: "/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" x:Name="LeftBlobEccentricity" Text="{Binding LeftBlob.Eccentricity}"/>
+                            <TextBlock Grid.Row="4" Grid.Column="2" x:Name="RightBlobEccentricity" Text="{Binding RightBlob.Eccentricity}"/>
+
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="EulerNumber: "/>
+                            <TextBlock Grid.Row="5" Grid.Column="1" x:Name="LeftBlobEulerNumber" Text="{Binding LeftBlob.EulerNumber}"/>
+                            <TextBlock Grid.Row="5" Grid.Column="2" x:Name="RightBlobEulerNumber" Text="{Binding RightBlob.EulerNumber}"/>
+
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="FeretDiameter0: "/>
+                            <TextBlock Grid.Row="6" Grid.Column="1" x:Name="LeftBlobFeretDiameter0" Text="{Binding LeftBlob.FeretDiameter0}"/>
+                            <TextBlock Grid.Row="6" Grid.Column="2" x:Name="RightBlobFeretDiameter0" Text="{Binding RightBlob.FeretDiameter0}"/>
+
+                            <TextBlock Grid.Row="7" Grid.Column="0" Text="FeretDiameter90: "/>
+                            <TextBlock Grid.Row="7" Grid.Column="1" x:Name="LeftBlobFeretDiameter90" Text="{Binding LeftBlob.FeretDiameter90}"/>
+                            <TextBlock Grid.Row="7" Grid.Column="2" x:Name="RightBlobFeretDiameter90" Text="{Binding RightBlob.FeretDiameter90}"/>
+
+                            <TextBlock Grid.Row="8" Grid.Column="0" Text="FormFactor: "/>
+                            <TextBlock Grid.Row="8" Grid.Column="1" x:Name="LeftBlobFormFactor" Text="{Binding RightBlob.FormFactor}"/>
+                            <TextBlock Grid.Row="8" Grid.Column="2" x:Name="RightBlobFormFactor" Text="{Binding RightBlob.FormFactor}"/>
+
+                            <TextBlock Grid.Row="9" Grid.Column="0" Text="GrayMean: "/>
+                            <TextBlock Grid.Row="9" Grid.Column="1" x:Name="LeftBlobGrayMean" Text="{Binding LeftBlob.GrayMean}"/>
+                            <TextBlock Grid.Row="9" Grid.Column="2" x:Name="RightBlobGrayMean" Text="{Binding RightBlob.GrayMean}"/>
+
+                            <TextBlock Grid.Row="10" Grid.Column="0" Text="HoleCount: "/>
+                            <TextBlock Grid.Row="10" Grid.Column="1" x:Name="LeftBlobHoleCount" Text="{Binding LeftBlob.HoleCount}"/>
+                            <TextBlock Grid.Row="10" Grid.Column="2" x:Name="RightBlobHoleCount" Text="{Binding RightBlob.HoleCount}"/>
+
+                            <TextBlock Grid.Row="11" Grid.Column="0" Text="Perimeter: "/>
+                            <TextBlock Grid.Row="11" Grid.Column="1" x:Name="LeftBlobPerimeter" Text="{Binding LeftBlob.Perimeter}"/>
+                            <TextBlock Grid.Row="11" Grid.Column="2" x:Name="RightBlobPerimeter" Text="{Binding RightBlob.Perimeter}"/>
+                        </Grid>
+                    </GroupBox>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+
+        <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" />
+
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="5"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Image Grid.Row="0" x:Name="WPFImageLeft" Margin="5" Source="{Binding LeftImage}"/>
+
+            <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" />
+
+            <Image Grid.Row="2" x:Name="WPFImageLeftBlob" Margin="5" Source="{Binding LeftBlobImage}"/>
+
+        </Grid>
+
+        <GridSplitter Grid.Column="3" Width="5" HorizontalAlignment="Stretch" />
+
+        <Grid Grid.Column="4" >
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="5"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Image Grid.Row="0" x:Name="WPFImageRight" Margin="5" Source="{Binding RightImage}" />
+
+            <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" />
+
+            <Image Grid.Row="2" x:Name="WPFImageRightBlob" Margin="5" Source="{Binding RightBlobImage}" />
+        </Grid>
+
+    </Grid>
+</Window>
