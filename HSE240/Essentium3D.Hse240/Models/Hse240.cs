@@ -111,7 +111,10 @@ namespace Essentium3D.Hse240.Models
         public override double DynamicZOffset
         {
             get => Z0.ConvertToUserUnits(Messenger101.GetRegister<int>(Registers240.Controller101.USER_Z_OFFSET) * (-1));
-            set => Messenger101.SetRegister<int>(Registers240.Controller101.USER_Z_OFFSET, (Z0.ConvertToCounts(value) * (-1)));
+            set {
+                Messenger101.SetRegister<int>(Registers240.Controller101.USER_Z_OFFSET, (Z0.ConvertToCounts(value) * (-1)));
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T0ZOffset, new DoubleArgs() { D = value }));
+            }
         }
 
         public bool IsSynchronized => true;
@@ -262,6 +265,8 @@ namespace Essentium3D.Hse240.Models
 
         #region Public
 
+
+      
         /// <summary>
         /// Returns versions dictionary
         /// </summary>
@@ -1525,7 +1530,7 @@ namespace Essentium3D.Hse240.Models
                 var T1Offsets = (xT1 - xT0, yT1 - yT0, zT1 - zT0);
                 _toolHeads[1].Offsets = new[] { xT1 - xT0, yT1 - yT0, zT1 - zT0, 0 };  // Last 0 is for temperature offset
                 SaveOffsets(T1Offsets);
-
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1ZOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[2] }));
                 //Update Centers
                 SaveCalStartPoints(0, xT0, yT0);
                 SaveCalStartPoints(1, xT1, yT1);
@@ -2604,6 +2609,8 @@ namespace Essentium3D.Hse240.Models
             settings.Offsets = new double[] { offsets.Item1, offsets.Item2, offsets.Item3, settings.Offsets[3] };
             settings.Save();
         }
+
+      
 
         public void SaveCalStartPoints(int toolhead, double x, double y)
         {
@@ -3880,6 +3887,11 @@ namespace Essentium3D.Hse240.Models
             _alarmsMonitor.OnCycleEnded += AlarmMonitor.DoMonitorActions;
 
             TurnOnOffDryer1(true);
+
+            //Send Current Values 
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1ZOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[2] }));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T0ZOffset, new DoubleArgs() { D = this.DynamicZOffset }));
+
         }
 
         private void TurnOnOffDryer1(bool state)

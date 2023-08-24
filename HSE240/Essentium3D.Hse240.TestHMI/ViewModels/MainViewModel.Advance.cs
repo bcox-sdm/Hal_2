@@ -1,4 +1,7 @@
-﻿using Essentium3D.DesktopApps.Domain;
+﻿using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
+using Essentium3D.DesktopApps.Domain;
 using Grpc.Core;
 using System;
 using System.Collections.Generic;
@@ -9,17 +12,17 @@ using System.Windows.Input;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
-	public partial class MainViewModel
-	{
-		#region Commands
-		private void ConfigurAdvanceCommands()
-		{
-			_JogXPlus = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Xplus), (object o) => true);
-			_JogXLess = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Xless), (object o) => true);
-			_JogYPlus = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Yplus), (object o) => true);
-			_JogYLess = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Yless), (object o) => true);
-			_JogZPlus = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Zplus), (object o) => true);
-			_JogZLess = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Zless), (object o) => true);
+    public partial class MainViewModel
+    {
+        #region Commands
+        private void ConfigurAdvanceCommands()
+        {
+            _JogXPlus = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Xplus), (object o) => true);
+            _JogXLess = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Xless), (object o) => true);
+            _JogYPlus = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Yplus), (object o) => true);
+            _JogYLess = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Yless), (object o) => true);
+            _JogZPlus = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Zplus), (object o) => true);
+            _JogZLess = new DelegateCommand(async p => await JogMethod(API.gRPC.JogDirectionEnum.Zless), (object o) => true);
 
             _HomeX = new DelegateCommand(async p => await HomeMethod(API.gRPC.HomeAxis.X), (object o) => true);
             _HomeY = new DelegateCommand(async p => await HomeMethod(API.gRPC.HomeAxis.Y), (object o) => true);
@@ -30,25 +33,30 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _MovetoPoint = new DelegateCommand(async p => await MoveToPointMethod(), (object o) => true);
             _Extrude = new DelegateCommand(async p => await ExtrudeMethod(), (object o) => true);
             _Retract = new DelegateCommand(async p => await RetractMethod(), (object o) => true);
+
+            _T0Thinner = new DelegateCommand(async p => await UpdateT0OffsetAsync(false), (object o) => true);
+            _T0Thicker = new DelegateCommand(async p => await UpdateT0OffsetAsync(true), (object o) => true);
+            _T1Thinner = new DelegateCommand(async p => await UpdateT1OffsetAsync(false), (object o) => true);
+            _T1Thicker = new DelegateCommand(async p => await UpdateT1OffsetAsync(true), (object o) => true);
         }
 
-		public ICommand JogXPlus => _JogXPlus;
-		private DelegateCommand _JogXPlus;
+        public ICommand JogXPlus => _JogXPlus;
+        private DelegateCommand _JogXPlus;
 
-		public ICommand JogXLess => _JogXLess;
-		private DelegateCommand _JogXLess;
+        public ICommand JogXLess => _JogXLess;
+        private DelegateCommand _JogXLess;
 
-		public ICommand JogYPlus => _JogYPlus;
-		private DelegateCommand _JogYPlus;
+        public ICommand JogYPlus => _JogYPlus;
+        private DelegateCommand _JogYPlus;
 
-		public ICommand JogYLess => _JogYLess;
-		private DelegateCommand _JogYLess;
+        public ICommand JogYLess => _JogYLess;
+        private DelegateCommand _JogYLess;
 
-		public ICommand JogZPlus => _JogZPlus;
-		private DelegateCommand _JogZPlus;
+        public ICommand JogZPlus => _JogZPlus;
+        private DelegateCommand _JogZPlus;
 
-		public ICommand JogZLess => _JogZLess;
-		private DelegateCommand _JogZLess;
+        public ICommand JogZLess => _JogZLess;
+        private DelegateCommand _JogZLess;
 
         public ICommand HomeX => _HomeX;
         private DelegateCommand _HomeX;
@@ -75,36 +83,68 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public ICommand Retract => _Retract;
         private DelegateCommand _Retract;
 
+        public ICommand T0Thinner => _T0Thinner;
+        private DelegateCommand _T0Thinner;
+
+        public ICommand T0Thicker => _T0Thicker;
+        private DelegateCommand _T0Thicker;
+
+        public ICommand T1Thinner => _T1Thinner;
+        private DelegateCommand _T1Thinner;
+
+        public ICommand T1Thicker => _T1Thicker;
+        private DelegateCommand _T1Thicker;
+        #endregion
+        #region Events
+        private void SubscribeAdvanceDataEvents()
+        {
+            AppEvents.T0ZOffset.Event += T0ZOffsetHandler;
+            AppEvents.T1ZOffset.Event += T1ZOffsetHandler;
+        }
+
+
+        private void T0ZOffsetHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            T0AmmountThickerThinnerAmmountMessage = $"{args.D.ToString("0.##")} mm";
+        }
+
+        private void T1ZOffsetHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            T1AmmountThickerThinnerAmmountMessage = $"{args.D.ToString("0.##")} mm";
+        }
+
         #endregion
 
         #region Methods
 
-        private bool ValidateIsSomethingRunning() {
-			return Jogging is not null || Homing is not null || MoveToPoint is not null || Extruding is not null || Retracting is not null;
+        private bool ValidateIsSomethingRunning()
+        {
+            return Jogging is not null || Homing is not null || MoveToPoint is not null || Extruding is not null || Retracting is not null;
         }
 
         Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> Jogging;
-		public async Task JogMethod(API.gRPC.JogDirectionEnum Direction)
-		{
-			try
-			{
-				if (ValidateIsSomethingRunning())
-				{
-					return;
-				}
-				Jogging = _advanceServiceClient.JogAsync(new API.gRPC.JogRequest() { Direction = Direction, Distance= distanceIndexToDistance() });
-				await Jogging;
-			}
-			catch (Exception ex)
-			{
-				_dialogCoordinator.ShowError("Error message", $"Error on Jog:\n {ex.Message}");
-			}
-			Jogging = null;
-		}
+        public async Task JogMethod(API.gRPC.JogDirectionEnum Direction)
+        {
+            try
+            {
+                if (ValidateIsSomethingRunning())
+                {
+                    return;
+                }
+                Jogging = _advanceServiceClient.JogAsync(new API.gRPC.JogRequest() { Direction = Direction, Distance = distanceIndexToDistance() });
+                await Jogging;
+            }
+            catch (Exception ex)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Error on Jog:\n {ex.Message}");
+            }
+            Jogging = null;
+        }
 
 
         Grpc.Core.AsyncUnaryCall<Google.Protobuf.WellKnownTypes.Empty> Homing;
-        public async Task HomeMethod(API.gRPC.HomeAxis Direction) {
+        public async Task HomeMethod(API.gRPC.HomeAxis Direction)
+        {
             try
             {
                 if (ValidateIsSomethingRunning())
@@ -130,7 +170,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 {
                     return;
                 }
-                MoveToPoint = _advanceServiceClient.MoveToPositionAsync(new API.gRPC.Position() { X= MovePositionX , Y = MovePositionY, Z = MovePositionZ});
+                MoveToPoint = _advanceServiceClient.MoveToPositionAsync(new API.gRPC.Position() { X = MovePositionX, Y = MovePositionY, Z = MovePositionZ });
                 await MoveToPoint;
             }
             catch (Exception ex)
@@ -149,7 +189,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 {
                     return;
                 }
-                Extruding = _advanceServiceClient.ExtrudeAsync(new API.gRPC.JogExtruderRequest() { Distance = ExtruderDistance, Velocity = ExtruderVelocity , Toolhead = ExtrudeToolHeadIndex  });
+                Extruding = _advanceServiceClient.ExtrudeAsync(new API.gRPC.JogExtruderRequest() { Distance = ExtruderDistance, Velocity = ExtruderVelocity, Toolhead = ExtrudeToolHeadIndex });
                 await Extruding;
             }
             catch (Exception ex)
@@ -179,43 +219,69 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
 
         private double distanceIndexToDistance()
-		{
-			switch (JogDistanceIndex)
-			{
-				case 0:
-					return 0.1;
-				case 1:
-					return 1;
-				case 2:
-					return 10;
-				case 3:
-					return 25;
-				case 4:
-					return 50;
-				case 5:
-					return 100;
-			}
+        {
+            switch (JogDistanceIndex)
+            {
+                case 0:
+                    return 0.1;
+                case 1:
+                    return 1;
+                case 2:
+                    return 10;
+                case 3:
+                    return 25;
+                case 4:
+                    return 50;
+                case 5:
+                    return 100;
+            }
 
-			return 10;
-		}
-
-		#endregion
-
-		#region Notify Properties
-		private int _JogDistanceIndex = 0;
-		public int JogDistanceIndex
-		{
-			get => _JogDistanceIndex;
-			set => SetProperty(ref _JogDistanceIndex, value);
-		}
+            return 10;
+        }
 
 
-		private double _JogDistance = 10;
-		public double JogDistance
-		{
-			get => _JogDistance;
-			set => SetProperty(ref _JogDistance, value);
-		}
+        public async Task UpdateT0OffsetAsync(bool isIncrement)
+        {
+            try
+            {
+                await _advanceServiceClient.UpdateT0OffsetAsync(new API.gRPC.UpdateOffset() { Ammount = _ThickerThinnerAmmount, IsIncrement = isIncrement });
+            }
+            catch (Exception ex)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Error on layer correction:\n {ex.Message}");
+            }
+            Retracting = null;
+        }
+
+        public async Task UpdateT1OffsetAsync(bool isIncrement)
+        {
+            try
+            {
+                await _advanceServiceClient.UpdateT1OffsetAsync(new API.gRPC.UpdateOffset() { Ammount = _ThickerThinnerAmmount, IsIncrement = isIncrement });
+            }
+            catch (Exception ex)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Error on layer correction:\n {ex.Message}");
+            }
+            Retracting = null;
+        }
+        #endregion
+
+        #region Notify Properties
+        private int _JogDistanceIndex = 0;
+        public int JogDistanceIndex
+        {
+            get => _JogDistanceIndex;
+            set => SetProperty(ref _JogDistanceIndex, value);
+        }
+
+
+        private double _JogDistance = 10;
+        public double JogDistance
+        {
+            get => _JogDistance;
+            set => SetProperty(ref _JogDistance, value);
+        }
 
 
         private int _ExtrudeToolHeadIndex = 0;
@@ -258,6 +324,30 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             get => _ExtruderVelocity;
             set => SetProperty(ref _ExtruderVelocity, value);
+        }
+
+
+        private static double _ThickerThinnerAmmount = .05;
+
+        private string _ThickerThinnerAmmountMessage = $"{_ThickerThinnerAmmount.ToString("0.##")} mm";
+        public string ThickerThinnerAmmountMessage
+        {
+            get => _ThickerThinnerAmmountMessage;
+            set => SetProperty(ref _ThickerThinnerAmmountMessage, value);
+        }
+
+        private string _T0AmmountThickerThinnerAmmountMessage = "0 mm";
+        public string T0AmmountThickerThinnerAmmountMessage
+        {
+            get => _T0AmmountThickerThinnerAmmountMessage;
+            set => SetProperty(ref _T0AmmountThickerThinnerAmmountMessage, value);
+        }
+
+        private string _T1AmmountThickerThinnerAmmountMessage ="0 mm";
+        public string T1AmmountThickerThinnerAmmountMessage
+        {
+            get => _T1AmmountThickerThinnerAmmountMessage;
+            set => SetProperty(ref _T1AmmountThickerThinnerAmmountMessage, value);
         }
         #endregion
     }

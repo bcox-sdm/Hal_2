@@ -13,5 +13,7 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
         Task Retract(double Velocity, double Distance, int toolHeadID);
         Task MoveToPosition(double X, double Y,double Z);
         Task Home(HomeAxis homeAxis);
+        Task UpdateT0Offset(double ammount, bool isIncrement);
+        Task UpdateT1Offset(double ammount, bool isIncrement);
     }
 }

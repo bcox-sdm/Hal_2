@@ -419,7 +419,24 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
                     if (SetupParameters.isHeadsConfigured)
                     {
-                        await ValidateAndDisplayDiferences(SetupParameters, _SelectedsetupParameters);
+                        // await ValidateAndDisplayDiferences(SetupParameters, _SelectedsetupParameters);
+                        foreach (var param in SetupParameters.Bed.Parameters)
+                        {
+                            if (_SelectedsetupParameters.Bed.Parameters.ContainsKey(param.Key))
+                            {
+                                _SelectedsetupParameters.Bed.Parameters[param.Key] = param.Value;
+
+                            }
+                        }
+
+                        foreach (var param in SetupParameters.Chamber)
+                        {
+                            if (_SelectedsetupParameters.Chamber.ContainsKey(param.Key))
+                            {
+                                _SelectedsetupParameters.Chamber[param.Key] = param.Value;
+
+                            }
+                        }
                     }
 
                     //Enable Heaters

@@ -144,6 +144,9 @@ enum EventIDs {
 	//99 unused
 
 	TerminateMachine = 100;
+
+	T0ZOffset=101;
+	T1ZOffset=102;
 }
 
 message EventsMsg {

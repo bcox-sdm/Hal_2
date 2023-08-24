@@ -22,6 +22,7 @@ namespace Essentium3D.Hse240.Interfaces
         void AbortCNC();
         void PushPrintState();
         void RestartCNC();
+        void SaveOffsets((double, double, double) offsets);
         Task HomeAxis(List<AxisId> axisList);
         Task JogDistance(AxisId id, Directions direction,double distance);
     }
