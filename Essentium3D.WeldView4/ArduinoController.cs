@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 
 namespace DeviceArduino
 {
-
     public class ArduinoController
     {
         private SerialPort _serialPort; // COM port object

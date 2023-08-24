@@ -1,9 +1,8 @@
-﻿using Common;
-using Common.Events;
-using Common.GatedEvents;
+﻿using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
 using System;
+using System.Collections.Generic;
 using XirisWeldSDK;
 using XirisWeldSDK.MV;
 

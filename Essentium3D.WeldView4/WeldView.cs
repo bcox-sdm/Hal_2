@@ -41,11 +41,12 @@ namespace Essentium3D.WeldView
 
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-/*            InitializeArduinoController();
+            InitializeArduinoController();
 
             SetArduinoDefaultValues();
 
-*/            Task.Run(() => ProcessBlobs());
+            Task.Run(() => ProcessBlobs());
+
             // Add a callback function to the Xiris CameraDetected event
             CameraDetector.Instance.CameraDetected += Instance_CameraDetected;
         }

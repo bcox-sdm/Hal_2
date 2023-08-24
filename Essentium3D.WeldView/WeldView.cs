@@ -5,6 +5,8 @@ using CommonApp.Events;
 using DeviceArduino;
 using System;
 using System.Diagnostics;
+using System.Threading;
+using System.Threading.Tasks;
 using XirisWeldSDK;
 using XirisWeldSDK.MV;
 
@@ -30,6 +32,15 @@ namespace Essentium3D.WeldView
 
         public WeldView()
         {
+            CommonEvents.SoftInit.Event += SoftInitHandler;
+            AppEvents.LaserPowerControlMethod.Event += LaserPowerControlMethodHandler;
+            AppEvents.HardwareTriggerFPS.Event += HardwareTriggerFPSHandler;
+            AppEvents.HardwareTriggerStart.Event += HardwareTriggerStartHandler;
+            AppEvents.HardwareTriggerSingle.Event += HardwareTriggerSingleHandler;
+        }
+
+        private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
             InitializeArduinoController();
 
             SetArduinoDefaultValues();
@@ -38,11 +49,6 @@ namespace Essentium3D.WeldView
 
             // Add a callback function to the Xiris CameraDetected event
             CameraDetector.Instance.CameraDetected += Instance_CameraDetected;
-
-            AppEvents.LaserPowerControlMethod.Event += LaserPowerControlMethodHandler;
-            AppEvents.HardwareTriggerFPS.Event += HardwareTriggerFPSHandler;
-            AppEvents.HardwareTriggerStart.Event += HardwareTriggerStartHandler;
-            AppEvents.HardwareTriggerSingle.Event += HardwareTriggerSingleHandler;
         }
 
         // Async initialize and connect
