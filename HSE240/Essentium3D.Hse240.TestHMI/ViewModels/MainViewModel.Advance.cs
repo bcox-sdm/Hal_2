@@ -38,6 +38,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _T0Thicker = new DelegateCommand(async p => await UpdateT0OffsetAsync(true), (object o) => true);
             _T1Thinner = new DelegateCommand(async p => await UpdateT1OffsetAsync(false), (object o) => true);
             _T1Thicker = new DelegateCommand(async p => await UpdateT1OffsetAsync(true), (object o) => true);
+
+            _ForceZpos = new DelegateCommand(async p => await ForceZPosition(), (object o) => true);
+            _IncreasezNewZPos = new DelegateCommand(p => IncreaseNewZPos(), (object o) => true);
+            _DecreasezNewZPos = new DelegateCommand(p => DecreaseNewZPos(), (object o) => true);
         }
 
         public ICommand JogXPlus => _JogXPlus;
@@ -94,6 +98,17 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public ICommand T1Thicker => _T1Thicker;
         private DelegateCommand _T1Thicker;
+
+
+
+        public ICommand ForceZpos => _ForceZpos;
+        private DelegateCommand _ForceZpos;
+
+        public ICommand IncreasezNewZPos => _IncreasezNewZPos;
+        private DelegateCommand _IncreasezNewZPos;
+
+        public ICommand DecreasezNewZPos => _DecreasezNewZPos;
+        private DelegateCommand _DecreasezNewZPos;
         #endregion
         #region Events
         private void SubscribeAdvanceDataEvents()
@@ -265,6 +280,29 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             Retracting = null;
         }
+
+        public async Task ForceZPosition()
+        {
+            try
+            {
+                await _advanceServiceClient.ForceZPositionAsync(new API.gRPC.ForceZPositionMessage() { NewPosition = NewZPosition });
+            }
+            catch (Exception ex)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Error on force Z position:\n {ex.Message}");
+            }
+            Retracting = null;
+        }
+
+        private void IncreaseNewZPos() {
+            NewZPosition = NewZPosition + _ZPosIncreaseAmmount;
+        }
+
+        private void DecreaseNewZPos()
+        {
+            NewZPosition = NewZPosition - _ZPosIncreaseAmmount;
+        }
+
         #endregion
 
         #region Notify Properties
@@ -348,6 +386,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             get => _T1AmmountThickerThinnerAmmountMessage;
             set => SetProperty(ref _T1AmmountThickerThinnerAmmountMessage, value);
+        }
+
+        private static double _ZPosIncreaseAmmount = .05;
+        private double _NewZPosition = 0;
+        public double NewZPosition
+        {
+            get => _NewZPosition;
+            set => SetProperty(ref _NewZPosition, value);
         }
         #endregion
     }
