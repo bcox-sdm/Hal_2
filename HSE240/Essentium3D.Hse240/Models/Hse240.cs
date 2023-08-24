@@ -108,6 +108,12 @@ namespace Essentium3D.Hse240.Models
 
         public int CNCFreeSpace => Controller101.CNCA.FreeSpace;
 
+        public override double DynamicZOffset
+        {
+            get => Z0.ConvertToUserUnits(Messenger101.GetRegister<int>(Registers240.Controller101.USER_Z_OFFSET) * (-1));
+            set => Messenger101.SetRegister<int>(Registers240.Controller101.USER_Z_OFFSET, (Z0.ConvertToCounts(value) * (-1)));
+        }
+
         public bool IsSynchronized => true;
 
         public bool IsTouchActive => Messenger101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString());
