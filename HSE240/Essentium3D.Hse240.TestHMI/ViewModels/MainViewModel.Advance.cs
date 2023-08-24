@@ -30,6 +30,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _MovetoPoint = new DelegateCommand(async p => await MoveToPointMethod(), (object o) => true);
             _Extrude = new DelegateCommand(async p => await ExtrudeMethod(), (object o) => true);
             _Retract = new DelegateCommand(async p => await RetractMethod(), (object o) => true);
+
+            _T0Thinner = new DelegateCommand(async p => await UpdateT0OffsetAsync(false), (object o) => true);
+            _T0Thicker = new DelegateCommand(async p => await UpdateT0OffsetAsync(true), (object o) => true);
+            _T1Thinner = new DelegateCommand(async p => await UpdateT1OffsetAsync(false), (object o) => true);
+            _T1Thicker = new DelegateCommand(async p => await UpdateT1OffsetAsync(true), (object o) => true);
         }
 
 		public ICommand JogXPlus => _JogXPlus;
@@ -75,6 +80,17 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public ICommand Retract => _Retract;
         private DelegateCommand _Retract;
 
+        public ICommand T0Thinner => _T0Thinner;
+        private DelegateCommand _T0Thinner;
+
+        public ICommand T0Thicker => _T0Thicker;
+        private DelegateCommand _T0Thicker;
+
+        public ICommand T1Thinner => _T1Thinner;
+        private DelegateCommand _T1Thinner;
+
+        public ICommand T1Thicker => _T1Thicker;
+        private DelegateCommand _T1Thicker;
         #endregion
 
         #region Methods
@@ -199,10 +215,36 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 			return 10;
 		}
 
-		#endregion
 
-		#region Notify Properties
-		private int _JogDistanceIndex = 0;
+        public async Task UpdateT0OffsetAsync(bool isIncrement)
+        {
+            try
+            {
+               await _advanceServiceClient.UpdateT0OffsetAsync(new API.gRPC.UpdateOffset() { Ammount = _ThickerThinnerAmmount , IsIncrement= isIncrement });
+            }
+            catch (Exception ex)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Error on layer correction:\n {ex.Message}");
+            }
+            Retracting = null;
+        }
+
+        public async Task UpdateT1OffsetAsync(bool isIncrement)
+        {
+            try
+            {
+                await _advanceServiceClient.UpdateT1OffsetAsync(new API.gRPC.UpdateOffset() { Ammount = _ThickerThinnerAmmount, IsIncrement = isIncrement });
+            }
+            catch (Exception ex)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Error on layer correction:\n {ex.Message}");
+            }
+            Retracting = null;
+        }
+        #endregion
+
+        #region Notify Properties
+        private int _JogDistanceIndex = 0;
 		public int JogDistanceIndex
 		{
 			get => _JogDistanceIndex;
@@ -258,6 +300,30 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             get => _ExtruderVelocity;
             set => SetProperty(ref _ExtruderVelocity, value);
+        }
+
+
+        private static double _ThickerThinnerAmmount = .5;
+
+        private string _ThickerThinnerAmmountMessage = $"{_ThickerThinnerAmmount.ToString("0.##")} mm";
+        public string ThickerThinnerAmmountMessage
+        {
+            get => _ThickerThinnerAmmountMessage;
+            set => SetProperty(ref _ThickerThinnerAmmountMessage, value);
+        }
+
+        private string _T0AmmountThickerThinnerAmmountMessage ;
+        public string T0AmmountThickerThinnerAmmountMessage
+        {
+            get => _T0AmmountThickerThinnerAmmountMessage;
+            set => SetProperty(ref _T0AmmountThickerThinnerAmmountMessage, value);
+        }
+
+        private string _T1AmmountThickerThinnerAmmountMessage ;
+        public string T1AmmountThickerThinnerAmmountMessage
+        {
+            get => _T1AmmountThickerThinnerAmmountMessage;
+            set => SetProperty(ref _T1AmmountThickerThinnerAmmountMessage, value);
         }
         #endregion
     }

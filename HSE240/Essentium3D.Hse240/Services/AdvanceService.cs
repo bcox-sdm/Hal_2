@@ -1,11 +1,17 @@
-﻿using CommonApp.Events;
+﻿using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models;
+using Essentium3D.Hse240.Services.EventProcessors;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Storage.Model.MaterialManagment;
+using log4net;
+using Stateless.Graph;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,10 +20,12 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Services
 {
-    public class AdvanceService : IAdvanceService
+    public class AdvanceService : IAdvanceService, IDescribe
     {
         private readonly IHse240 _controller;
         private readonly IServiceProvider _serviceProvider;
+
+        public ILog log => throw new NotImplementedException();
 
         public AdvanceService(IHse240 controller, IServiceProvider serviceProvider)
         {
@@ -39,8 +47,9 @@ namespace Essentium3D.Hse240.Services
             }
         }
 
-        private AxisId getAgisxID(JogDirection jogDirection) {
-            
+        private AxisId getAgisxID(JogDirection jogDirection)
+        {
+
             switch (jogDirection)
             {
                 case JogDirection.XLess:
@@ -76,11 +85,13 @@ namespace Essentium3D.Hse240.Services
         public async Task Jog(JogDirection jogDirection, double Distance)
         {
             AxisId id = getAgisxID(jogDirection);
-            Directions direction= getDirections(jogDirection);
+            Directions direction = getDirections(jogDirection);
             await _controller.JogDistance(id, direction, Distance);
         }
-        public async Task Home(HomeAxis homeAxis) {
-            switch(homeAxis){
+        public async Task Home(HomeAxis homeAxis)
+        {
+            switch (homeAxis)
+            {
                 case HomeAxis.X:
                     await _controller.HomeAxis(new List<AxisId>() { AxisId.X0 });
                     break;
@@ -100,24 +111,47 @@ namespace Essentium3D.Hse240.Services
         }
         public async Task MoveToPosition(double X, double Y, double Z)
         {
-          _controller.MoveToPoint(X, Y, Z);
-            while (_controller.ToolHeads[0].IsInMotion) {
+            _controller.MoveToPoint(X, Y, Z);
+            while (_controller.ToolHeads[0].IsInMotion)
+            {
                 await Task.Delay(500);
             }
         }
 
-        public async Task Retract(double Velocity, double Distance,int toolHeadID)
+        public async Task Retract(double Velocity, double Distance, int toolHeadID)
         {
             var hse240 = _controller as IHse240;
             if (_controller.ActiveToolHeadId != toolHeadID)
             {
                 hse240.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
             }
-            _controller.MoveDexExtruder( Velocity,Directions.NEGATIVE, Distance);
+            _controller.MoveDexExtruder(Velocity, Directions.NEGATIVE, Distance);
             while (_controller.ToolHeads[toolHeadID].Extruder.IsInMotion)
             {
                 await Task.Delay(500);
             }
+        }
+
+        public async Task UpdateT0Offset(double ammount,bool isIncrement)
+        {
+            var offset = _controller.DynamicZOffset;
+            offset = isIncrement ? offset + ammount : offset - ammount;
+            _controller.DynamicZOffset = offset;
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T0ZOffset, new DoubleArgs() {  D = offset }));
+        }
+
+        public async Task UpdateT1Offset(double ammount, bool isIncrement)
+        {
+            var offset = _controller.ToolHeads[1].Offsets[2];
+            offset = isIncrement? offset + ammount : offset - ammount;
+            _controller.ToolHeads[1].Offsets[2]= offset;
+            _controller.SaveOffsets((_controller.ToolHeads[1].Offsets[0], _controller.ToolHeads[1].Offsets[1], _controller.ToolHeads[1].Offsets[2]));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1ZOffset, new DoubleArgs() { D = offset }));
+        }
+
+        public string Describe(string Preface = "")
+        {
+            return $"{Preface}_Advance Service";
         }
     }
 }

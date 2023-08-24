@@ -1519,7 +1519,7 @@ namespace Essentium3D.Hse240.Models
                 var T1Offsets = (xT1 - xT0, yT1 - yT0, zT1 - zT0);
                 _toolHeads[1].Offsets = new[] { xT1 - xT0, yT1 - yT0, zT1 - zT0, 0 };  // Last 0 is for temperature offset
                 SaveOffsets(T1Offsets);
-
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1ZOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[2] }));
                 //Update Centers
                 SaveCalStartPoints(0, xT0, yT0);
                 SaveCalStartPoints(1, xT1, yT1);
@@ -2598,6 +2598,8 @@ namespace Essentium3D.Hse240.Models
             settings.Offsets = new double[] { offsets.Item1, offsets.Item2, offsets.Item3, settings.Offsets[3] };
             settings.Save();
         }
+
+      
 
         public void SaveCalStartPoints(int toolhead, double x, double y)
         {
