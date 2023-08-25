@@ -51,11 +51,10 @@
     <None Include="Essentium3D.AgitoHMI_TemporaryKey.pfx" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\Ded\CommonApp\CommonApp.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Algorithms.BedLeveling\Essentium3D.Algorithms.BedLeveling.csproj" />
     <ProjectReference Include="..\..\Essentium3D.DeD\Essentium3D.DeD.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Hardware\Essentium3D.Hardware.csproj" />
-    <ProjectReference Include="..\..\Hse240\Essentium3D.Hse240\Essentium3D.Hse240.csproj" />
-    <ProjectReference Include="..\..\Essentium3D.Hse280\Essentium3D.Hse280.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Hse\Essentium3D.Hse.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Support.Forms\Essentium3D.Support.Forms.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Support\Essentium3D.Support.csproj" />

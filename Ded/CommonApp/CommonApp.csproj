@@ -83,6 +83,8 @@
     <Compile Include="Events\LogDataArgs.cs" />
     <Compile Include="Events\MonitorActionArgs.cs" />
     <Compile Include="Events\MovementArgs.cs" />
+    <Compile Include="Events\PrinterStateArgs.cs" />
+    <Compile Include="Events\PrinterStateEvent.cs" />
     <Compile Include="Events\RequestResponseArgs.cs" />
     <Compile Include="Events\SafetyStatusArgs.cs" />
     <Compile Include="Events\SafetyStatusEvent.cs" />
@@ -100,6 +102,10 @@
     <ProjectReference Include="..\..\Common\Common.csproj">
       <Project>{07d32e1d-47da-40ab-a158-b10d6161a85d}</Project>
       <Name>Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\HSE240\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj">
+      <Project>{62bb517f-b051-43f4-8603-2738b22f99c8}</Project>
+      <Name>Essentium3D.Internal.Domain</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
