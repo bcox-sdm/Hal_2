@@ -4,6 +4,7 @@ using CommonApp;
 using CommonApp.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models;
 using Essentium3D.Hse240.Services.EventProcessors;
@@ -148,7 +149,20 @@ namespace Essentium3D.Hse240.Services
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1ZOffset, new DoubleArgs() { D = offset }));
         }
 
-        public string Describe(string Preface = "")
+        public async Task ForceZposition(double newPosition)
+        {
+            if (_controller.IsConnected)
+            {
+                var z = _controller.CurrentToolHead.Z;
+                var currentPosition = z.Position;
+                z.Disable();
+                z.SetPosition(newPosition);
+                z.SetPositionLimits(z.MinPositionLimit, z.MaxPositionLimit - currentPosition + newPosition);
+                z.Enable();
+            }
+        }
+
+            public string Describe(string Preface = "")
         {
             return $"{Preface}_Advance Service";
         }

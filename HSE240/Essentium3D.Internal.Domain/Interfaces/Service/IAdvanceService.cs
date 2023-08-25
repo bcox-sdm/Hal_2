@@ -15,5 +15,6 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
         Task Home(HomeAxis homeAxis);
         Task UpdateT0Offset(double ammount, bool isIncrement);
         Task UpdateT1Offset(double ammount, bool isIncrement);
+        Task ForceZposition(double newPosition);
     }
 }
