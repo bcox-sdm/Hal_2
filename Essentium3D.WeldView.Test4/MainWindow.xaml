@@ -22,8 +22,12 @@
         <TabControl  Grid.Column="0">
             <TabItem Header="Controls">
                 <StackPanel>
+                    <StackPanel Orientation="Horizontal" >
+                        <CheckBox Margin="5" Name="LeftCameraEnable" IsChecked="{Binding LeftCameraEnabled}">Left Camera Enabled</CheckBox>
+                        <CheckBox Margin="5" Name="RightCameraEnable" IsChecked="{Binding RightCameraEnabled}">Right Camera Enabled</CheckBox>
+                    </StackPanel>
                     <GroupBox Header="Shutter" Margin="5">
-                        <StackPanel Margin="5,0,5,5">
+                        <StackPanel  Margin="5,0,5,5" >
                             <StackPanel  Orientation="Horizontal">
                                 <RadioButton Margin="5" Name="ShutterModeRolling" GroupName="ShutterMode" IsChecked="{Binding ShutterMode}">Rolling</RadioButton>
                                 <RadioButton Margin="5" Name="ShutterModeGlobal" GroupName="ShutterMode" IsChecked="{Binding ShutterMode, Converter={StaticResource NotConverter}}">Global</RadioButton>
@@ -221,7 +225,7 @@
 
         <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" />
 
-        <Grid Grid.Column="2">
+        <Grid Grid.Column="2" >
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="5"/>

@@ -26,6 +26,8 @@ namespace Essentium3D.WeldView
         /// The cameras which is later set by CameraDetector.
         /// </summary>
         private XirisCamera leftCamera, rightCamera;
+        private bool LeftCameraEnabled = true;
+        private bool RightCameraEnabled = true;
 
         private DoubleMethod AdjustLaserPower;
 
@@ -39,6 +41,8 @@ namespace Essentium3D.WeldView
             AppEvents.HardwareTriggerStart.Event += HardwareTriggerStartHandler;
             AppEvents.HardwareTriggerSingle.Event += HardwareTriggerSingleHandler;
             AppEvents.SendCameraImages.Event += SendCameraImagesHandler;
+            AppEvents.LeftCameraEnable.Event += LeftCameraEnableHandler;
+            AppEvents.RightCameraEnable.Event += RightCameraEnableHandler;
         }
 
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
@@ -116,36 +120,30 @@ namespace Essentium3D.WeldView
         {
             while (Processing)
             {
-                if (LeftBlobWait.WaitOne(200))
+                LeftBlobWait.WaitOne(200);
+                RightBlobWait.WaitOne(200);
+
+                Double result;
+                if (LeftArea > 0 && LeftCameraEnabled)
                 {
-                    if (RightBlobWait.WaitOne(200))
+                    if (RightArea > 0 && RightCameraEnabled)
                     {
-                        Double result;
-                        if (LeftArea > 0)
-                        {
-                            if (RightArea > 0)
-                            {
-                                result = (LeftArea + RightArea) / 2.0;
-                            }
-                            else
-                                result = LeftArea;
-                        }
-                        else if (RightArea > 0)
-                        {
-                            result = RightArea;
-                        }
-                        else
-                        {
-                            result = 0;
-                        }
-                        if (AdjustLaserPower != null)
-                            AdjustLaserPower(result);
+                        result = (LeftArea + RightArea) / 2.0;
                     }
                     else
-                        Thread.Sleep(1000);
+                        result = LeftArea;
+                }
+                else if (RightArea > 0 && RightCameraEnabled)
+                {
+                    result = RightArea;
                 }
                 else
-                    Thread.Sleep(1000);
+                {
+                    result = 0;
+                }
+
+                if (AdjustLaserPower != null)
+                    AdjustLaserPower(result);
             }
         }
 
@@ -173,6 +171,16 @@ namespace Essentium3D.WeldView
         private void SendCameraImagesHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             SendCameraImages = Args.B;
+        }
+
+        private void LeftCameraEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            LeftCameraEnabled = Args.B;
+        }
+
+        private void RightCameraEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            RightCameraEnabled = Args.B;
         }
 
         private async void HardwareTriggerFPSHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)

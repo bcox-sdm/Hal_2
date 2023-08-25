@@ -322,6 +322,8 @@ namespace Essentium3D.WeldView.Test
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.SendCameraImages, new BoolArgs() { B = true }));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LeftCameraEnable, new BoolArgs() { B = true }));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.RightCameraEnable, new BoolArgs() { B = false }));
         }
 
         private bool Processing = false;

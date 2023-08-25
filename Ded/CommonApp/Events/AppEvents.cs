@@ -148,6 +148,8 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DoubleArgs>        HigherThreshold;
         public static GatedEventWithArgs<BlobArgs>          BlobFound;
         public static GatedEventWithArgs<BoolArgs>          SendCameraImages;       // True if to video information to be shown on a gui
+        public static GatedEventWithArgs<BoolArgs>          LeftCameraEnable;       // True if to enable left camera
+        public static GatedEventWithArgs<BoolArgs>          RightCameraEnable;      // True if to enable right camera
 
         
         // ******************************************************
