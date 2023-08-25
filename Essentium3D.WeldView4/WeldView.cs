@@ -5,6 +5,7 @@ using CommonApp.Events;
 using DeviceArduino;
 using System;
 using System.Diagnostics;
+using System.Drawing;
 using System.Threading;
 using System.Threading.Tasks;
 using XirisWeldSDK;
@@ -37,6 +38,7 @@ namespace Essentium3D.WeldView
             AppEvents.HardwareTriggerFPS.Event += HardwareTriggerFPSHandler;
             AppEvents.HardwareTriggerStart.Event += HardwareTriggerStartHandler;
             AppEvents.HardwareTriggerSingle.Event += HardwareTriggerSingleHandler;
+            AppEvents.SendCameraImages.Event += SendCameraImagesHandler;
         }
 
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
@@ -147,16 +149,30 @@ namespace Essentium3D.WeldView
             }
         }
 
-        private void ProcessLeftBlob(MBlob blobFound)
+        private bool SendCameraImages = false;
+        private void ProcessLeftBlob(MBlob blobFound, Bitmap bitmap)
         {
             LeftArea = blobFound != null ? blobFound.Area : 0;
             LeftBlobWait.Set();
+            if (SendCameraImages)
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.BlobFound, new BlobArgs(true, blobFound, bitmap)));
+            }
         }
 
-        private void ProcessRightBlob(MBlob blobFound)
+        private void ProcessRightBlob(MBlob blobFound, Bitmap bitmap)
         {
             RightArea = blobFound != null ? blobFound.Area : 0;
             RightBlobWait.Set();
+            if (SendCameraImages)
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.BlobFound, new BlobArgs(false, blobFound, bitmap)));
+            }
+        }
+
+        private void SendCameraImagesHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            SendCameraImages = Args.B;
         }
 
         private async void HardwareTriggerFPSHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)

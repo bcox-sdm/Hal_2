@@ -1,7 +1,7 @@
 ﻿using Common.Events;
 using System;
 
-namespace CommonApp4.Events
+namespace CommonApp.Events
 {
 
     [Flags]

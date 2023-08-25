@@ -3,6 +3,7 @@ using CommonApp;
 using CommonApp.Events;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using XirisWeldSDK;
 using XirisWeldSDK.MV;
 
@@ -15,7 +16,6 @@ namespace Essentium3D.WeldView
     {
         private MachineVisionSet CameraMVSet;
         private BlobDetectorParameters CameraBlobParameters;
-        private MBlob CameraBlob;
 
         private Camera Cam;
 
@@ -25,7 +25,7 @@ namespace Essentium3D.WeldView
         /// Return Blob found
         /// </summary>
         /// <param name="blob">blob found or null if no blob found</param>
-        public delegate void BlobFoundMethod(MBlob blob);
+        public delegate void BlobFoundMethod(MBlob blob, Bitmap bitmap);
 
         event BlobFoundMethod BlobFound;
 
@@ -34,6 +34,8 @@ namespace Essentium3D.WeldView
             try
             {
                 this.BlobFound = BlobFound;
+
+                Cam = new Camera();
 
                 Cam.CameraReady += Camera_CameraReady;           // Assign function to the Xiris event handler
 
@@ -108,9 +110,6 @@ namespace Essentium3D.WeldView
         /// <param name="e">Arguments describing the buffer and its contents.</param>
         private void Camera_BufferReady(object sender, CameraBufferReadyEventArgs e)
         {
-            //Console.WriteLine("Camera buffer ready.");
-            //Cam = sender as Camera;
-
             // Retrieve and display machine vision blob data
             List<IMVResults> results = e.Result as List<IMVResults>;
 
@@ -125,47 +124,16 @@ namespace Essentium3D.WeldView
 
                         if (blobResults != null)
                         {
-                            System.Drawing.Pen pen = new System.Drawing.Pen(System.Drawing.Color.Red, 2);
-                            System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(e.Image);
-
                             for (int i = 0; i < blobResults.NumBlobs; i++)
                             {
-                                CameraBlob = blobResults.GetBlob(i);
-
-                                //LeftBlobArea.Text = leftCameraBlob.Area.ToString();
-                                //LeftBlobCompactness.Text = leftCameraBlob.Area.ToString();
-                                //LeftBlobCenter.Text = leftCameraBlob.Cx.ToString() + ", " + leftCameraBlob.Cy.ToString();
-                                //LeftBlobEccentricity.Text = leftCameraBlob.Eccentricity.ToString();
-                                //LeftBlobEulerNumber.Text = leftCameraBlob.EulerNumber.ToString();
-                                //LeftBlobEulerNumber.Text = leftCameraBlob.EulerNumber.ToString();
-                                //LeftBlobFeretDiameter0.Text = leftCameraBlob.FeretDiameter0.ToString();
-                                //LeftBlobFeretDiameter90.Text = leftCameraBlob.FeretDiameter90.ToString();
-                                //LeftBlobFormFactor.Text = leftCameraBlob.FormFactor.ToString();
-                                //LeftBlobGrayMean.Text = leftCameraBlob.GrayMean.ToString();
-                                //LeftBlobHoleCount.Text = leftCameraBlob.HoleCount.ToString();
-                                //LeftBlobPerimeter.Text = leftCameraBlob.Perimeter.ToString();
-
-                                System.Drawing.Rectangle rect = (System.Drawing.Rectangle)CameraBlob.BoundingBox;
-
-                                //WPFImageLeftBlob.Source = ImageHelpers.ConvertBitmapToBitmapSource((Bitmap)leftCameraBlob.Contour);
-
                                 //todo need to select a blob.  Maybe use largest one closest to tip coordinates?
                                 BlobSelected = blobResults.GetBlob(i);
-
-                                g.DrawRectangle(pen, rect);
                             }
-
-                            g.Dispose();
                         }
                     }
                 }
-
-                // Convert the image to be compatible with a WPF Image control
-                //var bitmapSource = ImageHelpers.ConvertBitmapToBitmapSource((Bitmap)e.Image);
-
-                //WPFImageLeft.Source = bitmapSource;
             }
-            BlobFound(BlobSelected);
+            BlobFound(BlobSelected, e.Image);
         }
 
         private void ShutterModeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)

@@ -27,6 +27,7 @@ namespace Essentium3D.WeldView.Test
                 MachineMaker = new InitEventProcessor("Main Window", EventContainers);
 
                 _viewModel = new MainViewModel();
+                DataContext = _viewModel;
                 
                 MachineMaker.DoSoftInit();
                 Application.Current.Exit += OnApplicationExit;

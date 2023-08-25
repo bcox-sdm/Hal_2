@@ -5,20 +5,23 @@ using CommonApp.Events;
 using System.ComponentModel;
 using System.Drawing;
 using System.Runtime.CompilerServices;
+using System.Windows;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using XirisWeldSDK.MV;
 
 namespace Essentium3D.WeldView.Test
 {
-
     public class MainViewModel : IDescribe, INotifyPropertyChanged
     {
         WeldView4 WView;
+        Dispatcher ThisDispatcher;
 
         public MainViewModel()
         {
             WView = new WeldView4();
 
+            CommonEvents.SoftInit.Event += SoftInitHandler;
             AppEvents.FrameRateEnable.Event += FrameRateEnableHandler;
             AppEvents.ShutterMode.Event += ShutterModeHandler;
             AppEvents.ExposureTime.Event += ExposureTimeHandler;
@@ -30,6 +33,8 @@ namespace Essentium3D.WeldView.Test
             AppEvents.LowerThreshold.Event += LowerThresholdHandler;
             AppEvents.HigherThreshold.Event += HigherThresholdHandler;
             AppEvents.BlobFound.Event += BlobFoundHandler;
+
+            ThisDispatcher = Application.Current.Dispatcher;        // Save dispatcher for UI thread
         }
 
         #region Properties
@@ -314,6 +319,12 @@ namespace Essentium3D.WeldView.Test
 
         #endregion Properties
 
+        private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.SendCameraImages, new BoolArgs() { B = true }));
+        }
+
+        private bool Processing = false;
         /// <summary>
         /// The callback handler for when the camera buffer is ready to begin video transfer
         /// </summary>
@@ -321,19 +332,29 @@ namespace Essentium3D.WeldView.Test
         /// <param name="e">Arguments describing the buffer and its contents.</param>
         private void BlobFoundHandler(IDescribe Sender, GatedEventBase ThisEvent, BlobArgs Args)
         {
-            if (Args.Blob != null)
+            lock (this)
             {
-                // Convert the image to be compatible with a WPF Image control
+                if (Processing)                                     // GUI may not keep up.  Skip images if necessary
+                {
+                    return;
+                }
+                Processing = true;
+            }
 
                 // Update UI using Dispatcher.Invoke()
-                //Dispatcher.Invoke(() =>
-                //{
-                    System.Drawing.Pen pen = new System.Drawing.Pen(Args.IsLeftCamera ? System.Drawing.Color.Red : System.Drawing.Color.Blue, 2);
-                    System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(Args.bitmap);
+            ThisDispatcher.Invoke(() =>
+            {
+                BitmapSource bitmapSource = ImageHelpers.ConvertBitmapToBitmapSource(Args.bitmap);
+                // Convert the image to be compatible with a WPF Image control
+
+                if (Args.Blob != null)
+                {
+                    var blobSource = ImageHelpers.ConvertBitmapToBitmapSource((Bitmap)(Args.Blob.Contour));
 
                     System.Drawing.Rectangle rect = (System.Drawing.Rectangle)Args.Blob.BoundingBox;
-                    var bitmapSource = ImageHelpers.ConvertBitmapToBitmapSource(Args.bitmap);
-                    var blobSource = ImageHelpers.ConvertBitmapToBitmapSource((Bitmap)(Args.Blob.Contour));
+                    System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(Args.bitmap);
+                    System.Drawing.Pen pen = new System.Drawing.Pen(Args.IsLeftCamera ? System.Drawing.Color.Red : System.Drawing.Color.Blue, 2);
+                    g.DrawRectangle(pen, rect);
 
                     if (Args.IsLeftCamera)
                     {
@@ -350,11 +371,23 @@ namespace Essentium3D.WeldView.Test
                         RightBlobImage = blobSource;
                     }
 
-                    g.DrawRectangle(pen, rect);
-
                     g.Dispose();
-                //});
-            }
+                }
+                else
+                {
+                    if (Args.IsLeftCamera)
+                    {
+                        LeftImage = bitmapSource;
+                        LeftBlobImage = null;
+                    }
+                    else
+                    {
+                        RightImage = bitmapSource;
+                        RightBlobImage = null;
+                    }
+                }
+                Processing = false;
+            });
         }
 
         #region IDescribe

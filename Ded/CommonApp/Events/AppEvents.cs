@@ -147,6 +147,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DoubleArgs>        LowerThreshold;
         public static GatedEventWithArgs<DoubleArgs>        HigherThreshold;
         public static GatedEventWithArgs<BlobArgs>          BlobFound;
+        public static GatedEventWithArgs<BoolArgs>          SendCameraImages;       // True if to video information to be shown on a gui
 
         
         // ******************************************************
