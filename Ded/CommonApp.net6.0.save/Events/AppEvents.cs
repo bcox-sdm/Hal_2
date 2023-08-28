@@ -1,11 +1,14 @@
 ﻿using Common.GatedEvents;
 
+using Microsoft.AspNetCore.Http;
+
 namespace CommonApp.Events
 {
     public static class AppEvents
     {
         // List all GatedEventBase Descendants existing in the application here
 
+        public static PrinterStateEvent                     PrinterState;           // Current printer state sent when changed
         public static SafetyStatusEvent                     SafetyStatus;
         public static GatedEventWithArgs<IntDoubleArgs>     Position;               // I: axis number (1-based), D: value)
         public static GatedEventWithArgs<IntDoubleArgs>     ExtruderPosition;       // I: toolhead number (0-based), D: value)
