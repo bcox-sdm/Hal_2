@@ -115,6 +115,8 @@
         public string SAMPLE_MAX_LIMIT_Y { get; } = "AGenData[557]";                       //From file: controller101.routines.pup2
         public string SAMPLE_MAX_LIMIT_Z { get; } = "AGenData[558]";                       //From file: controller101.routines.pup2
 
+        public string USER_Z_OFFSET { get; } = "AGenData[345]";  //From file: controller101.routines.puh2
+
         #endregion Properties
     }
 }

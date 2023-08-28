@@ -17,6 +17,7 @@
             <RowDefinition Height="68"></RowDefinition>
             <RowDefinition Height="*"></RowDefinition>
         </Grid.RowDefinitions>
+        <Label Content="{Binding PrinterStateStr}" Grid.Row="0" FontSize="48" />
         <iconPacks:PackIconFontAwesome Width="48"
                                        Height="48"
                                        Margin="10"
@@ -26,7 +27,7 @@
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Kind="CogsSolid" />
 
-        <TabControl Grid.Row="1" Margin="0" >
+        <TabControl Grid.Row="1" Margin="5" >
             <TabItem Header="Jog">
                 <Grid>
                     <Grid.RowDefinitions >
@@ -184,7 +185,60 @@
 
 
             </TabItem>
-            <TabItem Header="Offset"></TabItem>
+            <TabItem Header="Offset">
+                <StackPanel>
+                    <GroupBox Header="FIRST LAYER CORRECTION" Margin="3">
+                        <Grid>
+                            <Grid.RowDefinitions >
+                                <RowDefinition Height="30"></RowDefinition>
+                                <RowDefinition Height="60"></RowDefinition>
+                                <RowDefinition Height="60"></RowDefinition>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="50"></ColumnDefinition>
+                                <ColumnDefinition Width="60"></ColumnDefinition>
+                                <ColumnDefinition Width="150"></ColumnDefinition>
+                                <ColumnDefinition Width="60"></ColumnDefinition>
+                                <ColumnDefinition Width="150"></ColumnDefinition>
+                            </Grid.ColumnDefinitions>
+                            
+                            <Label  Grid.Row="0" Grid.Column="1"> Thicker</Label>
+                            <Label  Grid.Row="0" Grid.Column="3">Thinner</Label>
+                            <Label  Grid.Row="0" Grid.Column="4">Total Adjust</Label>
+
+                            <Label  Grid.Row="1" Grid.Column="0" Margin="0,20,0,0">T0</Label>
+                            <Label  Grid.Row="2" Grid.Column="0" Margin="0,20,0,0">T1</Label>
+
+
+
+                            <Button  Grid.Row="1" Grid.Column="1"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding T0Thicker}"   Height="45" Content="{materialDesign:PackIcon ChevronDown}"  />
+                            <TextBox Grid.Row="1" Grid.Column="2"  Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="130"   Margin="10,6,10,6" IsEnabled="False" Text="{Binding ThickerThinnerAmmountMessage}"/>
+                            <Button  Grid.Row="1" Grid.Column="3"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding T0Thinner}"   Height="45" Content="{materialDesign:PackIcon ChevronUp}"  />
+
+                            <Button  Grid.Row="2" Grid.Column="1"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding T1Thicker}" Height="45"   Content="{materialDesign:PackIcon ChevronDown}"  />
+                            <TextBox Grid.Row="2" Grid.Column="2"  Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="130"   Margin="10,6,10,6" IsEnabled="False"  Text="{Binding ThickerThinnerAmmountMessage}"/>
+                            <Button  Grid.Row="2" Grid.Column="3"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding T1Thinner}"  Height="45" Content="{materialDesign:PackIcon ChevronUp}"  />
+
+                            <Label  Grid.Row="1" Grid.Column="4" Margin="10" Content="{Binding T0AmmountThickerThinnerAmmountMessage}"></Label>
+                            <Label  Grid.Row="2" Grid.Column="4" Margin="10" Content="{Binding T1AmmountThickerThinnerAmmountMessage}"></Label>
+                        </Grid>
+                    </GroupBox>
+                    <GroupBox Header="Force Z Position" Margin="3">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="60"></ColumnDefinition>
+                                <ColumnDefinition Width="150"></ColumnDefinition>
+                                <ColumnDefinition Width="60"></ColumnDefinition>
+                                <ColumnDefinition Width="150"></ColumnDefinition>
+                            </Grid.ColumnDefinitions>
+                            <Button  Grid.Column="0"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding DecreasezNewZPos}" Height="45"   Content="{materialDesign:PackIcon ChevronDown}"  />
+                            <TextBox Grid.Column="1"  Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="130"   Margin="10,6,10,6" IsEnabled="False"  Text="{Binding NewZPosition, StringFormat=N2}"/>
+                            <Button  Grid.Column="2"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding IncreasezNewZPos}"  Height="45" Content="{materialDesign:PackIcon ChevronUp}"  />
+                            <Button   Grid.Column="3"  Margin="2,6,5,6" Height="45" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding ForceZpos}">Force</Button>
+                        </Grid>
+                    </GroupBox>
+                </StackPanel>
+            </TabItem>
             <TabItem Header="Temperatures"></TabItem>
         </TabControl>
     </Grid>

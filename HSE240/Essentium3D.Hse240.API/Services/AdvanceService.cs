@@ -1,4 +1,5 @@
-﻿using Essentium3D.Hse240.API.gRPC;
+﻿using Common.Events;
+using Essentium3D.Hse240.API.gRPC;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Google.Protobuf.WellKnownTypes;
@@ -10,7 +11,8 @@ namespace Essentium3D.Hse240.API.Services
 {
     public class AdvanceService : AdvanceServiceBase
     {
-        private readonly IAdvanceService _advanceService; 
+        private readonly IAdvanceService _advanceService;
+        
         public AdvanceService(IAdvanceService advanceService)
         {
             _advanceService= advanceService;
@@ -43,6 +45,24 @@ namespace Essentium3D.Hse240.API.Services
         public override async Task<Empty> MoveToPosition(Position request, ServerCallContext context)
         {
             await _advanceService.MoveToPosition(request.X, request.Y, request.Z);
+            return new Empty();
+        }
+
+        public override async Task<Empty> UpdateT0Offset(UpdateOffset request, ServerCallContext context)
+        {
+            await _advanceService.UpdateT0Offset(request.Ammount,request.IsIncrement);
+            return new Empty();
+        }
+
+        public override async Task<Empty> UpdateT1Offset(UpdateOffset request, ServerCallContext context)
+        {
+            await _advanceService.UpdateT1Offset(request.Ammount, request.IsIncrement);
+            return new Empty();
+        }
+
+        public override async Task<Empty> ForceZPosition(ForceZPositionMessage request, ServerCallContext context)
+        {
+            await _advanceService.ForceZposition(request.NewPosition);
             return new Empty();
         }
     }

@@ -131,6 +131,10 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<IntIntArgs>        CanisterStatus;
         public static GatedEventWithArgs<DoubleMethodArgs>  LaserPowerControlMethod;
         
+
+        public static GatedEventWithArgs<DoubleArgs>        T0ZOffset;
+        public static GatedEventWithArgs<DoubleArgs>        T1ZOffset;
+
         // ******************************************************
         //
         //  Stuff below here is from Vulcan, not used for 240
