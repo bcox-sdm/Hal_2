@@ -42,7 +42,7 @@
                     </Grid.ColumnDefinitions>
 
                     <!--Jog XY -->
-                    <Button Grid.Row="0" Grid.Column="0" Margin="97,50,97,165" Width="55" Height="35" Command="{Binding JogYLess}">
+                    <Button Grid.Row="0" Grid.Column="0" Margin="97,50,97,165" Width="55" Height="35" Command="{Binding JogYPlus}">
                         <materialDesign:PackIcon
                             Margin="0"
                             Width="25"
@@ -63,7 +63,7 @@
                             Height="25"
                         Kind="ArrowRightThick" />
                     </Button>
-                    <Button Grid.Row="0" Grid.Column="0" Margin="97,150,97,65" Width="55" Height="35" Command="{Binding JogYPlus}">
+                    <Button Grid.Row="0" Grid.Column="0" Margin="97,150,97,65" Width="55" Height="35" Command="{Binding JogYLess}">
                         <materialDesign:PackIcon
                             Margin="0"
                             Width="25"
