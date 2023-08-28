@@ -48,7 +48,7 @@
     <Reference Include="System.Xml" />
     <Reference Include="XirisWeldSDK, Version=2.0.9.0, Culture=neutral, PublicKeyToken=4e77f6d10756df3b, processorArchitecture=AMD64">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\..\..\..\..\Program Files\Xiris Automation Inc\Xiris WeldSDK 2\bin\XirisWeldSDK.dll</HintPath>
+      <HintPath>.\XirisWeldSDK.dll</HintPath>
     </Reference>
   </ItemGroup>
   <ItemGroup>

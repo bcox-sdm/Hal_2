@@ -87,7 +87,7 @@
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Reference Include="XirisWeldSDK">
-      <HintPath>..\..\..\..\..\Program Files\Xiris Automation Inc\Xiris WeldSDK 2\bin\XirisWeldSDK.dll</HintPath>
+      <HintPath>..\Essentium3D.WeldView4\XirisWeldSDK.dll</HintPath>
     </Reference>
   </ItemGroup>
   <ItemGroup>
