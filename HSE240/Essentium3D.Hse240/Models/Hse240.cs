@@ -2699,6 +2699,11 @@ namespace Essentium3D.Hse240.Models
 
         public override void RestartCNC()
         {
+
+            if (CurrentToolHead.ID != activeToolHeadOnPause) {
+                SwapToolhead(activeToolHeadOnPause, SwapToolheadMode.PRINT_MODE);
+            }
+
             PopPrintState();
             PauseCNC();
 
@@ -2768,8 +2773,10 @@ namespace Essentium3D.Hse240.Models
             SpinWait.SpinUntil(() => !Z0.IsInMotion, 60 * 1000);
         }
 
+        private ToolHeadId activeToolHeadOnPause; 
         public void PushPrintState()
         {
+            activeToolHeadOnPause = CurrentToolHead.ID;
             //Clear queue so we're the only print state saved
             _axesPrintPositions.Clear();
 
