@@ -296,7 +296,9 @@ namespace Essentium3D.Hse240.Services
         /// <returns></returns>
         public SetupParameters ExtractMetaData(string fullName)
         {
-
+            if (!File.Exists(fullName)) {
+                return null; 
+            }
             //TODO: define if move constants to database or settings
             var header = "START MACHINE SETUP";
             var footer = "END MACHINE SETUP";
@@ -422,17 +424,53 @@ namespace Essentium3D.Hse240.Services
 
             var material0 = toolHead0.Canisters.Where(D => !string.IsNullOrEmpty(D.MaterialId)).OrderBy(D => D.Index).FirstOrDefault();
             var material1 = toolHead1.Canisters.Where(D => !string.IsNullOrEmpty(D.MaterialId)).OrderBy(D => D.Index).FirstOrDefault();
+
+
+            if (material0 is null || material1 is null)
+            {
+                string fullFilePath = Path.Combine(hse.FileDirectory, hse.FileName);
+                var methadata = ExtractMetaData(fullFilePath);
+
+                if (material0 is null && methadata is not  null && methadata.Heads.Count >= 1 )
+                {
+                    if (!string.IsNullOrEmpty(methadata.Heads[0].Material))
+                    {
+                        material0 = new Canister() { MaterialId = methadata.Heads[0].Material };
+                    }
+                }
+
+                if (material1 is null && methadata is not null && methadata.Heads.Count >= 2)
+                {
+                    if (!string.IsNullOrEmpty(methadata.Heads[1].Material))
+                    {
+                        material1 = new Canister() { MaterialId = "PLA" };
+                    }
+                }
+
+            }
+
+
+            if (material0 is null)
+            {
+                material0 = new Canister() { MaterialId = "PLA" };
+            }
+
+            if (material1 is null)
+            {
+                material1 = new Canister() { MaterialId = "PLA" };
+            }
+
+            double standByTemp0 = await _materialConfigurationService.GetParameterAsync(toolHead0.NozzleId, material0.MaterialId, "StandbyTemp");
+            double calibrationTemp = await _materialConfigurationService.GetParameterAsync(toolHead0.NozzleId, material0.MaterialId, "CalibrationTemp");
             double wipeTemp0 = await _materialConfigurationService.GetParameterAsync(toolHead0.NozzleId, material0.MaterialId, "WipeTemp");
             double wipeTemp1 = await _materialConfigurationService.GetParameterAsync(toolHead1.NozzleId, material1.MaterialId, "WipeTemp");
 
 
-            double standByTemp0 = await _materialConfigurationService.GetParameterAsync(toolHead0.NozzleId, material0.MaterialId, "StandbyTemp");
-
-            double calibrationTemp = await _materialConfigurationService.GetParameterAsync(toolHead0.NozzleId, material0.MaterialId, "CalibrationTemp");
 
             // Perform Wipe and check no error
             if (hse is IWipeStation)
             {
+
                 if (!hse.Wipe(0, wipeTemp0, null))
                 {
                     TriggerState(MainTrigger.GO_TO_STANDBY);
@@ -502,7 +540,7 @@ namespace Essentium3D.Hse240.Services
             }
 
             canToken.ThrowIfCancellationRequested();
-           
+
 
 
             //if all good
@@ -758,7 +796,7 @@ namespace Essentium3D.Hse240.Services
             IHse hse = (_productBase as IHse);
             var hse240 = _productBase as IHse240;
             var complete = false;
-           
+
             var status = autoFilamentSwap.GetCanisterState(canisterID);
 
             toolHead.Canisters.ToList().ForEach(cn =>
