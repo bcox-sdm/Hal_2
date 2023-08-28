@@ -1,18 +1,19 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
+using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
+using Essentium3D.DeD.Interfaces;
 using Essentium3D.DeD.Settings;
 using Essentium3D.Hardware.Models;
-using Essentium3D.Hse.Interfaces;
 using Essentium3D.Support.Extensions;
 
 namespace Essentium3D.DeD.Models
 {
-    public class AgitoNuburoLaser : NuburoA0650laser
+    public class AgitoNuburoLaser : NuburoA0650laser, IDedLaser, IDescribe
     {
 
         public Registers RegistersDeD { get; } = new Registers();
@@ -39,10 +40,12 @@ namespace Essentium3D.DeD.Models
                            (1 << (settings.EnableDOut - 1)) |
                            (1 << (settings.GasValveDOut - 1))
                           );
+
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserPowerControlMethod, new DoubleMethodArgs(AdjustMeltPoolFactor)));
         }
 
         /// <summary>
-        /// In percentage, default = 100, max = 200, min = 10
+        /// In percentage, default = 100, max = 200, min = 10, no effect at 100
         /// </summary>
         public override uint PowerOverride
         {
@@ -52,6 +55,20 @@ namespace Essentium3D.DeD.Models
                 var power = Math.Min(200, value);
                 power = Math.Max(10, power);
                 _IOPort.Messenger.SetRegister<uint>(RegistersDeD.Controller101.LASER_OVERRIDE, power);
+            }
+        }
+
+        /// <summary>
+        /// In percentage * 10, default = 1000, max = 2000, min = 10.  No effect at 1000
+        /// </summary>
+        public uint MeltPoolCorrectionFactor
+        {
+            get => _IOPort.Messenger.GetRegister<uint>(RegistersDeD.Controller101.MELT_POOL_LASER_FACTOR);
+            set
+            {
+                var factor = Math.Min(2000, value);
+                factor = Math.Max(10, factor);
+                _IOPort.Messenger.SetRegister<uint>(RegistersDeD.Controller101.MELT_POOL_LASER_FACTOR, factor);
             }
         }
 
@@ -104,7 +121,6 @@ namespace Essentium3D.DeD.Models
         
         public override void StopLaser() => _IOPort.SetDigitalOutput(_settings.PulseSignalDOut, false);
 
-
         private int _laserMask;
         /// <summary>
         /// Set all laser outputs to 0
@@ -115,7 +131,32 @@ namespace Essentium3D.DeD.Models
             SetPower(0);
         }
 
+        /// <summary>
+        /// Adjust laser power based on melt pool Area, specified in mm2
+        /// </summary>
+        /// <param name="Area">Area of melt pool, specified in mm2</param>
+        private void AdjustMeltPoolFactor(double Area)
+        {
+            MeltPoolCorrectionFactor = (uint) Math.Round(_settings.CorrectionFactor * (_settings.DesiredArea - Area) + 1000);
+        }
 
+        public void SaveMeltPoolConstants(double desiredArea, double correctionFactor)
+        {
+            _settings.DesiredArea = desiredArea;
+            _settings.CorrectionFactor = correctionFactor;
+            _settings.Save();
+        }
 
+        #region IDescribe
+
+        protected readonly log4net.ILog _log;
+        public log4net.ILog log { get { return _log; } }
+
+        public string Describe(string Preface = "")
+        {
+            return typeof(AgitoNuburoLaser).Name;
+        }
+
+        #endregion IDescribe
     }
 }

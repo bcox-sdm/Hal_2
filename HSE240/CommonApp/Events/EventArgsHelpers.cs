@@ -1,6 +1,5 @@
 ﻿using System;
 using System.ComponentModel;
-using System.ServiceModel.Channels;
 using System.Text;
 using Common.Events;
 using log4net.Repository.Hierarchy;

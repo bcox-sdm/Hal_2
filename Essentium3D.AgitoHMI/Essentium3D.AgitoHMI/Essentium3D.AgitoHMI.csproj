@@ -60,7 +60,6 @@
     <ProjectReference Include="..\..\Essentium3D.Hse\Essentium3D.Hse.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Support.Forms\Essentium3D.Support.Forms.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Support\Essentium3D.Support.csproj" />
-    <ProjectReference Include="..\..\HSE240\Common\Common.csproj" />
     <ProjectReference Include="..\..\HSE240\Essentium3D.Hse240\Essentium3D.Hse240.csproj" />
   </ItemGroup>
   <ItemGroup>

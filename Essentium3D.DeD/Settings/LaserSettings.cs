@@ -25,8 +25,7 @@ namespace Essentium3D.DeD.Settings
 
         public int EnableDelay { get; set; } = 2000;
         public int DisableDelay { get; set; } = 500;
-
-
-
+        public double DesiredArea { get; set; } = 0.2;          // Desired melt pool area, mm2   
+        public double CorrectionFactor { get; set; } = 1000;    // Factor has a divisor of 1000, so 1000 is an eventually multiplier of 1
     }
 }

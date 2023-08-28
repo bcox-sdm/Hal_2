@@ -44,7 +44,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Essentium3D.Hse\Essentium3D.Hse.csproj" />
     <ProjectReference Include="..\CommonApp\CommonApp.csproj" />
-    <ProjectReference Include="..\Common\Common.csproj" />
     <ProjectReference Include="..\Essentium3D.Hse240\Essentium3D.Hse240.csproj" />
     <ProjectReference Include="..\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj" />
     <ProjectReference Include="..\Essentium3D.Storage\Essentium3D.Storage.csproj" />

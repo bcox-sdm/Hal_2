@@ -1,4 +1,5 @@
-﻿using Common.GatedEvents;
+﻿using Common.Events;
+using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
 using Essentium3D.Agito.Domain;
@@ -13,6 +14,7 @@ using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using NLog.Config;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Configuration;
 using System.Diagnostics;
@@ -42,8 +44,7 @@ namespace Essentium3D.AgitoHMI
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
         readonly StringBuilder stringBuilder = new StringBuilder();
         private bool _helpOpen;
-
-
+        private InitEventProcessor MachineMaker;
 
         public class FormTextWriter : TextWriter
         {
@@ -87,8 +88,6 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-
-
         public AgitoTestFormDeD()
         {
             InitializeComponent();
@@ -98,17 +97,20 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
+                var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
+                MachineMaker = new InitEventProcessor("Main Window", EventContainers);
+
                 _product = new DeDProduct();
                 Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
-
 
                 AppEvents.HseEvent.Event += HseEventHandler;
 
                 ToolheadDropdown.DataSource = toolheads;
 
-
                 this.Text = VersionLabel;
                 InitializeScreen();
+
+                MachineMaker.DoSoftInit();
             }
             catch (Exception ex)
             {
@@ -116,8 +118,6 @@ namespace Essentium3D.AgitoHMI
                                  $"{ex.Message}\n{ex.InnerException?.Message}";
                 string title = $"Loading Exception";
                 DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-
-
             }
         }
 
@@ -126,7 +126,11 @@ namespace Essentium3D.AgitoHMI
             LoggingConfiguration loggingConfiguration = NLog.LogManager.Configuration;
             loggingConfiguration.AddRule(target: new NLog.Windows.Forms.RichTextBoxTarget() { TargetForm = this, TargetRichTextBox = richTextBox1 }, minLevel: NLog.LogLevel.Trace, maxLevel: NLog.LogLevel.Fatal);
             NLog.LogManager.ReconfigExistingLoggers();
+        }
 
+        private void Form1_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            MachineMaker.Shutdown(true);
         }
 
         private void HseEventHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
@@ -193,6 +197,10 @@ namespace Essentium3D.AgitoHMI
             TouchOffsetX.Text = $"{_product.CalibrationSettings.TouchSensorXOffset:F2}";
             TouchOffsetY.Text = $"{_product.CalibrationSettings.TouchSensorYOffset:F2}";
             TouchOffsetZ.Text = $"{_product.CalibrationSettings.TouchSensorZOffset:F2}";
+
+            double D = Math.Sqrt(_product.LaserSettings.DesiredArea / 3.1415 * 4);
+            tbxDesiredMeltPoolD.Text = $"{D:F2}";
+            tbxMeltPoolCorrectionFactor.Text = $"{_product.LaserSettings.CorrectionFactor:F3}";
 
             double[] p00 = new double[] { double.Parse(tbP00x.Text), double.Parse(tbP00y.Text) };
             double[] p11 = new double[] { double.Parse(tbP11x.Text), double.Parse(tbP11y.Text) };
@@ -1188,6 +1196,20 @@ namespace Essentium3D.AgitoHMI
             }
 
             (_product.ToolHeads[0].Settings as DeD.Settings.ToolheadT0Settings).Save();
+        }
+
+        private void btnSaveMeltPoolConstants_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                double D = double.Parse(tbxDesiredMeltPoolD.Text);
+                double DesiredArea = 3.1415 / 4 * D * D;
+                _product?.Laser?.SaveMeltPoolConstants(DesiredArea, double.Parse(tbxMeltPoolCorrectionFactor.Text));
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteError($"{ex}");
+            }
         }
 
         private void btnSetPartFan_Click(object sender, EventArgs e)
