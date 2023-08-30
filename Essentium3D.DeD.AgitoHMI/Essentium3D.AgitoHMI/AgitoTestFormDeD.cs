@@ -26,6 +26,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Linq;
+using Essentium3D.AgitoHMI.Properties;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -526,7 +527,8 @@ namespace Essentium3D.AgitoHMI
                         this.Invoke((Action)(() =>
                         {
                             cbArgonValve.Checked = true;
-                            Thread.Sleep(2000);                     // Allow flow to start before continuing
+                            Thread.Sleep(_product.Laser.GasValveOpenDelay);
+                                                                    // Allow flow to start before continuing
                         }));
                     }
 
