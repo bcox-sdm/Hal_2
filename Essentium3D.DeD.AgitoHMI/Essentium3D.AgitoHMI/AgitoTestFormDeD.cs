@@ -157,14 +157,21 @@ namespace Essentium3D.AgitoHMI
                      {
                          cbLaserAiming.Checked = false;
                      });
+
                     tbLaserPower.Invoke((MethodInvoker)delegate ()
                     {
                         tbLaserPower.Value = 0;
                     });
+
                     cbEnableLaser.Invoke((MethodInvoker)delegate ()
                     {
 
                         cbEnableLaser.Checked = false;
+                    });
+
+                    cbArgonValve.Invoke((MethodInvoker)delegate ()
+                    {
+                        cbArgonValve.Checked = false;
                     });
 
                     message = $"MACHINE ABORTED!\n " +
@@ -586,6 +593,16 @@ namespace Essentium3D.AgitoHMI
 
                     _wireCounter += _product.ToolHeads[0].Extruder.Position;
 
+                    if (cbArgonValve.Checked)
+                    {
+                        Thread.Sleep(2000);                         // Arbitrary wait time for cooling before turning off argon flow
+
+                        cbArgonValve.Invoke((MethodInvoker)delegate ()
+                        {
+                            cbArgonValve.Checked = false;
+                        });
+                    }
+
                     // Put things in here that need to happen on exiting a print.
                     if (cbAutoStartStop.Checked)
                         _product.StopDataLogging();
@@ -594,7 +611,6 @@ namespace Essentium3D.AgitoHMI
                 });
             }
         }
-
 
         private void Pause()
         {
