@@ -1,4 +1,7 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using System;
@@ -67,7 +70,8 @@ namespace Essentium3D.DeD.Models
             WireInContact = new AgitoStatusItem<bool>(wireContactInput.IOSource, "DInPort", x => (x & 1 << wireContactInput.InputNum - 1) != 0);
 
             AgitoDigitalInput EStopPressedInput = _toolHead.EStopPressed as AgitoDigitalInput;
-            EStopPressed = new AgitoStatusItem<bool>(EStopPressedInput.IOSource, "DInPort", x => (x & 1 << EStopPressedInput.InputNum - 1) != 0);
+            EStopPressed = new AgitoStatusItem<bool>(EStopPressedInput.IOSource, "DInPort", x => (x & 1 << EStopPressedInput.InputNum - 1) != 0, 
+                                                     x => new TaskEvent(_toolHead, AppEvents.EStopPressed, new BoolArgs() { B = x }));
 
             ECurrent = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER);
             HomingStatX = new AgitoStatusItem<HomingStatType>(_toolHead.X as AgitoMainAxis, "HomingStat", x => (HomingStatType)x);
