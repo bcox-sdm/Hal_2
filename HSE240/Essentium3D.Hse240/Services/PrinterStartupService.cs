@@ -57,10 +57,10 @@ namespace Essentium3D.Hse240.Services
             if (!CanTriggerState(MainTrigger.CONNECT))
                 throw new EssentiumHSE240Exception(70001);
             var lastState = GetLastStoredState();
-
-            TriggerState(MainTrigger.CONNECT);
             try
             {
+                TriggerState(MainTrigger.CONNECT);
+           
                 _controller.Connect();
                 if(_controller.IsConnected)
                 {

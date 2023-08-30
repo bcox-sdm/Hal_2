@@ -67,7 +67,7 @@ namespace Essentium3D.Hse240.API
             builder.Services.AddPrinterHandlers(builder.Configuration);
             builder.Services.AddCorsServices();
             builder.Services.AddObservables();
-            builder.Services.AddgSerilog();
+            builder.Services.AddLogs(builder.Configuration);
             builder.Services.AddAutomapper();
             builder.Services.AddOverrideFlowsVariable(builder.Configuration);
             builder.Services.AddgObjectEncoder(builder.Configuration);

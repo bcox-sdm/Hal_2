@@ -211,6 +211,7 @@ namespace Essentium3D.Hse240.Services
                 throw new EssentiumHSE240Exception(70104);
             }
 
+            TriggerState(MainTrigger.PRINT);
 
             FileInfo file = new FileInfo(selectedFile);
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
@@ -240,7 +241,7 @@ namespace Essentium3D.Hse240.Services
             _controller.ToolHeads.ForEach(t => t.Heater.Enable());
 
             DateTime startTime = DateTime.UtcNow; 
-            TriggerState(MainTrigger.PRINT);
+           
 
             //Event to simulate RunOut
             //var args = new HseEventArgs(ErrorSeverity.Critical, (uint)(1 << 21),
