@@ -521,6 +521,15 @@ namespace Essentium3D.AgitoHMI
 
                 Task.Run(() =>
                 {
+                    if (!cbArgonValve.Checked)
+                    {
+                        this.Invoke((Action)(() =>
+                        {
+                            cbArgonValve.Checked = true;
+                            Thread.Sleep(2000);                     // Allow flow to start before continuing
+                        }));
+                    }
+
                     if (cbAutoStartStop.Checked)
                         _product.StartDataLogging();
 
