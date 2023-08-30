@@ -22,6 +22,8 @@ using System.Threading.Tasks;
 using NLog.Fluent;
 using NLog;
 using Logger = Essentium3D.Agito.Domain.Utilities.Logger;
+using log4net;
+using LogManager = NLog.LogManager;
 
 namespace Essentium3D.Hse.Models
 {
@@ -618,7 +620,8 @@ namespace Essentium3D.Hse.Models
                         {
                             foreach ( CNCSegment subSegment in subSegments)
                             {
-                                logger.Trace<CNCSegment>(subSegment);
+                                
+                               logger.WithProperties(new[] { new KeyValuePair<string, object>("Segmentid", subSegment.SegmentID), new KeyValuePair<string, object>("CodeLine", subSegment.GcodeLine), new KeyValuePair<string, object>("File", FileName) }).Trace(string.Format(subSegment.Description));
                             }
                             Controller101.CNCA.PushMultipleSegments(subSegments, AgitoSettings.DisableBulkSegments);
                             subSegments.Clear();
