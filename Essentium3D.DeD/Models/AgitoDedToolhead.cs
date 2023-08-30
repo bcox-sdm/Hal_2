@@ -16,6 +16,7 @@ namespace Essentium3D.DeD.Models
         public Register Reg_MaxMoveToTouch { get; set; }
         public Register Reg_TouchSpeed { get; set; }
         public IDigitalInput WireInContact { get; set; }
+        public IDigitalInput EStopPressed { get; set; }
 
         public AgitoDedToolhead(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IToolheadDeDSettings toolHeadConfig) : base(axes, extruder, heater, toolHeadConfig)
         {
@@ -23,6 +24,10 @@ namespace Essentium3D.DeD.Models
             IOModule IOSource = new IOModule(portID, axes[0].Messenger);
                                                                     // Note that this assumes that the wire contact port will be on the same messenger as axis 0.  True for DED.
             WireInContact = new AgitoDigitalInput(IOSource, toolHeadConfig.WireContactInputNum);
+
+            portID = toolHeadConfig.EStopPressedInputPort.ParseEnum<PortId>();
+            IOSource = new IOModule(portID, axes[0].Messenger);     // Note that this assumes that the wire contact port will be on the same messenger as axis 0.  True for DED.
+            EStopPressed = new AgitoDigitalInput(IOSource, toolHeadConfig.EStopPressedInputNum);
         }
 
         public override void ConfigureRTD()
