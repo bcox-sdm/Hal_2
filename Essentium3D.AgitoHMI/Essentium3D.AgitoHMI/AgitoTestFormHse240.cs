@@ -1567,7 +1567,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterLoad(0);
+                    var result = _product.CanisterLoad(0,new CancellationTokenSource().Token);
                 });
             }
             finally
@@ -1586,7 +1586,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterUnload(0);
+                    var result = _product.CanisterUnload(0, new CancellationTokenSource().Token);
                 });
             }
             finally
@@ -1604,7 +1604,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterLoad(1);
+                    var result = _product.CanisterLoad(1, new CancellationTokenSource().Token);
                 });
             }
             finally
@@ -1623,7 +1623,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterUnload(1);
+                    var result = _product.CanisterUnload(1, new CancellationTokenSource().Token);
                 });
             }
             finally
@@ -1641,7 +1641,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterLoad(2);
+                    var result = _product.CanisterLoad(2, new CancellationTokenSource().Token);
                 });
             }
             finally
@@ -1660,7 +1660,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterUnload(2);
+                    var result = _product.CanisterUnload(2, new CancellationTokenSource().Token);
                 });
             }
             finally
@@ -1678,7 +1678,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterLoad(3);
+                    var result = _product.CanisterLoad(3, new CancellationTokenSource().Token);
                 });
             }
             finally
@@ -1696,7 +1696,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterUnload(3);
+                    var result = _product.CanisterUnload(3, new CancellationTokenSource().Token);
                 });
             }
             finally

@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 
@@ -43,7 +44,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _NewMaterialSelection, value);
         }
 
-      
+
 
         #endregion
 
@@ -57,6 +58,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _ContinueReplaceSpool = new DelegateCommand(async p => await ContinueReplaceSpoolMethod(p), (object o) => true);
             _StopCanister = new DelegateCommand(async p => await StopCanisterlMethod(p), (object o) => true);
             _PurgeToolHead = new DelegateCommand(async p => await PurgeMaterial(p), (object o) => true);
+            _CancelLoadUnload = new DelegateCommand(async p => CancelLoadUnloadMethod(), (object o) => true);
         }
 
         public ICommand GoToReplaceSpool => _GoToReplaceSpool;
@@ -80,6 +82,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public ICommand StopCanister => _StopCanister;
         private DelegateCommand _StopCanister;
+
+        public ICommand CancelLoadUnload => _CancelLoadUnload;
+        private DelegateCommand _CancelLoadUnload;
         #endregion
 
 
@@ -87,6 +92,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #region Methods
 
+        public void CancelLoadUnloadMethod()
+        {
+            CancellationTokenLoadUnload?.Cancel();
+        }
         public async Task StopCanisterlMethod(object obj)
         {
             if (SelectedCanisterSwap is null)
@@ -119,7 +128,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
 
 
-         public async Task LoadMaterial(object obj)
+        public async Task LoadMaterial(object obj)
         {
 
             if (SelectedCanisterSwap is null)
@@ -152,7 +161,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         }
 
-        public async Task ReplaceloadMaterial(object obj) {
+        public async Task ReplaceloadMaterial(object obj)
+        {
 
             if (SelectedCanisterSwap is null)
             {
@@ -185,10 +195,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             try
             {
-                await _maintenanceServiceClient.UnloadCanisterAsync(new LoadUnloadCanisterMessage() { Canister = SelectedCanisterSwap.NameIdentification });
+                CancellationTokenLoadUnload = new CancellationTokenSource();
+                await _maintenanceServiceClient.UnloadCanisterAsync(new LoadUnloadCanisterMessage() { Canister = SelectedCanisterSwap.NameIdentification }, cancellationToken: CancellationTokenLoadUnload.Token);
             }
             catch (RpcException ex)
             {
+                if (ex.StatusCode == StatusCode.Cancelled)
+                {
+                    return;
+                }
                 _syncContext.Post(delegate
                 {
                     var essentiumCode = ex.Trailers.Where(d => d.Key == "essentiumcode").Select(D => int.Parse(D.Value)).FirstOrDefault();
@@ -212,7 +227,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             try
             {
-                await _maintenanceServiceClient.ReplaceSpoolAsync(new ReplaceSpoolMessage() { Material= NewMaterialSelection , Canister = SelectedCanisterSwap.NameIdentification , LoadToolHead= true  });
+                CancellationTokenLoadUnload = new CancellationTokenSource();
+                await _maintenanceServiceClient.ReplaceSpoolAsync(new ReplaceSpoolMessage() { Material = NewMaterialSelection, Canister = SelectedCanisterSwap.NameIdentification, LoadToolHead = true }, cancellationToken: CancellationTokenLoadUnload.Token);
             }
             catch (RpcException ex)
             {
@@ -239,10 +255,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             try
             {
-                await _maintenanceServiceClient.PurgeCanisterAsync(new LoadUnloadCanisterMessage() { Canister = SelectedCanisterSwap.NameIdentification });
+                CancellationTokenLoadUnload = new CancellationTokenSource();
+                await _maintenanceServiceClient.PurgeCanisterAsync(new LoadUnloadCanisterMessage() { Canister = SelectedCanisterSwap.NameIdentification }, cancellationToken: CancellationTokenLoadUnload.Token);
             }
             catch (RpcException ex)
             {
+                if (ex.StatusCode == StatusCode.Cancelled)
+                {
+                    return;
+                }
                 _syncContext.Post(delegate
                 {
                     var essentiumCode = ex.Trailers.Where(d => d.Key == "essentiumcode").Select(D => int.Parse(D.Value)).FirstOrDefault();
@@ -262,14 +283,20 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
         }
 
+        CancellationTokenSource CancellationTokenLoadUnload;
         public async Task LoadMaterialMethod()
         {
             try
             {
-                await _maintenanceServiceClient.LoadCanisterAsync(new LoadUnloadCanisterMessage() { Canister = SelectedCanisterSwap.NameIdentification });
+                CancellationTokenLoadUnload = new CancellationTokenSource();
+                await _maintenanceServiceClient.LoadCanisterAsync(new LoadUnloadCanisterMessage() { Canister = SelectedCanisterSwap.NameIdentification }, cancellationToken: CancellationTokenLoadUnload.Token);
             }
             catch (RpcException ex)
             {
+                if (ex.StatusCode == StatusCode.Cancelled)
+                {
+                    return;
+                }
                 _syncContext.Post(delegate
                 {
                     var essentiumCode = ex.Trailers.Where(d => d.Key == "essentiumcode").Select(D => int.Parse(D.Value)).FirstOrDefault();
@@ -294,7 +321,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             try
             {
                 //Wont enter to maintance mode
-               // await _maintenanceServiceClient.EnterAsync(new EnterMode() { Mode = MaintenanceModesEnum.MaterialSwap });
+                // await _maintenanceServiceClient.EnterAsync(new EnterMode() { Mode = MaintenanceModesEnum.MaterialSwap });
                 navigationServiceEx.Navigate(new Uri("Views/Maintenance/ReplaceSpool.xaml", UriKind.RelativeOrAbsolute));
                 ReplaceSpoolTransationIndex = 0;
             }
