@@ -1,8 +1,10 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Hse240.Enumerations;
+using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.SmartFeeder.Enums;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace Essentium3D.Hse240.Interfaces
 {
@@ -12,8 +14,8 @@ namespace Essentium3D.Hse240.Interfaces
         int CanisterJogSpeed { get; set; }
         void CanisterJog(int canisterNum, Directions direction);
         void CanisterStop(int canisterNum);
-        bool CanisterLoad(int canisterNum);
-        bool CanisterUnload(int canisterNum);
+        bool CanisterLoad(int canisterNum, CancellationToken cancellationToken);
+        bool CanisterUnload(int canisterNum, CancellationToken cancellationToken);
         bool CanisterSwap(int toolheadId);
         bool InPrintSwap(int canisterNum);
 

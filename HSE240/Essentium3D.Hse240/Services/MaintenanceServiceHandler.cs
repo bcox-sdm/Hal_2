@@ -673,7 +673,7 @@ namespace Essentium3D.Hse240.Services
                 status = autoFilamentSwap.GetCanisterState(canisterID);
                 if (status == SmartFeeder.Enums.CanisterState.Preloaded || status == SmartFeeder.Enums.CanisterState.Loaded || status == SmartFeeder.Enums.CanisterState.RunOutError || status == SmartFeeder.Enums.CanisterState.AutoMode)
                 {
-                    var result = autoFilamentSwap.CanisterUnload(canisterID);
+                    var result = autoFilamentSwap.CanisterUnload(canisterID,canToken);
                 }
             }
 
@@ -838,7 +838,7 @@ namespace Essentium3D.Hse240.Services
             if (status == SmartFeeder.Enums.CanisterState.Preloaded)
             {
 
-                var result = autoFilamentSwap.CanisterLoad(canisterID);
+                var result = autoFilamentSwap.CanisterLoad(canisterID, canToken);
                 if (!result)
                 {
                     return;

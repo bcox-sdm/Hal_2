@@ -3628,12 +3628,13 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         /// <param name="canisterNum"></param>
         /// <returns></returns>
-        public bool CanisterLoad(int canisterNum)
+        public bool CanisterLoad(int canisterNum, CancellationToken cancellationToken)
         {
             SmartFeeder.TorqueErrorDetected += InitiateTorqueErrorRecovery;
 
             // Initiate new instance of cancellation token in each loop cycle
-            ctSourceCanister[canisterNum] = new CancellationTokenSource();
+            ctSourceCanister[canisterNum] = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
             var ct = ctSourceCanister[canisterNum].Token;
 
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
@@ -3701,6 +3702,7 @@ namespace Essentium3D.Hse240.Models
                         {
                             var error = $"Canister {CanisterHse240Map(canisterNum)} Load Cancelled";
                             RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_LOAD_ERROR, ModelNameConversions.Canister(canisterNum), error));
+                            SmartFeeder.Stop(canisterNum );
                             Logger.WriteDebug(error);
                             break;
                         }
@@ -3754,11 +3756,11 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         /// <param name="canisterNum"></param>
         /// <returns></returns>
-        public bool CanisterUnload(int canisterNum)
+        public bool CanisterUnload(int canisterNum, CancellationToken cancellationToken)
         {
-            ctSourceCanister[canisterNum] = new CancellationTokenSource();
-
-            var ct = ctSourceCanister[canisterNum].Token;
+            ctSourceCanister[canisterNum] = CancellationTokenSource.CreateLinkedTokenSource(  cancellationToken);
+            
+            var ct = ctSourceCanister[canisterNum] .Token;
 
             SmartFeeder.TorqueErrorDetected += InitiateTorqueErrorRecovery;
 

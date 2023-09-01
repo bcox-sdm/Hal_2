@@ -68,6 +68,7 @@
                     <StackPanel>
                         <Label Content="{Binding MaterialAction}"/>
                         <ProgressBar Height="10" IsIndeterminate="True" />
+                        <Button  Content="Cancel" Command="{Binding CancelLoadUnload}" Margin="150 ,10,150,10" > </Button>
                     </StackPanel>
                 </Grid>
                 <Grid x:Name="SwapNozzleConfirmation">

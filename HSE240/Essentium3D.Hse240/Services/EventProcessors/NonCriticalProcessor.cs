@@ -151,7 +151,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 IAutoFilamentSwap autoFilamentSwap = (_controller as IAutoFilamentSwap);
 
 
-                CancellationTokenSource tokenSource = new CancellationTokenSource();
+                CancellationTokenSource tokenSource = _cancellationTokenSource.TokenSource;
                 await _maintenanceService.UnloadRoutine(canisterObj.NameIdentification, tokenSource.Token);
 
                 prevState = (int)_stateMachine.State;
