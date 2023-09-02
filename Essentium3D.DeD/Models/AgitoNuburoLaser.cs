@@ -44,6 +44,8 @@ namespace Essentium3D.DeD.Models
                           );
 
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserPowerControlMethod, new DoubleMethodArgs(AdjustMeltPoolFactor)));
+
+            AppEvents.EStopPressed.Event += EStopPressedHandler;
         }
 
         /// <summary>
@@ -57,6 +59,14 @@ namespace Essentium3D.DeD.Models
                 var power = Math.Min(200, value);
                 power = Math.Max(10, power);
                 _IOPort.Messenger.SetRegister<uint>(RegistersDeD.Controller101.LASER_OVERRIDE, power);
+            }
+        }
+
+        private void EStopPressedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            if (Args.B)
+            {
+                Disable();
             }
         }
 
@@ -93,7 +103,6 @@ namespace Essentium3D.DeD.Models
             StopLaser();
             _IOPort.SetDigitalOutput(_settings.EnableDOut, true);
             Task.Delay(_settings.EnableDelay).Wait();
-
         }
 
         public override bool GetErrorSignal() => _IOPort.GetDigitalInput(_settings.ErrorSignalDIn);

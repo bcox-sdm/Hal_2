@@ -1031,6 +1031,7 @@ namespace Essentium3D.AgitoHMI
                     //Sensors
                     Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
                     WireTouchVal.Text = $"{statusT0.WireInContact.Value}";
+                    EStopPressed.Text = $"{statusT0.EStopPressed.Value}";
 
                     if (statusCNC.IsPrinting.Value)
                     {

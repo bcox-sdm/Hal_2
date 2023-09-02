@@ -83,6 +83,8 @@
             lblBedTempVal = new System.Windows.Forms.ToolStripStatusLabel();
             lblWireTouch = new System.Windows.Forms.ToolStripStatusLabel();
             WireTouchVal = new System.Windows.Forms.ToolStripStatusLabel();
+            lblEStopPressed = new System.Windows.Forms.ToolStripStatusLabel();
+            EStopPressed = new System.Windows.Forms.ToolStripStatusLabel();
             btnAbort = new System.Windows.Forms.Button();
             btnAutoBedLevel = new System.Windows.Forms.Button();
             lblRetract = new System.Windows.Forms.Label();
@@ -588,7 +590,7 @@
             // statusStrip1
             // 
             statusStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
-            statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { T0, lblX0, X0Val, lbX0Home, lblY0, Y0Val, lbY0Home, lblZ0, Z0Val, lbZ1Home, toolStripStatusLabel2, E0Val, lblT0, T0Val, lbTouch0, Touch0Val, toolStripStatusLabel1, lbCalVal, lblBedTemp, lblBedTempVal, lblWireTouch, WireTouchVal });
+            statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { T0, lblX0, X0Val, lbX0Home, lblY0, Y0Val, lbY0Home, lblZ0, Z0Val, lbZ1Home, toolStripStatusLabel2, E0Val, lblT0, T0Val, lbTouch0, Touch0Val, toolStripStatusLabel1, lbCalVal, lblBedTemp, lblBedTempVal, lblWireTouch, WireTouchVal, lblEStopPressed, EStopPressed });
             statusStrip1.Location = new System.Drawing.Point(0, 649);
             statusStrip1.Name = "statusStrip1";
             statusStrip1.Padding = new System.Windows.Forms.Padding(2, 0, 16, 0);
@@ -745,6 +747,18 @@
             WireTouchVal.AutoSize = false;
             WireTouchVal.Name = "WireTouchVal";
             WireTouchVal.Size = new System.Drawing.Size(50, 49);
+            // 
+            // lblEStopPressed
+            // 
+            lblEStopPressed.Name = "lblEStopPressed";
+            lblEStopPressed.Size = new System.Drawing.Size(83, 49);
+            lblEStopPressed.Text = "EStop Pressed:";
+            // 
+            // EStopPressed
+            // 
+            EStopPressed.AutoSize = false;
+            EStopPressed.Name = "EStopPressed";
+            EStopPressed.Size = new System.Drawing.Size(50, 49);
             // 
             // btnAbort
             // 
@@ -2116,7 +2130,7 @@
             label39.AutoSize = true;
             label39.Location = new System.Drawing.Point(11, 44);
             label39.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            label39.Name = "label36";
+            label39.Name = "label39";
             label39.Size = new System.Drawing.Size(99, 15);
             label39.TabIndex = 63;
             label39.Text = "Correction Factor";
@@ -2779,6 +2793,8 @@
         private System.Windows.Forms.Button btnMoveToHead;
         private System.Windows.Forms.ToolStripStatusLabel lblWireTouch;
         private System.Windows.Forms.ToolStripStatusLabel WireTouchVal;
+        private System.Windows.Forms.ToolStripStatusLabel lblEStopPressed;
+        private System.Windows.Forms.ToolStripStatusLabel EStopPressed;
     }
 }
 

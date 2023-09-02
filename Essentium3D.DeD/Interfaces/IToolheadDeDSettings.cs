@@ -6,5 +6,7 @@ namespace Essentium3D.DeD.Interfaces
     {
         int WireContactInputNum { get; set; }
         string WireContactInputPort { get; set; }
+        int EStopPressedInputNum { get; set; }
+        string EStopPressedInputPort { get; set; }
     }
 }
