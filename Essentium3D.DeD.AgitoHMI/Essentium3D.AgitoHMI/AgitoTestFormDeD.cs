@@ -26,6 +26,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Linq;
+using Essentium3D.AgitoHMI.Properties;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -157,14 +158,21 @@ namespace Essentium3D.AgitoHMI
                      {
                          cbLaserAiming.Checked = false;
                      });
+
                     tbLaserPower.Invoke((MethodInvoker)delegate ()
                     {
                         tbLaserPower.Value = 0;
                     });
+
                     cbEnableLaser.Invoke((MethodInvoker)delegate ()
                     {
 
                         cbEnableLaser.Checked = false;
+                    });
+
+                    cbArgonValve.Invoke((MethodInvoker)delegate ()
+                    {
+                        cbArgonValve.Checked = false;
                     });
 
                     message = $"MACHINE ABORTED!\n " +
@@ -514,6 +522,16 @@ namespace Essentium3D.AgitoHMI
 
                 Task.Run(() =>
                 {
+                    if (!cbArgonValve.Checked)
+                    {
+                        this.Invoke((Action)(() =>
+                        {
+                            cbArgonValve.Checked = true;
+                            Thread.Sleep(_product.Laser.GasValveOpenDelay);
+                                                                    // Allow flow to start before continuing
+                        }));
+                    }
+
                     if (cbAutoStartStop.Checked)
                         _product.StartDataLogging();
 
@@ -586,6 +604,16 @@ namespace Essentium3D.AgitoHMI
 
                     _wireCounter += _product.ToolHeads[0].Extruder.Position;
 
+                    if (cbArgonValve.Checked)
+                    {
+                        Thread.Sleep(2000);                         // Arbitrary wait time for cooling before turning off argon flow
+
+                        cbArgonValve.Invoke((MethodInvoker)delegate ()
+                        {
+                            cbArgonValve.Checked = false;
+                        });
+                    }
+
                     // Put things in here that need to happen on exiting a print.
                     if (cbAutoStartStop.Checked)
                         _product.StopDataLogging();
@@ -594,7 +622,6 @@ namespace Essentium3D.AgitoHMI
                 });
             }
         }
-
 
         private void Pause()
         {

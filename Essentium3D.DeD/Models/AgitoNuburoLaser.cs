@@ -27,6 +27,8 @@ namespace Essentium3D.DeD.Models
             set => _IOPort.SetDigitalOutput(_settings.GasValveDOut, value);
         }
 
+        public int GasValveOpenDelay => _settings.GasValveOpenDelay;
+
         private LaserSettings _settings;
 
         public AgitoNuburoLaser(LaserSettings settings, Messenger messenger)
