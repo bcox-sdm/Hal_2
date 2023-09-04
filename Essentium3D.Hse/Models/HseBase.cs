@@ -642,6 +642,9 @@ namespace Essentium3D.Hse.Models
                 }
                 catch (Exception ex)
                 {
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SOFTWARE_ERROR,
+                                              CommonApp.ModelNameConversions.Controller(0),
+                                              "Error procesing the file please review it"));
                     Logger.WriteError($"Error downloading segments: \n{ex.Message}");
                 }
             }

@@ -11,8 +11,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
 	public partial class MainViewModel
 	{
+        private bool _isEnableRecoveryButton = true;
+        public bool isEnableRecoveryButton
+        {
+            get => _isEnableRecoveryButton;
+            set => SetProperty(ref _isEnableRecoveryButton, value);
+        }
 
-		private void ConfigureRecoveryCommands()
+
+        private void ConfigureRecoveryCommands()
 		{
 			_TryToRecover = new DelegateCommand(async p => await TryToRecoverMethod(p), (object o) => true);
 
@@ -25,7 +32,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
 		public async Task TryToRecoverMethod(object obj)
 		{
-			try {              
+            isEnableRecoveryButton = false;
+
+            try {              
 			           
 			await _recoveryserviceClient.TryRecoverAsync(new Google.Protobuf.WellKnownTypes.Empty());
 			if (this.PrinterState != Internal.Domain.Enums.MainState.RECOVERING) {
@@ -40,6 +49,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 
             }
+            isEnableRecoveryButton = true;
         }
 
         public async Task TryToRecoverSmallMethod(object obj)
