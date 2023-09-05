@@ -2655,7 +2655,11 @@ namespace Essentium3D.Hse240.Models
             _gcodeTotal = _gcodeSegmentStreamer.TotalGcodeLines;
 
             Logger.WriteDebug($"Downloading Segments...");
-            FillBuffer(CncSettings.ComputerBufferSize);
+            var canFill = FillBuffer(CncSettings.ComputerBufferSize);
+            if (!canFill) {
+                return; 
+            }
+
             Logger.WriteDebug($"After Preload Buffer size: {CNCFreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
 
             _toolHeads.ForEach(t => (t.Extruder as Axis).RptWait = SwapAxis.DitherWait);
