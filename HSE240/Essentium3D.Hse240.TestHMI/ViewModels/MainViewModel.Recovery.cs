@@ -9,8 +9,8 @@ using System.Windows.Input;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
-	public partial class MainViewModel
-	{
+    public partial class MainViewModel
+    {
         private bool _isEnableRecoveryButton = true;
         public bool isEnableRecoveryButton
         {
@@ -20,34 +20,36 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
 
         private void ConfigureRecoveryCommands()
-		{
-			_TryToRecover = new DelegateCommand(async p => await TryToRecoverMethod(p), (object o) => true);
+        {
+            _TryToRecover = new DelegateCommand(async p => await TryToRecoverMethod(p), (object o) => true);
 
-		}
+        }
 
-		public ICommand TryToRecover => _TryToRecover;
-		private DelegateCommand _TryToRecover;
+        public ICommand TryToRecover => _TryToRecover;
+        private DelegateCommand _TryToRecover;
 
 
 
-		public async Task TryToRecoverMethod(object obj)
-		{
+        public async Task TryToRecoverMethod(object obj)
+        {
             isEnableRecoveryButton = false;
 
-            try {              
-			           
-			await _recoveryserviceClient.TryRecoverAsync(new Google.Protobuf.WellKnownTypes.Empty());
-			if (this.PrinterState != Internal.Domain.Enums.MainState.RECOVERING) {
-				_syncContext.Post(delegate
-				{
-					this.navigationServiceEx.Navigate(new Uri("Views/MachineSetupPage.xaml", UriKind.RelativeOrAbsolute));
-				}, null);
+            try
+            {
 
-			}
+                await _recoveryserviceClient.TryRecoverAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                if (this.PrinterState != Internal.Domain.Enums.MainState.RECOVERING)
+                {
+                    _syncContext.Post(delegate
+                    {
+                        this.navigationServiceEx.Navigate(new Uri("Views/MachineSetupPage.xaml", UriKind.RelativeOrAbsolute));
+                    }, null);
+
+                }
             }
             catch (Exception ex)
             {
-                
+
             }
             isEnableRecoveryButton = true;
         }
@@ -56,6 +58,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             try
             {
+                if (this.PrinterState != Internal.Domain.Enums.MainState.RECOVERING)
+                {
+                    return;
+                }
 
                 await _recoveryserviceClient.TryRecoverWithOutChangeStateAsync(new Google.Protobuf.WellKnownTypes.Empty());
                 if (this.PrinterState != Internal.Domain.Enums.MainState.RECOVERING)
