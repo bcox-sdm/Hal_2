@@ -31,7 +31,7 @@ namespace Essentium3D.SmartFeeder.Models
         #region Public Properties
         public double Ki { get; set; } = 0.2;
         public double AntiWindupThreashold { get; set; } = 1.0;
-        public double TorqueSetPoint { get; set; } = 2.0;
+        public double TorqueSetPoint { get; set; } = 8;
         public double MaxIntegral { get; set; } = 100;
         public bool EnableDataLogger { get; set; } = false;
 

@@ -42,7 +42,7 @@ namespace Essentium3D.Hse240.Settings
 
         public override Dictionary<WipeOptions, List<double[]>> WipeMovements { get; set; } = GetWipeMovements();
 
-        public override double MappingXStart { get; set; } = 60;
+        public override double MappingXStart { get; set; } = 40;
 
         public override double MaxExtruderErrorMMDefault { get; set; } = 130;
 
@@ -56,7 +56,7 @@ namespace Essentium3D.Hse240.Settings
 
         public override double TriggerDistance { get; set; } = .3;
 
-        public override double[] CalibrationStartPoints { get; set; } = { 145.55, 369.45, 8.00 };// { 152.25, 372.25, 4.65 }; Commented out only for Alpha machine, I think these are right for betas.
+        public override double[] CalibrationStartPoints { get; set; } = { 125.0, 365.0, 8.00 };// { 152.25, 372.25, 4.65 }; Commented out only for Alpha machine, I think these are right for betas.
 
         public virtual double LoadToruqeThreshold { get; set; } = .3;
 
@@ -84,9 +84,9 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<WipeOptions, double[]>()
             {
-                [WipeOptions.Blade] = new double[] { 242, 383 },
-                [WipeOptions.Brush] = new double[] { 215, 383 },
-                [WipeOptions.Both] = new double[] { 242, 383 }
+                [WipeOptions.Blade] = new double[] { 222, 383 },
+                [WipeOptions.Brush] = new double[] { 195, 383 },
+                [WipeOptions.Both] = new double[] { 222, 383 }
             };
         }
 
@@ -94,10 +94,10 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<ParkOptions, double[]>()
             {
-                [ParkOptions.G27_M125] = new double[] { 220, 370, 0, 5, 500, 30, 30 },
-                [ParkOptions.Purge] = new double[] { 220, 380, 0, 5, 500, 50, 30 },
-                [ParkOptions.Door] = new double[] { 250, 250, 250, 5, 500, 50, 30 },
-                [ParkOptions.Bellows] = new double[] { 250, 250, 250, 0, 500, 30, 30 }
+                [ParkOptions.G27_M125] = new double[] { 200, 370, 0, 5, 500, 30, 30 },
+                [ParkOptions.Purge] = new double[] { 200, 380, 0, 5, 500, 50, 30 },
+                [ParkOptions.Door] = new double[] { 230, 250, 250, 5, 500, 50, 30 },
+                [ParkOptions.Bellows] = new double[] { 230, 250, 250, 0, 500, 30, 30 }
             };
         }
     }
