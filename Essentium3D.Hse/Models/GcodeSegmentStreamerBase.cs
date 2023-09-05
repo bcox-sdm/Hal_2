@@ -320,6 +320,7 @@ namespace Essentium3D.Hse.Models
                     CNCSegment seg = _segmentBuffer.First();
                     _segmentBuffer.RemoveAt(0);
                     _currentSegment += 1;
+                    seg.SegmentID= _currentSegment;
                     _debugStream.WriteLine(
                         SegmentsUserProgram.ConvertToUserProgram(new List<CNCSegment>() { seg }, _currentSegment), 0);
 

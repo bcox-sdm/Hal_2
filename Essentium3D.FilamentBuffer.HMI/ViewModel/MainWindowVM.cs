@@ -158,13 +158,23 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         private ICommand _Load;
         public ICommand Load
         {
-            get { return _Load ?? (_Load = new DelegateCommand(p => SmartFeeder.Load((int)SelectedCanister, JogSpeed), o => true)); }
+            get { return _Load ?? (_Load = new DelegateCommand(p =>
+            {
+                SmartFeeder.CanHandleTorqueError = true;
+                SmartFeeder.Load((int)SelectedCanister, JogSpeed);
+            }
+            , o => true)); }
         }
 
         private ICommand _Unload;
         public ICommand UnLoad
         {
-            get { return _Unload ?? (_Unload = new DelegateCommand(p => SmartFeeder.Unload((int)SelectedCanister, JogSpeed), o => true)); }
+            get { return _Unload ?? (_Unload = new DelegateCommand(p =>
+            {
+                SmartFeeder.CanHandleTorqueError = true;
+                SmartFeeder.Unload((int)SelectedCanister, JogSpeed);
+            }
+            , o => true)); }
         }
 
 
@@ -308,8 +318,14 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
             JogSpeed = 1250;
             DistanceSteps = 50;
 
+            SmartFeeder.TorqueErrorDetected += SmartFeeder_TorqueErrorDetected;
+
         }
 
+        private void SmartFeeder_TorqueErrorDetected(object? sender, int e)
+        {
+            MessageBox.Show($"Torque Error Detected on Canister {e}");
+        }
 
         private void UpdateCanisterStatuses()
         {

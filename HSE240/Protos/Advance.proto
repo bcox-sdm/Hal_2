@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+option csharp_namespace = "Essentium3D.Hse240.API.gRPC";
+package Essentium3D.Hse240.API;
+
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
+
+service AdvanceService{
+	rpc Jog(JogRequest) returns (google.protobuf.Empty);
+    rpc Extrude(JogExtruderRequest) returns (google.protobuf.Empty);
+    rpc Retract(JogExtruderRequest) returns (google.protobuf.Empty);
+    rpc MoveToPosition(Position) returns (google.protobuf.Empty);
+    rpc Home(HomeRequest) returns (google.protobuf.Empty);
+    rpc UpdateT0Offset(UpdateOffset) returns (google.protobuf.Empty);
+    rpc UpdateT1Offset(UpdateOffset) returns (google.protobuf.Empty);
+    rpc ForceZPosition(ForceZPositionMessage) returns (google.protobuf.Empty);
+    
+}
+
+enum JogDirectionEnum{
+        Xplus = 0;
+        XLess = 1;
+        YPlus = 2;
+        YLess = 3;
+        ZPlus = 4;
+        ZLess = 5;
+}
+
+enum HomeAxis{
+        X = 0;
+        Y = 1;
+        XY = 2;
+        Z = 3;
+        All = 4;
+}
+
+
+message HomeRequest{
+    HomeAxis Axis = 1;
+}
+
+
+message JogRequest{
+    JogDirectionEnum direction = 1;
+    double Distance = 2;
+}
+
+message JogExtruderRequest{
+    double Velocity = 1;
+    double Distance = 2;
+    int32 Toolhead = 3;
+}
+
+ 
+
+message  Position{
+    double X = 1;
+    double Y = 2;
+    double Z = 3;
+}
+
+message  UpdateOffset{
+    double Ammount = 1;
+    bool isIncrement = 2;
+}
+
+message  ForceZPositionMessage{
+    double NewPosition = 1;
+}

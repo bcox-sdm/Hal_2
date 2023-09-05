@@ -23,6 +23,7 @@ using System.Numerics;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.WeldView;
 
 namespace Essentium3D.DeD.Models
 {
@@ -68,7 +69,7 @@ namespace Essentium3D.DeD.Models
 
         #region Laser
 
-        private LaserSettings LaserSettings { get; set; }
+        public LaserSettings LaserSettings { get; set; }
 
         public override long PrintTotalLines => throw new NotImplementedException();
 
@@ -168,6 +169,7 @@ namespace Essentium3D.DeD.Models
             BLTouch = new TouchSensor(RaiseHseEvent, BLTouchSettings.Load($"{_featuresPath}{FileNames.BLTOUCH}").Backup().Save());//BlTouchDeviceBase();
             CreateLaser();
 
+            WView = new WeldView4();        
         }
 
         private void CreateLaser()
@@ -862,20 +864,26 @@ namespace Essentium3D.DeD.Models
         /// <summary>
         /// Move between head and BL Touch sensor
         /// </summary>
-        /// <param name="MoveToBLTouch">True if to move to head, false otherwise</param>
+        /// <param name="MoveToBLTouch">True if to move to bltouch, false otherwise</param>
         public void MoveBetweenBLTouchAndHead(bool MoveToBLTouch)
         {
             var safeDistance = CalibrationSettings.SafeDistance;
             var routineXYSpeed = CalibrationSettings.RoutineXYSpeed;
 
-            bool SensorWasDeployed = IsBLTouchExtended;
             try
             {
                 BLTouch.StowPin();
 
-                Directions ThisMoveDirection = MoveToBLTouch ? Directions.NEGATIVE : Directions.POSITIVE;
-                CurrentToolHead.X.MoveRelative(ThisMoveDirection, CalibrationSettings.TouchSensorXOffset, routineXYSpeed);
-                CurrentToolHead.Y.MoveRelative(ThisMoveDirection, CalibrationSettings.TouchSensorYOffset, routineXYSpeed);
+                double xmove = CalibrationSettings.TouchSensorXOffset;
+                double ymove = CalibrationSettings.TouchSensorYOffset;
+                if (MoveToBLTouch)
+                {
+                    xmove *= -1;
+                    ymove *= -1;
+                }
+                // in the lines below, note that the MoveRelative method takes the absolute value of the offsets
+                CurrentToolHead.X.MoveRelative(xmove < 0 ? Directions.NEGATIVE : Directions.POSITIVE, CalibrationSettings.TouchSensorXOffset, routineXYSpeed);
+                CurrentToolHead.Y.MoveRelative(ymove < 0 ? Directions.NEGATIVE : Directions.POSITIVE, CalibrationSettings.TouchSensorYOffset, routineXYSpeed);
 
                 if (MotionResult())
                     throw new Exception("Error moving to touch Sensor");
@@ -886,11 +894,6 @@ namespace Essentium3D.DeD.Models
                 Logger.WriteError(s);
                 var message = $"Touch Routine T{ActiveToolHeadId} {s}";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
-            }
-            finally
-            {
-                if (SensorWasDeployed)
-                    BLTouch.DeployTouch();
             }
         }
 

@@ -108,6 +108,15 @@ namespace Essentium3D.Hse240.Models
 
         public int CNCFreeSpace => Controller101.CNCA.FreeSpace;
 
+        public override double DynamicZOffset
+        {
+            get => Z0.ConvertToUserUnits(Messenger101.GetRegister<int>(Registers240.Controller101.USER_Z_OFFSET) * (-1));
+            set {
+                Messenger101.SetRegister<int>(Registers240.Controller101.USER_Z_OFFSET, (Z0.ConvertToCounts(value) * (-1)));
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T0ZOffset, new DoubleArgs() { D = value }));
+            }
+        }
+
         public bool IsSynchronized => true;
 
         public bool IsTouchActive => Messenger101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString());
@@ -256,6 +265,8 @@ namespace Essentium3D.Hse240.Models
 
         #region Public
 
+
+      
         /// <summary>
         /// Returns versions dictionary
         /// </summary>
@@ -1519,7 +1530,7 @@ namespace Essentium3D.Hse240.Models
                 var T1Offsets = (xT1 - xT0, yT1 - yT0, zT1 - zT0);
                 _toolHeads[1].Offsets = new[] { xT1 - xT0, yT1 - yT0, zT1 - zT0, 0 };  // Last 0 is for temperature offset
                 SaveOffsets(T1Offsets);
-
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1ZOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[2] }));
                 //Update Centers
                 SaveCalStartPoints(0, xT0, yT0);
                 SaveCalStartPoints(1, xT1, yT1);
@@ -2599,6 +2610,8 @@ namespace Essentium3D.Hse240.Models
             settings.Save();
         }
 
+      
+
         public void SaveCalStartPoints(int toolhead, double x, double y)
         {
             
@@ -2642,7 +2655,11 @@ namespace Essentium3D.Hse240.Models
             _gcodeTotal = _gcodeSegmentStreamer.TotalGcodeLines;
 
             Logger.WriteDebug($"Downloading Segments...");
-            FillBuffer(CncSettings.ComputerBufferSize);
+            var canFill = FillBuffer(CncSettings.ComputerBufferSize);
+            if (!canFill) {
+                return; 
+            }
+
             Logger.WriteDebug($"After Preload Buffer size: {CNCFreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
 
             _toolHeads.ForEach(t => (t.Extruder as Axis).RptWait = SwapAxis.DitherWait);
@@ -2686,6 +2703,11 @@ namespace Essentium3D.Hse240.Models
 
         public override void RestartCNC()
         {
+
+            if (CurrentToolHead.ID != activeToolHeadOnPause) {
+                SwapToolhead(activeToolHeadOnPause, SwapToolheadMode.PRINT_MODE);
+            }
+
             PopPrintState();
             PauseCNC();
 
@@ -2755,8 +2777,10 @@ namespace Essentium3D.Hse240.Models
             SpinWait.SpinUntil(() => !Z0.IsInMotion, 60 * 1000);
         }
 
+        private ToolHeadId activeToolHeadOnPause; 
         public void PushPrintState()
         {
+            activeToolHeadOnPause = CurrentToolHead.ID;
             //Clear queue so we're the only print state saved
             _axesPrintPositions.Clear();
 
@@ -3058,6 +3082,43 @@ namespace Essentium3D.Hse240.Models
             Logger.WriteDebug("Tool Swap Complete!");
         }
 
+        public async Task HomeAxis(List<AxisId> axisList)
+        {
+            foreach (AxisId axisId in axisList)
+            {
+                foreach (var axis in MainAxes)
+                {
+                    if (axis.ID == axisId) {
+                        axis.Home();
+                    }
+                }
+            }
+
+            await Task.Run(() => {
+                while (AxisOnMotion(axisList))
+                {
+                    Task.Delay(1000);
+                }
+            });
+        }
+
+        public bool AxisOnMotion(List<AxisId> axisList) {
+
+            foreach (AxisId axisId in axisList)
+            {
+                foreach (var axis in MainAxes)
+                {
+                    if (axis.ID == axisId)
+                    {
+                        if (axis.IsInMotion) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false; 
+        }
+
         public override bool HomeAll()
         {
 
@@ -3113,6 +3174,58 @@ namespace Essentium3D.Hse240.Models
             th.Y.SetPosition(th.Y.HomePosition);
             th.Z.SetPosition(th.Z.HomePosition);
 
+        }
+
+        private IMainAxis GetTOAxisByAxisId(AxisId id)
+        {
+            switch (id)
+            {
+                case AxisId.X0:
+                    return ToolHeads[0].X;
+                case AxisId.Y0:
+                    return ToolHeads[0].Y;
+                case AxisId.Z1:
+                    return ToolHeads[0].Z;
+            }
+            return null;
+        }
+
+        public async Task JogDistance(AxisId id, Directions direction, double distance)
+        {
+            var axis = GetTOAxisByAxisId(id);
+            double speed;
+            speed = XYSpeed;
+
+            switch (id)
+            {
+                case AxisId.X0:
+                case AxisId.Y0:
+                case AxisId.X1:
+                case AxisId.Y1:
+                    speed = XYSpeed;
+                    break;
+                case AxisId.E0:
+                case AxisId.E1:
+                    speed = ESpeed;
+                    break;
+                case AxisId.Z1:
+                    speed = ZSpeed;
+                    break;
+                default:
+                    distance = 0;
+                    speed = 0;
+                    break;
+            }
+
+            axis.MoveRelative(direction, distance, speed);
+
+            await Task.Run(() =>
+            {
+                while (axis.IsInMotion)
+                {
+                    Task.Delay(1000);
+                }
+            });
         }
 
         public void Jog(AxisId id, JogType jogType, Directions direction)
@@ -3378,7 +3491,7 @@ namespace Essentium3D.Hse240.Models
             CancellationToken ct = tokenSource2.Token;
 
             this.EnableHeaterAndWaitTemperature(toolheadId, tempRef);
-           
+
 
             Logger.WriteInfo("Starting Extruder load");
 
@@ -3519,12 +3632,13 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         /// <param name="canisterNum"></param>
         /// <returns></returns>
-        public bool CanisterLoad(int canisterNum)
+        public bool CanisterLoad(int canisterNum, CancellationToken cancellationToken)
         {
             SmartFeeder.TorqueErrorDetected += InitiateTorqueErrorRecovery;
 
             // Initiate new instance of cancellation token in each loop cycle
-            ctSourceCanister[canisterNum] = new CancellationTokenSource();
+            ctSourceCanister[canisterNum] = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
             var ct = ctSourceCanister[canisterNum].Token;
 
             var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
@@ -3592,6 +3706,7 @@ namespace Essentium3D.Hse240.Models
                         {
                             var error = $"Canister {CanisterHse240Map(canisterNum)} Load Cancelled";
                             RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_LOAD_ERROR, ModelNameConversions.Canister(canisterNum), error));
+                            SmartFeeder.Stop(canisterNum );
                             Logger.WriteDebug(error);
                             break;
                         }
@@ -3611,7 +3726,8 @@ namespace Essentium3D.Hse240.Models
 
                 Thread.Sleep(700); // This delay is needed and 700 ms seems to be the samllest value that works
 
-                if (GetCanisterState(canisterNum) == CanisterState.Loaded) {
+                if (GetCanisterState(canisterNum) == CanisterState.Loaded)
+                {
                     return true;
                 }
 
@@ -3644,11 +3760,11 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         /// <param name="canisterNum"></param>
         /// <returns></returns>
-        public bool CanisterUnload(int canisterNum)
+        public bool CanisterUnload(int canisterNum, CancellationToken cancellationToken)
         {
-            ctSourceCanister[canisterNum] = new CancellationTokenSource();
-
-            var ct = ctSourceCanister[canisterNum].Token;
+            ctSourceCanister[canisterNum] = CancellationTokenSource.CreateLinkedTokenSource(  cancellationToken);
+            
+            var ct = ctSourceCanister[canisterNum] .Token;
 
             SmartFeeder.TorqueErrorDetected += InitiateTorqueErrorRecovery;
 
@@ -3784,9 +3900,15 @@ namespace Essentium3D.Hse240.Models
             _alarmsMonitor.OnCycleEnded += AlarmMonitor.DoMonitorActions;
 
             TurnOnOffDryer1(true);
+
+            //Send Current Values 
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1ZOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[2] }));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T0ZOffset, new DoubleArgs() { D = this.DynamicZOffset }));
+
         }
 
-        private  void TurnOnOffDryer1(bool state) {
+        private void TurnOnOffDryer1(bool state)
+        {
             var dryer = HardwareDevices.Single<Dryer1>();
             dryer.SetState(DigitalHardwareBase.FromLogicalState(state));
         }

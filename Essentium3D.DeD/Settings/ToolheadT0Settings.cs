@@ -14,9 +14,13 @@ namespace Essentium3D.DeD.Settings
 
         public int WireContactInputNum { get; set; } = 9;
 
-        public override char TouchSensorPort { get; set; } = 'G';
+        public string EStopPressedInputPort { get; set; } = "G";    // Needs to be assigned
 
-        public override int TouchSensorInputNum { get; set; } = 1;
+        public int EStopPressedInputNum { get; set; } = 8;          // Needs to be assigned
+
+        public override char TouchSensorPort { get; set; } = 'A';
+
+        public override int TouchSensorInputNum { get; set; } = 8;
 
         public override Dictionary<ParkOptions, double[]> ParkParameters { get; set; } = GetParkParameters();
 

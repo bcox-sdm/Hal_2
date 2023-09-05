@@ -4,22 +4,243 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
       xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
       Title="Settings"
-      d:DesignHeight="300"
-      d:DesignWidth="300"
+      d:DesignHeight="880" 
+      d:DesignWidth="800"
       mc:Ignorable="d">
 
-  
-    <Grid>
 
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="68"></RowDefinition>
+            <RowDefinition Height="*"></RowDefinition>
+        </Grid.RowDefinitions>
+        <Label Content="{Binding PrinterStateStr}" Grid.Row="0" FontSize="48" />
         <iconPacks:PackIconFontAwesome Width="48"
                                        Height="48"
                                        Margin="10"
+                                       Grid.Row="0"
                                        HorizontalAlignment="Right"
                                        VerticalAlignment="Top"
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Kind="CogsSolid" />
 
+        <TabControl Grid.Row="1" Margin="5" >
+            <TabItem Header="Jog">
+                <Grid>
+                    <Grid.RowDefinitions >
+                        <RowDefinition Height="250"></RowDefinition>
+                        <RowDefinition Height="150"></RowDefinition>
+                        <RowDefinition Height="*"></RowDefinition>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="250"></ColumnDefinition>
+                        <ColumnDefinition Width="250"></ColumnDefinition>
+                        <ColumnDefinition Width="250"></ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+
+                    <!--Jog XY -->
+                    <Button Grid.Row="0" Grid.Column="0" Margin="97,50,97,165" Width="55" Height="35" Command="{Binding JogYPlus}">
+                        <materialDesign:PackIcon
+                            Margin="0"
+                            Width="25"
+                            Height="25"
+                        Kind="ArrowUpThick" />
+                    </Button>
+                    <Button Grid.Row="0" Grid.Column="0" Margin="36,100,158,115" Width="56" Height="35" Command="{Binding JogXLess}">
+                        <materialDesign:PackIcon
+                            Margin="0"
+                            Width="25"
+                            Height="25"
+                        Kind="ArrowLeftThick" />
+                    </Button>
+                    <Button Grid.Row="0" Grid.Column="0" Margin="158,100,36,115" Width="55" Height="35" Command="{Binding JogXPlus}">
+                        <materialDesign:PackIcon
+                            Margin="0"
+                            Width="25"
+                            Height="25"
+                        Kind="ArrowRightThick" />
+                    </Button>
+                    <Button Grid.Row="0" Grid.Column="0" Margin="97,150,97,65" Width="55" Height="35" Command="{Binding JogYLess}">
+                        <materialDesign:PackIcon
+                            Margin="0"
+                            Width="25"
+                            Height="25"
+                        Kind="ArrowDownThick" />
+                    </Button>
+                    <Button Grid.Row="0" Grid.Column="0" Margin="97,100,97,115" Width="55" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeXY}">
+                        <materialDesign:PackIcon
+                            Margin="0"
+                            Width="25"
+                            Height="25"
+                        Kind="Home" />
+                    </Button>
+
+                    <ListBox Grid.Row="0" Grid.ColumnSpan="3"
+                          SelectedIndex="{Binding JogDistanceIndex}"
+                          Height="35"
+                             Margin="126,200,97,15"
+                        Style="{StaticResource MaterialDesignToolToggleListBox}">
+                        <ListBoxItem  Content="0.1" />
+                        <ListBoxItem Content="1" />
+                        <ListBoxItem Content="10" />
+                        <ListBoxItem Content="25" />
+                        <ListBoxItem Content="50" />
+                        <ListBoxItem Content="100" />
+                    </ListBox>
+
+                    <!--Jog Z -->
+
+                    <Button Grid.Row="0" Grid.Column="1" Margin="97,50,97,165" Width="55" Height="35" Command="{Binding JogZLess }">
+                        <materialDesign:PackIcon
+                            Margin="0"
+                            Width="25"
+                            Height="25"
+                        Kind="ArrowUpThick" />
+                    </Button>
+
+                    <Button Grid.Row="0" Grid.Column="1" Margin="97,150,97,65" Width="55" Height="35" Command="{Binding JogZPlus}">
+                        <materialDesign:PackIcon
+                            Margin="0"
+                            Width="25"
+                            Height="25"
+                        Kind="ArrowDownThick" />
+                    </Button>
+                    <Button Grid.Row="0" Grid.Column="1" Margin="97,100,97,115" Width="55" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeZ}">
+                        <materialDesign:PackIcon
+                            Margin="0"
+                            Width="25"
+                            Height="25"
+                        Kind="Home" />
+                    </Button>
+
+                    <!--Home -->
+                    <Button Grid.Row="0" Grid.Column="2" Margin="97,50,48,165" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeAll}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
+                            <TextBlock Text="All" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Row="0" Grid.Column="2" Margin="97,100,48,115" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeX}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
+                            <TextBlock Text="X" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Row="0" Grid.Column="2" Margin="97,150,48,65" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeY}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
+                            <TextBlock Text="Y" />
+                        </StackPanel>
+                    </Button>
+
+                    <!--Move Position-->
+
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="3"  Orientation="Horizontal">
+                        <TextBox materialDesign:HintAssist.Hint="X" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50" Margin="10" Text="{Binding MovePositionX}" />
+                        <TextBox materialDesign:HintAssist.Hint="Y" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50" Margin="10" Text="{Binding MovePositionY}"/>
+                        <TextBox materialDesign:HintAssist.Hint="Z" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50" Margin="10" Text="{Binding MovePositionZ}"/>
+                        <Button   Margin="10" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}"  Command="{Binding MovetoPoint}" >
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Axis" />
+                            </StackPanel>
+                        </Button>
+                        <Button  Margin="10" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}"  >
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Margin="4,.5,5,0" Kind="VectorLine" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Grid.ColumnSpan="3" Margin="15,16,5,268" Height="80">
+                        <TextBox materialDesign:HintAssist.Hint="Extruder Length" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50"  Margin="10" Text="{Binding ExtruderDistance}"/>
+                        <Button   Margin="10" Width="115" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding Retract}"   >
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="RETRACT" />
+                                <materialDesign:PackIcon Margin="4,.5,5,0" Kind="ChevronUp" />
+                            </StackPanel>
+                        </Button>
+                        <ListBox Grid.Row="0" Grid.ColumnSpan="3"
+                          SelectedIndex="{Binding ExtrudeToolHeadIndex}"
+                          Height="35"
+                             Margin="10"
+                        Style="{StaticResource MaterialDesignToolToggleListBox}">
+                            <ListBoxItem  Content="T0" />
+                            <ListBoxItem Content="T1" />
+                        </ListBox>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Grid.ColumnSpan="3" Margin="15,96,5,188" Height="80">
+                        <TextBox materialDesign:HintAssist.Hint="Extruder Speed" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50"  Margin="10" Text="{Binding ExtruderVelocity}"/>
+                        <Button   Margin="10" Width="115" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding Extrude}"   >
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="EXTRUDE" />
+                                <materialDesign:PackIcon Margin="4,.5,5,0" Kind="ChevronDown" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+
+            </TabItem>
+            <TabItem Header="Offset">
+                <StackPanel>
+                    <GroupBox Header="FIRST LAYER CORRECTION" Margin="3">
+                        <Grid>
+                            <Grid.RowDefinitions >
+                                <RowDefinition Height="30"></RowDefinition>
+                                <RowDefinition Height="60"></RowDefinition>
+                                <RowDefinition Height="60"></RowDefinition>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="50"></ColumnDefinition>
+                                <ColumnDefinition Width="60"></ColumnDefinition>
+                                <ColumnDefinition Width="150"></ColumnDefinition>
+                                <ColumnDefinition Width="60"></ColumnDefinition>
+                                <ColumnDefinition Width="150"></ColumnDefinition>
+                            </Grid.ColumnDefinitions>
+                            
+                            <Label  Grid.Row="0" Grid.Column="1"> Thicker</Label>
+                            <Label  Grid.Row="0" Grid.Column="3">Thinner</Label>
+                            <Label  Grid.Row="0" Grid.Column="4">Total Adjust</Label>
+
+                            <Label  Grid.Row="1" Grid.Column="0" Margin="0,20,0,0">T0</Label>
+                            <Label  Grid.Row="2" Grid.Column="0" Margin="0,20,0,0">T1</Label>
+
+
+
+                            <Button  Grid.Row="1" Grid.Column="1"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding T0Thicker}"   Height="45" Content="{materialDesign:PackIcon ChevronDown}"  />
+                            <TextBox Grid.Row="1" Grid.Column="2"  Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="130"   Margin="10,6,10,6" IsEnabled="False" Text="{Binding ThickerThinnerAmmountMessage}"/>
+                            <Button  Grid.Row="1" Grid.Column="3"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding T0Thinner}"   Height="45" Content="{materialDesign:PackIcon ChevronUp}"  />
+
+                            <Button  Grid.Row="2" Grid.Column="1"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding T1Thicker}" Height="45"   Content="{materialDesign:PackIcon ChevronDown}"  />
+                            <TextBox Grid.Row="2" Grid.Column="2"  Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="130"   Margin="10,6,10,6" IsEnabled="False"  Text="{Binding ThickerThinnerAmmountMessage}"/>
+                            <Button  Grid.Row="2" Grid.Column="3"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding T1Thinner}"  Height="45" Content="{materialDesign:PackIcon ChevronUp}"  />
+
+                            <Label  Grid.Row="1" Grid.Column="4" Margin="10" Content="{Binding T0AmmountThickerThinnerAmmountMessage}"></Label>
+                            <Label  Grid.Row="2" Grid.Column="4" Margin="10" Content="{Binding T1AmmountThickerThinnerAmmountMessage}"></Label>
+                        </Grid>
+                    </GroupBox>
+                    <GroupBox Header="Force Z Position" Margin="3">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="60"></ColumnDefinition>
+                                <ColumnDefinition Width="150"></ColumnDefinition>
+                                <ColumnDefinition Width="60"></ColumnDefinition>
+                                <ColumnDefinition Width="150"></ColumnDefinition>
+                            </Grid.ColumnDefinitions>
+                            <Button  Grid.Column="0"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding DecreasezNewZPos}" Height="45"   Content="{materialDesign:PackIcon ChevronDown}"  />
+                            <TextBox Grid.Column="1"  Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="130"   Margin="10,6,10,6" IsEnabled="False"  Text="{Binding NewZPosition, StringFormat=N2}"/>
+                            <Button  Grid.Column="2"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding IncreasezNewZPos}"  Height="45" Content="{materialDesign:PackIcon ChevronUp}"  />
+                            <Button   Grid.Column="3"  Margin="2,6,5,6" Height="45" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding ForceZpos}">Force</Button>
+                        </Grid>
+                    </GroupBox>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Temperatures"></TabItem>
+        </TabControl>
     </Grid>
+
 </Page>

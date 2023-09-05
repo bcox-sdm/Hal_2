@@ -1,0 +1,296 @@
+syntax = "proto3";
+
+option csharp_namespace = "CommonApp";
+package Essentium3D.CommonApp;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
+
+enum AxisID {
+	X = 0;
+	Y = 1;
+	Z = 2;
+	E = 3;
+	H0 = 4;
+	H1 = 5;
+}
+
+enum EventIDs {
+	UnknownEvent = 0;
+	Position = 1;
+	Velocity = 2;
+	H0Temperature = 3;
+	H0TargetTemperature = 4;
+	HeaterEnable = 5;
+	PartFanDuty = 6;                
+	PartFanEnable = 7;                
+	TouchSensed = 8;                
+	Current = 9;                
+	KValue = 12;
+	ControllerFault = 13;
+	HWProtectBits = 14;
+	StatusRegister = 15;
+    CiStatus_1 = 16;
+    JammingCounter = 17;
+	MotionReason = 18;
+	MotorOn = 19;
+	MotionStatus = 20;
+	TriagedEvent = 21;
+	HseEvent = 22;
+	H1Temperature = 23;
+	H1TargetTemperature = 24;
+	BuildVolumeDoorOpen = 25;
+
+	InnerBedHeaterEnabled = 26;  
+    InnerBedHeaterSetpoint = 27;
+
+    OuterBedHeaterEnabled = 28;  
+    OuterBedHeaterSetpoint = 29;
+
+    InfraredHeater1Enabled = 30;  
+    InfraredHeater1Setpoint = 31;
+
+    InfraredHeater2Enabled = 32;  
+    InfraredHeater2Setpoint = 33;
+
+    RedBuildVolumeLightOn = 34;
+    GreenBuildVolumeLightOn = 35;
+    YellowBuildVolumeLightOn = 36;
+    Alarm1LightOn = 37;
+    Alarm2LightOn = 38;
+    SpareLightOn = 39;
+
+    Dryer1On = 40;
+    Dryer2On = 41;
+
+    InnerBedHeaterTemperature = 42;
+    OuterBedHeaterTemperature = 43;
+
+    InfraredHeater1Temperature = 44;
+    InfraredHeater2Temperature = 45;
+
+    Canister0Closed = 46;
+    Canister1Closed = 47;
+    Canister2Closed = 48;
+    Canister3Closed = 49;
+    Canister4Closed = 50;
+    Canister5Closed = 51;
+
+    Button1Pressed = 52;
+    Button2Pressed = 53;
+    Button3Pressed = 54;
+    Button4Pressed = 55;
+    Button5Pressed = 56;
+    Button6Pressed = 57;
+
+    PwmBlower1Frequency = 58;
+    PwmBlower1Enabled = 59;  
+    PwmBlower1DutyCycle = 60;
+
+    PwmBlower2Frequency = 61;
+    PwmBlower2Enabled = 62;  
+    PwmBlower2DutyCycle = 63;
+
+    PwmLight1Frequency = 64;
+    PwmLight1Enabled = 65;  
+    PwmLight1DutyCycle = 66;
+
+    PwmLight2Frequency = 67;
+    PwmLight2Enabled = 68;  
+    PwmLight2DutyCycle = 69;
+
+    PwmFan1Frequency = 70;
+    PwmFan1Enabled = 71;  
+    PwmFan1DutyCycle = 72;
+
+    PwmFan2Frequency = 73;
+    PwmFan2Enabled = 74;  
+    PwmFan2DutyCycle = 75;
+
+    PwmFan3Frequency = 76;
+    PwmFan3Enabled = 77;  
+    PwmFan3DutyCycle = 78;
+
+    PwmFan4Frequency = 79;
+    PwmFan4Enabled = 80;  
+    PwmFan4DutyCycle = 81;
+
+    PwmFan5Frequency = 82;
+    PwmFan5Enabled = 83;  
+    PwmFan5DutyCycle = 84;
+
+    PwmFan6Frequency = 85;
+    PwmFan6Enabled = 86;  
+    PwmFan6DutyCycle = 87;
+
+	ToolHeadRelayOn = 88;
+	//89 unused
+
+	IOBoardConnected = 90;
+	TouchSensed1 = 91;
+
+	HomingStatX = 92;
+	HomingStatY = 93;
+	HomingStatZ = 94;
+
+	//95 unused
+
+	CanisterStatus= 96;
+	
+	SafetyStatus = 97;
+	PrinterState = 98;
+
+	//99 unused
+
+	TerminateMachine = 100;
+}
+
+message EventsMsg {
+	int32 EventID = 1;
+	oneof EventArgs{
+		DoubleArgs doubleArgs = 2;
+		IntArgs intArgs = 3;
+		BoolArgs boolArgs = 4;
+		IntDoubleArgs intDoubleArgs = 5;
+		IntBoolArgs intBoolArgs = 6;
+		Int2String2Args int2String2Args = 7;
+		IntIntArgs	intIntArgs = 8;
+		DigitalStateArgs DigitalStateArgs = 9;
+		HseEventArgs HseEventArgs = 10;
+	}
+}
+
+message NullArgs
+{
+}
+
+message DoubleArgs
+{
+	double D = 1;
+}
+
+message BoolArgs
+{
+	bool B = 1;
+}
+
+message IntArgs
+{
+	int32 I = 3;
+}
+
+message IntBoolArgs
+{
+	int32 I = 3;
+	bool B = 4;
+}
+
+message DigitalOutArgs
+{
+	bool On = 3;
+	bool ChangeCompleted = 4;
+}
+
+message AnalogOutArgs
+{
+	double D = 3;
+	bool ChangeCompleted = 4;
+}
+
+message IntDoubleArgs
+{
+	int32 I = 1;
+	double D = 2;
+}
+
+message Int2String2Args
+{
+	int32 I = 1;
+	int32 I2 = 2;
+	string S = 3;
+	string S2 = 4;
+}
+
+message IntIntArgs
+{
+	int32 I = 1;
+	int32 I2 = 2;
+}
+
+message StringArgs
+{
+	string S = 3;
+}
+
+message String2Args
+{
+	string S = 3;
+	string S2 = 4;
+}
+
+message BoolStringArgs
+{
+	bool B = 3;
+	string S = 4;
+}
+
+enum eDigitalState	// NOTE: These definitions must have the same values as Essentium3D.Support.Enumerations.DigitalState because direct casting is used between these
+{
+	Unknown = 0;
+	True = 1;
+	False = 2;
+}
+
+message DigitalStateArgs
+{
+	eDigitalState State = 1;
+}
+
+enum ErrorSeverity
+{
+	Information = 0;
+	NonCritical = 1;
+	Critical = 2;
+	ResolveError = 3;
+	AcknowledgeError = 4;
+}
+
+enum ModelNames
+{
+	NoName = 0;
+	AxisX = 1;
+	AxisY = 2;
+	AxisZ = 3;
+	AxisZ2 = 4;
+	AxisZ3 = 5;
+	Extruder = 6;
+	Heater0 = 7;
+	Heater1 = 8;
+	SwapAxis = 9;
+	SafetyMonitor = 10;
+	Canister0 = 11;
+	Canister1 = 12;
+	Canister2 = 13;
+	Canister3 = 14;
+	Controller0 = 15;
+	Controller1 = 16;
+	BlTouch = 17;
+	ToolHead0 = 18;
+	ToolHead1 = 19;
+	BedLevel = 20;
+	SmartFeeder = 21;
+	IOBoard = 22;
+	InterfaceBoard = 23;
+	ChamberBoard = 24;
+	Calibrations = 25;
+}
+
+message HseEventArgs
+{
+	ErrorSeverity Severity = 1;
+	ModelNames Model = 2;
+	uint32 ErrorCode = 3;
+	string Message = 4;
+}
+

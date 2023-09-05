@@ -31,7 +31,7 @@ namespace Essentium3D.SmartFeeder.Models
         #region Public Properties
         public double Ki { get; set; } = 0.2;
         public double AntiWindupThreashold { get; set; } = 1.0;
-        public double TorqueSetPoint { get; set; } = 2.0;
+        public double TorqueSetPoint { get; set; } = 8;
         public double MaxIntegral { get; set; } = 100;
         public bool EnableDataLogger { get; set; } = false;
 
@@ -98,7 +98,7 @@ namespace Essentium3D.SmartFeeder.Models
 
                     double dt = (DateTime.Now - _lastTime[canisterNum]).TotalSeconds;
                     dt = Math.Max(0.0001, dt); // Avoid division by zero
-                    if (Math.Abs(torqueError) > AntiWindupThreashold)
+                    if (Math.Abs(torqueError) > AntiWindupThreashold && (dt < 10.0) ) // Reset integral if long time has passed
                     {
                         _integralValue[canisterNum] += Ki * torqueError * dt;
                         _integralValue[canisterNum] = Math.Max(-MaxIntegral, Math.Min(MaxIntegral, _integralValue[canisterNum]));

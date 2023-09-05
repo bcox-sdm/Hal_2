@@ -83,6 +83,8 @@
             lblBedTempVal = new System.Windows.Forms.ToolStripStatusLabel();
             lblWireTouch = new System.Windows.Forms.ToolStripStatusLabel();
             WireTouchVal = new System.Windows.Forms.ToolStripStatusLabel();
+            lblEStopPressed = new System.Windows.Forms.ToolStripStatusLabel();
+            EStopPressed = new System.Windows.Forms.ToolStripStatusLabel();
             btnAbort = new System.Windows.Forms.Button();
             btnAutoBedLevel = new System.Windows.Forms.Button();
             lblRetract = new System.Windows.Forms.Label();
@@ -181,7 +183,7 @@
             tbCalStartZ = new System.Windows.Forms.TextBox();
             tbCalStartY = new System.Windows.Forms.TextBox();
             tbCalStartX = new System.Windows.Forms.TextBox();
-            tabControl1 = new System.Windows.Forms.TabControl();
+            MeltPool = new System.Windows.Forms.TabControl();
             tabPage2 = new System.Windows.Forms.TabPage();
             label30 = new System.Windows.Forms.Label();
             TouchOffsetX = new System.Windows.Forms.TextBox();
@@ -200,6 +202,13 @@
             tbCSVPrefix = new System.Windows.Forms.TextBox();
             cbSaveGridCSV = new System.Windows.Forms.CheckBox();
             label35 = new System.Windows.Forms.Label();
+            tabPage3 = new System.Windows.Forms.TabPage();
+            label38 = new System.Windows.Forms.Label();
+            btnSaveMeltPoolConstants = new System.Windows.Forms.Button();
+            label39 = new System.Windows.Forms.Label();
+            tbxMeltPoolCorrectionFactor = new System.Windows.Forms.TextBox();
+            label33 = new System.Windows.Forms.Label();
+            tbxDesiredMeltPoolD = new System.Windows.Forms.TextBox();
             btnBedMapping = new System.Windows.Forms.Button();
             bgTopoControls = new System.Windows.Forms.GroupBox();
             rbtnEnableT0_Topo = new System.Windows.Forms.RadioButton();
@@ -245,9 +254,10 @@
             ((System.ComponentModel.ISupportInitialize)tbarLaserOverride).BeginInit();
             ((System.ComponentModel.ISupportInitialize)nudTestTime).BeginInit();
             ((System.ComponentModel.ISupportInitialize)tbLaserPower).BeginInit();
-            tabControl1.SuspendLayout();
+            MeltPool.SuspendLayout();
             tabPage2.SuspendLayout();
             tabPage1.SuspendLayout();
+            tabPage3.SuspendLayout();
             bgTopoControls.SuspendLayout();
             SuspendLayout();
             // 
@@ -580,7 +590,7 @@
             // statusStrip1
             // 
             statusStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
-            statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { T0, lblX0, X0Val, lbX0Home, lblY0, Y0Val, lbY0Home, lblZ0, Z0Val, lbZ1Home, toolStripStatusLabel2, E0Val, lblT0, T0Val, lbTouch0, Touch0Val, toolStripStatusLabel1, lbCalVal, lblBedTemp, lblBedTempVal, lblWireTouch, WireTouchVal });
+            statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { T0, lblX0, X0Val, lbX0Home, lblY0, Y0Val, lbY0Home, lblZ0, Z0Val, lbZ1Home, toolStripStatusLabel2, E0Val, lblT0, T0Val, lbTouch0, Touch0Val, toolStripStatusLabel1, lbCalVal, lblBedTemp, lblBedTempVal, lblWireTouch, WireTouchVal, lblEStopPressed, EStopPressed });
             statusStrip1.Location = new System.Drawing.Point(0, 649);
             statusStrip1.Name = "statusStrip1";
             statusStrip1.Padding = new System.Windows.Forms.Padding(2, 0, 16, 0);
@@ -737,6 +747,18 @@
             WireTouchVal.AutoSize = false;
             WireTouchVal.Name = "WireTouchVal";
             WireTouchVal.Size = new System.Drawing.Size(50, 49);
+            // 
+            // lblEStopPressed
+            // 
+            lblEStopPressed.Name = "lblEStopPressed";
+            lblEStopPressed.Size = new System.Drawing.Size(83, 49);
+            lblEStopPressed.Text = "EStop Pressed:";
+            // 
+            // EStopPressed
+            // 
+            EStopPressed.AutoSize = false;
+            EStopPressed.Name = "EStopPressed";
+            EStopPressed.Size = new System.Drawing.Size(50, 49);
             // 
             // btnAbort
             // 
@@ -1843,16 +1865,17 @@
             tbCalStartX.TabIndex = 49;
             tbCalStartX.Text = "100";
             // 
-            // tabControl1
+            // MeltPool
             // 
-            tabControl1.Controls.Add(tabPage2);
-            tabControl1.Controls.Add(tabPage1);
-            tabControl1.Location = new System.Drawing.Point(1144, 421);
-            tabControl1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            tabControl1.Name = "tabControl1";
-            tabControl1.SelectedIndex = 0;
-            tabControl1.Size = new System.Drawing.Size(413, 222);
-            tabControl1.TabIndex = 91;
+            MeltPool.Controls.Add(tabPage2);
+            MeltPool.Controls.Add(tabPage1);
+            MeltPool.Controls.Add(tabPage3);
+            MeltPool.Location = new System.Drawing.Point(1144, 421);
+            MeltPool.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            MeltPool.Name = "MeltPool";
+            MeltPool.SelectedIndex = 0;
+            MeltPool.Size = new System.Drawing.Size(413, 222);
+            MeltPool.TabIndex = 91;
             // 
             // tabPage2
             // 
@@ -2064,6 +2087,81 @@
             label35.Size = new System.Drawing.Size(41, 15);
             label35.TabIndex = 54;
             label35.Text = "Start Y";
+            // 
+            // tabPage3
+            // 
+            tabPage3.Controls.Add(label38);
+            tabPage3.Controls.Add(btnSaveMeltPoolConstants);
+            tabPage3.Controls.Add(label39);
+            tabPage3.Controls.Add(tbxMeltPoolCorrectionFactor);
+            tabPage3.Controls.Add(label33);
+            tabPage3.Controls.Add(tbxDesiredMeltPoolD);
+            tabPage3.Location = new System.Drawing.Point(4, 24);
+            tabPage3.Name = "tabPage3";
+            tabPage3.Padding = new System.Windows.Forms.Padding(3);
+            tabPage3.Size = new System.Drawing.Size(405, 194);
+            tabPage3.TabIndex = 2;
+            tabPage3.Text = "Melt Pool";
+            tabPage3.UseVisualStyleBackColor = true;
+            // 
+            // label38
+            // 
+            label38.AutoSize = true;
+            label38.Location = new System.Drawing.Point(156, 15);
+            label38.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label38.Name = "label38";
+            label38.Size = new System.Drawing.Size(29, 15);
+            label38.TabIndex = 65;
+            label38.Text = "mm";
+            // 
+            // btnSaveMeltPoolConstants
+            // 
+            btnSaveMeltPoolConstants.Location = new System.Drawing.Point(18, 151);
+            btnSaveMeltPoolConstants.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnSaveMeltPoolConstants.Name = "btnSaveMeltPoolConstants";
+            btnSaveMeltPoolConstants.Size = new System.Drawing.Size(71, 27);
+            btnSaveMeltPoolConstants.TabIndex = 64;
+            btnSaveMeltPoolConstants.Text = "Save";
+            btnSaveMeltPoolConstants.UseVisualStyleBackColor = true;
+            btnSaveMeltPoolConstants.Click += btnSaveMeltPoolConstants_Click;
+            // 
+            // label39
+            // 
+            label39.AutoSize = true;
+            label39.Location = new System.Drawing.Point(11, 44);
+            label39.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label39.Name = "label39";
+            label39.Size = new System.Drawing.Size(99, 15);
+            label39.TabIndex = 63;
+            label39.Text = "Correction Factor";
+            // 
+            // tbxMeltPoolCorrectionFactor
+            // 
+            tbxMeltPoolCorrectionFactor.Location = new System.Drawing.Point(116, 40);
+            tbxMeltPoolCorrectionFactor.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbxMeltPoolCorrectionFactor.Name = "tbxMeltPoolCorrectionFactor";
+            tbxMeltPoolCorrectionFactor.Size = new System.Drawing.Size(37, 23);
+            tbxMeltPoolCorrectionFactor.TabIndex = 62;
+            tbxMeltPoolCorrectionFactor.Text = "400";
+            // 
+            // label33
+            // 
+            label33.AutoSize = true;
+            label33.Location = new System.Drawing.Point(11, 15);
+            label33.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label33.Name = "label33";
+            label33.Size = new System.Drawing.Size(97, 15);
+            label33.TabIndex = 61;
+            label33.Text = "Desired Diameter";
+            // 
+            // tbxDesiredMeltPoolD
+            // 
+            tbxDesiredMeltPoolD.Location = new System.Drawing.Point(116, 11);
+            tbxDesiredMeltPoolD.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbxDesiredMeltPoolD.Name = "tbxDesiredMeltPoolD";
+            tbxDesiredMeltPoolD.Size = new System.Drawing.Size(37, 23);
+            tbxDesiredMeltPoolD.TabIndex = 60;
+            tbxDesiredMeltPoolD.Text = "0.5";
             // 
             // btnBedMapping
             // 
@@ -2406,7 +2504,7 @@
             Controls.Add(btnMapBedIteration);
             Controls.Add(bgTopoControls);
             Controls.Add(btnBedMapping);
-            Controls.Add(tabControl1);
+            Controls.Add(MeltPool);
             Controls.Add(BtnReset);
             Controls.Add(groupBox8);
             Controls.Add(groupBox7);
@@ -2472,11 +2570,13 @@
             ((System.ComponentModel.ISupportInitialize)tbarLaserOverride).EndInit();
             ((System.ComponentModel.ISupportInitialize)nudTestTime).EndInit();
             ((System.ComponentModel.ISupportInitialize)tbLaserPower).EndInit();
-            tabControl1.ResumeLayout(false);
+            MeltPool.ResumeLayout(false);
             tabPage2.ResumeLayout(false);
             tabPage2.PerformLayout();
             tabPage1.ResumeLayout(false);
             tabPage1.PerformLayout();
+            tabPage3.ResumeLayout(false);
+            tabPage3.PerformLayout();
             bgTopoControls.ResumeLayout(false);
             bgTopoControls.PerformLayout();
             ResumeLayout(false);
@@ -2599,7 +2699,7 @@
         private System.Windows.Forms.TextBox tbCalIncX;
         private System.Windows.Forms.Label label22;
         private System.Windows.Forms.TextBox tbCalSamples;
-        private System.Windows.Forms.TabControl tabControl1;
+        private System.Windows.Forms.TabControl MeltPool;
         private System.Windows.Forms.TabPage tabPage1;
         private System.Windows.Forms.TabPage tabPage2;
         private System.Windows.Forms.Button btnSaveOffset;
@@ -2682,10 +2782,19 @@
         private System.Windows.Forms.TextBox TouchOffsetZ;
         private System.Windows.Forms.Label CurrentLayerText;
         private System.Windows.Forms.Label label36;
+        private System.Windows.Forms.TabPage tabPage3;
+        private System.Windows.Forms.Label label33;
+        private System.Windows.Forms.TextBox tbxDesiredMeltPoolD;
+        private System.Windows.Forms.Label label39;
+        private System.Windows.Forms.TextBox tbxMeltPoolCorrectionFactor;
+        private System.Windows.Forms.Label label38;
+        private System.Windows.Forms.Button btnSaveMeltPoolConstants;
         private System.Windows.Forms.Button btnMoveToBLTouchSensor;
         private System.Windows.Forms.Button btnMoveToHead;
         private System.Windows.Forms.ToolStripStatusLabel lblWireTouch;
         private System.Windows.Forms.ToolStripStatusLabel WireTouchVal;
+        private System.Windows.Forms.ToolStripStatusLabel lblEStopPressed;
+        private System.Windows.Forms.ToolStripStatusLabel EStopPressed;
     }
 }
 

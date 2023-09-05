@@ -19,6 +19,11 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using NLog.Fluent;
+using NLog;
+using Logger = Essentium3D.Agito.Domain.Utilities.Logger;
+using log4net;
+using LogManager = NLog.LogManager;
 
 namespace Essentium3D.Hse.Models
 {
@@ -582,6 +587,7 @@ namespace Essentium3D.Hse.Models
         {
             if (_gcodeSegmentStreamer.SegmentAvailable())
             {
+                var logger = LogManager.GetCurrentClassLogger();
                 try
                 {
                     int counter = 0;
@@ -612,6 +618,11 @@ namespace Essentium3D.Hse.Models
 
                         if (subSegments.Count > 0)
                         {
+                            foreach ( CNCSegment subSegment in subSegments)
+                            {
+                                
+                               logger.WithProperties(new[] { new KeyValuePair<string, object>("Segmentid", subSegment.SegmentID), new KeyValuePair<string, object>("CodeLine", subSegment.GcodeLine), new KeyValuePair<string, object>("File", FileName) }).Trace(string.Format(subSegment.Description));
+                            }
                             Controller101.CNCA.PushMultipleSegments(subSegments, AgitoSettings.DisableBulkSegments);
                             subSegments.Clear();
                         }
@@ -631,6 +642,9 @@ namespace Essentium3D.Hse.Models
                 }
                 catch (Exception ex)
                 {
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SOFTWARE_ERROR,
+                                              CommonApp.ModelNameConversions.Controller(0),
+                                              "Error procesing the file please review it"));
                     Logger.WriteError($"Error downloading segments: \n{ex.Message}");
                 }
             }
