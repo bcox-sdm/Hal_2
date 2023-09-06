@@ -793,20 +793,19 @@ namespace Essentium3D.DeD.Models
 
             try
             {
+                if (MotionResult())
+                    throw new Exception("Still in motion at beginning");
                 Logger.WriteDebug($"Moving Z relative {safeDistance:F3}");
+
+                var SaveX = CurrentToolHead.X.Position;
+                var SaveY = CurrentToolHead.Y.Position;
+                var SaveZ = CurrentToolHead.Z.Position;
 
                 CalibrationMinZ = CurrentToolHead.Z.Position - 1;   // Only permit 1mm past where it was last printing to avoid collisions.
                 CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, safeDistance, routineZSpeed);
 
                 if (MotionResult())
                     throw new Exception("Error moving Z to safe distance");
-
-                var SaveX = CurrentToolHead.X.Position;
-                var SaveY = CurrentToolHead.Y.Position;
-                var SaveZ = CurrentToolHead.Z.Position;
-
-                if (MotionResult())
-                    throw new Exception("Still in motion at beginning");
 
                 Logger.WriteDebug($"Moving x,y {SamplePoint[0] + CurrentToolHead.Offsets[0] - CalibrationSettings.TouchSensorXOffset:F3}, {SamplePoint[1] + CurrentToolHead.Offsets[1] - CalibrationSettings.TouchSensorYOffset:F3}");
                 CurrentToolHead.X.MoveAbsolute(SamplePoint[0] + CurrentToolHead.Offsets[0] - CalibrationSettings.TouchSensorXOffset, routineXYSpeed);
@@ -816,7 +815,7 @@ namespace Essentium3D.DeD.Models
                     throw new Exception("Error moving to touch Sensor");
 
                 Logger.WriteDebug($"Starting Touch");
-                if (!StartTouchRoutine())
+                if (!DoTouchRoutine())
                     throw new Exception("Error getting touch sample");
 
                 Console.WriteLine("Done");
@@ -844,8 +843,8 @@ namespace Essentium3D.DeD.Models
                 // Set new z offset for each toolhead
                 foreach (AgitoToolheadBase t in ToolHeads)
                 {
-                    t.Offsets[2] -= SamplePoint[2] - sample - CalibrationSettings.TouchSensorZOffset;
-                    Logger.WriteDebug($"Done.  New offset: {t.Offsets[2]:F3}");
+                    t.Offsets[2] += sample - (SamplePoint[2] - t.ToolOffset + CalibrationSettings.TouchSensorZOffset);
+                    Logger.WriteInfo($"Adjusting offset: Ideal: {SamplePoint[2]:F3}, Actual: {t.Offsets[2]:F3}");
                 }
             }
             catch (Exception ex)
@@ -1001,14 +1000,45 @@ namespace Essentium3D.DeD.Models
             BLTouch.StowPin();
             return valid;
         }
-        public bool StartTouchRoutine(int toolHead = -1)
+        public bool StartTouchRoutine()
         {
-            bool valid = true;
-            valid &= ZSearch(BedSettings.TouchFastSpeed);
+            CalibrationMinZ = CurrentToolHead.Z.Position - 20;      // Permit larger movement when done by user directly
+            bool valid = DoTouchRoutine();
+           
+            if (valid)
+            {
+                var sample = GetTouchSample();
 
-            valid &= ZSearch(BedSettings.TouchSlowSpeed);
+                Logger.WriteDebug($"Touch Value: {sample:F3}");
 
+                IToolhead t = ToolHeads[0];
+                t.Offsets[0] = t.X.Position;
+                t.Offsets[1] = t.Y.Position;
+                t.Offsets[2] = sample + t.ToolOffset - CalibrationSettings.TouchSensorZOffset;
+                Logger.WriteInfo($"Setting offset: {t.Offsets[2]:f3}");
+            }
             return valid;
+        }
+
+        public bool DoTouchRoutine()
+        {
+            bool valid = ZSearch(BedSettings.TouchFastSpeed);
+
+            if (!valid || GetAxisFault())
+            {
+                Logger.WriteError("Error touching part surface fast");
+                return false;
+            }
+
+            valid = ZSearch(BedSettings.TouchSlowSpeed);
+
+            if (!valid || GetAxisFault())
+            {
+                Logger.WriteError("Error touching part surface slow");
+                return false;
+            }
+
+            return true;
         }
 
         /// <summary>
@@ -1141,7 +1171,7 @@ namespace Essentium3D.DeD.Models
                     Logger.WriteDebug($"Starting Touch Routine");
 
                     // Sets the fast and slow speeds on the controller registers.
-                    if (!StartTouchRoutine())
+                    if (!DoTouchRoutine())
                     {
                         Logger.WriteDebug($"Touch Routine is invalid");
                         return;

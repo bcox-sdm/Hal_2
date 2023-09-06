@@ -480,8 +480,11 @@ namespace Essentium3D.AgitoHMI
                     string sl = s.ToLower();
                     if (sl.IndexOf("z") > 0 && sl.IndexOf("layer") > 0)
                     {
-                        Out.Close();
-                        Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(LayerCount++)), false);
+                        if (LayerCount > 0)
+                        {
+                            Out.Close();
+                            Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(LayerCount++)), false);
+                        }
                     }
                     Out.WriteLine(s);
                 }
@@ -594,8 +597,8 @@ namespace Essentium3D.AgitoHMI
 
                         this.Invoke((Action)(() =>
                         {
-                            TouchOffsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
-                            TouchOffsetZ?.Update();
+                            tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
+                            tbT0offsetZ?.Update();
                         }));
 
                         CurrentLayer++;
@@ -820,6 +823,8 @@ namespace Essentium3D.AgitoHMI
                     Logger.WriteError("Fail Touch routine");
                 }
             });
+            tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F3}";
+            tbT0offsetZ.Update();
         }
 
         private void btnResetUP_Click(object sender, EventArgs e)
@@ -1570,9 +1575,8 @@ namespace Essentium3D.AgitoHMI
                 {
                     var prevRevPosLimit = z.MinPositionLimit;
                     (z as Axis).MinPositionLimit = -100;
-                    if (_product.StartTouchRoutine())
+                    if (_product.DoTouchRoutine())
                     {
-
                         var currentPosition = z.Position;
                         double sample = (_product as DeDProduct).GetTouchSample() - _product.CalibrationSettings.TouchSensorZOffset;
                         double newPosition = currentPosition - sample;
