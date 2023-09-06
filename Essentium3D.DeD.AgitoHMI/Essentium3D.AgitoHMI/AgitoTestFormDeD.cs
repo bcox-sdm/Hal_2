@@ -944,6 +944,8 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+        private bool bEStopPressed = false;
+
         private void updateStatusBar(object sender, System.ComponentModel.ProgressChangedEventArgs e)
         {
             try
@@ -1031,7 +1033,12 @@ namespace Essentium3D.AgitoHMI
                     //Sensors
                     Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
                     WireTouchVal.Text = $"{statusT0.WireInContact.Value}";
-                    EStopPressed.Text = $"{statusT0.EStopPressed.Value}";
+                    if (statusT0.EStopPressed.Value != bEStopPressed)
+                    {
+                        bEStopPressed = statusT0.EStopPressed.Value;
+                        EStopPressed.Text = $"{statusT0.EStopPressed.Value}";
+                        Logger.WriteInfo("EStop " + (bEStopPressed ? "Pressed" : "Released"));
+                    }
 
                     if (statusCNC.IsPrinting.Value)
                     {
@@ -1054,7 +1061,6 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-
             }
         }
 
