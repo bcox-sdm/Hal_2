@@ -769,12 +769,32 @@ namespace Essentium3D.DeD.Models
         /// <summary>
         /// AdjustZOffset - Measure part height and set offset from ideal height specified
         /// </summary>
-        public void AdjustZOffset()
+        public void AdjustZOffset(bool SaveXYZ = false)
         {
-            double[] SamplePoint = _gcodeSegmentStreamer.SamplingPoint(false);
+            double[] SamplePoint;
 
-            if (SamplePoint == null)                                // No printing on that layer, so no need to adjust offset
-                return;
+            var SaveX = CurrentToolHead.X.Position;
+            var SaveY = CurrentToolHead.Y.Position;
+            var SaveZ = CurrentToolHead.Z.Position;
+
+            if (SaveXYZ)
+            {
+                SamplePoint = new double[3];
+                SamplePoint[0] = SaveX;
+                SamplePoint[1] = SaveY;
+                SamplePoint[2] = 0;
+                CurrentToolHead.Offsets[0] = SaveX;
+                CurrentToolHead.Offsets[1] = SaveY;
+                CurrentToolHead.Offsets[2] = 0;                     // Will be measured below
+                CalibrationMinZ = SaveZ - 20;                       // Permit larger movement when requested by hand
+            }
+            else
+            {
+                SamplePoint = _gcodeSegmentStreamer.SamplingPoint(false);
+                if (SamplePoint == null)                                // No printing on that layer, so no need to adjust offset
+                    return;
+                CalibrationMinZ = SaveZ - 2;                        // Only permit small movement past where it was last printing to avoid collisions.
+            }
 
             if (!IsSynchronized)
             {
@@ -785,8 +805,6 @@ namespace Essentium3D.DeD.Models
                 return;
             }
 
-            _mre.Set();
-
             var safeDistance = CalibrationSettings.SafeDistance;
             var routineXYSpeed = CalibrationSettings.RoutineXYSpeed;
             var routineZSpeed = CalibrationSettings.RoutineZSpeed;
@@ -796,11 +814,6 @@ namespace Essentium3D.DeD.Models
                 if (MotionResult())
                     throw new Exception("Still in motion at beginning");
                 Logger.WriteDebug($"Moving Z relative {safeDistance:F3}");
-
-                var SaveX = CurrentToolHead.X.Position;
-                var SaveY = CurrentToolHead.Y.Position;
-                var SaveZ = CurrentToolHead.Z.Position;
-                CalibrationMinZ = SaveZ - 2;                        // Only permit small movement past where it was last printing to avoid collisions.
 
                 CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, safeDistance, routineZSpeed);
 
@@ -828,7 +841,7 @@ namespace Essentium3D.DeD.Models
                 Logger.WriteDebug($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {sample:F3}");
 
                 Logger.WriteDebug($"Moving Z {SaveZ:F3}");
-                CurrentToolHead.Z.MoveAbsolute(SaveZ, routineZSpeed);
+                CurrentToolHead.Z.MoveAbsolute(SaveZ + safeDistance, routineZSpeed);
 
                 if (MotionResult())
                     throw new Exception("Error moving Z back to safe distance");
@@ -844,7 +857,16 @@ namespace Essentium3D.DeD.Models
                 foreach (AgitoToolheadBase t in ToolHeads)
                 {
                     t.Offsets[2] += sample - (SamplePoint[2] - t.ToolOffset + CalibrationSettings.TouchSensorZOffset);
-                    Logger.WriteInfo($"Adjusting offset: Ideal: {SamplePoint[2]:F3}, Actual: {t.Offsets[2]:F3}");
+                    if (SaveXYZ)
+                    {
+                        Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}");
+
+                        t.Z.MoveAbsolute(t.Offsets[2], routineZSpeed);
+                        if (MotionResult())
+                            throw new Exception("Error moving Z back to start");
+                    }
+                    else
+                        Logger.WriteInfo($"Adjusting offset: Ideal: {SamplePoint[2]:F3}, Actual: {t.Offsets[2]:F3}");
                 }
             }
             catch (Exception ex)
@@ -1002,22 +1024,16 @@ namespace Essentium3D.DeD.Models
         }
         public bool StartTouchRoutine()
         {
-            CalibrationMinZ = CurrentToolHead.Z.Position - 20;      // Permit larger movement when done by user directly
-            bool valid = DoTouchRoutine();
-           
-            if (valid)
+            try
             {
-                var sample = GetTouchSample();
-
-                Logger.WriteDebug($"Touch Value: {sample:F3}");
-
-                IToolhead t = ToolHeads[0];
-                t.Offsets[0] = t.X.Position;
-                t.Offsets[1] = t.Y.Position;
-                t.Offsets[2] = sample + t.ToolOffset - CalibrationSettings.TouchSensorZOffset;
-                Logger.WriteInfo($"Setting offset: {t.Offsets[2]:f3}");
+                AdjustZOffset(true);
+                return true;
             }
-            return valid;
+            catch (Exception e)
+            {
+                log.Error($"Error touching part: {e.Message}");
+                return false;
+            }
         }
 
         public bool DoTouchRoutine()
