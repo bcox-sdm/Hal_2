@@ -14,9 +14,9 @@ namespace Essentium3D.DeD.Settings
 
         public int WireContactInputNum { get; set; } = 9;
 
-        public string EStopPressedInputPort { get; set; } = "G";    // Needs to be assigned
+        public string EStopPressedInputPort { get; set; } = "G";
 
-        public int EStopPressedInputNum { get; set; } = 8;          // Needs to be assigned
+        public int EStopPressedInputNum { get; set; } = 10;
 
         public override char TouchSensorPort { get; set; } = 'A';
 
