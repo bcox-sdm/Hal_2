@@ -800,8 +800,8 @@ namespace Essentium3D.DeD.Models
                 var SaveX = CurrentToolHead.X.Position;
                 var SaveY = CurrentToolHead.Y.Position;
                 var SaveZ = CurrentToolHead.Z.Position;
+                CalibrationMinZ = SaveZ - 2;                        // Only permit small movement past where it was last printing to avoid collisions.
 
-                CalibrationMinZ = CurrentToolHead.Z.Position - 1;   // Only permit 1mm past where it was last printing to avoid collisions.
                 CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, safeDistance, routineZSpeed);
 
                 if (MotionResult())
