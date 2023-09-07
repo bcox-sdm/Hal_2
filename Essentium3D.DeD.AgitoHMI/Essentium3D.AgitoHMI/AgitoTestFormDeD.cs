@@ -105,6 +105,7 @@ namespace Essentium3D.AgitoHMI
                 Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
 
                 AppEvents.HseEvent.Event += HseEventHandler;
+                AppEvents.LaserEnable.Event += LaserEnableHandler;
 
                 ToolheadDropdown.DataSource = toolheads;
 
@@ -1457,14 +1458,20 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception)
             {
-
                 throw;
             }
         }
 
-        private void label2_Click(object sender, EventArgs e)
+        private void LaserEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-
+            if (cbEnableLaser.Checked != Args.B)
+            {
+                cbEnableLaser.Invoke((MethodInvoker)delegate
+                {
+                    cbEnableLaser.Checked = Args.B;
+                    cbEnableLaser.Update();
+                });
+            }
         }
 
         private void cbLaserAiming_CheckedChanged(object sender, EventArgs e)

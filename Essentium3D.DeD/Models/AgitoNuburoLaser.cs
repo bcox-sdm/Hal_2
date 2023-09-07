@@ -93,6 +93,7 @@ namespace Essentium3D.DeD.Models
             SetPower(0);
             Task.Delay(_settings.DisableDelay).Wait();
             _IOPort.SetDigitalOutput(_settings.EnableDOut, false);
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserEnable, new BoolArgs() { B = false }));
         } 
 
         /// <summary>
@@ -103,6 +104,7 @@ namespace Essentium3D.DeD.Models
             StopLaser();
             _IOPort.SetDigitalOutput(_settings.EnableDOut, true);
             Task.Delay(_settings.EnableDelay).Wait();
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserEnable, new BoolArgs() { B = true }));
         }
 
         public override bool GetErrorSignal() => _IOPort.GetDigitalInput(_settings.ErrorSignalDIn);
