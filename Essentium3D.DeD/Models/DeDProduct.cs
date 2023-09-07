@@ -780,8 +780,8 @@ namespace Essentium3D.DeD.Models
             if (SaveXYZ)
             {
                 SamplePoint = new double[3];
-                SamplePoint[0] = SaveX;
-                SamplePoint[1] = SaveY;
+                SamplePoint[0] = 0;
+                SamplePoint[1] = 0;
                 SamplePoint[2] = 0;
                 CurrentToolHead.Offsets[0] = SaveX;
                 CurrentToolHead.Offsets[1] = SaveY;
@@ -856,9 +856,9 @@ namespace Essentium3D.DeD.Models
                 // Set new z offset for each toolhead
                 foreach (AgitoToolheadBase t in ToolHeads)
                 {
-                    t.Offsets[2] += sample - (SamplePoint[2] - t.ToolOffset + CalibrationSettings.TouchSensorZOffset);
                     if (SaveXYZ)
                     {
+                        t.Offsets[2] = sample + t.ToolOffset + CalibrationSettings.TouchSensorZOffset;
                         Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}");
 
                         t.Z.MoveAbsolute(t.Offsets[2], routineZSpeed);
@@ -866,7 +866,10 @@ namespace Essentium3D.DeD.Models
                             throw new Exception("Error moving Z back to start");
                     }
                     else
+                    {
+                        t.Offsets[2] += sample - SamplePoint[2];
                         Logger.WriteInfo($"Adjusting offset: Ideal: {SamplePoint[2]:F3}, Actual: {t.Offsets[2]:F3}");
+                    }
                 }
             }
             catch (Exception ex)
@@ -931,7 +934,8 @@ namespace Essentium3D.DeD.Models
             }
 
             Thread.Sleep(500);
-
+            Logger.WriteDebug($"CurrentToolHead.Z.IsInTarget: {CurrentToolHead.Z.IsInTarget}, CurrentToolHead.X.IsInTarget: {CurrentToolHead.X.IsInTarget}, " +
+                                $"CurrentToolHead.Y.IsInTarget: {CurrentToolHead.Y.IsInTarget}, fault: {GetAxisFault()}");
             return !CurrentToolHead.Z.IsInTarget || !CurrentToolHead.X.IsInTarget || !CurrentToolHead.Y.IsInTarget || GetAxisFault();
         }
 
