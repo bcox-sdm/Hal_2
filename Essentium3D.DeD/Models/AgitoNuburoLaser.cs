@@ -106,6 +106,17 @@ namespace Essentium3D.DeD.Models
             Task.Delay(_settings.EnableDelay).Wait();
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserEnable, new BoolArgs() { B = true }));
         }
+        private void LaserEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            if (Sender != this)
+            {
+                if (Args.B)
+                    Enable();
+                else
+                    Disable();
+            }
+        }
+
 
         public override bool GetErrorSignal() => _IOPort.GetDigitalInput(_settings.ErrorSignalDIn);
 

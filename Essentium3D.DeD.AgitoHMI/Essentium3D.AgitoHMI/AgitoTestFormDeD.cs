@@ -30,7 +30,7 @@ using Essentium3D.AgitoHMI.Properties;
 
 namespace Essentium3D.AgitoHMI
 {
-    public partial class AgitoTestFormDeD : Form
+    public partial class AgitoTestFormDeD : Form, IDescribe
     {
         private string filePath = string.Empty;
         private bool connected;
@@ -167,7 +167,6 @@ namespace Essentium3D.AgitoHMI
 
                     cbEnableLaser.Invoke((MethodInvoker)delegate ()
                     {
-
                         cbEnableLaser.Checked = false;
                     });
 
@@ -1440,36 +1439,30 @@ namespace Essentium3D.AgitoHMI
             return watts;
         }
 
+        private bool LaserEnabled = false;
         private void cbEnableLaser_CheckedChanged(object sender, EventArgs e)
         {
-            try
+            if (LaserEnabled != cbEnableLaser.Checked)
             {
-                if (cbEnableLaser.Checked)
-                {
-                    _product.Laser.Enable();
-                }
-                else
-                {
-                    _product.Laser.Disable();
-                    tbLaserPower.Value = 0;
-                    lbLaserPower.Text = $"{GetWattsFromPercentage(tbLaserPower.Value)}";
-                    lbVolts.Text = $"{tbLaserPower.Value / 10.0}";
-                }
-            }
-            catch (Exception)
-            {
-                throw;
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserEnable, new BoolArgs() { B = cbEnableLaser.Checked }));
             }
         }
 
         private void LaserEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            if (cbEnableLaser.Checked != Args.B)
+            if (Sender != this)
             {
                 cbEnableLaser.Invoke((MethodInvoker)delegate
                 {
+                    LaserEnabled = Args.B;
                     cbEnableLaser.Checked = Args.B;
-                    cbEnableLaser.Update();
+
+                    if (!LaserEnabled)              
+                    {
+                        tbLaserPower.Value = 0;
+                        lbLaserPower.Text = $"{GetWattsFromPercentage(tbLaserPower.Value)}";
+                        lbVolts.Text = $"{tbLaserPower.Value / 10.0}";
+                    }
                 });
             }
         }
@@ -1678,5 +1671,19 @@ namespace Essentium3D.AgitoHMI
                 throw;
             }
         }
+
+        #region IDescribe
+
+        public bool Log = false;                                    // Used for debugging.  Set to true to log messages transmitted by NetMQ
+        public log4net.ILog log { get { return CommonEvents.log; } }
+
+        /// <summary>
+        /// return a string describing this model
+        /// </summary>
+        /// <param name="Preface"></param>
+        /// <returns></returns>
+        public string Describe(string Preface = "") { return $"{Preface}{typeof(AgitoTestFormDeD).Name}"; }
+
+        #endregion
     }
 }
