@@ -46,6 +46,7 @@ namespace Essentium3D.DeD.Models
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserPowerControlMethod, new DoubleMethodArgs(AdjustMeltPoolFactor)));
 
             AppEvents.EStopPressed.Event += EStopPressedHandler;
+            AppEvents.LaserEnable.Event += LaserEnableHandler;
         }
 
         /// <summary>

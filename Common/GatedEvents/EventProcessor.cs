@@ -1,12 +1,10 @@
-﻿using System;
+﻿using Common.Events;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using ThreadState = System.Threading.ThreadState;
-
-using Common;
-using Common.Events;
 
 namespace Common.GatedEvents
 {
@@ -257,7 +255,7 @@ namespace Common.GatedEvents
                 int NumberInQueue = TaskList.Count;
                 if (MaximumInQueue < NumberInQueue)
                     MaximumInQueue = NumberInQueue;
-                if (NumberInQueue > 2)                              // If enough waiting, add another task
+                if (NumberInQueue > 2 || TaskList.Count < 4)        // If enough waiting, add another task
                 {
                     CreateThread();
                 }
