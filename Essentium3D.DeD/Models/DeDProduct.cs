@@ -791,7 +791,7 @@ namespace Essentium3D.DeD.Models
             else
             {
                 SamplePoint = _gcodeSegmentStreamer.SamplingPoint(false);
-                if (SamplePoint == null)                                // No printing on that layer, so no need to adjust offset
+                if (SamplePoint == null)                            // No printing on that layer, so no need to adjust offset
                     return;
                 CalibrationMinZ = SaveZ - 2;                        // Only permit small movement past where it was last printing to avoid collisions.
             }
@@ -1026,6 +1026,7 @@ namespace Essentium3D.DeD.Models
             BLTouch.StowPin();
             return valid;
         }
+
         public bool StartTouchRoutine()
         {
             try
@@ -1042,17 +1043,15 @@ namespace Essentium3D.DeD.Models
 
         public bool DoTouchRoutine()
         {
-            bool valid = ZSearch(BedSettings.TouchFastSpeed);
-
-            if (!valid || GetAxisFault())
+            if (!ZSearch(BedSettings.TouchFastSpeed) || GetAxisFault())
             {
                 Logger.WriteError("Error touching part surface fast");
                 return false;
             }
 
-            valid = ZSearch(BedSettings.TouchSlowSpeed);
-
-            if (!valid || GetAxisFault())
+            CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, 2.0, CalibrationSettings.RoutineZSpeed);
+                                                                    // Move just off the sensor
+            if (!ZSearch(BedSettings.TouchSlowSpeed) || GetAxisFault())
             {
                 Logger.WriteError("Error touching part surface slow");
                 return false;
