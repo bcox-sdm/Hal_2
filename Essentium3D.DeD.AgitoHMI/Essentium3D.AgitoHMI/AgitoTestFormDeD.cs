@@ -1222,16 +1222,17 @@ namespace Essentium3D.AgitoHMI
                 _product.ToolHeads[0].Settings.Offsets[2] = double.Parse(tbT0offsetZ.Text);
                 _product.ToolHeads[0].Offsets = _product.ToolHeads[0].Settings.Offsets;
 
+                (_product.ToolHeads[0].Settings as DeD.Settings.ToolheadT0Settings).Save();
+
                 _product.CalibrationSettings.TouchSensorXOffset = double.Parse(TouchOffsetX.Text);
                 _product.CalibrationSettings.TouchSensorYOffset = double.Parse(TouchOffsetY.Text);
                 _product.CalibrationSettings.TouchSensorZOffset = double.Parse(TouchOffsetZ.Text);
+                _product.CalibrationSettings.Save();
             }
             catch (Exception ex)
             {
                 Logger.WriteError($"{ex}");
             }
-
-            (_product.ToolHeads[0].Settings as DeD.Settings.ToolheadT0Settings).Save();
         }
 
         private void btnSaveMeltPoolConstants_Click(object sender, EventArgs e)
