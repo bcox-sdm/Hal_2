@@ -528,7 +528,7 @@ namespace Essentium3D.AgitoHMI
                         {
                             cbArgonValve.Checked = true;
                             Thread.Sleep(_product.Laser.GasValveOpenDelay);
-                                                                    // Allow flow to start before continuing
+                            // Allow flow to start before continuing
                         }));
                     }
 
@@ -1036,6 +1036,8 @@ namespace Essentium3D.AgitoHMI
                     if (statusT0.EStopPressed.Value != bEStopPressed)
                     {
                         bEStopPressed = statusT0.EStopPressed.Value;
+                        btnStartLaser.Enabled = !bEStopPressed;
+                        cbEnableLaser.Enabled = !bEStopPressed;
                         EStopPressed.Text = $"{statusT0.EStopPressed.Value}";
                         Logger.WriteInfo("EStop " + (bEStopPressed ? "Pressed" : "Released"));
                     }
@@ -1444,6 +1446,10 @@ namespace Essentium3D.AgitoHMI
         {
             if (LaserEnabled != cbEnableLaser.Checked)
             {
+                if (bEStopPressed)
+                {
+                    cbEnableLaser.Checked = false;
+                }
                 CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserEnable, new BoolArgs() { B = cbEnableLaser.Checked }));
             }
         }
@@ -1457,7 +1463,7 @@ namespace Essentium3D.AgitoHMI
                     LaserEnabled = Args.B;
                     cbEnableLaser.Checked = Args.B;
 
-                    if (!LaserEnabled)              
+                    if (!LaserEnabled)
                     {
                         tbLaserPower.Value = 0;
                         lbLaserPower.Text = $"{GetWattsFromPercentage(tbLaserPower.Value)}";
