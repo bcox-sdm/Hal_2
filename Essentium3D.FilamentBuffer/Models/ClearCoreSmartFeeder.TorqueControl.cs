@@ -94,6 +94,7 @@ namespace Essentium3D.SmartFeeder.Models
                 else
                 {
                     // Torque Compensation
+                    TorqueSetPoint = TorqueAverageList[canisterNum].Average();
                     double torqueError = TorqueSetPoint - Torques[canisterNum];
 
                     double dt = (DateTime.Now - _lastTime[canisterNum]).TotalSeconds;
