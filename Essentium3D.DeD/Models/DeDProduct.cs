@@ -366,7 +366,7 @@ namespace Essentium3D.DeD.Models
                 ProductModel = "DeD",
                 ColumnNames = columnNames,
                 Description = $"This file contains Axis data of: X, Y, Z, E, CNC Segment ID, LaserPower\n" +
-                $"Convertions: X=[{X0.ConvertToCounts(1)} counts/mm], Y=[{Y0.ConvertToCounts(1)} counts/mm], Z=[{Z0.ConvertToCounts(1)} counts/mm], E=[{E0.ConvertToCounts(1)} counts/mm]",
+                $"Conversions: X=[{X0.ConvertToCounts(1)} counts/mm], Y=[{Y0.ConvertToCounts(1)} counts/mm], Z=[{Z0.ConvertToCounts(1)} counts/mm], E=[{E0.ConvertToCounts(1)} counts/mm]",
                 FileName = FileName,
                 MachineID = "000",
             };
@@ -474,6 +474,15 @@ namespace Essentium3D.DeD.Models
             // Do Z motion last
             Z0.MoveAbsolute(_axesPrintPositions.Dequeue(), ZSpeed);
             SpinWait.SpinUntil(() => !Z0.IsInMotion, 60 * 1000);
+        }
+
+        public override void StopCNC()
+        {
+            IsPaused = false;
+            Logger.WriteDebug("Stopping CNC...");
+            _gcodeSegmentStreamer.Close();
+
+            Controller101.CNCA.StopCNC();
         }
 
         public GridProbeResult GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1, bool dumpToCsv = false, string filenamePrefix = "", bool isBedMapping = false)
@@ -811,18 +820,22 @@ namespace Essentium3D.DeD.Models
 
             try
             {
-                if (MotionResult())
+                if (CurrentToolHead.IsInMotion)
                     throw new Exception("Still in motion at beginning");
                 Logger.WriteDebug($"Moving Z relative {safeDistance:F3}");
 
                 CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, safeDistance, routineZSpeed);
+                while (CurrentToolHead.IsInMotion)
+                    Thread.Sleep(100);
 
-                if (MotionResult())
+                if (!CurrentToolHead.Z.IsInTarget)
                     throw new Exception("Error moving Z to safe distance");
 
                 Logger.WriteDebug($"Moving x,y {SamplePoint[0] + CurrentToolHead.Offsets[0] - CalibrationSettings.TouchSensorXOffset:F3}, {SamplePoint[1] + CurrentToolHead.Offsets[1] - CalibrationSettings.TouchSensorYOffset:F3}");
                 CurrentToolHead.X.MoveAbsolute(SamplePoint[0] + CurrentToolHead.Offsets[0] - CalibrationSettings.TouchSensorXOffset, routineXYSpeed);
                 CurrentToolHead.Y.MoveAbsolute(SamplePoint[1] + CurrentToolHead.Offsets[1] - CalibrationSettings.TouchSensorYOffset, routineXYSpeed);
+                while (CurrentToolHead.IsInMotion)
+                    Thread.Sleep(100);
 
                 if (MotionResult())
                     throw new Exception("Error moving to touch Sensor");
@@ -838,10 +851,12 @@ namespace Essentium3D.DeD.Models
 
                 var sample = GetTouchSample();
 
-                Logger.WriteDebug($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {sample:F3}");
+                Logger.WriteInfo($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {sample:F3}");
 
                 Logger.WriteDebug($"Moving Z {SaveZ:F3}");
                 CurrentToolHead.Z.MoveAbsolute(SaveZ + safeDistance, routineZSpeed);
+                while (CurrentToolHead.IsInMotion)
+                    Thread.Sleep(100);
 
                 if (MotionResult())
                     throw new Exception("Error moving Z back to safe distance");
@@ -849,6 +864,8 @@ namespace Essentium3D.DeD.Models
                 Logger.WriteDebug($"Moving x,y {SaveX:F3}, {SaveY:F3}");
                 CurrentToolHead.X.MoveAbsolute(SaveX, routineXYSpeed);
                 CurrentToolHead.Y.MoveAbsolute(SaveY, routineXYSpeed);
+                while (CurrentToolHead.IsInMotion)
+                    Thread.Sleep(100);
 
                 if (MotionResult())
                     throw new Exception("Error moving back to original position");
@@ -862,13 +879,15 @@ namespace Essentium3D.DeD.Models
                         Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}");
 
                         t.Z.MoveAbsolute(t.Offsets[2], routineZSpeed);
+                        while (CurrentToolHead.IsInMotion)
+                            Thread.Sleep(100);
                         if (MotionResult())
                             throw new Exception("Error moving Z back to start");
                     }
                     else
                     {
                         t.Offsets[2] += sample - SamplePoint[2];
-                        Logger.WriteInfo($"Adjusting offset: Ideal: {SamplePoint[2]:F3}, Actual: {t.Offsets[2]:F3}");
+                        Logger.WriteInfo($"Adjusting offset: Sample: {sample:F3}, Ideal: {SamplePoint[2]:F3}, Actual: {t.Offsets[2]:F3}");
                     }
                 }
             }

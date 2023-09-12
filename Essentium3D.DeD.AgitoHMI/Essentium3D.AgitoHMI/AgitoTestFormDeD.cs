@@ -468,12 +468,15 @@ namespace Essentium3D.AgitoHMI
             {
                 filePath = openFileDialog1.FileName;
                 file = Path.GetFileName(filePath);
-                LayerCount = 0;
+                LayerCount = 1;
 
                 _product.FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), Path.GetFileNameWithoutExtension(filePath));
+                if (Directory.Exists(_product.FileDirectory))
+                    Directory.Delete(_product.FileDirectory, true); // Delete old files to avoid confusion
+
                 Directory.CreateDirectory(_product.FileDirectory);
                 StreamReader In = new StreamReader(filePath);
-                StreamWriter Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(LayerCount++)), false);
+                StreamWriter Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(LayerCount)), false);
                 while (!In.EndOfStream)
                 {
                     string s = In.ReadLine();
@@ -483,7 +486,7 @@ namespace Essentium3D.AgitoHMI
                         if (LayerCount > 0)
                         {
                             Out.Close();
-                            Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(LayerCount++)), false);
+                            Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(++LayerCount)), false);
                         }
                     }
                     Out.WriteLine(s);
@@ -522,7 +525,7 @@ namespace Essentium3D.AgitoHMI
                 _product.FeedrateOverride = 100;
 
                 _product.ActiveToolHeadId = 0;
-                CurrentLayer = 0;
+                CurrentLayer = 1;
 
                 Task.Run(() =>
                 {
@@ -539,7 +542,7 @@ namespace Essentium3D.AgitoHMI
                     if (cbAutoStartStop.Checked)
                         _product.StartDataLogging();
 
-                    while (CurrentLayer < LayerCount)
+                    while (CurrentLayer <= LayerCount)
                     {
                         _product.FileName = LayerFileName(CurrentLayer);
                         if (_product.IsAborted)
@@ -587,19 +590,23 @@ namespace Essentium3D.AgitoHMI
                             }
                         }
 
-
                         this.Invoke((Action)(() =>
                         {
                             tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
                         }));
 
-                        _product.AdjustZOffset();
+                        _product.StopCNC();
 
-                        this.Invoke((Action)(() =>
+                        if (CurrentLayer != LayerCount)
                         {
-                            tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
-                            tbT0offsetZ?.Update();
-                        }));
+                            _product.AdjustZOffset();
+
+                            this.Invoke((Action)(() =>
+                            {
+                                tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
+                                tbT0offsetZ?.Update();
+                            }));
+                        }
 
                         CurrentLayer++;
                     }
@@ -621,8 +628,6 @@ namespace Essentium3D.AgitoHMI
                     // Put things in here that need to happen on exiting a print.
                     if (cbAutoStartStop.Checked)
                         _product.StopDataLogging();
-
-                    _product.CloseGCodeStream(); // This definition is in IHse280iBase and I think should be moved to a lower class. 
                 });
             }
         }
