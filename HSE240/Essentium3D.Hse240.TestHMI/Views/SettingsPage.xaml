@@ -5,7 +5,7 @@
       xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
       xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:usercontrols="clr-namespace:Essentium3D.Hse240.TestHMI.UserControls"
       Title="Settings"
       d:DesignHeight="880" 
       d:DesignWidth="800"
@@ -239,7 +239,9 @@
                     </GroupBox>
                 </StackPanel>
             </TabItem>
-            <TabItem Header="Temperatures"></TabItem>
+            <TabItem Header="Temperatures">
+                <usercontrols:TemperaturesView/>
+            </TabItem>
         </TabControl>
     </Grid>
 

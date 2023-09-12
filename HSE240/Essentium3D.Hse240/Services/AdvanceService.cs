@@ -3,6 +3,7 @@ using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hardware.Models;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Interfaces;
@@ -133,7 +134,7 @@ namespace Essentium3D.Hse240.Services
             }
         }
 
-        public async Task UpdateT0Offset(double ammount,bool isIncrement)
+        public async Task UpdateT0Offset(double ammount, bool isIncrement)
         {
             var offset = _controller.DynamicZOffset;
             offset = isIncrement ? offset + ammount : offset - ammount;
@@ -143,8 +144,8 @@ namespace Essentium3D.Hse240.Services
         public async Task UpdateT1Offset(double ammount, bool isIncrement)
         {
             var offset = _controller.ToolHeads[1].Offsets[2];
-            offset = isIncrement? offset + ammount : offset - ammount;
-            _controller.ToolHeads[1].Offsets[2]= offset;
+            offset = isIncrement ? offset + ammount : offset - ammount;
+            _controller.ToolHeads[1].Offsets[2] = offset;
             _controller.SaveOffsets((_controller.ToolHeads[1].Offsets[0], _controller.ToolHeads[1].Offsets[1], _controller.ToolHeads[1].Offsets[2]));
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1ZOffset, new DoubleArgs() { D = offset }));
         }
@@ -162,9 +163,83 @@ namespace Essentium3D.Hse240.Services
             }
         }
 
-            public string Describe(string Preface = "")
+        public string Describe(string Preface = "")
         {
             return $"{Preface}_Advance Service";
+        }
+
+        public async Task TurnT0HeaterOnOff(bool TunrHeaterOnOff)
+        {
+            if (TunrHeaterOnOff)
+                _controller.ToolHeads[0].Heater.Enable();
+            else
+                _controller.ToolHeads[0].Heater.Disable();
+        }
+
+        public async Task TurnT1HeaterOnOff(bool TunrHeaterOnOff)
+        {
+            if (TunrHeaterOnOff)
+                _controller.ToolHeads[1].Heater.Enable();
+            else
+                _controller.ToolHeads[1].Heater.Disable();
+        }
+
+        public async Task TurnInnerBedHeaterOnOff(bool TunrHeaterOnOff)
+        {
+            var heater = _controller.HardwareDevices.Single<InnerBedHeater>();
+            heater.Enable = TunrHeaterOnOff;
+        }
+
+        public async Task TurnOuterBedHeaterOnOff(bool TunrHeaterOnOff)
+        {
+            var heater = _controller.HardwareDevices.Single<OuterBedHeater>();
+            heater.Enable = TunrHeaterOnOff;
+        }
+
+        public async Task TurnChamberHeater1HeaterOnOff(bool TunrHeaterOnOff)
+        {
+            var heater = _controller.HardwareDevices.Single<InfraredHeater1>();
+            heater.Enable = TunrHeaterOnOff;
+        }
+
+        public async Task TurnChamberHeater2HeaterOnOff(bool TunrHeaterOnOff)
+        {
+            var heater = _controller.HardwareDevices.Single<InfraredHeater2>();
+            heater.Enable = TunrHeaterOnOff;
+        }
+
+        public async Task setT0Temperature(double SetTemperature)
+        {
+            _controller.ToolHeads[0].Heater.SetTemp(SetTemperature);
+        }
+
+        public async Task setT1Temperature(double SetTemperature)
+        {
+            _controller.ToolHeads[1].Heater.SetTemp(SetTemperature);
+        }
+
+        public async Task setInnerBedTemperature(double SetTemperature)
+        {
+            var heater = _controller.HardwareDevices.Single<InnerBedHeater>();
+            heater.Setpoint = SetTemperature;
+        }
+
+        public async Task setOuterBedTemperature(double SetTemperature)
+        {
+            var heater = _controller.HardwareDevices.Single<OuterBedHeater>();
+            heater.Setpoint = SetTemperature;
+        }
+
+        public async Task setChamberHeater1Temperature(double SetTemperature)
+        {
+            var heater = _controller.HardwareDevices.Single<InfraredHeater1>();
+            heater.Setpoint = SetTemperature;
+        }
+
+        public async Task setChamberHeater2Temperature(double SetTemperature)
+        {
+            var heater = _controller.HardwareDevices.Single<InfraredHeater2>();
+            heater.Setpoint = SetTemperature;
         }
     }
 }
