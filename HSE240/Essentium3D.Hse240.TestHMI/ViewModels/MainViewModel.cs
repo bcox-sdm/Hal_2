@@ -300,6 +300,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             if (args.I >= 0 && args.I < Axes.Length)
             {
+                Axes[args.I].MotorOn = args.I2 == 1;
                 Axes[args.I].MotorOnStr = args.S;
             }
         }
@@ -459,7 +460,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             if (bridge != null)                                     // Will be null if instantiated for unit tests
             {
-                IOBoardVM = new IOBoardViewModel();
+                IOBoardVM = new IOBoardViewModel(_channel);
 
                 AppEvents.PrinterState.Event += PrinterStateHandler;
                 AppEvents.SafetyStatus.Event += SafetyStatusHandler;

@@ -8,13 +8,27 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
 {
     public interface IAdvanceService
     {
-        Task Jog(JogDirection jogDirection,double Distance);
+        Task Jog(JogDirection jogDirection, double Distance);
         Task Extrude(double Velocity, double Distance, int toolHeadID);
         Task Retract(double Velocity, double Distance, int toolHeadID);
-        Task MoveToPosition(double X, double Y,double Z);
+        Task MoveToPosition(double X, double Y, double Z);
         Task Home(HomeAxis homeAxis);
         Task UpdateT0Offset(double ammount, bool isIncrement);
         Task UpdateT1Offset(double ammount, bool isIncrement);
         Task ForceZposition(double newPosition);
+
+        Task TurnT0HeaterOnOff(bool TunrHeaterOnOff);
+        Task TurnT1HeaterOnOff(bool TunrHeaterOnOff);
+        Task TurnInnerBedHeaterOnOff(bool TunrHeaterOnOff);
+        Task TurnOuterBedHeaterOnOff(bool TunrHeaterOnOff);
+        Task TurnChamberHeater1HeaterOnOff(bool TunrHeaterOnOff);
+        Task TurnChamberHeater2HeaterOnOff(bool TunrHeaterOnOff);
+        
+        Task setT0Temperature(double SetTemperature);
+        Task setT1Temperature(double SetTemperature);
+        Task setInnerBedTemperature(double SetTemperature);
+        Task setOuterBedTemperature(double SetTemperature);
+        Task setChamberHeater1Temperature(double SetTemperature);
+        Task setChamberHeater2Temperature(double SetTemperature);
     }
 }

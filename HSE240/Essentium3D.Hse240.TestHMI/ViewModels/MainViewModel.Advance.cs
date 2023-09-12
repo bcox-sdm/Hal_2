@@ -42,6 +42,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _ForceZpos = new DelegateCommand(async p => await ForceZPosition(), (object o) => true);
             _IncreasezNewZPos = new DelegateCommand(p => IncreaseNewZPos(), (object o) => true);
             _DecreasezNewZPos = new DelegateCommand(p => DecreaseNewZPos(), (object o) => true);
+
+            _H0OnOff = new DelegateCommand(async p => await H0OnOffMethod(), (object o) => true);
+            _H0SetTemp = new DelegateCommand(async p => await H0SetTempMethod(p), (object o) => true);
+
+            _H1OnOff = new DelegateCommand(async p => await H1OnOffMethod(), (object o) => true);
+            _H1SetTemp = new DelegateCommand(async p => await H1SetTempMethod(p), (object o) => true);
         }
 
         public ICommand JogXPlus => _JogXPlus;
@@ -109,6 +115,19 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public ICommand DecreasezNewZPos => _DecreasezNewZPos;
         private DelegateCommand _DecreasezNewZPos;
+
+
+        public ICommand H0OnOff => _H0OnOff;
+        private DelegateCommand _H0OnOff;
+
+        public ICommand H0SetTemp => _H0SetTemp;
+        private DelegateCommand _H0SetTemp;
+
+        public ICommand H1OnOff => _H1OnOff;
+        private DelegateCommand _H1OnOff;
+
+        public ICommand H1SetTemp => _H1SetTemp;
+        private DelegateCommand _H1SetTemp;
         #endregion
         #region Events
         private void SubscribeAdvanceDataEvents()
@@ -303,6 +322,44 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             NewZPosition = NewZPosition - _ZPosIncreaseAmmount;
         }
 
+
+        private async Task H0OnOffMethod()
+        {
+            try
+            {
+                await _advanceServiceClient.TurnT0HeaterOnOffAsync(new API.gRPC.TunrHeaterOnOff() { TurnOn = Axes[4].MotorOn });
+            }
+            catch { }
+        }
+
+        private async Task H0SetTempMethod(object Temp)
+        {
+            try
+            {
+                double newTemp = (double)Temp;
+                await _advanceServiceClient.setT0TemperatureAsync(new API.gRPC.SetTemperature() { NewTemperature = newTemp });
+            }
+            catch { }
+        }
+
+        private async Task H1OnOffMethod()
+        {
+            try
+            {
+                await _advanceServiceClient.TurnT1HeaterOnOffAsync(new API.gRPC.TunrHeaterOnOff() { TurnOn = Axes[5].MotorOn });
+            }
+            catch { }
+        }
+
+        private async Task H1SetTempMethod(object Temp)
+        {
+            try
+            {
+                double newTemp = (double)Temp;
+                await _advanceServiceClient.setT1TemperatureAsync(new API.gRPC.SetTemperature() { NewTemperature = newTemp });
+            }
+            catch { }
+        }
         #endregion
 
         #region Notify Properties

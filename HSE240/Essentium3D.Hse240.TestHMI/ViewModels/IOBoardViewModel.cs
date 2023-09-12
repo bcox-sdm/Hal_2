@@ -2,16 +2,23 @@
 using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
+using Essentium3D.DesktopApps.Domain;
+using Grpc.Net.Client;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
+using System.Windows.Input;
+using static Essentium3D.Hse240.API.gRPC.AdvanceService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
     public class IOBoardViewModel : IDescribe, INotifyPropertyChanged, IDisposable
     {
-        public IOBoardViewModel()
+        private readonly AdvanceServiceClient _advanceServiceClient;
+        
+        public IOBoardViewModel(GrpcChannel _channel)
         {
             _log = log4net.LogManager.GetLogger(Describe());
 
@@ -59,12 +66,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             AppEvents.Button4Pressed.Event += Button4PressedHandler;
             AppEvents.Button5Pressed.Event += Button5PressedHandler;
             AppEvents.Button6Pressed.Event += Button6PressedHandler;
+
+            _advanceServiceClient = new AdvanceServiceClient(_channel);
+            ConfigureTemperatureAdvancePanelCommands();
         }
 
         #region Miscellaneous
 
         public bool IOBoardConnected { get; set; } = false;
-        private void IOBoardConnectedHandler (IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private void IOBoardConnectedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             IOBoardConnected = Args.B;
             NotifyPropertyChanged(nameof(IOBoardConnected));
@@ -528,11 +538,132 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
 
         #endregion // INotifyPropertyChanged Members
-        
+
         public void Dispose()
         {
 
         }
+
+        #region Commands
+        private void ConfigureTemperatureAdvancePanelCommands()
+        {
+            _InnerBedHeaterOnOff = new DelegateCommand(async p => await InnerBedHeaterOnOffMethod(), (object o) => true);
+            _InnerBedHeaterSetTemp = new DelegateCommand(async p => await InnerBedHeaterSetTempMethod(p), (object o) => true);
+
+            _OuterBedHeaterOnOff = new DelegateCommand(async p => await OuterBedHeaterOnOffMethod(), (object o) => true);
+            _OuterBedHeaterSetTemp = new DelegateCommand(async p => await OuterBedHeaterSetTempMethod(p), (object o) => true);
+
+            _Infrared1HeaterOnOff = new DelegateCommand(async p => await Infrared1HeaterOnOffMethod(), (object o) => true);
+            _Infrared1HeaterSetTemp = new DelegateCommand(async p => await Infrared1HeaterSetTempMethod(p), (object o) => true);
+
+            _Infrared2HeaterOnOff = new DelegateCommand(async p => await Infrared2HeaterOnOffMethod(), (object o) => true);
+            _Infrared2HeaterSetTemp = new DelegateCommand(async p => await Infrared2HeaterSetTempMethod(p), (object o) => true);
+
+           
+        }
+
+        public ICommand InnerBedHeaterOnOff => _InnerBedHeaterOnOff;
+        private DelegateCommand _InnerBedHeaterOnOff;
+
+        public ICommand InnerBedHeaterSetTemp => _InnerBedHeaterSetTemp;
+        private DelegateCommand _InnerBedHeaterSetTemp;
+
+        public ICommand OuterBedHeaterOnOff => _OuterBedHeaterOnOff;
+        private DelegateCommand _OuterBedHeaterOnOff;
+
+        public ICommand OuterBedHeaterSetTemp => _OuterBedHeaterSetTemp;
+        private DelegateCommand _OuterBedHeaterSetTemp;
+
+        public ICommand Infrared1HeaterOnOff => _Infrared1HeaterOnOff;
+        private DelegateCommand _Infrared1HeaterOnOff;
+
+        public ICommand Infrared1HeaterSetTemp => _Infrared1HeaterSetTemp;
+        private DelegateCommand _Infrared1HeaterSetTemp;
+
+        public ICommand Infrared2HeaterOnOff => _Infrared2HeaterOnOff;
+        private DelegateCommand _Infrared2HeaterOnOff;
+
+        public ICommand Infrared2HeaterSetTemp => _Infrared2HeaterSetTemp;
+        private DelegateCommand _Infrared2HeaterSetTemp;
+        #endregion
+
+        #region CommandMethods
+
+        private async Task InnerBedHeaterOnOffMethod()
+        {
+            try {
+                await _advanceServiceClient.TurnInnerBedHeaterOnOffAsync(new API.gRPC.TunrHeaterOnOff() { TurnOn = InnerBedHeaterEnabled });
+            } catch { }
+        }
+
+        private async Task InnerBedHeaterSetTempMethod(object Temp)
+        {
+            try
+            {
+                double newTemp = (double)Temp;
+                await _advanceServiceClient.setInnerBedTemperatureAsync( new API.gRPC.SetTemperature(){ NewTemperature= newTemp });
+            }
+            catch { }
+        }
+
+        private async Task OuterBedHeaterOnOffMethod()
+        {
+            try
+            {
+                await _advanceServiceClient.TurnOuterBedHeaterOnOffAsync(new API.gRPC.TunrHeaterOnOff() { TurnOn = OuterBedHeaterEnabled });
+            }
+            catch { }
+        }
+
+        private async Task OuterBedHeaterSetTempMethod(object Temp)
+        {
+            try
+            {
+                double newTemp = (double)Temp;
+                await _advanceServiceClient.setOuterBedTemperatureAsync(new API.gRPC.SetTemperature() { NewTemperature = newTemp });
+            }
+            catch { }
+        }
+
+        private async Task Infrared1HeaterOnOffMethod()
+        {
+            try
+            {
+                await _advanceServiceClient.TurnChamberHeater1HeaterOnOffAsync(new API.gRPC.TunrHeaterOnOff() { TurnOn = InfraredHeater1Enabled });
+            }
+            catch { }
+        }
+
+        private async Task Infrared1HeaterSetTempMethod(object Temp)
+        {
+            try
+            {
+                double newTemp = (double)Temp;
+                await _advanceServiceClient.setChamberHeater1TemperatureAsync(new API.gRPC.SetTemperature() { NewTemperature = newTemp });
+            }
+            catch { }
+        }
+
+        private async Task Infrared2HeaterOnOffMethod()
+        {
+            try
+            {
+                await _advanceServiceClient.TurnChamberHeater2HeaterOnOffAsync(new API.gRPC.TunrHeaterOnOff() { TurnOn = InfraredHeater2Enabled });
+            }
+            catch { }
+        }
+
+        private async Task Infrared2HeaterSetTempMethod(object Temp)
+        {
+            try
+            {
+                double newTemp = (double)Temp;
+                await _advanceServiceClient.setChamberHeater2TemperatureAsync(new API.gRPC.SetTemperature() { NewTemperature = newTemp });
+            }
+            catch { }
+        }
+
+        #endregion
 
     }
 }
