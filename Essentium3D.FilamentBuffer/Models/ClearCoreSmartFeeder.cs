@@ -115,6 +115,7 @@ namespace Essentium3D.SmartFeeder.Models
             // Initialize Statuses
             //CanisterStates = new CanisterState[NumberOfCanisters];
             Torques = new double[NumberOfCanisters];
+            TorqueAverageList = new List<double>[NumberOfCanisters];
             MotorStatus = new int[NumberOfCanisters];
             PreloadSensors = new bool[NumberOfCanisters];
             ToolheadSensors = new bool[2];
@@ -217,7 +218,7 @@ namespace Essentium3D.SmartFeeder.Models
 
                                 // Add Torque values while loading. Get Average for a Canister.
                                 if (_canisterSM[responseMsg.ModuleId].State == CanisterState.Loading || _canisterSM[responseMsg.ModuleId].State == CanisterState.Unloading)
-                                    TorqueAverageList[responseMsg.ModuleId].Add(Torques[responseMsg.ModuleId]);
+                                    TorqueAverageList[responseMsg.ModuleId].Add((double)(responseMsg.Parameters[0] / 100.0));
                                 break;
                             case Response.STATUS:
                                 for (int i = 0; i < NumberOfCanisters; i++)
@@ -632,6 +633,7 @@ namespace Essentium3D.SmartFeeder.Models
         private void _UpdateVersion()
         {
             SendCommand(CommandFactory.Version());
+            SendCommand(CommandFactory.EnableDebug());
             Thread.Sleep(100);
         }
 
