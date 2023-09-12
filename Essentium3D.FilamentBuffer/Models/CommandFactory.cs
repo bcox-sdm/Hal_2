@@ -28,6 +28,11 @@ namespace Essentium3D.SmartFeeder.Models
             return new CommandMessage(Command.TEST, 100);
         }
 
+        public static CommandMessage EnableDebug()
+        {
+            return new CommandMessage(Command.ENABLE_DEBUG, 1);
+        }
+
         /// <summary>
         /// Returns Load command
         /// </summary>
