@@ -48,6 +48,11 @@ namespace Essentium3D.SmartFeeder.Interfaces
         Version GetVersion();
 
         /// <summary>
+        /// Enable Torque Debug on USB
+        /// </summary>
+        void EnableDebug();
+
+        /// <summary>
         /// Connect to device
         /// </summary>
         /// <returns></returns>

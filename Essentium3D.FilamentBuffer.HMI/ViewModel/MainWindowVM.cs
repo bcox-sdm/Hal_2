@@ -203,6 +203,12 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
             get { return _GetVersion ?? (_GetVersion = new DelegateCommand(p => SmartFeeder.GetVersion(), o => true)); }
         }
 
+        private ICommand _EnableDebug;
+        public ICommand EnableDebug
+        {
+            get { return _EnableDebug ?? (_EnableDebug = new DelegateCommand(p => SmartFeeder.EnableDebug(), o => true)); }
+        }
+
         private ICommand _GetPreload;
         public ICommand GetPreload
         {

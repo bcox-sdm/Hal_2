@@ -623,6 +623,17 @@ namespace Essentium3D.SmartFeeder.Models
             return ToolheadSensors[canisterNum / 2];
         }
 
+        /// <summary>
+        /// Enables Torque debug on USB communication
+        /// </summary>
+        public void EnableDebug()
+        {
+            for (int i = 0; i < NumberOfCanisters; ++i)
+            {
+                SendCommand(CommandFactory.EnableDebug(i));
+            }
+        }
+
         #endregion Public
 
         #region Private
@@ -634,10 +645,7 @@ namespace Essentium3D.SmartFeeder.Models
         private void _UpdateVersion()
         {
             SendCommand(CommandFactory.Version());
-            for (int i = 0; i < NumberOfCanisters; ++i)
-            {
-                SendCommand(CommandFactory.EnableDebug(i));
-            }
+            
             Thread.Sleep(100);
         }
 
