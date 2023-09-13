@@ -28,9 +28,10 @@ namespace Essentium3D.SmartFeeder.Models
             return new CommandMessage(Command.TEST, 100);
         }
 
-        public static CommandMessage EnableDebug()
+        public static CommandMessage EnableDebug(int canisterNum)
         {
-            return new CommandMessage(Command.ENABLE_DEBUG, 1);
+            List<int> parameters = new List<int>() { 1 };
+            return new CommandMessage(Command.ENABLE_DEBUG, canisterNum, parameters);
         }
 
         /// <summary>

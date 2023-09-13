@@ -221,7 +221,7 @@ namespace Essentium3D.SmartFeeder.Models
 
                                 // Add Torque values while loading. Get Average for a Canister.
                                 if (_canisterSM[responseMsg.ModuleId].State == CanisterState.Loading)
-                                    TorqueAverageList[responseMsg.ModuleId].Add((double)(responseMsg.Parameters[0] / 100.0));
+                                    TorqueAverageList[responseMsg.ModuleId].Add(Torques[responseMsg.ModuleId]);
                                 break;
                             case Response.STATUS:
                                 for (int i = 0; i < NumberOfCanisters; i++)
@@ -235,7 +235,6 @@ namespace Essentium3D.SmartFeeder.Models
                                     _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Preload);
                                 }
                                 PreloadSensors[responseMsg.ModuleId] = true;
-                                TorqueAverageList[responseMsg.ModuleId].Clear();
                                 break;
                             case Response.HEADSWITCH_PRESSED:
                                 if (_canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.LoadDone))
@@ -254,7 +253,6 @@ namespace Essentium3D.SmartFeeder.Models
                                 CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Runout);
                                 PreloadSensors[responseMsg.ModuleId] = false;
-                                TorqueAverageList[responseMsg.ModuleId].Clear();
                                 Task.Run(() =>
                                 {
                                     Stop(responseMsg.ModuleId);
@@ -445,7 +443,7 @@ namespace Essentium3D.SmartFeeder.Models
                 CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
                 return false;
             }
-
+            TorqueAverageList[canisterNum].Clear();
             SendCommand(CommandFactory.Load(canisterNum, speed));
 
             return true;
@@ -636,7 +634,10 @@ namespace Essentium3D.SmartFeeder.Models
         private void _UpdateVersion()
         {
             SendCommand(CommandFactory.Version());
-            SendCommand(CommandFactory.EnableDebug());
+            for (int i = 0; i < NumberOfCanisters; ++i)
+            {
+                SendCommand(CommandFactory.EnableDebug(i));
+            }
             Thread.Sleep(100);
         }
 

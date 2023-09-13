@@ -18,6 +18,7 @@ namespace Essentium3D.SmartFeeder.Interfaces
         double[] Torques { get; set; }
         int[] MotorStatus { get; set; }
         double TorqueThreshold { get; set; }
+        List<double>[] TorqueAverageList { get; set; }
         int RecoverySpeed { get; set; }
         int RecoveryMax { get; set; }
         int[] RecoveryCount { get; set; }
