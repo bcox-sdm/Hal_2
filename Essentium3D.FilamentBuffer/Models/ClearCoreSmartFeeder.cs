@@ -220,7 +220,7 @@ namespace Essentium3D.SmartFeeder.Models
                                 }
 
                                 // Add Torque values while loading. Get Average for a Canister.
-                                if (_canisterSM[responseMsg.ModuleId].State == CanisterState.Loading || _canisterSM[responseMsg.ModuleId].State == CanisterState.Unloading)
+                                if (_canisterSM[responseMsg.ModuleId].State == CanisterState.Loading)
                                     TorqueAverageList[responseMsg.ModuleId].Add((double)(responseMsg.Parameters[0] / 100.0));
                                 break;
                             case Response.STATUS:

@@ -94,7 +94,8 @@ namespace Essentium3D.SmartFeeder.Models
                 else
                 {
                     // Torque Compensation
-                    TorqueSetPoint = TorqueAverageList[canisterNum].Average() > 0 ? TorqueAverageList[canisterNum].Average() : 8;
+                    if (TorqueAverageList[canisterNum].Count() > 0)
+                        TorqueSetPoint = TorqueAverageList[canisterNum].Average() > 0 ? TorqueAverageList[canisterNum].Average() : 8;
                     double torqueError = TorqueSetPoint - Torques[canisterNum];
 
                     double dt = (DateTime.Now - _lastTime[canisterNum]).TotalSeconds;
