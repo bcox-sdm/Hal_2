@@ -48,6 +48,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             _H1OnOff = new DelegateCommand(async p => await H1OnOffMethod(), (object o) => true);
             _H1SetTemp = new DelegateCommand(async p => await H1SetTempMethod(p), (object o) => true);
+
+            _T1XReduce = new DelegateCommand(async p => await UpdateT1XOffsetAsync(false), (object o) => true);
+            _T1XIncrease = new DelegateCommand(async p => await UpdateT1XOffsetAsync(true), (object o) => true);
+
+            _T1YReduce = new DelegateCommand(async p => await UpdateT1YOffsetAsync(false), (object o) => true);
+            _T1YIncrease = new DelegateCommand(async p => await UpdateT1YOffsetAsync(true), (object o) => true);
         }
 
         public ICommand JogXPlus => _JogXPlus;
@@ -105,7 +111,17 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public ICommand T1Thicker => _T1Thicker;
         private DelegateCommand _T1Thicker;
 
+        public ICommand T1XIncrease => _T1XIncrease;
+        private DelegateCommand _T1XIncrease;
 
+        public ICommand T1XReduce => _T1XReduce;
+        private DelegateCommand _T1XReduce;
+
+        public ICommand T1YIncrease => _T1YIncrease;
+        private DelegateCommand _T1YIncrease;
+
+        public ICommand T1YReduce => _T1YReduce;
+        private DelegateCommand _T1YReduce;
 
         public ICommand ForceZpos => _ForceZpos;
         private DelegateCommand _ForceZpos;
@@ -134,6 +150,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             AppEvents.T0ZOffset.Event += T0ZOffsetHandler;
             AppEvents.T1ZOffset.Event += T1ZOffsetHandler;
+            AppEvents.T1XOffset.Event += T1XOffsetHandler;
+            AppEvents.T1YOffset.Event += T1YOffsetHandler;
         }
 
 
@@ -145,6 +163,16 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private void T1ZOffsetHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
         {
             T1AmmountThickerThinnerAmmountMessage = $"{args.D.ToString("0.##")} mm";
+        }
+
+        private void T1XOffsetHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            T1XAmmountOffsetMessage = $"{args.D.ToString("0.##")} mm";
+        }
+
+        private void T1YOffsetHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            T1YAmmountOffsetMessage = $"{args.D.ToString("0.##")} mm";
         }
 
         #endregion
@@ -300,6 +328,32 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             Retracting = null;
         }
 
+        public async Task UpdateT1XOffsetAsync(bool isIncrement)
+        {
+            try
+            {
+                await _advanceServiceClient.UpdateT1XOffsetAsync(new API.gRPC.UpdateOffset() { Ammount = _ThickerThinnerAmmount, IsIncrement = isIncrement });
+            }
+            catch (Exception ex)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Error on layer correction:\n {ex.Message}");
+            }
+            Retracting = null;
+        }
+
+        public async Task UpdateT1YOffsetAsync(bool isIncrement)
+        {
+            try
+            {
+                await _advanceServiceClient.UpdateT1YOffsetAsync(new API.gRPC.UpdateOffset() { Ammount = _ThickerThinnerAmmount, IsIncrement = isIncrement });
+            }
+            catch (Exception ex)
+            {
+                _dialogCoordinator.ShowError("Error message", $"Error on layer correction:\n {ex.Message}");
+            }
+            Retracting = null;
+        }
+
         public async Task ForceZPosition()
         {
             try
@@ -443,6 +497,20 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             get => _T1AmmountThickerThinnerAmmountMessage;
             set => SetProperty(ref _T1AmmountThickerThinnerAmmountMessage, value);
+        }
+
+        private string _T1XAmmountOffsetMessage = "0 mm";
+        public string T1XAmmountOffsetMessage
+        {
+            get => _T1XAmmountOffsetMessage;
+            set => SetProperty(ref _T1XAmmountOffsetMessage, value);
+        }
+
+        private string _T1YAmmountOffsetMessage = "0 mm";
+        public string T1YAmmountOffsetMessage
+        {
+            get => _T1YAmmountOffsetMessage;
+            set => SetProperty(ref _T1YAmmountOffsetMessage, value);
         }
 
         private static double _ZPosIncreaseAmmount = .05;

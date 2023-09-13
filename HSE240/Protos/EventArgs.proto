@@ -147,6 +147,8 @@ enum EventIDs {
 
 	T0ZOffset=101;
 	T1ZOffset=102;
+	T1XOffset=103;
+	T1YOffset=104;
 }
 
 message EventsMsg {

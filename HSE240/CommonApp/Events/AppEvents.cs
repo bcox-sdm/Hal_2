@@ -134,6 +134,8 @@ namespace CommonApp.Events
 
         public static GatedEventWithArgs<DoubleArgs>        T0ZOffset;
         public static GatedEventWithArgs<DoubleArgs>        T1ZOffset;
+        public static GatedEventWithArgs<DoubleArgs>        T1XOffset;
+        public static GatedEventWithArgs<DoubleArgs>        T1YOffset;
 
         // ******************************************************
         //

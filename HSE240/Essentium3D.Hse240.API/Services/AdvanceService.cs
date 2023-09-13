@@ -61,6 +61,16 @@ namespace Essentium3D.Hse240.API.Services
             return new Empty();
         }
 
+        public override async Task<Empty> UpdateT1XOffset(UpdateOffset request, ServerCallContext context)
+        {
+            await _advanceService.UpdateT1XOffset(request.Ammount, request.IsIncrement);
+            return new Empty();
+        }
+        public override async Task<Empty> UpdateT1YOffset(UpdateOffset request, ServerCallContext context)
+        {
+            await _advanceService.UpdateT1YOffset(request.Ammount, request.IsIncrement);
+            return new Empty();
+        }
         public override async Task<Empty> ForceZPosition(ForceZPositionMessage request, ServerCallContext context)
         {
             await _advanceService.ForceZposition(request.NewPosition);
