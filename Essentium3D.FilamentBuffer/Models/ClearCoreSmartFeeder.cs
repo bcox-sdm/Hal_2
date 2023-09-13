@@ -113,10 +113,8 @@ namespace Essentium3D.SmartFeeder.Models
             NumberOfCanisters = numOfCanisters;
 
             // Initialize Statuses
-            //CanisterStates = new CanisterState[NumberOfCanisters];
-            TorqueAverageList = new List<double>[NumberOfCanisters];  
+            //CanisterStates = new CanisterState[NumberOfCanisters]; 
             Torques = new double[NumberOfCanisters];
-            TorqueAverageList = new List<double>[NumberOfCanisters];
             MotorStatus = new int[NumberOfCanisters];
             PreloadSensors = new bool[NumberOfCanisters];
             ToolheadSensors = new bool[2];
@@ -135,12 +133,16 @@ namespace Essentium3D.SmartFeeder.Models
                 Log.LogDebug("AppEvents.ExtruderPosition is null");
             }
 
+            TorqueAverageList = new List<double>[NumberOfCanisters];
             _canisterSM = new List<CanisterStateMachine>();
             for (int i = 0; i < NumberOfCanisters; i++)
             {
                 var state = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
                 _canisterSM.Add( new CanisterStateMachine(i, GetPreloadSensor, GetHeadSwitch, ref state));
                 _canisterSM.Last().IgnoreHeadSwitch = IgnoreHeadSwitch;
+
+                TorqueAverageList[i] = new List<double>();
+
             }
 
             // Create uni log file name for torque control logger
