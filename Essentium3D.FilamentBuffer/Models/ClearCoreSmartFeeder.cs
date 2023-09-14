@@ -266,6 +266,7 @@ namespace Essentium3D.SmartFeeder.Models
                             case Response.LOAD_DONE:
                                 if (_canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.LoadDone))  //Check if is unloading
                                 {
+                                    UpdateTorqueSetPoint(responseMsg.ModuleId);
                                     _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.LoadDone);
                                     Stop(responseMsg.ModuleId);
                                 }
@@ -287,7 +288,6 @@ namespace Essentium3D.SmartFeeder.Models
                                         Task.Delay(1000).Wait();
                                         Stop(canisterNum);
                                     });
-                                    UpdateTorqueSetPoint(canisterNum);
 
                                 }
                                 PreloadSensors[canisterNum] = false;
