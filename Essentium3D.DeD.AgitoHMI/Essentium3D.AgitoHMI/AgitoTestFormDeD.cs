@@ -839,8 +839,9 @@ namespace Essentium3D.AgitoHMI
                     Logger.WriteError("Fail Touch routine");
                 }
             });
+            tbT0offsetX.Text = $"{_product.ToolHeads[0].Offsets[0]:F3}";
+            tbT0offsetY.Text = $"{_product.ToolHeads[0].Offsets[1]:F3}";
             tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F3}";
-            tbT0offsetZ.Update();
         }
 
         private void btnResetUP_Click(object sender, EventArgs e)
