@@ -27,6 +27,8 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Linq;
 using Essentium3D.AgitoHMI.Properties;
+using Essentium3D.Hardware.Models;
+using Essentium3D.DeD.Settings;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -543,6 +545,8 @@ namespace Essentium3D.AgitoHMI
                     if (cbAutoStartStop.Checked)
                         _product.StartDataLogging();
 
+                    AgitoNuburoLaser _laser = _product.Laser as AgitoNuburoLaser;
+
                     while (CurrentLayer <= LayerCount)
                     {
                         _product.FileName = LayerFileName(CurrentLayer);
@@ -573,11 +577,16 @@ namespace Essentium3D.AgitoHMI
                                 {
                                     break;
                                 }
-                                i = (i + 1) % 60; //Log every minute
-                                if (i == 0)
+                                if ((i & 1) == 1)
                                 {
-                                    Logger.WriteInfo($"{_product.ReportPrintProgress()}");
+                                    Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
+                                    Logger.WriteInfo(_product.ReportPrintProgress());
                                 }
+                                i = (i + 1) % 60; //Log every minute
+                                //if (i == 0)
+                                //{
+                                //    Logger.WriteInfo($"{_product.ReportPrintProgress()}");
+                                //}
                                 isprinting = _product.IsPrinting;
 
 
@@ -598,16 +607,17 @@ namespace Essentium3D.AgitoHMI
 
                         _product.StopCNC();
 
-                        if (CurrentLayer != LayerCount)
-                        {
-                            _product.AdjustZOffset();
+                        Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
 
-                            this.Invoke((Action)(() =>
-                            {
-                                tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
-                                tbT0offsetZ?.Update();
-                            }));
-                        }
+                        _product.AdjustZOffset();
+
+                        Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
+
+                        this.Invoke((Action)(() =>
+                        {
+                            tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
+                            tbT0offsetZ?.Update();
+                        }));
 
                         CurrentLayer++;
                     }
