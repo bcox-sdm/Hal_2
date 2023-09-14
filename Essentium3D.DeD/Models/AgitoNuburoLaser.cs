@@ -1,6 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
-using Common.Events;
+﻿using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
@@ -10,6 +8,8 @@ using Essentium3D.DeD.Interfaces;
 using Essentium3D.DeD.Settings;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Support.Extensions;
+using System;
+using System.Threading.Tasks;
 
 namespace Essentium3D.DeD.Models
 {
@@ -21,6 +21,7 @@ namespace Essentium3D.DeD.Models
         private PortId _port;
 
         public override bool IsEnabled => _IOPort.GetDigitalOutput(_settings.EnableDOut);
+        public bool IsPulseEnabled => _IOPort.GetDigitalOutput(_settings.PulseSignalDOut);
 
         public override bool GasValveOpen { 
             get => _IOPort.GetDigitalOutput(_settings.GasValveDOut); 

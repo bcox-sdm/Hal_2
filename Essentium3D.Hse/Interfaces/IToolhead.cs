@@ -23,7 +23,6 @@ namespace Essentium3D.Hse.Interfaces
         IDigitalOutput HozzleSafetyRelayClose { get; set; }
         IDigitalOutput HozzleSafetyRelayOpen { get; set; }
         double[] Offsets { get; set; }
-        double ToolOffset { get; set; }
         bool IsInMotion { get; }
         bool IsHoming { get; }
         bool IsHomeSuccessful { get; }

@@ -875,8 +875,8 @@ namespace Essentium3D.DeD.Models
                 {
                     if (SaveXYZ)
                     {
-                        t.Offsets[2] = sample + t.ToolOffset + CalibrationSettings.TouchSensorZOffset;
-                        Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}");
+                        t.Offsets[2] = sample + t.Settings.ToolOffset + CalibrationSettings.TouchSensorZOffset;
+                        Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}, ToolOffset:{t.Settings.ToolOffset}, TouchOffset: {CalibrationSettings.TouchSensorZOffset}");
 
                         t.Z.MoveAbsolute(t.Offsets[2], routineZSpeed);
                         while (CurrentToolHead.IsInMotion)

@@ -152,6 +152,7 @@ namespace Essentium3D.AgitoHMI
                     }
                     break;
                 case ErrorSeverity.Critical:
+                    Logger.WriteError($"Critical Error: {args.Describe()}");
                     _product.AbortAll();
 
                     cbLaserAiming.Invoke((MethodInvoker)delegate ()
