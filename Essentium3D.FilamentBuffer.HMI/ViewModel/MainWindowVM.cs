@@ -364,7 +364,7 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
                     Torque = SmartFeeder.Torques[i],
                     Status = SmartFeeder.MotorStatus[i],
                     HeadSwitch = SmartFeeder.ToolheadSensors[(int)i / 2],
-                    TorqueAverage = SmartFeeder.TorqueAverageList[i].Count > 0 ? SmartFeeder.TorqueAverageList[i].Average() : double.NaN,
+                    TorqueAverage = SmartFeeder.TorqueAverageList[i].Count > 0 ? Math.Round(SmartFeeder.TorqueAverageList[i].Average(),2) : double.NaN,
                     TorqueSetPoint = (SmartFeeder as ClearCoreSmartFeeder)?.TorqueSetPoint[i] ?? double.NaN
                 }) ;
 
