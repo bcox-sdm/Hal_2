@@ -953,8 +953,6 @@ namespace Essentium3D.DeD.Models
             }
 
             Thread.Sleep(500);
-            Logger.WriteDebug($"CurrentToolHead.Z.IsInTarget: {CurrentToolHead.Z.IsInTarget}, CurrentToolHead.X.IsInTarget: {CurrentToolHead.X.IsInTarget}, " +
-                                $"CurrentToolHead.Y.IsInTarget: {CurrentToolHead.Y.IsInTarget}, fault: {GetAxisFault()}");
             return !CurrentToolHead.Z.IsInTarget || !CurrentToolHead.X.IsInTarget || !CurrentToolHead.Y.IsInTarget || GetAxisFault();
         }
 
