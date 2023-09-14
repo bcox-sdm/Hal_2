@@ -30,7 +30,7 @@ using Essentium3D.AgitoHMI.Properties;
 
 namespace Essentium3D.AgitoHMI
 {
-    public partial class AgitoTestFormDeD : Form
+    public partial class AgitoTestFormDeD : Form, IDescribe
     {
         private string filePath = string.Empty;
         private bool connected;
@@ -105,6 +105,7 @@ namespace Essentium3D.AgitoHMI
                 Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
 
                 AppEvents.HseEvent.Event += HseEventHandler;
+                AppEvents.LaserEnable.Event += LaserEnableHandler;
 
                 ToolheadDropdown.DataSource = toolheads;
 
@@ -166,7 +167,6 @@ namespace Essentium3D.AgitoHMI
 
                     cbEnableLaser.Invoke((MethodInvoker)delegate ()
                     {
-
                         cbEnableLaser.Checked = false;
                     });
 
@@ -528,7 +528,7 @@ namespace Essentium3D.AgitoHMI
                         {
                             cbArgonValve.Checked = true;
                             Thread.Sleep(_product.Laser.GasValveOpenDelay);
-                                                                    // Allow flow to start before continuing
+                            // Allow flow to start before continuing
                         }));
                     }
 
@@ -944,6 +944,8 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+        private bool bEStopPressed = false;
+
         private void updateStatusBar(object sender, System.ComponentModel.ProgressChangedEventArgs e)
         {
             try
@@ -1031,7 +1033,14 @@ namespace Essentium3D.AgitoHMI
                     //Sensors
                     Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
                     WireTouchVal.Text = $"{statusT0.WireInContact.Value}";
-                    EStopPressed.Text = $"{statusT0.EStopPressed.Value}";
+                    if (statusT0.EStopPressed.Value != bEStopPressed)
+                    {
+                        bEStopPressed = statusT0.EStopPressed.Value;
+                        btnStartLaser.Enabled = !bEStopPressed;
+                        cbEnableLaser.Enabled = !bEStopPressed;
+                        EStopPressed.Text = $"{statusT0.EStopPressed.Value}";
+                        Logger.WriteInfo("EStop " + (bEStopPressed ? "Pressed" : "Released"));
+                    }
 
                     if (statusCNC.IsPrinting.Value)
                     {
@@ -1054,7 +1063,6 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-
             }
         }
 
@@ -1214,16 +1222,17 @@ namespace Essentium3D.AgitoHMI
                 _product.ToolHeads[0].Settings.Offsets[2] = double.Parse(tbT0offsetZ.Text);
                 _product.ToolHeads[0].Offsets = _product.ToolHeads[0].Settings.Offsets;
 
+                (_product.ToolHeads[0].Settings as DeD.Settings.ToolheadT0Settings).Save();
+
                 _product.CalibrationSettings.TouchSensorXOffset = double.Parse(TouchOffsetX.Text);
                 _product.CalibrationSettings.TouchSensorYOffset = double.Parse(TouchOffsetY.Text);
                 _product.CalibrationSettings.TouchSensorZOffset = double.Parse(TouchOffsetZ.Text);
+                _product.CalibrationSettings.Save();
             }
             catch (Exception ex)
             {
                 Logger.WriteError($"{ex}");
             }
-
-            (_product.ToolHeads[0].Settings as DeD.Settings.ToolheadT0Settings).Save();
         }
 
         private void btnSaveMeltPoolConstants_Click(object sender, EventArgs e)
@@ -1433,32 +1442,36 @@ namespace Essentium3D.AgitoHMI
             return watts;
         }
 
+        private bool LaserEnabled = false;
         private void cbEnableLaser_CheckedChanged(object sender, EventArgs e)
         {
-            try
+            if (LaserEnabled != cbEnableLaser.Checked)
             {
-                if (cbEnableLaser.Checked)
+                if (bEStopPressed)
                 {
-                    _product.Laser.Enable();
+                    cbEnableLaser.Checked = false;
                 }
-                else
-                {
-                    _product.Laser.Disable();
-                    tbLaserPower.Value = 0;
-                    lbLaserPower.Text = $"{GetWattsFromPercentage(tbLaserPower.Value)}";
-                    lbVolts.Text = $"{tbLaserPower.Value / 10.0}";
-                }
-            }
-            catch (Exception)
-            {
-
-                throw;
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserEnable, new BoolArgs() { B = cbEnableLaser.Checked }));
             }
         }
 
-        private void label2_Click(object sender, EventArgs e)
+        private void LaserEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
+            if (Sender != this)
+            {
+                cbEnableLaser.Invoke((MethodInvoker)delegate
+                {
+                    LaserEnabled = Args.B;
+                    cbEnableLaser.Checked = Args.B;
 
+                    if (!LaserEnabled)
+                    {
+                        tbLaserPower.Value = 0;
+                        lbLaserPower.Text = $"{GetWattsFromPercentage(tbLaserPower.Value)}";
+                        lbVolts.Text = $"{tbLaserPower.Value / 10.0}";
+                    }
+                });
+            }
         }
 
         private void cbLaserAiming_CheckedChanged(object sender, EventArgs e)
@@ -1665,5 +1678,19 @@ namespace Essentium3D.AgitoHMI
                 throw;
             }
         }
+
+        #region IDescribe
+
+        public bool Log = false;                                    // Used for debugging.  Set to true to log messages transmitted by NetMQ
+        public log4net.ILog log { get { return CommonEvents.log; } }
+
+        /// <summary>
+        /// return a string describing this model
+        /// </summary>
+        /// <param name="Preface"></param>
+        /// <returns></returns>
+        public string Describe(string Preface = "") { return $"{Preface}{typeof(AgitoTestFormDeD).Name}"; }
+
+        #endregion
     }
 }

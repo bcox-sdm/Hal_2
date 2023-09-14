@@ -77,7 +77,7 @@ namespace Essentium3D.Hse240.Services
             _workflowFlags.IsPreHeated = false;
             double openDoorMultiplier = preHeatRange.OpenDoorMultiplier;
             double preHeatTime = preHeatRange.PreHeatTime;
-
+            
             if (preHeatRange == null)
                 throw new EssentiumHSE240Exception(70004);
 

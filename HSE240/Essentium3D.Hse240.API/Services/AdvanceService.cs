@@ -15,7 +15,8 @@ namespace Essentium3D.Hse240.API.Services
         
         public AdvanceService(IAdvanceService advanceService)
         {
-            _advanceService= advanceService;
+            _advanceService = advanceService;
+        
         }
 
         public override async Task<Empty> Jog(JogRequest request, ServerCallContext context)
@@ -60,9 +61,91 @@ namespace Essentium3D.Hse240.API.Services
             return new Empty();
         }
 
+        public override async Task<Empty> UpdateT1XOffset(UpdateOffset request, ServerCallContext context)
+        {
+            await _advanceService.UpdateT1XOffset(request.Ammount, request.IsIncrement);
+            return new Empty();
+        }
+        public override async Task<Empty> UpdateT1YOffset(UpdateOffset request, ServerCallContext context)
+        {
+            await _advanceService.UpdateT1YOffset(request.Ammount, request.IsIncrement);
+            return new Empty();
+        }
         public override async Task<Empty> ForceZPosition(ForceZPositionMessage request, ServerCallContext context)
         {
             await _advanceService.ForceZposition(request.NewPosition);
+            return new Empty();
+        }
+
+        public override async Task<Empty> setChamberHeater1Temperature(SetTemperature request, ServerCallContext context)
+        {
+            await _advanceService.setChamberHeater1Temperature(request.NewTemperature);
+            return new Empty();
+        }
+
+        public override async Task<Empty> setChamberHeater2Temperature(SetTemperature request, ServerCallContext context)
+        {
+            await _advanceService.setChamberHeater2Temperature(request.NewTemperature);
+            return new Empty();
+        }
+
+        public override async Task<Empty> setInnerBedTemperature(SetTemperature request, ServerCallContext context)
+        {
+            await _advanceService.setInnerBedTemperature(request.NewTemperature);
+            return new Empty();
+        }
+
+        public override async Task<Empty> setOuterBedTemperature(SetTemperature request, ServerCallContext context)
+        {
+            await _advanceService.setOuterBedTemperature(request.NewTemperature);
+            return new Empty();
+        }
+
+        public override async Task<Empty> setT0Temperature(SetTemperature request, ServerCallContext context)
+        {
+            await _advanceService.setT0Temperature(request.NewTemperature);
+            return new Empty();
+        }
+
+        public override async Task<Empty> setT1Temperature(SetTemperature request, ServerCallContext context)
+        {
+            await _advanceService.setT1Temperature(request.NewTemperature);
+            return new Empty();
+        }
+
+        public override async Task<Empty> TurnChamberHeater1HeaterOnOff(TunrHeaterOnOff request, ServerCallContext context)
+        {
+            await _advanceService.TurnChamberHeater1HeaterOnOff(request.TurnOn);
+            return new Empty();
+        }
+
+        public override async Task<Empty> TurnChamberHeater2HeaterOnOff(TunrHeaterOnOff request, ServerCallContext context)
+        {
+            await _advanceService.TurnChamberHeater2HeaterOnOff(request.TurnOn);
+            return new Empty();
+        }
+
+        public override async Task<Empty> TurnInnerBedHeaterOnOff(TunrHeaterOnOff request, ServerCallContext context)
+        {
+            await _advanceService.TurnInnerBedHeaterOnOff(request.TurnOn);
+            return new Empty();
+        }
+
+        public override async Task<Empty> TurnOuterBedHeaterOnOff(TunrHeaterOnOff request, ServerCallContext context)
+        {
+            await _advanceService.TurnOuterBedHeaterOnOff(request.TurnOn);
+            return new Empty();
+        }
+
+        public override async Task<Empty> TurnT0HeaterOnOff(TunrHeaterOnOff request, ServerCallContext context)
+        {
+            await _advanceService.TurnT0HeaterOnOff(request.TurnOn);
+            return new Empty();
+        }
+
+        public override async Task<Empty> TurnT1HeaterOnOff(TunrHeaterOnOff request, ServerCallContext context)
+        {
+            await _advanceService.TurnT1HeaterOnOff(request.TurnOn);
             return new Empty();
         }
     }

@@ -3,6 +3,7 @@ using CommonApp;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Support.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -14,6 +15,7 @@ namespace Essentium3D.Hse240.Interfaces
     public interface IHse240 : IHse, IWorkflowFlags, IHse240Peripherals, IToolheadCalibration//, IProductCnc, IToolheadCalibration, IAgitoProduct, IProductDepricated
     {
         ModelNames ModelName { get; }
+        HardwareCollection HardwareDevices { get; }
         bool CommutateMainAxes(ComtMode comtMode);
         bool FillBuffer(int initialLoadCount = 0);
         void StartCNC();

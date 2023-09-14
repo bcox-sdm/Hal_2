@@ -5,7 +5,7 @@
       xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
       xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:usercontrols="clr-namespace:Essentium3D.Hse240.TestHMI.UserControls"
       Title="Settings"
       d:DesignHeight="880" 
       d:DesignWidth="800"
@@ -209,18 +209,11 @@
                             <Label  Grid.Row="1" Grid.Column="0" Margin="0,20,0,0">T0</Label>
                             <Label  Grid.Row="2" Grid.Column="0" Margin="0,20,0,0">T1</Label>
 
-
-
                             <Button  Grid.Row="1" Grid.Column="1"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding T0Thicker}"   Height="45" Content="{materialDesign:PackIcon ChevronDown}"  />
                             <TextBox Grid.Row="1" Grid.Column="2"  Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="130"   Margin="10,6,10,6" IsEnabled="False" Text="{Binding ThickerThinnerAmmountMessage}"/>
                             <Button  Grid.Row="1" Grid.Column="3"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding T0Thinner}"   Height="45" Content="{materialDesign:PackIcon ChevronUp}"  />
 
-                            <Button  Grid.Row="2" Grid.Column="1"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding T1Thicker}" Height="45"   Content="{materialDesign:PackIcon ChevronDown}"  />
-                            <TextBox Grid.Row="2" Grid.Column="2"  Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="130"   Margin="10,6,10,6" IsEnabled="False"  Text="{Binding ThickerThinnerAmmountMessage}"/>
-                            <Button  Grid.Row="2" Grid.Column="3"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding T1Thinner}"  Height="45" Content="{materialDesign:PackIcon ChevronUp}"  />
-
                             <Label  Grid.Row="1" Grid.Column="4" Margin="10" Content="{Binding T0AmmountThickerThinnerAmmountMessage}"></Label>
-                            <Label  Grid.Row="2" Grid.Column="4" Margin="10" Content="{Binding T1AmmountThickerThinnerAmmountMessage}"></Label>
                         </Grid>
                     </GroupBox>
                     <GroupBox Header="Force Z Position" Margin="3">
@@ -237,9 +230,50 @@
                             <Button   Grid.Column="3"  Margin="2,6,5,6" Height="45" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding ForceZpos}">Force</Button>
                         </Grid>
                     </GroupBox>
+                    <GroupBox Header="T1 Offset" Margin="3">
+                        <Grid>
+                            <Grid.RowDefinitions >
+                                <RowDefinition Height="30"></RowDefinition>
+                                <RowDefinition Height="60"></RowDefinition>
+                                <RowDefinition Height="60"></RowDefinition>
+                                <RowDefinition Height="60"></RowDefinition>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="50"></ColumnDefinition>
+                                <ColumnDefinition Width="60"></ColumnDefinition>
+                                <ColumnDefinition Width="150"></ColumnDefinition>
+                                <ColumnDefinition Width="60"></ColumnDefinition>
+                                <ColumnDefinition Width="150"></ColumnDefinition>
+                            </Grid.ColumnDefinitions>
+
+                            
+                            <Label  Grid.Row="0" Grid.Column="4">Total Adjust</Label>
+
+                            <Label  Grid.Row="1" Grid.Column="0" Margin="0,20,0,0">T1 Z</Label>
+                            <Label  Grid.Row="2" Grid.Column="0" Margin="0,20,0,0">T1 X</Label>
+                            <Label  Grid.Row="3" Grid.Column="0" Margin="0,20,0,0">T1 Y</Label>
+
+                            <Button  Grid.Row="1" Grid.Column="1"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding T1Thicker}" Height="45"   Content="{materialDesign:PackIcon ChevronDown}"  />
+                            <TextBox Grid.Row="1" Grid.Column="2"  Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="130"   Margin="10,6,10,6" IsEnabled="False"  Text="{Binding ThickerThinnerAmmountMessage}"/>
+                            <Button  Grid.Row="1" Grid.Column="3"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding T1Thinner}"  Height="45" Content="{materialDesign:PackIcon ChevronUp}"  />
+                            <Label  Grid.Row="1" Grid.Column="4" Margin="10" Content="{Binding T1AmmountThickerThinnerAmmountMessage}"></Label>
+
+                            <Button  Grid.Row="2" Grid.Column="1"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding T1XReduce}"   Height="45" Content="{materialDesign:PackIcon ChevronDown}"  />
+                            <TextBox Grid.Row="2" Grid.Column="2"  Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="130"   Margin="10,6,10,6" IsEnabled="False" Text="{Binding ThickerThinnerAmmountMessage}"/>
+                            <Button  Grid.Row="2" Grid.Column="3"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding T1XIncrease}"   Height="45" Content="{materialDesign:PackIcon ChevronUp}"  />
+                            <Label  Grid.Row="2" Grid.Column="4" Margin="10" Content="{Binding T1XAmmountOffsetMessage}"></Label>
+
+                            <Button  Grid.Row="3" Grid.Column="1"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding T1YReduce}" Height="45"   Content="{materialDesign:PackIcon ChevronDown}"  />
+                            <TextBox Grid.Row="3" Grid.Column="2"  Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="130"   Margin="10,6,10,6" IsEnabled="False"  Text="{Binding ThickerThinnerAmmountMessage}"/>
+                            <Button  Grid.Row="3" Grid.Column="3"  Margin="2,6,5,6" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding T1YIncrease}"  Height="45" Content="{materialDesign:PackIcon ChevronUp}"  />
+                            <Label  Grid.Row="3" Grid.Column="4" Margin="10" Content="{Binding T1YAmmountOffsetMessage}"></Label>
+                        </Grid>
+                    </GroupBox>
                 </StackPanel>
             </TabItem>
-            <TabItem Header="Temperatures"></TabItem>
+            <TabItem Header="Temperatures">
+                <usercontrols:TemperaturesView/>
+            </TabItem>
         </TabControl>
     </Grid>
 

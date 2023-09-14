@@ -1531,6 +1531,8 @@ namespace Essentium3D.Hse240.Models
                 _toolHeads[1].Offsets = new[] { xT1 - xT0, yT1 - yT0, zT1 - zT0, 0 };  // Last 0 is for temperature offset
                 SaveOffsets(T1Offsets);
                 CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1ZOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[2] }));
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1XOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[0] }));
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1YOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[1] }));
                 //Update Centers
                 SaveCalStartPoints(0, xT0, yT0);
                 SaveCalStartPoints(1, xT1, yT1);
@@ -3905,6 +3907,8 @@ namespace Essentium3D.Hse240.Models
 
             //Send Current Values 
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1ZOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[2] }));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1XOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[0] }));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1YOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[1] }));
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T0ZOffset, new DoubleArgs() { D = this.DynamicZOffset }));
 
         }
