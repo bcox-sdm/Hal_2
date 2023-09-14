@@ -287,14 +287,7 @@ namespace Essentium3D.SmartFeeder.Models
                                         Task.Delay(1000).Wait();
                                         Stop(canisterNum);
                                     });
-
-                                    //Update Torque SetPoint with Average
-                                    if (TorqueAverageList[canisterNum].Count() > 0)
-                                    {
-                                        double torqueAverage = TorqueAverageList[canisterNum].Average();
-                                        TorqueSetPoint[canisterNum] = torqueAverage > 0 ? torqueAverage : TorqueSetPoint[canisterNum];
-                                    }
-
+                                    UpdateTorqueSetPoint(canisterNum);
 
                                 }
                                 PreloadSensors[canisterNum] = false;
@@ -306,6 +299,8 @@ namespace Essentium3D.SmartFeeder.Models
                                 Log.LogError($"Invalid Move Steps command to canister: {responseMsg.ModuleId}");
                                 break;
                             case Response.STOPPED:
+                                if (_canisterSM[responseMsg.ModuleId].State == CanisterState.Loading)
+                                    UpdateTorqueSetPoint(responseMsg.ModuleId);
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Stop);
                                 break;
                             case Response.LOAD_TIMEOUT:
@@ -349,6 +344,21 @@ namespace Essentium3D.SmartFeeder.Models
             });
 
 
+        }
+
+        /// <summary>
+        /// Update the TorqueSetPoint using the Torque average measured during load
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        private void UpdateTorqueSetPoint(int canisterNum)
+        {
+
+            //Update Torque SetPoint with Average
+            if (TorqueAverageList[canisterNum].Count() > 0)
+            {
+                double torqueAverage = TorqueAverageList[canisterNum].Average();
+                TorqueSetPoint[canisterNum] = torqueAverage > 0 ? torqueAverage : TorqueSetPoint[canisterNum];
+            }
         }
 
         private ModelNames ModelNameFromCanisterNumber(int canisterNumber)
