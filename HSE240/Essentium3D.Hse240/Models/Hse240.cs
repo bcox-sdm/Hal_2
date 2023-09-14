@@ -3728,6 +3728,8 @@ namespace Essentium3D.Hse240.Models
 
                 if (GetCanisterState(canisterNum) == CanisterState.Loaded)
                 {
+                    config.TorqueSetPoint = (SmartFeeder as ITorqueControl).TorqueSetPoint;
+                    config.Save();
                     return true;
                 }
 

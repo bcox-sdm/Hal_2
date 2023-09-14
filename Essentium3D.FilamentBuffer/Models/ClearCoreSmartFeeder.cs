@@ -115,6 +115,7 @@ namespace Essentium3D.SmartFeeder.Models
             // Initialize Statuses
             //CanisterStates = new CanisterState[NumberOfCanisters]; 
             Torques = new double[NumberOfCanisters];
+            TorqueSetPoint = new double[NumberOfCanisters];
             MotorStatus = new int[NumberOfCanisters];
             PreloadSensors = new bool[NumberOfCanisters];
             ToolheadSensors = new bool[2];
@@ -142,6 +143,7 @@ namespace Essentium3D.SmartFeeder.Models
                 _canisterSM.Last().IgnoreHeadSwitch = IgnoreHeadSwitch;
 
                 TorqueAverageList[i] = new List<double>();
+                TorqueSetPoint[i] = 8.0;
 
             }
 
@@ -275,18 +277,27 @@ namespace Essentium3D.SmartFeeder.Models
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Unload);
                                 break;
                             case Response.UNLOAD_DONE:
-                                if (_canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.UnloadDone))  //Check if is unloading
+                                int canisterNum = responseMsg.ModuleId;
+                                if (_canisterSM[canisterNum].CanFire(CanisterTriggers.UnloadDone))  //Check if is unloading
                                 {
-                                    _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.UnloadDone);
+                                    _canisterSM[canisterNum].Fire(CanisterTriggers.UnloadDone);
 
                                     Task.Run(() =>
                                     {
                                         Task.Delay(1000).Wait();
-                                        Stop(responseMsg.ModuleId);
+                                        Stop(canisterNum);
                                     });
 
+                                    //Update Torque SetPoint with Average
+                                    if (TorqueAverageList[canisterNum].Count() > 0)
+                                    {
+                                        double torqueAverage = TorqueAverageList[canisterNum].Average();
+                                        TorqueSetPoint[canisterNum] = torqueAverage > 0 ? torqueAverage : TorqueSetPoint[canisterNum];
+                                    }
+
+
                                 }
-                                PreloadSensors[responseMsg.ModuleId] = false;
+                                PreloadSensors[canisterNum] = false;
                                 break;
                             case Response.INVALID_UNLOAD:
                                 Log.LogError($"Invalid Unload command to canister: {responseMsg.ModuleId}");
