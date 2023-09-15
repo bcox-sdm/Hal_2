@@ -54,6 +54,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             _T1YReduce = new DelegateCommand(async p => await UpdateT1YOffsetAsync(false), (object o) => true);
             _T1YIncrease = new DelegateCommand(async p => await UpdateT1YOffsetAsync(true), (object o) => true);
+
+            _T0FanOnOff = new DelegateCommand(async p => await T0FanOnOffMethod(), (object o) => true);
+            _T0FanSetDuty = new DelegateCommand(async p => await T0FanSetDutyMethod(p), (object o) => true);
+
+            _T1FanOnOff = new DelegateCommand(async p => await T1FanOnOffMethod(), (object o) => true);
+            _T1FanSetDuty = new DelegateCommand(async p => await T1FanSetDutyMethod(p), (object o) => true);
         }
 
         public ICommand JogXPlus => _JogXPlus;
@@ -144,6 +150,19 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public ICommand H1SetTemp => _H1SetTemp;
         private DelegateCommand _H1SetTemp;
+
+
+        public ICommand T0FanOnOff => _T0FanOnOff;
+        private DelegateCommand _T0FanOnOff;
+
+        public ICommand T0FanSetDuty => _T0FanSetDuty;
+        private DelegateCommand _T0FanSetDuty;
+
+        public ICommand T1FanOnOff => _T1FanOnOff;
+        private DelegateCommand _T1FanOnOff;
+
+        public ICommand T1FanSetDuty => _T1FanSetDuty;
+        private DelegateCommand _T1FanSetDuty;
         #endregion
         #region Events
         private void SubscribeAdvanceDataEvents()
@@ -152,6 +171,33 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             AppEvents.T1ZOffset.Event += T1ZOffsetHandler;
             AppEvents.T1XOffset.Event += T1XOffsetHandler;
             AppEvents.T1YOffset.Event += T1YOffsetHandler;
+
+            AppEvents.PwmFan2Enabled.Event += T0FanOnOffHandler;
+            AppEvents.PwmFan2DutyCycle.Event += T0FanDutyHandler;
+
+            AppEvents.PwmFan4Enabled.Event += T1FanOnOffHandler;
+            AppEvents.PwmFan4DutyCycle.Event += T1FanDutyHandler;
+        }
+
+
+        private void T0FanOnOffHandler(IDescribe Sender, GatedEventBase Event, BoolArgs args)
+        {
+            T0FanEnable = args.B;
+        }
+
+        private void T0FanDutyHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            T0FanDutyCycle = args.D;
+        }
+
+        private void T1FanOnOffHandler(IDescribe Sender, GatedEventBase Event, BoolArgs args)
+        {
+            T0FanEnable = args.B;
+        }
+
+        private void T1FanDutyHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            T0FanDutyCycle = args.D;
         }
 
 
@@ -414,6 +460,47 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch { }
         }
+
+
+        private async Task T0FanOnOffMethod()
+        {
+            try
+            {
+                await _advanceServiceClient.TurnT0FanOnOffAsync(new API.gRPC.TunrHeaterOnOff() { TurnOn = T0FanEnable });
+            }
+            catch { }
+        }
+
+        private async Task T0FanSetDutyMethod(object Temp)
+        {
+            try
+            {
+                double newDuty = (double)Temp;
+                await _advanceServiceClient.setT0FanDutyAsync(new API.gRPC.SetDuty() { DutyPercentage = newDuty });
+            }
+            catch { }
+        }
+
+        private async Task T1FanOnOffMethod()
+        {
+            try
+            {
+                await _advanceServiceClient.TurnT1FanOnOffAsync(new API.gRPC.TunrHeaterOnOff() { TurnOn = T1FanEnable });
+            }
+            catch { }
+        }
+
+        private async Task T1FanSetDutyMethod(object Temp)
+        {
+            try
+            {
+                double newDuty = (double)Temp;
+                await _advanceServiceClient.setT1FanDutyAsync(new API.gRPC.SetDuty() { DutyPercentage = newDuty });
+            }
+            catch { }
+        }
+
+
         #endregion
 
         #region Notify Properties
@@ -519,6 +606,35 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             get => _NewZPosition;
             set => SetProperty(ref _NewZPosition, value);
+        }
+
+        private double _T0FanDutyCycle = 0;
+        public double T0FanDutyCycle
+        {
+            get => _T0FanDutyCycle;
+            set => SetProperty(ref _T0FanDutyCycle, value);
+        }
+
+        private bool _T0FanEnable = false;
+        public bool T0FanEnable
+        {
+            get => _T0FanEnable;
+            set => SetProperty(ref _T0FanEnable, value);
+        }
+
+        private double _T1FanDutyCycle = 0;
+        public double T1FanDutyCycle
+        {
+            get => _T1FanDutyCycle;
+            set => SetProperty(ref _T1FanDutyCycle, value);
+        }
+
+
+        private bool _T1FanEnable = false;
+        public bool T1FanEnable
+        {
+            get => _T1FanEnable;
+            set => SetProperty(ref _T1FanEnable, value);
         }
         #endregion
     }

@@ -32,5 +32,8 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
         Task setOuterBedTemperature(double SetTemperature);
         Task setChamberHeater1Temperature(double SetTemperature);
         Task setChamberHeater2Temperature(double SetTemperature);
+
+        Task TurnToolHeadFanOnOff(int ToolHead, bool OnOff);
+        Task setFanDutyPercentage(int ToolHead, double Duty);
     }
 }

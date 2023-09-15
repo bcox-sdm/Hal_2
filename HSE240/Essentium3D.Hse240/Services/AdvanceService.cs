@@ -259,5 +259,15 @@ namespace Essentium3D.Hse240.Services
             var heater = _controller.HardwareDevices.Single<InfraredHeater2>();
             heater.Setpoint = SetTemperature;
         }
+
+        public async Task TurnToolHeadFanOnOff(int ToolHead, bool OnOff)
+        {
+            _controller.ToolHeads[ToolHead].PartFan.Enable = OnOff;
+        }
+
+        public async Task setFanDutyPercentage(int ToolHead, double Duty)
+        {
+            _controller.ToolHeads[ToolHead].PartFan.DutyCycle = Duty;
+        }
     }
 }

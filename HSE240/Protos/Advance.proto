@@ -33,6 +33,12 @@ service AdvanceService{
     rpc setOuterBedTemperature(SetTemperature) returns (google.protobuf.Empty);
     rpc setChamberHeater1Temperature(SetTemperature) returns (google.protobuf.Empty);
     rpc setChamberHeater2Temperature(SetTemperature) returns (google.protobuf.Empty);
+
+    rpc TurnT0FanOnOff(TunrHeaterOnOff) returns (google.protobuf.Empty);
+    rpc setT0FanDuty(SetDuty) returns (google.protobuf.Empty);
+
+    rpc TurnT1FanOnOff(TunrHeaterOnOff) returns (google.protobuf.Empty);
+    rpc setT1FanDuty(SetDuty) returns (google.protobuf.Empty);
 }
 
 enum JogDirectionEnum{
@@ -92,4 +98,8 @@ message  TunrHeaterOnOff{
 
 message  SetTemperature{
     double NewTemperature = 1;
+}
+
+message  SetDuty{
+    double DutyPercentage = 1;
 }

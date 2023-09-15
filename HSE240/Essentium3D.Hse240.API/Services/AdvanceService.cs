@@ -148,5 +148,29 @@ namespace Essentium3D.Hse240.API.Services
             await _advanceService.TurnT1HeaterOnOff(request.TurnOn);
             return new Empty();
         }
+
+        public override async Task<Empty> setT0FanDuty(SetDuty request, ServerCallContext context)
+        {
+            await _advanceService.setFanDutyPercentage(0,request.DutyPercentage);
+            return new Empty();
+        }
+
+        public override async Task<Empty> setT1FanDuty(SetDuty request, ServerCallContext context)
+        {
+            await _advanceService.setFanDutyPercentage(1, request.DutyPercentage);
+            return new Empty();
+        }
+
+        public override async Task<Empty> TurnT0FanOnOff(TunrHeaterOnOff request, ServerCallContext context)
+        {
+            await _advanceService.TurnToolHeadFanOnOff(0, request.TurnOn);
+            return new Empty();
+        }
+
+        public override async Task<Empty> TurnT1FanOnOff(TunrHeaterOnOff request, ServerCallContext context)
+        {
+            await _advanceService.TurnToolHeadFanOnOff(1, request.TurnOn);
+            return new Empty();
+        }
     }
 }
