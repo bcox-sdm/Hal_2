@@ -659,7 +659,7 @@ namespace Essentium3D.Hse240.Models
             Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
             Controller101.SetRegister(touchRoutine_Reg, true);
             Thread.Sleep(100);
-            Logger.WriteInfo("Probing");
+            Logger.WriteInfo("Probing...");
 
             Task task = Task.Run(() =>
             {
@@ -668,13 +668,15 @@ namespace Essentium3D.Hse240.Models
                     Task.Delay(100).Wait();
                     
                 }
-                var sensorState = isCalibration ? CalibrationSensor.GetState() : SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState();
-                Logger.WriteInfo($"Sensor Value: {sensorState.ToLogicalState()}");
+                //var sensorState = isCalibration ? CalibrationSensor.GetState() : SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState();
+                //Logger.WriteInfo($"Sensor Value: {sensorState.ToLogicalState()}");
+                Logger.WriteInfo("Probe Done");
 
             });
 
             if (!task.Wait((int)EventSettings.TimeOut_TouchSensor))
             {
+                Logger.WriteInfo("Probe Timeout");
                 return TouchRoutineResult.TimeoutError;
             }
 
@@ -2084,14 +2086,14 @@ namespace Essentium3D.Hse240.Models
 
             // Start calibration touch routine and abort if it has failed
             var touchResult = StartTouchRoutine(toolHead, isCalibration: true);
-            if (CheckTouchSensorError(touchResult, "Offset Sampling Routine")) return (-1, -1, -1);
+            if (CheckTouchSensorError(touchResult, "Sensor Start Position is not correct")) return (-1, -1, -1);
 
             while (currentToolhead.Z.IsInMotion)
             {
                 if (!_mre.WaitOne(100)) return (-1, -1, -1);
             }
 
-            Console.WriteLine("Done");
+            Console.WriteLine("Sensor Start Position Validated");
 
             double touchSample = GetCalibrationTouchSample(toolHead, isCalibration: true);
             TriggerSourceType touchSource = GetCalibrationTouchSource();  // Opposite tool head trigger is always pressed, so touch source records that. 
@@ -2122,6 +2124,8 @@ namespace Essentium3D.Hse240.Models
 
             // Update MinZ to avoid angled hozzle contact
             CalibrationMinZ = Math.Round(touchSample - CalibrationSettings.ButtonHeight, 2);
+
+            Logger.WriteInfo($"MinZ = Sample : {touchSample} - ButtonHeight : {CalibrationSettings.ButtonHeight} = {CalibrationMinZ}");
 
             // X linear probe
             List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX - buttonDiameter, startY, probeStart), (increment, 0), (n, 1), 1, toolHead, true, "X").ProbeList;
