@@ -2195,6 +2195,16 @@ namespace Essentium3D.Hse240.Models
             double zProbeHeight = printSample;
             TriggerSourceType printSource = GetCalibrationTouchSource();
 
+            // Move Z down to start
+            Console.WriteLine($"Moving Z to start position {startZ:F2}");
+            CurrentToolHead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
+
+            // Wait for Z move to finish
+            while (CurrentToolHead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return (-1, -1, -1);
+            }
+
             return (xButtonCenter, yButtonCenter, zProbeHeight);
 
             #endregion Find Z Calibration Probe Start
