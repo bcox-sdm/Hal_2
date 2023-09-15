@@ -666,9 +666,11 @@ namespace Essentium3D.Hse240.Models
                 while (Controller101.GetRegister<bool>(touchRoutine_Reg))
                 {
                     Task.Delay(100).Wait();
-                    var sensorState = isCalibration ? CalibrationSensor.GetState() : SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState();
-                    Logger.WriteInfo($"Sensor Value: {sensorState.ToLogicalState()}");
+                    
                 }
+                var sensorState = isCalibration ? CalibrationSensor.GetState() : SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState();
+                Logger.WriteInfo($"Sensor Value: {sensorState.ToLogicalState()}");
+
             });
 
             if (!task.Wait((int)EventSettings.TimeOut_TouchSensor))
