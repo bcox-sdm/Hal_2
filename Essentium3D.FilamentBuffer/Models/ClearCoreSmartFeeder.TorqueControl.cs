@@ -35,6 +35,8 @@ namespace Essentium3D.SmartFeeder.Models
         public double MaxIntegral { get; set; } = 100;
         public bool EnableDataLogger { get; set; } = false;
 
+        public double TorquePreload { get; set; } = 2.0;
+
 
         #endregion Public Properties
 
