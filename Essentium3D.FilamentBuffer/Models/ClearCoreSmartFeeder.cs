@@ -41,6 +41,7 @@ namespace Essentium3D.SmartFeeder.Models
             FILAMENT_UNLOAD_TIMEOUT = (1 << 23),
             THERMAL_RUNAWAY = (1 << 24),
             SMARTFEEDER_TORQUE_ERROR = (1 << 25),
+            SMARTFEEDER_CLEARCORE_DISCONNECTED = (1 << 25),
         }
 
         #endregion private members
@@ -365,7 +366,12 @@ namespace Essentium3D.SmartFeeder.Models
             Console.WriteLine("Timer ending 5 second count");
             ResetTimer++;
             if (ResetTimer > 2)
-                throw new Exception("No message received within the timeout.");
+            {
+                var args = new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.SMARTFEEDER_CLEARCORE_DISCONNECTED,
+                            ModelNames.SmartFeeder,
+                            $"ClearCore Disconnected. Please check if the Etherbet cable is connected and Clearcore is Powered on");
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
+            }
 
 
         }
