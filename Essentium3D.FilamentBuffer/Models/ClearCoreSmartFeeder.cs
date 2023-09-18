@@ -7,6 +7,7 @@ using Essentium3D.Hardware.Models;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.SmartFeeder.Enums;
 using Essentium3D.SmartFeeder.Interfaces;
+using System.Timers;
 using log4net;
 using System.Net;
 using System.Threading;
@@ -30,6 +31,8 @@ namespace Essentium3D.SmartFeeder.Models
         double[] _smallpulsesSyncMode; //Pulses accumulator
         double[] _integralValue; //Pulses accumulator
         DateTime[] _lastTime; //Time tracker for Ki calculation 
+
+        System.Timers.Timer timer = new System.Timers.Timer();
 
         private enum ErrorCodes
         {
@@ -69,6 +72,8 @@ namespace Essentium3D.SmartFeeder.Models
         public int[] RecoveryCount { get; set; } = new int[4];
         public bool CanHandleTorqueError { get; set; } = false;
         public bool CanRecover { get; set; } = false;
+
+        public int ResetTimer { get; set; } = 0;
 
         internal static Microsoft.Extensions.Logging.ILogger Log = null;
         #endregion
@@ -122,6 +127,12 @@ namespace Essentium3D.SmartFeeder.Models
             _smallpulsesSyncMode = new double[NumberOfCanisters];
             _integralValue = new double[NumberOfCanisters];
             _lastTime = new DateTime[NumberOfCanisters];
+
+            // Setting up Timer
+            timer.Interval = 5000;
+            timer.Elapsed += OnTimedEvent;
+            timer.AutoReset = true;
+            timer.Enabled = true;
 
             // Subscribe to eventHandler
             if (AppEvents.ExtruderPosition != null)
@@ -230,6 +241,7 @@ namespace Essentium3D.SmartFeeder.Models
                                 {
                                     MotorStatus[i] = responseMsg.Parameters[i];
                                 }
+                                ResetTimer = 0;
                                 break;
                             case Response.PRELOADED:
                                 if (_canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.Preload))
@@ -346,6 +358,17 @@ namespace Essentium3D.SmartFeeder.Models
 
         }
 
+
+        private void OnTimedEvent(Object source, System.Timers.ElapsedEventArgs e)
+        {
+            // Code to be executed at the end of Timer 
+            Console.WriteLine("Timer ending 5 second count");
+            ResetTimer++;
+            if (ResetTimer > 2)
+                throw new Exception("No message received within the timeout.");
+
+
+        }
         /// <summary>
         /// Update the TorqueSetPoint using the Torque average measured during load
         /// </summary>
