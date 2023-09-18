@@ -356,7 +356,7 @@ namespace Essentium3D.SmartFeeder.Models
             //Update Torque SetPoint with Average
             if (TorqueAverageList[canisterNum].Count() > 0)
             {
-                double torqueAverage = Math.Round(TorqueAverageList[canisterNum].Average(),2);
+                double torqueAverage = Math.Round(TorqueAverageList[canisterNum].Average(),2) + TorquePreload;
                 TorqueSetPoint[canisterNum] = torqueAverage > 0 ? torqueAverage : TorqueSetPoint[canisterNum];
             }
         }
