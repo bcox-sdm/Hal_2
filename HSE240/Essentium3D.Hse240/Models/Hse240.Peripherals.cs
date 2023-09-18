@@ -61,7 +61,8 @@ namespace Essentium3D.Hse240.Models
                 TorqueSetPoint = config.TorqueSetPoint,
                 PulsesPerMM_Denominator = config.PulsesPerMM_Denominator,
                 PulsesPerMM_Numerator = config.PulsesPerMM_Numerator,
-                TorqueThreshold = config.TorqueThreshold
+                TorqueThreshold = config.TorqueThreshold,
+                TorquePreload = config.TorquePreload
             };
 
             // Configure vacuum bed pressure sensor
