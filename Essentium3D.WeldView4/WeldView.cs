@@ -33,7 +33,7 @@ namespace Essentium3D.WeldView
 
         private ArduinoController arduinoController;
 
-        public WeldView4()
+        public WeldView4(CameraSettings settings)
         {
             CommonEvents.SoftInit.Event += SoftInitHandler;
             AppEvents.LaserPowerControlMethod.Event += LaserPowerControlMethodHandler;

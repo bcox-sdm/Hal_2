@@ -1,4 +1,5 @@
-﻿using CommonApp;
+﻿using Common;
+using CommonApp;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
@@ -169,7 +170,9 @@ namespace Essentium3D.DeD.Models
             BLTouch = new TouchSensor(RaiseHseEvent, BLTouchSettings.Load($"{_featuresPath}{FileNames.BLTOUCH}").Backup().Save());//BlTouchDeviceBase();
             CreateLaser();
 
-            WView = new WeldView4();        
+            var CameraConfig = CameraSettings.Load($"{_featuresPath}{FileNames.CAMERA_CONFIG}");
+            if (CameraConfig.LeftCamera || CameraConfig.RightCamera)
+                WView = new WeldView4(CameraConfig);        
         }
 
         private void CreateLaser()
