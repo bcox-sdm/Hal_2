@@ -3,6 +3,7 @@ using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
 using Essentium3D.DesktopApps.Domain;
+using Essentium3D.Hse240.API.gRPC;
 using Grpc.Net.Client;
 using System;
 using System.Collections.Generic;
@@ -11,13 +12,15 @@ using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using static Essentium3D.Hse240.API.gRPC.AdvanceService;
+using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
     public class IOBoardViewModel : IDescribe, INotifyPropertyChanged, IDisposable
     {
         private readonly AdvanceServiceClient _advanceServiceClient;
-        
+        private readonly MaintenanceServiceClient _maintenanceServiceClient;
+
         public IOBoardViewModel(GrpcChannel _channel)
         {
             _log = log4net.LogManager.GetLogger(Describe());
@@ -68,6 +71,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             AppEvents.Button6Pressed.Event += Button6PressedHandler;
 
             _advanceServiceClient = new AdvanceServiceClient(_channel);
+            _maintenanceServiceClient = new MaintenanceServiceClient(_channel);
             ConfigureTemperatureAdvancePanelCommands();
         }
 
@@ -611,6 +615,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             try
             {
                 await _advanceServiceClient.TurnOuterBedHeaterOnOffAsync(new API.gRPC.TunrHeaterOnOff() { TurnOn = OuterBedHeaterEnabled });
+                InfraredHeater1Enabled = OuterBedHeaterEnabled;
+                InfraredHeater2Enabled = OuterBedHeaterEnabled;
+                await Infrared1HeaterOnOffMethod();
+                await Infrared1HeaterOnOffMethod();
             }
             catch { }
         }
@@ -620,7 +628,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             try
             {
                 double newTemp = (double)Temp;
-                await _advanceServiceClient.setOuterBedTemperatureAsync(new API.gRPC.SetTemperature() { NewTemperature = newTemp });
+                //We use the maintenace method to calculate the offsets
+                await _maintenanceServiceClient.SetChamberTemperatureAsync(new TemperatureRequest() { Temperature = newTemp });
+                //await _advanceServiceClient.setOuterBedTemperatureAsync(new API.gRPC.SetTemperature() { NewTemperature = newTemp });
             }
             catch { }
         }
