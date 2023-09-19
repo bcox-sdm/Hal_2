@@ -389,6 +389,8 @@ namespace Essentium3D.Hse240.Models
 
         public sealed override void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false)
         {
+            MainAxes.ForEach(x => x.Enable());
+
             var parkX = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.X];
             var parkY = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Y];
             var parkZ = _currentToolhead.G27_P0_1_Z;

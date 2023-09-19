@@ -854,7 +854,7 @@ namespace Essentium3D.Hse240.Models
             {
                 _currentToolhead.Z.HomePosition += printSurfaceOffset; // Restore previous home position before erroring out
                 string message = $"Rough Touch Error: Home position out of range: Z1: error = {Math.Abs(zSettings.HomePosition - _currentToolhead.Z.HomePosition):F2}";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, ModelNames.BlTouch, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, ModelNames.Calibrations, message));
             }
 
             // Save new home position
