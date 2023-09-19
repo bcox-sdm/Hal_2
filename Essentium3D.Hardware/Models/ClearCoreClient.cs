@@ -39,16 +39,13 @@ namespace Essentium3D.Hardware.Models
             _client = new TcpClient();
             _client.Connect(IpAddress, Port);
             _stream = _client.GetStream();
-            // Start a background thread to continuously receive data
-            // Set a timeout for receiving data
-            _client.ReceiveTimeout = 3 * 1000;
-            ThreadPool.QueueUserWorkItem(StartListening, _client);
+            StartListening();
         }
 
-            /// <summary>
-            /// Reading incoming data from ethernet server
-            /// </summary>
-            private async void StartListening(object clientObject)
+        /// <summary>
+        /// Reading incoming data from ethernet server
+        /// </summary>
+        private async void StartListening()
         {
             byte[] buffer = new byte[1024];
             int bytesRead;
@@ -91,12 +88,6 @@ namespace Essentium3D.Hardware.Models
                                     DataReceived?.Invoke(this, processMessage);
 
                                 }
-
-                                if (bytesRead == 0)
-                                {
-                                    throw new Exception("No message received within the timeout.");
-                                }
-
                                 await Task.Delay(50);
                                 
                             }
