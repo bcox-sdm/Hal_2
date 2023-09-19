@@ -903,7 +903,8 @@ namespace Essentium3D.DeD.Models
             }
             finally
             {
-                BLTouch.StowPin();
+                if (BLTouch.IsConnected())
+                    BLTouch.StowPin();
             }
         }
 
