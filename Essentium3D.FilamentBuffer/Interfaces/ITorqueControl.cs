@@ -14,5 +14,6 @@ namespace Essentium3D.SmartFeeder.Interfaces
         double MaxIntegral { get; set; }
         void ResetIntegral(int canisterNum);
         bool EnableDataLogger { get; set; }
+        double TorquePreload { get; set; }
     }
 }
