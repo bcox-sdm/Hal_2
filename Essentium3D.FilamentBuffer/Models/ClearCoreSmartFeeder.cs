@@ -363,7 +363,6 @@ namespace Essentium3D.SmartFeeder.Models
         private void OnTimedEvent(Object source, System.Timers.ElapsedEventArgs e)
         {
             // Code to be executed at the end of Timer 
-            Console.WriteLine("Timer ending 5 second count");
             ResetTimer++;
             if (ResetTimer > 2)
             {
