@@ -166,23 +166,6 @@ namespace Essentium3D.SmartFeeder.Models
 
         #endregion Constructors
 
-        private void InitializeCanistersSM()
-        {
-            for (int i = 0; i < NumberOfCanisters; i++)
-            {
-                if (_clearcore.IsConnected)
-                {
-                    _UpdateHeadSwitch(i);
-                    _UpdatePreloadSensor(i);
-                }
-                var state = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
-                _canisterSM[i] = new CanisterStateMachine(i, GetPreloadSensor, GetHeadSwitch, ref state);
-                _canisterSM[i].IgnoreHeadSwitch = IgnoreHeadSwitch;
-            }
-
-        }
-
-
         #region EventHandlers
 
         Queue<string> _receivedMessages = new Queue<string>();
@@ -415,6 +398,56 @@ namespace Essentium3D.SmartFeeder.Models
         #region Methods
 
         #region Public
+
+        /// <summary>
+        /// Initialize routine for canister SM
+        /// </summary>
+        public void InitializeCanisters()
+        {
+            for (int i = 0; i < NumberOfCanisters; i++)
+            {
+                if (_clearcore.IsConnected)
+                {
+                    _UpdateHeadSwitch(i);
+                    _UpdatePreloadSensor(i);
+                }
+                var state = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
+                _canisterSM[i] = new CanisterStateMachine(i, GetPreloadSensor, GetHeadSwitch, ref state);
+                _canisterSM[i].IgnoreHeadSwitch = IgnoreHeadSwitch;
+            }
+
+            //Triage States
+            if (_clearcore.IsConnected)
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    if (ToolheadSensors[i] && PreloadSensors[2 * i] && PreloadSensors[2 * i + 1]) // there is filament in head and both canisters are preloaded
+                    {
+                        // Insert Advance detection
+                       // CanHandleTorqueError = true;
+                        
+
+                    }
+                    else
+                    {
+                        if (PreloadSensors[2 * i]) // Move to force transition to Preloded or Loaded
+                        {
+                            Jog(2 * i, 10);
+                            Thread.Sleep(200);
+                            Stop(2 * i);
+                        }
+                        if (PreloadSensors[2 * i +1])    
+                        {
+                            Jog(2 * i + 1, 10);
+                            Thread.Sleep(200);
+                            Stop(2 * i + 1);
+                        }
+                    }
+                }
+            }
+
+        }
+
         /// <summary>
         /// Returns the module description
         /// </summary>
@@ -444,7 +477,7 @@ namespace Essentium3D.SmartFeeder.Models
             if (_clearcore?.IsConnected ?? false)
             {
                 _UpdateVersion();
-                InitializeCanistersSM();
+                InitializeCanisters();
                 return true;
             }
             return false;
