@@ -11,6 +11,7 @@ namespace Essentium3D.SmartFeeder.Enums
         // Controller Command
         GET_VERSION,
         TEST,
+        ENABLE_DEBUG,
         // Canister Commands
         LOAD,
         STOP,

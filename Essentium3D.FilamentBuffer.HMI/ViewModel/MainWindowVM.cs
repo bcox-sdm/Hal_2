@@ -203,6 +203,12 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
             get { return _GetVersion ?? (_GetVersion = new DelegateCommand(p => SmartFeeder.GetVersion(), o => true)); }
         }
 
+        private ICommand _EnableDebug;
+        public ICommand EnableDebug
+        {
+            get { return _EnableDebug ?? (_EnableDebug = new DelegateCommand(p => SmartFeeder.EnableDebug(), o => true)); }
+        }
+
         private ICommand _GetPreload;
         public ICommand GetPreload
         {
@@ -357,8 +363,9 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
                     State = SmartFeeder.GetState(i),
                     Torque = SmartFeeder.Torques[i],
                     Status = SmartFeeder.MotorStatus[i],
-                    HeadSwitch = SmartFeeder.ToolheadSensors[(int)i/2]
-
+                    HeadSwitch = SmartFeeder.ToolheadSensors[(int)i / 2],
+                    TorqueAverage = SmartFeeder.TorqueAverageList[i].Count > 0 ? Math.Round(SmartFeeder.TorqueAverageList[i].Average(),2) : double.NaN,
+                    TorqueSetPoint = (SmartFeeder as ClearCoreSmartFeeder)?.TorqueSetPoint[i] ?? double.NaN
                 }) ;
 
                 ConnectionStatus = SmartFeeder.IsConnected;

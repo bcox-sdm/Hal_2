@@ -659,20 +659,24 @@ namespace Essentium3D.Hse240.Models
             Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
             Controller101.SetRegister(touchRoutine_Reg, true);
             Thread.Sleep(100);
-            Logger.WriteInfo("Probing");
+            Logger.WriteInfo("Probing...");
 
             Task task = Task.Run(() =>
             {
                 while (Controller101.GetRegister<bool>(touchRoutine_Reg))
                 {
                     Task.Delay(100).Wait();
-                    var sensorState = isCalibration ? CalibrationSensor.GetState() : SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState();
-                    Logger.WriteInfo($"Sensor Value: {sensorState.ToLogicalState()}");
+                    
                 }
+                //var sensorState = isCalibration ? CalibrationSensor.GetState() : SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState();
+                //Logger.WriteInfo($"Sensor Value: {sensorState.ToLogicalState()}");
+                Logger.WriteInfo("Probe Done");
+
             });
 
             if (!task.Wait((int)EventSettings.TimeOut_TouchSensor))
             {
+                Logger.WriteInfo("Probe Timeout");
                 return TouchRoutineResult.TimeoutError;
             }
 
@@ -850,7 +854,7 @@ namespace Essentium3D.Hse240.Models
             {
                 _currentToolhead.Z.HomePosition += printSurfaceOffset; // Restore previous home position before erroring out
                 string message = $"Rough Touch Error: Home position out of range: Z1: error = {Math.Abs(zSettings.HomePosition - _currentToolhead.Z.HomePosition):F2}";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, ModelNames.BlTouch, message));
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, ModelNames.Calibrations, message));
             }
 
             // Save new home position
@@ -1531,6 +1535,8 @@ namespace Essentium3D.Hse240.Models
                 _toolHeads[1].Offsets = new[] { xT1 - xT0, yT1 - yT0, zT1 - zT0, 0 };  // Last 0 is for temperature offset
                 SaveOffsets(T1Offsets);
                 CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1ZOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[2] }));
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1XOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[0] }));
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1YOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[1] }));
                 //Update Centers
                 SaveCalStartPoints(0, xT0, yT0);
                 SaveCalStartPoints(1, xT1, yT1);
@@ -2080,14 +2086,14 @@ namespace Essentium3D.Hse240.Models
 
             // Start calibration touch routine and abort if it has failed
             var touchResult = StartTouchRoutine(toolHead, isCalibration: true);
-            if (CheckTouchSensorError(touchResult, "Offset Sampling Routine")) return (-1, -1, -1);
+            if (CheckTouchSensorError(touchResult, "Sensor Start Position is not correct")) return (-1, -1, -1);
 
             while (currentToolhead.Z.IsInMotion)
             {
                 if (!_mre.WaitOne(100)) return (-1, -1, -1);
             }
 
-            Console.WriteLine("Done");
+            Console.WriteLine("Sensor Start Position Validated");
 
             double touchSample = GetCalibrationTouchSample(toolHead, isCalibration: true);
             TriggerSourceType touchSource = GetCalibrationTouchSource();  // Opposite tool head trigger is always pressed, so touch source records that. 
@@ -2118,6 +2124,8 @@ namespace Essentium3D.Hse240.Models
 
             // Update MinZ to avoid angled hozzle contact
             CalibrationMinZ = Math.Round(touchSample - CalibrationSettings.ButtonHeight, 2);
+
+            Logger.WriteInfo($"MinZ = Sample : {touchSample} - ButtonHeight : {CalibrationSettings.ButtonHeight} = {CalibrationMinZ}");
 
             // X linear probe
             List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX - buttonDiameter, startY, probeStart), (increment, 0), (n, 1), 1, toolHead, true, "X").ProbeList;
@@ -2192,6 +2200,16 @@ namespace Essentium3D.Hse240.Models
             double printSample = GetCalibrationTouchSample(toolHead, isCalibration: true);
             double zProbeHeight = printSample;
             TriggerSourceType printSource = GetCalibrationTouchSource();
+
+            // Move Z down to start
+            Console.WriteLine($"Moving Z to start position {startZ:F2}");
+            CurrentToolHead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
+
+            // Wait for Z move to finish
+            while (CurrentToolHead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100)) return (-1, -1, -1);
+            }
 
             return (xButtonCenter, yButtonCenter, zProbeHeight);
 
@@ -3012,6 +3030,8 @@ namespace Essentium3D.Hse240.Models
                 (SmartFeeder as ITorqueControl).MaxIntegral = config.MaxIntegral;
                 (SmartFeeder as ITorqueControl).TorqueSetPoint = config.TorqueSetPoint;
                 (SmartFeeder as ITorqueControl).EnableDataLogger = config.EnableTorqueDataLog;
+                (SmartFeeder as ITorqueControl).TorquePreload = config.TorquePreload;
+
             }
             SmartFeeder.FeedSpeed = config.FeedSpeed;
             SmartFeeder.PulsesPerMM_Denominator = config.PulsesPerMM_Denominator;
@@ -3728,6 +3748,8 @@ namespace Essentium3D.Hse240.Models
 
                 if (GetCanisterState(canisterNum) == CanisterState.Loaded)
                 {
+                    config.TorqueSetPoint = (SmartFeeder as ITorqueControl).TorqueSetPoint;
+                    config.Save();
                     return true;
                 }
 
@@ -3903,6 +3925,8 @@ namespace Essentium3D.Hse240.Models
 
             //Send Current Values 
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1ZOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[2] }));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1XOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[0] }));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1YOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[1] }));
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T0ZOffset, new DoubleArgs() { D = this.DynamicZOffset }));
 
         }

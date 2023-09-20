@@ -151,6 +151,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<BoolArgs>          LeftCameraEnable;       // True if to enable left camera
         public static GatedEventWithArgs<BoolArgs>          RightCameraEnable;      // True if to enable right camera
         public static GatedEventWithArgs<BoolArgs>          EStopPressed;           // True if estop pressed
+        public static GatedEventWithArgs<BoolArgs>          LaserEnable;            // True if laser enabled
 
         // ******************************************************
         //

@@ -48,6 +48,7 @@ namespace Essentium3D.DeD.Models
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserPowerControlMethod, new DoubleMethodArgs(AdjustMeltPoolFactor)));
 
             AppEvents.EStopPressed.Event += EStopPressedHandler;
+            AppEvents.LaserEnable.Event += LaserEnableHandler;
         }
 
         /// <summary>
@@ -95,6 +96,7 @@ namespace Essentium3D.DeD.Models
             SetPower(0);
             Task.Delay(_settings.DisableDelay).Wait();
             _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_ENABLE, false);
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserEnable, new BoolArgs() { B = false }));
         } 
 
         /// <summary>
@@ -105,7 +107,19 @@ namespace Essentium3D.DeD.Models
             StopLaser();
             _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_ENABLE, true);
             Task.Delay(_settings.EnableDelay).Wait();
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserEnable, new BoolArgs() { B = true }));
         }
+        private void LaserEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            if (Sender != this)
+            {
+                if (Args.B)
+                    Enable();
+                else
+                    Disable();
+            }
+        }
+
 
         public override bool GetErrorSignal() => _IOPort.GetDigitalInput(_settings.ErrorSignalDIn);
 

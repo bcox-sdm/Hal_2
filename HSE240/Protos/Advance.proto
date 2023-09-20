@@ -16,8 +16,29 @@ service AdvanceService{
     rpc Home(HomeRequest) returns (google.protobuf.Empty);
     rpc UpdateT0Offset(UpdateOffset) returns (google.protobuf.Empty);
     rpc UpdateT1Offset(UpdateOffset) returns (google.protobuf.Empty);
+    rpc UpdateT1YOffset(UpdateOffset) returns (google.protobuf.Empty);
+    rpc UpdateT1XOffset(UpdateOffset) returns (google.protobuf.Empty);
     rpc ForceZPosition(ForceZPositionMessage) returns (google.protobuf.Empty);
     
+    rpc TurnT0HeaterOnOff(TunrHeaterOnOff) returns (google.protobuf.Empty);
+    rpc TurnT1HeaterOnOff(TunrHeaterOnOff) returns (google.protobuf.Empty);
+    rpc TurnInnerBedHeaterOnOff(TunrHeaterOnOff) returns (google.protobuf.Empty);
+    rpc TurnOuterBedHeaterOnOff(TunrHeaterOnOff) returns (google.protobuf.Empty);
+    rpc TurnChamberHeater1HeaterOnOff(TunrHeaterOnOff) returns (google.protobuf.Empty);
+    rpc TurnChamberHeater2HeaterOnOff(TunrHeaterOnOff) returns (google.protobuf.Empty);
+
+    rpc setT0Temperature(SetTemperature) returns (google.protobuf.Empty);
+    rpc setT1Temperature(SetTemperature) returns (google.protobuf.Empty);
+    rpc setInnerBedTemperature(SetTemperature) returns (google.protobuf.Empty);
+    rpc setOuterBedTemperature(SetTemperature) returns (google.protobuf.Empty);
+    rpc setChamberHeater1Temperature(SetTemperature) returns (google.protobuf.Empty);
+    rpc setChamberHeater2Temperature(SetTemperature) returns (google.protobuf.Empty);
+
+    rpc TurnT0FanOnOff(TunrHeaterOnOff) returns (google.protobuf.Empty);
+    rpc setT0FanDuty(SetDuty) returns (google.protobuf.Empty);
+
+    rpc TurnT1FanOnOff(TunrHeaterOnOff) returns (google.protobuf.Empty);
+    rpc setT1FanDuty(SetDuty) returns (google.protobuf.Empty);
 }
 
 enum JogDirectionEnum{
@@ -69,4 +90,16 @@ message  UpdateOffset{
 
 message  ForceZPositionMessage{
     double NewPosition = 1;
+}
+
+message  TunrHeaterOnOff{
+    bool TurnOn = 1;
+}
+
+message  SetTemperature{
+    double NewTemperature = 1;
+}
+
+message  SetDuty{
+    double DutyPercentage = 1;
 }

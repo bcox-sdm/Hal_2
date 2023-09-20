@@ -55,5 +55,20 @@ namespace Essentium3D.SmartFeeder.HMI.Models
             get => _HeadSwitch;
             set => SetProperty(ref _HeadSwitch, value);
         }
+
+        private double _TorqueAverage;
+        public double TorqueAverage
+        {
+            get => _TorqueAverage;
+            set => SetProperty(ref _TorqueAverage, value);
+        }
+
+
+        private double _TorqueSetPoint;
+        public double TorqueSetPoint
+        {
+            get => _TorqueSetPoint;
+            set => SetProperty(ref _TorqueSetPoint, value);
+        }
     }
 }
