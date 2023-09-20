@@ -37,6 +37,9 @@
     <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.7.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
@@ -74,6 +77,10 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Config\HseSerializableSettings.cs" />
+    <Compile Include="Config\ISerializableSettings.cs" />
+    <Compile Include="Config\SerializableSettings.cs" />
+    <Compile Include="Config\SerializableSettingsBase.cs" />
     <Compile Include="DeviceBase.cs" />
     <Compile Include="Events\BaseArgs.cs" />
     <Compile Include="Events\CallBackArgs.cs" />
@@ -84,6 +91,7 @@
     <Compile Include="Events\ResumeArgs.cs" />
     <Compile Include="Events\StartArgs.cs" />
     <Compile Include="Events\WaitForEventArgs.cs" />
+    <Compile Include="FileExtensions.cs" />
     <Compile Include="FileUtility.cs" />
     <Compile Include="GatedEvents\EventProcessor.cs" />
     <Compile Include="GatedEvents\GatedEvent.cs" />
@@ -94,6 +102,7 @@
     <Compile Include="GatedEvents\InitEventProcessor.cs" />
     <Compile Include="GatedEvents\TaskEvent.cs" />
     <Compile Include="GlobalVar.cs" />
+    <Compile Include="HSEFilePathCommon.cs" />
     <Compile Include="ModelBase.cs" />
     <Compile Include="PlugInManager.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -106,5 +115,6 @@
     <None Include="app.config" />
     <None Include="packages.config" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

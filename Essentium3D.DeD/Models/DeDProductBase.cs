@@ -85,14 +85,17 @@ namespace Essentium3D.DeD.Models
         {
             _mre.Reset();
 
-            // Reset position limits if aborted.
-            SetDefaultLimits();
+            if (IsCalibrationTouchActive)
+            {
 
-            BLTouch.StowPin();
+                // Reset position limits if aborted.
+                SetDefaultLimits();
 
+                BLTouch.StowPin();
+
+            }
             Controller101.SetRegister(RegistersDeD.Controller101.START_TOUCH_ROUTINE_T0, false);
             Controller101.SetRegister(RegistersDeD.Controller101.START_TOUCH_ROUTINE_CAL, false);
-
         }
 
         public override void SetZLimits(bool inPrint = false)

@@ -1,4 +1,4 @@
-﻿using Essentium3D.Hse.Models;
+﻿using Common;
 
 namespace Essentium3D.Hse280.Models
 {
