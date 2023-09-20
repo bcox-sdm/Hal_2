@@ -25,7 +25,6 @@ namespace Essentium3D.Hse.Models
         public IDigitalOutput HozzleSafetyRelayClose { get; set; }
         public IDigitalOutput HozzleSafetyRelayOpen { get; set; }
         public double[] Offsets { get; set; } = new double[] { 0, 0, 0, 0 };
-        public double ToolOffset { get; set; }
         public double TriggerDistance { get; set; }
         public Dictionary<ParkOptions, double[]> ParkParameters { get; set; }
         public double Speed => Math.Sqrt(Math.Pow(_x.Velocity, 2) + Math.Pow(_y.Velocity, 2));
@@ -89,7 +88,6 @@ namespace Essentium3D.Hse.Models
             MaxExtruderErrorMMPrinting = settings.MaxExtruderErrorMMPrinting;
             HozzleCTE_Num = settings.Hozzle_CTE_Num;
             HozzleCTE_Den = settings.Hozzle_CTE_Den;
-            ToolOffset = settings.ToolOffset;
             TriggerDistance = settings.TriggerDistance;
             //BedXLimits = settings.BedXLimits;
             //BedYLimits = settings.BedYLimits;

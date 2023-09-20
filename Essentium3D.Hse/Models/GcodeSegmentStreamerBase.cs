@@ -364,7 +364,7 @@ namespace Essentium3D.Hse.Models
 
         public void Close()
         {
-            closeStream(_innerdebugStream);
+            _debugStream.Close();
             closeStream(_innerfileStream);
             _closed = true;
         }

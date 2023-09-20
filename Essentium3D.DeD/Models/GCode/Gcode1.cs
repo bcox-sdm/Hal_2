@@ -32,7 +32,6 @@ namespace Essentium3D.DeD.Models
                 return result;
             }
             
-            
             // Get involved Tool Heads depending of Print Mode
             var involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, conversionState);
             var feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);

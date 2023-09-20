@@ -123,7 +123,7 @@ namespace Essentium3D.DeD.Models
                                                                    eAxis.ConvertToCounts(MaxMovement)));
                                                                     // Hard code max wire extrusion for now
                 double speed = (node.Arguments.ContainsKey('S') ? node.Arguments['S'].Value : 10);
-                result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(dedToolHead.Reg_MaxMoveToTouch.ArrayType,
+                result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(dedToolHead.Reg_TouchSpeed.ArrayType,
                                                                    dedToolHead.Reg_TouchSpeed.Index,
                                                                    eAxis.ConvertToCounts(speed)));
                                                                     // Hard code speed for now
