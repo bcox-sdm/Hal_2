@@ -31,9 +31,11 @@ namespace Essentium3D.SmartFeeder.Models
         #region Public Properties
         public double Ki { get; set; } = 0.2;
         public double AntiWindupThreashold { get; set; } = 1.0;
-        public double TorqueSetPoint { get; set; } = 8;
+        public double[] TorqueSetPoint { get; set; }
         public double MaxIntegral { get; set; } = 100;
         public bool EnableDataLogger { get; set; } = false;
+
+        public double TorquePreload { get; set; } = 2.0;
 
 
         #endregion Public Properties
@@ -94,7 +96,7 @@ namespace Essentium3D.SmartFeeder.Models
                 else
                 {
                     // Torque Compensation
-                    double torqueError = TorqueSetPoint - Torques[canisterNum];
+                    double torqueError = TorqueSetPoint[canisterNum] - Torques[canisterNum];
 
                     double dt = (DateTime.Now - _lastTime[canisterNum]).TotalSeconds;
                     dt = Math.Max(0.0001, dt); // Avoid division by zero

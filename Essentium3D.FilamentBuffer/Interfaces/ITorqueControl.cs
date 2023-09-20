@@ -10,9 +10,10 @@ namespace Essentium3D.SmartFeeder.Interfaces
     {
         double Ki { get; set; }
         double AntiWindupThreashold { get; set; }
-        double TorqueSetPoint { get; set; }
+        double[] TorqueSetPoint { get; set; }
         double MaxIntegral { get; set; }
         void ResetIntegral(int canisterNum);
         bool EnableDataLogger { get; set; }
+        double TorquePreload { get; set; }
     }
 }
