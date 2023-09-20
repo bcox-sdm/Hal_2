@@ -25,7 +25,8 @@ namespace Essentium3D.DeD.Models
 
         public override bool GasValveOpen { 
             get => _IOPort.GetDigitalOutput(_settings.GasValveDOut); 
-            set => _IOPort.SetDigitalOutput(_settings.GasValveDOut, value);
+            set => _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_ARGON, value);
+                                                                    // digital output is "owned" by firmware, command through register to write
         }
 
         public int GasValveOpenDelay => _settings.GasValveOpenDelay;
@@ -93,7 +94,7 @@ namespace Essentium3D.DeD.Models
             StopLaser();
             SetPower(0);
             Task.Delay(_settings.DisableDelay).Wait();
-            _IOPort.SetDigitalOutput(_settings.EnableDOut, false);
+            _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_ENABLE, false);
         } 
 
         /// <summary>
@@ -102,7 +103,7 @@ namespace Essentium3D.DeD.Models
         public override void Enable()
         {
             StopLaser();
-            _IOPort.SetDigitalOutput(_settings.EnableDOut, true);
+            _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_ENABLE, true);
             Task.Delay(_settings.EnableDelay).Wait();
         }
 
@@ -120,18 +121,18 @@ namespace Essentium3D.DeD.Models
             return (int)((alpha * MaxVoltage*1000) + (alpha - 1.0) * MinVoltage*1000);
         }
 
-        public override void StartAiming() => _IOPort.SetDigitalOutput(_settings.AimingLaserDOut, true);
-        public override void StopAiming() => _IOPort.SetDigitalOutput(_settings.AimingLaserDOut, false);
+        public override void StartAiming() => _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_AIM, true);
+        public override void StopAiming() => _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_AIM, false);
 
         public override void StartLaser()
         {
             if(IsEnabled)
             {
-                _IOPort.SetDigitalOutput(_settings.PulseSignalDOut, true);
+                _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_PULSE, true);
             }
         }
         
-        public override void StopLaser() => _IOPort.SetDigitalOutput(_settings.PulseSignalDOut, false);
+        public override void StopLaser() => _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_PULSE, false);
 
         private int _laserMask;
         /// <summary>
