@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:Essentium3D.SmartFeeder.HMI"
         xmlns:converter ="clr-namespace:Essentium3D.SmartFeeder.HMI.Converters"
         mc:Ignorable="d"
-        Title="MainWindow" Height="513" Width="818">
+        Title="MainWindow" Height="568" Width="818">
 
     <Window.Resources>
         <converter:EnumMatchToBooleanConverter x:Key="enumConverter" />
@@ -95,6 +95,7 @@
             <Button Content="Check HeadSwitch" Command="{Binding GetHeadSwitch}"/>
             <Button Content="Reset Motor" Command="{Binding ResetMotor}"/>
             <Button Content="Enable Debug" Command="{Binding EnableDebug}"/>
+            <Button Content="Initialize" Command="{Binding Initialize}"/>
         </StackPanel>
         <StackPanel Orientation="Vertical" Grid.Row="2" Grid.Column="1" Margin="0,10,0,0">
             <Label Content="Canister Status" FontSize="14" FontWeight="Bold" />

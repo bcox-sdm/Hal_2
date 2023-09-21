@@ -154,6 +154,12 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         }
 
 
+        private ICommand _Initialize;
+        public ICommand Initialize
+        {
+            get { return _Initialize ?? (_Initialize = new DelegateCommand(p => SmartFeeder.InitializeCanisters(), o => true)); }
+        }
+
 
         private ICommand _Load;
         public ICommand Load
