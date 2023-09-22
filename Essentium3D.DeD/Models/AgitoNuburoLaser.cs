@@ -4,6 +4,7 @@ using CommonApp;
 using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
+using Essentium3D.DeD.Enumerations;
 using Essentium3D.DeD.Interfaces;
 using Essentium3D.DeD.Settings;
 using Essentium3D.Hardware.Models;
@@ -38,12 +39,6 @@ namespace Essentium3D.DeD.Models
             _port = settings.Port.ParseEnum<PortId>();
             _settings = settings;
             _IOPort = new IOModule(_port, messenger);
-
-            _laserMask = ~((1 << (settings.AimingLaserDOut - 1)) |
-                           (1 << (settings.PulseSignalDOut - 1)) |
-                           (1 << (settings.EnableDOut - 1)) |
-                           (1 << (settings.GasValveDOut - 1))
-                          );
 
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserPowerControlMethod, new DoubleMethodArgs(AdjustMeltPoolFactor)));
 
@@ -87,28 +82,38 @@ namespace Essentium3D.DeD.Models
             }
         }
 
+        private void SetLaserMode(LaserMode NewMode)
+        {
+            _IOPort.Messenger.SetRegister<uint>(RegistersDeD.Controller101.LASER_MODE, (uint) NewMode);
+        }
+
         /// <summary>
         /// Disable Sequence
         /// </summary>
         public override void Disable()
         {
+            SetLaserMode(LaserMode.DISABLED);
+            _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_ENABLE, false);
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserEnable, new BoolArgs() { B = false }));
             StopLaser();
             SetPower(0);
             Task.Delay(_settings.DisableDelay).Wait();
-            _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_ENABLE, false);
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserEnable, new BoolArgs() { B = false }));
-        } 
+        }
 
         /// <summary>
         /// Enable Sequence includes a 2 second delay;
         /// </summary>
         public override void Enable()
         {
+            SetLaserMode(LaserMode.MANUAL_CONTROL);                 // Assume manual control.  If a gcode file is run, it will put it into another mode
+                                                                    // Manual mode will allow the user to set powers, etc. without interference with the firmware,
+                                                                    // which sets the power for normal welding in all other control modes
             StopLaser();
             _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_ENABLE, true);
-            Task.Delay(_settings.EnableDelay).Wait();
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserEnable, new BoolArgs() { B = true }));
+            Task.Delay(_settings.EnableDelay).Wait();
         }
+
         private void LaserEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             if (Sender != this)
@@ -119,7 +124,6 @@ namespace Essentium3D.DeD.Models
                     Disable();
             }
         }
-
 
         public override bool GetErrorSignal() => _IOPort.GetDigitalInput(_settings.ErrorSignalDIn);
 
@@ -154,8 +158,7 @@ namespace Essentium3D.DeD.Models
         /// </summary>
         public override void Abort()
         {
-            _IOPort.DOutPort &= _laserMask;
-            SetPower(0);
+            Disable();
         }
 
         /// <summary>
