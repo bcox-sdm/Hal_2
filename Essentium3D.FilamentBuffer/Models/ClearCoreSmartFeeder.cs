@@ -14,6 +14,7 @@ using System.Threading;
 using Microsoft.Extensions.Logging;
 using NLog.Extensions.Logging;
 using NLog;
+using Stateless.Graph;
 
 namespace Essentium3D.SmartFeeder.Models
 {
@@ -41,7 +42,8 @@ namespace Essentium3D.SmartFeeder.Models
             FILAMENT_UNLOAD_TIMEOUT = (1 << 23),
             THERMAL_RUNAWAY = (1 << 24),
             SMARTFEEDER_TORQUE_ERROR = (1 << 25),
-            SMARTFEEDER_CLEARCORE_DISCONNECTED = (1 << 25),
+            SMARTFEEDER_CLEARCORE_DISCONNECTED = (1 << 26),
+            CANISTER_INITIALIZATION_FAILED = (1 << 27),
         }
 
         #endregion private members
@@ -67,11 +69,12 @@ namespace Essentium3D.SmartFeeder.Models
         //TODO:  Remove from IDescribe 
         public ILog log => CommonEvents.log;
 
-        public double TorqueThreshold { get; set; } = 15; // In percentage of max torque
+        public double TorqueThreshold { get; set; } = 8; // In percentage of max torque around TorqueSetpoint
         public int RecoverySpeed { get; set; } = 1000;
         public int RecoveryMax { get; set; } = 3;
         public int[] RecoveryCount { get; set; } = new int[4];
         public bool CanHandleTorqueError { get; set; } = false;
+        public bool BlockTorqueEvent { get; set; } = false;
         public bool CanRecover { get; set; } = false;
 
         public int ResetTimer { get; set; } = 0;
@@ -166,23 +169,6 @@ namespace Essentium3D.SmartFeeder.Models
 
         #endregion Constructors
 
-        private void InitializeCanistersSM()
-        {
-            for (int i = 0; i < NumberOfCanisters; i++)
-            {
-                if (_clearcore.IsConnected)
-                {
-                    _UpdateHeadSwitch(i);
-                    _UpdatePreloadSensor(i);
-                }
-                var state = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
-                _canisterSM[i] = new CanisterStateMachine(i, GetPreloadSensor, GetHeadSwitch, ref state);
-                _canisterSM[i].IgnoreHeadSwitch = IgnoreHeadSwitch;
-            }
-
-        }
-
-
         #region EventHandlers
 
         Queue<string> _receivedMessages = new Queue<string>();
@@ -219,18 +205,23 @@ namespace Essentium3D.SmartFeeder.Models
                                 break;
                             case Response.TORQUE:
                                 Torques[responseMsg.ModuleId] = (double)(responseMsg.Parameters[0]/100.0);
-                                if (Math.Abs(Torques[responseMsg.ModuleId]) >= TorqueThreshold & CanHandleTorqueError)
+                                if (Math.Abs(Torques[responseMsg.ModuleId] - TorqueSetPoint[responseMsg.ModuleId]) >= TorqueThreshold & CanHandleTorqueError)
                                 {
                                     CanHandleTorqueError = false;
 
                                     Stop(responseMsg.ModuleId);
-                                    OnTorqueErrorDetected(responseMsg.ModuleId);
 
-                                    HseEventArgs torqueErrorInfo = new HseEventArgs(ErrorSeverity.NonCritical,
-                                                                                    (uint)ErrorCodes.SMARTFEEDER_TORQUE_ERROR,
-                                                                                    ModelNameFromCanisterNumber(responseMsg.ModuleId),
-                                                                                    $"Canister {responseMsg.ModuleId} torque has exceeded threshold {TorqueThreshold}%");
-                                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, torqueErrorInfo));
+                                    if(!BlockTorqueEvent)
+                                    {
+                                        OnTorqueErrorDetected(responseMsg.ModuleId);
+
+                                        HseEventArgs torqueErrorInfo = new HseEventArgs(ErrorSeverity.NonCritical,
+                                                                                        (uint)ErrorCodes.SMARTFEEDER_TORQUE_ERROR,
+                                                                                        ModelNameFromCanisterNumber(responseMsg.ModuleId),
+                                                                                        $"Canister {responseMsg.ModuleId} torque has exceeded threshold {TorqueThreshold}%");
+                                        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, torqueErrorInfo));
+
+                                    }
                                 }
 
                                 // Add Torque values while loading. Get Average for a Canister.
@@ -415,6 +406,94 @@ namespace Essentium3D.SmartFeeder.Models
         #region Methods
 
         #region Public
+
+        /// <summary>
+        /// Initialize routine for canister SM
+        /// </summary>
+        public void InitializeCanisters()
+        {
+            for (int i = 0; i < NumberOfCanisters; i++)
+            {
+                if (_clearcore.IsConnected)
+                {
+                    _UpdateHeadSwitch(i);
+                    _UpdatePreloadSensor(i);
+                }
+                var state = PreloadSensors[i] ? CanisterState.Preloaded : CanisterState.Empty;
+                _canisterSM[i] = new CanisterStateMachine(i, GetPreloadSensor, GetHeadSwitch, ref state);
+                _canisterSM[i].IgnoreHeadSwitch = IgnoreHeadSwitch;
+            }
+
+            //Triage States
+            if (_clearcore.IsConnected)
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    if (ToolheadSensors[i] && PreloadSensors[2 * i] && PreloadSensors[2 * i + 1]) // there is filament in head and both canisters are preloaded
+                    {
+                        // Insert Advance detection
+                        CanHandleTorqueError = true;
+
+                        BlockTorqueEvent = true;
+                        // Check first canister
+                        for (int j = 0; j < 2; j++)
+                        {
+                            int canisterNum = 2 * i + j;
+                            Jog(canisterNum, 100);
+                            if (SpinWait.SpinUntil(() => !CanHandleTorqueError, 2000))
+                            {
+                                Stop(canisterNum);
+                                Thread.Sleep(200);
+                                var state = CanisterState.Loaded;
+                                _canisterSM[canisterNum] = new CanisterStateMachine(canisterNum, GetPreloadSensor, GetHeadSwitch, ref state);
+                                ReportInitialState(canisterNum, state);
+
+                                SendCommand(CommandFactory.MoveSteps(canisterNum, -50, 10));
+                                continue;
+                            }
+                            else
+                            {
+                                Stop(canisterNum);
+                                Thread.Sleep(200);
+                                var state = CanisterState.Preloaded;
+                                _canisterSM[canisterNum] = new CanisterStateMachine(canisterNum, GetPreloadSensor, GetHeadSwitch, ref state);
+                                ReportInitialState(canisterNum, state);
+                            }
+                        }
+                        CanHandleTorqueError = false;
+                        BlockTorqueEvent = false;
+
+                        var args = new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.CANISTER_INITIALIZATION_FAILED,
+                            ModelNames.SmartFeeder,
+                            $"Not possible to triage the loaded canister on T{i}, user has to command load");
+                        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
+                    }
+                    else
+                    {
+                        for (int j = 0; j < 2; j++)
+                        {
+                            int canisterNum = 2 * i + j;
+                            if (PreloadSensors[canisterNum] && ToolheadSensors[i])
+                            {
+                                var state = CanisterState.Loaded;
+                                _canisterSM[canisterNum] = new CanisterStateMachine(canisterNum, GetPreloadSensor, GetHeadSwitch, ref state);
+                                ReportInitialState(canisterNum, state);
+                            }
+
+                        }
+                    }
+                }
+            }
+
+        }
+
+        private void ReportInitialState(int canisterNum, CanisterState state)
+        {
+            GatedEventWithArgs<IntIntArgs> Trigerredevent = AppEvents.CanisterStatus;
+            CommonEvents.Processor.AddTask(new TaskEvent(this, Trigerredevent, new IntIntArgs() { I = canisterNum, I2 = (int)state }));
+            Log?.LogDebug($"Canister {canisterNum} Initialized:{state}");
+        }
+
         /// <summary>
         /// Returns the module description
         /// </summary>
@@ -444,7 +523,7 @@ namespace Essentium3D.SmartFeeder.Models
             if (_clearcore?.IsConnected ?? false)
             {
                 _UpdateVersion();
-                InitializeCanistersSM();
+                //InitializeCanisters();
                 return true;
             }
             return false;

@@ -3488,16 +3488,12 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         public void InitializeCanisters()
         {
-            for (int i = 0; i < SmartFeeder.NumberOfCanisters; i++)
-            {
-                if (SmartFeeder.GetHeadSwitch(i) == false)
-                {
-                    SmartFeeder.Jog(i, 10);
-                    Thread.Sleep(200);
-                    SmartFeeder.Stop(i);
-                }
-            }
-            Recover();
+            /*
+           
+            */
+            SmartFeeder.InitializeCanisters();
+
+            Recover(); // Temp fix to start with all axes enabled need to move to upper layer
         }
 
 
