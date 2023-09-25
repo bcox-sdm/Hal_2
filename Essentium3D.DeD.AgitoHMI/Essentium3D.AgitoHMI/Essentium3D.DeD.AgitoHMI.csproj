@@ -73,8 +73,8 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Essentium3D.Framework.ModelLibrary" Version="0.3.0" />
-    <PackageReference Include="Essentium3D.IOBoard.IOBoardLib" Version="1.7.11" />
-    <PackageReference Include="Essentium3D.Peripherals.LL.SerialFan" Version="1.0.3" />
+    <PackageReference Include="Essentium3D.IOBoard.IOBoardLib" Version="1.7.12" />
+    <PackageReference Include="Essentium3D.Peripherals.LL.SerialFan" Version="1.0.4" />
     <PackageReference Include="Google.Protobuf" Version="3.22.1" />
     <PackageReference Include="MathNet.Numerics" Version="5.0.0" />
     <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />

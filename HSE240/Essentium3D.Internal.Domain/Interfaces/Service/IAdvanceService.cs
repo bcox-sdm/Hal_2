@@ -15,6 +15,8 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
         Task Home(HomeAxis homeAxis);
         Task UpdateT0Offset(double ammount, bool isIncrement);
         Task UpdateT1Offset(double ammount, bool isIncrement);
+        Task UpdateT1YOffset(double ammount, bool isIncrement);
+        Task UpdateT1XOffset(double ammount, bool isIncrement);
         Task ForceZposition(double newPosition);
 
         Task TurnT0HeaterOnOff(bool TunrHeaterOnOff);
@@ -30,5 +32,8 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
         Task setOuterBedTemperature(double SetTemperature);
         Task setChamberHeater1Temperature(double SetTemperature);
         Task setChamberHeater2Temperature(double SetTemperature);
+
+        Task TurnToolHeadFanOnOff(int ToolHead, bool OnOff);
+        Task setFanDutyPercentage(int ToolHead, double Duty);
     }
 }

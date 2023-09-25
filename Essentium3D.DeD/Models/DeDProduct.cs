@@ -366,7 +366,7 @@ namespace Essentium3D.DeD.Models
                 ProductModel = "DeD",
                 ColumnNames = columnNames,
                 Description = $"This file contains Axis data of: X, Y, Z, E, CNC Segment ID, LaserPower\n" +
-                $"Convertions: X=[{X0.ConvertToCounts(1)} counts/mm], Y=[{Y0.ConvertToCounts(1)} counts/mm], Z=[{Z0.ConvertToCounts(1)} counts/mm], E=[{E0.ConvertToCounts(1)} counts/mm]",
+                $"Conversions: X=[{X0.ConvertToCounts(1)} counts/mm], Y=[{Y0.ConvertToCounts(1)} counts/mm], Z=[{Z0.ConvertToCounts(1)} counts/mm], E=[{E0.ConvertToCounts(1)} counts/mm]",
                 FileName = FileName,
                 MachineID = "000",
             };
@@ -474,6 +474,15 @@ namespace Essentium3D.DeD.Models
             // Do Z motion last
             Z0.MoveAbsolute(_axesPrintPositions.Dequeue(), ZSpeed);
             SpinWait.SpinUntil(() => !Z0.IsInMotion, 60 * 1000);
+        }
+
+        public override void StopCNC()
+        {
+            IsPaused = false;
+            Logger.WriteDebug("Stopping CNC...");
+            _gcodeSegmentStreamer.Close();
+
+            Controller101.CNCA.StopCNC();
         }
 
         public GridProbeResult GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1, bool dumpToCsv = false, string filenamePrefix = "", bool isBedMapping = false)
@@ -769,12 +778,32 @@ namespace Essentium3D.DeD.Models
         /// <summary>
         /// AdjustZOffset - Measure part height and set offset from ideal height specified
         /// </summary>
-        public void AdjustZOffset()
+        public void AdjustZOffset(bool SaveXYZ = false)
         {
-            double[] SamplePoint = _gcodeSegmentStreamer.SamplingPoint(false);
+            double[] SamplePoint;
 
-            if (SamplePoint == null)                                // No printing on that layer, so no need to adjust offset
-                return;
+            var SaveX = CurrentToolHead.X.Position;
+            var SaveY = CurrentToolHead.Y.Position;
+            var SaveZ = CurrentToolHead.Z.Position;
+
+            if (SaveXYZ)
+            {
+                SamplePoint = new double[3];
+                SamplePoint[0] = 0;
+                SamplePoint[1] = 0;
+                SamplePoint[2] = 0;
+                CurrentToolHead.Offsets[0] = SaveX;
+                CurrentToolHead.Offsets[1] = SaveY;
+                CurrentToolHead.Offsets[2] = 0;                     // Will be measured below
+                CalibrationMinZ = SaveZ - 20;                       // Permit larger movement when requested by hand
+            }
+            else
+            {
+                SamplePoint = _gcodeSegmentStreamer.SamplingPoint(false);
+                if (SamplePoint == null)                            // No printing on that layer, so no need to adjust offset
+                    return;
+                CalibrationMinZ = SaveZ - 2;                        // Only permit small movement past where it was last printing to avoid collisions.
+            }
 
             if (!IsSynchronized)
             {
@@ -785,38 +814,34 @@ namespace Essentium3D.DeD.Models
                 return;
             }
 
-            _mre.Set();
-
             var safeDistance = CalibrationSettings.SafeDistance;
             var routineXYSpeed = CalibrationSettings.RoutineXYSpeed;
             var routineZSpeed = CalibrationSettings.RoutineZSpeed;
 
             try
             {
+                if (CurrentToolHead.IsInMotion)
+                    throw new Exception("Still in motion at beginning");
                 Logger.WriteDebug($"Moving Z relative {safeDistance:F3}");
 
-                CalibrationMinZ = CurrentToolHead.Z.Position - 1;   // Only permit 1mm past where it was last printing to avoid collisions.
                 CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, safeDistance, routineZSpeed);
+                while (CurrentToolHead.IsInMotion)
+                    Thread.Sleep(100);
 
-                if (MotionResult())
+                if (!CurrentToolHead.Z.IsInTarget)
                     throw new Exception("Error moving Z to safe distance");
-
-                var SaveX = CurrentToolHead.X.Position;
-                var SaveY = CurrentToolHead.Y.Position;
-                var SaveZ = CurrentToolHead.Z.Position;
-
-                if (MotionResult())
-                    throw new Exception("Still in motion at beginning");
 
                 Logger.WriteDebug($"Moving x,y {SamplePoint[0] + CurrentToolHead.Offsets[0] - CalibrationSettings.TouchSensorXOffset:F3}, {SamplePoint[1] + CurrentToolHead.Offsets[1] - CalibrationSettings.TouchSensorYOffset:F3}");
                 CurrentToolHead.X.MoveAbsolute(SamplePoint[0] + CurrentToolHead.Offsets[0] - CalibrationSettings.TouchSensorXOffset, routineXYSpeed);
                 CurrentToolHead.Y.MoveAbsolute(SamplePoint[1] + CurrentToolHead.Offsets[1] - CalibrationSettings.TouchSensorYOffset, routineXYSpeed);
+                while (CurrentToolHead.IsInMotion)
+                    Thread.Sleep(100);
 
                 if (MotionResult())
                     throw new Exception("Error moving to touch Sensor");
 
                 Logger.WriteDebug($"Starting Touch");
-                if (!StartTouchRoutine())
+                if (!DoTouchRoutine())
                     throw new Exception("Error getting touch sample");
 
                 Console.WriteLine("Done");
@@ -826,10 +851,12 @@ namespace Essentium3D.DeD.Models
 
                 var sample = GetTouchSample();
 
-                Logger.WriteDebug($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {sample:F3}");
+                Logger.WriteInfo($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {sample:F3}");
 
                 Logger.WriteDebug($"Moving Z {SaveZ:F3}");
-                CurrentToolHead.Z.MoveAbsolute(SaveZ, routineZSpeed);
+                CurrentToolHead.Z.MoveAbsolute(SaveZ + safeDistance, routineZSpeed);
+                while (CurrentToolHead.IsInMotion)
+                    Thread.Sleep(100);
 
                 if (MotionResult())
                     throw new Exception("Error moving Z back to safe distance");
@@ -837,6 +864,8 @@ namespace Essentium3D.DeD.Models
                 Logger.WriteDebug($"Moving x,y {SaveX:F3}, {SaveY:F3}");
                 CurrentToolHead.X.MoveAbsolute(SaveX, routineXYSpeed);
                 CurrentToolHead.Y.MoveAbsolute(SaveY, routineXYSpeed);
+                while (CurrentToolHead.IsInMotion)
+                    Thread.Sleep(100);
 
                 if (MotionResult())
                     throw new Exception("Error moving back to original position");
@@ -844,8 +873,22 @@ namespace Essentium3D.DeD.Models
                 // Set new z offset for each toolhead
                 foreach (AgitoToolheadBase t in ToolHeads)
                 {
-                    t.Offsets[2] -= SamplePoint[2] - sample - CalibrationSettings.TouchSensorZOffset;
-                    Logger.WriteDebug($"Done.  New offset: {t.Offsets[2]:F3}");
+                    if (SaveXYZ)
+                    {
+                        t.Offsets[2] = sample + t.Settings.ToolOffset + CalibrationSettings.TouchSensorZOffset;
+                        Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}, ToolOffset:{t.Settings.ToolOffset}, TouchOffset: {CalibrationSettings.TouchSensorZOffset}");
+
+                        t.Z.MoveAbsolute(t.Offsets[2], routineZSpeed);
+                        while (CurrentToolHead.IsInMotion)
+                            Thread.Sleep(100);
+                        if (MotionResult())
+                            throw new Exception("Error moving Z back to start");
+                    }
+                    else
+                    {
+                        t.Offsets[2] += sample - SamplePoint[2];
+                        Logger.WriteInfo($"Adjusting offset: Sample: {sample:F3}, Ideal: {SamplePoint[2]:F3}, Actual: {t.Offsets[2]:F3}");
+                    }
                 }
             }
             catch (Exception ex)
@@ -910,7 +953,6 @@ namespace Essentium3D.DeD.Models
             }
 
             Thread.Sleep(500);
-
             return !CurrentToolHead.Z.IsInTarget || !CurrentToolHead.X.IsInTarget || !CurrentToolHead.Y.IsInTarget || GetAxisFault();
         }
 
@@ -1001,14 +1043,38 @@ namespace Essentium3D.DeD.Models
             BLTouch.StowPin();
             return valid;
         }
-        public bool StartTouchRoutine(int toolHead = -1)
+
+        public bool StartTouchRoutine()
         {
-            bool valid = true;
-            valid &= ZSearch(BedSettings.TouchFastSpeed);
+            try
+            {
+                AdjustZOffset(true);
+                return true;
+            }
+            catch (Exception e)
+            {
+                log.Error($"Error touching part: {e.Message}");
+                return false;
+            }
+        }
 
-            valid &= ZSearch(BedSettings.TouchSlowSpeed);
+        public bool DoTouchRoutine()
+        {
+            if (!ZSearch(BedSettings.TouchFastSpeed) || GetAxisFault())
+            {
+                Logger.WriteError("Error touching part surface fast");
+                return false;
+            }
 
-            return valid;
+            CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, 2.0, CalibrationSettings.RoutineZSpeed);
+                                                                    // Move just off the sensor
+            if (!ZSearch(BedSettings.TouchSlowSpeed) || GetAxisFault())
+            {
+                Logger.WriteError("Error touching part surface slow");
+                return false;
+            }
+
+            return true;
         }
 
         /// <summary>
@@ -1141,7 +1207,7 @@ namespace Essentium3D.DeD.Models
                     Logger.WriteDebug($"Starting Touch Routine");
 
                     // Sets the fast and slow speeds on the controller registers.
-                    if (!StartTouchRoutine())
+                    if (!DoTouchRoutine())
                     {
                         Logger.WriteDebug($"Touch Routine is invalid");
                         return;

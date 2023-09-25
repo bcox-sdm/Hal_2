@@ -185,6 +185,8 @@
             tbCalStartX = new System.Windows.Forms.TextBox();
             MeltPool = new System.Windows.Forms.TabControl();
             tabPage2 = new System.Windows.Forms.TabPage();
+            tbToolOffset = new System.Windows.Forms.TextBox();
+            lblToolOffset = new System.Windows.Forms.Label();
             label30 = new System.Windows.Forms.Label();
             TouchOffsetX = new System.Windows.Forms.TextBox();
             TouchOffsetY = new System.Windows.Forms.TextBox();
@@ -1880,6 +1882,8 @@
             // 
             // tabPage2
             // 
+            tabPage2.Controls.Add(tbToolOffset);
+            tabPage2.Controls.Add(lblToolOffset);
             tabPage2.Controls.Add(label30);
             tabPage2.Controls.Add(TouchOffsetX);
             tabPage2.Controls.Add(TouchOffsetY);
@@ -1900,6 +1904,25 @@
             tabPage2.TabIndex = 1;
             tabPage2.Text = "Toolhead 0";
             tabPage2.UseVisualStyleBackColor = true;
+            // 
+            // tbToolOffset
+            // 
+            tbToolOffset.Location = new System.Drawing.Point(57, 113);
+            tbToolOffset.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tbToolOffset.Name = "tbToolOffset";
+            tbToolOffset.Size = new System.Drawing.Size(62, 23);
+            tbToolOffset.TabIndex = 67;
+            tbToolOffset.Text = "0";
+            // 
+            // lblToolOffset
+            // 
+            lblToolOffset.AutoSize = true;
+            lblToolOffset.Location = new System.Drawing.Point(7, 116);
+            lblToolOffset.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            lblToolOffset.Name = "lblToolOffset";
+            lblToolOffset.Size = new System.Drawing.Size(39, 15);
+            lblToolOffset.TabIndex = 68;
+            lblToolOffset.Text = "Offset";
             // 
             // label30
             // 
@@ -1940,12 +1963,12 @@
             // 
             // btnSaveOffset
             // 
-            btnSaveOffset.Location = new System.Drawing.Point(56, 121);
+            btnSaveOffset.Location = new System.Drawing.Point(310, 136);
             btnSaveOffset.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             btnSaveOffset.Name = "btnSaveOffset";
-            btnSaveOffset.Size = new System.Drawing.Size(134, 40);
+            btnSaveOffset.Size = new System.Drawing.Size(75, 40);
             btnSaveOffset.TabIndex = 51;
-            btnSaveOffset.Text = "Save Offsets";
+            btnSaveOffset.Text = "Save";
             btnSaveOffset.UseVisualStyleBackColor = true;
             btnSaveOffset.Click += btnSaveOffsets_Click;
             // 
@@ -2796,6 +2819,8 @@
         private System.Windows.Forms.ToolStripStatusLabel WireTouchVal;
         private System.Windows.Forms.ToolStripStatusLabel lblEStopPressed;
         private System.Windows.Forms.ToolStripStatusLabel EStopPressed;
+        private System.Windows.Forms.TextBox tbToolOffset;
+        private System.Windows.Forms.Label lblToolOffset;
     }
 }
 

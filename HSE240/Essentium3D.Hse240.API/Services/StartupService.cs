@@ -96,13 +96,21 @@ namespace Essentium3D.Hse240.API.Services
 
         public async override Task EventsStream(IAsyncStreamReader<EventsMsg> requestStream, IServerStreamWriter<EventsMsg> responseStream, ServerCallContext context)
         {
+            var cancelationToken =CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken);
+
             /* Thread thread = new Thread(() => SendProcess(responseStream, context));
              thread.Name = "BridgeProcessEvents";
              thread.Start();*/
             
             var subscription = _observableEventMessages.Subscribe(async s =>
             {
-                if (!context.CancellationToken.IsCancellationRequested)
+                if ( context.Status.StatusCode == StatusCode.Unknown )
+                {
+                    cancelationToken.Cancel();
+                    return; 
+                }
+
+                if (!cancelationToken.Token.IsCancellationRequested)
                 {
                     try
                     {
@@ -115,7 +123,7 @@ namespace Essentium3D.Hse240.API.Services
             });
 
 
-            await foreach (var request in requestStream.ReadAllAsync() )
+            await foreach (var request in requestStream.ReadAllAsync(cancellationToken:cancelationToken.Token) )
             {
                 Hse240.Models.Hse240.Bridge.Process(request);
             }

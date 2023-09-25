@@ -18,6 +18,7 @@ namespace Essentium3D.SmartFeeder.Interfaces
         double[] Torques { get; set; }
         int[] MotorStatus { get; set; }
         double TorqueThreshold { get; set; }
+        List<double>[] TorqueAverageList { get; set; }
         int RecoverySpeed { get; set; }
         int RecoveryMax { get; set; }
         int[] RecoveryCount { get; set; }
@@ -45,6 +46,11 @@ namespace Essentium3D.SmartFeeder.Interfaces
         /// </summary>
         /// <returns></returns>
         Version GetVersion();
+
+        /// <summary>
+        /// Enable Torque Debug on USB
+        /// </summary>
+        void EnableDebug();
 
         /// <summary>
         /// Connect to device
@@ -108,6 +114,11 @@ namespace Essentium3D.SmartFeeder.Interfaces
         bool GetPreloadSensor(int canisterNum);
         bool GetHeadSwitch(int canisterNum);
         void ResetMotor(int canisterNum);
+
+        /// <summary>
+        /// Initialize Canister
+        /// </summary>
+        void InitializeCanisters();
 
         event EventHandler<int> TorqueErrorDetected;
 

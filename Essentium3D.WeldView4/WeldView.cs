@@ -47,6 +47,7 @@ namespace Essentium3D.WeldView
 
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
+            return;
             InitializeArduinoController();
 
             SetArduinoDefaultValues();

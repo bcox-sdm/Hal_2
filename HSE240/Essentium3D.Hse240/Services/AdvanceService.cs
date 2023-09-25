@@ -150,6 +150,24 @@ namespace Essentium3D.Hse240.Services
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1ZOffset, new DoubleArgs() { D = offset }));
         }
 
+        public async Task UpdateT1YOffset(double ammount, bool isIncrement)
+        {
+            var offset = _controller.ToolHeads[1].Offsets[1];
+            offset = isIncrement ? offset + ammount : offset - ammount;
+            _controller.ToolHeads[1].Offsets[1] = offset;
+            _controller.SaveOffsets((_controller.ToolHeads[1].Offsets[0], _controller.ToolHeads[1].Offsets[1], _controller.ToolHeads[1].Offsets[2]));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1YOffset, new DoubleArgs() { D = offset }));
+        }
+
+        public async Task UpdateT1XOffset(double ammount, bool isIncrement)
+        {
+            var offset = _controller.ToolHeads[1].Offsets[0];
+            offset = isIncrement ? offset + ammount : offset - ammount;
+            _controller.ToolHeads[1].Offsets[0] = offset;
+            _controller.SaveOffsets((_controller.ToolHeads[1].Offsets[0], _controller.ToolHeads[1].Offsets[1], _controller.ToolHeads[1].Offsets[2]));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1XOffset, new DoubleArgs() { D = offset }));
+        }
+
         public async Task ForceZposition(double newPosition)
         {
             if (_controller.IsConnected)
@@ -240,6 +258,16 @@ namespace Essentium3D.Hse240.Services
         {
             var heater = _controller.HardwareDevices.Single<InfraredHeater2>();
             heater.Setpoint = SetTemperature;
+        }
+
+        public async Task TurnToolHeadFanOnOff(int ToolHead, bool OnOff)
+        {
+            _controller.ToolHeads[ToolHead].PartFan.Enable = OnOff;
+        }
+
+        public async Task setFanDutyPercentage(int ToolHead, double Duty)
+        {
+            _controller.ToolHeads[ToolHead].PartFan.DutyCycle = Duty;
         }
     }
 }

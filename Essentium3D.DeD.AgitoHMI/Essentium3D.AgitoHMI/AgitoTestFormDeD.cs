@@ -27,6 +27,8 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Linq;
 using Essentium3D.AgitoHMI.Properties;
+using Essentium3D.Hardware.Models;
+using Essentium3D.DeD.Settings;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -153,6 +155,7 @@ namespace Essentium3D.AgitoHMI
                     }
                     break;
                 case ErrorSeverity.Critical:
+                    Logger.WriteError($"Critical Error: {args.Describe()}");
                     _product.AbortAll();
 
                     cbLaserAiming.Invoke((MethodInvoker)delegate ()
@@ -201,6 +204,7 @@ namespace Essentium3D.AgitoHMI
             tbT0offsetX.Text = $"{_product.ToolHeads[0].Settings.Offsets[0]:F2}";
             tbT0offsetY.Text = $"{_product.ToolHeads[0].Settings.Offsets[1]:F2}";
             tbT0offsetZ.Text = $"{_product.ToolHeads[0].Settings.Offsets[2]:F2}";
+            tbToolOffset.Text = $"{_product.ToolHeads[0].Settings.ToolOffset:F2}";
 
             TouchOffsetX.Text = $"{_product.CalibrationSettings.TouchSensorXOffset:F2}";
             TouchOffsetY.Text = $"{_product.CalibrationSettings.TouchSensorYOffset:F2}";
@@ -533,7 +537,7 @@ namespace Essentium3D.AgitoHMI
                 _product.FeedrateOverride = 100;
 
                 _product.ActiveToolHeadId = 0;
-                CurrentLayer = 0;
+                CurrentLayer = 1;
 
                 Task.Run(() =>
                 {
@@ -550,7 +554,9 @@ namespace Essentium3D.AgitoHMI
                     if (cbAutoStartStop.Checked)
                         _product.StartDataLogging();
 
-                    while (CurrentLayer < LayerCount)
+                    AgitoNuburoLaser _laser = _product.Laser as AgitoNuburoLaser;
+
+                    while (CurrentLayer <= LayerCount)
                     {
                         _product.FileName = LayerFileName(CurrentLayer);
                         if (_product.IsAborted)
@@ -580,11 +586,16 @@ namespace Essentium3D.AgitoHMI
                                 {
                                     break;
                                 }
-                                i = (i + 1) % 60; //Log every minute
-                                if (i == 0)
+                                if ((i & 1) == 1)
                                 {
-                                    Logger.WriteInfo($"{_product.ReportPrintProgress()}");
+                                    Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
+                                    Logger.WriteInfo(_product.ReportPrintProgress());
                                 }
+                                i = (i + 1) % 60; //Log every minute
+                                //if (i == 0)
+                                //{
+                                //    Logger.WriteInfo($"{_product.ReportPrintProgress()}");
+                                //}
                                 isprinting = _product.IsPrinting;
 
 
@@ -598,18 +609,23 @@ namespace Essentium3D.AgitoHMI
                             }
                         }
 
-
                         this.Invoke((Action)(() =>
                         {
                             tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
                         }));
 
+                        _product.StopCNC();
+
+                        Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
+
                         _product.AdjustZOffset();
+
+                        Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
 
                         this.Invoke((Action)(() =>
                         {
-                            TouchOffsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
-                            TouchOffsetZ?.Update();
+                            tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
+                            tbT0offsetZ?.Update();
                         }));
 
                         CurrentLayer++;
@@ -632,8 +648,6 @@ namespace Essentium3D.AgitoHMI
                     // Put things in here that need to happen on exiting a print.
                     if (cbAutoStartStop.Checked)
                         _product.StopDataLogging();
-
-                    _product.CloseGCodeStream(); // This definition is in IHse280iBase and I think should be moved to a lower class. 
                 });
             }
         }
@@ -834,6 +848,9 @@ namespace Essentium3D.AgitoHMI
                     Logger.WriteError("Fail Touch routine");
                 }
             });
+            tbT0offsetX.Text = $"{_product.ToolHeads[0].Offsets[0]:F3}";
+            tbT0offsetY.Text = $"{_product.ToolHeads[0].Offsets[1]:F3}";
+            tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F3}";
         }
 
         private void btnResetUP_Click(object sender, EventArgs e)
@@ -1236,6 +1253,9 @@ namespace Essentium3D.AgitoHMI
                 _product.ToolHeads[0].Settings.Offsets[1] = double.Parse(tbT0offsetY.Text);
                 _product.ToolHeads[0].Settings.Offsets[2] = double.Parse(tbT0offsetZ.Text);
                 _product.ToolHeads[0].Offsets = _product.ToolHeads[0].Settings.Offsets;
+                _product.ToolHeads[0].Settings.ToolOffset = double.Parse(tbToolOffset.Text);
+
+                (_product.ToolHeads[0].Settings as DeD.Settings.ToolheadT0Settings).Save();
 
                 (_product.ToolHeads[0].Settings as DeD.Settings.ToolheadT0Settings).Save();
 
@@ -1596,9 +1616,8 @@ namespace Essentium3D.AgitoHMI
                 {
                     var prevRevPosLimit = z.MinPositionLimit;
                     (z as Axis).MinPositionLimit = -100;
-                    if (_product.StartTouchRoutine())
+                    if (_product.DoTouchRoutine())
                     {
-
                         var currentPosition = z.Position;
                         double sample = (_product as DeDProduct).GetTouchSample() - _product.CalibrationSettings.TouchSensorZOffset;
                         double newPosition = currentPosition - sample;
