@@ -94,28 +94,28 @@ namespace Essentium3D.DeD.Models
                 {
                     if (node.IsOnlyZMove)
                     {
-                        gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState);
+                        //gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState);
 
-                        if (!isZadded)
-                        {
-                            // local function for unit conversion
-                            int verticalVectorUnitsToCounts(double x) => zAxis.ConvertToCounts(x);
+                        //if (!isZadded)
+                        //{
+                        //    // local function for unit conversion
+                        //    int verticalVectorUnitsToCounts(double x) => zAxis.ConvertToCounts(x);
 
-                            // Add Vertical Vector Params if needed
-                            if (!conversionState.IsLastZMotion) //Check if first Z Motion
-                            {
-                                postCommands.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                               verticalVectorUnitsToCounts(conversionState.CNCParameters.VerticalAcceleration),
-                                                                               verticalVectorUnitsToCounts(conversionState.CNCParameters.VerticalDeceleration),
-                                                                               (JerkType)conversionState.CNCParameters.VerticalJerk));
-                            }
+                        //    // Add Vertical Vector Params if needed
+                        //    if (!conversionState.IsLastZMotion) //Check if first Z Motion
+                        //    {
+                        //        postCommands.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
+                        //                                                       verticalVectorUnitsToCounts(conversionState.CNCParameters.VerticalAcceleration),
+                        //                                                       verticalVectorUnitsToCounts(conversionState.CNCParameters.VerticalDeceleration),
+                        //                                                       (JerkType)conversionState.CNCParameters.VerticalJerk));
+                        //    }
 
-                            // Add Z Motion
-                            int feedRate = verticalVectorUnitsToCounts(node.Machine.Feedrate);
-                            postCommands.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { zAxis.PortId }, new int[] { verticalVectorUnitsToCounts(node.Z + offsets[2]) }, feedRate, endSpeed: 0)); // Adds the Z offset to the Z command per hozzle. 
-                            conversionState.IsLastZMotion = true;
-                            isZadded = true;
-                        }
+                        //    // Add Z Motion
+                        //    int feedRate = verticalVectorUnitsToCounts(node.Machine.Feedrate);
+                        //    postCommands.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { zAxis.PortId }, new int[] { verticalVectorUnitsToCounts(node.Z + offsets[2]) }, feedRate, endSpeed: 0)); // Adds the Z offset to the Z command per hozzle. 
+                        //    conversionState.IsLastZMotion = true;
+                        //    isZadded = true;
+                        //}
                     }
                     else // Is 3D Move
                     {
