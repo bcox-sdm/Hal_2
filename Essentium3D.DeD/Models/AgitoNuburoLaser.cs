@@ -84,7 +84,7 @@ namespace Essentium3D.DeD.Models
 
         private void SetLaserMode(LaserMode NewMode)
         {
-            _IOPort.Messenger.SetRegister<uint>(RegistersDeD.Controller101.LASER_MODE, (uint) NewMode);
+            _IOPort.Messenger.SetRegister<int>(RegistersDeD.Controller101.LASER_MODE, (int) NewMode);
         }
 
         /// <summary>
