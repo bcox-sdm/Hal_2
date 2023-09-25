@@ -462,35 +462,44 @@ namespace Essentium3D.AgitoHMI
             lbTotalAdjustment.Text = "0";
         }
 
+        private string FileSourceNoExtension;
         private int LayerCount;
-        private string LayerFileName(int layer) { return $"Layer {layer}.gcode"; }
+        private string LayerFileName(int layer) { return $"{FileSourceNoExtension}, Layer {layer}.gcode"; }
         private void btnSelectFile_Click(object sender, EventArgs e)
         {
-            string file = string.Empty;
+            var delimiters = new char[] { ' ', ',' };
+            var file = string.Empty;
             if (openFileDialog1.ShowDialog() == DialogResult.OK)
             {
-                filePath = openFileDialog1.FileName;
+                var filePath = openFileDialog1.FileName;
                 file = Path.GetFileName(filePath);
-                LayerCount = 1;
+                FileSourceNoExtension = Path.GetFileNameWithoutExtension(filePath);
+                StreamReader In = new StreamReader(filePath);
 
-                _product.FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), Path.GetFileNameWithoutExtension(filePath));
+                // Create destination folder for layer files
+                _product.FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), FileSourceNoExtension);
                 if (Directory.Exists(_product.FileDirectory))
                     Directory.Delete(_product.FileDirectory, true); // Delete old files to avoid confusion
-
                 Directory.CreateDirectory(_product.FileDirectory);
-                StreamReader In = new StreamReader(filePath);
-                StreamWriter Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(LayerCount)), false);
+
+                // Create separate layer files
+                bool FoundFirstLayer = false;
+                LayerCount = 1;
+                var OutfileName = Path.Combine(_product.FileDirectory, LayerFileName(LayerCount));
+                StreamWriter Out = new StreamWriter(OutfileName, false);
                 while (!In.EndOfStream)
                 {
                     string s = In.ReadLine();
                     string sl = s.ToLower();
                     if (sl.IndexOf("z") > 0 && sl.IndexOf("layer") > 0)
                     {
-                        if (LayerCount > 0)
+                        if (FoundFirstLayer)                        // Ignore first layer label to put header in first layer file
                         {
                             Out.Close();
                             Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(++LayerCount)), false);
                         }
+                        else
+                            FoundFirstLayer = true;
                     }
                     Out.WriteLine(s);
                 }
