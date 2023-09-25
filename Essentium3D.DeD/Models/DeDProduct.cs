@@ -876,22 +876,14 @@ namespace Essentium3D.DeD.Models
                 // Set new z offset for each toolhead
                 foreach (AgitoToolheadBase t in ToolHeads)
                 {
-                    if (SaveXYZ)
-                    {
-                        t.Offsets[2] = sample + t.Settings.ToolOffset + CalibrationSettings.TouchSensorZOffset;
-                        Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}, ToolOffset:{t.Settings.ToolOffset}, TouchOffset: {CalibrationSettings.TouchSensorZOffset}");
+                    t.Offsets[2] = sample + t.Settings.ToolOffset + CalibrationSettings.TouchSensorZOffset;
+                    Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}, ToolOffset:{t.Settings.ToolOffset}, TouchOffset: {CalibrationSettings.TouchSensorZOffset}");
 
-                        t.Z.MoveAbsolute(t.Offsets[2], routineZSpeed);
-                        while (CurrentToolHead.IsInMotion)
-                            Thread.Sleep(100);
-                        if (MotionResult())
-                            throw new Exception("Error moving Z back to start");
-                    }
-                    else
-                    {
-                        t.Offsets[2] += sample - SamplePoint[2];
-                        Logger.WriteInfo($"Adjusting offset: Sample: {sample:F3}, Ideal: {SamplePoint[2]:F3}, Actual: {t.Offsets[2]:F3}");
-                    }
+                    t.Z.MoveAbsolute(t.Offsets[2], routineZSpeed);
+                    while (CurrentToolHead.IsInMotion)
+                        Thread.Sleep(100);
+                    if (MotionResult())
+                        throw new Exception("Error moving Z back to start");
                 }
             }
             catch (Exception ex)
