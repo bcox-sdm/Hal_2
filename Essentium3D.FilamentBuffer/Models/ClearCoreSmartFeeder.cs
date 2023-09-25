@@ -355,8 +355,9 @@ namespace Essentium3D.SmartFeeder.Models
         {
             // Code to be executed at the end of Timer 
             ResetTimer++;
-            if (ResetTimer > 2)
+            if (ResetTimer > 5)
             {
+                _clearcore.Close();
                 var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.SMARTFEEDER_CLEARCORE_DISCONNECTED,
                             ModelNames.SmartFeeder,
                             $"ClearCore Disconnected. Please check if the Ethernet cable is connected and Clearcore is Powered on");
