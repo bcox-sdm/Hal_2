@@ -124,6 +124,7 @@ namespace Essentium3D.Hardware.Models
         /// </summary>
         public void Close()
         {
+            _client?.GetStream().Close();
             _client?.Close();
         }
 
