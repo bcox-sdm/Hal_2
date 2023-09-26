@@ -200,16 +200,13 @@ namespace Essentium3D.Hse.Models
                             // we want to smooth the discontinuity between motionA end velocity and motionB end velocity
                             // which is typically the same as motionB velocity or lower or 0
                             CNCSegment motionC = null;
-                            CNCSegment motionB = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i).Take(1)
-                                .SingleOrDefault();
-                            CNCSegment motionA = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i + 1).Take(1)
-                                .SingleOrDefault();
+                            CNCSegment motionB = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i).Take(1).SingleOrDefault();
+                            CNCSegment motionA = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i + 1).Take(1).SingleOrDefault();
 
                             // assign a C segment if available
                             if (i > 0)
                             {
-                                motionC = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i - 1).Take(1)
-                                    .SingleOrDefault();
+                                motionC = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i - 1).Take(1).SingleOrDefault();
                             }
 
                             // make sure everything is valid and we have a continuous motion with same axes group
@@ -223,9 +220,6 @@ namespace Essentium3D.Hse.Models
                                 // Get StartVelocity for GnodeB and EndVelocity of GnodeA
                                 Utilities.SetCornerVelocity(motionGnodeA, motionGnodeB, VendorType.AGITO);
 
-
-
-
                                 // will be null if we only have A and B, which means B is the last segment
                                 // (and will have a zero end velocity)
                                 if (motionC != null &&
@@ -238,75 +232,112 @@ namespace Essentium3D.Hse.Models
                                     if (tempEndVelB < motionGnodeB.EndVelocity) // prevent wiping out adjusted end velocities
                                     {
                                         motionGnodeB.EndVelocity = tempEndVelB;
+                                        motionGnodeC.StartVelocity = tempEndVelB;
                                     }
                                 }
-
-                                double decel = -_toolheads[0].X.ConvertToCounts(_cncParameters.PathDeceleration);
-
-                                int speedA = (int)motionA.Speed;
-                                int speedB = (int)motionB.Speed;
-
-                                // use corner velocities for end velocities
-                                int endSpeedA = _toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity);
-                                int endSpeedB = _toolheads[0].X.ConvertToCounts(motionGnodeB.EndVelocity);
-
-                                List<int> endPosA = motionA.Parameters.GetRange(0, motionA.InvolvedAxes.Count);
-                                List<int> endPosB = motionB.Parameters.GetRange(0, motionB.InvolvedAxes.Count);
-
-                                // cartesian distance from end positions from end of A to end of B
-                                double distB = Math.Sqrt(endPosB.Zip(endPosA, (a, b) => Math.Pow(b - a, 2)).Sum());
-
-                                // vf^2 = sqrt( penultimate )
-                                double speedASq = Math.Pow(endSpeedA, 2);
-                                double decelDist = 2.0 * decel * distB;
-                                double ldSum = speedASq + decelDist;
-                                double vfB = Math.Sqrt(ldSum); // solve for best possible end velocity
-
-                                // check if it's impossible to reach the end velocity
-                                if (vfB > endSpeedB)
+                                if (motionA.EndVelocity > motionB.EndVelocity)
                                 {
-                                    // solve for new start velocity
-                                    double vo = Math.Sqrt(Math.Pow(endSpeedB, 2) - 2 * decel * distB);
+                                    double decel = -_toolheads[0].X.ConvertToCounts(_cncParameters.PathDeceleration);
 
-                                    // don't speed up the end of the first segment
-                                    if (motionA.EndVelocity > (int)vo)
+                                    int speedA = (int)motionA.Speed;
+                                    int speedB = (int)motionB.Speed;
+
+                                    // use corner velocities for end velocities
+                                    int endSpeedA = _toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity);
+                                    int endSpeedB = _toolheads[0].X.ConvertToCounts(motionGnodeB.EndVelocity);
+
+                                    List<int> endPosA = motionA.Parameters.GetRange(0, motionA.InvolvedAxes.Count);
+                                    List<int> endPosB = motionB.Parameters.GetRange(0, motionB.InvolvedAxes.Count);
+
+                                    // cartesian distance from end positions from end of A to end of B
+                                    double distB = Math.Sqrt(endPosB.Zip(endPosA, (a, b) => Math.Pow(b - a, 2)).Sum());
+
+                                    // calculate if we can expect the machine to reach the end speed of B from the end speed of A
+                                    // vfB ^ 2 = endSpeedA ^ 2 + 2 * decel * distB
+                                    // so vfB is our best case final speed
+                                    double speedASq = Math.Pow(endSpeedA, 2);
+                                    double decelDist = 2.0 * decel * distB;
+                                    double ldSum = speedASq + decelDist;
+                                    if (ldSum > 0)
                                     {
-                                        // leave a note
-                                        motionA.GcodeSource +=
-                                            $" ;A old velocity: {motionA.EndVelocity} new velocity: {(int)vo}";
+                                        double vfB = Math.Sqrt(ldSum); // solve for best possible end velocity
+                                                                       // calculate if we can expect the machine to reach the end speed of B from the end speed of A
+                                                                       // vfB ^ 2 = endSpeedA ^ 2 + 2 * decel * distB
+                                                                       // so vfB is our best case final speed
+                                                                       //double speedBSq = Math.Pow(speedB, 2);
+                                                                       //double decelDistB = 2.0 * decel * distB;
+                                                                       //double ldSumB = speedBSq + decelDist;
+                                                                       //double vfBB = Math.Sqrt(ldSumB); // solve for best possible end velocity
+                                                                       //if (speedB > endSpeedB && double.IsNaN(vfBB))
+                                                                       //{
+                                                                       //    vfBB = Math.Sqrt(-ldSumB); // solve for best possible end velocity
+                                                                       //} 
+                                                                       // check if it's impossible to reach the end velocity
+                                        if (vfB > endSpeedB)
+                                        {
+                                            // solve for new start velocity
+                                            // endSpeedB ^ 2 = vo ^ 2 + 2 * decel * distB
+                                            // vo ^ 2 = endSpeedB ^ 2 - 2 * decel * distB
+                                            double vo = Math.Sqrt(Math.Pow(endSpeedB, 2) - 2 * decel * distB);
 
-                                        motionA.Parameters[motionA.Parameters.Count - 1] = (int)vo;
+                                            // don't speed up the end of the first segment
+                                            if (motionA.EndVelocity > (int)vo)
+                                            {
+                                                // leave a note
+                                                motionA.GcodeSource +=
+                                                $" ;A old velocity: {motionA.EndVelocity} new velocity: {(int)vo}";
 
-                                        motionA.EndVelocity = (int)vo;
-                                        _gnodeBuffer[motionA.GcodeLine].EndVelocity =
-                                            (float)_toolheads[0].Y.ConvertToUserUnits((int)vo);
+                                                motionA.Parameters[motionA.Parameters.Count - 1] = (int)vo;
+                                                motionA.EndVelocity = (int)vo;
+                                                _gnodeBuffer[motionA.GcodeLine].EndVelocity =
+                                                (float)_toolheads[0].Y.ConvertToUserUnits((int)vo);
+                                            }
+
+                                            if (Math.Abs(speedB - vo) < 1.0)
+                                            {
+                                                break;
+                                            }
+
+                                            // leave a note
+                                            motionB.GcodeSource += $" ;B old velocity: {speedB} new velocity: {(int)vo}";
+
+                                            // we can increase this velocity to reduce the decel jump
+                                            // check for zero to avoid an infinite time segment if we
+                                            // get a weird velocity
+                                            if (vo != 0)
+                                            {
+                                                motionB.Parameters[motionB.Parameters.Count - 2] = (int)vo;
+                                                _gnodeBuffer[motionB.GcodeLine].StartVelocity =
+                                                    (float)_toolheads[0].X.ConvertToUserUnits((int)vo);
+                                            }
+                                        }
+                                        else
+                                        {
+                                            if (motionA.EndVelocity > _toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity))
+                                            {
+                                                motionA.GcodeSource +=
+                                                    $" ;A old velocity: {motionA.EndVelocity} new velocity: {_toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity)}";
+
+                                                motionA.Parameters[motionA.Parameters.Count - 1] = _toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity);
+                                                motionA.EndVelocity = _toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity);
+                                                _gnodeBuffer[motionA.GcodeLine].EndVelocity = motionGnodeA.EndVelocity;
+                                            }
+                                        }
                                     }
-
-                                    if (Math.Abs(speedB - vo) < 1.0)
+                                    else
                                     {
-                                        break;
-                                    }
+                                        if (motionA.EndVelocity > _toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity))
+                                        {
+                                            motionA.GcodeSource +=
+                                                $" ;A old velocity: {motionA.EndVelocity} new velocity: {_toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity)}";
 
-                                    // leave a note
-                                    motionB.GcodeSource += $" ;B old velocity: {speedB} new velocity: {(int)vo}";
-
-                                    // we can increase this velocity to reduce the decel jump
-                                    // check for zero to avoid an infinite time segment if we
-                                    // get a weird velocity
-                                    if (vo != 0)
-                                    {
-                                        motionB.Parameters[motionB.Parameters.Count - 2] = (int)vo;
-                                        _gnodeBuffer[motionB.GcodeLine].StartVelocity =
-                                            (float)_toolheads[0].X.ConvertToUserUnits((int)vo);
+                                            motionA.Parameters[motionA.Parameters.Count - 1] = _toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity);
+                                            motionA.EndVelocity = _toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity);
+                                            _gnodeBuffer[motionA.GcodeLine].EndVelocity = motionGnodeA.EndVelocity;
+                                        }
                                     }
                                 }
-                                else
-                                {
-                                    break;
-                                }
-
                             }
-
                             if (motionB == null)
                             {
                                 break;
