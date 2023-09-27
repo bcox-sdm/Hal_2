@@ -355,7 +355,7 @@ namespace Essentium3D.SmartFeeder.Models
         {
             // Code to be executed at the end of Timer 
             ResetTimer++;
-            if (ResetTimer > 5)
+            if (ResetTimer > 2)
             {
                 var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.SMARTFEEDER_CLEARCORE_DISCONNECTED,
                             ModelNames.SmartFeeder,
