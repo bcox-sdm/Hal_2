@@ -1715,6 +1715,12 @@ namespace Essentium3D.AgitoHMI
                 throw;
             }
         }
+        private void btnSetOrigin_Click(object sender, EventArgs e)
+        {
+            _product.SetOrigin();
+            tbT0offsetX.Text = $"{_product.ToolHeads[0].Offsets[0]:F3}";
+            tbT0offsetY.Text = $"{_product.ToolHeads[0].Offsets[1]:F3}";
+        }
 
         #region IDescribe
 
@@ -1729,5 +1735,6 @@ namespace Essentium3D.AgitoHMI
         public string Describe(string Preface = "") { return $"{Preface}{typeof(AgitoTestFormDeD).Name}"; }
 
         #endregion
+
     }
 }

@@ -796,8 +796,6 @@ namespace Essentium3D.DeD.Models
                 SamplePoint[0] = 0;
                 SamplePoint[1] = 0;
                 SamplePoint[2] = 0;
-                CurrentToolHead.Offsets[0] = SaveX;
-                CurrentToolHead.Offsets[1] = SaveY;
                 CurrentToolHead.Offsets[2] = 0;                     // Will be measured below
                 CalibrationMinZ = SaveZ - 20;                       // Permit larger movement when requested by hand
             }
@@ -899,6 +897,12 @@ namespace Essentium3D.DeD.Models
                 if (BLTouch.IsConnected())
                     BLTouch.StowPin();
             }
+        }
+
+        public void SetOrigin()
+        {
+            ToolHeads[0].Offsets[0] = ToolHeads[0].X.Position;
+            ToolHeads[0].Offsets[1] = ToolHeads[0].Y.Position;
         }
 
         /// <summary>
