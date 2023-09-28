@@ -782,9 +782,12 @@ namespace Essentium3D.DeD.Models
         /// <summary>
         /// AdjustZOffset - Measure part height and set offset from ideal height specified
         /// </summary>
-        public void AdjustZOffset(bool SaveXYZ = false)
+        public void AdjustZOffset(double ToolOffset = double.MaxValue, bool SaveXYZ = false)
         {
             double[] SamplePoint;
+
+            if (ToolOffset == double.MaxValue)
+                ToolOffset = CurrentToolHead.Settings.ToolOffset;
 
             var SaveX = CurrentToolHead.X.Position;
             var SaveY = CurrentToolHead.Y.Position;
@@ -875,6 +878,7 @@ namespace Essentium3D.DeD.Models
                 // Set new z offset for each toolhead
                 foreach (AgitoToolheadBase t in ToolHeads)
                 {
+                    t.Settings.ToolOffset = ToolOffset;
                     t.Offsets[2] = sample + t.Settings.ToolOffset + CalibrationSettings.TouchSensorZOffset;
                     Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}, ToolOffset:{t.Settings.ToolOffset}, TouchOffset: {CalibrationSettings.TouchSensorZOffset}");
 
@@ -1045,11 +1049,11 @@ namespace Essentium3D.DeD.Models
             return valid;
         }
 
-        public bool StartTouchRoutine()
+        public bool StartTouchRoutine(double ToolOffset)
         {
             try
             {
-                AdjustZOffset(true);
+                AdjustZOffset(ToolOffset, true);
                 return true;
             }
             catch (Exception e)

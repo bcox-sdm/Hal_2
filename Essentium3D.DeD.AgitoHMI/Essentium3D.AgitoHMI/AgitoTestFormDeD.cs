@@ -846,7 +846,7 @@ namespace Essentium3D.AgitoHMI
             _mreEvent.Set();
             await Task.Run(() =>
             {
-                if (!_product.StartTouchRoutine())
+                if (!_product.StartTouchRoutine(double.Parse(tbToolOffset.Text)))
                 {
                     Logger.WriteError("Fail Touch routine");
                 }
@@ -854,6 +854,7 @@ namespace Essentium3D.AgitoHMI
             tbT0offsetX.Text = $"{_product.ToolHeads[0].Offsets[0]:F3}";
             tbT0offsetY.Text = $"{_product.ToolHeads[0].Offsets[1]:F3}";
             tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F3}";
+            tbToolOffset.Text = $"{_product.ToolHeads[0].Settings.ToolOffset:F3}";
         }
 
         private void btnResetUP_Click(object sender, EventArgs e)
