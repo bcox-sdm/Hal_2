@@ -614,19 +614,20 @@ namespace Essentium3D.AgitoHMI
                             tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
                         }));
 
+                        Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
+
                         _product.StopCNC();
 
-                        Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
-
-                        _product.AdjustZOffset();
-
-                        Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
-
-                        this.Invoke((Action)(() =>
+                        if (CurrentLayer != LayerCount && !_product.IsAborted && !_product.CheckAxesErrors())
                         {
-                            tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
-                            tbT0offsetZ?.Update();
-                        }));
+                            _product.AdjustZOffset();
+
+                            this.Invoke((Action)(() =>
+                            {
+                                tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
+                                tbT0offsetZ?.Update();
+                            }));
+                        }
 
                         CurrentLayer++;
                     }
