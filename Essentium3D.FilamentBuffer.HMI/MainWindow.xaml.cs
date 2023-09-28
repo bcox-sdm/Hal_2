@@ -1,6 +1,7 @@
 ﻿using Essentium3D.SmartFeeder.Enums;
 using Essentium3D.SmartFeeder.HMI.ViewModel;
 using Essentium3D.SmartFeeder.Models;
+using Microsoft.AspNetCore.Authentication.OAuth.Claims;
 using Stateless.Graph;
 using System;
 using System.Collections.Generic;
@@ -52,6 +53,7 @@ namespace Essentium3D.SmartFeeder.HMI
             if (e != null)
             {
                 ((MainWindowVM)DataContext).SmartFeeder.Disconnect();
+                ((MainWindowVM)DataContext).SmartFeeder.Dispose();
             }
         }
 #nullable restore
