@@ -375,8 +375,8 @@ namespace Essentium3D.DeD.Models
                 MachineID = "000",
             };
             Controller101.DataLogger.StartUploadTimer(loggerHeader);
-
         }
+
         protected void ConfigureLogger(Controller controller)
         {
             int check = controller.InitialConfiguration.DataLoggerGap;

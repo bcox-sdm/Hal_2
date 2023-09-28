@@ -94,6 +94,8 @@ namespace Essentium3D.DeD.Models
                 {
                     if (node.IsOnlyZMove)
                     {
+                        //!!!!!!!! This commented-out code only applies to DED.  Commenting out for testing only.  Must implement a different way in the end 
+
                         //gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState);
 
                         //if (!isZadded)
