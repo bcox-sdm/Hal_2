@@ -552,14 +552,15 @@ namespace Essentium3D.AgitoHMI
                         }));
                     }
 
-                    if (cbAutoStartStop.Checked)
-                        _product.StartDataLogging();
-
                     AgitoNuburoLaser _laser = _product.Laser as AgitoNuburoLaser;
 
                     while (CurrentLayer <= LayerCount)
                     {
                         _product.FileName = LayerFileName(CurrentLayer);
+
+                        if (cbAutoStartStop.Checked)
+                            _product.StartDataLogging();
+
                         if (_product.IsAborted)
                             break;
 
