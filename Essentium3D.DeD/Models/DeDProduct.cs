@@ -351,8 +351,9 @@ namespace Essentium3D.DeD.Models
         {
             // NOTE: ANY CHANGE ON LOG FILE FORMAT PLEASE CHANGE VERSION
             ConfigureLogger(Controller101);
-            Controller101.DataLogger.LogFileName = $"{DateTime.Now.ToString("yyyy-MM-dd--HH-mm")}_{Path.GetFileNameWithoutExtension(FileName)}_101.txt";
-            Controller101.DataLogger.LogFilePath = _logDataFilePath;
+            Controller101.DataLogger.LogFileName = $"{Path.GetFileNameWithoutExtension(FileName)}.csv";
+            Controller101.DataLogger.LogFilePath = FileDirectory + "\\";
+                                                                    // Logger does not use Path.Combine() or put in separator
             List<string> columnNames = new List<string> { "TimeStamp[sec]", "Samples",
                 "X_PosRef", "X_Pos", "X_VelRef", "X_Vel", "X_Current",
                 "Y_PosRef", "Y_Pos", "Y_VelRef", "Y_Vel", "Y_Current",

@@ -477,9 +477,10 @@ namespace Essentium3D.AgitoHMI
                 StreamReader In = new StreamReader(filePath);
 
                 // Create destination folder for layer files
-                _product.FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), FileSourceNoExtension);
+                _product.FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), $"{FileSourceNoExtension}_{DateTime.Now.ToString("yyyy-MM-dd_HH-mm")}");
                 if (Directory.Exists(_product.FileDirectory))
                     Directory.Delete(_product.FileDirectory, true); // Delete old files to avoid confusion
+                Thread.Sleep(200);
                 Directory.CreateDirectory(_product.FileDirectory);
 
                 // Create separate layer files
@@ -551,14 +552,15 @@ namespace Essentium3D.AgitoHMI
                         }));
                     }
 
-                    if (cbAutoStartStop.Checked)
-                        _product.StartDataLogging();
-
                     AgitoNuburoLaser _laser = _product.Laser as AgitoNuburoLaser;
 
                     while (CurrentLayer <= LayerCount)
                     {
                         _product.FileName = LayerFileName(CurrentLayer);
+
+                        if (cbAutoStartStop.Checked)
+                            _product.StartDataLogging();
+
                         if (_product.IsAborted)
                             break;
 
