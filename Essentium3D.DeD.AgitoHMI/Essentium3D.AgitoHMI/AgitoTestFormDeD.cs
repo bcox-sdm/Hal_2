@@ -616,19 +616,20 @@ namespace Essentium3D.AgitoHMI
                             tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
                         }));
 
+                        Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
+
                         _product.StopCNC();
 
-                        Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
-
-                        _product.AdjustZOffset();
-
-                        Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
-
-                        this.Invoke((Action)(() =>
+                        if (CurrentLayer != LayerCount && !_product.IsAborted && !_product.CheckAxesErrors())
                         {
-                            tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
-                            tbT0offsetZ?.Update();
-                        }));
+                            _product.AdjustZOffset();
+
+                            this.Invoke((Action)(() =>
+                            {
+                                tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
+                                tbT0offsetZ?.Update();
+                            }));
+                        }
 
                         CurrentLayer++;
                     }
@@ -845,7 +846,7 @@ namespace Essentium3D.AgitoHMI
             _mreEvent.Set();
             await Task.Run(() =>
             {
-                if (!_product.StartTouchRoutine())
+                if (!_product.StartTouchRoutine(double.Parse(tbToolOffset.Text)))
                 {
                     Logger.WriteError("Fail Touch routine");
                 }
@@ -853,6 +854,7 @@ namespace Essentium3D.AgitoHMI
             tbT0offsetX.Text = $"{_product.ToolHeads[0].Offsets[0]:F3}";
             tbT0offsetY.Text = $"{_product.ToolHeads[0].Offsets[1]:F3}";
             tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F3}";
+            tbToolOffset.Text = $"{_product.ToolHeads[0].Settings.ToolOffset:F3}";
         }
 
         private void btnResetUP_Click(object sender, EventArgs e)
@@ -1556,7 +1558,7 @@ namespace Essentium3D.AgitoHMI
                 lbVolts.Text = $"{tbLaserPower.Value / 10.0}";
                 _product.Laser.StartLaser();
                 Task.Delay(testTime).Wait();
-                _product.Laser.StopLaser();
+                _product.Laser.Disable();
             }
             catch (Exception ex)
             {
@@ -1714,6 +1716,12 @@ namespace Essentium3D.AgitoHMI
                 throw;
             }
         }
+        private void btnSetOrigin_Click(object sender, EventArgs e)
+        {
+            _product.SetOrigin();
+            tbT0offsetX.Text = $"{_product.ToolHeads[0].Offsets[0]:F3}";
+            tbT0offsetY.Text = $"{_product.ToolHeads[0].Offsets[1]:F3}";
+        }
 
         #region IDescribe
 
@@ -1728,5 +1736,6 @@ namespace Essentium3D.AgitoHMI
         public string Describe(string Preface = "") { return $"{Preface}{typeof(AgitoTestFormDeD).Name}"; }
 
         #endregion
+
     }
 }
