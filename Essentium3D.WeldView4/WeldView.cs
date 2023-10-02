@@ -26,15 +26,15 @@ namespace Essentium3D.WeldView
         /// The cameras which is later set by CameraDetector.
         /// </summary>
         private XirisCamera leftCamera, rightCamera;
-        private bool LeftCameraEnabled = true;
-        private bool RightCameraEnabled = true;
 
         private DoubleMethod AdjustLaserPower;
 
         private ArduinoController arduinoController;
+        private CameraSettings Settings;
 
-        public WeldView4()
+        public WeldView4(CameraSettings settings)
         {
+            Settings = settings;
             CommonEvents.SoftInit.Event += SoftInitHandler;
             AppEvents.LaserPowerControlMethod.Event += LaserPowerControlMethodHandler;
             AppEvents.HardwareTriggerFPS.Event += HardwareTriggerFPSHandler;
@@ -47,7 +47,9 @@ namespace Essentium3D.WeldView
 
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            return;
+            if (!Settings.LeftCamera && !Settings.RightCamera)
+                return;
+
             InitializeArduinoController();
 
             SetArduinoDefaultValues();
@@ -119,22 +121,23 @@ namespace Essentium3D.WeldView
         private int RightArea = 0;
         private void ProcessBlobs()
         {
+            Processing = true;
             while (Processing)
             {
                 LeftBlobWait.WaitOne(200);
                 RightBlobWait.WaitOne(200);
 
                 Double result;
-                if (LeftArea > 0 && LeftCameraEnabled)
+                if (LeftArea > 0 && Settings.LeftCamera)
                 {
-                    if (RightArea > 0 && RightCameraEnabled)
+                    if (RightArea > 0 && Settings.RightCamera)
                     {
                         result = (LeftArea + RightArea) / 2.0;
                     }
                     else
                         result = LeftArea;
                 }
-                else if (RightArea > 0 && RightCameraEnabled)
+                else if (RightArea > 0 && Settings.RightCamera)
                 {
                     result = RightArea;
                 }
@@ -176,12 +179,34 @@ namespace Essentium3D.WeldView
 
         private void LeftCameraEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            LeftCameraEnabled = Args.B;
+            if (Args.B != Settings.LeftCamera)
+            {
+                Settings.LeftCamera = Args.B;
+                if (Settings.LeftCamera && !Settings.RightCamera)   // LeftCamera has changed, so check what it was before it changed
+                {                                                   // init device if now coming online        
+                    SoftInitHandler(this, null, null);
+                }
+                else if (!Settings.LeftCamera && !Settings.RightCamera)
+                {
+                    Disconnect();
+                }
+            }
         }
 
         private void RightCameraEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            RightCameraEnabled = Args.B;
+            if (Args.B != Settings.RightCamera)
+            {
+                Settings.RightCamera = Args.B;
+                if (!Settings.LeftCamera && Settings.RightCamera)   // RightCamera has changed, so check what it was before it changed
+                {                                                   // init device if now coming online
+                    SoftInitHandler(this, null, null);
+                }
+                else if (!Settings.LeftCamera && !Settings.RightCamera)
+                {
+                    Disconnect();
+                }
+            }
         }
 
         private async void HardwareTriggerFPSHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
@@ -216,14 +241,29 @@ namespace Essentium3D.WeldView
         /// <param name="e">Arguments describing the form closing event.</param>
         public void Disconnect()
         {
-            arduinoController.Disconnect();
+            if (arduinoController != null)
+            {
+                arduinoController.Disconnect();
+            }
 
-            leftCamera.Disconnect();
+            if (leftCamera != null)
+            {
+                if (leftCamera.IsConnected)
+                {
+                    leftCamera.Disconnect();
+                }
+            }
 
-            rightCamera.Disconnect();
+            if (rightCamera != null)
+            {
+                if (rightCamera.IsConnected)
+                {
+                    rightCamera.Disconnect();
+                }
+            }
 
             Thread.Sleep(200);                                      // Allow last reports to return
-            Processing = false;                                     // Exit blob processing
+            Processing = false;                                     // Exit blob processing thread
         }
 
         private void LaserPowerControlMethodHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleMethodArgs Args)

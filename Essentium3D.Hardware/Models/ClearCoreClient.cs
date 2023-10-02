@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Text;
@@ -61,10 +62,8 @@ namespace Essentium3D.Hardware.Models
                         {
                             StringBuilder fullMessage = new StringBuilder();
                             
-                            while (true)
+                            while ((bytesRead = await _stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
                             {
-                                
-                                bytesRead = await _stream.ReadAsync(buffer, 0, buffer.Length);
                                 string data = System.Text.Encoding.ASCII.GetString(buffer, 0, bytesRead);
                                 int countCloseIntructions = buffer.Where(D => D == 38).Count();
                             
@@ -124,7 +123,13 @@ namespace Essentium3D.Hardware.Models
         /// </summary>
         public void Close()
         {
-            _client?.Close();
+            if (_client != null)
+            {
+               if (_client.Connected)
+                _client?.GetStream()?.Close();
+
+               _client?.Close();
+            }
         }
 
     }

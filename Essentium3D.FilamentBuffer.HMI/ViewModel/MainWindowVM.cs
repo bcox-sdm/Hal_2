@@ -302,20 +302,23 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
             if (reply != null && reply.Status == IPStatus.Success)
             {
 
-                SmartFeeder = new ClearCoreSmartFeeder(Properties.Settings.Default.IPAddress,
+                using (SmartFeeder = new ClearCoreSmartFeeder(Properties.Settings.Default.IPAddress,
                                                        Properties.Settings.Default.Port,
                                                        Properties.Settings.Default.NumberOfCanisters,
-                                                       Properties.Settings.Default.IgnoreHeadSwitch);
+                                                       Properties.Settings.Default.IgnoreHeadSwitch))
+                { 
+                }
             }
             else
             {
                 var result = MessageBox.Show("Feeder not found, Do you want to work with simulator?", "Feeder not connected", MessageBoxButton.YesNo, MessageBoxImage.Warning);
                 if (result == MessageBoxResult.Yes)
                 {
-                    SmartFeeder = new ClearCoreSmartFeeder(Properties.Settings.Default.localhost,
-                                                           Properties.Settings.Default.Port,
-                                                           Properties.Settings.Default.NumberOfCanisters,
-                                                           Properties.Settings.Default.IgnoreHeadSwitch);
+                    using (SmartFeeder = new ClearCoreSmartFeeder(Properties.Settings.Default.localhost,
+                                                            Properties.Settings.Default.Port,
+                                                            Properties.Settings.Default.NumberOfCanisters,
+                                                            Properties.Settings.Default.IgnoreHeadSwitch))
+                    { }
                 }
                 else
                     throw new Exception("Not possible to run without connection");

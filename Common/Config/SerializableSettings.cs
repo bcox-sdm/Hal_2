@@ -1,15 +1,9 @@
-﻿using System.Reflection;
+﻿using Common;
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Newtonsoft.Json;
-using Essentium3D.Support.Extensions;
-using Newtonsoft.Json.Converters;
-using Essentium3D.Support.Interfaces;
 
-namespace Essentium3D.Support.Models
+namespace Common.Config
 {
     public abstract class SerializableSettings<T> : SerializableSettings where T : class, ISerializableSettings, new()
     {
@@ -48,7 +42,7 @@ namespace Essentium3D.Support.Models
 
         public T Load()
         {
-            if (File.IsNullOrEmpty())
+            if (string.IsNullOrEmpty(File))
             {
                 throw new Exception($"Filename cannot be null");
             }

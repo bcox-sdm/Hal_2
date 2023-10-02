@@ -1,4 +1,5 @@
-﻿using CommonApp;
+﻿using Common;
+using CommonApp;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
@@ -169,7 +170,9 @@ namespace Essentium3D.DeD.Models
             BLTouch = new TouchSensor(RaiseHseEvent, BLTouchSettings.Load($"{_featuresPath}{FileNames.BLTOUCH}").Backup().Save());//BlTouchDeviceBase();
             CreateLaser();
 
-            WView = new WeldView4();        
+            var CameraConfig = CameraSettings.Load($"{_featuresPath}{FileNames.CAMERA_CONFIG}");
+            if (CameraConfig.LeftCamera || CameraConfig.RightCamera)
+                WView = new WeldView4(CameraConfig);        
         }
 
         private void CreateLaser()
@@ -351,8 +354,9 @@ namespace Essentium3D.DeD.Models
         {
             // NOTE: ANY CHANGE ON LOG FILE FORMAT PLEASE CHANGE VERSION
             ConfigureLogger(Controller101);
-            Controller101.DataLogger.LogFileName = $"{DateTime.Now.ToString("yyyy-MM-dd--HH-mm")}_{Path.GetFileNameWithoutExtension(FileName)}_101.txt";
-            Controller101.DataLogger.LogFilePath = _logDataFilePath;
+            Controller101.DataLogger.LogFileName = $"{Path.GetFileNameWithoutExtension(FileName)}.csv";
+            Controller101.DataLogger.LogFilePath = FileDirectory + "\\";
+                                                                    // Logger does not use Path.Combine() or put in separator
             List<string> columnNames = new List<string> { "TimeStamp[sec]", "Samples",
                 "X_PosRef", "X_Pos", "X_VelRef", "X_Vel", "X_Current",
                 "Y_PosRef", "Y_Pos", "Y_VelRef", "Y_Vel", "Y_Current",
@@ -371,8 +375,8 @@ namespace Essentium3D.DeD.Models
                 MachineID = "000",
             };
             Controller101.DataLogger.StartUploadTimer(loggerHeader);
-
         }
+
         protected void ConfigureLogger(Controller controller)
         {
             int check = controller.InitialConfiguration.DataLoggerGap;
@@ -778,9 +782,12 @@ namespace Essentium3D.DeD.Models
         /// <summary>
         /// AdjustZOffset - Measure part height and set offset from ideal height specified
         /// </summary>
-        public void AdjustZOffset(bool SaveXYZ = false)
+        public void AdjustZOffset(double ToolOffset = double.MaxValue, bool SaveXYZ = false)
         {
             double[] SamplePoint;
+
+            if (ToolOffset == double.MaxValue)
+                ToolOffset = CurrentToolHead.Settings.ToolOffset;
 
             var SaveX = CurrentToolHead.X.Position;
             var SaveY = CurrentToolHead.Y.Position;
@@ -792,8 +799,6 @@ namespace Essentium3D.DeD.Models
                 SamplePoint[0] = 0;
                 SamplePoint[1] = 0;
                 SamplePoint[2] = 0;
-                CurrentToolHead.Offsets[0] = SaveX;
-                CurrentToolHead.Offsets[1] = SaveY;
                 CurrentToolHead.Offsets[2] = 0;                     // Will be measured below
                 CalibrationMinZ = SaveZ - 20;                       // Permit larger movement when requested by hand
             }
@@ -873,22 +878,15 @@ namespace Essentium3D.DeD.Models
                 // Set new z offset for each toolhead
                 foreach (AgitoToolheadBase t in ToolHeads)
                 {
-                    if (SaveXYZ)
-                    {
-                        t.Offsets[2] = sample + t.Settings.ToolOffset + CalibrationSettings.TouchSensorZOffset;
-                        Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}, ToolOffset:{t.Settings.ToolOffset}, TouchOffset: {CalibrationSettings.TouchSensorZOffset}");
+                    t.Settings.ToolOffset = ToolOffset;
+                    t.Offsets[2] = sample + t.Settings.ToolOffset + CalibrationSettings.TouchSensorZOffset;
+                    Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}, ToolOffset:{t.Settings.ToolOffset}, TouchOffset: {CalibrationSettings.TouchSensorZOffset}");
 
-                        t.Z.MoveAbsolute(t.Offsets[2], routineZSpeed);
-                        while (CurrentToolHead.IsInMotion)
-                            Thread.Sleep(100);
-                        if (MotionResult())
-                            throw new Exception("Error moving Z back to start");
-                    }
-                    else
-                    {
-                        t.Offsets[2] += sample - SamplePoint[2];
-                        Logger.WriteInfo($"Adjusting offset: Sample: {sample:F3}, Ideal: {SamplePoint[2]:F3}, Actual: {t.Offsets[2]:F3}");
-                    }
+                    t.Z.MoveAbsolute(t.Offsets[2], routineZSpeed);
+                    while (CurrentToolHead.IsInMotion)
+                        Thread.Sleep(100);
+                    if (MotionResult())
+                        throw new Exception("Error moving Z back to start");
                 }
             }
             catch (Exception ex)
@@ -900,8 +898,15 @@ namespace Essentium3D.DeD.Models
             }
             finally
             {
-                BLTouch.StowPin();
+                if (BLTouch.IsConnected())
+                    BLTouch.StowPin();
             }
+        }
+
+        public void SetOrigin()
+        {
+            ToolHeads[0].Offsets[0] = ToolHeads[0].X.Position;
+            ToolHeads[0].Offsets[1] = ToolHeads[0].Y.Position;
         }
 
         /// <summary>
@@ -1044,11 +1049,11 @@ namespace Essentium3D.DeD.Models
             return valid;
         }
 
-        public bool StartTouchRoutine()
+        public bool StartTouchRoutine(double ToolOffset)
         {
             try
             {
-                AdjustZOffset(true);
+                AdjustZOffset(ToolOffset, true);
                 return true;
             }
             catch (Exception e)

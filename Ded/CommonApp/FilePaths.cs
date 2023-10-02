@@ -1,6 +1,6 @@
-﻿using Essentium3D.Hse.Models;
+﻿using Common;
 
-namespace Essentium3D.DeD.Models
+namespace CommonApp
 {
     public class FilePaths : HseFilePathCommon
     {
