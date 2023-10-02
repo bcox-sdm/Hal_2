@@ -165,6 +165,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 ShowPauseSecction = Visibility.Visible;
                 ShowPrintProgress = Visibility.Visible;
+                ShowPrintingTime = Visibility.Visible;
+                ShowFileProgress = Visibility.Visible;
             }
             else
             {
