@@ -1,10 +1,8 @@
 ﻿using System;
 using Newtonsoft.Json;
-using Essentium3D.Support.Interfaces;
-using Essentium3D.Support.Extensions;
 using Newtonsoft.Json.Converters;
 
-namespace Essentium3D.Support.Models
+namespace Common.Config
 {
     public abstract class SerializableSettingsBase : ISerializableSettings
     {

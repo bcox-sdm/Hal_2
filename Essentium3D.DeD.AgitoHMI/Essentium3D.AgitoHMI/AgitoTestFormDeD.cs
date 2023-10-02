@@ -462,35 +462,45 @@ namespace Essentium3D.AgitoHMI
             lbTotalAdjustment.Text = "0";
         }
 
+        private string FileSourceNoExtension;
         private int LayerCount;
-        private string LayerFileName(int layer) { return $"Layer {layer}.gcode"; }
+        private string LayerFileName(int layer) { return $"{FileSourceNoExtension}, Layer {layer}.gcode"; }
         private void btnSelectFile_Click(object sender, EventArgs e)
         {
-            string file = string.Empty;
+            var delimiters = new char[] { ' ', ',' };
+            var file = string.Empty;
             if (openFileDialog1.ShowDialog() == DialogResult.OK)
             {
-                filePath = openFileDialog1.FileName;
+                var filePath = openFileDialog1.FileName;
                 file = Path.GetFileName(filePath);
-                LayerCount = 1;
+                FileSourceNoExtension = Path.GetFileNameWithoutExtension(filePath);
+                StreamReader In = new StreamReader(filePath);
 
-                _product.FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), Path.GetFileNameWithoutExtension(filePath));
+                // Create destination folder for layer files
+                _product.FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), $"{FileSourceNoExtension}_{DateTime.Now.ToString("yyyy-MM-dd_HH-mm")}");
                 if (Directory.Exists(_product.FileDirectory))
                     Directory.Delete(_product.FileDirectory, true); // Delete old files to avoid confusion
-
+                Thread.Sleep(200);
                 Directory.CreateDirectory(_product.FileDirectory);
-                StreamReader In = new StreamReader(filePath);
-                StreamWriter Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(LayerCount)), false);
+
+                // Create separate layer files
+                bool FoundFirstLayer = false;
+                LayerCount = 1;
+                var OutfileName = Path.Combine(_product.FileDirectory, LayerFileName(LayerCount));
+                StreamWriter Out = new StreamWriter(OutfileName, false);
                 while (!In.EndOfStream)
                 {
                     string s = In.ReadLine();
                     string sl = s.ToLower();
                     if (sl.IndexOf("z") > 0 && sl.IndexOf("layer") > 0)
                     {
-                        if (LayerCount > 0)
+                        if (FoundFirstLayer)                        // Ignore first layer label to put header in first layer file
                         {
                             Out.Close();
                             Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(++LayerCount)), false);
                         }
+                        else
+                            FoundFirstLayer = true;
                     }
                     Out.WriteLine(s);
                 }
@@ -542,14 +552,15 @@ namespace Essentium3D.AgitoHMI
                         }));
                     }
 
-                    if (cbAutoStartStop.Checked)
-                        _product.StartDataLogging();
-
                     AgitoNuburoLaser _laser = _product.Laser as AgitoNuburoLaser;
 
                     while (CurrentLayer <= LayerCount)
                     {
                         _product.FileName = LayerFileName(CurrentLayer);
+
+                        if (cbAutoStartStop.Checked)
+                            _product.StartDataLogging();
+
                         if (_product.IsAborted)
                             break;
 
@@ -605,19 +616,20 @@ namespace Essentium3D.AgitoHMI
                             tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
                         }));
 
+                        Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
+
                         _product.StopCNC();
 
-                        Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
-
-                        _product.AdjustZOffset();
-
-                        Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
-
-                        this.Invoke((Action)(() =>
+                        if (CurrentLayer != LayerCount && !_product.IsAborted && !_product.CheckAxesErrors())
                         {
-                            tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
-                            tbT0offsetZ?.Update();
-                        }));
+                            _product.AdjustZOffset();
+
+                            this.Invoke((Action)(() =>
+                            {
+                                tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
+                                tbT0offsetZ?.Update();
+                            }));
+                        }
 
                         CurrentLayer++;
                     }
@@ -834,7 +846,7 @@ namespace Essentium3D.AgitoHMI
             _mreEvent.Set();
             await Task.Run(() =>
             {
-                if (!_product.StartTouchRoutine())
+                if (!_product.StartTouchRoutine(double.Parse(tbToolOffset.Text)))
                 {
                     Logger.WriteError("Fail Touch routine");
                 }
@@ -842,6 +854,7 @@ namespace Essentium3D.AgitoHMI
             tbT0offsetX.Text = $"{_product.ToolHeads[0].Offsets[0]:F3}";
             tbT0offsetY.Text = $"{_product.ToolHeads[0].Offsets[1]:F3}";
             tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F3}";
+            tbToolOffset.Text = $"{_product.ToolHeads[0].Settings.ToolOffset:F3}";
         }
 
         private void btnResetUP_Click(object sender, EventArgs e)
@@ -1545,7 +1558,7 @@ namespace Essentium3D.AgitoHMI
                 lbVolts.Text = $"{tbLaserPower.Value / 10.0}";
                 _product.Laser.StartLaser();
                 Task.Delay(testTime).Wait();
-                _product.Laser.StopLaser();
+                _product.Laser.Disable();
             }
             catch (Exception ex)
             {
@@ -1703,6 +1716,12 @@ namespace Essentium3D.AgitoHMI
                 throw;
             }
         }
+        private void btnSetOrigin_Click(object sender, EventArgs e)
+        {
+            _product.SetOrigin();
+            tbT0offsetX.Text = $"{_product.ToolHeads[0].Offsets[0]:F3}";
+            tbT0offsetY.Text = $"{_product.ToolHeads[0].Offsets[1]:F3}";
+        }
 
         #region IDescribe
 
@@ -1717,5 +1736,6 @@ namespace Essentium3D.AgitoHMI
         public string Describe(string Preface = "") { return $"{Preface}{typeof(AgitoTestFormDeD).Name}"; }
 
         #endregion
+
     }
 }
