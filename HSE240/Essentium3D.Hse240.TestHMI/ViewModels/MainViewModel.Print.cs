@@ -80,6 +80,20 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _ShowPauseSecction, value);
         }
 
+        private Visibility _ShowPrintingTime = Visibility.Visible;
+        public Visibility ShowPrintingTime
+        {
+            get => _ShowPrintingTime;
+            set => SetProperty(ref _ShowPrintingTime, value);
+        }
+
+        private Visibility _ShowFileProgress = Visibility.Visible;
+        public Visibility ShowFileProgress
+        {
+            get => _ShowFileProgress;
+            set => SetProperty(ref _ShowFileProgress, value);
+        }
+
 
         #endregion
 
@@ -155,7 +169,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             else
             {
                 ShowPauseSecction = Visibility.Collapsed;
-                ShowPrintProgress = Visibility.Collapsed;
+                ShowFileProgress = Visibility.Collapsed;
             }
         }
 
