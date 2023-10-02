@@ -1,10 +1,7 @@
-﻿using Essentium3D.Support.Interfaces;
-using Essentium3D.Support.Models;
-
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 
-namespace Essentium3D.Hse.Models
+namespace Common.Config
 {
     public class HseSerializableSettings<T> : SerializableSettings<T> where T : class, ISerializableSettings, new()
     {

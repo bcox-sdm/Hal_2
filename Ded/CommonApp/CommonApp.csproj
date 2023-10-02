@@ -89,6 +89,8 @@
     <Compile Include="Events\SafetyStatusArgs.cs" />
     <Compile Include="Events\SafetyStatusEvent.cs" />
     <Compile Include="Events\SelectTabArgs.cs" />
+    <Compile Include="FileNames.cs" />
+    <Compile Include="FilePaths.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

@@ -1,7 +1,6 @@
-﻿using Essentium3D.Hse.Interfaces;
-using System;
+﻿using System;
 
-namespace Essentium3D.Hse.Models
+namespace Common
 {
     public class HseFilePathCommon
     {

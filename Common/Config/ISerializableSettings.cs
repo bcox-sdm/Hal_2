@@ -1,6 +1,4 @@
-﻿using Essentium3D.Support.Models;
-
-namespace Essentium3D.Support.Interfaces
+﻿namespace Common.Config
 {
     public interface ISerializableSettings
     {

@@ -1,4 +1,4 @@
-﻿using Essentium3D.Hse.Models;
+﻿using Common.Config;
 using System.Collections.Generic;
 
 namespace Essentium3D.DeD.Settings
