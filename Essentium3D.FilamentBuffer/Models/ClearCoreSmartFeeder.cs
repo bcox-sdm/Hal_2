@@ -172,6 +172,7 @@ namespace Essentium3D.SmartFeeder.Models
         #region EventHandlers
 
         Queue<string> _receivedMessages = new Queue<string>();
+        private bool disposedValue;
 
         private void DataReceived(object? sender, string dataRead)
         {
@@ -357,10 +358,11 @@ namespace Essentium3D.SmartFeeder.Models
             ResetTimer++;
             if (ResetTimer > 2)
             {
-                var args = new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.SMARTFEEDER_CLEARCORE_DISCONNECTED,
+                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.SMARTFEEDER_CLEARCORE_DISCONNECTED,
                             ModelNames.SmartFeeder,
-                            $"ClearCore Disconnected. Please check if the Etherbet cable is connected and Clearcore is Powered on");
+                            $"ClearCore Disconnected. Please check if the Ethernet cable is connected and Clearcore is Powered on");
                 CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
+                
             }
 
 
@@ -866,6 +868,35 @@ namespace Essentium3D.SmartFeeder.Models
         protected virtual void OnTorqueErrorDetected(int canister)
         {
             TorqueErrorDetected?.Invoke(this, canister);
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (!disposedValue)
+            {
+                if (disposing)
+                {
+                    // TODO: dispose managed state (managed objects)
+                }
+
+                // TODO: free unmanaged resources (unmanaged objects) and override finalizer
+                // TODO: set large fields to null
+                disposedValue = true;
+            }
+        }
+
+        // // TODO: override finalizer only if 'Dispose(bool disposing)' has code to free unmanaged resources
+        // ~ClearCoreSmartFeeder()
+        // {
+        //     // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+        //     Dispose(disposing: false);
+        // }
+
+        public void Dispose()
+        {
+            // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+            Dispose(disposing: true);
+            GC.SuppressFinalize(this);
         }
 
 
