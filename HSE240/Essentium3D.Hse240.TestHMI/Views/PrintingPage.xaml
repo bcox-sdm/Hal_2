@@ -32,10 +32,10 @@
                 <ColumnDefinition Width=".5*"></ColumnDefinition>
                 <ColumnDefinition Width=".5*"></ColumnDefinition>
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Row="0" Grid.Column="0" Text="Start time:"/>
-            <TextBlock Grid.Row="0" Grid.Column="1" Text="Elapsed time:"/>
-            <TextBlock Grid.Row="1" Grid.Column="0" Text="Current line:"/>
-            <TextBlock Grid.Row="1" Grid.Column="1" Text="Total lines:"/>
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Start time:" Visibility="{Binding ShowPrintingTime}"/>
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="Elapsed time:" Visibility="{Binding ShowPrintingTime}"/>
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Current line:" Visibility="{Binding ShowFileProgress}"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="Total lines:" Visibility="{Binding ShowFileProgress}"/>
 
             <TextBlock Grid.Row="0" Grid.Column="0" Margin="150 0 0 0" Text="{Binding StartPrintTime}" Visibility="{Binding ShowPrintingTime}"/>
             <TextBlock Grid.Row="0" Grid.Column="1" Margin="150 0 0 0" Text="{Binding ElapsedPrintTime}" Visibility="{Binding ShowPrintingTime}"/>
