@@ -1558,7 +1558,11 @@ namespace Essentium3D.AgitoHMI
                 lbVolts.Text = $"{tbLaserPower.Value / 10.0}";
                 _product.Laser.StartLaser();
                 Task.Delay(testTime).Wait();
-                _product.Laser.Disable();
+                _product.Laser.StopLaser();
+                _product.Laser.SetPower(0);
+                tbLaserPower.Value = 0;
+                lbLaserPower.Text = $"{GetWattsFromPercentage(tbLaserPower.Value)}";
+                lbVolts.Text = $"{tbLaserPower.Value / 10.0}";
             }
             catch (Exception ex)
             {
