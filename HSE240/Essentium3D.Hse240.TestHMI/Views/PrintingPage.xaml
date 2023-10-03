@@ -32,16 +32,16 @@
                 <ColumnDefinition Width=".5*"></ColumnDefinition>
                 <ColumnDefinition Width=".5*"></ColumnDefinition>
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Row="0" Grid.Column="0" Text="Start time:"/>
-            <TextBlock Grid.Row="0" Grid.Column="1" Text="Elapsed time:"/>
-            <TextBlock Grid.Row="1" Grid.Column="0" Text="Current line:"/>
-            <TextBlock Grid.Row="1" Grid.Column="1" Text="Total lines:"/>
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Start time:" Visibility="{Binding ShowPrintingTime}"/>
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="Elapsed time:" Visibility="{Binding ShowPrintingTime}"/>
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Current line:" Visibility="{Binding ShowFileProgress}"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="Total lines:" Visibility="{Binding ShowFileProgress}"/>
 
-            <TextBlock Grid.Row="0" Grid.Column="0" Margin="150 0 0 0" Text="{Binding StartPrintTime}"/>
-            <TextBlock Grid.Row="0" Grid.Column="1" Margin="150 0 0 0" Text="{Binding ElapsedPrintTime}"/>
-            <TextBlock Grid.Row="1" Grid.Column="0" Margin="150 0 0 0" Text="{Binding CurrentLine}"/>
-            <TextBlock Grid.Row="1" Grid.Column="1" Margin="150 0 0 0" Text="{Binding TotalLines}"/>
-            <ProgressBar Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Value="{Binding Percentage}" />
+            <TextBlock Grid.Row="0" Grid.Column="0" Margin="150 0 0 0" Text="{Binding StartPrintTime}" Visibility="{Binding ShowPrintingTime}"/>
+            <TextBlock Grid.Row="0" Grid.Column="1" Margin="150 0 0 0" Text="{Binding ElapsedPrintTime}" Visibility="{Binding ShowPrintingTime}"/>
+            <TextBlock Grid.Row="1" Grid.Column="0" Margin="150 0 0 0" Text="{Binding CurrentLine}" Visibility="{Binding ShowFileProgress}"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" Margin="150 0 0 0" Text="{Binding TotalLines}" Visibility="{Binding ShowFileProgress}"/>
+            <ProgressBar Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Value="{Binding Percentage}" Visibility="{Binding ShowFileProgress}"/>
             
         </Grid>
         <Grid Grid.Row="2" Visibility="{Binding ShowPauseSecction}" VerticalAlignment="Top" Margin="5 130 5 5">

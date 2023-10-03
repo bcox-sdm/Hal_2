@@ -358,6 +358,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             UseFileConfiguration = true;
             _SelectedsetupParameters = null;
 
+            ShowPrintProgress = Visibility.Collapsed;
+
             try
             {
                 var openFileDialog = new OpenFileDialog();
