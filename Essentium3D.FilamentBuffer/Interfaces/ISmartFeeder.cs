@@ -6,7 +6,7 @@ using Common.GatedEvents;
 
 namespace Essentium3D.SmartFeeder.Interfaces
 {
-    public interface ISmartFeeder : IDescribe
+    public interface ISmartFeeder : IDescribe, IDisposable
     {
 
         /// <summary>
@@ -115,6 +115,7 @@ namespace Essentium3D.SmartFeeder.Interfaces
         bool GetHeadSwitch(int canisterNum);
         void ResetMotor(int canisterNum);
 
+        public new void Dispose() { }
         /// <summary>
         /// Initialize Canister
         /// </summary>

@@ -1,6 +1,7 @@
 ﻿using Essentium3D.SmartFeeder.Enums;
 using Essentium3D.SmartFeeder.HMI.ViewModel;
 using Essentium3D.SmartFeeder.Models;
+using Microsoft.AspNetCore.Authentication.OAuth.Claims;
 using Stateless.Graph;
 using System;
 using System.Collections.Generic;
@@ -29,6 +30,7 @@ namespace Essentium3D.SmartFeeder.HMI
         {
             InitializeComponent();
             DataContext = new MainWindowVM();
+            Closing += Main_Windows_Closing;
 
             // Create a FileStream with mode CreateNew  
             FileStream stream = new FileStream("StateMachineDiagram.txt", FileMode.Create);
@@ -44,5 +46,16 @@ namespace Essentium3D.SmartFeeder.HMI
 
 
         }
+
+#nullable disable
+        private void Main_Windows_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (e != null)
+            {
+                ((MainWindowVM)DataContext).SmartFeeder.Disconnect();
+                ((MainWindowVM)DataContext).SmartFeeder.Dispose();
+            }
+        }
+#nullable restore
     }
 }

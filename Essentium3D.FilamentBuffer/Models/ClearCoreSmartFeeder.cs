@@ -172,6 +172,7 @@ namespace Essentium3D.SmartFeeder.Models
         #region EventHandlers
 
         Queue<string> _receivedMessages = new Queue<string>();
+        private bool disposedValue;
 
         private void DataReceived(object? sender, string dataRead)
         {
@@ -357,10 +358,11 @@ namespace Essentium3D.SmartFeeder.Models
             ResetTimer++;
             if (ResetTimer > 2)
             {
-                var args = new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.SMARTFEEDER_CLEARCORE_DISCONNECTED,
+                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.SMARTFEEDER_CLEARCORE_DISCONNECTED,
                             ModelNames.SmartFeeder,
-                            $"ClearCore Disconnected. Please check if the Etherbet cable is connected and Clearcore is Powered on");
+                            $"ClearCore Disconnected. Please check if the Ethernet cable is connected and Clearcore is Powered on");
                 CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
+                
             }
 
 
@@ -431,13 +433,12 @@ namespace Essentium3D.SmartFeeder.Models
                 {
                     if (ToolheadSensors[i] && PreloadSensors[2 * i] && PreloadSensors[2 * i + 1]) // there is filament in head and both canisters are preloaded
                     {
-                        // Insert Advance detection
-                        CanHandleTorqueError = true;
 
                         BlockTorqueEvent = true;
-                        // Check first canister
                         for (int j = 0; j < 2; j++)
                         {
+
+                            CanHandleTorqueError = true;
                             int canisterNum = 2 * i + j;
                             Jog(canisterNum, 100);
                             if (SpinWait.SpinUntil(() => !CanHandleTorqueError, 2000))
@@ -449,6 +450,10 @@ namespace Essentium3D.SmartFeeder.Models
                                 ReportInitialState(canisterNum, state);
 
                                 SendCommand(CommandFactory.MoveSteps(canisterNum, -50, 10));
+                                if( canisterNum % 2 == 0)
+                                {
+                                    break;
+                                }
                                 continue;
                             }
                             else
@@ -463,10 +468,14 @@ namespace Essentium3D.SmartFeeder.Models
                         CanHandleTorqueError = false;
                         BlockTorqueEvent = false;
 
-                        var args = new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.CANISTER_INITIALIZATION_FAILED,
-                            ModelNames.SmartFeeder,
-                            $"Not possible to triage the loaded canister on T{i}, user has to command load");
-                        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
+                        if(_canisterSM[2 * i].State != CanisterState.Loaded && _canisterSM[2 * i + 1].State != CanisterState.Loaded)
+                        {
+                            var args = new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.CANISTER_INITIALIZATION_FAILED,
+                                ModelNames.SmartFeeder,
+                                $"Not possible to triage the loaded canister on T{i}, user has to command load");
+                            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
+
+                        }
                     }
                     else
                     {
@@ -866,6 +875,35 @@ namespace Essentium3D.SmartFeeder.Models
         protected virtual void OnTorqueErrorDetected(int canister)
         {
             TorqueErrorDetected?.Invoke(this, canister);
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (!disposedValue)
+            {
+                if (disposing)
+                {
+                    // TODO: dispose managed state (managed objects)
+                }
+
+                // TODO: free unmanaged resources (unmanaged objects) and override finalizer
+                // TODO: set large fields to null
+                disposedValue = true;
+            }
+        }
+
+        // // TODO: override finalizer only if 'Dispose(bool disposing)' has code to free unmanaged resources
+        // ~ClearCoreSmartFeeder()
+        // {
+        //     // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+        //     Dispose(disposing: false);
+        // }
+
+        public void Dispose()
+        {
+            // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+            Dispose(disposing: true);
+            GC.SuppressFinalize(this);
         }
 
 
