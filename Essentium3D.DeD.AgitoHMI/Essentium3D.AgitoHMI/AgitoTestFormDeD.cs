@@ -492,16 +492,18 @@ namespace Essentium3D.AgitoHMI
                 {
                     string s = In.ReadLine().ToLower();
                     string[] tokens = s.Split(' ');
-
-                    if (tokens[0]==";" && tokens[3]=="z" && tokens[1]=="layer")
+                    if (tokens.Length == 6)                         // Target line looks like this:   ; Layer 1, Z = 0.300
                     {
-                        if (FoundFirstLayer)                        // Ignore first layer label to put header in first layer file
+                        if (tokens[0] == ";" && tokens[3] == "z" && tokens[1] == "layer")
                         {
-                            Out.Close();
-                            Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(++LayerCount)), false);
+                            if (FoundFirstLayer)                    // Ignore first layer label to put header in first layer file
+                            {
+                                Out.Close();
+                                Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(++LayerCount)), false);
+                            }
+                            else
+                                FoundFirstLayer = true;
                         }
-                        else
-                            FoundFirstLayer = true;
                     }
                     Out.WriteLine(s);
                 }
