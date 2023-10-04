@@ -490,9 +490,10 @@ namespace Essentium3D.AgitoHMI
                 StreamWriter Out = new StreamWriter(OutfileName, false);
                 while (!In.EndOfStream)
                 {
-                    string s = In.ReadLine();
-                    string sl = s.ToLower();
-                    if (sl.IndexOf("z") > 0 && sl.IndexOf("layer") > 0)
+                    string s = In.ReadLine().ToLower();
+                    string[] tokens = s.Split(' ');
+
+                    if (tokens[0]==";" && tokens[3]=="z" && tokens[1]=="layer")
                     {
                         if (FoundFirstLayer)                        // Ignore first layer label to put header in first layer file
                         {
