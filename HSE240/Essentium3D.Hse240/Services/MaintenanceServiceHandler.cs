@@ -887,6 +887,8 @@ namespace Essentium3D.Hse240.Services
 
             }
             canToken.ThrowIfCancellationRequested();
+
+            // only wipe when the load/purge are complete and if the safety status is normal
             if (complete && ((_productBase as IHse240).SafetyStatus == SafetyStatus.Normal))
             {
                 double wipeTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "WipeTemp");
