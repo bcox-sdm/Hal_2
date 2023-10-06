@@ -490,17 +490,20 @@ namespace Essentium3D.AgitoHMI
                 StreamWriter Out = new StreamWriter(OutfileName, false);
                 while (!In.EndOfStream)
                 {
-                    string s = In.ReadLine();
-                    string sl = s.ToLower();
-                    if (sl.IndexOf("z") > 0 && sl.IndexOf("layer") > 0)
+                    string s = In.ReadLine().ToLower();
+                    string[] tokens = s.Split(' ');
+                    if (tokens.Length == 6)                         // Target line looks like this:   ; Layer 1, Z = 0.300
                     {
-                        if (FoundFirstLayer)                        // Ignore first layer label to put header in first layer file
+                        if (tokens[0] == ";" && tokens[3] == "z" && tokens[1] == "layer")
                         {
-                            Out.Close();
-                            Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(++LayerCount)), false);
+                            if (FoundFirstLayer)                    // Ignore first layer label to put header in first layer file
+                            {
+                                Out.Close();
+                                Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(++LayerCount)), false);
+                            }
+                            else
+                                FoundFirstLayer = true;
                         }
-                        else
-                            FoundFirstLayer = true;
                     }
                     Out.WriteLine(s);
                 }
@@ -1558,7 +1561,11 @@ namespace Essentium3D.AgitoHMI
                 lbVolts.Text = $"{tbLaserPower.Value / 10.0}";
                 _product.Laser.StartLaser();
                 Task.Delay(testTime).Wait();
-                _product.Laser.Disable();
+                _product.Laser.StopLaser();
+                _product.Laser.SetPower(0);
+                tbLaserPower.Value = 0;
+                lbLaserPower.Text = $"{GetWattsFromPercentage(tbLaserPower.Value)}";
+                lbVolts.Text = $"{tbLaserPower.Value / 10.0}";
             }
             catch (Exception ex)
             {

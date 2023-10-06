@@ -131,7 +131,7 @@ namespace Essentium3D.DeD.Models
 
         public override bool GetWarningSignal() => _IOPort.GetDigitalInput(_settings.WarningSignalDIn);
 
-        public override void SetPower(int power) =>_IOPort.SetAnalogueOutput(_settings.PowerAOut, PowerToMilliVolts(power) );
+        public override void SetPower(int power) =>_IOPort.Messenger.SetRegister<int>(RegistersDeD.Controller101.LASER_POWER, PowerToMilliVolts(power));
 
         private int PowerToMilliVolts(int power)
         {

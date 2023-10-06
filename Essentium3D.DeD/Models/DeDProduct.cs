@@ -782,24 +782,32 @@ namespace Essentium3D.DeD.Models
         /// <summary>
         /// AdjustZOffset - Measure part height and set offset from ideal height specified
         /// </summary>
-        public void AdjustZOffset(double ToolOffset = double.MaxValue, bool SaveXYZ = false)
+        public void AdjustZOffset(double ToolOffset = double.MaxValue, bool MeasureAtCurrentPosition = false)
         {
-            double[] SamplePoint;
+            if (!IsSynchronized)
+            {
+                var message = $"AdjustZOffset: Z axis not synchronized.";
+
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
+
+                return;
+            }
 
             if (ToolOffset == double.MaxValue)
                 ToolOffset = CurrentToolHead.Settings.ToolOffset;
+
+            BLTouch.StowPin();                                      // Stow pin before movement in case deployed
 
             var SaveX = CurrentToolHead.X.Position;
             var SaveY = CurrentToolHead.Y.Position;
             var SaveZ = CurrentToolHead.Z.Position;
 
-            if (SaveXYZ)
+            double[] SamplePoint;
+            if (MeasureAtCurrentPosition)
             {
                 SamplePoint = new double[3];
-                SamplePoint[0] = 0;
-                SamplePoint[1] = 0;
-                SamplePoint[2] = 0;
-                CurrentToolHead.Offsets[2] = 0;                     // Will be measured below
+                SamplePoint[0] = SaveX - CurrentToolHead.Offsets[0];// Make sample point current position relative to origin
+                SamplePoint[1] = SaveY - CurrentToolHead.Offsets[1];
                 CalibrationMinZ = SaveZ - 20;                       // Permit larger movement when requested by hand
             }
             else
@@ -808,15 +816,6 @@ namespace Essentium3D.DeD.Models
                 if (SamplePoint == null)                            // No printing on that layer, so no need to adjust offset
                     return;
                 CalibrationMinZ = SaveZ - 2;                        // Only permit small movement past where it was last printing to avoid collisions.
-            }
-
-            if (!IsSynchronized)
-            {
-                var message = $"AdjustZOffset: Z axis not synchronized.";
-
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
-
-                return;
             }
 
             var safeDistance = CalibrationSettings.SafeDistance;

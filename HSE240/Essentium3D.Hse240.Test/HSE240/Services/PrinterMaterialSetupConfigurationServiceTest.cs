@@ -294,7 +294,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
         }
 
-        [Fact]
+        [Fact(Skip = "Now we can set empty materials on the canisters")]
         public async Task Save_ShouldRise_ArgumentNullException_70014()
         {
             //Arrange 

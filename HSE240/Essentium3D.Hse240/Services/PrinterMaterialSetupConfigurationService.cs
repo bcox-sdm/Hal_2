@@ -77,10 +77,10 @@ namespace Essentium3D.Hse240.Services
 
             });
 
-            if (string.IsNullOrEmpty(printerModelDTO.ToolHeads[0].Canisters[0].Material))
-            {
-                throw new EssentiumHSE240Exception(70014);
-            }
+            //if (string.IsNullOrEmpty(printerModelDTO.ToolHeads[0].Canisters[0].Material))
+            //{
+            //    throw new EssentiumHSE240Exception(70014);
+            //}
 
             var printerModelDB = await _repository.All().Include(pm=> pm.ToolHeads).ThenInclude(tl=>tl.Canisters).FirstOrDefaultAsync();
             var bedType = await _repositoryBedType.Single(D => D.Type == printerModelDTO.BedTypeID);

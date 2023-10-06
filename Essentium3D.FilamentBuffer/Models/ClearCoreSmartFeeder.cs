@@ -433,13 +433,12 @@ namespace Essentium3D.SmartFeeder.Models
                 {
                     if (ToolheadSensors[i] && PreloadSensors[2 * i] && PreloadSensors[2 * i + 1]) // there is filament in head and both canisters are preloaded
                     {
-                        // Insert Advance detection
-                        CanHandleTorqueError = true;
 
                         BlockTorqueEvent = true;
-                        // Check first canister
                         for (int j = 0; j < 2; j++)
                         {
+
+                            CanHandleTorqueError = true;
                             int canisterNum = 2 * i + j;
                             Jog(canisterNum, 100);
                             if (SpinWait.SpinUntil(() => !CanHandleTorqueError, 2000))
@@ -451,6 +450,10 @@ namespace Essentium3D.SmartFeeder.Models
                                 ReportInitialState(canisterNum, state);
 
                                 SendCommand(CommandFactory.MoveSteps(canisterNum, -50, 10));
+                                if( canisterNum % 2 == 0)
+                                {
+                                    break;
+                                }
                                 continue;
                             }
                             else
@@ -465,10 +468,14 @@ namespace Essentium3D.SmartFeeder.Models
                         CanHandleTorqueError = false;
                         BlockTorqueEvent = false;
 
-                        var args = new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.CANISTER_INITIALIZATION_FAILED,
-                            ModelNames.SmartFeeder,
-                            $"Not possible to triage the loaded canister on T{i}, user has to command load");
-                        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
+                        if(_canisterSM[2 * i].State != CanisterState.Loaded && _canisterSM[2 * i + 1].State != CanisterState.Loaded)
+                        {
+                            var args = new HseEventArgs(ErrorSeverity.Information, (uint)ErrorCodes.CANISTER_INITIALIZATION_FAILED,
+                                ModelNames.SmartFeeder,
+                                $"Not possible to triage the loaded canister on T{i}, user has to command load");
+                            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
+
+                        }
                     }
                     else
                     {

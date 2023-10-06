@@ -192,12 +192,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private void T1FanOnOffHandler(IDescribe Sender, GatedEventBase Event, BoolArgs args)
         {
-            T0FanEnable = args.B;
+            T1FanEnable = args.B;
         }
 
         private void T1FanDutyHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
         {
-            T0FanDutyCycle = args.D;
+            T1FanDutyCycle = args.D;
         }
 
 
@@ -471,11 +471,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             catch { }
         }
 
-        private async Task T0FanSetDutyMethod(object Temp)
+        private async Task T0FanSetDutyMethod(object duty)
         {
             try
             {
-                double newDuty = (double)Temp;
+                double newDuty = (double)duty;
                 await _advanceServiceClient.setT0FanDutyAsync(new API.gRPC.SetDuty() { DutyPercentage = newDuty });
             }
             catch { }
@@ -490,11 +490,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             catch { }
         }
 
-        private async Task T1FanSetDutyMethod(object Temp)
+        private async Task T1FanSetDutyMethod(object duty)
         {
             try
             {
-                double newDuty = (double)Temp;
+                double newDuty = (double)duty;
                 await _advanceServiceClient.setT1FanDutyAsync(new API.gRPC.SetDuty() { DutyPercentage = newDuty });
             }
             catch { }
