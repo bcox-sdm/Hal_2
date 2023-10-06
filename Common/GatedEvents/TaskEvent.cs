@@ -17,6 +17,8 @@ namespace Common.GatedEvents
 
         public log4net.ILog log { get { return CommonEvents.log; } }
 
+        public TaskEvent() { }
+
         /// <summary>
         /// Create a Event to be handled by the Task Handler
         /// </summary>
@@ -33,6 +35,19 @@ namespace Common.GatedEvents
             this.Args = Args;
             this.TaskToRunWhenDone = TaskToRunWhenDone;
             this.AlwaysProcess = AlwaysProcess;
+        }
+
+        public static TaskEvent Make<TArgs>(IDescribe sender, gEventID key, TArgs args, TaskEvent taskToRunWhenDone = null, bool alwaysProcess = false) where TArgs : IDescribe
+        {
+            var ThisEvent = GatedEventBase.LookUpEvent<TArgs>(key);
+            return new TaskEvent()
+            {
+                Sender = sender,
+                Event = ThisEvent,
+                Args = args,
+                TaskToRunWhenDone = taskToRunWhenDone,
+                AlwaysProcess = alwaysProcess
+            };
         }
 
         /// <summary>

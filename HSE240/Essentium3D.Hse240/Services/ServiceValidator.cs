@@ -33,11 +33,8 @@ namespace Essentium3D.Hse240.Services
         {
             int prevState = (int)_stateMachine.State;
             _stateMachine.Fire(trigger);
-            if (AppEvents.PrinterState != null)
-            {
-                System.Diagnostics.Debug.WriteLine($"New State: {_stateMachine.State}");
-                CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.PrinterState, new PrinterStateArgs(_stateMachine.State)));
-            }
+            System.Diagnostics.Debug.WriteLine($"New State: {_stateMachine.State}");
+            CommonEvents.Processor.DoTask(TaskEvent.Make(this, gEventID.PrinterState, new PrinterStateArgs(_stateMachine.State)));
 
             var dbUpdate = new LastExecutedStatus() { 
                 LastStatus = (int)_stateMachine.State,

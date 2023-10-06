@@ -7,12 +7,12 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Support\Essentium3D.Support.csproj" />
-    <ProjectReference Include="..\HSE240\CommonApp\CommonApp.csproj" />
     <ProjectReference Include="..\HSE240\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Essentium3D.IOBoard.IOBoardLib" Version="1.7.12" />
     <PackageReference Include="Essentium3D.Peripherals.LL.SerialFan" Version="1.0.4" />
+    <PackageReference Include="Google.Protobuf" Version="3.22.1" />
     <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
     <PackageReference Include="NLog" Version="5.2.0" />
     <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />

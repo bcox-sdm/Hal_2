@@ -1,7 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
-using CommonApp.Events;
 using Essentium3D.Support.Enumerations;
 using Essentium3D.Support.Models;
 using Google.Protobuf;
@@ -21,10 +19,9 @@ namespace Essentium3D.Hardware.Models
 
             _device = IoBoardV1.Instance;
             CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown },
-                                           new TaskEvent(this, AppEvents.MonitorAction, new MonitorActionArgs(() => GetState()))));
+                                           new TaskEvent(this, CommonEvents.MonitorAction, new MonitorActionArgs(() => GetState()))));
 
-
-            AppEvents.BuildVolumeDoorOpen.Event += BuildVolumeDoorOpenHandler;
+            CommonEvents.BuildVolumeDoorOpen.Event += BuildVolumeDoorOpenHandler;
         }
 
         private void BuildVolumeDoorOpenHandler(IDescribe Sender, GatedEventBase ThisEvent,  DigitalStateArgs Args)

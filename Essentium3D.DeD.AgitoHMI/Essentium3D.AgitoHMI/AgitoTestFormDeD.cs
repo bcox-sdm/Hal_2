@@ -106,7 +106,7 @@ namespace Essentium3D.AgitoHMI
                 _product = new DeDProduct();
                 Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
 
-                AppEvents.HseEvent.Event += HseEventHandler;
+                CommonEvents.HseEvent.Event += HseEventHandler;
                 AppEvents.LaserEnable.Event += LaserEnableHandler;
 
                 ToolheadDropdown.DataSource = toolheads;

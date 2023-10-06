@@ -1,4 +1,5 @@
-﻿using Common.GatedEvents;
+﻿using Common.Events;
+using Common.GatedEvents;
 using CommonApp.Events;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Internal.Domain.Interfaces.Service;
@@ -21,8 +22,7 @@ namespace Essentium3D.Hse240.Services
         {
             _controller = controller;
 
-            if (AppEvents.PrinterState != null)                         // Will be null for unit tests
-                AppEvents.PrinterState.Event += PrinterStateHandler;
+            GatedEventBase.Subscribe<PrinterStateArgs>(gEventID.PrinterState, PrinterStateHandler);
             _serviceProvider = serviceProvider;
         }
 

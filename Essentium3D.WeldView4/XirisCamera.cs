@@ -1,5 +1,5 @@
-﻿using Common.GatedEvents;
-using CommonApp;
+﻿using Common.Events;
+using Common.GatedEvents;
 using CommonApp.Events;
 using System;
 using System.Collections.Generic;

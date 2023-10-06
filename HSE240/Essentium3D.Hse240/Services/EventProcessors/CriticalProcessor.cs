@@ -103,15 +103,15 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
             //       await _PrinteService.Pause();
             //        args.Severity = ErrorSeverity.Information;
-            //        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+            //        CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TriagedEvent, args));
             //        return;
             //}
 
             if (_stateMachine.State < MainState.HOMING && AxisErrors.Contains(args.ErrorCode))
             {
                 args.Severity = ErrorSeverity.Information;
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args,
-                                               new TaskEvent(this, AppEvents.ResetEventLatch)));
+                CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TriagedEvent, args,
+                                               new TaskEvent(this, CommonEvents.ResetEventLatch)));
                 return;
             }
 
@@ -128,7 +128,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
         {
             if (!_stateMachine.CanFire(MainTrigger.GO_TO_RECOVERY))
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+                CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TriagedEvent, args));
                 return;
             }
 
@@ -165,7 +165,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             _repositoryLastStatus.DeleteAll();
             _repositoryLastStatus.Add(dbUpdate);
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TriagedEvent, args));
         }
     }
 }

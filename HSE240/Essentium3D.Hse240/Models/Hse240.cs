@@ -1,24 +1,25 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
 using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Hardware.Models;
-using Essentium3D.Hardware.Interfaces;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Settings;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.Hse240.Data;
-using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.SmartFeeder.Enums;
+using Essentium3D.SmartFeeder.Interfaces;
+using Essentium3D.SmartFeeder.Models;
 using Essentium3D.Support.Extensions;
 using Essentium3D.Support.Models;
 using Essentium3D.Support.Interfaces;
@@ -32,12 +33,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Essentium3D.Hse.Interfaces.Peripherals;
-using Essentium3D.SmartFeeder.Models;
 using System.Net.NetworkInformation;
-using Essentium3D.SmartFeeder.Enums;
-using Essentium3D.SmartFeeder.Interfaces;
-using Essentium3D.Storage.Model.MaterialManagment;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -112,7 +108,8 @@ namespace Essentium3D.Hse240.Models
         public override double DynamicZOffset
         {
             get => Z0.ConvertToUserUnits(Messenger101.GetRegister<int>(Registers240.Controller101.USER_Z_OFFSET) * (-1));
-            set {
+            set 
+            {
                 Messenger101.SetRegister<int>(Registers240.Controller101.USER_Z_OFFSET, (Z0.ConvertToCounts(value) * (-1)));
                 CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T0ZOffset, new DoubleArgs() { D = value }));
             }
@@ -243,8 +240,8 @@ namespace Essentium3D.Hse240.Models
 
         public Hse240()
         {
-            Monitor = new GeneralMonitor(AppEvents.MonitorAction);
-            AlarmMonitor = new GeneralMonitor(AppEvents.AlarmMonitorAction);
+            Monitor = new GeneralMonitor(CommonEvents.MonitorAction);
+            AlarmMonitor = new GeneralMonitor(CommonEvents.AlarmMonitorAction);
             HardwareDevices = DataManager.Instance.Peripherals;
 
             _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}");
@@ -253,6 +250,7 @@ namespace Essentium3D.Hse240.Models
             MinUserProgramVersion = Versions.MinUp;
             MinFirmwareVersion = Versions.MinFw;
 
+            List<Type> EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
             Bridge = new gRPCEventBridge("Hse240", EventContainers);
 
             Build();
@@ -557,7 +555,7 @@ namespace Essentium3D.Hse240.Models
             // Controller Alarms
             for (int i = 0; i < Controllers.Count; i++)
             {
-                var controllerAlarm = new Hse240ControllerAlarms(CommonApp.ModelNameConversions.Controller(i), Controllers[i], controllerWareVersions);
+                var controllerAlarm = new Hse240ControllerAlarms(Common.Events.ModelNameConversions.Controller(i), Controllers[i], controllerWareVersions);
 
                 ControllerAlarmList.Add(controllerAlarm);
 

@@ -247,7 +247,7 @@ namespace Essentium3D.Hse240.Services
             //var args = new HseEventArgs(ErrorSeverity.Critical, (uint)(1 << 21),
             //                                             $"CANISTER_1",
             //                                             $"Filament Runout on Canister 1");
-            //CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
+            //CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent, args));
             //return;
 
 

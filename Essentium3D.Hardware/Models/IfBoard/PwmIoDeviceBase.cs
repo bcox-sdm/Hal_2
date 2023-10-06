@@ -1,6 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
 using Essentium3D.Peripherals.LL.SerialFan;
 using Essentium3D.Support.Models;
 

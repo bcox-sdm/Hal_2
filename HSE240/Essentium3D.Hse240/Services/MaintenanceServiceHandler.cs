@@ -609,8 +609,7 @@ namespace Essentium3D.Hse240.Services
                 {
                     int canisterID = GetCanisterID(cn.Id);
                     var status = autoFilamentSwap.GetCanisterState(canisterID);
-                    GatedEventWithArgs<IntIntArgs> Trigerredevent = AppEvents.CanisterStatus;
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, Trigerredevent, new IntIntArgs() { I = canisterID, I2 = (int)status }));
+                    CommonEvents.Processor.AddTask(TaskEvent.Make(this, gEventID.CanisterStatus, new IntIntArgs() { I = canisterID, I2 = (int)status }));
                 });
             });
         }

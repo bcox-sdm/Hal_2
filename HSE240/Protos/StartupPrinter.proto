@@ -7,7 +7,6 @@ package Essentium3D.Hse240.API;
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
 import "google/protobuf/timestamp.proto";
-import "EventArgs.proto";
 
 service StartupPrinterService{
 	rpc Connect(google.protobuf.Empty) returns (google.protobuf.Empty);
@@ -17,7 +16,7 @@ service StartupPrinterService{
 	rpc Home(google.protobuf.Empty) returns (google.protobuf.Empty);
 	rpc PrinterPositions(google.protobuf.Empty) returns (stream PrinterPositionsAndValues);
 	rpc StateChange(google.protobuf.Empty) returns (stream StatusTransicion);
-	rpc EventsStream(stream CommonApp.EventsMsg) returns (stream CommonApp.EventsMsg);
+	rpc EventsStream(stream EventsMsg) returns (stream EventsMsg);
 }
 
 message PrinterPositionsAndValues{

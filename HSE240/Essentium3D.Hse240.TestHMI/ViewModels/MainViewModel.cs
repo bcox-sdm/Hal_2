@@ -480,7 +480,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 AppEvents.PartFanEnable.Event += PartFanEnableHandler;
                 AppEvents.PartFanDuty.Event += PartFanDutyHandler;
                 AppEvents.PartFan1Duty.Event += PartFanDutyHandler;
-                AppEvents.TriagedEvent.Event += TriagedEventHandler;
+                CommonEvents.TriagedEvent.Event += TriagedEventHandler;
                 AppEvents.DisplayStatusWindow.Event += DisplayStatusWindowHandler;
                 AppEvents.SelectTab.Event += SelectTabHandler;
                 AppEvents.ToolHeadRelayOn.Event += ToolHeadRelayOnHandler;

@@ -49,7 +49,7 @@ namespace Essentium3D.Hse240.Models
             _minFirmwareVersion = minVersions[ControllerWareVersions.Firmware];
             _minUsuerProgramVersion = minVersions[ControllerWareVersions.UserProgram];
 
-            AppEvents.ResetEventLatch.Event += ResetEventLatchHandler;
+            CommonEvents.ResetEventLatch.Event += ResetEventLatchHandler;
 
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarms())));
         }
@@ -84,7 +84,7 @@ namespace Essentium3D.Hse240.Models
             else if ((ReportedEvents & HseEvents.USER_PROGRAM_ERROR) != 0)
             {
                 ReportedEvents &= ~HseEvents.USER_PROGRAM_ERROR;
-                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR,
+                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR,
                                                                                 ModelName, ""), Task);
             }
 
@@ -95,7 +95,7 @@ namespace Essentium3D.Hse240.Models
             else if ((ReportedEvents & HseEvents.COMMUNICATION) != 0)
             {
                 ReportedEvents &= ~HseEvents.COMMUNICATION;
-                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.COMMUNICATION,
+                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.COMMUNICATION,
                                                                                 ModelName, ""), Task);
             }
 
@@ -106,7 +106,7 @@ namespace Essentium3D.Hse240.Models
             else if ((ReportedEvents & HseEvents.AMPLIFIER_OVERHEAT) != 0)
             {
                 ReportedEvents &= ~HseEvents.AMPLIFIER_OVERHEAT;
-                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
+                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
                                                                                 ModelNames.SwapAxis, ""), Task);
             }
 
@@ -121,7 +121,7 @@ namespace Essentium3D.Hse240.Models
                 if (!ReportedEvents.HasFlag(EventToDo))          // Haven't reported yet
                 {
                     ReportedEvents |= EventToDo;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.NonCritical, (uint)EventToDo, Model, Message), Task);
+                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.NonCritical, (uint)EventToDo, Model, Message), Task);
                 }
             }
         }

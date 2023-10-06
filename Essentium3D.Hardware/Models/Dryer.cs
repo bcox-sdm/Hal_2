@@ -1,5 +1,5 @@
-﻿using Common.GatedEvents;
-using CommonApp;
+﻿using Common.Events;
+using Common.GatedEvents;
 
 namespace Essentium3D.Hardware.Models
 {

@@ -1,7 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
-using CommonApp.Events;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Models;
@@ -122,7 +120,7 @@ namespace Essentium3D.Hardware.Data
                     {
                         throw new Exception("Could not connect to IOBoard. Check connection");
                     }
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.IOBoardConnected, new BoolArgs() { B = true }));
+                    CommonEvents.Processor.AddTask(TaskEvent.Make(this, gEventID.IOBoardConnected, new BoolArgs() { B = true }));
                 }
             }
             catch (Exception ex)
@@ -141,7 +139,7 @@ namespace Essentium3D.Hardware.Data
             var device = IoBoardV1.Instance;
 
             device.Disconnect();
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.IOBoardConnected, new BoolArgs() { B = false }));
+            CommonEvents.Processor.AddTask(TaskEvent.Make(this, gEventID.IOBoardConnected, new BoolArgs() { B = false }));
         }
 
         #endregion Public

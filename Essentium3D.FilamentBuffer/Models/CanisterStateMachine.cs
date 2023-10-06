@@ -44,8 +44,7 @@ namespace Essentium3D.SmartFeeder.Models
         private void OnCanisterStateTransition(Transition obj)
         {
 
-            GatedEventWithArgs<IntIntArgs> Trigerredevent = AppEvents.CanisterStatus;
-            CommonEvents.Processor.AddTask(new TaskEvent(this, Trigerredevent, new IntIntArgs() { I=_canisterNum, I2= (int)obj.Destination }));
+            CommonEvents.Processor.AddTask(TaskEvent.Make(this, gEventID.CanisterStatus, new IntIntArgs() { I=_canisterNum, I2= (int)obj.Destination }));
             smartFeeder.Log?.LogDebug($"Canister {_canisterNum} State Transition| Source:{obj.Source}| Trigger:{obj.Trigger} | Destination:{obj.Destination}");
            
         }

@@ -1,9 +1,7 @@
-﻿using Essentium3D.Support.Enumerations;
-using Essentium3D.Support.Models;
-using Common.Events;
+﻿using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
-using CommonApp.Events;
+using Essentium3D.Support.Enumerations;
+using Essentium3D.Support.Models;
 
 namespace Essentium3D.Hardware.Models
 {
@@ -20,7 +18,7 @@ namespace Essentium3D.Hardware.Models
             _device = IoBoardV1.Instance;
             _id = id;
             CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown },
-                                           new TaskEvent(this, AppEvents.MonitorAction, new MonitorActionArgs(() => GetState()))));
+                                           new TaskEvent(this, CommonEvents.MonitorAction, new MonitorActionArgs(() => GetState()))));
         }
 
         private DigitalState LastValue = DigitalState.Unknown;

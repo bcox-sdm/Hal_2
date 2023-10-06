@@ -1,12 +1,10 @@
 ﻿using System;
 using System.ComponentModel;
-using System.ServiceModel.Channels;
 using System.Text;
-using Common.Events;
 using log4net.Repository.Hierarchy;
 using static Google.Protobuf.Reflection.SourceCodeInfo.Types;
 
-namespace CommonApp
+namespace Common.Events
 {
     public sealed partial class NullArgs : BaseArgs
     {

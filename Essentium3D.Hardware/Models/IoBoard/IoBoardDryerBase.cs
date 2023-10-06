@@ -1,6 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
 using Essentium3D.Support.Enumerations;
 using Essentium3D.Support.Extensions;
 using Essentium3D.Support.Models;

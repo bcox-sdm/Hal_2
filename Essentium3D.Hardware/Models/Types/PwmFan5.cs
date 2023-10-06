@@ -1,4 +1,5 @@
-﻿using CommonApp.Events;
+﻿using Common.Events;
+using Common.GatedEvents;
 using Essentium3D.Hardware.Interfaces;
 
 namespace Essentium3D.Hardware.Models
@@ -8,9 +9,9 @@ namespace Essentium3D.Hardware.Models
     {
         public PwmFan5() : base(4)
         {
-            FrequencyEvent = AppEvents.PwmFan5Frequency;
-            EnableEvent = AppEvents.PwmFan5Enabled;
-            DutyCycleEvent = AppEvents.PwmFan5DutyCycle;
+            FrequencyEvent = GatedEventBase.LookUpEvent<IntArgs>(gEventID.PwmFan5Frequency);
+            EnableEvent = GatedEventBase.LookUpEvent<BoolArgs>(gEventID.PwmFan5Enabled);
+            DutyCycleEvent = GatedEventBase.LookUpEvent<DoubleArgs>(gEventID.PwmFan5DutyCycle);
         }
     }
 }

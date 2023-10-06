@@ -1,9 +1,7 @@
-﻿using Common.GatedEvents;
+﻿using Common.Events;
+using Common.GatedEvents;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.Support.Models;
-using CommonApp;
-using Common.Events;
-using CommonApp.Events;
 
 namespace Essentium3D.Hardware.Models
 {
@@ -40,7 +38,7 @@ namespace Essentium3D.Hardware.Models
             _device = IoBoardV1.Instance;
             _channel = channel;
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.MonitorAction, new MonitorActionArgs(() => GetTemperature())));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.MonitorAction, new MonitorActionArgs(() => GetTemperature())));
         }
 
         #endregion Constructor

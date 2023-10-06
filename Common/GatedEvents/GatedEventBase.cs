@@ -140,6 +140,8 @@ namespace Common.GatedEvents
         protected readonly log4net.ILog _log;
         public log4net.ILog log { get { return _log; } }
 
+        protected static Dictionary<gEventID, GatedEventBase> EventList = new Dictionary<gEventID, GatedEventBase>();
+
         /// <summary>
         /// Event Base class
         /// </summary>
@@ -258,6 +260,48 @@ namespace Common.GatedEvents
         public void RegisterEventGateObject(IDescribe obj)
         {
             ControlList.Add(new ControlListEntry(obj));
+        }
+
+        static public void Subscribe<TArgs>(gEventID key, GatedEventHandler<TArgs> handler)
+        {
+            if (EventList.TryGetValue(key, out GatedEventBase EventInList))
+            {
+                var ThisEvent = EventInList as GatedEventWithArgs<TArgs>;
+                if (ThisEvent == null)
+                {
+                    // todo Event found does not match event type requested
+                }
+                else
+                {
+                    ThisEvent.Event += handler;
+                }
+            }
+            else
+            {
+                var NewEvent = new GatedEventWithArgs<TArgs>(key.ToString());
+                EventList.Add(key, NewEvent);
+                NewEvent.Event += handler;
+            }
+        }
+
+        static public GatedEventWithArgs<TArgs> LookUpEvent<TArgs>(gEventID key)
+        {
+            if (EventList.TryGetValue(key, out GatedEventBase EventInList))
+            {
+                var ThisEvent = EventInList as GatedEventWithArgs<TArgs>;
+                if (ThisEvent == null)
+                {
+                    // todo Event found does not match event type requested
+                }
+
+                return ThisEvent;
+            }
+            else
+            {
+                var NewEvent = new GatedEventWithArgs<TArgs>(key.ToString());
+                EventList.Add(key, NewEvent);
+                return NewEvent;
+            }
         }
 
         protected void CloseGates()

@@ -1,7 +1,5 @@
 ﻿using Common;
 using Common.Events;
-using Common.GatedEvents;
-using CommonApp;
 using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
@@ -13,14 +11,12 @@ using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
-using Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Support.Extensions;
 using Essentium3D.Support.Interfaces;
 
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -103,6 +99,15 @@ namespace Essentium3D.Hse240.Models
         public IAnalogInput PressureSensor { get; protected set; }
 
         #endregion Properties
+
+        #region Constructor
+
+        public Hse240Base()
+        {
+            CommonEvents.InitializeEvents(typeof(AppEvents));
+        }
+
+        #endregion Constructor
 
         #region Methods
 

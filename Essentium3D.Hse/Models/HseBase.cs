@@ -1,7 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
-using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
@@ -93,7 +91,6 @@ namespace Essentium3D.Hse.Models
         protected EventSettingsCommon _eventSettingsCommon;
 
         protected InitEventProcessor initEventProcessor;
-        public List<Type> EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
 
         /// <summary>
         /// Set key to all possible errors for this model
@@ -141,12 +138,11 @@ namespace Essentium3D.Hse.Models
         {
             _log = log4net.LogManager.GetLogger(Describe());
 
-            var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
+            var EventContainers = new List<Type>() { typeof(CommonEvents) };
             initEventProcessor = new InitEventProcessor("HseBase", EventContainers);
 
-            //AppEvents.HseEvent.Event += HseEventHandler; we wont use this event hen hsbase will be out of this class
-            AppEvents.PrinterState.Event += PrinterStateHandler;
-            AppEvents.ResetEventLatch.Event += ResetEventLatchHandler;
+            CommonEvents.PrinterState.Event += PrinterStateHandler;
+            CommonEvents.ResetEventLatch.Event += ResetEventLatchHandler;
             CommonEvents.Terminate.Event += TerminateHandler;
             CommonEvents.TerminateMachine.Event += TerminateMachineHandler;
         }
@@ -232,7 +228,7 @@ namespace Essentium3D.Hse.Models
                 else if ((ReportedEvents & HseEvents.USER_PROGRAM_ERROR) != 0)
                 {
                     ReportedEvents &= ~HseEvents.USER_PROGRAM_ERROR;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR,
+                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR,
                                                                                     controller.ModelName, ""), Task);
                 }
 
@@ -243,7 +239,7 @@ namespace Essentium3D.Hse.Models
                 else if ((ReportedEvents & HseEvents.COMMUNICATION) != 0)
                 {
                     ReportedEvents &= ~HseEvents.COMMUNICATION;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.COMMUNICATION,
+                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.COMMUNICATION,
                                                                                     controller.ModelName, ""), Task);
                 }
 
@@ -267,7 +263,7 @@ namespace Essentium3D.Hse.Models
 
                     ErrorSeverity Severity = (ApplicableCriticalStates & PrinterState) != 0 ? ErrorSeverity.Critical : ErrorSeverity.NonCritical;
 
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(Severity, (uint)EventToDo, Model, Message), Task);
+                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(Severity, (uint)EventToDo, Model, Message), Task);
                 }
             }
         }
@@ -305,7 +301,7 @@ namespace Essentium3D.Hse.Models
             // Controller Alarms
             for (int i = 0; i < Controllers.Count; i++)
             {
-                var controllerAlarm = new AgitoControllerAlarms(CommonApp.ModelNameConversions.Controller(i), Controllers[i], controllerWareVersions);
+                var controllerAlarm = new AgitoControllerAlarms(Common.Events.ModelNameConversions.Controller(i), Controllers[i], controllerWareVersions);
 
                 ControllerAlarmList.Add(controllerAlarm);
 
@@ -325,7 +321,7 @@ namespace Essentium3D.Hse.Models
                 if (!successful)
                 {
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION,
-                                                CommonApp.ModelNameConversions.Controller(i),
+                                                Common.Events.ModelNameConversions.Controller(i),
                                                 "Not possible to Connect, Check connection and configuration"));
                 }
             }
@@ -385,12 +381,12 @@ namespace Essentium3D.Hse.Models
         {
             IsAborted = false;
             ClearLatchedErrors();
-            CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.ResetEventLatch));
+            CommonEvents.Processor.DoTask(new TaskEvent(this, CommonEvents.ResetEventLatch));
         }
 
         public virtual void RaiseHseEvent(HseEventArgs Args)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, Args));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent, Args));
         }
 
         public void HseEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
@@ -415,7 +411,7 @@ namespace Essentium3D.Hse.Models
                 //    }
                 //}
             }
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, Args));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TriagedEvent, Args));
         }
 
         public void ResetEventLatchHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
@@ -643,7 +639,7 @@ namespace Essentium3D.Hse.Models
                 catch (Exception ex)
                 {
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SOFTWARE_ERROR,
-                                              CommonApp.ModelNameConversions.Controller(0),
+                                              Common.Events.ModelNameConversions.Controller(0),
                                               "Error procesing the file please review it"));
                     Logger.WriteError($"Error downloading segments: \n{ex.Message}");
                 }

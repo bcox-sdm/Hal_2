@@ -11,11 +11,11 @@
     <Folder Include="MachineConfiguration\InterfaceBoard\" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\HAL_2\HSE240\CommonApp\CommonApp.csproj" />
     <ProjectReference Include="..\..\Essentium3D.FilamentBuffer\Essentium3D.SmartFeeder.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Hardware\Essentium3D.Hardware.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Hse\Essentium3D.Hse.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Support\Essentium3D.Support.csproj" />
-    <ProjectReference Include="..\CommonApp\CommonApp.csproj" />
     <ProjectReference Include="..\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj" />
     <ProjectReference Include="..\Essentium3D.Storage\Essentium3D.Storage.csproj" />
     <ProjectReference Include="..\Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj" />

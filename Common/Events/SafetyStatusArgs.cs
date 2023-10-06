@@ -1,6 +1,5 @@
-﻿using Common.Events;
-
-namespace CommonApp.Events
+﻿
+namespace Common.Events
 {
     public enum eSafetyStatus : byte
     {

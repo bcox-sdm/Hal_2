@@ -9,6 +9,7 @@ using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Settings;
 using Essentium3D.Internal.Domain.Enums;
+using MongoDB.Bson.Serialization.Serializers;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Eventing.Reader;
@@ -93,20 +94,20 @@ namespace Essentium3D.Hse240.Models
             Axis = axis;
             ModelName = axisName;
 
-            FaultStatus = new AgitoStatusItem<ConFlt>(Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(this, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)Axis.PortId, I2 = (int)x }));
+            FaultStatus = new AgitoStatusItem<ConFlt>(Axis, "ConFlt", x => (ConFlt)x, x => TaskEvent.Make(this, gEventID.ControllerFault, new Int2String2Args(x) { I = (int)Axis.PortId, I2 = (int)x }));
 
-            HWProtectBits = new AgitoStatusItem<HWProtectBits>(Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(this, AppEvents.HWProtectBits, new IntIntArgs() { I = (int)Axis.PortId, I2 = (int)x }));
+            HWProtectBits = new AgitoStatusItem<HWProtectBits>(Axis, "HWProtectBits", x => (HWProtectBits)x, x => TaskEvent.Make(this, gEventID.HWProtectBits, new IntIntArgs() { I = (int)Axis.PortId, I2 = (int)x }));
 
-            StatReg = new AgitoStatusItem<StatReg>(Axis, "StatReg", x => (StatReg)x, x => new TaskEvent(this, AppEvents.StatusRegister, new IntIntArgs() { I = (int)Axis.PortId, I2 = (int)x }));
+            StatReg = new AgitoStatusItem<StatReg>(Axis, "StatReg", x => (StatReg)x, x => TaskEvent.Make(this, gEventID.StatusRegister, new IntIntArgs() { I = (int)Axis.PortId, I2 = (int)x }));
 
-            CiStatus_1 = new AgitoStatusItem<CiStatus_1>(Axis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(this, AppEvents.CiStatus1, new IntIntArgs() { I = (int)Axis.PortId, I2 = (int)x }));
+            CiStatus_1 = new AgitoStatusItem<CiStatus_1>(Axis, "CIStatus[1]", x => (CiStatus_1)x, x => TaskEvent.Make(this, gEventID.CiStatus1, new IntIntArgs() { I = (int)Axis.PortId, I2 = (int)x }));
 
             BoardTemp = boardTemp;
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarm())));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarm())));
 
-            AppEvents.PrinterState.Event += PrinterStateHandler;
-            AppEvents.ResetEventLatch.Event += ResetEventLatchHandler;
+            CommonEvents.PrinterState.Event += PrinterStateHandler;
+            CommonEvents.ResetEventLatch.Event += ResetEventLatchHandler;
         }
 
         public List<IStatusItem> CreateStatusList()
@@ -144,7 +145,7 @@ namespace Essentium3D.Hse240.Models
             else if ((ReportedEvents & HseEvents.AXES_CRITICAL_ERRORS) != 0)
             {
                 ReportedEvents &= ~HseEvents.AXES_CRITICAL_ERRORS;
-                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_CRITICAL_ERRORS,
+                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_CRITICAL_ERRORS,
                                                                                 ModelName, ""), Task);
             }
 
@@ -155,7 +156,7 @@ namespace Essentium3D.Hse240.Models
             else if ((ReportedEvents & HseEvents.AXES_NON_CRITICAL_ERROR) != 0)
             {
                 ReportedEvents &= ~HseEvents.AXES_NON_CRITICAL_ERROR;
-                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_NON_CRITICAL_ERROR,
+                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_NON_CRITICAL_ERROR,
                                                                                 ModelName, ""), Task);
             }
 
@@ -166,7 +167,7 @@ namespace Essentium3D.Hse240.Models
             else if ((ReportedEvents & HseEvents.AMPLIFIER_OVERHEAT) != 0)
             {
                 ReportedEvents &= ~HseEvents.AMPLIFIER_OVERHEAT;
-                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
+                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
                                                                                 ModelName, ""), Task);
             }
 
@@ -193,7 +194,7 @@ namespace Essentium3D.Hse240.Models
                             Severity = ErrorSeverity.NonCritical;
                     }
 
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(Severity, (uint)EventToDo, Model, Message), Task);
+                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(Severity, (uint)EventToDo, Model, Message), Task);
                 }
             }
         }

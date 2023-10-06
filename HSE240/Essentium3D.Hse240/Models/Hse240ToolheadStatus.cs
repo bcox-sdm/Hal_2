@@ -1,11 +1,9 @@
-﻿using Common.GatedEvents;
-using CommonApp;
-using CommonApp.Events;
+﻿using Common.Events;
+using Common.GatedEvents;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Interfaces;
 using System.Collections.Generic;
-using Essentium3D.Storage.Model.MaterialManagment;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -35,14 +33,14 @@ namespace Essentium3D.Hse240.Models
         {
             List<IStatusItem> statusItems = base.CreateStatusList();
 
-            ActiveToolhead = new AgitoStatusItem<int>((_toolHead1.Extruder as AgitoExtruder).Messenger, _registers240.Controller101.ACTIVE_TOOL_HEAD, x => x, x=> new TaskEvent(_toolHead1, AppEvents.ActiveToolhead, new IntArgs() { I = x}));
-            PositionE = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "Pos", x => _toolHead.Extruder.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, AppEvents.ExtruderPosition, new IntDoubleArgs() { I = ActiveToolhead.Value, D = x }));
+            ActiveToolhead = new AgitoStatusItem<int>((_toolHead1.Extruder as AgitoExtruder).Messenger, _registers240.Controller101.ACTIVE_TOOL_HEAD, x => x, x=> TaskEvent.Make(_toolHead1, gEventID.ActiveToolhead, new IntArgs() { I = x}));
+            PositionE = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "Pos", x => _toolHead.Extruder.ConvertToUserUnits(x), x => TaskEvent.Make(_toolHead, gEventID.ExtruderPosition, new IntDoubleArgs() { I = ActiveToolhead.Value, D = x }));
             AgitoDigitalInput touchSensor = _toolHead1.TouchSensor as AgitoDigitalInput;
-            TouchSensor1 = new AgitoStatusItem<bool>(touchSensor.IOSource, "DInPort", x => (x & 1 << touchSensor.InputNum - 1) != 0, x => new TaskEvent(_toolHead1, AppEvents.TouchSensed1, new BoolArgs() { B = x }));
-            H1Temperature = new AgitoStatusItem<double>((_toolHead1.X as AgitoMainAxis).Messenger, (_toolHead1.Heater as AgitoHeater).Reg_Temperature.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => new TaskEvent(_toolHead1, AppEvents.H1Temperature, new DoubleArgs() { D = x }));
-            H1TargetTemperature = new AgitoStatusItem<double>((_toolHead1.X as AgitoMainAxis).Messenger, (_toolHead1.Heater as AgitoHeater).Reg_TemperatureReference.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => new TaskEvent(_toolHead1, AppEvents.H1TargetTemperature, new DoubleArgs() { D = x }));
-            H1Enable = new AgitoStatusItem<ON_OFF>(_toolHead1.Heater as AgitoHeater, "MotorOn", x => (ON_OFF)x, x => new TaskEvent(_toolHead1, AppEvents.MotorOn, new Int2String2Args(x) { I = (int)AxisID.H1, I2 = (int)x }));
-            H1Current = new AgitoStatusItem<double>(_toolHead1.Heater as AgitoHeater, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => new TaskEvent(_toolHead1, AppEvents.Current, new IntDoubleArgs() { I = (int)AxisID.H1, D = x }));
+            TouchSensor1 = new AgitoStatusItem<bool>(touchSensor.IOSource, "DInPort", x => (x & 1 << touchSensor.InputNum - 1) != 0, x => TaskEvent.Make(_toolHead1, gEventID.TouchSensed1, new BoolArgs() { B = x }));
+            H1Temperature = new AgitoStatusItem<double>((_toolHead1.X as AgitoMainAxis).Messenger, (_toolHead1.Heater as AgitoHeater).Reg_Temperature.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => TaskEvent.Make(_toolHead1, gEventID.H1Temperature, new DoubleArgs() { D = x }));
+            H1TargetTemperature = new AgitoStatusItem<double>((_toolHead1.X as AgitoMainAxis).Messenger, (_toolHead1.Heater as AgitoHeater).Reg_TemperatureReference.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => TaskEvent.Make(_toolHead1, gEventID.H1TargetTemperature, new DoubleArgs() { D = x }));
+            H1Enable = new AgitoStatusItem<ON_OFF>(_toolHead1.Heater as AgitoHeater, "MotorOn", x => (ON_OFF)x, x => TaskEvent.Make(_toolHead1, gEventID.MotorOn, new Int2String2Args(x) { I = (int)AxisID.H1, I2 = (int)x }));
+            H1Current = new AgitoStatusItem<double>(_toolHead1.Heater as AgitoHeater, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => TaskEvent.Make(_toolHead1, gEventID.Current, new IntDoubleArgs() { I = (int)AxisID.H1, D = x }));
 
             statusItems.Add(H1Temperature);
             statusItems.Add(H1TargetTemperature);

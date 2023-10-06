@@ -1,7 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
-using CommonApp.Events;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.Support.Interfaces;
@@ -31,11 +29,11 @@ namespace Essentium3D.Hardware.Models
 
         public SafetyStatusMonitor()
         {
-            AppEvents.PrinterState.Event += PrinterStateHandler;
-            AppEvents.ResetEventLatch.Event += ResetEventLatchHandler;
+            CommonEvents.PrinterState.Event += PrinterStateHandler;
+            CommonEvents.ResetEventLatch.Event += ResetEventLatchHandler;
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.SafetyStatus, new SafetyStatusArgs(eSafetyStatus.Unknown),
-                                           new TaskEvent(this, AppEvents.AlarmMonitorAction, new MonitorActionArgs(() => ReportSafetyStatus()))));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.SafetyStatus, new SafetyStatusArgs(eSafetyStatus.Unknown),
+                                           new TaskEvent(this, CommonEvents.AlarmMonitorAction, new MonitorActionArgs(() => ReportSafetyStatus()))));
         }
 
         MainState PrinterState = MainState.INITIALIZING;
@@ -95,17 +93,17 @@ namespace Essentium3D.Hardware.Models
 
             if (safetyStatus != LastStatus)
             {
-                TaskEvent Task = new TaskEvent(this, AppEvents.SafetyStatus, new SafetyStatusArgs(safetyStatus));
+                TaskEvent Task = new TaskEvent(this, CommonEvents.SafetyStatus, new SafetyStatusArgs(safetyStatus));
 
                 if ((safetyStatus != eSafetyStatus.Normal) && (LastStatus == eSafetyStatus.Normal  || LastStatus == eSafetyStatus.Unknown))
                 {                                                   // Transition from normal to a new error
                                                                     // Ignore unknown, likely temporary disconnection, dealt with elsewhere
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(Severity, (uint)safetyStatus, 
+                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(Severity, (uint)safetyStatus, 
                                                                                     ModelNames.SafetyMonitor, $"Machine safety issue {safetyStatus}"), Task);
                 }
                 else if (safetyStatus == eSafetyStatus.Normal && LastStatus != eSafetyStatus.Unknown)
                 {                                                   // Transition from error to normal
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)safetyStatus,
+                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)safetyStatus,
                                                                                     ModelNames.SafetyMonitor, ""), Task);
                 }
 

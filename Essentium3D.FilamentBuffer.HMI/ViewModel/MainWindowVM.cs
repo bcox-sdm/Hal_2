@@ -254,7 +254,7 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
                     break;
             }
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ExtruderPosition, new IntDoubleArgs() { I = SelectedToolhead, D = updatePosition }));
+            CommonEvents.Processor.AddTask(TaskEvent.Make(this, gEventID.ExtruderPosition, new IntDoubleArgs() { I = SelectedToolhead, D = updatePosition }));
         }
 
         private ICommand _AutoDown;
