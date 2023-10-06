@@ -887,7 +887,7 @@ namespace Essentium3D.Hse240.Services
 
             }
             canToken.ThrowIfCancellationRequested();
-            if (complete)
+            if (complete && ((_productBase as IHse240).SafetyStatus == SafetyStatus.Normal))
             {
                 double wipeTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "WipeTemp");
                 double standNyTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "StandbyTemp");
