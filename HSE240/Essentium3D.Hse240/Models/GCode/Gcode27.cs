@@ -107,7 +107,7 @@ namespace Essentium3D.Hse240.Models
             if (cs.LastBedPositionInCounts > verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.Z]))
                 return;
 
-            // Return early if the new Z position is outside the position limits or above the previous position
+            // Return early if the new Z position is above the previous position or below the position limits
             int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].G27_P0_1_Z);
             if (newZPositionCnts < cs.LastBedPositionInCounts || verticalVectorUnitsToCounts(z.MaxPositionLimit) <= newZPositionCnts)
                 return;
@@ -137,7 +137,7 @@ namespace Essentium3D.Hse240.Models
 
             int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
 
-            // Return early if the new Z position is outside the position limits or above the previous position
+            // Return early if the new Z position is above the previous position or below the position limits
             int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].G27_P0_1_Z);
             if (newZPositionCnts < cs.LastBedPositionInCounts || verticalVectorUnitsToCounts(z.MaxPositionLimit) <= newZPositionCnts)
                 return;
