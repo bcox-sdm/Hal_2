@@ -4064,7 +4064,7 @@ namespace Essentium3D.Hse240.Models
                     {
                         if (InterfaceConnected)
                         {
-                            ToolHeads[(int)requestSetParam.ToolheadId].PartFan.Enable = false;
+                            ToolHeads[(int)requestSetParam.ToolheadId].PartFan.Enable = true;
                             ToolHeads[(int)requestSetParam.ToolheadId].PartFan.DutyCycle = (int)mcodeSetpoint;
                         }
 
