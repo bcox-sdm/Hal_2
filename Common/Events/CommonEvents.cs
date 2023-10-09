@@ -124,9 +124,14 @@ namespace Common.Events
         IOBoardConnected,               // BoolArgs
 
         CanisterStatus,                 // IntIntArgs
-    }
 
-    public class CommonEvents
+        T0ZOffset,                      // DoubleArgs
+        T1ZOffset,                      // DoubleArgs
+        T1XOffset,                      // DoubleArgs
+        T1YOffset,                      // DoubleArgs
+}
+
+public class CommonEvents
     {
         // Event Declarations
 

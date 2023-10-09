@@ -1,8 +1,9 @@
-﻿using EnumsNET;
+﻿using Common.GatedEvents;
+using Common.Events;
+using EnumsNET;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
-using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
@@ -21,24 +22,16 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.Hse.Interfaces.Peripherals;
-using System.Net.Http.Headers;
 using DB = Essentium3D.Storage.Model.MaterialManagment;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
-using Realms.Exceptions;
 using StorageU = Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Support.Enumerations;
-using Acore = Essentium3D.Agito.Core;
 using Essentium3D.Storage.Model.MaterialManagment;
-using Essentium3D.IOBoard.IOBoardLib.Enums;
-using CommonApp.Events;
-using Common.GatedEvents;
-using Common.Events;
-using CommonApp;
 using log4net;
-using Essentium3D.Hse240.Models;
 using Essentium3D.Internal.Domain.Error;
-using System.Runtime.Intrinsics.X86;
+
+using Acore = Essentium3D.Agito.Core;
 
 namespace Essentium3D.Hse240.Services
 {

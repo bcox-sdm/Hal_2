@@ -1,0 +1,86 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableNETAnalyzers>True</EnableNETAnalyzers>
+    <EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
+    <AnalysisLevel>6.0-recommended</AnalysisLevel>
+    <Platforms>AnyCPU;x64;x86</Platforms>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Protos\**" />
+    <Content Remove="Protos\**" />
+    <EmbeddedResource Remove="Protos\**" />
+    <None Remove="Protos\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="12.0.1" />
+    <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.0" />
+    <PackageReference Include="Essentium3D.Framework.ModelLibrary" Version="0.3.0" />
+    <PackageReference Include="Essentium3D.IOBoard.IOBoardLib" Version="1.7.12" />
+    <PackageReference Include="Essentium3D.Peripherals.LL.SerialFan" Version="1.0.4" />
+    <PackageReference Include="Google.Protobuf" Version="3.22.1" />
+    <PackageReference Include="Grpc.AspNetCore" Version="2.49.0" />
+    <PackageReference Include="Grpc.Net.Client.Web" Version="2.49.0" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Client" Version="3.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="log4net" Version="2.0.15" />
+    <PackageReference Include="NLog" Version="5.2.0" />
+    <PackageReference Include="NSwag.ApiDescription.Client" Version="13.0.5">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="stateless" Version="5.13.0" />
+    <PackageReference Include="System.Management" Version="7.0.2" />
+    <PackageReference Include="System.Reactive" Version="5.0.0" />
+    <PackageReference Include="Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers" Version="0.4.410601">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="6.0.15" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\HAL_2\HSE240\CommonApp\CommonApp.csproj" />
+    <ProjectReference Include="..\..\Essentium3D.Hse\Essentium3D.Hse.csproj" />
+    <ProjectReference Include="..\Essentium3D.Hse240\Essentium3D.Hse240.csproj" />
+    <ProjectReference Include="..\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj" />
+    <ProjectReference Include="..\Essentium3D.Storage\Essentium3D.Storage.csproj" />
+    <ProjectReference Include="..\Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+      <Protobuf Include="..\Protos\Advance.proto" proto_path="..\..\Common\Events" GrpcServices="Server">
+      <Link>Protos\Advance.proto</Link>
+    </Protobuf>
+    <Protobuf Include="..\Protos\FileManager.proto" GrpcServices="Server">
+      <Link>Protos\FileManager.proto</Link>
+    </Protobuf>
+    <Protobuf Include="..\Protos\General.proto" GrpcServices="Server">
+      <Link>Protos\General.proto</Link>
+    </Protobuf>
+    <Protobuf Include="..\Protos\Maintenance.proto" GrpcServices="Server">
+      <Link>Protos\Maintenance.proto</Link>
+    </Protobuf>
+    <Protobuf Include="..\Protos\MaterialManagment.proto" GrpcServices="Server">
+      <Link>Protos\MaterialManagment.proto</Link>
+    </Protobuf>
+    <Protobuf Include="..\Protos\Print.proto" GrpcServices="Server">
+      <Link>Protos\Print.proto</Link>
+    </Protobuf>
+    <Protobuf Include="..\Protos\Recovery.proto" GrpcServices="Server">
+      <Link>Protos\Recovery.proto</Link>
+    </Protobuf>
+    <Protobuf Include="..\Protos\StartupPrinter.proto" Protobuf_StandardImportsPath="..\..\Common\Events\" Protobuf_StandardImportsPath="..\..\..\Common\Events\" GrpcServices="Server">
+      <Link>Protos\StartupPrinter.proto</Link>
+    </Protobuf>
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="db.realm">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Install_API.ps1">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>

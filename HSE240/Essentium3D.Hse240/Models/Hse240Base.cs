@@ -104,7 +104,6 @@ namespace Essentium3D.Hse240.Models
 
         public Hse240Base()
         {
-            CommonEvents.InitializeEvents(typeof(AppEvents));
         }
 
         #endregion Constructor

@@ -1,6 +1,15 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using Common.Events;
+using Common.GatedEvents;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse280.Interfaces;
+using Essentium3D.Hse280.Models;
+using Essentium3D.Support.Extensions;
+using Newtonsoft.Json;
 using System;
 using System.ComponentModel;
 using System.Configuration;
@@ -12,16 +21,6 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using Newtonsoft.Json;
-using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
-using Essentium3D.Hse280.Interfaces;
-using Essentium3D.Hse.Models;
-using Essentium3D.Hse280.Models;
-using Essentium3D.Support.Extensions;
-using CommonApp.Events;
-using Common.GatedEvents;
-using CommonApp;
 
 namespace Essentium3D.AgitoHMI
 {

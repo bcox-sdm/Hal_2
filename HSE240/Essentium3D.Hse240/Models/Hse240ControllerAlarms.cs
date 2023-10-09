@@ -1,7 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
-using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
@@ -51,7 +49,7 @@ namespace Essentium3D.Hse240.Models
 
             CommonEvents.ResetEventLatch.Event += ResetEventLatchHandler;
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarms())));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarms())));
         }
 
         public List<IStatusItem> CreateStatusList()

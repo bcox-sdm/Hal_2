@@ -1,4 +1,4 @@
-﻿using CommonApp;
+﻿using Common.Events;
 using Essentium3D.Hse240.API.gRPC;
 using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
 using Essentium3D.Hse240.Models.Observers;

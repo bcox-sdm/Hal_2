@@ -1,7 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonApp.Events;
-using CommonApp;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
@@ -15,10 +13,7 @@ using Essentium3D.Storage.Model.MaterialManagment;
 using Stateless;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using Essentium3D.Hse.Enumerations;
 
 namespace Essentium3D.Hse240.Services.EventProcessors

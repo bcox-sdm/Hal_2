@@ -42,15 +42,15 @@
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="6.0.15" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\Common\Common.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Hse\Essentium3D.Hse.csproj" />
-    <ProjectReference Include="..\CommonApp\CommonApp.csproj" />
     <ProjectReference Include="..\Essentium3D.Hse240\Essentium3D.Hse240.csproj" />
     <ProjectReference Include="..\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj" />
     <ProjectReference Include="..\Essentium3D.Storage\Essentium3D.Storage.csproj" />
     <ProjectReference Include="..\Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Protobuf Include="..\Protos\Advance.proto" GrpcServices="Server">
+      <Protobuf Include="..\Protos\Advance.proto" GrpcServices="Server">
       <Link>Protos\Advance.proto</Link>
     </Protobuf>
     <Protobuf Include="..\Protos\FileManager.proto" GrpcServices="Server">
@@ -71,7 +71,7 @@
     <Protobuf Include="..\Protos\Recovery.proto" GrpcServices="Server">
       <Link>Protos\Recovery.proto</Link>
     </Protobuf>
-    <Protobuf Include="..\Protos\StartupPrinter.proto" GrpcServices="Server">
+    <Protobuf Include="..\Protos\StartupPrinter.proto" AdditionalImportDirs="..\..\Common\Events\" GrpcServices="Server">
       <Link>Protos\StartupPrinter.proto</Link>
     </Protobuf>
   </ItemGroup>

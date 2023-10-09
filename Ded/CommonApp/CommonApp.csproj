@@ -82,7 +82,6 @@
     <Compile Include="Events\LogDataArgs.cs" />
     <Compile Include="Events\MovementArgs.cs" />
     <Compile Include="Events\RequestResponseArgs.cs" />
-    <Compile Include="Events\SelectTabArgs.cs" />
     <Compile Include="FileNames.cs" />
     <Compile Include="FilePaths.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

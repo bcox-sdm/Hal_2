@@ -101,6 +101,7 @@
     <Compile Include="Events\ResumeArgs.cs" />
     <Compile Include="Events\SafetyStatusArgs.cs" />
     <Compile Include="Events\SafetyStatusEvent.cs" />
+    <Compile Include="Events\SelectTabArgs.cs" />
     <Compile Include="Events\StartArgs.cs" />
     <Compile Include="Events\WaitForEventArgs.cs" />
     <Compile Include="FileExtensions.cs" />
@@ -126,7 +127,7 @@
   <ItemGroup>
     <None Include="app.config" />
     <None Include="packages.config" />
-    <Protobuf Include="Events\CommonEventsProto.proto" />
+    <Protobuf Include="Events\CommonEvents.proto" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\HSE240\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj">

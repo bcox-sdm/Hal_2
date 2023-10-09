@@ -6,6 +6,7 @@
     <Platforms>AnyCPU;x64;x86</Platforms>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Common\Common.csproj" />
     <ProjectReference Include="..\Essentium3D.Support\Essentium3D.Support.csproj" />
     <ProjectReference Include="..\HSE240\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj" />
   </ItemGroup>
