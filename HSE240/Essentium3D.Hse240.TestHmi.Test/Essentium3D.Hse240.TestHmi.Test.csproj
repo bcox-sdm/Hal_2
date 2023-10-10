@@ -29,7 +29,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\HAL_2\HSE240\CommonApp\CommonApp.csproj" />
     <ProjectReference Include="..\Essentium3D.Hse240.TestHMI\Essentium3D.Hse240.TestHMI.csproj" />
     <ProjectReference Include="..\Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj" />
   </ItemGroup>

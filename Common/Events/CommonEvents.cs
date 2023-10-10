@@ -21,8 +21,8 @@ namespace Common.Events
         VacuumPressure,                 // DoubleArgs, Report Vacuum Pressure, kPa
         MotorOn,                        // Int2String2Args, 
         ActiveToolhead,                 // IntArgs, 
-        PartFanDuty,                    // IntArgs, 
-        PartFan1Duty,                   // IntArgs, 
+        H0PartFanDuty,                  // IntArgs, 
+        H1PartFanDuty,                  // IntArgs, 
         PartFanEnable,                  // Int2String2Args, 
         TouchSensed,                    // BoolArgs
         TouchSensed1,                   // BoolArgs

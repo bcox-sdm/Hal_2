@@ -1,14 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+﻿using Common.Events;
+using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
+using Grpc.Core;
+using Model_gRPC_Event_Bridge;
+using System;
+using System.Threading;
 using System.Threading.Tasks;
 
-using static Essentium3D.Hse240.API.gRPC.StartupPrinterService;
-using CommonApp;
-using Model_gRPC_Event_Bridge;
-using Grpc.Core;
-using System.Threading;
 
 namespace Essentium3D.Hse240.TestHMI.Models
 {

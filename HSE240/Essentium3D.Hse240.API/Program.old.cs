@@ -1,4 +1,5 @@
 using Common.Events;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.API;
 using Essentium3D.Hse240.API.Configurations.Automapper;
 using Essentium3D.Hse240.API.Configurations.CorsPolicy;
@@ -9,7 +10,11 @@ using Essentium3D.Hse240.API.Configurations.Logs;
 using Essentium3D.Hse240.API.Configurations.Observables;
 using Essentium3D.Hse240.API.Configurations.Printer;
 using Essentium3D.Hse240.API.Configurations.Encoder;
-
+using Essentium3D.Hse240.Models.Observers;
+using Essentium3D.Hse240.Services;
+using Essentium3D.Hse240.Services.EventProcessors;
+using Essentium3D.Storage.Context;
+using Microsoft.EntityFrameworkCore;
 
 IHost app = InitialConfiguration.GetHost(args, InitialConfiguration.GetBuilder(args));
 using (var scope = app.Services.CreateScope())

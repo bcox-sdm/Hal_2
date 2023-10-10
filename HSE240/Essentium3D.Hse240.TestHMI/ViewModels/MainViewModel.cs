@@ -352,28 +352,23 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
         }
 
-        private void TemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        private void H0TemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
         {
-            if (Event == AppEvents.H0Temperature)
-            {
-                Axes[(int)AxisID.H0].Temperature = args.D;
-            }
-            else if (Event == AppEvents.H1Temperature)
-            {
-                Axes[(int)AxisID.H1].Temperature = args.D;
-            }
+            Axes[(int)AxisID.H0].Temperature = args.D;
+        }
+        private void H1TemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            Axes[(int)AxisID.H1].Temperature = args.D;
         }
 
-        private void TargetTemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        private void H0TargetTemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
         {
-            if (Event == AppEvents.H0TargetTemperature)
-            {
-                Axes[(int)AxisID.H0].TargetTemperature = args.D;
-            }
-            else if (Event == AppEvents.H1TargetTemperature)
-            {
-                Axes[(int)AxisID.H1].TargetTemperature = args.D;
-            }
+            Axes[(int)AxisID.H0].TargetTemperature = args.D;
+        }
+
+        private void H1TargetTemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            Axes[(int)AxisID.H1].TargetTemperature = args.D;
         }
 
         private void PartFanEnableHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
@@ -384,16 +379,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
         }
 
-        private void PartFanDutyHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
+        private void H0PartFanDutyHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
         {
-            if (Event == AppEvents.PartFanDuty)
-            {
-                Axes[(int)AxisID.H0].PartFanDuty = args.I;
-            }
-            else if (Event == AppEvents.PartFan1Duty)
-            {
-                Axes[(int)AxisID.H1].PartFanDuty = args.I;
-            }
+            Axes[(int)AxisID.H0].PartFanDuty = args.I;
+        }
+
+        private void H1PartFan1DutyHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
+        {
+            Axes[(int)AxisID.H1].PartFanDuty = args.I;
         }
 
         private string _Versions;
@@ -472,13 +465,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 GatedEventBase.Subscribe<IntIntArgs>(gEventID.StatusRegister, StatusRegisterHandler);
                 GatedEventBase.Subscribe<Int2String2Args>(gEventID.MotionReason, MotionReasonHandler);
                 GatedEventBase.Subscribe<Int2String2Args>(gEventID.MotionStatus, MotionStatusHandler);
-                GatedEventBase.Subscribe<DoubleArgs>(gEventID.H0Temperature, TemperatureHandler);
-                GatedEventBase.Subscribe<DoubleArgs>(gEventID.H1Temperature, TemperatureHandler);
-                GatedEventBase.Subscribe<DoubleArgs>(gEventID.H0TargetTemperature, TargetTemperatureHandler);
-                GatedEventBase.Subscribe<DoubleArgs>(gEventID.H1TargetTemperature, TargetTemperatureHandler);
+                GatedEventBase.Subscribe<DoubleArgs>(gEventID.H0Temperature, H0TemperatureHandler);
+                GatedEventBase.Subscribe<DoubleArgs>(gEventID.H1Temperature, H1TemperatureHandler);
+                GatedEventBase.Subscribe<DoubleArgs>(gEventID.H0TargetTemperature, H0TargetTemperatureHandler);
+                GatedEventBase.Subscribe<DoubleArgs>(gEventID.H1TargetTemperature, H1TargetTemperatureHandler);
                 GatedEventBase.Subscribe<Int2String2Args>(gEventID.PartFanEnable, PartFanEnableHandler);
-                GatedEventBase.Subscribe<IntArgs>(gEventID.PartFanDuty, PartFanDutyHandler);
-                GatedEventBase.Subscribe<IntArgs>(gEventID.PartFan1Duty, PartFanDutyHandler);
+                GatedEventBase.Subscribe<IntArgs>(gEventID.H0PartFanDuty, H0PartFanDutyHandler);
+                GatedEventBase.Subscribe<IntArgs>(gEventID.H1PartFanDuty, H1PartFan1DutyHandler);
                 CommonEvents.TriagedEvent.Event += TriagedEventHandler;
                 GatedEventBase.Subscribe<BoolArgs>(gEventID.DisplayStatusWindow, DisplayStatusWindowHandler);
                 GatedEventBase.Subscribe<SelectTabArgs>(gEventID.SelectTab, SelectTabHandler);
