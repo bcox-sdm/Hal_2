@@ -4294,7 +4294,7 @@ namespace Essentium3D.Hse240.Models
                     var version = SmartFeeder.GetVersion();
                     if (Versions.SmartFeeder > version)
                         RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR, ModelNames.SmartFeeder,
-                                                       $"Expected Version: {Versions.SmartFeeder}\n Smart Feeder Version:{version}"));
+                                                       $"Expected Version: {Versions.SmartFeeder}\n Smart Feeder Version: {version}"));
                 }
                 return true;
             }
@@ -4306,7 +4306,15 @@ namespace Essentium3D.Hse240.Models
         }
         private bool InitializeIOBoard()
         {
-            return Hardware.Data.DataManager.Instance.ConnectIoBoard();
+            bool connected = Hardware.Data.DataManager.Instance.ConnectIoBoard();
+            if(connected)
+            {
+                var version = new Version(DataManager.Instance.IoBoard.GetVersion());
+                if (Versions.IOBoard > version)
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR, ModelNames.Ioboard,
+                                                   $"Expected Version: {Versions.IOBoard}\n IOboard Version: {version}"));
+            }
+            return connected;
         }
 
         private void DisconnectIOBoard()
