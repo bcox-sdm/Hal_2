@@ -356,6 +356,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             Axes[(int)AxisID.H0].Temperature = args.D;
         }
+
         private void H1TemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
         {
             Axes[(int)AxisID.H1].Temperature = args.D;
@@ -548,7 +549,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         }
 
-
         public MainViewModel(MaintenanceServiceClient maintenanceServiceClient,
                              GeneralServiceClient generalServiceClient,
                              StartupPrinterServiceClient startupPrinterServiceClient,
@@ -567,7 +567,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _printServiceClient = printServiceClient;
             _materialManagmentServiceclient = materialManagmentServiceclient;
         }
-
 
         public async Task ProcessStatus()
         {
