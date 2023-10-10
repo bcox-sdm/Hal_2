@@ -661,6 +661,7 @@ namespace Essentium3D.Hse240.Services
             IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
             IHse hse = (_productBase as IHse);
             hse.Park();
+            await LoadRoutine(Canister, canToken, true);
             var UnloadStatus = await UnloadToolHeadByCanister(Canister);
 
             int canisterID = UnloadStatus.Item1;
