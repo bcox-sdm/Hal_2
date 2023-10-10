@@ -711,7 +711,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             string message = CurrentLine >= TotalLines ? $"Print Completed Successfully" : $"Print Cancelled";
             var args = new HseEventArgs(ErrorSeverity.Information, (1 << 0), ModelNames.NoName, message);
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent, args));
         }
 
         public async Task Abort(object obj)
