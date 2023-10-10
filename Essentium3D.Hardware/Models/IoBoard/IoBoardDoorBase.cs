@@ -11,11 +11,28 @@ namespace Essentium3D.Hardware.Models
     public abstract class IoBoardDoorBase : DoorBase
     {
         private IoBoardV1 _device;
+        private Dictionary<DigitalState, Support.Enumerations.DoorState> DigitalStateToDoorState;
+        private Dictionary<Support.Enumerations.DoorState, DigitalState> DoorStateToDigitalState;
 
         public IoBoardDoorBase(GatedEventWithArgs<DigitalStateArgs> eventToSend)
         {
             EventToSend = eventToSend;
             _device = IoBoardV1.Instance;
+
+            DigitalStateToDoorState = new Dictionary<DigitalState, Support.Enumerations.DoorState>()
+            {
+                [DigitalState.Unknown] = Support.Enumerations.DoorState.Unknown,
+                [DigitalState.High] = Support.Enumerations.DoorState.Open,
+                [DigitalState.Low] = Support.Enumerations.DoorState.Closed,
+            };
+
+            DoorStateToDigitalState = new Dictionary<Support.Enumerations.DoorState, DigitalState>()
+            {
+                [Support.Enumerations.DoorState.Unknown] = DigitalState.Unknown,
+                [Support.Enumerations.DoorState.Open] = DigitalState.High,
+                [Support.Enumerations.DoorState.Closed] = DigitalState.Low,
+            };
+
             CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown },
                                            new TaskEvent(this, CommonEvents.MonitorAction, new MonitorActionArgs(() => GetState()))));
 
@@ -30,20 +47,12 @@ namespace Essentium3D.Hardware.Models
 
         public Support.Enumerations.DoorState ToDoorState(DigitalState state)
         {
-            return new Dictionary<DigitalState, Support.Enumerations.DoorState>()
-            {
-                [DigitalState.High] = Support.Enumerations.DoorState.Open,
-                [DigitalState.Low] = Support.Enumerations.DoorState.Closed,
-            }[state];
+            return DigitalStateToDoorState[state];
         }
 
         public DigitalState FromDoorState(Support.Enumerations.DoorState state)
         {
-            return new Dictionary<Support.Enumerations.DoorState, DigitalState>()
-            {
-                [Support.Enumerations.DoorState.Open] = DigitalState.High,
-                [Support.Enumerations.DoorState.Closed] = DigitalState.Low,
-            }[state];
+            return DoorStateToDigitalState[state];
         }
 
         public override void SetState(DigitalState state)

@@ -59,7 +59,8 @@ namespace Essentium3D.Hardware.Data
         {
             var device = SerialPwmDeviceV1.Instance;
 
-            device.Disconnect();
+            if (device.IsConnected())
+                device.Disconnect();
         }
 
         public bool IsPwmBoardConnected()
@@ -138,7 +139,8 @@ namespace Essentium3D.Hardware.Data
         {
             var device = IoBoardV1.Instance;
 
-            device.Disconnect();
+            if (device.IsConnected())
+                device.Disconnect();
             CommonEvents.Processor.AddTask(TaskEvent.Make(this, gEventID.IOBoardConnected, new BoolArgs() { B = false }));
         }
 

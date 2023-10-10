@@ -224,7 +224,7 @@ namespace Common.GatedEvents
                         return CurrentTask;                         // **** Successful return ****
                     }
                     TaskList.Add(CurrentTask);                      // Add task back on the queue to get another chance. Remember task order is not guaranteed unless linked in the task itself
-                    WaitForChangeInTasks.WaitOne();
+                    WaitForChangeInTasks.WaitOne(2000);
                 } while (!TaskList.IsCompleted);
             }
             catch (InvalidOperationException)
