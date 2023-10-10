@@ -652,6 +652,7 @@ namespace Essentium3D.Hse240.Services
             IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
             IHse hse = (_productBase as IHse);
             hse.Park();
+            await LoadRoutine(Canister, canToken, true);
             var UnloadStatus = await UnloadToolHeadByCanister(Canister);
 
             int canisterID = UnloadStatus.Item1;
@@ -878,15 +879,19 @@ namespace Essentium3D.Hse240.Services
 
             }
             canToken.ThrowIfCancellationRequested();
-            if (complete)
+
+            // only wipe when the load/purge are complete and if high voltage has been enabled
+            if (complete && (_productBase as IHse240).IsHVEnabled)
             {
                 double wipeTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "WipeTemp");
-                double standNyTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "StandbyTemp");
 
                 IWipeStation wipeStation = (_productBase as IWipeStation);
-                wipeStation.Wipe(toolHeadID, wipeTemp, standNyTemp, WipeOptions.Both);
+                wipeStation.Wipe(toolHeadID, wipeTemp, StandbyTemp, WipeOptions.Both);
             }
-
+            else
+            {
+                hse.EnableHeaterWithoutWaitToReachTemperature(toolHeadID, StandbyTemp);
+            }
         }
 
 

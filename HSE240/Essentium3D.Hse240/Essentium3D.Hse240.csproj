@@ -104,7 +104,7 @@
     <None Update="MachineConfiguration\Controller\UserPrograms\Controller101.cupb2">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="MachineConfiguration\InterfaceBoard\Default_pattern_w_standby_impl1.jed">
+    <None Update="MachineConfiguration\InterfaceBoard\InterFaceBoard_Rev5.jed">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="MachineConfiguration\IOBoard\IO_BoardV0.0.16.bin">
@@ -113,7 +113,7 @@
     <None Update="MachineConfiguration\SmartFeeder\CanisterMotorConfig_2.1.0.mtr">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="MachineConfiguration\SmartFeeder\SmartFeeder_v2.0.9.bin">
+    <None Update="MachineConfiguration\SmartFeeder\SmartFeeder_v2.0.11.bin">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

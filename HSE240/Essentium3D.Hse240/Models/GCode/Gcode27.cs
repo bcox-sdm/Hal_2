@@ -9,6 +9,7 @@ using Essentium3D.Hse.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.Metadata.Ecma335;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -102,7 +103,13 @@ namespace Essentium3D.Hse240.Models
             ParkOptions prkOptions = ParkOptions_Scode(gnode);
 
             int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
+
             if (cs.LastBedPositionInCounts > verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.Z]))
+                return;
+
+            // Return early if the new Z position is above the previous position or below the position limits
+            int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].G27_P0_1_Z);
+            if (newZPositionCnts < cs.LastBedPositionInCounts || verticalVectorUnitsToCounts(z.MaxPositionLimit) <= newZPositionCnts)
                 return;
 
             // Add Vertical Vector Params if needed
@@ -116,9 +123,8 @@ namespace Essentium3D.Hse240.Models
 
             // Add Z Motion
             int feedRate = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.ZSpeed]);
-            double newZPosition = ths[0].G27_P0_1_Z;
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
-                new int[] { verticalVectorUnitsToCounts(newZPosition) },
+                new int[] { newZPositionCnts },
                 feedRate, endSpeed: 0));
             cs.IsLastZMotion = true;
         }
@@ -131,6 +137,11 @@ namespace Essentium3D.Hse240.Models
 
             int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
 
+            // Return early if the new Z position is above the previous position or below the position limits
+            int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].G27_P0_1_Z);
+            if (newZPositionCnts < cs.LastBedPositionInCounts || verticalVectorUnitsToCounts(z.MaxPositionLimit) <= newZPositionCnts)
+                return;
+
             // Add Vertical Vector Params if needed
             if (!cs.IsLastZMotion) //Check if first Z Motion
             {
@@ -142,9 +153,8 @@ namespace Essentium3D.Hse240.Models
 
             // Add Z Motion
             int feedRate = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.ZSpeed]);
-            double newZPosition = ths[0].G27_P0_1_Z;
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
-                new int[] { verticalVectorUnitsToCounts(newZPosition) },
+                new int[] { newZPositionCnts },
                 feedRate, endSpeed: 0));
             cs.IsLastZMotion = true;
         }
@@ -157,6 +167,11 @@ namespace Essentium3D.Hse240.Models
 
             int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
 
+            // Return early if the new Z position is above the previous position or below the position limits
+            int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.Z]) + cs.LastBedPositionInCounts;
+            if (newZPositionCnts < cs.LastBedPositionInCounts || verticalVectorUnitsToCounts(z.MaxPositionLimit) <= newZPositionCnts)
+                return;
+
             // Add Vertical Vector Params if needed
             if (!cs.IsLastZMotion) //Check if first Z Motion
             {
@@ -168,14 +183,12 @@ namespace Essentium3D.Hse240.Models
 
             // Add Z Motion
             int feedRate = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.ZSpeed]);
-            int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.Z]) + cs.LastBedPositionInCounts;
-            newZPositionCnts = newZPositionCnts > verticalVectorUnitsToCounts(z.MaxPositionLimit) ?
-                verticalVectorUnitsToCounts(z.MaxPositionLimit) : newZPositionCnts;
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
                 new int[] { newZPositionCnts },
                 feedRate, endSpeed: 0));
             cs.IsLastZMotion = true;
         }
+
         private ParkOptions ParkOptions_Scode(Gnode.Gnode node)
         {
             ParkOptions prkOptions = ParkOptions.G27_M125;      // Default park option
