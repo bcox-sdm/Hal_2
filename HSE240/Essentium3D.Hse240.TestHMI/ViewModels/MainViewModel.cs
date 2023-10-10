@@ -717,12 +717,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         }
 
-
         public void HandlePostPrintEvent()
         {
             ShowPauseSecction = Visibility.Collapsed;
 
+            string message = CurrentLine >= TotalLines ? $"Print Completed Successfully" : $"Print Cancelled";
+            var args = new HseEventArgs(ErrorSeverity.Information, (1 << 0), ModelNames.NoName, message);
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
         }
+
         public async Task Abort(object obj)
         {
             await _printServiceClient.AbortAsync(new Google.Protobuf.WellKnownTypes.Empty());
