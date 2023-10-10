@@ -471,7 +471,7 @@ namespace Essentium3D.Hse240.Models
                     var version = new Version($"{mayor}.0.0");
                     if (Versions.InterfaceBoard > version)
                         RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR, ModelNames.InterfaceBoard,
-                                                       $"Expected Version: {Versions.InterfaceBoard}\n Interface Board Version:{version}"));
+                                                       $"Expected Version: {Versions.InterfaceBoard}\n Interface Board Version: {version}"));
                 }
 
             }
