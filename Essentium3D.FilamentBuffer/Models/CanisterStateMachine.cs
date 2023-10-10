@@ -1,7 +1,6 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
-using CommonApp.Events;
-using CommonApp;
 using Essentium3D.SmartFeeder.Enums;
 using Microsoft.Extensions.Logging;
 using Stateless;
@@ -10,7 +9,7 @@ using log4net;
 
 namespace Essentium3D.SmartFeeder.Models
 {
-    public class CanisterStateMachine : StateMachine<CanisterState, CanisterTriggers> , IDescribe
+    public class CanisterStateMachine : StateMachine<CanisterState, CanisterTriggers>, IDescribe
     {
         private int _canisterNum;
         private Func<int, bool> _preloadSensor;
@@ -58,8 +57,6 @@ namespace Essentium3D.SmartFeeder.Models
         {
             get => _toolheadLoadSensor(_canisterNum);
         }
-
-        public ILog log => CommonEvents.log;
 
         private void ConfigEmpty()
         {
@@ -140,6 +137,11 @@ namespace Essentium3D.SmartFeeder.Models
                 .PermitIf(CanisterTriggers.Stop, CanisterState.Preloaded, () => IsPreloaded && !IsToolheadLoaded)
                 .PermitIf(CanisterTriggers.Stop, CanisterState.Empty, () => !IsPreloaded);
 
+        }
+
+        public void Log(string message)
+        {
+            Logger.WriteDebug(message);
         }
 
         public string Describe(string Preface = "")

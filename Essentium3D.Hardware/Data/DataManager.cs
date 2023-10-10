@@ -1,4 +1,5 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Support.Interfaces;
@@ -9,7 +10,7 @@ using System.Linq;
 
 namespace Essentium3D.Hardware.Data
 {
-    public class DataManager : IDescribe
+    public class DataManager : DeviceBase, IDescribe
     {
         #region Description
         /*
@@ -46,7 +47,6 @@ namespace Essentium3D.Hardware.Data
 
         private DataManager()
         {
-            _log = log4net.LogManager.GetLogger(Describe());
         }
 
         #endregion Constructor
@@ -177,9 +177,6 @@ namespace Essentium3D.Hardware.Data
         #endregion Methods
 
         #region IDescribe
-
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
 
         public string Describe(string Preface = "")
         {

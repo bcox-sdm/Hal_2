@@ -114,7 +114,7 @@ namespace Model_gRPC_Event_Bridge
                 System.Type BaseType = Field.FieldType.BaseType;
                 if (BaseType == null)
                 {
-                    log.Debug(Field.Name + " Not an event");
+                    Logger.WriteDebug(Field.Name + " Not an event");
                 }
                 else if ((BaseType == typeof(GatedEventBase)) || (BaseType.BaseType == typeof(GatedEventBase)))
                 {

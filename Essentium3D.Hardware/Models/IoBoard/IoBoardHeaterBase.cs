@@ -32,7 +32,6 @@ namespace Essentium3D.Hardware.Models
             HeaterEnabledEvent = EnabledEvent;
             HeaterSetpointEvent = SetpointEvent;
             HeaterTemperatureEvent = TemperatureEvent;
-            _log = log4net.LogManager.GetLogger(Describe());
 
             _enableIr2Follow = enableIr2Follow;
             _device = IoBoardV1.Instance;
@@ -104,9 +103,6 @@ namespace Essentium3D.Hardware.Models
         #endregion Methods
 
         #region IDescribe
-
-        protected log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
 
         private string Name = "";
         public string Describe(string Preface = "")

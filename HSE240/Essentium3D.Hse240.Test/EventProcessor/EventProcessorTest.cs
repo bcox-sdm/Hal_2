@@ -14,7 +14,7 @@ using System.ComponentModel;
 
 namespace Essentium3D.Hse240.Test.EventProcessor
 {
-    public class EventProcessorTest: IDescribe
+    public class EventProcessorTest: BaseArgs, IDescribe
     {
         [Fact]
         public void InitEventProcessorShouldBuild()
@@ -233,14 +233,13 @@ namespace Essentium3D.Hse240.Test.EventProcessor
         }
 
         #region IDescribe
-        public log4net.ILog log { get { return CommonEvents.log; } }
 
         /// <summary>
         /// return a string describing this model
         /// </summary>
         /// <param name="Preface"></param>
         /// <returns></returns>
-        public string Describe(string Preface = "") { return $"{Preface} AgitoToolhead"; }
+        public string Describe(string Preface = "") { return $"{Preface} EventProcessorTest"; }
 
         #endregion
 

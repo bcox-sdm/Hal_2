@@ -1,4 +1,5 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
@@ -8,7 +9,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class Hse240ToolheadAlarms : IToolAlarm, IDescribe
+    public class Hse240ToolheadAlarms : DeviceBase, IToolAlarm, IDescribe
     {
         //public AxisErrorCodes H1_Errors => ConFltH1.Value | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegH1.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_H1.Value); //
 
@@ -135,9 +136,6 @@ namespace Essentium3D.Hse240.Models
         }
 
         #region IDescribe
-
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return CommonEvents.log; } }
 
         public string Describe(string Preface = "") { return "Toolhead"; }
 

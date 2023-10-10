@@ -1,5 +1,5 @@
-﻿using System;
-using Common.Events;
+﻿using Common.Events;
+using System;
 using System.Collections.Generic;
 
 namespace Common.GatedEvents
@@ -9,8 +9,10 @@ namespace Common.GatedEvents
         private string Name;
         #region IDescribe
 
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
+        public void Log(string message)
+        {
+            Logger.WriteDebug(message);
+        }
 
         public string Describe(string Preface = "") { return Preface + Name; }
 
@@ -19,8 +21,6 @@ namespace Common.GatedEvents
         public InitEventProcessor(string Name, List<Type> EventContainers)
         {
             this.Name = Name;
-
-            _log = log4net.LogManager.GetLogger(typeof(InitEventProcessor).Name);
 
             HardInit(EventContainers);
         }

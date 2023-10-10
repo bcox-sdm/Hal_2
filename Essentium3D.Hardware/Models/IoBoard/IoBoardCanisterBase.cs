@@ -21,8 +21,6 @@ namespace Essentium3D.Hardware.Models
         public IoBoardCanisterBase(int id, GatedEventWithArgs<DigitalStateArgs> eventToSend)
         {
             EventToSend = eventToSend;
-            _log = log4net.LogManager.GetLogger(Describe());
-
             _device = IoBoardV1.Instance;
             mask = CanisterValues[id];
             CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown },

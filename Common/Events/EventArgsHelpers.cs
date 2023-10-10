@@ -1,7 +1,6 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.Text;
-using log4net.Repository.Hierarchy;
 using static Google.Protobuf.Reflection.SourceCodeInfo.Types;
 
 namespace Common.Events
@@ -83,7 +82,7 @@ namespace Common.Events
                 }
                 else
                 {
-                    log.Error($"Unrecognized {s} in enumValue: {enumValue}");
+                    Logger.WriteError($"Unrecognized {s} in enumValue: {enumValue}");
                 }
             }
             S2 = S2Build.ToString();

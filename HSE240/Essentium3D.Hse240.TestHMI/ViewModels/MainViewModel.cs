@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
+using Common;
 using Common.GatedEvents;
-using CommonApp;
 using Essentium3D.Agito.Domain;
 using Essentium3D.DesktopApps.Domain;
 using static Essentium3D.Hse240.API.gRPC.GeneralService;
@@ -37,7 +37,7 @@ using static Essentium3D.Hse240.API.gRPC.AdvanceService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
-    public partial class MainViewModel : IDescribe, IDisposable, INotifyPropertyChanged
+    public partial class MainViewModel : DeviceBase, IDescribe, IDisposable, INotifyPropertyChanged
     {
         #region SubViewModels
 
@@ -667,9 +667,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         #endregion Menu
 
         #region IDescribe
-
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return CommonEvents.log; } }
 
         public string Describe(string Preface = "") { return "TestHMI"; }
 

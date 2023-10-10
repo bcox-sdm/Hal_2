@@ -1,8 +1,8 @@
-﻿using System;
+﻿using Common.GatedEvents;
+using System;
 using System.Reflection;
 using System.Threading.Tasks;
 
-using Common.GatedEvents;
 
 namespace Common.Events
 {
@@ -206,8 +206,6 @@ public class CommonEvents
         public delegate void GUIThreadSoftInitHandler();
         public static event GUIThreadSoftInitHandler GUIThreadSoftInit;
 
-        public static readonly log4net.ILog log = log4net.LogManager.GetLogger(typeof(CommonEvents).Name);
-
         public static void DoGuiThreadSoftInit()
         {
             if (GUIThreadSoftInit != null)
@@ -223,7 +221,7 @@ public class CommonEvents
                 Type BaseType = Field.FieldType.BaseType;
                 if (BaseType == null)
                 {
-                    log.Debug(Field.Name+" Not an event");
+                    Logger.WriteDebug(Field.Name+" Not an event");
                 }
                 else if ((BaseType == typeof(GatedEventBase)) || (BaseType.BaseType == typeof(GatedEventBase)))
                 {
@@ -231,11 +229,11 @@ public class CommonEvents
                     GatedEventBase NewEvent = (GatedEventBase)Activator.CreateInstance(Field.FieldType, Field.Name);
                     NewEvent.ProcessOnUIThread |= ProcessOnUIThread;// Create event and assign thread to process on
                     Field.SetValue(Field, NewEvent);                // Assign to static event pointer
-                    log.Debug(s);
+                    Logger.WriteDebug(s);
                 }
                 else
                 {
-                    log.Debug(Field.Name+" Not an event");
+                    Logger.WriteDebug(Field.Name+" Not an event");
                 }
                 i++;
             }
@@ -244,7 +242,7 @@ public class CommonEvents
         public static void LogEvent(IDescribe Sender, string ActionDesc)
         {
             DateTime time = DateTime.Now;
-            Sender.log?.Debug(ActionDesc);
+            Sender.Log(ActionDesc);
             if (IsLogging)
             {
                 //bdcProcessor.AddTask(new TaskEvent(Sender, EventUpdate, new EventUpdateArgs(Sender.Describe(), ActionDesc)) { LogThis = false });

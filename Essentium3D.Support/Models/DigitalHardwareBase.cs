@@ -4,7 +4,7 @@ using Essentium3D.Support.Enumerations;
 
 namespace Essentium3D.Support.Models
 {
-    public abstract class DigitalHardwareBase : IDescribe
+    public abstract class DigitalHardwareBase : BaseArgs
     {
         protected GatedEventWithArgs<DigitalStateArgs> EventToSend;
 
@@ -29,9 +29,6 @@ namespace Essentium3D.Support.Models
         }
 
         #region IDescribe
-
-        protected log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
 
         public string Describe(string Preface = "")
         {

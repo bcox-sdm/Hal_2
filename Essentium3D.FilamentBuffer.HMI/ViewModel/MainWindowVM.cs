@@ -1,4 +1,5 @@
-﻿using Essentium3D.DesktopApps.Domain;
+using Common;
+using Essentium3D.DesktopApps.Domain;
 using Essentium3D.SmartFeeder.Models;
 using Essentium3D.SmartFeeder.HMI.Models;
 using Essentium3D.SmartFeeder.Interfaces;
@@ -6,24 +7,14 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Net.Http.Headers;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Input;
-using System.Timers;
-using System.Windows.Controls;
-using System.Runtime.CompilerServices;
 using System.Windows.Threading;
-using System.Net.Sockets;
 using System.Windows;
 using System.Net.NetworkInformation;
 using Common.Events;
 using Common.GatedEvents;
 using CommonApp.Events;
-using CommonApp;
-using log4net;
 using Model_gRPC_Event_Bridge;
-using Google.Protobuf.WellKnownTypes;
 
 namespace Essentium3D.SmartFeeder.HMI.ViewModel
 {
@@ -285,7 +276,6 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
             get { return _ResetMotor ?? (_ResetMotor = new DelegateCommand(p => SmartFeeder.ResetMotor((int)SelectedCanister), o => true)); }
         }
 
-        public ILog log => CommonEvents.log;
         #endregion Commands
 
         #region Constructor
@@ -395,6 +385,11 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         {
             SmartFeeder.Disconnect();
             _dispatcherTimer.Stop();
+        }
+
+        public void Log(string message)
+        {
+            Common.Logger.WriteDebug(message);
         }
 
         public string Describe(string Preface = "")

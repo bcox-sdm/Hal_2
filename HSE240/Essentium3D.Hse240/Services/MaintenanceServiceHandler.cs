@@ -50,7 +50,6 @@ namespace Essentium3D.Hse240.Services
         private readonly IMaterialManagmentService _materialManagmentService;
         private readonly TokenHandler _cancellationTokenSource;
         private readonly IMaterialConfigurationService _materialConfigurationService;
-        public ILog log => CommonEvents.log;
 
         public MaintenanceServiceHandler(IProductBase productBase, StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository
                                                     , IRepository<MaintenanceModeTable> maintenanceTable

@@ -4,7 +4,6 @@ using Common.GatedEvents;
 using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hse.Enumerations;

@@ -1,4 +1,5 @@
-﻿using Common.GatedEvents;
+﻿using Common;
+using Common.GatedEvents;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Internal.Domain.Enums;
@@ -18,7 +19,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
-    public class AllEventsProcessor : IDescribe
+    public class AllEventsProcessor : DeviceBase, IDescribe
     {
         private readonly IServiceProvider _serviceProvider;
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
@@ -49,8 +50,6 @@ namespace Essentium3D.Hse240.Services.EventProcessors
         private List<uint> DirectToRecovery { get; set; } = new List<uint>() {
                                                                                (uint) HseEvents.USER_ABORT
                                                                              };
-
-        public log4net.ILog log { get { return CommonEvents.log; } }
 
         private void GoToRecoveryState(HseEventArgs args)
         {

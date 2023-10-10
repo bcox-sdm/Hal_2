@@ -1,4 +1,5 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Interfaces;
@@ -18,7 +19,7 @@ using Essentium3D.Hse.Enumerations;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
-    public class CriticalProcessor : IEventProcessor, IDescribe
+    public class CriticalProcessor : DeviceBase, IEventProcessor, IDescribe
     {
 
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
@@ -48,9 +49,6 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             _repository = repository;
             _repositoryLastStatus = repositoryLastStatus;
         }
-
-
-        public log4net.ILog log { get { return CommonEvents.log; } }
 
         public string Describe(string Preface = "")
         {

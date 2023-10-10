@@ -1,6 +1,6 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
-using CommonApp.Events;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,7 +21,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
-    internal class NonCriticalProcessor : IEventProcessor, IDescribe
+    internal class NonCriticalProcessor : DeviceBase, IEventProcessor, IDescribe
     {
 
 
@@ -56,8 +56,6 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             _repositoryLastStatus = repositoryLastStatus;
         }
 
-
-        public log4net.ILog log { get { return CommonEvents.log; } }
 
         public string Describe(string Preface = "")
         {

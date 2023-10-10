@@ -10,12 +10,8 @@ namespace Common
         private static string CorpName = "Essentium";
         private static string ProjName = "";
 
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
-
         public FileUtility()
         {
-            _log = log4net.LogManager.GetLogger("FileUtility");
         }
 
         public string GetAppDataPath(string filePath)

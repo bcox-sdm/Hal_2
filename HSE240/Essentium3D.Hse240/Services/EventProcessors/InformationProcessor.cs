@@ -1,18 +1,13 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
-using log4net;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
-    public class InformationProcessor : IEventProcessor, IDescribe
+    public class InformationProcessor : DeviceBase, IEventProcessor, IDescribe
     {
         public InformationProcessor() { }
-        public log4net.ILog log { get { return CommonEvents.log; } }
 
         public string Describe(string Preface = "")
         {

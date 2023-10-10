@@ -6,8 +6,12 @@
     <Platforms>AnyCPU;x64;x86</Platforms>
   </PropertyGroup>
   <ItemGroup>
-    <Folder Include="Controllers\" />
-    <Folder Include="Extensions\" />
+    <Compile Remove="Controllers\**" />
+    <Compile Remove="Extensions\**" />
+    <EmbeddedResource Remove="Controllers\**" />
+    <EmbeddedResource Remove="Extensions\**" />
+    <None Remove="Controllers\**" />
+    <None Remove="Extensions\**" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Essentium3D.Framework.ModelLibrary" Version="0.3.0" />

@@ -13,7 +13,7 @@ using XirisWeldSDK.MV;
 
 namespace Essentium3D.WeldView.Test
 {
-    public class MainViewModel : IDescribe, INotifyPropertyChanged
+    public class MainViewModel : DeviceBase, IDescribe, INotifyPropertyChanged
     {
         WeldView4 WView;
         Dispatcher ThisDispatcher;
@@ -396,9 +396,6 @@ namespace Essentium3D.WeldView.Test
         }
 
         #region IDescribe
-
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return CommonEvents.log; } }
 
         public string Describe(string Preface = "") { return "WeldViewTestVM"; }
 

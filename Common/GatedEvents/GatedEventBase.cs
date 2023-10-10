@@ -1,9 +1,7 @@
-﻿using System;
+﻿using Common.Events;
+using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Threading;
-
-using Common.Events;
 
 namespace Common.GatedEvents
 {
@@ -14,8 +12,8 @@ namespace Common.GatedEvents
     /// </summary>
     public interface IDescribe
     {
+        void Log(string message);
         String Describe(string Preface = "");
-        log4net.ILog log { get; }
     }
 
     /// <summary>
@@ -137,9 +135,6 @@ namespace Common.GatedEvents
         protected AutoResetEvent WaitingForGate = new AutoResetEvent(false);
         private List<ControlListEntry> ControlList = new List<ControlListEntry>();
 
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
-
         protected static Dictionary<gEventID, GatedEventBase> EventList = new Dictionary<gEventID, GatedEventBase>();
 
         /// <summary>
@@ -149,7 +144,6 @@ namespace Common.GatedEvents
         /// <param name="_ProcessOnUIThread">True if to process on the GUI Thread, false if on any thread</param>
         public GatedEventBase(string Name, bool ProcessOnUIThread)
         {
-            _log = log4net.LogManager.GetLogger(Name);
             this.Name = Name;
             this.ProcessOnUIThread = ProcessOnUIThread;
             CloseGates();
@@ -189,6 +183,11 @@ namespace Common.GatedEvents
         {
             Processing = false;
             CancellingEvent = false;
+        }
+
+        public void Log(string message)
+        {
+            Logger.WriteDebug(message);
         }
 
         public string Describe(string Preface = "")

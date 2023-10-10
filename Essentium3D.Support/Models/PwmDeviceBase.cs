@@ -4,7 +4,7 @@ using Essentium3D.Support.Interfaces;
 
 namespace Essentium3D.Support.Models
 {
-    public abstract class PwmDeviceBase : IPwmDevice, IDescribe
+    public abstract class PwmDeviceBase : BaseArgs, IPwmDevice
     {
         public double DutyCycle { get => GetDutyCycle(); set => SetDutyCycle(value); }
         public bool Enable { get => GetEnable(); set => SetEnable(value); }
@@ -27,9 +27,6 @@ namespace Essentium3D.Support.Models
         protected abstract void SetFrequency(int value);
 
         #region IDescribe
-
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
 
         public string Describe(string Preface = "")
         {

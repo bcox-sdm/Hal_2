@@ -1,10 +1,9 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
-using CommonApp.Events;
 using Essentium3D.Hardware.Models;
 using Essentium3D.SmartFeeder.Enums;
 using Essentium3D.SmartFeeder.Interfaces;
-using log4net;
 using System.Net;
 using Microsoft.Extensions.Logging;
 using NLog.Extensions.Logging;
@@ -12,7 +11,7 @@ using NLog;
 
 namespace Essentium3D.SmartFeeder.Models
 {
-    public partial class ClearCoreSmartFeeder : ISmartFeeder
+    public partial class ClearCoreSmartFeeder : DeviceBase, ISmartFeeder
     {
         #region private members
 
@@ -59,9 +58,6 @@ namespace Essentium3D.SmartFeeder.Models
         // public virtual CanisterState[] CanisterStates { get; set; }
         public virtual bool[] PreloadSensors { get; set; }
         public virtual bool[] ToolheadSensors { get; set; }
-
-        //TODO:  Remove from IDescribe 
-        public ILog log => CommonEvents.log;
 
         public double TorqueThreshold { get; set; } = 8; // In percentage of max torque around TorqueSetpoint
         public int RecoverySpeed { get; set; } = 1000;

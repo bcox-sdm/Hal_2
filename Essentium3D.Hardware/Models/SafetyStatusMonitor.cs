@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.Hardware.Models
 {
-    public class SafetyStatusMonitor : IHardware, IDescribe
+    public class SafetyStatusMonitor : BaseArgs, IHardware, IDescribe
     {
         public eSafetyStatus LastStatus = eSafetyStatus.Unknown;
 
@@ -114,9 +114,6 @@ namespace Essentium3D.Hardware.Models
         }
 
         #region IDescribe
-
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return CommonEvents.log; } }
 
         public string Describe(string Preface = "")
         {

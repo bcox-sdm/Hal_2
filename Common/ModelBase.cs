@@ -10,16 +10,17 @@ namespace Common
 
         abstract public bool Faulted { get; }                       // Should return true if this model is faulted
 
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
-
         public ModelBase()
         {}
 
         public ModelBase(string _Name)
         {
             Name = _Name;
-            _log = log4net.LogManager.GetLogger(Name);
+        }
+
+        public void Log(string message)
+        {
+            Logger.WriteDebug(message);
         }
 
         public string Describe(string Preface="")					// use to Overflow record of events processed to a log file
@@ -42,12 +43,12 @@ namespace Common
 
         protected virtual void EnterIdleState()
         {
-            log.Debug("EnterIdleState()");
+            Log("EnterIdleState()");
         }
 
         protected virtual void EnterFaultState()
         {
-            log.Debug("EnterFaultState()");
+            Log("EnterFaultState()");
         }
 
         public void Dispose()

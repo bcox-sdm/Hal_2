@@ -1,4 +1,5 @@
 ﻿using Common.Events;
+using Common;
 using Common.GatedEvents;
 using Essentium3D.DesktopApps.Domain;
 using Essentium3D.Hse240.API.gRPC;
@@ -14,7 +15,7 @@ using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
-    public class IOBoardViewModel : IDescribe, INotifyPropertyChanged, IDisposable
+    public class IOBoardViewModel : DeviceBase, IDescribe, INotifyPropertyChanged, IDisposable
     {
         private readonly AdvanceServiceClient _advanceServiceClient;
         private readonly MaintenanceServiceClient _maintenanceServiceClient;

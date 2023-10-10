@@ -1732,8 +1732,10 @@ namespace Essentium3D.AgitoHMI
 
         #region IDescribe
 
-        public bool Log = false;                                    // Used for debugging.  Set to true to log messages transmitted by NetMQ
-        public log4net.ILog log { get { return CommonEvents.log; } }
+        public void Log(string message)
+        {
+            Logger.WriteDebug(message);
+        }
 
         /// <summary>
         /// return a string describing this model

@@ -13,8 +13,6 @@ namespace Essentium3D.Hardware.Models
         public IoBoardButtonBase(int id, GatedEventWithArgs<DigitalStateArgs> eventToSend)
         {
             EventToSend = eventToSend;
-            _log = log4net.LogManager.GetLogger(Describe());
-
             _device = IoBoardV1.Instance;
             _id = id;
             CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown },

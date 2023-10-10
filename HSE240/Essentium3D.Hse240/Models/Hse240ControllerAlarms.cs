@@ -1,4 +1,5 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
@@ -11,7 +12,7 @@ using Axis = Essentium3D.Agito.Core.Axis;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class Hse240ControllerAlarms : IControllerAlarm, IDescribe
+    public class Hse240ControllerAlarms : DeviceBase, IControllerAlarm, IDescribe
     {
         private readonly bool[] _userProgramsMask;
         public ModelNames ModelName { get; private set; }
@@ -167,9 +168,6 @@ namespace Essentium3D.Hse240.Models
         }
 
         #region IDescribe
-
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return CommonEvents.log; } }
 
         public string Describe(string Preface = "")
         {

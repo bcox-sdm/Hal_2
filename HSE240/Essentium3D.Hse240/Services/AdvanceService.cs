@@ -1,4 +1,5 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hardware.Models;
@@ -12,12 +13,10 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Services
 {
-    public class AdvanceService : IAdvanceService, IDescribe
+    public class AdvanceService : DeviceBase, IAdvanceService, IDescribe
     {
         private readonly IHse240 _controller;
         private readonly IServiceProvider _serviceProvider;
-
-        public log4net.ILog log { get { return CommonEvents.log; } }
 
         public AdvanceService(IHse240 controller, IServiceProvider serviceProvider)
         {

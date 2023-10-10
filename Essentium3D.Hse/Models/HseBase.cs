@@ -20,7 +20,6 @@ using System.Threading.Tasks;
 using NLog.Fluent;
 using NLog;
 using Logger = Essentium3D.Agito.Domain.Utilities.Logger;
-using log4net;
 using LogManager = NLog.LogManager;
 
 namespace Essentium3D.Hse.Models
@@ -136,8 +135,6 @@ namespace Essentium3D.Hse.Models
 
         public HseBase()
         {
-            _log = log4net.LogManager.GetLogger(Describe());
-
             var EventContainers = new List<Type>() { typeof(CommonEvents) };
             initEventProcessor = new InitEventProcessor("HseBase", EventContainers);
 
@@ -730,9 +727,6 @@ namespace Essentium3D.Hse.Models
         #endregion Public
 
         #region IDescribe
-
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
 
         public string Describe(string Preface = "")
         {

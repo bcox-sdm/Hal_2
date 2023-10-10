@@ -1,4 +1,5 @@
 ﻿using Common.Events;
+using Common;
 using Common.GatedEvents;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
@@ -14,7 +15,7 @@ using System.Diagnostics.Eventing.Reader;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class AxisAlarms : IToolAlarm, IDescribe
+    public class AxisAlarms : DeviceBase, IToolAlarm, IDescribe
     {
         private Axis Axis;
 
@@ -213,9 +214,6 @@ namespace Essentium3D.Hse240.Models
         }
 
         #region IDescribe
-
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return CommonEvents.log; } }
 
         public string Describe(string Preface = "") { return ModelName.ToString(); }
 

@@ -488,7 +488,7 @@ namespace Essentium3D.Hse240.Services
 
             Thread.Sleep(500);
 
-            log.Debug($"Controller is moving: {_controller.IsMoving}");
+            Logger.WriteDebug($"Controller is moving: {_controller.IsMoving}");
 
             _controller.Park();
 
@@ -524,7 +524,7 @@ namespace Essentium3D.Hse240.Services
             */
             Thread.Sleep(500);
 
-            log.Debug("Pause Park Complete");
+            Logger.WriteDebug("Pause Park Complete");
 
             // Lower temps last so we don't cool down then drag the print with a stuck hozzle
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
@@ -540,7 +540,7 @@ namespace Essentium3D.Hse240.Services
                 _controller.ToolHeads[toolHead.Index].Heater.SetTemp(standbyTemp);
             }
 
-            log.Debug("Standby Temp Set");
+            Logger.WriteDebug("Standby Temp Set");
             _controller.IsPaused = true;
             Thread.Sleep(200);
             TriggerState(MainTrigger.PAUSE_DONE);
