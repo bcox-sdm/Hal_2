@@ -179,9 +179,6 @@ namespace Essentium3D.DeD.Models
 
         #region IDescribe
 
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
-
         public string Describe(string Preface = "")
         {
             return typeof(AgitoNuburoLaser).Name;

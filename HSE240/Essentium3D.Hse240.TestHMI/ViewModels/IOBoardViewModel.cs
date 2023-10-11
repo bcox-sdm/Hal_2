@@ -22,8 +22,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public IOBoardViewModel(GrpcChannel _channel)
         {
-            _log = log4net.LogManager.GetLogger(Describe());
-
             GatedEventBase.Subscribe<BoolArgs>(gEventID.IOBoardConnected, IOBoardConnectedHandler);
             CommonEvents.BuildVolumeDoorOpen.Event += BuildVolumeDoorOpenHandler;
             GatedEventBase.Subscribe<IntBoolArgs>(gEventID.ToolHeadRelayOn, ToolHeadRelayOnHandler);
@@ -502,9 +500,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         #endregion Buttons
 
         #region IDescribe
-
-        protected log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
 
         public string Describe(string Preface = "")
         {

@@ -1,6 +1,5 @@
 ﻿using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse240.API.Configurations.grpcService.Interceptors;
-using log4net.Core;
 using NLog;
 using NLog.Config;
 using NLog.Layouts;

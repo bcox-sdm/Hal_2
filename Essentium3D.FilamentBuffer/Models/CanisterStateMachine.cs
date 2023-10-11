@@ -5,7 +5,6 @@ using Essentium3D.SmartFeeder.Enums;
 using Microsoft.Extensions.Logging;
 using Stateless;
 using smartFeeder = Essentium3D.SmartFeeder.Models.ClearCoreSmartFeeder;
-using log4net;
 
 namespace Essentium3D.SmartFeeder.Models
 {

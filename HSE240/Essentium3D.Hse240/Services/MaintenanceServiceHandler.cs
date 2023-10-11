@@ -28,7 +28,6 @@ using System.Linq;
 using StorageU = Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Support.Enumerations;
 using Essentium3D.Storage.Model.MaterialManagment;
-using log4net;
 using Essentium3D.Internal.Domain.Error;
 
 using Acore = Essentium3D.Agito.Core;
