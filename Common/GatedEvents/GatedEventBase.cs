@@ -1,6 +1,7 @@
 ﻿using Common.Events;
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Threading;
 
 namespace Common.GatedEvents
@@ -115,6 +116,12 @@ namespace Common.GatedEvents
     /// </summary>
     abstract public class GatedEventBase : IDescribe, IDisposable
     {
+        protected enum ErrorCodes
+        {
+            PlaceHolder = 14000,
+            EventTypeMismatch = 14001,
+        }
+
         private class ControlListEntry
         {
             public IDescribe obj;
@@ -185,16 +192,6 @@ namespace Common.GatedEvents
             CancellingEvent = false;
         }
 
-        public void Log(string message)
-        {
-            Logger.WriteDebug(message);
-        }
-
-        public string Describe(string Preface = "")
-        {
-            return Preface + Name;
-        }
-
         /// <summary>
         /// Process this event
         /// </summary>
@@ -242,7 +239,6 @@ namespace Common.GatedEvents
             {
                 if (Processing)
                 {
-//bdc                    System.Diagnostics.Debug.WriteLine($"CancelEvent, CancellingEvent: {CancellingEvent}");
                     CancellingEvent = true;
                     WaitingForGate.Set();
                     CommonEvents.DebugLog(Requester, $"Event: {Describe()} cancelled");
@@ -261,14 +257,16 @@ namespace Common.GatedEvents
             ControlList.Add(new ControlListEntry(obj));
         }
 
-        static public void Subscribe<TArgs>(gEventID key, GatedEventHandler<TArgs> handler)
+        static public void Subscribe<TArgs>(gEventID key, GatedEventHandler<TArgs> handler, [CallerMemberName] string MethodName = "(unknown)")
         {
             if (EventList.TryGetValue(key, out GatedEventBase EventInList))
             {
                 var ThisEvent = EventInList as GatedEventWithArgs<TArgs>;
                 if (ThisEvent == null)
                 {
-                    // todo Event found does not match event type requested
+                    string s = $"EventFound: {ThisEvent.Describe()}, does not match type expected: {typeof(GatedEventWithArgs<TArgs>).Name}, called from {MethodName}";
+                    Logger.WriteDebug(s);
+                    CommonEvents.Processor.AddTask(new TaskEvent(ThisEvent, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.EventTypeMismatch, ModelNames.Common, s)));
                 }
                 else
                 {
@@ -283,14 +281,16 @@ namespace Common.GatedEvents
             }
         }
 
-        static public GatedEventWithArgs<TArgs> LookUpEvent<TArgs>(gEventID key)
+        static public GatedEventWithArgs<TArgs> LookUpEvent<TArgs>(gEventID key, [CallerMemberName] string MethodName = "(unknown)")
         {
             if (EventList.TryGetValue(key, out GatedEventBase EventInList))
             {
                 var ThisEvent = EventInList as GatedEventWithArgs<TArgs>;
                 if (ThisEvent == null)
                 {
-                    // todo Event found does not match event type requested
+                    string s = $"EventFound: {ThisEvent.Describe()}, does not match type expected: {typeof(GatedEventWithArgs<TArgs>).Name}, called from {MethodName}";
+                    Logger.WriteDebug(s);
+                    CommonEvents.Processor.AddTask(new TaskEvent(ThisEvent, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.EventTypeMismatch, ModelNames.Common, s)));
                 }
 
                 return ThisEvent;
@@ -334,6 +334,22 @@ namespace Common.GatedEvents
             TerminateFlag = true;
             WaitingForGate.Set();                                   // Allow any threads waiting on gates to proceed and terminate
         }
+
+        #region IDescribe
+
+        public void Log(string message)
+        {
+            Logger.WriteDebug(message);
+        }
+
+        /// <summary>
+        /// return a string describing this model
+        /// </summary>
+        /// <param name="Preface"></param>
+        /// <returns></returns>
+        public string Describe(string Preface = "") { return $"{Preface}GatedEventBase"; }
+
+        #endregion
 
         public void Dispose()
         {

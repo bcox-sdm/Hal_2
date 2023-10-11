@@ -154,6 +154,7 @@ enum ModelNames
 	InterfaceBoard = 23;
 	ChamberBoard = 24;
 	Calibrations = 25;
+	Common = 26;
 }
 
 message HseEventArgs
