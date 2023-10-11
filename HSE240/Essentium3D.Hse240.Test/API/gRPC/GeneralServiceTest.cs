@@ -58,7 +58,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
         }
 
         private GeneralService CreateObj() {
-           return new GeneralService(_mockHse240.Object, _mapper.Object, _MockPrinterMaterialSetupConfigurationService.Object, _MockMaintenanceServicee.Object);
+           return new GeneralService(_mockHse240.Object, _mapper.Object, _MockPrinterMaterialSetupConfigurationService.Object, _MockMaintenanceServicee.Object, _dbContext);
         }
 
         [Fact]
