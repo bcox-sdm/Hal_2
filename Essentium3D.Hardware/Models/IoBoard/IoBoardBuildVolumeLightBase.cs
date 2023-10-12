@@ -17,7 +17,7 @@ namespace Essentium3D.Hardware.Models
             _device = IoBoardV1.Instance;
             _channel = channel;
             CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown }));
-            EventToSend.Event += EventHandler;
+            GatedEventBase.Subscribe(EventToSend, EventHandler);
         }
 
         public override void SetState(DigitalState state)

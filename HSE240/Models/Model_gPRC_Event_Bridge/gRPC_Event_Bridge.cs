@@ -16,13 +16,11 @@ namespace Model_gRPC_Event_Bridge
         public GatedEventBase[] EventsList;
         private string[] EventNames;
 
-        
-
         public gRPCEventBridge(string Name, List<Type> EventContainers) : base(Name)
         {
-            MakeEventsList(EventContainers);
+            MakeEventsList(EventContainers);                        // Subscribe to events not in CommonEvents
 
-            CommonEvents.TerminateComplete.Event += TerminateCompleteHandler;
+            GatedEventBase.Subscribe(CommonEvents.TerminateComplete, TerminateCompleteHandler);
         }
 
         #region IEventsBridge
@@ -138,7 +136,7 @@ namespace Model_gRPC_Event_Bridge
 
         private void SubscribeToEvent(GatedEvent e, int Idx)
         {
-            e.Event +=
+            GatedEventBase.Subscribe(e, 
                 (sender, @event, args) =>
                 {
                     if (sender != this)
@@ -146,12 +144,12 @@ namespace Model_gRPC_Event_Bridge
                         EventsMsg msg = new EventsMsg() { EventID = Idx };
                         QueueMessage(msg);
                     }
-                };
+                });
         }
 
         private void SubscribeToEvent(GatedEventWithArgs<IntArgs> e, int Idx)
         {
-            e.Event +=
+            GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
                     if (sender != this)
@@ -159,12 +157,12 @@ namespace Model_gRPC_Event_Bridge
                         EventsMsg msg = new EventsMsg() { EventID = Idx, IntArgs = args };
                         QueueMessage(msg);
                     }
-                };
+                });
         }
 
         private void SubscribeToEvent(GatedEventWithArgs<BoolArgs> e, int Idx)
         {
-            e.Event +=
+            GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
                     if (sender != this)
@@ -172,12 +170,12 @@ namespace Model_gRPC_Event_Bridge
                         EventsMsg msg = new EventsMsg() { EventID = Idx, BoolArgs = args };
                         QueueMessage(msg);
                     }
-                };
+                });
         }
 
         private void SubscribeToEvent(GatedEventWithArgs<DoubleArgs> e, int Idx)
         {
-            e.Event +=
+            GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
                     if (sender != this)
@@ -185,12 +183,12 @@ namespace Model_gRPC_Event_Bridge
                         EventsMsg msg = new EventsMsg() { EventID = Idx, DoubleArgs = args };
                         QueueMessage(msg);
                     }
-                };
+                });
         }
 
         //private void SubscribeToEvent(GatedEventWithArgs<DigitalOutArgs> e, int Idx)
         //{
-        //    e.Event +=
+        //    GatedEventBase.Subscribe(e, 
         //        (sender, @event, args) =>
         //        {
         //            if (sender != this)
@@ -198,12 +196,12 @@ namespace Model_gRPC_Event_Bridge
         //                EventsMsg msg = new EventsMsg() { EventID = Idx, DigitalOutArgs = args };
         //                QueueMessage(msg);
         //            }
-        //        };
+        //        });
         //}
 
         //private void SubscribeToEvent(GatedEventWithArgs<AnalogOutArgs> e, int Idx)
         //{
-        //    e.Event +=
+        //    GatedEventBase.Subscribe(e, 
         //        (sender, @event, args) =>
         //        {
         //            if (sender != this)
@@ -211,12 +209,12 @@ namespace Model_gRPC_Event_Bridge
         //                EventsMsg msg = new EventsMsg() { EventID = Idx, AnalogOutArgs = args };
         //                QueueMessage(msg);
         //            }
-        //        };
+        //        });
         //}
 
         private void SubscribeToEvent(GatedEventWithArgs<IntBoolArgs> e, int Idx)
         {
-            e.Event +=
+            GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
                     if (sender != this)
@@ -224,12 +222,12 @@ namespace Model_gRPC_Event_Bridge
                         EventsMsg msg = new EventsMsg() { EventID = Idx, IntBoolArgs = args };
                         QueueMessage(msg);
                     }
-                };
+                });
         }
 
         private void SubscribeToEvent(GatedEventWithArgs<IntDoubleArgs> e, int Idx)
         {
-            e.Event +=
+            GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
                     if (sender != this)
@@ -237,12 +235,12 @@ namespace Model_gRPC_Event_Bridge
                         EventsMsg msg = new EventsMsg() { EventID = Idx, IntDoubleArgs = args };
                         QueueMessage(msg);
                     }
-                };
+                });
         }
 
         private void SubscribeToEvent(GatedEventWithArgs<Int2String2Args> e, int Idx)
         {
-            e.Event +=
+            GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
                     if (sender != this)
@@ -250,12 +248,12 @@ namespace Model_gRPC_Event_Bridge
                         EventsMsg msg = new EventsMsg() { EventID = Idx, Int2String2Args = args };
                         QueueMessage(msg);
                     }
-                };
+                });
         }
 
         private void SubscribeToEvent(GatedEventWithArgs<HseEventArgs> e, int Idx)
         {
-            e.Event +=
+            GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
                     if (sender != this)
@@ -263,12 +261,12 @@ namespace Model_gRPC_Event_Bridge
                         EventsMsg msg = new EventsMsg() { EventID = Idx, HseEventArgs = args };
                         QueueMessage(msg);
                     }
-                };
+                });
         }
 
         private void SubscribeToEvent(GatedEventWithArgs<IntIntArgs> e, int Idx)
         {
-            e.Event +=
+            GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
                     if (sender != this)
@@ -276,12 +274,12 @@ namespace Model_gRPC_Event_Bridge
                         EventsMsg msg = new EventsMsg() { EventID = Idx,  IntIntArgs = args };
                         QueueMessage(msg);
                     }
-                };
+                });
         }
 
         private void SubscribeToEvent(GatedEventWithArgs<DigitalStateArgs> e, int Idx)
         {
-            e.Event +=
+            GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
                     if (sender != this)
@@ -289,12 +287,12 @@ namespace Model_gRPC_Event_Bridge
                         EventsMsg msg = new EventsMsg() { EventID = Idx, DigitalStateArgs = args };
                         QueueMessage(msg);
                     }
-                };
+                });
         }
 
         //private void SubscribeToEvent(GatedEventWithArgs<String2Args> e, int Idx)
         //{
-        //    e.Event +=
+        //    GatedEventBase.Subscribe(e, 
         //        (sender, @event, args) =>
         //        {
         //            if (sender != this)
@@ -302,12 +300,12 @@ namespace Model_gRPC_Event_Bridge
         //                EventsMsg msg = new EventsMsg() { EventID = Idx, String2Args = args };
         //                QueueMessage(msg);
         //            }
-        //        };
+        //        });
         //}
 
         private void SubscribeToEvent(GatedEventWithArgs<SafetyStatusArgs> e, int Idx)
         {
-            e.Event +=
+            GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
                     if (sender != this)
@@ -316,12 +314,12 @@ namespace Model_gRPC_Event_Bridge
                         EventsMsg msg = new EventsMsg() { EventID = Idx, IntArgs = NewArgs };
                         QueueMessage(msg);
                     }
-                };
+                });
         }
 
         private void SubscribeToEvent(GatedEventWithArgs<PrinterStateArgs> e, int Idx)
         {
-            e.Event +=
+            GatedEventBase.Subscribe(e,
                 (sender, @event, args) =>
                 {
                     if (sender != this)
@@ -330,7 +328,7 @@ namespace Model_gRPC_Event_Bridge
                         EventsMsg msg = new EventsMsg() { EventID = Idx, IntArgs = NewArgs };
                         QueueMessage(msg);
                     }
-                };
+                });
         }
 
         private void SubscribeToEvent(GatedEventBase e, int Idx)

@@ -129,7 +129,7 @@ namespace Essentium3D.SmartFeeder.Models
             timer.Enabled = true;
 
             // Subscribe to eventHandler
-            GatedEventBase.Subscribe<IntDoubleArgs>(gEventID.ExtruderPosition, ExtruderPositionHandler);
+            GatedEventBase.Subscribe(CommonEvents.ExtruderPosition, ExtruderPositionHandler);
 
             TorqueAverageList = new List<double>[NumberOfCanisters];
             _canisterSM = new List<CanisterStateMachine>();
@@ -480,7 +480,7 @@ namespace Essentium3D.SmartFeeder.Models
 
         private void ReportInitialState(int canisterNum, CanisterState state)
         {
-            CommonEvents.Processor.AddTask(TaskEvent.Make(this, gEventID.CanisterStatus, new IntIntArgs() { I = canisterNum, I2 = (int)state }));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.CanisterStatus, new IntIntArgs() { I = canisterNum, I2 = (int)state }));
             Log?.LogDebug($"Canister {canisterNum} Initialized:{state}");
         }
 

@@ -7,7 +7,7 @@ namespace Essentium3D.Hardware.Models
     [HardwareInstance]
     public sealed class GreenBuildVolumeLight : BuildVolumeLight
     {
-        public GreenBuildVolumeLight() : base(LightColor.Green, GatedEventBase.LookUpEvent<DigitalStateArgs>(gEventID.GreenBuildVolumeLightOn))
+        public GreenBuildVolumeLight() : base(LightColor.Green, CommonEvents.GreenBuildVolumeLightOn)
         { }
    }
 }

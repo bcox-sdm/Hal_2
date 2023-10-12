@@ -103,7 +103,7 @@ namespace Essentium3D.AgitoHMI
 
             }
 
-            CommonEvents.HseEvent.Event += HseEventHandler;
+            GatedEventBase.Subscribe(CommonEvents.HseEvent, HseEventHandler);
 
             ToolheadDropdown.DataSource = toolheads;
             T0CalType.DataSource = calTypes.Clone();

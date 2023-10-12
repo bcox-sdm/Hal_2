@@ -20,18 +20,18 @@ namespace Essentium3D.WeldView.Test
 
         public MainViewModel()
         {
-            CommonEvents.SoftInit.Event += SoftInitHandler;
-            AppEvents.FrameRateEnable.Event += FrameRateEnableHandler;
-            AppEvents.ShutterMode.Event += ShutterModeHandler;
-            AppEvents.ExposureTime.Event += ExposureTimeHandler;
-            AppEvents.FrameRateLimit.Event += FrameRateLimitHandler;
-            AppEvents.BitDepth.Event += BitDepthHandler;
-            AppEvents.TriggerMode.Event += TriggerModeHandler;
-            AppEvents.HardwareTriggerFPS.Event += HardwareTriggerFPSHandler;
-            AppEvents.BlobProcessAsType.Event += BlobProcessAsTypeHandler;
-            AppEvents.LowerThreshold.Event += LowerThresholdHandler;
-            AppEvents.HigherThreshold.Event += HigherThresholdHandler;
-            AppEvents.BlobFound.Event += BlobFoundHandler;
+            GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
+            GatedEventBase.Subscribe(AppEvents.FrameRateEnable, FrameRateEnableHandler);
+            GatedEventBase.Subscribe(AppEvents.ShutterMode, ShutterModeHandler);
+            GatedEventBase.Subscribe(AppEvents.ExposureTime, ExposureTimeHandler);
+            GatedEventBase.Subscribe(AppEvents.FrameRateLimit, FrameRateLimitHandler);
+            GatedEventBase.Subscribe(AppEvents.BitDepth, BitDepthHandler);
+            GatedEventBase.Subscribe(AppEvents.TriggerMode, TriggerModeHandler);
+            GatedEventBase.Subscribe(AppEvents.HardwareTriggerFPS, HardwareTriggerFPSHandler);
+            GatedEventBase.Subscribe(AppEvents.BlobProcessAsType, BlobProcessAsTypeHandler);
+            GatedEventBase.Subscribe(AppEvents.LowerThreshold, LowerThresholdHandler);
+            GatedEventBase.Subscribe(AppEvents.HigherThreshold, HigherThresholdHandler);
+            GatedEventBase.Subscribe(AppEvents.BlobFound, BlobFoundHandler);
 
             ThisDispatcher = Application.Current.Dispatcher;        // Save dispatcher for UI thread
         }

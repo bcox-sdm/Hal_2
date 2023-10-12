@@ -54,7 +54,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
             var initEventProcessor = new InitEventProcessor("Test", new List<Type>() { typeof(CommonEvents) });
 
             AutoResetEvent WaitForEvent = new AutoResetEvent(false);
-            TestEventDispatchEvent.Event += TestEventDispatchEventHandler;
+            GatedEventBase.Subscribe(TestEventDispatchEvent, TestEventDispatchEventHandler);
 
             //Act
             var task = new TaskEvent(this, TestEventDispatchEvent, new WaitForEventArgs(WaitForEvent), null, false);
@@ -72,8 +72,8 @@ namespace Essentium3D.Hse240.Test.EventProcessor
             AutoResetEvent WaitForEvent = new AutoResetEvent(false);
 
             var initEventProcessor = new InitEventProcessor("Test", new List<Type>() { typeof(CommonEvents) });
-                                           
-            TestEventDispatchEvent.Event += TestEventDispatchEventHandler;
+
+            GatedEventBase.Subscribe(TestEventDispatchEvent, TestEventDispatchEventHandler);
             TestEventDispatchEvent.RegisterEventGate(this, TestEventDispatchGateHandler);
 
             //Act
@@ -125,7 +125,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
             GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
             AutoResetEvent WaitForEvent = new AutoResetEvent(false);
             var InitEventProcessor = new InitEventProcessor("Test", new List<Type>());
-            TestEventDispatchEvent.Event += TestEventDispatchEventHandler;
+            GatedEventBase.Subscribe(TestEventDispatchEvent, TestEventDispatchEventHandler);
 
             //Act 
             CommonEvents.Processor.AddTask(new TaskEvent(this, TestEventDispatchEvent, new WaitForEventArgs(WaitForEvent)));
@@ -149,7 +149,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
 
             var initEventProcessor = new InitEventProcessor("Test", new List<Type>() { typeof(CommonEvents) });
 
-            TestEventDispatchEvent.Event += TestEventDispatchEventHandler;
+            GatedEventBase.Subscribe(TestEventDispatchEvent, TestEventDispatchEventHandler);
             EventToCancel.RegisterEventGate(this, NullHandler);     // Gate first event (see below) so we can have time to cancel it
 
             //Act

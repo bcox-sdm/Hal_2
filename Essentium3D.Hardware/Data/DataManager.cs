@@ -121,7 +121,7 @@ namespace Essentium3D.Hardware.Data
                     {
                         throw new Exception("Could not connect to IOBoard. Check connection");
                     }
-                    CommonEvents.Processor.AddTask(TaskEvent.Make(this, gEventID.IOBoardConnected, new BoolArgs() { B = true }));
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.IOBoardConnected, new BoolArgs() { B = true }));
                 }
             }
             catch (Exception ex)
@@ -141,7 +141,7 @@ namespace Essentium3D.Hardware.Data
 
             if (device.IsConnected())
                 device.Disconnect();
-            CommonEvents.Processor.AddTask(TaskEvent.Make(this, gEventID.IOBoardConnected, new BoolArgs() { B = false }));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.IOBoardConnected, new BoolArgs() { B = false }));
         }
 
         #endregion Public

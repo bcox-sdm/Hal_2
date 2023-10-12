@@ -36,9 +36,9 @@ namespace Essentium3D.Hse240.Services.EventProcessors
               )
         {
             if (CommonEvents.HseEvent != null)                         // Will be null for unit tests
-                CommonEvents.HseEvent.Event += Process;
+                GatedEventBase.Subscribe(CommonEvents.HseEvent, Process);
             if (CommonEvents.ResetEventLatch != null)
-                CommonEvents.ResetEventLatch.Event += ClearLatchedErrors;
+                GatedEventBase.Subscribe(CommonEvents.ResetEventLatch, ClearLatchedErrors);
             _stateMachine = stateMachine;
             _serviceProvider = serviceProvider;
             _observableStatus = observersList.GetObserver<StatusUpdate>();

@@ -455,29 +455,29 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 IOBoardVM = new IOBoardViewModel(_channel);
 
-                CommonEvents.PrinterState.Event += PrinterStateHandler;
-                CommonEvents.SafetyStatus.Event += SafetyStatusHandler;
-                GatedEventBase.Subscribe<IntDoubleArgs>(gEventID.Position, PositionHandler);
-                GatedEventBase.Subscribe<IntDoubleArgs>(gEventID.Velocity, VelocityHandler);
-                GatedEventBase.Subscribe<IntDoubleArgs>(gEventID.Current, CurrentHandler);
-                GatedEventBase.Subscribe<IntDoubleArgs>(gEventID.PositionError, PositionErrorHandler);
-                GatedEventBase.Subscribe<Int2String2Args>(gEventID.MotorOn, MotorOnHandler);
-                GatedEventBase.Subscribe<Int2String2Args>(gEventID.ControllerFault, ControllerFaultHandler);
-                GatedEventBase.Subscribe<IntIntArgs>(gEventID.StatusRegister, StatusRegisterHandler);
-                GatedEventBase.Subscribe<Int2String2Args>(gEventID.MotionReason, MotionReasonHandler);
-                GatedEventBase.Subscribe<Int2String2Args>(gEventID.MotionStatus, MotionStatusHandler);
-                GatedEventBase.Subscribe<DoubleArgs>(gEventID.H0Temperature, H0TemperatureHandler);
-                GatedEventBase.Subscribe<DoubleArgs>(gEventID.H1Temperature, H1TemperatureHandler);
-                GatedEventBase.Subscribe<DoubleArgs>(gEventID.H0TargetTemperature, H0TargetTemperatureHandler);
-                GatedEventBase.Subscribe<DoubleArgs>(gEventID.H1TargetTemperature, H1TargetTemperatureHandler);
-                GatedEventBase.Subscribe<Int2String2Args>(gEventID.PartFanEnable, PartFanEnableHandler);
-                GatedEventBase.Subscribe<IntArgs>(gEventID.H0PartFanDuty, H0PartFanDutyHandler);
-                GatedEventBase.Subscribe<IntArgs>(gEventID.H1PartFanDuty, H1PartFan1DutyHandler);
-                CommonEvents.TriagedEvent.Event += TriagedEventHandler;
-                GatedEventBase.Subscribe<BoolArgs>(gEventID.DisplayStatusWindow, DisplayStatusWindowHandler);
-                GatedEventBase.Subscribe<SelectTabArgs>(gEventID.SelectTab, SelectTabHandler);
-                GatedEventBase.Subscribe<IntBoolArgs>(gEventID.ToolHeadRelayOn, ToolHeadRelayOnHandler);
-                GatedEventBase.Subscribe<IntIntArgs>(gEventID.CanisterStatus, CanisterStatusHandler);
+                GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
+                GatedEventBase.Subscribe(CommonEvents.SafetyStatus, SafetyStatusHandler);
+                GatedEventBase.Subscribe(CommonEvents.Position, PositionHandler);
+                GatedEventBase.Subscribe(CommonEvents.Velocity, VelocityHandler);
+                GatedEventBase.Subscribe(CommonEvents.Current, CurrentHandler);
+                GatedEventBase.Subscribe(CommonEvents.PositionError, PositionErrorHandler);
+                GatedEventBase.Subscribe(CommonEvents.MotorOn, MotorOnHandler);
+                GatedEventBase.Subscribe(CommonEvents.ControllerFault, ControllerFaultHandler);
+                GatedEventBase.Subscribe(CommonEvents.StatusRegister, StatusRegisterHandler);
+                GatedEventBase.Subscribe(CommonEvents.MotionReason, MotionReasonHandler);
+                GatedEventBase.Subscribe(CommonEvents.MotionStatus, MotionStatusHandler);
+                GatedEventBase.Subscribe(CommonEvents.H0Temperature, H0TemperatureHandler);
+                GatedEventBase.Subscribe(CommonEvents.H1Temperature, H1TemperatureHandler);
+                GatedEventBase.Subscribe(CommonEvents.H0TargetTemperature, H0TargetTemperatureHandler);
+                GatedEventBase.Subscribe(CommonEvents.H1TargetTemperature, H1TargetTemperatureHandler);
+                GatedEventBase.Subscribe(CommonEvents.PartFanEnable, PartFanEnableHandler);
+                GatedEventBase.Subscribe(CommonEvents.H0PartFanDuty, H0PartFanDutyHandler);
+                GatedEventBase.Subscribe(CommonEvents.H1PartFanDuty, H1PartFan1DutyHandler);
+                GatedEventBase.Subscribe(CommonEvents.TriagedEvent, TriagedEventHandler);
+                GatedEventBase.Subscribe(CommonEvents.DisplayStatusWindow, DisplayStatusWindowHandler);
+                GatedEventBase.Subscribe(CommonEvents.SelectTab, SelectTabHandler);
+                GatedEventBase.Subscribe(CommonEvents.ToolHeadRelayOn, ToolHeadRelayOnHandler);
+                GatedEventBase.Subscribe(CommonEvents.CanisterStatus, CanisterStatusHandler);
                 SubscribeAdvanceDataEvents();
             }
 

@@ -1,7 +1,6 @@
 ﻿using Common.Events;
 using System;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 using System.Threading;
 
 namespace Common.GatedEvents
@@ -61,7 +60,7 @@ namespace Common.GatedEvents
     /// <remarks>
     /// To subscribe to the gated event, use normal syntax:
     ///     <code>
-    ///         AdvanceFilm.Event += StateMachine;
+    ///         GatedEventBase.Subscribe(AdvanceFilm, StateMachine);
     ///     </code>
     /// 
     /// To add an entity that wants to gate this event, call the RegisterEventGate method:
@@ -141,8 +140,6 @@ namespace Common.GatedEvents
         protected bool TerminateFlag = false;        
         protected AutoResetEvent WaitingForGate = new AutoResetEvent(false);
         private List<ControlListEntry> ControlList = new List<ControlListEntry>();
-
-        protected static Dictionary<gEventID, GatedEventBase> EventList = new Dictionary<gEventID, GatedEventBase>();
 
         /// <summary>
         /// Event Base class
@@ -257,50 +254,9 @@ namespace Common.GatedEvents
             ControlList.Add(new ControlListEntry(obj));
         }
 
-        static public void Subscribe<TArgs>(gEventID key, GatedEventHandler<TArgs> handler, [CallerMemberName] string MethodName = "(unknown)")
+        static public void Subscribe<TArgs>(GatedEventWithArgs<TArgs> thisEvent, GatedEventHandler<TArgs> handler)
         {
-            if (EventList.TryGetValue(key, out GatedEventBase EventInList))
-            {
-                var ThisEvent = EventInList as GatedEventWithArgs<TArgs>;
-                if (ThisEvent == null)
-                {
-                    string s = $"EventFound: {ThisEvent.Describe()}, does not match type expected: {typeof(GatedEventWithArgs<TArgs>).Name}, called from {MethodName}";
-                    Logger.WriteDebug(s);
-                    CommonEvents.Processor.AddTask(new TaskEvent(ThisEvent, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.EventTypeMismatch, ModelNames.Common, s)));
-                }
-                else
-                {
-                    ThisEvent.Event += handler;
-                }
-            }
-            else
-            {
-                var NewEvent = new GatedEventWithArgs<TArgs>(key.ToString());
-                EventList.Add(key, NewEvent);
-                NewEvent.Event += handler;
-            }
-        }
-
-        static public GatedEventWithArgs<TArgs> LookUpEvent<TArgs>(gEventID key, [CallerMemberName] string MethodName = "(unknown)")
-        {
-            if (EventList.TryGetValue(key, out GatedEventBase EventInList))
-            {
-                var ThisEvent = EventInList as GatedEventWithArgs<TArgs>;
-                if (ThisEvent == null)
-                {
-                    string s = $"EventFound: {ThisEvent.Describe()}, does not match type expected: {typeof(GatedEventWithArgs<TArgs>).Name}, called from {MethodName}";
-                    Logger.WriteDebug(s);
-                    CommonEvents.Processor.AddTask(new TaskEvent(ThisEvent, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.NonCritical, (uint)ErrorCodes.EventTypeMismatch, ModelNames.Common, s)));
-                }
-
-                return ThisEvent;
-            }
-            else
-            {
-                var NewEvent = new GatedEventWithArgs<TArgs>(key.ToString());
-                EventList.Add(key, NewEvent);
-                return NewEvent;
-            }
+            thisEvent.Event += handler;
         }
 
         protected void CloseGates()
