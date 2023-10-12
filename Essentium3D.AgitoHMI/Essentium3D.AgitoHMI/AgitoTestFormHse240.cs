@@ -100,7 +100,7 @@ namespace Essentium3D.AgitoHMI
                 loggingConfiguration.AddRule(target: new NLog.Windows.Forms.RichTextBoxTarget() { TargetForm = this, TargetRichTextBox = DebugConsole }, minLevel: NLog.LogLevel.Trace, maxLevel: NLog.LogLevel.Fatal);
 
 
-                CommonEvents.HseEvent.Event += HseEventHandler;
+                GatedEventBase.Subscribe(CommonEvents.HseEvent, HseEventHandler);
 
                 _statusBarTimer.Interval = 300;
                 _generalTimer.Interval = 500;

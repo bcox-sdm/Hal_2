@@ -58,8 +58,8 @@ namespace Common.GatedEvents
                 if (!EventsInitialized)
                 {
                     EventsInitialized = true;
-                    CommonEvents.WaitForThisTaskToFinish.Event += WaitForThisTaskToFinishHandler;
-                    CommonEvents.CallBack.Event += CallBackHandler;
+                    GatedEventBase.Subscribe(CommonEvents.WaitForThisTaskToFinish, WaitForThisTaskToFinishHandler);
+                    GatedEventBase.Subscribe(CommonEvents.CallBack, CallBackHandler);
                 }
             }
         }

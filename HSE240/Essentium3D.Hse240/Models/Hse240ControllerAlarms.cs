@@ -48,7 +48,7 @@ namespace Essentium3D.Hse240.Models
             _minFirmwareVersion = minVersions[ControllerWareVersions.Firmware];
             _minUsuerProgramVersion = minVersions[ControllerWareVersions.UserProgram];
 
-            CommonEvents.ResetEventLatch.Event += ResetEventLatchHandler;
+            GatedEventBase.Subscribe(CommonEvents.ResetEventLatch, ResetEventLatchHandler);
 
             CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarms())));
         }

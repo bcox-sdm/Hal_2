@@ -129,7 +129,7 @@ namespace Essentium3D.SmartFeeder.Models
             timer.Enabled = true;
 
             // Subscribe to eventHandler
-            GatedEventBase.Subscribe<IntDoubleArgs>(CommonEvents.ExtruderPosition, ExtruderPositionHandler);
+            GatedEventBase.Subscribe(CommonEvents.ExtruderPosition, ExtruderPositionHandler);
 
             TorqueAverageList = new List<double>[NumberOfCanisters];
             _canisterSM = new List<CanisterStateMachine>();

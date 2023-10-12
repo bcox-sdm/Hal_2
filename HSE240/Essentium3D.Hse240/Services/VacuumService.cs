@@ -16,7 +16,7 @@ namespace Essentium3D.Hse240.Services
         {
             _controller = controller;
 
-            GatedEventBase.Subscribe<PrinterStateArgs>(CommonEvents.PrinterState, PrinterStateHandler);
+            GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
             _serviceProvider = serviceProvider;
         }
 

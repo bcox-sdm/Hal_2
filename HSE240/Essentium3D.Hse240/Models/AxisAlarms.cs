@@ -105,8 +105,8 @@ namespace Essentium3D.Hse240.Models
 
             CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarm())));
 
-            CommonEvents.PrinterState.Event += PrinterStateHandler;
-            CommonEvents.ResetEventLatch.Event += ResetEventLatchHandler;
+            GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
+            GatedEventBase.Subscribe(CommonEvents.ResetEventLatch, ResetEventLatchHandler);
         }
 
         public List<IStatusItem> CreateStatusList()

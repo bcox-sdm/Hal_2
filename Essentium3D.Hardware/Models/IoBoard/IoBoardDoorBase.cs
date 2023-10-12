@@ -36,7 +36,7 @@ namespace Essentium3D.Hardware.Models
             CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown },
                                            new TaskEvent(this, CommonEvents.MonitorAction, new MonitorActionArgs(() => GetState()))));
 
-            CommonEvents.BuildVolumeDoorOpen.Event += BuildVolumeDoorOpenHandler;
+            GatedEventBase.Subscribe(CommonEvents.BuildVolumeDoorOpen, BuildVolumeDoorOpenHandler);
         }
 
         private void BuildVolumeDoorOpenHandler(IDescribe Sender, GatedEventBase ThisEvent,  DigitalStateArgs Args)

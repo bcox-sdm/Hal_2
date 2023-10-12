@@ -22,50 +22,50 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public IOBoardViewModel(GrpcChannel _channel)
         {
-            GatedEventBase.Subscribe<BoolArgs>(CommonEvents.IOBoardConnected, IOBoardConnectedHandler);
-            CommonEvents.BuildVolumeDoorOpen.Event += BuildVolumeDoorOpenHandler;
-            GatedEventBase.Subscribe<IntBoolArgs>(CommonEvents.ToolHeadRelayOn, ToolHeadRelayOnHandler);
-            CommonEvents.SafetyStatus.Event += SafetyStatusHandler;
+            GatedEventBase.Subscribe(CommonEvents.IOBoardConnected, IOBoardConnectedHandler);
+            GatedEventBase.Subscribe(CommonEvents.BuildVolumeDoorOpen, BuildVolumeDoorOpenHandler);
+            GatedEventBase.Subscribe(CommonEvents.ToolHeadRelayOn, ToolHeadRelayOnHandler);
+            GatedEventBase.Subscribe(CommonEvents.SafetyStatus, SafetyStatusHandler);
 
-            GatedEventBase.Subscribe<BoolArgs>(CommonEvents.InnerBedHeaterEnabled, InnerBedHeaterEnabledHandler);
-            GatedEventBase.Subscribe<DoubleArgs>(CommonEvents.InnerBedHeaterSetpoint, InnerBedHeaterSetpointHandler);            // Deg C
-            GatedEventBase.Subscribe<DoubleArgs>(CommonEvents.InnerBedHeaterTemperature, InnerBedHeaterTemperatureHandler);      // Deg C
+            GatedEventBase.Subscribe(CommonEvents.InnerBedHeaterEnabled, InnerBedHeaterEnabledHandler);
+            GatedEventBase.Subscribe(CommonEvents.InnerBedHeaterSetpoint, InnerBedHeaterSetpointHandler);            // Deg C
+            GatedEventBase.Subscribe(CommonEvents.InnerBedHeaterTemperature, InnerBedHeaterTemperatureHandler);      // Deg C
 
-            GatedEventBase.Subscribe<BoolArgs>(CommonEvents.OuterBedHeaterEnabled, OuterBedHeaterEnabledHandler);
-            GatedEventBase.Subscribe<DoubleArgs>(CommonEvents.OuterBedHeaterSetpoint, OuterBedHeaterSetpointHandler);            // Deg C
-            GatedEventBase.Subscribe<DoubleArgs>(CommonEvents.OuterBedHeaterTemperature, OuterBedHeaterTemperatureHandler);      // Deg C
+            GatedEventBase.Subscribe(CommonEvents.OuterBedHeaterEnabled, OuterBedHeaterEnabledHandler);
+            GatedEventBase.Subscribe(CommonEvents.OuterBedHeaterSetpoint, OuterBedHeaterSetpointHandler);            // Deg C
+            GatedEventBase.Subscribe(CommonEvents.OuterBedHeaterTemperature, OuterBedHeaterTemperatureHandler);      // Deg C
 
-            GatedEventBase.Subscribe<BoolArgs>(CommonEvents.InfraredHeater1Enabled, InfraredHeater1EnabledHandler);
-            GatedEventBase.Subscribe<DoubleArgs>(CommonEvents.InfraredHeater1Setpoint, InfraredHeater1SetpointHandler);          // Deg C
-            GatedEventBase.Subscribe<DoubleArgs>(CommonEvents.InfraredHeater1Temperature, InfraredHeater1TemperatureHandler);    // Deg C
+            GatedEventBase.Subscribe(CommonEvents.InfraredHeater1Enabled, InfraredHeater1EnabledHandler);
+            GatedEventBase.Subscribe(CommonEvents.InfraredHeater1Setpoint, InfraredHeater1SetpointHandler);          // Deg C
+            GatedEventBase.Subscribe(CommonEvents.InfraredHeater1Temperature, InfraredHeater1TemperatureHandler);    // Deg C
 
-            GatedEventBase.Subscribe<BoolArgs>(CommonEvents.InfraredHeater2Enabled, InfraredHeater2EnabledHandler);
-            GatedEventBase.Subscribe<DoubleArgs>(CommonEvents.InfraredHeater2Setpoint, InfraredHeater2SetpointHandler);          // Deg C
-            GatedEventBase.Subscribe<DoubleArgs>(CommonEvents.InfraredHeater2Temperature, InfraredHeater2TemperatureHandler);    // Deg C
+            GatedEventBase.Subscribe(CommonEvents.InfraredHeater2Enabled, InfraredHeater2EnabledHandler);
+            GatedEventBase.Subscribe(CommonEvents.InfraredHeater2Setpoint, InfraredHeater2SetpointHandler);          // Deg C
+            GatedEventBase.Subscribe(CommonEvents.InfraredHeater2Temperature, InfraredHeater2TemperatureHandler);    // Deg C
 
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.RedBuildVolumeLightOn, RedBuildVolumeLightOnHandler);
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.GreenBuildVolumeLightOn, GreenBuildVolumeLightOnHandler);
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.YellowBuildVolumeLightOn, YellowBuildVolumeLightOnHandler);
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.Alarm1LightOn, Alarm1LightOnHandler);
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.Alarm2LightOn, Alarm2LightOnHandler);
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.SpareLightOn, SpareLightOnHandler);
+            GatedEventBase.Subscribe(CommonEvents.RedBuildVolumeLightOn, RedBuildVolumeLightOnHandler);
+            GatedEventBase.Subscribe(CommonEvents.GreenBuildVolumeLightOn, GreenBuildVolumeLightOnHandler);
+            GatedEventBase.Subscribe(CommonEvents.YellowBuildVolumeLightOn, YellowBuildVolumeLightOnHandler);
+            GatedEventBase.Subscribe(CommonEvents.Alarm1LightOn, Alarm1LightOnHandler);
+            GatedEventBase.Subscribe(CommonEvents.Alarm2LightOn, Alarm2LightOnHandler);
+            GatedEventBase.Subscribe(CommonEvents.SpareLightOn, SpareLightOnHandler);
 
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.Dryer1On, Dryer1OnHandler);
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.Dryer2On, Dryer2OnHandler);
+            GatedEventBase.Subscribe(CommonEvents.Dryer1On, Dryer1OnHandler);
+            GatedEventBase.Subscribe(CommonEvents.Dryer2On, Dryer2OnHandler);
 
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.Canister0Closed, Canister0ClosedHandler);
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.Canister1Closed, Canister1ClosedHandler);
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.Canister2Closed, Canister2ClosedHandler);
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.Canister3Closed, Canister3ClosedHandler);
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.Canister4Closed, Canister4ClosedHandler);
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.Canister5Closed, Canister5ClosedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Canister0Closed, Canister0ClosedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Canister1Closed, Canister1ClosedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Canister2Closed, Canister2ClosedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Canister3Closed, Canister3ClosedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Canister4Closed, Canister4ClosedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Canister5Closed, Canister5ClosedHandler);
 
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.Button1Pressed, Button1PressedHandler);
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.Button2Pressed, Button2PressedHandler);
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.Button3Pressed, Button3PressedHandler);
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.Button4Pressed, Button4PressedHandler);
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.Button5Pressed, Button5PressedHandler);
-            GatedEventBase.Subscribe<DigitalStateArgs>(CommonEvents.Button6Pressed, Button6PressedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Button1Pressed, Button1PressedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Button2Pressed, Button2PressedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Button3Pressed, Button3PressedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Button4Pressed, Button4PressedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Button5Pressed, Button5PressedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Button6Pressed, Button6PressedHandler);
 
             _advanceServiceClient = new AdvanceServiceClient(_channel);
             _maintenanceServiceClient = new MaintenanceServiceClient(_channel);

@@ -138,10 +138,10 @@ namespace Essentium3D.Hse.Models
             var EventContainers = new List<Type>() { typeof(CommonEvents) };
             initEventProcessor = new InitEventProcessor("HseBase", EventContainers);
 
-            CommonEvents.PrinterState.Event += PrinterStateHandler;
-            CommonEvents.ResetEventLatch.Event += ResetEventLatchHandler;
-            CommonEvents.Terminate.Event += TerminateHandler;
-            CommonEvents.TerminateMachine.Event += TerminateMachineHandler;
+            GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
+            GatedEventBase.Subscribe(CommonEvents.ResetEventLatch, ResetEventLatchHandler);
+            GatedEventBase.Subscribe(CommonEvents.Terminate, TerminateHandler);
+            GatedEventBase.Subscribe(CommonEvents.TerminateMachine, TerminateMachineHandler);
         }
 
         #endregion Constructor

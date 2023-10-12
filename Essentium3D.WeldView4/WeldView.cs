@@ -38,14 +38,14 @@ namespace Essentium3D.WeldView
         public WeldView4(CameraSettings settings)
         {
             Settings = settings;
-            CommonEvents.SoftInit.Event += SoftInitHandler;
-            AppEvents.LaserPowerControlMethod.Event += LaserPowerControlMethodHandler;
-            AppEvents.HardwareTriggerFPS.Event += HardwareTriggerFPSHandler;
-            AppEvents.HardwareTriggerStart.Event += HardwareTriggerStartHandler;
-            AppEvents.HardwareTriggerSingle.Event += HardwareTriggerSingleHandler;
-            AppEvents.SendCameraImages.Event += SendCameraImagesHandler;
-            AppEvents.LeftCameraEnable.Event += LeftCameraEnableHandler;
-            AppEvents.RightCameraEnable.Event += RightCameraEnableHandler;
+            GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
+            GatedEventBase.Subscribe(AppEvents.LaserPowerControlMethod, LaserPowerControlMethodHandler);
+            GatedEventBase.Subscribe(AppEvents.HardwareTriggerFPS, HardwareTriggerFPSHandler);
+            GatedEventBase.Subscribe(AppEvents.HardwareTriggerStart, HardwareTriggerStartHandler);
+            GatedEventBase.Subscribe(AppEvents.HardwareTriggerSingle, HardwareTriggerSingleHandler);
+            GatedEventBase.Subscribe(AppEvents.SendCameraImages, SendCameraImagesHandler);
+            GatedEventBase.Subscribe(AppEvents.LeftCameraEnable, LeftCameraEnableHandler);
+            GatedEventBase.Subscribe(AppEvents.RightCameraEnable, RightCameraEnableHandler);
         }
 
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)

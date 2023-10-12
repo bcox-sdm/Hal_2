@@ -60,7 +60,7 @@ namespace Common.GatedEvents
     /// <remarks>
     /// To subscribe to the gated event, use normal syntax:
     ///     <code>
-    ///         AdvanceFilm.Event += StateMachine;
+    ///         GatedEventBase.Subscribe(AdvanceFilm, StateMachine);
     ///     </code>
     /// 
     /// To add an entity that wants to gate this event, call the RegisterEventGate method:
