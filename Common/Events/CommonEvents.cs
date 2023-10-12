@@ -129,7 +129,9 @@ namespace Common.Events
         T1ZOffset,                      // DoubleArgs
         T1XOffset,                      // DoubleArgs
         T1YOffset,                      // DoubleArgs
-}
+        MeasurePartPrepare,             // BaseArgs
+        MeasurePartHeight,              // BaseArgs
+    }
 
 public class CommonEvents
     {

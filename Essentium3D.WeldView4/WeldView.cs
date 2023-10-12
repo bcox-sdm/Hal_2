@@ -276,7 +276,7 @@ namespace Essentium3D.WeldView
 
         #region IDescribe
 
-        public string Describe(string Preface = "") { return "AgitoTestFormHse240"; }
+        public string Describe(string Preface = "") { return "WeldView"; }
 
         #endregion
 

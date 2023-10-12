@@ -37,20 +37,19 @@ namespace Essentium3D.DeD.Models
         public override bool IsHoming => base.IsHoming;
         public override bool IsHomeSuccessful => base.IsHomeSuccessful;
         public override double PrintProgress => throw new NotImplementedException();
-        public override bool IsPaused { get => Messenger101.GetRegister<bool>(RegistersDeD.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(RegistersDeD.Controller101.PRINT_PAUSED, value); }
+        public override bool IsPaused { get => Messenger101.GetRegister<bool>(Registers.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(Registers.Controller101.PRINT_PAUSED, value); }
         public override double DynamicZOffset { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public override double TopoDisipationDistance { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public override string ConfigFilePath => $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}";
-        public bool IsSynchronized => Messenger101.GetRegister<bool>(RegistersDeD.Controller101.AXES_SYNCHRONIZE_Z);
+        public bool IsSynchronized => Messenger101.GetRegister<bool>(Registers.Controller101.AXES_SYNCHRONIZE_Z);
         public int CNCFreeSpace => Controller101.CNCA.FreeSpace;
-        public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(RegistersDeD.Controller101.TOUCH_DONE_CAL);
+        public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(Registers.Controller101.TOUCH_DONE_CAL);
         public override ON_OFF StepMode { get { return Controller101.CNCA.StepMode; } set { Controller101.CNCA.StepMode = value; } }
         public override int FeedrateOverride { get { return Controller101.CNCA.Percents; } set { Controller101.CNCA.Percents = value; } }
         public bool IsTouchActive => Messenger101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString());
         public CalibrationSettings CalibrationSettings { get; set; }
-        public double CalibrationMinZ { get => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.MIN_Z_CAL)); set => Controller101.SetRegister(RegistersDeD.Controller101.MIN_Z_CAL, Z0.ConvertToCounts(value)); }
+        public double CalibrationMinZ { get => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Registers.Controller101.MIN_Z_CAL)); set => Controller101.SetRegister(Registers.Controller101.MIN_Z_CAL, Z0.ConvertToCounts(value)); }
         public override TopoState TopoEnable { get => base.TopoEnable; set => base.TopoEnable = value; }
-        public Registers RegistersDeD { get; } = new Registers();
         public double CalibrationProgress => GetCalibrationStatus();
         public FileWatcherList<Point3D> BedMappingResults { get; set; } = new FileWatcherList<Point3D>();
         public FileWatcherList<GoToPoint> BedMappingPoints { get; set; } = new FileWatcherList<GoToPoint>();
@@ -106,8 +105,8 @@ namespace Essentium3D.DeD.Models
                 BLTouch.StowPin();
 
             }
-            Controller101.SetRegister(RegistersDeD.Controller101.START_TOUCH_ROUTINE_T0, false);
-            Controller101.SetRegister(RegistersDeD.Controller101.START_TOUCH_ROUTINE_CAL, false);
+            Controller101.SetRegister(Registers.Controller101.START_TOUCH_ROUTINE_T0, false);
+            Controller101.SetRegister(Registers.Controller101.START_TOUCH_ROUTINE_CAL, false);
         }
 
         public override void SetZLimits(bool inPrint = false)
@@ -139,11 +138,11 @@ namespace Essentium3D.DeD.Models
 
         public double GetCalibrationTouchSample()
         {
-            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.SAMPLE_CAL));
+            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Registers.Controller101.SAMPLE_CAL));
         }
         public TriggerSourceType GetCalibrationTouchSource()
         {
-            return (TriggerSourceType)(object)Controller101.GetRegister<int>(RegistersDeD.Controller101.PROBE_SOURCE_CAL);
+            return (TriggerSourceType)(object)Controller101.GetRegister<int>(Registers.Controller101.PROBE_SOURCE_CAL);
         }
 
         public void StartCalibrationTouchRoutine()
@@ -159,9 +158,9 @@ namespace Essentium3D.DeD.Models
 
             Logger.WriteDebug($"Starting Touch Routine");
             Z0.Enable();
-            Controller101.SetRegister<int>(RegistersDeD.Controller101.Z_SEARCH_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
-            Controller101.SetRegister<int>(RegistersDeD.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
-            Controller101.SetRegister<bool>(RegistersDeD.Controller101.START_TOUCH_ROUTINE_CAL, true);
+            Controller101.SetRegister<int>(Registers.Controller101.Z_SEARCH_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
+            Controller101.SetRegister<int>(Registers.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
+            Controller101.SetRegister<bool>(Registers.Controller101.START_TOUCH_ROUTINE_CAL, true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
         public override void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp)
@@ -324,7 +323,7 @@ namespace Essentium3D.DeD.Models
 
         public override TopoState GetTopoState()
         {
-            int isTopoEnabled = Controller101.GetRegister<int>(RegistersDeD.Controller101.ENABLE_TOPO);
+            int isTopoEnabled = Controller101.GetRegister<int>(Registers.Controller101.ENABLE_TOPO);
 
             if (isTopoEnabled == 0) return TopoState.Disabled;
             if (isTopoEnabled == 1) return TopoState.Enabled;
@@ -337,29 +336,29 @@ namespace Essentium3D.DeD.Models
         {
             if (state == TopoState.Disabled)
             {
-                Controller101.SetRegister(RegistersDeD.Controller101.ENABLE_TOPO, 0);
+                Controller101.SetRegister(Registers.Controller101.ENABLE_TOPO, 0);
                 Thread.Sleep(50);
-                Controller101.SetRegister(RegistersDeD.Controller101.ERRMAP_TOOLHEAD, -1);
+                Controller101.SetRegister(Registers.Controller101.ERRMAP_TOOLHEAD, -1);
             }
             else if (state == TopoState.DisableHead)
             {
-                Controller101.SetRegister(RegistersDeD.Controller101.ERRMAP_TOOLHEAD, -1);
+                Controller101.SetRegister(Registers.Controller101.ERRMAP_TOOLHEAD, -1);
             }
             else if (state == TopoState.Enabled)
             {
-                Controller101.SetRegister(RegistersDeD.Controller101.ENABLE_TOPO, 1);
+                Controller101.SetRegister(Registers.Controller101.ENABLE_TOPO, 1);
             }
             else if (state == TopoState.SetToT0)
             {
-                Controller101.SetRegister(RegistersDeD.Controller101.ENABLE_TOPO, 1);
+                Controller101.SetRegister(Registers.Controller101.ENABLE_TOPO, 1);
                 Thread.Sleep(50);
-                Controller101.SetRegister(RegistersDeD.Controller101.ERRMAP_TOOLHEAD, 0);
+                Controller101.SetRegister(Registers.Controller101.ERRMAP_TOOLHEAD, 0);
             }
             else if (state == TopoState.SetToT1)
             {
-                Controller101.SetRegister(RegistersDeD.Controller101.ENABLE_TOPO, 1);
+                Controller101.SetRegister(Registers.Controller101.ENABLE_TOPO, 1);
                 Thread.Sleep(50);
-                Controller101.SetRegister(RegistersDeD.Controller101.ERRMAP_TOOLHEAD, 1);
+                Controller101.SetRegister(Registers.Controller101.ERRMAP_TOOLHEAD, 1);
             }
         }
 
