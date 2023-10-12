@@ -69,46 +69,41 @@ namespace Essentium3D.Hse.Models
 
             AgitoDigitalInput touchSensor = _toolHead.TouchSensor as AgitoDigitalInput;
 
-            var PositionEvent = GatedEventBase.LookUpEvent<IntDoubleArgs>(gEventID.Position);
-            PositionX = new AgitoStatusItem<double>(_toolHead.X as AgitoMainAxis, "Pos", x => _toolHead.X.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, PositionEvent, new IntDoubleArgs() { I = (int)AxisID.X, D = x }));
-            PositionY = new AgitoStatusItem<double>(_toolHead.Y as AgitoMainAxis, "Pos", x => _toolHead.Y.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, PositionEvent, new IntDoubleArgs() { I = (int)AxisID.Y, D = x }));
-            PositionZ = new AgitoStatusItem<double>(_toolHead.Z as AgitoMainAxis, "Pos", x => _toolHead.Z.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, PositionEvent, new IntDoubleArgs() { I = (int)AxisID.Z, D = x }));
-            PositionE = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "Pos", x => _toolHead.Extruder.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, PositionEvent, new IntDoubleArgs() { I = (int)AxisID.E, D = x }));
+            PositionX = new AgitoStatusItem<double>(_toolHead.X as AgitoMainAxis, "Pos", x => _toolHead.X.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, CommonEvents.Position, new IntDoubleArgs() { I = (int)AxisID.X, D = x }));
+            PositionY = new AgitoStatusItem<double>(_toolHead.Y as AgitoMainAxis, "Pos", x => _toolHead.Y.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, CommonEvents.Position, new IntDoubleArgs() { I = (int)AxisID.Y, D = x }));
+            PositionZ = new AgitoStatusItem<double>(_toolHead.Z as AgitoMainAxis, "Pos", x => _toolHead.Z.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, CommonEvents.Position, new IntDoubleArgs() { I = (int)AxisID.Z, D = x }));
+            PositionE = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "Pos", x => _toolHead.Extruder.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, CommonEvents.Position, new IntDoubleArgs() { I = (int)AxisID.E, D = x }));
 
-            var VelocityEvent = GatedEventBase.LookUpEvent<IntDoubleArgs>(gEventID.Velocity);
-            VelX = new AgitoStatusItem<double>(_toolHead.X as AgitoMainAxis, "Vel[3]", x => _toolHead.X.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, VelocityEvent, new IntDoubleArgs() { I = (int)AxisID.X, D = x }));
-            VelY = new AgitoStatusItem<double>(_toolHead.Y as AgitoMainAxis, "Vel[3]", x => _toolHead.Y.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, VelocityEvent, new IntDoubleArgs() { I = (int)AxisID.Y, D = x }));
-            VelZ = new AgitoStatusItem<double>(_toolHead.Z as AgitoMainAxis, "Vel[3]", x => _toolHead.Z.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, VelocityEvent, new IntDoubleArgs() { I = (int)AxisID.Z, D = x }));
-            VelE = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "Vel[3]", x => _toolHead.Extruder.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, VelocityEvent, new IntDoubleArgs() { I = (int)AxisID.E, D = x }));
+            VelX = new AgitoStatusItem<double>(_toolHead.X as AgitoMainAxis, "Vel[3]", x => _toolHead.X.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, CommonEvents.Velocity, new IntDoubleArgs() { I = (int)AxisID.X, D = x }));
+            VelY = new AgitoStatusItem<double>(_toolHead.Y as AgitoMainAxis, "Vel[3]", x => _toolHead.Y.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, CommonEvents.Velocity, new IntDoubleArgs() { I = (int)AxisID.Y, D = x }));
+            VelZ = new AgitoStatusItem<double>(_toolHead.Z as AgitoMainAxis, "Vel[3]", x => _toolHead.Z.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, CommonEvents.Velocity, new IntDoubleArgs() { I = (int)AxisID.Z, D = x }));
+            VelE = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "Vel[3]", x => _toolHead.Extruder.ConvertToUserUnits(x), x => new TaskEvent(_toolHead, CommonEvents.Velocity, new IntDoubleArgs() { I = (int)AxisID.E, D = x }));
 
-            var MotorOnEvent = GatedEventBase.LookUpEvent<Int2String2Args>(gEventID.MotorOn);
-            MotorOnX = new AgitoStatusItem<ON_OFF>(_toolHead.X as AgitoMainAxis, "MotorOn", x => (ON_OFF)x, x => new TaskEvent(_toolHead, MotorOnEvent, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }));
-            MotorOnY = new AgitoStatusItem<ON_OFF>(_toolHead.Y as AgitoMainAxis, "MotorOn", x => (ON_OFF)x, x => new TaskEvent(_toolHead, MotorOnEvent, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)x }));
-            MotorOnZ = new AgitoStatusItem<ON_OFF>(_toolHead.Z as AgitoMainAxis, "MotorOn", x => (ON_OFF)x, x => new TaskEvent(_toolHead, MotorOnEvent, new Int2String2Args(x) { I = (int)AxisID.Z, I2 = (int)x }));
-            MotorOnE = new AgitoStatusItem<ON_OFF>(_toolHead.Extruder as AgitoExtruder, "MotorOn", x => (ON_OFF)x, x => new TaskEvent(_toolHead, MotorOnEvent, new Int2String2Args(x) { I = (int)AxisID.E, I2 = (int)x }));
-            HEnable = new AgitoStatusItem<ON_OFF>(_toolHead.Heater as AgitoHeater, "MotorOn", x => (ON_OFF)x, x => new TaskEvent(_toolHead, MotorOnEvent, new Int2String2Args(x) { I = (int)AxisID.H0, I2 = (int)x }));
+            MotorOnX = new AgitoStatusItem<ON_OFF>(_toolHead.X as AgitoMainAxis, "MotorOn", x => (ON_OFF)x, x => new TaskEvent(_toolHead, CommonEvents.MotorOn, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }));
+            MotorOnY = new AgitoStatusItem<ON_OFF>(_toolHead.Y as AgitoMainAxis, "MotorOn", x => (ON_OFF)x, x => new TaskEvent(_toolHead, CommonEvents.MotorOn, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)x }));
+            MotorOnZ = new AgitoStatusItem<ON_OFF>(_toolHead.Z as AgitoMainAxis, "MotorOn", x => (ON_OFF)x, x => new TaskEvent(_toolHead, CommonEvents.MotorOn, new Int2String2Args(x) { I = (int)AxisID.Z, I2 = (int)x }));
+            MotorOnE = new AgitoStatusItem<ON_OFF>(_toolHead.Extruder as AgitoExtruder, "MotorOn", x => (ON_OFF)x, x => new TaskEvent(_toolHead, CommonEvents.MotorOn, new Int2String2Args(x) { I = (int)AxisID.E, I2 = (int)x }));
+            HEnable = new AgitoStatusItem<ON_OFF>(_toolHead.Heater as AgitoHeater, "MotorOn", x => (ON_OFF)x, x => new TaskEvent(_toolHead, CommonEvents.MotorOn, new Int2String2Args(x) { I = (int)AxisID.H0, I2 = (int)x }));
 
-            HTemperature = new AgitoStatusItem<double>((_toolHead.X as AgitoMainAxis).Messenger, (_toolHead.Heater as AgitoHeater).Reg_Temperature.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => TaskEvent.Make(_toolHead, gEventID.H0Temperature, new DoubleArgs() { D = x }));
-            HTargetTemperature = new AgitoStatusItem<double>((_toolHead.X as AgitoMainAxis).Messenger, (_toolHead.Heater as AgitoHeater).Reg_TemperatureReference.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => TaskEvent.Make(_toolHead, gEventID.H0TargetTemperature, new DoubleArgs() { D = x }));
-            TouchSensor = new AgitoStatusItem<bool>(touchSensor.IOSource, "DInPort", x => (x & 1 << touchSensor.InputNum - 1) != 0, x => TaskEvent.Make(_toolHead, gEventID.TouchSensed, new BoolArgs() { B = x }));
-            ECurrent = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => TaskEvent.Make(_toolHead, gEventID.Current, new IntDoubleArgs() { I = (int)AxisID.E, D = x }));
-            HCurrent = new AgitoStatusItem<double>(_toolHead.Heater as AgitoHeater, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => TaskEvent.Make(_toolHead, gEventID.Current, new IntDoubleArgs() { I = (int)AxisID.H0, D = x }));
-            HomingStatX = new AgitoStatusItem<HomingStatType>(_toolHead.X as AgitoMainAxis, "HomingStat", x => (HomingStatType)x, x => TaskEvent.Make(_toolHead, gEventID.HomingStatX, new IntArgs() { I = (int)x }));
-            HomingStatY = new AgitoStatusItem<HomingStatType>(_toolHead.Y as AgitoMainAxis, "HomingStat", x => (HomingStatType)x, x => TaskEvent.Make(_toolHead, gEventID.HomingStatY, new IntArgs() { I = (int)x }));
-            HomingStatZ = new AgitoStatusItem<HomingStatType>(_toolHead.Z as AgitoMainAxis, "HomingStat", x => (HomingStatType)x, x => TaskEvent.Make(_toolHead, gEventID.HomingStatZ, new IntArgs() { I = (int)x }));
-            KValue = new AgitoStatusItem<double>((_toolHead.Extruder as AgitoExtruder).Messenger, (_toolHead.Extruder as AgitoExtruder).CncKValue.ToString(), x => x / (double)AuxiliaryConstants.K_VALUE_MULTIPLIER, x => TaskEvent.Make(_toolHead, gEventID.KValue, new DoubleArgs() { D = x }));
+            HTemperature = new AgitoStatusItem<double>((_toolHead.X as AgitoMainAxis).Messenger, (_toolHead.Heater as AgitoHeater).Reg_Temperature.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => new TaskEvent(_toolHead, CommonEvents.H0Temperature, new DoubleArgs() { D = x }));
+            HTargetTemperature = new AgitoStatusItem<double>((_toolHead.X as AgitoMainAxis).Messenger, (_toolHead.Heater as AgitoHeater).Reg_TemperatureReference.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => new TaskEvent(_toolHead, CommonEvents.H0TargetTemperature, new DoubleArgs() { D = x }));
+            TouchSensor = new AgitoStatusItem<bool>(touchSensor.IOSource, "DInPort", x => (x & 1 << touchSensor.InputNum - 1) != 0, x => new TaskEvent(_toolHead, CommonEvents.TouchSensed, new BoolArgs() { B = x }));
+            ECurrent = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => new TaskEvent(_toolHead, CommonEvents.Current, new IntDoubleArgs() { I = (int)AxisID.E, D = x }));
+            HCurrent = new AgitoStatusItem<double>(_toolHead.Heater as AgitoHeater, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => new TaskEvent(_toolHead, CommonEvents.Current, new IntDoubleArgs() { I = (int)AxisID.H0, D = x }));
+            HomingStatX = new AgitoStatusItem<HomingStatType>(_toolHead.X as AgitoMainAxis, "HomingStat", x => (HomingStatType)x, x => new TaskEvent(_toolHead, CommonEvents.HomingStatX, new IntArgs() { I = (int)x }));
+            HomingStatY = new AgitoStatusItem<HomingStatType>(_toolHead.Y as AgitoMainAxis, "HomingStat", x => (HomingStatType)x, x => new TaskEvent(_toolHead, CommonEvents.HomingStatY, new IntArgs() { I = (int)x }));
+            HomingStatZ = new AgitoStatusItem<HomingStatType>(_toolHead.Z as AgitoMainAxis, "HomingStat", x => (HomingStatType)x, x => new TaskEvent(_toolHead, CommonEvents.HomingStatZ, new IntArgs() { I = (int)x }));
+            KValue = new AgitoStatusItem<double>((_toolHead.Extruder as AgitoExtruder).Messenger, (_toolHead.Extruder as AgitoExtruder).CncKValue.ToString(), x => x / (double)AuxiliaryConstants.K_VALUE_MULTIPLIER, x => new TaskEvent(_toolHead, CommonEvents.KValue, new DoubleArgs() { D = x }));
 
-            var MotionStatusEvent = GatedEventBase.LookUpEvent<Int2String2Args>(gEventID.MotionStatus);
-            MotionStatusX = new AgitoStatusItem<MotionStatType>(_toolHead.X as AgitoMainAxis, "MotionStat", x => (MotionStatType)(x), x => new TaskEvent(_toolHead, MotionStatusEvent, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)(x) }));
-            MotionStatusY = new AgitoStatusItem<MotionStatType>(_toolHead.Y as AgitoMainAxis, "MotionStat", x => (MotionStatType)(x), x => new TaskEvent(_toolHead, MotionStatusEvent, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)(x) }));
-            MotionStatusZ = new AgitoStatusItem<MotionStatType>(_toolHead.Z as AgitoMainAxis, "MotionStat", x => (MotionStatType)(x), x => new TaskEvent(_toolHead, MotionStatusEvent, new Int2String2Args(x) { I = (int)AxisID.Z, I2 = (int)(x) }));
-            MotionStatusE = new AgitoStatusItem<MotionStatType>(_toolHead.Extruder as AgitoExtruder, "MotionStat", x => (MotionStatType)(x), x => new TaskEvent(_toolHead, MotionStatusEvent, new Int2String2Args(x) { I = (int)AxisID.E, I2 = (int)(x) }));
+            MotionStatusX = new AgitoStatusItem<MotionStatType>(_toolHead.X as AgitoMainAxis, "MotionStat", x => (MotionStatType)(x), x => new TaskEvent(_toolHead, CommonEvents.MotionStatus, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)(x) }));
+            MotionStatusY = new AgitoStatusItem<MotionStatType>(_toolHead.Y as AgitoMainAxis, "MotionStat", x => (MotionStatType)(x), x => new TaskEvent(_toolHead, CommonEvents.MotionStatus, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)(x) }));
+            MotionStatusZ = new AgitoStatusItem<MotionStatType>(_toolHead.Z as AgitoMainAxis, "MotionStat", x => (MotionStatType)(x), x => new TaskEvent(_toolHead, CommonEvents.MotionStatus, new Int2String2Args(x) { I = (int)AxisID.Z, I2 = (int)(x) }));
+            MotionStatusE = new AgitoStatusItem<MotionStatType>(_toolHead.Extruder as AgitoExtruder, "MotionStat", x => (MotionStatType)(x), x => new TaskEvent(_toolHead, CommonEvents.MotionStatus, new Int2String2Args(x) { I = (int)AxisID.E, I2 = (int)(x) }));
 
-            var MMotionReasonEvent = GatedEventBase.LookUpEvent<Int2String2Args>(gEventID.MotionReason);
-            MotionReasonX = new AgitoStatusItem<MotionReasonType>(_toolHead.X as AgitoMainAxis, "MotionReason", x => (MotionReasonType)(x), x => new TaskEvent(_toolHead, MMotionReasonEvent, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }));
-            MotionReasonY = new AgitoStatusItem<MotionReasonType>(_toolHead.Y as AgitoMainAxis, "MotionReason", x => (MotionReasonType)(x), x => new TaskEvent(_toolHead, MMotionReasonEvent, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)x }));
-            MotionReasonZ = new AgitoStatusItem<MotionReasonType>(_toolHead.Z as AgitoMainAxis, "MotionReason", x => (MotionReasonType)(x), x => new TaskEvent(_toolHead, MMotionReasonEvent, new Int2String2Args(x) { I = (int)AxisID.Z, I2 = (int)x }));
-            MotionReasonE = new AgitoStatusItem<MotionReasonType>(_toolHead.Extruder as AgitoExtruder, "MotionReason", x => (MotionReasonType)(x), x => new TaskEvent(_toolHead, MMotionReasonEvent, new Int2String2Args(x) { I = (int)AxisID.E, I2 = (int)x }));
+            MotionReasonX = new AgitoStatusItem<MotionReasonType>(_toolHead.X as AgitoMainAxis, "MotionReason", x => (MotionReasonType)(x), x => new TaskEvent(_toolHead, CommonEvents.MotionReason, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }));
+            MotionReasonY = new AgitoStatusItem<MotionReasonType>(_toolHead.Y as AgitoMainAxis, "MotionReason", x => (MotionReasonType)(x), x => new TaskEvent(_toolHead, CommonEvents.MotionReason, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)x }));
+            MotionReasonZ = new AgitoStatusItem<MotionReasonType>(_toolHead.Z as AgitoMainAxis, "MotionReason", x => (MotionReasonType)(x), x => new TaskEvent(_toolHead, CommonEvents.MotionReason, new Int2String2Args(x) { I = (int)AxisID.Z, I2 = (int)x }));
+            MotionReasonE = new AgitoStatusItem<MotionReasonType>(_toolHead.Extruder as AgitoExtruder, "MotionReason", x => (MotionReasonType)(x), x => new TaskEvent(_toolHead, CommonEvents.MotionReason, new Int2String2Args(x) { I = (int)AxisID.E, I2 = (int)x }));
         }
 
         public List<IStatusItem> CreateStatusList()

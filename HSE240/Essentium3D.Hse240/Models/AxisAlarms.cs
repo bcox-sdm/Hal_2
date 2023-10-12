@@ -93,13 +93,13 @@ namespace Essentium3D.Hse240.Models
             Axis = axis;
             ModelName = axisName;
 
-            FaultStatus = new AgitoStatusItem<ConFlt>(Axis, "ConFlt", x => (ConFlt)x, x => TaskEvent.Make(this, gEventID.ControllerFault, new Int2String2Args(x) { I = (int)Axis.PortId, I2 = (int)x }));
+            FaultStatus = new AgitoStatusItem<ConFlt>(Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)Axis.PortId, I2 = (int)x }));
 
-            HWProtectBits = new AgitoStatusItem<HWProtectBits>(Axis, "HWProtectBits", x => (HWProtectBits)x, x => TaskEvent.Make(this, gEventID.HWProtectBits, new IntIntArgs() { I = (int)Axis.PortId, I2 = (int)x }));
+            HWProtectBits = new AgitoStatusItem<HWProtectBits>(Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(this, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)Axis.PortId, I2 = (int)x }));
 
-            StatReg = new AgitoStatusItem<StatReg>(Axis, "StatReg", x => (StatReg)x, x => TaskEvent.Make(this, gEventID.StatusRegister, new IntIntArgs() { I = (int)Axis.PortId, I2 = (int)x }));
+            StatReg = new AgitoStatusItem<StatReg>(Axis, "StatReg", x => (StatReg)x, x => new TaskEvent(this, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)Axis.PortId, I2 = (int)x }));
 
-            CiStatus_1 = new AgitoStatusItem<CiStatus_1>(Axis, "CIStatus[1]", x => (CiStatus_1)x, x => TaskEvent.Make(this, gEventID.CiStatus1, new IntIntArgs() { I = (int)Axis.PortId, I2 = (int)x }));
+            CiStatus_1 = new AgitoStatusItem<CiStatus_1>(Axis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(this, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)Axis.PortId, I2 = (int)x }));
 
             BoardTemp = boardTemp;
 

@@ -40,14 +40,14 @@ namespace Essentium3D.Hse240.Models
             VacuumBedSettings = vacuumBedSettings;
             var toolhead = toolheads[0];
             var hozzleSafety = toolhead.HozzleSafetyStatus as AgitoDigitalInput;
-            Hozzle0Safety = new AgitoStatusItem<bool>(hozzleSafety.IOSource, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => TaskEvent.Make(toolhead, gEventID.ToolHeadRelayOn, new IntBoolArgs() {I = 0, B = x }));
+            Hozzle0Safety = new AgitoStatusItem<bool>(hozzleSafety.IOSource, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(toolhead, CommonEvents.ToolHeadRelayOn, new IntBoolArgs() {I = 0, B = x }));
 
             toolhead = toolheads[1];
             hozzleSafety = toolhead.HozzleSafetyStatus as AgitoDigitalInput;
-            Hozzle1Safety = new AgitoStatusItem<bool>(hozzleSafety.IOSource, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => TaskEvent.Make(toolhead, gEventID.ToolHeadRelayOn, new IntBoolArgs() { I = 1, B = x }));
+            Hozzle1Safety = new AgitoStatusItem<bool>(hozzleSafety.IOSource, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(toolhead, CommonEvents.ToolHeadRelayOn, new IntBoolArgs() { I = 1, B = x }));
 
-            JammingCounter = new AgitoStatusItem<int>(toolhead.Extruder as AgitoExtruder, (toolhead.Extruder as AgitoExtruder).JamDetectionCounter.Mnemonic, x => x, x => TaskEvent.Make(toolhead, gEventID.JammingCounter, new IntArgs() { I = x }));            
-            VacuumPressure = new AgitoStatusItem<double>((toolhead.X as AgitoMainAxis).Messenger, "AAInPort[1]", x => x, x => TaskEvent.Make(toolhead, gEventID.VacuumPressure, new DoubleArgs() { D = x }));       
+            JammingCounter = new AgitoStatusItem<int>(toolhead.Extruder as AgitoExtruder, (toolhead.Extruder as AgitoExtruder).JamDetectionCounter.Mnemonic, x => x, x => new TaskEvent(toolhead, CommonEvents.JammingCounter, new IntArgs() { I = x }));            
+            VacuumPressure = new AgitoStatusItem<double>((toolhead.X as AgitoMainAxis).Messenger, "AAInPort[1]", x => x, x => new TaskEvent(toolhead, CommonEvents.VacuumPressure, new DoubleArgs() { D = x }));       
 
             CommonEvents.ResetEventLatch.Event += ResetEventLatchHandler;
 

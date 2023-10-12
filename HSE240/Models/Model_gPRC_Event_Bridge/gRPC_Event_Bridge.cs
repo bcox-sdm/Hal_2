@@ -16,16 +16,35 @@ namespace Model_gRPC_Event_Bridge
         public GatedEventBase[] EventsList;
         private string[] EventNames;
 
-        
-
         public gRPCEventBridge(string Name, List<Type> EventContainers) : base(Name)
         {
-            MakeEventsList(EventContainers);
+            MakeEventsList();                                       // Subscribe to events in CommonEvents
+
+            MakeEventsList(EventContainers);                        // Subscribe to events not in CommonEvents
 
             CommonEvents.TerminateComplete.Event += TerminateCompleteHandler;
         }
 
         #region IEventsBridge
+
+        private void MakeEventsList()
+        {
+            int[] values = (int[])Enum.GetValues(typeof(EventIDs));
+            int max = 0;
+            foreach (int value in values)
+                if (value > max)
+                    max = value;
+
+            EventsList = new GatedEventBase[max + 1];
+            string[] EventNameSource = System.Enum.GetNames(typeof(EventIDs));
+            EventNames = new string[max + 1];
+            for (int i = 0; i < EventNameSource.Length; i++)
+            {
+                int idx = values[i];
+                EventNames[idx] = EventNameSource[i].ToUpper();
+            }
+
+        }
 
         private void MakeEventsList(List<Type> EventContainers)
         {

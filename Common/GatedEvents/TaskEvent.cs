@@ -1,5 +1,4 @@
-﻿using Common.Events;
-using System;
+﻿using System;
 using System.Diagnostics;
 
 namespace Common.GatedEvents
@@ -32,19 +31,6 @@ namespace Common.GatedEvents
             this.Args = Args;
             this.TaskToRunWhenDone = TaskToRunWhenDone;
             this.AlwaysProcess = AlwaysProcess;
-        }
-
-        public static TaskEvent Make<TArgs>(IDescribe sender, gEventID key, TArgs args, TaskEvent taskToRunWhenDone = null, bool alwaysProcess = false) where TArgs : IDescribe
-        {
-            var ThisEvent = GatedEventBase.LookUpEvent<TArgs>(key);
-            return new TaskEvent()
-            {
-                Sender = sender,
-                Event = ThisEvent,
-                Args = args,
-                TaskToRunWhenDone = taskToRunWhenDone,
-                AlwaysProcess = alwaysProcess
-            };
         }
 
         /// <summary>

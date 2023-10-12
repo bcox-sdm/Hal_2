@@ -163,16 +163,16 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         #region Events
         private void SubscribeAdvanceDataEvents()
         {
-            GatedEventBase.Subscribe<DoubleArgs>(gEventID.T0ZOffset, T0ZOffsetHandler);
-            GatedEventBase.Subscribe<DoubleArgs>(gEventID.T1ZOffset, T1ZOffsetHandler);
-            GatedEventBase.Subscribe<DoubleArgs>(gEventID.T1XOffset, T1XOffsetHandler);
-            GatedEventBase.Subscribe<DoubleArgs>(gEventID.T1YOffset, T1YOffsetHandler);
+            GatedEventBase.Subscribe<DoubleArgs>(CommonEvents.T0ZOffset, T0ZOffsetHandler);
+            GatedEventBase.Subscribe<DoubleArgs>(CommonEvents.T1ZOffset, T1ZOffsetHandler);
+            GatedEventBase.Subscribe<DoubleArgs>(CommonEvents.T1XOffset, T1XOffsetHandler);
+            GatedEventBase.Subscribe<DoubleArgs>(CommonEvents.T1YOffset, T1YOffsetHandler);
 
-            GatedEventBase.Subscribe<BoolArgs>(gEventID.PwmFan2Enabled, T0FanOnOffHandler);
-            GatedEventBase.Subscribe<DoubleArgs>(gEventID.PwmFan2DutyCycle, T0FanDutyHandler);
+            GatedEventBase.Subscribe<BoolArgs>(CommonEvents.PwmFan2Enabled, T0FanOnOffHandler);
+            GatedEventBase.Subscribe<DoubleArgs>(CommonEvents.PwmFan2DutyCycle, T0FanDutyHandler);
 
-            GatedEventBase.Subscribe<BoolArgs>(gEventID.PwmFan4Enabled, T1FanOnOffHandler);
-            GatedEventBase.Subscribe<DoubleArgs>(gEventID.PwmFan4DutyCycle, T1FanDutyHandler);
+            GatedEventBase.Subscribe<BoolArgs>(CommonEvents.PwmFan4Enabled, T1FanOnOffHandler);
+            GatedEventBase.Subscribe<DoubleArgs>(CommonEvents.PwmFan4DutyCycle, T1FanDutyHandler);
         }
 
 

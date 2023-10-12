@@ -1,5 +1,4 @@
 ﻿using Common.Events;
-using Common.GatedEvents;
 
 namespace Essentium3D.Hardware.Models
 {
@@ -9,9 +8,9 @@ namespace Essentium3D.Hardware.Models
     [HardwareInstance]
     public sealed class InfraredHeater1 : Heater
     {
-        public InfraredHeater1() : base(0, GatedEventBase.LookUpEvent<BoolArgs>(gEventID.InfraredHeater1Enabled),
-                                           GatedEventBase.LookUpEvent<DoubleArgs>(gEventID.InfraredHeater1Setpoint),
-                                           GatedEventBase.LookUpEvent<DoubleArgs>(gEventID.InfraredHeater1Temperature))
+        public InfraredHeater1() : base(0, CommonEvents.InfraredHeater1Enabled,
+                                           CommonEvents.InfraredHeater1Setpoint,
+                                           CommonEvents.InfraredHeater1Temperature)
         {}
     }
 }
