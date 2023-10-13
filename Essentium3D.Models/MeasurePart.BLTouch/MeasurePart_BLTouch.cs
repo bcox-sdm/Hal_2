@@ -14,7 +14,7 @@ namespace MeasurePart.BLTouch
 
     public class MeasurePart_BLTouch : ModelBase
     {
-        private TouchSensor BLTouch;
+        private TouchSensor Sensor;
 
         private bool IsValidSample = false;
         private double LastSampledHeight = 0;
@@ -54,20 +54,20 @@ namespace MeasurePart.BLTouch
 
         private void ConnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            if (BLTouch != null)
+            if (Sensor != null)
             {
-                BLTouch.Disconnect();
+                Sensor.Disconnect();
             }
 
-            BLTouch = new TouchSensor(HandleError, Settings);
-            BLTouch.StowPin();
+            Sensor = new TouchSensor(HandleError, Settings);
+            Sensor.StowPin();
         }
 
         private void DisconnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            if (BLTouch != null)
+            if (Sensor != null)
             {
-                BLTouch.Disconnect();
+                Sensor.Disconnect();
             }
         }
 
@@ -133,9 +133,9 @@ namespace MeasurePart.BLTouch
 
         private bool IsBLTouchReady()
         {
-            BLTouch.AlarmRelease();
+            Sensor.AlarmRelease();
             Thread.Sleep(10);
-            BLTouch.DeployTouch();
+            Sensor.DeployTouch();
             int trys = 5;
             while (!IsBLTouchExtended && trys-- > 0)
                 Thread.Sleep(40);
@@ -158,17 +158,17 @@ namespace MeasurePart.BLTouch
 
         private void MeasurePartResetHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            BLTouch.AlarmRelease();
+            Sensor.AlarmRelease();
         }
 
         private void MeasurePartPrepareHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            BLTouch.DeployTouch();
+            Sensor.DeployTouch();
         }
 
         private void MeasurePartDoneHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            BLTouch.StowPin();                                      // Stow pin before movement in case deployed
+            Sensor.StowPin();                                      // Stow pin before movement in case deployed
         }
 
         private void ZSearch(double zSearchSpeed, int toolHead = -1)
@@ -188,7 +188,7 @@ namespace MeasurePart.BLTouch
 
         protected override void Dispose(bool Disposing)
         {
-            BLTouch.Disconnect();
+            Sensor.Disconnect();
         }
     }
 }

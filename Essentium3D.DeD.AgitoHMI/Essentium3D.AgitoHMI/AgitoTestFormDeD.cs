@@ -15,6 +15,8 @@ using Essentium3D.WeldView;
 using NLog.Config;
 using MeasurePart.BLTouch;
 using MeasurePart.BLTouch.Settings;
+using MeasurePart.Baumer;
+using MeasurePart.Baumer.Settings;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -49,6 +51,7 @@ namespace Essentium3D.AgitoHMI
         private bool _helpOpen;
         private InitEventProcessor MachineMaker;
         private MeasurePart_BLTouch BLTouch;
+        private MeasurePart_Baumer Baumer;
         private WeldView4 WView;
 
         public class FormTextWriter : TextWriter
@@ -113,7 +116,9 @@ namespace Essentium3D.AgitoHMI
                 switch(ProductDef.PartHeightSensor)
                 {
                     case ProductSettings.PartHeightSensors.Baumer:
-                        throw new NotImplementedException("Must implement product height sensor");
+                        BaumerSettings baumerSettings = BaumerSettings.Load($"{_featuresPath}{FileNames.BAUMER}").Backup().Save();
+                        Baumer = new MeasurePart_Baumer(baumerSettings);
+                        break;
                     case ProductSettings.PartHeightSensors.BLTouch:
                         BLTouchSettings bLTouchSettings = BLTouchSettings.Load($"{_featuresPath}{FileNames.BLTOUCH}").Backup().Save();
                         BLTouch = new MeasurePart_BLTouch(bLTouchSettings);
