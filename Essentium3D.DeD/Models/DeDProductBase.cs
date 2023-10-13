@@ -1,5 +1,6 @@
 ﻿using CommonApp;
 using CommonApp.Events;
+using Common.GatedEvents;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
@@ -63,8 +64,6 @@ namespace Essentium3D.DeD.Models
         public IStatusItem<bool> LaserWarningSignal { get; protected set; }
         public IStatusItem<bool> LaserErrorSignal { get; protected set; }
 
-        public TouchSensor BLTouch;
-
         public WeldView4 WView;
 
         #endregion
@@ -102,8 +101,7 @@ namespace Essentium3D.DeD.Models
                 // Reset position limits if aborted.
                 SetDefaultLimits();
 
-                BLTouch.StowPin();
-
+                CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.MeasurePartDone));
             }
             Controller101.SetRegister(Registers.Controller101.START_TOUCH_ROUTINE_T0, false);
             Controller101.SetRegister(Registers.Controller101.START_TOUCH_ROUTINE_CAL, false);
@@ -185,7 +183,6 @@ namespace Essentium3D.DeD.Models
         public override void Connect()
         {
             base.Connect();
-            BLTouch.Connect();
         }
 
         public override void CreateAxes()
@@ -249,8 +246,6 @@ namespace Essentium3D.DeD.Models
         public override void Disconnect()
         {
             base.Disconnect();
-            BLTouch.Disconnect();
-            WView.Disconnect();
         }
 
         public override void EnableAll()

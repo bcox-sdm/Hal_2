@@ -2,6 +2,7 @@
 {
     public static class FileNames
     {
+        public static string PRODUCT_SETTINGS = "ProductDefinition.json";
         public static string FILAMENT_PARAMS = "FilamentParameters.json";
         public static string USER_PARAMS = "UserParameters.json";
         public static string CNC_PARAMS = "CNCParameters.json";

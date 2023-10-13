@@ -53,9 +53,9 @@ namespace Essentium3D.Hse240.Models
 
         #region Members
 
-        protected string _axisFilePath = $"{HseFilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{HseFilePathCommon.AGITO_FOLDER}{HseFilePathCommon.AXES_FOLDER}";
-        protected string LogDataFilePath = $"{HseFilePathCommon.ESSENTIUM_FOLDER}{HseFilePathCommon.LOG_DATA_FOLDER}";
-        private string _featuresPath = $"{HseFilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{HseFilePathCommon.FEATURES_FOLDER}";
+        protected string _axisFilePath = $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FilePathCommon.AGITO_FOLDER}{FilePathCommon.AXES_FOLDER}";
+        protected string LogDataFilePath = $"{FilePathCommon.ESSENTIUM_FOLDER}{FilePathCommon.LOG_DATA_FOLDER}";
+        private string _featuresPath = $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FilePathCommon.FEATURES_FOLDER}";
         private PeripheralsMonitor _peripheralsController;
 
         private readonly object _lock = new object();
@@ -316,7 +316,7 @@ namespace Essentium3D.Hse240.Models
 
         public override void CreateCommunicationPorts()
         {
-            Messenger101 = MessagingFactory.Instance.Create($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.MESSENGER_101}");
+            Messenger101 = MessagingFactory.Instance.Create($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.MESSENGER_101}");
             Messenger101.MessageErrorEvent -= Messenger101_MessageErrorEvent;
             Messenger101.MessageErrorEvent += Messenger101_MessageErrorEvent;
 
@@ -351,7 +351,7 @@ namespace Essentium3D.Hse240.Models
 
         public override void CreateControllers()
         {
-            Controller101 = ControllerFactory.Instance.Create($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.CONTROLLER_101}", Controller101Axes, Messenger101);
+            Controller101 = ControllerFactory.Instance.Create($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.CONTROLLER_101}", Controller101Axes, Messenger101);
             Controllers = new List<Controller> { Controller101 };
         }
 
@@ -436,8 +436,8 @@ namespace Essentium3D.Hse240.Models
 
         public override void CreateToolHead()
         {
-            var settingsT0 = ToolheadT0Settings.Load($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_0}").Backup().Save();
-            var settingsT1 = ToolheadT1Settings.Load($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_1}").Backup().Save();
+            var settingsT0 = ToolheadT0Settings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_0}").Backup().Save();
+            var settingsT1 = ToolheadT1Settings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_1}").Backup().Save();
 
             var swapT0 = new SwapToolhead(Messenger101)
             {
@@ -518,7 +518,7 @@ namespace Essentium3D.Hse240.Models
 
         public override void CreateParameters()
         {
-            AgitoSettings = AgitoSettings.Load($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.AGITO_PARAMS}").Backup().Save();
+            AgitoSettings = AgitoSettings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.AGITO_PARAMS}").Backup().Save();
             BedMapResults = BedMapResultSettings.Load($"{ConfigFilePath}{FileNames.BED_MAP_RESULTS}").Backup().Save();
             BedMapSettings = Settings.BedMapSettings.Load($"{base.ConfigFilePath}{FileNames.BED_MAPPING_PARAMS}").Backup().Save();
             EventSettings = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}").Backup().Save();
@@ -1594,7 +1594,7 @@ namespace Essentium3D.Hse240.Models
         /// <exception cref="Exception"></exception>
         public void SaveToolOffset(int toolhead, double toolOffset)
         {
-            var file = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_N(toolhead)}";
+            var file = $"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_N(toolhead)}";
 
             switch (toolhead)
             {
@@ -1632,7 +1632,7 @@ namespace Essentium3D.Hse240.Models
         /// <param name="triggerDistance"></param>
         public void SaveTriggerDistance(int toolhead, double triggerDistance)
         {
-            var file = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_N(toolhead)}";
+            var file = $"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_N(toolhead)}";
 
             switch (toolhead)
             {
@@ -1670,7 +1670,7 @@ namespace Essentium3D.Hse240.Models
         /// <param name="center"></param>
         public void SaveStartingCenter(int toolhead, (double, double, double) center)
         {
-            var file = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_N(toolhead)}";
+            var file = $"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_N(toolhead)}";
 
             switch (toolhead)
             {
@@ -2618,7 +2618,7 @@ namespace Essentium3D.Hse240.Models
 
         public void SaveOffsets((double, double, double) offsets)
         {
-            var file = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_1}";
+            var file = $"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_1}";
             var settings = ToolheadT1Settings.Load(file);
 
             settings.Offsets = new double[] { offsets.Item1, offsets.Item2, offsets.Item3, settings.Offsets[3] };
@@ -2633,14 +2633,14 @@ namespace Essentium3D.Hse240.Models
             switch (toolhead)
             {
                 case 0:
-                    var file0 = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{( FileNames.TOOLHEAD_0)}";
+                    var file0 = $"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{( FileNames.TOOLHEAD_0)}";
                     var settings0 = ToolheadT0Settings.Load(file0);
                     settings0.CalibrationStartPoints[0] = x;
                     settings0.CalibrationStartPoints[1] = y;
                     settings0.Save();
                     break;
                 case 1:
-                    var file1 = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{(FileNames.TOOLHEAD_1)}";
+                    var file1 = $"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{(FileNames.TOOLHEAD_1)}";
                     var settings1 = ToolheadT1Settings.Load(file1);
                     settings1.CalibrationStartPoints[0] = x;
                     settings1.CalibrationStartPoints[1] = y;
@@ -2745,7 +2745,7 @@ namespace Essentium3D.Hse240.Models
 
         public void ReloadOffsets()
         {
-            var settings = ToolheadT1Settings.Load($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_1}");
+            var settings = ToolheadT1Settings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_1}");
 
             _toolHeads[1].Offsets = settings.Offsets;
         }
@@ -3985,7 +3985,7 @@ namespace Essentium3D.Hse240.Models
                 axis.MaxPositionLimit = sample;
 
                 // Save sampled position to json file
-                string file = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{HseFilePathCommon.AXES_FOLDER}{axisName}.json";
+                string file = $"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FilePathCommon.AXES_FOLDER}{axisName}.json";
                 switch (axisName)
                 {
                     case "X":

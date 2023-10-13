@@ -1,14 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Globalization;
 using System.IO.Ports;
-using System.Management;
-using System.Runtime.InteropServices;
 using System.Threading;
 using Essentium3D.Hardware.Enums;
-using Essentium3D.Hardware.Interfaces;
-
 
 namespace Essentium3D.Hardware
 {

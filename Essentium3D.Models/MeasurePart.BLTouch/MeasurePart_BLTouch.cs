@@ -1,145 +1,194 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
-using System;
-using System.Threading;
+using CommonApp.Events;
+using MeasurePart.BLTouch.Settings;
 
-namespace Essentium3D.DeD.Models
+namespace MeasurePart.BLTouch
 {
-    public class MeasurePart_BLTouch : BlTouchDeviceBase
+    public enum ErrorCodes
     {
-        public delegate void ErrorCallbackDelegate(HseEventArgs e);
+        PlaceHolder = 12000,
+        ErrorMeasuringPart = 12001,
+    }
 
-        private ErrorCallbackDelegate _errorCallback;
+    public class MeasurePart_BLTouch : ModelBase
+    {
+        private TouchSensor BLTouch;
 
-        IBedSettings BedSettings;
+        private bool IsValidSample = false;
+        private double LastSampledHeight = 0;
+
+        public override bool Faulted { get { return false; } }
+
+        private BLTouchSettings Settings;
 
         public bool Valid { get; private set; }
         public double PartHeight { get; private set; }
 
-        public MeasurePart_BLTouch(ErrorCallbackDelegate callback, BLTouchSettings settings, IBedSettings BedSettings) : base(settings.ComPort)
+        public MeasurePart_BLTouch(BLTouchSettings settings) : base("BLTouch")
         {
-            _errorCallback = callback ?? throw new Exception("Missing callback");
-            this.BedSettings = BedSettings;
+            GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
+            GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
+            GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
+            GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
+            GatedEventBase.Subscribe(AppEvents.BLTouchDepressed, BLTouchDepressedHandler);
+            GatedEventBase.Subscribe(AppEvents.MeasurePartPrepare, MeasurePartPrepareHandler);
+            GatedEventBase.Subscribe(AppEvents.MeasurePartHeight, MeasurePartHeightHandler);
+            GatedEventBase.Subscribe(AppEvents.MeasurePartDone, MeasurePartDoneHandler);
+            GatedEventBase.Subscribe(AppEvents.MeasurePartReset, MeasurePartResetHandler);
+            GatedEventBase.Subscribe(AppEvents.TouchPartResult, TouchPartResultHandler);
+            GatedEventBase.Subscribe(AppEvents.PartHeightSensorXOffset, PartHeightSensorXOffsetHandler);
+            GatedEventBase.Subscribe(AppEvents.PartHeightSensorYOffset, PartHeightSensorYOffsetHandler);
+            GatedEventBase.Subscribe(AppEvents.PartHeightSensorZOffset, PartHeightSensorZOffsetHandler);
         }
 
-        private void MeasurePartPrepare(IDescribe Sender, GatedEventBase ThisEvent Args)
+        private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            BLTouch.StowPin();                                  // Stow pin before movement in case deployed
+            ConnectHandler(Sender, ThisEvent, Args);
 
-            Logger.WriteDebug($"Moving Z relative {safeDistance:F3}");
-
-            CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, safeDistance, routineZSpeed);
-            if (MotionResult())
-                throw new Exception("Error moving Z to safe distance");
-            //todo can't throw an exception here
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeightSensorXOffset, new DoubleArgs() { D = Settings.PartHeightSensorXOffset },
+                                           new TaskEvent(this, AppEvents.PartHeightSensorYOffset, new DoubleArgs() { D = Settings.PartHeightSensorYOffset },
+                                           new TaskEvent(this, AppEvents.PartHeightSensorZOffset, new DoubleArgs() { D = Settings.PartHeightSensorZOffset }))));
         }
 
-        public bool MeasureHeight()
+        private void ConnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            if (IsAborted)
-                return false;
-
-            if (!ZSearch(BedSettings.TouchFastSpeed) || GetAxisFault())
+            if (BLTouch != null)
             {
-                Logger.WriteError("Error touching part surface fast");
-                return false;
+                BLTouch.Disconnect();
             }
 
-            if (IsAborted)
-                return false;
-
-            CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, 2.0, CalibrationSettings.RoutineZSpeed);
-            // Move just off the sensor
-            if (IsAborted)
-                return false;
-
-            if (!ZSearch(BedSettings.TouchSlowSpeed) || GetAxisFault())
-            {
-                Logger.WriteError("Error touching part surface slow");
-                return false;
-            }
-
-            return true;
+            BLTouch = new TouchSensor(HandleError, Settings);
+            BLTouch.StowPin();
         }
 
-        bool IsBLTouchExtended => _currentToolhead.TouchSensor.GetState() == DigitalState.High ? false : true;
-
-        bool IsBLTouchReady()
+        private void DisconnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            AlarmRelease();
+            if (BLTouch != null)
+            {
+                BLTouch.Disconnect();
+            }
+        }
+
+        private AutoResetEvent WaitForSample = new AutoResetEvent(false);
+        private void MeasurePartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            bool isBLTouchReady = IsBLTouchReady();
+
+            if (!isBLTouchReady)
+            {
+                Logger.WriteError("BLTouch sensor not deploying");
+            }
+            else if (!IsAborted)
+            {
+                Logger.WriteDebug("Touching part surface fast");
+                ZSearch(Settings.TouchFastSpeed);
+                if (!IsAborted)
+                {
+                    CommonEvents.Processor.DoTask(new TaskEvent(this, CommonEvents.StartMove, new MovementArgs(AxisID.Z, 2, 0, true),
+                                                  new TaskEvent(this, CommonEvents.WaitForMove)));
+                                                                    // Move just off the sensor
+                    if (!IsAborted)
+                    {
+                        Logger.WriteDebug("Touching part surface slow");
+                        ZSearch(Settings.TouchSlowSpeed);
+                        if (!IsAborted && IsValidSample)
+                        {
+                            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeight, new DoubleArgs() { D = LastSampledHeight }));
+                            return;                                 // **** Success Exit ****
+                        }
+                    }
+                }
+            }
+            IsValidSample = false;
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent,
+                                                         new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR,
+                                                                          ModelNames.BlTouch, "Error Measuring Part Height")));
+        }
+
+        private void TouchPartResultHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            LastSampledHeight = Args.D;
+            WaitForSample.Set();
+        }
+
+        private void PartHeightSensorXOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            Settings.PartHeightSensorXOffset = Args.D;
+            Settings.Save();
+        }
+
+        private void PartHeightSensorYOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            Settings.PartHeightSensorYOffset = Args.D;
+            Settings.Save();
+        }
+
+        private void PartHeightSensorZOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            Settings.PartHeightSensorZOffset = Args.D;
+            Settings.Save();
+        }
+
+        private bool IsBLTouchReady()
+        {
+            BLTouch.AlarmRelease();
             Thread.Sleep(10);
-            DeployTouch();
-            Thread.Sleep(100);
+            BLTouch.DeployTouch();
+            int trys = 5;
+            while (!IsBLTouchExtended && trys-- > 0)
+                Thread.Sleep(40);
 
             return IsBLTouchExtended;
         }
 
-        bool ZSearch(double zSearchSpeed, int toolHead = -1)
+        private bool IsAborted;
+        private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            bool valid = false;
-            _mre.Set();
+            IsAborted = Args.B;
+            WaitForSample.Set();                                    // Reset in case waiting for sample
+        }
 
-            if (!IsSynchronized)
+        private bool IsBLTouchExtended;
+        private void BLTouchDepressedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            IsBLTouchExtended = !Args.B;
+        }
+
+        private void MeasurePartResetHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            BLTouch.AlarmRelease();
+        }
+
+        private void MeasurePartPrepareHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            BLTouch.DeployTouch();
+        }
+
+        private void MeasurePartDoneHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            BLTouch.StowPin();                                      // Stow pin before movement in case deployed
+        }
+
+        private void ZSearch(double zSearchSpeed, int toolHead = -1)
+        {
+            WaitForSample.Reset();
+            CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.TouchPart, new DoubleArgs() { D = zSearchSpeed }));
+            if (WaitForSample.WaitOne(5000))        // Max time for sample to be returned
             {
-                AbortCalibrationRoutine();
-
-                string message = $"Start Touch Routine: Z axis not syncronized.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
-                return false;
+                IsValidSample = LastSampledHeight > double.MinValue;
             }
-
-            Logger.WriteDebug(" timer ");
-            bool isBLTouchReady = IsBLTouchReady();
-
-            Logger.WriteDebug("Is BLTouch ready? " + isBLTouchReady.ToString());
-
-            if (isBLTouchReady)
-            {
-                AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-                Logger.WriteDebug($"Starting Touch Routine");
-                Z0.Enable();
-                // Set parameters and start routine
-                Controller101.SetRegister<int>(Registers.Controller101.Z_SEARCH_SPEED, Z0.ConvertToCounts(zSearchSpeed));
-                Controller101.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
-
-                Thread.Sleep(10);
-                int i = 0;
-                while (Controller101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString()))
-                {
-                    if (_mre.WaitOne(100) == false)
-                        return false;
-                    Thread.Sleep(100);
-                    BLTouch.AlarmRelease(); // This is a shitty mask for the error of the pin not triggering. 
-                    if (i++ % 10 == 0)
-                        Logger.WriteDebug($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
-                }
-                Logger.WriteDebug($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
-                valid = Controller101.GetRegister<bool>(Registers.Controller101.VALID_SAMPLE);
-            }
-
-            BLTouch.StowPin();
-            return valid;
         }
 
-        public virtual double GetTouchSample(int toolHead = -1)
+        protected void HandleError(HseEventArgs Args)
         {
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString())) + currentToolhead.TriggerDistance;
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent, Args));
         }
 
-        public virtual double GetTouchSampleWithoutTriggerDist(int toolHead = -1)
+        protected override void Dispose(bool Disposing)
         {
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString()));
-        }
-
-
-        protected override void HandleError()
-        {
-            string message = "Error in communicating with BLTouch, check sensor.";
-            _errorCallback(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
+            BLTouch.Disconnect();
         }
     }
 }

@@ -10,6 +10,26 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<BoolArgs>          EStopPressed;           // True if estop pressed
         public static GatedEventWithArgs<BoolArgs>          LaserEnable;            // True if laser enabled
 
+        // Inputs
+        public static GatedEventWithArgs<BoolArgs>          BLTouchDepressed;        // True if depressed, false if extended
+
+        // MeasurePart events
+        
+        public static GatedEvent                            MeasurePartPrepare;     // Prepare to measure part height    
+        public static GatedEvent                            MeasurePartHeight;      // Do the measurement.
+        public static GatedEventWithArgs<DoubleArgs>        PartHeight;             // Sent after MeasurePartHeight request.  D : Part height or double.MinValue if touch failed
+        public static GatedEvent                            MeasurePartDone;        // Done measuring, stow/protect measurement device
+        public static GatedEvent                            MeasurePartReset;       // Reset measuring device of any errors so it can measure again
+        public static GatedEventWithArgs<DoubleArgs>        PartHeightSensorXOffset;// Sent, Received. Sent at startup from settings, Gui should send this when user changes value
+        public static GatedEventWithArgs<DoubleArgs>        PartHeightSensorYOffset;// Sent, Received. Sent at startup from settings, Gui should send this when user changes value
+        public static GatedEventWithArgs<DoubleArgs>        PartHeightSensorZOffset;// Sent, Received. Sent at startup from settings, Gui should send this when user changes value
+
+        // Controller events
+
+        public static GatedEventWithArgs<DoubleArgs>        TouchPart;              // Received. Touch part at specified velocity
+        public static GatedEventWithArgs<DoubleArgs>        TouchPartResult;        // Sent after TouchPart request.  D : Part height or double.MinValue if touch failed
+        public static GatedEvent                            FindBed;                // Use PartHeightSensor to find bed at a point and set Z
+
         // WeldView Events
 
         public static GatedEventWithArgs<DoubleMethodArgs>  LaserPowerControlMethod;

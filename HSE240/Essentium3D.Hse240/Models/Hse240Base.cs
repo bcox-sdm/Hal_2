@@ -40,7 +40,7 @@ namespace Essentium3D.Hse240.Models
 
         #region Members
 
-        public override string ConfigFilePath => $"{HseFilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}";
+        public override string ConfigFilePath => $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}";
         public event EventHandler<double> RaiseCalibrationProgressUpdate;
 
         private double _totalProbeSamples = 1;
