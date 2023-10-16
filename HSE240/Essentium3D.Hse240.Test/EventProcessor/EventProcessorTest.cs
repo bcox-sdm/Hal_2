@@ -8,7 +8,6 @@ using Essentium3D.Hse240.Services;
 using Moq;
 using FluentAssertions;
 using Common.Events;
-using CommonApp;
 using Common.GatedEvents;
 using System.ComponentModel;
 
@@ -51,7 +50,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
         {
             //Arrange 
             GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
-            var initEventProcessor = new InitEventProcessor("Test", new List<Type>() { typeof(CommonEvents) });
+            var initEventProcessor = new InitEventProcessor("Test", new List<Type>());
 
             AutoResetEvent WaitForEvent = new AutoResetEvent(false);
             GatedEventBase.Subscribe(TestEventDispatchEvent, TestEventDispatchEventHandler);
@@ -71,7 +70,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
             GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
             AutoResetEvent WaitForEvent = new AutoResetEvent(false);
 
-            var initEventProcessor = new InitEventProcessor("Test", new List<Type>() { typeof(CommonEvents) });
+            var initEventProcessor = new InitEventProcessor("Test", new List<Type>());
 
             GatedEventBase.Subscribe(TestEventDispatchEvent, TestEventDispatchEventHandler);
             TestEventDispatchEvent.RegisterEventGate(this, TestEventDispatchGateHandler);
@@ -147,7 +146,7 @@ namespace Essentium3D.Hse240.Test.EventProcessor
             GatedEventWithArgs<WaitForEventArgs> TestEventDispatchEvent = new GatedEventWithArgs<WaitForEventArgs>("WaitForEvent");
             AutoResetEvent WaitForEvent = new AutoResetEvent(false);
 
-            var initEventProcessor = new InitEventProcessor("Test", new List<Type>() { typeof(CommonEvents) });
+            var initEventProcessor = new InitEventProcessor("Test", new List<Type>());
 
             GatedEventBase.Subscribe(TestEventDispatchEvent, TestEventDispatchEventHandler);
             EventToCancel.RegisterEventGate(this, NullHandler);     // Gate first event (see below) so we can have time to cancel it

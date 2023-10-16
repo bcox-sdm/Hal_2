@@ -256,7 +256,8 @@ namespace Common.GatedEvents
 
         static public void Subscribe<TArgs>(GatedEventWithArgs<TArgs> thisEvent, GatedEventHandler<TArgs> handler)
         {
-            thisEvent.Event += handler;
+            if (thisEvent != null)
+                thisEvent.Event += handler;
         }
 
         protected void CloseGates()
