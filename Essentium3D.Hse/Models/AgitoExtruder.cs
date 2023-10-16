@@ -23,6 +23,7 @@ namespace Essentium3D.Hse.Models
 
         private Queue<int> SavedRegisterValues;
         public double HomePosition { get; set; }
+        public InTargetStatType InTargetStat => (InTargetStatType)base.Messenger.GetParameter<int>("InTargetStat", base.PortIdChar);
 
         public double KValue
         {

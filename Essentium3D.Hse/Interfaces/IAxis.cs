@@ -7,7 +7,7 @@ namespace Essentium3D.Hse.Interfaces
     {
         AxisId ID { get; }
         bool IsInMotion { get; }
-        bool IsInTarget { get; }
+        public InTargetStatType InTargetStat { get; }
         double Position { get; }
         double Velocity { get; }
 

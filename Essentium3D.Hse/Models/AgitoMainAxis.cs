@@ -19,6 +19,7 @@ namespace Essentium3D.Hse.Models
         public Register Reg_StartMaxLimitRoutine { get; set; }
         public bool GetMaxLimitRoutineStatus => Messenger.GetRegister<bool>(Reg_StartMaxLimitRoutine.ToString());
         public double GetMaxLimitSample => ConvertToUserUnits(Messenger.GetRegister<int>(Reg_SampleMaxLimit.ToString()));
+        public InTargetStatType InTargetStat => (InTargetStatType)base.Messenger.GetParameter<int>("InTargetStat", base.PortIdChar);
 
 
         /// <summary>

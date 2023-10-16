@@ -25,6 +25,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.WeldView;
+using Common.GatedEvents;
 
 namespace Essentium3D.DeD.Models
 {
@@ -787,16 +788,16 @@ namespace Essentium3D.DeD.Models
             if (!IsSynchronized)
             {
                 var message = $"AdjustZOffset: Z axis not synchronized.";
-
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
-
                 return;
             }
-
             if (ToolOffset == double.MaxValue)
                 ToolOffset = CurrentToolHead.Settings.ToolOffset;
 
             BLTouch.StowPin();                                      // Stow pin before movement in case deployed
+
+            if (CurrentToolHead.IsInMotion)
+                throw new Exception("Still in motion at beginning");
 
             var SaveX = CurrentToolHead.X.Position;
             var SaveY = CurrentToolHead.Y.Position;
@@ -824,27 +825,30 @@ namespace Essentium3D.DeD.Models
 
             try
             {
-                if (CurrentToolHead.IsInMotion)
-                    throw new Exception("Still in motion at beginning");
+                if (IsAborted)
+                    return;
+
                 Logger.WriteDebug($"Moving Z relative {safeDistance:F3}");
 
                 CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, safeDistance, routineZSpeed);
-                while (CurrentToolHead.IsInMotion)
-                    Thread.Sleep(100);
-
-                if (!CurrentToolHead.Z.IsInTarget)
+                if (MotionResult())
                     throw new Exception("Error moving Z to safe distance");
 
                 Logger.WriteDebug($"Moving x,y {SamplePoint[0] + CurrentToolHead.Offsets[0] - CalibrationSettings.TouchSensorXOffset:F3}, {SamplePoint[1] + CurrentToolHead.Offsets[1] - CalibrationSettings.TouchSensorYOffset:F3}");
+
+                if (IsAborted)
+                    return;
+
                 CurrentToolHead.X.MoveAbsolute(SamplePoint[0] + CurrentToolHead.Offsets[0] - CalibrationSettings.TouchSensorXOffset, routineXYSpeed);
                 CurrentToolHead.Y.MoveAbsolute(SamplePoint[1] + CurrentToolHead.Offsets[1] - CalibrationSettings.TouchSensorYOffset, routineXYSpeed);
-                while (CurrentToolHead.IsInMotion)
-                    Thread.Sleep(100);
-
                 if (MotionResult())
                     throw new Exception("Error moving to touch Sensor");
 
+                if (IsAborted)
+                    return;
+
                 Logger.WriteDebug($"Starting Touch");
+
                 if (!DoTouchRoutine())
                     throw new Exception("Error getting touch sample");
 
@@ -853,24 +857,28 @@ namespace Essentium3D.DeD.Models
                 if (GetAxisFault())
                     throw new Exception("Error touching part surface");
 
+                if (IsAborted)
+                    return;
+
                 var sample = GetTouchSample();
 
                 Logger.WriteInfo($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {sample:F3}");
 
                 Logger.WriteDebug($"Moving Z {SaveZ:F3}");
-                CurrentToolHead.Z.MoveAbsolute(SaveZ + safeDistance, routineZSpeed);
-                while (CurrentToolHead.IsInMotion)
-                    Thread.Sleep(100);
 
+                if (IsAborted)
+                    return;
+
+                CurrentToolHead.Z.MoveAbsolute(SaveZ + safeDistance, routineZSpeed);
                 if (MotionResult())
                     throw new Exception("Error moving Z back to safe distance");
+
+                if (IsAborted)
+                    return;
 
                 Logger.WriteDebug($"Moving x,y {SaveX:F3}, {SaveY:F3}");
                 CurrentToolHead.X.MoveAbsolute(SaveX, routineXYSpeed);
                 CurrentToolHead.Y.MoveAbsolute(SaveY, routineXYSpeed);
-                while (CurrentToolHead.IsInMotion)
-                    Thread.Sleep(100);
-
                 if (MotionResult())
                     throw new Exception("Error moving back to original position");
 
@@ -881,9 +889,10 @@ namespace Essentium3D.DeD.Models
                     t.Offsets[2] = sample + t.Settings.ToolOffset + CalibrationSettings.TouchSensorZOffset;
                     Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}, ToolOffset:{t.Settings.ToolOffset}, TouchOffset: {CalibrationSettings.TouchSensorZOffset}");
 
+                    if (IsAborted)
+                        return;
+
                     t.Z.MoveAbsolute(t.Offsets[2], routineZSpeed);
-                    while (CurrentToolHead.IsInMotion)
-                        Thread.Sleep(100);
                     if (MotionResult())
                         throw new Exception("Error moving Z back to start");
                 }
@@ -893,6 +902,7 @@ namespace Essentium3D.DeD.Models
                 string s = $"Error measuring Z Offset: {ex.Message}";
                 Logger.WriteError(s);
                 var message = $"Touch Routine T{ActiveToolHeadId} {s}";
+                IsAborted = true;
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
             }
             finally
@@ -940,6 +950,7 @@ namespace Essentium3D.DeD.Models
                 string s = $"Error moving to head: {ex.Message}";
                 Logger.WriteError(s);
                 var message = $"Touch Routine T{ActiveToolHeadId} {s}";
+                IsAborted = true;
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
             }
         }
@@ -951,13 +962,23 @@ namespace Essentium3D.DeD.Models
         /// <returns>True if error on Move, false if move successful</returns>
         private bool MotionResult()
         {
-            while (CurrentToolHead.IsInMotion)
+            InTargetStatType StatusX = CurrentToolHead.X.InTargetStat;
+            InTargetStatType StatusY = CurrentToolHead.Y.InTargetStat;
+            InTargetStatType StatusZ = CurrentToolHead.Z.InTargetStat;
+
+            while (StatusX == InTargetStatType.WAITING_INTARGETTIME_ELAPSED || StatusX == InTargetStatType.IN_MOTION ||
+                   StatusY == InTargetStatType.WAITING_INTARGETTIME_ELAPSED || StatusY == InTargetStatType.IN_MOTION ||
+                   StatusZ == InTargetStatType.WAITING_INTARGETTIME_ELAPSED || StatusZ == InTargetStatType.IN_MOTION)
             {
                 Thread.Sleep(100);
+
+                StatusX = CurrentToolHead.X.InTargetStat;
+                StatusY = CurrentToolHead.Y.InTargetStat;
+                StatusZ = CurrentToolHead.Z.InTargetStat;
             }
 
-            Thread.Sleep(500);
-            return !CurrentToolHead.Z.IsInTarget || !CurrentToolHead.X.IsInTarget || !CurrentToolHead.Y.IsInTarget || GetAxisFault();
+            return StatusX != InTargetStatType.TARGET_REACHED || StatusY != InTargetStatType.TARGET_REACHED ||
+                   StatusZ != InTargetStatType.TARGET_REACHED || GetAxisFault();
         }
 
         /// <summary>
@@ -1038,7 +1059,6 @@ namespace Essentium3D.DeD.Models
                     BLTouch.AlarmRelease(); // This is a shitty mask for the error of the pin not triggering. 
                     if(i++ % 10 == 0)
                         Logger.WriteDebug($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
-                    
                 }
                 Logger.WriteDebug($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
                 valid = Controller101.GetRegister<bool>(RegistersDeD.Controller101.VALID_SAMPLE);
@@ -1064,14 +1084,23 @@ namespace Essentium3D.DeD.Models
 
         public bool DoTouchRoutine()
         {
+            if (IsAborted)
+                return false;
+
             if (!ZSearch(BedSettings.TouchFastSpeed) || GetAxisFault())
             {
                 Logger.WriteError("Error touching part surface fast");
                 return false;
             }
 
+            if (IsAborted)
+                return false;
+
             CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, 2.0, CalibrationSettings.RoutineZSpeed);
                                                                     // Move just off the sensor
+            if (IsAborted)
+                return false;
+
             if (!ZSearch(BedSettings.TouchSlowSpeed) || GetAxisFault())
             {
                 Logger.WriteError("Error touching part surface slow");
