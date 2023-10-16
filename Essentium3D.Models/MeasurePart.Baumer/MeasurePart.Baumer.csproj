@@ -7,6 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="NModbus" Version="3.0.80" />
+    <PackageReference Include="NModbus.Serial" Version="3.0.80" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\Common\Common.csproj" />
     <ProjectReference Include="..\..\Ded\CommonApp\CommonApp.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Hardware\Essentium3D.Hardware.csproj" />
