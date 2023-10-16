@@ -136,7 +136,7 @@ namespace Essentium3D.SmartFeeder.Models
             timer.Interval = 5000;
             timer.Elapsed += OnTimedEvent;
             timer.AutoReset = true;
-            timer.Enabled = true;
+            timer.Enabled = false;
 
             // Subscribe to eventHandler
             if (AppEvents.ExtruderPosition != null)
@@ -523,6 +523,7 @@ namespace Essentium3D.SmartFeeder.Models
             {
 
                 _clearcore?.Connect();
+                timer.Enabled = true;
             }
             catch (Exception ex)
             {
@@ -542,6 +543,7 @@ namespace Essentium3D.SmartFeeder.Models
         {
 
             _clearcore?.Close();
+            timer.Enabled = false;
         }
 
         /// <summary>

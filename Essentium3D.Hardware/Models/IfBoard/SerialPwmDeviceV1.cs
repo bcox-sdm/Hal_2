@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Support.Interfaces;
 using Essentium3D.IOBoard.IOBoardLib;
 using Essentium3D.Peripherals.LL.SerialFan;
+using Essentium.Communications;
 
 namespace Essentium3D.Hardware.Models
 {

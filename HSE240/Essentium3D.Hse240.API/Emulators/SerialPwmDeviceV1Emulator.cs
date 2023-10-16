@@ -1,4 +1,7 @@
-﻿using Essentium3D.Peripherals.LL.SerialFan;
+﻿using Essentium.Communications;
+using Essentium3D.Agito.Domain;
+using Essentium3D.Peripherals.LL.SerialFan;
+using System.Text;
 
 namespace Essentium3D.Hse240.API.Emulators
 {
@@ -20,6 +23,8 @@ namespace Essentium3D.Hse240.API.Emulators
 
         public int BytesToRead => throw new NotImplementedException();
 
+        public Func<List<string>> GetPorts { get; set; } =() => new List<string>() {"Port1" };
+
         private int Board = 0;
         private byte[] ExpectedResult;
         public void Close()
@@ -32,32 +37,36 @@ namespace Essentium3D.Hse240.API.Emulators
 
         }
 
-        public byte[] Read()
+        public int Read(ref byte[]  r_arr)
         {
            var test  = (ushort)((table[ExpectedResult[0] - 48] << 12) | (table[ExpectedResult[1] - 48] << 8) | (table[ExpectedResult[2] - 48] << 4) | table[ExpectedResult[3] - 48]);
-
-           return ExpectedResult;
+            r_arr = (byte[])ExpectedResult.Clone();
+           return test;
         }
 
-        public void Write(ICommunicationCommand command)
+        public void Write(byte[] bytes)
         {
-            Type type = command.GetType();
-
-            if (type == typeof(ReadCommand))
-            {
-                Board = ((ReadCommand)command).BoardAddress;
+            if (bytes[0] == 114) {
+                return; 
             }
-            if (type == typeof(WriteCommand))
-            {
-                var writeCommand = (WriteCommand)command;
-                Board = writeCommand.BoardAddress;
-                switch (writeCommand.Register)
+
+            var command = int.Parse(Encoding.ASCII.GetString(bytes.Skip(3).Take(2).ToArray()), System.Globalization.NumberStyles.HexNumber);
+            var test = Encoding.ASCII.GetBytes($"{(byte)FanRegisters.Loopback:X2}\r");
+            
+
+                Board =1;
+                switch (command)
                 {
-                    case FanRegisters.Loopback:
+                    case (int)FanRegisters.Loopback:
                         ExpectedResult = new byte[] { 65, 53, 52, 49, 0 };
                         break;
                 }
-            }
+            
+        }
+
+        public void ClearSendBuffer()
+        {
+             
         }
     }
 }
