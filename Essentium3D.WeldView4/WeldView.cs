@@ -1,4 +1,5 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
@@ -13,8 +14,10 @@ using XirisWeldSDK.MV;
 
 namespace Essentium3D.WeldView
 {
-    public class WeldView4 : IDescribe
+    public class WeldView4 : ModelBase, IDescribe
     {
+        public override bool Faulted { get { return false; } }      // Should return true if this model is faulted
+
         // MAC addresses of the networked cameras so we can distinguish between them
         private const string expectedMAC_Left = "00:11:1C:05:23:67";
         private const string expectedMAC_Right = "00:11:1C:05:23:75";
@@ -35,14 +38,14 @@ namespace Essentium3D.WeldView
         public WeldView4(CameraSettings settings)
         {
             Settings = settings;
-            CommonEvents.SoftInit.Event += SoftInitHandler;
-            AppEvents.LaserPowerControlMethod.Event += LaserPowerControlMethodHandler;
-            AppEvents.HardwareTriggerFPS.Event += HardwareTriggerFPSHandler;
-            AppEvents.HardwareTriggerStart.Event += HardwareTriggerStartHandler;
-            AppEvents.HardwareTriggerSingle.Event += HardwareTriggerSingleHandler;
-            AppEvents.SendCameraImages.Event += SendCameraImagesHandler;
-            AppEvents.LeftCameraEnable.Event += LeftCameraEnableHandler;
-            AppEvents.RightCameraEnable.Event += RightCameraEnableHandler;
+            GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
+            GatedEventBase.Subscribe(AppEvents.LaserPowerControlMethod, LaserPowerControlMethodHandler);
+            GatedEventBase.Subscribe(AppEvents.HardwareTriggerFPS, HardwareTriggerFPSHandler);
+            GatedEventBase.Subscribe(AppEvents.HardwareTriggerStart, HardwareTriggerStartHandler);
+            GatedEventBase.Subscribe(AppEvents.HardwareTriggerSingle, HardwareTriggerSingleHandler);
+            GatedEventBase.Subscribe(AppEvents.SendCameraImages, SendCameraImagesHandler);
+            GatedEventBase.Subscribe(AppEvents.LeftCameraEnable, LeftCameraEnableHandler);
+            GatedEventBase.Subscribe(AppEvents.RightCameraEnable, RightCameraEnableHandler);
         }
 
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
@@ -273,11 +276,13 @@ namespace Essentium3D.WeldView
 
         #region IDescribe
 
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return CommonEvents.log; } }
-
         public string Describe(string Preface = "") { return "AgitoTestFormHse240"; }
 
         #endregion
+
+        protected override void Dispose(bool Disposing)
+        {
+            Disconnect();
+        }
     }
 }

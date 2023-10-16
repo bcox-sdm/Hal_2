@@ -1,6 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
 using Essentium3D.Support.Enumerations;
 using Essentium3D.Support.Extensions;
 using Essentium3D.Support.Models;
@@ -15,8 +14,6 @@ namespace Essentium3D.Hardware.Models
         public IoBoardDryerBase(int id, GatedEventWithArgs<DigitalStateArgs> eventToSend)
         {
             EventToSend = eventToSend;
-            _log = log4net.LogManager.GetLogger(Describe());
-
             _device = IoBoardV1.Instance;
             _id = id;
 

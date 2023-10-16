@@ -1,18 +1,14 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
-using CommonApp.Events;
-using CommonApp;
-using log4net;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
-using Microsoft.Extensions.DependencyInjection;
 using Stateless;
 using System.Threading;
 using Essentium3D.Hse240.Interfaces;
@@ -25,7 +21,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
-    internal class NonCriticalProcessor : IEventProcessor, IDescribe
+    internal class NonCriticalProcessor : DeviceBase, IEventProcessor, IDescribe
     {
 
 
@@ -61,8 +57,6 @@ namespace Essentium3D.Hse240.Services.EventProcessors
         }
 
 
-        public log4net.ILog log { get { return CommonEvents.log; } }
-
         public string Describe(string Preface = "")
         {
             return $"{Preface}_NonCriticalProcessor";
@@ -78,7 +72,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             {
                 await _PrinteService.Pause();
                 args.Severity = ErrorSeverity.Information;
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+                CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TriagedEvent, args));
                 return;
             }
 
@@ -87,13 +81,13 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             {
 
                 args.Severity = ErrorSeverity.Information;
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+                CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TriagedEvent, args));
 
                 if (_stateMachine.State == MainState.PRINTING)
                 {
                     try
                     {
-                        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ResetEventLatch));
+                        CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.ResetEventLatch));
                         await FilamentRunOutLogic(args);
                     }
                     catch (Exception ex)
@@ -103,7 +97,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 return;
             }
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TriagedEvent, args));
         }
 
         private async Task FilamentRunOutLogic(HseEventArgs args)

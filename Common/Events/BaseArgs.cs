@@ -1,12 +1,13 @@
-﻿using System;
-using Common.GatedEvents;
+﻿using Common.GatedEvents;
 
 namespace Common.Events
 {
-    abstract public class BaseArgs : IDescribe
+    public class BaseArgs : IDescribe
     {
-        public bool Log = false;                                    // Used for debugging.  Set to true to log messages transmitted by NetMQ
-        public log4net.ILog log { get { return CommonEvents.log; } }
+        public void Log(string message)
+        {
+            Logger.WriteDebug(message);
+        }
 
         public virtual bool Process(IDescribe Model)
         {
@@ -14,6 +15,6 @@ namespace Common.Events
             return true;
         }
 
-        abstract public string Describe(string preface = "");
+        public virtual string Describe(string preface = "") { return "BaseArgs";  }
     }
 }

@@ -36,7 +36,7 @@ namespace Essentium3D.Hse240.Test.API.ServiceConfiguration
             var descriptor = new ServiceDescriptor(typeof(IProduct), mockIProduc.Object);
             builder.Services.Replace(descriptor);
 
-            //AppEvents.HseEventCritical = new HseEventArgs("");
+            //CommonEvents.HseEventCritical = new HseEventArgs("");
 
             builder.Services.AddScoped<GeneralService>();
             builder.Services.AddScoped<MaintenanceService>();

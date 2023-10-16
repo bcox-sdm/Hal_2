@@ -37,9 +37,6 @@
     <Reference Include="Google.Protobuf, Version=3.22.1.0, Culture=neutral, PublicKeyToken=a7d26565bac4d604, processorArchitecture=MSIL">
       <HintPath>..\..\packages\Google.Protobuf.3.22.1\lib\net45\Google.Protobuf.dll</HintPath>
     </Reference>
-    <Reference Include="log4net, Version=2.0.15.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
-      <HintPath>..\..\packages\log4net.2.0.15\lib\net45\log4net.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
@@ -74,21 +71,14 @@
     <Compile Include="Events\BlobArgs.cs" />
     <Compile Include="Events\DoubleMethodArgs.cs" />
     <Compile Include="Events\EStopArgs.cs" />
-    <Compile Include="Events\EventArgsHelpers.cs" />
     <Compile Include="Events\HseEventArgs.cs" />
     <Compile Include="Events\LaserCurrentPowerArgs.cs" />
     <Compile Include="Events\LaserInfoArgs.cs" />
     <Compile Include="Events\LaserPowerSetPointArgs.cs" />
     <Compile Include="Events\LaserPowerStateArgs.cs" />
     <Compile Include="Events\LogDataArgs.cs" />
-    <Compile Include="Events\MonitorActionArgs.cs" />
     <Compile Include="Events\MovementArgs.cs" />
-    <Compile Include="Events\PrinterStateArgs.cs" />
-    <Compile Include="Events\PrinterStateEvent.cs" />
     <Compile Include="Events\RequestResponseArgs.cs" />
-    <Compile Include="Events\SafetyStatusArgs.cs" />
-    <Compile Include="Events\SafetyStatusEvent.cs" />
-    <Compile Include="Events\SelectTabArgs.cs" />
     <Compile Include="FileNames.cs" />
     <Compile Include="FilePaths.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

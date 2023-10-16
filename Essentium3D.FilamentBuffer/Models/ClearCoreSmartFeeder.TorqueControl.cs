@@ -1,18 +1,9 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
-using CommonApp.Events;
 using Essentium3D.Hardware.Enums.Teknik;
-using Essentium3D.Hardware.Models;
-using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.SmartFeeder.Enums;
 using Essentium3D.SmartFeeder.Interfaces;
-using log4net;
-using System.Net;
-using System.Threading;
 using Microsoft.Extensions.Logging;
-using NLog.Extensions.Logging;
-using NLog;
 
 namespace Essentium3D.SmartFeeder.Models
 {
@@ -47,7 +38,6 @@ namespace Essentium3D.SmartFeeder.Models
         }
 
         #endregion Public Methods
-
 
         #region Private Methods
         private void ExtruderPositionHandler(IDescribe sender, GatedEventBase thisEvent, IntDoubleArgs args)

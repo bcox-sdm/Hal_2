@@ -1,0 +1,167 @@
+syntax = "proto3";
+
+option csharp_namespace = "Common.Events";
+package Essentium3D.Common;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
+
+enum AxisID {
+	X = 0;
+	Y = 1;
+	Z = 2;
+	E = 3;
+	H0 = 4;
+	H1 = 5;
+}
+
+message EventsMsg {
+	int32 EventID = 1;
+	oneof EventArgs{
+		DoubleArgs doubleArgs = 2;
+		IntArgs intArgs = 3;
+		BoolArgs boolArgs = 4;
+		IntDoubleArgs intDoubleArgs = 5;
+		IntBoolArgs intBoolArgs = 6;
+		Int2String2Args int2String2Args = 7;
+		IntIntArgs	intIntArgs = 8;
+		DigitalStateArgs DigitalStateArgs = 9;
+		HseEventArgs HseEventArgs = 10;
+	}
+}
+
+message NullArgs
+{
+}
+
+message DoubleArgs
+{
+	double D = 1;
+}
+
+message BoolArgs
+{
+	bool B = 1;
+}
+
+message IntArgs
+{
+	int32 I = 3;
+}
+
+message IntBoolArgs
+{
+	int32 I = 3;
+	bool B = 4;
+}
+
+message DigitalOutArgs
+{
+	bool On = 3;
+	bool ChangeCompleted = 4;
+}
+
+message AnalogOutArgs
+{
+	double D = 3;
+	bool ChangeCompleted = 4;
+}
+
+message IntDoubleArgs
+{
+	int32 I = 1;
+	double D = 2;
+}
+
+message Int2String2Args
+{
+	int32 I = 1;
+	int32 I2 = 2;
+	string S = 3;
+	string S2 = 4;
+}
+
+message IntIntArgs
+{
+	int32 I = 1;
+	int32 I2 = 2;
+}
+
+message StringArgs
+{
+	string S = 3;
+}
+
+message String2Args
+{
+	string S = 3;
+	string S2 = 4;
+}
+
+message BoolStringArgs
+{
+	bool B = 3;
+	string S = 4;
+}
+
+enum eDigitalState	// NOTE: These definitions must have the same values as Essentium3D.Support.Enumerations.DigitalState because direct casting is used between these
+{
+	Unknown = 0;
+	True = 1;
+	False = 2;
+}
+
+message DigitalStateArgs
+{
+	eDigitalState State = 1;
+}
+
+enum ErrorSeverity
+{
+	Information = 0;
+	NonCritical = 1;
+	Critical = 2;
+	ResolveError = 3;
+	AcknowledgeError = 4;
+}
+
+enum ModelNames
+{
+	NoName = 0;
+	AxisX = 1;
+	AxisY = 2;
+	AxisZ = 3;
+	AxisZ2 = 4;
+	AxisZ3 = 5;
+	Extruder = 6;
+	Heater0 = 7;
+	Heater1 = 8;
+	SwapAxis = 9;
+	SafetyMonitor = 10;
+	Canister0 = 11;
+	Canister1 = 12;
+	Canister2 = 13;
+	Canister3 = 14;
+	Controller0 = 15;
+	Controller1 = 16;
+	BlTouch = 17;
+	ToolHead0 = 18;
+	ToolHead1 = 19;
+	BedLevel = 20;
+	SmartFeeder = 21;
+	IOBoard = 22;
+	InterfaceBoard = 23;
+	ChamberBoard = 24;
+	Calibrations = 25;
+	Common = 26;
+}
+
+message HseEventArgs
+{
+	ErrorSeverity Severity = 1;
+	ModelNames Model = 2;
+	uint32 ErrorCode = 3;
+	string Message = 4;
+}
+

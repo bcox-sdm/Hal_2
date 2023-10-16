@@ -1,8 +1,7 @@
-﻿using Common.Events;
-using Common.GatedEvents;
+﻿using Common.GatedEvents;
 using System;
 
-namespace CommonApp
+namespace Common.Events
 {
     public class MonitorActionArgs : BaseArgs, IDescribe
     {

@@ -1,5 +1,4 @@
-﻿using CommonApp;
-using Essentium3D.Hse.Models;
+﻿using Common.Events;
 using System.Collections.Generic;
 
 // JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 

@@ -1,7 +1,6 @@
-﻿using Common.Events;
-using Essentium3D.Internal.Domain.Enums;
+﻿using Essentium3D.Internal.Domain.Enums;
 
-namespace CommonApp.Events
+namespace Common.Events
 {
     public class PrinterStateArgs : BaseArgs
     {

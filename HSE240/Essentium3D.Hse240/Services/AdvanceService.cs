@@ -1,33 +1,22 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
-using CommonApp.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Interfaces;
-using Essentium3D.Hse240.Models;
-using Essentium3D.Hse240.Services.EventProcessors;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Service;
-using Essentium3D.Storage.Model.MaterialManagment;
-using log4net;
-using Stateless.Graph;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Services
 {
-    public class AdvanceService : IAdvanceService, IDescribe
+    public class AdvanceService : DeviceBase, IAdvanceService, IDescribe
     {
         private readonly IHse240 _controller;
         private readonly IServiceProvider _serviceProvider;
-
-        public log4net.ILog log { get { return CommonEvents.log; } }
 
         public AdvanceService(IHse240 controller, IServiceProvider serviceProvider)
         {
@@ -147,7 +136,7 @@ namespace Essentium3D.Hse240.Services
             offset = isIncrement ? offset + ammount : offset - ammount;
             _controller.ToolHeads[1].Offsets[2] = offset;
             _controller.SaveOffsets((_controller.ToolHeads[1].Offsets[0], _controller.ToolHeads[1].Offsets[1], _controller.ToolHeads[1].Offsets[2]));
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1ZOffset, new DoubleArgs() { D = offset }));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.T1ZOffset, new DoubleArgs() { D = offset }));
         }
 
         public async Task UpdateT1YOffset(double ammount, bool isIncrement)
@@ -156,7 +145,7 @@ namespace Essentium3D.Hse240.Services
             offset = isIncrement ? offset + ammount : offset - ammount;
             _controller.ToolHeads[1].Offsets[1] = offset;
             _controller.SaveOffsets((_controller.ToolHeads[1].Offsets[0], _controller.ToolHeads[1].Offsets[1], _controller.ToolHeads[1].Offsets[2]));
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1YOffset, new DoubleArgs() { D = offset }));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.T1YOffset, new DoubleArgs() { D = offset }));
         }
 
         public async Task UpdateT1XOffset(double ammount, bool isIncrement)
@@ -165,7 +154,7 @@ namespace Essentium3D.Hse240.Services
             offset = isIncrement ? offset + ammount : offset - ammount;
             _controller.ToolHeads[1].Offsets[0] = offset;
             _controller.SaveOffsets((_controller.ToolHeads[1].Offsets[0], _controller.ToolHeads[1].Offsets[1], _controller.ToolHeads[1].Offsets[2]));
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.T1XOffset, new DoubleArgs() { D = offset }));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.T1XOffset, new DoubleArgs() { D = offset }));
         }
 
         public async Task ForceZposition(double newPosition)

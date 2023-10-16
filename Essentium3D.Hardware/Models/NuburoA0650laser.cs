@@ -1,13 +1,9 @@
-﻿using Essentium3D.Hardware.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Common;
+using Essentium3D.Hardware.Interfaces;
 
 namespace Essentium3D.Hardware.Models
 {
-    public abstract class NuburoA0650laser : ILaser
+    public abstract class NuburoA0650laser : DeviceBase, ILaser
     {
         public abstract bool GasValveOpen { get; set; }
         public abstract bool IsEnabled { get; }

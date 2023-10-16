@@ -1,8 +1,7 @@
-﻿using Common.Events;
-using Common.GatedEvents;
+﻿using Common.GatedEvents;
 using Essentium3D.Internal.Domain.Enums;
 
-namespace CommonApp.Events
+namespace Common.Events
 {
     public partial class PrinterStateEvent : GatedEventWithArgs<PrinterStateArgs>
     {

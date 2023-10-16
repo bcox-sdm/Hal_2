@@ -1,7 +1,6 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
-using CommonApp.Events;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Models;
@@ -11,7 +10,7 @@ using System.Linq;
 
 namespace Essentium3D.Hardware.Data
 {
-    public class DataManager : IDescribe
+    public class DataManager : DeviceBase, IDescribe
     {
         #region Description
         /*
@@ -48,7 +47,6 @@ namespace Essentium3D.Hardware.Data
 
         private DataManager()
         {
-            _log = log4net.LogManager.GetLogger(Describe());
         }
 
         #endregion Constructor
@@ -61,7 +59,8 @@ namespace Essentium3D.Hardware.Data
         {
             var device = SerialPwmDeviceV1.Instance;
 
-            device.Disconnect();
+            if (device.IsConnected())
+                device.Disconnect();
         }
 
         public bool IsPwmBoardConnected()
@@ -122,7 +121,7 @@ namespace Essentium3D.Hardware.Data
                     {
                         throw new Exception("Could not connect to IOBoard. Check connection");
                     }
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.IOBoardConnected, new BoolArgs() { B = true }));
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.IOBoardConnected, new BoolArgs() { B = true }));
                 }
             }
             catch (Exception ex)
@@ -140,8 +139,9 @@ namespace Essentium3D.Hardware.Data
         {
             var device = IoBoardV1.Instance;
 
-            device.Disconnect();
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.IOBoardConnected, new BoolArgs() { B = false }));
+            if (device.IsConnected())
+                device.Disconnect();
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.IOBoardConnected, new BoolArgs() { B = false }));
         }
 
         #endregion Public
@@ -179,9 +179,6 @@ namespace Essentium3D.Hardware.Data
         #endregion Methods
 
         #region IDescribe
-
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
 
         public string Describe(string Preface = "")
         {

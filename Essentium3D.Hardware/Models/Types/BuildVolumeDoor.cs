@@ -1,13 +1,11 @@
-﻿using CommonApp.Events;
-using Essentium3D.Support.Enumerations;
-using Essentium3D.Support.Models;
+﻿using Common.Events;
 
 namespace Essentium3D.Hardware.Models
 {
     [HardwareInstance]
     public sealed class BuildVolumeDoor : IoBoardDoorBase
     {
-        public BuildVolumeDoor() : base(AppEvents.BuildVolumeDoorOpen)
+        public BuildVolumeDoor() : base(CommonEvents.BuildVolumeDoorOpen)
         {
         }
     }

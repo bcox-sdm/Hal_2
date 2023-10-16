@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
+using Common;
 using Common.GatedEvents;
-using CommonApp;
-using CommonApp.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.DesktopApps.Domain;
 using static Essentium3D.Hse240.API.gRPC.GeneralService;
@@ -38,7 +37,7 @@ using static Essentium3D.Hse240.API.gRPC.AdvanceService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
-    public partial class MainViewModel : IDescribe, IDisposable, INotifyPropertyChanged
+    public partial class MainViewModel : DeviceBase, IDescribe, IDisposable, INotifyPropertyChanged
     {
         #region SubViewModels
 
@@ -353,28 +352,24 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
         }
 
-        private void TemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        private void H0TemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
         {
-            if (Event == AppEvents.H0Temperature)
-            {
-                Axes[(int)AxisID.H0].Temperature = args.D;
-            }
-            else if (Event == AppEvents.H1Temperature)
-            {
-                Axes[(int)AxisID.H1].Temperature = args.D;
-            }
+            Axes[(int)AxisID.H0].Temperature = args.D;
         }
 
-        private void TargetTemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        private void H1TemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
         {
-            if (Event == AppEvents.H0TargetTemperature)
-            {
-                Axes[(int)AxisID.H0].TargetTemperature = args.D;
-            }
-            else if (Event == AppEvents.H1TargetTemperature)
-            {
-                Axes[(int)AxisID.H1].TargetTemperature = args.D;
-            }
+            Axes[(int)AxisID.H1].Temperature = args.D;
+        }
+
+        private void H0TargetTemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            Axes[(int)AxisID.H0].TargetTemperature = args.D;
+        }
+
+        private void H1TargetTemperatureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            Axes[(int)AxisID.H1].TargetTemperature = args.D;
         }
 
         private void PartFanEnableHandler(IDescribe Sender, GatedEventBase Event, Int2String2Args args)
@@ -385,16 +380,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
         }
 
-        private void PartFanDutyHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
+        private void H0PartFanDutyHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
         {
-            if (Event == AppEvents.PartFanDuty)
-            {
-                Axes[(int)AxisID.H0].PartFanDuty = args.I;
-            }
-            else if (Event == AppEvents.PartFan1Duty)
-            {
-                Axes[(int)AxisID.H1].PartFanDuty = args.I;
-            }
+            Axes[(int)AxisID.H0].PartFanDuty = args.I;
+        }
+
+        private void H1PartFan1DutyHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
+        {
+            Axes[(int)AxisID.H1].PartFanDuty = args.I;
         }
 
         private string _Versions;
@@ -462,29 +455,29 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 IOBoardVM = new IOBoardViewModel(_channel);
 
-                AppEvents.PrinterState.Event += PrinterStateHandler;
-                AppEvents.SafetyStatus.Event += SafetyStatusHandler;
-                AppEvents.Position.Event += PositionHandler;
-                AppEvents.Velocity.Event += VelocityHandler;
-                AppEvents.Current.Event += CurrentHandler;
-                AppEvents.PositionError.Event += PositionErrorHandler;
-                AppEvents.MotorOn.Event += MotorOnHandler;
-                AppEvents.ControllerFault.Event += ControllerFaultHandler;
-                AppEvents.StatusRegister.Event += StatusRegisterHandler;
-                AppEvents.MotionReason.Event += MotionReasonHandler;
-                AppEvents.MotionStatus.Event += MotionStatusHandler;
-                AppEvents.H0Temperature.Event += TemperatureHandler;
-                AppEvents.H1Temperature.Event += TemperatureHandler;
-                AppEvents.H0TargetTemperature.Event += TargetTemperatureHandler;
-                AppEvents.H1TargetTemperature.Event += TargetTemperatureHandler;
-                AppEvents.PartFanEnable.Event += PartFanEnableHandler;
-                AppEvents.PartFanDuty.Event += PartFanDutyHandler;
-                AppEvents.PartFan1Duty.Event += PartFanDutyHandler;
-                AppEvents.TriagedEvent.Event += TriagedEventHandler;
-                AppEvents.DisplayStatusWindow.Event += DisplayStatusWindowHandler;
-                AppEvents.SelectTab.Event += SelectTabHandler;
-                AppEvents.ToolHeadRelayOn.Event += ToolHeadRelayOnHandler;
-                AppEvents.CanisterStatus.Event += CanisterStatusHandler;
+                GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
+                GatedEventBase.Subscribe(CommonEvents.SafetyStatus, SafetyStatusHandler);
+                GatedEventBase.Subscribe(CommonEvents.Position, PositionHandler);
+                GatedEventBase.Subscribe(CommonEvents.Velocity, VelocityHandler);
+                GatedEventBase.Subscribe(CommonEvents.Current, CurrentHandler);
+                GatedEventBase.Subscribe(CommonEvents.PositionError, PositionErrorHandler);
+                GatedEventBase.Subscribe(CommonEvents.MotorOn, MotorOnHandler);
+                GatedEventBase.Subscribe(CommonEvents.ControllerFault, ControllerFaultHandler);
+                GatedEventBase.Subscribe(CommonEvents.StatusRegister, StatusRegisterHandler);
+                GatedEventBase.Subscribe(CommonEvents.MotionReason, MotionReasonHandler);
+                GatedEventBase.Subscribe(CommonEvents.MotionStatus, MotionStatusHandler);
+                GatedEventBase.Subscribe(CommonEvents.H0Temperature, H0TemperatureHandler);
+                GatedEventBase.Subscribe(CommonEvents.H1Temperature, H1TemperatureHandler);
+                GatedEventBase.Subscribe(CommonEvents.H0TargetTemperature, H0TargetTemperatureHandler);
+                GatedEventBase.Subscribe(CommonEvents.H1TargetTemperature, H1TargetTemperatureHandler);
+                GatedEventBase.Subscribe(CommonEvents.PartFanEnable, PartFanEnableHandler);
+                GatedEventBase.Subscribe(CommonEvents.H0PartFanDuty, H0PartFanDutyHandler);
+                GatedEventBase.Subscribe(CommonEvents.H1PartFanDuty, H1PartFan1DutyHandler);
+                GatedEventBase.Subscribe(CommonEvents.TriagedEvent, TriagedEventHandler);
+                GatedEventBase.Subscribe(CommonEvents.DisplayStatusWindow, DisplayStatusWindowHandler);
+                GatedEventBase.Subscribe(CommonEvents.SelectTab, SelectTabHandler);
+                GatedEventBase.Subscribe(CommonEvents.ToolHeadRelayOn, ToolHeadRelayOnHandler);
+                GatedEventBase.Subscribe(CommonEvents.CanisterStatus, CanisterStatusHandler);
                 SubscribeAdvanceDataEvents();
             }
 
@@ -556,7 +549,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         }
 
-
         public MainViewModel(MaintenanceServiceClient maintenanceServiceClient,
                              GeneralServiceClient generalServiceClient,
                              StartupPrinterServiceClient startupPrinterServiceClient,
@@ -575,7 +567,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _printServiceClient = printServiceClient;
             _materialManagmentServiceclient = materialManagmentServiceclient;
         }
-
 
         public async Task ProcessStatus()
         {
@@ -677,9 +668,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #region IDescribe
 
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return CommonEvents.log; } }
-
         public string Describe(string Preface = "") { return "TestHMI"; }
 
         #endregion
@@ -723,7 +711,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             string message = CurrentLine >= TotalLines ? $"Print Completed Successfully" : $"Print Cancelled";
             var args = new HseEventArgs(ErrorSeverity.Information, (1 << 0), ModelNames.NoName, message);
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent, args));
         }
 
         public async Task Abort(object obj)

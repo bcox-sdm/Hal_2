@@ -1,4 +1,4 @@
-﻿using CommonApp;
+﻿using Common.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Models;
@@ -10,6 +10,7 @@ using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
+using Essentium3D.Internal.Domain.Model.Config;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Microsoft.EntityFrameworkCore;
@@ -20,12 +21,8 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+
 using DB = Essentium3D.Storage.Model.MaterialManagment;
-using EnumsNET;
-using Common.Events;
-using Common.GatedEvents;
-using CommonApp.Events;
-using Essentium3D.Internal.Domain.Model.Config;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -247,7 +244,7 @@ namespace Essentium3D.Hse240.Services
             //var args = new HseEventArgs(ErrorSeverity.Critical, (uint)(1 << 21),
             //                                             $"CANISTER_1",
             //                                             $"Filament Runout on Canister 1");
-            //CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
+            //CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent, args));
             //return;
 
 
@@ -491,7 +488,7 @@ namespace Essentium3D.Hse240.Services
 
             Thread.Sleep(500);
 
-            log.Debug($"Controller is moving: {_controller.IsMoving}");
+            Logger.WriteDebug($"Controller is moving: {_controller.IsMoving}");
 
             _controller.Park();
 
@@ -527,7 +524,7 @@ namespace Essentium3D.Hse240.Services
             */
             Thread.Sleep(500);
 
-            log.Debug("Pause Park Complete");
+            Logger.WriteDebug("Pause Park Complete");
 
             // Lower temps last so we don't cool down then drag the print with a stuck hozzle
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
@@ -543,7 +540,7 @@ namespace Essentium3D.Hse240.Services
                 _controller.ToolHeads[toolHead.Index].Heater.SetTemp(standbyTemp);
             }
 
-            log.Debug("Standby Temp Set");
+            Logger.WriteDebug("Standby Temp Set");
             _controller.IsPaused = true;
             Thread.Sleep(200);
             TriggerState(MainTrigger.PAUSE_DONE);

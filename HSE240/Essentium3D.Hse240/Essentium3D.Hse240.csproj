@@ -15,7 +15,6 @@
     <ProjectReference Include="..\..\Essentium3D.Hardware\Essentium3D.Hardware.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Hse\Essentium3D.Hse.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Support\Essentium3D.Support.csproj" />
-    <ProjectReference Include="..\CommonApp\CommonApp.csproj" />
     <ProjectReference Include="..\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj" />
     <ProjectReference Include="..\Essentium3D.Storage\Essentium3D.Storage.csproj" />
     <ProjectReference Include="..\Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj" />
@@ -32,9 +31,6 @@
     </PackageReference>
     <PackageReference Include="Google.Protobuf">
       <Version>3.22.1</Version>
-    </PackageReference>
-    <PackageReference Include="log4net">
-      <Version>2.0.15</Version>
     </PackageReference>
     <PackageReference Include="MathNet.Numerics">
       <Version>5.0.0</Version>

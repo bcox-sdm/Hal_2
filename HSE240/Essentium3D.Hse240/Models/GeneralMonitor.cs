@@ -1,5 +1,5 @@
-﻿using Common.GatedEvents;
-using CommonApp;
+﻿using Common.Events;
+using Common.GatedEvents;
 using System;
 using System.Collections.Generic;
 
@@ -11,7 +11,7 @@ namespace Essentium3D.Hse240.Models
 
         public GeneralMonitor(GatedEventWithArgs<MonitorActionArgs> MonitorSetupEvent) 
         {
-            MonitorSetupEvent.Event += MonitorActionHandler;
+            GatedEventBase.Subscribe(MonitorSetupEvent, MonitorActionHandler);
         }
 
         public void DoMonitorActions()

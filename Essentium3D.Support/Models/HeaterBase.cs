@@ -1,14 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Common.GatedEvents;
+﻿using Common;
 using Essentium3D.Support.Interfaces;
 
 namespace Essentium3D.Support.Models
 {
-    public abstract class HeaterBase : IHeater
+    public abstract class HeaterBase : DeviceBase, IHeater
     {
         public double Setpoint { get => GetSetpoint(); set => SetSetpoint(value); }
         public bool Enable { get => GetEnabled(); set => SetEnable(value); }

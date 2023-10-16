@@ -14,7 +14,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.FilamentBuffer\Essentium3D.SmartFeeder.csproj" />
-    <ProjectReference Include="..\HSE240\CommonApp\CommonApp.csproj" />
     <ProjectReference Include="..\HSE240\Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj" />
   </ItemGroup>
 

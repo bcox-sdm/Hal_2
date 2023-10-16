@@ -1,12 +1,8 @@
-﻿using Common.GatedEvents;
-using CommonApp;
+﻿using Common.Events;
+using Common.GatedEvents;
 using CommonApp.Events;
 using Essentium3D.DesktopApps.Domain;
-using Grpc.Core;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Input;
 
@@ -167,16 +163,16 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         #region Events
         private void SubscribeAdvanceDataEvents()
         {
-            AppEvents.T0ZOffset.Event += T0ZOffsetHandler;
-            AppEvents.T1ZOffset.Event += T1ZOffsetHandler;
-            AppEvents.T1XOffset.Event += T1XOffsetHandler;
-            AppEvents.T1YOffset.Event += T1YOffsetHandler;
+            GatedEventBase.Subscribe(CommonEvents.T0ZOffset, T0ZOffsetHandler);
+            GatedEventBase.Subscribe(CommonEvents.T1ZOffset, T1ZOffsetHandler);
+            GatedEventBase.Subscribe(CommonEvents.T1XOffset, T1XOffsetHandler);
+            GatedEventBase.Subscribe(CommonEvents.T1YOffset, T1YOffsetHandler);
 
-            AppEvents.PwmFan2Enabled.Event += T0FanOnOffHandler;
-            AppEvents.PwmFan2DutyCycle.Event += T0FanDutyHandler;
+            GatedEventBase.Subscribe(CommonEvents.PwmFan2Enabled, T0FanOnOffHandler);
+            GatedEventBase.Subscribe(CommonEvents.PwmFan2DutyCycle, T0FanDutyHandler);
 
-            AppEvents.PwmFan4Enabled.Event += T1FanOnOffHandler;
-            AppEvents.PwmFan4DutyCycle.Event += T1FanDutyHandler;
+            GatedEventBase.Subscribe(CommonEvents.PwmFan4Enabled, T1FanOnOffHandler);
+            GatedEventBase.Subscribe(CommonEvents.PwmFan4DutyCycle, T1FanDutyHandler);
         }
 
 

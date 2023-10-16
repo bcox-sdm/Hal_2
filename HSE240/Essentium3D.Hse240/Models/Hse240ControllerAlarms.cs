@@ -1,7 +1,6 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
-using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
@@ -13,7 +12,7 @@ using Axis = Essentium3D.Agito.Core.Axis;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class Hse240ControllerAlarms : IControllerAlarm, IDescribe
+    public class Hse240ControllerAlarms : DeviceBase, IControllerAlarm, IDescribe
     {
         private readonly bool[] _userProgramsMask;
         public ModelNames ModelName { get; private set; }
@@ -49,9 +48,9 @@ namespace Essentium3D.Hse240.Models
             _minFirmwareVersion = minVersions[ControllerWareVersions.Firmware];
             _minUsuerProgramVersion = minVersions[ControllerWareVersions.UserProgram];
 
-            AppEvents.ResetEventLatch.Event += ResetEventLatchHandler;
+            GatedEventBase.Subscribe(CommonEvents.ResetEventLatch, ResetEventLatchHandler);
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarms())));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarms())));
         }
 
         public List<IStatusItem> CreateStatusList()
@@ -84,7 +83,7 @@ namespace Essentium3D.Hse240.Models
             else if ((ReportedEvents & HseEvents.USER_PROGRAM_ERROR) != 0)
             {
                 ReportedEvents &= ~HseEvents.USER_PROGRAM_ERROR;
-                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR,
+                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR,
                                                                                 ModelName, ""), Task);
             }
 
@@ -95,7 +94,7 @@ namespace Essentium3D.Hse240.Models
             else if ((ReportedEvents & HseEvents.COMMUNICATION) != 0)
             {
                 ReportedEvents &= ~HseEvents.COMMUNICATION;
-                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.COMMUNICATION,
+                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.COMMUNICATION,
                                                                                 ModelName, ""), Task);
             }
 
@@ -106,7 +105,7 @@ namespace Essentium3D.Hse240.Models
             else if ((ReportedEvents & HseEvents.AMPLIFIER_OVERHEAT) != 0)
             {
                 ReportedEvents &= ~HseEvents.AMPLIFIER_OVERHEAT;
-                Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
+                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
                                                                                 ModelNames.SwapAxis, ""), Task);
             }
 
@@ -121,7 +120,7 @@ namespace Essentium3D.Hse240.Models
                 if (!ReportedEvents.HasFlag(EventToDo))          // Haven't reported yet
                 {
                     ReportedEvents |= EventToDo;
-                    Task = new TaskEvent(this, AppEvents.HseEvent, new HseEventArgs(ErrorSeverity.NonCritical, (uint)EventToDo, Model, Message), Task);
+                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.NonCritical, (uint)EventToDo, Model, Message), Task);
                 }
             }
         }
@@ -169,9 +168,6 @@ namespace Essentium3D.Hse240.Models
         }
 
         #region IDescribe
-
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return CommonEvents.log; } }
 
         public string Describe(string Preface = "")
         {

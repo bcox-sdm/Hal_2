@@ -1,4 +1,5 @@
 ﻿using CommonApp;
+using CommonApp.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
@@ -16,6 +17,7 @@ using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary;
 using Essentium3D.DeD.Interfaces;
 using Essentium3D.WeldView;
+using Common.Events;
 
 namespace Essentium3D.DeD.Models
 {
@@ -68,6 +70,14 @@ namespace Essentium3D.DeD.Models
 
         #endregion
 
+        #region Constructor
+
+        public DeDProductBase()
+        {
+            CommonEvents.InitializeEvents(typeof(AppEvents));
+        }
+
+        #endregion Constructor
 
         #region Public Methods
         public override void AbortAll()

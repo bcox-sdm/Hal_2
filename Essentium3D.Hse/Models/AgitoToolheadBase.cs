@@ -11,7 +11,7 @@ using System.Linq;
 
 namespace Essentium3D.Hse.Models
 {
-    public abstract class AgitoToolheadBase : IToolhead, IDescribe
+    public abstract class AgitoToolheadBase : BaseArgs, IToolhead, IDescribe
     {
         public ToolHeadId ID { get; }
         public IAgitoHeater Heater => _heater;
@@ -146,7 +146,6 @@ namespace Essentium3D.Hse.Models
         }
 
         #region IDescribe
-        public log4net.ILog log { get { return CommonEvents.log; } }
 
         /// <summary>
         /// return a string describing this model

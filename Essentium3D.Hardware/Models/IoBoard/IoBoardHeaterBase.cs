@@ -1,9 +1,7 @@
-﻿using Common.GatedEvents;
+﻿using Common.Events;
+using Common.GatedEvents;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.Support.Models;
-using CommonApp;
-using Common.Events;
-using CommonApp.Events;
 
 namespace Essentium3D.Hardware.Models
 {
@@ -34,13 +32,12 @@ namespace Essentium3D.Hardware.Models
             HeaterEnabledEvent = EnabledEvent;
             HeaterSetpointEvent = SetpointEvent;
             HeaterTemperatureEvent = TemperatureEvent;
-            _log = log4net.LogManager.GetLogger(Describe());
 
             _enableIr2Follow = enableIr2Follow;
             _device = IoBoardV1.Instance;
             _channel = channel;
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.MonitorAction, new MonitorActionArgs(() => GetTemperature())));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.MonitorAction, new MonitorActionArgs(() => GetTemperature())));
         }
 
         #endregion Constructor
@@ -106,9 +103,6 @@ namespace Essentium3D.Hardware.Models
         #endregion Methods
 
         #region IDescribe
-
-        protected log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
 
         private string Name = "";
         public string Describe(string Preface = "")

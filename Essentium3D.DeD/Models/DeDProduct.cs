@@ -1,8 +1,8 @@
 ﻿using Common;
+using Common.Events;
 using CommonApp;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Algorithms.BedLeveling;
 using Essentium3D.DeD.Data;
 using Essentium3D.DeD.Settings;
@@ -25,7 +25,6 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.WeldView;
-using Common.GatedEvents;
 
 namespace Essentium3D.DeD.Models
 {
@@ -1077,7 +1076,7 @@ namespace Essentium3D.DeD.Models
             }
             catch (Exception e)
             {
-                log.Error($"Error touching part: {e.Message}");
+                Logger.WriteError($"Error touching part: {e.Message}");
                 return false;
             }
         }

@@ -1,5 +1,5 @@
-﻿using Common.GatedEvents;
-using CommonApp;
+﻿using Common.Events;
+using Common.GatedEvents;
 using CommonApp.Events;
 using System;
 using System.Collections.Generic;
@@ -44,15 +44,15 @@ namespace Essentium3D.WeldView
                     Cam.BufferReady += Camera_BufferReady;       // Assign function to the Xiris event handler
                 }
 
-                AppEvents.ShutterMode.Event += ShutterModeHandler;
-                AppEvents.ExposureTime.Event += ExposureTimeHandler;
-                AppEvents.FrameRateLimitEnable.Event += FrameRateLimitEnableHandler;
-                AppEvents.FrameRateLimit.Event += FrameRateLimitHandler;
-                AppEvents.BitDepth.Event += BitDepthHandler;
-                AppEvents.TriggerMode.Event += TriggerModeHandler;
-                AppEvents.BlobProcessAsType.Event += BlobProcessAsTypeHandler;
-                AppEvents.LowerThreshold.Event += LowerThresholdSliderHandler;
-                AppEvents.HigherThreshold.Event += HigherThresholdSliderHandler;
+                GatedEventBase.Subscribe(AppEvents.ShutterMode, ShutterModeHandler);
+                GatedEventBase.Subscribe(AppEvents.ExposureTime, ExposureTimeHandler);
+                GatedEventBase.Subscribe(AppEvents.FrameRateLimitEnable, FrameRateLimitEnableHandler);
+                GatedEventBase.Subscribe(AppEvents.FrameRateLimit, FrameRateLimitHandler);
+                GatedEventBase.Subscribe(AppEvents.BitDepth, BitDepthHandler);
+                GatedEventBase.Subscribe(AppEvents.TriggerMode, TriggerModeHandler);
+                GatedEventBase.Subscribe(AppEvents.BlobProcessAsType, BlobProcessAsTypeHandler);
+                GatedEventBase.Subscribe(AppEvents.LowerThreshold, LowerThresholdSliderHandler);
+                GatedEventBase.Subscribe(AppEvents.HigherThreshold, HigherThresholdSliderHandler);
             }
             catch (Exception ex)
             {

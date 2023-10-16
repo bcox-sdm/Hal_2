@@ -1,7 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
-using CommonApp.Events;
 
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
@@ -102,7 +100,7 @@ namespace Essentium3D.AgitoHMI
                 loggingConfiguration.AddRule(target: new NLog.Windows.Forms.RichTextBoxTarget() { TargetForm = this, TargetRichTextBox = DebugConsole }, minLevel: NLog.LogLevel.Trace, maxLevel: NLog.LogLevel.Fatal);
 
 
-                AppEvents.HseEvent.Event += HseEventHandler;
+                GatedEventBase.Subscribe(CommonEvents.HseEvent, HseEventHandler);
 
                 _statusBarTimer.Interval = 300;
                 _generalTimer.Interval = 500;
@@ -3042,8 +3040,10 @@ namespace Essentium3D.AgitoHMI
 
         #region IDescribe
 
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return CommonEvents.log; } }
+        public void Log(string message)
+        {
+            Logger.WriteDebug(message);
+        }
 
         public string Describe(string Preface = "") { return "AgitoTestFormHse240"; }
 

@@ -1,4 +1,5 @@
-﻿using CommonApp.Events;
+﻿using Common.Events;
+using Common.GatedEvents;
 using Essentium3D.Hardware.Enums;
 
 namespace Essentium3D.Hardware.Models
@@ -6,7 +7,7 @@ namespace Essentium3D.Hardware.Models
     [HardwareInstance]
     public sealed class GreenBuildVolumeLight : BuildVolumeLight
     {
-        public GreenBuildVolumeLight() : base(LightColor.Green, AppEvents.GreenBuildVolumeLightOn)
+        public GreenBuildVolumeLight() : base(LightColor.Green, CommonEvents.GreenBuildVolumeLightOn)
         { }
    }
 }

@@ -42,8 +42,8 @@ namespace Essentium3D.DeD.Models
 
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserPowerControlMethod, new DoubleMethodArgs(AdjustMeltPoolFactor)));
 
-            AppEvents.EStopPressed.Event += EStopPressedHandler;
-            AppEvents.LaserEnable.Event += LaserEnableHandler;
+            GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
+            GatedEventBase.Subscribe(AppEvents.LaserEnable, LaserEnableHandler);
         }
 
         /// <summary>
@@ -178,9 +178,6 @@ namespace Essentium3D.DeD.Models
         }
 
         #region IDescribe
-
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
 
         public string Describe(string Preface = "")
         {

@@ -1,9 +1,7 @@
-﻿using System;
+﻿using Common.Events;
+using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Threading;
-
-using Common.Events;
 
 namespace Common.GatedEvents
 {
@@ -14,8 +12,8 @@ namespace Common.GatedEvents
     /// </summary>
     public interface IDescribe
     {
+        void Log(string message);
         String Describe(string Preface = "");
-        log4net.ILog log { get; }
     }
 
     /// <summary>
@@ -62,7 +60,7 @@ namespace Common.GatedEvents
     /// <remarks>
     /// To subscribe to the gated event, use normal syntax:
     ///     <code>
-    ///         AdvanceFilm.Event += StateMachine;
+    ///         GatedEventBase.Subscribe(AdvanceFilm, StateMachine);
     ///     </code>
     /// 
     /// To add an entity that wants to gate this event, call the RegisterEventGate method:
@@ -117,6 +115,12 @@ namespace Common.GatedEvents
     /// </summary>
     abstract public class GatedEventBase : IDescribe, IDisposable
     {
+        protected enum ErrorCodes
+        {
+            PlaceHolder = 14000,
+            EventTypeMismatch = 14001,
+        }
+
         private class ControlListEntry
         {
             public IDescribe obj;
@@ -137,9 +141,6 @@ namespace Common.GatedEvents
         protected AutoResetEvent WaitingForGate = new AutoResetEvent(false);
         private List<ControlListEntry> ControlList = new List<ControlListEntry>();
 
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
-
         /// <summary>
         /// Event Base class
         /// </summary>
@@ -147,7 +148,6 @@ namespace Common.GatedEvents
         /// <param name="_ProcessOnUIThread">True if to process on the GUI Thread, false if on any thread</param>
         public GatedEventBase(string Name, bool ProcessOnUIThread)
         {
-            _log = log4net.LogManager.GetLogger(Name);
             this.Name = Name;
             this.ProcessOnUIThread = ProcessOnUIThread;
             CloseGates();
@@ -187,11 +187,6 @@ namespace Common.GatedEvents
         {
             Processing = false;
             CancellingEvent = false;
-        }
-
-        public string Describe(string Preface = "")
-        {
-            return Preface + Name;
         }
 
         /// <summary>
@@ -241,7 +236,6 @@ namespace Common.GatedEvents
             {
                 if (Processing)
                 {
-//bdc                    System.Diagnostics.Debug.WriteLine($"CancelEvent, CancellingEvent: {CancellingEvent}");
                     CancellingEvent = true;
                     WaitingForGate.Set();
                     CommonEvents.DebugLog(Requester, $"Event: {Describe()} cancelled");
@@ -258,6 +252,12 @@ namespace Common.GatedEvents
         public void RegisterEventGateObject(IDescribe obj)
         {
             ControlList.Add(new ControlListEntry(obj));
+        }
+
+        static public void Subscribe<TArgs>(GatedEventWithArgs<TArgs> thisEvent, GatedEventHandler<TArgs> handler)
+        {
+            if (thisEvent != null)
+                thisEvent.Event += handler;
         }
 
         protected void CloseGates()
@@ -291,6 +291,22 @@ namespace Common.GatedEvents
             TerminateFlag = true;
             WaitingForGate.Set();                                   // Allow any threads waiting on gates to proceed and terminate
         }
+
+        #region IDescribe
+
+        public void Log(string message)
+        {
+            Logger.WriteDebug(message);
+        }
+
+        /// <summary>
+        /// return a string describing this model
+        /// </summary>
+        /// <param name="Preface"></param>
+        /// <returns></returns>
+        public string Describe(string Preface = "") { return $"{Preface}GatedEventBase"; }
+
+        #endregion
 
         public void Dispose()
         {

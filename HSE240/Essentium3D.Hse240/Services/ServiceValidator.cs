@@ -1,7 +1,6 @@
+using Common;
 using Common.Events;
 using Common.GatedEvents;
-using CommonApp.Events;
-using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
@@ -13,13 +12,11 @@ using System.Linq;
 
 namespace Essentium3D.Hse240.Services
 {
-    public class ServiceValidator : IDescribe
+    public class ServiceValidator : DeviceBase, IDescribe
     {
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
         private readonly IRepository<LastExecutedStatus> _repository;
         private readonly IObserver<StatusUpdate> _observableStatus;
-
-        public log4net.ILog log { get { return CommonEvents.log; } }
 
         public ServiceValidator(StateMachine<MainState, MainTrigger> stateMachine, IRepository<LastExecutedStatus> repository, ObserversList observableStatus) {
             _stateMachine = stateMachine;
@@ -33,10 +30,10 @@ namespace Essentium3D.Hse240.Services
         {
             int prevState = (int)_stateMachine.State;
             _stateMachine.Fire(trigger);
-            if (AppEvents.PrinterState != null)
+            if (CommonEvents.PrinterState != null)
             {
                 System.Diagnostics.Debug.WriteLine($"New State: {_stateMachine.State}");
-                CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.PrinterState, new PrinterStateArgs(_stateMachine.State)));
+                CommonEvents.Processor.DoTask(new TaskEvent(this, CommonEvents.PrinterState, new PrinterStateArgs(_stateMachine.State)));
             }
 
             var dbUpdate = new LastExecutedStatus() { 

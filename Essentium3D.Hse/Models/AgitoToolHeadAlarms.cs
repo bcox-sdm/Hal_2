@@ -1,6 +1,5 @@
-﻿using Common.GatedEvents;
-using CommonApp;
-using CommonApp.Events;
+﻿using Common.Events;
+using Common.GatedEvents;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
@@ -79,36 +78,35 @@ namespace Essentium3D.Hse.Models
 
         private void InitializeItems()
         {
+            ConFltX = new AgitoStatusItem<ConFlt>(_toolHead.X as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }));
+            ConFltY = new AgitoStatusItem<ConFlt>(_toolHead.Y as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)x }));
+            ConFltZ = new AgitoStatusItem<ConFlt>(_toolHead.Z as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.Z, I2 = (int)x }));
+            ConFltE = new AgitoStatusItem<ConFlt>(_toolHead.Extruder as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.E, I2 = (int)x }));
+            ConFltH = new AgitoStatusItem<ConFlt>(_toolHead.Heater as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.H0, I2 = (int)x }));
 
-            ConFltX = new AgitoStatusItem<ConFlt>(_toolHead.X as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }));
-            ConFltY = new AgitoStatusItem<ConFlt>(_toolHead.Y as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)x }));
-            ConFltZ = new AgitoStatusItem<ConFlt>(_toolHead.Z as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.Z, I2 = (int)x }));
-            ConFltE = new AgitoStatusItem<ConFlt>(_toolHead.Extruder as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.E, I2 = (int)x }));
-            ConFltH = new AgitoStatusItem<ConFlt>(_toolHead.Heater as Axis, "ConFlt", x => (ConFlt)x, x => new TaskEvent(_toolHead, AppEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.H0, I2 = (int)x }));
-
-            HWProtectBitsX = new AgitoStatusItem<HWProtectBits>(_toolHead.X as Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(_toolHead, AppEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x }));
-            HWProtectBitsY = new AgitoStatusItem<HWProtectBits>(_toolHead.Y as Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(_toolHead, AppEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.Y, I2 = (int)x }));
-            HWProtectBitsZ = new AgitoStatusItem<HWProtectBits>(_toolHead.Z as Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(_toolHead, AppEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.Z, I2 = (int)x }));
-            HWProtectBitsE = new AgitoStatusItem<HWProtectBits>(_toolHead.Extruder as Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(_toolHead, AppEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.E, I2 = (int)x }));
-            HWProtectBitsH = new AgitoStatusItem<HWProtectBits>(_toolHead.Heater as Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(_toolHead, AppEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.H0, I2 = (int)x }));
+            HWProtectBitsX = new AgitoStatusItem<HWProtectBits>(_toolHead.X as Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(_toolHead, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x }));
+            HWProtectBitsY = new AgitoStatusItem<HWProtectBits>(_toolHead.Y as Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(_toolHead, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.Y, I2 = (int)x }));
+            HWProtectBitsZ = new AgitoStatusItem<HWProtectBits>(_toolHead.Z as Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(_toolHead, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.Z, I2 = (int)x }));
+            HWProtectBitsE = new AgitoStatusItem<HWProtectBits>(_toolHead.Extruder as Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(_toolHead, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.E, I2 = (int)x }));
+            HWProtectBitsH = new AgitoStatusItem<HWProtectBits>(_toolHead.Heater as Axis, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent(_toolHead, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.H0, I2 = (int)x }));
 
             AgitoDigitalInput hozzleSafety = _toolHead.HozzleSafetyStatus as AgitoDigitalInput;
 
-            HozzleSafety = new AgitoStatusItem<bool>(hozzleSafety.IOSource, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(_toolHead, AppEvents.ToolHeadRelayOn, new IntBoolArgs() {I = 0, B = x }));
+            HozzleSafety = new AgitoStatusItem<bool>(hozzleSafety.IOSource, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(_toolHead, CommonEvents.ToolHeadRelayOn, new IntBoolArgs() {I = 0, B = x }));
 
-            StatRegX = new AgitoStatusItem<StatReg>(_toolHead.X as AgitoMainAxis, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x }));
-            StatRegY = new AgitoStatusItem<StatReg>(_toolHead.Y as AgitoMainAxis, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.Y, I2 = (int)x }));
-            StatRegZ = new AgitoStatusItem<StatReg>(_toolHead.Z as AgitoMainAxis, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.Z, I2 = (int)x }));
-            StatRegE = new AgitoStatusItem<StatReg>(_toolHead.Extruder as AgitoExtruder, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.E, I2 = (int)x }));
-            StatRegH = new AgitoStatusItem<StatReg>(_toolHead.Heater as AgitoHeater, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, AppEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.H0, I2 = (int)x }));
+            StatRegX = new AgitoStatusItem<StatReg>(_toolHead.X as AgitoMainAxis, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x }));
+            StatRegY = new AgitoStatusItem<StatReg>(_toolHead.Y as AgitoMainAxis, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.Y, I2 = (int)x }));
+            StatRegZ = new AgitoStatusItem<StatReg>(_toolHead.Z as AgitoMainAxis, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.Z, I2 = (int)x }));
+            StatRegE = new AgitoStatusItem<StatReg>(_toolHead.Extruder as AgitoExtruder, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.E, I2 = (int)x }));
+            StatRegH = new AgitoStatusItem<StatReg>(_toolHead.Heater as AgitoHeater, "StatReg", x => (StatReg)x, x => new TaskEvent(_toolHead, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.H0, I2 = (int)x }));
 
-            CiStatus_1_X = new AgitoStatusItem<CiStatus_1>(_toolHead.X as AgitoMainAxis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, AppEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x }));
-            CiStatus_1_Y = new AgitoStatusItem<CiStatus_1>(_toolHead.Y as AgitoMainAxis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, AppEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.Y, I2 = (int)x }));
-            CiStatus_1_Z = new AgitoStatusItem<CiStatus_1>(_toolHead.Z as AgitoMainAxis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, AppEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.Z, I2 = (int)x }));
-            CiStatus_1_E = new AgitoStatusItem<CiStatus_1>(_toolHead.Extruder as AgitoExtruder, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, AppEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.E, I2 = (int)x }));
-            CiStatus_1_H = new AgitoStatusItem<CiStatus_1>(_toolHead.Heater as AgitoHeater, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, AppEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.H0, I2 = (int)x }));
+            CiStatus_1_X = new AgitoStatusItem<CiStatus_1>(_toolHead.X as AgitoMainAxis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x }));
+            CiStatus_1_Y = new AgitoStatusItem<CiStatus_1>(_toolHead.Y as AgitoMainAxis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.Y, I2 = (int)x }));
+            CiStatus_1_Z = new AgitoStatusItem<CiStatus_1>(_toolHead.Z as AgitoMainAxis, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.Z, I2 = (int)x }));
+            CiStatus_1_E = new AgitoStatusItem<CiStatus_1>(_toolHead.Extruder as AgitoExtruder, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.E, I2 = (int)x }));
+            CiStatus_1_H = new AgitoStatusItem<CiStatus_1>(_toolHead.Heater as AgitoHeater, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent(_toolHead, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.H0, I2 = (int)x }));
 
-            JammingCounter = new AgitoStatusItem<int>(_toolHead.Extruder as AgitoExtruder, (_toolHead.Extruder as AgitoExtruder).JamDetectionCounter.Mnemonic, x => x, x => new TaskEvent(_toolHead, AppEvents.JammingCounter, new IntArgs() { I = x }));
+            JammingCounter = new AgitoStatusItem<int>(_toolHead.Extruder as AgitoExtruder, (_toolHead.Extruder as AgitoExtruder).JamDetectionCounter.Mnemonic, x => x, x => new TaskEvent(_toolHead, CommonEvents.JammingCounter, new IntArgs() { I = x }));
         }
 
         public List<IStatusItem> CreateStatusList()

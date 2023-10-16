@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\CommonApp\CommonApp.csproj" />
+    <ProjectReference Include="..\..\Common\Common.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -40,7 +40,7 @@
     <Protobuf Include="..\Protos\Recovery.proto" GrpcServices="Client">
       <Link>Protos\Recovery.proto</Link>
     </Protobuf>
-    <Protobuf Include="..\Protos\StartupPrinter.proto" GrpcServices="Client">
+    <Protobuf Include="..\Protos\StartupPrinter.proto" AdditionalImportDirs="..\..\Common\Events\" GrpcServices="Client">
       <Link>Protos\StartupPrinter.proto</Link>
     </Protobuf>
   </ItemGroup>

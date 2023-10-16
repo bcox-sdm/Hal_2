@@ -1,7 +1,6 @@
-﻿using Common.Events;
-using Common.GatedEvents;
+﻿using Common.GatedEvents;
 
-namespace CommonApp.Events
+namespace Common.Events
 {
     public partial class SafetyStatusEvent : GatedEventWithArgs<SafetyStatusArgs>
     {

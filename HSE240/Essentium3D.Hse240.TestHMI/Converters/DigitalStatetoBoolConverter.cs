@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Globalization;
 using System.Windows.Data;
-using CommonApp;
+using Common.Events;
 
 namespace Essentium3D.Hse240.TestHMI.Converters
 {

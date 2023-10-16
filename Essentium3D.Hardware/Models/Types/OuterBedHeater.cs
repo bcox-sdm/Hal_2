@@ -1,5 +1,4 @@
-﻿using CommonApp.Events;
-using Essentium3D.IOBoard.IOBoardLib.Enums;
+﻿using Common.Events;
 
 namespace Essentium3D.Hardware.Models
 {
@@ -9,7 +8,9 @@ namespace Essentium3D.Hardware.Models
     [HardwareInstance]
     public sealed class OuterBedHeater : Heater
     {
-        public OuterBedHeater() : base(3, AppEvents.OuterBedHeaterEnabled, AppEvents.OuterBedHeaterSetpoint, AppEvents.OuterBedHeaterTemperature)
+        public OuterBedHeater() : base(3, CommonEvents.OuterBedHeaterEnabled,
+                                          CommonEvents.OuterBedHeaterSetpoint,
+                                          CommonEvents.OuterBedHeaterTemperature)
         { }
     }
 }

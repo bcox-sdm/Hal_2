@@ -1,6 +1,6 @@
-﻿using Common.GatedEvents;
+﻿using Common;
+using Common.GatedEvents;
 using Common.Events;
-using CommonApp;
 using CommonApp.Events;
 using System;
 using System.Windows;
@@ -80,8 +80,10 @@ namespace Essentium3D.WeldView.Test
 
         #region IDescribe
 
-        protected readonly log4net.ILog _log;
-        public log4net.ILog log { get { return CommonEvents.log; } }
+        public void Log(string message)
+        {
+            Logger.WriteDebug(message);
+        }
 
         public string Describe(string Preface = "") { return "WeldViewTest"; }
 

@@ -1,7 +1,5 @@
 ﻿using System;
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
-using Common.Events;
 
 namespace Common.GatedEvents
 {
@@ -15,7 +13,7 @@ namespace Common.GatedEvents
         public bool LogThis = true;
         public Stopwatch Stopwatch;
 
-        public log4net.ILog log { get { return CommonEvents.log; } }
+        public TaskEvent() { }
 
         /// <summary>
         /// Create a Event to be handled by the Task Handler
@@ -47,7 +45,7 @@ namespace Common.GatedEvents
             }
             catch (Exception e)
             {
-                log.Error("Exception processing event: " + Describe() + ", " + e);
+                Logger.WriteError("Exception processing event: " + Describe() + ", " + e);
                 throw new Exception("Exception processing event: " + Describe() + "; " + e.Message); // Capture both event and message
             }
         }
@@ -72,6 +70,11 @@ namespace Common.GatedEvents
             LastTask.TaskToRunWhenDone = Task;
 
             return this;
+        }
+
+        public void Log(string message)
+        {
+            Sender.Log(message);
         }
 
         public string Describe(string Preface = "")                 // use to dump record of events processed to a log file

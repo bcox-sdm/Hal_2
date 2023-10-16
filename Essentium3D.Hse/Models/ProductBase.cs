@@ -1,4 +1,5 @@
-﻿using Essentium3D.Agito.Core;
+﻿using Common;
+using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Interfaces;
@@ -9,12 +10,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 
+using Logger = Common.Logger;
+
 namespace Essentium3D.Hse.Models
 {
     /// <summary>
     /// Base implementation commont to both single and dual head hse products. i.e. dualHeadHse should also derive from hseBase
     /// </summary>
-    public abstract class ProductBase : IBuilder, IProductBase, IMachineStatus
+    public abstract class ProductBase : DeviceBase, IBuilder, IProductBase, IMachineStatus
     {
         #region Description
         /*

@@ -1,7 +1,6 @@
 ﻿using Common.Events;
+using Common;
 using Common.GatedEvents;
-using CommonApp;
-using CommonApp.Events;
 using Essentium3D.DesktopApps.Domain;
 using Essentium3D.Hse240.API.gRPC;
 using Grpc.Net.Client;
@@ -16,59 +15,57 @@ using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
-    public class IOBoardViewModel : IDescribe, INotifyPropertyChanged, IDisposable
+    public class IOBoardViewModel : DeviceBase, IDescribe, INotifyPropertyChanged, IDisposable
     {
         private readonly AdvanceServiceClient _advanceServiceClient;
         private readonly MaintenanceServiceClient _maintenanceServiceClient;
 
         public IOBoardViewModel(GrpcChannel _channel)
         {
-            _log = log4net.LogManager.GetLogger(Describe());
+            GatedEventBase.Subscribe(CommonEvents.IOBoardConnected, IOBoardConnectedHandler);
+            GatedEventBase.Subscribe(CommonEvents.BuildVolumeDoorOpen, BuildVolumeDoorOpenHandler);
+            GatedEventBase.Subscribe(CommonEvents.ToolHeadRelayOn, ToolHeadRelayOnHandler);
+            GatedEventBase.Subscribe(CommonEvents.SafetyStatus, SafetyStatusHandler);
 
-            AppEvents.IOBoardConnected.Event += IOBoardConnectedHandler;
-            AppEvents.BuildVolumeDoorOpen.Event += BuildVolumeDoorOpenHandler;
-            AppEvents.ToolHeadRelayOn.Event += ToolHeadRelayOnHandler;
-            AppEvents.SafetyStatus.Event += SafetyStatusHandler;
+            GatedEventBase.Subscribe(CommonEvents.InnerBedHeaterEnabled, InnerBedHeaterEnabledHandler);
+            GatedEventBase.Subscribe(CommonEvents.InnerBedHeaterSetpoint, InnerBedHeaterSetpointHandler);            // Deg C
+            GatedEventBase.Subscribe(CommonEvents.InnerBedHeaterTemperature, InnerBedHeaterTemperatureHandler);      // Deg C
 
-            AppEvents.InnerBedHeaterEnabled.Event += InnerBedHeaterEnabledHandler;
-            AppEvents.InnerBedHeaterSetpoint.Event += InnerBedHeaterSetpointHandler;            // Deg C
-            AppEvents.InnerBedHeaterTemperature.Event += InnerBedHeaterTemperatureHandler;      // Deg C
+            GatedEventBase.Subscribe(CommonEvents.OuterBedHeaterEnabled, OuterBedHeaterEnabledHandler);
+            GatedEventBase.Subscribe(CommonEvents.OuterBedHeaterSetpoint, OuterBedHeaterSetpointHandler);            // Deg C
+            GatedEventBase.Subscribe(CommonEvents.OuterBedHeaterTemperature, OuterBedHeaterTemperatureHandler);      // Deg C
 
-            AppEvents.OuterBedHeaterEnabled.Event += OuterBedHeaterEnabledHandler;
-            AppEvents.OuterBedHeaterSetpoint.Event += OuterBedHeaterSetpointHandler;            // Deg C
-            AppEvents.OuterBedHeaterTemperature.Event += OuterBedHeaterTemperatureHandler;      // Deg C
+            GatedEventBase.Subscribe(CommonEvents.InfraredHeater1Enabled, InfraredHeater1EnabledHandler);
+            GatedEventBase.Subscribe(CommonEvents.InfraredHeater1Setpoint, InfraredHeater1SetpointHandler);          // Deg C
+            GatedEventBase.Subscribe(CommonEvents.InfraredHeater1Temperature, InfraredHeater1TemperatureHandler);    // Deg C
 
-            AppEvents.InfraredHeater1Enabled.Event += InfraredHeater1EnabledHandler;
-            AppEvents.InfraredHeater1Setpoint.Event += InfraredHeater1SetpointHandler;          // Deg C
-            AppEvents.InfraredHeater1Temperature.Event += InfraredHeater1TemperatureHandler;    // Deg C
+            GatedEventBase.Subscribe(CommonEvents.InfraredHeater2Enabled, InfraredHeater2EnabledHandler);
+            GatedEventBase.Subscribe(CommonEvents.InfraredHeater2Setpoint, InfraredHeater2SetpointHandler);          // Deg C
+            GatedEventBase.Subscribe(CommonEvents.InfraredHeater2Temperature, InfraredHeater2TemperatureHandler);    // Deg C
 
-            AppEvents.InfraredHeater2Enabled.Event += InfraredHeater2EnabledHandler;
-            AppEvents.InfraredHeater2Setpoint.Event += InfraredHeater2SetpointHandler;          // Deg C
-            AppEvents.InfraredHeater2Temperature.Event += InfraredHeater2TemperatureHandler;    // Deg C
+            GatedEventBase.Subscribe(CommonEvents.RedBuildVolumeLightOn, RedBuildVolumeLightOnHandler);
+            GatedEventBase.Subscribe(CommonEvents.GreenBuildVolumeLightOn, GreenBuildVolumeLightOnHandler);
+            GatedEventBase.Subscribe(CommonEvents.YellowBuildVolumeLightOn, YellowBuildVolumeLightOnHandler);
+            GatedEventBase.Subscribe(CommonEvents.Alarm1LightOn, Alarm1LightOnHandler);
+            GatedEventBase.Subscribe(CommonEvents.Alarm2LightOn, Alarm2LightOnHandler);
+            GatedEventBase.Subscribe(CommonEvents.SpareLightOn, SpareLightOnHandler);
 
-            AppEvents.RedBuildVolumeLightOn.Event += RedBuildVolumeLightOnHandler;
-            AppEvents.GreenBuildVolumeLightOn.Event += GreenBuildVolumeLightOnHandler;
-            AppEvents.YellowBuildVolumeLightOn.Event += YellowBuildVolumeLightOnHandler;
-            AppEvents.Alarm1LightOn.Event += Alarm1LightOnHandler;
-            AppEvents.Alarm2LightOn.Event += Alarm2LightOnHandler;
-            AppEvents.SpareLightOn.Event += SpareLightOnHandler;
+            GatedEventBase.Subscribe(CommonEvents.Dryer1On, Dryer1OnHandler);
+            GatedEventBase.Subscribe(CommonEvents.Dryer2On, Dryer2OnHandler);
 
-            AppEvents.Dryer1On.Event += Dryer1OnHandler;
-            AppEvents.Dryer2On.Event += Dryer2OnHandler;
+            GatedEventBase.Subscribe(CommonEvents.Canister0Closed, Canister0ClosedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Canister1Closed, Canister1ClosedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Canister2Closed, Canister2ClosedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Canister3Closed, Canister3ClosedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Canister4Closed, Canister4ClosedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Canister5Closed, Canister5ClosedHandler);
 
-            AppEvents.Canister0Closed.Event += Canister0ClosedHandler;
-            AppEvents.Canister1Closed.Event += Canister1ClosedHandler;
-            AppEvents.Canister2Closed.Event += Canister2ClosedHandler;
-            AppEvents.Canister3Closed.Event += Canister3ClosedHandler;
-            AppEvents.Canister4Closed.Event += Canister4ClosedHandler;
-            AppEvents.Canister5Closed.Event += Canister5ClosedHandler;
-
-            AppEvents.Button1Pressed.Event += Button1PressedHandler;
-            AppEvents.Button2Pressed.Event += Button2PressedHandler;
-            AppEvents.Button3Pressed.Event += Button3PressedHandler;
-            AppEvents.Button4Pressed.Event += Button4PressedHandler;
-            AppEvents.Button5Pressed.Event += Button5PressedHandler;
-            AppEvents.Button6Pressed.Event += Button6PressedHandler;
+            GatedEventBase.Subscribe(CommonEvents.Button1Pressed, Button1PressedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Button2Pressed, Button2PressedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Button3Pressed, Button3PressedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Button4Pressed, Button4PressedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Button5Pressed, Button5PressedHandler);
+            GatedEventBase.Subscribe(CommonEvents.Button6Pressed, Button6PressedHandler);
 
             _advanceServiceClient = new AdvanceServiceClient(_channel);
             _maintenanceServiceClient = new MaintenanceServiceClient(_channel);
@@ -92,7 +89,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 if (value != _BuildVolumeDoorOpen)
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.BuildVolumeDoorOpen, new DigitalStateArgs() { State = value }));
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.BuildVolumeDoorOpen, new DigitalStateArgs() { State = value }));
                 }
             }
         }
@@ -284,7 +281,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 if (value != _RedBuildVolumeLightOn)
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.RedBuildVolumeLightOn, new DigitalStateArgs() { State = value }));
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.RedBuildVolumeLightOn, new DigitalStateArgs() { State = value }));
                 }
             }
         }
@@ -306,7 +303,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 if (value != _GreenBuildVolumeLightOn)
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.GreenBuildVolumeLightOn, new DigitalStateArgs() { State = value }));
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.GreenBuildVolumeLightOn, new DigitalStateArgs() { State = value }));
                 }
             }
         }
@@ -328,7 +325,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 if (value != _YellowBuildVolumeLightOn)
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.YellowBuildVolumeLightOn, new DigitalStateArgs() { State = value }));
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.YellowBuildVolumeLightOn, new DigitalStateArgs() { State = value }));
                 }
             }
         }
@@ -350,7 +347,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 if (value != _Alarm1LightOn)
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.Alarm1LightOn, new DigitalStateArgs() { State = value }));
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Alarm1LightOn, new DigitalStateArgs() { State = value }));
                 }
             }
         }
@@ -372,7 +369,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 if (value != _Alarm2LightOn)
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.Alarm2LightOn, new DigitalStateArgs() { State = value }));
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Alarm2LightOn, new DigitalStateArgs() { State = value }));
                 }
             }
         }
@@ -394,7 +391,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 if (value != _SpareLightOn)
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.SpareLightOn, new DigitalStateArgs() { State = value }));
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.SpareLightOn, new DigitalStateArgs() { State = value }));
                 }
             }
         }
@@ -503,9 +500,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         #endregion Buttons
 
         #region IDescribe
-
-        protected log4net.ILog _log;
-        public log4net.ILog log { get { return _log; } }
 
         public string Describe(string Preface = "")
         {

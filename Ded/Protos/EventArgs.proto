@@ -7,15 +7,6 @@ import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
 import "google/protobuf/timestamp.proto";
 
-enum AxisID {
-	X = 0;
-	Y = 1;
-	Z = 2;
-	E = 3;
-	H0 = 4;
-	H1 = 5;
-}
-
 enum EventIDs {
 	UnknownEvent = 0;
 	Position = 1;

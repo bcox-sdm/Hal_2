@@ -28,7 +28,8 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\CommonApp\CommonApp.csproj" />
+    <ProjectReference Include="..\..\..\Common\Common.csproj" />
+    <ProjectReference Include="..\..\..\Ded\CommonApp\CommonApp.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
@@ -39,7 +40,6 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Google.Protobuf" Version="3.22.1" />
-    <PackageReference Include="log4net" Version="2.0.15" />
     <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
     <PackageReference Include="NetMQ" Version="4.0.1.10" />
     <PackageReference Include="NLog" Version="5.2.0" />

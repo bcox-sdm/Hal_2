@@ -48,8 +48,6 @@ namespace Common.GatedEvents
 
         AutoResetEvent WaitingForDone = new AutoResetEvent(false);
 
-        public log4net.ILog log { get { return CommonEvents.log; } }
-
         private static object LockObject = new object();
         private static bool EventsInitialized = false;
 
@@ -60,8 +58,8 @@ namespace Common.GatedEvents
                 if (!EventsInitialized)
                 {
                     EventsInitialized = true;
-                    CommonEvents.WaitForThisTaskToFinish.Event += WaitForThisTaskToFinishHandler;
-                    CommonEvents.CallBack.Event += CallBackHandler;
+                    GatedEventBase.Subscribe(CommonEvents.WaitForThisTaskToFinish, WaitForThisTaskToFinishHandler);
+                    GatedEventBase.Subscribe(CommonEvents.CallBack, CallBackHandler);
                 }
             }
         }
@@ -174,7 +172,7 @@ namespace Common.GatedEvents
                     catch (Exception e)
                     {
                         string s;
-                        log.Debug("Exception: " + e);
+                        Logger.WriteError("Exception: " + e);
                         if (e is EventArgsException)
                         {
                             EventArgsException ThisException = e as EventArgsException;
@@ -183,7 +181,7 @@ namespace Common.GatedEvents
                         else
                             s = e.ToString();
 
-                        log.Error("Terminating Event Processor Thread " + ThreadNumber + ", Exception: " + s);
+                        Logger.WriteError("Terminating Event Processor Thread " + ThreadNumber + ", Exception: " + s);
                         CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Error, new ErrorEventArgs(MachineStates.Warning, "Processor", (uint)ErrorCodes.EventException,
                                                                      Common.Resource.ResourceManager.GetString(ErrorCodes.EventException.ToString()) + s)));
                         TaskCancelled = true;
@@ -209,7 +207,7 @@ namespace Common.GatedEvents
                 }
             }
 
-            log.Debug("Ending Event Processor: " + ThreadNumber);
+            Log("Ending Event Processor: " + ThreadNumber);
             WaitingForDone.Set();
         }
 
@@ -226,7 +224,7 @@ namespace Common.GatedEvents
                         return CurrentTask;                         // **** Successful return ****
                     }
                     TaskList.Add(CurrentTask);                      // Add task back on the queue to get another chance. Remember task order is not guaranteed unless linked in the task itself
-                    WaitForChangeInTasks.WaitOne();
+                    WaitForChangeInTasks.WaitOne(2000);
                 } while (!TaskList.IsCompleted);
             }
             catch (InvalidOperationException)
@@ -261,14 +259,14 @@ namespace Common.GatedEvents
                 }
 
                 if (Task.LogThis)
-                    Task.Sender.log?.Debug("Adding Task: " + Task.Describe());
+                    Task.Sender.Log("Adding Task: " + Task.Describe());
 
                 TaskList.Add(Task);
                 WaitForChangeInTasks.Set();
             }
             catch (InvalidOperationException)                       // Exception will occur if another thread has started closing things down
             {
-                log.Debug("Invalid Operation");
+                Logger.WriteDebug("Invalid Operation");
             }
         }
 
@@ -326,9 +324,9 @@ namespace Common.GatedEvents
             } 
 
             if (StillAlive)
-                log.DebugFormat("EventProcessor still has work to do after waiting time of {0} seconds", WaitingTime);
+                Logger.WriteDebug($"EventProcessor still has work to do after waiting time of {WaitingTime} seconds");
             else
-                log.Debug("Event queue empty");
+                Logger.WriteDebug("Event queue empty");
 
             // Now that the event queue is empty, let's wait for each processing thread to conclude
 
@@ -364,11 +362,16 @@ namespace Common.GatedEvents
                 
                 catch (Exception e)
                 {
-                    log.Debug("Disposing of TaskList, Exception = e" + e);
+                    Log("Disposing of TaskList, Exception = e" + e);
                 }
             }
 
             Time.Stop();
+        }
+
+        public void Log(string message)
+        {
+            Logger.WriteDebug(message);
         }
 
         public String Describe(string Preface = "") { return "Processor"; }

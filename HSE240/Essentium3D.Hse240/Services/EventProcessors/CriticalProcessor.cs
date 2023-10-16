@@ -1,7 +1,6 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
-using CommonApp.Events;
-using CommonApp;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models.Observers;
@@ -15,15 +14,12 @@ using Essentium3D.Storage.Model.MaterialManagment;
 using Stateless;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using Essentium3D.Hse.Enumerations;
 
 namespace Essentium3D.Hse240.Services.EventProcessors
 {
-    public class CriticalProcessor : IEventProcessor, IDescribe
+    public class CriticalProcessor : DeviceBase, IEventProcessor, IDescribe
     {
 
         private readonly StateMachine<MainState, MainTrigger> _stateMachine;
@@ -53,9 +49,6 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             _repository = repository;
             _repositoryLastStatus = repositoryLastStatus;
         }
-
-
-        public log4net.ILog log { get { return CommonEvents.log; } }
 
         public string Describe(string Preface = "")
         {
@@ -103,15 +96,15 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
             //       await _PrinteService.Pause();
             //        args.Severity = ErrorSeverity.Information;
-            //        CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+            //        CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TriagedEvent, args));
             //        return;
             //}
 
             if (_stateMachine.State < MainState.HOMING && AxisErrors.Contains(args.ErrorCode))
             {
                 args.Severity = ErrorSeverity.Information;
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args,
-                                               new TaskEvent(this, AppEvents.ResetEventLatch)));
+                CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TriagedEvent, args,
+                                               new TaskEvent(this, CommonEvents.ResetEventLatch)));
                 return;
             }
 
@@ -128,7 +121,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
         {
             if (!_stateMachine.CanFire(MainTrigger.GO_TO_RECOVERY))
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+                CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TriagedEvent, args));
                 return;
             }
 
@@ -165,7 +158,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             _repositoryLastStatus.DeleteAll();
             _repositoryLastStatus.Add(dbUpdate);
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriagedEvent, args));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TriagedEvent, args));
         }
     }
 }
