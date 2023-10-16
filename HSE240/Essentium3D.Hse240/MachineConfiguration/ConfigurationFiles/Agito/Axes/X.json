@@ -9,7 +9,7 @@
   "UserUnitsDenominator": 1000.0,
   "HomePosition": 0.0,
   "MinPositionLimit": 5.0,
-  "MaxPositionLimit": 498.072,
+  "MaxPositionLimit": 486,
   "JumpVelocity": 30.0,
   "HomeSensorInput": 5,
   "ErrorMapType": "NoMapping",

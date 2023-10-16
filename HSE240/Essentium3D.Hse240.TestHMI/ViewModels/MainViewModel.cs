@@ -81,7 +81,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             PrinterState = Args.PrinterState;
             System.Diagnostics.Debug.WriteLine($"New State: {PrinterState} VM");
-            PrinterStateStr = Args.PrinterState.ToString();
+            PrinterStateStr = Args.PrinterState.ToString().Replace('_', ' ');
         }
 
         private string _SafetyStatus;
@@ -583,8 +583,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             while (await statusStreeam.ResponseStream.MoveNext())
             {
                 var eventStatus = statusStreeam.ResponseStream.Current;
-                PrinterStateStr = $"{(MainState)eventStatus.CurrentStatus}";
-                PrinterState = (MainState)eventStatus.CurrentStatus.Value;
+                PrinterStateStr = ((MainState)(eventStatus.CurrentStatus ?? (int)MainState.UNKNOWN)).ToString().Replace('_', ' ');
+                PrinterState = (MainState)(eventStatus.CurrentStatus ?? (int)MainState.UNKNOWN);
                 HidePrintingSectionsValues(PrinterState);
                 EnableCalibrateButtonsPerState(PrinterState);
                 switch (PrinterState)
@@ -717,12 +717,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         }
 
-
         public void HandlePostPrintEvent()
         {
             ShowPauseSecction = Visibility.Collapsed;
 
+            string message = CurrentLine >= TotalLines ? $"Print Completed Successfully" : $"Print Cancelled";
+            var args = new HseEventArgs(ErrorSeverity.Information, (1 << 0), ModelNames.NoName, message);
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HseEvent, args));
         }
+
         public async Task Abort(object obj)
         {
             await _printServiceClient.AbortAsync(new Google.Protobuf.WellKnownTypes.Empty());

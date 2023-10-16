@@ -465,7 +465,15 @@ namespace Essentium3D.Hse240.Models
                 HardwareDevices.All<IPwmLight>().Select(t => (t as PwmIoDeviceBase).Initialize(10000, 50, true)).ToList();
                 HardwareDevices.All<IPwmFan>().Select(t => (t as PwmIoDeviceBase).Initialize(4000, 100, false)).ToList();
 
-                Logger.WriteInfo("Fan Board Setup");
+                if (connected)
+                {
+                    int mayor = InterfaceBoard?.GetFirmwareRevisionInfo() ?? 0;
+                    var version = new Version($"{mayor}.0.0");
+                    if (Versions.InterfaceBoard > version)
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR, ModelNames.InterfaceBoard,
+                                                       $"Expected Version: {Versions.InterfaceBoard}\n Interface Board Version: {version}"));
+                }
+
             }
             return connected;
         }
