@@ -48,6 +48,19 @@ namespace MyTcpServer
                         using (var reader = new StreamReader(networkStream))
                         using (var writer = new StreamWriter(networkStream) { AutoFlush = true })
                         {
+                            Task.Run(async () => {
+                                while (tcpClient.Connected)
+                                {
+                                    ResponseMessage resultStatus = new ResponseMessage()
+                                    {
+                                         Response= Response.STATUS,
+                                         ModuleId =0,
+                                        Parameters = new List<int>() {2,2,2,2 }
+                                    };
+                                    writer.WriteLine(resultStatus.Message);
+                                    await Task.Delay(1000);
+                                }
+                            });
                             while(tcpClient.Connected)
                             {
                                 var buffer = new byte[4096];

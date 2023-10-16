@@ -69,6 +69,11 @@ namespace Essentium3D.Storage.Context.DataConfig
                    {
                        Name = "9085",
                        Description = "9085"
+                   },
+                   new Material()
+                   {
+                       Name = "PA_CF",
+                       Description = "PA_CF"
                    }
 
                );
@@ -129,6 +134,14 @@ namespace Essentium3D.Storage.Context.DataConfig
                         Description = string.Empty,
                         Name = "9085",
                         MaterialId = "9085"
+                    },
+                    new BedSetup()
+                    {
+                        Id = new Guid("d40d5701-d83b-40c0-ae81-59935ed97280"),
+                        BedTypeId = "PEI_F",
+                        Description = string.Empty,
+                        Name = "PA_CF",
+                        MaterialId = "PA_CF"
                     }
                 );
 
@@ -216,6 +229,20 @@ namespace Essentium3D.Storage.Context.DataConfig
                         Parameter = "AnnealingTemp",
                         Value = 20,
                         BedSetupId = new Guid("e3aa34cf-6e2d-4204-b8ca-cc15d1aaebbb")
+                    },
+                    new BedSetupParameter()
+                    {
+                        Id_Combination = "PA_CF-PreHeatTemp",
+                        Parameter = "PreHeatTemp",
+                        Value = 80,
+                        BedSetupId = new Guid("d40d5701-d83b-40c0-ae81-59935ed97280")
+                    },
+                    new BedSetupParameter()
+                    {
+                        Id_Combination = "PA_CF-AnnealingTemp",
+                        Parameter = "AnnealingTemp",
+                        Value = 20,
+                        BedSetupId = new Guid("d40d5701-d83b-40c0-ae81-59935ed97280")
                     }
                 );
         }
@@ -252,6 +279,11 @@ namespace Essentium3D.Storage.Context.DataConfig
                     {
                         Id = new Guid("a5c703d5-771b-48a7-bc31-e462e0d18b34"),
                         MaterialId = "9085"
+                    },
+                    new ChamberSetup()
+                    {
+                        Id = new Guid("923c556c-0803-4d9b-9435-8bcff340a45d"),
+                        MaterialId = "PA_CF"
                     }
                 );
 
@@ -339,6 +371,20 @@ namespace Essentium3D.Storage.Context.DataConfig
                         Parameter = "AnnealingTemp",
                         Value = 20,
                         ChamberSetupId = new Guid("a5c703d5-771b-48a7-bc31-e462e0d18b34")
+                    },
+                    new ChamberSetupParameter()
+                    {
+                        Id_Combination = "PA_CF-PreHeatTemp",
+                        Parameter = "PreHeatTemp",
+                        Value = 80,
+                        ChamberSetupId = new Guid("923c556c-0803-4d9b-9435-8bcff340a45d")
+                    },
+                    new ChamberSetupParameter()
+                    {
+                        Id_Combination = "PA_CF-AnnealingTemp",
+                        Parameter = "AnnealingTemp",
+                        Value = 20,
+                        ChamberSetupId = new Guid("923c556c-0803-4d9b-9435-8bcff340a45d")
                     }
                 );
         }
@@ -357,7 +403,9 @@ namespace Essentium3D.Storage.Context.DataConfig
                     new HeadSetup() { Id = new Guid("12b490ca-8a89-42ea-aa3e-e4cea78e34a7"), MaterialId = "TPU_74D", NozzleId = "GEN_V_0.8" },
                     new HeadSetup() { Id = new Guid("b515ca0a-b84f-4dec-8d43-12b14b742f93"), MaterialId = "TPU_74D", NozzleId = "GEN_V_0.4" },
                     new HeadSetup() { Id = new Guid("ac6e2e17-26ab-41d1-89da-af90570af3a5"), MaterialId = "9085", NozzleId = "GEN_V_0.8" },
-                    new HeadSetup() { Id = new Guid("f89236da-b820-4eaa-a7fb-0d162a434322"), MaterialId = "9085", NozzleId = "GEN_V_0.4" }
+                    new HeadSetup() { Id = new Guid("f89236da-b820-4eaa-a7fb-0d162a434322"), MaterialId = "9085", NozzleId = "GEN_V_0.4" },
+                    new HeadSetup() { Id = new Guid("a1982589-f423-4e46-8bc5-ae427dedd3c6"), MaterialId = "PA_CF", NozzleId = "GEN_V_0.8" },
+                    new HeadSetup() { Id = new Guid("e93feb4b-a234-4f23-9767-a8f7780558f3"), MaterialId = "PA_CF", NozzleId = "GEN_V_0.4" }
                     );
 
             builder.Entity<HeadSetupParameter>().HasData(
@@ -368,12 +416,12 @@ new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.8_PurgeVelocity", Param
 new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.8_PurgeLength", Parameter = "PurgeLength", Value = 50, HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7") },
 new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.8_UnloadTemp", Parameter = "UnloadTemp", Value = 255, HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7") },
 new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.8_UnloadCurrent", Parameter = "UnloadCurrent", Value = 1.5, HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7") },
-new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.8_UnloadVelocity", Parameter = "UnloadVelocity", Value = 5, HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7") },
-new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.8_WipeTemp", Parameter = "WipeTemp", Value = 233, HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7") },
-new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.8_BrushTemp", Parameter = "BrushTemp", Value = 233, HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7") },
+new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.8_UnloadVelocity", Parameter = "UnloadVelocity", Value = 10, HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7") },
+new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.8_WipeTemp", Parameter = "WipeTemp", Value = 260, HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7") },
+new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.8_BrushTemp", Parameter = "BrushTemp", Value = 250, HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7") },
 new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.8_MaxExtruderCurrent", Parameter = "MaxExtruderCurrent", Value = 1.5, HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7") },
 new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.8_ExtruderPeakCurrent", Parameter = "ExtruderPeakCurrent", Value = 2, HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7") },
-new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.8_ExtruderContinousCurrent", Parameter = "ExtruderContinousCurrent", Value = 1, HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7") },
+new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.8_ExtruderContinousCurrent", Parameter = "ExtruderContinousCurrent", Value = 1.5, HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7") },
 new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.8_UnloadLength", Parameter = "UnloadLength", Value = 100, HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7") },
 new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.8_LoadLength", Parameter = "LoadLength", Value = 150, HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7") },
 new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.8_VacuumIdleTime", Parameter = "VacuumIdleTime", Value = 50, HeadSetupId = new Guid("289ba967-79a7-446b-b984-d4d93fe096b7") },
@@ -385,9 +433,9 @@ new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.4_PurgeVelocity", Param
 new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.4_PurgeLength", Parameter = "PurgeLength", Value = 50, HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af") },
 new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.4_UnloadTemp", Parameter = "UnloadTemp", Value = 255, HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af") },
 new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.4_UnloadCurrent", Parameter = "UnloadCurrent", Value = 1.5, HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af") },
-new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.4_UnloadVelocity", Parameter = "UnloadVelocity", Value = 5, HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af") },
-new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.4_WipeTemp", Parameter = "WipeTemp", Value = 233, HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af") },
-new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.4_BrushTemp", Parameter = "BrushTemp", Value = 233, HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af") },
+new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.4_UnloadVelocity", Parameter = "UnloadVelocity", Value = 10, HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af") },
+new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.4_WipeTemp", Parameter = "WipeTemp", Value = 260, HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af") },
+new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.4_BrushTemp", Parameter = "BrushTemp", Value = 250, HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af") },
 new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.4_MaxExtruderCurrent", Parameter = "MaxExtruderCurrent", Value = 1.5, HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af") },
 new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.4_ExtruderPeakCurrent", Parameter = "ExtruderPeakCurrent", Value = 2, HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af") },
 new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.4_ExtruderContinousCurrent", Parameter = "ExtruderContinousCurrent", Value = 1.5, HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af") },
@@ -396,15 +444,15 @@ new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.4_LoadLength", Paramete
 new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.4_VacuumIdleTime", Parameter = "VacuumIdleTime", Value = 50, HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af") },
 new HeadSetupParameter() { Id_Combination = "HTN_GEN_V_0.4_VacuumPrintingTime", Parameter = "VacuumPrintingTime", Value = 90, HeadSetupId = new Guid("a97a5bb0-ece3-4ad3-9533-7b46c665c8af") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_StandbyTemp", Parameter = "StandbyTemp", Value = 160, HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6") },
-new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_CalibrationTemp", Parameter = "CalibrationTemp", Value = 180, HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6") },
+new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_CalibrationTemp", Parameter = "CalibrationTemp", Value = 120, HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_PurgeTemp", Parameter = "PurgeTemp", Value = 275, HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_PurgeVelocity", Parameter = "PurgeVelocity", Value = 5, HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_PurgeLength", Parameter = "PurgeLength", Value = 50, HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_UnloadTemp", Parameter = "UnloadTemp", Value = 250, HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_UnloadCurrent", Parameter = "UnloadCurrent", Value = 1.5, HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_UnloadVelocity", Parameter = "UnloadVelocity", Value = 10, HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6") },
-new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_WipeTemp", Parameter = "WipeTemp", Value = 260, HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6") },
-new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_BrushTemp", Parameter = "BrushTemp", Value = 250, HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6") },
+new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_WipeTemp", Parameter = "WipeTemp", Value = 220, HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6") },
+new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_BrushTemp", Parameter = "BrushTemp", Value = 210, HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_MaxExtruderCurrent", Parameter = "MaxExtruderCurrent", Value = 1.5, HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_ExtruderPeakCurrent", Parameter = "ExtruderPeakCurrent", Value = 2, HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_ExtruderContinousCurrent", Parameter = "ExtruderContinousCurrent", Value = 1.5, HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6") },
@@ -413,15 +461,15 @@ new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_LoadLength", Paramete
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_VacuumIdleTime", Parameter = "VacuumIdleTime", Value = 50, HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.8_VacuumPrintingTime", Parameter = "VacuumPrintingTime", Value = 50, HeadSetupId = new Guid("77f0015f-fce3-4ca0-9ffe-cc0c018450d6") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_StandbyTemp", Parameter = "StandbyTemp", Value = 160, HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb") },
-new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_CalibrationTemp", Parameter = "CalibrationTemp", Value = 180, HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb") },
+new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_CalibrationTemp", Parameter = "CalibrationTemp", Value = 120, HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_PurgeTemp", Parameter = "PurgeTemp", Value = 280, HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_PurgeVelocity", Parameter = "PurgeVelocity", Value = 3, HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_PurgeLength", Parameter = "PurgeLength", Value = 50, HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_UnloadTemp", Parameter = "UnloadTemp", Value = 250, HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_UnloadCurrent", Parameter = "UnloadCurrent", Value = 1.5, HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_UnloadVelocity", Parameter = "UnloadVelocity", Value = 10, HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb") },
-new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_WipeTemp", Parameter = "WipeTemp", Value = 260, HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb") },
-new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_BrushTemp", Parameter = "BrushTemp", Value = 250, HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb") },
+new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_WipeTemp", Parameter = "WipeTemp", Value = 220, HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb") },
+new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_BrushTemp", Parameter = "BrushTemp", Value = 210, HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_MaxExtruderCurrent", Parameter = "MaxExtruderCurrent", Value = 1.5, HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_ExtruderPeakCurrent", Parameter = "ExtruderPeakCurrent", Value = 2, HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_ExtruderContinousCurrent", Parameter = "ExtruderContinousCurrent", Value = 1.5, HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb") },
@@ -430,7 +478,7 @@ new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_LoadLength", Paramete
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_VacuumIdleTime", Parameter = "VacuumIdleTime", Value = 50, HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb") },
 new HeadSetupParameter() { Id_Combination = "PLA_GEN_V_0.4_VacuumPrintingTime", Parameter = "VacuumPrintingTime", Value = 50, HeadSetupId = new Guid("4bed98a4-fd9f-4866-a0b3-46cc6fbbcadb") },
 new HeadSetupParameter() { Id_Combination = "PCTG_GEN_V_0.8_StandbyTemp", Parameter = "StandbyTemp", Value = 160, HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50") },
-new HeadSetupParameter() { Id_Combination = "PCTG_GEN_V_0.8_CalibrationTemp", Parameter = "CalibrationTemp", Value = 180, HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50") },
+new HeadSetupParameter() { Id_Combination = "PCTG_GEN_V_0.8_CalibrationTemp", Parameter = "CalibrationTemp", Value = 150, HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50") },
 new HeadSetupParameter() { Id_Combination = "PCTG_GEN_V_0.8_PurgeTemp", Parameter = "PurgeTemp", Value = 280, HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50") },
 new HeadSetupParameter() { Id_Combination = "PCTG_GEN_V_0.8_PurgeVelocity", Parameter = "PurgeVelocity", Value = 5, HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50") },
 new HeadSetupParameter() { Id_Combination = "PCTG_GEN_V_0.8_PurgeLength", Parameter = "PurgeLength", Value = 50, HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50") },
@@ -447,7 +495,7 @@ new HeadSetupParameter() { Id_Combination = "PCTG_GEN_V_0.8_LoadLength", Paramet
 new HeadSetupParameter() { Id_Combination = "PCTG_GEN_V_0.8_VacuumIdleTime", Parameter = "VacuumIdleTime", Value = 50, HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50") },
 new HeadSetupParameter() { Id_Combination = "PCTG_GEN_V_0.8_VacuumPrintingTime", Parameter = "VacuumPrintingTime", Value = 70, HeadSetupId = new Guid("dd69c8a2-f00d-4f96-b3c2-00f7c4e47a50") },
 new HeadSetupParameter() { Id_Combination = "PCTG_GEN_V_0.4_StandbyTemp", Parameter = "StandbyTemp", Value = 160, HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96") },
-new HeadSetupParameter() { Id_Combination = "PCTG_GEN_V_0.4_CalibrationTemp", Parameter = "CalibrationTemp", Value = 180, HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96") },
+new HeadSetupParameter() { Id_Combination = "PCTG_GEN_V_0.4_CalibrationTemp", Parameter = "CalibrationTemp", Value = 150, HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96") },
 new HeadSetupParameter() { Id_Combination = "PCTG_GEN_V_0.4_PurgeTemp", Parameter = "PurgeTemp", Value = 290, HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96") },
 new HeadSetupParameter() { Id_Combination = "PCTG_GEN_V_0.4_PurgeVelocity", Parameter = "PurgeVelocity", Value = 3, HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96") },
 new HeadSetupParameter() { Id_Combination = "PCTG_GEN_V_0.4_PurgeLength", Parameter = "PurgeLength", Value = 50, HeadSetupId = new Guid("238656de-adb1-4478-81a6-8e215cdfcd96") },
@@ -479,7 +527,7 @@ new HeadSetupParameter() { Id_Combination = "PET_CF_GEN_V_0.8_ExtruderContinousC
 new HeadSetupParameter() { Id_Combination = "PET_CF_GEN_V_0.8_UnloadLength", Parameter = "UnloadLength", Value = 100, HeadSetupId = new Guid("2E221F28-F382-4C6B-9B19-503DEC00BD35") },
 new HeadSetupParameter() { Id_Combination = "PET_CF_GEN_V_0.8_LoadLength", Parameter = "LoadLength", Value = 150, HeadSetupId = new Guid("2E221F28-F382-4C6B-9B19-503DEC00BD35") },
 new HeadSetupParameter() { Id_Combination = "PET_CF_GEN_V_0.8_VacuumIdleTime", Parameter = "VacuumIdleTime", Value = 50, HeadSetupId = new Guid("2E221F28-F382-4C6B-9B19-503DEC00BD35") },
-new HeadSetupParameter() { Id_Combination = "PET_CF_GEN_V_0.8_VacuumPrintingTime", Parameter = "VacuumPrintingTime", Value = 90, HeadSetupId = new Guid("2E221F28-F382-4C6B-9B19-503DEC00BD35") },
+new HeadSetupParameter() { Id_Combination = "PET_CF_GEN_V_0.8_VacuumPrintingTime", Parameter = "VacuumPrintingTime", Value = 80, HeadSetupId = new Guid("2E221F28-F382-4C6B-9B19-503DEC00BD35") },
 new HeadSetupParameter() { Id_Combination = "PET_CF_GEN_V_0.4_StandbyTemp", Parameter = "StandbyTemp", Value = 180, HeadSetupId = new Guid("DE687A47-A03D-4954-9E56-7D8160B12910") },
 new HeadSetupParameter() { Id_Combination = "PET_CF_GEN_V_0.4_CalibrationTemp", Parameter = "CalibrationTemp", Value = 180, HeadSetupId = new Guid("DE687A47-A03D-4954-9E56-7D8160B12910") },
 new HeadSetupParameter() { Id_Combination = "PET_CF_GEN_V_0.4_PurgeTemp", Parameter = "PurgeTemp", Value = 300, HeadSetupId = new Guid("DE687A47-A03D-4954-9E56-7D8160B12910") },
@@ -496,9 +544,9 @@ new HeadSetupParameter() { Id_Combination = "PET_CF_GEN_V_0.4_ExtruderContinousC
 new HeadSetupParameter() { Id_Combination = "PET_CF_GEN_V_0.4_UnloadLength", Parameter = "UnloadLength", Value = 100, HeadSetupId = new Guid("DE687A47-A03D-4954-9E56-7D8160B12910") },
 new HeadSetupParameter() { Id_Combination = "PET_CF_GEN_V_0.4_LoadLength", Parameter = "LoadLength", Value = 150, HeadSetupId = new Guid("DE687A47-A03D-4954-9E56-7D8160B12910") },
 new HeadSetupParameter() { Id_Combination = "PET_CF_GEN_V_0.4_VacuumIdleTime", Parameter = "VacuumIdleTime", Value = 50, HeadSetupId = new Guid("DE687A47-A03D-4954-9E56-7D8160B12910") },
-new HeadSetupParameter() { Id_Combination = "PET_CF_GEN_V_0.4_VacuumPrintingTime", Parameter = "VacuumPrintingTime", Value = 90, HeadSetupId = new Guid("DE687A47-A03D-4954-9E56-7D8160B12910") },
+new HeadSetupParameter() { Id_Combination = "PET_CF_GEN_V_0.4_VacuumPrintingTime", Parameter = "VacuumPrintingTime", Value = 80, HeadSetupId = new Guid("DE687A47-A03D-4954-9E56-7D8160B12910") },
 new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.8_StandbyTemp", Parameter = "StandbyTemp", Value = 130, HeadSetupId = new Guid("12b490ca-8a89-42ea-aa3e-e4cea78e34a7") },
-new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.8_CalibrationTemp", Parameter = "CalibrationTemp", Value = 150, HeadSetupId = new Guid("12b490ca-8a89-42ea-aa3e-e4cea78e34a7") },
+new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.8_CalibrationTemp", Parameter = "CalibrationTemp", Value = 120, HeadSetupId = new Guid("12b490ca-8a89-42ea-aa3e-e4cea78e34a7") },
 new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.8_PurgeTemp", Parameter = "PurgeTemp", Value = 280, HeadSetupId = new Guid("12b490ca-8a89-42ea-aa3e-e4cea78e34a7") },
 new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.8_PurgeVelocity", Parameter = "PurgeVelocity", Value = 5, HeadSetupId = new Guid("12b490ca-8a89-42ea-aa3e-e4cea78e34a7") },
 new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.8_PurgeLength", Parameter = "PurgeLength", Value = 50, HeadSetupId = new Guid("12b490ca-8a89-42ea-aa3e-e4cea78e34a7") },
@@ -513,9 +561,9 @@ new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.8_ExtruderContinous
 new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.8_UnloadLength", Parameter = "UnloadLength", Value = 100, HeadSetupId = new Guid("12b490ca-8a89-42ea-aa3e-e4cea78e34a7") },
 new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.8_LoadLength", Parameter = "LoadLength", Value = 150, HeadSetupId = new Guid("12b490ca-8a89-42ea-aa3e-e4cea78e34a7") },
 new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.8_VacuumIdleTime", Parameter = "VacuumIdleTime", Value = 50, HeadSetupId = new Guid("12b490ca-8a89-42ea-aa3e-e4cea78e34a7") },
-new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.8_VacuumPrintingTime", Parameter = "VacuumPrintingTime", Value = 70, HeadSetupId = new Guid("12b490ca-8a89-42ea-aa3e-e4cea78e34a7") },
+new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.8_VacuumPrintingTime", Parameter = "VacuumPrintingTime", Value = 50, HeadSetupId = new Guid("12b490ca-8a89-42ea-aa3e-e4cea78e34a7") },
 new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.4_StandbyTemp", Parameter = "StandbyTemp", Value = 130, HeadSetupId = new Guid("b515ca0a-b84f-4dec-8d43-12b14b742f93") },
-new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.4_CalibrationTemp", Parameter = "CalibrationTemp", Value = 150, HeadSetupId = new Guid("b515ca0a-b84f-4dec-8d43-12b14b742f93") },
+new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.4_CalibrationTemp", Parameter = "CalibrationTemp", Value = 120, HeadSetupId = new Guid("b515ca0a-b84f-4dec-8d43-12b14b742f93") },
 new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.4_PurgeTemp", Parameter = "PurgeTemp", Value = 300, HeadSetupId = new Guid("b515ca0a-b84f-4dec-8d43-12b14b742f93") },
 new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.4_PurgeVelocity", Parameter = "PurgeVelocity", Value = 3, HeadSetupId = new Guid("b515ca0a-b84f-4dec-8d43-12b14b742f93") },
 new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.4_PurgeLength", Parameter = "PurgeLength", Value = 50, HeadSetupId = new Guid("b515ca0a-b84f-4dec-8d43-12b14b742f93") },
@@ -530,7 +578,7 @@ new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.4_ExtruderContinous
 new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.4_UnloadLength", Parameter = "UnloadLength", Value = 100, HeadSetupId = new Guid("b515ca0a-b84f-4dec-8d43-12b14b742f93") },
 new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.4_LoadLength", Parameter = "LoadLength", Value = 150, HeadSetupId = new Guid("b515ca0a-b84f-4dec-8d43-12b14b742f93") },
 new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.4_VacuumIdleTime", Parameter = "VacuumIdleTime", Value = 50, HeadSetupId = new Guid("b515ca0a-b84f-4dec-8d43-12b14b742f93") },
-new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.4_VacuumPrintingTime", Parameter = "VacuumPrintingTime", Value = 70, HeadSetupId = new Guid("b515ca0a-b84f-4dec-8d43-12b14b742f93") },
+new HeadSetupParameter() { Id_Combination = "TPU_74D_GEN_V_0.4_VacuumPrintingTime", Parameter = "VacuumPrintingTime", Value = 50, HeadSetupId = new Guid("b515ca0a-b84f-4dec-8d43-12b14b742f93") },
 new HeadSetupParameter() { Id_Combination = "9085_GEN_V_0.8_StandbyTemp", Parameter = "StandbyTemp", Value = 180, HeadSetupId = new Guid("ac6e2e17-26ab-41d1-89da-af90570af3a5") },
 new HeadSetupParameter() { Id_Combination = "9085_GEN_V_0.8_CalibrationTemp", Parameter = "CalibrationTemp", Value = 180, HeadSetupId = new Guid("ac6e2e17-26ab-41d1-89da-af90570af3a5") },
 new HeadSetupParameter() { Id_Combination = "9085_GEN_V_0.8_PurgeTemp", Parameter = "PurgeTemp", Value = 425, HeadSetupId = new Guid("ac6e2e17-26ab-41d1-89da-af90570af3a5") },
@@ -564,7 +612,41 @@ new HeadSetupParameter() { Id_Combination = "9085_GEN_V_0.4_ExtruderContinousCur
 new HeadSetupParameter() { Id_Combination = "9085_GEN_V_0.4_UnloadLength", Parameter = "UnloadLength", Value = 100, HeadSetupId = new Guid("f89236da-b820-4eaa-a7fb-0d162a434322") },
 new HeadSetupParameter() { Id_Combination = "9085_GEN_V_0.4_LoadLength", Parameter = "LoadLength", Value = 150, HeadSetupId = new Guid("f89236da-b820-4eaa-a7fb-0d162a434322") },
 new HeadSetupParameter() { Id_Combination = "9085_GEN_V_0.4_VacuumIdleTime", Parameter = "VacuumIdleTime", Value = 70, HeadSetupId = new Guid("f89236da-b820-4eaa-a7fb-0d162a434322") },
-new HeadSetupParameter() { Id_Combination = "9085_GEN_V_0.4_VacuumPrintingTime", Parameter = "VacuumPrintingTime", Value = 95, HeadSetupId = new Guid("f89236da-b820-4eaa-a7fb-0d162a434322") }
+new HeadSetupParameter() { Id_Combination = "9085_GEN_V_0.4_VacuumPrintingTime", Parameter = "VacuumPrintingTime", Value = 95, HeadSetupId = new Guid("f89236da-b820-4eaa-a7fb-0d162a434322") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.8_StandbyTemp", Parameter = "StandbyTemp", Value = 180, HeadSetupId = new Guid("a1982589-f423-4e46-8bc5-ae427dedd3c6") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.8_CalibrationTemp", Parameter = "CalibrationTemp", Value = 180, HeadSetupId = new Guid("a1982589-f423-4e46-8bc5-ae427dedd3c6") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.8_PurgeTemp", Parameter = "PurgeTemp", Value = 290, HeadSetupId = new Guid("a1982589-f423-4e46-8bc5-ae427dedd3c6") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.8_PurgeVelocity", Parameter = "PurgeVelocity", Value = 5, HeadSetupId = new Guid("a1982589-f423-4e46-8bc5-ae427dedd3c6") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.8_PurgeLength", Parameter = "PurgeLength", Value = 50, HeadSetupId = new Guid("a1982589-f423-4e46-8bc5-ae427dedd3c6") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.8_UnloadTemp", Parameter = "UnloadTemp", Value = 255, HeadSetupId = new Guid("a1982589-f423-4e46-8bc5-ae427dedd3c6") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.8_UnloadCurrent", Parameter = "UnloadCurrent", Value = 1.5, HeadSetupId = new Guid("a1982589-f423-4e46-8bc5-ae427dedd3c6") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.8_UnloadVelocity", Parameter = "UnloadVelocity", Value = 5, HeadSetupId = new Guid("a1982589-f423-4e46-8bc5-ae427dedd3c6") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.8_WipeTemp", Parameter = "WipeTemp", Value = 260, HeadSetupId = new Guid("a1982589-f423-4e46-8bc5-ae427dedd3c6") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.8_BrushTemp", Parameter = "BrushTemp", Value = 250, HeadSetupId = new Guid("a1982589-f423-4e46-8bc5-ae427dedd3c6") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.8_MaxExtruderCurrent", Parameter = "MaxExtruderCurrent", Value = 1.5, HeadSetupId = new Guid("a1982589-f423-4e46-8bc5-ae427dedd3c6") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.8_ExtruderPeakCurrent", Parameter = "ExtruderPeakCurrent", Value = 2, HeadSetupId = new Guid("a1982589-f423-4e46-8bc5-ae427dedd3c6") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.8_ExtruderContinousCurrent", Parameter = "ExtruderContinousCurrent", Value = 1.5, HeadSetupId = new Guid("a1982589-f423-4e46-8bc5-ae427dedd3c6") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.8_UnloadLength", Parameter = "UnloadLength", Value = 100, HeadSetupId = new Guid("a1982589-f423-4e46-8bc5-ae427dedd3c6") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.8_LoadLength", Parameter = "LoadLength", Value = 150, HeadSetupId = new Guid("a1982589-f423-4e46-8bc5-ae427dedd3c6") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.8_VacuumIdleTime", Parameter = "VacuumIdleTime", Value = 50, HeadSetupId = new Guid("a1982589-f423-4e46-8bc5-ae427dedd3c6") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.8_VacuumPrintingTime", Parameter = "VacuumPrintingTime", Value = 80, HeadSetupId = new Guid("a1982589-f423-4e46-8bc5-ae427dedd3c6") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.4_StandbyTemp", Parameter = "StandbyTemp", Value = 180, HeadSetupId = new Guid("e93feb4b-a234-4f23-9767-a8f7780558f3") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.4_CalibrationTemp", Parameter = "CalibrationTemp", Value = 180, HeadSetupId = new Guid("e93feb4b-a234-4f23-9767-a8f7780558f3") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.4_PurgeTemp", Parameter = "PurgeTemp", Value = 300, HeadSetupId = new Guid("e93feb4b-a234-4f23-9767-a8f7780558f3") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.4_PurgeVelocity", Parameter = "PurgeVelocity", Value = 3, HeadSetupId = new Guid("e93feb4b-a234-4f23-9767-a8f7780558f3") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.4_PurgeLength", Parameter = "PurgeLength", Value = 50, HeadSetupId = new Guid("e93feb4b-a234-4f23-9767-a8f7780558f3") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.4_UnloadTemp", Parameter = "UnloadTemp", Value = 255, HeadSetupId = new Guid("e93feb4b-a234-4f23-9767-a8f7780558f3") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.4_UnloadCurrent", Parameter = "UnloadCurrent", Value = 1.5, HeadSetupId = new Guid("e93feb4b-a234-4f23-9767-a8f7780558f3") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.4_UnloadVelocity", Parameter = "UnloadVelocity", Value = 5, HeadSetupId = new Guid("e93feb4b-a234-4f23-9767-a8f7780558f3") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.4_WipeTemp", Parameter = "WipeTemp", Value = 260, HeadSetupId = new Guid("e93feb4b-a234-4f23-9767-a8f7780558f3") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.4_BrushTemp", Parameter = "BrushTemp", Value = 250, HeadSetupId = new Guid("e93feb4b-a234-4f23-9767-a8f7780558f3") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.4_MaxExtruderCurrent", Parameter = "MaxExtruderCurrent", Value = 1.5, HeadSetupId = new Guid("e93feb4b-a234-4f23-9767-a8f7780558f3") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.4_ExtruderPeakCurrent", Parameter = "ExtruderPeakCurrent", Value = 2, HeadSetupId = new Guid("e93feb4b-a234-4f23-9767-a8f7780558f3") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.4_ExtruderContinousCurrent", Parameter = "ExtruderContinousCurrent", Value = 1.5, HeadSetupId = new Guid("e93feb4b-a234-4f23-9767-a8f7780558f3") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.4_UnloadLength", Parameter = "UnloadLength", Value = 100, HeadSetupId = new Guid("e93feb4b-a234-4f23-9767-a8f7780558f3") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.4_LoadLength", Parameter = "LoadLength", Value = 150, HeadSetupId = new Guid("e93feb4b-a234-4f23-9767-a8f7780558f3") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.4_VacuumIdleTime", Parameter = "VacuumIdleTime", Value = 50, HeadSetupId = new Guid("e93feb4b-a234-4f23-9767-a8f7780558f3") },
+new HeadSetupParameter() { Id_Combination = "PA_CF_GEN_V_0.4_VacuumPrintingTime", Parameter = "VacuumPrintingTime", Value = 80, HeadSetupId = new Guid("e93feb4b-a234-4f23-9767-a8f7780558f3") }
 
                 );
         }

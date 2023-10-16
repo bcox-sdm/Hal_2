@@ -635,6 +635,10 @@ namespace Essentium3D.AgitoHMI
                         }
 
                         CurrentLayer++;
+
+                        // Put things in here that need to happen on exiting a print.
+                        if (cbAutoStartStop.Checked)
+                            _product.StopDataLogging();
                     }
 
                     Logger.WriteInfo($"Finished on:\n {_product.ReportPrintProgress()}");
@@ -651,9 +655,6 @@ namespace Essentium3D.AgitoHMI
                         });
                     }
 
-                    // Put things in here that need to happen on exiting a print.
-                    if (cbAutoStartStop.Checked)
-                        _product.StopDataLogging();
                 });
             }
         }
