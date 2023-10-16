@@ -541,9 +541,8 @@ namespace Essentium3D.SmartFeeder.Models
 
         public void Disconnect()
         {
-
-            _clearcore?.Close();
             timer.Enabled = false;
+            _clearcore?.Close();
         }
 
         /// <summary>
