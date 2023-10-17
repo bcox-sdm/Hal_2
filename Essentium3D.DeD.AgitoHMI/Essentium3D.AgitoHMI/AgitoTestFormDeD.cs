@@ -1,6 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
 using CommonApp.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
@@ -26,9 +25,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Linq;
-using Essentium3D.AgitoHMI.Properties;
-using Essentium3D.Hardware.Models;
-using Essentium3D.DeD.Settings;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -462,92 +458,20 @@ namespace Essentium3D.AgitoHMI
             lbTotalAdjustment.Text = "0";
         }
 
-        string[] BeforeTrace;
-        string[] AfterTrace;
-        private string FileSourceNoExtension;
-        private int LayerCount;
-        private string LayerFileName(int layer) { return $"{FileSourceNoExtension}, Layer {layer}.gcode"; }
         private void btnSelectFile_Click(object sender, EventArgs e)
         {
-            BeforeTrace = new string[] { "before test line 1", "Before test line 2" };
-            AfterTrace = new string[] { "after test line 1", "after test line 2" };
-            var delimiters = new char[] { ' ', ',' };
-            var file = string.Empty;
             if (openFileDialog1.ShowDialog() == DialogResult.OK)
             {
                 var filePath = openFileDialog1.FileName;
-                file = Path.GetFileName(filePath);
-                FileSourceNoExtension = Path.GetFileNameWithoutExtension(filePath);
-                StreamReader In = new StreamReader(filePath);
-
-                // Create destination folder for layer files
-                _product.FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), $"{FileSourceNoExtension}_{DateTime.Now.ToString("yyyy-MM-dd_HH-mm")}");
-                if (Directory.Exists(_product.FileDirectory))
-                    Directory.Delete(_product.FileDirectory, true); // Delete old files to avoid confusion
-                Thread.Sleep(200);
-                Directory.CreateDirectory(_product.FileDirectory);
-
-                // Create separate layer files
-                bool FoundFirstLayer = false;
-                bool ReadyToStartTrace = false;                     // Not ready for first trace until move to origin
-                LayerCount = 1;
-                var OutfileName = Path.Combine(_product.FileDirectory, LayerFileName(LayerCount));
-                StreamWriter Out = new StreamWriter(OutfileName, false);
-                while (!In.EndOfStream)
-                {
-                    string s = In.ReadLine();
-                    string[] tokens = s.ToLower().Split(' ');
-                    if (tokens[0] == "g1")                          // Movement command
-                    {
-                        if (tokens[3][0] == 'e' && ReadyToStartTrace)
-                        {
-                            foreach (var item in BeforeTrace)
-                            {
-                                Out.WriteLine(item);                // First line in trace (s) will be added below
-                            }
-                            ReadyToStartTrace = false;
-                        }
-                        else if (tokens[3][0] == 'f')               // Either a move or the last segment of a weld
-                        {
-                            if (int.TryParse(s, out int Feedrate))
-                            {
-                                if (Feedrate < 2000)                // Finishing a weld
-                                {
-                                    Out.WriteLine($"{s.Substring(0, s.IndexOf('f'))} E-3.0");
-                                    foreach (var item in AfterTrace)
-                                    {
-                                        Out.WriteLine(item);
-                                    }
-                                    continue;                       // Already added line read
-                                }
-                                else                                // Starting a move
-                                {
-                                    ReadyToStartTrace = true;     
-                                }
-                            }
-                        }
-                    }
-                    else if (tokens.Length == 6)                    // Target line looks like this:   ; Layer 1, Z = 0.300
-                    {
-                        if (tokens[0] == ";" && tokens[1] == "layer" && tokens[3] == "z")
-                        {
-                            if (FoundFirstLayer)                    // Ignore first layer label to put header in first layer file
-                            {
-                                Out.Close();
-                                Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(++LayerCount)), false);
-                            }
-                            else
-                                FoundFirstLayer = true;
-                        }
-                    }
-                    Out.WriteLine(s);
-                }
-                In.Close();
-                Out.Close();
-
+                LayerCount = _product.ProcessFile(filePath);
                 CurrentFile.Text = filePath;
             }
-            btnPrint.Enabled = !string.IsNullOrEmpty(file);
+            else
+            {
+                LayerCount = 0;
+                CurrentFile.Text = "";
+            }
+            btnPrint.Enabled = (LayerCount > 0);
         }
 
         private int _CurrentLayer = 0;
@@ -565,6 +489,7 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+        private int LayerCount;
         private void btnPrint_Click(object sender, EventArgs e)
         {
             DialogResult dialogResult = MessageBox.Show("Do you have the correct topo selected for this print?", "Topo Status", MessageBoxButtons.YesNo);
@@ -594,7 +519,7 @@ namespace Essentium3D.AgitoHMI
 
                     while (CurrentLayer <= LayerCount)
                     {
-                        _product.FileName = LayerFileName(CurrentLayer);
+                        _product.FileName = _product.LayerFileName(CurrentLayer);
 
                         if (cbAutoStartStop.Checked)
                             _product.StartDataLogging();

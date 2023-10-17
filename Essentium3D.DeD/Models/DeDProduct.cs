@@ -406,6 +406,168 @@ namespace Essentium3D.DeD.Models
             Process.Start(UserSettings.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
         }
 
+        public string LayerFileName(int layer) { return $"{FileSourceNoExtension}, Layer {layer}.gcode"; }
+
+        private bool BeforeCommandsDone = false;
+        private bool AfterCommandsDone = false;
+        private List<string> FirstTrace;
+        private List<string> BeforeTrace;
+        private List<string> AfterTrace;
+
+        private void ReadSpecialCommands(int layer)
+        {
+            if (layer == 1)
+            {
+                string filename = Path.Combine(ConfigFilePath, $"Commands before first trace.gcode");
+                FirstTrace = new List<string>();
+                if (File.Exists(filename))
+                {
+                    StreamReader In = new StreamReader(filename);
+                    while (!In.EndOfStream)
+                    {
+                        FirstTrace.Add(In.ReadLine());
+                    }
+                    In.Close();
+                }
+            }
+
+            if (!BeforeCommandsDone)
+            {
+                string filename = Path.Combine(ConfigFilePath, $"Layer {layer} commands before each trace.gcode");
+                if (File.Exists(filename))
+                {
+                    BeforeTrace = new List<string>();
+                    StreamReader In = new StreamReader(filename);
+                    while (!In.EndOfStream)
+                    {
+                        BeforeTrace.Add(In.ReadLine());
+                    }
+                    In.Close();
+                }
+                else
+                {
+                    BeforeCommandsDone = true;
+                }
+            }
+
+            if (!AfterCommandsDone)
+            {
+                string filename = Path.Combine(ConfigFilePath, $"Layer {layer} commands after each trace.gcode");
+                if (File.Exists(filename))
+                {
+                    AfterTrace = new List<string>();
+                    StreamReader In = new StreamReader(filename);
+                    while (!In.EndOfStream)
+                    {
+                        AfterTrace.Add(In.ReadLine());
+                    }
+                    In.Close();
+                }
+                else
+                {
+                    AfterCommandsDone = true;
+                }
+            }
+        }
+
+        private int LayerCount;
+        private string FileSourceNoExtension;
+        public int ProcessFile(string filePath)
+        {
+            var delimiters = new char[] { ' ', ',' };
+            var file = Path.GetFileName(filePath);
+            FileSourceNoExtension = Path.GetFileNameWithoutExtension(filePath);
+            StreamReader In = new StreamReader(filePath);
+
+            // Create destination folder for layer files
+            FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), $"{FileSourceNoExtension}_{DateTime.Now.ToString("yyyy-MM-dd_HH-mm")}");
+            if (Directory.Exists(FileDirectory))
+                Directory.Delete(FileDirectory, true); // Delete old files to avoid confusion
+            Thread.Sleep(200);
+            Directory.CreateDirectory(FileDirectory);
+
+            // Create separate layer files
+            bool FoundFirstLayer = false;
+            bool ReadyToStartTrace = false;                     // Not ready for first trace until move to origin
+            bool DidFirstTrace = false;
+            LayerCount = 1;
+            ReadSpecialCommands(LayerCount);
+            var OutfileName = Path.Combine(FileDirectory, LayerFileName(LayerCount));
+            StreamWriter Out = new StreamWriter(OutfileName, false);
+            while (!In.EndOfStream)
+            {
+                string s = In.ReadLine();
+                string sLower = s.ToLower();
+                string[] tokens = sLower.Split(' ');
+                if (sLower.StartsWith("g1 e"))                  // Delete extuder-only motion
+                {
+                    continue;
+                }
+                else if (tokens[0] == "g1" && tokens.Length >= 4)
+                {                                               // Movement command
+                    if (tokens[3].Length > 0)
+                    {
+                        if (tokens[3].StartsWith('e') && ReadyToStartTrace)
+                        {
+                            if (!DidFirstTrace)
+                            {
+                                DidFirstTrace = true;
+                                foreach (var item in FirstTrace)
+                                {
+                                    Out.WriteLine(item);            // First line in trace (s) will be added below
+                                }
+                            }
+                            else
+                            {
+                                foreach (var item in BeforeTrace)
+                                {
+                                    Out.WriteLine(item);            // First line in trace (s) will be added below
+                                }
+                            }
+                            ReadyToStartTrace = false;
+                        }
+                        else if (tokens[3].StartsWith('f'))     // Either a move or the last segment of a weld
+                        {
+                            string FeedrateStr = tokens[3].Substring(1, tokens[3].Length - 1);
+                            if (int.TryParse(FeedrateStr, out int Feedrate))
+                            {
+                                if (Feedrate < 2000)            // Finishing a weld
+                                {
+                                    Out.WriteLine($"{s.Substring(0, s.IndexOf('F'))} E-3.0");
+                                    foreach (var item in AfterTrace)
+                                    {
+                                        Out.WriteLine(item);
+                                    }
+                                    continue;                   // Already added line read
+                                }
+                                else                            // Starting a move
+                                {
+                                    ReadyToStartTrace = true;
+                                }
+                            }
+                        }
+                    }
+                }
+                else if (tokens.Length == 6)                    // Target line looks like this:   ; Layer 1, Z = 0.300
+                {
+                    if (tokens[0] == ";" && tokens[1] == "layer" && tokens[3] == "z")
+                    {
+                        if (FoundFirstLayer)                    // Ignore first layer label to put header in first layer file
+                        {
+                            Out.Close();
+                            Out = new StreamWriter(Path.Combine(FileDirectory, LayerFileName(++LayerCount)), false);
+                            ReadSpecialCommands(LayerCount);
+                        }
+                        else
+                            FoundFirstLayer = true;
+                    }
+                }
+                Out.WriteLine(s);
+            }
+            In.Close();
+            Out.Close();
+            return (FoundFirstLayer ? LayerCount : 0);              // Must be at least one layer
+        }
 
         public override void StartCNC()
         {
