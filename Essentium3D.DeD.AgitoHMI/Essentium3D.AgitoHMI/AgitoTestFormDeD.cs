@@ -462,11 +462,15 @@ namespace Essentium3D.AgitoHMI
             lbTotalAdjustment.Text = "0";
         }
 
+        string[] BeforeTrace;
+        string[] AfterTrace;
         private string FileSourceNoExtension;
         private int LayerCount;
         private string LayerFileName(int layer) { return $"{FileSourceNoExtension}, Layer {layer}.gcode"; }
         private void btnSelectFile_Click(object sender, EventArgs e)
         {
+            BeforeTrace = new string[] { "before test line 1", "Before test line 2" };
+            AfterTrace = new string[] { "after test line 1", "after test line 2" };
             var delimiters = new char[] { ' ', ',' };
             var file = string.Empty;
             if (openFileDialog1.ShowDialog() == DialogResult.OK)
@@ -485,16 +489,47 @@ namespace Essentium3D.AgitoHMI
 
                 // Create separate layer files
                 bool FoundFirstLayer = false;
+                bool ReadyToStartTrace = false;                     // Not ready for first trace until move to origin
                 LayerCount = 1;
                 var OutfileName = Path.Combine(_product.FileDirectory, LayerFileName(LayerCount));
                 StreamWriter Out = new StreamWriter(OutfileName, false);
                 while (!In.EndOfStream)
                 {
-                    string s = In.ReadLine().ToLower();
-                    string[] tokens = s.Split(' ');
-                    if (tokens.Length == 6)                         // Target line looks like this:   ; Layer 1, Z = 0.300
+                    string s = In.ReadLine();
+                    string[] tokens = s.ToLower().Split(' ');
+                    if (tokens[0] == "g1")                          // Movement command
                     {
-                        if (tokens[0] == ";" && tokens[3] == "z" && tokens[1] == "layer")
+                        if (tokens[3][0] == 'e' && ReadyToStartTrace)
+                        {
+                            foreach (var item in BeforeTrace)
+                            {
+                                Out.WriteLine(item);                // First line in trace (s) will be added below
+                            }
+                            ReadyToStartTrace = false;
+                        }
+                        else if (tokens[3][0] == 'f')               // Either a move or the last segment of a weld
+                        {
+                            if (int.TryParse(s, out int Feedrate))
+                            {
+                                if (Feedrate < 2000)                // Finishing a weld
+                                {
+                                    Out.WriteLine($"{s.Substring(0, s.IndexOf('f'))} E-3.0");
+                                    foreach (var item in AfterTrace)
+                                    {
+                                        Out.WriteLine(item);
+                                    }
+                                    continue;                       // Already added line read
+                                }
+                                else                                // Starting a move
+                                {
+                                    ReadyToStartTrace = true;     
+                                }
+                            }
+                        }
+                    }
+                    else if (tokens.Length == 6)                    // Target line looks like this:   ; Layer 1, Z = 0.300
+                    {
+                        if (tokens[0] == ";" && tokens[1] == "layer" && tokens[3] == "z")
                         {
                             if (FoundFirstLayer)                    // Ignore first layer label to put header in first layer file
                             {
