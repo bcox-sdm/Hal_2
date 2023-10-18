@@ -6,9 +6,11 @@ using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
 using Essentium3D.Internal.Domain.Model.DTO;
+using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
+using Microsoft.EntityFrameworkCore;
 using Realms.Sync.ErrorHandling;
 using System.Runtime.CompilerServices;
 using static Essentium3D.Hse240.API.gRPC.GeneralService;
@@ -22,13 +24,15 @@ namespace Essentium3D.Hse240.API.Services
         private readonly IMapper _mapper;
         private readonly IPrinterMaterialSetupConfigurationService _printerMaterialSetupConfigurationService;
         private readonly IMaintenanceService _maintenanceService;
+        private readonly PrinterDBContext _dbContext; 
 
-        public GeneralService(IProduct hse240, IMapper mapper, IPrinterMaterialSetupConfigurationService printerMaterialSetupConfigurationService, IMaintenanceService MaintenanceService)
+        public GeneralService(IProduct hse240, IMapper mapper, IPrinterMaterialSetupConfigurationService printerMaterialSetupConfigurationService, IMaintenanceService MaintenanceService, PrinterDBContext dbContext)
         {
             _hse240 = hse240;
             _mapper= mapper;
             _printerMaterialSetupConfigurationService = printerMaterialSetupConfigurationService;
             _maintenanceService = MaintenanceService;
+            _dbContext = dbContext;
         }
 
         /// <summary>
@@ -41,6 +45,9 @@ namespace Essentium3D.Hse240.API.Services
         {
             var versions = _hse240.GetVersions();
             Version value;
+
+            var dbVersions = await this._dbContext.Database.GetAppliedMigrationsAsync();
+            string dbverion= dbVersions.OrderByDescending(D=>D).FirstOrDefault().Split("_").FirstOrDefault();
             return new gRPC.ProductVersion()
             {
                 Controller = versions.TryGetValue("Controller", out value) ? value.ToString() : new Version().ToString(),
@@ -50,7 +57,8 @@ namespace Essentium3D.Hse240.API.Services
                 IOBoard = versions.TryGetValue("IOBoard", out value) ? value.ToString() : new Version().ToString(),
                 MaterialMaster = versions.TryGetValue("MaterialMaster", out value) ? value.ToString() : new Version().ToString(),
                 UserPrograms = versions.TryGetValue("UserPrograms", out value) ? value.ToString() : new Version().ToString(),
-                APIVersion = this.GetType().Assembly.GetName().Version.ToString()
+                APIVersion = this.GetType().Assembly.GetName().Version.ToString(),
+                DBVersion = dbverion
             };
 
         }

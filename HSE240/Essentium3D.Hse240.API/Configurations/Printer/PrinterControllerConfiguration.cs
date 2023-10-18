@@ -75,6 +75,7 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
             if (SerialPwmDeviceV1Emulator)
             {
                 SerialPwmDeviceV1.ForceCommunicationHandler(new SerialPwmDeviceV1Emulator());
+                IoBoardV1.ForceCommunicationHandler(new IOBoardV1Emulator());
             }
 
 

@@ -17,6 +17,7 @@ using Essentium3D.Storage.Repository;
 using FluentAssertions;
 using Google.Protobuf.WellKnownTypes;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using Realms;
 using Stateless;
@@ -48,6 +49,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             keepAliveConnection = new SqliteConnection(connectionString);
             keepAliveConnection.Open();
             _dbContext = new PrinterDBContext(connectionString);
+            _dbContext.Database.Migrate();
             _dbContext.Database.EnsureCreated();
 
             _fakerPrinterModelDTO = new Faker<PrinterModelDTO>()
@@ -58,7 +60,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
         }
 
         private GeneralService CreateObj() {
-           return new GeneralService(_mockHse240.Object, _mapper.Object, _MockPrinterMaterialSetupConfigurationService.Object, _MockMaintenanceServicee.Object);
+           return new GeneralService(_mockHse240.Object, _mapper.Object, _MockPrinterMaterialSetupConfigurationService.Object, _MockMaintenanceServicee.Object, _dbContext);
         }
 
         [Fact]
@@ -95,6 +97,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
             result.InterfaceBoard.Should().NotBeNull();
             result.EssentiumFunction.Should().NotBeNull();
             result.MaterialMaster.Should().NotBeNull();
+            result.DBVersion.Should().NotBeNull();
         }
 
         [Fact]
