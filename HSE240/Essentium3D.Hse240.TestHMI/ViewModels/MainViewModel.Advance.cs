@@ -1,6 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonApp.Events;
 using Essentium3D.DesktopApps.Domain;
 using System;
 using System.Threading.Tasks;

@@ -1,6 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonApp.Events;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
