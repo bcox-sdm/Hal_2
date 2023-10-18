@@ -32,12 +32,12 @@ namespace MeasurePart.BLTouch
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
-            GatedEventBase.Subscribe(AppEvents.BLTouchDepressed, BLTouchDepressedHandler);
             GatedEventBase.Subscribe(AppEvents.MeasurePartPrepare, MeasurePartPrepareHandler);
-            GatedEventBase.Subscribe(AppEvents.MeasurePartHeight, MeasurePartHeightHandler);
-            GatedEventBase.Subscribe(AppEvents.MeasurePartDone, MeasurePartDoneHandler);
             GatedEventBase.Subscribe(AppEvents.MeasurePartReset, MeasurePartResetHandler);
+            GatedEventBase.Subscribe(AppEvents.BLTouchDepressed, BLTouchDepressedHandler);
+            GatedEventBase.Subscribe(AppEvents.MeasurePartHeight, MeasurePartHeightHandler);
             GatedEventBase.Subscribe(AppEvents.TouchPartResult, TouchPartResultHandler);
+            GatedEventBase.Subscribe(AppEvents.MeasurePartDone, MeasurePartDoneHandler);
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorXOffset, PartHeightSensorXOffsetHandler);
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorYOffset, PartHeightSensorYOffsetHandler);
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorZOffset, PartHeightSensorZOffsetHandler);
@@ -69,6 +69,29 @@ namespace MeasurePart.BLTouch
             {
                 Sensor.Disconnect();
             }
+        }
+
+        private bool IsAborted;
+        private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            IsAborted = Args.B;
+            WaitForSample.Set();                                    // Reset in case waiting for sample
+        }
+
+        private void MeasurePartPrepareHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            Sensor.DeployTouch();
+        }
+
+        private void MeasurePartResetHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            Sensor.AlarmRelease();
+        }
+
+        private bool IsBLTouchExtended;
+        private void BLTouchDepressedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            IsBLTouchExtended = !Args.B;
         }
 
         private AutoResetEvent WaitForSample = new AutoResetEvent(false);
@@ -113,6 +136,11 @@ namespace MeasurePart.BLTouch
             WaitForSample.Set();
         }
 
+        private void MeasurePartDoneHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            Sensor.StowPin();                                      // Stow pin before movement in case deployed
+        }
+
         private void PartHeightSensorXOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             Settings.PartHeightSensorXOffset = Args.D;
@@ -141,34 +169,6 @@ namespace MeasurePart.BLTouch
                 Thread.Sleep(40);
 
             return IsBLTouchExtended;
-        }
-
-        private bool IsAborted;
-        private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
-        {
-            IsAborted = Args.B;
-            WaitForSample.Set();                                    // Reset in case waiting for sample
-        }
-
-        private bool IsBLTouchExtended;
-        private void BLTouchDepressedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
-        {
-            IsBLTouchExtended = !Args.B;
-        }
-
-        private void MeasurePartResetHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            Sensor.AlarmRelease();
-        }
-
-        private void MeasurePartPrepareHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            Sensor.DeployTouch();
-        }
-
-        private void MeasurePartDoneHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            Sensor.StowPin();                                      // Stow pin before movement in case deployed
         }
 
         private void ZSearch(double zSearchSpeed, int toolHead = -1)

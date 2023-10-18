@@ -1,43 +1,32 @@
 ﻿/* BaumerOM20.cs
- * Library for operating the Baumer OM20 laser distance sensor over Modbus RS485
+ * Library for operating the Baumer OM20 laser distance sensor over Modbus RTU
  * Danny Carey 9/20/2023
  * 
  * Dependencies:
- * - NModbus Library for C# via Nuget (https://github.com/NModbus/NModbus)
- * - NModbus.Serial via Nuget (same project as above)
- * - System.IO.Ports via Nuget (Microsoft)
  * - Measurements.cs
  * - Parser.cs
  * 
  * Most important functions are in the Zero Position and Measurements & Metadata sections
  */
 
-using System;
-using NModbus;
-using NModbus.Serial;
-using NModbus.IO;
-using NModbus.Utility;
-using System.IO.Ports;
-using System.Reflection;
-using System.Text;
-using System.Net;
-using System.Numerics;
-using NModbus.Extensions.Enron;
+using Common.Events;
+using MeasurePart.BaumerOm20.Settings;
+using Modbus;
 
-namespace BaumerOM20
+namespace MeasurePart.BaumerOM20
 {
-    public class BaumerOM20Sensor
+    public class BaumerOM20Sensor : ModbusRTU
     {
-        private byte slaveAddress;
-        private IModbusFactory factory;
-        private IModbusSerialMaster master;
+        BaumerOM20Settings Settings;
+        private ErrorCallbackDelegate HandleError;
+
+        private BaumerOM20Sensor sensor;
 
         // constructor
-        public BaumerOM20Sensor(SerialPort serialPort, byte modbusSlaveAddress = 1)
+        public BaumerOM20Sensor(ErrorCallbackDelegate callback, BaumerOM20Settings settings) : base(callback, settings)
         {
-            factory = new ModbusFactory();
-            master = factory.CreateRtuMaster(serialPort);
-            slaveAddress = modbusSlaveAddress;
+            HandleError = callback ?? throw new Exception("Missing callback");
+            Settings = settings;
         }
 
         #region Measurements and Metadata
@@ -50,11 +39,9 @@ namespace BaumerOM20
             ushort startAddress = 200;
             ushort regCount = 13;
 
-            ushort[] regs = master.ReadInputRegisters(slaveAddress, startAddress, regCount);
+            ushort[] regs = ReadInputRegisters(startAddress, regCount);
 
-            Measurement m = new Measurement(regs);
-
-            return m;
+            return regs == null ? null : new Measurement(regs);
         }
 
         /// <summary>
@@ -66,7 +53,7 @@ namespace BaumerOM20
             ushort startAddress = 202;
             ushort regCount = 2;
 
-            ushort[] regs = master.ReadInputRegisters(slaveAddress, startAddress, regCount);
+            ushort[] regs = ReadInputRegisters(startAddress, regCount);
 
             // Distance [mm]: Address 202-203
             return Parser.ToFloat32(regs);
@@ -90,7 +77,7 @@ namespace BaumerOM20
             ushort startAddress = 1100;
             ushort regCount = 1;
 
-            ushort[] regs = master.ReadHoldingRegisters(slaveAddress, startAddress, regCount);
+            ushort[] regs = ReadHoldingRegisters(startAddress, regCount);
 
             return Parser.ToUInt16(regs);
         }
@@ -102,11 +89,15 @@ namespace BaumerOM20
         {
             if (newAddress < 1 || newAddress > 247)
             {
-                throw new ArgumentOutOfRangeException("Slave address should be in the range [1, 247]");
+                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.BadSlaveAddress, ModelNames.BaumerOm20,
+                                            "Slave address should be in the range [1, 247]");
+                HandleError(args);
             }
-
-            ushort startAddress = 1100;
-            master.WriteSingleRegister(slaveAddress, startAddress, newAddress);
+            else
+            {
+                ushort startAddress = 1100;
+                WriteSingleRegister(startAddress, newAddress);
+            }
         }
 
         /// <summary>
@@ -132,7 +123,7 @@ namespace BaumerOM20
             ushort startAddress = 1101;
             ushort regCount = 1;
 
-            ushort[] regs = master.ReadHoldingRegisters(slaveAddress, startAddress, regCount);
+            ushort[] regs = ReadHoldingRegisters(startAddress, regCount);
 
             return (BaudRate)Parser.ToUInt16(regs);
         }
@@ -143,7 +134,7 @@ namespace BaumerOM20
         public void SetBaudRate(BaudRate baudRate)
         {
             ushort startAddress = 1101;
-            master.WriteSingleRegister(slaveAddress, startAddress, (ushort)baudRate);
+            WriteSingleRegister(startAddress, (ushort)baudRate);
         }
 
         #endregion
@@ -155,7 +146,7 @@ namespace BaumerOM20
             ushort startAddress = 0;
             ushort regCount = 16;
 
-            ushort[] regs = master.ReadInputRegisters(slaveAddress, startAddress, regCount);
+            ushort[] regs = ReadInputRegisters(startAddress, regCount);
             return Parser.ToString(regs);
         }
 
@@ -164,7 +155,7 @@ namespace BaumerOM20
             ushort startAddress = 16;
             ushort regCount = 16;
 
-            ushort[] regs = master.ReadInputRegisters(slaveAddress, startAddress, regCount);
+            ushort[] regs = ReadInputRegisters(startAddress, regCount);
             return Parser.ToString(regs);
         }
 
@@ -172,7 +163,7 @@ namespace BaumerOM20
         {
             ushort startAddress = 32;
             ushort regCount = 26;
-            ushort[] regs = master.ReadInputRegisters(slaveAddress, startAddress, regCount);
+            ushort[] regs = ReadInputRegisters(startAddress, regCount);
             return Parser.ToString(regs);
         }
 
@@ -180,7 +171,7 @@ namespace BaumerOM20
         {
             ushort startAddress = 58;
             ushort regCount = 5;
-            ushort[] regs = master.ReadInputRegisters(slaveAddress, startAddress, regCount);
+            ushort[] regs = ReadInputRegisters(startAddress, regCount);
             return Parser.ToString(regs);
         }
 
@@ -188,7 +179,7 @@ namespace BaumerOM20
         {
             ushort startAddress = 63;
             ushort regCount = 32;
-            ushort[] regs = master.ReadInputRegisters(slaveAddress, startAddress, regCount);
+            ushort[] regs = ReadInputRegisters(startAddress, regCount);
             return Parser.ToString(regs);
         }
 
@@ -197,7 +188,7 @@ namespace BaumerOM20
         {
             ushort startAddress = 95;
             ushort regCount = 10;
-            ushort[] regs = master.ReadInputRegisters(slaveAddress, startAddress, regCount);
+            ushort[] regs = ReadInputRegisters(startAddress, regCount);
             return Parser.ToString(regs);
         }
 
@@ -206,7 +197,7 @@ namespace BaumerOM20
             ushort startAddress = 105;
             ushort regCount = 5;
 
-            ushort[] regs = master.ReadInputRegisters(slaveAddress, startAddress, regCount);
+            ushort[] regs = ReadInputRegisters(startAddress, regCount);
             return Parser.ToString(regs);
         }
 
@@ -216,7 +207,7 @@ namespace BaumerOM20
             ushort startAddress = 110;
             ushort regCount = 5;
 
-            ushort[] regs = master.ReadInputRegisters(slaveAddress, startAddress, regCount);
+            ushort[] regs = ReadInputRegisters(startAddress, regCount);
             return Parser.ToString(regs);
         }
 
@@ -225,7 +216,7 @@ namespace BaumerOM20
             ushort startAddress = 115;
             ushort regCount = 6;
 
-            ushort[] regs = master.ReadInputRegisters(slaveAddress, startAddress, regCount);
+            ushort[] regs = ReadInputRegisters(startAddress, regCount);
             return Parser.ToString(regs);
         }
 
@@ -256,29 +247,37 @@ namespace BaumerOM20
         public void SetSignalFilterMode(SignalFilterMode mode)
         {
             ushort startAddress = 101;
-            master.WriteSingleRegister(slaveAddress, startAddress, (ushort)mode);
+            WriteSingleRegister(startAddress, (ushort)mode);
         }
 
         public void SetCustomMedianFilterLength(ushort length)
         {
             if (length < 1 || length > 21)
             {
-                throw new ArgumentOutOfRangeException("Median filter length allows a range from 1 to 21.");
+                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.BadMedianFilter, ModelNames.BaumerOm20,
+                                            "Median filter length allows a range from 1 to 21");
+                HandleError(args);
             }
-
-            ushort startAddress = 102;
-            master.WriteSingleRegister(slaveAddress, startAddress, length);
+            else
+            {
+                ushort startAddress = 102;
+                WriteSingleRegister(startAddress, length);
+            }
         }
 
         public void SetCustomAverageFilterLength(ushort length)
         {
             if (length < 1 || length > 256)
             {
-                throw new ArgumentOutOfRangeException("Median filter length allows a range from 1 to 256.");
+                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.BadAverageFilter, ModelNames.BaumerOm20,
+                                            "Average filter length allows a range from 1 to 256");
+                HandleError(args);
             }
-
-            ushort startAddress = 103;
-            master.WriteSingleRegister(slaveAddress, startAddress, length);
+            else
+            {
+                ushort startAddress = 103;
+                WriteSingleRegister(startAddress, length);
+            }
         }
 
         #endregion
@@ -297,7 +296,7 @@ namespace BaumerOM20
 
             ushort[] data = Parser.Int32ToRaw((int)mode);
 
-            master.WriteMultipleRegisters(slaveAddress, startAddress, data);
+            WriteMultipleRegisters(startAddress, data);
         }
 
         public TriggerMode GetTriggerMode()
@@ -305,7 +304,7 @@ namespace BaumerOM20
             ushort startAddress = 400;
             ushort regCount = 2;
 
-            ushort[] regs = master.ReadHoldingRegisters(slaveAddress, startAddress, regCount);
+            ushort[] regs = ReadHoldingRegisters(startAddress, regCount);
 
             return (TriggerMode)Parser.ToUInt32(regs);
         }
@@ -328,7 +327,7 @@ namespace BaumerOM20
 
             ushort[] data = Parser.Int32ToRaw(dist);
 
-            master.WriteMultipleRegisters(slaveAddress, startAddress, data);
+            WriteMultipleRegisters(startAddress, data);
         }
 
         /// <summary>
@@ -341,7 +340,7 @@ namespace BaumerOM20
 
             ushort[] data = Parser.Int32ToRaw(dist);
 
-            master.WriteMultipleRegisters(slaveAddress, startAddress, data);
+            WriteMultipleRegisters(startAddress, data);
         }
 
         /// <summary>
@@ -353,7 +352,7 @@ namespace BaumerOM20
         {
             ushort startAddress = 185;
 
-            master.WriteSingleRegister(slaveAddress, startAddress, 1); //any number will do
+            WriteSingleRegister(startAddress, 1); //any number will do
         }
 
         #endregion
@@ -363,13 +362,13 @@ namespace BaumerOM20
         public void TurnOnLaser()
         {
             ushort startAddress = 410;
-            master.WriteSingleRegister(slaveAddress, startAddress, 1); // 1 = on
+            WriteSingleRegister(startAddress, 1); // 1 = on
         }
 
         public void TurnOffLaser()
         {
             ushort startAddress = 410;
-            master.WriteSingleRegister(slaveAddress, startAddress, 0); // 0 = off
+            WriteSingleRegister(startAddress, 0); // 0 = off
         }
 
         #endregion

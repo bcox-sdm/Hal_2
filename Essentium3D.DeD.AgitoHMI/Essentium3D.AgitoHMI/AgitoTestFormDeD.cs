@@ -12,11 +12,11 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.WeldView;
-using NLog.Config;
+using MeasurePart.BaumerOM20;
+using MeasurePart.BaumerOm20.Settings;
 using MeasurePart.BLTouch;
 using MeasurePart.BLTouch.Settings;
-using MeasurePart.Baumer;
-using MeasurePart.Baumer.Settings;
+using NLog.Config;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -24,12 +24,12 @@ using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Linq;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -116,7 +116,7 @@ namespace Essentium3D.AgitoHMI
                 switch(ProductDef.PartHeightSensor)
                 {
                     case ProductSettings.PartHeightSensors.Baumer:
-                        BaumerSettings baumerSettings = BaumerSettings.Load($"{_featuresPath}{FileNames.BAUMER}").Backup().Save();
+                        BaumerOM20Settings baumerSettings = BaumerOM20Settings.Load($"{_featuresPath}{FileNames.BAUMER}").Backup().Save();
                         Baumer = new MeasurePart_Baumer(baumerSettings);
                         break;
                     case ProductSettings.PartHeightSensors.BLTouch:

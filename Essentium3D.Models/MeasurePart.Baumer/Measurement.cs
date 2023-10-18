@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace BaumerOM20
+namespace MeasurePart.BaumerOM20
 {
     public class Measurement
     {

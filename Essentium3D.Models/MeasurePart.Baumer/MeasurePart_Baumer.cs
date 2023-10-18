@@ -2,34 +2,42 @@
 using Common.Events;
 using Common.GatedEvents;
 using CommonApp.Events;
-using MeasurePart.Baumer.Settings;
+using MeasurePart.BaumerOm20.Settings;
 
-namespace MeasurePart.BLTouch
+namespace MeasurePart.BaumerOM20
 {
+    public enum ErrorCodes
+    {
+        PlaceHolder = 10000,
+        BadSlaveAddress = 10001,
+        BadMedianFilter = 10002,
+        BadAverageFilter = 10003,
+    }
+
     public class MeasurePart_Baumer : ModelBase
     {
-        private TouchSensor Sensor;
+        private BaumerOM20Sensor Sensor;
 
         private bool IsValidSample = false;
         private double LastSampledHeight = 0;
 
         public override bool Faulted { get { return false; } }
 
-        private BaumerSettings Settings;
+        private BaumerOM20Settings Settings;
 
         public bool Valid { get; private set; }
         public double PartHeight { get; private set; }
 
-        public MeasurePart_Baumer(BaumerSettings settings) : base("Baumer")
+        public MeasurePart_Baumer(BaumerOM20Settings settings) : base("BaumerOM20")
         {
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
             GatedEventBase.Subscribe(AppEvents.MeasurePartPrepare, MeasurePartPrepareHandler);
+            GatedEventBase.Subscribe(AppEvents.MeasurePartReset, MeasurePartResetHandler);
             GatedEventBase.Subscribe(AppEvents.MeasurePartHeight, MeasurePartHeightHandler);
             GatedEventBase.Subscribe(AppEvents.MeasurePartDone, MeasurePartDoneHandler);
-            GatedEventBase.Subscribe(AppEvents.MeasurePartReset, MeasurePartResetHandler);
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorXOffset, PartHeightSensorXOffsetHandler);
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorYOffset, PartHeightSensorYOffsetHandler);
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorZOffset, PartHeightSensorZOffsetHandler);
@@ -51,8 +59,7 @@ namespace MeasurePart.BLTouch
                 Sensor.Disconnect();
             }
 
-            //Sensor = new TouchSensor(HandleError, Settings);
-            Sensor.StowPin();
+            Sensor = new BaumerOM20Sensor(HandleError, Settings);
         }
 
         private void DisconnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
@@ -63,46 +70,28 @@ namespace MeasurePart.BLTouch
             }
         }
 
-        private AutoResetEvent WaitForSample = new AutoResetEvent(false);
-        private void MeasurePartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        private bool IsAborted;
+        private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            bool isBLTouchReady = IsBLTouchReady();
-
-            if (!isBLTouchReady)
-            {
-                Logger.WriteError("BLTouch sensor not deploying");
-            }
-            else if (!IsAborted)
-            {
-                Logger.WriteDebug("Touching part surface fast");
-                ZSearch(Settings.TouchFastSpeed);
-                if (!IsAborted)
-                {
-                    CommonEvents.Processor.DoTask(new TaskEvent(this, CommonEvents.StartMove, new MovementArgs(AxisID.Z, 2, 0, true),
-                                                  new TaskEvent(this, CommonEvents.WaitForMove)));
-                                                                    // Move just off the sensor
-                    if (!IsAborted)
-                    {
-                        Logger.WriteDebug("Touching part surface slow");
-                        ZSearch(Settings.TouchSlowSpeed);
-                        if (!IsAborted && IsValidSample)
-                        {
-                            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeight, new DoubleArgs() { D = LastSampledHeight }));
-                            return;                                 // **** Success Exit ****
-                        }
-                    }
-                }
-            }
-            IsValidSample = false;
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent,
-                                                         new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR,
-                                                                          ModelNames.BlTouch, "Error Measuring Part Height")));
+            IsAborted = Args.B;
         }
 
-        private void TouchPartResultHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        private void MeasurePartPrepareHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            LastSampledHeight = Args.D;
-            WaitForSample.Set();
+        }
+
+        private void MeasurePartResetHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+        }
+
+        private void MeasurePartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            LastSampledHeight = Sensor.GetDistance();
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeight, new DoubleArgs() { D = LastSampledHeight }));
+        }
+
+        private void MeasurePartDoneHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
         }
 
         private void PartHeightSensorXOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
@@ -121,56 +110,6 @@ namespace MeasurePart.BLTouch
         {
             Settings.PartHeightSensorZOffset = Args.D;
             Settings.Save();
-        }
-
-        private bool IsBLTouchReady()
-        {
-            Sensor.AlarmRelease();
-            Thread.Sleep(10);
-            Sensor.DeployTouch();
-            int trys = 5;
-            while (!IsBLTouchExtended && trys-- > 0)
-                Thread.Sleep(40);
-
-            return IsBLTouchExtended;
-        }
-
-        private bool IsAborted;
-        private void IsAbortedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
-        {
-            IsAborted = Args.B;
-            WaitForSample.Set();                                    // Reset in case waiting for sample
-        }
-
-        private bool IsBLTouchExtended;
-        private void BLTouchDepressedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
-        {
-            IsBLTouchExtended = !Args.B;
-        }
-
-        private void MeasurePartResetHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            Sensor.AlarmRelease();
-        }
-
-        private void MeasurePartPrepareHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            Sensor.DeployTouch();
-        }
-
-        private void MeasurePartDoneHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            Sensor.StowPin();                                      // Stow pin before movement in case deployed
-        }
-
-        private void ZSearch(double zSearchSpeed, int toolHead = -1)
-        {
-            WaitForSample.Reset();
-            CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.TouchPart, new DoubleArgs() { D = zSearchSpeed }));
-            if (WaitForSample.WaitOne(5000))        // Max time for sample to be returned
-            {
-                IsValidSample = LastSampledHeight > double.MinValue;
-            }
         }
 
         protected void HandleError(HseEventArgs Args)

@@ -23,7 +23,7 @@
         public static string MACHINE_SOFT_ENABLE_CONFIG = "MachineSoftEnableConfig.json";
         public static string LASER_PARAMS = "LaserParameters.json";
         public static string BLTOUCH = "BLTouchParameters.json";
-        public static string BAUMER = "BaumerParameters.json";
+        public static string BAUMER = "BaumerOM20Parameters.json";
         public static string CAMERA_CONFIG = "CameraParameters.json";
 
         public static string TOOLHEAD_N(int t) => $"T{t}.json";
