@@ -291,7 +291,7 @@ namespace Essentium3D.Hse240.Models
             ResetMcodeRequests();
         }
 
-        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp)
+        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
             throw new BaseNotImplementedException();
         }

@@ -167,7 +167,7 @@ namespace Essentium3D.Hse280.Models
         /// <summary>
         /// Triggers ZhomeRoughTouch routine. Single sample in center of bed to compensate the offset from homing
         /// </summary>
-        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp)
+        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
             if (!IsSynchronized)
             {
@@ -1891,7 +1891,7 @@ namespace Essentium3D.Hse280.Models
         /// Perform total machine hozzle calibration and return offsets
         /// </summary>
         /// <returns>(x, y,z) offsets</returns>
-        public (double, double, double) OffsetsAutoCalibrationRoutine(double? CalibrationTemp, double? StandByTemp)
+        public (double, double, double) OffsetsAutoCalibrationRoutine(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
             if (!IsSynchronized)
             {

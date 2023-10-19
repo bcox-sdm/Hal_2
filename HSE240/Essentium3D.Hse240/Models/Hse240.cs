@@ -662,10 +662,7 @@ namespace Essentium3D.Hse240.Models
             {
                 while (Controller101.GetRegister<bool>(touchRoutine_Reg))
                 {
-                    if (canToken.IsCancellationRequested)
-                    {
-                        canToken.ThrowIfCancellationRequested();
-                    }
+                    canToken.ThrowIfCancellationRequested();
                     Task.Delay(100).Wait();
                     
                 }
@@ -683,10 +680,7 @@ namespace Essentium3D.Hse240.Models
 
             TriggerSourceType touchSource = GetCalibrationTouchSource();
             Logger.WriteInfo($" Source: {touchSource}");
-            if (canToken.IsCancellationRequested)
-            {
-                canToken.ThrowIfCancellationRequested();
-            }
+            canToken.ThrowIfCancellationRequested();
             switch (touchSource)
             {
                 case TriggerSourceType.SOURCE_T0:
@@ -766,7 +760,7 @@ namespace Essentium3D.Hse240.Models
         /// <summary>
         /// Does a single touch in center of bed to update Z zero, home position and limits.
         /// </summary>
-        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp)
+        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
             //TODO:  BedHomeRoughTouch is too different between HSE 280 and HSE 240, I added this not implemented as a reminder to check which is the best of the two -- JM
             //throw new NotImplementedException();
@@ -779,8 +773,10 @@ namespace Essentium3D.Hse240.Models
             _mre.Set();
 
             // Park before entering
+            canToken.ThrowIfCancellationRequested();
             Park();
             ActiveToolHeadId = 0;
+            canToken.ThrowIfCancellationRequested();
             SwapToolhead((ToolHeadId)ActiveToolHeadId, SwapToolheadMode.TOUCH_MODE);
 
             Logger.WriteDebug($"Tool now in touch mode");
@@ -797,6 +793,7 @@ namespace Essentium3D.Hse240.Models
             {
                 refTemp = CalibrationTemp.Value;
             }
+            canToken.ThrowIfCancellationRequested();
             this.EnableHeaterAndWaitTemperature(ActiveToolHeadId, refTemp);
             _toolHeads[ActiveToolHeadId].Extruder.Disable();
 
@@ -805,30 +802,34 @@ namespace Essentium3D.Hse240.Models
             TopoEnable = TopoState.Disabled;
 
             Logger.WriteDebug($"Topo Disabled");
-
+            canToken.ThrowIfCancellationRequested();
             // Open up negative position limit on Z axis during ABL.
             _currentToolhead.Z.SetPositionLimits(BedSettings.MinZ, _currentToolhead.Z.MaxPositionLimit);
-
+            canToken.ThrowIfCancellationRequested();
             // Move to Z start postion
             _currentToolhead.Z.MoveAbsolute(position: BedSettings.RoughTouchPosition[2], speed: UserSettings.ZSpeed);
             while (_currentToolhead.Z.IsInMotion)
             {
+                canToken.ThrowIfCancellationRequested();
                 if (!_mre.WaitOne(100)) return;
             }
             if (!_mre.WaitOne(100)) return;
-
+            canToken.ThrowIfCancellationRequested();
             // Move to XY start postion
             _currentToolhead.X.MoveAbsolute(position: BedSettings.RoughTouchPosition[0], speed: BedSettings.RoutineXYSpeed);
             _currentToolhead.Y.MoveAbsolute(position: BedSettings.RoughTouchPosition[1], speed: BedSettings.RoutineXYSpeed);
 
             while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
             {
+                canToken.ThrowIfCancellationRequested();
                 if (!_mre.WaitOne(100)) return;
             }
             if (!_mre.WaitOne(100)) return;
 
+            canToken.ThrowIfCancellationRequested();
             // Start touch routine and abort if it has failed
-            var result = StartTouchRoutine(new CancellationTokenSource().Token, ActiveToolHeadId);
+            var result = StartTouchRoutine(canToken, ActiveToolHeadId);
+            canToken.ThrowIfCancellationRequested();
             if (CheckTouchSensorError(result, "Bed Home Rough Touch")) return;
 
             if (!_mre.WaitOne(100)) return;
@@ -864,7 +865,7 @@ namespace Essentium3D.Hse240.Models
             // Save new home position
             zSettings.HomePosition = _currentToolhead.Z.HomePosition;
             zSettings.Save();
-
+            canToken.ThrowIfCancellationRequested();
             // Apply the offset
             _currentToolhead.Z.Disable();
             _currentToolhead.Z.SetPosition(_currentToolhead.Z.Position - printSurfaceOffset);
@@ -876,6 +877,7 @@ namespace Essentium3D.Hse240.Models
             _currentToolhead.Z.MoveAbsolute(BedSettings.SafeDistance, BedSettings.RoutineZSpeed);
             while (_currentToolhead.Z.IsInMotion)
             {
+                canToken.ThrowIfCancellationRequested();
                 if (!_mre.WaitOne(100))
                 {
                     if (StandByTemp is not null)
@@ -951,10 +953,7 @@ namespace Essentium3D.Hse240.Models
             {
                 if (!_mre.WaitOne(100))
                 {
-                    if (canToken.IsCancellationRequested)
-                    {
-                        canToken.ThrowIfCancellationRequested();
-                    }
+                    canToken.ThrowIfCancellationRequested();
                     if (StandByTemp is not null)
                     {
                         ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
@@ -975,10 +974,7 @@ namespace Essentium3D.Hse240.Models
 
             while (Z0.IsInMotion)
             {
-                if (canToken.IsCancellationRequested)
-                {
-                    canToken.ThrowIfCancellationRequested();
-                }
+                canToken.ThrowIfCancellationRequested();
                 if (_mre.WaitOne(100) == false)
                 {
                     if (StandByTemp is not null)
@@ -991,10 +987,7 @@ namespace Essentium3D.Hse240.Models
             }
             if (_mre.WaitOne(100) == false)
             {
-                if (canToken.IsCancellationRequested)
-                {
-                    canToken.ThrowIfCancellationRequested();
-                }
+                canToken.ThrowIfCancellationRequested();
                 if (StandByTemp is not null)
                 {
                     ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
@@ -1015,10 +1008,7 @@ namespace Essentium3D.Hse240.Models
             ToolHeads[toolHead0].Z.MoveAbsolute(BedMapSettings.SafeDistance, BedMapSettings.RoutineZSpeed);
             while (Z0.IsInMotion)
             {
-                if (canToken.IsCancellationRequested)
-                {
-                    canToken.ThrowIfCancellationRequested();
-                }
+                canToken.ThrowIfCancellationRequested();
                 if (_mre.WaitOne(100) == false)
                 {
                     if (StandByTemp is not null)
@@ -1042,10 +1032,7 @@ namespace Essentium3D.Hse240.Models
 
             while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion)
             {
-                if (canToken.IsCancellationRequested)
-                {
-                    canToken.ThrowIfCancellationRequested();
-                }
+                canToken.ThrowIfCancellationRequested();
                 if (!_mre.WaitOne(100))
                 {
                     if (StandByTemp is not null)
@@ -1386,7 +1373,7 @@ namespace Essentium3D.Hse240.Models
         /// https://essentium3d.atlassian.net/l/cp/1V51uJeq
         /// </summary>
         /// <returns></returns>
-        public (double, double, double) OffsetsAutoCalibrationRoutine(double? CalibrationTemp, double? StandByTemp)
+        public (double, double, double) OffsetsAutoCalibrationRoutine(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
             _mre.Set();
 
@@ -1401,7 +1388,7 @@ namespace Essentium3D.Hse240.Models
                 // Start stopwatch to time calibration routine
                 Stopwatch sw = new Stopwatch();
                 sw.Start();
-
+                canToken.ThrowIfCancellationRequested();
                 Park();
 
                 resultsDir = $"offcal{DateTime.Now:yyyy-MM-dd_HH-mm}";
@@ -1413,7 +1400,7 @@ namespace Essentium3D.Hse240.Models
                 #endregion Setup
 
                 #region T0 Calibration 
-
+                canToken.ThrowIfCancellationRequested();
                 // Move Z down to safe distance to avoid crashing
                 Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
                 CurrentToolHead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, BedMapSettings.RoutineZSpeed);
@@ -1421,9 +1408,10 @@ namespace Essentium3D.Hse240.Models
                 // Wait for Z movement to finish
                 while (CurrentToolHead.Z.IsInMotion)
                 {
+                    canToken.ThrowIfCancellationRequested();
                     if (!_mre.WaitOne(100)) return (-1, -1, -1);
                 }
-
+                canToken.ThrowIfCancellationRequested();
                 // Park Head in X&Y 
                 Console.WriteLine("Parking Heads");
                 CurrentToolHead.X.MoveAbsolute(CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.X], CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.XYSpeed]);
@@ -1432,6 +1420,7 @@ namespace Essentium3D.Hse240.Models
                 // Wait for park X&Y movement to finish
                 while (CurrentToolHead.IsInMotion)
                 {
+                    canToken.ThrowIfCancellationRequested();
                     if (!_mre.WaitOne(100)) return (-1, -1, -1);
                 }
 
@@ -1457,7 +1446,7 @@ namespace Essentium3D.Hse240.Models
 
                 // Run T0 XYZ Calibration
                 Console.WriteLine("Starting ToolHeadFlatAutoCalibration for T0");
-                (xT0, yT0, zT0) = OffsetSamplingRoutine(0);
+                (xT0, yT0, zT0) = OffsetSamplingRoutine(canToken,0);
                 if ((xT0, yT0, zT0) == (-1, -1, -1)) return (-1, -1, -1);
                 Console.WriteLine($"Done Calibrating T0 {xT0} {yT0} {zT0}");
 
@@ -1474,12 +1463,12 @@ namespace Essentium3D.Hse240.Models
                 #endregion T0 Calibration 
 
                 #region T1 Calibration
-
+                canToken.ThrowIfCancellationRequested();
                 // Heat T1 to reference temp to account for thermal expansion
                 Console.WriteLine("Heating T1");
                 this.EnableHeaterAndWaitTemperature(1, refTemp);
                 _toolHeads[1].Extruder.Disable();
-
+                canToken.ThrowIfCancellationRequested();
                 // Move down to safe Z distance
                 Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
                 CurrentToolHead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
@@ -1487,6 +1476,7 @@ namespace Essentium3D.Hse240.Models
                 // Wait for Z movement to finish
                 while (CurrentToolHead.Z.IsInMotion)
                 {
+                    canToken.ThrowIfCancellationRequested();
                     if (!_mre.WaitOne(100)) return (-1, -1, -1);
                 }
 
@@ -1497,12 +1487,13 @@ namespace Essentium3D.Hse240.Models
                 // Wait for T1 to reach temp
                 while (Math.Abs(_toolHeads[1].Heater.GetTemp() - _toolHeads[1].Heater.GetSetPoint()) > 10.0)
                 {
+                    canToken.ThrowIfCancellationRequested();
                     if (!_mre.WaitOne(100)) return (-1, -1, -1);
                 }
 
                 // Run T1 XYZ Calibration.
                 Console.WriteLine($"Starting ToolHeadFlatAutoCalibration for T1");
-                (xT1, yT1, zT1) = OffsetSamplingRoutine(1);
+                (xT1, yT1, zT1) = OffsetSamplingRoutine(canToken,1);
                 if ((xT1, yT1, zT1) == (-1, -1, -1)) return (-1, -1, -1);
                 Console.WriteLine($"Done Calibrating T1 {xT1} {yT1} {zT1}");
 
@@ -1527,6 +1518,7 @@ namespace Essentium3D.Hse240.Models
                 // Wait for Z movement to finish
                 while (CurrentToolHead.Z.IsInMotion)
                 {
+                    canToken.ThrowIfCancellationRequested();
                     if (!_mre.WaitOne(100)) return (-1, -1, -1);
                 }
 
@@ -1538,6 +1530,7 @@ namespace Essentium3D.Hse240.Models
                 // Wait for park X&Y movement to finish
                 while (CurrentToolHead.IsInMotion)
                 {
+                    canToken.ThrowIfCancellationRequested();
                     if (!_mre.WaitOne(100)) return (-1, -1, -1);
                 }
 
@@ -1553,7 +1546,7 @@ namespace Essentium3D.Hse240.Models
                 Console.WriteLine($"y: {yT1 - yT0}");
                 Console.WriteLine($"z: {zT1 - zT0}");
                 Console.WriteLine($"Time to calibrate: {sw.Elapsed:g}");
-
+                canToken.ThrowIfCancellationRequested();
                 // Return offsets
                 var T1Offsets = (xT1 - xT0, yT1 - yT0, zT1 - zT0);
                 _toolHeads[1].Offsets = new[] { xT1 - xT0, yT1 - yT0, zT1 - zT0, 0 };  // Last 0 is for temperature offset
@@ -1576,19 +1569,20 @@ namespace Essentium3D.Hse240.Models
                     ToolHeads[ActiveToolHeadId].Heater.SetTemp(StandByTemp.Value);
                 }
 
-
+                canToken.ThrowIfCancellationRequested();
                 string _logPath = "c:\\Essentium\\LoggingData\\History\\";
                 if (!Directory.Exists(_logPath))
                 {
                     Directory.CreateDirectory(_logPath);
                 }
-
+                canToken.ThrowIfCancellationRequested();
                 var fullName = Path.Combine(_logPath, "ToolheadOffset.csv");
                 if (!File.Exists(fullName))
                 {
                     File.WriteAllText(fullName, "TimeStamp(ms),X_Offset, Y_Offset, Z_Offset, T0_X, T0_Y, T1_X, T1_Y\n");
 
                 }
+                canToken.ThrowIfCancellationRequested();
                 // avoid crashing the application because someone opened the file
                 try
                 {
@@ -1861,9 +1855,7 @@ namespace Essentium3D.Hse240.Models
                 // Do Y points fast
                 for (int y = 0; y < numY; y++)
                 {
-                    if (canToken.IsCancellationRequested) { 
-                        canToken.ThrowIfCancellationRequested();
-                    }
+                    canToken.ThrowIfCancellationRequested();
                     currentToolhead.Z.MoveAbsolute(startZ, routineZSpeed);
 
                     while (currentToolhead.Z.IsInMotion && !canToken.IsCancellationRequested)
@@ -1889,10 +1881,7 @@ namespace Essentium3D.Hse240.Models
                     // multi-sample point
                     for (var s = 0; s < nSamples; s++)
                     {
-                        if (canToken.IsCancellationRequested)
-                        {
-                            canToken.ThrowIfCancellationRequested();
-                        }
+                        canToken.ThrowIfCancellationRequested();
                         n += 1;
 
                         _currentProbeSample = n;
@@ -1910,10 +1899,7 @@ namespace Essentium3D.Hse240.Models
 
                         while (currentToolhead.Z.IsInMotion)
                         {
-                            if (canToken.IsCancellationRequested)
-                            {
-                                canToken.ThrowIfCancellationRequested();
-                            }
+                            canToken.ThrowIfCancellationRequested();
                             if (!_mre.WaitOne(100))
                             {
                                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
@@ -1945,18 +1931,21 @@ namespace Essentium3D.Hse240.Models
                         // Wait for z motion to finish
                         while (currentToolhead.Z.IsInMotion)
                         {
+                            canToken.ThrowIfCancellationRequested();
                             if (!_mre.WaitOne(100))
                             {
                                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
                             }
                         }
-
+                        canToken.ThrowIfCancellationRequested();
                         // Move back to start z position
                         currentToolhead.Z.MoveAbsolute(startZ, routineZSpeed);
 
                         // Wait for z motion to finish
                         while (currentToolhead.Z.IsInMotion)
                         {
+                            canToken.ThrowIfCancellationRequested();
+                            canToken.ThrowIfCancellationRequested();
                             if (!_mre.WaitOne(100))
                             {
                                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
@@ -1978,7 +1967,7 @@ namespace Essentium3D.Hse240.Models
                     }
 
                     avgSamples.Add((currentToolhead.X.Position, currentToolhead.Y.Position, cumsum / nSamples, source));
-
+                    canToken.ThrowIfCancellationRequested();
                     // Don't shift on last point
                     if (y < numY - 1)
                     {
@@ -1989,6 +1978,7 @@ namespace Essentium3D.Hse240.Models
                     // wait for travel to finish
                     while (currentToolhead.IsInMotion)
                     {
+                        canToken.ThrowIfCancellationRequested();
                         if (!_mre.WaitOne(100))
                         {
                             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
@@ -2055,7 +2045,7 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
         /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
-        public (double, double, double) OffsetSamplingRoutine(int toolHead = -1)
+        public (double, double, double) OffsetSamplingRoutine( CancellationToken canToken,int toolHead = -1)
         {
             int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
 
@@ -2067,7 +2057,7 @@ namespace Essentium3D.Hse240.Models
             var minZ = CalibrationSettings.MinZ;
             var buttonDiameter = CalibrationSettings.FlatButtonDiameter;
 
-            return OffsetSamplingRoutine((startX, startY, startZ), inc, n, buttonDiameter, minZ, toolHead);
+            return OffsetSamplingRoutine((startX, startY, startZ), inc, n, canToken, buttonDiameter, minZ, toolHead);
         }
 
         /// <summary>
@@ -2080,7 +2070,7 @@ namespace Essentium3D.Hse240.Models
         /// <param name="minZ">optional parameter specifying the minimum Z height to probe to</param>
         /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
         /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
-        public (double, double, double) OffsetSamplingRoutine((double, double, double) startCord, double increment, int n, double buttonDiameter, double minZ = -1, int toolHead = -1)
+        public (double, double, double) OffsetSamplingRoutine((double, double, double) startCord, double increment, int n, CancellationToken canToken, double buttonDiameter, double minZ = -1, int toolHead = -1)
         {
             #region Setup
 
@@ -2096,6 +2086,7 @@ namespace Essentium3D.Hse240.Models
             // Wait for XY move to finish
             while (currentToolhead.IsInMotion)
             {
+                canToken.ThrowIfCancellationRequested();
                 if (!_mre.WaitOne(100)) return (-1, -1, -1);
             }
 
@@ -2111,6 +2102,7 @@ namespace Essentium3D.Hse240.Models
 
             // Set current tool head to touch mode
             Console.WriteLine($"Setting tool to TOUCH MODE");
+            canToken.ThrowIfCancellationRequested();
             SwapToolhead(currentToolhead.ID, SwapToolheadMode.TOUCH_MODE);
 
             #endregion Setup
@@ -2120,11 +2112,13 @@ namespace Essentium3D.Hse240.Models
             CalibrationMinZ = 0; // Prevent Z axis from moving up to far
 
             // Start calibration touch routine and abort if it has failed
-            var touchResult = StartTouchRoutine(new CancellationTokenSource().Token,toolHead, isCalibration: true);
+            canToken.ThrowIfCancellationRequested();
+            var touchResult = StartTouchRoutine(canToken, isCalibration: true);
             if (CheckTouchSensorError(touchResult, "Sensor Start Position is not correct")) return (-1, -1, -1);
 
             while (currentToolhead.Z.IsInMotion)
             {
+                canToken.ThrowIfCancellationRequested();
                 if (!_mre.WaitOne(100)) return (-1, -1, -1);
             }
 
@@ -2135,7 +2129,7 @@ namespace Essentium3D.Hse240.Models
 
             // Find Z probe start position
             double probeStart;
-
+            canToken.ThrowIfCancellationRequested();
             if (touchSource.HasFlag(TriggerSourceType.SOURCE_CALIBRATION))
             {
                 probeStart = Math.Round(touchSample + CalibrationSettings.ProbeDistance, 1);
@@ -2161,13 +2155,13 @@ namespace Essentium3D.Hse240.Models
             CalibrationMinZ = Math.Round(touchSample - CalibrationSettings.ButtonHeight, 2);
 
             Logger.WriteInfo($"MinZ = Sample : {touchSample} - ButtonHeight : {CalibrationSettings.ButtonHeight} = {CalibrationMinZ}");
-
+            canToken.ThrowIfCancellationRequested();
             // X linear probe
-            List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX - buttonDiameter, startY, probeStart), (increment, 0), (n, 1), new CancellationTokenSource().Token, 1, toolHead, true, "X").ProbeList;
+            List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX - buttonDiameter, startY, probeStart), (increment, 0), (n, 1), canToken, 1, toolHead, true, "X").ProbeList;
             if (!_mre.WaitOne(100)) return (-1, -1, -1);
 
             // Y linear probe
-            List<(double, double, double, TriggerSourceType)> yResult = GridProbe((startX, startY - buttonDiameter, probeStart), (0, increment), (1, n), new CancellationTokenSource().Token, 1, toolHead, true, "Y").ProbeList;
+            List<(double, double, double, TriggerSourceType)> yResult = GridProbe((startX, startY - buttonDiameter, probeStart), (0, increment), (1, n), canToken, 1, toolHead, true, "Y").ProbeList;
             if (!_mre.WaitOne(100)) return (-1, -1, -1);
 
             // Search for edges
@@ -2203,6 +2197,7 @@ namespace Essentium3D.Hse240.Models
             // Wait for Z move to finish
             while (CurrentToolHead.Z.IsInMotion)
             {
+                canToken.ThrowIfCancellationRequested();
                 if (!_mre.WaitOne(100)) return (-1, -1, -1);
             }
 
@@ -2211,6 +2206,7 @@ namespace Essentium3D.Hse240.Models
             SwapToolhead(currentToolhead.ID, SwapToolheadMode.PRINT_MODE);
 
             // Move XY to calibrated button center
+            canToken.ThrowIfCancellationRequested();
             Console.WriteLine($"Moving XY to calibrated button center");
             currentToolhead.X.MoveAbsolute(xButtonCenter, CalibrationSettings.RoutineXYSpeed);
             currentToolhead.Y.MoveAbsolute(yButtonCenter, CalibrationSettings.RoutineXYSpeed);
@@ -2218,15 +2214,18 @@ namespace Essentium3D.Hse240.Models
             // Wait for XY move to finish
             while (currentToolhead.IsInMotion)
             {
+                canToken.ThrowIfCancellationRequested();
                 if (!_mre.WaitOne(100)) return (-1, -1, -1);
             }
 
             // Start calibration touch routine and abort if it has failed
-            var printResult = StartTouchRoutine(new CancellationTokenSource().Token, toolHead, isCalibration: true);
+            var printResult = StartTouchRoutine(canToken, toolHead, isCalibration: true);
+            canToken.ThrowIfCancellationRequested();
             if (CheckTouchSensorError(printResult, "Offset Sampling Routine")) return (-1, -1, -1);
 
             while (currentToolhead.Z.IsInMotion)
             {
+                canToken.ThrowIfCancellationRequested();
                 if (!_mre.WaitOne(100)) return (-1, -1, -1);
             }
 

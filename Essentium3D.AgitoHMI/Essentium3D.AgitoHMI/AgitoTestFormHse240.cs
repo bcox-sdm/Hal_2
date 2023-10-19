@@ -644,7 +644,7 @@ namespace Essentium3D.AgitoHMI
                 {
                     ToolheadDropdown.Enabled = false;
                 });
-                _product.BedHomeRoughTouch(null, null);
+                _product.BedHomeRoughTouch(null, null , new CancellationTokenSource().Token);
                 ToolheadDropdown.TryInvoke(() =>
                 {
                     ToolheadDropdown.Enabled = true;
@@ -1083,7 +1083,7 @@ namespace Essentium3D.AgitoHMI
 
             Task t = Task.Run(() =>
             {
-                var results = _product.OffsetsAutoCalibrationRoutine(null, null);
+                var results = _product.OffsetsAutoCalibrationRoutine(null, null, new CancellationTokenSource().Token);
                 if (!(results.Item1 == double.NaN || results.Item2 == double.NaN || results.Item3 == double.NaN))
                 {
                     tbXoffsetT1.TryInvoke(

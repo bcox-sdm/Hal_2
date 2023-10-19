@@ -72,7 +72,7 @@ namespace Essentium3D.Hse.Interfaces
         /// <summary>
         /// Starts the rough touch Routine
         /// </summary>
-        void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp);  // Not currently in any HMI for this branch but is in the 240
+        void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken);  // Not currently in any HMI for this branch but is in the 240
         /// <summary>
         /// Close the Relay for the Safety Hozzle
         /// </summary>

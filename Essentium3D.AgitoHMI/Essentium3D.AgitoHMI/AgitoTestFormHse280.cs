@@ -1273,7 +1273,7 @@ namespace Essentium3D.AgitoHMI
             }
 
             Task t = Task.Run(()=> {
-                _product.OffsetsAutoCalibrationRoutine(null, null);
+                _product.OffsetsAutoCalibrationRoutine(null, null, new CancellationTokenSource().Token);
                 tbAutoT0X.Text = $"{ _product.ToolHeads[0].Settings.CalibrationStartPoints[0]}";
                 tbAutoT0Y.Text = $"{ _product.ToolHeads[0].Settings.CalibrationStartPoints[1]}";
                 tbAutoT1X.Text = $"{ _product.ToolHeads[1].Settings.CalibrationStartPoints[0]}";

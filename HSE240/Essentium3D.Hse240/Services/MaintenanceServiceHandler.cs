@@ -457,7 +457,7 @@ namespace Essentium3D.Hse240.Services
             double wipeTemp0 = await _materialConfigurationService.GetParameterAsync(toolHead0.NozzleId, material0.MaterialId, "WipeTemp");
             double wipeTemp1 = await _materialConfigurationService.GetParameterAsync(toolHead1.NozzleId, material1.MaterialId, "WipeTemp");
 
-
+            canToken.ThrowIfCancellationRequested();
 
             // Perform Wipe and check no error
             if (hse is IWipeStation)
@@ -494,7 +494,7 @@ namespace Essentium3D.Hse240.Services
             }
 
             canToken.ThrowIfCancellationRequested();
-            hse.BedHomeRoughTouch(calibrationTemp, null);
+            hse.BedHomeRoughTouch(calibrationTemp, null,canToken);
             // Check if routine aborted
             if (hse.IsAborted)
             {
@@ -506,7 +506,7 @@ namespace Essentium3D.Hse240.Services
             canToken.ThrowIfCancellationRequested();
             if (hse is IToolheadCalibration)
             {
-                var offsets = hse.OffsetsAutoCalibrationRoutine(calibrationTemp, standByTemp0);
+                var offsets = hse.OffsetsAutoCalibrationRoutine(calibrationTemp, standByTemp0,canToken);
                 // Check if routine aborted
                 if (hse.IsAborted)
                 {

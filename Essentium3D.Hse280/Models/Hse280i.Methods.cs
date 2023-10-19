@@ -134,7 +134,7 @@ namespace Essentium3D.Hse280.Models
             }
         }
 
-        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp)
+        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
             if (!IsSynchronized)
             {
@@ -181,7 +181,7 @@ namespace Essentium3D.Hse280.Models
                 return;
 
             ActiveToolHeadId = 0;
-            base.BedHomeRoughTouch(null,null);
+            base.BedHomeRoughTouch(null,null, new CancellationTokenSource().Token);
 
             EnableDynamicJogLimits = true;
         }
