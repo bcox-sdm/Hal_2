@@ -23,6 +23,7 @@ namespace Common.GatedEvents
             this.Name = Name;
 
             HardInit(EventContainers);
+            Logger.WriteDebug("after initEventProcessor"); // bdc
         }
 
         private void HardInit(List<Type> EventContainers)

@@ -32,6 +32,15 @@ namespace Modbus
         {
             Disconnect();
 
+            serialPort = new SerialPort(Settings.ComPort)
+            {
+                DataBits = 8,
+                StopBits = StopBits.One,
+                Parity = Parity.Even,
+                BaudRate = 57600,
+                ReadTimeout = 3000
+            };
+
             serialPort.Open();
 
             string s = serialPort.IsOpen ? "open" : "closed";

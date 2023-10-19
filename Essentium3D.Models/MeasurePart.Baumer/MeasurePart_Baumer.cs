@@ -63,6 +63,14 @@ namespace MeasurePart.BaumerOM20
 
             Sensor = new BaumerOM20Sensor(HandleError, Settings);
             Sensor.Connect();
+
+            Logger.WriteInfo($"BaumerOM20 Sensor vendor: {Sensor.GetVendorName()}");
+            Logger.WriteInfo($"ID: {Sensor.GetProductID}");
+            Logger.WriteInfo($"name: {Sensor.GetProductName}");
+            Logger.WriteInfo($"Firmware: {Sensor.GetFirmwareRevision()}");
+            Logger.WriteInfo($"Hardware: {Sensor.GetHardwareRevision()}");
+            Logger.WriteInfo($"Hardware: {Sensor.GetSerialNumber()}");
+            Logger.WriteInfo($"Hardware: {Sensor.GetDistance()}");
         }
 
         private void DisconnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)

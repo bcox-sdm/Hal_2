@@ -58,7 +58,9 @@ namespace Common.GatedEvents
                 if (!EventsInitialized)
                 {
                     EventsInitialized = true;
+                    Logger.WriteDebug("Before WaitForThisTaskToFinish subscribe");   // bdc
                     GatedEventBase.Subscribe(CommonEvents.WaitForThisTaskToFinish, WaitForThisTaskToFinishHandler);
+                    Logger.WriteDebug("After WaitForThisTaskToFinish subscribe");   // bdc
                     GatedEventBase.Subscribe(CommonEvents.CallBack, CallBackHandler);
                 }
             }
@@ -278,11 +280,13 @@ namespace Common.GatedEvents
         {
             AutoResetEvent DoTaskWait = new AutoResetEvent(false);
 
+            Logger.WriteDebug("DoTask before WaitForThisTaskToFinish post"); // bdc
             var WaitTask = new TaskEvent(this, CommonEvents.WaitForThisTaskToFinish, new WaitForEventArgs(DoTaskWait));
             AddTask(Task.AddAsLastTask(WaitTask));
 
             while (!TaskList.IsCompleted)
-            { 
+            {
+                Logger.WriteDebug("Before WaitForThisTaskToFinish wait"); //bdc
                 if (DoTaskWait.WaitOne(1000))
                     break;
             }
@@ -290,6 +294,7 @@ namespace Common.GatedEvents
 
         private void WaitForThisTaskToFinishHandler(IDescribe Sender, GatedEventBase ThisEvent, WaitForEventArgs Args)
         {
+            Logger.WriteDebug("WaitForThisTaskToFinishHandler"); // bdc
             Args.AutoResetEvent.Set();
         }
 
