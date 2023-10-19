@@ -253,7 +253,7 @@ namespace Essentium3D.Hse240.Models
 
             Build();
             ctSourceCanister = new CancellationTokenSource[SmartFeeder.NumberOfCanisters];
-            initEventProcessor.DoSoftInit();
+            MachineMaker.DoSoftInit();
         }
 
         #endregion Constructor

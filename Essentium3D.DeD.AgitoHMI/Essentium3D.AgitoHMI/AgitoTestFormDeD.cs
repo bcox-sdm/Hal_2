@@ -50,7 +50,6 @@ namespace Essentium3D.AgitoHMI
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
         readonly StringBuilder stringBuilder = new StringBuilder();
         private bool _helpOpen;
-        private InitEventProcessor MachineMaker;
         private MeasurePart_BLTouch BLTouch;
         private MeasurePart_Baumer Baumer;
         private WeldView4 WView;
@@ -108,9 +107,6 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
 
-                var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
-                MachineMaker = new InitEventProcessor("Main Window", EventContainers);
-
                 _product = new DeDProduct();
 
                 ProductSettings ProductDef = ProductSettings.Load($"{_configFilePath}{FileNames.PRODUCT_SETTINGS}").Backup().Save();
@@ -142,7 +138,7 @@ namespace Essentium3D.AgitoHMI
                 this.Text = VersionLabel;
                 InitializeScreen();
 
-                MachineMaker.DoSoftInit();
+                _product.MachineMaker.DoSoftInit();
             }
             catch (Exception ex)
             {
@@ -162,7 +158,7 @@ namespace Essentium3D.AgitoHMI
 
         private void Form1_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            MachineMaker.Shutdown(true);
+            _product.MachineMaker.Shutdown(true);
         }
 
         private void HseEventHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)

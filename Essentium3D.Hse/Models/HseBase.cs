@@ -50,7 +50,7 @@ namespace Essentium3D.Hse.Models
         protected StatusSettings _statusSettings;
         protected EventSettingsCommon _eventSettingsCommon;
 
-        protected InitEventProcessor initEventProcessor;
+        public InitEventProcessor MachineMaker;
 
         /// <summary>
         /// Set key to all possible errors for this model
@@ -97,7 +97,7 @@ namespace Essentium3D.Hse.Models
         public HseBase()
         {
             var EventContainers = new List<Type>() { typeof(CommonEvents) };
-            initEventProcessor = new InitEventProcessor("HseBase", EventContainers);
+            MachineMaker = new InitEventProcessor("HseBase", EventContainers);
 
             GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
             GatedEventBase.Subscribe(CommonEvents.ResetEventLatch, ResetEventLatchHandler);
@@ -387,7 +387,7 @@ namespace Essentium3D.Hse.Models
         public void TerminateMachineHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             System.Diagnostics.Debug.WriteLine($"HseBase TerminateMachineHandler, Sender: {Sender.Describe()}");
-            initEventProcessor.Shutdown(false);
+            MachineMaker.Shutdown(false);
             System.Diagnostics.Debug.WriteLine($"HseBase TerminateMachineHandler Finished");
         }
 
