@@ -1,5 +1,4 @@
-﻿using CommonApp;
-using Essentium3D.DesktopApps.Domain;
+﻿using Essentium3D.DesktopApps.Domain;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;

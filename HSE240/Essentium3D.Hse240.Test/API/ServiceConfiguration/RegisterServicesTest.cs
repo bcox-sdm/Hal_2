@@ -1,5 +1,4 @@
-﻿using CommonApp.Events;
-using Essentium3D.Hse.Interfaces;
+﻿using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.API;
 using Essentium3D.Hse240.API.Services;
 using Essentium3D.Hse240.Interfaces;

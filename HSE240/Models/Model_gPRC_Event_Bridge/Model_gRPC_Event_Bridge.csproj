@@ -29,7 +29,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\Common\Common.csproj" />
-    <ProjectReference Include="..\..\..\Ded\CommonApp\CommonApp.csproj" />
+    <ProjectReference Include="..\..\CommonApp\CommonApp.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
