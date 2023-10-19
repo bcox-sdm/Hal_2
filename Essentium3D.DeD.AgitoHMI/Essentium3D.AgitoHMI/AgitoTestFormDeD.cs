@@ -35,7 +35,8 @@ namespace Essentium3D.AgitoHMI
 {
     public partial class AgitoTestFormDeD : Form, IDescribe
     {
-        private readonly string _featuresPath = $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}";
+        public readonly string _configFilePath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}";
+        private readonly string _featuresPath = $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FilePathCommon.FEATURES_FOLDER}";
         private string filePath = string.Empty;
         private bool connected;
         private bool _UIbuttonsStatus;
@@ -112,10 +113,10 @@ namespace Essentium3D.AgitoHMI
 
                 _product = new DeDProduct();
 
-                ProductSettings ProductDef = ProductSettings.Load($"{_featuresPath}{FileNames.PRODUCT_SETTINGS}").Backup().Save();
+                ProductSettings ProductDef = ProductSettings.Load($"{_configFilePath}{FileNames.PRODUCT_SETTINGS}").Backup().Save();
                 switch(ProductDef.PartHeightSensor)
                 {
-                    case ProductSettings.PartHeightSensors.Baumer:
+                    case ProductSettings.PartHeightSensors.BaumerOM20:
                         BaumerOM20Settings baumerSettings = BaumerOM20Settings.Load($"{_featuresPath}{FileNames.BAUMER}").Backup().Save();
                         Baumer = new MeasurePart_Baumer(baumerSettings);
                         break;
@@ -334,7 +335,7 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.WriteInfo("Connecting ...");
 
-                CommonEvents.Processor.DoTask(new TaskEvent(this, CommonEvents.Connect));
+                _product.Connect();                                 // Note: in the present architecture, all modules depend on product for error reporting and use literal calls, so it must be started first.
 
                 if (!_product.IsConnected)
                 {
@@ -343,6 +344,7 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
 
+                CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Connect));
 
                 connected = true;
 
@@ -1541,17 +1543,26 @@ namespace Essentium3D.AgitoHMI
 
         private void PartHeightSensorXOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
-            TouchOffsetX.Text = $"{Args.D:F2}";
+            TouchOffsetX.Invoke((MethodInvoker)delegate ()
+            {
+                TouchOffsetX.Text = $"{Args.D:F2}";
+            });
         }
 
         private void PartHeightSensorYOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
-            TouchOffsetY.Text = $"{Args.D:F2}";
+            TouchOffsetY.Invoke((MethodInvoker)delegate ()
+            {
+                TouchOffsetY.Text = $"{Args.D:F2}";
+            });
         }
 
         private void PartHeightSensorZOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
-            TouchOffsetZ.Text = $"{Args.D:F2}";
+            TouchOffsetZ.Invoke((MethodInvoker)delegate ()
+            {
+                TouchOffsetZ.Text = $"{Args.D:F2}";
+            });
         }
 
         private void cbLaserAiming_CheckedChanged(object sender, EventArgs e)

@@ -7,7 +7,7 @@ namespace CommonApp.Events
         public enum PartHeightSensors
         {
             BLTouch = 1,
-            Baumer
+            BaumerOM20
         }
 
         public PartHeightSensors PartHeightSensor { get; set; } = PartHeightSensors.BLTouch;

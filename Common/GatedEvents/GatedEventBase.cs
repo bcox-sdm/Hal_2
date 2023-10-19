@@ -304,7 +304,7 @@ namespace Common.GatedEvents
         /// </summary>
         /// <param name="Preface"></param>
         /// <returns></returns>
-        public string Describe(string Preface = "") { return $"{Preface}GatedEventBase"; }
+        public string Describe(string Preface = "") { return $"{Preface}{Name}"; }
 
         #endregion
 

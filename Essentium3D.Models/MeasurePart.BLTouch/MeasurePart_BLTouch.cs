@@ -28,6 +28,8 @@ namespace MeasurePart.BLTouch
 
         public MeasurePart_BLTouch(BLTouchSettings settings) : base("BLTouch")
         {
+            Settings = settings;
+
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
@@ -45,7 +47,7 @@ namespace MeasurePart.BLTouch
 
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            ConnectHandler(Sender, ThisEvent, Args);
+            DisconnectHandler(Sender, ThisEvent, Args);
 
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeightSensorXOffset, new DoubleArgs() { D = Settings.PartHeightSensorXOffset },
                                            new TaskEvent(this, AppEvents.PartHeightSensorYOffset, new DoubleArgs() { D = Settings.PartHeightSensorYOffset },
@@ -60,6 +62,7 @@ namespace MeasurePart.BLTouch
             }
 
             Sensor = new TouchSensor(HandleError, Settings);
+            Sensor.Connect();
             Sensor.StowPin();
         }
 

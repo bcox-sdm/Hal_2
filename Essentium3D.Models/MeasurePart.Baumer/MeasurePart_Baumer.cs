@@ -30,6 +30,8 @@ namespace MeasurePart.BaumerOM20
 
         public MeasurePart_Baumer(BaumerOM20Settings settings) : base("BaumerOM20")
         {
+            Settings = settings;
+
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
@@ -45,7 +47,7 @@ namespace MeasurePart.BaumerOM20
 
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            ConnectHandler(Sender, ThisEvent, Args);
+            DisconnectHandler(Sender, ThisEvent, Args);
 
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeightSensorXOffset, new DoubleArgs() { D = Settings.PartHeightSensorXOffset },
                                            new TaskEvent(this, AppEvents.PartHeightSensorYOffset, new DoubleArgs() { D = Settings.PartHeightSensorYOffset },
@@ -60,6 +62,7 @@ namespace MeasurePart.BaumerOM20
             }
 
             Sensor = new BaumerOM20Sensor(HandleError, Settings);
+            Sensor.Connect();
         }
 
         private void DisconnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)

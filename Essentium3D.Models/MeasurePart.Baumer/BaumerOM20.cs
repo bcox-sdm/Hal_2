@@ -1,5 +1,5 @@
 ﻿/* BaumerOM20.cs
- * Library for operating the Baumer OM20 laser distance sensor over Modbus RTU
+ * Library for operating the BaumerOM20 OM20 laser distance sensor over Modbus RTU
  * Danny Carey 9/20/2023
  * 
  * Dependencies:

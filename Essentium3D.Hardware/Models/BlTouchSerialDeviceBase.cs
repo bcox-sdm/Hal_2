@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO.Ports;
 using System.Threading;
+using Common;
 using Essentium3D.Hardware.Enums;
 
 namespace Essentium3D.Hardware
@@ -159,8 +160,9 @@ namespace Essentium3D.Hardware
                 catch (Exception ex)
                 {
                     HandleError();
+                    Logger.WriteError($"BLTouch SendCommand write: {c}, exception: {ex.Message}");
+                    return FirmwareEnums.Responses.NAK;
                     //_port.DiscardOutBuffer();
-                    throw ex;
                 }
 
                 byte[] r_arr = new byte[255];
@@ -181,14 +183,16 @@ namespace Essentium3D.Hardware
 
                     if((FirmwareEnums.Responses)r_arr[0] != FirmwareEnums.Responses.ACK)
                     {
+                        Logger.WriteError($"BLTouch SendCommand read: {c}, NAK");
                         HandleError();
                     }
                 }
                 catch (Exception ex)
                 {
+                    Logger.WriteError($"BLTouch SendCommand read: {c}, exception: {ex.Message}");
                     HandleError();
+                    return FirmwareEnums.Responses.NAK;
                     //_port.DiscardInBuffer();
-                    throw ex;
                 }
 
                 return (FirmwareEnums.Responses)r_arr[0];

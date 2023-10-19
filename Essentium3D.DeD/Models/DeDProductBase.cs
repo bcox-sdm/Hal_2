@@ -182,7 +182,8 @@ namespace Essentium3D.DeD.Models
 
         public override void Connect()
         {
-            base.Connect();
+            if (!IsConnected)
+                base.Connect();
         }
 
         public override void CreateAxes()
