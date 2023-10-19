@@ -51,13 +51,16 @@ namespace MyTcpServer
                             Task.Run(async () => {
                                 while (tcpClient.Connected)
                                 {
-                                    ResponseMessage resultStatus = new ResponseMessage()
+                                    lock (writer)
                                     {
-                                         Response= Response.STATUS,
-                                         ModuleId =0,
-                                        Parameters = new List<int>() {2,2,2,2 }
-                                    };
-                                    writer.WriteLine(resultStatus.Message);
+                                        ResponseMessage resultStatus = new ResponseMessage()
+                                        {
+                                            Response = Response.STATUS,
+                                            ModuleId = 0,
+                                            Parameters = new List<int>() { 2, 2, 2, 2 }
+                                        };
+                                        writer.WriteLine(resultStatus.Message);
+                                    }
                                     await Task.Delay(1000);
                                 }
                             });
@@ -106,15 +109,18 @@ namespace MyTcpServer
                                                 response.Response = Response.LOADING;
                                                 Task.Run(() =>
                                                 {
-                                                    var delayedMsg = new ResponseMessage()
+                                                    lock (writer)
                                                     {
-                                                        ModuleId = response.ModuleId,
-                                                        Response = Response.HEADSWITCH_PRESSED
-                                                    };
-                                                    Task.Delay(2000).Wait();
-                                                    headSwitches[response.ModuleId / 2] = true;
-                                                    writer.WriteLine(delayedMsg.Message);
-                                                    Console.WriteLine($"[Server] Sending response {delayedMsg.Message}"); 
+                                                        var delayedMsg = new ResponseMessage()
+                                                        {
+                                                            ModuleId = response.ModuleId,
+                                                            Response = Response.HEADSWITCH_PRESSED
+                                                        };
+                                                        Task.Delay(2000).Wait();
+                                                        headSwitches[response.ModuleId / 2] = true;
+                                                        writer.WriteLine(delayedMsg.Message);
+                                                        Console.WriteLine($"[Server] Sending response {delayedMsg.Message}");
+                                                    }
                                                 });
                                                 break;
                                             case Command.STOP:
@@ -124,36 +130,40 @@ namespace MyTcpServer
                                                 response.Response = Response.UNLOADING;
                                                 Task.Run(() =>
                                                 {
-                                                    var delayedMsg = new ResponseMessage()
+                                                    lock (writer)
                                                     {
-                                                        ModuleId = response.ModuleId,
-                                                        Response = Response.HEADSWITCH,
-                                                        Parameters = new List<int>() { 0}
-                                                        
-                                                    };
-                                                    Task.Delay(1000).Wait();
-                                                    headSwitches[response.ModuleId / 2] = false;
-                                                    writer.WriteLine(delayedMsg.Message);
-                                                    Console.WriteLine($"[Server] Sending response {delayedMsg.Message}"); 
-                                                    delayedMsg = new ResponseMessage()
-                                                    {
-                                                        ModuleId = response.ModuleId,
-                                                        Response = Response.UNLOAD_DONE,
-                                                    };
-                                                    Task.Delay(2000).Wait();
-                                                    preloadSwitches[response.ModuleId] = false;
-                                                    writer.WriteLine(delayedMsg.Message);
-                                                    Console.WriteLine($"[Server] Sending response {delayedMsg.Message}");
-                                                    delayedMsg = new ResponseMessage()
-                                                    {
-                                                        ModuleId = response.ModuleId,
-                                                        Response = Response.PRELOADED,
-                                                    };
-                                                    Task.Delay(2000).Wait();
-                                                    preloadSwitches[response.ModuleId] = true;
-                                                    writer.WriteLine(delayedMsg.Message);
-                                                    Console.WriteLine($"[Server] Sending response {delayedMsg.Message}");
+                                                        var delayedMsg = new ResponseMessage()
+                                                        {
+                                                            ModuleId = response.ModuleId,
+                                                            Response = Response.HEADSWITCH,
+                                                            Parameters = new List<int>() { 0 }
+
+                                                        };
+                                                        Task.Delay(1000).Wait();
+                                                        headSwitches[response.ModuleId / 2] = false;
+                                                        writer.WriteLine(delayedMsg.Message);
+                                                        Console.WriteLine($"[Server] Sending response {delayedMsg.Message}");
+                                                        delayedMsg = new ResponseMessage()
+                                                        {
+                                                            ModuleId = response.ModuleId,
+                                                            Response = Response.UNLOAD_DONE,
+                                                        };
+                                                        Task.Delay(2000).Wait();
+                                                        preloadSwitches[response.ModuleId] = false;
+                                                        writer.WriteLine(delayedMsg.Message);
+                                                        Console.WriteLine($"[Server] Sending response {delayedMsg.Message}");
+                                                        delayedMsg = new ResponseMessage()
+                                                        {
+                                                            ModuleId = response.ModuleId,
+                                                            Response = Response.PRELOADED,
+                                                        };
+                                                        Task.Delay(2000).Wait();
+                                                        preloadSwitches[response.ModuleId] = true;
+                                                        writer.WriteLine(delayedMsg.Message);
+                                                        Console.WriteLine($"[Server] Sending response {delayedMsg.Message}");
+                                                    }
                                                 });
+
                                                 break;
                                             case Command.MOVE_STEPS:
                                                 response.Response = Response.MOVING;
@@ -196,7 +206,7 @@ namespace MyTcpServer
                                     
                                 }
 
-
+                                await Task.Delay(100);
                             }
                             //for (int i = 0; i < 5; i++)
                             //{

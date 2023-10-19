@@ -164,7 +164,7 @@ namespace Essentium3D.DeD.Models
             Controller101.SetRegister<bool>(RegistersDeD.Controller101.START_TOUCH_ROUTINE_CAL, true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
-        public override void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp)
+        public override void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
             throw new NotImplementedException();
         }

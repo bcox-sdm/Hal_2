@@ -85,7 +85,7 @@ namespace Essentium3D.Hse280.Models
         /// <param name="toolHead"></param>
         /// <param name="isCalibration"></param>
         /// <returns></returns>
-        public TouchRoutineResult StartTouchRoutine(int toolHead = -1, bool isCalibration = false)
+        public TouchRoutineResult StartTouchRoutine(CancellationToken canToken, int toolHead = -1, bool isCalibration = false)
         {
 
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
@@ -228,7 +228,7 @@ namespace Essentium3D.Hse280.Models
             CalibrationMinZ = BedSettings.MinZ;
 
             // Start touch routine and abort if it has failed
-            var result = StartTouchRoutine(ActiveToolHeadId);
+            var result = StartTouchRoutine(new CancellationTokenSource().Token,ActiveToolHeadId);
             if (CheckTouchSensorError(result, "Bed Home Rough Touch"))
                 return;
 
@@ -381,7 +381,7 @@ namespace Essentium3D.Hse280.Models
                         return;
 
                     // Start touch routine and abort if it has failed
-                    var result = StartTouchRoutine(ActiveToolHeadId);
+                    var result = StartTouchRoutine(new CancellationTokenSource().Token, ActiveToolHeadId);
                     if (CheckTouchSensorError(result, "Auto Bed Level"))
                         return;
 
@@ -636,7 +636,7 @@ namespace Essentium3D.Hse280.Models
                         return;
 
                     // Start touch routine and abort if it has failed
-                    var result = StartTouchRoutine(ActiveToolHeadId);
+                    var result = StartTouchRoutine(new CancellationTokenSource().Token, ActiveToolHeadId);
                     if (CheckTouchSensorError(result, "Auto Bed Level"))
                         return;
 
@@ -1118,7 +1118,7 @@ namespace Essentium3D.Hse280.Models
         /// Bed map for given tool head in a grid based on config parameters.
         /// </summary>
         /// <param name="toolHead"></param>
-        public override void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp)
+        public override void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
             if (!IsSynchronized)
             {
@@ -1601,7 +1601,7 @@ namespace Essentium3D.Hse280.Models
                         Logger.WriteDebug($"Sample {n} of {numX * numY * nSamples}");
 
                         // Start touch routine and abort if it has failed
-                        var result = StartTouchRoutine(toolHead, isCalibration: !isBedMapping);
+                        var result = StartTouchRoutine(new CancellationTokenSource().Token, toolHead, isCalibration: !isBedMapping);
                         if (CheckTouchSensorError(result, "Grid Probe"))
                             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
                         
@@ -1784,7 +1784,7 @@ namespace Essentium3D.Hse280.Models
             CalibrationMinZ = 0;
 
             // Start touch routine and abort if it has failed
-            var result = StartTouchRoutine(toolHead, isCalibration: true);
+            var result = StartTouchRoutine(new CancellationTokenSource().Token, toolHead, isCalibration: true);
             if(CheckTouchSensorError(result, "Offset Toolhead Auto Calibration"))
                 return (-1, -1, -1);
 
@@ -2291,7 +2291,7 @@ namespace Essentium3D.Hse280.Models
             }
 
             // Start touch routine and abort if it has failed
-            var result = StartTouchRoutine(toolHead, isCalibration: true);
+            var result = StartTouchRoutine(new CancellationTokenSource().Token, toolHead, isCalibration: true);
             if (CheckTouchSensorError(result, "Trigger Distance Calibration"))
                 return double.NaN;
 
@@ -2323,7 +2323,7 @@ namespace Essentium3D.Hse280.Models
             Console.WriteLine("Starting ZPrime Probe");
 
             // Start touch routine and abort if it has failed
-            result = StartTouchRoutine((int)CurrentToolHead.ID);
+            result = StartTouchRoutine(new CancellationTokenSource().Token, (int)CurrentToolHead.ID);
             if (CheckTouchSensorError(result, "Trigger Distance Calibration"))
                 return double.NaN;
             

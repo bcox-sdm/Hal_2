@@ -160,6 +160,12 @@ namespace Essentium3D.Hse240.API.Services
             return new Empty();
         }
 
+        public async override Task<Empty> StopCalibration(Empty request, ServerCallContext context)
+        {
+             _serviceHandler.StopCalibrateMachine();
+            return new Empty();
+        }
+
         /// <summary>
         /// Service to set chamber temperature
         /// </summary>

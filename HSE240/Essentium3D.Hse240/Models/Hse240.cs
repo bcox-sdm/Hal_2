@@ -633,7 +633,7 @@ namespace Essentium3D.Hse240.Models
         /// <param name="toolHead"></param>
         /// <param name="isCalibration"></param>
         /// <returns></returns>
-        public TouchRoutineResult StartTouchRoutine(int toolHead = -1, bool isCalibration = false)
+        public TouchRoutineResult StartTouchRoutine(CancellationToken canToken,int toolHead = -1, bool isCalibration = false)
         {
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             var touchRoutine_Reg = isCalibration ? Registers240.Controller101.START_TOUCH_ROUTINE_CAL : currentToolhead.Reg_StartTouchRoutine.ToString();
@@ -662,6 +662,10 @@ namespace Essentium3D.Hse240.Models
             {
                 while (Controller101.GetRegister<bool>(touchRoutine_Reg))
                 {
+                    if (canToken.IsCancellationRequested)
+                    {
+                        canToken.ThrowIfCancellationRequested();
+                    }
                     Task.Delay(100).Wait();
                     
                 }
@@ -679,7 +683,10 @@ namespace Essentium3D.Hse240.Models
 
             TriggerSourceType touchSource = GetCalibrationTouchSource();
             Logger.WriteInfo($" Source: {touchSource}");
-
+            if (canToken.IsCancellationRequested)
+            {
+                canToken.ThrowIfCancellationRequested();
+            }
             switch (touchSource)
             {
                 case TriggerSourceType.SOURCE_T0:
@@ -821,7 +828,7 @@ namespace Essentium3D.Hse240.Models
             if (!_mre.WaitOne(100)) return;
 
             // Start touch routine and abort if it has failed
-            var result = StartTouchRoutine(ActiveToolHeadId);
+            var result = StartTouchRoutine(new CancellationTokenSource().Token, ActiveToolHeadId);
             if (CheckTouchSensorError(result, "Bed Home Rough Touch")) return;
 
             if (!_mre.WaitOne(100)) return;
@@ -890,7 +897,7 @@ namespace Essentium3D.Hse240.Models
         /// Routine details could be found here: https://essentium3d.atlassian.net/l/cp/DZ6FRic1
         /// </summary>
         /// <param name="toolHead"></param>
-        public override void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp)
+        public override void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
             _mre.Set();
 
@@ -944,6 +951,10 @@ namespace Essentium3D.Hse240.Models
             {
                 if (!_mre.WaitOne(100))
                 {
+                    if (canToken.IsCancellationRequested)
+                    {
+                        canToken.ThrowIfCancellationRequested();
+                    }
                     if (StandByTemp is not null)
                     {
                         ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
@@ -964,6 +975,10 @@ namespace Essentium3D.Hse240.Models
 
             while (Z0.IsInMotion)
             {
+                if (canToken.IsCancellationRequested)
+                {
+                    canToken.ThrowIfCancellationRequested();
+                }
                 if (_mre.WaitOne(100) == false)
                 {
                     if (StandByTemp is not null)
@@ -976,6 +991,10 @@ namespace Essentium3D.Hse240.Models
             }
             if (_mre.WaitOne(100) == false)
             {
+                if (canToken.IsCancellationRequested)
+                {
+                    canToken.ThrowIfCancellationRequested();
+                }
                 if (StandByTemp is not null)
                 {
                     ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
@@ -988,7 +1007,7 @@ namespace Essentium3D.Hse240.Models
             var prefix = $"BedMapRaw";
             Z0.MinPositionLimit = minZ; // Touch Routine stops in Reverse Limit + 500 counts
             // Start grid point aquisition.
-            var gpResults = GridProbe( startCord: (startX, startY, startZ), increments: (xInc, yInc), nxn: (xN, yN), nSamples: 1
+            var gpResults = GridProbe( startCord: (startX, startY, startZ), increments: (xInc, yInc), nxn: (xN, yN), canToken, nSamples: 1
                                                     , toolHead: toolHead0,
                                                     dumpToCsv: enableLog, filenamePrefix: prefix, isBedMapping: true);
 
@@ -996,6 +1015,10 @@ namespace Essentium3D.Hse240.Models
             ToolHeads[toolHead0].Z.MoveAbsolute(BedMapSettings.SafeDistance, BedMapSettings.RoutineZSpeed);
             while (Z0.IsInMotion)
             {
+                if (canToken.IsCancellationRequested)
+                {
+                    canToken.ThrowIfCancellationRequested();
+                }
                 if (_mre.WaitOne(100) == false)
                 {
                     if (StandByTemp is not null)
@@ -1019,6 +1042,10 @@ namespace Essentium3D.Hse240.Models
 
             while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion)
             {
+                if (canToken.IsCancellationRequested)
+                {
+                    canToken.ThrowIfCancellationRequested();
+                }
                 if (!_mre.WaitOne(100))
                 {
                     if (StandByTemp is not null)
@@ -1715,7 +1742,7 @@ namespace Essentium3D.Hse240.Models
         /// <param name="dumpToCsv">if specified, a csv will be output to the LoggingData folder with the formatted data</param>
         /// <param name="filenamePrefix">a string which will be prepended to csv filename</param>
         /// <returns>Returns GridProbeResult containing matrix and list of sampled points</returns>
-        public GridProbeResult GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, int nSamples = 1, int toolHead = -1, bool dumpToCsv = false, string filenamePrefix = "", bool isBedMapping = false)
+        public GridProbeResult GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, CancellationToken canToken, int nSamples = 1, int toolHead = -1, bool dumpToCsv = false, string filenamePrefix = "", bool isBedMapping = false)
         {
 
             #region Initialize variables
@@ -1834,9 +1861,12 @@ namespace Essentium3D.Hse240.Models
                 // Do Y points fast
                 for (int y = 0; y < numY; y++)
                 {
+                    if (canToken.IsCancellationRequested) { 
+                        canToken.ThrowIfCancellationRequested();
+                    }
                     currentToolhead.Z.MoveAbsolute(startZ, routineZSpeed);
 
-                    while (currentToolhead.Z.IsInMotion)
+                    while (currentToolhead.Z.IsInMotion && !canToken.IsCancellationRequested)
                     {
                         if (!_mre.WaitOne(100))
                         {
@@ -1859,6 +1889,10 @@ namespace Essentium3D.Hse240.Models
                     // multi-sample point
                     for (var s = 0; s < nSamples; s++)
                     {
+                        if (canToken.IsCancellationRequested)
+                        {
+                            canToken.ThrowIfCancellationRequested();
+                        }
                         n += 1;
 
                         _currentProbeSample = n;
@@ -1868,7 +1902,7 @@ namespace Essentium3D.Hse240.Models
                         Logger.WriteDebug($"Sample {n} of {numX * numY * nSamples}");
 
                         // Start touch routine and abort if it has failed
-                        var result = StartTouchRoutine(toolHead, isCalibration: !isBedMapping);
+                        var result = StartTouchRoutine(canToken, toolHead, isCalibration: !isBedMapping);
 
                         if (CheckTouchSensorError(result, "Grid Probe"))
                             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
@@ -1876,6 +1910,10 @@ namespace Essentium3D.Hse240.Models
 
                         while (currentToolhead.Z.IsInMotion)
                         {
+                            if (canToken.IsCancellationRequested)
+                            {
+                                canToken.ThrowIfCancellationRequested();
+                            }
                             if (!_mre.WaitOne(100))
                             {
                                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
@@ -2082,7 +2120,7 @@ namespace Essentium3D.Hse240.Models
             CalibrationMinZ = 0; // Prevent Z axis from moving up to far
 
             // Start calibration touch routine and abort if it has failed
-            var touchResult = StartTouchRoutine(toolHead, isCalibration: true);
+            var touchResult = StartTouchRoutine(new CancellationTokenSource().Token,toolHead, isCalibration: true);
             if (CheckTouchSensorError(touchResult, "Sensor Start Position is not correct")) return (-1, -1, -1);
 
             while (currentToolhead.Z.IsInMotion)
@@ -2125,11 +2163,11 @@ namespace Essentium3D.Hse240.Models
             Logger.WriteInfo($"MinZ = Sample : {touchSample} - ButtonHeight : {CalibrationSettings.ButtonHeight} = {CalibrationMinZ}");
 
             // X linear probe
-            List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX - buttonDiameter, startY, probeStart), (increment, 0), (n, 1), 1, toolHead, true, "X").ProbeList;
+            List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX - buttonDiameter, startY, probeStart), (increment, 0), (n, 1), new CancellationTokenSource().Token, 1, toolHead, true, "X").ProbeList;
             if (!_mre.WaitOne(100)) return (-1, -1, -1);
 
             // Y linear probe
-            List<(double, double, double, TriggerSourceType)> yResult = GridProbe((startX, startY - buttonDiameter, probeStart), (0, increment), (1, n), 1, toolHead, true, "Y").ProbeList;
+            List<(double, double, double, TriggerSourceType)> yResult = GridProbe((startX, startY - buttonDiameter, probeStart), (0, increment), (1, n), new CancellationTokenSource().Token, 1, toolHead, true, "Y").ProbeList;
             if (!_mre.WaitOne(100)) return (-1, -1, -1);
 
             // Search for edges
@@ -2184,7 +2222,7 @@ namespace Essentium3D.Hse240.Models
             }
 
             // Start calibration touch routine and abort if it has failed
-            var printResult = StartTouchRoutine(toolHead, isCalibration: true);
+            var printResult = StartTouchRoutine(new CancellationTokenSource().Token, toolHead, isCalibration: true);
             if (CheckTouchSensorError(printResult, "Offset Sampling Routine")) return (-1, -1, -1);
 
             while (currentToolhead.Z.IsInMotion)
@@ -2278,7 +2316,7 @@ namespace Essentium3D.Hse240.Models
             }
 
             // Start touch routine and abort if it has failed
-            var result = StartTouchRoutine(toolHead, isCalibration: true);
+            var result = StartTouchRoutine(new CancellationTokenSource().Token, toolHead, isCalibration: true);
             if (CheckTouchSensorError(result, "Trigger Distance Calibration, XYZ Sensor Touch in Print Mode")) return false;
 
             while (currentToolhead.Z.IsInMotion)
@@ -2320,7 +2358,7 @@ namespace Essentium3D.Hse240.Models
             }
 
             // Start touch routine and abort if it has failed
-            result = StartTouchRoutine(toolHead, isCalibration: true);
+            result = StartTouchRoutine(new CancellationTokenSource().Token, toolHead, isCalibration: true);
             if (CheckTouchSensorError(result, "Trigger Distance Calibration, XYZ Sensor Touch in Touch Mode")) return false;
 
             while (currentToolhead.Z.IsInMotion)
@@ -2375,7 +2413,7 @@ namespace Essentium3D.Hse240.Models
             }
 
             // Start touch routine and abort if it has failed
-            result = StartTouchRoutine(toolHead, isCalibration: true);
+            result = StartTouchRoutine(new CancellationTokenSource().Token, toolHead, isCalibration: true);
             if (CheckTouchSensorError(result, "Trigger Distance Calibration, XYZ Sensor Touch W/ Flag Lifted in Touch Mode")) return false;
 
             while (currentToolhead.Z.IsInMotion)
@@ -2501,7 +2539,7 @@ namespace Essentium3D.Hse240.Models
             }
 
             // Start touch routine and abort if it has failed
-            var result = StartTouchRoutine(toolHead, isCalibration: true);
+            var result = StartTouchRoutine(new CancellationTokenSource().Token, toolHead, isCalibration: true);
             if (CheckTouchSensorError(result, "Lock Distance Calibration"))
                 return double.NaN;
 
@@ -2534,7 +2572,7 @@ namespace Essentium3D.Hse240.Models
 
             // Start touch routine and abort if it has failed
             Logger.WriteInfo("Starting ZPrime Probe");
-            result = StartTouchRoutine(toolHead, isCalibration: true);
+            result = StartTouchRoutine(new CancellationTokenSource().Token, toolHead, isCalibration: true);
             if (CheckTouchSensorError(result, "Lock Distance Calibration"))
                 return double.NaN;
 

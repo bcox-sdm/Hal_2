@@ -2,6 +2,7 @@
 using Essentium3D.Hse.Models;
 using System;
 using System.Collections.Generic;
+using System.Threading;
 
 // JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
 namespace Essentium3D.Hse.Interfaces
@@ -63,7 +64,7 @@ namespace Essentium3D.Hse.Interfaces
         /// <summary>
         /// Starts Bed Mapping Routine in grid based on config file. DEPRECATED
         /// </summary>
-        void BedMapping(int toolHead , double? CalibrationTemp, double? StandByTemp);
+        void BedMapping(int toolHead , double? CalibrationTemp, double? StandByTemp, CancellationToken canToken);
         /// <summary>
         /// Aborts ABL and Offset Calibration Routines
         /// </summary>

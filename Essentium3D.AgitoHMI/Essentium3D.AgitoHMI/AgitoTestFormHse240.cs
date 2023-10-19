@@ -654,7 +654,7 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnBedMapping_Click(object sender, EventArgs e)
         {
-            await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId, null, null));
+            await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId, null, null, new CancellationTokenSource().Token));
         }
 
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
@@ -702,7 +702,7 @@ namespace Essentium3D.AgitoHMI
             Logger.WriteInfo($"Starting Touch Routine on T{_product.ActiveToolHeadId}");
 
             // Start touch routine and abort if it has failed
-            var result = _product.StartTouchRoutine(_product.ActiveToolHeadId);
+            var result = _product.StartTouchRoutine(new CancellationTokenSource().Token, _product.ActiveToolHeadId);
             switch (result)
             {
                 case TouchRoutineResult.Successful:
@@ -989,7 +989,7 @@ namespace Essentium3D.AgitoHMI
             (_product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
 
             // Start touch routine and abort if it has failed
-            var result = _product.StartTouchRoutine(_product.ActiveToolHeadId, isCalibration: true);
+            var result = _product.StartTouchRoutine(new CancellationTokenSource().Token, _product.ActiveToolHeadId, isCalibration: true);
             switch (result)
             {
                 case TouchRoutineResult.Successful:
@@ -1029,7 +1029,7 @@ namespace Essentium3D.AgitoHMI
                     int nSamples = int.Parse(tbCalSamples.Text);
 
                     double minZ = double.Parse(tbCalMinZ.Text);
-                    var probeResults = _product.GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), nSamples, dumpToCsv: cbSaveGridCSV.Checked, filenamePrefix: tbCSVPrefix.Text);
+                    var probeResults = _product.GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), new CancellationTokenSource().Token, nSamples, dumpToCsv: cbSaveGridCSV.Checked, filenamePrefix: tbCSVPrefix.Text);
 
                     Console.WriteLine($"Result Matrix:\n{probeResults.ProbeMatrix.ToMatrixString()}");
                 }
@@ -1361,7 +1361,7 @@ namespace Essentium3D.AgitoHMI
                     if (!_product.IsAborted)
                     {
 
-                        _product.BedMapping(_product.ActiveToolHeadId, null, null);
+                        _product.BedMapping(_product.ActiveToolHeadId, null, null, new CancellationTokenSource().Token);
                     }
                     else
                     {

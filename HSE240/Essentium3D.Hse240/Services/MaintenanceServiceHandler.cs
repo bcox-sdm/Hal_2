@@ -31,6 +31,7 @@ using Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Internal.Domain.Error;
 
 using Acore = Essentium3D.Agito.Core;
+using System.Runtime.Intrinsics.X86;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -521,7 +522,7 @@ namespace Essentium3D.Hse240.Services
             }
 
             canToken.ThrowIfCancellationRequested();
-            hse.BedMapping(0, calibrationTemp, standByTemp0);
+            hse.BedMapping(0, calibrationTemp, standByTemp0,canToken);
             // Check if routine aborted
             if (hse.IsAborted)
             {
@@ -1031,6 +1032,20 @@ namespace Essentium3D.Hse240.Services
             IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
             autoFilamentSwap.CanisterStop(canisterID);
             _cancellationTokenSource.GetValidToken().Cancel();
+        }
+
+        public void StopCalibrateMachine()
+        {
+            if (GetCurrentState() != MainState.CALIBRATING) {
+                throw new EssentiumHSE240Exception(70001);
+            }
+
+            IHse240 controller =(IHse240)_productBase;
+            controller.StopAll();
+            _cancellationTokenSource.GetValidToken().Cancel();
+            controller.Park();
+            TriggerState(MainTrigger.GO_TO_STANDBY);
+            controller.IsCalibrated = false;
         }
     }
 }
