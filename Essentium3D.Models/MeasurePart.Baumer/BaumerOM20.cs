@@ -141,6 +141,15 @@ namespace MeasurePart.BaumerOM20
 
         #region Device Information
 
+        /// <summary>
+        /// Sets Sensor back to factory defaults
+        /// </summary>
+        public void SetToFactoryDefaults()
+        {
+            ushort startAddress = 503;
+            WriteSingleRegister(startAddress, 1);                   // Value written doesn't matter
+        }
+
         public string GetVendorName()
         {
             ushort startAddress = 0;
@@ -306,7 +315,7 @@ namespace MeasurePart.BaumerOM20
 
             ushort[] regs = ReadHoldingRegisters(startAddress, regCount);
 
-            return (TriggerMode)Parser.ToUInt32(regs);
+            return (TriggerMode)Parser.ToInt32(regs);
         }
 
         #endregion
@@ -334,13 +343,14 @@ namespace MeasurePart.BaumerOM20
         /// Reads the zero position, measured from the front of the sensor.
         /// </summary>
         /// <returns></returns>
-        public void GetZeroDistanceMicrons(int dist)
+        public int GetZeroDistanceMicrons()
         {
             ushort startAddress = 180;
+            ushort regCount = 2;
 
-            ushort[] data = Parser.Int32ToRaw(dist);
+            ushort[] data = ReadInputRegisters(startAddress, regCount);
 
-            WriteMultipleRegisters(startAddress, data);
+            return Parser.ToInt32(data);
         }
 
         /// <summary>

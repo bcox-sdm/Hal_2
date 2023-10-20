@@ -64,13 +64,11 @@ namespace MeasurePart.BaumerOM20
             Sensor = new BaumerOM20Sensor(HandleError, Settings);
             Sensor.Connect();
 
-            Logger.WriteInfo($"BaumerOM20 Sensor vendor: {Sensor.GetVendorName()}");
-            Logger.WriteInfo($"ID: {Sensor.GetProductID}");
-            Logger.WriteInfo($"name: {Sensor.GetProductName}");
-            Logger.WriteInfo($"Firmware: {Sensor.GetFirmwareRevision()}");
-            Logger.WriteInfo($"Hardware: {Sensor.GetHardwareRevision()}");
-            Logger.WriteInfo($"Hardware: {Sensor.GetSerialNumber()}");
-            Logger.WriteInfo($"Hardware: {Sensor.GetDistance()}");
+            //Sensor.SetToFactoryDefaults();
+            Sensor.TurnOnLaser();
+            Logger.WriteInfo($"Connected {Sensor.GetVendorName()} {Sensor.GetProductName()}, firmware: {Sensor.GetFirmwareRevision()}, Hardware: {Sensor.GetHardwareRevision()}");
+            Logger.WriteInfo($"Distance: {Sensor.GetDistance()}");
+            Sensor.TurnOffLaser();
         }
 
         private void DisconnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
@@ -89,6 +87,7 @@ namespace MeasurePart.BaumerOM20
 
         private void MeasurePartPrepareHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
+            Sensor.TurnOnLaser();
         }
 
         private void MeasurePartResetHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
@@ -103,6 +102,7 @@ namespace MeasurePart.BaumerOM20
 
         private void MeasurePartDoneHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
+            Sensor.TurnOffLaser();
         }
 
         private void PartHeightSensorXOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)

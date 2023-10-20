@@ -29,9 +29,9 @@ namespace MeasurePart.BaumerOM20
             return result;
         }
 
-        public static uint ToUInt32(ushort[] data)
+        public static int ToInt32(ushort[] data)
         {
-            return (data == null) ? (ushort)0 : (uint)((data[1] << 16) | data[0]);
+            return (data == null) ? (ushort)0 : (int)((data[1] << 16) | data[0]);
         }
 
         public static ushort[] Int32ToRaw(int num)

@@ -152,7 +152,7 @@ namespace Essentium3D.Hse.Models
         /// </summary>
         /// <param name="Preface"></param>
         /// <returns></returns>
-        public string Describe(string Preface = "") { return $"{Preface} AgitoToolhead"; }
+        public override string Describe(string Preface = "") { return $"{Preface} AgitoToolhead"; }
 
         #endregion
     }

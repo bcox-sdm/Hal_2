@@ -840,7 +840,7 @@ namespace Essentium3D.DeD.Models
 
                 CurrentToolHead.X.MoveAbsolute(SamplePoint[0] + CurrentToolHead.Offsets[0] - PartHeightSensorXOffset, routineXYSpeed);
                 CurrentToolHead.Y.MoveAbsolute(SamplePoint[1] + CurrentToolHead.Offsets[1] - PartHeightSensorYOffset, routineXYSpeed);
-                if (MotionResult())
+                if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
                     throw new Exception("Error moving to touch Sensor");
 
                 if (IsAborted)
@@ -871,7 +871,7 @@ namespace Essentium3D.DeD.Models
                     return;
 
                 CurrentToolHead.Z.MoveAbsolute(SaveZ + safeDistance, routineZSpeed);
-                if (MotionResult())
+                if (MotionResult(eMotionAxis.Z))
                     throw new Exception("Error moving Z back to safe distance");
 
                 if (IsAborted)
@@ -880,7 +880,7 @@ namespace Essentium3D.DeD.Models
                 Logger.WriteDebug($"Moving x,y {SaveX:F3}, {SaveY:F3}");
                 CurrentToolHead.X.MoveAbsolute(SaveX, routineXYSpeed);
                 CurrentToolHead.Y.MoveAbsolute(SaveY, routineXYSpeed);
-                if (MotionResult())
+                if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
                     throw new Exception("Error moving back to original position");
 
                 // Set new z offset for each toolhead
@@ -894,7 +894,7 @@ namespace Essentium3D.DeD.Models
                         return;
 
                     t.Z.MoveAbsolute(t.Offsets[2], routineZSpeed);
-                    if (MotionResult())
+                    if (MotionResult(eMotionAxis.Z))
                         throw new Exception("Error moving Z back to start");
                 }
             }
@@ -1051,7 +1051,7 @@ namespace Essentium3D.DeD.Models
                 CurrentToolHead.X.MoveRelative(xmove < 0 ? Directions.NEGATIVE : Directions.POSITIVE, PartHeightSensorXOffset, routineXYSpeed);
                 CurrentToolHead.Y.MoveRelative(ymove < 0 ? Directions.NEGATIVE : Directions.POSITIVE, PartHeightSensorYOffset, routineXYSpeed);
 
-                if (MotionResult())
+                if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
                     throw new Exception("Error moving to touch Sensor");
             }
             catch (Exception ex)
@@ -1064,12 +1064,19 @@ namespace Essentium3D.DeD.Models
             }
         }
 
+        [Flags]
+        private enum eMotionAxis
+        {
+            X = 1,
+            Y = 2,
+            Z = 4
+        }
 
         /// <summary>
         /// Wait for motion to end, return result
         /// </summary>
         /// <returns>True if error on Move, false if move successful</returns>
-        private bool MotionResult()
+        private bool MotionResult(eMotionAxis axes)
         {
             InTargetStatType StatusX = CurrentToolHead.X.InTargetStat;
             InTargetStatType StatusY = CurrentToolHead.Y.InTargetStat;
@@ -1086,8 +1093,10 @@ namespace Essentium3D.DeD.Models
                 StatusZ = CurrentToolHead.Z.InTargetStat;
             }
 
-            return StatusX != InTargetStatType.TARGET_REACHED || StatusY != InTargetStatType.TARGET_REACHED ||
-                   StatusZ != InTargetStatType.TARGET_REACHED || GetAxisFault();
+            return (StatusX != InTargetStatType.TARGET_REACHED && (axes & eMotionAxis.X) != 0) || 
+                   (StatusY != InTargetStatType.TARGET_REACHED && (axes & eMotionAxis.Y) != 0) ||
+                   (StatusZ != InTargetStatType.TARGET_REACHED && (axes & eMotionAxis.Z) != 0) || 
+                   GetAxisFault();
         }
 
         /// <summary>

@@ -110,7 +110,7 @@ namespace Essentium3D.AgitoHMI
                 _product = new DeDProduct();
 
                 ProductSettings ProductDef = ProductSettings.Load($"{_configFilePath}{FileNames.PRODUCT_SETTINGS}").Backup().Save();
-                switch(ProductDef.PartHeightSensor)
+                switch (ProductDef.PartHeightSensor)
                 {
                     case ProductSettings.PartHeightSensors.BaumerOM20:
                         BaumerOM20Settings baumerSettings = BaumerOM20Settings.Load($"{_featuresPath}{FileNames.BAUMER}").Backup().Save();
@@ -121,7 +121,7 @@ namespace Essentium3D.AgitoHMI
                         BLTouch = new MeasurePart_BLTouch(bLTouchSettings);
                         break;
                     default:
-                        throw new NotImplementedException("Must implement product height sensor");
+                        throw new NotImplementedException("Product height sensor specified not recognized");
                 }
 
                 var CameraConfig = CameraSettings.Load($"{_featuresPath}{FileNames.CAMERA_CONFIG}");
