@@ -39,5 +39,6 @@ namespace Essentium3D.SmartFeeder.Enums
         MOVING,
         MOTOR_RESET_OK,
         MOTOR_RESET_ERROR,
+        FILAMENT_BREAKAGE_ERROR
     }
 }
