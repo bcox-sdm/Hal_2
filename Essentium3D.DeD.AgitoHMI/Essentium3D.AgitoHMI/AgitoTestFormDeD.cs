@@ -801,7 +801,7 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnBedMapping_Click(object sender, EventArgs e)
         {
-            await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId, null, null));
+            await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId, null, null, new CancellationTokenSource().Token));
         }
 
         //readonly HSE_240 _product = new HSE_240();
@@ -1242,7 +1242,7 @@ namespace Essentium3D.AgitoHMI
 
                     double minZ = double.Parse(tbCalMinZ.Text);
 
-                    var probeResults = _product.GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), nSamples, minZ,
+                    var probeResults = _product.GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), new CancellationTokenSource().Token, nSamples, minZ,
                                                                                                             dumpToCsv: cbSaveGridCSV.Checked, filenamePrefix: tbCSVPrefix.Text);
 
                     Console.WriteLine($"Result Matrix:\n{probeResults.ProbeMatrix.ToMatrixString()}");
@@ -1430,7 +1430,7 @@ namespace Essentium3D.AgitoHMI
                     if (!_product.IsAborted)
                     {
 
-                        _product.BedMapping(_product.ActiveToolHeadId, null, null);
+                        _product.BedMapping(_product.ActiveToolHeadId, null, null, new CancellationTokenSource().Token);
                     }
                     else
                     {

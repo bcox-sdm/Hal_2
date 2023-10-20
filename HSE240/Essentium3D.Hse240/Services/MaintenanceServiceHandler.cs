@@ -31,6 +31,7 @@ using Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Internal.Domain.Error;
 
 using Acore = Essentium3D.Agito.Core;
+using System.Runtime.Intrinsics.X86;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -456,7 +457,7 @@ namespace Essentium3D.Hse240.Services
             double wipeTemp0 = await _materialConfigurationService.GetParameterAsync(toolHead0.NozzleId, material0.MaterialId, "WipeTemp");
             double wipeTemp1 = await _materialConfigurationService.GetParameterAsync(toolHead1.NozzleId, material1.MaterialId, "WipeTemp");
 
-
+            canToken.ThrowIfCancellationRequested();
 
             // Perform Wipe and check no error
             if (hse is IWipeStation)
@@ -493,7 +494,7 @@ namespace Essentium3D.Hse240.Services
             }
 
             canToken.ThrowIfCancellationRequested();
-            hse.BedHomeRoughTouch(calibrationTemp, null);
+            hse.BedHomeRoughTouch(calibrationTemp, null,canToken);
             // Check if routine aborted
             if (hse.IsAborted)
             {
@@ -505,7 +506,7 @@ namespace Essentium3D.Hse240.Services
             canToken.ThrowIfCancellationRequested();
             if (hse is IToolheadCalibration)
             {
-                var offsets = hse.OffsetsAutoCalibrationRoutine(calibrationTemp, standByTemp0);
+                var offsets = hse.OffsetsAutoCalibrationRoutine(calibrationTemp, standByTemp0,canToken);
                 // Check if routine aborted
                 if (hse.IsAborted)
                 {
@@ -521,7 +522,7 @@ namespace Essentium3D.Hse240.Services
             }
 
             canToken.ThrowIfCancellationRequested();
-            hse.BedMapping(0, calibrationTemp, standByTemp0);
+            hse.BedMapping(0, calibrationTemp, standByTemp0,canToken);
             // Check if routine aborted
             if (hse.IsAborted)
             {
@@ -1031,6 +1032,20 @@ namespace Essentium3D.Hse240.Services
             IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
             autoFilamentSwap.CanisterStop(canisterID);
             _cancellationTokenSource.GetValidToken().Cancel();
+        }
+
+        public void StopCalibrateMachine()
+        {
+            if (GetCurrentState() != MainState.CALIBRATING) {
+                throw new EssentiumHSE240Exception(70001);
+            }
+
+            IHse240 controller =(IHse240)_productBase;
+            controller.StopAll();
+            _cancellationTokenSource.GetValidToken().Cancel();
+            controller.Park();
+            TriggerState(MainTrigger.GO_TO_STANDBY);
+            controller.IsCalibrated = false;
         }
     }
 }

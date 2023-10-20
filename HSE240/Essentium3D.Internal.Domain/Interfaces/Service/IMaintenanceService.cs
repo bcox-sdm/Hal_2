@@ -24,6 +24,8 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
 
         Task<bool> CalibrateMachine(CancellationToken canToken);
 
+        void StopCalibrateMachine();
+
         void SetChamberTemperature(double temperature);
 
         void SetBedTemperature(double temperature);

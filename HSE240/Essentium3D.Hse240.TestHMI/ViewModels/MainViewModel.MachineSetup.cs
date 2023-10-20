@@ -602,8 +602,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 await _maintenanceServiceClient.StartCalibrationAsync(new Google.Protobuf.WellKnownTypes.Empty());
                 UpdateStatusAllButtons(true);
             }
+            catch (OperationCanceledException ex)
+            {
+            }
             catch (Exception ex)
             {
+
                 UpdateStatusAllButtons(true);
                 _dialogCoordinator.ShowError("Error message", $"Error on Start Calibration:\n {ex.Message}");
             }

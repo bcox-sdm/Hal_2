@@ -23,6 +23,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _ShowUpdateBedType = new DelegateCommand(async p => await ShowBedTypeDialog(p), (object o) => true);
             _CancelShowUpdateBedType = new DelegateCommand(p => CancelBedTypeDialog(p), (object o) => true);
             _SaveShowUpdateBedType = new DelegateCommand(async p => await SaveBedTypeDialog(p), (object o) => true);
+            _HaltCalibration = new DelegateCommand(async p => await HaltCalibrationMethod(p), (object o) => true);
         }
 
         public ICommand CleanWipeStation => _CleanWipeStation;
@@ -55,7 +56,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly DelegateCommand _openDoor;
         public ICommand OpenDoor => _openDoor;
 
-
+        public ICommand HaltCalibration => _HaltCalibration;
+        private DelegateCommand _HaltCalibration;
         #endregion
 
         #region Dialogs 
@@ -268,7 +270,26 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _dialogCoordinator.Close(null);
         }
 
-        public async Task SaveBedTypeDialog(object arg)
+        public async Task HaltCalibrationMethod(object arg)
+        {
+            try
+            {
+                await _maintenanceServiceClient.StopCalibrationAsync(new Google.Protobuf.WellKnownTypes.Empty());
+            }
+            catch (RpcException ex)
+            {
+                var essentiumCode = ex.Trailers.Where(d => d.Key == "essentiumcode").Select(D => int.Parse(D.Value)).FirstOrDefault();
+                switch (essentiumCode)
+                {
+                    default:
+                        await ProcessRpcExceptionsGlobal(ex);
+                        break;
+                }
+
+            }
+        }
+
+         public async Task SaveBedTypeDialog(object arg)
         {
             try
             {

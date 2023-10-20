@@ -17,6 +17,7 @@ service MaintenanceService{
     rpc SelectFile(SelectFileMsg) returns (google.protobuf.Empty);
     rpc GetMetaData(SelectFileMsg) returns (MachineSetupParameters);
     rpc StartCalibration(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc StopCalibration(google.protobuf.Empty) returns (google.protobuf.Empty);
     rpc SetChamberTemperature(TemperatureRequest) returns (google.protobuf.Empty);
     rpc SetBedTemperature(TemperatureRequest) returns (google.protobuf.Empty);
     rpc SetNozzleTemperature(TemperatureRequest) returns (google.protobuf.Empty);
