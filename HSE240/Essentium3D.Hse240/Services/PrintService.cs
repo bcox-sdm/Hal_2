@@ -377,7 +377,7 @@ namespace Essentium3D.Hse240.Services
         /// </summary>
         private void StartPrintSetup()
         {
-            _controller.TopoEnable = TopoState.Enabled;
+            _controller.TopoEnable = _controller.ActiveToolHeadId == 0 ? TopoState.SetToT0 : TopoState.SetToT1;
             _controller.StartDataLogging();
             _controller.StopAll();
         }
