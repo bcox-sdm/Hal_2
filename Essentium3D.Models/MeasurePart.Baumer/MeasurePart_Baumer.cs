@@ -94,10 +94,10 @@ namespace MeasurePart.BaumerOM20
         {
         }
 
-        private void MeasurePartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        private void MeasurePartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             LastSampledHeight = Sensor.GetDistance();
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeight, new DoubleArgs() { D = LastSampledHeight }));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeight, new DoubleArgs() { D = LastSampledHeight + Args.D }));
         }
 
         private void MeasurePartDoneHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)

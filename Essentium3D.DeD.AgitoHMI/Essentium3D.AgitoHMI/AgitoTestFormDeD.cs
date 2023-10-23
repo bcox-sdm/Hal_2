@@ -394,6 +394,7 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnHome_Click(object sender, EventArgs e)
         {
+            Logger.WriteDebug("Home_Click");
             _product.TopoEnable = TopoState.Disabled;
 
             EnableUIButtons(false);

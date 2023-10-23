@@ -98,7 +98,7 @@ namespace MeasurePart.BLTouch
         }
 
         private AutoResetEvent WaitForSample = new AutoResetEvent(false);
-        private void MeasurePartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        private void MeasurePartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             bool isBLTouchReady = IsBLTouchReady();
 

@@ -847,7 +847,7 @@ namespace Essentium3D.DeD.Models
                     return;
 
                 WaitForMeasurement.Reset();
-                CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.MeasurePartHeight, new BoolArgs() { B = true }));
+                CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = CurrentToolHead.Z.Position }));
                 if (!WaitForMeasurement.WaitOne(10000))             // Use Timeout, critical error will toggle IsAborted, which will trigger this AutoResetEvent 
                 {
                     var Args = new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, "Measure part height did not complete on time");
@@ -1007,7 +1007,7 @@ namespace Essentium3D.DeD.Models
                 var prevRevPosLimit = z.MinPositionLimit;
                 (z as Axis).MinPositionLimit = -100;
                 WaitForMeasurement.Reset();
-                CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.MeasurePartHeight, new BoolArgs() { B = false }));
+                CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = z.Position }));
                 if (!WaitForMeasurement.WaitOne(10000))             // Use Timeout, critical error will toggle IsAborted, which will trigger this AutoResetEvent 
                 {
                     var ErrorArgs = new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, "Measure part height did not complete on time");
@@ -1259,7 +1259,7 @@ namespace Essentium3D.DeD.Models
                         return;
 
                     WaitForMeasurement.Reset();
-                    CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.MeasurePartHeight, new BoolArgs() { B = true }));
+                    CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = Z0.Position }));
                     if (!WaitForMeasurement.WaitOne(10000))             // Use Timeout, critical error will toggle IsAborted, which will trigger this AutoResetEvent 
                     {
                         var Args = new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, "Measure part height did not complete on time");
@@ -1836,6 +1836,10 @@ namespace Essentium3D.DeD.Models
         /// </summary>
         public void SyncAxes_Reset()
         {
+            Logger.WriteDebug($"SyncAxes_Reset, Positions: {Z0.Position}, {Z2.Position}, {Z3.Position}, Aborted: {IsAborted}");
+            if (IsAborted)
+                return;
+
             Controller101.SetRegister<ON_OFF>($"{Registers.Controller101.AXES_RESET_Z}", ON_OFF.ON);
             //TODO: Remove while loop
             Logger.WriteDebug($"Resetting Sync Axes...");
@@ -1843,6 +1847,11 @@ namespace Essentium3D.DeD.Models
             {
                 while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir) | Controller101.GetRegister<bool>($"{Registers.Controller101.AXES_RESET_Z}"))
                 {
+                    if (IsAborted)
+                    {
+                        AbortAll();
+                        return;
+                    }
                     Thread.Sleep(100);
                 }
             });

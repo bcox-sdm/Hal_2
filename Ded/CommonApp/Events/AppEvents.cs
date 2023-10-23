@@ -16,7 +16,7 @@ namespace CommonApp.Events
         // MeasurePart events
         
         public static GatedEvent                            MeasurePartPrepare;     // Prepare to measure part height    
-        public static GatedEvent                            MeasurePartHeight;      // Do the measurement.
+        public static GatedEventWithArgs<DoubleArgs>        MeasurePartHeight;      // Do the measurement, D: current Z position, used by some MeasurePart variants
         public static GatedEventWithArgs<DoubleArgs>        PartHeight;             // Sent after MeasurePartHeight request.  D : Part height or double.MinValue if touch failed
         public static GatedEvent                            MeasurePartDone;        // Done measuring, stow/protect measurement device
         public static GatedEvent                            MeasurePartReset;       // Reset measuring device of any errors so it can measure again
