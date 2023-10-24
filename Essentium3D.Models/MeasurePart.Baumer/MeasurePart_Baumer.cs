@@ -96,8 +96,10 @@ namespace MeasurePart.BaumerOM20
 
         private void MeasurePartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
+            Sensor.TurnOnLaser();
+            Thread.Sleep(100);                                      // Allow laser to turn on
             LastSampledHeight = Sensor.GetDistance();
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeight, new DoubleArgs() { D = LastSampledHeight + Args.D }));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeight, new DoubleArgs() { D = Args.D - LastSampledHeight + Settings.PartHeightSensorZOffset }));
         }
 
         private void MeasurePartDoneHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)

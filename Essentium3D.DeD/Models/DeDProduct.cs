@@ -857,18 +857,13 @@ namespace Essentium3D.DeD.Models
 
                 Logger.WriteDebug("Done");
 
-                if (GetAxisFault())
-                    throw new Exception("Error touching part surface");
-
-                if (IsAborted)
-                    return;
+                if (GetAxisFault() || IsAborted)
+                    throw new Exception("Error measuring part surface");
 
                 Logger.WriteInfo($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {PartHeight:F3}");
 
-                Logger.WriteDebug($"Moving Z {SaveZ:F3}");
+                //Logger.WriteDebug($"Moving Z {SaveZ:F3}");
 
-                if (IsAborted)
-                    return;
 
                 CurrentToolHead.Z.MoveAbsolute(SaveZ + safeDistance, routineZSpeed);
                 if (MotionResult(eMotionAxis.Z))
@@ -876,19 +871,25 @@ namespace Essentium3D.DeD.Models
 
                 if (IsAborted)
                     return;
+                //if (MotionResult(eMotionAxis.Z))
+                //    throw new Exception("Error moving Z back to safe distance");
 
                 Logger.WriteDebug($"Moving x,y {SaveX:F3}, {SaveY:F3}");
                 CurrentToolHead.X.MoveAbsolute(SaveX, routineXYSpeed);
                 CurrentToolHead.Y.MoveAbsolute(SaveY, routineXYSpeed);
+
                 if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
                     throw new Exception("Error moving back to original position");
+
+                if (GetAxisFault() || PartHeight > 500 || PartHeight <= 0 || Double.IsNaN(PartHeight) || IsAborted)
+                    throw new Exception("Error measuring part surface");
 
                 // Set new z offset for each toolhead
                 foreach (AgitoToolheadBase t in ToolHeads)
                 {
                     t.Settings.ToolOffset = ToolOffset;
-                    t.Offsets[2] = PartHeight + t.Settings.ToolOffset + PartHeightSensorZOffset;
-                    Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}, ToolOffset:{t.Settings.ToolOffset}, TouchOffset: {PartHeightSensorZOffset}");
+                    t.Offsets[2] = PartHeight + t.Settings.ToolOffset;
+                    Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}, ToolOffset:{t.Settings.ToolOffset}, PartHeight: {PartHeight}");
 
                     if (IsAborted)
                         return;
@@ -920,7 +921,7 @@ namespace Essentium3D.DeD.Models
 
         private void TouchPartHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
-            bool valid;
+            bool valid = false;                                     // Assume sample not valid
             Logger.WriteDebug($"Starting Touch Routine");
 
             if (!IsSynchronized)
@@ -929,9 +930,8 @@ namespace Essentium3D.DeD.Models
 
                 string message = $"Start Touch Routine: Z axis not syncronized.";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, message));
-                valid = false;
             }
-            else
+            else if (!IsAborted)
             {
                 Z0.Enable();
 

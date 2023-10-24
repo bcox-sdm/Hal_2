@@ -121,7 +121,7 @@ namespace MeasurePart.BLTouch
                         ZSearch(Settings.TouchSlowSpeed);
                         if (!IsAborted && IsValidSample)
                         {
-                            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeight, new DoubleArgs() { D = LastSampledHeight }));
+                            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeight, new DoubleArgs() { D = LastSampledHeight + Settings.PartHeightSensorZOffset }));
                             return;                                 // **** Success Exit ****
                         }
                     }
