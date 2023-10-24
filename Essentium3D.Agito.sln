@@ -46,7 +46,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Protos", "Protos", "{F9E890
 	ProjectSection(SolutionItems) = preProject
 		HSE240\Protos\Advance.proto = HSE240\Protos\Advance.proto
 		HSE240\Protos\Calibrate.proto = HSE240\Protos\Calibrate.proto
-		HSE240\Protos\EventArgs.proto = HSE240\Protos\EventArgs.proto
 		HSE240\Protos\FileManager.proto = HSE240\Protos\FileManager.proto
 		HSE240\Protos\General.proto = HSE240\Protos\General.proto
 		HSE240\Protos\Jogging.proto = HSE240\Protos\Jogging.proto
@@ -107,6 +106,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common", "Common\Common.csproj", "{07D32E1D-47DA-40AB-A158-B10D6161A85D}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CommonApp", "Ded\CommonApp\CommonApp.csproj", "{4DA75BE8-8D44-4CF7-B0F3-E63676D66D62}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CommonApp", "HSE240\CommonApp\CommonApp.csproj", "{B77FD2FF-C689-4C34-857A-5F45758E90FD}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -478,6 +479,18 @@ Global
 		{4DA75BE8-8D44-4CF7-B0F3-E63676D66D62}.Release|x64.Build.0 = Release|Any CPU
 		{4DA75BE8-8D44-4CF7-B0F3-E63676D66D62}.Release|x86.ActiveCfg = Release|Any CPU
 		{4DA75BE8-8D44-4CF7-B0F3-E63676D66D62}.Release|x86.Build.0 = Release|Any CPU
+		{B77FD2FF-C689-4C34-857A-5F45758E90FD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B77FD2FF-C689-4C34-857A-5F45758E90FD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B77FD2FF-C689-4C34-857A-5F45758E90FD}.Debug|x64.ActiveCfg = Debug|x64
+		{B77FD2FF-C689-4C34-857A-5F45758E90FD}.Debug|x64.Build.0 = Debug|x64
+		{B77FD2FF-C689-4C34-857A-5F45758E90FD}.Debug|x86.ActiveCfg = Debug|x86
+		{B77FD2FF-C689-4C34-857A-5F45758E90FD}.Debug|x86.Build.0 = Debug|x86
+		{B77FD2FF-C689-4C34-857A-5F45758E90FD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B77FD2FF-C689-4C34-857A-5F45758E90FD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B77FD2FF-C689-4C34-857A-5F45758E90FD}.Release|x64.ActiveCfg = Release|x64
+		{B77FD2FF-C689-4C34-857A-5F45758E90FD}.Release|x64.Build.0 = Release|x64
+		{B77FD2FF-C689-4C34-857A-5F45758E90FD}.Release|x86.ActiveCfg = Release|x86
+		{B77FD2FF-C689-4C34-857A-5F45758E90FD}.Release|x86.Build.0 = Release|x86
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -507,6 +520,7 @@ Global
 		{CCD2E352-6D67-4A60-AC5B-A9487E42B030} = {350B8471-DBB6-4DD0-B602-76E06D0722B4}
 		{E6210823-71FB-4411-8D82-23F64308EF11} = {350B8471-DBB6-4DD0-B602-76E06D0722B4}
 		{4DA75BE8-8D44-4CF7-B0F3-E63676D66D62} = {350B8471-DBB6-4DD0-B602-76E06D0722B4}
+		{B77FD2FF-C689-4C34-857A-5F45758E90FD} = {8399075F-C329-473D-B2C3-2750238C803E}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {553BB71E-5C24-4FF3-ADE9-B30006176A0A}
