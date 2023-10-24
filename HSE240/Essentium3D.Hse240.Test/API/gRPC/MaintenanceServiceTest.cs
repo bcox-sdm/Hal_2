@@ -29,7 +29,7 @@ namespace Essentium3D.Hse240.Test.API.gRPC
 
         private MaintenanceService GenerateObj() {
 
-            return new MaintenanceService(mockMaintenanceService.Object, _observersList, _tokenHandler);
+            return new MaintenanceService(mockMaintenanceService.Object, _observersList, _tokenHandler,null);
         }
 
         [Fact]

@@ -14,6 +14,8 @@ using Microsoft.AspNetCore.HttpOverrides;
 using System.Xml.Serialization;
 using Essentium3D.Hse240.Models.Observers;
 using Essentium3D.Internal.Domain.Error;
+using Essentium3D.Hse240.API.Services.BedMappingGraph;
+using Google.Protobuf;
 
 namespace Essentium3D.Hse240.API.Services
 {
@@ -22,11 +24,13 @@ namespace Essentium3D.Hse240.API.Services
         readonly IMaintenanceService _serviceHandler;
         private readonly IObservable<SwapToolHeadStatus> _observableSwapToolHeadStatus;
         private readonly TokenHandler _cancellationTokenSource;
-        public MaintenanceService(IMaintenanceService maintenanceService, ObserversList observableStatus, TokenHandler cancellationTokenSource)
+        private readonly IBedMappingGraph _BedMappingGraph;
+        public MaintenanceService(IMaintenanceService maintenanceService, ObserversList observableStatus, TokenHandler cancellationTokenSource, IBedMappingGraph BedMappingGraph)
         {
             _serviceHandler = maintenanceService;
             _observableSwapToolHeadStatus = observableStatus.GetObservable<SwapToolHeadStatus>();
             _cancellationTokenSource = cancellationTokenSource;
+            _BedMappingGraph = BedMappingGraph;
         }
 
         /// <summary>
@@ -283,6 +287,17 @@ namespace Essentium3D.Hse240.API.Services
 
             _serviceHandler.StopCanisters(request.Canister);
             return new Empty();
+        }
+
+        public async override Task<SvgBedMappingMessage> GetSvgBedMapping(ToolHeadMessage request, ServerCallContext context)
+        {
+            using MemoryStream stream = new MemoryStream();
+            _BedMappingGraph.GenerateSvg(request.ToolHead, stream);
+            SvgBedMappingMessage result = new SvgBedMappingMessage() ;
+            var array = stream.ToArray();
+            byte[] Result = array.Skip(3).ToArray();
+            result.Svg = ByteString.CopyFrom(Result) ;
+            return result;
         }
 
     }

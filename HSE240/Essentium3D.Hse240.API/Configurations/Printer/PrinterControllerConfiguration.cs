@@ -18,6 +18,7 @@ using Essentium3D.Hse240.API.Emulators;
 using Essentium3D.Hse240.Services.EventProcessors;
 using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Hse240.API.Services.FileManager;
+using Essentium3D.Hse240.API.Services.BedMappingGraph;
 
 namespace Essentium3D.Hse240.API.Configurations.Printer
 {
@@ -85,6 +86,11 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
 
             //FileManager Handler
             services.AddScoped<IFileManagerHandler, FileManagerHandler>();
+
+
+            //Graph
+            services.AddScoped<IBedMappingGraph, BedMappingGraph>();
+            
         }
     }
 }
