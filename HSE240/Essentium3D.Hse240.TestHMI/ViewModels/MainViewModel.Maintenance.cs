@@ -7,6 +7,7 @@ using System.Windows.Input;
 using System.Windows.Navigation;
 using Essentium3D.DesktopApps.Domain;
 using Essentium3D.Hse240.API.gRPC;
+using Essentium3D.Hse240.TestHMI.Views;
 using Essentium3D.Internal.Domain.Enums;
 using Grpc.Core;
 using MahApps.Metro.Controls.Dialogs;
@@ -24,6 +25,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _CancelShowUpdateBedType = new DelegateCommand(p => CancelBedTypeDialog(p), (object o) => true);
             _SaveShowUpdateBedType = new DelegateCommand(async p => await SaveBedTypeDialog(p), (object o) => true);
             _HaltCalibration = new DelegateCommand(async p => await HaltCalibrationMethod(p), (object o) => true);
+            _ShowGraph = new DelegateCommand(async p => await ShowGraphMethod(p), (object o) => true);
         }
 
         public ICommand CleanWipeStation => _CleanWipeStation;
@@ -58,6 +60,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public ICommand HaltCalibration => _HaltCalibration;
         private DelegateCommand _HaltCalibration;
+
+        public ICommand ShowGraph => _ShowGraph;
+        private DelegateCommand _ShowGraph;
         #endregion
 
         #region Dialogs 
@@ -270,6 +275,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _dialogCoordinator.Close(null);
         }
 
+        public async Task ShowGraphMethod(object arg) {
+            BedMapCalibration bedMapCalibration = new BedMapCalibration();
+            bedMapCalibration.DataContext = new BedMapCalibrationModel(_channel);
+            bedMapCalibration.Show();
+        }
         public async Task HaltCalibrationMethod(object arg)
         {
             try
