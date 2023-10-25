@@ -18,7 +18,7 @@ namespace MeasurePart.BaumerOM20
     {
         private BaumerOM20Sensor Sensor;
 
-        private double LastSampledHeight = 0;
+        private double PartHeight = 0;
 
         public override bool Faulted { get { return false; } }
 
@@ -94,8 +94,8 @@ namespace MeasurePart.BaumerOM20
         {
             Sensor.TurnOnLaser();
             Thread.Sleep(100);                                      // Allow laser to turn on
-            LastSampledHeight = Sensor.GetDistance();
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeight, new DoubleArgs() { D = Args.D - LastSampledHeight + Settings.PartHeightSensorZOffset }));
+            PartHeight = Sensor.GetDistance();
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeight, new DoubleArgs() { D = Args.D - PartHeight + Settings.PartHeightSensorZOffset }));
             Sensor.TurnOffLaser();
         }
 

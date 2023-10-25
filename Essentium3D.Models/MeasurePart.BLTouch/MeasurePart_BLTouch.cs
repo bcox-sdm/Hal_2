@@ -16,15 +16,12 @@ namespace MeasurePart.BLTouch
     {
         private TouchSensor Sensor;
 
-        private bool IsValidSample = false;
-        private double LastSampledHeight = 0;
+        private bool IsValidPartHeight = false;
+        private double PartHeight = 0;
 
         public override bool Faulted { get { return false; } }
 
         private BLTouchSettings Settings;
-
-        public bool Valid { get; private set; }
-        public double PartHeight { get; private set; }
 
         public MeasurePart_BLTouch(BLTouchSettings settings) : base("BLTouch")
         {
@@ -126,15 +123,15 @@ namespace MeasurePart.BLTouch
                         Logger.WriteDebug("Touching part surface slow");
                         ZSearch(Settings.TouchSlowSpeed);
                         Sensor.StowPin();
-                        if (!IsAborted && IsValidSample)
+                        if (!IsAborted && IsValidPartHeight)
                         {
-                            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeight, new DoubleArgs() { D = LastSampledHeight + Settings.PartHeightSensorZOffset }));
+                            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeight, new DoubleArgs() { D = PartHeight + Settings.PartHeightSensorZOffset }));
                             return;                                 // **** Success Exit ****
                         }
                     }
                 }
             }
-            IsValidSample = false;
+            IsValidPartHeight = false;
             CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent,
                                                          new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR,
                                                                           ModelNames.BlTouch, "Error Measuring Part Height")));
@@ -142,7 +139,7 @@ namespace MeasurePart.BLTouch
 
         private void TouchPartResultHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
-            LastSampledHeight = Args.D;
+            PartHeight = Args.D;
             WaitForSample.Set();
         }
 
@@ -187,7 +184,7 @@ namespace MeasurePart.BLTouch
             CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.TouchPart, new DoubleArgs() { D = zSearchSpeed }));
             if (WaitForSample.WaitOne(5000))        // Max time for sample to be returned
             {
-                IsValidSample = LastSampledHeight > double.MinValue;
+                IsValidPartHeight = PartHeight > double.MinValue;
             }
         }
 
