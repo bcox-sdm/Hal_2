@@ -1,5 +1,6 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
+using System.Threading;
 
 // JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
 namespace Essentium3D.Hse.Interfaces
@@ -15,7 +16,7 @@ namespace Essentium3D.Hse.Interfaces
         /// Initialize Touch Routine or Calibration routine
         /// </summary>
         /// <param name="mre"></param>
-        TouchRoutineResult StartTouchRoutine(int toolHead = -1, bool isCalibration = false);
+        TouchRoutineResult StartTouchRoutine(CancellationToken canToken, int toolHead = -1, bool isCalibration = false);
 
         /// <summary>
         /// Returns the last sample value from the active toolhead
@@ -37,7 +38,7 @@ namespace Essentium3D.Hse.Interfaces
         /// Long blocking method, use a task and monitor progress
         /// </summary>
         /// <returns></returns>
-        (double, double, double) OffsetsAutoCalibrationRoutine(double? CalibrationTemp, double? StandByTemp);  // TODO: Move to HSE240 and HSE280 individually.
+        (double, double, double) OffsetsAutoCalibrationRoutine(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken);  // TODO: Move to HSE240 and HSE280 individually.
         /// <summary>
         /// Returns true if the touch routine is active
         /// </summary>

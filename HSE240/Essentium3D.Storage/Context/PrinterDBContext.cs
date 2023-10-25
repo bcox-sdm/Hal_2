@@ -31,7 +31,8 @@ namespace Essentium3D.Storage.Context
         public DbSet<BedSetupParameter> BedSetupParameters { get; set; }
         public DbSet<BedSetup> BedSetups { get; set; }
         public DbSet<PrintJob> PrintJobs { get; set; }
-        
+        public DbSet<BedPlanarizationRanges> BedPlanarizationRanges { get; set; }
+
         #endregion
 
         public PrinterDBContext()
@@ -72,6 +73,7 @@ namespace Essentium3D.Storage.Context
             modelBuilder.AddMaintenanceMode();
             modelBuilder.AddPrinterModels();
             modelBuilder.AddMaterialManagment();
+            modelBuilder.AddBedPlanarizationRanges();
         }
     }
 }

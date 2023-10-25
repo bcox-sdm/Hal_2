@@ -495,7 +495,7 @@ namespace Essentium3D.DeD.Models
             Controller101.CNCA.StopCNC();
         }
 
-        public GridProbeResult GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1, bool dumpToCsv = false, string filenamePrefix = "", bool isBedMapping = false)
+        public GridProbeResult GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, CancellationToken canToken, int nSamples = 1, double minZ = -1, int toolHead = -1, bool dumpToCsv = false, string filenamePrefix = "", bool isBedMapping = false)
         {
             (var startX, var startY, var startZ) = startCord;
             (var incX, var incY) = increments;

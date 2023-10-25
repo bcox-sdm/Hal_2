@@ -38,6 +38,7 @@ namespace Essentium3D.SmartFeeder.Models
             SMARTFEEDER_CLEARCORE_DISCONNECTED = (1 << 26),
             CANISTER_INITIALIZATION_FAILED = (1 << 27),
             CANISTER_INITIALIZATION_DONE = (1 << 28),
+            FILAMENT_BREAKAGE_DETECTED = (1 << 29),
         }
 
         #endregion private members
@@ -319,6 +320,12 @@ namespace Essentium3D.SmartFeeder.Models
                                 break;
                             case Response.MOTOR_RESET_OK:
                                 //_canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Reset);
+                                break;
+                            case Response.FILAMENT_BREAKAGE_ERROR:
+                                var hseArgs = new HseEventArgs(ErrorSeverity.NonCritical, (uint)EventLocalCodes.FILAMENT_BREAKAGE_DETECTED,
+                                ModelNameFromCanisterNumber(responseMsg.ModuleId),
+                                $"Filament Breakage Detected on Canister {responseMsg.ModuleId}");
+                                CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent, hseArgs));
                                 break;
                             default:
                                 break;
