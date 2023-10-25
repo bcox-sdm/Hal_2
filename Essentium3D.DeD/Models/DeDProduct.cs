@@ -1306,7 +1306,8 @@ namespace Essentium3D.DeD.Models
                         return;
 
                     WaitForMeasurement.Reset();
-                    CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = Z0.Position }));
+                    CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.MeasurePartPrepare, new BaseArgs(),
+                                                  new TaskEvent(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = Z0.Position })));
                     if (!WaitForMeasurement.WaitOne(10000))             // Use Timeout, critical error will toggle IsAborted, which will trigger this AutoResetEvent 
                     {
                         var Args = new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, "Measure part height did not complete on time");
@@ -1316,9 +1317,9 @@ namespace Essentium3D.DeD.Models
 
                     // Add the Touch sensor XY offsets here so the calculation knows where the actual point was taken. 
 
-                    WriteToABLDebugger($"Raw Point [{ABLIndex}] = {point.X}, {point.Y}, {PartHeight }");
+                    WriteToABLDebugger($"Raw Point [{ABLIndex}] = {point.X}, {point.Y}, {PartHeight}");
 
-                    results.Add(new Vector3(point.X + (float)PartHeightSensorXOffset, point.Y + (float)PartHeightSensorYOffset, (float)PartHeight - (float)PartHeightSensorZOffset));
+                    results.Add(new Vector3(point.X + (float)PartHeightSensorXOffset, point.Y + (float)PartHeightSensorYOffset, (float)PartHeight));
 
                     WriteToABLDebugger($"Compensated Points = {results.Last().X}, {results.Last().Y}, {results.Last().Z }");
 
