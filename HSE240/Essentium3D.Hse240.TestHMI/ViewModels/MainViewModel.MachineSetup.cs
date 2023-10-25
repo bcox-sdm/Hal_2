@@ -607,8 +607,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch (Exception ex)
             {
-
                 UpdateStatusAllButtons(true);
+                if (ex.Message.Contains("System.OperationCanceledException")) {
+                    return; 
+                }
                 _dialogCoordinator.ShowError("Error message", $"Error on Start Calibration:\n {ex.Message}");
             }
 
