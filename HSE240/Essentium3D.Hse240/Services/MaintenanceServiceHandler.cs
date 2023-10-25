@@ -798,10 +798,9 @@ namespace Essentium3D.Hse240.Services
                     canToken.ThrowIfCancellationRequested();
                     int validationCanisterIDin = GetCanisterID(cn.Id);
                     var statusin = autoFilamentSwap.GetCanisterState(validationCanisterIDin);
-                    if (statusin == SmartFeeder.Enums.CanisterState.Loaded || statusin == SmartFeeder.Enums.CanisterState.AutoMode)
+                    if (statusin == SmartFeeder.Enums.CanisterState.Loaded || statusin == SmartFeeder.Enums.CanisterState.AutoMode || statusin == SmartFeeder.Enums.CanisterState.RunOutError)
                     {
                         return;
-
                     }
                     else
                     {
@@ -817,6 +816,12 @@ namespace Essentium3D.Hse240.Services
                     throw new EssentiumHSE240Exception(70018);
                 }
             });
+
+            if (status == SmartFeeder.Enums.CanisterState.RunOutError)
+            {
+                return;
+            }
+
             hse.Park();
 
             canToken.ThrowIfCancellationRequested();
