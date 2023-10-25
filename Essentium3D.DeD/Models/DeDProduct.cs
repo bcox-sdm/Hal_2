@@ -864,18 +864,6 @@ namespace Essentium3D.DeD.Models
 
                 Logger.WriteInfo($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {PartHeight:F3}");
 
-                //Logger.WriteDebug($"Moving Z {SaveZ:F3}");
-
-
-                CurrentToolHead.Z.MoveAbsolute(SaveZ + safeDistance, routineZSpeed);
-                if (MotionResult(eMotionAxis.Z))
-                    throw new Exception("Error moving Z back to safe distance");
-
-                if (IsAborted)
-                    return;
-                //if (MotionResult(eMotionAxis.Z))
-                //    throw new Exception("Error moving Z back to safe distance");
-
                 Logger.WriteDebug($"Moving x,y {SaveX:F3}, {SaveY:F3}");
                 CurrentToolHead.X.MoveAbsolute(SaveX, routineXYSpeed);
                 CurrentToolHead.Y.MoveAbsolute(SaveY, routineXYSpeed);
