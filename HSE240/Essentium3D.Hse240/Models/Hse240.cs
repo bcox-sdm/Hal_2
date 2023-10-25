@@ -662,7 +662,10 @@ namespace Essentium3D.Hse240.Models
             {
                 while (Controller101.GetRegister<bool>(touchRoutine_Reg))
                 {
-                    canToken.ThrowIfCancellationRequested();
+                    if (canToken.IsCancellationRequested) {
+                        return;
+                    }
+                    
                     Task.Delay(100).Wait();
                     
                 }
@@ -672,6 +675,7 @@ namespace Essentium3D.Hse240.Models
 
             });
 
+            canToken.ThrowIfCancellationRequested();
             if (!task.Wait((int)EventSettings.TimeOut_TouchSensor))
             {
                 Logger.WriteInfo("Probe Timeout");
