@@ -12,7 +12,6 @@ using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Settings;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
-using Essentium3D.Support.Enumerations;
 using Essentium3D.Support.Models;
 using MathNet.Numerics.LinearAlgebra.Double;
 using System;
@@ -1064,8 +1063,7 @@ namespace Essentium3D.DeD.Models
                 }
 
                 var currentPosition = z.Position;
-                double sample = PartHeight - PartHeightSensorZOffset;
-                double newPosition = currentPosition - sample;
+                double newPosition = currentPosition - PartHeight;
                 z.Disable();
                 ToolHeads[0].Z.SetPosition(newPosition);
                 z.SetPositionLimits(prevRevPosLimit, z.MaxPositionLimit - currentPosition + newPosition);

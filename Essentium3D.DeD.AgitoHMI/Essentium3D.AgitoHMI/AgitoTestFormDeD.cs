@@ -18,7 +18,6 @@ using MeasurePart.BLTouch;
 using MeasurePart.BLTouch.Settings;
 using NLog.Config;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Configuration;
 using System.Diagnostics;
@@ -132,6 +131,7 @@ namespace Essentium3D.AgitoHMI
                 GatedEventBase.Subscribe(AppEvents.PartHeightSensorXOffset, PartHeightSensorXOffsetHandler);
                 GatedEventBase.Subscribe(AppEvents.PartHeightSensorYOffset, PartHeightSensorYOffsetHandler);
                 GatedEventBase.Subscribe(AppEvents.PartHeightSensorZOffset, PartHeightSensorZOffsetHandler);
+                GatedEventBase.Subscribe(AppEvents.PartHeight, PartHeightHandler);
 
                 ToolheadDropdown.DataSource = toolheads;
 
@@ -1562,6 +1562,14 @@ namespace Essentium3D.AgitoHMI
             });
         }
 
+        private void PartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            PartHeight.Invoke((MethodInvoker)delegate ()
+            {
+                PartHeight.Text = $"{Args.D:F2}";
+            });
+        }
+
         private void cbLaserAiming_CheckedChanged(object sender, EventArgs e)
         {
             try
@@ -1757,5 +1765,9 @@ namespace Essentium3D.AgitoHMI
 
         #endregion
 
+        private void btnMeasureHeight_Click(object sender, EventArgs e)
+        {
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = _product.CurrentToolHead.Z.Position }));
+        }
     }
 }
