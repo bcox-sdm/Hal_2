@@ -388,12 +388,6 @@ namespace Essentium3D.Hse240.Services
             canToken.ThrowIfCancellationRequested();
             TriggerState(MainTrigger.CALIBRATE);
 
-            int x = 0;
-            while (x < 900000000000) {
-                canToken.ThrowIfCancellationRequested();
-                await Task.Delay(1000);
-            }
-            
             if (_overrideFlows.EmulationFLows)
             {
                 TriggerState(MainTrigger.GO_TO_STANDBY);
