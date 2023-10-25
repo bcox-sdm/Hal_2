@@ -662,12 +662,7 @@ namespace Essentium3D.Hse240.Models
             {
                 while (Controller101.GetRegister<bool>(touchRoutine_Reg))
                 {
-                    if (canToken.IsCancellationRequested) {
-                        return;
-                    }
-                    
                     Task.Delay(100).Wait();
-                    
                 }
                 //var sensorState = isCalibration ? CalibrationSensor.GetState() : SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState();
                 //Logger.WriteInfo($"Sensor Value: {sensorState.ToLogicalState()}");
@@ -675,13 +670,18 @@ namespace Essentium3D.Hse240.Models
 
             });
 
-            canToken.ThrowIfCancellationRequested();
+          
             if (!task.Wait((int)EventSettings.TimeOut_TouchSensor))
             {
                 Logger.WriteInfo("Probe Timeout");
                 return TouchRoutineResult.TimeoutError;
             }
-
+            if (canToken.IsCancellationRequested) {
+                // if we have the cancellation request while we are running the user program we go to stop and park when they end.
+                StopAll();
+                Park();
+            }
+            canToken.ThrowIfCancellationRequested();
             TriggerSourceType touchSource = GetCalibrationTouchSource();
             Logger.WriteInfo($" Source: {touchSource}");
             canToken.ThrowIfCancellationRequested();
