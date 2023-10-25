@@ -848,7 +848,8 @@ namespace Essentium3D.DeD.Models
                     return;
 
                 WaitForMeasurement.Reset();
-                CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = CurrentToolHead.Z.Position }));
+                CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.MeasurePartPrepare, new BaseArgs(), 
+                                              new TaskEvent(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = CurrentToolHead.Z.Position })));
                 if (!WaitForMeasurement.WaitOne(10000))             // Use Timeout, critical error will toggle IsAborted, which will trigger this AutoResetEvent 
                 {
                     var Args = new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, "Measure part height did not complete on time");
