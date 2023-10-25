@@ -225,10 +225,10 @@ namespace Essentium3D.AgitoHMI
             tbXYJogSpeed.Text = $"{_product.UserSettings.XYSpeed}";
             extruderUpDown.Value = (decimal)_product.UserSettings.ESpeed;
 
-            tbT0offsetX.Text = $"{_product.ToolHeads[0].Settings.Offsets[0]:F2}";
-            tbT0offsetY.Text = $"{_product.ToolHeads[0].Settings.Offsets[1]:F2}";
-            tbT0offsetZ.Text = $"{_product.ToolHeads[0].Settings.Offsets[2]:F2}";
-            tbToolOffset.Text = $"{_product.ToolHeads[0].Settings.ToolOffset:F2}";
+            tbT0offsetX.Text = $"{_product.ToolHeads[0].Settings.Offsets[0]:F3}";
+            tbT0offsetY.Text = $"{_product.ToolHeads[0].Settings.Offsets[1]:F3}";
+            tbT0offsetZ.Text = $"{_product.ToolHeads[0].Settings.Offsets[2]:F3}";
+            tbToolOffset.Text = $"{_product.ToolHeads[0].Settings.ToolOffset:F3}";
 
             double D = Math.Sqrt(_product.LaserSettings.DesiredArea / 3.1415 * 4);
             tbxDesiredMeltPoolD.Text = $"{D:F2}";
@@ -651,7 +651,7 @@ namespace Essentium3D.AgitoHMI
 
                             this.Invoke((Action)(() =>
                             {
-                                tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
+                                tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F3}";
                                 tbT0offsetZ?.Update();
                             }));
                         }
@@ -1542,7 +1542,7 @@ namespace Essentium3D.AgitoHMI
         {
             TouchOffsetX.Invoke((MethodInvoker)delegate ()
             {
-                TouchOffsetX.Text = $"{Args.D:F2}";
+                TouchOffsetX.Text = $"{Args.D:F3}";
             });
         }
 
@@ -1550,7 +1550,7 @@ namespace Essentium3D.AgitoHMI
         {
             TouchOffsetY.Invoke((MethodInvoker)delegate ()
             {
-                TouchOffsetY.Text = $"{Args.D:F2}";
+                TouchOffsetY.Text = $"{Args.D:F3}";
             });
         }
 
@@ -1558,7 +1558,7 @@ namespace Essentium3D.AgitoHMI
         {
             TouchOffsetZ.Invoke((MethodInvoker)delegate ()
             {
-                TouchOffsetZ.Text = $"{Args.D:F2}";
+                TouchOffsetZ.Text = $"{Args.D:F3}";
             });
         }
 
@@ -1566,7 +1566,7 @@ namespace Essentium3D.AgitoHMI
         {
             PartHeight.Invoke((MethodInvoker)delegate ()
             {
-                PartHeight.Text = $"{Args.D:F2}";
+                PartHeight.Text = $"{Args.D:F3}";
             });
         }
 
@@ -1767,7 +1767,8 @@ namespace Essentium3D.AgitoHMI
 
         private void btnMeasureHeight_Click(object sender, EventArgs e)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = _product.CurrentToolHead.Z.Position }));
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.MeasurePartPrepare, new BaseArgs(),
+                                           new TaskEvent(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = _product.CurrentToolHead.Z.Position })));
         }
     }
 }
