@@ -98,6 +98,8 @@ namespace Essentium3D.DeD.Models
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorZOffset, PartHeightSensorZOffsetHandler);
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
+            GatedEventBase.Subscribe(CommonEvents.StartMove, StartMoveHandler);
+            GatedEventBase.Subscribe(CommonEvents.WaitForMove, WaitForMoveHandler);
             Build();
         }
 
@@ -997,6 +999,64 @@ namespace Essentium3D.DeD.Models
         private void DisconnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             Disconnect();
+        }
+
+        private void StartMoveHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)
+        {
+            double speed;
+            IAxis ThisAxis;
+            switch (Args.AxisID)
+            {
+                case AxisID.X:
+                    ThisAxis = X0;
+                    speed = CalibrationSettings.RoutineXYSpeed;
+                    break;
+                case AxisID.Y:
+                    ThisAxis = Y0;
+                    speed = CalibrationSettings.RoutineXYSpeed;
+                    break;
+                case AxisID.Z:
+                    if (!IsSynchronized)
+                    {
+                        string message = $"StartMove: Z axis not syncronized.";
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, message));
+                        return;
+                    }
+                    ThisAxis = Z0;
+                    speed = CalibrationSettings.RoutineZSpeed;
+                    break;
+                default:
+                    Logger.WriteDebug($"StartMoveHandler, unrecognized axis: {Args.AxisID}");
+                    return;
+            }
+            if (Args.IsRelativeMove)
+                ThisAxis.MoveRelative(Args.Position > 0 ? Directions.POSITIVE : Directions.NEGATIVE, Args.Position, Args.Speed == 0 ? speed : Args.Speed);
+            else
+                ThisAxis.MoveAbsolute(Args.Position, Args.Speed == 0 ? speed : Args.Speed);
+        }
+
+        private void WaitForMoveHandler(IDescribe Sender, GatedEventBase ThisEvent, MovementArgs Args)
+        {
+            eMotionAxis ThisAxis;
+            switch (Args.AxisID)
+            {
+                case AxisID.X:
+                    ThisAxis = eMotionAxis.X;
+                    break;
+                case AxisID.Y:
+                    ThisAxis = eMotionAxis.Y;
+                    break;
+                case AxisID.Z:
+                    ThisAxis = eMotionAxis.Z;
+                    break;
+                default:
+                    Logger.WriteDebug($"WaitForMoveHandler, unrecognized axis: {Args.AxisID}");
+                    return;
+            }
+            if (MotionResult(ThisAxis))
+            {
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNames.ToolHead0, $"Error moving Axis {Args.AxisID}"));
+            }
         }
 
         private void FindBedHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)

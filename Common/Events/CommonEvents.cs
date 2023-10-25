@@ -66,7 +66,7 @@ namespace Common.Events
         //public static GatedEventWithArgs<IntStringArgs>     SetRegisterInt;     // Received.  Set register S to I
         //public static GatedEventWithArgs<BoolStringArgs>    SetRegisterBool;    // Received.  Set register S to B
         public static GatedEventWithArgs<MovementArgs>      StartMove;          // Received. Start to move an axis as specified, will complete as soon as move started 
-        public static GatedEvent                            WaitForMove;        // Received. Wait for move to complete.  Event will not finish until move is complete
+        public static GatedEventWithArgs<MovementArgs>      WaitForMove;        // Received. Wait for move to complete.  Event will not finish until move is complete
         //public static GatedEventWithArgs<StringArgs>        RegisterPostAndWait;// Received. Post to a register and wait for register to zero
                                                                                 //      Used in controller user programs to initiate and wait for User Program coordinated
                                                                                 //      activities to occur

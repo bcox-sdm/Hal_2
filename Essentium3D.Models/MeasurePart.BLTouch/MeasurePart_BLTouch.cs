@@ -108,12 +108,16 @@ namespace MeasurePart.BLTouch
             }
             else if (!IsAborted)
             {
+                var args = new MovementArgs(AxisID.Z, 2, 0, true);
+                CommonEvents.Processor.DoTask(new TaskEvent(this, CommonEvents.StartMove, args,
+                                                new TaskEvent(this, CommonEvents.WaitForMove, args)));
+                                                                    // Get some clearance, don't know if close or far from part
                 Logger.WriteDebug("Touching part surface fast");
                 ZSearch(Settings.TouchFastSpeed);
                 if (!IsAborted)
                 {
-                    CommonEvents.Processor.DoTask(new TaskEvent(this, CommonEvents.StartMove, new MovementArgs(AxisID.Z, 2, 0, true),
-                                                  new TaskEvent(this, CommonEvents.WaitForMove)));
+                    CommonEvents.Processor.DoTask(new TaskEvent(this, CommonEvents.StartMove, args,
+                                                  new TaskEvent(this, CommonEvents.WaitForMove, args)));
                                                                     // Move just off the sensor
                     if (!IsAborted)
                     {
