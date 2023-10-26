@@ -460,6 +460,9 @@ namespace Essentium3D.Hse240.Services
 
             canToken.ThrowIfCancellationRequested();
 
+            // Park before wipe in case the Z axis is at or extremely close to 0 from a failed bed probe
+            hse.Park();
+
             // Perform Wipe and check no error
             if (hse is IWipeStation)
             {
