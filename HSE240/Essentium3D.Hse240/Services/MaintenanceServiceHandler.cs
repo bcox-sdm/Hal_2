@@ -387,6 +387,7 @@ namespace Essentium3D.Hse240.Services
 
             canToken.ThrowIfCancellationRequested();
             TriggerState(MainTrigger.CALIBRATE);
+
             if (_overrideFlows.EmulationFLows)
             {
                 TriggerState(MainTrigger.GO_TO_STANDBY);
@@ -1049,6 +1050,9 @@ namespace Essentium3D.Hse240.Services
             IHse240 controller =(IHse240)_productBase;
             controller.StopAll();
             _cancellationTokenSource.GetValidToken().Cancel();
+            controller.StopAll();
+            Thread.Sleep(1000);
+            controller.StopAll();
             controller.Park();
             TriggerState(MainTrigger.GO_TO_STANDBY);
             controller.IsCalibrated = false;

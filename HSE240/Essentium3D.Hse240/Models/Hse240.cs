@@ -662,9 +662,7 @@ namespace Essentium3D.Hse240.Models
             {
                 while (Controller101.GetRegister<bool>(touchRoutine_Reg))
                 {
-                    canToken.ThrowIfCancellationRequested();
                     Task.Delay(100).Wait();
-                    
                 }
                 //var sensorState = isCalibration ? CalibrationSensor.GetState() : SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState();
                 //Logger.WriteInfo($"Sensor Value: {sensorState.ToLogicalState()}");
@@ -672,12 +670,18 @@ namespace Essentium3D.Hse240.Models
 
             });
 
+          
             if (!task.Wait((int)EventSettings.TimeOut_TouchSensor))
             {
                 Logger.WriteInfo("Probe Timeout");
                 return TouchRoutineResult.TimeoutError;
             }
-
+            if (canToken.IsCancellationRequested) {
+                // if we have the cancellation request while we are running the user program we go to stop and park when they end.
+                StopAll();
+                Park();
+            }
+            canToken.ThrowIfCancellationRequested();
             TriggerSourceType touchSource = GetCalibrationTouchSource();
             Logger.WriteInfo($" Source: {touchSource}");
             canToken.ThrowIfCancellationRequested();
@@ -853,16 +857,17 @@ namespace Essentium3D.Hse240.Models
 
             // Verify new home position
             _currentToolhead.Z.HomePosition -= printSurfaceOffset;
-            Z1 zSettings = Z1.Load($"{_axisFilePath}{FileNames.Z}");
 
             if (Math.Abs(BedSettings.HomePositionNominal - _currentToolhead.Z.HomePosition) > BedSettings.HomePositionTolerance)
             {
                 _currentToolhead.Z.HomePosition += printSurfaceOffset; // Restore previous home position before erroring out
-                string message = $"Rough Touch Error: Home position out of range: Z1: error = {Math.Abs(zSettings.HomePosition - _currentToolhead.Z.HomePosition):F2}";
+                string message = $"Warning: Home position out of range: Z1, error from nominal= {Math.Abs(BedSettings.HomePositionNominal - _currentToolhead.Z.HomePosition):F2}";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, ModelNames.Calibrations, message));
             }
 
             // Save new home position
+
+            Z1 zSettings = Z1.Load($"{_axisFilePath}{FileNames.Z}");
             zSettings.HomePosition = _currentToolhead.Z.HomePosition;
             zSettings.Save();
             canToken.ThrowIfCancellationRequested();
