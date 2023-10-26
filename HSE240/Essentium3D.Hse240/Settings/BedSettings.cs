@@ -44,6 +44,6 @@ namespace Essentium3D.Hse240.Settings
         /// </summary>
         public virtual double BedLevelTolerance { get; set; } = 0.1;
         public override double HomePositionNominal { get; set; } =  369.5;
-        public override double HomePositionTolerance { get; set; } = 4.5;
+        public override double HomePositionTolerance { get; set; } = 8;
     }
 }

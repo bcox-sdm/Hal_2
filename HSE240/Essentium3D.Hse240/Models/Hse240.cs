@@ -857,16 +857,17 @@ namespace Essentium3D.Hse240.Models
 
             // Verify new home position
             _currentToolhead.Z.HomePosition -= printSurfaceOffset;
-            Z1 zSettings = Z1.Load($"{_axisFilePath}{FileNames.Z}");
 
             if (Math.Abs(BedSettings.HomePositionNominal - _currentToolhead.Z.HomePosition) > BedSettings.HomePositionTolerance)
             {
                 _currentToolhead.Z.HomePosition += printSurfaceOffset; // Restore previous home position before erroring out
-                string message = $"Rough Touch Error: Home position out of range: Z1: error = {Math.Abs(zSettings.HomePosition - _currentToolhead.Z.HomePosition):F2}";
+                string message = $"Warning: Home position out of range: Z1, error from nominal= {Math.Abs(BedSettings.HomePositionNominal - _currentToolhead.Z.HomePosition):F2}";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_NON_CRITICAL_ERROR, ModelNames.Calibrations, message));
             }
 
             // Save new home position
+
+            Z1 zSettings = Z1.Load($"{_axisFilePath}{FileNames.Z}");
             zSettings.HomePosition = _currentToolhead.Z.HomePosition;
             zSettings.Save();
             canToken.ThrowIfCancellationRequested();
