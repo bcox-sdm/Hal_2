@@ -241,6 +241,8 @@
             richTextBox1 = new System.Windows.Forms.RichTextBox();
             btnMoveToHead = new System.Windows.Forms.Button();
             btnMoveToBLTouchSensor = new System.Windows.Forms.Button();
+            PartHeight = new System.Windows.Forms.Label();
+            btnMeasureHeight = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)HozzleSetTemp).BeginInit();
             ((System.ComponentModel.ISupportInitialize)ToolheadXLimit).BeginInit();
             statusStrip1.SuspendLayout();
@@ -1943,9 +1945,9 @@
             label30.Location = new System.Drawing.Point(124, 3);
             label30.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label30.Name = "label30";
-            label30.Size = new System.Drawing.Size(77, 15);
+            label30.Size = new System.Drawing.Size(81, 15);
             label30.TabIndex = 66;
-            label30.Text = "Touch Sensor";
+            label30.Text = "Height Sensor";
             // 
             // TouchOffsetX
             // 
@@ -2410,7 +2412,7 @@
             btnDeployBLT.Name = "btnDeployBLT";
             btnDeployBLT.Size = new System.Drawing.Size(167, 27);
             btnDeployBLT.TabIndex = 108;
-            btnDeployBLT.Text = "Deploy BLT";
+            btnDeployBLT.Text = "Deploy Height Sensor";
             btnDeployBLT.UseVisualStyleBackColor = true;
             btnDeployBLT.Click += btnDeployBLT_Click;
             // 
@@ -2421,14 +2423,14 @@
             btnStowBLT.Name = "btnStowBLT";
             btnStowBLT.Size = new System.Drawing.Size(167, 27);
             btnStowBLT.TabIndex = 109;
-            btnStowBLT.Text = "Stow BLT";
+            btnStowBLT.Text = "Stow Height Sensor";
             btnStowBLT.UseVisualStyleBackColor = true;
             btnStowBLT.Click += btnStowBLT_Click;
             // 
             // label29
             // 
             label29.AutoSize = true;
-            label29.Location = new System.Drawing.Point(1564, 558);
+            label29.Location = new System.Drawing.Point(1564, 597);
             label29.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label29.Name = "label29";
             label29.Size = new System.Drawing.Size(93, 15);
@@ -2438,7 +2440,7 @@
             // lbWireCounter
             // 
             lbWireCounter.AutoSize = true;
-            lbWireCounter.Location = new System.Drawing.Point(1605, 581);
+            lbWireCounter.Location = new System.Drawing.Point(1605, 620);
             lbWireCounter.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             lbWireCounter.Name = "lbWireCounter";
             lbWireCounter.Size = new System.Drawing.Size(13, 15);
@@ -2447,7 +2449,7 @@
             // 
             // btnResetWire
             // 
-            btnResetWire.Location = new System.Drawing.Point(1668, 573);
+            btnResetWire.Location = new System.Drawing.Point(1668, 612);
             btnResetWire.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             btnResetWire.Name = "btnResetWire";
             btnResetWire.Size = new System.Drawing.Size(84, 27);
@@ -2503,15 +2505,38 @@
             btnMoveToBLTouchSensor.Name = "btnMoveToBLTouchSensor";
             btnMoveToBLTouchSensor.Size = new System.Drawing.Size(165, 27);
             btnMoveToBLTouchSensor.TabIndex = 68;
-            btnMoveToBLTouchSensor.Text = "Move to BLT";
+            btnMoveToBLTouchSensor.Text = "Move to Height Sensor";
             btnMoveToBLTouchSensor.UseVisualStyleBackColor = true;
             btnMoveToBLTouchSensor.Click += btnMoveToBLTouch_Click;
+            // 
+            // PartHeight
+            // 
+            PartHeight.AutoSize = true;
+            PartHeight.Location = new System.Drawing.Point(1658, 561);
+            PartHeight.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            PartHeight.Name = "PartHeight";
+            PartHeight.Size = new System.Drawing.Size(13, 15);
+            PartHeight.TabIndex = 114;
+            PartHeight.Text = "0";
+            // 
+            // btnMeasureHeight
+            // 
+            btnMeasureHeight.Location = new System.Drawing.Point(1565, 555);
+            btnMeasureHeight.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            btnMeasureHeight.Name = "btnMeasureHeight";
+            btnMeasureHeight.Size = new System.Drawing.Size(77, 27);
+            btnMeasureHeight.TabIndex = 115;
+            btnMeasureHeight.Text = "Measure";
+            btnMeasureHeight.UseVisualStyleBackColor = true;
+            btnMeasureHeight.Click += btnMeasureHeight_Click;
             // 
             // AgitoTestFormDeD
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             ClientSize = new System.Drawing.Size(1770, 703);
+            Controls.Add(btnMeasureHeight);
+            Controls.Add(PartHeight);
             Controls.Add(btnMoveToBLTouchSensor);
             Controls.Add(CurrentLayerText);
             Controls.Add(btnMoveToHead);
@@ -2835,6 +2860,8 @@
         private System.Windows.Forms.TextBox tbToolOffset;
         private System.Windows.Forms.Label lblToolOffset;
         private System.Windows.Forms.Button btnSetOrigin;
+        private System.Windows.Forms.Label PartHeight;
+        private System.Windows.Forms.Button btnMeasureHeight;
     }
 }
 

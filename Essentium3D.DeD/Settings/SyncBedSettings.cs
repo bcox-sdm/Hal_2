@@ -88,12 +88,12 @@ namespace Essentium3D.DeD.Settings
         /// <summary>
         /// Timeout for user program response to reset sync axes
         /// </summary>
-        public virtual int TimeOut_ResetAxis { get; set; } = 6000;
+        public virtual int TimeOut_ResetAxis { get; set; } = 10000;
 
         /// <summary>
         /// Timeout for user program response to reset desync axes
         /// </summary>
-        public virtual double TimeOut_Desync { get; set; } = 6000;
+        public virtual double TimeOut_Desync { get; set; } = 10000;
 
         /// <summary>
         /// Retract Material on ABL
