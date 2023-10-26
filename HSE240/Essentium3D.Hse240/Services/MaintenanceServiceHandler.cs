@@ -817,6 +817,7 @@ namespace Essentium3D.Hse240.Services
                 }
             });
 
+            // Return early if the canister is in runout state, otherwise filament will be fully pulled out of the smart feeder.
             if (status == SmartFeeder.Enums.CanisterState.RunOutError)
             {
                 return;
