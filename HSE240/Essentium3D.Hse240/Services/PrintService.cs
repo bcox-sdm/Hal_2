@@ -23,6 +23,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using DB = Essentium3D.Storage.Model.MaterialManagment;
+using Essentium3D.Hse.Interfaces;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -234,7 +235,9 @@ namespace Essentium3D.Hse240.Services
             _controller.ResetLatchedErrors();
             HseBase.DisableEvents = 0;
 
-            // Enable heaters
+            // Enable heaters - Heater.Enable() is unreliable so we need to wait and call it again to ensure that the heaters are enabled.
+            _controller.ToolHeads.ForEach(t => t.Heater.Enable());
+            await Task.Delay(500);
             _controller.ToolHeads.ForEach(t => t.Heater.Enable());
 
             DateTime startTime = DateTime.UtcNow; 
@@ -312,11 +315,11 @@ namespace Essentium3D.Hse240.Services
                 throw new EssentiumHSE240Exception(70104);
             }
 
-            
-
-
             TriggerState(MainTrigger.RESUME);
 
+            // Heater.Enable() is unreliable so we need to wait and call it again to ensure that the heaters are enabled.
+            _controller.ToolHeads.ForEach(t => t.Heater.Enable());
+            await Task.Delay(500);
             _controller.ToolHeads.ForEach(t => t.Heater.Enable());
 
             try
