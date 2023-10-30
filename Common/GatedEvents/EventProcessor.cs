@@ -183,9 +183,11 @@ namespace Common.GatedEvents
                         else
                             s = e.ToString();
 
-                        Logger.WriteError("Terminating Event Processor Thread " + ThreadNumber + ", Exception: " + s);
-                        CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Error, new ErrorEventArgs(MachineStates.Warning, "Processor", (uint)ErrorCodes.EventException,
-                                                                     Common.Resource.ResourceManager.GetString(ErrorCodes.EventException.ToString()) + s)));
+                        Logger.WriteError($"Terminating thread {ThreadNumber}, Event {CurrentTask.Describe()}");
+                        Logger.WriteError($"Exception: {s}");
+                        CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Error, 
+                                                                     new ErrorEventArgs(MachineStates.Warning, "Processor", (uint)ErrorCodes.EventException,
+                                                                                        Resource.EventException + s)));
                         CurrentTask.Cancelled = true;
                     }
 
@@ -207,7 +209,7 @@ namespace Common.GatedEvents
                 }
             }
 
-            Log("Ending Event Processor: " + ThreadNumber);
+            Logger.WriteDebug("Ending Event Processor: " + ThreadNumber);
             WaitingForDone.Set();
         }
 
@@ -233,13 +235,13 @@ namespace Common.GatedEvents
                 }
 
                 if (Task.LogThis)
-                    Task.Sender.Log("Adding Task: " + Task.Describe());
+                    Logger.WriteDebug("Adding Task: " + Task.Describe());
 
                 TaskList.Add(Task);
             }
             catch (InvalidOperationException)                       // Exception will occur if another thread has started closing things down
             {
-                Logger.WriteDebug("Invalid Operation");
+                Logger.WriteDebug("Invalid Operation, Task: " + Task.Describe());
             }
         }
 
@@ -335,16 +337,11 @@ namespace Common.GatedEvents
                 
                 catch (Exception e)
                 {
-                    Log("Disposing of TaskList, Exception = e" + e);
+                    Logger.WriteError("Disposing of TaskList, Exception = e" + e);
                 }
             }
 
             Time.Stop();
-        }
-
-        public void Log(string message)
-        {
-            Logger.WriteDebug(message);
         }
 
         public String Describe(string Preface = "") { return "Processor"; }

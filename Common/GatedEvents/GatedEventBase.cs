@@ -12,7 +12,6 @@ namespace Common.GatedEvents
     /// </summary>
     public interface IDescribe
     {
-        void Log(string message);
         String Describe(string Preface = "");
     }
 
@@ -293,11 +292,6 @@ namespace Common.GatedEvents
         }
 
         #region IDescribe
-
-        public void Log(string message)
-        {
-            Logger.WriteDebug(message);
-        }
 
         /// <summary>
         /// return a string describing this model

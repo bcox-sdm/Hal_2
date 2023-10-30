@@ -385,11 +385,6 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
             _dispatcherTimer.Stop();
         }
 
-        public void Log(string message)
-        {
-            Common.Logger.WriteDebug(message);
-        }
-
         public string Describe(string Preface = "")
         {
             return Preface + "Smart Feeder HMI";

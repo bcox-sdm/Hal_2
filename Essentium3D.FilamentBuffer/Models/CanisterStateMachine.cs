@@ -138,11 +138,6 @@ namespace Essentium3D.SmartFeeder.Models
 
         }
 
-        public void Log(string message)
-        {
-            Logger.WriteDebug(message);
-        }
-
         public string Describe(string Preface = "")
         {
             return $"{Preface} _CanisterStateMachine";

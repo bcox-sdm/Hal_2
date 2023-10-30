@@ -9,11 +9,6 @@ namespace Common.GatedEvents
         private string Name;
         #region IDescribe
 
-        public void Log(string message)
-        {
-            Logger.WriteDebug(message);
-        }
-
         public string Describe(string Preface = "") { return Preface + Name; }
 
         #endregion
@@ -58,7 +53,7 @@ namespace Common.GatedEvents
         /// </summary>
         public void Shutdown(bool ShutDownMachine)
         {
-            System.Diagnostics.Debug.WriteLine("Shutdown");
+            Logger.WriteDebug("Shutdown");
             if (CommonEvents.Processor != null)
             {
                 TaskEvent Task = new TaskEvent(this, CommonEvents.Terminate);
@@ -71,7 +66,7 @@ namespace Common.GatedEvents
                                                                     //    then DoTask will return
                 CommonEvents.Processor.WaitUntilDone();             // Wait for event queue to empty
             }
-            System.Diagnostics.Debug.WriteLine("Shutdown Done");
+            Logger.WriteDebug("Shutdown Done");
         }
     }
 }

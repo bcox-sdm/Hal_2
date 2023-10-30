@@ -80,11 +80,6 @@ namespace Essentium3D.WeldView.Test
 
         #region IDescribe
 
-        public void Log(string message)
-        {
-            Logger.WriteDebug(message);
-        }
-
         public string Describe(string Preface = "") { return "WeldViewTest"; }
 
         #endregion

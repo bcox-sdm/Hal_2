@@ -247,20 +247,15 @@ namespace Common.Events
             }
         }
 
-        public static void LogEvent(IDescribe Sender, string ActionDesc)
-        {
-            DateTime time = DateTime.Now;
-            Sender.Log(ActionDesc);
+        public static void DebugLog(IDescribe Sender, string ActionDesc) 
+        { 
             if (IsLogging)
             {
                 //bdcProcessor.AddTask(new TaskEvent(Sender, EventUpdate, new EventUpdateArgs(Sender.Describe(), ActionDesc)) { LogThis = false });
             }
-        }
 
-        public static void DebugLog(IDescribe Sender, string ActionDesc) 
-        { 
             if (IsDebugLogging)
-                LogEvent(Sender, ActionDesc);
+                Logger.WriteDebug($"Sender: {Sender.Describe()}, {ActionDesc}");
         }
     }
 }

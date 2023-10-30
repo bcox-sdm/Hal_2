@@ -46,7 +46,7 @@ namespace Common.GatedEvents
             }
             catch (Exception e)
             {
-                Logger.WriteError("Exception processing event: " + Describe() + ", " + e);
+                Logger.WriteError($"Exception processing event: {Describe()}, {e}");
                 throw new Exception("Exception processing event: " + Describe() + "; " + e.Message); // Capture both event and message
             }
         }
@@ -71,11 +71,6 @@ namespace Common.GatedEvents
             LastTask.TaskToRunWhenDone = Task;
 
             return this;
-        }
-
-        public void Log(string message)
-        {
-            Sender.Log(message);
         }
 
         public string Describe(string Preface = "")                 // use to dump record of events processed to a log file

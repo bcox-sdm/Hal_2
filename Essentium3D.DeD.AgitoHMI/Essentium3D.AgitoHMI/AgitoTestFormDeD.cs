@@ -1751,11 +1751,6 @@ namespace Essentium3D.AgitoHMI
 
         #region IDescribe
 
-        public void Log(string message)
-        {
-            Logger.WriteDebug(message);
-        }
-
         /// <summary>
         /// return a string describing this model
         /// </summary>
