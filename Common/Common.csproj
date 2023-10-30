@@ -129,6 +129,7 @@
     <Compile Include="GatedEvents\IEventStatsViewer.cs" />
     <Compile Include="GatedEvents\InitEventProcessor.cs" />
     <Compile Include="GatedEvents\TaskEvent.cs" />
+    <Compile Include="GatedEvents\TaskQueue.cs" />
     <Compile Include="GlobalVar.cs" />
     <Compile Include="Events\HseEvents.cs" />
     <Compile Include="FilePathCommon.cs" />

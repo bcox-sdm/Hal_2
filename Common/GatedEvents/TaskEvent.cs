@@ -12,6 +12,7 @@ namespace Common.GatedEvents
         public bool AlwaysProcess;
         public bool LogThis = true;
         public Stopwatch Stopwatch;
+        public bool Cancelled = false;
 
         public TaskEvent() { }
 
