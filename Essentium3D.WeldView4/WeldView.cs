@@ -46,10 +46,19 @@ namespace Essentium3D.WeldView
             GatedEventBase.Subscribe(AppEvents.SendCameraImages, SendCameraImagesHandler);
             GatedEventBase.Subscribe(AppEvents.LeftCameraEnable, LeftCameraEnableHandler);
             GatedEventBase.Subscribe(AppEvents.RightCameraEnable, RightCameraEnableHandler);
+            GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
+            GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
         }
 
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
+            ConnectHandler(Sender, ThisEvent, Args);
+        }
+
+        private void ConnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            Disconnect();
+
             if (!Settings.LeftCamera && !Settings.RightCamera)
                 return;
 
@@ -61,6 +70,11 @@ namespace Essentium3D.WeldView
 
             // Add a callback function to the Xiris CameraDetected event
             CameraDetector.Instance.CameraDetected += Instance_CameraDetected;
+        }
+
+        private void DisconnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            Disconnect();
         }
 
         // Async initialize and connect
@@ -185,14 +199,7 @@ namespace Essentium3D.WeldView
             if (Args.B != Settings.LeftCamera)
             {
                 Settings.LeftCamera = Args.B;
-                if (Settings.LeftCamera && !Settings.RightCamera)   // LeftCamera has changed, so check what it was before it changed
-                {                                                   // init device if now coming online        
-                    SoftInitHandler(this, null, null);
-                }
-                else if (!Settings.LeftCamera && !Settings.RightCamera)
-                {
-                    Disconnect();
-                }
+                SoftInitHandler(this, null, null);
             }
         }
 
@@ -201,14 +208,7 @@ namespace Essentium3D.WeldView
             if (Args.B != Settings.RightCamera)
             {
                 Settings.RightCamera = Args.B;
-                if (!Settings.LeftCamera && Settings.RightCamera)   // RightCamera has changed, so check what it was before it changed
-                {                                                   // init device if now coming online
-                    SoftInitHandler(this, null, null);
-                }
-                else if (!Settings.LeftCamera && !Settings.RightCamera)
-                {
-                    Disconnect();
-                }
+                SoftInitHandler(this, null, null);
             }
         }
 
@@ -244,6 +244,8 @@ namespace Essentium3D.WeldView
         /// <param name="e">Arguments describing the form closing event.</param>
         public void Disconnect()
         {
+            CameraDetector.Instance.CameraDetected -= Instance_CameraDetected;
+                                                                    // Remove handler if in already in place.  Only one instance should be called.
             if (arduinoController != null)
             {
                 arduinoController.Disconnect();
@@ -276,7 +278,7 @@ namespace Essentium3D.WeldView
 
         #region IDescribe
 
-        public string Describe(string Preface = "") { return "AgitoTestFormHse240"; }
+        public string Describe(string Preface = "") { return "WeldView"; }
 
         #endregion
 

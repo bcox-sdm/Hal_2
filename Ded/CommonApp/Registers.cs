@@ -1,12 +1,10 @@
-﻿using Essentium3D.Hse.Models;
-
-namespace Essentium3D.DeD.Models
+﻿namespace CommonApp
 {
     public class Registers
     {
         #region Properties
 
-        public Controller101Registers Controller101 { get; set; } = new Controller101Registers();
+        public static Controller101Registers Controller101 { get; set; } = new Controller101Registers();
 
         #endregion Properties
 

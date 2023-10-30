@@ -155,6 +155,7 @@ enum ModelNames
 	ChamberBoard = 24;
 	Calibrations = 25;
 	Common = 26;
+	BaumerOM20 = 27;
 }
 
 message HseEventArgs

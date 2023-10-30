@@ -2,7 +2,7 @@
 
 namespace Common
 {
-    public class HseFilePathCommon
+    public class FilePathCommon
     {
 #if DEBUG
         public static string CONFIG_BASE_PATH = $"{Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)}\\Essentium\\"; // Use Main repository during debugging.  Config files are in repository
