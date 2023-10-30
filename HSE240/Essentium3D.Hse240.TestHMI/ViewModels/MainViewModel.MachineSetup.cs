@@ -307,7 +307,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     RemainingTime = remaining.RemaningTimeMinutes;
                     MessageQueue.Enqueue($"Message PreHeat Running Remaining time {RemainingTime} minutes", "Cancel", () => CancelPreheat());
                 }
-
+                
             }
             catch (RpcException ex)
             {
@@ -321,12 +321,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         break;
                 }
             }
+            cancellationTokenPreheat = null;
         }
 
         public void CancelPreheat()
         {
             cancellationTokenPreheat?.Cancel();
-            cancellationTokenPreheat = null;
             MessageQueue.Clear();
             // _dialogCoordinator.Close( null);
         }
