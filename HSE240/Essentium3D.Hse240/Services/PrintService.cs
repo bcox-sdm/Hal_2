@@ -235,7 +235,9 @@ namespace Essentium3D.Hse240.Services
             _controller.ResetLatchedErrors();
             HseBase.DisableEvents = 0;
 
-            // Enable heaters - Heater.Enable() is unreliable so we need to wait and call it again to ensure that the heaters are enabled.
+            // Enable heaters
+            // Heater.Enable() is unreliable so we need to wait and call it again to ensure that the heaters are enabled.
+            // This is a bandaid, the underlying method needs to be fixed or altered
             _controller.ToolHeads.ForEach(t => t.Heater.Enable());
             await Task.Delay(500);
             _controller.ToolHeads.ForEach(t => t.Heater.Enable());
@@ -318,6 +320,7 @@ namespace Essentium3D.Hse240.Services
             TriggerState(MainTrigger.RESUME);
 
             // Heater.Enable() is unreliable so we need to wait and call it again to ensure that the heaters are enabled.
+            // This is a bandaid, the underlying method needs to be fixed or altered
             _controller.ToolHeads.ForEach(t => t.Heater.Enable());
             await Task.Delay(500);
             _controller.ToolHeads.ForEach(t => t.Heater.Enable());
