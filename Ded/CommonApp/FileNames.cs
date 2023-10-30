@@ -2,6 +2,7 @@
 {
     public static class FileNames
     {
+        public static string PRODUCT_SETTINGS = "ProductDefinition.json";
         public static string FILAMENT_PARAMS = "FilamentParameters.json";
         public static string USER_PARAMS = "UserParameters.json";
         public static string CNC_PARAMS = "CNCParameters.json";
@@ -22,6 +23,7 @@
         public static string MACHINE_SOFT_ENABLE_CONFIG = "MachineSoftEnableConfig.json";
         public static string LASER_PARAMS = "LaserParameters.json";
         public static string BLTOUCH = "BLTouchParameters.json";
+        public static string BAUMER = "BaumerOM20Parameters.json";
         public static string CAMERA_CONFIG = "CameraParameters.json";
 
         public static string TOOLHEAD_N(int t) => $"T{t}.json";

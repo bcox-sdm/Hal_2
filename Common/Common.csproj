@@ -109,8 +109,10 @@
     <Compile Include="Events\EventArgsHelpers.cs" />
     <Compile Include="Events\EventUpdateArgs.cs" />
     <Compile Include="Events\MonitorActionArgs.cs" />
+    <Compile Include="Events\MovementArgs.cs" />
     <Compile Include="Events\PrinterStateArgs.cs" />
     <Compile Include="Events\PrinterStateEvent.cs" />
+    <Compile Include="Events\IntStringArgs.cs" />
     <Compile Include="Events\ResumeArgs.cs" />
     <Compile Include="Events\SafetyStatusArgs.cs" />
     <Compile Include="Events\SafetyStatusEvent.cs" />
@@ -128,7 +130,8 @@
     <Compile Include="GatedEvents\InitEventProcessor.cs" />
     <Compile Include="GatedEvents\TaskEvent.cs" />
     <Compile Include="GlobalVar.cs" />
-    <Compile Include="HSEFilePathCommon.cs" />
+    <Compile Include="Events\HseEvents.cs" />
+    <Compile Include="FilePathCommon.cs" />
     <Compile Include="Logger.cs" />
     <Compile Include="ModelBase.cs" />
     <Compile Include="PlugInManager.cs" />

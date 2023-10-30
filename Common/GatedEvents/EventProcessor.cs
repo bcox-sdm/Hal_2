@@ -147,9 +147,9 @@ namespace Common.GatedEvents
                 {
                     try
                     {
-                        //bdc System.Diagnostics.Debug.WriteLine($"DoWork 154 ({ThreadNumber}), Event: {CurrentTask.Event.Name}, CancellingEvent: {CurrentTask.Event.CancellingEvent}, TaskCancelled: {TaskCancelled}");
-                        // bdc test if (CurrentEvent.LogThis)
-                        //    CurrentEvent.Sender.log.Debug("Continuing Task: " + CurrentEvent.Describe());
+                        //bdc Logger.WriteDebug($"DoWork 152 ({ThreadNumber}), Event: {CurrentTask.Event.Name}, CancellingEvent: {CurrentTask.Event.CancellingEvent}, TaskCancelled: {TaskCancelled}");
+                        if (CurrentTask.LogThis)
+                            Logger.WriteDebug("Continuing Task: " + CurrentTask.Describe());
                         if (CurrentTask.Stopwatch != null)          // Continuation tasks do not wait in queue after first task completes, so don't count them
                         {
                             int TimeElapsed = (int)CurrentTask.Stopwatch.ElapsedMilliseconds;
@@ -282,7 +282,7 @@ namespace Common.GatedEvents
             AddTask(Task.AddAsLastTask(WaitTask));
 
             while (!TaskList.IsCompleted)
-            { 
+            {
                 if (DoTaskWait.WaitOne(1000))
                     break;
             }

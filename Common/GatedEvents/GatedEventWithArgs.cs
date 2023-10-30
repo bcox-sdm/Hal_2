@@ -1,5 +1,4 @@
 ﻿using Common.Events;
-using System;
 using System.Text.Json;
 using System.Threading.Tasks;
 
@@ -47,7 +46,7 @@ namespace Common.GatedEvents
 
             if (TerminateFlag || CancellingEvent)
             {
-                //bdcSystem.Diagnostics.Debug.WriteLine($"OnEvent, Event: {Name}, CancellingEvent: {CancellingEvent}");
+                Logger.WriteDebug($"OnEvent, Event: {Name}, CancellingEvent: {CancellingEvent}");
                 if (!AlwaysProcess)
                     return true;
             }
@@ -69,7 +68,7 @@ namespace Common.GatedEvents
                 }
                 else
                 {
-                    //bdcSystem.Diagnostics.Debug.WriteLine($"OnEvent, Processing Event: {Name}, CancellingEvent: {CancellingEvent}");
+                    Logger.WriteDebug($"OnEvent, Processing Event: {Name}, CancellingEvent: {CancellingEvent}");
                     if (Name == "PrinterState") {
 
                         System.Diagnostics.Debug.WriteLine($"New Status : { JsonSerializer.Serialize((TArgs)Args) }");

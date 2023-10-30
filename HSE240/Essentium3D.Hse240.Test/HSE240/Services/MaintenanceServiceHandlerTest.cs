@@ -1,4 +1,5 @@
-﻿using Essentium3D.Hse.Enumerations;
+﻿using Common.Events;
+using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Interfaces;
@@ -17,9 +18,7 @@ using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
 using FluentAssertions;
 using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
 using Moq;
-using Realms;
 using Stateless;
 using DB = Essentium3D.Storage.Model.MaterialManagment;
 

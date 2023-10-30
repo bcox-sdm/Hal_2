@@ -16,8 +16,6 @@ namespace Essentium3D.DeD.Models
 {
     public class AgitoNuburoLaser : NuburoA0650laser, IDedLaser, IDescribe
     {
-
-        public Registers RegistersDeD { get; } = new Registers();
         public IOModule _IOPort;
         private PortId _port;
 
@@ -26,7 +24,7 @@ namespace Essentium3D.DeD.Models
 
         public override bool GasValveOpen { 
             get => _IOPort.GetDigitalOutput(_settings.GasValveDOut); 
-            set => _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_ARGON, value);
+            set => _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_ARGON, value);
                                                                     // digital output is "owned" by firmware, command through register to write
         }
 
@@ -51,12 +49,12 @@ namespace Essentium3D.DeD.Models
         /// </summary>
         public override uint PowerOverride
         {
-            get => _IOPort.Messenger.GetRegister<uint>(RegistersDeD.Controller101.LASER_OVERRIDE);
+            get => _IOPort.Messenger.GetRegister<uint>(Registers.Controller101.LASER_OVERRIDE);
             set
             {
                 var power = Math.Min(200, value);
                 power = Math.Max(10, power);
-                _IOPort.Messenger.SetRegister<uint>(RegistersDeD.Controller101.LASER_OVERRIDE, power);
+                _IOPort.Messenger.SetRegister<uint>(Registers.Controller101.LASER_OVERRIDE, power);
             }
         }
 
@@ -73,18 +71,18 @@ namespace Essentium3D.DeD.Models
         /// </summary>
         public uint MeltPoolCorrectionFactor
         {
-            get => _IOPort.Messenger.GetRegister<uint>(RegistersDeD.Controller101.MELT_POOL_LASER_FACTOR);
+            get => _IOPort.Messenger.GetRegister<uint>(Registers.Controller101.MELT_POOL_LASER_FACTOR);
             set
             {
                 var factor = Math.Min(2000, value);
                 factor = Math.Max(10, factor);
-                _IOPort.Messenger.SetRegister<uint>(RegistersDeD.Controller101.MELT_POOL_LASER_FACTOR, factor);
+                _IOPort.Messenger.SetRegister<uint>(Registers.Controller101.MELT_POOL_LASER_FACTOR, factor);
             }
         }
 
         private void SetLaserMode(LaserMode NewMode)
         {
-            _IOPort.Messenger.SetRegister<int>(RegistersDeD.Controller101.LASER_MODE, (int) NewMode);
+            _IOPort.Messenger.SetRegister<int>(Registers.Controller101.LASER_MODE, (int) NewMode);
         }
 
         /// <summary>
@@ -93,7 +91,7 @@ namespace Essentium3D.DeD.Models
         public override void Disable()
         {
             SetLaserMode(LaserMode.DISABLED);
-            _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_ENABLE, false);
+            _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_ENABLE, false);
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserEnable, new BoolArgs() { B = false }));
             StopLaser();
             SetPower(0);
@@ -109,7 +107,7 @@ namespace Essentium3D.DeD.Models
                                                                     // Manual mode will allow the user to set powers, etc. without interference with the firmware,
                                                                     // which sets the power for normal welding in all other control modes
             StopLaser();
-            _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_ENABLE, true);
+            _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_ENABLE, true);
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserEnable, new BoolArgs() { B = true }));
             Task.Delay(_settings.EnableDelay).Wait();
         }
@@ -131,7 +129,7 @@ namespace Essentium3D.DeD.Models
 
         public override bool GetWarningSignal() => _IOPort.GetDigitalInput(_settings.WarningSignalDIn);
 
-        public override void SetPower(int power) =>_IOPort.Messenger.SetRegister<int>(RegistersDeD.Controller101.LASER_POWER, PowerToMilliVolts(power));
+        public override void SetPower(int power) => _IOPort.Messenger.SetRegister<int>(Registers.Controller101.LASER_POWER, PowerToMilliVolts(power));
 
         private int PowerToMilliVolts(int power)
         {
@@ -139,18 +137,18 @@ namespace Essentium3D.DeD.Models
             return (int)((alpha * MaxVoltage*1000) + (alpha - 1.0) * MinVoltage*1000);
         }
 
-        public override void StartAiming() => _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_AIM, true);
-        public override void StopAiming() => _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_AIM, false);
+        public override void StartAiming() => _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_AIM, true);
+        public override void StopAiming() => _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_AIM, false);
 
         public override void StartLaser()
         {
             if(IsEnabled)
             {
-                _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_PULSE, true);
+                _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_PULSE, true);
             }
         }
         
-        public override void StopLaser() => _IOPort.Messenger.SetRegister<bool>(RegistersDeD.Controller101.LASER_PULSE, false);
+        public override void StopLaser() => _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_PULSE, false);
 
         private int _laserMask;
         /// <summary>

@@ -56,6 +56,8 @@
     <ProjectReference Include="..\..\Essentium3D.DeD\Essentium3D.DeD.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Hardware\Essentium3D.Hardware.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Hse\Essentium3D.Hse.csproj" />
+    <ProjectReference Include="..\..\Essentium3D.Models\MeasurePart.Baumer\MeasurePart.Baumer.csproj" />
+    <ProjectReference Include="..\..\Essentium3D.Models\MeasurePart.BLTouch\MeasurePart.BLTouch.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Support.Forms\Essentium3D.Support.Forms.csproj" />
     <ProjectReference Include="..\..\Essentium3D.Support\Essentium3D.Support.csproj" />
   </ItemGroup>
