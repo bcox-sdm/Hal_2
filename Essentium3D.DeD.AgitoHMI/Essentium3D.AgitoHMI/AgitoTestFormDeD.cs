@@ -1,6 +1,7 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
+using CommonApp;
 using CommonApp.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler;
