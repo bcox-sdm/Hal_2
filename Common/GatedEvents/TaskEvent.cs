@@ -1,4 +1,4 @@
-﻿using System;
+﻿using Common.Events;
 using System.Diagnostics;
 
 namespace Common.GatedEvents
@@ -7,7 +7,7 @@ namespace Common.GatedEvents
     {
         public IDescribe Sender;
         public GatedEventBase Event;
-        public IDescribe Args;
+        public BaseArgs Args;
         public TaskEvent TaskToRunWhenDone;
         public bool AlwaysProcess;
         public bool LogThis = true;
@@ -25,7 +25,7 @@ namespace Common.GatedEvents
         /// <param name="TaskToRunWhenDone">Task to process after this task is done, guaranteed sequential</param>
         /// <param name="AlwaysProcess">Always process this task, even if preceeding, linked task is cancelled</param>
         /// <param name="LogThis">Log Event, defaults to true</param>
-        public TaskEvent(IDescribe Sender, GatedEventBase Event, IDescribe Args = null, TaskEvent TaskToRunWhenDone = null, bool AlwaysProcess = false)
+        public TaskEvent(IDescribe Sender, GatedEventBase Event, BaseArgs Args = null, TaskEvent TaskToRunWhenDone = null, bool AlwaysProcess = false)
         {
             this.Sender = Sender;
             this.Event = Event;
@@ -40,15 +40,7 @@ namespace Common.GatedEvents
         /// <returns>true if event cancelled, false if processed successfully</returns>
         public bool Process()
         {
-            try
-            {
-                return Event.OnEvent(Sender, Args, LogThis, AlwaysProcess);
-            }
-            catch (Exception e)
-            {
-                Logger.WriteError($"Exception processing event: {Describe()}, {e}");
-                throw new Exception("Exception processing event: " + Describe() + "; " + e.Message); // Capture both event and message
-            }
+            return Event.OnEvent(Sender, Args, LogThis, AlwaysProcess);
         }
 
         public bool CanProcess()

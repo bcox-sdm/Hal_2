@@ -15,15 +15,6 @@ namespace Common.GatedEvents
         String Describe(string Preface = "");
     }
 
-    /// <summary>
-    /// EventHandler - Method that will handle an event
-    /// </summary>
-    /// <typeparam name="TEventArgs"></typeparam>
-    /// <param name="sender"></param>
-    /// <param name="ThisEvent"></param>
-    /// <param name="e"></param>
-    public delegate void GatedEventHandler<TEventArgs>(IDescribe sender, GatedEventBase ThisEvent, TEventArgs e);
-
     /* ********************************************************************************************
     
         Class GatedEvent - Handle an event that needs its release gated by multiple entities
@@ -195,7 +186,7 @@ namespace Common.GatedEvents
         /// <param name="Args"></param>
         /// <param name="LogThis"></param>
         /// <returns>true if event cancelled, false if processed successfully</returns>
-        public abstract bool OnEvent(IDescribe obj, IDescribe Args, bool LogThis, bool AlwaysProcess);
+        public abstract bool OnEvent(IDescribe obj, BaseArgs Args, bool LogThis, bool AlwaysProcess);
 
         /// <summary>
         /// Release an event for processing
@@ -253,10 +244,10 @@ namespace Common.GatedEvents
             ControlList.Add(new ControlListEntry(obj));
         }
 
-        static public void Subscribe<TArgs>(GatedEventWithArgs<TArgs> thisEvent, GatedEventHandler<TArgs> handler)
+        static public void Subscribe<TArgs>(GatedEventWithArgs<TArgs> thisEvent, GatedEventHandler<TArgs> handler) where TArgs : class, IDescribe
         {
             if (thisEvent != null)
-                thisEvent.Event += handler;
+                thisEvent.Subscribers.Add(handler);
         }
 
         protected void CloseGates()
