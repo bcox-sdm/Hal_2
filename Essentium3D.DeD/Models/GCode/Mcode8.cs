@@ -1,4 +1,5 @@
-﻿using Essentium3D.Agito.Core.Segments;
+﻿using CommonApp;
+using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.DeD.Data;
@@ -12,7 +13,6 @@ namespace Essentium3D.DeD.Models
     /// </summary>
     public class Mcode8 : Mcode
     {
-        public Registers RegistersDeD { get; } = new Registers();
         override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
 
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
@@ -30,7 +30,7 @@ namespace Essentium3D.DeD.Models
 
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
             {
-                Register lp = new Register(RegistersDeD.Controller101.LASER_AIM);
+                Register lp = new Register(Registers.Controller101.LASER_AIM);
 
                 T9WriteToArray laserOn = new T9WriteToArray(lp.ArrayType, lp.Index, 1, lp.PortId);
                 result.Add(laserOn.GetSegment());

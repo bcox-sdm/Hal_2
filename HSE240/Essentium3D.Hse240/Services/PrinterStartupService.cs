@@ -1,6 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonApp.Events;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Enumerations;
@@ -65,6 +64,7 @@ namespace Essentium3D.Hse240.Services
                 if(_controller.IsConnected)
                 {
                     DownloadConfigurations();
+                    Task.Run(() => _controller.InitializeCanisters());
                 }
                 else
                 {

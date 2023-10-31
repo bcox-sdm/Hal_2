@@ -655,7 +655,7 @@ namespace Essentium3D.AgitoHMI
             Logger.WriteInfo($"Starting Touch Routine on T{_product.ActiveToolHeadId}");
 
             // Start touch routine and abort if it has failed
-            var result = _product.StartTouchRoutine(_product.ActiveToolHeadId);
+            var result = _product.StartTouchRoutine(new CancellationTokenSource().Token, _product.ActiveToolHeadId);
             switch (result)
             {
                 case TouchRoutineResult.Successful:
@@ -1160,7 +1160,7 @@ namespace Essentium3D.AgitoHMI
                 }
 
                 // Start touch routine and abort if it has failed
-                var result = _product.StartTouchRoutine(_product.ActiveToolHeadId, isCalibration: true);
+                var result = _product.StartTouchRoutine(new CancellationTokenSource().Token, _product.ActiveToolHeadId, isCalibration: true);
                 switch (result)
                 {
                     case TouchRoutineResult.Successful:
@@ -1273,7 +1273,7 @@ namespace Essentium3D.AgitoHMI
             }
 
             Task t = Task.Run(()=> {
-                _product.OffsetsAutoCalibrationRoutine(null, null);
+                _product.OffsetsAutoCalibrationRoutine(null, null, new CancellationTokenSource().Token);
                 tbAutoT0X.Text = $"{ _product.ToolHeads[0].Settings.CalibrationStartPoints[0]}";
                 tbAutoT0Y.Text = $"{ _product.ToolHeads[0].Settings.CalibrationStartPoints[1]}";
                 tbAutoT1X.Text = $"{ _product.ToolHeads[1].Settings.CalibrationStartPoints[0]}";

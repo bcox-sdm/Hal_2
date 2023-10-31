@@ -1,35 +1,40 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
 using CommonApp.Events;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Algorithms.BedLeveling;
-using Essentium3D.Agito.Core;
 using Essentium3D.DeD.Models;
 using Essentium3D.Hardware.Enums;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
+using Essentium3D.WeldView;
+using MeasurePart.BaumerOM20;
+using MeasurePart.BaumerOm20.Settings;
+using MeasurePart.BLTouch;
+using MeasurePart.BLTouch.Settings;
 using NLog.Config;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Linq;
 
 namespace Essentium3D.AgitoHMI
 {
     public partial class AgitoTestFormDeD : Form, IDescribe
     {
+        public readonly string _configFilePath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}";
+        private readonly string _featuresPath = $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FilePathCommon.FEATURES_FOLDER}";
         private string filePath = string.Empty;
         private bool connected;
         private bool _UIbuttonsStatus;
@@ -43,7 +48,9 @@ namespace Essentium3D.AgitoHMI
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
         readonly StringBuilder stringBuilder = new StringBuilder();
         private bool _helpOpen;
-        private InitEventProcessor MachineMaker;
+        private MeasurePart_BLTouch BLTouch;
+        private MeasurePart_Baumer Baumer;
+        private WeldView4 WView;
 
         public class FormTextWriter : TextWriter
         {
@@ -96,21 +103,41 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
-                var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
-                MachineMaker = new InitEventProcessor("Main Window", EventContainers);
+                Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
 
                 _product = new DeDProduct();
-                Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
+
+                ProductSettings ProductDef = ProductSettings.Load($"{_configFilePath}{FileNames.PRODUCT_SETTINGS}").Backup().Save();
+                switch (ProductDef.PartHeightSensor)
+                {
+                    case ProductSettings.PartHeightSensors.BaumerOM20:
+                        BaumerOM20Settings baumerSettings = BaumerOM20Settings.Load($"{_featuresPath}{FileNames.BAUMER}").Backup().Save();
+                        Baumer = new MeasurePart_Baumer(baumerSettings);
+                        break;
+                    case ProductSettings.PartHeightSensors.BLTouch:
+                        BLTouchSettings bLTouchSettings = BLTouchSettings.Load($"{_featuresPath}{FileNames.BLTOUCH}").Backup().Save();
+                        BLTouch = new MeasurePart_BLTouch(bLTouchSettings);
+                        break;
+                    default:
+                        throw new NotImplementedException("Product height sensor specified not recognized");
+                }
+
+                var CameraConfig = CameraSettings.Load($"{_featuresPath}{FileNames.CAMERA_CONFIG}");
+                WView = new WeldView4(CameraConfig);
 
                 GatedEventBase.Subscribe(CommonEvents.HseEvent, HseEventHandler);
                 GatedEventBase.Subscribe(AppEvents.LaserEnable, LaserEnableHandler);
+                GatedEventBase.Subscribe(AppEvents.PartHeightSensorXOffset, PartHeightSensorXOffsetHandler);
+                GatedEventBase.Subscribe(AppEvents.PartHeightSensorYOffset, PartHeightSensorYOffsetHandler);
+                GatedEventBase.Subscribe(AppEvents.PartHeightSensorZOffset, PartHeightSensorZOffsetHandler);
+                GatedEventBase.Subscribe(AppEvents.PartHeight, PartHeightHandler);
 
                 ToolheadDropdown.DataSource = toolheads;
 
                 this.Text = VersionLabel;
                 InitializeScreen();
 
-                MachineMaker.DoSoftInit();
+                _product.MachineMaker.DoSoftInit();
             }
             catch (Exception ex)
             {
@@ -130,7 +157,7 @@ namespace Essentium3D.AgitoHMI
 
         private void Form1_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            MachineMaker.Shutdown(true);
+            _product.MachineMaker.Shutdown(true);
         }
 
         private void HseEventHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
@@ -197,14 +224,10 @@ namespace Essentium3D.AgitoHMI
             tbXYJogSpeed.Text = $"{_product.UserSettings.XYSpeed}";
             extruderUpDown.Value = (decimal)_product.UserSettings.ESpeed;
 
-            tbT0offsetX.Text = $"{_product.ToolHeads[0].Settings.Offsets[0]:F2}";
-            tbT0offsetY.Text = $"{_product.ToolHeads[0].Settings.Offsets[1]:F2}";
-            tbT0offsetZ.Text = $"{_product.ToolHeads[0].Settings.Offsets[2]:F2}";
-            tbToolOffset.Text = $"{_product.ToolHeads[0].Settings.ToolOffset:F2}";
-
-            TouchOffsetX.Text = $"{_product.CalibrationSettings.TouchSensorXOffset:F2}";
-            TouchOffsetY.Text = $"{_product.CalibrationSettings.TouchSensorYOffset:F2}";
-            TouchOffsetZ.Text = $"{_product.CalibrationSettings.TouchSensorZOffset:F2}";
+            tbT0offsetX.Text = $"{_product.ToolHeads[0].Settings.Offsets[0]:F3}";
+            tbT0offsetY.Text = $"{_product.ToolHeads[0].Settings.Offsets[1]:F3}";
+            tbT0offsetZ.Text = $"{_product.ToolHeads[0].Settings.Offsets[2]:F3}";
+            tbToolOffset.Text = $"{_product.ToolHeads[0].Settings.ToolOffset:F3}";
 
             double D = Math.Sqrt(_product.LaserSettings.DesiredArea / 3.1415 * 4);
             tbxDesiredMeltPoolD.Text = $"{D:F2}";
@@ -287,7 +310,7 @@ namespace Essentium3D.AgitoHMI
 
                 if (_product.IsConnected)
                 {
-                    _product.Disconnect();
+                    CommonEvents.Processor.DoTask(new TaskEvent(this, CommonEvents.Disconnect));
 
                     if (_product is IAgitoProduct)
                     {
@@ -307,7 +330,7 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.WriteInfo("Connecting ...");
 
-                _product.Connect();
+                _product.Connect();                                 // Note: in the present architecture, all modules depend on product for error reporting and use literal calls, so it must be started first.
 
                 if (!_product.IsConnected)
                 {
@@ -316,6 +339,7 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
 
+                CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Connect));
 
                 connected = true;
 
@@ -369,6 +393,7 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnHome_Click(object sender, EventArgs e)
         {
+            Logger.WriteDebug("Home_Click");
             _product.TopoEnable = TopoState.Disabled;
 
             EnableUIButtons(false);
@@ -589,7 +614,7 @@ namespace Essentium3D.AgitoHMI
 
                             this.Invoke((Action)(() =>
                             {
-                                tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F2}";
+                                tbT0offsetZ.Text = $"{_product.ToolHeads[0].Offsets[2]:F3}";
                                 tbT0offsetZ?.Update();
                             }));
                         }
@@ -761,7 +786,7 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnBedMapping_Click(object sender, EventArgs e)
         {
-            await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId, null, null));
+            await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId, null, null, new CancellationTokenSource().Token));
         }
 
         //readonly HSE_240 _product = new HSE_240();
@@ -1202,7 +1227,7 @@ namespace Essentium3D.AgitoHMI
 
                     double minZ = double.Parse(tbCalMinZ.Text);
 
-                    var probeResults = _product.GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), nSamples, minZ,
+                    var probeResults = _product.GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), new CancellationTokenSource().Token, nSamples, minZ,
                                                                                                             dumpToCsv: cbSaveGridCSV.Checked, filenamePrefix: tbCSVPrefix.Text);
 
                     Console.WriteLine($"Result Matrix:\n{probeResults.ProbeMatrix.ToMatrixString()}");
@@ -1227,10 +1252,9 @@ namespace Essentium3D.AgitoHMI
 
                 (_product.ToolHeads[0].Settings as DeD.Settings.ToolheadT0Settings).Save();
 
-                _product.CalibrationSettings.TouchSensorXOffset = double.Parse(TouchOffsetX.Text);
-                _product.CalibrationSettings.TouchSensorYOffset = double.Parse(TouchOffsetY.Text);
-                _product.CalibrationSettings.TouchSensorZOffset = double.Parse(TouchOffsetZ.Text);
-                _product.CalibrationSettings.Save();
+                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeightSensorXOffset, new DoubleArgs() { D = double.Parse(TouchOffsetX.Text) },
+                                               new TaskEvent(this, AppEvents.PartHeightSensorYOffset, new DoubleArgs() { D = double.Parse(TouchOffsetY.Text) },
+                                               new TaskEvent(this, AppEvents.PartHeightSensorZOffset, new DoubleArgs() { D = double.Parse(TouchOffsetZ.Text) }))));
             }
             catch (Exception ex)
             {
@@ -1390,7 +1414,7 @@ namespace Essentium3D.AgitoHMI
                     if (!_product.IsAborted)
                     {
 
-                        _product.BedMapping(_product.ActiveToolHeadId, null, null);
+                        _product.BedMapping(_product.ActiveToolHeadId, null, null, new CancellationTokenSource().Token);
                     }
                     else
                     {
@@ -1475,6 +1499,38 @@ namespace Essentium3D.AgitoHMI
                     }
                 });
             }
+        }
+
+        private void PartHeightSensorXOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            TouchOffsetX.Invoke((MethodInvoker)delegate ()
+            {
+                TouchOffsetX.Text = $"{Args.D:F3}";
+            });
+        }
+
+        private void PartHeightSensorYOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            TouchOffsetY.Invoke((MethodInvoker)delegate ()
+            {
+                TouchOffsetY.Text = $"{Args.D:F3}";
+            });
+        }
+
+        private void PartHeightSensorZOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            TouchOffsetZ.Invoke((MethodInvoker)delegate ()
+            {
+                TouchOffsetZ.Text = $"{Args.D:F3}";
+            });
+        }
+
+        private void PartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            PartHeight.Invoke((MethodInvoker)delegate ()
+            {
+                PartHeight.Text = $"{Args.D:F3}";
+            });
         }
 
         private void cbLaserAiming_CheckedChanged(object sender, EventArgs e)
@@ -1580,59 +1636,24 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnFind0Bed_Click(object sender, EventArgs e)
         {
-            if (_product.IsConnected)
-            {
-                _mreEvent.Set();
-                var z = _product.CurrentToolHead.Z;
-                await Task.Run(() =>
-                {
-                    var prevRevPosLimit = z.MinPositionLimit;
-                    (z as Axis).MinPositionLimit = -100;
-                    if (_product.DoTouchRoutine())
-                    {
-                        var currentPosition = z.Position;
-                        double sample = (_product as DeDProduct).GetTouchSample() - _product.CalibrationSettings.TouchSensorZOffset;
-                        double newPosition = currentPosition - sample;
-                        z.Disable();
-                        _product.ToolHeads[0].Z.SetPosition(newPosition);
-                        z.SetPositionLimits(prevRevPosLimit, z.MaxPositionLimit - currentPosition + newPosition);
-                        z.Enable();
-                        z.HomePosition += -currentPosition + newPosition;
-                        (_product as DeDProduct).UpdateZSettings();
-                        _product.SyncAxes_Reset();
-                    }
-                    else
-                    {
-                        z.MoveRelative(Directions.POSITIVE, 25, 20);
-                        (z as Axis).MinPositionLimit = prevRevPosLimit;
-                        MessageBox.Show("Invalid Touch Sample");
-                    }
-                });
-            }
-
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.FindBed));
         }
 
         private void btnDeployBLT_Click(object sender, EventArgs e)
         {
-            if (_product.IsConnected)
-            {
-                _product.BLTouch.DeployTouch();
-            }
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.MeasurePartPrepare));
         }
 
         private void btnStowBLT_Click(object sender, EventArgs e)
         {
-            if (_product.IsConnected)
-            {
-                _product.BLTouch.StowPin();
-            }
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.MeasurePartDone));
         }
 
         private void btnMoveToBLTouch_Click(object sender, EventArgs e)
         {
             if (_product.IsConnected)
             {
-                _product.MoveBetweenBLTouchAndHead(true);
+                _product.BLTouchAndHeadMove(true);
             }
         }
 
@@ -1640,7 +1661,7 @@ namespace Essentium3D.AgitoHMI
         {
             if (_product.IsConnected)
             {
-                _product.MoveBetweenBLTouchAndHead(false);
+                _product.BLTouchAndHeadMove(false);
             }
         }
 
@@ -1707,5 +1728,10 @@ namespace Essentium3D.AgitoHMI
 
         #endregion
 
+        private void btnMeasureHeight_Click(object sender, EventArgs e)
+        {
+            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.MeasurePartPrepare, new BaseArgs(),
+                                           new TaskEvent(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = _product.CurrentToolHead.Z.Position })));
+        }
     }
 }

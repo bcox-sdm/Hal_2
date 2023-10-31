@@ -17,6 +17,133 @@ namespace Essentium3D.Storage.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "7.0.5");
 
+            modelBuilder.Entity("Essentium3D.Storage.Model.BedPlanarizationRanges", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("B")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("G")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("MaxValue")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("MinValue")
+                        .HasColumnType("REAL");
+
+                    b.Property<int>("R")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("BedPlanarizationRanges");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0ec16799-d5fd-44bd-aad8-4a070effe73c"),
+                            B = 36,
+                            G = 10,
+                            MaxValue = -0.80000000999999998,
+                            MinValue = -1.0,
+                            R = 135
+                        },
+                        new
+                        {
+                            Id = new Guid("3b4a1096-62d4-49e2-9d7e-97b8036a6c7a"),
+                            B = 54,
+                            G = 48,
+                            MaxValue = -0.60000001000000003,
+                            MinValue = -0.80000000000000004,
+                            R = 190
+                        },
+                        new
+                        {
+                            Id = new Guid("e53c03ba-9bd3-4721-8373-2aa5d4559e66"),
+                            B = 92,
+                            G = 115,
+                            MaxValue = -0.40000001000000002,
+                            MinValue = -0.59999999999999998,
+                            R = 222
+                        },
+                        new
+                        {
+                            Id = new Guid("7896316e-6b5d-4cb3-af5f-56969a585340"),
+                            B = 142,
+                            G = 175,
+                            MaxValue = -0.20000001000000001,
+                            MinValue = -0.40000000000000002,
+                            R = 246
+                        },
+                        new
+                        {
+                            Id = new Guid("c273e89b-6e68-492e-97a0-0eae3b83b3a1"),
+                            B = 230,
+                            G = 221,
+                            MaxValue = -9.9999999999999995E-08,
+                            MinValue = -0.20000000000000001,
+                            R = 253
+                        },
+                        new
+                        {
+                            Id = new Guid("2d36ceb1-6b85-4f9d-8d22-8097910697c0"),
+                            B = 246,
+                            G = 246,
+                            MaxValue = 0.0,
+                            MinValue = 0.0,
+                            R = 247
+                        },
+                        new
+                        {
+                            Id = new Guid("1d36ceb1-6b85-4f9d-8d22-8097910697c0"),
+                            B = 241,
+                            G = 230,
+                            MaxValue = 0.20000000000000001,
+                            MinValue = 9.9999999999999995E-08,
+                            R = 212
+                        },
+                        new
+                        {
+                            Id = new Guid("c8c94dae-e9ce-4a9b-bada-290a8408532b"),
+                            B = 225,
+                            G = 203,
+                            MaxValue = 0.40000000000000002,
+                            MinValue = 0.20000001000000001,
+                            R = 157
+                        },
+                        new
+                        {
+                            Id = new Guid("c945bd3b-fde9-439d-ab7b-058fd444cff8"),
+                            B = 202,
+                            G = 161,
+                            MaxValue = 0.59999999999999998,
+                            MinValue = 0.40000001000000002,
+                            R = 89
+                        },
+                        new
+                        {
+                            Id = new Guid("923322ed-441c-41fb-8836-d77157d32f62"),
+                            B = 180,
+                            G = 117,
+                            MaxValue = 0.80000000000000004,
+                            MinValue = 0.60000001000000003,
+                            R = 44
+                        },
+                        new
+                        {
+                            Id = new Guid("7a26fa7b-3d10-4b16-96fa-dc43b8a2628f"),
+                            B = 129,
+                            G = 71,
+                            MaxValue = 1.0,
+                            MinValue = 0.80000000999999998,
+                            R = 17
+                        });
+                });
+
             modelBuilder.Entity("Essentium3D.Storage.Model.MaintenanceModeTable", b =>
                 {
                     b.Property<Guid>("Id")

@@ -1,7 +1,8 @@
 ﻿using Common;
+using Common.Events;
+using Common.GatedEvents;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Settings;
 
@@ -17,7 +18,7 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// Base implementation commont to both single and dual head hse products. i.e. dualHeadHse should also derive from hseBase
     /// </summary>
-    public abstract class ProductBase : DeviceBase, IBuilder, IProductBase, IMachineStatus
+    public abstract class ProductBase : DeviceBase, IBuilder, IProductBase, IMachineStatus, IDescribe
     {
         #region Description
         /*
@@ -165,7 +166,19 @@ namespace Essentium3D.Hse.Models
 
         public int ActiveToolHeadId { get; set; }
 
-        public bool IsAborted { get; protected set; }
+        private bool _IsAborted;
+        public bool IsAborted
+        {
+            get { return _IsAborted; }
+            set
+            {
+                if (_IsAborted != value)
+                {
+                    _IsAborted = value;
+                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.IsAborted, new BoolArgs() { B = value }));
+                }
+            }
+        }
 
         public bool IsChecking { get; protected set; }
         public bool IsMoving
@@ -530,5 +543,8 @@ namespace Essentium3D.Hse.Models
 
 
         #endregion Nested
+
+        public virtual string Describe(string preface = "") { return $"{preface} ProductBase"; }
+
     }
 }

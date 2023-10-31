@@ -13,9 +13,5 @@ namespace Essentium3D.DeD.Settings
         /// Safe distance before starting Calibration routine
         /// </summary>
         public override double SafeDistance { get; set; } = 20;
-
-        public double TouchSensorXOffset { get; set; } = 60.3;      // Measured from tool tip to sensor tip on Maiden.
-        public double TouchSensorYOffset { get; set; } = -35.0;     // Measured from tool tip to sensor tip on Maiden.
-        public double TouchSensorZOffset { get; set; } = 0;         // Measured from tool tip to sensor tip on Maiden.
     }
 }

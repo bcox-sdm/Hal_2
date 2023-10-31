@@ -134,7 +134,7 @@ namespace Essentium3D.Hse280.Models
             }
         }
 
-        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp)
+        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
             if (!IsSynchronized)
             {
@@ -181,7 +181,7 @@ namespace Essentium3D.Hse280.Models
                 return;
 
             ActiveToolHeadId = 0;
-            base.BedHomeRoughTouch(null,null);
+            base.BedHomeRoughTouch(null,null, new CancellationTokenSource().Token);
 
             EnableDynamicJogLimits = true;
         }
@@ -238,7 +238,7 @@ namespace Essentium3D.Hse280.Models
             EnableDynamicJogLimits = true;
         }
 
-        public override void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp)
+        public override void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
             if (!IsSynchronized)
             {
@@ -287,7 +287,7 @@ namespace Essentium3D.Hse280.Models
             // Set active toolhead back to the one being used for bed mapping.
             ActiveToolHeadId = toolHead;
 
-            base.BedMapping(toolHead,null,null);
+            base.BedMapping(toolHead,null,null, new CancellationTokenSource().Token);
 
             EnableDynamicJogLimits = true;
         }

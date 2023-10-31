@@ -24,6 +24,8 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
 
         Task<bool> CalibrateMachine(CancellationToken canToken);
 
+        void StopCalibrateMachine();
+
         void SetChamberTemperature(double temperature);
 
         void SetBedTemperature(double temperature);
@@ -32,7 +34,7 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
 
         Task UnloadRoutine(string Canister, CancellationToken canToken);
 
-        Task LoadRoutine(string Canister, CancellationToken canToken, bool Purge = false);
+        Task LoadRoutine(string Canister, CancellationToken canToken, bool Purge = false, bool wipe = false);
 
         Task ReplaceSpool(string Canister, string Material, CancellationToken canToken);
         Task SwapNozzlePrepareToolHead(int toolHeadID, CancellationToken canToken);

@@ -3,6 +3,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace Essentium3D.Hse.Models
 {
@@ -24,8 +25,8 @@ namespace Essentium3D.Hse.Models
 
         #region Methods
         public abstract void AbortCalibrationRoutine();
-        public abstract void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp);
-        public abstract void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp);
+        public abstract void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken);
+        public abstract void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp, CancellationToken canToken);
         public abstract List<double> CreateBedMapDataTable(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, List<double> bedMapData, bool decayThirdDim = true);
         public abstract void CloseSafetyRelay();
         public abstract void OpenSafetyRelay();

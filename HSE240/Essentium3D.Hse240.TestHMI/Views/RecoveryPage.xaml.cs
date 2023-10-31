@@ -1,7 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
-using CommonApp.Events;
 using Essentium3D.Hse240.TestHMI.ViewModels;
 using System.Runtime.CompilerServices;
 using System;

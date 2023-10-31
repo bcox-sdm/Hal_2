@@ -77,7 +77,7 @@ namespace Essentium3D.Hardware.Models
                                     
                                     
                                     string fullMessageData = fullMessage.ToString();
-                                    int index = data.LastIndexOf("&");
+                                    int index = fullMessageData.LastIndexOf("&");
 
                                     string processMessage = fullMessageData.Substring(0, index+1);
 

@@ -15,6 +15,14 @@
     <None Remove="Protos\**" />
   </ItemGroup>
   <ItemGroup>
+    <None Remove="Assets\GraphArrows.jpg" />
+    <None Remove="Assets\GraphArrows.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\GraphArrows.jpg" />
+    <EmbeddedResource Include="Assets\GraphArrows.png" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="AutoMapper" Version="12.0.1" />
     <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.0" />
     <PackageReference Include="Essentium.Communications" Version="1.7.14" />
@@ -33,6 +41,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="OxyPlot.Core" Version="2.1.2" />
     <PackageReference Include="stateless" Version="5.13.0" />
     <PackageReference Include="System.Management" Version="7.0.2" />
     <PackageReference Include="System.Reactive" Version="5.0.0" />

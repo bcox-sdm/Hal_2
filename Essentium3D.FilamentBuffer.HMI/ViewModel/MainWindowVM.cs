@@ -12,7 +12,6 @@ using System.Windows;
 using System.Net.NetworkInformation;
 using Common.Events;
 using Common.GatedEvents;
-using CommonApp.Events;
 using Model_gRPC_Event_Bridge;
 
 namespace Essentium3D.SmartFeeder.HMI.ViewModel
@@ -280,7 +279,7 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
         #region Constructor
         public MainWindowVM()
         {
-            var EventContainers = new List<System.Type>() { typeof(CommonEvents), typeof(AppEvents) };
+            var EventContainers = new List<System.Type>() { typeof(CommonEvents) };
             initEventProcessor = new InitEventProcessor("Smart Feeder", EventContainers);
             Bridge = new gRPCEventBridge("Smart Feeder HMI", EventContainers);
 
