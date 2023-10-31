@@ -156,11 +156,6 @@ namespace Essentium3D.AgitoHMI
             NLog.LogManager.ReconfigExistingLoggers();
         }
 
-        private void Form1_Closing(object sender, System.ComponentModel.CancelEventArgs e)
-        {
-            _product.MachineMaker.Shutdown(true);
-        }
-
         private void HseEventHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
             switch (args.Severity)
@@ -1764,6 +1759,11 @@ namespace Essentium3D.AgitoHMI
         {
             CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.MeasurePartPrepare, new BaseArgs(),
                                            new TaskEvent(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = _product.CurrentToolHead.Z.Position })));
+        }
+
+        private void Form1_Closing(object sender, FormClosingEventArgs e)
+        {
+            _product.MachineMaker.Shutdown(true);
         }
     }
 }

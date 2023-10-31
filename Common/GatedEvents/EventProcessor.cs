@@ -14,6 +14,7 @@ namespace Common.GatedEvents
         {
             PlaceHolder = 13000,
             EventException = 13001,
+            EventArgumentException = 13002,
         }
 
         private bool AllowToProcess = false;
@@ -171,27 +172,16 @@ namespace Common.GatedEvents
                             CurrentTask.Process();
                         }
                     }
+                    catch (AggregateException e)
+                    {
+                        foreach(var ThisException in e.InnerExceptions)
+                            ProcessException(CurrentTask, ThreadNumber, ThisException);
+                    }
                     catch (Exception e)
                     {
-                        string s;
-                        Logger.WriteError("Exception: " + e);
-                        if (e is EventArgsException)
-                        {
-                            EventArgsException ThisException = e as EventArgsException;
-                            s = ThisException.Args.ToString();
-                        }
-                        else
-                            s = e.ToString();
-
-                        Logger.WriteError($"Terminating thread {ThreadNumber}, Event {CurrentTask.Describe()}");
-                        Logger.WriteError($"Exception: {s}");
-                        CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Error, 
-                                                                     new ErrorEventArgs(MachineStates.Warning, "Processor", (uint)ErrorCodes.EventException,
-                                                                                        Resource.EventException + s)));
-                        CurrentTask.Cancelled = true;
+                        ProcessException(CurrentTask, ThreadNumber, e);
                     }
 
-                    //bdc System.Diagnostics.Debug.WriteLine($"DoWork 194 ({ThreadNumber}), Event: {CurrentTask.Event.Name}, CancellingEvent: {CurrentTask.Event.CancellingEvent}, TaskCancelled: {TaskCancelled}");
                     CurrentTask.EndProcessing();
 
                     var NextTask = CurrentTask.TaskToRunWhenDone;
@@ -204,13 +194,21 @@ namespace Common.GatedEvents
                             TaskList.AddToFront(NextTask);          // Add to front of queue to process as soon as it can be.  Note if cancelled, there might be a callback or WaitingTask that must be done
                             break;
                         }
-                        NextTask = CurrentTask.TaskToRunWhenDone;
+                        NextTask = NextTask.TaskToRunWhenDone;
                     }
                 }
             }
 
             Logger.WriteDebug("Ending Event Processor: " + ThreadNumber);
             WaitingForDone.Set();
+        }
+
+        private void ProcessException(TaskEvent CurrentTask, int ThreadNumber, Exception e)
+        {
+            Logger.WriteError($"Exception {e.Message} on thread {ThreadNumber} for task {CurrentTask.Describe()}");
+            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent,
+                                                         new HseEventArgs(ErrorSeverity.NonCritical, (uint) ErrorCodes.EventException, ModelNames.Common, e.Message)));
+            CurrentTask.Cancelled = true;
         }
 
         /// <summary>
