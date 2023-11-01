@@ -98,15 +98,13 @@ namespace Model_gRPC_Event_Bridge
                 case EventsMsg.EventArgsOneofCase.HseEventArgs:
                     Task = new TaskEvent<HseEventArgs>(this, (GatedEventWithArgs<HseEventArgs>)EventsList[msg.EventID], msg.HseEventArgs);
                     break;
+                case EventsMsg.EventArgsOneofCase.SafetyStatusArgs:
+                    Task = new TaskEvent<SafetyStatusArgs>(this, (GatedEventWithArgs<SafetyStatusArgs>) EventsList[msg.EventID], msg.SafetyStatusArgs);
+                    break;
                 case EventsMsg.EventArgsOneofCase.PrinterStateArgs:
                     PrinterStateArgs PArgs = msg.PrinterStateArgs;
                     PArgs.PrinterState = (Essentium3D.Internal.Domain.Enums.MainState) PArgs.I;
                     Task = new TaskEvent<PrinterStateArgs>(this, (GatedEventWithArgs<PrinterStateArgs>) EventsList[msg.EventID], PArgs);
-                    break;
-                case EventsMsg.EventArgsOneofCase.SafetyStatusArgs:
-                    SafetyStatusArgs SArgs = msg.SafetyStatusArgs;
-                    SArgs.SafetyStatus = (eSafetyStatus) SArgs.I;
-                    Task = new TaskEvent<SafetyStatusArgs>(this, (GatedEventWithArgs<SafetyStatusArgs>) EventsList[msg.EventID], SArgs);
                     break;
                 default:
                     Task = HseEventArgs.Task(this, ErrorSeverity.Critical, (uint) ErrorCodes.UnrecognizedEvent, ModelNames.EventBridge, 
@@ -327,7 +325,6 @@ namespace Model_gRPC_Event_Bridge
                 {
                     if (sender != this)
                     {
-                        args.I = (int)args.SafetyStatus;
                         EventsMsg msg = new EventsMsg() { EventID = Idx, SafetyStatusArgs = args };
                         QueueMessage(msg);
                     }

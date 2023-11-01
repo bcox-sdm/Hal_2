@@ -9,7 +9,7 @@ namespace Essentium3D.Hardware.Models
 {
     public class SafetyStatusMonitor : BaseArgs, IHardware, IDescribe
     {
-        public eSafetyStatus LastStatus = eSafetyStatus.Unknown;
+        public eSafetyStatus LastStatus = eSafetyStatus.SafetyStatusUnknown;
 
         /// <summary>
         /// Set key to all possible errors for this model
@@ -32,7 +32,7 @@ namespace Essentium3D.Hardware.Models
             GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
             GatedEventBase.Subscribe(CommonEvents.ResetEventLatch, ResetEventLatchHandler);
 
-            CommonEvents.Processor.AddTask(new TaskEvent<SafetyStatusArgs>(this, CommonEvents.SafetyStatus, new SafetyStatusArgs(eSafetyStatus.Unknown),
+            CommonEvents.Processor.AddTask(new TaskEvent<SafetyStatusArgs>(this, CommonEvents.SafetyStatus, new SafetyStatusArgs() { SafetyStatus = eSafetyStatus.SafetyStatusUnknown },
                                            new TaskEvent<MonitorActionArgs>(this, CommonEvents.AlarmMonitorAction, new MonitorActionArgs(() => ReportSafetyStatus()))));
         }
 
@@ -45,7 +45,7 @@ namespace Essentium3D.Hardware.Models
 
         private void ResetEventLatchHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            LastStatus = eSafetyStatus.Unknown;
+            LastStatus = eSafetyStatus.SafetyStatusUnknown;
         }
 
         private void ReportSafetyStatus()
@@ -72,10 +72,10 @@ namespace Essentium3D.Hardware.Models
                     safetyStatus = eSafetyStatus.OpenLid;
                     break;
                 case SafetyStatus.OpenEStop:
-                    safetyStatus = eSafetyStatus.OpenEStop;
+                    safetyStatus = eSafetyStatus.OpenEstop;
                     break;
                 default:
-                    safetyStatus = eSafetyStatus.Unknown;
+                    safetyStatus = eSafetyStatus.SafetyStatusUnknown;
                     break;
             }
 
@@ -93,15 +93,15 @@ namespace Essentium3D.Hardware.Models
 
             if (safetyStatus != LastStatus)
             {
-                TaskEventBase Task = new TaskEvent<SafetyStatusArgs>(this, CommonEvents.SafetyStatus, new SafetyStatusArgs(safetyStatus));
+                TaskEventBase Task = new TaskEvent<SafetyStatusArgs>(this, CommonEvents.SafetyStatus, new SafetyStatusArgs() { SafetyStatus = safetyStatus });
 
-                if ((safetyStatus != eSafetyStatus.Normal) && (LastStatus == eSafetyStatus.Normal  || LastStatus == eSafetyStatus.Unknown))
+                if ((safetyStatus != eSafetyStatus.Normal) && (LastStatus == eSafetyStatus.Normal  || LastStatus == eSafetyStatus.SafetyStatusUnknown))
                 {                                                   // Transition from normal to a new error
                                                                     // Ignore unknown, likely temporary disconnection, dealt with elsewhere
                     Task = HseEventArgs.Task(this, new HseEventArgs(Severity, (uint)safetyStatus, 
                                                                                     ModelNames.SafetyMonitor, $"Machine safety issue {safetyStatus}"), Task);
                 }
-                else if (safetyStatus == eSafetyStatus.Normal && LastStatus != eSafetyStatus.Unknown)
+                else if (safetyStatus == eSafetyStatus.Normal && LastStatus != eSafetyStatus.SafetyStatusUnknown)
                 {                                                   // Transition from error to normal
                     Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)safetyStatus,
                                                                                     ModelNames.SafetyMonitor, ""), Task);
@@ -115,7 +115,7 @@ namespace Essentium3D.Hardware.Models
 
         #region IDescribe
 
-        public string Describe(string Preface = "")
+        public override string Describe(string Preface = "")
         {
             return typeof(SafetyStatus).Name;
         }

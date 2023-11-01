@@ -123,7 +123,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public bool HozzleSafety1 { get; set; } = false;
 
         public string SafetyStatusStr { get; set; }
-        public eSafetyStatus SafetyStatus { get; set; } = eSafetyStatus.Unknown;
+        public eSafetyStatus SafetyStatus { get; set; } = eSafetyStatus.SafetyStatusUnknown;
         private void SafetyStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, SafetyStatusArgs Args)
         {
             SafetyStatus = Args.SafetyStatus;
@@ -144,7 +144,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 case eSafetyStatus.OpenFrontDoor:
                     SafetyStatusStr = "Front Door Open";
                     break;
-                case eSafetyStatus.OpenEStop:
+                case eSafetyStatus.OpenEstop:
                     SafetyStatusStr = "EStop Pressed";
                     break;
                 default:
