@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using MathNet.Numerics.Optimization.TrustRegion;
+using System.Collections.Generic;
 using System.Threading;
 
 namespace Common.GatedEvents
@@ -72,7 +73,8 @@ namespace Common.GatedEvents
         /// Add a task at the end of the queue
         /// </summary>
         /// <param name="task"></param>
-        public void Add(TaskEventBase task)
+        /// <returns>true if no free threads</returns>
+        public bool Add(TaskEventBase task)
         {
             if (!Terminating)
             {
@@ -87,17 +89,20 @@ namespace Common.GatedEvents
                     }
                     else
                     {
-                        Logger.WriteDebug("EventProcessor has no free threads");
+                        Logger.WriteDebug($"Add, EventProcessor has no free threads, Queue: {Count}");
+                        return true;
                     }
                 }
             }
+            return false;
         }
 
         /// <summary>
         /// Add a task to teh front of the queue
         /// </summary>
         /// <param name="task"></param>
-        public void AddToFront(TaskEventBase task)
+        /// <returns>true if no free threads</returns>
+        public bool AddToFront(TaskEventBase task)
         {
             if (!Terminating)
             {
@@ -113,10 +118,12 @@ namespace Common.GatedEvents
                     }
                     else
                     {
-                        Logger.WriteDebug("EventProcessor has no free threads");
+                        Logger.WriteDebug("AddToFront, EventProcessor has no free threads");
+                        return true;
                     }
                 }
             }
+            return false;
         }
 
         public void TerminateProcessing()

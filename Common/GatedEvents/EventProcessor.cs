@@ -129,6 +129,10 @@ namespace Common.GatedEvents
                     }
                 }
             }
+            else
+            {
+                Logger.WriteDebug("At maximum number of threads");
+            }
         }
 
         /// <summary>
@@ -191,7 +195,10 @@ namespace Common.GatedEvents
                         {
                             NextTask.Cancelled = CurrentTask.Cancelled;
                                                                     // Preserve cancelled status of preceding, linked task
-                            TaskList.AddToFront(NextTask);          // Add to front of queue to process as soon as it can be.  Note if cancelled, there might be a callback or WaitingTask that must be done
+                            if (TaskList.AddToFront(NextTask))      // Add to front of queue to process as soon as it can be.  Note if cancelled, there might be a callback or WaitingTask that must be done
+                            {
+                                CreateThread();
+                            }
                             break;
                         }
                         NextTask = NextTask.TaskToRunWhenDone;
@@ -227,15 +234,11 @@ namespace Common.GatedEvents
                 if (MaximumInQueue < NumberInQueue)
                     MaximumInQueue = NumberInQueue;
 
-                if (TaskList.WaitingThreads < 1)                    // Should always be one thread free to avoid locking up behind an event that can't process
-                {
-                    CreateThread();
-                }
-
                 if (Task.LogThis)
                     Logger.WriteDebug("Adding Task: " + Task.Describe());
 
-                TaskList.Add(Task);
+                if (TaskList.Add(Task))
+                    CreateThread();
             }
             catch (InvalidOperationException)                       // Exception will occur if another thread has started closing things down
             {
