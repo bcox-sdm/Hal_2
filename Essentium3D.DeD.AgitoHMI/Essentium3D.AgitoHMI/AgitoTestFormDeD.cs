@@ -578,11 +578,11 @@ namespace Essentium3D.AgitoHMI
                     {
                         _product.FileName = LayerFileName(CurrentLayer);
 
-                        if (cbAutoStartStop.Checked)
-                            _product.StartDataLogging();
-
                         if (_product.IsAborted)
                             break;
+
+                        if (cbAutoStartStop.Checked)
+                            _product.StartDataLogging();
 
                         if (_product.IsPaused)
                         {
@@ -605,9 +605,8 @@ namespace Essentium3D.AgitoHMI
                                 }
 
                                 if (_product.IsAborted)
-                                {
                                     break;
-                                }
+
                                 if ((i & 1) == 1)
                                 {
                                     Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");

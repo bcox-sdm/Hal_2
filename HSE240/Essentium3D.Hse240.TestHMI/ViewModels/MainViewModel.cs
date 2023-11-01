@@ -172,6 +172,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _HseEventCritical, value);
         }
 
+
+        private void HandleCanisterInitialization(HseEventArgs args) {
+            if ((args.ErrorCode == (1 << 28) || args.ErrorCode == (1 << 27)) && args.Model == ModelNames.SmartFeeder) {
+                _syncContext.Post(delegate
+                {
+                    ShowStorePrinterMaterialSetupConfiguration();
+                }, null);
+            }
+        }
         private void TriagedEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
             Guid id = Guid.NewGuid();
@@ -186,6 +195,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                                                             MainState.RESUMING,
                                                             MainState.PAUSING
                                                         };
+
+
+            HandleCanisterInitialization(args);
             switch (args.Severity)
             {
                 case ErrorSeverity.ResolveError:
@@ -681,11 +693,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             if (!_IsPrinterMaterialSetupConfigurationConfigured)
             {
-                _maintenanceServiceClient.InitializeCanisters(new Google.Protobuf.WellKnownTypes.Empty());
-                _syncContext.Post(delegate
-                {
-                    ShowStorePrinterMaterialSetupConfiguration();
-                }, null);
+                //_maintenanceServiceClient.InitializeCanisters(new Google.Protobuf.WellKnownTypes.Empty());
+                //_syncContext.Post(delegate
+                //{
+                //    ShowStorePrinterMaterialSetupConfiguration();
+                //}, null);
             }
         }
 

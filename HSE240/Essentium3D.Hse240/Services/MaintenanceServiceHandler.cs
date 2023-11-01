@@ -461,6 +461,9 @@ namespace Essentium3D.Hse240.Services
 
             canToken.ThrowIfCancellationRequested();
 
+            // Park before wipe in case the Z axis is at or extremely close to 0 from a failed bed probe
+            hse.Park();
+
             // Perform Wipe and check no error
             if (hse is IWipeStation)
             {
@@ -800,10 +803,9 @@ namespace Essentium3D.Hse240.Services
                     canToken.ThrowIfCancellationRequested();
                     int validationCanisterIDin = GetCanisterID(cn.Id);
                     var statusin = autoFilamentSwap.GetCanisterState(validationCanisterIDin);
-                    if (statusin == SmartFeeder.Enums.CanisterState.Loaded || statusin == SmartFeeder.Enums.CanisterState.AutoMode)
+                    if (statusin == SmartFeeder.Enums.CanisterState.Loaded || statusin == SmartFeeder.Enums.CanisterState.AutoMode || statusin == SmartFeeder.Enums.CanisterState.RunOutError)
                     {
                         return;
-
                     }
                     else
                     {
@@ -819,6 +821,13 @@ namespace Essentium3D.Hse240.Services
                     throw new EssentiumHSE240Exception(70018);
                 }
             });
+
+            // Return early if the canister is in runout state, otherwise filament will be fully pulled out of the smart feeder.
+            if (status == SmartFeeder.Enums.CanisterState.RunOutError)
+            {
+                return;
+            }
+
             hse.Park();
 
             canToken.ThrowIfCancellationRequested();

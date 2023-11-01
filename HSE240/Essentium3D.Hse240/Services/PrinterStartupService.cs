@@ -64,6 +64,7 @@ namespace Essentium3D.Hse240.Services
                 if(_controller.IsConnected)
                 {
                     DownloadConfigurations();
+                    Task.Run(() => _controller.InitializeCanisters());
                 }
                 else
                 {
