@@ -80,13 +80,11 @@ namespace Common.GatedEvents
                                                                         // Update GUI with event stats somewhat regularly
                 }
 
-                int i = 4;                                              
-                while (i > 0 && ThreadList.Count < MaxNumberOfThreads && TaskList.WaitingThreads < 1)
-                {                                                       // Limit number of threads to reasonable number or maximum reached or until we have an idle thread
+                while (ThreadList.Count < MaxNumberOfThreads && TaskList.WaitingThreads < 1)
+                {                                                       // Limit number of threads to reasonable minimum number or maximum reached or until we have an idle thread
                                                                         // More threads will be created as tasks are added if it doesn't have at least one idle thread
                     CreateThread();                                     // Create initial threads for processing events
-                    Thread.Sleep(100);                                  // Let one of the created threads start running
-                    i--;
+                    Thread.Sleep(50);                                   // Let one of the created threads start running
                 }
             }
         }
