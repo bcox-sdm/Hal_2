@@ -238,7 +238,12 @@ namespace Common.GatedEvents
         static public void Subscribe<TArgs>(GatedEventWithArgs<TArgs> thisEvent, GatedEventHandler<TArgs> handler) where TArgs : class, IDescribe
         {
             if (thisEvent != null)
-                thisEvent.Subscribers.Add(handler);
+            {
+                lock (thisEvent.Subscribers)
+                {
+                    thisEvent.Subscribers.Add(handler);
+                }
+            }
         }
 
         protected void CloseGates()

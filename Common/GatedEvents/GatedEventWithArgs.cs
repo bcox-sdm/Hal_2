@@ -30,8 +30,11 @@ namespace Common.GatedEvents
 
         public void RegisterEventGate(IDescribe obj, GatedEventHandler<TArgs> Handler)
         {
-            RegisterEventGateObject(obj);
-            GateSubscribers.Add(Handler);
+            lock (GateSubscribers)
+            {
+                RegisterEventGateObject(obj);
+                GateSubscribers.Add(Handler);
+            }
         }
 
         public bool OnEvent(IDescribe Sender, TArgs Args, bool LogThis, bool AlwaysProcess)
