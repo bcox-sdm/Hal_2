@@ -41,7 +41,7 @@ namespace Common.GatedEvents
         /// </summary>
         /// <param name="WaitEvent">Autoreset event associated with processing thread</param>
         /// <returns>Task to process</returns>
-        public TaskEvent GetNext(AutoResetEvent WaitEvent)
+        public TaskEventBase GetNext(AutoResetEvent WaitEvent)
         {
             while (!Terminating)
             {
@@ -72,7 +72,7 @@ namespace Common.GatedEvents
         /// Add a task at the end of the queue
         /// </summary>
         /// <param name="task"></param>
-        public void Add(TaskEvent task)
+        public void Add(TaskEventBase task)
         {
             if (!Terminating)
             {
@@ -97,7 +97,7 @@ namespace Common.GatedEvents
         /// Add a task to teh front of the queue
         /// </summary>
         /// <param name="task"></param>
-        public void AddToFront(TaskEvent task)
+        public void AddToFront(TaskEventBase task)
         {
             if (!Terminating)
             {
@@ -167,7 +167,7 @@ namespace Common.GatedEvents
 
     internal class Node
     {
-        public TaskEvent Task;
+        public TaskEventBase Task;
         public Node Next;
     }
 }

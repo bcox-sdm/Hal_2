@@ -28,7 +28,7 @@ namespace Common
         protected virtual void ErrorEventHandler(ErrorEventArgs e)
         {
             e.Model = Name;
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Error, e));
+            CommonEvents.Processor.AddTask(new TaskEvent<ErrorEventArgs>(this, CommonEvents.Error, e));
             lock (this)
             {
                 if ((e.State == MachineStates.Fault) && CommonEvents.AllowNormalFaultProcessing)

@@ -34,22 +34,8 @@ namespace Common.GatedEvents
             GateSubscribers.Add(Handler);
         }
 
-        public override bool OnEvent(IDescribe Sender, BaseArgs _Args, bool LogThis, bool AlwaysProcess)
+        public bool OnEvent(IDescribe Sender, TArgs Args, bool LogThis, bool AlwaysProcess)
         {
-            var Args = _Args as TArgs;
-            if (_Args != null)
-            {
-                var t = _Args.GetType();
-                if (_Args.GetType() != typeof(TArgs))
-                {
-                    var s = $"Event {Describe()} defined with {typeof(TArgs).Name}, but {_Args.GetType().Name} was supplied by {Sender.Describe()}";
-                    Logger.WriteError(s);
-                    CommonEvents.Processor.AddTask(new TaskEvent(Sender, CommonEvents.HseEvent,
-                                                                 new HseEventArgs(ErrorSeverity.Critical, (uint)ErrorCodes.EventTypeMismatch, ModelNames.Common, s)));
-                    throw new Exception(s);
-                }
-            }
-
             CancellingEvent = false;
 
             if (GateSubscribers.Count > 0)                          // Only process gates if someone signed up to gate this event
@@ -137,6 +123,6 @@ namespace Common.GatedEvents
 
             if (IgnoredExceptions.Count > 0)
                 throw new AggregateException(IgnoredExceptions);
-        }    
+        }
     }
 }

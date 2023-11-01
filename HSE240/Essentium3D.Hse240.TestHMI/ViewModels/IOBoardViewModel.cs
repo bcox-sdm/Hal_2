@@ -89,7 +89,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 if (value != _BuildVolumeDoorOpen)
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.BuildVolumeDoorOpen, new DigitalStateArgs() { State = value }));
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, CommonEvents.BuildVolumeDoorOpen, new DigitalStateArgs() { State = value }));
                 }
             }
         }
@@ -281,7 +281,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 if (value != _RedBuildVolumeLightOn)
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.RedBuildVolumeLightOn, new DigitalStateArgs() { State = value }));
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, CommonEvents.RedBuildVolumeLightOn, new DigitalStateArgs() { State = value }));
                 }
             }
         }
@@ -303,7 +303,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 if (value != _GreenBuildVolumeLightOn)
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.GreenBuildVolumeLightOn, new DigitalStateArgs() { State = value }));
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, CommonEvents.GreenBuildVolumeLightOn, new DigitalStateArgs() { State = value }));
                 }
             }
         }
@@ -325,7 +325,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 if (value != _YellowBuildVolumeLightOn)
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.YellowBuildVolumeLightOn, new DigitalStateArgs() { State = value }));
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, CommonEvents.YellowBuildVolumeLightOn, new DigitalStateArgs() { State = value }));
                 }
             }
         }
@@ -347,7 +347,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 if (value != _Alarm1LightOn)
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Alarm1LightOn, new DigitalStateArgs() { State = value }));
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, CommonEvents.Alarm1LightOn, new DigitalStateArgs() { State = value }));
                 }
             }
         }
@@ -369,7 +369,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 if (value != _Alarm2LightOn)
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Alarm2LightOn, new DigitalStateArgs() { State = value }));
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, CommonEvents.Alarm2LightOn, new DigitalStateArgs() { State = value }));
                 }
             }
         }
@@ -391,7 +391,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 if (value != _SpareLightOn)
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.SpareLightOn, new DigitalStateArgs() { State = value }));
+                    CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, CommonEvents.SpareLightOn, new DigitalStateArgs() { State = value }));
                 }
             }
         }

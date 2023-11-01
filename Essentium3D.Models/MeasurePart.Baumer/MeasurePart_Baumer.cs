@@ -45,9 +45,9 @@ namespace MeasurePart.BaumerOM20
         {
             DisconnectHandler(Sender, ThisEvent, Args);
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeightSensorXOffset, new DoubleArgs() { D = Settings.PartHeightSensorXOffset },
-                                           new TaskEvent(this, AppEvents.PartHeightSensorYOffset, new DoubleArgs() { D = Settings.PartHeightSensorYOffset },
-                                           new TaskEvent(this, AppEvents.PartHeightSensorZOffset, new DoubleArgs() { D = Settings.PartHeightSensorZOffset }))));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PartHeightSensorXOffset, new DoubleArgs() { D = Settings.PartHeightSensorXOffset },
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.PartHeightSensorYOffset, new DoubleArgs() { D = Settings.PartHeightSensorYOffset },
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.PartHeightSensorZOffset, new DoubleArgs() { D = Settings.PartHeightSensorZOffset }))));
         }
 
         private void ConnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
@@ -95,7 +95,7 @@ namespace MeasurePart.BaumerOM20
             Sensor.TurnOnLaser();
             Thread.Sleep(100);                                      // Allow laser to turn on
             PartHeight = Sensor.GetDistance();
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeight, new DoubleArgs() { D = Args.D - PartHeight + Settings.PartHeightSensorZOffset }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PartHeight, new DoubleArgs() { D = Args.D - PartHeight + Settings.PartHeightSensorZOffset }));
             Sensor.TurnOffLaser();
         }
 
@@ -124,7 +124,7 @@ namespace MeasurePart.BaumerOM20
 
         protected void HandleError(HseEventArgs Args)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent, Args));
+            CommonEvents.Processor.AddTask(HseEventArgs.Task(this, Args));
         }
 
         protected override void Dispose(bool Disposing)

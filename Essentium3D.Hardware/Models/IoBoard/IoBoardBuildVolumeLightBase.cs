@@ -16,7 +16,7 @@ namespace Essentium3D.Hardware.Models
             EventToSend = eventToSend;
             _device = IoBoardV1.Instance;
             _channel = channel;
-            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown }));
             GatedEventBase.Subscribe(EventToSend, EventHandler);
         }
 
@@ -25,7 +25,7 @@ namespace Essentium3D.Hardware.Models
             var outputState = state == DigitalState.High ? LightState.On : LightState.Off;
 
             _device.SetLightState(_channel, outputState);
-            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState) state }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState) state }));
         }
 
         public override DigitalState GetState()
@@ -44,7 +44,7 @@ namespace Essentium3D.Hardware.Models
                 default:
                     throw new System.Exception($"Encountered unhandled state {state}.");
             }
-            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState) CurrentState }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState) CurrentState }));
             return CurrentState;
         }
 

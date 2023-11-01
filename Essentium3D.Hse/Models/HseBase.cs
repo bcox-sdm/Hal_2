@@ -173,7 +173,7 @@ namespace Essentium3D.Hse.Models
         /// </summary>
         protected virtual void CheckAlarms()
         {
-            TaskEvent Task = null;
+            TaskEventBase Task = null;
 
             // General Axes Errors
 
@@ -186,7 +186,7 @@ namespace Essentium3D.Hse.Models
                 else if ((ReportedEvents & HseEvents.USER_PROGRAM_ERROR) != 0)
                 {
                     ReportedEvents &= ~HseEvents.USER_PROGRAM_ERROR;
-                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR,
+                    Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR,
                                                                                     controller.ModelName, ""), Task);
                 }
 
@@ -197,7 +197,7 @@ namespace Essentium3D.Hse.Models
                 else if ((ReportedEvents & HseEvents.COMMUNICATION) != 0)
                 {
                     ReportedEvents &= ~HseEvents.COMMUNICATION;
-                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.COMMUNICATION,
+                    Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.COMMUNICATION,
                                                                                     controller.ModelName, ""), Task);
                 }
 
@@ -209,7 +209,7 @@ namespace Essentium3D.Hse.Models
             }
         }
 
-        protected void DoOneEvent(HseEvents EventToDo, ModelNames Model, string Message, ref TaskEvent Task)
+        protected void DoOneEvent(HseEvents EventToDo, ModelNames Model, string Message, ref TaskEventBase Task)
         {
             if (!DisableEvents.HasFlag(EventToDo))               // Not ignoring this event
             {
@@ -221,7 +221,7 @@ namespace Essentium3D.Hse.Models
 
                     ErrorSeverity Severity = (ApplicableCriticalStates & PrinterState) != 0 ? ErrorSeverity.Critical : ErrorSeverity.NonCritical;
 
-                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(Severity, (uint)EventToDo, Model, Message), Task);
+                    Task = HseEventArgs.Task(this, new HseEventArgs(Severity, (uint)EventToDo, Model, Message), Task);
                 }
             }
         }
@@ -339,12 +339,12 @@ namespace Essentium3D.Hse.Models
         {
             IsAborted = false;
             ClearLatchedErrors();
-            CommonEvents.Processor.DoTask(new TaskEvent(this, CommonEvents.ResetEventLatch));
+            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, CommonEvents.ResetEventLatch));
         }
 
         public virtual void RaiseHseEvent(HseEventArgs Args)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent, Args));
+            CommonEvents.Processor.AddTask(HseEventArgs.Task(this, Args));
         }
 
         public void HseEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
@@ -369,7 +369,7 @@ namespace Essentium3D.Hse.Models
                 //    }
                 //}
             }
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TriagedEvent, Args));
+            CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, Args));
         }
 
         public void ResetEventLatchHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)

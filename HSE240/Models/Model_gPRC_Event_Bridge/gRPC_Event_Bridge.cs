@@ -9,6 +9,12 @@ using System.Reflection;
 
 namespace Model_gRPC_Event_Bridge
 {
+    public enum ErrorCodes
+    {
+        PlaceHolder = 1000,
+        UnrecognizedEvent = 1001,
+    }
+
     public class gRPCEventBridge : ModelBase
     {
         public override bool Faulted { get { return false; } }      // Model doesn't have a fault state
@@ -62,42 +68,53 @@ namespace Model_gRPC_Event_Bridge
 
         public void Process(EventsMsg msg)
         {
-            BaseArgs args;
+            TaskEventBase Task;
             switch (msg.EventArgsCase)
             {
                 case EventsMsg.EventArgsOneofCase.DoubleArgs:
-                    args = msg.DoubleArgs;
+                    Task = new TaskEvent<DoubleArgs>(this, (GatedEventWithArgs<DoubleArgs>)EventsList[msg.EventID], msg.DoubleArgs);
                     break;
                 case EventsMsg.EventArgsOneofCase.IntArgs:
-                    args = msg.IntArgs;
+                    Task = new TaskEvent<IntArgs>(this, (GatedEventWithArgs<IntArgs>)EventsList[msg.EventID], msg.IntArgs);
                     break;
                 case EventsMsg.EventArgsOneofCase.BoolArgs:
-                    args = msg.BoolArgs;
+                    Task = new TaskEvent<BoolArgs>(this, (GatedEventWithArgs<BoolArgs>)EventsList[msg.EventID], msg.BoolArgs);
                     break;
                 case EventsMsg.EventArgsOneofCase.IntBoolArgs:
-                    args = msg.IntBoolArgs;
+                    Task = new TaskEvent<IntBoolArgs>(this, (GatedEventWithArgs<IntBoolArgs>)EventsList[msg.EventID], msg.IntBoolArgs);
                     break;
                 case EventsMsg.EventArgsOneofCase.IntDoubleArgs:
-                    args = msg.IntDoubleArgs;
+                    Task = new TaskEvent<IntDoubleArgs>(this, (GatedEventWithArgs<IntDoubleArgs>)EventsList[msg.EventID], msg.IntDoubleArgs);
                     break;
                 case EventsMsg.EventArgsOneofCase.IntIntArgs:
-                    args = msg.IntIntArgs;
+                    Task = new TaskEvent<IntIntArgs>(this, (GatedEventWithArgs<IntIntArgs>)EventsList[msg.EventID], msg.IntIntArgs);
                     break;
                 case EventsMsg.EventArgsOneofCase.Int2String2Args:
-                    args = msg.Int2String2Args;
+                    Task = new TaskEvent<Int2String2Args>(this, (GatedEventWithArgs<Int2String2Args>)EventsList[msg.EventID], msg.Int2String2Args);
                     break;
                 case EventsMsg.EventArgsOneofCase.DigitalStateArgs:
-                    args = msg.DigitalStateArgs;
+                    Task = new TaskEvent<DigitalStateArgs>(this, (GatedEventWithArgs<DigitalStateArgs>)EventsList[msg.EventID], msg.DigitalStateArgs);
                     break;
                 case EventsMsg.EventArgsOneofCase.HseEventArgs:
-                    args = msg.HseEventArgs;
+                    Task = new TaskEvent<HseEventArgs>(this, (GatedEventWithArgs<HseEventArgs>)EventsList[msg.EventID], msg.HseEventArgs);
+                    break;
+                case EventsMsg.EventArgsOneofCase.PrinterStateArgs:
+                    PrinterStateArgs PArgs = msg.PrinterStateArgs;
+                    PArgs.PrinterState = (Essentium3D.Internal.Domain.Enums.MainState) PArgs.I;
+                    Task = new TaskEvent<PrinterStateArgs>(this, (GatedEventWithArgs<PrinterStateArgs>) EventsList[msg.EventID], PArgs);
+                    break;
+                case EventsMsg.EventArgsOneofCase.SafetyStatusArgs:
+                    SafetyStatusArgs SArgs = msg.SafetyStatusArgs;
+                    SArgs.SafetyStatus = (eSafetyStatus) SArgs.I;
+                    Task = new TaskEvent<SafetyStatusArgs>(this, (GatedEventWithArgs<SafetyStatusArgs>) EventsList[msg.EventID], SArgs);
                     break;
                 default:
-                    args = null; 
+                    Task = HseEventArgs.Task(this, ErrorSeverity.Critical, (uint) ErrorCodes.UnrecognizedEvent, ModelNames.EventBridge, 
+                                             $"Unrecognized event type {msg.EventArgsCase}"); 
                     break;
             }
 
-            EventsList[msg.EventID].QueueUp(this, args);
+            CommonEvents.Processor.AddTask(Task);
         }
 
         #endregion
@@ -310,8 +327,8 @@ namespace Model_gRPC_Event_Bridge
                 {
                     if (sender != this)
                     {
-                        var NewArgs = new IntArgs() { I = (int)args.SafetyStatus };
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, IntArgs = NewArgs };
+                        args.I = (int)args.SafetyStatus;
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, SafetyStatusArgs = args };
                         QueueMessage(msg);
                     }
                 });
@@ -324,8 +341,8 @@ namespace Model_gRPC_Event_Bridge
                 {
                     if (sender != this)
                     {
-                        var NewArgs = new IntArgs() { I = (int)args.PrinterState };
-                        EventsMsg msg = new EventsMsg() { EventID = Idx, IntArgs = NewArgs };
+                        args.I = (int)args.PrinterState;
+                        EventsMsg msg = new EventsMsg() { EventID = Idx, PrinterStateArgs = args };
                         QueueMessage(msg);
                     }
                 });

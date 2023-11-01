@@ -136,7 +136,7 @@ namespace Essentium3D.Hse240.Services
             offset = isIncrement ? offset + ammount : offset - ammount;
             _controller.ToolHeads[1].Offsets[2] = offset;
             _controller.SaveOffsets((_controller.ToolHeads[1].Offsets[0], _controller.ToolHeads[1].Offsets[1], _controller.ToolHeads[1].Offsets[2]));
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.T1ZOffset, new DoubleArgs() { D = offset }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T1ZOffset, new DoubleArgs() { D = offset }));
         }
 
         public async Task UpdateT1YOffset(double ammount, bool isIncrement)
@@ -145,7 +145,7 @@ namespace Essentium3D.Hse240.Services
             offset = isIncrement ? offset + ammount : offset - ammount;
             _controller.ToolHeads[1].Offsets[1] = offset;
             _controller.SaveOffsets((_controller.ToolHeads[1].Offsets[0], _controller.ToolHeads[1].Offsets[1], _controller.ToolHeads[1].Offsets[2]));
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.T1YOffset, new DoubleArgs() { D = offset }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T1YOffset, new DoubleArgs() { D = offset }));
         }
 
         public async Task UpdateT1XOffset(double ammount, bool isIncrement)
@@ -154,7 +154,7 @@ namespace Essentium3D.Hse240.Services
             offset = isIncrement ? offset + ammount : offset - ammount;
             _controller.ToolHeads[1].Offsets[0] = offset;
             _controller.SaveOffsets((_controller.ToolHeads[1].Offsets[0], _controller.ToolHeads[1].Offsets[1], _controller.ToolHeads[1].Offsets[2]));
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.T1XOffset, new DoubleArgs() { D = offset }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T1XOffset, new DoubleArgs() { D = offset }));
         }
 
         public async Task ForceZposition(double newPosition)

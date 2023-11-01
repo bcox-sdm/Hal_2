@@ -2,7 +2,7 @@
 
 namespace Common.Events
 {
-    public class PrinterStateArgs : BaseArgs
+    public partial class PrinterStateArgs : BaseArgs
     {
         public MainState PrinterState;
 

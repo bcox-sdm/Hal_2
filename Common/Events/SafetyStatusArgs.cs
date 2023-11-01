@@ -12,7 +12,7 @@ namespace Common.Events
         OpenEStop = 6
     }
 
-    public class SafetyStatusArgs : BaseArgs
+    public partial class SafetyStatusArgs : BaseArgs
     {
         public eSafetyStatus SafetyStatus;
 

@@ -23,8 +23,8 @@ namespace Essentium3D.Hardware.Models
             EventToSend = eventToSend;
             _device = IoBoardV1.Instance;
             mask = CanisterValues[id];
-            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown },
-                                           new TaskEvent(this, CommonEvents.MonitorAction, new MonitorActionArgs(() => GetState()))));
+            CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown },
+                                           new TaskEvent<MonitorActionArgs>(this, CommonEvents.MonitorAction, new MonitorActionArgs(() => GetState()))));
         }
 
         protected DigitalState LastValue = DigitalState.Unknown;
@@ -35,7 +35,7 @@ namespace Essentium3D.Hardware.Models
 
             if (NewState != LastValue)
             {
-                CommonEvents.Processor.AddTask(new Common.GatedEvents.TaskEvent(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState) NewState }));
+                CommonEvents.Processor.AddTask(new Common.GatedEvents.TaskEvent<DigitalStateArgs>(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState) NewState }));
                 LastValue = NewState;
             }
 

@@ -1,6 +1,8 @@
+using Common.GatedEvents;
 using System;
 using System.ComponentModel;
 using System.Text;
+using System.Threading.Tasks;
 using static Google.Protobuf.Reflection.SourceCodeInfo.Types;
 
 namespace Common.Events
@@ -114,6 +116,36 @@ namespace Common.Events
             this.ErrorCode = ErrorCode;
             this.Model = Model;
             this.Message = Message;
+        }
+
+        public static TaskEventBase Task(IDescribe Sender, ErrorSeverity Severity, uint ErrorCode, ModelNames Model, string Message, TaskEventBase Task = null)
+        {
+            var Args = new HseEventArgs()
+            {
+                Severity = Severity,
+                ErrorCode = ErrorCode,
+                Model = Model,
+                Message = Message
+            };
+
+            return new TaskEvent<HseEventArgs>()
+            {
+                Sender = Sender,
+                Event = CommonEvents.HseEvent,
+                Args = Args,
+                TaskToRunWhenDone = Task
+            };
+        }
+
+        public static TaskEventBase Task(IDescribe Sender, HseEventArgs Args, TaskEventBase Task = null)
+        {
+            return new TaskEvent<HseEventArgs>()
+            {
+                Sender = Sender,
+                Event = CommonEvents.HseEvent,
+                Args = Args,
+                TaskToRunWhenDone = Task
+            };
         }
 
         public override string Describe(string Preface = "") { return $"{Preface} ErrorEventArgs: {Severity}, {Model}-{ErrorCode}: {Message}"; }

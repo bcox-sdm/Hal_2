@@ -139,7 +139,7 @@ namespace Common.GatedEvents
         /// <param name="ThreadNumber">0 to n-1 for n event processing threads created</param>
         private void DoWork(int ThreadNumber)
         {
-            TaskEvent CurrentTask;
+            TaskEventBase CurrentTask;
             AutoResetEvent ThreadWait = new AutoResetEvent(false);
 
             while (!TaskList.Terminating && ThreadNumber < MaxNumberOfThreads)
@@ -203,10 +203,10 @@ namespace Common.GatedEvents
             WaitingForDone.Set();
         }
 
-        private void ProcessException(TaskEvent CurrentTask, int ThreadNumber, Exception e)
+        private void ProcessException(TaskEventBase CurrentTask, int ThreadNumber, Exception e)
         {
             Logger.WriteError($"Exception {e.Message} on thread {ThreadNumber} for task {CurrentTask.Describe()}");
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent,
+            CommonEvents.Processor.AddTask(HseEventArgs.Task(this,
                                                          new HseEventArgs(ErrorSeverity.NonCritical, (uint) ErrorCodes.EventException, ModelNames.Common, e.Message)));
             CurrentTask.Cancelled = true;
         }
@@ -217,7 +217,7 @@ namespace Common.GatedEvents
         /// Routine will add new threads if there are fewer threads than the max permitted and the queue is not empty
         /// </summary>
         /// <param name="Task"></param>
-        public void AddTask(TaskEvent Task)
+        public void AddTask(TaskEventBase Task)
         {
             try
             {
@@ -247,11 +247,11 @@ namespace Common.GatedEvents
         /// Synchronously perform a Task or linked tasks.  Will block until task is done.
         /// </summary>
         /// <param name="Task"></param>
-        public void DoTask(TaskEvent Task)
+        public void DoTask(TaskEventBase Task)
         {
             AutoResetEvent DoTaskWait = new AutoResetEvent(false);
 
-            var WaitTask = new TaskEvent(this, CommonEvents.WaitForThisTaskToFinish, new WaitForEventArgs(DoTaskWait), null, true);
+            TaskEventBase WaitTask = new TaskEvent<WaitForEventArgs>(this, CommonEvents.WaitForThisTaskToFinish, new WaitForEventArgs(DoTaskWait), null, true);
             AddTask(Task.AddAsLastTask(WaitTask));
 
             while (!TaskList.Terminating)

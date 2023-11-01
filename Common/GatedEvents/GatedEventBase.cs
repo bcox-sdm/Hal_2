@@ -180,15 +180,6 @@ namespace Common.GatedEvents
         }
 
         /// <summary>
-        /// Process this event
-        /// </summary>
-        /// <param name="obj"></param>
-        /// <param name="Args"></param>
-        /// <param name="LogThis"></param>
-        /// <returns>true if event cancelled, false if processed successfully</returns>
-        public abstract bool OnEvent(IDescribe obj, BaseArgs Args, bool LogThis, bool AlwaysProcess);
-
-        /// <summary>
         /// Release an event for processing
         /// 
         /// Note:  This routine must be called from within a gate handler or it may be ignored, for example: PrintLineEvent.ReleaseEvent(this);
@@ -269,11 +260,6 @@ namespace Common.GatedEvents
                 }
                 return (s.Length > 2 ? s.Substring(2) : "");
             }
-        }
-
-        public virtual void QueueUp(IDescribe Sender, BaseArgs Args)
-        {
-            CommonEvents.Processor.AddTask(new TaskEvent(Sender, this, Args));
         }
 
         public void Terminate()

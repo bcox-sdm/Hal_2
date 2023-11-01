@@ -2164,7 +2164,7 @@ namespace Essentium3D.AgitoHMI
 
         private void AgitoTestFormHse240_FormClosed(object sender, FormClosedEventArgs e)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TerminateMachine));
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, CommonEvents.TerminateMachine));
         }
 
         private async void btnFindAxesMaxLimit_Click(object sender, EventArgs e)
