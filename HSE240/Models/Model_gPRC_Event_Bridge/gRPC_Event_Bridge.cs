@@ -112,6 +112,7 @@ namespace Model_gRPC_Event_Bridge
                     break;
             }
 
+            Logger.WriteDebug($"Msg: Process, EventID: {msg.EventID}, {Task.Describe()}");
             CommonEvents.Processor.AddTask(Task);
         }
 
@@ -356,10 +357,12 @@ namespace Model_gRPC_Event_Bridge
             {
                 if (EventObserver is not null)
                 {
+                    Logger.WriteDebug($"Msg: QueueMessage, observer: {Msg}");
                     EventObserver.OnNext(Msg);
                 }
                 else
                 {
+                    Logger.WriteDebug($"Msg: QueueMessage, EventQueue: {Msg}");
                     EventQueue.Add(Msg);
                 }
             }

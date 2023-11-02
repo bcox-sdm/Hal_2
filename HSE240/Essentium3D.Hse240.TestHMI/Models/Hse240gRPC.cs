@@ -5,7 +5,7 @@ using Model_gRPC_Event_Bridge;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-
+using Common;
 
 namespace Essentium3D.Hse240.TestHMI.Models
 {
@@ -40,7 +40,7 @@ namespace Essentium3D.Hse240.TestHMI.Models
                         while (await Call.ResponseStream.MoveNext())
                         {
                             var msg = Call.ResponseStream.Current;
-                            System.Diagnostics.Debug.WriteLine($"InitgRPC, msg");
+                            Common.Logger.WriteDebug($"Msg: InitgRPC reading, msg");
                             if (msg != null)
                             {
                                 Bridge.Process(msg);
@@ -68,6 +68,7 @@ namespace Essentium3D.Hse240.TestHMI.Models
                     {
                         EventsMsg Msg = Bridge.EventQueue.Take();           // Blocking method will wait until data available or terminated
 
+                        Common.Logger.WriteDebug($"Msg: Writing {Msg}");
                         if (Msg != null)
                             await Call.RequestStream.WriteAsync(Msg);
                     }

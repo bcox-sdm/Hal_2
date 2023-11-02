@@ -153,7 +153,7 @@ namespace Common.GatedEvents
                     try
                     {
                         if (CurrentTask.LogThis)
-                            Logger.WriteDebug($"DoWork ({ThreadNumber}), Event: {CurrentTask.Describe()}");
+                            Logger.WriteDebug($"DoWork ({ThreadNumber}, {TaskList.Count}), Event: {CurrentTask.Describe()}");
 
                         if (CurrentTask.Stopwatch != null)          // Continuation tasks do not wait in queue after first task completes, so don't count them
                         {
