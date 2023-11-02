@@ -128,6 +128,7 @@ namespace Essentium3D.AgitoHMI
 
                 GatedEventBase.Subscribe(CommonEvents.HseEvent, HseEventHandler);
                 GatedEventBase.Subscribe(AppEvents.LaserEnable, LaserEnableHandler);
+                GatedEventBase.Subscribe(AppEvents.LaserAiming, LaserAimingHandler);
                 GatedEventBase.Subscribe(AppEvents.PartHeightSensorXOffset, PartHeightSensorXOffsetHandler);
                 GatedEventBase.Subscribe(AppEvents.PartHeightSensorYOffset, PartHeightSensorYOffsetHandler);
                 GatedEventBase.Subscribe(AppEvents.PartHeightSensorZOffset, PartHeightSensorZOffsetHandler);
@@ -177,20 +178,8 @@ namespace Essentium3D.AgitoHMI
                     Logger.WriteError($"Critical Error: {args.Describe()}");
                     _product.AbortAll();
 
-                    cbLaserAiming.Invoke((MethodInvoker)delegate ()
-                     {
-                         cbLaserAiming.Checked = false;
-                     });
-
-                    tbLaserPower.Invoke((MethodInvoker)delegate ()
-                    {
-                        tbLaserPower.Value = 0;
-                    });
-
-                    cbEnableLaser.Invoke((MethodInvoker)delegate ()
-                    {
-                        cbEnableLaser.Checked = false;
-                    });
+                    CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LaserEnable, new BoolArgs() { B = false },
+                                                   new TaskEvent<BoolArgs>(this, AppEvents.LaserAiming, new BoolArgs() { B = false })));
 
                     cbArgonValve.Invoke((MethodInvoker)delegate ()
                     {
@@ -1566,22 +1555,15 @@ namespace Essentium3D.AgitoHMI
 
         private void cbLaserAiming_CheckedChanged(object sender, EventArgs e)
         {
-            try
-            {
-                if (cbLaserAiming.Checked)
-                {
-                    _product.Laser.StartAiming();
-                }
-                else
-                {
-                    _product.Laser.StopAiming();
-                }
-            }
-            catch (Exception)
-            {
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LaserAiming, new BoolArgs() { B = cbLaserAiming.Checked }));  
+        }
 
-                throw;
-            }
+        private void LaserAimingHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            cbLaserAiming.Invoke((MethodInvoker)delegate
+            {
+                cbLaserAiming.Checked = Args.B;
+            });
         }
 
         private void tbLaserPower_Scroll(object sender, EventArgs e)

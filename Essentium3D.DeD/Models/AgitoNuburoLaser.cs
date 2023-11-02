@@ -42,6 +42,7 @@ namespace Essentium3D.DeD.Models
 
             GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
             GatedEventBase.Subscribe(AppEvents.LaserEnable, LaserEnableHandler);
+            GatedEventBase.Subscribe(AppEvents.LaserAiming, LaserAimingHandler);
         }
 
         /// <summary>
@@ -85,42 +86,36 @@ namespace Essentium3D.DeD.Models
             _IOPort.Messenger.SetRegister<int>(Registers.Controller101.LASER_MODE, (int) NewMode);
         }
 
-        /// <summary>
-        /// Disable Sequence
-        /// </summary>
-        public override void Disable()
-        {
-            SetLaserMode(LaserMode.DISABLED);
-            _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_ENABLE, false);
-            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LaserEnable, new BoolArgs() { B = false }));
-            StopLaser();
-            SetPower(0);
-            Task.Delay(_settings.DisableDelay).Wait();
-        }
+        public override void Disable() => CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LaserEnable, new BoolArgs() { B = false }));
+                                                                    // Include for compatibility with ILaser
 
-        /// <summary>
-        /// Enable Sequence includes a 2 second delay;
-        /// </summary>
-        public override void Enable()
-        {
-            SetLaserMode(LaserMode.MANUAL_CONTROL);                 // Assume manual control.  If a gcode file is run, it will put it into another mode
-                                                                    // Manual mode will allow the user to set powers, etc. without interference with the firmware,
-                                                                    // which sets the power for normal welding in all other control modes
-            StopLaser();
-            _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_ENABLE, true);
-            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LaserEnable, new BoolArgs() { B = true }));
-            Task.Delay(_settings.EnableDelay).Wait();
-        }
+        public override void Enable() => CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LaserEnable, new BoolArgs() { B = true }));
+                                                                    // Include for compatibility with ILaser
 
         private void LaserEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            if (Sender != this)
+            if (Args.B)                                             // Enable laser
             {
-                if (Args.B)
-                    Enable();
-                else
-                    Disable();
+                SetLaserMode(LaserMode.MANUAL_CONTROL);             // Assume manual control.  If a gcode file is run, it will put it into another mode
+                                                                    // Manual mode will allow the user to set powers, etc. without interference with the firmware,
+                                                                    // which sets the power for normal welding in all other control modes
+                StopLaser();
+                _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_ENABLE, true);
+                Task.Delay(_settings.EnableDelay).Wait();
             }
+            else                                                    // Disable laser
+            {
+                SetLaserMode(LaserMode.DISABLED);
+                _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_ENABLE, false);
+                StopLaser();
+                SetPower(0);
+                Task.Delay(_settings.DisableDelay).Wait();
+            }
+        }
+
+        private void LaserAimingHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_AIM, Args.B);
         }
 
         public override bool GetErrorSignal() => _IOPort.GetDigitalInput(_settings.ErrorSignalDIn);
@@ -137,8 +132,11 @@ namespace Essentium3D.DeD.Models
             return (int)((alpha * MaxVoltage*1000) + (alpha - 1.0) * MinVoltage*1000);
         }
 
-        public override void StartAiming() => _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_AIM, true);
-        public override void StopAiming() => _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_AIM, false);
+        public override void StartAiming() => CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LaserAiming, new BoolArgs() { B =  true }));
+                                                                    // Include for compatibility with ILaser
+
+        public override void StopAiming() => CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LaserAiming, new BoolArgs() { B = false }));
+                                                                    // Include for compatibility with ILaser
 
         public override void StartLaser()
         {
