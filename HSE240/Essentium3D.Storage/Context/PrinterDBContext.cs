@@ -46,11 +46,11 @@ namespace Essentium3D.Storage.Context
         {
             var folder = Environment.SpecialFolder.LocalApplicationData;
             var path = Environment.GetFolderPath(folder);
-            var essentiumFodler = System.IO.Path.Join(path, "Essentium3D");
+            var essentiumFodler = System.IO.Path.Join(path, "Essentium");
             System.IO.Directory.CreateDirectory(essentiumFodler);
 
 
-            _DbPath = System.IO.Path.Join(path,"Essentium3D", "Printer.db");
+            _DbPath = System.IO.Path.Join(path,"Essentium", "Printer.db");
             var password = configuration.GetValue<string>("SqlLite:EncryptKey");
             _connection = $"Data Source={_DbPath};Password={password}";
         }

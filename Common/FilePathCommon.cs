@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 
 namespace Common
 {
@@ -7,7 +8,7 @@ namespace Common
 #if DEBUG
         public static string CONFIG_BASE_PATH = $"{Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)}\\Essentium\\"; // Use Main repository during debugging.  Config files are in repository
 #else
-            public static string CONFIG_BASE_PATH = @"..\MachineConfiguration\"; 
+            public static string CONFIG_BASE_PATH = $"{ new FileInfo( typeof(FilePathCommon).Assembly.Location).Directory.FullName }\\..\\MachineConfiguration\\"; 
 #endif
         public static string ESSENTIUM_FOLDER = @"c:\\Essentium\\";
         public static string LOG_DATA_FOLDER = @"LoggingData\\";
