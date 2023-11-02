@@ -27,7 +27,7 @@ namespace Essentium3D.Hse240.TestHMI.Models
 
         private void InitgRPC()
         { 
-            Console.WriteLine("Starting background task to receive messages");
+            Common.Logger.WriteDebug("Msg: Starting background task to receive");
 
             var ReadThread = new Thread(async () =>
             {
@@ -58,7 +58,7 @@ namespace Essentium3D.Hse240.TestHMI.Models
             ReadThread.Name = "HMIReceive";
             ReadThread.Start();
 
-            Console.WriteLine("Starting to send messages");
+            Console.WriteLine("Msg: Starting to send");
 
             var WriteThread = new Thread(async () =>
             {

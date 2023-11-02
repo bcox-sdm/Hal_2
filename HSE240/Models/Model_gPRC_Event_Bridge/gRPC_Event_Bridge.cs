@@ -1,7 +1,7 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
+//using CommonApp;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -22,7 +22,7 @@ namespace Model_gRPC_Event_Bridge
         public GatedEventBase[] EventsList;
         private string[] EventNames;
 
-        public gRPCEventBridge(string Name, List<Type> EventContainers) : base(Name)
+        public gRPCEventBridge(string Name, List<Type> EventContainers, Enum EventIDs, Type EventIDsType) : base(Name)
         {
             MakeEventsList(EventContainers);                        // Subscribe to events not in CommonEvents
 
@@ -31,9 +31,35 @@ namespace Model_gRPC_Event_Bridge
 
         #region IEventsBridge
 
+        private void test(Type EventIDsType)
+        {
+            int[] values = (int[])Enum.GetValues(EventIDsType);
+            int max = 0;
+            foreach (int value in values)
+                if (value > max)
+                    max = value;
+
+            EventsList = new GatedEventBase[max + 1];
+            string[] EventNameSource = System.Enum.GetNames(EventIDsType);
+            EventNames = new string[max + 1];
+            for (int i = 0; i < EventNameSource.Length; i++)
+            {
+                int idx = values[i];
+                EventNames[idx] = EventNameSource[i].ToUpper();
+            }
+
+            foreach (var id in System.Enum.GetValues(EventIDsType))
+            {
+                if (EventsList[(int)id] == null)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Error: No event defined for Event with ID {id}");
+                }
+            }
+        }
+
         private void MakeEventsList(List<Type> EventContainers)
         {
-            int[] values = (int[])Enum.GetValues(typeof(EventIDs));
+            int[] values = (int[])Enum.GetValues(typeof(EventIDsType));
             int max = 0;
             foreach (int value in values)
                 if (value > max)

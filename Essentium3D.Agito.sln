@@ -46,6 +46,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Protos", "Protos", "{F9E890
 	ProjectSection(SolutionItems) = preProject
 		HSE240\Protos\Advance.proto = HSE240\Protos\Advance.proto
 		HSE240\Protos\Calibrate.proto = HSE240\Protos\Calibrate.proto
+		HSE240\Protos\EventArgs.proto = HSE240\Protos\EventArgs.proto
 		HSE240\Protos\FileManager.proto = HSE240\Protos\FileManager.proto
 		HSE240\Protos\General.proto = HSE240\Protos\General.proto
 		HSE240\Protos\Jogging.proto = HSE240\Protos\Jogging.proto
@@ -108,6 +109,7 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CommonApp", "Ded\CommonApp\CommonApp.csproj", "{4DA75BE8-8D44-4CF7-B0F3-E63676D66D62}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CommonApp", "HSE240\CommonApp\CommonApp.csproj", "{B77FD2FF-C689-4C34-857A-5F45758E90FD}"
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Essentium3D.Models", "Essentium3D.Models", "{A0F76191-E185-4081-A5BB-8E59BC85AB63}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MeasurePart.BLTouch", "Essentium3D.Models\MeasurePart.BLTouch\MeasurePart.BLTouch.csproj", "{14EEAE1A-CC64-4845-8BA3-C0E1473BB4A5}"

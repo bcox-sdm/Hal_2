@@ -1,6 +1,7 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
+using CommonApp;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
@@ -248,7 +249,7 @@ namespace Essentium3D.Hse240.Models
             MinUserProgramVersion = Versions.MinUp;
             MinFirmwareVersion = Versions.MinFw;
 
-            List<Type> EventContainers = new List<Type>() { typeof(CommonEvents) };
+            List<Type> EventContainers = new List<Type>() { typeof(CommonEvents), EventIDs, typeof(EventIDs) };
             Bridge = new gRPCEventBridge("Hse240", EventContainers);
 
             Build();

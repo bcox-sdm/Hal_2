@@ -35,6 +35,8 @@ namespace Essentium3D.Hse240.TestHMI
 
         public MainWindow()
         {
+            Common.Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
+
             this.InitializeComponent();
 
             /*this.navigationServiceEx = new Navigation.NavigationServiceEx();
@@ -44,7 +46,6 @@ namespace Essentium3D.Hse240.TestHMI
 
             // Navigate to the home page.
             this.Loaded += (sender, args) => this.navigationServiceEx.Navigate(new Uri("Views/InitializingPage.xaml", UriKind.RelativeOrAbsolute));*/
-
 
             var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
             MachineMaker = new InitEventProcessor("Main Window", EventContainers);
