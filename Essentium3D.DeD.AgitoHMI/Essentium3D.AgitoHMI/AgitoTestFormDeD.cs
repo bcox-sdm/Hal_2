@@ -484,57 +484,20 @@ namespace Essentium3D.AgitoHMI
             lbTotalAdjustment.Text = "0";
         }
 
-        private string FileSourceNoExtension;
-        private int LayerCount;
-        private string LayerFileName(int layer) { return $"{FileSourceNoExtension}, Layer {layer}.gcode"; }
         private void btnSelectFile_Click(object sender, EventArgs e)
         {
-            var delimiters = new char[] { ' ', ',' };
-            var file = string.Empty;
             if (openFileDialog1.ShowDialog() == DialogResult.OK)
             {
                 var filePath = openFileDialog1.FileName;
-                file = Path.GetFileName(filePath);
-                FileSourceNoExtension = Path.GetFileNameWithoutExtension(filePath);
-                StreamReader In = new StreamReader(filePath);
-
-                // Create destination folder for layer files
-                _product.FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), $"{FileSourceNoExtension}_{DateTime.Now.ToString("yyyy-MM-dd_HH-mm")}");
-                if (Directory.Exists(_product.FileDirectory))
-                    Directory.Delete(_product.FileDirectory, true); // Delete old files to avoid confusion
-                Thread.Sleep(200);
-                Directory.CreateDirectory(_product.FileDirectory);
-
-                // Create separate layer files
-                bool FoundFirstLayer = false;
-                LayerCount = 1;
-                var OutfileName = Path.Combine(_product.FileDirectory, LayerFileName(LayerCount));
-                StreamWriter Out = new StreamWriter(OutfileName, false);
-                while (!In.EndOfStream)
-                {
-                    string s = In.ReadLine().ToLower();
-                    string[] tokens = s.Split(' ');
-                    if (tokens.Length == 6)                         // Target line looks like this:   ; Layer 1, Z = 0.300
-                    {
-                        if (tokens[0] == ";" && tokens[3] == "z" && tokens[1] == "layer")
-                        {
-                            if (FoundFirstLayer)                    // Ignore first layer label to put header in first layer file
-                            {
-                                Out.Close();
-                                Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(++LayerCount)), false);
-                            }
-                            else
-                                FoundFirstLayer = true;
-                        }
-                    }
-                    Out.WriteLine(s);
-                }
-                In.Close();
-                Out.Close();
-
+                LayerCount = _product.ProcessFile(filePath);
                 CurrentFile.Text = filePath;
             }
-            btnPrint.Enabled = !string.IsNullOrEmpty(file);
+            else
+            {
+                LayerCount = 0;
+                CurrentFile.Text = "";
+            }
+            btnPrint.Enabled = (LayerCount > 0);
         }
 
         private int _CurrentLayer = 0;
@@ -552,6 +515,7 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+        private int LayerCount;
         private void btnPrint_Click(object sender, EventArgs e)
         {
             DialogResult dialogResult = MessageBox.Show("Do you have the correct topo selected for this print?", "Topo Status", MessageBoxButtons.YesNo);
@@ -581,7 +545,7 @@ namespace Essentium3D.AgitoHMI
 
                     while (CurrentLayer <= LayerCount)
                     {
-                        _product.FileName = LayerFileName(CurrentLayer);
+                        _product.FileName = _product.LayerFileName(CurrentLayer);
 
                         if (_product.IsAborted)
                             break;
