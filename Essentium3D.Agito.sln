@@ -112,6 +112,10 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MeasurePart.BLTouch", "Esse
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MeasurePart.Baumer", "Essentium3D.Models\MeasurePart.Baumer\MeasurePart.Baumer.csproj", "{DE1A82A4-F4D8-4BB3-872B-879BBF66E46F}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Installers", "Installers", "{6A6AAA09-635F-4D15-8DD0-625377846AA5}"
+	ProjectSection(SolutionItems) = preProject
+		Essentium3D.Hse240.API.Installer.nsi = Essentium3D.Hse240.API.Installer.nsi
+	EndProjectSection
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Model_gRPC_Event_Bridge", "Essentium3D.Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj", "{769BAB52-6DCC-40D5-BB16-B54DB24EE605}"
 EndProject
 Global
