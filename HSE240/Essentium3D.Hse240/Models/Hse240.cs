@@ -2,6 +2,7 @@
 using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
+using CommonApp.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
@@ -249,8 +250,8 @@ namespace Essentium3D.Hse240.Models
             MinUserProgramVersion = Versions.MinUp;
             MinFirmwareVersion = Versions.MinFw;
 
-            List<Type> EventContainers = new List<Type>() { typeof(CommonEvents), EventIDs, typeof(EventIDs) };
-            Bridge = new gRPCEventBridge("Hse240", EventContainers);
+            List<Type> EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
+            Bridge = new gRPCEventBridge("Hse240", EventContainers, typeof(EventIDs));
 
             Build();
             ctSourceCanister = new CancellationTokenSource[SmartFeeder.NumberOfCanisters];

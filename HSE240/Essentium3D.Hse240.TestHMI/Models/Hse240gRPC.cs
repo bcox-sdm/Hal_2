@@ -26,8 +26,9 @@ namespace Essentium3D.Hse240.TestHMI.Models
         }
 
         private void InitgRPC()
-        { 
-            Common.Logger.WriteDebug("Msg: Starting background task to receive");
+        {
+            if (gRPCEventBridge.LogBridgeTraffic)
+                Common.Logger.WriteDebug("Msg: Starting background task to receive");
 
             var ReadThread = new Thread(async () =>
             {
@@ -40,7 +41,8 @@ namespace Essentium3D.Hse240.TestHMI.Models
                         while (await Call.ResponseStream.MoveNext())
                         {
                             var msg = Call.ResponseStream.Current;
-                            Common.Logger.WriteDebug($"Msg: InitgRPC reading, msg");
+                            if (gRPCEventBridge.LogBridgeTraffic)
+                                Common.Logger.WriteDebug($"Msg: InitgRPC reading, msg");
                             if (msg != null)
                             {
                                 Bridge.Process(msg);
@@ -68,7 +70,8 @@ namespace Essentium3D.Hse240.TestHMI.Models
                     {
                         EventsMsg Msg = Bridge.EventQueue.Take();           // Blocking method will wait until data available or terminated
 
-                        Common.Logger.WriteDebug($"Msg: Writing {Msg}");
+                        if (gRPCEventBridge.LogBridgeTraffic)
+                            Common.Logger.WriteDebug($"Msg: Writing {Msg}");
                         if (Msg != null)
                             await Call.RequestStream.WriteAsync(Msg);
                     }

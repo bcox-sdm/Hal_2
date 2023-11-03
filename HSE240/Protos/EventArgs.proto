@@ -13,8 +13,8 @@ enum EventIDs {
 	Velocity = 2;
 	H0Temperature = 3;
 	H0TargetTemperature = 4;
-	HeaterEnable = 5;
-	PartFanDuty = 6;                
+	// Not used = 5;
+	// Not used = 6;                
 	PartFanEnable = 7;                
 	TouchSensed = 8;                
 	Current = 9;                

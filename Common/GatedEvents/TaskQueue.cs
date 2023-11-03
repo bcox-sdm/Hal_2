@@ -89,7 +89,6 @@ namespace Common.GatedEvents
                     }
                     else
                     {
-                        Logger.WriteDebug($"Add, EventProcessor has no free threads, Queue: {Count}");
                         return true;
                     }
                 }
@@ -118,7 +117,6 @@ namespace Common.GatedEvents
                     }
                     else
                     {
-                        Logger.WriteDebug("AddToFront, EventProcessor has no free threads");
                         return true;
                     }
                 }

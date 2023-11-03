@@ -1,7 +1,6 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
-//using CommonApp;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -17,21 +16,22 @@ namespace Model_gRPC_Event_Bridge
 
     public class gRPCEventBridge : ModelBase
     {
+        public const bool LogBridgeTraffic = true;
         public override bool Faulted { get { return false; } }      // Model doesn't have a fault state
 
         public GatedEventBase[] EventsList;
         private string[] EventNames;
 
-        public gRPCEventBridge(string Name, List<Type> EventContainers, Enum EventIDs, Type EventIDsType) : base(Name)
+        public gRPCEventBridge(string Name, List<Type> EventContainers, Type EventIDsType) : base(Name)
         {
-            MakeEventsList(EventContainers);                        // Subscribe to events not in CommonEvents
+            MakeEventsList(EventContainers, EventIDsType);          // Subscribe to events
 
             GatedEventBase.Subscribe(CommonEvents.TerminateComplete, TerminateCompleteHandler);
         }
 
         #region IEventsBridge
 
-        private void test(Type EventIDsType)
+        private void MakeEventsList(List<Type> EventContainers, Type EventIDsType)
         {
             int[] values = (int[])Enum.GetValues(EventIDsType);
             int max = 0;
@@ -48,42 +48,20 @@ namespace Model_gRPC_Event_Bridge
                 EventNames[idx] = EventNameSource[i].ToUpper();
             }
 
-            foreach (var id in System.Enum.GetValues(EventIDsType))
-            {
-                if (EventsList[(int)id] == null)
-                {
-                    System.Diagnostics.Debug.WriteLine($"Error: No event defined for Event with ID {id}");
-                }
-            }
-        }
-
-        private void MakeEventsList(List<Type> EventContainers)
-        {
-            int[] values = (int[])Enum.GetValues(typeof(EventIDsType));
-            int max = 0;
-            foreach (int value in values)
-                if (value > max)
-                    max = value;
-
-            EventsList = new GatedEventBase[max + 1];
-            string[] EventNameSource = System.Enum.GetNames(typeof(EventIDs));
-            EventNames = new string[max + 1];
-            for (int i = 0; i < EventNameSource.Length; i++)
-            {
-                int idx = values[i];
-                EventNames[idx] = EventNameSource[i].ToUpper();
-            }
-
             foreach (var EventContainer in EventContainers)
             {
                 SubscribeToEvents(EventContainer);
             }
 
-            foreach (EventIDs id in System.Enum.GetValues(typeof(EventIDs)))
+            for (int i = 1; i < EventsList.Length; i++)
             {
-                if (EventsList[(int)id] == null)
+                if (EventNames[i] == null || EventNames[i] == "")
                 {
-                    System.Diagnostics.Debug.WriteLine($"Error: No event defined for Event with ID {id}");
+                    Logger.WriteDebug($"EventID index {i} is not used");
+                }
+                else if (EventsList[i] == null)
+                {
+                    Logger.WriteError($"Error: No event defined for Event {EventNames[i]} with ID {i}");
                 }
             }
         }
@@ -138,7 +116,8 @@ namespace Model_gRPC_Event_Bridge
                     break;
             }
 
-            Logger.WriteDebug($"Msg: Process, EventID: {msg.EventID}, {Task.Describe()}");
+            if (gRPCEventBridge.LogBridgeTraffic)
+                Logger.WriteDebug($"Msg: Process, EventID: {msg.EventID}, {Task.Describe()}");
             CommonEvents.Processor.AddTask(Task);
         }
 
@@ -161,17 +140,17 @@ namespace Model_gRPC_Event_Bridge
                     int Idx = Array.IndexOf(EventNames, Field.Name.ToUpper());
                     if (Idx >= 0)
                     {
-                        System.Diagnostics.Debug.WriteLine(Field.Name);
+                        Logger.WriteDebug(Field.Name);
                         dynamic EventBase = Field.GetValue(Field);
                         EventsList[Idx] = EventBase;
                         SubscribeToEvent(EventBase, Idx);
                     }
                     else
-                        System.Diagnostics.Debug.WriteLine(Field.Name + " Not a proto message");
+                        Logger.WriteDebug(Field.Name + " Not a proto message");
                 }
                 else
                 {
-                    System.Diagnostics.Debug.WriteLine(Field.Name+" Not an event");
+                    Logger.WriteDebug(Field.Name+" Not an event");
                 }
             }
         }
@@ -374,7 +353,7 @@ namespace Model_gRPC_Event_Bridge
 
         private void SubscribeToEvent(GatedEventBase e, int Idx)
         {
-            System.Diagnostics.Debug.WriteLine("Not a recognized argument type for event: " + e.Name);
+            Logger.WriteDebug("Not a recognized argument type for event: " + e.Name);
         }
 
         public void QueueMessage(EventsMsg Msg)
@@ -383,12 +362,14 @@ namespace Model_gRPC_Event_Bridge
             {
                 if (EventObserver is not null)
                 {
-                    Logger.WriteDebug($"Msg: QueueMessage, observer: {Msg}");
+                    if (gRPCEventBridge.LogBridgeTraffic)
+                        Logger.WriteDebug($"Msg: QueueMessage, observer: {Msg}");
                     EventObserver.OnNext(Msg);
                 }
                 else
                 {
-                    Logger.WriteDebug($"Msg: QueueMessage, EventQueue: {Msg}");
+                    if (gRPCEventBridge.LogBridgeTraffic)
+                        Logger.WriteDebug($"Msg: QueueMessage, EventQueue: {Msg}");
                     EventQueue.Add(Msg);
                 }
             }

@@ -5,6 +5,7 @@ using System.Threading;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using ThreadState = System.Threading.ThreadState;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.ProgressBar;
 
 namespace Common.GatedEvents
 {
@@ -80,12 +81,7 @@ namespace Common.GatedEvents
                                                                         // Update GUI with event stats somewhat regularly
                 }
 
-                while (ThreadList.Count < MaxNumberOfThreads && TaskList.WaitingThreads < 1)
-                {                                                       // Limit number of threads to reasonable minimum number or maximum reached or until we have an idle thread
-                                                                        // More threads will be created as tasks are added if it doesn't have at least one idle thread
-                    CreateThread();                                     // Create initial threads for processing events
-                    Thread.Sleep(50);                                   // Let one of the created threads start running
-                }
+                CreateThread();                                         // Create threads for processing events
             }
         }
 
@@ -108,28 +104,28 @@ namespace Common.GatedEvents
 
         private void CreateThread()
         {
-            int WorkerIdx = ThreadList.Count;
-            if (WorkerIdx < MaxNumberOfThreads)                     // Don't try to create a thread if already at max
+            if (ThreadList.Count <= MaxNumberOfThreads)             // Don't try to create a thread if already at max
             {
                 if (AllowToProcess)
                 {
                     lock (this)
                     {
-                        WorkerIdx = ThreadList.Count;
-                        if (WorkerIdx < MaxNumberOfThreads)         // Check again inside lock
+                        var WorkerIdx = ThreadList.Count;
+                        while (WorkerIdx < MaxNumberOfThreads)      // Check again inside lock
                         {
                             Thread thread = new Thread(() => DoWork(WorkerIdx));
                             thread.Name = "Event Processor " + (WorkerIdx + 1);
                             ThreadList.Add(thread);
                             thread.Start();
+                            Logger.WriteDebug($"Created Thread {WorkerIdx}, WaitingThreads: {TaskList.WaitingThreads}, max: {MaxNumberOfThreads}");
+                            WorkerIdx = ThreadList.Count;
                         }
-                        Logger.WriteDebug($"Created Thread {WorkerIdx}, WaitingThreads: {TaskList.WaitingThreads}, max: {MaxNumberOfThreads}");
                     }
                 }
             }
             else
             {
-                Logger.WriteDebug("At maximum number of threads");
+                Logger.WriteDebug($"At maximum number of threads, Tasks: {TaskList.Count}, WaitingThreads: {TaskList.WaitingThreads}");
             }
         }
 
@@ -193,9 +189,9 @@ namespace Common.GatedEvents
                         {
                             NextTask.Cancelled = CurrentTask.Cancelled;
                                                                     // Preserve cancelled status of preceding, linked task
-                            if (TaskList.AddToFront(NextTask))      // Add to front of queue to process as soon as it can be.  Note if cancelled, there might be a callback or WaitingTask that must be done
-                            {
-                                CreateThread();
+                            if (TaskList.AddToFront(NextTask) && AllowToProcess)
+                            {                                       // Add to front of queue to process as soon as it can be.  Note if cancelled, there might be a callback or WaitingTask that must be done
+                                Logger.WriteDebug($"EventProcessor has no free threads, Queue: {TaskList.Count}");
                             }
                             break;
                         }
@@ -235,8 +231,10 @@ namespace Common.GatedEvents
                 if (Task.LogThis)
                     Logger.WriteDebug("Adding Task: " + Task.Describe());
 
-                if (TaskList.Add(Task))
-                    CreateThread();
+                if (TaskList.Add(Task) && AllowToProcess)
+                {
+                    Logger.WriteDebug($"EventProcessor has no free threads, Queue: {TaskList.Count}");
+                }
             }
             catch (InvalidOperationException)                       // Exception will occur if another thread has started closing things down
             {

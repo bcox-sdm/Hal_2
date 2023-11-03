@@ -7,6 +7,7 @@ using Essentium3D.Internal.Domain.Model;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Essentium3D.Internal.Domain.Enums;
+using Model_gRPC_Event_Bridge;
 
 namespace Essentium3D.Hse240.API.Services
 {
@@ -114,7 +115,8 @@ namespace Essentium3D.Hse240.API.Services
                 {
                     try
                     {
-                        Common.Logger.WriteDebug($"Msg: Observer write, {s}");
+                        if (gRPCEventBridge.LogBridgeTraffic)
+                            Common.Logger.WriteDebug($"Msg: Observer write, {s}");
                         await responseStream.WriteAsync(s);
                     }
                     catch {
@@ -126,7 +128,8 @@ namespace Essentium3D.Hse240.API.Services
 
             await foreach (var request in requestStream.ReadAllAsync(cancellationToken:cancelationToken.Token) )
             {
-                Common.Logger.WriteDebug($"Msg: EventsStream Read, Msg: {request}");
+                if (gRPCEventBridge.LogBridgeTraffic)
+                    Common.Logger.WriteDebug($"Msg: EventsStream Read, Msg: {request}");
                 Hse240.Models.Hse240.Bridge.Process(request);
             }
 
