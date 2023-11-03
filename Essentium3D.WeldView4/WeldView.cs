@@ -16,8 +16,6 @@ namespace Essentium3D.WeldView
 {
     public class WeldView4 : ModelBase, IDescribe
     {
-        public override bool Faulted { get { return false; } }      // Should return true if this model is faulted
-
         // MAC addresses of the networked cameras so we can distinguish between them
         private const string expectedMAC_Left = "00:11:1C:05:23:67";
         private const string expectedMAC_Right = "00:11:1C:05:23:75";

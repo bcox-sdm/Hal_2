@@ -19,8 +19,6 @@ namespace MeasurePart.BLTouch
         private bool IsValidPartHeight = false;
         private double PartHeight = 0;
 
-        public override bool Faulted { get { return false; } }
-
         private BLTouchSettings Settings;
 
         public MeasurePart_BLTouch(BLTouchSettings settings) : base("BLTouch")
