@@ -12,7 +12,6 @@ using System.Windows;
 using System.Net.NetworkInformation;
 using Common.Events;
 using Common.GatedEvents;
-using Model_gRPC_Event_Bridge;
 
 namespace Essentium3D.SmartFeeder.HMI.ViewModel
 {
