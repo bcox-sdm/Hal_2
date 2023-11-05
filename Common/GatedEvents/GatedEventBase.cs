@@ -12,18 +12,8 @@ namespace Common.GatedEvents
     /// </summary>
     public interface IDescribe
     {
-        void Log(string message);
         String Describe(string Preface = "");
     }
-
-    /// <summary>
-    /// EventHandler - Method that will handle an event
-    /// </summary>
-    /// <typeparam name="TEventArgs"></typeparam>
-    /// <param name="sender"></param>
-    /// <param name="ThisEvent"></param>
-    /// <param name="e"></param>
-    public delegate void GatedEventHandler<TEventArgs>(IDescribe sender, GatedEventBase ThisEvent, TEventArgs e);
 
     /* ********************************************************************************************
     
@@ -190,15 +180,6 @@ namespace Common.GatedEvents
         }
 
         /// <summary>
-        /// Process this event
-        /// </summary>
-        /// <param name="obj"></param>
-        /// <param name="Args"></param>
-        /// <param name="LogThis"></param>
-        /// <returns>true if event cancelled, false if processed successfully</returns>
-        public abstract bool OnEvent(IDescribe obj, IDescribe Args, bool LogThis, bool AlwaysProcess);
-
-        /// <summary>
         /// Release an event for processing
         /// 
         /// Note:  This routine must be called from within a gate handler or it may be ignored, for example: PrintLineEvent.ReleaseEvent(this);
@@ -254,10 +235,15 @@ namespace Common.GatedEvents
             ControlList.Add(new ControlListEntry(obj));
         }
 
-        static public void Subscribe<TArgs>(GatedEventWithArgs<TArgs> thisEvent, GatedEventHandler<TArgs> handler)
+        static public void Subscribe<TArgs>(GatedEventWithArgs<TArgs> thisEvent, GatedEventHandler<TArgs> handler) where TArgs : class, IDescribe
         {
             if (thisEvent != null)
-                thisEvent.Event += handler;
+            {
+                lock (thisEvent.Subscribers)
+                {
+                    thisEvent.Subscribers.Add(handler);
+                }
+            }
         }
 
         protected void CloseGates()
@@ -281,11 +267,6 @@ namespace Common.GatedEvents
             }
         }
 
-        public virtual void QueueUp(IDescribe Sender, BaseArgs Args)
-        {
-            CommonEvents.Processor.AddTask(new TaskEvent(Sender, this, Args));
-        }
-
         public void Terminate()
         {
             TerminateFlag = true;
@@ -293,11 +274,6 @@ namespace Common.GatedEvents
         }
 
         #region IDescribe
-
-        public void Log(string message)
-        {
-            Logger.WriteDebug(message);
-        }
 
         /// <summary>
         /// return a string describing this model

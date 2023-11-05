@@ -18,11 +18,6 @@ namespace Common
             Name = _Name;
         }
 
-        public void Log(string message)
-        {
-            Logger.WriteDebug(message);
-        }
-
         public string Describe(string Preface="")					// use to Overflow record of events processed to a log file
         {
                //string s = '.' + GetType().ToString();
@@ -33,7 +28,7 @@ namespace Common
         protected virtual void ErrorEventHandler(ErrorEventArgs e)
         {
             e.Model = Name;
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Error, e));
+            CommonEvents.Processor.AddTask(new TaskEvent<ErrorEventArgs>(this, CommonEvents.Error, e));
             lock (this)
             {
                 if ((e.State == MachineStates.Fault) && CommonEvents.AllowNormalFaultProcessing)
@@ -43,12 +38,12 @@ namespace Common
 
         protected virtual void EnterIdleState()
         {
-            Log("EnterIdleState()");
+            Logger.WriteDebug("EnterIdleState()");
         }
 
         protected virtual void EnterFaultState()
         {
-            Log("EnterFaultState()");
+            Logger.WriteDebug("EnterFaultState()");
         }
 
         public void Dispose()

@@ -33,8 +33,8 @@ namespace Essentium3D.Hardware.Models
                 [Support.Enumerations.DoorState.Closed] = DigitalState.Low,
             };
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown },
-                                           new TaskEvent(this, CommonEvents.MonitorAction, new MonitorActionArgs(() => GetState()))));
+            CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown },
+                                           new TaskEvent<MonitorActionArgs>(this, CommonEvents.MonitorAction, new MonitorActionArgs(() => GetState()))));
 
             GatedEventBase.Subscribe(CommonEvents.BuildVolumeDoorOpen, BuildVolumeDoorOpenHandler);
         }
@@ -69,7 +69,7 @@ namespace Essentium3D.Hardware.Models
 
             if (ds != LastState)
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState)ds }));
+                CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState)ds }));
                 LastState = ds;
             }
 
@@ -85,7 +85,7 @@ namespace Essentium3D.Hardware.Models
                         _device.SetDoorPinState(IOBoard.IOBoardLib.Enums.DoorState.HIGH);
 
                         if (LastState != DigitalState.High)
-                            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.True }));
+                            CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.True }));
 
                         break;
                     }
@@ -94,7 +94,7 @@ namespace Essentium3D.Hardware.Models
                         _device.SetDoorPinState(IOBoard.IOBoardLib.Enums.DoorState.LOW);
 
                         if (LastState != DigitalState.Low)
-                            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.False }));
+                            CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.False }));
                         break;
                     }
                 default:

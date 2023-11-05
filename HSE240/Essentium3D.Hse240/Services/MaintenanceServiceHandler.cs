@@ -32,6 +32,7 @@ using Essentium3D.Internal.Domain.Error;
 
 using Acore = Essentium3D.Agito.Core;
 using System.Runtime.Intrinsics.X86;
+using NetMQ;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -605,7 +606,7 @@ namespace Essentium3D.Hse240.Services
                 {
                     int canisterID = GetCanisterID(cn.Id);
                     var status = autoFilamentSwap.GetCanisterState(canisterID);
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.CanisterStatus, new IntIntArgs() { I = canisterID, I2 = (int)status }));
+                    CommonEvents.Processor.AddTask(new TaskEvent<IntIntArgs>(this, CommonEvents.CanisterStatus, new IntIntArgs() { I = canisterID, I2 = (int)status }));
                 });
             });
         }

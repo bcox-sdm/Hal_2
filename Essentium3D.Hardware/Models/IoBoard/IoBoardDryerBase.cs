@@ -17,13 +17,13 @@ namespace Essentium3D.Hardware.Models
             _device = IoBoardV1.Instance;
             _id = id;
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown }));
         }
 
         public sealed override void SetState(DigitalState state)
         {
             _device.SetDryerEnable(_id, state.ToLogicalState());
-            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState)state }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState)state }));
         }
 
         public sealed override DigitalState GetState()

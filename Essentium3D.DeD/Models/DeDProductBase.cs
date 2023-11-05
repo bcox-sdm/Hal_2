@@ -101,7 +101,7 @@ namespace Essentium3D.DeD.Models
                 // Reset position limits if aborted.
                 SetDefaultLimits();
 
-                CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.MeasurePartDone));
+                CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartDone));
             }
             Controller101.SetRegister(Registers.Controller101.START_TOUCH_ROUTINE_T0, false);
             Controller101.SetRegister(Registers.Controller101.START_TOUCH_ROUTINE_CAL, false);

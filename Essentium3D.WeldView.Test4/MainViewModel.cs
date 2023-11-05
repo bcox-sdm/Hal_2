@@ -47,7 +47,7 @@ namespace Essentium3D.WeldView.Test
             }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ShutterMode, new BoolArgs() {B = value}));
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.ShutterMode, new BoolArgs() {B = value}));
             }
         }
 
@@ -66,7 +66,7 @@ namespace Essentium3D.WeldView.Test
             }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.ExposureTime, new DoubleArgs() { D = value }));
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.ExposureTime, new DoubleArgs() { D = value }));
             }
         }
 
@@ -85,7 +85,7 @@ namespace Essentium3D.WeldView.Test
             }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.FrameRateEnable, new BoolArgs() { B = value }));
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.FrameRateEnable, new BoolArgs() { B = value }));
             }
         }
 
@@ -104,7 +104,7 @@ namespace Essentium3D.WeldView.Test
             }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.FrameRateLimit, new IntArgs() { I = value }));
+                CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.FrameRateLimit, new IntArgs() { I = value }));
             }
         }
 
@@ -123,7 +123,7 @@ namespace Essentium3D.WeldView.Test
             }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.BitDepth, new BoolArgs() { B = value }));
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.BitDepth, new BoolArgs() { B = value }));
             }
         }
 
@@ -142,7 +142,7 @@ namespace Essentium3D.WeldView.Test
             }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.TriggerMode, new BoolArgs() { B = value }));
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.TriggerMode, new BoolArgs() { B = value }));
             }
         }
 
@@ -161,7 +161,7 @@ namespace Essentium3D.WeldView.Test
             }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HardwareTriggerFPS, new IntArgs() { I = value }));
+                CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.HardwareTriggerFPS, new IntArgs() { I = value }));
             }
         }
 
@@ -180,7 +180,7 @@ namespace Essentium3D.WeldView.Test
             }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.BlobProcessAsType, new BoolArgs() { B = value }));
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.BlobProcessAsType, new BoolArgs() { B = value }));
             }
         }
 
@@ -199,7 +199,7 @@ namespace Essentium3D.WeldView.Test
             }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LowerThreshold, new DoubleArgs() { D = value }));
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.LowerThreshold, new DoubleArgs() { D = value }));
             }
         }
 
@@ -218,7 +218,7 @@ namespace Essentium3D.WeldView.Test
             }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HigherThreshold, new DoubleArgs() { D = value }));
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.HigherThreshold, new DoubleArgs() { D = value }));
             }
         }
 
@@ -324,9 +324,9 @@ namespace Essentium3D.WeldView.Test
             var CameraConfig = CameraSettings.Load($"{_featuresPath}{FileNames.CAMERA_CONFIG}");
             WView = new WeldView4(CameraConfig);
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.SendCameraImages, new BoolArgs() { B = true }));
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LeftCameraEnable, new BoolArgs() { B = true }));
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.RightCameraEnable, new BoolArgs() { B = false }));
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.SendCameraImages, new BoolArgs() { B = true }));
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LeftCameraEnable, new BoolArgs() { B = true }));
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.RightCameraEnable, new BoolArgs() { B = false }));
         }
 
         private bool Processing = false;

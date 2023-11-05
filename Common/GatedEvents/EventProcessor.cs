@@ -14,6 +14,7 @@ namespace Common.GatedEvents
         {
             PlaceHolder = 13000,
             EventException = 13001,
+            EventArgumentException = 13002,
         }
 
         private bool AllowToProcess = false;
@@ -43,7 +44,7 @@ namespace Common.GatedEvents
             }
         }
 
-        private BlockingCollection<TaskEvent> TaskList = new BlockingCollection<TaskEvent>(new ConcurrentQueue<TaskEvent>());
+        private TaskQueue TaskList = new TaskQueue();
         private List<Thread> ThreadList = new List<Thread>();
 
         AutoResetEvent WaitingForDone = new AutoResetEvent(false);
@@ -68,20 +69,22 @@ namespace Common.GatedEvents
         {
             lock (this)
             {
-                TaskEvent[] TmpTaskList = TaskList.ToArray();
-                foreach (TaskEvent Task in TmpTaskList)
-                {
-                    Task.Stopwatch.Restart();                           // Restart timer now that events are allowed to process
-                }
+                TaskList.StartProcessing();
+
                 AllowToProcess = true;                                  // Allow to process now
-            
-                CreateThread();                                         // Create at least one thread for processing events
 
                 if (StatsViewer != null)
                 {
                     this.StatsViewer = StatsViewer;
                     EventStatsUpdate = new Timer(EventStatsUpdateHandler, null, 0, 500);
                                                                         // Update GUI with event stats somewhat regularly
+                }
+
+                while (ThreadList.Count < MaxNumberOfThreads && TaskList.WaitingThreads < 1)
+                {                                                       // Limit number of threads to reasonable minimum number or maximum reached or until we have an idle thread
+                                                                        // More threads will be created as tasks are added if it doesn't have at least one idle thread
+                    CreateThread();                                     // Create initial threads for processing events
+                    Thread.Sleep(50);                                   // Let one of the created threads start running
                 }
             }
         }
@@ -120,12 +123,16 @@ namespace Common.GatedEvents
                             ThreadList.Add(thread);
                             thread.Start();
                         }
+                        Logger.WriteDebug($"Created Thread {WorkerIdx}, WaitingThreads: {TaskList.WaitingThreads}, max: {MaxNumberOfThreads}");
                     }
                 }
             }
+            else
+            {
+                Logger.WriteDebug("At maximum number of threads");
+            }
         }
 
-        static AutoResetEvent WaitForChangeInTasks = new AutoResetEvent(false);
         /// <summary>
         /// DoWork - Working thread for each thread in the event processor
         /// 
@@ -134,22 +141,20 @@ namespace Common.GatedEvents
         /// <param name="ThreadNumber">0 to n-1 for n event processing threads created</param>
         private void DoWork(int ThreadNumber)
         {
-            TaskEvent CurrentTask;
-            bool TaskCancelled;
+            TaskEventBase CurrentTask;
+            AutoResetEvent ThreadWait = new AutoResetEvent(false);
 
-            while (!TaskList.IsCompleted && ThreadNumber < MaxNumberOfThreads)
-            {
-                // Terminate thread before getting another event to process if user reduces number of allowed threads for processor
-                CurrentTask = GetNextTask(ThreadNumber);            // Call will block unitil a task is available or return null if machine terminating
-                TaskCancelled = false;
+            while (!TaskList.Terminating && ThreadNumber < MaxNumberOfThreads)
+            {                                                       // Terminate thread before getting another event to process if user reduces number of allowed threads for processor
+                CurrentTask = TaskList.GetNext(ThreadWait);         // Call will block unitil a task is available or return null if machine terminating
 
-                while (CurrentTask != null)                         // Will be null when thread is terminated
+                if (CurrentTask != null)                            // Will be null when thread is terminated
                 {
                     try
                     {
-                        //bdc Logger.WriteDebug($"DoWork 152 ({ThreadNumber}), Event: {CurrentTask.Event.Name}, CancellingEvent: {CurrentTask.Event.CancellingEvent}, TaskCancelled: {TaskCancelled}");
                         if (CurrentTask.LogThis)
-                            Logger.WriteDebug("Continuing Task: " + CurrentTask.Describe());
+                            Logger.WriteDebug($"DoWork ({ThreadNumber}), Event: {CurrentTask.Describe()}");
+
                         if (CurrentTask.Stopwatch != null)          // Continuation tasks do not wait in queue after first task completes, so don't count them
                         {
                             int TimeElapsed = (int)CurrentTask.Stopwatch.ElapsedMilliseconds;
@@ -160,82 +165,55 @@ namespace Common.GatedEvents
                             if (StatsViewer != null)
                                 StatsViewer.LastWaitTime = TimeElapsed;
                         }
-                        if (!TaskCancelled)
+                        if (!CurrentTask.Cancelled)
                         {
-                            TaskCancelled = CurrentTask.Process();
+                            CurrentTask.Cancelled = CurrentTask.Process();
                         }
-                        else if (CurrentTask.AlwaysProcess)
+                        else if (CurrentTask.AlwaysProcess)         // Don't change cancelled status if a preceding, linked task is already cancelled
                         {
                             CurrentTask.Process();
                         }
                     }
+                    catch (AggregateException e)
+                    {
+                        foreach(var ThisException in e.InnerExceptions)
+                            ProcessException(CurrentTask, ThreadNumber, ThisException);
+                    }
                     catch (Exception e)
                     {
-                        string s;
-                        Logger.WriteError("Exception: " + e);
-                        if (e is EventArgsException)
-                        {
-                            EventArgsException ThisException = e as EventArgsException;
-                            s = ThisException.Args.ToString();
-                        }
-                        else
-                            s = e.ToString();
-
-                        Logger.WriteError("Terminating Event Processor Thread " + ThreadNumber + ", Exception: " + s);
-                        CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Error, new ErrorEventArgs(MachineStates.Warning, "Processor", (uint)ErrorCodes.EventException,
-                                                                     Common.Resource.ResourceManager.GetString(ErrorCodes.EventException.ToString()) + s)));
-                        TaskCancelled = true;
+                        ProcessException(CurrentTask, ThreadNumber, e);
                     }
 
-                    //bdc System.Diagnostics.Debug.WriteLine($"DoWork 194 ({ThreadNumber}), Event: {CurrentTask.Event.Name}, CancellingEvent: {CurrentTask.Event.CancellingEvent}, TaskCancelled: {TaskCancelled}");
                     CurrentTask.EndProcessing();
-                    WaitForChangeInTasks.Set();
 
-                    CurrentTask = CurrentTask.TaskToRunWhenDone;
-                    if (CurrentTask != null)
+                    var NextTask = CurrentTask.TaskToRunWhenDone;
+                    while (NextTask != null)
                     {
-                        while (!CurrentTask.CanProcess())
+                        if (!CurrentTask.Cancelled || NextTask.AlwaysProcess)
                         {
-                            WaitForChangeInTasks.WaitOne(1000);
-                            if (TaskList.IsCompleted)
+                            NextTask.Cancelled = CurrentTask.Cancelled;
+                                                                    // Preserve cancelled status of preceding, linked task
+                            if (TaskList.AddToFront(NextTask))      // Add to front of queue to process as soon as it can be.  Note if cancelled, there might be a callback or WaitingTask that must be done
                             {
-                                CurrentTask = null;
-                                break;
+                                CreateThread();
                             }
+                            break;
                         }
+                        NextTask = NextTask.TaskToRunWhenDone;
                     }
                 }
             }
 
-            Log("Ending Event Processor: " + ThreadNumber);
+            Logger.WriteDebug("Ending Event Processor: " + ThreadNumber);
             WaitingForDone.Set();
         }
 
-        private TaskEvent GetNextTask(int ThreadNumber)
+        private void ProcessException(TaskEventBase CurrentTask, int ThreadNumber, Exception e)
         {
-            try
-            {
-                do
-                {
-                    TaskEvent CurrentTask = TaskList.Take();             // Call will block.  If TaskList.CompleteAdding() is called, will generate InvalidOperationException
-                    if (CurrentTask.CanProcess())
-                    {
-                        System.Diagnostics.Debug.WriteLine($"GetNextTask ({ThreadNumber}, {TaskList.Count}), event: {CurrentTask.Describe()}");
-                        return CurrentTask;                         // **** Successful return ****
-                    }
-                    TaskList.Add(CurrentTask);                      // Add task back on the queue to get another chance. Remember task order is not guaranteed unless linked in the task itself
-                    WaitForChangeInTasks.WaitOne(2000);
-                } while (!TaskList.IsCompleted);
-            }
-            catch (InvalidOperationException)
-            {
-                System.Diagnostics.Debug.WriteLine($"GetNextTask, Thread {ThreadNumber}, InvalidOperationException");
-            }
-            catch (Exception e)
-            {
-                System.Diagnostics.Debug.WriteLine($"GetNextTask,  Thread {ThreadNumber}, Exception {e}");
-            }
-            return null;
+            Logger.WriteError($"Exception {e.Message} on thread {ThreadNumber} for task {CurrentTask.Describe()}");
+            CommonEvents.Processor.AddTask(HseEventArgs.Task(this,
+                                                         new HseEventArgs(ErrorSeverity.NonCritical, (uint) ErrorCodes.EventException, ModelNames.Common, e.Message)));
+            CurrentTask.Cancelled = true;
         }
 
         /// <summary>
@@ -244,7 +222,7 @@ namespace Common.GatedEvents
         /// Routine will add new threads if there are fewer threads than the max permitted and the queue is not empty
         /// </summary>
         /// <param name="Task"></param>
-        public void AddTask(TaskEvent Task)
+        public void AddTask(TaskEventBase Task)
         {
             try
             {
@@ -253,20 +231,16 @@ namespace Common.GatedEvents
                 int NumberInQueue = TaskList.Count;
                 if (MaximumInQueue < NumberInQueue)
                     MaximumInQueue = NumberInQueue;
-                if (NumberInQueue > 2 || TaskList.Count < 4)        // If enough waiting, add another task
-                {
-                    CreateThread();
-                }
 
                 if (Task.LogThis)
-                    Task.Sender.Log("Adding Task: " + Task.Describe());
+                    Logger.WriteDebug("Adding Task: " + Task.Describe());
 
-                TaskList.Add(Task);
-                WaitForChangeInTasks.Set();
+                if (TaskList.Add(Task))
+                    CreateThread();
             }
             catch (InvalidOperationException)                       // Exception will occur if another thread has started closing things down
             {
-                Logger.WriteDebug("Invalid Operation");
+                Logger.WriteDebug("Invalid Operation, Task: " + Task.Describe());
             }
         }
 
@@ -274,14 +248,14 @@ namespace Common.GatedEvents
         /// Synchronously perform a Task or linked tasks.  Will block until task is done.
         /// </summary>
         /// <param name="Task"></param>
-        public void DoTask(TaskEvent Task)
+        public void DoTask(TaskEventBase Task)
         {
             AutoResetEvent DoTaskWait = new AutoResetEvent(false);
 
-            var WaitTask = new TaskEvent(this, CommonEvents.WaitForThisTaskToFinish, new WaitForEventArgs(DoTaskWait));
+            TaskEventBase WaitTask = new TaskEvent<WaitForEventArgs>(this, CommonEvents.WaitForThisTaskToFinish, new WaitForEventArgs(DoTaskWait), null, true);
             AddTask(Task.AddAsLastTask(WaitTask));
 
-            while (!TaskList.IsCompleted)
+            while (!TaskList.Terminating)
             {
                 if (DoTaskWait.WaitOne(1000))
                     break;
@@ -340,9 +314,9 @@ namespace Common.GatedEvents
         {
             Stopwatch Time = new Stopwatch();
 
-            AllowToProcess = false;                             // We are discontinuing operations
+            AllowToProcess = false;                             // Not allowing any more processing
 
-            TaskList.CompleteAdding();                          // Signal all threads blocked waiting for input to conclude their business
+            TaskList.TerminateProcessing();                     // Signal all threads blocked waiting for input to conclude their business
 
             Time.Start();
 
@@ -362,16 +336,11 @@ namespace Common.GatedEvents
                 
                 catch (Exception e)
                 {
-                    Log("Disposing of TaskList, Exception = e" + e);
+                    Logger.WriteError("Disposing of TaskList, Exception = e" + e);
                 }
             }
 
             Time.Stop();
-        }
-
-        public void Log(string message)
-        {
-            Logger.WriteDebug(message);
         }
 
         public String Describe(string Preface = "") { return "Processor"; }

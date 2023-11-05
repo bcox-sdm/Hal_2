@@ -75,7 +75,7 @@ namespace Essentium3D.Hse280.Models
         /// </summary>
         protected override void CheckAlarms()
         {
-            TaskEvent Task = null;
+            TaskEventBase Task = null;
 
             // General Axes Errors
             foreach (IHSEToolAlarms thAlarm in ToolHeadAlarmsList)
@@ -87,8 +87,7 @@ namespace Essentium3D.Hse280.Models
                 else if ((ReportedEvents & HseEvents.AXES_CRITICAL_ERRORS) != 0)
                 {
                     ReportedEvents &= ~HseEvents.AXES_CRITICAL_ERRORS;
-                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_CRITICAL_ERRORS,
-                                                                                    thAlarm.ModelName, ""), Task);
+                    Task = HseEventArgs.Task(this, ErrorSeverity.ResolveError, (uint)HseEvents.AXES_CRITICAL_ERRORS, thAlarm.ModelName, "", Task);
                     continue;
                 }
 
@@ -99,7 +98,7 @@ namespace Essentium3D.Hse280.Models
                 else if ((ReportedEvents & HseEvents.AXES_NON_CRITICAL_ERROR) != 0)
                 {
                     ReportedEvents &= ~HseEvents.AXES_NON_CRITICAL_ERROR;
-                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_NON_CRITICAL_ERROR,
+                    Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AXES_NON_CRITICAL_ERROR,
                                                                                     thAlarm.ModelName, ""), Task);
                 }
 
@@ -110,7 +109,7 @@ namespace Essentium3D.Hse280.Models
                 else if ((ReportedEvents & HseEvents.HOZZLE_SAFETY_BOARD) != 0)
                 {
                     ReportedEvents &= ~HseEvents.HOZZLE_SAFETY_BOARD;
-                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.HOZZLE_SAFETY_BOARD,
+                    Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.HOZZLE_SAFETY_BOARD,
                                                                                     thAlarm.ModelName, ""), Task);
                 }
 
@@ -132,7 +131,7 @@ namespace Essentium3D.Hse280.Models
                         else if ((ReportedEvents & HseEvents.EXTRUDER_JAM_DETECTION) != 0)
                         {
                             ReportedEvents &= ~HseEvents.EXTRUDER_JAM_DETECTION;
-                            Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.EXTRUDER_JAM_DETECTION,
+                            Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.EXTRUDER_JAM_DETECTION,
                                                                                             thAlarm.ModelName, ""), Task);
                         }
                         //Restart Timer
@@ -153,7 +152,7 @@ namespace Essentium3D.Hse280.Models
                 else if ((ReportedEvents & HseEvents.SYNC_AXES_ERROR) != 0)
                 {
                     ReportedEvents &= ~HseEvents.SYNC_AXES_ERROR;
-                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.SYNC_AXES_ERROR,
+                    Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.SYNC_AXES_ERROR,
                                                                                     ModelNames.AxisZ2, ""), Task);
                 }
 
@@ -164,7 +163,7 @@ namespace Essentium3D.Hse280.Models
                 else if ((ReportedEvents & HseEvents.SYNC_AXES_ERROR) != 0)
                 {
                     ReportedEvents &= ~HseEvents.SYNC_AXES_ERROR;
-                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.SYNC_AXES_ERROR,
+                    Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.SYNC_AXES_ERROR,
                                                                                     ModelNames.AxisZ3, ""), Task);
                 }
             }
@@ -176,8 +175,7 @@ namespace Essentium3D.Hse280.Models
             else if ((ReportedEvents & HseEvents.SYNC_AXES_ERROR) != 0)
             {
                 ReportedEvents &= ~HseEvents.SYNC_AXES_ERROR;
-                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.SYNC_AXES_ERROR,
-                                                                                ModelNames.AxisZ, ""), Task);
+                Task = HseEventArgs.Task(this, ErrorSeverity.ResolveError, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.AxisZ, "", Task);
             }
 
             foreach (IControllerAlarm controller in ControllerAlarmList)
@@ -189,7 +187,7 @@ namespace Essentium3D.Hse280.Models
                 else if ((ReportedEvents & HseEvents.USER_PROGRAM_ERROR) != 0)
                 {
                     ReportedEvents &= ~HseEvents.USER_PROGRAM_ERROR;
-                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR,
+                    Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR,
                                                                                     controller.ModelName, ""), Task);
                 }
 
@@ -200,7 +198,7 @@ namespace Essentium3D.Hse280.Models
                 else if ((ReportedEvents & HseEvents.COMMUNICATION) != 0)
                 {
                     ReportedEvents &= ~HseEvents.COMMUNICATION;
-                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.COMMUNICATION,
+                    Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.COMMUNICATION,
                                                                                     controller.ModelName, ""), Task);
                 }
             }
@@ -212,7 +210,7 @@ namespace Essentium3D.Hse280.Models
             else if ((ReportedEvents & HseEvents.VACUUM_BED_PRESSURE) != 0)
             {
                 ReportedEvents &= ~HseEvents.VACUUM_BED_PRESSURE;
-                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.VACUUM_BED_PRESSURE,
+                Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.VACUUM_BED_PRESSURE,
                                                                                 ModelNames.Controller0, ""), Task);
             }
 
@@ -223,7 +221,7 @@ namespace Essentium3D.Hse280.Models
             else if ((ReportedEvents & HseEvents.E_STOP) != 0)
             {
                 ReportedEvents &= ~HseEvents.E_STOP;
-                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.E_STOP,
+                Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.E_STOP,
                                                                                 ModelNames.Controller0, ""), Task);
             }
 
@@ -234,7 +232,7 @@ namespace Essentium3D.Hse280.Models
             else if ((ReportedEvents & HseEvents.FUSE_ERROR) != 0)
             {
                 ReportedEvents &= ~HseEvents.FUSE_ERROR;
-                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.FUSE_ERROR,
+                Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.FUSE_ERROR,
                                                                                 ModelNames.ChamberBoard, ""), Task);
             }
 
@@ -245,7 +243,7 @@ namespace Essentium3D.Hse280.Models
             else if ((ReportedEvents & HseEvents.SAFETY_SYSTEM) != 0)
             {
                 ReportedEvents &= ~HseEvents.SAFETY_SYSTEM;
-                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.SAFETY_SYSTEM,
+                Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.SAFETY_SYSTEM,
                                                                                 ModelNames.ChamberBoard, ""), Task);
             }
 
@@ -257,7 +255,7 @@ namespace Essentium3D.Hse280.Models
             else if ((ReportedEvents & HseEvents.FUSE_ERROR) != 0)
             {
                 ReportedEvents &= ~HseEvents.FUSE_ERROR;
-                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.FUSE_ERROR,
+                Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.FUSE_ERROR,
                                                                                 ModelNames.ChamberBoard, ""), Task);
             }
 
@@ -269,7 +267,7 @@ namespace Essentium3D.Hse280.Models
             else if ((ReportedEvents & HseEvents.FUSE_ERROR) != 0)
             {
                 ReportedEvents &= ~HseEvents.FUSE_ERROR;
-                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.FUSE_ERROR,
+                Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.FUSE_ERROR,
                                                                                 ModelNames.ChamberBoard, ""), Task);
             }
 
@@ -281,7 +279,7 @@ namespace Essentium3D.Hse280.Models
             else if ((ReportedEvents & HseEvents.FUSE_ERROR) != 0)
             {
                 ReportedEvents &= ~HseEvents.FUSE_ERROR;
-                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.FUSE_ERROR,
+                Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.FUSE_ERROR,
                                                                                 ModelNames.ChamberBoard, ""), Task);
             }
 

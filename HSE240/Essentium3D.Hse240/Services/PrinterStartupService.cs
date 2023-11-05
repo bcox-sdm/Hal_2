@@ -190,7 +190,7 @@ namespace Essentium3D.Hse240.Services
             }
            Thread.Sleep(1000);
             _controller.ResetAxes();
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.ResetEventLatch));
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, CommonEvents.ResetEventLatch));
 
             Thread.Sleep(1000);
             var result = _controller.GetAxisFault();

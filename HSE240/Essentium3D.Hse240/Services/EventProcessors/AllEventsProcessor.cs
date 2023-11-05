@@ -92,7 +92,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 scopedRepository.DeleteAll();
                 scopedRepository.Add(dbUpdate);
             }
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TriagedEvent, args));
+            CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, args));
         }
 
         public void ClearLatchedErrors(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
@@ -109,7 +109,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 var aux = args.Clone();
                 aux.Severity = ErrorSeverity.Information;
                 aux.Message = "Critical event received, going to recovery state";
-                CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TriagedEvent, aux));
+                CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, aux));
                 return;
             }
 
@@ -129,7 +129,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 }
                 if (args.Severity == ErrorSeverity.ResolveError)    // Resolve error
                 {
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TriagedEvent, args));
+                    CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, args));
                 }
             }
 

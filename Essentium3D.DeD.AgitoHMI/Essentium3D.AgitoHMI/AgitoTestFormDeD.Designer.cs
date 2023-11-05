@@ -2609,6 +2609,7 @@
             MaximizeBox = false;
             Name = "AgitoTestFormDeD";
             Text = "Agito HAL HMI Version: 0.0.0";
+            FormClosing += Form1_Closing;
             Load += Form1_Load;
             ((System.ComponentModel.ISupportInitialize)HozzleSetTemp).EndInit();
             ((System.ComponentModel.ISupportInitialize)ToolheadXLimit).EndInit();

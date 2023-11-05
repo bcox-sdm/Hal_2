@@ -175,7 +175,7 @@ namespace Essentium3D.WeldView
             LeftBlobWait.Set();
             if (SendCameraImages)
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.BlobFound, new BlobArgs(true, blobFound, bitmap)));
+                CommonEvents.Processor.AddTask(new TaskEvent<BlobArgs>(this, AppEvents.BlobFound, new BlobArgs(true, blobFound, bitmap)));
             }
         }
 
@@ -185,7 +185,7 @@ namespace Essentium3D.WeldView
             RightBlobWait.Set();
             if (SendCameraImages)
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.BlobFound, new BlobArgs(false, blobFound, bitmap)));
+                CommonEvents.Processor.AddTask(new TaskEvent<BlobArgs>(this, AppEvents.BlobFound, new BlobArgs(false, blobFound, bitmap)));
             }
         }
 
