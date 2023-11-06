@@ -29,34 +29,35 @@ namespace Essentium3D.Hse.Models
             }
 
             ParkOptions parkOption = ParkOptions.G27_M125;
-
             Axis zAxis = (Axis)toolHeads[0].Z;
 
             int verticalVectorUnitsToCounts(double x) => zAxis.ConvertToCounts(x);
 
-            if (cs.LastBedPositionInCounts > verticalVectorUnitsToCounts(toolHeads[0].ParkParameters[parkOption][(int)ParkArgs.Z]))
-                return;
+            bool skipZMotion = cs.LastBedPositionInCounts > verticalVectorUnitsToCounts(toolHeads[0].ParkParameters[parkOption][(int)ParkArgs.Z]);
 
             // Return early if the new Z position is above the previous position or below the position limits
             int newZPositionCnts = verticalVectorUnitsToCounts(toolHeads[0].G27_P0_1_Z);
-            if (newZPositionCnts < cs.LastBedPositionInCounts || verticalVectorUnitsToCounts(zAxis.MaxPositionLimit) <= newZPositionCnts)
-                return;
 
-            // Add Vertical Vector Params if needed
-            if (!cs.IsLastZMotion) //Check if first Z Motion
+            skipZMotion &= newZPositionCnts < cs.LastBedPositionInCounts || verticalVectorUnitsToCounts(zAxis.MaxPositionLimit) <= newZPositionCnts;
+
+            if (!skipZMotion)
             {
-                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(cs.CNCParameters.AgitoInternalFeedRateOverride,
-                                                               verticalVectorUnitsToCounts(cs.CNCParameters.VerticalAcceleration),
-                                                               verticalVectorUnitsToCounts(cs.CNCParameters.VerticalDeceleration),
-                                                               (JerkType)cs.CNCParameters.VerticalJerk));
-            }
+                // Add Vertical Vector Params if needed
+                if (!cs.IsLastZMotion) //Check if first Z Motion
+                {
+                    result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(cs.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                   verticalVectorUnitsToCounts(cs.CNCParameters.VerticalAcceleration),
+                                                                   verticalVectorUnitsToCounts(cs.CNCParameters.VerticalDeceleration),
+                                                                   (JerkType)cs.CNCParameters.VerticalJerk));
+                }
 
-            // Add Z Motion
-            int feedRate = verticalVectorUnitsToCounts(toolHeads[0].ParkParameters[parkOption][(int)ParkArgs.ZSpeed]);
-            result.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { zAxis.PortId },
-                new int[] { newZPositionCnts },
-                feedRate, endSpeed: 0));
-            cs.IsLastZMotion = true;
+                // Add Z Motion
+                int feedRate = verticalVectorUnitsToCounts(toolHeads[0].ParkParameters[parkOption][(int)ParkArgs.ZSpeed]);
+                result.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { zAxis.PortId },
+                    new int[] { newZPositionCnts },
+                    feedRate, endSpeed: 0));
+                cs.IsLastZMotion = true;
+            }
 
             /////////////
 
