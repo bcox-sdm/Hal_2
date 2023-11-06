@@ -495,6 +495,8 @@ namespace Essentium3D.DeD.Models
             bool FoundFirstLayer = false;
             bool ReadyToStartTrace = false;                     // Not ready for first trace until move to origin
             bool DidFirstTrace = false;
+            BeforeCommandsDone = false;
+            AfterCommandsDone = false;
             LayerCount = 1;
             ReadSpecialCommands(LayerCount);
             var OutfileName = Path.Combine(FileDirectory, LayerFileName(LayerCount));
