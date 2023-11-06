@@ -1,8 +1,11 @@
-﻿using Essentium3D.Agito.Core.Segments;
+﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Gnode;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Models;
+using Microsoft.AspNetCore.Http;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse240.Models
@@ -16,8 +19,12 @@ namespace Essentium3D.Hse240.Models
             var gcu = new GCodeUtilities();
 
             int activeHead = node.Code;
-            int activeHeadReg = gcu.GetRegisterIntFromString(Registers240.Controller101.ACTIVE_TOOL_HEAD);
             List<CNCSegment> result = new List<CNCSegment>();
+
+            // Safely park the toolhead before initiating the swap
+            ParkToolhead(result, activeHead, toolHeads, cs);
+
+            int activeHeadReg = gcu.GetRegisterIntFromString(Registers240.Controller101.ACTIVE_TOOL_HEAD);
             T9WriteToArray activeHeadtoCNC = new T9WriteToArray(ArrayType.GenData, activeHeadReg, activeHead); // Set flag for Error map swap active.
             result.Add(activeHeadtoCNC.GetSegment());
 
@@ -56,6 +63,9 @@ namespace Essentium3D.Hse240.Models
                             TriggerType.EqualTo,
                             (int)ExtruderMotionModeType.STANDBY,
                             registerMotionMode.PortId));
+
+            // Finally enable the bed map for the tool that was just activated
+            EnableTopoForToolhead(result, activeHead);
 
             return result;
         }
