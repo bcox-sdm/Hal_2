@@ -17,8 +17,9 @@ namespace Essentium3D.Hse.Models
             return _convert(node, toolHeads, conversionState);
         }
 
-        protected void ParkToolhead(List<CNCSegment> result, int toolheadID, List<AgitoToolheadBase> toolHeads, ConversionStateBase cs)
+        protected List<CNCSegment> GetParkSegmentsForToolhead(int toolheadID, List<AgitoToolheadBase> toolHeads, ConversionStateBase cs)
         {
+            List<CNCSegment> result = new List<CNCSegment>();
             GCodeUtilities gCodeUtilites = new GCodeUtilities();
 
             foreach (AgitoToolheadBase t in toolHeads)
@@ -74,10 +75,13 @@ namespace Essentium3D.Hse.Models
             }
 
             result.AddRange(gCodeUtilites.GenerateParkSegments(parkOption, toolHeads[toolheadID]));
+
+            return result;
         }
 
-        protected void EnableTopoForToolhead(List<CNCSegment> result, int toolheadID)
+        protected List<CNCSegment> GetEnableTopoSegmentsForToolhead(int toolheadID)
         {
+            List<CNCSegment> result = new List<CNCSegment>();
             var registers = new RegistersCommon101();
 
             // Populate the RequestSetParameterList with this MCodes possible request sets. One per argument per head (if head specific). 
@@ -100,6 +104,8 @@ namespace Essentium3D.Hse.Models
 
             CNCSegment startCncWaitSegment = CNCSegmentTypes.Get_T12_WaitUsingArray(ArrayType.GenData, _blockingRegister, _blockingTrigger, _blockingValue);
             result.Add(startCncWaitSegment);
+
+            return result;
         }
     }
 }

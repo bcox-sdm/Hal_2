@@ -22,7 +22,7 @@ namespace Essentium3D.Hse240.Models
             List<CNCSegment> result = new List<CNCSegment>();
 
             // Safely park the toolhead before initiating the swap
-            ParkToolhead(result, activeHead, toolHeads, cs);
+            result.AddRange(GetParkSegmentsForToolhead(activeHead, toolHeads, cs));
 
             int activeHeadReg = gcu.GetRegisterIntFromString(Registers240.Controller101.ACTIVE_TOOL_HEAD);
             T9WriteToArray activeHeadtoCNC = new T9WriteToArray(ArrayType.GenData, activeHeadReg, activeHead); // Set flag for Error map swap active.
@@ -65,7 +65,7 @@ namespace Essentium3D.Hse240.Models
                             registerMotionMode.PortId));
 
             // Finally enable the bed map for the tool that was just activated
-            EnableTopoForToolhead(result, activeHead);
+            result.AddRange(GetEnableTopoSegmentsForToolhead(activeHead));
 
             return result;
         }
