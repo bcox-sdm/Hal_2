@@ -111,11 +111,9 @@
     <Compile Include="Events\MonitorActionArgs.cs" />
     <Compile Include="Events\MovementArgs.cs" />
     <Compile Include="Events\PrinterStateArgs.cs" />
-    <Compile Include="Events\PrinterStateEvent.cs" />
     <Compile Include="Events\IntStringArgs.cs" />
     <Compile Include="Events\ResumeArgs.cs" />
     <Compile Include="Events\SafetyStatusArgs.cs" />
-    <Compile Include="Events\SafetyStatusEvent.cs" />
     <Compile Include="Events\SelectTabArgs.cs" />
     <Compile Include="Events\StartArgs.cs" />
     <Compile Include="Events\WaitForEventArgs.cs" />
@@ -129,6 +127,8 @@
     <Compile Include="GatedEvents\IEventStatsViewer.cs" />
     <Compile Include="GatedEvents\InitEventProcessor.cs" />
     <Compile Include="GatedEvents\TaskEvent.cs" />
+    <Compile Include="GatedEvents\TaskEventBase.cs" />
+    <Compile Include="GatedEvents\TaskQueue.cs" />
     <Compile Include="GlobalVar.cs" />
     <Compile Include="Events\HseEvents.cs" />
     <Compile Include="FilePathCommon.cs" />

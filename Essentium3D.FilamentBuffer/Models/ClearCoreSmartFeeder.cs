@@ -205,7 +205,7 @@ namespace Essentium3D.SmartFeeder.Models
                                                                                         (uint)EventLocalCodes.SMARTFEEDER_TORQUE_ERROR,
                                                                                         ModelNameFromCanisterNumber(responseMsg.ModuleId),
                                                                                         $"Canister {responseMsg.ModuleId} torque has exceeded threshold {TorqueThreshold}%");
-                                        CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent, torqueErrorInfo));
+                                        CommonEvents.Processor.AddTask(HseEventArgs.Task(this, torqueErrorInfo));
 
                                     }
                                 }
@@ -242,7 +242,7 @@ namespace Essentium3D.SmartFeeder.Models
                                 var args = new HseEventArgs(ErrorSeverity.NonCritical, (uint)EventLocalCodes.FILAMENT_RUNOUT,
                                                             ModelNameFromCanisterNumber(responseMsg.ModuleId),
                                                             $"Filament Runout on Canister {responseMsg.ModuleId}");
-                                CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent, args));
+                                CommonEvents.Processor.AddTask(HseEventArgs.Task(this, args));
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Runout);
                                 PreloadSensors[responseMsg.ModuleId] = false;
                                 Task.Run(() =>
@@ -325,7 +325,7 @@ namespace Essentium3D.SmartFeeder.Models
                                 var hseArgs = new HseEventArgs(ErrorSeverity.NonCritical, (uint)EventLocalCodes.FILAMENT_BREAKAGE_DETECTED,
                                 ModelNameFromCanisterNumber(responseMsg.ModuleId),
                                 $"Filament Breakage Detected on Canister {responseMsg.ModuleId}");
-                                CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent, hseArgs));
+                                CommonEvents.Processor.AddTask(HseEventArgs.Task(this, hseArgs));
                                 break;
                             default:
                                 break;
@@ -352,7 +352,7 @@ namespace Essentium3D.SmartFeeder.Models
                 var args = new HseEventArgs(ErrorSeverity.Critical, (uint)EventLocalCodes.SMARTFEEDER_CLEARCORE_DISCONNECTED,
                             ModelNames.SmartFeeder,
                             $"ClearCore Disconnected. Please check if the Ethernet cable is connected and Clearcore is Powered on");
-                CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent, args));
+                CommonEvents.Processor.AddTask(HseEventArgs.Task(this, args));
 
             }
 
@@ -490,7 +490,7 @@ namespace Essentium3D.SmartFeeder.Models
                     var eventFailed = new HseEventArgs(ErrorSeverity.NonCritical, (uint)EventLocalCodes.CANISTER_INITIALIZATION_FAILED,
                                                        ModelNames.SmartFeeder,
                                                        msg);
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent, eventFailed));
+                    CommonEvents.Processor.AddTask(HseEventArgs.Task(this, eventFailed));
                 }
                 else
                 {
@@ -498,7 +498,7 @@ namespace Essentium3D.SmartFeeder.Models
                     var eventSuccess = new HseEventArgs(ErrorSeverity.Information, (uint)EventLocalCodes.CANISTER_INITIALIZATION_DONE,
                                                         ModelNames.SmartFeeder,
                                                         $"Canister initialization completed succesfully");
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent, eventSuccess));
+                    CommonEvents.Processor.AddTask(HseEventArgs.Task(this, eventSuccess));
                 }
 
 
@@ -508,7 +508,7 @@ namespace Essentium3D.SmartFeeder.Models
 
         private void ReportInitialState(int canisterNum, CanisterState state)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.CanisterStatus, new IntIntArgs() { I = canisterNum, I2 = (int)state }));
+            CommonEvents.Processor.AddTask(new TaskEvent<IntIntArgs>(this, CommonEvents.CanisterStatus, new IntIntArgs() { I = canisterNum, I2 = (int)state }));
             Log?.LogDebug($"Canister {canisterNum} Initialized:{state}");
         }
 
@@ -587,7 +587,7 @@ namespace Essentium3D.SmartFeeder.Models
                 var args = new HseEventArgs(ErrorSeverity.Information, (uint)EventLocalCodes.FILAMENT_LOAD_TIMEOUT,
                                             ModelNameFromCanisterNumber(canisterNum),
                                             $"Canister in wrong state {_canisterSM[canisterNum].State.ToString()}");
-                CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent, args));
+                CommonEvents.Processor.AddTask(HseEventArgs.Task(this, args));
                 return false;
             }
             TorqueAverageList[canisterNum].Clear();

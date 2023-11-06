@@ -53,8 +53,8 @@ namespace Common.Events
                                                                                 // Models should gate this event until they have completed shutdown or queued up all events necessary to shutdown.
                                                                                 // Some models that process events for other models (eg. I/O Expansion) should not shutdown until their Dispose()
                                                                                 // routine is called Event processor will be shutdown once this event (and all other events in the queue) are processed
-        public static PrinterStateEvent                     PrinterState;       // Current printer state sent when changed
-        public static SafetyStatusEvent                     SafetyStatus;
+        public static GatedEventWithArgs<PrinterStateArgs>  PrinterState;       // Current printer state sent when changed
+        public static GatedEventWithArgs<SafetyStatusArgs>  SafetyStatus;
         public static GatedEventWithArgs<WaitForEventArgs>  WaitForThisTaskToFinish;
                                                                                 // Trigger AutoResetEvent specified when event processed
         public static GatedEventWithArgs<CallBackArgs>      CallBack;           // Execute call back function when event processed
@@ -247,20 +247,15 @@ namespace Common.Events
             }
         }
 
-        public static void LogEvent(IDescribe Sender, string ActionDesc)
-        {
-            DateTime time = DateTime.Now;
-            Sender.Log(ActionDesc);
+        public static void DebugLog(IDescribe Sender, string ActionDesc) 
+        { 
             if (IsLogging)
             {
                 //bdcProcessor.AddTask(new TaskEvent(Sender, EventUpdate, new EventUpdateArgs(Sender.Describe(), ActionDesc)) { LogThis = false });
             }
-        }
 
-        public static void DebugLog(IDescribe Sender, string ActionDesc) 
-        { 
             if (IsDebugLogging)
-                LogEvent(Sender, ActionDesc);
+                Logger.WriteDebug($"Sender: {Sender.Describe()}, {ActionDesc}");
         }
     }
 }

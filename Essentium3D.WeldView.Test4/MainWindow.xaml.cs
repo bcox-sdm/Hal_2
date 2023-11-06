@@ -46,17 +46,17 @@ namespace Essentium3D.WeldView.Test
 
         private void HardwareTriggerStart_Click(object sender, RoutedEventArgs e)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HardwareTriggerStart, new BoolArgs() { B = true}));
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.HardwareTriggerStart, new BoolArgs() { B = true}));
         }
 
         private void HardwareTriggerStop_Click(object sender, RoutedEventArgs e)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HardwareTriggerStart, new BoolArgs() { B = false}));
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.HardwareTriggerStart, new BoolArgs() { B = false}));
         }
 
         private void HardwareTriggerSingle_Click(object sender, RoutedEventArgs e)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.HardwareTriggerSingle, new BoolArgs() { B = false}));
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.HardwareTriggerSingle, new BoolArgs() { B = false}));
         }
 
         private void ApplyAOI_Click(object sender, RoutedEventArgs e)
@@ -67,7 +67,7 @@ namespace Essentium3D.WeldView.Test
             int left = int.Parse(LeftCamAOILeft.Text);
             // Rounding up to the nearest multiple of 2 due to SDK requirements when handling 12-bit depths
             left = (int)Math.Ceiling(left / 2.0) * 2;
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LeftAOI, new AOIArgs(top, right, bottom, left)));
+            CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.LeftAOI, new AOIArgs(top, right, bottom, left)));
 
             top = int.Parse(RightCamAOITop.Text);
             right = int.Parse(RightCamAOIRight.Text);
@@ -75,15 +75,10 @@ namespace Essentium3D.WeldView.Test
             left = int.Parse(RightCamAOILeft.Text);
             // Rounding up to the nearest multiple of 2 due to SDK requirements when handling 12-bit depths
             left = (int)Math.Ceiling(left / 2.0) * 2;
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.RightAOI, new AOIArgs(top, right, bottom, left)));
+            CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.RightAOI, new AOIArgs(top, right, bottom, left)));
         }
 
         #region IDescribe
-
-        public void Log(string message)
-        {
-            Logger.WriteDebug(message);
-        }
 
         public string Describe(string Preface = "") { return "WeldViewTest"; }
 

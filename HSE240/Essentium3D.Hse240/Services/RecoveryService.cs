@@ -90,7 +90,7 @@ namespace Essentium3D.Hse240.Services
             _controller.EnableHighVoltage();
             await Task.Delay(1000);
             _controller.ResetAxes();
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.ResetEventLatch));
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, CommonEvents.ResetEventLatch));
 
 
             if (!Complete) {

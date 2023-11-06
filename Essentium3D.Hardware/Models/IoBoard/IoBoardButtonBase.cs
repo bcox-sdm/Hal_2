@@ -15,8 +15,8 @@ namespace Essentium3D.Hardware.Models
             EventToSend = eventToSend;
             _device = IoBoardV1.Instance;
             _id = id;
-            CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown },
-                                           new TaskEvent(this, CommonEvents.MonitorAction, new MonitorActionArgs(() => GetState()))));
+            CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, EventToSend, new DigitalStateArgs() { State = eDigitalState.Unknown },
+                                           new TaskEvent<MonitorActionArgs>(this, CommonEvents.MonitorAction, new MonitorActionArgs(() => GetState()))));
         }
 
         private DigitalState LastValue = DigitalState.Unknown;
@@ -25,7 +25,7 @@ namespace Essentium3D.Hardware.Models
             var NewState = DigitalInputOutputBase.FromLogicalState(_device.GetButtonState(_id));
             if (NewState != LastValue)
             {
-                CommonEvents.Processor.AddTask(new TaskEvent(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState) NewState }));
+                CommonEvents.Processor.AddTask(new TaskEvent<DigitalStateArgs>(this, EventToSend, new DigitalStateArgs() { State = (eDigitalState) NewState }));
                 LastValue = NewState;
             }
 

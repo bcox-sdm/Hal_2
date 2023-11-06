@@ -50,7 +50,7 @@ namespace Essentium3D.Hse240.Models
 
             GatedEventBase.Subscribe(CommonEvents.ResetEventLatch, ResetEventLatchHandler);
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarms())));
+            CommonEvents.Processor.AddTask(new TaskEvent<MonitorActionArgs>(this, CommonEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarms())));
         }
 
         public List<IStatusItem> CreateStatusList()
@@ -72,7 +72,7 @@ namespace Essentium3D.Hse240.Models
         protected HseEvents ReportedEvents = HseEvents.NO_EVENT;
         protected void CheckAlarms()
         {
-            TaskEvent Task = null;
+            TaskEventBase Task = null;
 
             // General Controller Errors
 
@@ -83,8 +83,7 @@ namespace Essentium3D.Hse240.Models
             else if ((ReportedEvents & HseEvents.USER_PROGRAM_ERROR) != 0)
             {
                 ReportedEvents &= ~HseEvents.USER_PROGRAM_ERROR;
-                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR,
-                                                                                ModelName, ""), Task);
+                Task = HseEventArgs.Task(this, ErrorSeverity.ResolveError, (uint)HseEvents.USER_PROGRAM_ERROR, ModelName, "", Task);
             }
 
             if (ControllerErrorCode == ControllerErrorCodes.DISCONNECTION)
@@ -94,8 +93,7 @@ namespace Essentium3D.Hse240.Models
             else if ((ReportedEvents & HseEvents.COMMUNICATION) != 0)
             {
                 ReportedEvents &= ~HseEvents.COMMUNICATION;
-                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.COMMUNICATION,
-                                                                                ModelName, ""), Task);
+                Task = HseEventArgs.Task(this, ErrorSeverity.ResolveError, (uint)HseEvents.COMMUNICATION, ModelName, "", Task);
             }
 
             if (BoardTempSwap.Value > AxisAlarms.EventSettings.BoardTempAlert)
@@ -105,22 +103,21 @@ namespace Essentium3D.Hse240.Models
             else if ((ReportedEvents & HseEvents.AMPLIFIER_OVERHEAT) != 0)
             {
                 ReportedEvents &= ~HseEvents.AMPLIFIER_OVERHEAT;
-                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT,
-                                                                                ModelNames.SwapAxis, ""), Task);
+                Task = HseEventArgs.Task(this, ErrorSeverity.ResolveError, (uint)HseEvents.AMPLIFIER_OVERHEAT, ModelNames.SwapAxis, "", Task);
             }
 
             if (Task != null)
                 CommonEvents.Processor.AddTask(Task);
         }
 
-        protected void DoOneEvent(HseEvents EventToDo, ModelNames Model, string Message, ref TaskEvent Task)
+        protected void DoOneEvent(HseEvents EventToDo, ModelNames Model, string Message, ref TaskEventBase Task)
         {
             if (!HseBase.DisableEvents.HasFlag(EventToDo))       // Not ignoring this event
             {
                 if (!ReportedEvents.HasFlag(EventToDo))          // Haven't reported yet
                 {
                     ReportedEvents |= EventToDo;
-                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.NonCritical, (uint)EventToDo, Model, Message), Task);
+                    Task = HseEventArgs.Task(this, ErrorSeverity.NonCritical, (uint)EventToDo, Model, Message, Task);
                 }
             }
         }

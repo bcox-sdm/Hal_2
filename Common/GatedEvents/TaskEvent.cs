@@ -1,17 +1,16 @@
-﻿using System;
-using System.Diagnostics;
+﻿using Common.Events;
 
 namespace Common.GatedEvents
 {
-    public class TaskEvent : IDescribe
+    /// <summary>
+    /// Information about an event, its sender and its arguments
+    /// </summary>
+    /// <typeparam name="TArgs"></typeparam>
+    public class TaskEvent<TArgs> : TaskEventBase, IDescribe where TArgs : BaseArgs, IDescribe
     {
         public IDescribe Sender;
-        public GatedEventBase Event;
-        public IDescribe Args;
-        public TaskEvent TaskToRunWhenDone;
-        public bool AlwaysProcess;
-        public bool LogThis = true;
-        public Stopwatch Stopwatch;
+        public GatedEventWithArgs<TArgs> Event;
+        public TArgs Args;
 
         public TaskEvent() { }
 
@@ -24,7 +23,7 @@ namespace Common.GatedEvents
         /// <param name="TaskToRunWhenDone">Task to process after this task is done, guaranteed sequential</param>
         /// <param name="AlwaysProcess">Always process this task, even if preceeding, linked task is cancelled</param>
         /// <param name="LogThis">Log Event, defaults to true</param>
-        public TaskEvent(IDescribe Sender, GatedEventBase Event, IDescribe Args = null, TaskEvent TaskToRunWhenDone = null, bool AlwaysProcess = false)
+        public TaskEvent(IDescribe Sender, GatedEventWithArgs<TArgs> Event, TArgs Args = null, TaskEventBase TaskToRunWhenDone = null, bool AlwaysProcess = false)
         {
             this.Sender = Sender;
             this.Event = Event;
@@ -37,47 +36,22 @@ namespace Common.GatedEvents
         /// Process this event, return next task to run if there is another one linked to this one
         /// </summary>
         /// <returns>true if event cancelled, false if processed successfully</returns>
-        public bool Process()
+        public override bool Process()
         {
-            try
-            {
-                return Event.OnEvent(Sender, Args, LogThis, AlwaysProcess);
-            }
-            catch (Exception e)
-            {
-                Logger.WriteError("Exception processing event: " + Describe() + ", " + e);
-                throw new Exception("Exception processing event: " + Describe() + "; " + e.Message); // Capture both event and message
-            }
+            return Event.OnEvent(Sender, Args, LogThis, AlwaysProcess);
         }
 
-        public bool CanProcess()
+        public override bool CanProcess()
         {
             return Event.CanProcess();
         }
 
-        public void EndProcessing()
+        public override void EndProcessing()
         {
             Event.EndProcessing();
         }
 
-        public TaskEvent AddAsLastTask(TaskEvent Task)
-        {
-            var LastTask = this;
-            while (LastTask.TaskToRunWhenDone != null)
-            {
-                LastTask = LastTask.TaskToRunWhenDone;
-            }
-            LastTask.TaskToRunWhenDone = Task;
-
-            return this;
-        }
-
-        public void Log(string message)
-        {
-            Sender.Log(message);
-        }
-
-        public string Describe(string Preface = "")                 // use to dump record of events processed to a log file
+        public override string Describe(string Preface = "")                 // use to dump record of events processed to a log file
         {
             if (Args == null)
             {

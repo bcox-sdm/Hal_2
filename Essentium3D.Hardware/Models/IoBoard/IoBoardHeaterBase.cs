@@ -37,7 +37,7 @@ namespace Essentium3D.Hardware.Models
             _device = IoBoardV1.Instance;
             _channel = channel;
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.MonitorAction, new MonitorActionArgs(() => GetTemperature())));
+            CommonEvents.Processor.AddTask(new TaskEvent<MonitorActionArgs>(this, CommonEvents.MonitorAction, new MonitorActionArgs(() => GetTemperature())));
         }
 
         #endregion Constructor
@@ -61,7 +61,7 @@ namespace Essentium3D.Hardware.Models
             if (NewValue != LastTemperature)
             {
                 LastTemperature = NewValue;
-                CommonEvents.Processor.AddTask(new TaskEvent(this, HeaterTemperatureEvent, new DoubleArgs() { D = NewValue }));
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, HeaterTemperatureEvent, new DoubleArgs() { D = NewValue }));
             }
             return NewValue;
         }
@@ -73,7 +73,7 @@ namespace Essentium3D.Hardware.Models
             {
                 LastEnable = enable;
                 _device.SetHeaterEnabled(_channel, enable, !_enableIr2Follow);
-                CommonEvents.Processor.AddTask(new TaskEvent(this, HeaterEnabledEvent, new BoolArgs() { B = enable }));
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, HeaterEnabledEvent, new BoolArgs() { B = enable }));
             }
         }
 
@@ -86,7 +86,7 @@ namespace Essentium3D.Hardware.Models
             {
                 LastTargetTemperature = targetTemperature;
                 _device.SetHeaterSetpoint(_channel, (ushort)targetTemperature);
-                CommonEvents.Processor.AddTask(new TaskEvent(this, HeaterSetpointEvent, new DoubleArgs() { D = targetTemperature }));
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, HeaterSetpointEvent, new DoubleArgs() { D = targetTemperature }));
             }
         }
 

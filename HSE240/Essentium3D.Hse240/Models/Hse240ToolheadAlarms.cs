@@ -40,18 +40,18 @@ namespace Essentium3D.Hse240.Models
             VacuumBedSettings = vacuumBedSettings;
             var toolhead = toolheads[0];
             var hozzleSafety = toolhead.HozzleSafetyStatus as AgitoDigitalInput;
-            Hozzle0Safety = new AgitoStatusItem<bool>(hozzleSafety.IOSource, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(toolhead, CommonEvents.ToolHeadRelayOn, new IntBoolArgs() {I = 0, B = x }));
+            Hozzle0Safety = new AgitoStatusItem<bool>(hozzleSafety.IOSource, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent<IntBoolArgs>(toolhead, CommonEvents.ToolHeadRelayOn, new IntBoolArgs() {I = 0, B = x }));
 
             toolhead = toolheads[1];
             hozzleSafety = toolhead.HozzleSafetyStatus as AgitoDigitalInput;
-            Hozzle1Safety = new AgitoStatusItem<bool>(hozzleSafety.IOSource, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent(toolhead, CommonEvents.ToolHeadRelayOn, new IntBoolArgs() { I = 1, B = x }));
+            Hozzle1Safety = new AgitoStatusItem<bool>(hozzleSafety.IOSource, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent<IntBoolArgs>(toolhead, CommonEvents.ToolHeadRelayOn, new IntBoolArgs() { I = 1, B = x }));
 
-            JammingCounter = new AgitoStatusItem<int>(toolhead.Extruder as AgitoExtruder, (toolhead.Extruder as AgitoExtruder).JamDetectionCounter.Mnemonic, x => x, x => new TaskEvent(toolhead, CommonEvents.JammingCounter, new IntArgs() { I = x }));            
-            VacuumPressure = new AgitoStatusItem<double>((toolhead.X as AgitoMainAxis).Messenger, "AAInPort[1]", x => x, x => new TaskEvent(toolhead, CommonEvents.VacuumPressure, new DoubleArgs() { D = x }));
+            JammingCounter = new AgitoStatusItem<int>(toolhead.Extruder as AgitoExtruder, (toolhead.Extruder as AgitoExtruder).JamDetectionCounter.Mnemonic, x => x, x => new TaskEvent<IntArgs>(toolhead, CommonEvents.JammingCounter, new IntArgs() { I = x }));            
+            VacuumPressure = new AgitoStatusItem<double>((toolhead.X as AgitoMainAxis).Messenger, "AAInPort[1]", x => x, x => new TaskEvent<DoubleArgs>(toolhead, CommonEvents.VacuumPressure, new DoubleArgs() { D = x }));
 
             GatedEventBase.Subscribe(CommonEvents.ResetEventLatch, ResetEventLatchHandler);
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarm())));
+            CommonEvents.Processor.AddTask(new TaskEvent<MonitorActionArgs>(this, CommonEvents.AlarmMonitorAction, new MonitorActionArgs(() => CheckAlarm())));
         }
 
         public List<IStatusItem> CreateStatusList()
@@ -70,7 +70,7 @@ namespace Essentium3D.Hse240.Models
         protected HseEvents ReportedEvents1 = HseEvents.NO_EVENT;
         public void CheckAlarm()
         {
-            TaskEvent Task = null;
+            TaskEventBase Task = null;
 
             if (Hozzle0Safety.Value)
             {
@@ -79,7 +79,7 @@ namespace Essentium3D.Hse240.Models
             else if ((ReportedEvents0 & HseEvents.HOZZLE_SAFETY_BOARD) != 0)
             {
                 ReportedEvents0 &= ~HseEvents.HOZZLE_SAFETY_BOARD;
-                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.HOZZLE_SAFETY_BOARD,
+                Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.HOZZLE_SAFETY_BOARD,
                                                                                 ModelNames.ToolHead0, ""), Task);
             }
  
@@ -90,7 +90,7 @@ namespace Essentium3D.Hse240.Models
             else if ((ReportedEvents1 & HseEvents.HOZZLE_SAFETY_BOARD) != 0)
             {
                 ReportedEvents1 &= ~HseEvents.HOZZLE_SAFETY_BOARD;
-                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.HOZZLE_SAFETY_BOARD,
+                Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.HOZZLE_SAFETY_BOARD,
                                                                                 ModelNames.ToolHead1, ""), Task);
             }
 
@@ -103,7 +103,7 @@ namespace Essentium3D.Hse240.Models
             else if ((ReportedEvents0 & HseEvents.VACUUM_BED_PRESSURE) != 0)
             {
                 ReportedEvents0 &= ~HseEvents.VACUUM_BED_PRESSURE;
-                Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.VACUUM_BED_PRESSURE,
+                Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.VACUUM_BED_PRESSURE,
                                                                                 ModelNames.ToolHead0, ""), Task);
             }
 
@@ -112,14 +112,14 @@ namespace Essentium3D.Hse240.Models
         }
 
 
-        protected void DoOneEvent(HseEvents EventToDo, ModelNames Model, string Message, ref TaskEvent Task, ref HseEvents ReportedEvents)
+        protected void DoOneEvent(HseEvents EventToDo, ModelNames Model, string Message, ref TaskEventBase Task, ref HseEvents ReportedEvents)
         {
             if (!HseBase.DisableEvents.HasFlag(EventToDo))       // Not ignoring this event
             {
                 if (!ReportedEvents.HasFlag(EventToDo))          // Haven't reported yet
                 {
                     ReportedEvents |= EventToDo;
-                    Task = new TaskEvent(this, CommonEvents.HseEvent, new HseEventArgs(ErrorSeverity.NonCritical, (uint)EventToDo, Model, Message), Task);
+                    Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.NonCritical, (uint)EventToDo, Model, Message), Task);
                 }
             }
         }

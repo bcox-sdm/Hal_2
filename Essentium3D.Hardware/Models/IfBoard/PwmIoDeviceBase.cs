@@ -52,7 +52,7 @@ namespace Essentium3D.Hardware.Models
             {
                 LastDutyCycle = dutyCycle;
                 _device.SetPWMChannelDutyCycle(_channel, dutyCycle, _boardAddress);
-                CommonEvents.Processor.AddTask(new TaskEvent(this, DutyCycleEvent, new DoubleArgs() { D = dutyCycle }));
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, DutyCycleEvent, new DoubleArgs() { D = dutyCycle }));
             }
         }
 
@@ -68,7 +68,7 @@ namespace Essentium3D.Hardware.Models
             {
                 LastEnable = enable;
                 _device.SetPWMChannelEnable(_channel, enable, _boardAddress);
-                CommonEvents.Processor.AddTask(new TaskEvent(this, EnableEvent, new BoolArgs() { B = enable }));
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, EnableEvent, new BoolArgs() { B = enable }));
             }
         }
 
@@ -84,7 +84,7 @@ namespace Essentium3D.Hardware.Models
             {
                 LastValue = value;
                 _device.SetPWMChannelFrequency(_channel, value, _boardAddress);
-                CommonEvents.Processor.AddTask(new TaskEvent(this, FrequencyEvent, new IntArgs() { I = value }));
+                CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, FrequencyEvent, new IntArgs() { I = value }));
             }
         }
     }

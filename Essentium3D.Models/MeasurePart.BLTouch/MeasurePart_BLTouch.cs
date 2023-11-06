@@ -46,9 +46,9 @@ namespace MeasurePart.BLTouch
         {
             DisconnectHandler(Sender, ThisEvent, Args);
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeightSensorXOffset, new DoubleArgs() { D = Settings.PartHeightSensorXOffset },
-                                           new TaskEvent(this, AppEvents.PartHeightSensorYOffset, new DoubleArgs() { D = Settings.PartHeightSensorYOffset },
-                                           new TaskEvent(this, AppEvents.PartHeightSensorZOffset, new DoubleArgs() { D = Settings.PartHeightSensorZOffset }))));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PartHeightSensorXOffset, new DoubleArgs() { D = Settings.PartHeightSensorXOffset },
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.PartHeightSensorYOffset, new DoubleArgs() { D = Settings.PartHeightSensorYOffset },
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.PartHeightSensorZOffset, new DoubleArgs() { D = Settings.PartHeightSensorZOffset }))));
         }
 
         private void ConnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
@@ -81,8 +81,8 @@ namespace MeasurePart.BLTouch
         private void MeasurePartPrepareHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             var args = new MovementArgs(AxisID.Z, 10, 0, true); // Get some clearance, don't know if close or far from part
-            CommonEvents.Processor.DoTask(new TaskEvent(this, CommonEvents.StartMove, args,
-                                          new TaskEvent(this, CommonEvents.WaitForMove, args)));
+            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, args,
+                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, args)));
 
             Sensor.DeployTouch();
         }
@@ -115,8 +115,8 @@ namespace MeasurePart.BLTouch
                 {
                     var args = new MovementArgs(AxisID.Z, 2, 0, true); 
                                                                     // Move just off the sensor
-                    CommonEvents.Processor.DoTask(new TaskEvent(this, CommonEvents.StartMove, args,
-                                                  new TaskEvent(this, CommonEvents.WaitForMove, args)));
+                    CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, args,
+                                                  new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, args)));
                                       
                     if (!IsAborted)
                     {
@@ -125,14 +125,14 @@ namespace MeasurePart.BLTouch
                         Sensor.StowPin();
                         if (!IsAborted && IsValidPartHeight)
                         {
-                            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeight, new DoubleArgs() { D = PartHeight + Settings.PartHeightSensorZOffset }));
+                            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PartHeight, new DoubleArgs() { D = PartHeight + Settings.PartHeightSensorZOffset }));
                             return;                                 // **** Success Exit ****
                         }
                     }
                 }
             }
             IsValidPartHeight = false;
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent,
+            CommonEvents.Processor.AddTask(HseEventArgs.Task(this,
                                                          new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR,
                                                                           ModelNames.BlTouch, "Error Measuring Part Height")));
         }
@@ -181,7 +181,7 @@ namespace MeasurePart.BLTouch
         private void ZSearch(double zSearchSpeed, int toolHead = -1)
         {
             WaitForSample.Reset();
-            CommonEvents.Processor.DoTask(new TaskEvent(this, AppEvents.TouchPart, new DoubleArgs() { D = zSearchSpeed }));
+            CommonEvents.Processor.DoTask(new TaskEvent<DoubleArgs>(this, AppEvents.TouchPart, new DoubleArgs() { D = zSearchSpeed }));
             if (WaitForSample.WaitOne(5000))        // Max time for sample to be returned
             {
                 IsValidPartHeight = PartHeight > double.MinValue;
@@ -190,7 +190,7 @@ namespace MeasurePart.BLTouch
 
         protected void HandleError(HseEventArgs Args)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.HseEvent, Args));
+            CommonEvents.Processor.AddTask(HseEventArgs.Task(this, Args));
         }
 
         protected override void Dispose(bool Disposing)

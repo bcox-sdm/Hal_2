@@ -175,7 +175,7 @@ namespace Essentium3D.Hse.Models
                 if (_IsAborted != value)
                 {
                     _IsAborted = value;
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.IsAborted, new BoolArgs() { B = value }));
+                    CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsAborted, new BoolArgs() { B = value }));
                 }
             }
         }

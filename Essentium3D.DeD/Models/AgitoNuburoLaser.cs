@@ -38,7 +38,7 @@ namespace Essentium3D.DeD.Models
             _settings = settings;
             _IOPort = new IOModule(_port, messenger);
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserPowerControlMethod, new DoubleMethodArgs(AdjustMeltPoolFactor)));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleMethodArgs>(this, AppEvents.LaserPowerControlMethod, new DoubleMethodArgs(AdjustMeltPoolFactor)));
 
             GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
             GatedEventBase.Subscribe(AppEvents.LaserEnable, LaserEnableHandler);
@@ -92,7 +92,7 @@ namespace Essentium3D.DeD.Models
         {
             SetLaserMode(LaserMode.DISABLED);
             _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_ENABLE, false);
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserEnable, new BoolArgs() { B = false }));
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LaserEnable, new BoolArgs() { B = false }));
             StopLaser();
             SetPower(0);
             Task.Delay(_settings.DisableDelay).Wait();
@@ -108,7 +108,7 @@ namespace Essentium3D.DeD.Models
                                                                     // which sets the power for normal welding in all other control modes
             StopLaser();
             _IOPort.Messenger.SetRegister<bool>(Registers.Controller101.LASER_ENABLE, true);
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserEnable, new BoolArgs() { B = true }));
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LaserEnable, new BoolArgs() { B = true }));
             Task.Delay(_settings.EnableDelay).Wait();
         }
 

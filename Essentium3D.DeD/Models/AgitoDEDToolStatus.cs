@@ -64,14 +64,15 @@ namespace Essentium3D.DeD.Models
             VelE = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "Vel[3]", x => _toolHead.Extruder.ConvertToUserUnits(x));
 
             AgitoDigitalInput touchSensor = _toolHead.TouchSensor as AgitoDigitalInput;
-            TouchSensor = new AgitoStatusItem<bool>(touchSensor.IOSource, "DInPort", x => (x & 1 << touchSensor.InputNum - 1) != 0, x => new TaskEvent(_toolHead, AppEvents.BLTouchDepressed, new BoolArgs() { B = x }));
+            TouchSensor = new AgitoStatusItem<bool>(touchSensor.IOSource, "DInPort", x => (x & 1 << touchSensor.InputNum - 1) != 0, 
+                                                    x => new TaskEvent<BoolArgs>(_toolHead, AppEvents.BLTouchDepressed, new BoolArgs() { B = x }));
 
             AgitoDigitalInput wireContactInput = _toolHead.WireInContact as AgitoDigitalInput;
             WireInContact = new AgitoStatusItem<bool>(wireContactInput.IOSource, "DInPort", x => (x & 1 << wireContactInput.InputNum - 1) != 0);
 
             AgitoDigitalInput EStopPressedInput = _toolHead.EStopPressed as AgitoDigitalInput;
             EStopPressed = new AgitoStatusItem<bool>(EStopPressedInput.IOSource, "DInPort", x => (x & 1 << EStopPressedInput.InputNum - 1) != 0, 
-                                                     x => new TaskEvent(_toolHead, AppEvents.EStopPressed, new BoolArgs() { B = x }));
+                                                     x => new TaskEvent<BoolArgs>(_toolHead, AppEvents.EStopPressed, new BoolArgs() { B = x }));
 
             ECurrent = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER);
             HomingStatX = new AgitoStatusItem<HomingStatType>(_toolHead.X as AgitoMainAxis, "HomingStat", x => (HomingStatType)x);

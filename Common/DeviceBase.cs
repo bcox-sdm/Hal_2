@@ -5,10 +5,5 @@ namespace Common
         public DeviceBase()
         {
         }
-
-        public void Log(string message)
-        {
-            Logger.WriteDebug(message);
-        }
     }
 }

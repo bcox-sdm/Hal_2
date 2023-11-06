@@ -32,6 +32,7 @@ using Essentium3D.Internal.Domain.Error;
 
 using Acore = Essentium3D.Agito.Core;
 using System.Runtime.Intrinsics.X86;
+using NetMQ;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -460,6 +461,9 @@ namespace Essentium3D.Hse240.Services
 
             canToken.ThrowIfCancellationRequested();
 
+            // Park before wipe in case the Z axis is at or extremely close to 0 from a failed bed probe
+            hse.Park();
+
             // Perform Wipe and check no error
             if (hse is IWipeStation)
             {
@@ -602,7 +606,7 @@ namespace Essentium3D.Hse240.Services
                 {
                     int canisterID = GetCanisterID(cn.Id);
                     var status = autoFilamentSwap.GetCanisterState(canisterID);
-                    CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.CanisterStatus, new IntIntArgs() { I = canisterID, I2 = (int)status }));
+                    CommonEvents.Processor.AddTask(new TaskEvent<IntIntArgs>(this, CommonEvents.CanisterStatus, new IntIntArgs() { I = canisterID, I2 = (int)status }));
                 });
             });
         }
@@ -799,10 +803,9 @@ namespace Essentium3D.Hse240.Services
                     canToken.ThrowIfCancellationRequested();
                     int validationCanisterIDin = GetCanisterID(cn.Id);
                     var statusin = autoFilamentSwap.GetCanisterState(validationCanisterIDin);
-                    if (statusin == SmartFeeder.Enums.CanisterState.Loaded || statusin == SmartFeeder.Enums.CanisterState.AutoMode)
+                    if (statusin == SmartFeeder.Enums.CanisterState.Loaded || statusin == SmartFeeder.Enums.CanisterState.AutoMode || statusin == SmartFeeder.Enums.CanisterState.RunOutError)
                     {
                         return;
-
                     }
                     else
                     {
@@ -818,6 +821,13 @@ namespace Essentium3D.Hse240.Services
                     throw new EssentiumHSE240Exception(70018);
                 }
             });
+
+            // Return early if the canister is in runout state, otherwise filament will be fully pulled out of the smart feeder.
+            if (status == SmartFeeder.Enums.CanisterState.RunOutError)
+            {
+                return;
+            }
+
             hse.Park();
 
             canToken.ThrowIfCancellationRequested();

@@ -54,7 +54,7 @@ namespace Essentium3D.Hse.Models
         /// </summary>
         private readonly ConversionDelegate ConvertValue;
 
-        public delegate TaskEvent CreateTaskEventDelegate(T value);
+        public delegate TaskEventBase CreateTaskEventDelegate(T value);
 
         private CreateTaskEventDelegate CreateTaskEvent;
 

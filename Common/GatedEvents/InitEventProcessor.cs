@@ -9,11 +9,6 @@ namespace Common.GatedEvents
         private string Name;
         #region IDescribe
 
-        public void Log(string message)
-        {
-            Logger.WriteDebug(message);
-        }
-
         public string Describe(string Preface = "") { return Preface + Name; }
 
         #endregion
@@ -41,9 +36,9 @@ namespace Common.GatedEvents
         {
             CommonEvents.Processor.StartEventProcessing(null);      // Start event processing now that all models are declared and subscribed to events that they are interested in
 
-            CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.SoftInit, null,
-                                           new TaskEvent(this, CommonEvents.IOInitComplete, null,
-                                           new TaskEvent(this, CommonEvents.SoftInitComplete, null))));
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, CommonEvents.SoftInit, null,
+                                           new TaskEvent<BaseArgs>(this, CommonEvents.IOInitComplete, null,
+                                           new TaskEvent<BaseArgs>(this, CommonEvents.SoftInitComplete, null))));
                                                                     // SoftInit starts the initialization process if models don't automatically initialize when constructed
                                                                     // Each model that processes input from physical devices should gate IOInitComplete until they have posted event(s) showing the initial state of their inputs
                                                                     // Models that rely on events reporting input from other models should wait for the IOInitComplete event before they continue to initialize
@@ -58,20 +53,20 @@ namespace Common.GatedEvents
         /// </summary>
         public void Shutdown(bool ShutDownMachine)
         {
-            System.Diagnostics.Debug.WriteLine("Shutdown");
+            Logger.WriteDebug("Shutdown");
             if (CommonEvents.Processor != null)
             {
-                TaskEvent Task = new TaskEvent(this, CommonEvents.Terminate);
+                TaskEventBase Task = new TaskEvent<BaseArgs>(this, CommonEvents.Terminate);
                 if (ShutDownMachine)
-                    Task.AddAsLastTask(new TaskEvent(this, CommonEvents.TerminateMachine));
-                Task.AddAsLastTask(new TaskEvent(this, CommonEvents.TerminateComplete));
+                    Task.AddAsLastTask(new TaskEvent<BaseArgs>(this, CommonEvents.TerminateMachine));
+                Task.AddAsLastTask(new TaskEvent<BaseArgs>(this, CommonEvents.TerminateComplete));
                 CommonEvents.Processor.DoTask(Task);                // Terminate event will alert all models to wrap up.  Each should gate the TerminateComplete event until they are done.
                                                                     // TerminateMachine event will tell machine to start shutting down
                                                                     // TerminateComplete event will fire after all other modules are finished with the Terminate event
                                                                     //    then DoTask will return
                 CommonEvents.Processor.WaitUntilDone();             // Wait for event queue to empty
             }
-            System.Diagnostics.Debug.WriteLine("Shutdown Done");
+            Logger.WriteDebug("Shutdown Done");
         }
     }
 }

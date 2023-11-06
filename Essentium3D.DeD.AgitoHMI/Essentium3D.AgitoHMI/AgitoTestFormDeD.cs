@@ -156,11 +156,6 @@ namespace Essentium3D.AgitoHMI
             NLog.LogManager.ReconfigExistingLoggers();
         }
 
-        private void Form1_Closing(object sender, System.ComponentModel.CancelEventArgs e)
-        {
-            _product.MachineMaker.Shutdown(true);
-        }
-
         private void HseEventHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
             switch (args.Severity)
@@ -311,7 +306,7 @@ namespace Essentium3D.AgitoHMI
 
                 if (_product.IsConnected)
                 {
-                    CommonEvents.Processor.DoTask(new TaskEvent(this, CommonEvents.Disconnect));
+                    CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, CommonEvents.Disconnect));
 
                     if (_product is IAgitoProduct)
                     {
@@ -340,7 +335,7 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
 
-                CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.Connect));
+                CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, CommonEvents.Connect));
 
                 connected = true;
 
@@ -484,57 +479,20 @@ namespace Essentium3D.AgitoHMI
             lbTotalAdjustment.Text = "0";
         }
 
-        private string FileSourceNoExtension;
-        private int LayerCount;
-        private string LayerFileName(int layer) { return $"{FileSourceNoExtension}, Layer {layer}.gcode"; }
         private void btnSelectFile_Click(object sender, EventArgs e)
         {
-            var delimiters = new char[] { ' ', ',' };
-            var file = string.Empty;
             if (openFileDialog1.ShowDialog() == DialogResult.OK)
             {
                 var filePath = openFileDialog1.FileName;
-                file = Path.GetFileName(filePath);
-                FileSourceNoExtension = Path.GetFileNameWithoutExtension(filePath);
-                StreamReader In = new StreamReader(filePath);
-
-                // Create destination folder for layer files
-                _product.FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), $"{FileSourceNoExtension}_{DateTime.Now.ToString("yyyy-MM-dd_HH-mm")}");
-                if (Directory.Exists(_product.FileDirectory))
-                    Directory.Delete(_product.FileDirectory, true); // Delete old files to avoid confusion
-                Thread.Sleep(200);
-                Directory.CreateDirectory(_product.FileDirectory);
-
-                // Create separate layer files
-                bool FoundFirstLayer = false;
-                LayerCount = 1;
-                var OutfileName = Path.Combine(_product.FileDirectory, LayerFileName(LayerCount));
-                StreamWriter Out = new StreamWriter(OutfileName, false);
-                while (!In.EndOfStream)
-                {
-                    string s = In.ReadLine().ToLower();
-                    string[] tokens = s.Split(' ');
-                    if (tokens.Length == 6)                         // Target line looks like this:   ; Layer 1, Z = 0.300
-                    {
-                        if (tokens[0] == ";" && tokens[3] == "z" && tokens[1] == "layer")
-                        {
-                            if (FoundFirstLayer)                    // Ignore first layer label to put header in first layer file
-                            {
-                                Out.Close();
-                                Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(++LayerCount)), false);
-                            }
-                            else
-                                FoundFirstLayer = true;
-                        }
-                    }
-                    Out.WriteLine(s);
-                }
-                In.Close();
-                Out.Close();
-
+                LayerCount = _product.ProcessFile(filePath);
                 CurrentFile.Text = filePath;
             }
-            btnPrint.Enabled = !string.IsNullOrEmpty(file);
+            else
+            {
+                LayerCount = 0;
+                CurrentFile.Text = "";
+            }
+            btnPrint.Enabled = (LayerCount > 0);
         }
 
         private int _CurrentLayer = 0;
@@ -552,6 +510,7 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+        private int LayerCount;
         private void btnPrint_Click(object sender, EventArgs e)
         {
             DialogResult dialogResult = MessageBox.Show("Do you have the correct topo selected for this print?", "Topo Status", MessageBoxButtons.YesNo);
@@ -581,13 +540,13 @@ namespace Essentium3D.AgitoHMI
 
                     while (CurrentLayer <= LayerCount)
                     {
-                        _product.FileName = LayerFileName(CurrentLayer);
-
-                        if (cbAutoStartStop.Checked)
-                            _product.StartDataLogging();
+                        _product.FileName = _product.LayerFileName(CurrentLayer);
 
                         if (_product.IsAborted)
                             break;
+
+                        if (cbAutoStartStop.Checked)
+                            _product.StartDataLogging();
 
                         if (_product.IsPaused)
                         {
@@ -610,9 +569,8 @@ namespace Essentium3D.AgitoHMI
                                 }
 
                                 if (_product.IsAborted)
-                                {
                                     break;
-                                }
+
                                 if ((i & 1) == 1)
                                 {
                                     Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
@@ -1289,9 +1247,9 @@ namespace Essentium3D.AgitoHMI
 
                 (_product.ToolHeads[0].Settings as DeD.Settings.ToolheadT0Settings).Save();
 
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.PartHeightSensorXOffset, new DoubleArgs() { D = double.Parse(TouchOffsetX.Text) },
-                                               new TaskEvent(this, AppEvents.PartHeightSensorYOffset, new DoubleArgs() { D = double.Parse(TouchOffsetY.Text) },
-                                               new TaskEvent(this, AppEvents.PartHeightSensorZOffset, new DoubleArgs() { D = double.Parse(TouchOffsetZ.Text) }))));
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PartHeightSensorXOffset, new DoubleArgs() { D = double.Parse(TouchOffsetX.Text) },
+                                               new TaskEvent<DoubleArgs>(this, AppEvents.PartHeightSensorYOffset, new DoubleArgs() { D = double.Parse(TouchOffsetY.Text) },
+                                               new TaskEvent<DoubleArgs>(this, AppEvents.PartHeightSensorZOffset, new DoubleArgs() { D = double.Parse(TouchOffsetZ.Text) }))));
             }
             catch (Exception ex)
             {
@@ -1515,7 +1473,7 @@ namespace Essentium3D.AgitoHMI
                 {
                     cbEnableLaser.Checked = false;
                 }
-                CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.LaserEnable, new BoolArgs() { B = cbEnableLaser.Checked }));
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LaserEnable, new BoolArgs() { B = cbEnableLaser.Checked }));
             }
         }
 
@@ -1673,17 +1631,17 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnFind0Bed_Click(object sender, EventArgs e)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.FindBed));
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.FindBed));
         }
 
         private void btnDeployBLT_Click(object sender, EventArgs e)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.MeasurePartPrepare));
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartPrepare));
         }
 
         private void btnStowBLT_Click(object sender, EventArgs e)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.MeasurePartDone));
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartDone));
         }
 
         private void btnMoveToBLTouch_Click(object sender, EventArgs e)
@@ -1751,11 +1709,6 @@ namespace Essentium3D.AgitoHMI
 
         #region IDescribe
 
-        public void Log(string message)
-        {
-            Logger.WriteDebug(message);
-        }
-
         /// <summary>
         /// return a string describing this model
         /// </summary>
@@ -1767,8 +1720,13 @@ namespace Essentium3D.AgitoHMI
 
         private void btnMeasureHeight_Click(object sender, EventArgs e)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent(this, AppEvents.MeasurePartPrepare, new BaseArgs(),
-                                           new TaskEvent(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = _product.CurrentToolHead.Z.Position })));
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartPrepare, null,
+                                           new TaskEvent<DoubleArgs>(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = _product.CurrentToolHead.Z.Position })));
+        }
+
+        private void Form1_Closing(object sender, FormClosingEventArgs e)
+        {
+            _product.MachineMaker.Shutdown(true);
         }
     }
 }

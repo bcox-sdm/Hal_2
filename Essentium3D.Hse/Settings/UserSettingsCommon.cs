@@ -1,4 +1,5 @@
 ﻿using Common.Config;
+using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Settings
 {

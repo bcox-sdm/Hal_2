@@ -45,6 +45,8 @@ namespace Essentium3D.Hse.Settings
 
         public virtual int? StreamBufferSize { get; set; } = 50;
 
+        public double TraceEndWireRetraction { get; set; } = 3.0;   // mm
+
         public CncSettingsCommon Copy()
         {
             return new CncSettingsCommon
