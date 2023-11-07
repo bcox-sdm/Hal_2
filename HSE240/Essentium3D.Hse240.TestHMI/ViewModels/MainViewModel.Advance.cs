@@ -55,6 +55,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             _T1FanOnOff = new DelegateCommand(async p => await T1FanOnOffMethod(), (object o) => true);
             _T1FanSetDuty = new DelegateCommand(async p => await T1FanSetDutyMethod(p), (object o) => true);
+
+            _VacuumOnOff = new DelegateCommand(async p => await VacuumOnOffMethod(), (object o) => true);
+            _VacuumSetDuty = new DelegateCommand(async p => await VacuumSetDutyMethod(p), (object o) => true);
         }
 
         public ICommand JogXPlus => _JogXPlus;
@@ -158,6 +161,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public ICommand T1FanSetDuty => _T1FanSetDuty;
         private DelegateCommand _T1FanSetDuty;
+
+        public ICommand VacuumOnOff => _VacuumOnOff;
+        private DelegateCommand _VacuumOnOff;
+
+        public ICommand VacuumSetDuty => _VacuumSetDuty;
+        private DelegateCommand _VacuumSetDuty;
         #endregion
         #region Events
         private void SubscribeAdvanceDataEvents()
@@ -172,8 +181,38 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             GatedEventBase.Subscribe(CommonEvents.PwmFan4Enabled, T1FanOnOffHandler);
             GatedEventBase.Subscribe(CommonEvents.PwmFan4DutyCycle, T1FanDutyHandler);
+
+            GatedEventBase.Subscribe(CommonEvents.PwmFan5Enabled, VacuumOnOffHandler);
+            GatedEventBase.Subscribe(CommonEvents.PwmFan5DutyCycle, VacuumDutyHandler);
+
+
+            GatedEventBase.Subscribe(CommonEvents.TriagedEvent, TriageEventHandlerVacuumAlarm);
+            GatedEventBase.Subscribe(CommonEvents.VacuumPressure, VacuumPressureHandler);
+        }
+        private void VacuumPressureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            VacuumPressure = args.D;
         }
 
+        private void TriageEventHandlerVacuumAlarm(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
+        {
+            if (args.ErrorCode == (int)HseEvents.VACUUM_BED_PRESSURE && args.Model == ModelNames.Controller0) {
+                VacuumAlarm = true; 
+                if (args.Severity == ErrorSeverity.ResolveError) {
+                    VacuumAlarm = false;
+                }
+            }
+        }
+
+        private void VacuumOnOffHandler(IDescribe Sender, GatedEventBase Event, BoolArgs args)
+        {
+            VacuumEnable = args.B;
+        }
+
+        private void VacuumDutyHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            VacuumDutyCycle = args.D;
+        }
 
         private void T0FanOnOffHandler(IDescribe Sender, GatedEventBase Event, BoolArgs args)
         {
@@ -495,6 +534,25 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             catch { }
         }
 
+        private async Task VacuumOnOffMethod()
+        {
+            try
+            {
+                await _advanceServiceClient.TurnVacuumOnOffAsync(new API.gRPC.TunrHeaterOnOff() { TurnOn = VacuumEnable });
+            }
+            catch { }
+        }
+
+        private async Task VacuumSetDutyMethod(object duty)
+        {
+            try
+            {
+                double newDuty = (double)duty;
+                await _advanceServiceClient.setVacuumDutyAsync(new API.gRPC.SetDuty() { DutyPercentage = newDuty });
+            }
+            catch { }
+        }
+
 
         #endregion
 
@@ -630,6 +688,37 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             get => _T1FanEnable;
             set => SetProperty(ref _T1FanEnable, value);
+        }
+
+
+        private double _VacuumDutyCycle = 0;
+        public double VacuumDutyCycle
+        {
+            get => _VacuumDutyCycle;
+            set => SetProperty(ref _VacuumDutyCycle, value);
+        }
+
+
+        private bool _VacuumEnable = false;
+        public bool VacuumEnable
+        {
+            get => _VacuumEnable;
+            set => SetProperty(ref _VacuumEnable, value);
+        }
+
+        private double _VacuumPressure = 0;
+        public double VacuumPressure
+        {
+            get => _VacuumPressure;
+            set => SetProperty(ref _VacuumPressure, value);
+        }
+
+
+        private bool _VacuumAlarm = false;
+        public bool VacuumAlarm
+        {
+            get => _VacuumAlarm;
+            set => SetProperty(ref _VacuumAlarm, value);
         }
         #endregion
     }

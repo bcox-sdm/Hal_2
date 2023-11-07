@@ -258,5 +258,17 @@ namespace Essentium3D.Hse240.Services
         {
             _controller.ToolHeads[ToolHead].PartFan.DutyCycle = Duty;
         }
+
+        public async Task TurnVacuumOnOff( bool OnOff)
+        {
+            var vacuum = _controller.HardwareDevices.Single<PwmFan5>();
+            vacuum.Enable = OnOff;
+        }
+
+        public async Task setVacuumDutyPercentage(  double Duty)
+        {
+            var vacuum = _controller.HardwareDevices.Single<PwmFan5>();
+            vacuum.DutyCycle = (int)Duty;
+        }
     }
 }

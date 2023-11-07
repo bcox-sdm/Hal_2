@@ -202,8 +202,8 @@
                                 <ColumnDefinition Width="60"></ColumnDefinition>
                                 <ColumnDefinition Width="150"></ColumnDefinition>
                             </Grid.ColumnDefinitions>
-                            
-                            <Label  Grid.Row="0" Grid.Column="1"> Thicker</Label>
+
+                            <Label  Grid.Row="0" Grid.Column="1">Thicker</Label>
                             <Label  Grid.Row="0" Grid.Column="3">Thinner</Label>
                             <Label  Grid.Row="0" Grid.Column="4">Total Adjust</Label>
 
@@ -247,7 +247,7 @@
                                 <ColumnDefinition Width="150"></ColumnDefinition>
                             </Grid.ColumnDefinitions>
 
-                            
+
                             <Label  Grid.Row="0" Grid.Column="4">Total Adjust</Label>
 
                             <Label  Grid.Row="1" Grid.Column="0" Margin="0,20,0,0">T1 Z</Label>
@@ -300,10 +300,43 @@
                         <Label Grid.Row="0" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" >Duty</Label>
                         <local:ScrollSelection Grid.Column="2" Grid.Row="1" HorizontalAlignment="Center" Value="{Binding T0FanDutyCycle}" MinValue="0" MaxValue="100" Increments="5" CommandEvent="{Binding T0FanSetDuty}"/>
                         <local:ScrollSelection Grid.Column="2" Grid.Row="2" HorizontalAlignment="Center" Value="{Binding T1FanDutyCycle}" MinValue="0" MaxValue="100" Increments="5" CommandEvent="{Binding T1FanSetDuty}"/>
-                        
+
 
                     </Grid>
                 </GroupBox>
+            </TabItem>
+            <TabItem Header="Vacuum">
+                <Grid Margin="5,0,5,0"   Height="260"  VerticalAlignment="Top">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="330"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition  />
+                        <RowDefinition Height="100" />
+                        <RowDefinition  />
+                        <RowDefinition Height="100" />
+
+
+                    </Grid.RowDefinitions>
+                    <Label Grid.Column="0" Grid.Row="0" FontWeight="Bold" HorizontalAlignment="Center"></Label>
+                    <Label Grid.Column="0" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">Vaccum</Label>
+
+
+                    <Label Grid.Row="0" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center" >Enabled</Label>
+                    <ToggleButton IsChecked="{Binding VacuumEnable}" Grid.Column="1" Grid.Row="1" Command="{Binding VacuumOnOff}"/>
+
+                    <Label Grid.Row="0" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" >Duty</Label>
+                    <local:ScrollSelection Grid.Column="2" Grid.Row="1" HorizontalAlignment="Center" Value="{Binding VacuumDutyCycle}" MinValue="0" MaxValue="100" Increments="5" CommandEvent="{Binding VacuumSetDuty}"/>
+
+                    <Label Grid.Row="2" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center" >Alert</Label>
+                    <ToggleButton IsChecked="{Binding VacuumAlarm}" Grid.Column="1" Grid.Row="3" IsEnabled="False"/>
+
+                    <Label Grid.Row="2" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" >Pressure</Label>
+                    <Label Grid.Row="3" Grid.Column="2" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                </Grid>
             </TabItem>
         </TabControl>
     </Grid>
