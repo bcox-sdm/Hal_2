@@ -276,7 +276,7 @@
                 <local:TemperaturesView/>
             </TabItem>
             <TabItem Header="Fans">
-                <GroupBox Margin="5,0,5,0" Header="Toolheads"  Height="230"  VerticalAlignment="Top">
+                <GroupBox Margin="5,0,5,0" Header="Toolheads"  Height="430"  VerticalAlignment="Top">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition />
@@ -287,20 +287,27 @@
                             <RowDefinition  />
                             <RowDefinition Height="100" />
                             <RowDefinition Height="100"/>
+                            <RowDefinition Height="100"/>
+                            <RowDefinition Height="100"/>
 
                         </Grid.RowDefinitions>
                         <Label Grid.Column="0" Grid.Row="0" FontWeight="Bold" HorizontalAlignment="Center">Fan</Label>
-                        <Label Grid.Column="0" Grid.Row="1" HorizontalAlignment="Center">T0</Label>
-                        <Label Grid.Column="0" Grid.Row="2" HorizontalAlignment="Center">T1</Label>
+                        <Label Grid.Column="0" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">T0</Label>
+                        <Label Grid.Column="0" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center">T1</Label>
+                        <Label Grid.Column="0" Grid.Row="3" VerticalAlignment="Center" HorizontalAlignment="Center">T0 HeatBreak</Label>
+                        <Label Grid.Column="0" Grid.Row="4" VerticalAlignment="Center" HorizontalAlignment="Center">T1 HeatBreak</Label>
 
                         <Label Grid.Row="0" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center" >Enabled</Label>
                         <ToggleButton IsChecked="{Binding T0FanEnable}" Grid.Column="1" Grid.Row="1" Command="{Binding T0FanOnOff}"/>
                         <ToggleButton IsChecked="{Binding T1FanEnable}" Grid.Column="1" Grid.Row="2" Command="{Binding T1FanOnOff}"/>
+                        <ToggleButton IsChecked="{Binding T0HeatBreakFanEnable}" Grid.Column="1" Grid.Row="3"  IsEnabled="False" /> 
+                        <ToggleButton IsChecked="{Binding T1HeatBreakFanEnable}" Grid.Column="1" Grid.Row="4"  IsEnabled="False"/>
 
                         <Label Grid.Row="0" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" >Duty</Label>
                         <local:ScrollSelection Grid.Column="2" Grid.Row="1" HorizontalAlignment="Center" Value="{Binding T0FanDutyCycle}" MinValue="0" MaxValue="100" Increments="5" CommandEvent="{Binding T0FanSetDuty}"/>
                         <local:ScrollSelection Grid.Column="2" Grid.Row="2" HorizontalAlignment="Center" Value="{Binding T1FanDutyCycle}" MinValue="0" MaxValue="100" Increments="5" CommandEvent="{Binding T1FanSetDuty}"/>
-
+                        <local:ScrollSelection Grid.Column="2" Grid.Row="3" HorizontalAlignment="Center" Value="{Binding T0HeatBreakFanDutyCycle}" MinValue="0" MaxValue="100" Increments="5"  IsEnabled="False"/>
+                        <local:ScrollSelection Grid.Column="2" Grid.Row="4" HorizontalAlignment="Center" Value="{Binding T1HeatBreakFanDutyCycle}" MinValue="0" MaxValue="100" Increments="5"  IsEnabled="False"/>
 
                     </Grid>
                 </GroupBox>

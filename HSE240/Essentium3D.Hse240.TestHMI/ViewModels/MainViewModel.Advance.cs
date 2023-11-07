@@ -188,10 +188,17 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             GatedEventBase.Subscribe(CommonEvents.TriagedEvent, TriageEventHandlerVacuumAlarm);
             GatedEventBase.Subscribe(CommonEvents.VacuumPressure, VacuumPressureHandler);
+            
+            GatedEventBase.Subscribe(CommonEvents.PwmFan1Enabled, T0HeatBreakFanOnOffHandler);
+            GatedEventBase.Subscribe(CommonEvents.PwmFan1DutyCycle, T0HeatBreakFanDutyHandler);
+            GatedEventBase.Subscribe(CommonEvents.PwmFan3Enabled, T1HeatBreakFanOnOffHandler);
+            GatedEventBase.Subscribe(CommonEvents.PwmFan3DutyCycle, T1HeatBreakFanDutyHandler);
         }
         private void VacuumPressureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
         {
             VacuumPressure = args.D;
+
+          
         }
 
         private void TriageEventHandlerVacuumAlarm(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
@@ -232,6 +239,26 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private void T1FanDutyHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
         {
             T1FanDutyCycle = args.D;
+        }
+
+        private void T0HeatBreakFanOnOffHandler(IDescribe Sender, GatedEventBase Event, BoolArgs args)
+        {
+            T0HeatBreakFanEnable = args.B;
+        }
+
+        private void T0HeatBreakFanDutyHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            T0HeatBreakFanDutyCycle = args.D;
+        }
+
+        private void T1HeatBreakFanOnOffHandler(IDescribe Sender, GatedEventBase Event, BoolArgs args)
+        {
+            T1HeatBreakFanEnable = args.B;
+        }
+
+        private void T1HeatBreakFanDutyHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
+        {
+            T1HeatBreakFanDutyCycle = args.D;
         }
 
 
@@ -719,6 +746,35 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             get => _VacuumAlarm;
             set => SetProperty(ref _VacuumAlarm, value);
+        }
+
+        private double _T0HeatBreakFanDutyCycle = 0;
+        public double T0HeatBreakFanDutyCycle
+        {
+            get => _T0HeatBreakFanDutyCycle;
+            set => SetProperty(ref _T0HeatBreakFanDutyCycle, value);
+        }
+
+        private bool _T0HeatBreakFanEnable = false;
+        public bool T0HeatBreakFanEnable
+        {
+            get => _T0HeatBreakFanEnable;
+            set => SetProperty(ref _T0HeatBreakFanEnable, value);
+        }
+
+        private double _T1HeatBreakFanDutyCycle = 0;
+        public double T1HeatBreakFanDutyCycle
+        {
+            get => _T1HeatBreakFanDutyCycle;
+            set => SetProperty(ref _T1HeatBreakFanDutyCycle, value);
+        }
+
+
+        private bool _T1HeatBreakFanEnable = false;
+        public bool T1HeatBreakFanEnable
+        {
+            get => _T1HeatBreakFanEnable;
+            set => SetProperty(ref _T1HeatBreakFanEnable, value);
         }
         #endregion
     }
