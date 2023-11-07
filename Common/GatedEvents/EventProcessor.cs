@@ -2,10 +2,8 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using System.Collections.Concurrent;
 using System.Diagnostics;
 using ThreadState = System.Threading.ThreadState;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.ProgressBar;
 
 namespace Common.GatedEvents
 {
@@ -25,7 +23,7 @@ namespace Common.GatedEvents
         private int MaximumWaitTime = 0;
         private double AverageWaitTime = 1;
 
-        private int _MaxNumberOfThreads = 1;          // Default value.  Can set to a larger number or smaller number and the number of threads will adjust when at a breaking point
+        private int _MaxNumberOfThreads = 1;          // Default value.  Set to as many threads as desired.  A true queue with no parallel processing will result if only one thread is used.
         public int MaxNumberOfThreads
         { 
             get { return _MaxNumberOfThreads; }
