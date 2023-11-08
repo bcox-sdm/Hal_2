@@ -15,6 +15,7 @@ namespace Essentium3D.Hse240.API.Configurations.Automapper.Profiles
                 .ForMember(D => D.Parameters, opt => opt.MapFrom(O => O.Parameters.ToDictionary(S => S.Key, S => S.Value)));
             CreateMap<MachineSetupParameters, SetupParameters>()
                 .ForMember(D=>D.Chamber, opt=> opt.MapFrom(O=>O.Chamber.ToDictionary(S => S.Key, S => S.Value)));
+            CreateMap<ValidationError, ValidationErrorMessage>();
             CreateMap<ValidateMetaDataResults, ValidateMetaDataResult>();
         }
 

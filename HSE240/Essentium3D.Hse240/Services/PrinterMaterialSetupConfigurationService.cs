@@ -150,7 +150,14 @@ namespace Essentium3D.Hse240.Services
             var bedValidation = ValidateBedType(printerModel.BedType, parameters.Bed.BedType);
             result.BedTypeMessage = bedValidation.Item2;
             result.BedTypeOk = bedValidation.Item1;
-
+            if (!bedValidation.Item1) {
+                result.BedError = new ValidationError()
+                {
+                    Index = 0,
+                    CurrentValue = printerModel.BedType,
+                    ExpectedValue = parameters.Bed.BedType
+                };
+            }
 
             int toolHeadIndex = 0; 
             parameters.Heads.ForEach(Nozzle => {
@@ -159,6 +166,12 @@ namespace Essentium3D.Hse240.Services
                 if (!Nozzle0Validation.Item1)
                 {
                     result.ToolHeadsMessage = result.ToolHeadsMessage + "\r\n" + Nozzle0Validation.Item2;
+                    result.ToolHeadsErrors.Add(new ValidationError()
+                    {
+                        Index = toolHeadIndex,
+                        CurrentValue = printerModel.ToolHeads[toolHeadIndex].Nozzle,
+                        ExpectedValue = Nozzle.Nozzle
+                    });
                 }
 
                 //material Validation
@@ -169,6 +182,25 @@ namespace Essentium3D.Hse240.Services
                 {
                     result.MaterialsMessage = result.MaterialsMessage + "\r\n" + Canister0Validation.Item2 + "\r\n" + Canister1Validation.Item2;
                 }
+                if (!Canister0Validation.Item1  )
+                {
+                    result.CanisterErrors.Add(new ValidationError()
+                    {
+                        Index = toolHeadIndex * 2 ,
+                        CurrentValue = printerModel.ToolHeads[toolHeadIndex].Canisters[0].Material,
+                        ExpectedValue = Nozzle.Material
+                    });
+                }
+                if (!Canister1Validation.Item1)
+                {
+                    result.CanisterErrors.Add(new ValidationError()
+                    {
+                        Index = toolHeadIndex * 2+1,
+                        CurrentValue = printerModel.ToolHeads[toolHeadIndex].Canisters[1].Material,
+                        ExpectedValue = Nozzle.Material
+                    });
+                }
+
                 toolHeadIndex++;
             });
 
