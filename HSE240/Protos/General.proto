@@ -83,4 +83,14 @@ message ValidateMetaDataResult{
     string ToolHeadsMessage = 4;
     bool MaterialsOk = 5;
     string MaterialsMessage = 6;
+	repeated ValidationErrorMessage CanisterErrors = 7;
+	repeated ValidationErrorMessage ToolHeadsErrors = 8;
+	ValidationErrorMessage BedError = 9;
+}
+
+
+message ValidationErrorMessage{
+	google.protobuf.Int64Value Index = 1;
+	google.protobuf.StringValue ExpectedValue = 2;
+	google.protobuf.StringValue  CurrentValue= 3;
 }

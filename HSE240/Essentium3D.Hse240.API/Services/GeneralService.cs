@@ -126,6 +126,7 @@ namespace Essentium3D.Hse240.API.Services
         public async override Task<ValidateMetaDataResult> ValidateMetaData(MachineSetupParameters request, ServerCallContext context)
         {
             var result = await _printerMaterialSetupConfigurationService.ValidateMetaData(_mapper.Map<SetupParameters>(request));
+            var test = _mapper.Map<ValidateMetaDataResult>(result);
             return _mapper.Map<ValidateMetaDataResult>(result);
         }
 
