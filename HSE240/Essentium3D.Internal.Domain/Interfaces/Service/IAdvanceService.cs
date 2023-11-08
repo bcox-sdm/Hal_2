@@ -35,5 +35,8 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
 
         Task TurnToolHeadFanOnOff(int ToolHead, bool OnOff);
         Task setFanDutyPercentage(int ToolHead, double Duty);
+
+        Task TurnVacuumOnOff(bool OnOff);
+        Task setVacuumDutyPercentage(double Duty);
     }
 }

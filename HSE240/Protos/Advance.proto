@@ -39,6 +39,9 @@ service AdvanceService{
 
     rpc TurnT1FanOnOff(TunrHeaterOnOff) returns (google.protobuf.Empty);
     rpc setT1FanDuty(SetDuty) returns (google.protobuf.Empty);
+
+    rpc TurnVacuumOnOff(TunrHeaterOnOff) returns (google.protobuf.Empty);
+    rpc setVacuumDuty(SetDuty) returns (google.protobuf.Empty);
 }
 
 enum JogDirectionEnum{
