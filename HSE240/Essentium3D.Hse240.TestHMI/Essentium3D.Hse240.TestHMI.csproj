@@ -37,9 +37,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Common\Common.csproj" />
+    <ProjectReference Include="..\..\Essentium3D.Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj" />
+    <ProjectReference Include="..\CommonApp\CommonApp.csproj" />
     <ProjectReference Include="..\Essentium3D.Hse240.gRPCClient\Essentium3D.Hse240.gRPCClient.csproj" />
     <ProjectReference Include="..\Essentium3D.Internal.Domain\Essentium3D.Internal.Domain.csproj" />
-    <ProjectReference Include="..\Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj" />
   </ItemGroup>
 
   <ItemGroup>

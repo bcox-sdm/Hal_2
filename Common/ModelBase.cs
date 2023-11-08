@@ -8,7 +8,7 @@ namespace Common
     {
         public string Name;
 
-        abstract public bool Faulted { get; }                       // Should return true if this model is faulted
+        public virtual bool Faulted { get { return false; } }       // Should return true if this model is faulted
 
         public ModelBase()
         {}
@@ -18,7 +18,7 @@ namespace Common
             Name = _Name;
         }
 
-        public string Describe(string Preface="")					// use to Overflow record of events processed to a log file
+        public string Describe(string Preface="")					// Describes this model for use in a log file
         {
                //string s = '.' + GetType().ToString();
                // s = s.Substring(s.LastIndexOf('.') + 1) + " " + Name;

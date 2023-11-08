@@ -20,8 +20,6 @@ namespace MeasurePart.BaumerOM20
 
         private double PartHeight = 0;
 
-        public override bool Faulted { get { return false; } }
-
         private BaumerOM20Settings Settings;
 
         public MeasurePart_Baumer(BaumerOM20Settings settings) : base("BaumerOM20")

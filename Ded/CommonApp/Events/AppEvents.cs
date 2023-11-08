@@ -8,7 +8,10 @@ namespace CommonApp.Events
         // Ded Specific events
 
         public static GatedEventWithArgs<BoolArgs>          EStopPressed;           // True if estop pressed
+
+        // Laser Events
         public static GatedEventWithArgs<BoolArgs>          LaserEnable;            // True if laser enabled
+        public static GatedEventWithArgs<BoolArgs>          LaserAiming;            // True if aiming laser enabled
 
         // Inputs
         public static GatedEventWithArgs<BoolArgs>          BLTouchDepressed;        // True if depressed, false if extended

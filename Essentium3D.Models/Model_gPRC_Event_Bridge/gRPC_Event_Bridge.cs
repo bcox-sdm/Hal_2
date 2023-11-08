@@ -1,7 +1,6 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
-using CommonApp;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -17,54 +16,20 @@ namespace Model_gRPC_Event_Bridge
 
     public class gRPCEventBridge : ModelBase
     {
-        public override bool Faulted { get { return false; } }      // Model doesn't have a fault state
+        public const bool LogBridgeTraffic = true;
 
-        public GatedEventBase[] EventsList;
-        private string[] EventNames;
+        public GatedEventBase[] EventsList;                         // List of events used to subscribe to events that will come from the controller
+                                                                    //  Also used to dispatch incoming messages from the GUI, ie. convert to events to send to the controller
 
-        public gRPCEventBridge(string Name, List<Type> EventContainers) : base(Name)
+        public gRPCEventBridge(string Name, List<Type> EventContainers, Type EventIDsType) : base(Name)
         {
-            MakeEventsList(EventContainers);                        // Subscribe to events not in CommonEvents
+            CreateAndSubscribeEvents(EventContainers, EventIDsType);// Subscribe to events specified by EventIDsType.  Events not specified here will not be sent across the bridge
+                                                                    //  Actual events are in EventContainers
 
             GatedEventBase.Subscribe(CommonEvents.TerminateComplete, TerminateCompleteHandler);
         }
 
-        #region IEventsBridge
-
-        private void MakeEventsList(List<Type> EventContainers)
-        {
-            int[] values = (int[])Enum.GetValues(typeof(EventIDs));
-            int max = 0;
-            foreach (int value in values)
-                if (value > max)
-                    max = value;
-
-            EventsList = new GatedEventBase[max + 1];
-            string[] EventNameSource = System.Enum.GetNames(typeof(EventIDs));
-            EventNames = new string[max + 1];
-            for (int i = 0; i < EventNameSource.Length; i++)
-            {
-                int idx = values[i];
-                EventNames[idx] = EventNameSource[i].ToUpper();
-            }
-
-            foreach (var EventContainer in EventContainers)
-            {
-                SubscribeToEvents(EventContainer);
-            }
-
-            foreach (EventIDs id in System.Enum.GetValues(typeof(EventIDs)))
-            {
-                if (EventsList[(int)id] == null)
-                {
-                    System.Diagnostics.Debug.WriteLine($"Error: No event defined for Event with ID {id}");
-                }
-            }
-        }
-
-        public BlockingCollection<EventsMsg> EventQueue { get; } = new BlockingCollection<EventsMsg>();
-
-        public IObserver<EventsMsg>  EventObserver { get; set; }
+        #region Handle Incoming Messages
 
         public void Process(EventsMsg msg)
         {
@@ -112,12 +77,77 @@ namespace Model_gRPC_Event_Bridge
                     break;
             }
 
+            if (gRPCEventBridge.LogBridgeTraffic)
+                Logger.WriteDebug($"Msg: Process, EventID: {msg.EventID}, {Task.Describe()}");
             CommonEvents.Processor.AddTask(Task);
         }
 
-        #endregion
+        #endregion Handle Incoming Messages
 
-        #region General Subscriptions
+        #region Handle Outgoing Messages
+
+        public BlockingCollection<EventsMsg> EventQueue { get; } = new BlockingCollection<EventsMsg>();
+
+        public IObserver<EventsMsg> EventObserver { get; set; }
+
+        public void QueueMessage(EventsMsg Msg)
+        {
+            if (Msg != null)
+            {
+                if (EventObserver is not null)
+                {
+                    if (gRPCEventBridge.LogBridgeTraffic)
+                        Logger.WriteDebug($"Msg: QueueMessage, observer: {Msg}");
+                    EventObserver.OnNext(Msg);
+                }
+                else
+                {
+                    if (gRPCEventBridge.LogBridgeTraffic)
+                        Logger.WriteDebug($"Msg: QueueMessage, EventQueue: {Msg}");
+                    EventQueue.Add(Msg);
+                }
+            }
+        }
+
+        #endregion Handle Outgoing Messages
+
+        #region Event Subscription Setup
+
+        private string[] EventNames;
+        private void CreateAndSubscribeEvents(List<Type> EventContainers, Type EventIDsType)
+        {
+            int[] values = (int[])Enum.GetValues(EventIDsType);
+            int max = 0;
+            foreach (int value in values)
+                if (value > max)
+                    max = value;
+
+            EventsList = new GatedEventBase[max + 1];
+            string[] EventNameSource = System.Enum.GetNames(EventIDsType);
+            EventNames = new string[max + 1];
+            for (int i = 0; i < EventNameSource.Length; i++)
+            {
+                int idx = values[i];
+                EventNames[idx] = EventNameSource[i].ToUpper();
+            }
+
+            foreach (var EventContainer in EventContainers)
+            {
+                SubscribeToEvents(EventContainer);
+            }
+
+            for (int i = 1; i < EventsList.Length; i++)
+            {
+                if (EventNames[i] == null || EventNames[i] == "")
+                {
+                    Logger.WriteDebug($"EventID index {i} is not used");
+                }
+                else if (EventsList[i] == null)
+                {
+                    Logger.WriteError($"Error: No event defined for Event {EventNames[i]} with ID {i}");
+                }
+            }
+        }
 
         private void SubscribeToEvents(System.Type EventContainer)
         {
@@ -134,20 +164,24 @@ namespace Model_gRPC_Event_Bridge
                     int Idx = Array.IndexOf(EventNames, Field.Name.ToUpper());
                     if (Idx >= 0)
                     {
-                        System.Diagnostics.Debug.WriteLine(Field.Name);
+                        Logger.WriteDebug(Field.Name);
                         dynamic EventBase = Field.GetValue(Field);
                         EventsList[Idx] = EventBase;
                         SubscribeToEvent(EventBase, Idx);
                     }
                     else
-                        System.Diagnostics.Debug.WriteLine(Field.Name + " Not a proto message");
+                        Logger.WriteDebug(Field.Name + " Not a proto message");
                 }
                 else
                 {
-                    System.Diagnostics.Debug.WriteLine(Field.Name+" Not an event");
+                    Logger.WriteDebug(Field.Name+" Not an event");
                 }
             }
         }
+
+        #endregion Event Subscription Setup
+
+        #region Event Subscription Handling
 
         private void SubscribeToEvent(GatedEvent e, int Idx)
         {
@@ -347,38 +381,14 @@ namespace Model_gRPC_Event_Bridge
 
         private void SubscribeToEvent(GatedEventBase e, int Idx)
         {
-            System.Diagnostics.Debug.WriteLine("Not a recognized argument type for event: " + e.Name);
+            Logger.WriteDebug("Not a recognized argument type for event: " + e.Name);
         }
 
-        public void QueueMessage(EventsMsg Msg)
-        {
-            if (Msg != null )
-            {
-                if (EventObserver is not null)
-                {
-                    EventObserver.OnNext(Msg);
-                }
-                else
-                {
-                    EventQueue.Add(Msg);
-                }
-            }
-        }
-
-        #endregion General Subscriptions
+        #endregion Event Subscription Handling
 
         private void TerminateCompleteHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             EventQueue.CompleteAdding();
-        }
-
-        protected override void EnterIdleState()
-        {
-        }
-
-        protected override void EnterFaultState()
-        {
-            // No fault state in this model
         }
 
         protected override void Dispose(bool Disposing)

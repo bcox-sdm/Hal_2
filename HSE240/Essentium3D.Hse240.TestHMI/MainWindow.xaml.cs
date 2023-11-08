@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Common.Events;
 using Common.GatedEvents;
+using CommonApp;
 using CommonApp.Events;
 using Essentium3D.Hse240.TestHMI.Encapsulate;
 using Essentium3D.Hse240.TestHMI.Profiles;
@@ -35,6 +36,8 @@ namespace Essentium3D.Hse240.TestHMI
 
         public MainWindow()
         {
+            Common.Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
+
             this.InitializeComponent();
 
             /*this.navigationServiceEx = new Navigation.NavigationServiceEx();
@@ -45,11 +48,10 @@ namespace Essentium3D.Hse240.TestHMI
             // Navigate to the home page.
             this.Loaded += (sender, args) => this.navigationServiceEx.Navigate(new Uri("Views/InitializingPage.xaml", UriKind.RelativeOrAbsolute));*/
 
-
             var EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
             MachineMaker = new InitEventProcessor("Main Window", EventContainers);
 
-            Bridge = new gRPCEventBridge("TestHMI", EventContainers);
+            Bridge = new gRPCEventBridge("TestHMI", EventContainers, typeof(EventIDs));
             ViewModelStorage.MainViewModel = new MainViewModel(new DialogHostEncapsulate(), Application.Current.Resources, createMapper(), Bridge);
             ViewModelStorage.MainViewModel.navigationServiceEx = this.frm_MainViewNavigator;
             this.DataContext = ViewModelStorage.MainViewModel;

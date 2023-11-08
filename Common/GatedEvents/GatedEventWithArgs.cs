@@ -90,7 +90,7 @@ namespace Common.GatedEvents
                 }
             }
 
-            return false;
+            return CancellingEvent;                                 // May have been cancelled during event handler (which will cancel any linked events)
         }
 
         private void ProcessSubscribers(List<GatedEventHandler<TArgs>> Subscribers, IDescribe Sender, TArgs Args, bool LogThis)
