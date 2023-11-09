@@ -954,7 +954,7 @@ namespace Essentium3D.DeD.Models
         /// <summary>
         /// AdjustZOffset - Measure part height and set offset from ideal height specified
         /// </summary>
-        public void AdjustZOffset(double ToolOffset = double.MaxValue, bool MeasureAtCurrentPosition = false)
+        public void AdjustZOffset(double ToolOffset = double.MaxValue, bool ManualMeasurement = false)
         {
             if (!IsSynchronized)
             {
@@ -974,7 +974,7 @@ namespace Essentium3D.DeD.Models
             var SaveZ = CurrentToolHead.Z.Position;
 
             double[] SamplePoint;
-            if (MeasureAtCurrentPosition)
+            if (ManualMeasurement)
             {
                 SamplePoint = new double[3];
                 SamplePoint[0] = SaveX - CurrentToolHead.Offsets[0];// Make sample point current position relative to origin
@@ -1040,7 +1040,7 @@ namespace Essentium3D.DeD.Models
                 if (GetAxisFault() || PartHeight > 500 || PartHeight <= 0 || Double.IsNaN(PartHeight) || IsAborted)
                     throw new Exception("Error measuring part surface");
 
-                if (!MeasureAtCurrentPosition && (Math.Abs(LastPartHeight - PartHeight) > 1))
+                if (!ManualMeasurement && (Math.Abs(LastPartHeight - PartHeight) > 1))
                 {
                     throw new Exception($"Current height, {PartHeight}, is too different from last height, {LastPartHeight}");
                 }
