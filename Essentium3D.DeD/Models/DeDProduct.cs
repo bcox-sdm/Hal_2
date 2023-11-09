@@ -949,6 +949,7 @@ namespace Essentium3D.DeD.Models
             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = false };
         }
 
+        private double LastPartHeight = 0;
         private AutoResetEvent WaitForMeasurement = new AutoResetEvent(false);
         /// <summary>
         /// AdjustZOffset - Measure part height and set offset from ideal height specified
@@ -1038,6 +1039,13 @@ namespace Essentium3D.DeD.Models
 
                 if (GetAxisFault() || PartHeight > 500 || PartHeight <= 0 || Double.IsNaN(PartHeight) || IsAborted)
                     throw new Exception("Error measuring part surface");
+
+                if (!MeasureAtCurrentPosition && (Math.Abs(LastPartHeight - PartHeight) > 1))
+                {
+                    throw new Exception($"Current height, {PartHeight}, is too different from last height, {LastPartHeight}");
+                }
+
+                LastPartHeight = PartHeight;
 
                 // Set new z offset for each toolhead
                 foreach (AgitoToolheadBase t in ToolHeads)
