@@ -88,12 +88,41 @@ namespace MeasurePart.BaumerOM20
         {
         }
 
+        private const int Points = 20;
+        private const double R = 0.5;                               // radius of measurment circle
         private void MeasurePartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
+            var Measurements = new List<double>();
             Sensor.TurnOnLaser();
-            Thread.Sleep(100);                                      // Allow laser to turn on
-            PartHeight = Sensor.GetDistance();
-            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PartHeight, new DoubleArgs() { D = Args.D - PartHeight + Settings.PartHeightSensorZOffset }));
+            Thread.Sleep(400);                                      // Allow laser to turn on, allow to gantry to settle
+            var tmp = Sensor.GetDistance();
+            Measurements.Add(Args.D - tmp + Settings.PartHeightSensorZOffset);
+            var X = R; 
+            var Y = 0.0;
+            var XArgs = new MovementArgs(AxisID.X, X, 0, true);     // Relative move to 3:00 position
+            var YArgs =  new MovementArgs(AxisID.Y, Y, 0, true);
+            for (int i = 0; i < Points; i++)
+            {
+                CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, XArgs,
+                                              new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, YArgs,
+                                              new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, XArgs,
+                                              new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, YArgs)))));
+                tmp = Sensor.GetDistance();
+                Measurements.Add(Args.D - tmp + Settings.PartHeightSensorZOffset);
+                var NewAngle = 2 * 3.14159 / ((double) Points) * i;
+                X = R * Math.Cos(NewAngle) - X;                     // Relative movements from last point around the measurement circle
+                Y = R * Math.Sin(NewAngle) - Y;
+                XArgs.Position = X;
+                YArgs.Position = Y;
+            }
+            PartHeight = Measurements.Max();
+            string s = "";
+            foreach(var d in Measurements)
+            {
+                s += $"{d:F3}, ";
+            }
+            Logger.WriteDebug($"PartHeight Distances. Max: {PartHeight}, Sequence: {s.Substring(0, s.Length - 2)}");
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PartHeight, new DoubleArgs() { D = PartHeight }));
             Sensor.TurnOffLaser();
         }
 
