@@ -45,6 +45,18 @@ namespace Essentium3D.WeldView
             GatedEventBase.Subscribe(AppEvents.LeftCameraEnable, LeftCameraEnableHandler);
             GatedEventBase.Subscribe(AppEvents.RightCameraEnable, RightCameraEnableHandler);
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
+
+            GatedEventBase.Subscribe(AppEvents.LeftCameraSelected, LeftCameraSelectedHandler);
+            GatedEventBase.Subscribe(AppEvents.ShutterMode, ShutterModeHandler);
+            GatedEventBase.Subscribe(AppEvents.ExposureTime, ExposureTimeHandler);
+            GatedEventBase.Subscribe(AppEvents.FrameRateLimitEnable, FrameRateLimitEnableHandler);
+            GatedEventBase.Subscribe(AppEvents.FrameRateLimit, FrameRateLimitHandler);
+            GatedEventBase.Subscribe(AppEvents.BitDepth, BitDepthHandler);
+            GatedEventBase.Subscribe(AppEvents.TriggerMode, TriggerModeHandler);
+            GatedEventBase.Subscribe(AppEvents.BlobProcessAsType, BlobProcessAsTypeHandler);
+            GatedEventBase.Subscribe(AppEvents.LowerThreshold, LowerThresholdSliderHandler);
+            GatedEventBase.Subscribe(AppEvents.HigherThreshold, HigherThresholdSliderHandler);
+
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
         }
 
@@ -68,6 +80,99 @@ namespace Essentium3D.WeldView
 
             // Add a callback function to the Xiris CameraDetected event
             CameraDetector.Instance.CameraDetected += Instance_CameraDetected;
+        }
+
+        private bool LeftCameraSelected = true;
+        public void LeftCameraSelectedHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            LeftCameraSelected = Args.B;
+        }
+
+        public void ShutterModeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            var value = (Args.B ? Camera.ShutterModes.Rolling : Camera.ShutterModes.Global);
+            if (LeftCameraSelected)
+                leftCamera.ShutterMode = value;
+            else
+                rightCamera.ShutterMode = value;
+        }
+
+        private void ExposureTimeHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            if (LeftCameraSelected)
+                leftCamera.Exposure.TimeGlobal = (float)Args.D;
+            else
+                rightCamera.ShutterMode = (float)Args.D;
+        }
+
+        private void FrameRateLimitEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            if (Cam != null && Cam.IsConnected)
+            {
+                Cam.GSFrameRateLimitEnabled = Args.B;
+            }
+        }
+
+        private void FrameRateLimitHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        {
+            if (Cam != null && Cam.IsConnected)
+            {
+                Cam.GSFrameRateLimit = Args.I;
+            }
+        }
+
+        private void BitDepthHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            if (Cam != null && Cam.IsConnected)
+            {
+                Cam.PixelDepth = Args.B ? Camera.PixelDepths.Bpp8 : Camera.PixelDepths.Bpp12;
+            }
+        }
+
+        private void TriggerModeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            if (Cam != null && Cam.IsConnected)
+            {
+                Cam.TriggerMode = Args.B ? Camera.TriggerModes.FreeRunning : Camera.TriggerModes.FixedExposure;
+            }
+        }
+
+        public void ApplyAOI(int top, int right, int bottom, int left)
+        {
+            if (Cam != null && Cam.IsConnected)
+            {
+                Cam.Stop(); // Stop the camera before changing AOI per API recommendations
+
+                left = (int)Math.Ceiling(left / 2.0) * 2;
+
+                Cam.AOI = new System.Drawing.Rectangle(left, top, right - left, bottom - top);
+
+                Cam.Start(); // Start the camera again
+            }
+        }
+
+        private void BlobProcessAsTypeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            if (CameraBlobParameters != null)
+            {
+                CameraBlobParameters.ImageToProcess = Args.B ? MVImageType.Unpacked : MVImageType.ToneMapped;
+            }
+        }
+
+        private void LowerThresholdSliderHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            if (CameraBlobParameters != null)
+            {
+                CameraBlobParameters.LowerThreshold = Args.D;
+            }
+        }
+
+        private void HigherThresholdSliderHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            if (CameraBlobParameters != null)
+            {
+                CameraBlobParameters.HigherThreshold = Args.D;
+            }
         }
 
         private void DisconnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)

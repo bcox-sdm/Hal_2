@@ -44,15 +44,6 @@ namespace Essentium3D.WeldView
                     Cam.BufferReady += Camera_BufferReady;       // Assign function to the Xiris event handler
                 }
 
-                GatedEventBase.Subscribe(AppEvents.ShutterMode, ShutterModeHandler);
-                GatedEventBase.Subscribe(AppEvents.ExposureTime, ExposureTimeHandler);
-                GatedEventBase.Subscribe(AppEvents.FrameRateLimitEnable, FrameRateLimitEnableHandler);
-                GatedEventBase.Subscribe(AppEvents.FrameRateLimit, FrameRateLimitHandler);
-                GatedEventBase.Subscribe(AppEvents.BitDepth, BitDepthHandler);
-                GatedEventBase.Subscribe(AppEvents.TriggerMode, TriggerModeHandler);
-                GatedEventBase.Subscribe(AppEvents.BlobProcessAsType, BlobProcessAsTypeHandler);
-                GatedEventBase.Subscribe(AppEvents.LowerThreshold, LowerThresholdSliderHandler);
-                GatedEventBase.Subscribe(AppEvents.HigherThreshold, HigherThresholdSliderHandler);
             }
             catch (Exception ex)
             {
@@ -136,58 +127,87 @@ namespace Essentium3D.WeldView
             BlobFound(BlobSelected, e.Image);
         }
 
-        private void ShutterModeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private Camera.ShutterModes _ShutterMode = Camera.ShutterModes.Global;
+        public Camera.ShutterModes ShutterMode
         {
-            if (Cam != null && Cam.IsConnected)
+            get { return _ShutterMode; }
+            set
             {
-                if (Args.B)
+                _ShutterMode = value;
+                if (Cam != null && Cam.IsConnected)
                 {
-                    Cam.ShutterMode = Camera.ShutterModes.Rolling;
+                    Cam.ShutterMode = value;
                 }
-                else
+            }
+        }
+
+        private float _ExposureTimeGlobal = 0;
+        public float ExposureTimeGlobal
+        {
+            get { return _ExposureTimeGlobal; }
+            set
+            {
+                _ExposureTimeGlobal = value;
+                if (Cam != null && Cam.IsConnected)
                 {
-                    Cam.ShutterMode = Camera.ShutterModes.Global;
+                    Cam.ExposureTimeGlobal = value;
                 }
             }
         }
 
-        private void ExposureTimeHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        private bool _GSFrameRateLimitEnabled = false;
+        public bool GSFrameRateLimitEnabled
         {
-            if (Cam != null && Cam.IsConnected)
+            get { return _GSFrameRateLimitEnabled; }
+            set
             {
-                Cam.ExposureTimeGlobal = (float)Args.D;
+                _GSFrameRateLimitEnabled = value;
+                if (Cam != null && Cam.IsConnected)
+                {
+                    Cam.GSFrameRateLimitEnabled = value;
+                }
             }
         }
 
-        private void FrameRateLimitEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private int _GSFrameRateLimit = 0;
+        public int GSFrameRateLimit
         {
-            if (Cam != null && Cam.IsConnected)
+            get { return _GSFrameRateLimit; }
+            set
             {
-                Cam.GSFrameRateLimitEnabled = Args.B;
+                _GSFrameRateLimit = value;
+                if (Cam != null && Cam.IsConnected)
+                {
+                    Cam.GSFrameRateLimit = value;
+                }
             }
         }
 
-        private void FrameRateLimitHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        private Camera.PixelDepths _PixelDepth = Camera.PixelDepths.Bpp8;
+        public Camera.PixelDepths PixelDepth
         {
-            if (Cam != null && Cam.IsConnected)
+            get { return _PixelDepth; }
+            set
             {
-                Cam.GSFrameRateLimit = Args.I;
+                _PixelDepth = value;
+                if (Cam != null && Cam.IsConnected)
+                {
+                    Cam.PixelDepth = value;
+                }
             }
         }
 
-        private void BitDepthHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private Camera.TriggerModes _TriggerMode = Camera.TriggerModes.FreeRunning;
+        public Camera.TriggerModes TriggerMode
         {
-            if (Cam != null && Cam.IsConnected)
+            get { return _TriggerMode; }
+            set
             {
-                Cam.PixelDepth = Args.B ? Camera.PixelDepths.Bpp8 : Camera.PixelDepths.Bpp12;
-            }
-        }
-
-        private void TriggerModeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
-        {
-            if (Cam != null && Cam.IsConnected)
-            {
-                Cam.TriggerMode = Args.B ? Camera.TriggerModes.FreeRunning : Camera.TriggerModes.FixedExposure;
+                _TriggerMode = value;
+                if (Cam != null && Cam.IsConnected)
+                {
+                    Cam.TriggerMode = value;
+                }
             }
         }
 
