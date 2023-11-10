@@ -103,17 +103,20 @@ namespace MeasurePart.BaumerOM20
             var YArgs =  new MovementArgs(AxisID.Y, Y, 0, true);
             for (int i = 0; i < Points; i++)
             {
-                CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, XArgs,
-                                              new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, YArgs,
-                                              new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, XArgs,
-                                              new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, YArgs)))));
-                tmp = Sensor.GetDistance();
-                Measurements.Add(Args.D - tmp + Settings.PartHeightSensorZOffset);
-                var NewAngle = 2 * 3.14159 / ((double) Points) * i;
-                X = R * Math.Cos(NewAngle) - X;                     // Relative movements from last point around the measurement circle
-                Y = R * Math.Sin(NewAngle) - Y;
-                XArgs.Position = X;
-                YArgs.Position = Y;
+                if (!IsAborted)
+                {
+                    CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, XArgs,
+                                                  new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, YArgs,
+                                                  new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, XArgs,
+                                                  new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, YArgs)))));
+                    tmp = Sensor.GetDistance();
+                    Measurements.Add(Args.D - tmp + Settings.PartHeightSensorZOffset);
+                    var NewAngle = 2 * 3.14159 / ((double)Points) * i;
+                    X = R * Math.Cos(NewAngle) - X;                     // Relative movements from last point around the measurement circle
+                    Y = R * Math.Sin(NewAngle) - Y;
+                    XArgs.Position = X;
+                    YArgs.Position = Y;
+                }
             }
             PartHeight = Measurements.Max();
             string s = "";
