@@ -41,6 +41,12 @@ namespace Essentium3D.Hardware.Models
         }
 
         private double LastDutyCycle = -1;
+
+        /// <summary>
+        /// The IF board can set the Duty Cycle only when the individual PWM channel is enabled.
+        /// </summary>
+        /// <param name="dutyCycle"></param>
+        /// <exception cref="ArgumentOutOfRangeException"></exception>
         protected override void SetDutyCycle(double dutyCycle)
         {
             if (dutyCycle > 100 || dutyCycle < 0)
@@ -48,9 +54,11 @@ namespace Essentium3D.Hardware.Models
                 throw new ArgumentOutOfRangeException($"Duty cycle of {dutyCycle} is out of bounds.");
             }
 
+
+            //Update status
             if (dutyCycle != LastDutyCycle)
             {
-                LastDutyCycle = dutyCycle;
+                LastDutyCycle= dutyCycle;
                 _device.SetPWMChannelDutyCycle(_channel, dutyCycle, _boardAddress);
                 CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, DutyCycleEvent, new DoubleArgs() { D = dutyCycle }));
             }
@@ -64,7 +72,9 @@ namespace Essentium3D.Hardware.Models
         private bool LastEnable = false;
         protected override void SetEnable(bool enable)
         {
-            if (enable != LastEnable)
+
+            //Update status
+            if ((enable != LastEnable) && _device.IsConnected())
             {
                 LastEnable = enable;
                 _device.SetPWMChannelEnable(_channel, enable, _boardAddress);
@@ -80,7 +90,7 @@ namespace Essentium3D.Hardware.Models
         private int LastValue = -1;
         protected override void SetFrequency(int value)
         {
-            if (value != LastValue)
+            if (value != LastValue && _device.IsConnected())
             {
                 LastValue = value;
                 _device.SetPWMChannelFrequency(_channel, value, _boardAddress);

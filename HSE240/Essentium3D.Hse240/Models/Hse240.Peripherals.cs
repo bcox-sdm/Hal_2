@@ -113,16 +113,38 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         public SafetyStatus SafetyStatus => IoBoardV1.Instance.GetSafetyFlags();
 
+
+        private bool _setDutyCycleDoneFan1 = false;
+        private bool _setDutyCycleDoneFan3 = false;
         // Controls the heatbreak Fan on every status update
         public void ControlHeatbreakFan(double h0Temp, double h1Temp)
         {
             var fan1 = HardwareDevices.Single<PwmFan1>();
             var fan3 = HardwareDevices.Single<PwmFan3>();
 
-            fan1.Enable = h0Temp > 40.0;
-            fan3.Enable = h1Temp > 40.0;
-            fan1.DutyCycle = 100;
-            fan3.DutyCycle = 100;
+            if (h0Temp > 40.0)
+            {
+                fan1.Enable = true;
+                fan1.DutyCycle = 100;
+            }
+            else
+            {
+                fan1.Enable = false;
+                fan1.DutyCycle = 0;
+            }
+
+            if (h1Temp > 40.0)
+            {
+                fan3.Enable = true;
+                fan3.DutyCycle = 100;
+            }
+            else
+            {
+                fan3.Enable = false;
+                fan3.DutyCycle = 0;
+            }
+
+
         }
 
         public class IoBoardClient : MonitorClientBase
