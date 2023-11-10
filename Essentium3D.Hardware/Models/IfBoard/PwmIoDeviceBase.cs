@@ -54,13 +54,18 @@ namespace Essentium3D.Hardware.Models
                 throw new ArgumentOutOfRangeException($"Duty cycle of {dutyCycle} is out of bounds.");
             }
 
-
             //Update status
-            if (dutyCycle != LastDutyCycle)
+            if (dutyCycle != LastDutyCycle && _device.IsConnected())
             {
-                LastDutyCycle= dutyCycle;
+                
                 _device.SetPWMChannelDutyCycle(_channel, dutyCycle, _boardAddress);
-                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, DutyCycleEvent, new DoubleArgs() { D = dutyCycle }));
+
+                var current = GetDutyCycle();
+                if (LastDutyCycle != current)
+                {
+                    LastDutyCycle = current;
+                    CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, DutyCycleEvent, new DoubleArgs() { D = LastDutyCycle }));
+                }
             }
         }
 
@@ -76,9 +81,14 @@ namespace Essentium3D.Hardware.Models
             //Update status
             if ((enable != LastEnable) && _device.IsConnected())
             {
-                LastEnable = enable;
                 _device.SetPWMChannelEnable(_channel, enable, _boardAddress);
-                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, EnableEvent, new BoolArgs() { B = enable }));
+
+                var current = GetEnable();
+                if(LastEnable != current)
+                {
+                    LastEnable = current;
+                    CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, EnableEvent, new BoolArgs() { B = LastEnable }));
+                }
             }
         }
 
@@ -87,14 +97,20 @@ namespace Essentium3D.Hardware.Models
             return _device.GetPWMChannelFrequency(_channel, _boardAddress);
         }
 
-        private int LastValue = -1;
+        private int LastFrequency = -1;
         protected override void SetFrequency(int value)
         {
-            if (value != LastValue && _device.IsConnected())
+            if (value != LastFrequency && _device.IsConnected())
             {
-                LastValue = value;
                 _device.SetPWMChannelFrequency(_channel, value, _boardAddress);
-                CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, FrequencyEvent, new IntArgs() { I = value }));
+
+                var current = GetFrequency();
+
+                if(LastFrequency != current)
+                {
+                    LastFrequency = current;
+                    CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, FrequencyEvent, new IntArgs() { I = LastFrequency }));
+                }
             }
         }
     }
