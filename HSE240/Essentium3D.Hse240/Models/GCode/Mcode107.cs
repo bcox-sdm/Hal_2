@@ -68,6 +68,12 @@ namespace Essentium3D.Hse.Models
             List<CNCSegment> result;
             List<AgitoToolheadBase> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, cs);
 
+            if (node.Arguments.ContainsKey('P'))
+            {
+                involvedToolHeads.Clear();
+                involvedToolHeads.Add(toolHeads[(int)node.Arguments['P']]);
+            }
+
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
             {
                 // Update request setpoint for S argument, per head, with new request and setpoint values. 
