@@ -318,14 +318,42 @@ namespace Essentium3D.SmartFeeder.HMI.ViewModel
             JogSpeed = 1250;
             DistanceSteps = 50;
 
-            SmartFeeder.TorqueErrorDetected += SmartFeeder_TorqueErrorDetected;
+            //SmartFeeder.TorqueErrorDetected += SmartFeeder_TorqueErrorDetected;
+            GatedEventBase.Subscribe(CommonEvents.HseEvent, HseEventHandler);
 
         }
 
+        private void HseEventHandler(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
+        {
+            switch (args.Severity)
+            {
+                case ErrorSeverity.Information:
+                case ErrorSeverity.NonCritical:
+                    var modelName = args.Model;
+                    switch (modelName)
+                    {
+                        case ModelNames.Canister0:
+                        case ModelNames.Canister1:
+                        case ModelNames.Canister2:
+                        case ModelNames.Canister3:
+                            var msg = args.Message;
+                            MessageBox.Show($"Canister {args.Model}\n {msg}");
+                            break;
+                        default:
+                            break;
+                    }
+                    break;
+                default:
+                    break;
+            }
+
+        }
+        /*
         private void SmartFeeder_TorqueErrorDetected(object? sender, int e)
         {
             MessageBox.Show($"Torque Error Detected on Canister {e}");
         }
+        */
 
         private void UpdateCanisterStatuses()
         {
