@@ -95,13 +95,13 @@ namespace MeasurePart.BaumerOM20
             var Measurements = new List<double>();
             Sensor.TurnOnLaser();
             Thread.Sleep(400);                                      // Allow laser to turn on, allow to gantry to settle
-            var tmp = Sensor.GetDistance();
-            Measurements.Add(Args.D - tmp + Settings.PartHeightSensorZOffset);
-            var X = R; 
+            var X = 0.0; 
             var Y = 0.0;
+            var LastX = 0.0;
+            var LastY = 0.0;
             var XArgs = new MovementArgs(AxisID.X, X, 0, true);     // Relative move to 3:00 position
             var YArgs =  new MovementArgs(AxisID.Y, Y, 0, true);
-            for (int i = 0; i < Points; i++)
+            for (int i = 0; i <= Points; i++)
             {
                 if (!IsAborted)
                 {
@@ -109,13 +109,15 @@ namespace MeasurePart.BaumerOM20
                                                   new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, YArgs,
                                                   new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, XArgs,
                                                   new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, YArgs)))));
-                    tmp = Sensor.GetDistance();
+                    var tmp = Sensor.GetDistance();
                     Measurements.Add(Args.D - tmp + Settings.PartHeightSensorZOffset);
                     var NewAngle = 2 * 3.14159 / ((double)Points) * i;
-                    X = R * Math.Cos(NewAngle) - X;                     // Relative movements from last point around the measurement circle
-                    Y = R * Math.Sin(NewAngle) - Y;
-                    XArgs.Position = X;
-                    YArgs.Position = Y;
+                    X = R * Math.Cos(NewAngle);             // Relative movements from last point around the measurement circle
+                    Y = R * Math.Sin(NewAngle);
+                    XArgs.Position = X - LastX;
+                    YArgs.Position = Y - LastY;
+                    LastX = X;
+                    LastY = Y;
                 }
             }
             PartHeight = Measurements.Max();
