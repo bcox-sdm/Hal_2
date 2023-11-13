@@ -76,10 +76,10 @@ namespace Essentium3D.Hse.Models
                 fanSpeed = Math.Min(fanSpeed,255);
             }
 
-            if (node.Arguments.ContainsKey('T'))
+            if (node.Arguments.ContainsKey('P'))
             {
                 involvedToolHeads.Clear();
-                involvedToolHeads.Add(toolHeads[(int)node.Arguments['T']]);
+                involvedToolHeads.Add(toolHeads[(int)node.Arguments['P']]);
             }
 
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
