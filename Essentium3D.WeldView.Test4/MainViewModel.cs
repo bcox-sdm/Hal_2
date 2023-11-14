@@ -27,8 +27,9 @@ namespace Essentium3D.WeldView.Test
             GatedEventBase.Subscribe(AppEvents.ExposureTime, ExposureTimeHandler);
             GatedEventBase.Subscribe(AppEvents.FrameRateLimit, FrameRateLimitHandler);
             GatedEventBase.Subscribe(AppEvents.BitDepth, BitDepthHandler);
+            GatedEventBase.Subscribe(AppEvents.TriggerType, TriggerTypeHandler);
             GatedEventBase.Subscribe(AppEvents.TriggerMode, TriggerModeHandler);
-            GatedEventBase.Subscribe(AppEvents.HardwareTriggerFPS, HardwareTriggerFPSHandler);
+            GatedEventBase.Subscribe(AppEvents.TriggerFPS, TriggerFPSHandler);
             GatedEventBase.Subscribe(AppEvents.BlobImageType, BlobProcessAsTypeHandler);
             GatedEventBase.Subscribe(AppEvents.LowerThreshold, LowerThresholdHandler);
             GatedEventBase.Subscribe(AppEvents.HigherThreshold, HigherThresholdHandler);
@@ -121,6 +122,22 @@ namespace Essentium3D.WeldView.Test
             OnPropertyChanged(nameof(BitDepth));
         }
 
+        private bool _TriggerType;
+        public bool TriggerType
+        {
+            get { return _TriggerType; }
+            set
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.TriggerType, new BoolArgs() { B = value }));
+            }
+        }
+
+        private void TriggerTypeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            _TriggerType = Args.B;
+            OnPropertyChanged(nameof(TriggerType));
+        }
+
         private Camera.TriggerModes _TriggerMode;
         public bool TriggerMode
         {
@@ -138,20 +155,20 @@ namespace Essentium3D.WeldView.Test
             OnPropertyChanged(nameof(TriggerMode));
         }
 
-        private int _HardwareTriggerFPS;
-        public int HardwareTriggerFPS
+        private int _TriggerFPS;
+        public int TriggerFPS
         {
-            get { return _HardwareTriggerFPS; }
+            get { return _TriggerFPS; }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.HardwareTriggerFPS, new IntArgs() { I = value }));
+                CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.TriggerFPS, new IntArgs() { I = value }));
             }
         }
 
-        private void HardwareTriggerFPSHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        private void TriggerFPSHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
         {
-            _HardwareTriggerFPS = Args.I;
-            OnPropertyChanged(nameof(HardwareTriggerFPS));
+            _TriggerFPS = Args.I;
+            OnPropertyChanged(nameof(TriggerFPS));
         }
 
         private MVImageType _BlobProcessAsType;

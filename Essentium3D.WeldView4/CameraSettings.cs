@@ -14,6 +14,7 @@ namespace Essentium3D.WeldView
         public bool GSFrameRateLimitEnabled { get; set; } = false;
         public int GSFrameRateLimit { get; set; } = 0;
         public Camera.PixelDepths PixelDepth { get; set; } = Camera.PixelDepths.Bpp8;
+        public bool TriggerType { get; set; } = true;               // True == hardware trigger, false = software trigger
         public Camera.TriggerModes TriggerMode { get; set; } = Camera.TriggerModes.FixedExposure;
         public MVImageType ImageToProcess { get; set; } = MVImageType.Unpacked;
         public double LowerThreshold { get; set; } = 0.25;          // Look for a bright object from 25% of full-scale to 100% of full scale

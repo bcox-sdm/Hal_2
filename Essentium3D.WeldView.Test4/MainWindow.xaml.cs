@@ -44,19 +44,19 @@ namespace Essentium3D.WeldView.Test
             Application.Current.Exit -= OnApplicationExit;          // Handling is static, must remove handler or it will continue to consume memory
         }
 
-        private void HardwareTriggerStart_Click(object sender, RoutedEventArgs e)
+        private void TriggerStart_Click(object sender, RoutedEventArgs e)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.HardwareTriggerStart, new BoolArgs() { B = true}));
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.TriggerStart, new BoolArgs() { B = true}));
         }
 
-        private void HardwareTriggerStop_Click(object sender, RoutedEventArgs e)
+        private void TriggerStop_Click(object sender, RoutedEventArgs e)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.HardwareTriggerStart, new BoolArgs() { B = false}));
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.TriggerStart, new BoolArgs() { B = false}));
         }
 
-        private void HardwareTriggerSingle_Click(object sender, RoutedEventArgs e)
+        private void TriggerSingle_Click(object sender, RoutedEventArgs e)
         {
-            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.HardwareTriggerSingle, new BoolArgs() { B = false}));
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.TriggerSingle, new BoolArgs() { B = false}));
         }
 
         private void ApplyAOI_Click(object sender, RoutedEventArgs e)

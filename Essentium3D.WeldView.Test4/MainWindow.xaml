@@ -4,9 +4,10 @@
         xmlns:sharpGL="clr-namespace:SharpGL.WPF;assembly=SharpGL.WPF"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Essentium3D.WeldView.Test" d:DataContext="{d:DesignInstance Type=local:MainViewModel}"
+        xmlns:local="clr-namespace:Essentium3D.WeldView.Test" 
+        d:DataContext="{d:DesignInstance Type=local:MainViewModel}"
         mc:Ignorable="d"
-        Title="WeldView Test" Height="600" Width="800">
+        Title="WeldView Test" Height="610" Width="800">
     <Window.Resources>
         <local:NotConverter x:Key="NotConverter" />
     </Window.Resources>
@@ -53,26 +54,32 @@
                         </StackPanel>
                     </GroupBox>
                     <GroupBox Header="Bit Depth" Margin="5" BorderThickness="1" BorderBrush="LightGray">
-                        <StackPanel>
+                        <StackPanel Orientation="Horizontal">
                             <RadioButton Margin="5" Name="Bpp8" GroupName="BitDepth" IsChecked="{Binding BitDepth}">8-Bit</RadioButton>
                             <RadioButton Margin="5" Name="Bpp12" GroupName="BitDepth" IsChecked="{Binding BitDepth, Converter={StaticResource NotConverter}}">12-Bit</RadioButton>
                         </StackPanel>
                     </GroupBox>
-                    <GroupBox Header="Trigger Mode" Margin="5" BorderThickness="1" BorderBrush="LightGray">
+                    <GroupBox Header="Camera Trigger" Margin="5" BorderThickness="1" BorderBrush="LightGray">
                         <StackPanel>
-                            <RadioButton Margin="5" Name="FreeRunning" GroupName="TriggerMode" IsChecked="{Binding TriggerMode}">Free Running</RadioButton>
-                            <RadioButton Margin="5" Name="FixedExposure" GroupName="TriggerMode" IsChecked="{Binding TriggerMode, Converter={StaticResource NotConverter}}">Fixed Exposure</RadioButton>
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Margin="5" Name="HardwareTrigger" GroupName="TriggerType" IsChecked="{Binding TriggerType}">Hardware</RadioButton>
+                                <RadioButton Margin="5" Name="SoftwareTrigger" GroupName="TriggerType" IsChecked="{Binding TriggerType, Converter={StaticResource NotConverter}}">Software</RadioButton>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Margin="5" Name="FreeRunning" GroupName="TriggerMode" IsChecked="{Binding TriggerMode}">Free Running</RadioButton>
+                                <RadioButton Margin="5" Name="FixedExposure" GroupName="TriggerMode" IsChecked="{Binding TriggerMode, Converter={StaticResource NotConverter}}">Fixed Exposure</RadioButton>
+                            </StackPanel>
                             <StackPanel  Orientation="Horizontal">
-                                <TextBox Width="100" Margin="5" Name="HardwareTriggerFPS" Text="{Binding HardwareTriggerFPS}" />
+                                <TextBox Width="100" Margin="5" Name="TriggerFPS" Text="{Binding TriggerFPS}" />
                                 <TextBlock Text="FPS" Margin="0,5,5,5"/>
                             </StackPanel>
                         </StackPanel>
                     </GroupBox>
-                    <GroupBox Header="Hardware Trigger" Margin="5" BorderThickness="1" BorderBrush="LightGray">
+                    <GroupBox Header="Trigger" Margin="5" BorderThickness="1" BorderBrush="LightGray">
                         <StackPanel>
-                            <Button Margin="5" Name="Start" Click="HardwareTriggerStart_Click">Start</Button>
-                            <Button Margin="5" Name="Stop" Click="HardwareTriggerStop_Click">Stop</Button>
-                            <Button Margin="5" Name="Single" Click="HardwareTriggerSingle_Click">Single</Button>
+                            <Button Margin="5" Name="Start" Click="TriggerStart_Click">Start</Button>
+                            <Button Margin="5" Name="Stop" Click="TriggerStop_Click">Stop</Button>
+                            <Button Margin="5" Name="Single" Click="TriggerSingle_Click">Single</Button>
                         </StackPanel>
                     </GroupBox>
                 </StackPanel>

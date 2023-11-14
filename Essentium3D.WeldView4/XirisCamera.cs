@@ -24,8 +24,6 @@ namespace Essentium3D.WeldView
 
         public bool IsConnected => Cam.IsConnected;
 
-        private string featuresPath;
-
        /// <summary>
         /// Return Blob found
         /// </summary>
@@ -131,6 +129,11 @@ namespace Essentium3D.WeldView
                 }
             }
             BlobFound(BlobSelected, e.Image);
+        }
+
+        public void TriggerNow()
+        {
+            Cam.SoftTriggerNow();
         }
 
         public void ShutterMode()

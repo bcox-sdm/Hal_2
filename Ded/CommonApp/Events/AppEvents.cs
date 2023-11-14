@@ -42,11 +42,12 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<BoolArgs>          FrameRateLimitEnable;
         public static GatedEventWithArgs<IntArgs>           FrameRateLimit;
         public static GatedEventWithArgs<BitDepthArgs>      BitDepth;
+        public static GatedEventWithArgs<BoolArgs>          TriggerType;            // true == hardware trigger, false = software trigger
         public static GatedEventWithArgs<TriggerModeArgs>   TriggerMode;
         public static GatedEventWithArgs<BoolArgs>          FrameRateEnable;
-        public static GatedEventWithArgs<IntArgs>           HardwareTriggerFPS;
-        public static GatedEventWithArgs<BoolArgs>          HardwareTriggerStart;
-        public static GatedEventWithArgs<BoolArgs>          HardwareTriggerSingle;
+        public static GatedEventWithArgs<IntArgs>           TriggerFPS;
+        public static GatedEventWithArgs<BoolArgs>          TriggerStart;
+        public static GatedEventWithArgs<BoolArgs>          TriggerSingle;
         public static GatedEventWithArgs<AOIArgs>           LeftAOI;
         public static GatedEventWithArgs<AOIArgs>           RightAOI;
         public static GatedEventWithArgs<ImageTypeArgs>     BlobImageType;

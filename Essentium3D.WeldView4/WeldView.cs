@@ -27,7 +27,7 @@ namespace Essentium3D.WeldView
         /// <summary>
         /// The cameras which is later set by CameraDetector.
         /// </summary>
-        private XirisCamera leftCamera, rightCamera;
+        private XirisCamera LeftCamera, RightCamera;
 
         private DoubleMethod AdjustLaserPower;
 
@@ -39,9 +39,9 @@ namespace Essentium3D.WeldView
             Settings = settings;
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(AppEvents.LaserPowerControlMethod, LaserPowerControlMethodHandler);
-            GatedEventBase.Subscribe(AppEvents.HardwareTriggerFPS, HardwareTriggerFPSHandler);
-            GatedEventBase.Subscribe(AppEvents.HardwareTriggerStart, HardwareTriggerStartHandler);
-            GatedEventBase.Subscribe(AppEvents.HardwareTriggerSingle, HardwareTriggerSingleHandler);
+            GatedEventBase.Subscribe(AppEvents.TriggerFPS, TriggerFPSHandler);
+            GatedEventBase.Subscribe(AppEvents.TriggerStart, TriggerStartHandler);
+            GatedEventBase.Subscribe(AppEvents.TriggerSingle, TriggerSingleHandler);
             GatedEventBase.Subscribe(AppEvents.SendCameraImages, SendCameraImagesHandler);
             GatedEventBase.Subscribe(AppEvents.LeftCameraEnable, LeftCameraEnableHandler);
             GatedEventBase.Subscribe(AppEvents.RightCameraEnable, RightCameraEnableHandler);
@@ -52,6 +52,7 @@ namespace Essentium3D.WeldView
             GatedEventBase.Subscribe(AppEvents.FrameRateLimitEnable, FrameRateLimitEnableHandler);
             GatedEventBase.Subscribe(AppEvents.FrameRateLimit, FrameRateLimitHandler);
             GatedEventBase.Subscribe(AppEvents.BitDepth, BitDepthHandler);
+            GatedEventBase.Subscribe(AppEvents.TriggerType, TriggerTypeHandler);
             GatedEventBase.Subscribe(AppEvents.TriggerMode, TriggerModeHandler);
             GatedEventBase.Subscribe(AppEvents.LeftAOI, LeftAOIHandler);
             GatedEventBase.Subscribe(AppEvents.RightAOI, RightAOIHandler);
@@ -76,9 +77,16 @@ namespace Essentium3D.WeldView
             if (!Settings.LeftCamera && !Settings.RightCamera)
                 return;
 
-            InitializeArduinoController();
+            if (Settings.TriggerType)                               // Hardware trigger
+            {
+                InitializeArduinoController();
 
-            SetArduinoDefaultValues();
+                SetArduinoDefaultValues();
+            }
+            else                                                    // Software trigger
+            {
+                        
+            }
 
             Task.Run(() => ProcessBlobs());
 
@@ -89,76 +97,81 @@ namespace Essentium3D.WeldView
         public void ShutterModeHandler(IDescribe Sender, GatedEventBase ThisEvent, ShutterModeArgs Args)
         {
             Settings.ShutterMode = Args.ShutterMode;
-            leftCamera.ShutterMode();
-            rightCamera.ShutterMode();
+            LeftCamera?.ShutterMode();
+            RightCamera?.ShutterMode();
         }
 
         private void ExposureTimeHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             Settings.ExposureTimeGlobal = (float)Args.D;
-            leftCamera.ExposureTimeGlobal();
-            rightCamera.ExposureTimeGlobal();
+            LeftCamera?.ExposureTimeGlobal();
+            RightCamera?.ExposureTimeGlobal();
         }
 
         private void FrameRateLimitEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             Settings.GSFrameRateLimitEnabled = Args.B;
-            leftCamera.GSFrameRateLimitEnabled();
-            rightCamera.GSFrameRateLimitEnabled();
+            LeftCamera?.GSFrameRateLimitEnabled();
+            RightCamera?.GSFrameRateLimitEnabled();
         }
 
         private void FrameRateLimitHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
         {
             Settings.GSFrameRateLimit = Args.I;
-            leftCamera.GSFrameRateLimit();
-            rightCamera.GSFrameRateLimit();
+            LeftCamera?.GSFrameRateLimit();
+            RightCamera?.GSFrameRateLimit();
         }
 
         private void BitDepthHandler(IDescribe Sender, GatedEventBase ThisEvent, BitDepthArgs Args)
         {
             Settings.PixelDepth = Args.PixelDepth;
-            leftCamera.PixelDepth();
-            rightCamera.PixelDepth();
+            LeftCamera?.PixelDepth();
+            RightCamera?.PixelDepth();
+        }
+
+        private void TriggerTypeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            Settings.TriggerType = Args.B;
         }
 
         private void TriggerModeHandler(IDescribe Sender, GatedEventBase ThisEvent, TriggerModeArgs Args)
         {
             Settings.TriggerMode = Args.TriggerMode;
-            leftCamera.TriggerMode();
-            rightCamera.TriggerMode();
+            LeftCamera?.TriggerMode();
+            RightCamera?.TriggerMode();
         }
 
         private void LeftAOIHandler(IDescribe Sender, GatedEventBase ThisEvent, AOIArgs Args)
         {
             Settings.LeftAOI = Args;
-            leftCamera.ApplyAOI(Args);
+            LeftCamera?.ApplyAOI(Args);
         }
 
         private void RightAOIHandler(IDescribe Sender, GatedEventBase ThisEvent, AOIArgs Args)
         {
             Settings.RightAOI = Args;
-            rightCamera.ApplyAOI(Args);
+            RightCamera?.ApplyAOI(Args);
         }
 
         private void BlobImageTypeHandler(IDescribe Sender, GatedEventBase ThisEvent, ImageTypeArgs Args)
         {
             Settings.ImageToProcess = Args.ImageType;
-            leftCamera.ImageToProcess();
-            rightCamera.ImageToProcess();
+            LeftCamera?.ImageToProcess();
+            RightCamera?.ImageToProcess();
         }
 
         private void LowerThresholdSliderHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             Settings.LowerThreshold = Args.D;
-            leftCamera.LowerThreshold();
-            rightCamera.LowerThreshold();
+            LeftCamera?.LowerThreshold();
+            RightCamera?.LowerThreshold();
         }
 
         private void HigherThresholdSliderHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             Settings.HigherThreshold = Args.D;
-            leftCamera.HigherThreshold();
-            rightCamera.HigherThreshold();
+            LeftCamera?.HigherThreshold();
+            RightCamera?.HigherThreshold();
         }
 
         private void SaveCameraSettingsHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
@@ -211,13 +224,13 @@ namespace Essentium3D.WeldView
             {
                 if (e.CameraMACAddress.ToUpper() == expectedMAC_Left.ToUpper())
                 {
-                    leftCamera = new XirisCamera(ProcessLeftBlob, e, Settings);
-                    leftCamera.ApplyAOI(Settings.LeftAOI);
+                    LeftCamera = new XirisCamera(ProcessLeftBlob, e, Settings);
+                    LeftCamera?.ApplyAOI(Settings.LeftAOI);
                 }
                 else if (e.CameraMACAddress.ToUpper() == expectedMAC_Right.ToUpper())
                 {
-                    rightCamera = new XirisCamera(ProcessRightBlob, e, Settings);
-                    rightCamera.ApplyAOI(Settings.LeftAOI);
+                    RightCamera = new XirisCamera(ProcessRightBlob, e, Settings);
+                    RightCamera?.ApplyAOI(Settings.LeftAOI);
                 }
                 else
                 {
@@ -308,7 +321,7 @@ namespace Essentium3D.WeldView
             }
         }
 
-        private async void HardwareTriggerFPSHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        private async void TriggerFPSHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
         {
             try
             {
@@ -320,17 +333,38 @@ namespace Essentium3D.WeldView
             }
         }
     
-        private async void HardwareTriggerStartHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private async void TriggerStartHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            if (Args.B)
-                await arduinoController.StartTrigger();
+            if (Settings.TriggerType)
+            {
+                if (Args.B)
+                    await arduinoController.StartTrigger();
+                else
+                    await arduinoController.StopTrigger();
+            }
+            else if (Args.B)
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent<TriggerModeArgs>(this, AppEvents.TriggerMode, new TriggerModeArgs(Camera.TriggerModes.FreeRunning)));
+            }
             else
-                await arduinoController.StopTrigger();
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent<TriggerModeArgs>(this, AppEvents.TriggerMode, new TriggerModeArgs(Camera.TriggerModes.FixedExposure)));
+            }
         }
 
-        private async void HardwareTriggerSingleHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        private async void TriggerSingleHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            await arduinoController.SingleTrigger();
+            if (Settings.TriggerType)
+            {
+                await arduinoController.SingleTrigger();
+            }
+            else
+            {
+                if (Settings.LeftCamera)
+                    LeftCamera?.TriggerNow();
+                if (Settings.RightCamera)
+                    RightCamera?.TriggerNow();
+            }
         }
 
         /// <summary>
@@ -347,19 +381,19 @@ namespace Essentium3D.WeldView
                 arduinoController.Disconnect();
             }
 
-            if (leftCamera != null)
+            if (LeftCamera != null)
             {
-                if (leftCamera.IsConnected)
+                if (LeftCamera.IsConnected)
                 {
-                    leftCamera.Disconnect();
+                    LeftCamera.Disconnect();
                 }
             }
 
-            if (rightCamera != null)
+            if (RightCamera != null)
             {
-                if (rightCamera.IsConnected)
+                if (RightCamera.IsConnected)
                 {
-                    rightCamera.Disconnect();
+                    RightCamera.Disconnect();
                 }
             }
 
