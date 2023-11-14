@@ -9,6 +9,7 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using XirisWeldSDK;
 using XirisWeldSDK.MV;
 
 namespace Essentium3D.WeldView.Test
@@ -28,7 +29,7 @@ namespace Essentium3D.WeldView.Test
             GatedEventBase.Subscribe(AppEvents.BitDepth, BitDepthHandler);
             GatedEventBase.Subscribe(AppEvents.TriggerMode, TriggerModeHandler);
             GatedEventBase.Subscribe(AppEvents.HardwareTriggerFPS, HardwareTriggerFPSHandler);
-            GatedEventBase.Subscribe(AppEvents.BlobProcessAsType, BlobProcessAsTypeHandler);
+            GatedEventBase.Subscribe(AppEvents.BlobImageType, BlobProcessAsTypeHandler);
             GatedEventBase.Subscribe(AppEvents.LowerThreshold, LowerThresholdHandler);
             GatedEventBase.Subscribe(AppEvents.HigherThreshold, HigherThresholdHandler);
             GatedEventBase.Subscribe(AppEvents.BlobFound, BlobFoundHandler);
@@ -38,32 +39,27 @@ namespace Essentium3D.WeldView.Test
 
         #region Properties
 
-        private bool _ShutterMode;
+        private Camera.ShutterModes _ShutterMode;
         public bool ShutterMode
         {
-            get
-            {
-                return _ShutterMode;
-            }
+            get { return _ShutterMode == Camera.ShutterModes.Rolling; }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.ShutterMode, new BoolArgs() {B = value}));
+                var NewMode = value ? Camera.ShutterModes.Rolling : Camera.ShutterModes.Global;
+                CommonEvents.Processor.AddTask(new TaskEvent<ShutterModeArgs>(this, AppEvents.ShutterMode, new ShutterModeArgs(NewMode)));
             }
         }
 
-        private void ShutterModeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private void ShutterModeHandler(IDescribe Sender, GatedEventBase ThisEvent, ShutterModeArgs Args)
         {
-            _ShutterMode = Args.B;
+            _ShutterMode = Args.ShutterMode;
             OnPropertyChanged(nameof(ShutterMode));
         }
 
         private double _ExposureTime;
         public double ExposureTime
         {
-            get
-            {
-                return _ExposureTime;
-            }
+            get { return _ExposureTime; }
             set
             {
                 CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.ExposureTime, new DoubleArgs() { D = value }));
@@ -79,10 +75,7 @@ namespace Essentium3D.WeldView.Test
         private bool _FrameRateEnable;
         public bool FrameRateEnable
         {
-            get
-            {
-                return _FrameRateEnable;
-            }
+            get { return _FrameRateEnable; }
             set
             {
                 CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.FrameRateEnable, new BoolArgs() { B = value }));
@@ -98,10 +91,7 @@ namespace Essentium3D.WeldView.Test
         private int _FrameRateLimit;
         public int FrameRateLimit
         {
-            get
-            {
-                return _FrameRateLimit;
-            }
+            get { return _FrameRateLimit; }
             set
             {
                 CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.FrameRateLimit, new IntArgs() { I = value }));
@@ -114,51 +104,44 @@ namespace Essentium3D.WeldView.Test
             OnPropertyChanged(nameof(FrameRateLimit));
         }
 
-        private bool _BitDepth;
+        private Camera.PixelDepths _BitDepth;
         public bool BitDepth
         {
-            get
-            {
-                return _BitDepth;
-            }
+            get { return _BitDepth == Camera.PixelDepths.Bpp8; }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.BitDepth, new BoolArgs() { B = value }));
+                var NewValue = value ? Camera.PixelDepths.Bpp8 : Camera.PixelDepths.Bpp12;
+                CommonEvents.Processor.AddTask(new TaskEvent<BitDepthArgs>(this, AppEvents.BitDepth, new BitDepthArgs(NewValue)));
             }
         }
 
-        private void BitDepthHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private void BitDepthHandler(IDescribe Sender, GatedEventBase ThisEvent, BitDepthArgs Args)
         {
-            _BitDepth = Args.B;
+            _BitDepth = Args.PixelDepth;
             OnPropertyChanged(nameof(BitDepth));
         }
 
-        private bool _TriggerMode;
+        private Camera.TriggerModes _TriggerMode;
         public bool TriggerMode
         {
-            get
-            {
-                return _TriggerMode;
-            }
+            get { return _TriggerMode == Camera.TriggerModes.FreeRunning; }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.TriggerMode, new BoolArgs() { B = value }));
+                var NewValue = value ? Camera.TriggerModes.FreeRunning : Camera.TriggerModes.FixedExposure;
+                CommonEvents.Processor.AddTask(new TaskEvent<TriggerModeArgs>(this, AppEvents.TriggerMode, new TriggerModeArgs(NewValue)));
             }
         }
 
-        private void TriggerModeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private void TriggerModeHandler(IDescribe Sender, GatedEventBase ThisEvent, TriggerModeArgs Args)
         {
-            _TriggerMode = Args.B;
+            _TriggerMode = Args.TriggerMode;
             OnPropertyChanged(nameof(TriggerMode));
         }
 
         private int _HardwareTriggerFPS;
         public int HardwareTriggerFPS
         {
-            get
-            {
-                return _HardwareTriggerFPS;
-            }
+            get { return _HardwareTriggerFPS; }
             set
             {
                 CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.HardwareTriggerFPS, new IntArgs() { I = value }));
@@ -171,22 +154,20 @@ namespace Essentium3D.WeldView.Test
             OnPropertyChanged(nameof(HardwareTriggerFPS));
         }
 
-        private bool _BlobProcessAsType;
+        private MVImageType _BlobProcessAsType;
         public bool BlobProcessAsType
         {
-            get
-            {
-                return _BlobProcessAsType;
-            }
+            get { return _BlobProcessAsType == MVImageType.Unpacked; }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.BlobProcessAsType, new BoolArgs() { B = value }));
+                var NewValue = value ? MVImageType.Unpacked : MVImageType.ToneMapped;
+                CommonEvents.Processor.AddTask(new TaskEvent<ImageTypeArgs>(this, AppEvents.BlobImageType, new ImageTypeArgs(NewValue)));
             }
         }
 
-        private void BlobProcessAsTypeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private void BlobProcessAsTypeHandler(IDescribe Sender, GatedEventBase ThisEvent, ImageTypeArgs Args)
         {
-            _BlobProcessAsType = Args.B;
+            _BlobProcessAsType = Args.ImageType;
             OnPropertyChanged(nameof(BlobProcessAsType));
         }
 

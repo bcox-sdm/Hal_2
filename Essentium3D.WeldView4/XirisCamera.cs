@@ -1,11 +1,13 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
 using CommonApp.Events;
+using CommonApp;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using XirisWeldSDK;
 using XirisWeldSDK.MV;
+using System.Web.UI.WebControls;
 
 namespace Essentium3D.WeldView
 {
@@ -18,10 +20,13 @@ namespace Essentium3D.WeldView
         private BlobDetectorParameters CameraBlobParameters;
 
         private Camera Cam;
+        private CameraSettings Settings;
 
         public bool IsConnected => Cam.IsConnected;
 
-        /// <summary>
+        private string featuresPath;
+
+       /// <summary>
         /// Return Blob found
         /// </summary>
         /// <param name="blob">blob found or null if no blob found</param>
@@ -29,8 +34,10 @@ namespace Essentium3D.WeldView
 
         event BlobFoundMethod BlobFound;
 
-        public XirisCamera(BlobFoundMethod BlobFound, CameraDetector.CameraEventArgs e)
+        public XirisCamera(BlobFoundMethod BlobFound, CameraDetector.CameraEventArgs e, CameraSettings Settings)
         {
+            this.Settings = Settings;
+
             try
             {
                 this.BlobFound = BlobFound;
@@ -62,18 +69,21 @@ namespace Essentium3D.WeldView
             {
                 Cam = sender as Camera;
                 InitCamera();
-                Cam.Start();
             }
         }
 
         private void InitCamera()
         {
             Console.WriteLine("Initializing camera {0}", Cam.MACAddress);
-            Cam.ShutterMode = Camera.ShutterModes.Global;
-            Cam.ExposureTimeGlobal = 5000;
-            Cam.TriggerMode = Camera.TriggerModes.FixedExposure;
+
+            ShutterMode();
+            ExposureTimeGlobal();
+            GSFrameRateLimitEnabled(); 
+            GSFrameRateLimit();
+            PixelDepth();
+            TriggerMode();
+            ImageToProcess();
             Cam.TriggerPolarity = Camera.TriggerPolarities.Positive;
-            Cam.PixelDepth = Camera.PixelDepths.Bpp8;
 
             // Config Blob Detection
             CameraMVSet = Cam.MachineVision as MachineVisionSet;
@@ -86,12 +96,8 @@ namespace Essentium3D.WeldView
             if (CameraBlobParameters == null)
                 return;
 
-            // Operate over the full image
-            CameraBlobParameters.AOI = new System.Drawing.Rectangle(0, 0, Cam.AOI.Width, Cam.AOI.Height);
-
-            // Look for a bright object from 25% of full-scale to 100% of full scale
-            CameraBlobParameters.LowerThreshold = 0.25;
-            CameraBlobParameters.HigherThreshold = 1.0;
+            LowerThreshold();
+            HigherThreshold();
         }
 
         /// <summary>
@@ -127,125 +133,93 @@ namespace Essentium3D.WeldView
             BlobFound(BlobSelected, e.Image);
         }
 
-        private Camera.ShutterModes _ShutterMode = Camera.ShutterModes.Global;
-        public Camera.ShutterModes ShutterMode
-        {
-            get { return _ShutterMode; }
-            set
-            {
-                _ShutterMode = value;
-                if (Cam != null && Cam.IsConnected)
-                {
-                    Cam.ShutterMode = value;
-                }
-            }
-        }
-
-        private float _ExposureTimeGlobal = 0;
-        public float ExposureTimeGlobal
-        {
-            get { return _ExposureTimeGlobal; }
-            set
-            {
-                _ExposureTimeGlobal = value;
-                if (Cam != null && Cam.IsConnected)
-                {
-                    Cam.ExposureTimeGlobal = value;
-                }
-            }
-        }
-
-        private bool _GSFrameRateLimitEnabled = false;
-        public bool GSFrameRateLimitEnabled
-        {
-            get { return _GSFrameRateLimitEnabled; }
-            set
-            {
-                _GSFrameRateLimitEnabled = value;
-                if (Cam != null && Cam.IsConnected)
-                {
-                    Cam.GSFrameRateLimitEnabled = value;
-                }
-            }
-        }
-
-        private int _GSFrameRateLimit = 0;
-        public int GSFrameRateLimit
-        {
-            get { return _GSFrameRateLimit; }
-            set
-            {
-                _GSFrameRateLimit = value;
-                if (Cam != null && Cam.IsConnected)
-                {
-                    Cam.GSFrameRateLimit = value;
-                }
-            }
-        }
-
-        private Camera.PixelDepths _PixelDepth = Camera.PixelDepths.Bpp8;
-        public Camera.PixelDepths PixelDepth
-        {
-            get { return _PixelDepth; }
-            set
-            {
-                _PixelDepth = value;
-                if (Cam != null && Cam.IsConnected)
-                {
-                    Cam.PixelDepth = value;
-                }
-            }
-        }
-
-        private Camera.TriggerModes _TriggerMode = Camera.TriggerModes.FreeRunning;
-        public Camera.TriggerModes TriggerMode
-        {
-            get { return _TriggerMode; }
-            set
-            {
-                _TriggerMode = value;
-                if (Cam != null && Cam.IsConnected)
-                {
-                    Cam.TriggerMode = value;
-                }
-            }
-        }
-
-        public void ApplyAOI(int top, int right, int bottom, int left)
+        public void ShutterMode()
         {
             if (Cam != null && Cam.IsConnected)
             {
-                Cam.Stop(); // Stop the camera before changing AOI per API recommendations
-
-                left = (int)Math.Ceiling(left / 2.0) * 2;
-
-                Cam.AOI = new System.Drawing.Rectangle(left, top, right - left, bottom - top);
-
-                Cam.Start(); // Start the camera again
+                Cam.ShutterMode = Settings.ShutterMode;
             }
         }
 
-        private void BlobProcessAsTypeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        public void ExposureTimeGlobal()
         {
-            if (CameraBlobParameters != null)
+            if (Cam != null && Cam.IsConnected)
             {
-                CameraBlobParameters.ImageToProcess = Args.B ? MVImageType.Unpacked : MVImageType.ToneMapped;
+                Cam.ExposureTimeGlobal = Settings.ExposureTimeGlobal;
             }
         }
 
-        private void LowerThresholdSliderHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        public void GSFrameRateLimitEnabled()
         {
-            if (CameraBlobParameters != null)
+            if (Cam != null && Cam.IsConnected)
             {
-                CameraBlobParameters.LowerThreshold = Args.D;
+                Cam.GSFrameRateLimitEnabled = Settings.GSFrameRateLimitEnabled;
             }
         }
 
-        private void HigherThresholdSliderHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        public void GSFrameRateLimit()
+        {
+            if (Cam != null && Cam.IsConnected)
+            {
+                Cam.GSFrameRateLimit = Settings.GSFrameRateLimit;
+            }
+        }
+
+        public void PixelDepth()
+        {
+            if (Cam != null && Cam.IsConnected)
+            {
+                Cam.PixelDepth = Settings.PixelDepth;
+            }
+        }
+
+        public void TriggerMode()
+        {
+            if (Cam != null && Cam.IsConnected)
+            {
+                Cam.TriggerMode = Settings.TriggerMode;
+            }
+        }
+
+        public void ApplyAOI(AOIArgs AOI)
+        {
+            if (AOI.Bottom <= 0)                                    // Default to operate over the full image if not set
+            {
+                AOI.Bottom = Cam.AOI.Height;
+                AOI.Right = Cam.AOI.Width;
+            }
+
+            if (Cam != null && Cam.IsConnected)
+            {
+                Cam.Stop();                                         // Stop the camera before changing AOI per API recommendations
+
+                Cam.AOI = new System.Drawing.Rectangle(AOI.Left, AOI.Top, AOI.Right - AOI.Left, AOI.Bottom - AOI.Top);
+
+                Cam.Start();                                        // Start the camera again
+            }
+        }
+
+        public void ImageToProcess()
         {
             if (CameraBlobParameters != null)
             {
-                CameraBlobParameters.HigherThreshold = Args.D;
+                CameraBlobParameters.ImageToProcess = Settings.ImageToProcess;
+            }
+        }
+
+        public void LowerThreshold()
+        {
+            if (CameraBlobParameters != null)
+            {
+                CameraBlobParameters.LowerThreshold = Settings.LowerThreshold;
+            }
+        }
+
+        public void HigherThreshold()
+        {
+            if (CameraBlobParameters != null)
+            {
+                CameraBlobParameters.HigherThreshold = Settings.HigherThreshold;
             }
         }
 
@@ -266,6 +240,7 @@ namespace Essentium3D.WeldView
                 // MetadataSample project.
                 Cam.Stop();
                 Cam.Disconnect();
+                Cam = null;
             }
         }
     }

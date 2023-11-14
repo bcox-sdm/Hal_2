@@ -65,16 +65,12 @@ namespace Essentium3D.WeldView.Test
             int right = int.Parse(LeftCamAOIRight.Text);
             int bottom = int.Parse(LeftCamAOIBottom.Text);
             int left = int.Parse(LeftCamAOILeft.Text);
-            // Rounding up to the nearest multiple of 2 due to SDK requirements when handling 12-bit depths
-            left = (int)Math.Ceiling(left / 2.0) * 2;
             CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.LeftAOI, new AOIArgs(top, right, bottom, left)));
 
             top = int.Parse(RightCamAOITop.Text);
             right = int.Parse(RightCamAOIRight.Text);
             bottom = int.Parse(RightCamAOIBottom.Text);
             left = int.Parse(RightCamAOILeft.Text);
-            // Rounding up to the nearest multiple of 2 due to SDK requirements when handling 12-bit depths
-            left = (int)Math.Ceiling(left / 2.0) * 2;
             CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.RightAOI, new AOIArgs(top, right, bottom, left)));
         }
 

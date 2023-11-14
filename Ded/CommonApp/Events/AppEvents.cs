@@ -35,20 +35,21 @@ namespace CommonApp.Events
 
         // WeldView Events
 
+        public static GatedEvent                            SaveCameraSettings;     // Save current camera settings in settings file
         public static GatedEventWithArgs<DoubleMethodArgs>  LaserPowerControlMethod;
-        public static GatedEventWithArgs<BoolArgs>          ShutterMode;
+        public static GatedEventWithArgs<ShutterModeArgs>   ShutterMode;
         public static GatedEventWithArgs<DoubleArgs>        ExposureTime;
         public static GatedEventWithArgs<BoolArgs>          FrameRateLimitEnable;
         public static GatedEventWithArgs<IntArgs>           FrameRateLimit;
-        public static GatedEventWithArgs<BoolArgs>          BitDepth;
-        public static GatedEventWithArgs<BoolArgs>          TriggerMode;
+        public static GatedEventWithArgs<BitDepthArgs>      BitDepth;
+        public static GatedEventWithArgs<TriggerModeArgs>   TriggerMode;
         public static GatedEventWithArgs<BoolArgs>          FrameRateEnable;
         public static GatedEventWithArgs<IntArgs>           HardwareTriggerFPS;
         public static GatedEventWithArgs<BoolArgs>          HardwareTriggerStart;
         public static GatedEventWithArgs<BoolArgs>          HardwareTriggerSingle;
         public static GatedEventWithArgs<AOIArgs>           LeftAOI;
         public static GatedEventWithArgs<AOIArgs>           RightAOI;
-        public static GatedEventWithArgs<BoolArgs>          BlobProcessAsType;
+        public static GatedEventWithArgs<ImageTypeArgs>     BlobImageType;
         public static GatedEventWithArgs<DoubleArgs>        LowerThreshold;
         public static GatedEventWithArgs<DoubleArgs>        HigherThreshold;
         public static GatedEventWithArgs<BlobArgs>          BlobFound;

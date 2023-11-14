@@ -77,7 +77,7 @@
                     </GroupBox>
                 </StackPanel>
             </TabItem>
-            <TabItem Header="AOI">
+            <TabItem Header="AOI" Height="22" Margin="-2,-2,-2,0" VerticalAlignment="Top">
                 <StackPanel>
                     <GroupBox Header="Left Camera AOI" Margin="5" Padding="5">
                         <StackPanel Orientation="Vertical">
@@ -122,11 +122,11 @@
                     <Button Margin="5" Name="ApplyAOI" Click="ApplyAOI_Click">Apply</Button>
                 </StackPanel>
             </TabItem>
-            <TabItem Header="Blob">
+            <TabItem Header="Blob" HorizontalAlignment="Right" Margin="0,-2,-2,0" Width="40">
                 <StackPanel>
                     <GroupBox Header="Image To Process" Margin="5">
                         <StackPanel  Orientation="Horizontal">
-                            <RadioButton Margin="5" Name="BlobProcessAsRAW" GroupName="BlobProcessAsType" IsChecked="{Binding BlobProcessAsType}" >RAW</RadioButton>
+                            <RadioButton Margin="5" Name="BlobProcessAsUnpacked" GroupName="BlobProcessAsType" IsChecked="{Binding BlobProcessAsType}" >Unpacked</RadioButton>
                             <RadioButton Margin="5" Name="BlobProcessAsToneMapped" GroupName="BlobProcessAsType" IsChecked="{Binding BlobProcessAsType, Converter={StaticResource NotConverter}}" >Tone-Mapped</RadioButton>
                         </StackPanel>
                     </GroupBox>
