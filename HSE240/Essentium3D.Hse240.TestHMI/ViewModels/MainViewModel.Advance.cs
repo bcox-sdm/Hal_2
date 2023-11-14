@@ -58,6 +58,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             _VacuumOnOff = new DelegateCommand(async p => await VacuumOnOffMethod(), (object o) => true);
             _VacuumSetDuty = new DelegateCommand(async p => await VacuumSetDutyMethod(p), (object o) => true);
+
+            _LightOnOff = new DelegateCommand(async p => await LightOnOffMethod(), (object o) => true);
         }
 
         public ICommand JogXPlus => _JogXPlus;
@@ -167,6 +169,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public ICommand VacuumSetDuty => _VacuumSetDuty;
         private DelegateCommand _VacuumSetDuty;
+
+        public ICommand LightOnOff => _LightOnOff;
+        private DelegateCommand _LightOnOff;
         #endregion
         #region Events
         private void SubscribeAdvanceDataEvents()
@@ -193,7 +198,16 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             GatedEventBase.Subscribe(CommonEvents.PwmFan1DutyCycle, T0HeatBreakFanDutyHandler);
             GatedEventBase.Subscribe(CommonEvents.PwmFan3Enabled, T1HeatBreakFanOnOffHandler);
             GatedEventBase.Subscribe(CommonEvents.PwmFan3DutyCycle, T1HeatBreakFanDutyHandler);
+
+            GatedEventBase.Subscribe(CommonEvents.PwmLight1Enabled, LightOnOffHandler);
         }
+
+        private void LightOnOffHandler(IDescribe Sender, GatedEventBase Event, BoolArgs args)
+        {
+            LightEnable = args.B;
+        }
+
+
         private void VacuumPressureHandler(IDescribe Sender, GatedEventBase Event, DoubleArgs args)
         {
             VacuumPressure = args.D;
@@ -580,7 +594,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             catch { }
         }
 
-
+        private async Task LightOnOffMethod()
+        {
+            try
+            {
+                await _advanceServiceClient.TurnLightOnOffAsync(new API.gRPC.TunrHeaterOnOff() { TurnOn = VacuumEnable });
+            }
+            catch { }
+        }
         #endregion
 
         #region Notify Properties
@@ -775,6 +796,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             get => _T1HeatBreakFanEnable;
             set => SetProperty(ref _T1HeatBreakFanEnable, value);
+        }
+
+        private bool _LightEnable = false;
+        public bool LightEnable
+        {
+            get => _LightEnable;
+            set => SetProperty(ref _LightEnable, value);
         }
         #endregion
     }

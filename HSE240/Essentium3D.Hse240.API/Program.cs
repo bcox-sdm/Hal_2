@@ -45,6 +45,7 @@ namespace Essentium3D.Hse240.API
 
             var service = app.Services.GetService<AllEventsProcessor>();
             var serviceVacuum = app.Services.GetService<VacuumService>();
+            var serviceLight = app.Services.GetService<LightService>();
 
 
             var collection = app.Services.GetService<ObserversList>();

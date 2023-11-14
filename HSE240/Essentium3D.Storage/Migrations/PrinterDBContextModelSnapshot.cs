@@ -2717,6 +2717,27 @@ namespace Essentium3D.Storage.Migrations
                     b.ToTable("PrintJobs");
                 });
 
+            modelBuilder.Entity("Essentium3D.Storage.Model.PrinterGeneralConfigurations", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TurnOffLightTime")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PrinterGeneralConfigurations");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("20463577-6627-45f6-a742-83012ebccfb2"),
+                            TurnOffLightTime = 900000
+                        });
+                });
+
             modelBuilder.Entity("Essentium3D.Storage.Model.PrinterStatus.LastExecutedStatus", b =>
                 {
                     b.Property<Guid>("Id")
