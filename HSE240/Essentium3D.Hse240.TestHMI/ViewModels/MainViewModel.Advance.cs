@@ -598,7 +598,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             try
             {
-                await _advanceServiceClient.TurnLightOnOffAsync(new API.gRPC.TunrHeaterOnOff() { TurnOn = VacuumEnable });
+                await _advanceServiceClient.TurnLightOnOffAsync(new API.gRPC.TunrHeaterOnOff() { TurnOn = LightEnable });
             }
             catch { }
         }
