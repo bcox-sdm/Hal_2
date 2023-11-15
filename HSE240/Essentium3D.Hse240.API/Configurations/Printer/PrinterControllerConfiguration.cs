@@ -90,7 +90,10 @@ namespace Essentium3D.Hse240.API.Configurations.Printer
 
             //Graph
             services.AddScoped<IBedMappingGraph, BedMappingGraph>();
-            
+
+            //Light TurnOff Event Processor
+            services.AddSingleton<LightService>();
+
         }
     }
 }

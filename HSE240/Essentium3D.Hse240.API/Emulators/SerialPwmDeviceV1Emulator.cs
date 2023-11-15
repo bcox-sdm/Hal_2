@@ -26,7 +26,7 @@ namespace Essentium3D.Hse240.API.Emulators
         public Func<List<string>> GetPorts { get; set; } =() => new List<string>() {"Port1" };
 
         private int Board = 0;
-        private byte[] ExpectedResult;
+        private byte[] ExpectedResult = new byte[] { 65, 53, 52, 49, 0 };
         public void Close()
         {
 
@@ -44,6 +44,8 @@ namespace Essentium3D.Hse240.API.Emulators
            return test;
         }
 
+
+        int WriteCommand = 0; 
         public void Write(byte[] bytes)
         {
             if (bytes[0] == 114) {

@@ -184,5 +184,11 @@ namespace Essentium3D.Hse240.API.Services
             await _advanceService.setVacuumDutyPercentage(request.DutyPercentage);
             return new Empty();
         }
+
+        public override async Task<Empty> TurnLightOnOff(TunrHeaterOnOff request, ServerCallContext context)
+        {
+            await _advanceService.TurnLightOnOff(request.TurnOn);
+            return new Empty();
+        }
     }
 }
