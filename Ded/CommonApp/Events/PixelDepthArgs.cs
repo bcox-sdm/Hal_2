@@ -3,11 +3,11 @@ using XirisWeldSDK;
 
 namespace CommonApp.Events
 {
-    public class BitDepthArgs : BaseArgs
+    public class PixelDepthArgs : BaseArgs
     {
         public Camera.PixelDepths PixelDepth;
 
-        public BitDepthArgs(Camera.PixelDepths PixelDepth)
+        public PixelDepthArgs(Camera.PixelDepths PixelDepth)
         {
             this.PixelDepth = PixelDepth;
         }

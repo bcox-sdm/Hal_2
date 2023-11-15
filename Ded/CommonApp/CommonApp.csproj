@@ -68,12 +68,12 @@
   <ItemGroup>
     <Compile Include="Events\AOIArgs.cs" />
     <Compile Include="Events\AppEvents.cs" />
-    <Compile Include="Events\BitDepthArgs.cs" />
+    <Compile Include="Events\PixelDepthArgs.cs" />
     <Compile Include="Events\BlobArgs.cs" />
     <Compile Include="Events\DoubleMethodArgs.cs" />
     <Compile Include="Events\EStopArgs.cs" />
     <Compile Include="Events\HseEventArgs.cs" />
-    <Compile Include="Events\ImageTypeArgs.cs" />
+    <Compile Include="Events\BlobImageTypeArgs.cs" />
     <Compile Include="Events\LaserCurrentPowerArgs.cs" />
     <Compile Include="Events\LaserInfoArgs.cs" />
     <Compile Include="Events\LaserPowerSetPointArgs.cs" />

@@ -41,7 +41,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<DoubleArgs>        ExposureTime;
         public static GatedEventWithArgs<BoolArgs>          FrameRateLimitEnable;
         public static GatedEventWithArgs<IntArgs>           FrameRateLimit;
-        public static GatedEventWithArgs<BitDepthArgs>      BitDepth;
+        public static GatedEventWithArgs<PixelDepthArgs>    PixelDepth;
         public static GatedEventWithArgs<BoolArgs>          TriggerType;            // true == hardware trigger, false = software trigger
         public static GatedEventWithArgs<TriggerModeArgs>   TriggerMode;
         public static GatedEventWithArgs<BoolArgs>          FrameRateEnable;
@@ -50,7 +50,7 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<BoolArgs>          TriggerSingle;
         public static GatedEventWithArgs<AOIArgs>           LeftAOI;
         public static GatedEventWithArgs<AOIArgs>           RightAOI;
-        public static GatedEventWithArgs<ImageTypeArgs>     BlobImageType;
+        public static GatedEventWithArgs<BlobImageTypeArgs> BlobImageType;
         public static GatedEventWithArgs<DoubleArgs>        LowerThreshold;
         public static GatedEventWithArgs<DoubleArgs>        HigherThreshold;
         public static GatedEventWithArgs<BlobArgs>          BlobFound;

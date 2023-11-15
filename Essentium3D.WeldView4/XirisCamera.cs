@@ -206,7 +206,7 @@ namespace Essentium3D.WeldView
         {
             if (CameraBlobParameters != null)
             {
-                CameraBlobParameters.ImageToProcess = Settings.ImageToProcess;
+                CameraBlobParameters.ImageToProcess = Settings.BlobImageType;
             }
         }
 

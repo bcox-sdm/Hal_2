@@ -1,6 +1,7 @@
 ﻿using Common;
 using Common.GatedEvents;
 using Common.Events;
+using CommonApp;
 using CommonApp.Events;
 using System;
 using System.Windows;
@@ -13,9 +14,13 @@ namespace Essentium3D.WeldView.Test
     /// </summary>
     public partial class MainWindow : Window, IDescribe
     {
+        public readonly string _configFilePath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}";
+        private readonly string _featuresPath = $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FilePathCommon.FEATURES_FOLDER}";
+
         private InitEventProcessor MachineMaker;
 
         private MainViewModel _viewModel;
+        private WeldView4 WView;
 
         public MainWindow()
         {
@@ -27,6 +32,10 @@ namespace Essentium3D.WeldView.Test
                 MachineMaker = new InitEventProcessor("Main Window", EventContainers);
 
                 _viewModel = new MainViewModel();
+
+                var CameraConfig = CameraSettings.Load($"{_featuresPath}{FileNames.CAMERA_CONFIG}");
+                WView = new WeldView4(CameraConfig);
+
                 DataContext = _viewModel;
                 
                 MachineMaker.DoSoftInit();
@@ -72,6 +81,11 @@ namespace Essentium3D.WeldView.Test
             bottom = int.Parse(RightCamAOIBottom.Text);
             left = int.Parse(RightCamAOILeft.Text);
             CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.RightAOI, new AOIArgs(top, right, bottom, left)));
+        }
+
+        private void SaveSettings_Click(object sender, RoutedEventArgs e)
+        {
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.SaveCameraSettings));
         }
 
         #region IDescribe

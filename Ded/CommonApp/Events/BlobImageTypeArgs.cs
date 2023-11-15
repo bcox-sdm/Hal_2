@@ -3,11 +3,11 @@ using XirisWeldSDK.MV;
 
 namespace CommonApp.Events
 {
-    public class ImageTypeArgs : BaseArgs
+    public class BlobImageTypeArgs : BaseArgs
     {
         public MVImageType ImageType;
 
-        public ImageTypeArgs(MVImageType ImageType)
+        public BlobImageTypeArgs(MVImageType ImageType)
         {
             this.ImageType = ImageType;
         }
