@@ -226,14 +226,16 @@ namespace Essentium3D.WeldView
                 if (e.CameraMACAddress.ToUpper() == expectedMAC_Left.ToUpper())
                 {
                     LeftCamera = new XirisCamera(ProcessLeftBlob, e, Settings);
-                    var AOI = Settings.LeftAOI;                     // Remaking the AOI does checking if it is brand new
+                    var AOI = Settings.LeftAOI;
+                    LeftCamera.ApplyAOI(AOI);                       // Remaking the AOI does checking if it is brand new
                     Settings.LeftAOI = new AOIArgs(AOI.Top, AOI.Right, AOI.Bottom, AOI.Left);
                     SendSettings();
                 }
                 else if (e.CameraMACAddress.ToUpper() == expectedMAC_Right.ToUpper())
                 {
                     RightCamera = new XirisCamera(ProcessRightBlob, e, Settings);
-                    var AOI = Settings.RightAOI;                    // Remaking the AOI does checking if it is brand new
+                    var AOI = Settings.RightAOI;
+                    RightCamera.ApplyAOI(AOI);                      // Remaking the AOI does checking if it is brand new
                     Settings.RightAOI = new AOIArgs(AOI.Top, AOI.Right, AOI.Bottom, AOI.Left);
                     SendSettings();
                 }

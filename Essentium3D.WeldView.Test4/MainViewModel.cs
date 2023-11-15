@@ -192,11 +192,45 @@ namespace Essentium3D.WeldView.Test
             OnPropertyChanged(nameof(TriggerMode));
         }
 
-        private AOIArgs LeftAOI;
-        public int LeftCamAOITop {  get { return LeftAOI.Top; } }
-        public int LeftCamAOIRight {  get { return LeftAOI.Right; } }
-        public int LeftCamAOIBottom {  get { return LeftAOI.Bottom; } }
-        public int LeftCamAOILeft {  get { return LeftAOI.Left; } }
+        private AOIArgs LeftAOI = new AOIArgs(0, 0, 0, 0);
+        public int LeftCamAOITop 
+        { 
+            get { return LeftAOI.Top; }
+            set
+            {
+                LeftAOI.Top = value;
+                CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.LeftAOI, LeftAOI));
+            }
+        }
+        public int LeftCamAOIRight
+        {
+            get { return LeftAOI.Right; }
+            set 
+            { 
+                LeftAOI.Right = value; 
+                CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.LeftAOI, LeftAOI));
+            }
+        }
+
+        public int LeftCamAOIBottom 
+        {  
+            get { return LeftAOI.Bottom; } 
+            set 
+            { 
+                LeftAOI.Bottom = value; 
+                CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.LeftAOI, LeftAOI));
+            }
+        }
+        public int LeftCamAOILeft 
+        {  
+            get { return LeftAOI.Left; } 
+            set 
+            {
+                LeftAOI.Left = value;
+                CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.LeftAOI, LeftAOI));
+            }
+        }
+
         private void LeftAOIHandler(IDescribe Sender, GatedEventBase ThisEvent, AOIArgs Args)
         {
             LeftAOI = Args;
@@ -206,11 +240,45 @@ namespace Essentium3D.WeldView.Test
             OnPropertyChanged(nameof(LeftCamAOILeft));
         }
 
-        private AOIArgs RightAOI;
-        public int RightCamAOITop {  get { return RightAOI.Top; } }
-        public int RightCamAOIRight {  get { return RightAOI.Right; } }
-        public int RightCamAOIBottom {  get { return RightAOI.Bottom; } }
-        public int RightCamAOILeft {  get { return RightAOI.Left; } }
+        private AOIArgs RightAOI = new AOIArgs(0, 0, 0, 0);
+        public int RightCamAOITop
+        {
+            get { return RightAOI.Top; }
+            set
+            {
+                RightAOI.Top = value;
+                CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.RightAOI, RightAOI));
+            }
+        }
+        public int RightCamAOIRight
+        {
+            get { return RightAOI.Right; }
+            set
+            {
+                RightAOI.Right = value;
+                CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.RightAOI, RightAOI));
+            }
+        }
+
+        public int RightCamAOIBottom
+        {
+            get { return RightAOI.Bottom; }
+            set
+            {
+                RightAOI.Bottom = value;
+                CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.RightAOI, RightAOI));
+            }
+        }
+        public int RightCamAOILeft
+        {
+            get { return RightAOI.Left; }
+            set
+            {
+                RightAOI.Left = value;
+                CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.RightAOI, RightAOI));
+            }
+        }
+
         private void RightAOIHandler(IDescribe Sender, GatedEventBase ThisEvent, AOIArgs Args)
         {
             RightAOI = Args;

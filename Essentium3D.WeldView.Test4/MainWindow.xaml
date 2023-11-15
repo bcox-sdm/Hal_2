@@ -91,19 +91,19 @@
                             <StackPanel Orientation="Vertical">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="Top" Margin="0,5,5,5"/>
-                                    <TextBox Width="100" Margin="5" Name="LeftCamAOITop" Text="0"/>
+                                    <TextBox Width="100" Margin="5" Name="LeftCamAOITop" Text="{Binding LeftCamAOITop}"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="Right" Margin="0,5,5,5"/>
-                                    <TextBox Width="100" Margin="5" Name="LeftCamAOIRight" Text="1280"/>
+                                    <TextBox Width="100" Margin="5" Name="LeftCamAOIRight" Text="{Binding LeftCamAOIRight}"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="Bottom" Margin="0,5,5,5"/>
-                                    <TextBox Width="100" Margin="5" Name="LeftCamAOIBottom" Text="1024"/>
+                                    <TextBox Width="100" Margin="5" Name="LeftCamAOIBottom" Text="{Binding LeftCamAOIBottom}"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="Left" Margin="0,5,5,5"/>
-                                    <TextBox Width="100" Margin="5" Name="LeftCamAOILeft" Text="0"/>
+                                    <TextBox Width="100" Margin="5" Name="LeftCamAOILeft" Text="{Binding LeftCamAOILeft}"/>
                                 </StackPanel>
                             </StackPanel>
                         </GroupBox>
@@ -111,23 +111,22 @@
                             <StackPanel Orientation="Vertical">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="Top" Margin="0,5,5,5"/>
-                                    <TextBox Width="100" Margin="5" Name="RightCamAOITop" Text="0"/>
+                                    <TextBox Width="100" Margin="5" Name="RightCamAOITop" Text="{Binding RightCamAOITop}"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="Right" Margin="0,5,5,5"/>
-                                    <TextBox Width="100" Margin="5" Name="RightCamAOIRight" Text="1280"/>
+                                    <TextBox Width="100" Margin="5" Name="RightCamAOIRight" Text="{Binding RightCamAOIRight}" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="Bottom" Margin="0,5,5,5"/>
-                                    <TextBox Width="100" Margin="5" Name="RightCamAOIBottom" Text="1024"/>
+                                    <TextBox Width="100" Margin="5" Name="RightCamAOIBottom" Text="{Binding RightCamAOIBottom}"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="Left" Margin="0,5,5,5"/>
-                                    <TextBox Width="100" Margin="5" Name="RightCamAOILeft" Text="0"/>
+                                    <TextBox Width="100" Margin="5" Name="RightCamAOILeft" Text="{Binding RightCamAOILeft}"/>
                                 </StackPanel>
                             </StackPanel>
                         </GroupBox>
-                        <Button Margin="5" Name="ApplyAOI" Click="ApplyAOI_Click">Apply AOI</Button>
                     </StackPanel>
                 </TabItem>
                 <TabItem Header="Blob" >

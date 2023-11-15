@@ -66,6 +66,10 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>.\XirisWeldSDK.dll</HintPath>
     </Reference>
+    <Reference Include="XirisWeldSDK.DeviceCaps, Version=1.0.0.0, Culture=neutral, PublicKeyToken=4e77f6d10756df3b, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>.\XirisWeldSDK.DeviceCaps.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ArduinoController.cs" />

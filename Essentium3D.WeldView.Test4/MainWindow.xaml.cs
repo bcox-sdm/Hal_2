@@ -71,21 +71,6 @@ namespace Essentium3D.WeldView.Test
             CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.TriggerSingle, new BoolArgs() { B = false}));
         }
 
-        private void ApplyAOI_Click(object sender, RoutedEventArgs e)
-        {
-            int top = int.Parse(LeftCamAOITop.Text);
-            int right = int.Parse(LeftCamAOIRight.Text);
-            int bottom = int.Parse(LeftCamAOIBottom.Text);
-            int left = int.Parse(LeftCamAOILeft.Text);
-            CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.LeftAOI, new AOIArgs(top, right, bottom, left)));
-
-            top = int.Parse(RightCamAOITop.Text);
-            right = int.Parse(RightCamAOIRight.Text);
-            bottom = int.Parse(RightCamAOIBottom.Text);
-            left = int.Parse(RightCamAOILeft.Text);
-            CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.RightAOI, new AOIArgs(top, right, bottom, left)));
-        }
-
         private void SaveSettings_Click(object sender, RoutedEventArgs e)
         {
             CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.SaveCameraSettings));
