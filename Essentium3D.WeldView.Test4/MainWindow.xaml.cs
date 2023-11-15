@@ -39,6 +39,9 @@ namespace Essentium3D.WeldView.Test
                 DataContext = _viewModel;
                 
                 MachineMaker.DoSoftInit();
+
+                CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, CommonEvents.Connect));
+
                 Application.Current.Exit += OnApplicationExit;
             }
             catch (Exception ex)

@@ -37,7 +37,6 @@ namespace Essentium3D.WeldView
         public WeldView4(CameraSettings settings)
         {
             Settings = settings;
-            GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(AppEvents.LaserPowerControlMethod, LaserPowerControlMethodHandler);
             GatedEventBase.Subscribe(AppEvents.TriggerFPS, TriggerFPSHandler);
             GatedEventBase.Subscribe(AppEvents.TriggerStart, TriggerStartHandler);
@@ -65,25 +64,15 @@ namespace Essentium3D.WeldView
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
         }
 
-        private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            ConnectHandler(Sender, ThisEvent, Args);
-        }
-
         private void ConnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             Disconnect();
-
+            Console.WriteLine("ConnectHandler");
             CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LeftCameraEnable, new BoolArgs() { B = Settings.LeftCameraEnable },
                                            new TaskEvent<BoolArgs>(this, AppEvents.RightCameraEnable, new BoolArgs() { B = Settings.RightCameraEnable },
                                            new TaskEvent<BoolArgs>(this, AppEvents.TriggerType, new BoolArgs() { B = Settings.TriggerType }))));
 
-            if (Settings.LeftCameraEnable && Settings.RightCameraEnable)
-            {
-                Task.Run(() => ProcessBlobs());
-                CameraDetector.Instance.CameraDetected += Instance_CameraDetected;
-                                                                    // Add a callback function to the Xiris CameraDetected event
-            }
+            AdjustCameraEnables();
         }
 
         public void ShutterModeHandler(IDescribe Sender, GatedEventBase ThisEvent, ShutterModeArgs Args)
@@ -129,7 +118,16 @@ namespace Essentium3D.WeldView
             {
                 InitializeArduinoController();
 
-                SetArduinoDefaultValues();
+                if (!arduinoController.IsConnected)                 // Change back to software trigger
+                {
+                    Console.WriteLine("TriggerType Setting to false");
+                    Args.B = false;
+                    CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.TriggerType, Args));
+                }
+                else
+                {
+                    SetArduinoDefaultValues();
+                }
             }
             else if (arduinoController != null)
             {
@@ -247,6 +245,19 @@ namespace Essentium3D.WeldView
             }
         }
 
+        private void AdjustCameraEnables()
+        {
+            if (Settings.LeftCameraEnable || Settings.RightCameraEnable)
+            {
+                Task.Run(() => ProcessBlobs());
+                CameraDetector.Instance.CameraDetected -= Instance_CameraDetected;
+                                                                    // Remove in case it was already set so we don't get two copies
+                CameraDetector.Instance.CameraDetected += Instance_CameraDetected;
+                                                                    // Add a callback function to the Xiris CameraDetected event
+            }
+        }
+
+
         /// <summary>
         /// Send settings to GUI and device
         /// </summary>
@@ -334,7 +345,7 @@ namespace Essentium3D.WeldView
             if (Args.B != Settings.LeftCameraEnable)
             {
                 Settings.LeftCameraEnable = Args.B;
-                SoftInitHandler(this, null, null);
+                AdjustCameraEnables();
             }
         }
 
@@ -343,7 +354,7 @@ namespace Essentium3D.WeldView
             if (Args.B != Settings.RightCameraEnable)
             {
                 Settings.RightCameraEnable = Args.B;
-                SoftInitHandler(this, null, null);
+                AdjustCameraEnables();
             }
         }
 
@@ -401,7 +412,7 @@ namespace Essentium3D.WeldView
         public void Disconnect()
         {
             CameraDetector.Instance.CameraDetected -= Instance_CameraDetected;
-                                                                    // Remove handler if in already in place.  Only one instance should be called.
+                                                                    // Remove handler if in already in place.
             if (arduinoController != null)
             {
                 arduinoController.Disconnect();

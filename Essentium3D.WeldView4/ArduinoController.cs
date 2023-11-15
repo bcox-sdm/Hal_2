@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Common;
+using System;
 using System.IO.Ports;
 using System.Text;
 using System.Threading;
@@ -9,6 +10,8 @@ namespace DeviceArduino
     public class ArduinoController
     {
         private SerialPort _serialPort; // COM port object
+
+        public bool IsConnected => (_serialPort == null ? false : _serialPort.IsOpen);
 
         // Connects to the camera trigger controller (arduino or other)
         public void Connect()
@@ -28,6 +31,8 @@ namespace DeviceArduino
                         DataBits = 8,
                         RtsEnable = true,
                         DtrEnable = true,
+                        ReadTimeout = 500,
+                        WriteTimeout = 500,
                     };
 
                     //_serialPort.DataReceived += new SerialDataReceivedEventHandler(DataReceivedHandler);
@@ -37,11 +42,7 @@ namespace DeviceArduino
 
                     //if( _serialPort.IsOpen ) { Console.WriteLine("Serial port is opened."); }
 
-                    Thread.Sleep(500);  // Wait to give the device time to respond
-
                     _serialPort.WriteLine("IDENTIFY");
-
-                    Thread.Sleep(500);  // Wait to give the device time to respond
 
                     // Read the response
                     string response = _serialPort.ReadLine();
@@ -64,7 +65,9 @@ namespace DeviceArduino
                 catch (Exception ex)
                 {
                     // Handle exception if needed, for example log it or show a message to the user
-                    Console.WriteLine($"Error while connecting to the trigger controller: {ex.Message}");
+                    var s = $"Error while connecting to the trigger controller {port}: {ex.Message}";
+                    Logger.WriteError(s);
+                    Console.WriteLine(s);
 
                     if (_serialPort != null)
                     {
@@ -85,7 +88,13 @@ namespace DeviceArduino
         // Closes the serial port
         public void Disconnect()
         {
-            if (_serialPort.IsOpen) { _serialPort.Close(); }
+            if (_serialPort != null)
+            {
+                if (_serialPort.IsOpen) 
+                { 
+                    _serialPort.Close(); 
+                }
+            }
         }
 
         // Sets the pulse frequency

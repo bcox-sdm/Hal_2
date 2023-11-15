@@ -45,7 +45,7 @@
                                 </GroupBox>
                                 <GroupBox Header="Rolling Framerate Limit">
                                     <StackPanel>
-                                        <CheckBox Margin="5" Name="FrameRateLimitEnable" IsChecked="{Binding FrameRateEnabled}">Enable</CheckBox>
+                                        <CheckBox Margin="5" Name="FrameRateLimitEnable" IsChecked="{Binding FrameRateLimitEnable}">Enable</CheckBox>
                                         <StackPanel  Orientation="Horizontal">
                                             <TextBox Width="100" Margin="5" Name="FrameRateLimit" Text="{Binding FrameRateLimit}" />
                                             <TextBlock Text="FPS" Margin="0,5,5,5"/>

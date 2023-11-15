@@ -3,6 +3,7 @@ using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
+using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Runtime.CompilerServices;
@@ -23,7 +24,7 @@ namespace Essentium3D.WeldView.Test
             GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(AppEvents.LeftCameraEnable, LeftCameraEnableHandler);
             GatedEventBase.Subscribe(AppEvents.RightCameraEnable, RightCameraEnableHandler);
-            GatedEventBase.Subscribe(AppEvents.FrameRateEnable, FrameRateEnableHandler);
+            GatedEventBase.Subscribe(AppEvents.FrameRateLimitEnable, FrameRateLimitEnableHandler);
             GatedEventBase.Subscribe(AppEvents.ShutterMode, ShutterModeHandler);
             GatedEventBase.Subscribe(AppEvents.ExposureTime, ExposureTimeHandler);
             GatedEventBase.Subscribe(AppEvents.FrameRateLimit, FrameRateLimitHandler);
@@ -108,20 +109,20 @@ namespace Essentium3D.WeldView.Test
             OnPropertyChanged(nameof(ExposureTime));
         }
 
-        private bool _FrameRateEnable;
-        public bool FrameRateEnable
+        private bool _FrameRateLimitEnable;
+        public bool FrameRateLimitEnable
         {
-            get { return _FrameRateEnable; }
+            get { return _FrameRateLimitEnable; }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.FrameRateEnable, new BoolArgs() { B = value }));
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.FrameRateLimitEnable, new BoolArgs() { B = value }));
             }
         }
 
-        private void FrameRateEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private void FrameRateLimitEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            _FrameRateEnable = Args.B;
-            OnPropertyChanged(nameof(FrameRateEnable));
+            _FrameRateLimitEnable = Args.B;
+            OnPropertyChanged(nameof(FrameRateLimitEnable));
         }
 
         private int _FrameRateLimit;
@@ -163,7 +164,8 @@ namespace Essentium3D.WeldView.Test
             get { return _TriggerType; }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.TriggerType, new BoolArgs() { B = value }));
+                if (value != _TriggerType)
+                    CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.TriggerType, new BoolArgs() { B = value }));
             }
         }
 

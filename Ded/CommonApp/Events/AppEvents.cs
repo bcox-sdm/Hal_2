@@ -44,7 +44,6 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<PixelDepthArgs>    PixelDepth;
         public static GatedEventWithArgs<BoolArgs>          TriggerType;            // true == hardware trigger, false = software trigger
         public static GatedEventWithArgs<TriggerModeArgs>   TriggerMode;
-        public static GatedEventWithArgs<BoolArgs>          FrameRateEnable;
         public static GatedEventWithArgs<IntArgs>           TriggerFPS;
         public static GatedEventWithArgs<BoolArgs>          TriggerStart;
         public static GatedEventWithArgs<BoolArgs>          TriggerSingle;
