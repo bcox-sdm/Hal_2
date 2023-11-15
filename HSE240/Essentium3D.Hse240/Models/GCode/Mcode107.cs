@@ -78,6 +78,8 @@ namespace Essentium3D.Hse.Models
             {
                 // Update request setpoint for S argument, per head, with new request and setpoint values. 
                 ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = 1;
+                ArgumentsRequestSetParams('S', toolHead.ID).SetpointValue = 0; // Convert to 0 - 100
+
             }
 
             // Generates segments based on defined registers and values from above. 

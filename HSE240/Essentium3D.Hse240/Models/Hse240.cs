@@ -4102,18 +4102,16 @@ namespace Essentium3D.Hse240.Models
 
                     if (mCode.Key == 106)
                     {
-                        if (InterfaceConnected)
-                        {
-                            ToolHeads[(int)requestSetParam.ToolheadId].PartFan.Enable = true;
-                            ToolHeads[(int)requestSetParam.ToolheadId].PartFan.DutyCycle = (int)mcodeSetpoint;
-                        }
+                        ToolHeads[(int)requestSetParam.ToolheadId].PartFan.Enable = true;
+                        ToolHeads[(int)requestSetParam.ToolheadId].PartFan.DutyCycle = (int)mcodeSetpoint;
 
                         Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                     }
                     else if (mCode.Key == 107)
                     {
-                        if (InterfaceConnected)
-                            ToolHeads[(int)requestSetParam.ToolheadId].PartFan.Enable = false;
+
+                        ToolHeads[(int)requestSetParam.ToolheadId].PartFan.DutyCycle = (int)mcodeSetpoint;
+                        ToolHeads[(int)requestSetParam.ToolheadId].PartFan.Enable = false;
 
                         Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                     }
