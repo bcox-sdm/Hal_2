@@ -66,7 +66,7 @@ namespace Essentium3D.WeldView
 
         private void ConnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            Disconnect();
+            //Disconnect();
             Console.WriteLine("ConnectHandler");
             CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LeftCameraEnable, new BoolArgs() { B = Settings.LeftCameraEnable },
                                            new TaskEvent<BoolArgs>(this, AppEvents.RightCameraEnable, new BoolArgs() { B = Settings.RightCameraEnable },
@@ -138,8 +138,8 @@ namespace Essentium3D.WeldView
         private void TriggerModeHandler(IDescribe Sender, GatedEventBase ThisEvent, TriggerModeArgs Args)
         {
             Settings.TriggerMode = Args.TriggerMode;
-            LeftCamera?.TriggerMode();
-            RightCamera?.TriggerMode();
+            //LeftCamera?.TriggerMode();
+            //RightCamera?.TriggerMode();
         }
 
         private void LeftAOIHandler(IDescribe Sender, GatedEventBase ThisEvent, AOIArgs Args)
@@ -249,6 +249,7 @@ namespace Essentium3D.WeldView
 
         private void AdjustCameraEnables()
         {
+            Console.WriteLine("AdjustCameraEnables");
             if (Settings.LeftCameraEnable || Settings.RightCameraEnable)
             {
                 Task.Run(() => ProcessBlobs());

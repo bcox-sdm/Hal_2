@@ -12,7 +12,7 @@ namespace Essentium3D.WeldView
         public Camera.ShutterModes ShutterMode { get; set; } = Camera.ShutterModes.Rolling;
         public float ExposureTimeGlobal { get; set; } = 5000;
         public bool GSFrameRateLimitEnabled { get; set; } = false;
-        public int GSFrameRateLimit { get; set; } = 0;
+        public int GSFrameRateLimit { get; set; } = 55;
         public Camera.PixelDepths PixelDepth { get; set; } = Camera.PixelDepths.Bpp8;
         public bool TriggerType { get; set; } = false;               // True == hardware trigger, false = software trigger
         public Camera.TriggerModes TriggerMode { get; set; } = Camera.TriggerModes.FixedExposure;

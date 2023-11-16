@@ -74,6 +74,11 @@ namespace Essentium3D.WeldView
         {
             Console.WriteLine("Initializing camera {0}", Cam.MACAddress);
 
+            Cam.TriggerPolarity = Camera.TriggerPolarities.Positive;
+            //Cam.AutoGainMode = AutoControlModes.Off;
+            //Cam.AutoExposureMode = AutoControlModes.Off;
+            //Cam.ToneMapAveragingLength = 1;
+            //Cam.RollingFrameRate = 27.5;
             ShutterMode();
             ExposureTimeGlobal();
             GSFrameRateLimitEnabled(); 
@@ -81,7 +86,6 @@ namespace Essentium3D.WeldView
             PixelDepth();
             TriggerMode();
             ImageToProcess();
-            Cam.TriggerPolarity = Camera.TriggerPolarities.Positive;
 
             // Config Blob Detection
             CameraMVSet = Cam.MachineVision as MachineVisionSet;
@@ -96,6 +100,7 @@ namespace Essentium3D.WeldView
 
             LowerThreshold();
             HigherThreshold();
+            Console.WriteLine("Done initializing");
         }
 
         /// <summary>
