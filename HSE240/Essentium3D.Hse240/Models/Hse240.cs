@@ -4110,7 +4110,7 @@ namespace Essentium3D.Hse240.Models
                     else if (mCode.Key == 107)
                     {
 
-                        ToolHeads[(int)requestSetParam.ToolheadId].PartFan.DutyCycle = (int)mcodeSetpoint;
+                        ToolHeads[(int)requestSetParam.ToolheadId].PartFan.DutyCycle = 0;
                         ToolHeads[(int)requestSetParam.ToolheadId].PartFan.Enable = false;
 
                         Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);

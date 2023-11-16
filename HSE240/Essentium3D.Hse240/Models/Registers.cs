@@ -58,6 +58,8 @@ namespace Essentium3D.Hse240.Models
             #region Mcode Peripheral Requests
             public string PART_FAN_T0_M107_REQUEST           {get; } = "DUserParam[22]";
             public string PART_FAN_T1_M107_REQUEST           {get; } = "GUserParam[22]";
+            public string PART_FAN_T0_M107_SETPOINT           {get; } = "DUserParam[23]";
+            public string PART_FAN_T1_M107_SETPOINT          {get; } = "GUserParam[23]";
             public string MCODE_REQUEST_BV_HEATER3           {get; } = "AGenData[614]";
             public string MCODE_SETPOINT_BV_HEATER3          {get; } = "AGenData[615]";
             public string BLOCKING_MCODE_REQUEST_BV_HEATER3  {get; } = "AGenData[622]";

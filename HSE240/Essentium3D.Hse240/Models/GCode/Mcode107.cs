@@ -35,13 +35,13 @@ namespace Essentium3D.Hse.Models
                 {
                     case ToolHeadId.T0:
                         requestSetParameters.RequestRegister = new Register(registers.Controller101.PART_FAN_T0_M107_REQUEST);
-                        requestSetParameters.SetpointRegister = new Register(registers.Controller101.PART_FAN_T0_M107_REQUEST);
+                        requestSetParameters.SetpointRegister = new Register(registers.Controller101.PART_FAN_T0_M107_SETPOINT);
 
                         break;
                     case ToolHeadId.T1:
 
                         requestSetParameters.RequestRegister = new Register(registers.Controller101.PART_FAN_T1_M107_REQUEST); 
-                        requestSetParameters.SetpointRegister = new Register(registers.Controller101.PART_FAN_T1_M107_REQUEST); 
+                        requestSetParameters.SetpointRegister = new Register(registers.Controller101.PART_FAN_T1_M107_SETPOINT); 
                         break;
                     case ToolHeadId.NoHead:
                         break;
@@ -74,16 +74,18 @@ namespace Essentium3D.Hse.Models
                 involvedToolHeads.Add(toolHeads[(int)node.Arguments['P']]);
             }
 
+
+
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
             {
                 // Update request setpoint for S argument, per head, with new request and setpoint values. 
                 ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = 1;
-                ArgumentsRequestSetParams('S', toolHead.ID).SetpointValue = 0; // Convert to 0 - 100
 
             }
 
             // Generates segments based on defined registers and values from above. 
             result = base._convert(node, toolHeads, conversionState);
+
 
             return result;
         }
