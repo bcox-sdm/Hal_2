@@ -4,6 +4,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
+using System;
 using System.Collections.Generic;
 
 
@@ -66,11 +67,26 @@ namespace Essentium3D.Hse.Models
             List<CNCSegment> result;
             List<AgitoToolheadBase> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, cs);
 
+            int fanSpeed = 255;
+
+            if (node.Arguments.ContainsKey('S'))
+            {
+                fanSpeed = (int)node.Arguments['S'];
+                fanSpeed = Math.Max(fanSpeed, 0);
+                fanSpeed = Math.Min(fanSpeed,255);
+            }
+
+            if (node.Arguments.ContainsKey('P'))
+            {
+                involvedToolHeads.Clear();
+                involvedToolHeads.Add(toolHeads[(int)node.Arguments['P']]);
+            }
+
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
             {
                 // Update request setpoint for S argument, per head, with new request and setpoint values. 
                 ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = 1;
-                ArgumentsRequestSetParams('S', toolHead.ID).SetpointValue = node.Machine.FanSpeed * 100 / 255;
+                ArgumentsRequestSetParams('S', toolHead.ID).SetpointValue = fanSpeed * 100 / 255; // Convert to 0 - 100
             }
 
             // Generates segments based on defined registers and values from above. 
