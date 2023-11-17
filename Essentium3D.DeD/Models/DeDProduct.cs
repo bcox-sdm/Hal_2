@@ -1040,8 +1040,8 @@ namespace Essentium3D.DeD.Models
                 if (GetAxisFault() || PartHeight > 500 || PartHeight <= 0 || Double.IsNaN(PartHeight) || IsAborted)
                     throw new Exception("Error measuring part surface");
 
-                if (!ManualMeasurement && (Math.Abs(LastPartHeight - PartHeight) > 1))
-                {
+                if (!ManualMeasurement && (Math.Abs(LastPartHeight - PartHeight) > 2))
+                {                                                   // If measurement fails, we might hit the head.  Don't proceed if we get something too off from last time
                     throw new Exception($"Current height, {PartHeight}, is too different from last height, {LastPartHeight}");
                 }
 
