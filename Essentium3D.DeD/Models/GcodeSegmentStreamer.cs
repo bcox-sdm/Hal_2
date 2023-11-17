@@ -34,7 +34,7 @@ namespace Essentium3D.DeD.Models
 
                 while (i >= 0)
                 {
-                    if (gnode.Length > TopLines[i].Length)
+                    if (gnode.Y < TopLines[i].Y)
                     {
                         TopLines[i + 1] = TopLines[i];
                         i--;
@@ -50,6 +50,24 @@ namespace Essentium3D.DeD.Models
                     LineIdx++;
                     LastZ = gnode.Z;
                 }
+                //while (i >= 0)
+                //{
+                //    if (gnode.Length > TopLines[i].Length)
+                //    {
+                //        TopLines[i + 1] = TopLines[i];
+                //        i--;
+                //    }
+                //    else
+                //    {
+                //        break;
+                //    }
+                //}
+                //TopLines[i + 1] = gnode;
+                //if (LineIdx < MaxLines - 1)
+                //{
+                //    LineIdx++;
+                //    LastZ = gnode.Z;
+                //}
             }
         }
 
