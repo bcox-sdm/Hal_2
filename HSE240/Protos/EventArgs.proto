@@ -141,5 +141,8 @@ enum EventIDs {
 	T1ZOffset=102;
 	T1XOffset=103;
 	T1YOffset=104;
+
+    ActiveToolHeadId=105;
+    ActiveToolHeadMode=106;
 }
 

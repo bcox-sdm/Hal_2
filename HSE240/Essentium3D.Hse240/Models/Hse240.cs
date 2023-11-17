@@ -34,6 +34,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Net.NetworkInformation;
+using Essentium3D.Storage.Model.MaterialManagment;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -251,6 +252,8 @@ namespace Essentium3D.Hse240.Models
             MinFirmwareVersion = Versions.MinFw;
 
             List<Type> EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
+            CommonEvents.InitializeEvents(typeof(AppEvents));
+
             Bridge = new gRPCEventBridge("Hse240", EventContainers, typeof(EventIDs));
 
             Build();
@@ -3133,12 +3136,15 @@ namespace Essentium3D.Hse240.Models
                     break;
             }
             ActiveToolHeadId = (int)toolHeadID;
+            ActiveToolHeadMode = mode;
             while (ToolHeadToggling)
             {
                 Thread.Sleep(1000);
                 Logger.WriteDebug("Waiting for swap to finish.");
             }
             CurrentToolHead.Extruder.Stop();
+            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadId, new IntArgs() { I = ActiveToolHeadId }));
+            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadMode, new IntArgs() { I = (int)mode }));
 
             Logger.WriteDebug("Tool Swap Complete!");
         }
@@ -3965,6 +3971,9 @@ namespace Essentium3D.Hse240.Models
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T1XOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[0] }));
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T1YOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[1] }));
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T0ZOffset, new DoubleArgs() { D = this.DynamicZOffset }));
+
+            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadId, new IntArgs() { I = ActiveToolHeadId }));
+            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadMode, new IntArgs() { I = (int) ActiveToolHeadMode }));
 
         }
 
