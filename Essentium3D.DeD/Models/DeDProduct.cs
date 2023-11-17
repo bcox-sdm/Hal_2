@@ -533,12 +533,12 @@ namespace Essentium3D.DeD.Models
                             }
                             ReadyToStartTrace = false;
                         }
-                        else if (tokens[3].StartsWith('f'))     // Either a move or the last segment of a weld
+                        else if (tokens[3].StartsWith('f'))         // Either a move or the last segment of a weld
                         {
                             string FeedrateStr = tokens[3].Substring(1, tokens[3].Length - 1);
                             if (int.TryParse(FeedrateStr, out int Feedrate))
                             {
-                                if (Feedrate < 2000)            // Finishing a weld
+                                if (Feedrate < 2000)                // Finishing a weld
                                 {
                                     int i = s.IndexOf('F');
                                     Out.WriteLine($"{s.Substring(0, i)}E-{CncSettings.TraceEndWireRetraction:F2} {s.Substring(i, s.Length - i)}");
@@ -546,9 +546,9 @@ namespace Essentium3D.DeD.Models
                                     {
                                         Out.WriteLine(item);
                                     }
-                                    continue;                   // Already added line read
+                                    continue;                       // Already added line read
                                 }
-                                else                            // Starting a move
+                                else                                // Starting a move
                                 {
                                     ReadyToStartTrace = true;
                                 }
@@ -556,11 +556,11 @@ namespace Essentium3D.DeD.Models
                         }
                     }
                 }
-                else if (tokens.Length == 6)                    // Target line looks like this:   ; Layer 1, Z = 0.300
+                else if (tokens.Length == 6)                        // Target line looks like this:   ; Layer 1, Z = 0.300
                 {
                     if (tokens[0] == ";" && tokens[1] == "layer" && tokens[3] == "z")
                     {
-                        if (FoundFirstLayer)                    // Ignore first layer label to put header in first layer file
+                        if (FoundFirstLayer)                        // Ignore first layer label to put header in first layer file
                         {
                             Out.Close();
                             Out = new StreamWriter(Path.Combine(FileDirectory, LayerFileName(++LayerCount)), false);
@@ -574,7 +574,7 @@ namespace Essentium3D.DeD.Models
             }
             In.Close();
             Out.Close();
-            return (FoundFirstLayer ? LayerCount : 0);              // Must be at least one layer
+            return LayerCount;                                      // Must be at least one layer
         }
 
         public override void StartCNC()

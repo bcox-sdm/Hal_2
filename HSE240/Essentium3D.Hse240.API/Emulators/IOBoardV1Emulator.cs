@@ -17,7 +17,7 @@ namespace Essentium3D.Hse240.API.Emulators
             //Configure Methods
             //Board Methods
             funcs[11,1]= (byte[] args)=> System.Text.Encoding.ASCII.GetBytes("999.999.999.999");
-            funcs[11, 3] = (byte[] args) => System.Text.Encoding.ASCII.GetBytes("0b0101_0101");
+            funcs[11, 3] = (byte[] args) => new byte[] {255};
 
             //DRYER Methods
             funcs[1, 3] = (byte[] args) => System.Text.Encoding.ASCII.GetBytes("1");
