@@ -25,6 +25,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _ShowPrintProgress, value);
         }
 
+
+        private bool _BeginPrintEnabled;
+        public bool BeginPrintEnabled
+        {
+            get => _BeginPrintEnabled;
+            set => SetProperty(ref _BeginPrintEnabled, value);
+        }
+
         private double? _Percentage = 0;
         public double? Percentage
         {
@@ -173,6 +181,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 ShowPauseSecction = Visibility.Collapsed;
                 ShowFileProgress = Visibility.Collapsed;
             }
+
+            BeginPrintEnabled = state == MainState.STANDBY;
         }
 
         public async Task PausePrintMethod(object obj)

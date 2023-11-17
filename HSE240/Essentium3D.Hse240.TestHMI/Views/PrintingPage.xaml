@@ -19,7 +19,7 @@
             <materialDesign:PackIcon Width="48" Height="48" Margin="0,10,10,0" HorizontalAlignment="Right"  Kind="Printer3dNozzle" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Grid.Row="1" HorizontalAlignment="Left" Width="198">
-            <Button Content="Begin Print" Command="{Binding StartPrintCommand}" Width="150" Height="60" Margin="20,0,0,0" FontSize="20"/>
+            <Button Content="Begin Print" Command="{Binding StartPrintCommand}" IsEnabled="{Binding BeginPrintEnabled}" Width="150" Height="60" Margin="20,0,0,0" FontSize="20"/>
             <Label Content="{Binding SelectedFile}" Margin="20,0,0,0" VerticalAlignment="Center"/>
         </StackPanel>
         <Grid Visibility="{Binding ShowPrintProgress}" Grid.Row="2">
