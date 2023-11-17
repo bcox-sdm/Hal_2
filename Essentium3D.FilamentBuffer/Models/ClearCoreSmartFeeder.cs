@@ -72,6 +72,8 @@ namespace Essentium3D.SmartFeeder.Models
         public int ResetTimer { get; set; } = 0;
 
         internal static Microsoft.Extensions.Logging.ILogger Log = null;
+
+        public bool EnableCommsDebug = false;
         #endregion
 
         #region Events
@@ -168,8 +170,8 @@ namespace Essentium3D.SmartFeeder.Models
             {
                 try
                 {
-
-                    Log.LogTrace(dataRead);
+                    if(EnableCommsDebug)
+                        Log.LogTrace(dataRead);
 
                     if (string.IsNullOrEmpty(dataRead))
                         return;
@@ -775,6 +777,7 @@ namespace Essentium3D.SmartFeeder.Models
         /// </summary>
         public void EnableDebug()
         {
+            EnableCommsDebug = true;
             for (int i = 0; i < NumberOfCanisters; ++i)
             {
                 SendCommand(CommandFactory.EnableDebug(i));

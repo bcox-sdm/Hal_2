@@ -38,5 +38,7 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
 
         Task TurnVacuumOnOff(bool OnOff);
         Task setVacuumDutyPercentage(double Duty);
+
+        Task TurnLightOnOff(bool OnOff);
     }
 }

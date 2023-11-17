@@ -1,6 +1,7 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
+using CommonApp.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hse.Enumerations;
@@ -270,5 +271,21 @@ namespace Essentium3D.Hse240.Services
             var vacuum = _controller.HardwareDevices.Single<PwmFan5>();
             vacuum.DutyCycle = (int)Duty;
         }
+
+
+        public async Task TurnLightOnOff(bool OnOff)
+        {
+            var Light1 = _controller.HardwareDevices.Single<PwmLight1>();
+            var Light2 = _controller.HardwareDevices.Single<PwmLight2>();
+            Light1.Enable = OnOff;
+            Light2.Enable = OnOff;
+            Light1.Frequency = 4000;
+            Light2.Frequency = 4000;
+            int duty = OnOff ? 100 : 0;
+            Light1.DutyCycle = duty;
+            Light2.DutyCycle = duty;
+        }
+
+       
     }
 }

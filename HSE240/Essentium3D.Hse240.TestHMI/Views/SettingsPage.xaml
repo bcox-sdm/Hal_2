@@ -312,7 +312,9 @@
                     </Grid>
                 </GroupBox>
             </TabItem>
-            <TabItem Header="Vacuum">
+            <TabItem Header="Others">
+                <StackPanel Orientation="Vertical">
+                <GroupBox Header="Vacuum">
                 <Grid Margin="5,0,5,0"   Height="260"  VerticalAlignment="Top">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition />
@@ -344,6 +346,31 @@
                     <Label Grid.Row="2" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" >Pressure</Label>
                     <Label Grid.Row="3" Grid.Column="2" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center" />
                 </Grid>
+                </GroupBox>
+                    <GroupBox Header="Lights" Margin="0,8,0,0" >
+                        <Grid Margin="5,0,5,0"   Height="130"  VerticalAlignment="Top">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="330"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition  />
+                                <RowDefinition Height="100" />
+                              
+
+
+                            </Grid.RowDefinitions>
+                            <Label Grid.Column="0" Grid.Row="0" FontWeight="Bold" HorizontalAlignment="Center"></Label>
+                            <Label Grid.Column="0" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">Light</Label>
+
+
+                            <Label Grid.Row="0" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center" >Enabled</Label>
+                            <ToggleButton IsChecked="{Binding LightEnable}" Grid.Column="1" Grid.Row="1" Command="{Binding LightOnOff}"/>
+                        </Grid>
+                    </GroupBox>
+                </StackPanel>
             </TabItem>
         </TabControl>
     </Grid>
