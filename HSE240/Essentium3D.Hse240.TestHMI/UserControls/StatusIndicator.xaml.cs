@@ -49,9 +49,9 @@ namespace Essentium3D.Hse240.TestHMI.UserControls
             {
                 case "TouchSensor":
                     if ((bool)e.NewValue)
-                        aux.Indicator.Fill = (SolidColorBrush)Application.Current.FindResource("ToggleChecked");
+                        aux.Indicator.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#64ff6c"));
                     else
-                        aux.Indicator.Fill = (SolidColorBrush)Application.Current.FindResource("ToggleUnChecked");
+                        aux.Indicator.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#c8ced9"));
                     break;
 
             }
