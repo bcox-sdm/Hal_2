@@ -302,10 +302,10 @@
                     <GroupBox Header="Vacuum">
                         <Grid Margin="5,0,5,0"   Height="260"  VerticalAlignment="Top">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition />
-                                <ColumnDefinition />
-                                <ColumnDefinition />
-                                <ColumnDefinition Width="330"/>
+                                <ColumnDefinition Width="36*" />
+                                <ColumnDefinition Width="36*" />
+                                <ColumnDefinition Width="320" />
+                                <ColumnDefinition Width="200"/>
                             </Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
                                 <RowDefinition  />
@@ -315,21 +315,21 @@
 
 
                             </Grid.RowDefinitions>
-                            <Label Grid.Column="0" Grid.Row="0" FontWeight="Bold" HorizontalAlignment="Center"></Label>
-                            <Label Grid.Column="0" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">Vaccum</Label>
+                            <Label Grid.Row="0" FontWeight="Bold" HorizontalAlignment="Center" Width="8"/>
+                            <Label Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Height="24" Width="48">Vaccum</Label>
 
 
-                            <Label Grid.Row="0" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center" >Enabled</Label>
-                            <ToggleButton IsChecked="{Binding VacuumEnable}" Grid.Column="1" Grid.Row="1" Command="{Binding VacuumOnOff}"/>
+                            <Label Grid.Row="0" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center" Width="52" >Enabled</Label>
+                            <ToggleButton IsChecked="{Binding VacuumEnable}" Grid.Column="1" Grid.Row="1" Command="{Binding VacuumOnOff}" Margin="55,0,55,0"/>
 
-                            <Label Grid.Row="0" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" >Duty</Label>
-                            <local:ScrollSelection Grid.Column="2" Grid.Row="1" HorizontalAlignment="Center" Value="{Binding VacuumDutyCycle}" MinValue="0" MaxValue="100" Increments="5" CommandEvent="{Binding VacuumSetDuty}"/>
+                            <Label Grid.Row="0" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" Width="36" >Duty</Label>
+                            <local:ScrollSelection Grid.Column="2" Grid.Row="1" Value="{Binding VacuumDutyCycle}" MinValue="0" MaxValue="100" Increments="5" CommandEvent="{Binding VacuumSetDuty}" Margin="0,0,0,0"/>
 
-                            <Label Grid.Row="2" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center" >Alert</Label>
-                            <ToggleButton IsChecked="{Binding VacuumAlarm}" Grid.Column="1" Grid.Row="3" IsEnabled="False"/>
+                            <Label Grid.Row="2" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center" Width="36" >Alert</Label>
+                            <ToggleButton IsChecked="{Binding VacuumAlarm}" Grid.Column="1" Grid.Row="3" IsEnabled="False" Margin="55,0,55,0"/>
 
-                            <Label Grid.Row="2" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" >Pressure</Label>
-                            <Label Grid.Row="3" Grid.Column="2" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                            <Label Grid.Row="2" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" Width="56" >Pressure</Label>
+                            <Label Grid.Row="3" Grid.Column="2" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center" Height="8" Width="8" />
                         </Grid>
                     </GroupBox>
                     <GroupBox Header="Lights" Margin="0,8,0,0" >
