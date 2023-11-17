@@ -222,7 +222,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
 
             GatedEventBase.Subscribe(AppEvents.ActiveToolHeadId, ActiveToolHeadIdHandler);
-            GatedEventBase.Subscribe(AppEvents.ActiveToolHeadMode, ActiveToolHeadIdHandler);
+            GatedEventBase.Subscribe(AppEvents.ActiveToolHeadMode, ActiveToolHeadModeHandler);
 
             GatedEventBase.Subscribe(CommonEvents.TouchSensed, TouchSensedHandler);
             GatedEventBase.Subscribe(CommonEvents.TouchSensed1, TouchSensed1Handler);
