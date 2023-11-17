@@ -39,6 +39,9 @@ namespace Essentium3D.Hse240.TestHMI
             Common.Logger.ConfigureNlogRecommended(NLog.LogLevel.Trace);
 
             this.InitializeComponent();
+            this.WindowStartupLocation = WindowStartupLocation.Manual;
+            this.Top = 0;
+            this.Left = 0;
 
             /*this.navigationServiceEx = new Navigation.NavigationServiceEx();
             this.navigationServiceEx.Navigated += this.NavigationServiceEx_OnNavigated;
