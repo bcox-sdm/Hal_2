@@ -70,8 +70,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             _LightOnOff = new DelegateCommand(async p => await LightOnOffMethod(), (object o) => true);
 
-            _SwapToolHead = new DelegateCommand(async p => await SwapToolHeadMethod(false,true), (object o) => true);
-            _SwapToolHeadTouchMode = new DelegateCommand(async p => await SwapToolHeadMethod(IsTouchModeToolHead,false), (object o) => true);
+            _SwapToolHead = new DelegateCommand(async p => await SwapToolHeadMethod(true), (object o) => true);
+            _SwapToolHeadTouchMode = new DelegateCommand(async p => await SwapToolHeadMethod(false), (object o) => true);
         }
 
 
@@ -673,7 +673,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             catch { }
         }
 
-        private async Task SwapToolHeadMethod(object TouchModeobj,bool SwapToolHead)
+        private async Task SwapToolHeadMethod(bool SwapToolHead)
         {
             try
             {
@@ -682,9 +682,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 if (!SwapToolHead) {
                     switchToolHead = ActiveToolHeadID;
                 }
-                bool touchMode = (bool)TouchModeobj;
 
-                await _advanceServiceClient.SwapToolHeadAsync(new API.gRPC.SwapToolHeadMessage() { ActiveToolhead = switchToolHead, TouchMode = touchMode });
+                await _advanceServiceClient.SwapToolHeadAsync(new API.gRPC.SwapToolHeadMessage() { ActiveToolhead = switchToolHead, TouchMode = IsTouchModeToolHead });
 
             }
             catch { }
