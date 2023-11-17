@@ -231,11 +231,15 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         private void TouchSensedHandler(IDescribe Sender, GatedEventBase Event, BoolArgs args)
         {
+            if (ActiveToolHeadID == 1)
+                return;
             IsSensorToolHeadTouch = ValidateTouchSensed(0, args.B);
         }
 
         private void TouchSensed1Handler(IDescribe Sender, GatedEventBase Event, BoolArgs args)
         {
+            if (ActiveToolHeadID == 0)
+                return;
             IsSensorToolHeadTouch = ValidateTouchSensed(1, args.B);
         }
 
