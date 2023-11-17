@@ -29,10 +29,7 @@ using StorageU = Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Support.Enumerations;
 using Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Internal.Domain.Error;
-
 using Acore = Essentium3D.Agito.Core;
-using System.Runtime.Intrinsics.X86;
-using NetMQ;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -656,14 +653,31 @@ namespace Essentium3D.Hse240.Services
 
             IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
             IHse hse = (_productBase as IHse);
-            hse.Park();
-            await LoadRoutine(Canister, canToken, true, false);
-            var UnloadStatus = await UnloadToolHeadByCanister(Canister);
 
-            int canisterID = UnloadStatus.Item1;
-            bool completeUnload = UnloadStatus.Item2;
+
+            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+            var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
+            var canister = toolHead.Canisters.Where(cn => cn.NameIdentification == Canister).FirstOrDefault();
+            int canisterID = GetCanisterID(canister.Id);
             var status = autoFilamentSwap.GetCanisterState(canisterID);
-            autoFilamentSwap.CanisterStop(canisterID);
+
+            bool completeUnload = false;
+            if (status != SmartFeeder.Enums.CanisterState.Preloaded)
+            {
+                hse.Park();
+                await LoadRoutine(Canister, canToken, true, false);
+                var UnloadStatus = await UnloadToolHeadByCanister(Canister);
+
+                canisterID = UnloadStatus.Item1;
+                completeUnload = UnloadStatus.Item2;
+                status = autoFilamentSwap.GetCanisterState(canisterID);
+                autoFilamentSwap.CanisterStop(canisterID);
+            }
+            else
+            {
+                completeUnload = true;
+            }
+
             canToken.ThrowIfCancellationRequested();
             if (completeUnload)
             {
