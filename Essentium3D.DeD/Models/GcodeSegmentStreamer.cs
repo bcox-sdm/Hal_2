@@ -27,7 +27,7 @@ namespace Essentium3D.DeD.Models
             Recipes[0] = new SamplingRecipe((Gnode.Gnode Candidate, Gnode.Gnode Existing) => { return Candidate.X > Existing.X; });    // 3:00 position
             Recipes[1] = new SamplingRecipe((Gnode.Gnode Candidate, Gnode.Gnode Existing) => { return Candidate.Y > Existing.Y; });    // 12:00
             Recipes[2] = new SamplingRecipe((Gnode.Gnode Candidate, Gnode.Gnode Existing) => { return Candidate.X < Existing.X; });    // 9:00
-            Recipes[3] = new SamplingRecipe((Gnode.Gnode Candidate, Gnode.Gnode Existing) => { return Candidate.Y > Existing.Y; });    // 6:00
+            Recipes[3] = new SamplingRecipe((Gnode.Gnode Candidate, Gnode.Gnode Existing) => { return Candidate.Y < Existing.Y; });    // 6:00
 
             CreateInitialPrintSegments();
         }
@@ -48,8 +48,7 @@ namespace Essentium3D.DeD.Models
         ///     Will automatically reset for next layer
         /// </summary>
         ///
-        /// <param name="PickRandomly">true if to pick randomly, returns longest line if not random</param>
-        /// <returns>x,y coordinates to measure part height, Z is ideal height for this layer</returns>
+        /// <returns>For each define recipe, returns x,y coordinates to measure part height, Z is ideal height for this layer, null if no points</returns>
         /// 
         public override List<double[]> SamplingPoint()
         {

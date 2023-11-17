@@ -989,7 +989,7 @@ namespace Essentium3D.DeD.Models
                 {
                     CalibrationMinZ = SaveZ - 2;                        // Only permit small movement past where it was last printing to avoid collisions.
                     var SamplePoints = _gcodeSegmentStreamer.SamplingPoint();
-                    if (SamplePoints == null)                           // No printing on that layer, so no need to adjust offset
+                    if (SamplePoints.Count == 0)                        // No printing on that layer, so no need to adjust offset
                         return;
 
                     var SampleHeights = new List<double>();
@@ -1005,8 +1005,8 @@ namespace Essentium3D.DeD.Models
                         string s = "";
                         foreach (double value in SampleHeights)
                         {
-                            s += $"{value:F3}, ";
-                            if (Math.Abs(Outlier - average) > Math.Abs(value - average))
+                            s += $"{value:F4}, ";
+                            if (Math.Abs(value - average) > Math.Abs(Outlier - average))
                                 Outlier = value;
                         }
                         SampleHeights.Remove(Outlier);
@@ -1069,8 +1069,6 @@ namespace Essentium3D.DeD.Models
         {
             if (IsAborted)
                 return false;
-
-            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartDone));
 
             Logger.WriteDebug($"Moving x,y {SamplePoint[0] + CurrentToolHead.Offsets[0] - PartHeightSensorXOffset:F3}, {SamplePoint[1] + CurrentToolHead.Offsets[1] - PartHeightSensorYOffset:F3}");
 
