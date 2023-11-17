@@ -65,7 +65,7 @@
                     </Grid>
                     <Grid x:Name="SwapNozzleConfirmation">
                         <StackPanel>
-                            <Label Content="The Nozzle is ready to change, after complete this task plese select the new nozzle"></Label>
+                            <Label Content="The Nozzle is ready to change. Select the new nozzle after swap is complete."></Label>
                             <ComboBox   IsEditable="False" 
                                     Margin="5,0,0,0" 
                                     Width="270" 
