@@ -973,66 +973,55 @@ namespace Essentium3D.DeD.Models
             var SaveY = CurrentToolHead.Y.Position;
             var SaveZ = CurrentToolHead.Z.Position;
 
-            double[] SamplePoint;
-            if (ManualMeasurement)
-            {
-                SamplePoint = new double[3];
-                SamplePoint[0] = SaveX - CurrentToolHead.Offsets[0];// Make sample point current position relative to origin
-                SamplePoint[1] = SaveY - CurrentToolHead.Offsets[1];
-                CalibrationMinZ = SaveZ - 20;                       // Permit larger movement when requested by hand
-            }
-            else
-            {
-                SamplePoint = _gcodeSegmentStreamer.SamplingPoint(false);
-                if (SamplePoint == null)                            // No printing on that layer, so no need to adjust offset
-                    return;
-                CalibrationMinZ = SaveZ - 2;                        // Only permit small movement past where it was last printing to avoid collisions.
-            }
-
-            var safeDistance = CalibrationSettings.SafeDistance;
-            var routineXYSpeed = CalibrationSettings.RoutineXYSpeed;
-            var routineZSpeed = CalibrationSettings.RoutineZSpeed;
-
             try
             {
-                if (IsAborted)
-                    return;
-
-                CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartDone));
-
-                Logger.WriteDebug($"Moving x,y {SamplePoint[0] + CurrentToolHead.Offsets[0] - PartHeightSensorXOffset:F3}, {SamplePoint[1] + CurrentToolHead.Offsets[1] - PartHeightSensorYOffset:F3}");
-
-                if (IsAborted)
-                    return;
-
-                CurrentToolHead.X.MoveAbsolute(SamplePoint[0] + CurrentToolHead.Offsets[0] - PartHeightSensorXOffset, routineXYSpeed);
-                CurrentToolHead.Y.MoveAbsolute(SamplePoint[1] + CurrentToolHead.Offsets[1] - PartHeightSensorYOffset, routineXYSpeed);
-                if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
-                    throw new Exception("Error moving to touch Sensor");
-
-                if (IsAborted)
-                    return;
-
-                WaitForMeasurement.Reset();
-                CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartPrepare, new BaseArgs(), 
-                                              new TaskEvent<DoubleArgs>(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = CurrentToolHead.Z.Position })));
-                if (!WaitForMeasurement.WaitOne(10000))             // Use Timeout, critical error will toggle IsAborted, which will trigger this AutoResetEvent 
+                if (ManualMeasurement)
                 {
-                    var Args = new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, "Measure part height did not complete on time");
-                    CommonEvents.Processor.AddTask(HseEventArgs.Task(this, Args));
-                    return;
+                    double[] SamplePoint;
+                    SamplePoint = new double[3];
+                    SamplePoint[0] = SaveX - CurrentToolHead.Offsets[0];// Make sample point current position relative to origin
+                    SamplePoint[1] = SaveY - CurrentToolHead.Offsets[1];
+
+                    CalibrationMinZ = SaveZ - 20;                       // Permit larger movement when requested by hand
+                    MeasureOneHeight(SamplePoint);
+                }
+                else
+                {
+                    CalibrationMinZ = SaveZ - 2;                        // Only permit small movement past where it was last printing to avoid collisions.
+                    var SamplePoints = _gcodeSegmentStreamer.SamplingPoint();
+                    if (SamplePoints == null)                           // No printing on that layer, so no need to adjust offset
+                        return;
+
+                    var SampleHeights = new List<double>();
+                    foreach (var samplePoint in SamplePoints)
+                    {
+                        MeasureOneHeight(samplePoint);
+                        SampleHeights.Add(PartHeight);
+                    }
+                    var average = SampleHeights.Average();
+                    double Outlier = SampleHeights[0];
+                    if (SampleHeights.Count > 2)
+                    {
+                        string s = "";
+                        foreach (double value in SampleHeights)
+                        {
+                            s += $"{value:F3}, ";
+                            if (Math.Abs(Outlier - average) > Math.Abs(value - average))
+                                Outlier = value;
+                        }
+                        SampleHeights.Remove(Outlier);
+                        average = SampleHeights.Average();
+                        Logger.WriteDebug($"Final PartHeight: {average}, Outlier: {Outlier}, Sequence: {s.Substring(0, s.Length - 2)}");
+                    }
+                    PartHeight = average;                  
                 }
 
-                Logger.WriteDebug("Done");
-
-                if (GetAxisFault() || IsAborted)
-                    throw new Exception("Error measuring part surface");
-
-                Logger.WriteInfo($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {PartHeight:F3}");
+                if (IsAborted)
+                    return;
 
                 Logger.WriteDebug($"Moving x,y {SaveX:F3}, {SaveY:F3}");
-                CurrentToolHead.X.MoveAbsolute(SaveX, routineXYSpeed);
-                CurrentToolHead.Y.MoveAbsolute(SaveY, routineXYSpeed);
+                CurrentToolHead.X.MoveAbsolute(SaveX, CalibrationSettings.RoutineXYSpeed);
+                CurrentToolHead.Y.MoveAbsolute(SaveY, CalibrationSettings.RoutineXYSpeed);
 
                 if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
                     throw new Exception("Error moving back to original position");
@@ -1057,7 +1046,7 @@ namespace Essentium3D.DeD.Models
                     if (IsAborted)
                         return;
 
-                    t.Z.MoveAbsolute(t.Offsets[2], routineZSpeed);
+                    t.Z.MoveAbsolute(t.Offsets[2], CalibrationSettings.RoutineZSpeed);
                     if (MotionResult(eMotionAxis.Z))
                         throw new Exception("Error moving Z back to start");
                 }
@@ -1074,6 +1063,46 @@ namespace Essentium3D.DeD.Models
             {
                 CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartDone));
             }
+        }
+
+        private bool MeasureOneHeight(double[] SamplePoint)
+        {
+            if (IsAborted)
+                return false;
+
+            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartDone));
+
+            Logger.WriteDebug($"Moving x,y {SamplePoint[0] + CurrentToolHead.Offsets[0] - PartHeightSensorXOffset:F3}, {SamplePoint[1] + CurrentToolHead.Offsets[1] - PartHeightSensorYOffset:F3}");
+
+            if (IsAborted)
+                return false;
+
+            CurrentToolHead.X.MoveAbsolute(SamplePoint[0] + CurrentToolHead.Offsets[0] - PartHeightSensorXOffset, CalibrationSettings.RoutineXYSpeed);
+            CurrentToolHead.Y.MoveAbsolute(SamplePoint[1] + CurrentToolHead.Offsets[1] - PartHeightSensorYOffset, CalibrationSettings.RoutineXYSpeed);
+            if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
+                throw new Exception("Error moving to touch Sensor");
+
+            if (IsAborted)
+                return false;
+
+            WaitForMeasurement.Reset();
+            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartPrepare, new BaseArgs(),
+                                          new TaskEvent<DoubleArgs>(this, AppEvents.MeasurePartHeight, new DoubleArgs() { D = CurrentToolHead.Z.Position })));
+            if (!WaitForMeasurement.WaitOne(10000))             // Use Timeout, critical error will toggle IsAborted, which will trigger this AutoResetEvent 
+            {
+                var Args = new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, "Measure part height did not complete on time");
+                CommonEvents.Processor.AddTask(HseEventArgs.Task(this, Args));
+                return false;
+            }
+
+            Logger.WriteDebug("Done");
+
+            if (GetAxisFault() || IsAborted)
+                throw new Exception("Error measuring part surface");
+
+            Logger.WriteInfo($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {PartHeight:F3}");
+
+            return true;
         }
 
         public void SetOrigin()
