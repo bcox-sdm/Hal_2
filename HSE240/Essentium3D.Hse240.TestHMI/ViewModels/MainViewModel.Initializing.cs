@@ -207,9 +207,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 await ProcessStatus();
 
             });
-            await Connect();
             await FillCatalogs();
             await GetStorePrinterMaterialSetupConfiguration();
+            await Connect();
         }
 
         public async Task GetStorePrinterMaterialSetupConfiguration()

@@ -4,6 +4,7 @@ using Common.GatedEvents;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 
 namespace Model_gRPC_Event_Bridge
@@ -117,10 +118,8 @@ namespace Model_gRPC_Event_Bridge
         private void CreateAndSubscribeEvents(List<Type> EventContainers, Type EventIDsType)
         {
             int[] values = (int[])Enum.GetValues(EventIDsType);
-            int max = 0;
-            foreach (int value in values)
-                if (value > max)
-                    max = value;
+            int max = values.Max();
+            
 
             EventsList = new GatedEventBase[max + 1];
             string[] EventNameSource = System.Enum.GetNames(EventIDsType);

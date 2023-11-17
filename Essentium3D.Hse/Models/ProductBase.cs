@@ -3,6 +3,7 @@ using Common.Events;
 using Common.GatedEvents;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Settings;
 
@@ -165,6 +166,7 @@ namespace Essentium3D.Hse.Models
         public double ESpeed { get => UserSettings.ESpeed; set => UserSettings.ESpeed = value; }
 
         public int ActiveToolHeadId { get; set; }
+        public SwapToolheadMode ActiveToolHeadMode { get; set; }
 
         private bool _IsAborted;
         public bool IsAborted

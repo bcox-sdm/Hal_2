@@ -286,6 +286,12 @@ namespace Essentium3D.Hse240.Services
             Light2.DutyCycle = duty;
         }
 
+        public async Task SwapToolhead(int ToolHead, bool TouchMode) {
+            var TouchModeEnum = TouchMode ? SwapToolheadMode.TOUCH_MODE : SwapToolheadMode.PRINT_MODE;
+            var toolHeadID = ToolHead == 0 ? ToolHeadId.T0 : ToolHeadId.T1;
+            _controller.SwapToolhead(toolHeadID, TouchModeEnum);
+
+        }
        
     }
 }

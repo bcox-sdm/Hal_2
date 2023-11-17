@@ -6,12 +6,21 @@
       xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes" 
-      xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.UserControls"
+      xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.UserControls" 
+      xmlns:src="clr-namespace:Essentium3D.Hse240.TestHMI.Converters" 
+      xmlns:cd="http://schemas.microsoft.com/netfx/2009/xaml/presentation"
       Title="Settings"
       d:DesignHeight="880" 
       d:DesignWidth="800"
       mc:Ignorable="d">
-
+    <Page.Resources>
+        <src:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
+        <cd:BooleanToVisibilityConverter x:Key="BoleanToVisibilitate"/>
+        <src:ValueConverterGroup x:Key="InvertAndVisibilitate">
+            <src:InverseBooleanConverter/>
+            <cd:BooleanToVisibilityConverter/>
+        </src:ValueConverterGroup>
+    </Page.Resources>
 
     <Grid>
         <Grid.RowDefinitions>
@@ -312,6 +321,37 @@
                     </Grid>
                 </GroupBox>
             </TabItem>
+            <TabItem Header="Swap ToolHead">
+                <Grid Margin="5,0,5,0"    VerticalAlignment="Top">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition  />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <Label HorizontalAlignment="Center">T0</Label>
+                        <Image Margin="0" Width="100" Height="124"  Source="{Binding TOImage}"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource MaterialDesignIconButton}" ToolTip="MaterialDesignIconButton" Command="{Binding SwapToolHead}" Visibility="{Binding IsProcessingSwapToolHead,Converter={StaticResource InvertAndVisibilitate}}">
+                        <materialDesign:PackIcon Kind="SwapHorizontal" />
+                    </Button>
+                    <ProgressBar Grid.Column="1" Style="{StaticResource MaterialDesignCircularProgressBar}" Visibility="{Binding IsProcessingSwapToolHead,Converter={StaticResource BoleanToVisibilitate}}" IsIndeterminate="True"/>
+                    <StackPanel Grid.Column="2">
+                        <Label HorizontalAlignment="Center">T1</Label>
+                        <Image Margin="0" Width="100" Height="124"  Source="{Binding T1Image}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3">
+                        <Label HorizontalAlignment="Center">Touch Mode</Label>
+                        <ToggleButton IsChecked="{Binding IsTouchModeToolHead}" Grid.Column="1" Grid.Row="1" Command="{Binding SwapToolHeadTouchMode}" IsEnabled="{Binding IsProcessingSwapToolHead,Converter={StaticResource InverseBooleanConverter} }"/>
+                        <StackPanel Visibility="{Binding IsTouchModeToolHead,Converter={StaticResource BoleanToVisibilitate}}">
+                            <Label HorizontalAlignment="Center">Touch Sensor</Label>
+                            <local:StatusIndicator TouchSensor="{Binding IsSensorToolHeadTouch}"></local:StatusIndicator>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
             <TabItem Header="Others">
                 <StackPanel Orientation="Vertical">
                 <GroupBox Header="Vacuum">
@@ -371,6 +411,7 @@
                         </Grid>
                     </GroupBox>
                 </StackPanel>
+                
             </TabItem>
         </TabControl>
     </Grid>
