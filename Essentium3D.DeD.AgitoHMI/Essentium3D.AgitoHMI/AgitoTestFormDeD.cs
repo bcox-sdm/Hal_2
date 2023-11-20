@@ -109,6 +109,9 @@ namespace Essentium3D.AgitoHMI
                 _product = new DeDProduct();
 
                 ProductSettings ProductDef = ProductSettings.Load($"{_configFilePath}{FileNames.PRODUCT_SETTINGS}").Backup().Save();
+
+                CommonEvents.IsDebugLogging = ProductDef.IsDebugLogging;
+
                 switch (ProductDef.PartHeightSensor)
                 {
                     case ProductSettings.PartHeightSensors.BaumerOM20:
