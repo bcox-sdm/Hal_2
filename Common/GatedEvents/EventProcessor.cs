@@ -227,7 +227,7 @@ namespace Common.GatedEvents
                     MaximumInQueue = NumberInQueue;
 
                 if (Task.LogThis)
-                    Logger.WriteDebug("Adding Task: " + Task.Describe());
+                    CommonEvents.DebugLog(Task.Sender, "Adding Task: " + Task.Describe());
 
                 if (TaskList.Add(Task) && AllowToProcess)
                 {

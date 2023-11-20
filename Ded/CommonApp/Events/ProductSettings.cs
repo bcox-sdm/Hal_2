@@ -11,6 +11,7 @@ namespace CommonApp.Events
             BaumerOM20
         }
 
+        public bool IsDebugLogging { get; set; } = true;
         public PartHeightSensors PartHeightSensor { get; set; } = PartHeightSensors.BLTouch;
     }
 }

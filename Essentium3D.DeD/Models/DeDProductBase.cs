@@ -13,7 +13,6 @@ using System.Threading;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Agito.Core;
-using Essentium3D.Hardware.Interfaces;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary;
 using Essentium3D.DeD.Interfaces;
