@@ -203,7 +203,7 @@ namespace Essentium3D.Hse.Models
             }
         }
 
-        public bool IsPrinting => Controller101.CNCA.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION;
+        public bool IsCnCRunning => Controller101.CNCA.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION;
 
         public bool IsCNCPaused => Controller101.CNCA.IsPaused;
 
@@ -360,7 +360,7 @@ namespace Essentium3D.Hse.Models
 
         private double GetFeedRate()
         {
-            if (IsPrinting)
+            if (IsCnCRunning)
             {
                 return Controller101.CNCA.CNC_FIFO_Involved_Axes == CNCMemberAxes.C ? 0 : X0.ConvertToUserUnits(Controller101.CNCA.DPosRef);
             }

@@ -152,7 +152,7 @@ namespace Essentium3D.AgitoHMI
                         $"LOCATION: {args.Model}\n" +
                         $"DESCRIPTION: \n {args.Message}";
                     string title = $"Non Critical Event: {args.Model}-{args.ErrorCode}";
-                    if (_product.IsPrinting && args.ErrorCode == (uint)HseEvents.FILAMENT_RUNOUT)
+                    if (_product.IsCnCRunning && args.ErrorCode == (uint)HseEvents.FILAMENT_RUNOUT)
                     {
                         switch (args.Model)
                         {
@@ -515,7 +515,7 @@ namespace Essentium3D.AgitoHMI
                             _product.StartCNC();
                         }
                         bool segmentsRemain = true;
-                        bool isprinting = _product.IsPrinting;
+                        bool isprinting = _product.IsCnCRunning;
                         while (isprinting)
                         {
                             try
@@ -530,7 +530,7 @@ namespace Essentium3D.AgitoHMI
                                     break;
                                 }
                                 Logger.WriteInfo($"{_product.ReportPrintProgress()}");
-                                isprinting = _product.IsPrinting;
+                                isprinting = _product.IsCnCRunning;
 
 
 

@@ -202,7 +202,7 @@ namespace Essentium3D.AgitoHMI
         {
             if (heaterEnabled[ToolheadDropdown.SelectedIndex])
             {
-                _product.DisableHeater();
+                _product.CurrentToolHead.Heater.Disable();
 
                 btnSetHeaterTemp.Enabled = false;
                 heaterEnabled[ToolheadDropdown.SelectedIndex] = false;
@@ -210,7 +210,7 @@ namespace Essentium3D.AgitoHMI
             }
             else
             {
-                _product.EnableHeater();
+                _product.CurrentToolHead.Heater.Enable();
 
                 btnSetHeaterTemp.Enabled = true;
                 heaterEnabled[ToolheadDropdown.SelectedIndex] = true;
@@ -455,12 +455,7 @@ namespace Essentium3D.AgitoHMI
                 _product.StepMode = false;
                 _product.FeedrateOverride = 100;
 
-                int currentActiveToolhead = _product.ActiveToolHeadId;
-                _product.ActiveToolHeadId = 0;
-                _product.EnableHeater();
-                _product.ActiveToolHeadId = 1;
-                _product.EnableHeater();
-                _product.ActiveToolHeadId = currentActiveToolhead;
+                _product.ToolHeads.ForEach(t => t.Heater.Enable());
 
                 Task.Run(() =>
                 {
@@ -468,7 +463,7 @@ namespace Essentium3D.AgitoHMI
                         _product.StartDataLogging();
                     _product.StartCNC();
 
-                    bool isPrinting = _product.IsPrinting;
+                    bool isPrinting = _product.IsCnCRunning;
 
                     while (isPrinting)
                     {
@@ -483,7 +478,7 @@ namespace Essentium3D.AgitoHMI
 
                             Logger.WriteInfo($"{(_product)?.ReportPrintProgress()}");
 
-                            isPrinting = _product.IsPrinting;
+                            isPrinting = _product.IsCnCRunning;
 
                             Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
                         }
@@ -528,12 +523,7 @@ namespace Essentium3D.AgitoHMI
 
         private void DisableAllHozzles()
         {
-            int currentActiveToolhead = _product.ActiveToolHeadId;
-            _product.ActiveToolHeadId = 0;
-            _product.DisableHeater();
-            _product.ActiveToolHeadId = 1;
-            _product.DisableHeater();
-            _product.ActiveToolHeadId = currentActiveToolhead;
+            _product.ToolHeads.ForEach(t => t.Heater.Disable());
 
             heaterEnabled[0] = false;
             heaterEnabled[1] = false;
@@ -683,7 +673,7 @@ namespace Essentium3D.AgitoHMI
         {
             var z = _product.CurrentToolHead.Z;
 
-            if (_product.IsPrinting || _product.IsPaused)
+            if (_product.IsCnCRunning || _product.IsPaused)
             {
                 // Max amount we can change in one instance. 
                 //z.MapErrOffset = (double)numUDfirstLayer.Value;
@@ -713,7 +703,7 @@ namespace Essentium3D.AgitoHMI
         {
             var z = _product.CurrentToolHead.Z;
 
-            if (_product.IsPrinting || _product.IsPaused)
+            if (_product.IsCnCRunning || _product.IsPaused)
             {
                 // Max amount we can change in one instance. 
                 // z.MapErrOffset = -(double)numUDfirstLayer.Value; // Need to get rid of all the MapErrOffset code if it works in the UP.

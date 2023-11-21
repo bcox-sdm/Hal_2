@@ -548,7 +548,7 @@ namespace Essentium3D.AgitoHMI
                             _product.StartCNC();
                         }
                         bool segmentsRemain = true;
-                        bool isprinting = _product.IsPrinting;
+                        bool isprinting = _product.IsCnCRunning;
                         int i = 0;
                         while (isprinting)
                         {
@@ -572,7 +572,7 @@ namespace Essentium3D.AgitoHMI
                                 //{
                                 //    Logger.WriteInfo($"{_product.ReportPrintProgress()}");
                                 //}
-                                isprinting = _product.IsPrinting;
+                                isprinting = _product.IsCnCRunning;
 
 
                                 Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);

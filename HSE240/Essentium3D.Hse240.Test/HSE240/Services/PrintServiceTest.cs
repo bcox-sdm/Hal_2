@@ -389,7 +389,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(s => s.FillBuffer(It.IsAny<int>())).Returns(false);
             _mockHse240.SetupGet(s => s.CncSettings).Returns(new Hse.Settings.CncSettingsCommon() { PrintLoopPeriod = 1 });
             _mockHse240.SetupGet(s => s.IsAborted).Returns(false);
-            _mockHse240.SetupGet(s => s.IsPrinting).Returns(isPrinting);
+            _mockHse240.SetupGet(s => s.IsCnCRunning).Returns(isPrinting);
 
 
             obj = CreateObj();
@@ -422,7 +422,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(s => s.IsAborted).Returns(false);
             int count = 0;
 
-            _mockHse240.SetupGet(s => s.IsPrinting).Returns(() =>
+            _mockHse240.SetupGet(s => s.IsCnCRunning).Returns(() =>
             {
                 count++;
                 if (count >= ExecTimes)
@@ -463,7 +463,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.SetupGet(s => s.IsAborted).Returns(false);
             int count = 0;
 
-            _mockHse240.SetupGet(s => s.IsPrinting).Returns(() =>
+            _mockHse240.SetupGet(s => s.IsCnCRunning).Returns(() =>
             {
                 count++;
                 if (count <= ExecTimes)
@@ -515,7 +515,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             int count = 0;
 
-            _mockHse240.SetupGet(s => s.IsPrinting).Returns(() =>
+            _mockHse240.SetupGet(s => s.IsCnCRunning).Returns(() =>
             {
                 count++;
                 if (count <= 2 || count >= 7)
@@ -581,7 +581,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             int count = 0;
 
-            _mockHse240.SetupGet(s => s.IsPrinting).Returns(() =>
+            _mockHse240.SetupGet(s => s.IsCnCRunning).Returns(() =>
             {
                 count++;
                 if (count <= 2 || count >= 7)

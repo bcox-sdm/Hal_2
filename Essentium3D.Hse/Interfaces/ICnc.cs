@@ -7,7 +7,10 @@ namespace Essentium3D.Hse.Interfaces
     /// </summary>
     public interface ICnc
     {
-
+        /// <summary>
+        /// Returns true if CNC is running
+        /// </summary>
+        bool IsCnCRunning { get; }
         /// <summary>
         /// Is the printer paused during a print
         /// </summary>

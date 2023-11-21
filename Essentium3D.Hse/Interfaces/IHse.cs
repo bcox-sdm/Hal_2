@@ -13,8 +13,31 @@ namespace Essentium3D.Hse.Interfaces
         public bool EnableHeaterWithoutWaitToReachTemperature(int toolheadId, double tempRef);
         List<int> GetInvolvedToolheadsOnGcode(string gcode);
 
-        bool IsPrinting { get; }
 
+        /// <summary>
+        /// Stores the default distance to move on a relative motion of X and Y
+        /// </summary>
+        double XYDistance { get; set; }
+        /// <summary>
+        /// Stores the default distance to move on a relative motion of Z
+        /// </summary>
+        double ZDistance { get; set; }
+        /// <summary>
+        /// Stores the default distance to move on a relative motion of E
+        /// </summary>
+        double EDistance { get; set; }
+        /// <summary>
+        /// Stores the default speed to move on X and Y
+        /// </summary>
+        double XYSpeed { get; set; }
+        /// <summary>
+        /// Stores the default speed to move on Z
+        /// </summary>
+        double ZSpeed { get; set; }
+        /// <summary>
+        /// Stores the default speed to move on E
+        /// </summary>
+        double ESpeed { get; set; }
 
     }
 }

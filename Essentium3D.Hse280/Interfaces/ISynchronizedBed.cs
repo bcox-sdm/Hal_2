@@ -5,6 +5,9 @@ namespace Essentium3D.Hse280.Interfaces
 {
     public interface ISynchronizedBed
     {
+
+        bool IsABLActive { get; }
+
         SyncBedSettings SyncBedParameters { get; set; }
         BedLevelPointSettings BedLevelPoints { get; set; }
         ISyncBedStatus SyncBedStatus { get; }

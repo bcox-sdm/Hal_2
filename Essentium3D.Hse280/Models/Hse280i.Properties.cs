@@ -9,5 +9,10 @@ namespace Essentium3D.Hse280.Models
         public AgitoExtruder E1 { get; set; }
         public AgitoHeater H1 { get; set; }
         public AgitoToolheadBase T1 { get; set; }
+
+
+        public bool IsTouchActive => Messenger101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString());
+
+        public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(registers.Controller101.TOUCH_DONE_CAL);
     }
 }

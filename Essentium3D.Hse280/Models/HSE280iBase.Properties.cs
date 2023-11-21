@@ -80,6 +80,8 @@ namespace Essentium3D.Hse280.Models
 
         #region Feature Parameters
 
+
+        public bool IsABLActive { get; protected set; }
         public CalibrationSettings CalibrationParameters { get; set; }
         public BeastModeSettings BeastModeSettings { get; set; }
 
@@ -120,11 +122,6 @@ namespace Essentium3D.Hse280.Models
             }
         }
 
-        public bool IsABLActive { get; protected set; }
-
-        public bool IsTouchActive => Messenger101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString());
-
-        public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(registers.Controller101.TOUCH_DONE_CAL);
 
         public override double PrintProgress
         {
