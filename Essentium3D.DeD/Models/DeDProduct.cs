@@ -1006,7 +1006,7 @@ namespace Essentium3D.DeD.Models
                         foreach (double value in SampleHeights)
                         {
                             s += $"{value:F4}, ";
-                            if (Math.Abs(value - average) > Math.Abs(Outlier - average))
+                            if (value - average > Outlier - average)
                                 Outlier = value;
                         }
                         SampleHeights.Remove(Outlier);
