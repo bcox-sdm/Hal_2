@@ -488,7 +488,7 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
 
-                _product.StepMode = ON_OFF.OFF;
+                _product.StepMode = false;
                 _product.FeedrateOverride = 100;
 
                 int currentActiveToolhead = _product.ActiveToolHeadId;
@@ -925,7 +925,7 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
-                    _product.StepMode = ON_OFF.ON;
+                    _product.StepMode = true;
                     Logger.WriteInfo("Step Mode Enabled");
                 }
                 catch (Exception ex)
@@ -937,7 +937,7 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
-                    _product.StepMode = ON_OFF.OFF;
+                    _product.StepMode = false;
                     Logger.WriteInfo("Step Mode Disabled");
                 }
                 catch (Exception ex)

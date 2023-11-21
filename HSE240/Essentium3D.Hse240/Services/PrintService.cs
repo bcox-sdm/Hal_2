@@ -228,7 +228,7 @@ namespace Essentium3D.Hse240.Services
                 });
             }
             // Reset CNC controls
-            _controller.StepMode = ON_OFF.OFF;
+            _controller.StepMode = false;
             _controller.FeedrateOverride = 100;
 
             // Make sure Event Handler is activated

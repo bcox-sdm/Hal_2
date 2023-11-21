@@ -200,12 +200,8 @@ namespace Essentium3D.Hse280.Models
             set => Messenger101.SetRegister<bool>(registers.Controller101.GOOD_STATE_FLAG, value);
         }
 
-        public override ON_OFF StepMode
-        {
-            get { return Controller101.CNCA.StepMode; }
-            set { Controller101.CNCA.StepMode = value; }
+        public override bool StepMode { get { return Controller101.CNCA.StepMode == ON_OFF.ON; } set { Controller101.CNCA.StepMode = value ? ON_OFF.ON : ON_OFF.OFF; } }
 
-        }
 
         public override int FeedrateOverride
         {
