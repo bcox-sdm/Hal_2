@@ -20,6 +20,7 @@ namespace Essentium3D.WeldView
         // MAC addresses of the networked cameras so we can distinguish between them
         private const string expectedMAC_Left = "00:11:1C:05:23:67";
         private const string expectedMAC_Right = "00:11:1C:05:23:75";
+        private const string expectedMAC_Side = "00:11:1C:04:E8:53";
 
         // Trigger mode constants
         private const int DEFAULT_FREQUENCY = 30; // Replace with your default frequency in Hz
@@ -138,8 +139,8 @@ namespace Essentium3D.WeldView
         private void TriggerModeHandler(IDescribe Sender, GatedEventBase ThisEvent, TriggerModeArgs Args)
         {
             Settings.TriggerMode = Args.TriggerMode;
-            //LeftCamera?.TriggerMode();
-            //RightCamera?.TriggerMode();
+            LeftCamera?.TriggerMode();
+            RightCamera?.TriggerMode();
         }
 
         private void LeftAOIHandler(IDescribe Sender, GatedEventBase ThisEvent, AOIArgs Args)
@@ -223,7 +224,8 @@ namespace Essentium3D.WeldView
         {
             if (e.CanConnect)
             {
-                if (e.CameraMACAddress.ToUpper() == expectedMAC_Left.ToUpper())
+                var AddressFound = e.CameraMACAddress.ToUpper();
+                if (AddressFound == expectedMAC_Left.ToUpper() || AddressFound == expectedMAC_Side.ToUpper())
                 {
                     LeftCamera = new XirisCamera(ProcessLeftBlob, e, Settings);
                     var AOI = Settings.LeftAOI;
@@ -231,7 +233,7 @@ namespace Essentium3D.WeldView
                     Settings.LeftAOI = new AOIArgs(AOI.Top, AOI.Right, AOI.Bottom, AOI.Left);
                     SendSettings();
                 }
-                else if (e.CameraMACAddress.ToUpper() == expectedMAC_Right.ToUpper())
+                else if (AddressFound == expectedMAC_Right.ToUpper())
                 {
                     RightCamera = new XirisCamera(ProcessRightBlob, e, Settings);
                     var AOI = Settings.RightAOI;

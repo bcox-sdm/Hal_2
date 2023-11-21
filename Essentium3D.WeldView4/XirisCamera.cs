@@ -79,6 +79,8 @@ namespace Essentium3D.WeldView
             //Cam.AutoExposureMode = AutoControlModes.Off;
             //Cam.ToneMapAveragingLength = 1;
             //Cam.RollingFrameRate = 27.5;
+            Cam.Flip = Camera.FlipModes.FlipBoth;
+            
             ShutterMode();
             ExposureTimeGlobal();
             GSFrameRateLimitEnabled(); 
@@ -97,6 +99,11 @@ namespace Essentium3D.WeldView
             CameraBlobParameters = CameraMVSet.GetParameters(CameraBlobHandle) as BlobDetectorParameters;
             if (CameraBlobParameters == null)
                 return;
+
+            CameraBlobParameters.ThresholdMode = ThresholdMethod.FixedAboveLower;
+            CameraBlobParameters.BlobFillArea = false;
+            CameraBlobParameters.IncludeBorderBlobs = true;
+            //CameraBlobParameters.DrawAll = true;
 
             LowerThreshold();
             HigherThreshold();

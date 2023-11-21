@@ -475,9 +475,6 @@ namespace Essentium3D.WeldView.Test
                 // Update UI using Dispatcher.Invoke()
             ThisDispatcher.Invoke(() =>
             {
-                BitmapSource bitmapSource = ImageHelpers.ConvertBitmapToBitmapSource(Args.bitmap);
-                // Convert the image to be compatible with a WPF Image control
-
                 if (Args.Blob != null)
                 {
                     var blobSource = ImageHelpers.ConvertBitmapToBitmapSource((Bitmap)(Args.Blob.Contour));
@@ -486,6 +483,9 @@ namespace Essentium3D.WeldView.Test
                     System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(Args.bitmap);
                     System.Drawing.Pen pen = new System.Drawing.Pen(Args.IsLeftCamera ? System.Drawing.Color.Red : System.Drawing.Color.Blue, 2);
                     g.DrawRectangle(pen, rect);
+
+                    BitmapSource bitmapSource = ImageHelpers.ConvertBitmapToBitmapSource(Args.bitmap);
+                                                                    // Convert the image to be compatible with a WPF Image control
 
                     if (Args.IsLeftCamera)
                     {
@@ -506,6 +506,8 @@ namespace Essentium3D.WeldView.Test
                 }
                 else
                 {
+                    BitmapSource bitmapSource = ImageHelpers.ConvertBitmapToBitmapSource(Args.bitmap);
+                                                                    // Convert the image to be compatible with a WPF Image control
                     if (Args.IsLeftCamera)
                     {
                         LeftImage = bitmapSource;
