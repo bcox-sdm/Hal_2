@@ -499,6 +499,6 @@ namespace Essentium3D.Hse.Models
         /// </summary>
         /// <param name="PickRandomly"></param>
         /// <returns>0-x 1-y coordinates of sampling point. 2-Z represents the expected ideal part height</returns>
-        public virtual double[] SamplingPoint(bool PickRandomly) { return null; }
+        public virtual List<double[]> SamplingPoint() { return null; }
     }
 }
