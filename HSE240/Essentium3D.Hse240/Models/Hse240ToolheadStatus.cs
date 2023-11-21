@@ -22,6 +22,7 @@ namespace Essentium3D.Hse240.Models
 
         public IStatusItem<bool> TouchSensor1 { get; private set; }
 
+
         private readonly AgitoToolheadBase _toolHead1;
 
         public Hse240ToolheadStatus(List<AgitoToolheadBase> toolhead) : base(toolhead[0])
@@ -42,7 +43,7 @@ namespace Essentium3D.Hse240.Models
             H1Enable = new AgitoStatusItem<ON_OFF>(_toolHead1.Heater as AgitoHeater, "MotorOn", x => (ON_OFF)x, x => new TaskEvent<Int2String2Args>(_toolHead1, CommonEvents.MotorOn, new Int2String2Args(x) { I = (int)AxisID.H1, I2 = (int)x }));
             H1Current = new AgitoStatusItem<double>(_toolHead1.Heater as AgitoHeater, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, 
                                                     x => new TaskEvent<IntDoubleArgs>(_toolHead1, CommonEvents.Current, new IntDoubleArgs() { I = (int)AxisID.H1, D = x }));
-
+            
             statusItems.Add(H1Temperature);
             statusItems.Add(H1TargetTemperature);
             statusItems.Add(H1Enable);

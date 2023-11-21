@@ -101,10 +101,10 @@ namespace Essentium3D.Hse240.API.Services
             return new gRPC.IOBoardStatus()
             {
                 SafetyChecks = safetyStatus,
-                Heater1Temp = hse.IOBoardStatus.BedInTemperature,
-                Heater2Temp = hse.IOBoardStatus.BedOutTemperature,
-                Heater3Temp = hse.IOBoardStatus.IR1Temperature,
-                Heater4Temp = hse.IOBoardStatus.IR2Temperature,
+                Heater1Temp = hse.IOBoardHeaterStatus.BedInTemperature,
+                Heater2Temp = hse.IOBoardHeaterStatus.BedOutTemperature,
+                Heater3Temp = hse.IOBoardHeaterStatus.IR1Temperature,
+                Heater4Temp = hse.IOBoardHeaterStatus.IR2Temperature,
 
             };
         }

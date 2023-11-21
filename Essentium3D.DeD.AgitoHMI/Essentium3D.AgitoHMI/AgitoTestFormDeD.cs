@@ -509,7 +509,7 @@ namespace Essentium3D.AgitoHMI
             {
                 EnableUIButtons(false);
 
-                _product.StepMode = ON_OFF.OFF;
+                _product.StepMode = false;
                 _product.FeedrateOverride = 100;
 
                 _product.ActiveToolHeadId = 0;
@@ -548,7 +548,7 @@ namespace Essentium3D.AgitoHMI
                             _product.StartCNC();
                         }
                         bool segmentsRemain = true;
-                        bool isprinting = _product.IsPrinting;
+                        bool isprinting = _product.IsCnCRunning;
                         int i = 0;
                         while (isprinting)
                         {
@@ -572,7 +572,7 @@ namespace Essentium3D.AgitoHMI
                                 //{
                                 //    Logger.WriteInfo($"{_product.ReportPrintProgress()}");
                                 //}
-                                isprinting = _product.IsPrinting;
+                                isprinting = _product.IsCnCRunning;
 
 
                                 Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
@@ -1136,29 +1136,14 @@ namespace Essentium3D.AgitoHMI
 
         private void cbStepMode_CheckedChanged(object sender, EventArgs e)
         {
-            if (cbStepMode.Checked == true)
+            try
             {
-                try
-                {
-                    _product.StepMode = ON_OFF.ON;
-                    Logger.WriteInfo("Step Mode Enabled");
-                }
-                catch (Exception ex)
-                {
-                    Logger.WriteError(ex.ToString());
-                }
+                _product.StepMode = cbStepMode.Checked;
+                Logger.WriteInfo($"Step Mode {(cbStepMode.Checked ? "Enabled" : "Disabled")}");
             }
-            else
+            catch (Exception ex)
             {
-                try
-                {
-                    _product.StepMode = ON_OFF.OFF;
-                    Logger.WriteInfo("Step Mode Disabled");
-                }
-                catch (Exception ex)
-                {
-                    Logger.WriteError(ex.ToString());
-                }
+                Logger.WriteError(ex.ToString());
             }
         }
 

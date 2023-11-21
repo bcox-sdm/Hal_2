@@ -37,6 +37,26 @@ namespace Essentium3D.DeD.Models
         #endregion
 
         #region Properties
+
+        public bool DataLoggerState
+        {
+            get
+            {
+                if (_loggerState == null)
+                    return false;
+                switch (_loggerState.Value)
+                {
+                    case LoggerState.LOGGING:
+                        return true;
+                    case LoggerState.NOT_LOGGING:
+                    case LoggerState.TEMPORARY_PAUSED:
+                    default:
+                        return false;
+                }
+            }
+        }
+
+        AgitoStatusItem<LoggerState> _loggerState;
         public bool IsABLActive { get; protected set; }
         public FileWatcherList<Iteration> ABLIterations { get; set; } = new FileWatcherList<Iteration>();
         public FileWatcherList<GoToPoint> ABLPoints { get; set; } = new FileWatcherList<GoToPoint>();
@@ -305,10 +325,11 @@ namespace Essentium3D.DeD.Models
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
         }
+
         protected override void CreatePeripheralStatus()
         {
-            LoggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
-            _statusMonitor.agitoStatusItems.Add(LoggerState);
+            _loggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
+            _statusMonitor.agitoStatusItems.Add(_loggerState);
 
             CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as AgitoDigitalInput).IOSource, "FInPort", x => (x & 1 << (CalibrationSensor as AgitoDigitalInput).InputNum - 1) != 0);
             //_statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);

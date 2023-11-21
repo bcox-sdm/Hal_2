@@ -44,7 +44,7 @@ namespace Essentium3D.DeD.Models
         public bool IsSynchronized => Messenger101.GetRegister<bool>(Registers.Controller101.AXES_SYNCHRONIZE_Z);
         public int CNCFreeSpace => Controller101.CNCA.FreeSpace;
         public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(Registers.Controller101.TOUCH_DONE_CAL);
-        public override ON_OFF StepMode { get { return Controller101.CNCA.StepMode; } set { Controller101.CNCA.StepMode = value; } }
+        public override bool StepMode { get { return Controller101.CNCA.StepMode == ON_OFF.ON; } set { Controller101.CNCA.StepMode = value? ON_OFF.ON: ON_OFF.OFF; } }
         public override int FeedrateOverride { get { return Controller101.CNCA.Percents; } set { Controller101.CNCA.Percents = value; } }
         public bool IsTouchActive => Messenger101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString());
         public CalibrationSettings CalibrationSettings { get; set; }
@@ -54,7 +54,6 @@ namespace Essentium3D.DeD.Models
         public FileWatcherList<Point3D> BedMappingResults { get; set; } = new FileWatcherList<Point3D>();
         public FileWatcherList<GoToPoint> BedMappingPoints { get; set; } = new FileWatcherList<GoToPoint>();
         public bool zWasManuallyZeroed { get; set; }
-        public IStatusItem<LoggerState> LoggerState { get; protected set; }
         public IStatusItem<bool> CalibrationSensorStatus { get; protected set; }
         public IDigitalInput CalibrationSensor { get; protected set; }
 

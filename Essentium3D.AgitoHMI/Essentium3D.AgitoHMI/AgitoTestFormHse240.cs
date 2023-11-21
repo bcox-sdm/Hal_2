@@ -152,7 +152,7 @@ namespace Essentium3D.AgitoHMI
                         $"LOCATION: {args.Model}\n" +
                         $"DESCRIPTION: \n {args.Message}";
                     string title = $"Non Critical Event: {args.Model}-{args.ErrorCode}";
-                    if (_product.IsPrinting && args.ErrorCode == (uint)HseEvents.FILAMENT_RUNOUT)
+                    if (_product.IsCnCRunning && args.ErrorCode == (uint)HseEvents.FILAMENT_RUNOUT)
                     {
                         switch (args.Model)
                         {
@@ -488,7 +488,7 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
 
-                _product.StepMode = ON_OFF.OFF;
+                _product.StepMode = false;
                 _product.FeedrateOverride = 100;
 
                 int currentActiveToolhead = _product.ActiveToolHeadId;
@@ -515,7 +515,7 @@ namespace Essentium3D.AgitoHMI
                             _product.StartCNC();
                         }
                         bool segmentsRemain = true;
-                        bool isprinting = _product.IsPrinting;
+                        bool isprinting = _product.IsCnCRunning;
                         while (isprinting)
                         {
                             try
@@ -530,7 +530,7 @@ namespace Essentium3D.AgitoHMI
                                     break;
                                 }
                                 Logger.WriteInfo($"{_product.ReportPrintProgress()}");
-                                isprinting = _product.IsPrinting;
+                                isprinting = _product.IsCnCRunning;
 
 
 
@@ -925,7 +925,7 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
-                    _product.StepMode = ON_OFF.ON;
+                    _product.StepMode = true;
                     Logger.WriteInfo("Step Mode Enabled");
                 }
                 catch (Exception ex)
@@ -937,7 +937,7 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
-                    _product.StepMode = ON_OFF.OFF;
+                    _product.StepMode = false;
                     Logger.WriteInfo("Step Mode Disabled");
                 }
                 catch (Exception ex)

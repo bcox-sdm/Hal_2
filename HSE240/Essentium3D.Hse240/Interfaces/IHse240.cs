@@ -12,18 +12,13 @@ namespace Essentium3D.Hse240.Interfaces
     /// <summary>
     /// Machine parameters specific to the 240. 
     /// </summary>
-    public interface IHse240 : IHse, IWorkflowFlags, IHse240Peripherals, IToolheadCalibration//, IProductCnc, IToolheadCalibration, IAgitoProduct, IProductDepricated
+    public interface IHse240 : IHse, ICnc,IWorkflowFlags, IHse240Peripherals, IToolheadCalibration//, IProductCnc, IToolheadCalibration, IAgitoProduct, IProductDepricated
     {
         ModelNames ModelName { get; }
         HardwareCollection HardwareDevices { get; }
         bool CommutateMainAxes(ComtMode comtMode);
         bool FillBuffer(int initialLoadCount = 0);
-        void StartCNC();
-
-        void StopCNC();
-        void AbortCNC();
         void PushPrintState();
-        void RestartCNC();
         void SaveOffsets((double, double, double) offsets);
         Task HomeAxis(List<AxisId> axisList);
         Task JogDistance(AxisId id, Directions direction,double distance);
