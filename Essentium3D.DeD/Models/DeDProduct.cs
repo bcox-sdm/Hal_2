@@ -99,6 +99,7 @@ namespace Essentium3D.DeD.Models
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
             GatedEventBase.Subscribe(CommonEvents.StartMove, StartMoveHandler);
             GatedEventBase.Subscribe(CommonEvents.WaitForMove, WaitForMoveHandler);
+            GatedEventBase.Subscribe(AppEvents.BlobFound, BlobFoundHandler);
             Build();
         }
 
@@ -363,11 +364,12 @@ namespace Essentium3D.DeD.Models
             Controller101.DataLogger.LogFilePath = FileDirectory + "\\";
                                                                     // Logger does not use Path.Combine() or put in separator
             List<string> columnNames = new List<string> { "TimeStamp[sec]", "Samples",
-                "X_PosRef", "X_Pos", "X_VelRef", "X_Vel", "X_Current",
-                "Y_PosRef", "Y_Pos", "Y_VelRef", "Y_Vel", "Y_Current",
-                "Z_PosRef", "Z_Pos", "Z_VelRef", "Z_Vel", "Z_Current",
-                "E_PosRef", "E_Pos", "E_VelRef", "E_Vel", "E_Current",
-                "CNC_SegmentID", "LaserPower"};
+                "X_PosRef",         "X_Pos",        "X_VelRef",     "X_Vel",        "X_Current",
+                "Y_PosRef",         "Y_Pos",        "Y_VelRef",     "Y_Vel",        "Y_Current",
+                "Z_PosRef",         "Z_Pos",        "Z_VelRef",     "Z_Vel",        "Z_Current",
+                "E_PosRef",         "E_Pos",        "E_VelRef",     "E_Vel",        "E_Current",
+                "CNC_SegmentID",    "LaserPower",   "LaserFactor",  "MPArea",       "MPFormFactor", 
+                "MPEccentricity",   "MPDia0",       "MPDia90",      "Cx",           "Cy"};
 
             LoggerHeader loggerHeader = new LoggerHeader
             {
@@ -382,6 +384,15 @@ namespace Essentium3D.DeD.Models
             Controller101.DataLogger.StartUploadTimer(loggerHeader);
         }
 
+        private readonly Register LaserFactor = new Register(Registers.Controller101.MELT_POOL_LASER_FACTOR);
+        private readonly Register MPArea = new Register(Registers.Controller101.MELT_POOL_AREA);
+        private readonly Register MPFormFactor = new Register(Registers.Controller101.MELT_POOL_FORMFACTOR);
+        private readonly Register MPEccentricity = new Register(Registers.Controller101.MELT_POOL_ECCENTRICITY);
+        private readonly Register MPDiameter0 = new Register(Registers.Controller101.MELT_POOL_DIAMETER0);
+        private readonly Register MPDiameter90 = new Register(Registers.Controller101.MELT_POOL_DIAMETER90);
+        private readonly Register MPCentroidX = new Register(Registers.Controller101.MELT_POOL_CENTROID_X);
+        private readonly Register MPCentroidY = new Register(Registers.Controller101.MELT_POOL_CENTROID_Y);
+
         protected void ConfigureLogger(Controller controller)
         {
             int check = controller.InitialConfiguration.DataLoggerGap;
@@ -394,11 +405,18 @@ namespace Essentium3D.DeD.Models
             //// Group    1 2 3 4 5
             //// Axis     X Y Z E Misc
 
-
-            // ADD Misc: CNC Segment ID, LaserPower
+            // ADD Misc: CNC Segment ID, LaserPower, Laser Power Factor, melt pool parameters
             int group = 5;
             controller.DataLogger.ConfigureLogDataEntry((_toolHeads[0].X as Axis), $"CNCAStatus", isArray: true, 9, group: group, 1);
             controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, "AOutPort", true, index: 1, group: group, entryNum: 2);
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, LaserFactor.Name, true, LaserFactor.Index, group, 3);
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, MPArea.Name, true, MPArea.Index, group, 4);
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, MPFormFactor.Name, true, MPFormFactor.Index, group, 5);
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, MPEccentricity.Name, true, MPEccentricity.Index, group, 6);
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, MPDiameter0.Name, true, MPDiameter0.Index, group, 7);
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, MPDiameter90.Name, true, MPDiameter90.Index, group, 8);
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, MPCentroidX.Name, true, MPCentroidX.Index, group, 9);
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, MPCentroidY.Name, true, MPCentroidY.Index, group, 10);
         }
 
         public override void StopDataLogging()
@@ -1218,6 +1236,18 @@ namespace Essentium3D.DeD.Models
             {
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNames.ToolHead0, $"Error moving Axis {Args.AxisID}"));
             }
+        }
+
+        private void BlobFoundHandler(IDescribe Sender, GatedEventBase ThisEvent, BlobArgs Args)
+        {
+            var msg = $"{Registers.Controller101.MELT_POOL_AREA}={Args.Area};" +
+                      $"{Registers.Controller101.MELT_POOL_FORMFACTOR}={Args.FormFactor * 1000:F3};" +
+                      $"{Registers.Controller101.MELT_POOL_ECCENTRICITY}={Args.Eccentricity * 1000:F3};" +
+                      $"{Registers.Controller101.MELT_POOL_DIAMETER0}={Args.FeritDiameter0:F3};" +
+                      $"{Registers.Controller101.MELT_POOL_DIAMETER90}={Args.FeritDiameter90:F3};" +
+                      $"{Registers.Controller101.MELT_POOL_CENTROID_X}={Args.CentroidX:F3};" +
+                      $"{Registers.Controller101.MELT_POOL_CENTROID_Y}={Args.CentroidY:F3};";
+            Messenger101.SendBulkMessage(msg);
         }
 
         private void FindBedHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)

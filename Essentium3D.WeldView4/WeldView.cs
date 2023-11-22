@@ -262,7 +262,6 @@ namespace Essentium3D.WeldView
             }
         }
 
-
         /// <summary>
         /// Send settings to GUI and device
         /// </summary>
