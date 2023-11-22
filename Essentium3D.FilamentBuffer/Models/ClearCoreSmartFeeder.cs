@@ -353,11 +353,11 @@ namespace Essentium3D.SmartFeeder.Models
             {
                 var args = new HseEventArgs(ErrorSeverity.Critical, (uint)EventLocalCodes.SMARTFEEDER_CLEARCORE_DISCONNECTED,
                             ModelNames.SmartFeeder,
-                            $"ClearCore Disconnected. Please check if the Ethernet cable is connected and Clearcore is Powered on");
+                            $"ClearCore Disconnected.Please check if the Ethernet cable is connected and Clearcore is Powered on. Try Restarting the HMI");
                 CommonEvents.Processor.AddTask(HseEventArgs.Task(this, args));
+                Disconnect();
 
             }
-
 
         }
         /// <summary>
