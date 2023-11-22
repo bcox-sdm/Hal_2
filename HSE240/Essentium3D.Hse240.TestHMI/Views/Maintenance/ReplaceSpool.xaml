@@ -58,6 +58,7 @@
                                     DisplayMemberPath="NameIdentification" SelectedItem="{Binding SelectedCanisterSwap}" Text="Select Canister">
                     </ComboBox>
                     <StackPanel Grid.Row="2" Margin="0,20,0,0">
+                        <Button Content="Replace Spool" Margin="5" Command="{Binding ReplaceSpool}"></Button>
                         <Button Content="Load ToolHead" Margin="5" Command="{Binding LoadToolHead}" Height="60" FontSize="20"></Button>
                         <Button Content="Purge ToolHead" Margin="5" Command="{Binding PurgeToolHead}" Height="60" FontSize="20"></Button>
                         <Button Content="Unload Material" Margin="5" Command="{Binding UnloadCanister}" Height="60" FontSize="20"></Button>
