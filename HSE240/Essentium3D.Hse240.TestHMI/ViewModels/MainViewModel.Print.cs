@@ -194,6 +194,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             try
             {
+                if (PrinterState == MainState.PRINTING)
+                {
+                    await _printServiceClient.PauseAsync(new Google.Protobuf.WellKnownTypes.Empty());
+                }
+                
                 await _printServiceClient.CancelAsync(new Google.Protobuf.WellKnownTypes.Empty());
                 _syncContext.Post(delegate
                 {

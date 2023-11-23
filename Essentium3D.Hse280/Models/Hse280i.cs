@@ -28,17 +28,6 @@ namespace Essentium3D.Hse280.Models
 
         #region Methods
 
-        [Obsolete("This method is depricated", true)]
-        public bool IsJogging(AxisId axisId)
-        {
-            throw new NotImplementedException();
-        }
-
-        [Obsolete("This method is depricated", true)]
-        public void SetHeaterTemp(double temp)
-        {
-            throw new NotImplementedException();
-        }
 
         #endregion Methods
     }

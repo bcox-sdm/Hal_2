@@ -8,13 +8,13 @@ using Essentium3D.Support.Interfaces;
 
 namespace Essentium3D.Hse240.Interfaces
 {
-    public interface IHse240Peripherals : IPeripherals, ICalibrationSensor, IAutoFilamentSwap, IDexToolhead,
+    public interface IHse240Peripherals : IDataLogger, ICalibrationSensor, IAutoFilamentSwap, IDexToolhead,
                                           ISafetyDoor, IWipeStation, IHeatedChamber, IHeatedBed, IVacuumBedPWM//, IIOBoardHandler
     {
 
         // Move to IOBoard Interface
-        SafetyStatus SafetyStatus { get; } //IOBoard Property needs to move to IOBoard Interface
-        IOBoardStatus IOBoardStatus { get; } //IOBoard Property needs to move to IOBoard Interface
+        SafetyStatus SafetyStatus { get; } //Safety Board currently connected to IOBoard
+        IOBoardStatus IOBoardHeaterStatus { get; } //IOBoard Property needs to move to IOBoard Interface
 
         SerialFanDevice InterfaceBoard { get; }
 

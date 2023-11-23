@@ -81,7 +81,11 @@ namespace MeasurePart.BaumerOM20
 
         private void MeasurePartPrepareHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            Sensor.TurnOnLaser();
+            if (!Sensor.IsLaserOn())
+            {
+                Sensor.TurnOnLaser();
+                Thread.Sleep(400);                                      // Allow laser to turn on, allow to gantry to settle
+            }
         }
 
         private void MeasurePartResetHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
@@ -93,8 +97,6 @@ namespace MeasurePart.BaumerOM20
         private void MeasurePartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             var Measurements = new List<double>();
-            Sensor.TurnOnLaser();
-            Thread.Sleep(400);                                      // Allow laser to turn on, allow to gantry to settle
             var LastX = 0.0;
             var LastY = 0.0;
             var XArgs = new MovementArgs(AxisID.X, 0, 0, true);     // Relative move to 3:00 position
@@ -130,7 +132,6 @@ namespace MeasurePart.BaumerOM20
             }
             Logger.WriteDebug($"PartHeight Distances. Max: {PartHeight}, Sequence: {s.Substring(0, s.Length - 2)}");
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PartHeight, new DoubleArgs() { D = PartHeight }));
-            Sensor.TurnOffLaser();
         }
 
         private void MeasurePartDoneHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)

@@ -87,6 +87,5 @@ namespace Essentium3D.Hse.Interfaces
         /// <param name="distances"></param>
         void GroupMoveRelative(MoveRelativeCommand distances);
         
-        bool IsPrinting { get; }
     }
 }

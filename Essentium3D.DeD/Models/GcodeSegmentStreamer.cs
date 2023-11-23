@@ -9,69 +9,38 @@ namespace Essentium3D.DeD.Models
 {
     public class GcodeSegmentStreamer : GcodeSegmentStreamerBase
     {
+        public delegate bool RecipeComparison(Gnode.Gnode candidate, Gnode.Gnode d);
+
+        // Longest line
+        //    if (gnode.Length > TopLines[i].Length)
+        // Least Y (6:00 position)
+        //    if (gnode.Y<TopLines[i].Y)
+
+        private SamplingRecipe[] Recipes = new SamplingRecipe[4];
+
         public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, 
                                     IBedSettings bedParameters, LaserSettings laserSettings, Dictionary<string, ICode> codes, bool attachToPrint = false) 
                                         : base(gcodeFileName, toolheads, cncParameters, bedParameters, codes, attachToPrint)
         {
             _converter = new AgitoConverter(toolheads, cncParameters, bedParameters, laserSettings, codes);
 
+            Recipes[0] = new SamplingRecipe((Gnode.Gnode Candidate, Gnode.Gnode Existing) => { return Candidate.X > Existing.X; });    // 3:00 position
+            Recipes[1] = new SamplingRecipe((Gnode.Gnode Candidate, Gnode.Gnode Existing) => { return Candidate.Y > Existing.Y; });    // 12:00
+            Recipes[2] = new SamplingRecipe((Gnode.Gnode Candidate, Gnode.Gnode Existing) => { return Candidate.X < Existing.X; });    // 9:00
+            Recipes[3] = new SamplingRecipe((Gnode.Gnode Candidate, Gnode.Gnode Existing) => { return Candidate.Y < Existing.Y; });    // 6:00
+
             CreateInitialPrintSegments();
         }
-
-        private const double LayerZTolerance = 0.05;
-        private double LastZ = 0;
-        private const int MaxLines = 10;
-        private int LineIdx = -1;                                   // Index of last (shortest) line in list, -1 if no lines in the list
-        private Gnode.Gnode[] TopLines = new Gnode.Gnode[MaxLines + 1];
-        // Keep top MaxLines longest lines in descending order based on length
-        // One extra element to ease edge conditions below
 
         protected override void RecordSamplePoints(Gnode.Gnode gnode)
         {
             if (gnode.IsPrintMove)
             {
-                int i = LineIdx;
-
-                while (i >= 0)
-                {
-                    if (gnode.Y < TopLines[i].Y)
-                    {
-                        TopLines[i + 1] = TopLines[i];
-                        i--;
-                    }
-                    else
-                    {
-                        break;
-                    }
-                }
-                TopLines[i + 1] = gnode;
-                if (LineIdx < MaxLines - 1)
-                {
-                    LineIdx++;
-                    LastZ = gnode.Z;
-                }
-                //while (i >= 0)
-                //{
-                //    if (gnode.Length > TopLines[i].Length)
-                //    {
-                //        TopLines[i + 1] = TopLines[i];
-                //        i--;
-                //    }
-                //    else
-                //    {
-                //        break;
-                //    }
-                //}
-                //TopLines[i + 1] = gnode;
-                //if (LineIdx < MaxLines - 1)
-                //{
-                //    LineIdx++;
-                //    LastZ = gnode.Z;
-                //}
+                foreach( SamplingRecipe Recipe in Recipes)
+                    Recipe.CheckSample(gnode);
             }
         }
 
-        private Random Picker = new Random();
         /// <summary>
         /// Return x,y coordinates for measuring and ideal height (z) 
         /// 
@@ -79,32 +48,22 @@ namespace Essentium3D.DeD.Models
         ///     Will automatically reset for next layer
         /// </summary>
         ///
-        /// <param name="PickRandomly">true if to pick randomly, returns longest line if not random</param>
-        /// <returns>x,y coordinates to measure part height, Z is ideal height for this layer</returns>
+        /// <returns>For each define recipe, returns x,y coordinates to measure part height, Z is ideal height for this layer, null if no points</returns>
         /// 
-        public override double[] SamplingPoint(bool PickRandomly)
+        public override List<double[]> SamplingPoint()
         {
-            if (LineIdx < 0)
-                return null;
+            var result = new List<Double[]>();
 
-            int idx = PickRandomly ? Picker.Next(LineIdx + 1) : 0;
-
-            double[] result = null;
-
-            Gnode.Gnode PointToMeasure = TopLines[idx];
-
-            if (PointToMeasure != null)
+            foreach (SamplingRecipe Recipe in Recipes)
             {
-                result = new double[]
-                    {
-                        (PointToMeasure.Machine.EndPosition[0] + PointToMeasure.Machine.StartPosition[0]) / 2,
-                        (PointToMeasure.Machine.EndPosition[1] + PointToMeasure.Machine.StartPosition[1]) / 2,
-                        LastZ
-                    };
+                var NewPoint = Recipe.SamplingPoint();
+                if (NewPoint != null)
+                    result.Add(NewPoint);
+                Recipe.ResetSamples();
             }
 
-            LineIdx = -1;
             return result;
         }
     }
+
 }

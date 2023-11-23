@@ -8,7 +8,6 @@ namespace Common.GatedEvents
     /// <typeparam name="TArgs"></typeparam>
     public class TaskEvent<TArgs> : TaskEventBase, IDescribe where TArgs : BaseArgs, IDescribe
     {
-        public IDescribe Sender;
         public GatedEventWithArgs<TArgs> Event;
         public TArgs Args;
 
@@ -30,6 +29,8 @@ namespace Common.GatedEvents
             this.Args = Args;
             this.TaskToRunWhenDone = TaskToRunWhenDone;
             this.AlwaysProcess = AlwaysProcess;
+            if (!CommonEvents.IsDebugLogging)
+                LogThis = false;
         }
 
         /// <summary>

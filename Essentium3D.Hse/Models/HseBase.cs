@@ -87,7 +87,7 @@ namespace Essentium3D.Hse.Models
         public Dictionary<int, PeripheralRegister> PeripheralMcodeRegisters { get; set; } // DEPRICATED, replaced by PeripheralMCode used in the HAL. TODO: delete references.
         public Version MinFirmwareVersion { get; set; }
         public Version MinUserProgramVersion { get; set; }
-        public abstract ON_OFF StepMode { get; set; }
+        public abstract bool StepMode { get; set; }
         public abstract int FeedrateOverride { get; set; }
 
         #endregion Properties

@@ -14,12 +14,12 @@ using Essentium3D.Peripherals.LL.SerialFan;
 using Essentium3D.SmartFeeder.Interfaces;
 using Essentium3D.SmartFeeder.Models;
 using Essentium3D.Support.Extensions;
-using Essentium3D.Support.Interfaces;
-using Essentium3D.Support.Models;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using Essentium3D.Support.Interfaces;
+using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -39,6 +39,44 @@ namespace Essentium3D.Hse240.Models
          */
         #endregion Description
 
+        #region Members
+
+        /// <summary>
+        /// Manage peripheral monitors
+        /// </summary>
+        private PeripheralsMonitor _peripheralsMonitor;
+
+        /// <summary>
+        /// Swap Axis model
+        /// </summary>
+        protected ISwapAxis SwapAxis { get; set; }
+
+        #endregion Members
+
+
+        public bool DataLoggerState
+        {
+            get
+            {
+                if (_loggerState == null)
+                    return false;
+                switch (_loggerState.Value)
+                {
+                    case LoggerState.LOGGING:
+                        return true;
+                    case LoggerState.NOT_LOGGING:
+                    case LoggerState.TEMPORARY_PAUSED:
+                    default:
+                        return false;
+                }
+            }
+        }
+
+        AgitoStatusItem<LoggerState> _loggerState;
+
+        /// <summary>
+        /// Builds HSE 240 Peripherals
+        /// </summary>
         public override void CreatePeripherals()
         {
             SafetyDoorSettings = SafetyDoorSettings.Load($"{_featuresPath}{FileNames.SAFETY_DOOR_PARAMS}").Save();
@@ -51,27 +89,66 @@ namespace Essentium3D.Hse240.Models
             var softEnablePort = Controller101Axes.First(a => a.PortIdChar == SoftEnableSettings.SoftEnablePort);
             SoftEnable = new AgitoDigitalOutput(softEnablePort, SoftEnableSettings.SoftEnableOutput);
 
-            var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
-            SmartFeeder = new ClearCoreSmartFeeder(config.IpAddress, config.port, config.NumberOfCanisters, config.DisableHeadSwitches)
+            var smartFeederConfig = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
+            SmartFeeder = new ClearCoreSmartFeeder(smartFeederConfig.IpAddress, smartFeederConfig.port, smartFeederConfig.NumberOfCanisters, smartFeederConfig.DisableHeadSwitches)
             {
-                AntiWindupThreashold = config.AntiWindupThreashold,
-                FeedSpeed = config.FeedSpeed,
-                Ki = config.Ki,
-                MaxIntegral = config.MaxIntegral,
-                TorqueSetPoint = config.TorqueSetPoint,
-                PulsesPerMM_Denominator = config.PulsesPerMM_Denominator,
-                PulsesPerMM_Numerator = config.PulsesPerMM_Numerator,
-                TorqueThreshold = config.TorqueThreshold,
-                TorquePreload = config.TorquePreload
+                AntiWindupThreashold = smartFeederConfig.AntiWindupThreashold,
+                FeedSpeed = smartFeederConfig.FeedSpeed,
+                Ki = smartFeederConfig.Ki,
+                MaxIntegral = smartFeederConfig.MaxIntegral,
+                TorqueSetPoint = smartFeederConfig.TorqueSetPoint,
+                PulsesPerMM_Denominator = smartFeederConfig.PulsesPerMM_Denominator,
+                PulsesPerMM_Numerator = smartFeederConfig.PulsesPerMM_Numerator,
+                TorqueThreshold = smartFeederConfig.TorqueThreshold,
+                TorquePreload = smartFeederConfig.TorquePreload
             };
 
             // Configure vacuum bed pressure sensor
             VacuumBedPWMSettings = VacuumBedPWMSettings.Load($"{_featuresPath}{FileNames.VACUUM_BED_PARAMS}").Save();
             PressureSensor = new AnalogInput(X0, 1);
 
+            // This peripheal is using MonitorClientBase architecture
+            // This is useful to create monitors for different devices with different monitoring rates
+            _peripheralsMonitor = new PeripheralsMonitor(new List<IMonitorClient>()
+            {
+                //new UdpSocketClient(this, TimeSpan.FromMilliseconds(1000)),
+                new BuildVolumeTemperatureClient(this, BuildVolumeBlowerSettings.ControlPeriod),
+                new CanisterWatchdogClient(this, TimeSpan.FromSeconds(smartFeederConfig.CanisterOpenAlarmTime)),
+            });
+
         }
 
-        #region Control Boards Common
+        /// <summary>
+        /// Creates monitoring for peripherals
+        /// </summary>
+        protected override void CreatePeripheralStatus()
+        {
+            _loggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
+            _statusMonitor.agitoStatusItems.Add(_loggerState);
+
+            CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as AgitoDigitalInput).IOSource, "DInPort", x => (x & 1 << (CalibrationSensor as AgitoDigitalInput).InputNum - 1) != 0);
+            _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
+
+            // List of Mcode with the same conversion. 
+            foreach (var mCode in PeripheralMCode)
+            {
+                foreach (var requestSetParams in PeripheralMCode[mCode.Key].RequestSetParameterList)
+                {
+                    // Add request monitor for each request setpoint param group in this mcode
+                    Register requestRegisterSarg = requestSetParams.RequestRegister;
+                    requestSetParams.RequestMonitor = new AgitoStatusItem<bool>(Messenger101, requestRegisterSarg.ToString(), x => x != 0);
+                    _statusMonitor.agitoStatusItems.Add(requestSetParams.RequestMonitor);
+
+                    // Add setpoint monitor for each request setpoint param group in this mcode
+                    Register setpointtRegisterSarg = requestSetParams.SetpointRegister;
+                    requestSetParams.SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointtRegisterSarg.ToString(), x => x);
+                    _statusMonitor.agitoStatusItems.Add(requestSetParams.SetpointMonitor);
+                }
+            }
+        }
+
+        #region Interface Boards / PWM Board
+
 
         public SerialFanDevice InterfaceBoard => SerialPwmDeviceV1.Instance;
 
@@ -84,38 +161,51 @@ namespace Essentium3D.Hse240.Models
                 return false;
             }
         }
-        public bool IoBoardConnected {
-            get
-            {
-                if(Hardware.Data.DataManager.Instance is not null)
-                   return DataManager.Instance.IoBoard.IsConnected();
-                return false;
-            }
-        }
 
-        public IOBoardStatus IOBoardStatus
+        public bool InitializePwmBoard()
         {
-            get
+            /*
+                Please default the BV Blower PWM Frequency to 8KHz
+                Please restrict the BV Blower Duty to 60% maximum, otherwise it just draws too much current flow and will burn the fuse.
+                For Part Blower Fans, please default the frequency to 4KHz
+                For BV Light, please default the PWM frequency to 10KHz, and Duty to 50%
+                For Heat Break Fans, it doesn't matter as it is just ON/OFF control
+                Interface Board (HSE 240)
+
+                Fan 1 (Head 0 (T0) Heat Break Fan) 100%/10000
+                Fan 2 (Head 0 (T0) Part Blower Fan) 100%/4000
+
+                Fan 3 (Head 1 (T1) Heat Break Fan) 100%/10000
+                Fan 3 (Head 1 (T1) Part Blower Fan) 100%/4000
+
+                Fan 7 (Left BV DC Blower Fan) 50%/8000
+                Fan 8 (Right BV DC Blower Fan) 50%/8000
+
+                Lght 1 (Left side BV Light) 50%/10000
+                Lght 2 (Right side BV Light) 50%/10000
+            */
+
+            var connected = Hardware.Data.DataManager.Instance.ConnectPwmBoard();
+
+            if (connected)
             {
-                var status = new IOBoardStatus();
-                var isConnected = IoBoardV1.Instance.IsConnected();
-                status.BedInTemperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.InnerBed) : 110;
-                status.BedOutTemperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.OuterBed) : 120;
-                status.IR1Temperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.IR1) : 130;
-                status.IR2Temperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.IR2) : 140;
-                return status;
+                HardwareDevices.All<IPwmBlower>().Select(t => (t as PwmIoDeviceBase).Initialize(8000, 0, false)).ToList();
+                HardwareDevices.All<IPwmLight>().Select(t => (t as PwmIoDeviceBase).Initialize(10000, 50, true)).ToList();
+                HardwareDevices.All<IPwmFan>().Select(t => (t as PwmIoDeviceBase).Initialize(4000, 100, false)).ToList();
+
+                if (connected)
+                {
+                    int mayor = InterfaceBoard?.GetFirmwareRevisionInfo() ?? 0;
+                    var version = new Version($"{mayor}.0.0");
+                    if (Versions.InterfaceBoard > version)
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR, ModelNames.InterfaceBoard,
+                                                       $"Expected Version: {Versions.InterfaceBoard}\n Interface Board Version: {version}"));
+                }
 
             }
+            return connected;
         }
 
-        /// <summary>
-        /// Get all safety devices 
-        /// </summary>
-        public SafetyStatus SafetyStatus => IoBoardV1.Instance.GetSafetyFlags();
-
-
-        private bool _setDutyCycleDoneFan1 = false;
-        private bool _setDutyCycleDoneFan3 = false;
         // Controls the heatbreak Fan on every status update
         public void ControlHeatbreakFan(double h0Temp, double h1Temp)
         {
@@ -147,6 +237,50 @@ namespace Essentium3D.Hse240.Models
 
         }
 
+        #endregion Interface Boards / PWM Board
+
+        #region IOBoard
+
+        /// <summary>
+        /// Returns true if IOBoard is connected
+        /// </summary>
+        public bool IOBoardConnected {
+            get
+            {
+                if(Hardware.Data.DataManager.Instance is not null)
+                   return DataManager.Instance.IoBoard.IsConnected();
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Returns the status of IOBoard heaters
+        /// </summary>
+        public IOBoardStatus IOBoardHeaterStatus
+        {
+            get
+            {
+                var status = new IOBoardStatus();
+                var isConnected = IoBoardV1.Instance.IsConnected();
+                status.BedInTemperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.InnerBed) : 110;
+                status.BedOutTemperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.OuterBed) : 120;
+                status.IR1Temperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.IR1) : 130;
+                status.IR2Temperature = isConnected ? IoBoardV1.Instance.GetHeaterTemperature(HeaterChannel.IR2) : 140;
+                return status;
+
+            }
+        }
+
+        /// <summary>
+        /// Get all safety devices 
+        /// </summary>
+        public SafetyStatus SafetyStatus => IoBoardV1.Instance.GetSafetyFlags();
+        
+
+        //TODO: Check if IOboard Client needs to be used to monitor variables
+        /// <summary>
+        /// Monitor Client for IOBoard device
+        /// </summary>
         public class IoBoardClient : MonitorClientBase
         {
             private Hse240 _hse;
@@ -167,65 +301,7 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        public abstract class MonitorClientBase : IMonitorClient
-        {
-            #region Members
-
-            private static int _id;
-
-            #endregion Members
-
-            #region Properties
-
-            public Action Callback { get; set; }
-            public TimeSpan Period { get; set; }
-            public Action Stop { get; set; }
-            public int Id { get; } = _id++;
-
-            #endregion Properties
-
-            #region Constructor
-
-            public MonitorClientBase(TimeSpan period)
-            {
-                Callback = new Action(() => { });
-                Stop = new Action(() => { });
-                Period = period;
-            }
-
-            #endregion Constructor
-
-            #region Methods
-
-            protected MonitorClientBase(TimeSpan period, Action callback, Action stop)
-            {
-                Callback = callback ?? throw new ArgumentNullException(nameof(callback));
-                Stop = stop ?? throw new ArgumentNullException(nameof(stop));
-                Period = period;
-            }
-
-            #endregion Methods
-        }
-
-
-        public class PeripheralsMonitor : MultiClientController
-        {
-            #region Constructor
-
-            public PeripheralsMonitor(IEnumerable<IMonitorClient> clients) : base(clients)
-            {
-
-            }
-
-            public PeripheralsMonitor(IMonitorClient client) : base(client)
-            {
-
-            }
-
-            #endregion Constructor
-        }
-
-        #endregion IOBoard Common
+        #endregion IOBoard
 
         #region Smart Feeder v2
         public int CanisterJogSpeed { get; set; } = 4000; // TODO: Replace with mm/s once the ratio has been stablished
@@ -333,8 +409,6 @@ namespace Essentium3D.Hse240.Models
         }
 
         #endregion Smart Feeder v2
-
-        protected ISwapAxis SwapAxis { get; set; }
 
         #region Software Enable
 
@@ -456,50 +530,6 @@ namespace Essentium3D.Hse240.Models
             SetAllBuildVolumeBlowerFans(blowerSpeed);
         }
 
-        public bool InitializePwmBoard()
-        {
-            /*
-                Please default the BV Blower PWM Frequency to 8KHz
-                Please restrict the BV Blower Duty to 60% maximum, otherwise it just draws too much current flow and will burn the fuse.
-                For Part Blower Fans, please default the frequency to 4KHz
-                For BV Light, please default the PWM frequency to 10KHz, and Duty to 50%
-                For Heat Break Fans, it doesn't matter as it is just ON/OFF control
-                Interface Board (HSE 240)
-
-                Fan 1 (Head 0 (T0) Heat Break Fan) 100%/10000
-                Fan 2 (Head 0 (T0) Part Blower Fan) 100%/4000
-
-                Fan 3 (Head 1 (T1) Heat Break Fan) 100%/10000
-                Fan 3 (Head 1 (T1) Part Blower Fan) 100%/4000
-
-                Fan 7 (Left BV DC Blower Fan) 50%/8000
-                Fan 8 (Right BV DC Blower Fan) 50%/8000
-
-                Lght 1 (Left side BV Light) 50%/10000
-                Lght 2 (Right side BV Light) 50%/10000
-            */
-
-            var connected = Hardware.Data.DataManager.Instance.ConnectPwmBoard();
-
-            if (connected)
-            {
-                HardwareDevices.All<IPwmBlower>().Select(t => (t as PwmIoDeviceBase).Initialize(8000, 0, false)).ToList();
-                HardwareDevices.All<IPwmLight>().Select(t => (t as PwmIoDeviceBase).Initialize(10000, 50, true)).ToList();
-                HardwareDevices.All<IPwmFan>().Select(t => (t as PwmIoDeviceBase).Initialize(4000, 100, false)).ToList();
-
-                if (connected)
-                {
-                    int mayor = InterfaceBoard?.GetFirmwareRevisionInfo() ?? 0;
-                    var version = new Version($"{mayor}.0.0");
-                    if (Versions.InterfaceBoard > version)
-                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR, ModelNames.InterfaceBoard,
-                                                       $"Expected Version: {Versions.InterfaceBoard}\n Interface Board Version: {version}"));
-                }
-
-            }
-            return connected;
-        }
-
         /// <summary>
         /// Please restrict the BV Blower Duty to 60% maximum, otherwise it just draws too much current flow and will burn the fuse.
         /// </summary>
@@ -513,8 +543,8 @@ namespace Essentium3D.Hse240.Models
 
             foreach (var device in HardwareDevices.All<IPwmBlower>())
             {
-                device.DutyCycle = dutyCycle.Clamp(minSpeed, maxSpeed);
                 device.Enable = true;
+                device.DutyCycle = dutyCycle.Clamp(minSpeed, maxSpeed);
             }
         }
 
@@ -661,6 +691,8 @@ namespace Essentium3D.Hse240.Models
         }
 
         #endregion Build Volume
+
+
 
     }
 
