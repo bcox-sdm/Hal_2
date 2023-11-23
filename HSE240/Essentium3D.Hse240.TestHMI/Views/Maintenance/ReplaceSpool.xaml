@@ -61,6 +61,7 @@
                         <Button Content="Load ToolHead" Margin="5" Command="{Binding LoadToolHead}" Height="60" FontSize="20"></Button>
                         <Button Content="Purge ToolHead" Margin="5" Command="{Binding PurgeToolHead}" Height="60" FontSize="20"></Button>
                         <Button Content="Unload Material" Margin="5" Command="{Binding UnloadCanister}" Height="60" FontSize="20"></Button>
+                        
                     </StackPanel>
                 </Grid>
                 <Grid x:Name="SwapNozzleUnload">
