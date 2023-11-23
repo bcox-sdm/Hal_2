@@ -369,7 +369,7 @@
                             <ToggleButton IsChecked="{Binding VacuumAlarm}" Grid.Column="1" Grid.Row="3" IsEnabled="False" Margin="55,0,55,0"/>
 
                             <Label Grid.Row="2" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" Width="56" >Pressure</Label>
-                            <Label Grid.Row="3" Grid.Column="2" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center" Height="8" Width="8" />
+                            <Label Grid.Row="3" Grid.Column="2" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center" Height="8" Width="8"  Content="{Binding VacuumPressure}"/>
                         </Grid>
                     </GroupBox>
                     <GroupBox Header="Lights" Margin="0,8,0,0" >
