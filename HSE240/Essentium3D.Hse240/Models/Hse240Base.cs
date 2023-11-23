@@ -65,7 +65,8 @@ namespace Essentium3D.Hse240.Models
         protected AgitoHeater H1 { get; set; }
 
         protected AgitoToolheadBase T1 { get; set; }
-        public override ON_OFF StepMode { get { return Controller101.CNCA.StepMode; } set { Controller101.CNCA.StepMode = value; } }
+        public override bool StepMode { get { return Controller101.CNCA.StepMode == ON_OFF.ON; } set { Controller101.CNCA.StepMode = value ? ON_OFF.ON : ON_OFF.OFF; } }
+
 
         public override int FeedrateOverride { get { return Controller101.CNCA.Percents; } set { Controller101.CNCA.Percents = value; } }
 
@@ -89,8 +90,6 @@ namespace Essentium3D.Hse240.Models
         /// Variable used to live monitor the bed mapping results
         /// </summary>
         public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
-
-        public IStatusItem<LoggerState> LoggerState { get; protected set; }
 
         public Registers Registers240 { get; } = new Registers();
 

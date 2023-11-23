@@ -369,6 +369,13 @@ namespace MeasurePart.BaumerOM20
 
         #region Laser Control
 
+        public bool IsLaserOn()
+        {
+            ushort startAddress = 410;
+            ushort[] regs = ReadHoldingRegisters(startAddress, 1);
+            return regs[0] != 0;
+        }
+
         public void TurnOnLaser()
         {
             ushort startAddress = 410;

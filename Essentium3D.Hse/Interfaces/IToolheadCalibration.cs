@@ -43,5 +43,11 @@ namespace Essentium3D.Hse.Interfaces
         /// Returns true if the touch routine is active
         /// </summary>
         bool IsTouchActive { get; }
+
+
+        /// <summary>
+        /// Returns true if the calibration sensor touch routine is active
+        /// </summary>
+        bool IsCalibrationTouchActive { get; }
     }
 }
