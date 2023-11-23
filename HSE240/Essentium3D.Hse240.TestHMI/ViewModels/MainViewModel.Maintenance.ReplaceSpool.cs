@@ -61,11 +61,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _PurgeToolHead = new DelegateCommand(async p => await PurgeMaterial(p), (object o) => true);
             _CancelLoadUnload = new DelegateCommand(async p => CancelLoadUnloadMethod(), (object o) => true);
 
-            _CanisterStatusDetail = new DelegateCommand(async p => await CanisterStatusDetailMethod(p), (object o) => true);
+            
         }
-
-        public ICommand CanisterStatusDetail => _CanisterStatusDetail;
-        private DelegateCommand _CanisterStatusDetail;
 
 
         public ICommand GoToReplaceSpool => _GoToReplaceSpool;
@@ -168,13 +165,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         }
 
-        public async Task CanisterStatusDetailMethod(object obj)
-        {
-           
-            CanisterStatus newWindow = new CanisterStatus();
-            newWindow.DataContext= CanisterStateVM;
-            newWindow.Show();
-        }
 
         public async Task ReplaceloadMaterial(object obj)
         {

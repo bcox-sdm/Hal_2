@@ -6,7 +6,8 @@
         xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.Views" 
         xmlns:loca1="clr-namespace:Essentium3D.Hse240.TestHMI.UserControls"
         mc:Ignorable="d"
-        Title="CanisterStatus" Height="750" Width="485" WindowStartupLocation="CenterScreen">
+        Title="CanisterStatus" Height="750" Width="485" WindowStartupLocation="CenterScreen"
+        Closing="Window_Closing">
     <StackPanel Orientation="Horizontal">
         <GroupBox Margin="3" Header="Canister 0">
             <loca1:CanisterStatusView DataContext="{Binding  CanisterStatus[0] }"/>

@@ -169,7 +169,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 if (canisterStatusWindow == null)
                 {
-                    canisterStatusWindow = new CanisterStatus();
+                    canisterStatusWindow = new CanisterStatus(this);
                     canisterStatusWindow.DataContext = CanisterStateVM;
                 }
 
