@@ -76,11 +76,17 @@ namespace MeasurePart.BLTouch
             WaitForSample.Set();                                    // Reset in case waiting for sample
         }
 
+        private bool AlreadyMoved = false;                          // User can deploy/retract sensor as many times as they want, but it should only move Z down once.
+                                                                    //  If we don't restrict this, Z rachets down each time.
         private void MeasurePartPrepareHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            var args = new MovementArgs(AxisID.Z, 10, 0, true); // Get some clearance, don't know if close or far from part
-            CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, args,
-                                          new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, args)));
+            if (!AlreadyMoved)
+            {
+                AlreadyMoved = true;
+                var args = new MovementArgs(AxisID.Z, 5, 0, true);  // Get some clearance, don't know if close or far from part
+                CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, args,
+                                              new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, args)));
+            }
 
             Sensor.DeployTouch();
         }
@@ -99,6 +105,7 @@ namespace MeasurePart.BLTouch
         private AutoResetEvent WaitForSample = new AutoResetEvent(false);
         private void MeasurePartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
+            AlreadyMoved = false;                                   // Reset latch so it will move Z down to clear sensor if it is deployed again
             bool isBLTouchReady = IsBLTouchReady();
 
             if (!isBLTouchReady)
