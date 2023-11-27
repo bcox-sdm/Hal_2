@@ -187,6 +187,9 @@ namespace Common.Events
         public static GatedEventWithArgs<BoolArgs>          IOBoardConnected;           // BoolArgs
 
         public static GatedEventWithArgs<IntIntArgs>        CanisterStatus;             // IntIntArgs
+        public static GatedEventWithArgs<IntBoolArgs>       CanisterHeadStatus;         // IntBoolArgs
+        public static GatedEventWithArgs<IntDoubleArgs>     CanisterTorque;             // IntDoubleArgs
+        public static GatedEventWithArgs<IntIntArgs>        CanisterVendorState;        // IntIntArgs
 
         public static GatedEventWithArgs<DoubleArgs>        T0ZOffset;                  // DoubleArgs
         public static GatedEventWithArgs<DoubleArgs>        T1ZOffset;                  // DoubleArgs

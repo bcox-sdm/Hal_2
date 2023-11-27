@@ -98,13 +98,13 @@ namespace Essentium3D.Hse240.Models
             if (VacuumPressure.Value >= VacuumBedSettings.MinVacuumPressure & VacuumBedSettings.IsVacuumMonitorEnabled)
             {
                 var message = "Vaccum pressure has dropped below threshold";
-                DoOneEvent(HseEvents.VACUUM_BED_PRESSURE, ModelNames.ToolHead0, message, ref Task, ref ReportedEvents0);
+                DoOneEvent(HseEvents.VACUUM_BED_PRESSURE, ModelNames.Controller0, message, ref Task, ref ReportedEvents0);
             }
             else if ((ReportedEvents0 & HseEvents.VACUUM_BED_PRESSURE) != 0)
             {
                 ReportedEvents0 &= ~HseEvents.VACUUM_BED_PRESSURE;
                 Task = HseEventArgs.Task(this, new HseEventArgs(ErrorSeverity.ResolveError, (uint)HseEvents.VACUUM_BED_PRESSURE,
-                                                                                ModelNames.ToolHead0, ""), Task);
+                                                                                ModelNames.Controller0, ""), Task);
             }
 
             if (Task != null)

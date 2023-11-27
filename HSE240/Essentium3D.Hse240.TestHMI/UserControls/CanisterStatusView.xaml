@@ -1,0 +1,77 @@
+﻿<UserControl x:Class="Essentium3D.Hse240.TestHMI.UserControls.CanisterStatusView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.UserControls" xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="100">
+    <UserControl.Resources >
+        <Style TargetType="ToggleButton">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                        <Border CornerRadius="3" Width="10" Height="10" Background="{TemplateBinding Background}">
+                            <ContentPresenter Margin="3" 
+               HorizontalAlignment="Center" 
+               VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Background">
+                                    <Setter.Value>
+                                        <SolidColorBrush Color="LawnGreen" />
+
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="False">
+                                <Setter Property="Background">
+                                    <Setter.Value>
+                                        <SolidColorBrush Color="Red" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <StackPanel HorizontalAlignment="Left">
+        <Label>State :</Label>
+        <Label Content="{Binding Status}"> </Label>
+        <Label>Torque :</Label>
+        <Label Content="{Binding Torque}"></Label>
+        <Label>Head Sensor:</Label>
+        <ToggleButton IsEnabled="False"   IsChecked="{Binding HeadSensor}" />
+        <Label>AtTargetPosition:</Label>
+        <ToggleButton IsEnabled="False"   IsChecked="{Binding AtTargetPosition,Mode=OneWay}" />
+        <Label>StepsActive:</Label>
+        <ToggleButton IsEnabled="False"   IsChecked="{Binding StepsActive,Mode=OneWay}" />
+        <Label>AtTargetVelocity:</Label>
+        <ToggleButton IsEnabled="False"   IsChecked="{Binding AtTargetVelocity,Mode=OneWay}" />
+        <Label>MoveDirection:</Label>
+        <ToggleButton IsEnabled="False"   IsChecked="{Binding MoveDirection,Mode=OneWay}" />
+        <Label>MotorInFault:</Label>
+        <ToggleButton IsEnabled="False"   IsChecked="{Binding MotorInFault,Mode=OneWay}" />
+        <Label>Enabled:</Label>
+        <ToggleButton IsEnabled="False"   IsChecked="{Binding Enabled,Mode=OneWay}" />
+        <Label>PositionalMove:</Label>
+        <ToggleButton IsEnabled="False"   IsChecked="{Binding PositionalMove,Mode=OneWay}" />
+        <Label>HlfbState:</Label>
+        <ToggleButton IsEnabled="False"   IsChecked="{Binding HlfbState,Mode=OneWay}" />
+        <Label>AlertsPresent:</Label>
+        <ToggleButton IsEnabled="False"   IsChecked="{Binding AlertsPresent,Mode=OneWay}" />
+        <Label>ReadyState:</Label>
+        <ToggleButton IsEnabled="False"   IsChecked="{Binding ReadyState,Mode=OneWay}" />
+        <Label>Triggering:</Label>
+        <ToggleButton IsEnabled="False"   IsChecked="{Binding Triggering,Mode=OneWay}" />
+        <Label>InPositiveLimit:</Label>
+        <ToggleButton IsEnabled="False"   IsChecked="{Binding InPositiveLimit,Mode=OneWay}" />
+        <Label>InNegativeLimit:</Label>
+        <ToggleButton IsEnabled="False"   IsChecked="{Binding InNegativeLimit,Mode=OneWay}" />
+        <Label>InEStopSensor:</Label>
+        <ToggleButton IsEnabled="False"   IsChecked="{Binding InEStopSensor,Mode=OneWay}" />
+    </StackPanel>
+</UserControl>
