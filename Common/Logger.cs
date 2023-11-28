@@ -14,7 +14,7 @@ namespace Common
             var trace = new StackTrace().GetFrame(2);
             var methodInfo = new StackTrace().GetFrame(2).GetMethod();
             var className = methodInfo.ReflectedType.FullName;
-            var logEventInfo = LogEventInfo.Create(LogLevel.Info, "Common.Logger", CultureInfo.InvariantCulture, className+ " ::: "+ methodInfo.Name + " ::: " + msg, null);
+            var logEventInfo = LogEventInfo.Create(LogLevel.Info, "Common.Logger", CultureInfo.InvariantCulture,   msg, null);
             logEventInfo.SetCallerInfo(className, methodInfo.Name, trace.GetFileName(), trace.GetFileLineNumber());
             return logEventInfo;
         }
