@@ -1,6 +1,8 @@
 ﻿using NLog.Config;
 using NLog.Targets;
 using NLog;
+using System.Globalization;
+using System.Diagnostics;
 
 namespace Common
 {
@@ -8,24 +10,41 @@ namespace Common
     {
         private static readonly NLog.Logger _instance = LogManager.GetCurrentClassLogger();
 
+        private static LogEventInfo GetEventInfo(LogLevel level, string msg) {
+            var trace = new StackTrace().GetFrame(2);
+            var methodInfo = new StackTrace().GetFrame(2).GetMethod();
+            var className = methodInfo.ReflectedType.FullName;
+            var logEventInfo = LogEventInfo.Create(LogLevel.Info, "Common.Logger", CultureInfo.InvariantCulture, className+ " ::: "+ methodInfo.Name + " ::: " + msg, null);
+            logEventInfo.SetCallerInfo(className, methodInfo.Name, trace.GetFileName(), trace.GetFileLineNumber());
+            return logEventInfo;
+        }
         public static void WriteError(string msg)
         {
-            _instance.Error(msg);
+            
+            var logEventInfo = GetEventInfo(LogLevel.Error, msg);
+            _instance.Log(logEventInfo);
+            
         }
 
         public static void WriteInfo(string msg)
         {
-            _instance.Info(msg);
+            var logEventInfo = GetEventInfo(LogLevel.Info, msg);
+            _instance.Log(logEventInfo);
+           // _instance.Info(msg);
         }
 
         public static void WriteDebug(string msg)
         {
-            _instance.Debug(msg);
+            var logEventInfo = GetEventInfo(LogLevel.Debug, msg);
+            _instance.Log(logEventInfo);
+            //_instance.Debug(msg);
         }
 
         public static void WriteTrace(string msg)
         {
-            _instance.Trace(msg);
+            var logEventInfo = GetEventInfo(LogLevel.Trace, msg);
+            _instance.Log(logEventInfo);
+           // _instance.Trace(msg);
         }
 
         public static void ConfigureNlogRecommended(LogLevel level)

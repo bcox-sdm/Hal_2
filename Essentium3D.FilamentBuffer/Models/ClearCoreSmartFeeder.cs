@@ -99,12 +99,13 @@ namespace Essentium3D.SmartFeeder.Models
                     builder.AddNLog();  // Add NLog to the logging pipeline
                 });
 
-                NLog.LogManager.Setup().LoadConfiguration(builder =>
-                {
-                    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Info).WriteToConsole();
-                    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Debug).WriteToFile(fileName: "SmartFeederLogger.txt");
-                    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Trace).WriteToFile(fileName: "SmartFeederLogTrace.txt");
-                });
+                //Now We configure the logs in a upper level not here
+                //NLog.LogManager.Setup().LoadConfiguration(builder =>
+                //{
+                //    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Info).WriteToConsole();
+                //    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Debug).WriteToFile(fileName: "SmartFeederLogger.txt");
+                //    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Trace).WriteToFile(fileName: "SmartFeederLogTrace.txt");
+                //});
 
                 // Set the logger factory as the default logger factory
                 Log = loggerFactory.CreateLogger<ClearCoreSmartFeeder>();
