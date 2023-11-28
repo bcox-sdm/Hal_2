@@ -409,14 +409,15 @@ namespace Essentium3D.DeD.Models
             int group = 5;
             controller.DataLogger.ConfigureLogDataEntry((_toolHeads[0].X as Axis), $"CNCAStatus", isArray: true, 9, group: group, 1);
             controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, "AOutPort", true, index: 1, group: group, entryNum: 2);
-            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, LaserFactor.Name, true, LaserFactor.Index, group, 3);
-            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, MPArea.Name, true, MPArea.Index, group, 4);
-            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, MPFormFactor.Name, true, MPFormFactor.Index, group, 5);
-            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, MPEccentricity.Name, true, MPEccentricity.Index, group, 6);
-            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, MPDiameter0.Name, true, MPDiameter0.Index, group, 7);
-            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, MPDiameter90.Name, true, MPDiameter90.Index, group, 8);
-            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, MPCentroidX.Name, true, MPCentroidX.Index, group, 9);
-            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, MPCentroidY.Name, true, MPCentroidY.Index, group, 10);
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, $"{LaserFactor.ArrayType}", true, LaserFactor.Index, group, 3);
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, $"{MPArea.ArrayType}",true, MPArea.Index, group, 4);
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, $"{MPFormFactor.ArrayType}", true, MPFormFactor.Index, group, 5);
+            group = 6;
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, $"{MPEccentricity.ArrayType}", true, MPEccentricity.Index, group, 1);
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, $"{MPDiameter0.ArrayType}", true, MPDiameter0.Index, group, 2);
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, $"{MPDiameter90.ArrayType}", true, MPDiameter90.Index, group, 3);
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, $"{MPCentroidX.ArrayType}", true, MPCentroidX.Index, group, 4);
+            controller.DataLogger.ConfigureLogDataEntry(((AgitoNuburoLaser)Laser)._IOPort, $"{MPCentroidY.ArrayType}", true, MPCentroidY.Index, group, 5);
         }
 
         public override void StopDataLogging()
