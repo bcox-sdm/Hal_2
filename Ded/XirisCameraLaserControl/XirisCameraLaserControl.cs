@@ -27,12 +27,13 @@ namespace Essentium3D.XirisCameraLaserControl
         /// </summary>
         public uint MeltPoolCorrectionFactor
         {
-            get => Messenger101.GetRegister<uint>(Registers.Controller101.MELT_POOL_LASER_FACTOR);
+            get => (Messenger101 != null && Messenger101.IsConnected) ? Messenger101.GetRegister<uint>(Registers.Controller101.MELT_POOL_LASER_FACTOR) : 0;
             set
             {
                 var factor = Math.Min(2000, value);
                 factor = Math.Max(10, factor);
-                Messenger101.SetRegister<uint>(Registers.Controller101.MELT_POOL_LASER_FACTOR, factor);
+                if (Messenger101 != null && Messenger101.IsConnected)
+                    Messenger101.SetRegister<uint>(Registers.Controller101.MELT_POOL_LASER_FACTOR, factor);
             }
         }
 
@@ -54,6 +55,7 @@ namespace Essentium3D.XirisCameraLaserControl
             var configuration = JsonConvert.DeserializeObject<MessagingConfiguration>(File.ReadAllText(MessengerSettings));
 
             Messenger101 = new Messenger(configuration);
+            Messenger101.Connect();
         }
 
         private double DesiredArea;
@@ -77,15 +79,18 @@ namespace Essentium3D.XirisCameraLaserControl
 
         private void BlobFoundHandler(IDescribe Sender, GatedEventBase ThisEvent, BlobArgs Args)
         {
-            var msg = $"{Registers.Controller101.MELT_POOL_AREA}={Args.Area};" +
-                      $"{Registers.Controller101.MELT_POOL_FORMFACTOR}={Args.FormFactor * 1000:F0};" +
-                      $"{Registers.Controller101.MELT_POOL_ECCENTRICITY}={Args.Eccentricity * 1000:F0};" +
-                      $"{Registers.Controller101.MELT_POOL_DIAMETER0}={Args.FeritDiameter0:F3};" +
-                      $"{Registers.Controller101.MELT_POOL_DIAMETER90}={Args.FeritDiameter90:F3};" +
-                      $"{Registers.Controller101.MELT_POOL_CENTROID_X}={Args.CentroidX:F3};" +
-                      $"{Registers.Controller101.MELT_POOL_CENTROID_Y}={Args.CentroidY:F3};";
-            Logger.WriteDebug(msg);
-            Messenger101.SendBulkMessage(msg);
+            if (Args.HasBolb)
+            {
+                var msg = $"{Registers.Controller101.MELT_POOL_AREA}={Args.Area};" +
+                          $"{Registers.Controller101.MELT_POOL_FORMFACTOR}={Args.FormFactor * 1000:F0};" +
+                          $"{Registers.Controller101.MELT_POOL_ECCENTRICITY}={Args.Eccentricity * 1000:F0};" +
+                          $"{Registers.Controller101.MELT_POOL_DIAMETER0}={Args.FeritDiameter0:F3};" +
+                          $"{Registers.Controller101.MELT_POOL_DIAMETER90}={Args.FeritDiameter90:F3};" +
+                          $"{Registers.Controller101.MELT_POOL_CENTROID_X}={Args.CentroidX:F3};" +
+                          $"{Registers.Controller101.MELT_POOL_CENTROID_Y}={Args.CentroidY:F3};";
+                Logger.WriteDebug(msg);
+                Messenger101.SendBulkMessage(msg);
+            }
         }
 
         private void DisconnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
@@ -109,6 +114,7 @@ namespace Essentium3D.XirisCameraLaserControl
         /// <param name="e">Arguments describing the form closing event.</param>
         public void Disconnect()
         {
+            Messenger101.Disconnect();
         }
 
         protected override void Dispose(bool Disposing)

@@ -58,6 +58,8 @@ namespace Essentium3D.WeldView
             GatedEventBase.Subscribe(AppEvents.BlobImageType, BlobImageTypeHandler);
             GatedEventBase.Subscribe(AppEvents.LowerThreshold, LowerThresholdSliderHandler);
             GatedEventBase.Subscribe(AppEvents.HigherThreshold, HigherThresholdSliderHandler);
+            GatedEventBase.Subscribe(AppEvents.DesiredDiameter, DesiredDiameterHandler);
+            GatedEventBase.Subscribe(AppEvents.CorrectionFactor, CorrectionFactorHandler);
 
             GatedEventBase.Subscribe(AppEvents.SaveCameraSettings, SaveCameraSettingsHandler);
 
@@ -180,14 +182,6 @@ namespace Essentium3D.WeldView
             Settings.DesiredDiameter = Args.D;
         }
 
-        private double CorrectionFactor;                            // units: V/pixels2^2
-
-        /// <summary>
-        /// Handle incoming CorrectionFactor in units of V/mm^2
-        /// </summary>
-        /// <param name="Sender"></param>
-        /// <param name="ThisEvent"></param>
-        /// <param name="Args"></param>
         private void CorrectionFactorHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             Settings.CorrectionFactor = Args.D;
