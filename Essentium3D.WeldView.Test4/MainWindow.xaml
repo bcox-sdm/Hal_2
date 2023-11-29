@@ -232,11 +232,11 @@
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Desired Diameter" Margin="0,5,5,5"/>
-                            <TextBox Text="{Binding DesiredDiameter, StringFormat=N4}" DockPanel.Dock="Right" TextAlignment="Right" Width="40" />
+                            <TextBox Text="{Binding DesiredDiameter, StringFormat=N4}" DockPanel.Dock="Right" TextAlignment="Right" Width="60" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Higher Threshold" Margin="0,5,5,5"/>
-                            <TextBox Text="{Binding CorrectionFactor, StringFormat=N2}" DockPanel.Dock="Right" TextAlignment="Right" Width="40" />
+                            <TextBlock Text="Correction Factor" Margin="0,5,5,5"/>
+                            <TextBox Text="{Binding CorrectionFactor, StringFormat=N2}" DockPanel.Dock="Right" TextAlignment="Right" Width="60" />
                         </StackPanel>
                     </StackPanel>
                 </TabItem>

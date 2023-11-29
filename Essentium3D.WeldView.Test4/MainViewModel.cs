@@ -470,8 +470,11 @@ namespace Essentium3D.WeldView.Test
 
         private void DesiredDiameterHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
-            _DesiredDiameter = Args.D;
-            OnPropertyChanged(nameof(DesiredDiameter));
+            ThisDispatcher.Invoke(() =>
+            {
+                _DesiredDiameter = Args.D;
+                OnPropertyChanged(nameof(DesiredDiameter));
+            });
         }
 
         private double _CorrectionFactor;
@@ -486,8 +489,11 @@ namespace Essentium3D.WeldView.Test
 
         private void CorrectionFactorHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
-            _CorrectionFactor = Args.D;
-            OnPropertyChanged(nameof(CorrectionFactor));
+            ThisDispatcher.Invoke(() =>
+            {
+                _CorrectionFactor = Args.D;
+                OnPropertyChanged(nameof(CorrectionFactor));
+            });
         }
 
         private bool Processing = false;
