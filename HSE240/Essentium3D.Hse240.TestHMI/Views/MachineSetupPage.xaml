@@ -11,12 +11,12 @@
       d:DesignHeight="450" d:DesignWidth="800"
       Title="MachineSetupPage">
 
-    
+
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="67"/>
-            <RowDefinition Height="36"/>
-            <RowDefinition Height="122*"/>
+            <RowDefinition Height="81"/>
+            <RowDefinition/>
         </Grid.RowDefinitions>
         <StackPanel Orientation="Vertical" Grid.Row="0">
             <Label Content="{Binding PrinterStateStr}" FontSize="48" />
@@ -27,14 +27,14 @@
                                        Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Kind="Checklist" />
         </StackPanel>
-        <StackPanel Orientation="Horizontal" Grid.Row="1">
-            <Button Content="Select File" Command="{Binding SelectFile}" Margin="20,0,0,0"/>
+        <StackPanel Orientation="Horizontal" Grid.Row="1" Margin="0,0,0,4">
+            <Button Content="Select File" Command="{Binding SelectFile}" Margin="20,0,0,0" Height="67" Width="125" FontSize="20"/>
             <Label Content="{Binding SelectedFile}" Margin="20,0,0,0"/>
             <!--<Button Content="Begin PreHeat (change to SelectFile)" Command="{Binding RunPreHeat}" />-->
         </StackPanel>
         <UniformGrid Grid.Row="2">
             <ScrollViewer>
-                <TextBlock Text="{Binding GcodeHeader}" />
+                <TextBlock Text="{Binding GcodeHeader}" Height="131" />
             </ScrollViewer>
             <ScrollViewer>
                 <TextBlock Text="{Binding DatabaseParameters}" />

@@ -158,7 +158,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             catch (Exception ex)
             {
                 NozzleSwapTransationIndex = 2;
-                _dialogCoordinator.ShowError("Error message", $"We have and error enabling the nozzle please review the installation");
+                _dialogCoordinator.ShowError("Error message", $"There was an error enabling the nozzle. Please review the installation.");
             }
         }
 

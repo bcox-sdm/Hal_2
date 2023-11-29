@@ -105,6 +105,9 @@
     <None Update="MachineConfiguration\InterfaceBoard\InterFaceBoard_Rev5.jed">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="MachineConfiguration\IOBoard\IO config - DVT2 - UPDATED.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="MachineConfiguration\IOBoard\IO_BoardV0.0.16.bin">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

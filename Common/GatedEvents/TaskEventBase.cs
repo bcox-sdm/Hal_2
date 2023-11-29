@@ -7,6 +7,7 @@ namespace Common.GatedEvents
     /// </summary>
     abstract public class TaskEventBase : IDescribe
     {
+        public IDescribe Sender;
         public bool Cancelled = false;
         public bool LogThis = true;
         public bool AlwaysProcess;

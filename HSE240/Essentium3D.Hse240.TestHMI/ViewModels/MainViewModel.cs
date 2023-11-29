@@ -44,6 +44,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public AxisViewModel[] Axes { get; set; }
         public IOBoardViewModel IOBoardVM { get; set; }
 
+        public CanisterStatusPageViewModel CanisterStateVM { get; set; } 
+
         #endregion SubViewModels
 
         #region Notify Properties
@@ -158,8 +160,30 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     statusWindow.Hide();
             }
         }
+         
+        private bool _ShowCanisterStatusWindow = false;
+        public bool ShowCanisterStatusWindow
+        {
+            get { return _ShowCanisterStatusWindow; }
+            set
+            {
+                if (canisterStatusWindow == null)
+                {
+                    canisterStatusWindow = new CanisterStatus(this);
+                    canisterStatusWindow.DataContext = CanisterStateVM;
+                }
+
+                SetProperty(ref _ShowCanisterStatusWindow, value);
+
+                if (_ShowCanisterStatusWindow)
+                    canisterStatusWindow.Show();
+                else
+                    canisterStatusWindow.Hide();
+            }
+        }
 
         private StatusWindow statusWindow;
+        private CanisterStatus canisterStatusWindow;
         private void DisplayStatusWindowHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             ShowStatusWindow = Args.B;
@@ -466,7 +490,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             if (bridge != null)                                     // Will be null if instantiated for unit tests
             {
                 IOBoardVM = new IOBoardViewModel(_channel);
-
+                CanisterStateVM = new CanisterStatusPageViewModel();
                 GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
                 GatedEventBase.Subscribe(CommonEvents.SafetyStatus, SafetyStatusHandler);
                 GatedEventBase.Subscribe(CommonEvents.Position, PositionHandler);

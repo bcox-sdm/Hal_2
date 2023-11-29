@@ -190,5 +190,11 @@ namespace Essentium3D.Hse240.API.Services
             await _advanceService.TurnLightOnOff(request.TurnOn);
             return new Empty();
         }
+
+        public override async Task<Empty> SwapToolHead(SwapToolHeadMessage request, ServerCallContext context)
+        {
+            await _advanceService.SwapToolhead(request.ActiveToolhead,request.TouchMode);
+            return new Empty();
+        }
     }
 }

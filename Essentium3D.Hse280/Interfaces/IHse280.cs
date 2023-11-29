@@ -7,7 +7,7 @@ namespace Essentium3D.Hse280.Interfaces
     /// Machine parameters specific to the 280. 
     /// // JJF -- Create new ISyncBed interface and move all sync methods there. 
     /// </summary>
-    public interface IHse280 : IHse, IHse280Peripherals, IProductCnc, IToolheadCalibration, IAgitoProduct, IProduct_DEPRICATED
+    public interface IHse280 : IHse, IHse280Peripherals, ICnc, IToolheadCalibration, IAgitoProduct
     {
 
     }

@@ -187,6 +187,9 @@ namespace Common.Events
         public static GatedEventWithArgs<BoolArgs>          IOBoardConnected;           // BoolArgs
 
         public static GatedEventWithArgs<IntIntArgs>        CanisterStatus;             // IntIntArgs
+        public static GatedEventWithArgs<IntBoolArgs>       CanisterHeadStatus;         // IntBoolArgs
+        public static GatedEventWithArgs<IntDoubleArgs>     CanisterTorque;             // IntDoubleArgs
+        public static GatedEventWithArgs<IntIntArgs>        CanisterVendorState;        // IntIntArgs
 
         public static GatedEventWithArgs<DoubleArgs>        T0ZOffset;                  // DoubleArgs
         public static GatedEventWithArgs<DoubleArgs>        T1ZOffset;                  // DoubleArgs
@@ -202,10 +205,10 @@ namespace Common.Events
         public static EventProcessor DataProcessor;     // Control queue for vector data.  Will only have a single thread for data being drawn and will block when a certain amount is in memory to avoid overrun
                                                         //   Having this in a separate queue will not interrupt control events when the scanner is bottlenecking the process
 
-        private static bool _IsLogging = true;
-        public static bool IsLogging { get { return _IsLogging; } set { _IsLogging = value; } }
+        private static bool _UpdateEventUI = false;
+        public static bool UpdateEventUI { get { return _UpdateEventUI; } set { _UpdateEventUI = value; } }
 
-        private static bool _IsDebugLogging = true;
+        private static bool _IsDebugLogging = false;
         public static bool IsDebugLogging { get { return _IsDebugLogging; } set { _IsDebugLogging = value; } }
 
         private static bool _AllowNormalFaultProcessing = true;
@@ -249,10 +252,8 @@ namespace Common.Events
 
         public static void DebugLog(IDescribe Sender, string ActionDesc) 
         { 
-            if (IsLogging)
-            {
-                //bdcProcessor.AddTask(new TaskEvent(Sender, EventUpdate, new EventUpdateArgs(Sender.Describe(), ActionDesc)) { LogThis = false });
-            }
+            if (UpdateEventUI)
+                Processor.AddTask(new TaskEvent<EventUpdateArgs>(Sender, EventUpdate, new EventUpdateArgs(Sender.Describe(), ActionDesc)) { LogThis = false });
 
             if (IsDebugLogging)
                 Logger.WriteDebug($"Sender: {Sender.Describe()}, {ActionDesc}");

@@ -28,8 +28,15 @@ namespace Essentium3D.Hse240.Services
 
         public void TriggerState(MainTrigger trigger)
         {
+            if (!CanTriggerState(trigger))
+            {
+                System.Diagnostics.Debug.WriteLine($"Invalid State Transition. No specified trigger {trigger} for {_stateMachine.State}");
+                return;
+            }
+
             int prevState = (int)_stateMachine.State;
             _stateMachine.Fire(trigger);
+
             if (CommonEvents.PrinterState != null)
             {
                 System.Diagnostics.Debug.WriteLine($"New State: {_stateMachine.State}");

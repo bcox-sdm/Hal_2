@@ -44,6 +44,8 @@ service AdvanceService{
     rpc setVacuumDuty(SetDuty) returns (google.protobuf.Empty);
 
     rpc TurnLightOnOff(TunrHeaterOnOff) returns (google.protobuf.Empty);
+
+    rpc SwapToolHead(SwapToolHeadMessage) returns (google.protobuf.Empty);
 }
 
 enum JogDirectionEnum{
@@ -107,4 +109,9 @@ message  SetTemperature{
 
 message  SetDuty{
     double DutyPercentage = 1;
+}
+
+message  SwapToolHeadMessage{
+    int32 ActiveToolhead = 1;
+    bool TouchMode = 2;
 }

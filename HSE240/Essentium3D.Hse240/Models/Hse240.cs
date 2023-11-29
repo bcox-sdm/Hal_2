@@ -34,6 +34,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Net.NetworkInformation;
+using Essentium3D.Storage.Model.MaterialManagment;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -58,7 +59,6 @@ namespace Essentium3D.Hse240.Models
         protected string _axisFilePath = $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FilePathCommon.AGITO_FOLDER}{FilePathCommon.AXES_FOLDER}";
         protected string LogDataFilePath = $"{FilePathCommon.ESSENTIUM_FOLDER}{FilePathCommon.LOG_DATA_FOLDER}";
         private string _featuresPath = $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FilePathCommon.FEATURES_FOLDER}";
-        private PeripheralsMonitor _peripheralsController;
 
         private readonly object _lock = new object();
         private Stopwatch trendStopWatch = new Stopwatch();
@@ -251,6 +251,8 @@ namespace Essentium3D.Hse240.Models
             MinFirmwareVersion = Versions.MinFw;
 
             List<Type> EventContainers = new List<Type>() { typeof(CommonEvents), typeof(AppEvents) };
+            CommonEvents.InitializeEvents(typeof(AppEvents));
+
             Bridge = new gRPCEventBridge("Hse240", EventContainers, typeof(EventIDs));
 
             Build();
@@ -3133,12 +3135,15 @@ namespace Essentium3D.Hse240.Models
                     break;
             }
             ActiveToolHeadId = (int)toolHeadID;
+            ActiveToolHeadMode = mode;
             while (ToolHeadToggling)
             {
                 Thread.Sleep(1000);
                 Logger.WriteDebug("Waiting for swap to finish.");
             }
             CurrentToolHead.Extruder.Stop();
+            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadId, new IntArgs() { I = ActiveToolHeadId }));
+            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadMode, new IntArgs() { I = (int)mode }));
 
             Logger.WriteDebug("Tool Swap Complete!");
         }
@@ -3934,25 +3939,15 @@ namespace Essentium3D.Hse240.Models
             if (!InitializePwmBoard())
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, ModelNames.InterfaceBoard, "Interface Board connection error"));
 
-            SmartFeederSettings smartFeederConfig;
-            try
-            {
-                smartFeederConfig = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Smart Feeder Parameters loading error", ex);
-            }
 
-            _peripheralsController = new PeripheralsMonitor(new List<IMonitorClient>()
-            {
-                //new UdpSocketClient(this, TimeSpan.FromMilliseconds(1000)),
-                new BuildVolumeTemperatureClient(this, BuildVolumeBlowerSettings.ControlPeriod),
-                new CanisterWatchdogClient(this, TimeSpan.FromSeconds(smartFeederConfig.CanisterOpenAlarmTime)),
-            });
 
-            _peripheralsController.Start(true);
+            // This monitor uses architecture of MonitorClientBase
+            // This monitor is useful to monitor devices at different rates
+            _peripheralsMonitor.Start(true);
 
+
+            // This monitors use architecture of GeneralMonitor
+            // This monitor is used for Event Driven architecture
             _statusMonitor.OnCycleEnded -= Monitor.DoMonitorActions;
             _statusMonitor.OnCycleEnded += Monitor.DoMonitorActions;
             _alarmsMonitor.OnCycleEnded -= AlarmMonitor.DoMonitorActions;
@@ -3965,6 +3960,9 @@ namespace Essentium3D.Hse240.Models
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T1XOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[0] }));
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T1YOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[1] }));
             CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T0ZOffset, new DoubleArgs() { D = this.DynamicZOffset }));
+
+            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadId, new IntArgs() { I = ActiveToolHeadId }));
+            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadMode, new IntArgs() { I = (int) ActiveToolHeadMode }));
 
         }
 
@@ -4123,7 +4121,7 @@ namespace Essentium3D.Hse240.Models
 
                         if (mCode.Key == 140)
                         {
-                            if (IoBoardConnected)
+                            if (IOBoardConnected)
                             {
                                 // Get bed heater object.
                                 var bedHeater = HardwareDevices.Single<InnerBedHeater>();
@@ -4164,7 +4162,7 @@ namespace Essentium3D.Hse240.Models
 
                         if (mCode.Key == 190)
                         {
-                            if (IoBoardConnected)
+                            if (IOBoardConnected)
                             {
                                 var bedHeater = HardwareDevices.Single<InnerBedHeater>();
 
@@ -4273,33 +4271,6 @@ namespace Essentium3D.Hse240.Models
             // controller.DataLogger.ConfigureLogDataEntry(SwapAxis, $"UserParam", isArray: true, index: 35, group: group, 2);
         }
 
-        protected override void CreatePeripheralStatus()
-        {
-            LoggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
-            _statusMonitor.agitoStatusItems.Add(LoggerState);
-
-            CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as AgitoDigitalInput).IOSource, "DInPort", x => (x & 1 << (CalibrationSensor as AgitoDigitalInput).InputNum - 1) != 0);
-            _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
-
-
-
-            // List of Mcode with the same conversion. 
-            foreach (var mCode in PeripheralMCode)
-            {
-                foreach (var requestSetParams in PeripheralMCode[mCode.Key].RequestSetParameterList)
-                {
-                    // Add request monitor for each request setpoint param group in this mcode
-                    Register requestRegisterSarg = requestSetParams.RequestRegister;
-                    requestSetParams.RequestMonitor = new AgitoStatusItem<bool>(Messenger101, requestRegisterSarg.ToString(), x => x != 0);
-                    _statusMonitor.agitoStatusItems.Add(requestSetParams.RequestMonitor);
-
-                    // Add setpoint monitor for each request setpoint param group in this mcode
-                    Register setpointtRegisterSarg = requestSetParams.SetpointRegister;
-                    requestSetParams.SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointtRegisterSarg.ToString(), x => x);
-                    _statusMonitor.agitoStatusItems.Add(requestSetParams.SetpointMonitor);
-                }
-            }
-        }
 
         #endregion Protected
 
@@ -4374,7 +4345,7 @@ namespace Essentium3D.Hse240.Models
             Thread.Sleep(_statusMonitor.RefreshTime);               // Allow last cycle to complete before disconnect
 
             SmartFeeder.Disconnect();
-            _peripheralsController?.Stop(true);
+            _peripheralsMonitor?.Stop(true);
         }
 
 

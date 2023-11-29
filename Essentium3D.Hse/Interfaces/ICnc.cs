@@ -5,12 +5,20 @@ namespace Essentium3D.Hse.Interfaces
     /// <summary>
     /// JJF -- Potentially move to own class later.
     /// </summary>
-    public interface IProductCnc
+    public interface ICnc
     {
+        /// <summary>
+        /// Returns true if CNC is running
+        /// </summary>
+        bool IsCnCRunning { get; }
+        /// <summary>
+        /// Is the printer paused during a print
+        /// </summary>
+        bool IsPaused { get; set; }
         /// <summary>
         /// Enables or disables the step mode on the CNC
         /// </summary>
-        ON_OFF StepMode { get; set; }
+        bool StepMode { get; set; }
         /// <summary>
         ///  Used by the user to scale the CNC speed (and acceleration/deceleration) along the CNC path.
         ///  By affecting the speed and acceleration/deceleration, the feedrate override actually affects the duration of time that will be needed to perform the CNC motion.

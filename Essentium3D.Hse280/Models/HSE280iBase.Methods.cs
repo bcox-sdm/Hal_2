@@ -730,29 +730,6 @@ namespace Essentium3D.Hse280.Models
             }
         }
 
-        public void SetStandbyTemp(double temp)
-        {
-            UserSettings.ToolheadStandbyTemps[(int)_currentToolhead.ID] = temp;
-
-        }
-
-        /*
-        public string ReportAxisError()
-        {
-            StringBuilder sb = new StringBuilder();
-            int initialLength = sb.Length;
-            sb.AppendLine("Summary of Axes Errors:");
-            foreach (var axis in from Axis axis in MainAxes.Concat(SynchronizedAxes).ToList()
-                                 where axis.ConFlt != ConFlt.NO_FAULT
-                                 select axis)
-            {
-                sb.AppendLine($"{axis.CNCName} error: {axis.ConFlt}");
-            }
-            if (sb.Length == initialLength)
-                sb.AppendLine("No Errors!");
-            return sb.ToString();
-        }
-        */
 
         public string ReportExtruderRegisters(int extruderId = 0)
         {
@@ -772,15 +749,7 @@ namespace Essentium3D.Hse280.Models
             return sb.ToString();
         }
 
-        public void DisableHeater()
-        {
-            _currentToolhead.Heater.Disable();
-        }
 
-        public void EnableHeater()
-        {
-            _currentToolhead.Heater.Enable();
-        }
         public override bool ResetControllerPrograms()
         {
             bool succeseful = base.ResetControllerPrograms();

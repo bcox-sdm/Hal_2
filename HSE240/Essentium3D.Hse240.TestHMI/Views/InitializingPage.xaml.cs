@@ -26,5 +26,10 @@ namespace Essentium3D.Hse240.TestHMI.Views
             InitializeComponent();
             this.DataContext = ViewModelStorage.MainViewModel;
         }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 }

@@ -6,12 +6,21 @@
       xmlns:viewModels="clr-namespace:Essentium3D.Hse240.TestHMI.ViewModels"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes" 
-      xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.UserControls"
+      xmlns:local="clr-namespace:Essentium3D.Hse240.TestHMI.UserControls" 
+      xmlns:src="clr-namespace:Essentium3D.Hse240.TestHMI.Converters" 
+      xmlns:cd="http://schemas.microsoft.com/netfx/2009/xaml/presentation"
       Title="Settings"
       d:DesignHeight="880" 
       d:DesignWidth="800"
       mc:Ignorable="d">
-
+    <Page.Resources>
+        <src:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
+        <cd:BooleanToVisibilityConverter x:Key="BoleanToVisibilitate"/>
+        <src:ValueConverterGroup x:Key="InvertAndVisibilitate">
+            <src:InverseBooleanConverter/>
+            <cd:BooleanToVisibilityConverter/>
+        </src:ValueConverterGroup>
+    </Page.Resources>
 
     <Grid>
         <Grid.RowDefinitions>
@@ -37,54 +46,49 @@
                         <RowDefinition Height="*"></RowDefinition>
                     </Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="250"></ColumnDefinition>
+                        <ColumnDefinition Width="165.933"></ColumnDefinition>
+                        <ColumnDefinition Width="84.067"/>
                         <ColumnDefinition Width="250"></ColumnDefinition>
                         <ColumnDefinition Width="250"></ColumnDefinition>
                     </Grid.ColumnDefinitions>
 
                     <!--Jog XY -->
-                    <Button Grid.Row="0" Grid.Column="0" Margin="97,50,97,165" Width="55" Height="35" Command="{Binding JogYPlus}">
+                    <Button Grid.Row="0" Grid.Column="0" Margin="98,50,14,165" Width="55" Height="35" Command="{Binding JogYPlus}">
                         <materialDesign:PackIcon
                             Margin="0"
                             Width="25"
                             Height="25"
                         Kind="ArrowUpThick" />
                     </Button>
-                    <Button Grid.Row="0" Grid.Column="0" Margin="36,100,158,115" Width="56" Height="35" Command="{Binding JogXLess}">
+                    <Button Grid.Row="0" Grid.Column="0" Margin="36,100,74,115" Width="56" Height="35" Command="{Binding JogXLess}">
                         <materialDesign:PackIcon
                             Margin="0"
                             Width="25"
                             Height="25"
                         Kind="ArrowLeftThick" />
                     </Button>
-                    <Button Grid.Row="0" Grid.Column="0" Margin="158,100,36,115" Width="55" Height="35" Command="{Binding JogXPlus}">
+                    <Button Grid.Row="0" Grid.Column="0" Margin="158,100,36,115" Width="55" Height="35" Command="{Binding JogXPlus}" Grid.ColumnSpan="2">
                         <materialDesign:PackIcon
                             Margin="0"
                             Width="25"
                             Height="25"
                         Kind="ArrowRightThick" />
                     </Button>
-                    <Button Grid.Row="0" Grid.Column="0" Margin="97,150,97,65" Width="55" Height="35" Command="{Binding JogYLess}">
+                    <Button Grid.Row="0" Grid.Column="0" Margin="98,150,14,65" Width="55" Height="35" Command="{Binding JogYLess}">
                         <materialDesign:PackIcon
                             Margin="0"
                             Width="25"
                             Height="25"
                         Kind="ArrowDownThick" />
                     </Button>
-                    <Button Grid.Row="0" Grid.Column="0" Margin="97,100,97,115" Width="55" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeXY}">
-                        <materialDesign:PackIcon
-                            Margin="0"
-                            Width="25"
-                            Height="25"
-                        Kind="Home" />
-                    </Button>
+
 
                     <ListBox Grid.Row="0" Grid.ColumnSpan="3"
                           SelectedIndex="{Binding JogDistanceIndex}"
                           Height="35"
-                             Margin="126,200,97,15"
-                        Style="{StaticResource MaterialDesignToolToggleListBox}">
-                        <ListBoxItem  Content="0.1" />
+                             Margin="0,200,0,15"
+                        Style="{StaticResource MaterialDesignToolToggleListBox}" HorizontalAlignment="Center">
+                        <ListBoxItem Content="0.1" />
                         <ListBoxItem Content="1" />
                         <ListBoxItem Content="10" />
                         <ListBoxItem Content="25" />
@@ -94,7 +98,7 @@
 
                     <!--Jog Z -->
 
-                    <Button Grid.Row="0" Grid.Column="1" Margin="97,50,97,165" Width="55" Height="35" Command="{Binding JogZLess }">
+                    <Button Grid.Row="0" Grid.Column="2" Margin="98,50,98,165" Width="55" Height="35" Command="{Binding JogZLess }">
                         <materialDesign:PackIcon
                             Margin="0"
                             Width="25"
@@ -102,35 +106,29 @@
                         Kind="ArrowUpThick" />
                     </Button>
 
-                    <Button Grid.Row="0" Grid.Column="1" Margin="97,150,97,65" Width="55" Height="35" Command="{Binding JogZPlus}">
+                    <Button Grid.Row="0" Grid.Column="2" Margin="98,150,98,65" Width="55" Height="35" Command="{Binding JogZPlus}">
                         <materialDesign:PackIcon
                             Margin="0"
                             Width="25"
                             Height="25"
                         Kind="ArrowDownThick" />
                     </Button>
-                    <Button Grid.Row="0" Grid.Column="1" Margin="97,100,97,115" Width="55" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeZ}">
-                        <materialDesign:PackIcon
-                            Margin="0"
-                            Width="25"
-                            Height="25"
-                        Kind="Home" />
-                    </Button>
+
 
                     <!--Home -->
-                    <Button Grid.Row="0" Grid.Column="2" Margin="97,50,48,165" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeAll}">
+                    <Button Grid.Row="0" Grid.Column="3" Margin="97,50,48,165" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeAll}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
                             <TextBlock Text="All" />
                         </StackPanel>
                     </Button>
-                    <Button Grid.Row="0" Grid.Column="2" Margin="97,100,48,115" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeX}">
+                    <Button Grid.Row="0" Grid.Column="3" Margin="97,100,48,115" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeX}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
                             <TextBlock Text="X" />
                         </StackPanel>
                     </Button>
-                    <Button Grid.Row="0" Grid.Column="2" Margin="97,150,48,65" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeY}">
+                    <Button Grid.Row="0" Grid.Column="3" Margin="97,150,48,65" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Background="#81d4fa" Command="{Binding HomeY}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Home" />
                             <TextBlock Text="Y" />
@@ -139,7 +137,7 @@
 
                     <!--Move Position-->
 
-                    <StackPanel Grid.Row="1" Grid.ColumnSpan="3"  Orientation="Horizontal">
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="4"  Orientation="Horizontal">
                         <TextBox materialDesign:HintAssist.Hint="X" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50" Margin="10" Text="{Binding MovePositionX}" />
                         <TextBox materialDesign:HintAssist.Hint="Y" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50" Margin="10" Text="{Binding MovePositionY}"/>
                         <TextBox materialDesign:HintAssist.Hint="Z" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50" Margin="10" Text="{Binding MovePositionZ}"/>
@@ -148,14 +146,10 @@
                                 <materialDesign:PackIcon Margin="4,.5,5,0" Kind="Axis" />
                             </StackPanel>
                         </Button>
-                        <Button  Margin="10" Width="105" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}"  >
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Margin="4,.5,5,0" Kind="VectorLine" />
-                            </StackPanel>
-                        </Button>
+
                     </StackPanel>
 
-                    <StackPanel Grid.Row="2" Orientation="Horizontal" Grid.ColumnSpan="3" Margin="15,16,5,268" Height="80">
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Grid.ColumnSpan="4" Margin="15,16,5,258" Height="80">
                         <TextBox materialDesign:HintAssist.Hint="Extruder Length" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50"  Margin="10" Text="{Binding ExtruderDistance}"/>
                         <Button   Margin="10" Width="115" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding Retract}"   >
                             <StackPanel Orientation="Horizontal">
@@ -173,7 +167,7 @@
                         </ListBox>
                     </StackPanel>
 
-                    <StackPanel Grid.Row="2" Orientation="Horizontal" Grid.ColumnSpan="3" Margin="15,96,5,188" Height="80">
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Grid.ColumnSpan="4" Margin="15,96,5,178" Height="80">
                         <TextBox materialDesign:HintAssist.Hint="Extruder Speed" Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="150" Height="50"  Margin="10" Text="{Binding ExtruderVelocity}"/>
                         <Button   Margin="10" Width="115" Height="35" Style="{StaticResource MaterialDesignFlatDarkBgButton}" Command="{Binding Extrude}"   >
                             <StackPanel Orientation="Horizontal">
@@ -300,7 +294,7 @@
                         <Label Grid.Row="0" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center" >Enabled</Label>
                         <ToggleButton IsChecked="{Binding T0FanEnable}" Grid.Column="1" Grid.Row="1" Command="{Binding T0FanOnOff}"/>
                         <ToggleButton IsChecked="{Binding T1FanEnable}" Grid.Column="1" Grid.Row="2" Command="{Binding T1FanOnOff}"/>
-                        <ToggleButton IsChecked="{Binding T0HeatBreakFanEnable}" Grid.Column="1" Grid.Row="3"  IsEnabled="False" /> 
+                        <ToggleButton IsChecked="{Binding T0HeatBreakFanEnable}" Grid.Column="1" Grid.Row="3"  IsEnabled="False" />
                         <ToggleButton IsChecked="{Binding T1HeatBreakFanEnable}" Grid.Column="1" Grid.Row="4"  IsEnabled="False"/>
 
                         <Label Grid.Row="0" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" >Duty</Label>
@@ -312,41 +306,72 @@
                     </Grid>
                 </GroupBox>
             </TabItem>
-            <TabItem Header="Others">
-                <StackPanel Orientation="Vertical">
-                <GroupBox Header="Vacuum">
-                <Grid Margin="5,0,5,0"   Height="260"  VerticalAlignment="Top">
+            <TabItem Header="Swap ToolHead">
+                <Grid Margin="5,0,5,0"    VerticalAlignment="Top">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition />
                         <ColumnDefinition />
                         <ColumnDefinition />
-                        <ColumnDefinition Width="330"/>
+                        <ColumnDefinition  />
                     </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition  />
-                        <RowDefinition Height="100" />
-                        <RowDefinition  />
-                        <RowDefinition Height="100" />
 
-
-                    </Grid.RowDefinitions>
-                    <Label Grid.Column="0" Grid.Row="0" FontWeight="Bold" HorizontalAlignment="Center"></Label>
-                    <Label Grid.Column="0" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">Vaccum</Label>
-
-
-                    <Label Grid.Row="0" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center" >Enabled</Label>
-                    <ToggleButton IsChecked="{Binding VacuumEnable}" Grid.Column="1" Grid.Row="1" Command="{Binding VacuumOnOff}"/>
-
-                    <Label Grid.Row="0" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" >Duty</Label>
-                    <local:ScrollSelection Grid.Column="2" Grid.Row="1" HorizontalAlignment="Center" Value="{Binding VacuumDutyCycle}" MinValue="0" MaxValue="100" Increments="5" CommandEvent="{Binding VacuumSetDuty}"/>
-
-                    <Label Grid.Row="2" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center" >Alert</Label>
-                    <ToggleButton IsChecked="{Binding VacuumAlarm}" Grid.Column="1" Grid.Row="3" IsEnabled="False"/>
-
-                    <Label Grid.Row="2" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" >Pressure</Label>
-                    <Label Grid.Row="3" Grid.Column="2" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                    <StackPanel Grid.Column="0">
+                        <Label HorizontalAlignment="Center">T0</Label>
+                        <Image Margin="0" Width="100" Height="124"  Source="{Binding TOImage}"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource MaterialDesignIconButton}" ToolTip="MaterialDesignIconButton" Command="{Binding SwapToolHead}" Visibility="{Binding IsProcessingSwapToolHead,Converter={StaticResource InvertAndVisibilitate}}">
+                        <materialDesign:PackIcon Kind="SwapHorizontal" />
+                    </Button>
+                    <ProgressBar Grid.Column="1" Style="{StaticResource MaterialDesignCircularProgressBar}" Visibility="{Binding IsProcessingSwapToolHead,Converter={StaticResource BoleanToVisibilitate}}" IsIndeterminate="True"/>
+                    <StackPanel Grid.Column="2">
+                        <Label HorizontalAlignment="Center">T1</Label>
+                        <Image Margin="0" Width="100" Height="124"  Source="{Binding T1Image}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3">
+                        <Label HorizontalAlignment="Center">Touch Mode</Label>
+                        <ToggleButton IsChecked="{Binding IsTouchModeToolHead}" Grid.Column="1" Grid.Row="1" Command="{Binding SwapToolHeadTouchMode}" IsEnabled="{Binding IsProcessingSwapToolHead,Converter={StaticResource InverseBooleanConverter} }"/>
+                        <StackPanel Visibility="{Binding IsTouchModeToolHead,Converter={StaticResource BoleanToVisibilitate}}">
+                            <Label HorizontalAlignment="Center">Touch Sensor</Label>
+                            <local:StatusIndicator TouchSensor="{Binding IsSensorToolHeadTouch}"></local:StatusIndicator>
+                        </StackPanel>
+                    </StackPanel>
                 </Grid>
-                </GroupBox>
+            </TabItem>
+            <TabItem Header="Others">
+                <StackPanel Orientation="Vertical">
+                    <GroupBox Header="Vacuum">
+                        <Grid Margin="5,0,5,0"   Height="260"  VerticalAlignment="Top">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="36*" />
+                                <ColumnDefinition Width="36*" />
+                                <ColumnDefinition Width="320" />
+                                <ColumnDefinition Width="200"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition  />
+                                <RowDefinition Height="100" />
+                                <RowDefinition  />
+                                <RowDefinition Height="100" />
+
+
+                            </Grid.RowDefinitions>
+                            <Label Grid.Row="0" FontWeight="Bold" HorizontalAlignment="Center" Width="8"/>
+                            <Label Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Height="24" Width="48">Vaccum</Label>
+
+
+                            <Label Grid.Row="0" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center" Width="52" >Enabled</Label>
+                            <ToggleButton IsChecked="{Binding VacuumEnable}" Grid.Column="1" Grid.Row="1" Command="{Binding VacuumOnOff}" Margin="55,0,55,0"/>
+
+                            <Label Grid.Row="0" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" Width="36" >Duty</Label>
+                            <local:ScrollSelection Grid.Column="2" Grid.Row="1" Value="{Binding VacuumDutyCycle}" MinValue="0" MaxValue="100" Increments="5" CommandEvent="{Binding VacuumSetDuty}" Margin="0,0,0,0"/>
+
+                            <Label Grid.Row="2" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center" Width="36" >Alert</Label>
+                            <ToggleButton IsChecked="{Binding VacuumAlarm}" Grid.Column="1" Grid.Row="3" IsEnabled="False" Margin="55,0,55,0"/>
+
+                            <Label Grid.Row="2" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" Width="56" >Pressure</Label>
+                            <Label Grid.Row="3" Grid.Column="2" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center"  Width="56"  Content="{Binding VacuumPressure}"/>
+                        </Grid>
+                    </GroupBox>
                     <GroupBox Header="Lights" Margin="0,8,0,0" >
                         <Grid Margin="5,0,5,0"   Height="130"  VerticalAlignment="Top">
                             <Grid.ColumnDefinitions>
@@ -358,7 +383,7 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition  />
                                 <RowDefinition Height="100" />
-                              
+
 
 
                             </Grid.RowDefinitions>
@@ -371,6 +396,7 @@
                         </Grid>
                     </GroupBox>
                 </StackPanel>
+                
             </TabItem>
         </TabControl>
     </Grid>

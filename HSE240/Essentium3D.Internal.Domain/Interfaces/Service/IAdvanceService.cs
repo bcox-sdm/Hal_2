@@ -40,5 +40,7 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
         Task setVacuumDutyPercentage(double Duty);
 
         Task TurnLightOnOff(bool OnOff);
+
+        Task SwapToolhead(int ToolHead, bool TouchMode);
     }
 }

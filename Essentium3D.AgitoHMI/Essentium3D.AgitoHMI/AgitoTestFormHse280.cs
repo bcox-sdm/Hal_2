@@ -202,7 +202,7 @@ namespace Essentium3D.AgitoHMI
         {
             if (heaterEnabled[ToolheadDropdown.SelectedIndex])
             {
-                _product.DisableHeater();
+                _product.CurrentToolHead.Heater.Disable();
 
                 btnSetHeaterTemp.Enabled = false;
                 heaterEnabled[ToolheadDropdown.SelectedIndex] = false;
@@ -210,7 +210,7 @@ namespace Essentium3D.AgitoHMI
             }
             else
             {
-                _product.EnableHeater();
+                _product.CurrentToolHead.Heater.Enable();
 
                 btnSetHeaterTemp.Enabled = true;
                 heaterEnabled[ToolheadDropdown.SelectedIndex] = true;
@@ -452,15 +452,10 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
 
-                _product.StepMode = ON_OFF.OFF;
+                _product.StepMode = false;
                 _product.FeedrateOverride = 100;
 
-                int currentActiveToolhead = _product.ActiveToolHeadId;
-                _product.ActiveToolHeadId = 0;
-                _product.EnableHeater();
-                _product.ActiveToolHeadId = 1;
-                _product.EnableHeater();
-                _product.ActiveToolHeadId = currentActiveToolhead;
+                _product.ToolHeads.ForEach(t => t.Heater.Enable());
 
                 Task.Run(() =>
                 {
@@ -468,7 +463,7 @@ namespace Essentium3D.AgitoHMI
                         _product.StartDataLogging();
                     _product.StartCNC();
 
-                    bool isPrinting = _product.IsPrinting;
+                    bool isPrinting = _product.IsCnCRunning;
 
                     while (isPrinting)
                     {
@@ -483,7 +478,7 @@ namespace Essentium3D.AgitoHMI
 
                             Logger.WriteInfo($"{(_product)?.ReportPrintProgress()}");
 
-                            isPrinting = _product.IsPrinting;
+                            isPrinting = _product.IsCnCRunning;
 
                             Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
                         }
@@ -528,12 +523,7 @@ namespace Essentium3D.AgitoHMI
 
         private void DisableAllHozzles()
         {
-            int currentActiveToolhead = _product.ActiveToolHeadId;
-            _product.ActiveToolHeadId = 0;
-            _product.DisableHeater();
-            _product.ActiveToolHeadId = 1;
-            _product.DisableHeater();
-            _product.ActiveToolHeadId = currentActiveToolhead;
+            _product.ToolHeads.ForEach(t => t.Heater.Disable());
 
             heaterEnabled[0] = false;
             heaterEnabled[1] = false;
@@ -683,7 +673,7 @@ namespace Essentium3D.AgitoHMI
         {
             var z = _product.CurrentToolHead.Z;
 
-            if (_product.IsPrinting || _product.IsPaused)
+            if (_product.IsCnCRunning || _product.IsPaused)
             {
                 // Max amount we can change in one instance. 
                 //z.MapErrOffset = (double)numUDfirstLayer.Value;
@@ -713,7 +703,7 @@ namespace Essentium3D.AgitoHMI
         {
             var z = _product.CurrentToolHead.Z;
 
-            if (_product.IsPrinting || _product.IsPaused)
+            if (_product.IsCnCRunning || _product.IsPaused)
             {
                 // Max amount we can change in one instance. 
                 // z.MapErrOffset = -(double)numUDfirstLayer.Value; // Need to get rid of all the MapErrOffset code if it works in the UP.
@@ -976,21 +966,8 @@ namespace Essentium3D.AgitoHMI
                     lbPressureVal.Text = $@"{_product.PressureSensorStatus.Value}";
                     lbVacuumVal.Text = $@"{_product.VacuumBedStatus.Value}";
 
-                    string loggerStr = "";
-                    switch (_product.LoggerState.Value)
-                    {
-                        case LoggerState.NOT_LOGGING:
-                            loggerStr = "Off";
-                            break;
-                        case LoggerState.LOGGING:
-                            loggerStr = "Enabled";
-                            break;
-                        case LoggerState.TEMPORARY_PAUSED:
-                            loggerStr = "Paused";
-                            break;
-                        default:
-                            break;
-                    }
+                    string loggerStr = _product.DataLoggerState ? "ON" : "OFF";
+
                     lbLoggerEnabled.Text = loggerStr;
 
                     if (statusCNC.IsPrinting.Value)
@@ -1080,29 +1057,14 @@ namespace Essentium3D.AgitoHMI
 
         private void cbStepMode_CheckedChanged(object sender, EventArgs e)
         {
-            if (cbStepMode.Checked == true)
+            try
             {
-                try
-                {
-                    _product.StepMode = ON_OFF.ON;
-                    Logger.WriteInfo("Step Mode Enabled");
-                }
-                catch (Exception ex)
-                {
-                    Logger.WriteError(ex.ToString());
-                }
+                _product.StepMode = cbStepMode.Checked;
+                Logger.WriteInfo($"Step Mode {(cbStepMode.Checked? "Enabled" : "Disabled")}");
             }
-            else
+            catch (Exception ex)
             {
-                try
-                {
-                    _product.StepMode = ON_OFF.OFF;
-                    Logger.WriteInfo("Step Mode Disabled");
-                }
-                catch (Exception ex)
-                {
-                    Logger.WriteError(ex.ToString());
-                }
+                Logger.WriteError(ex.ToString());
             }
         }
 

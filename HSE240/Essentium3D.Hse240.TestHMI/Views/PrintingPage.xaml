@@ -11,16 +11,16 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="67"/>
-            <RowDefinition Height="36"/>
-            <RowDefinition Height="122*"/>
+            <RowDefinition Height="67"/>
+            <RowDefinition/>
         </Grid.RowDefinitions>
         <StackPanel Orientation="Vertical" Grid.Row="0">
             <Label Content="{Binding PrinterStateStr}" FontSize="48" />
             <materialDesign:PackIcon Width="48" Height="48" Margin="0,10,10,0" HorizontalAlignment="Right"  Kind="Printer3dNozzle" />
         </StackPanel>
-        <StackPanel Orientation="Horizontal" Grid.Row="1" HorizontalAlignment="Left">
-            <Button Content="Begin Print" Command="{Binding StartPrintCommand}" Width="150" Margin="20,0,0,0"/>
-            <Label Content="{Binding SelectedFile}" Margin="20,0,0,0" VerticalAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" Grid.Row="1" Margin="0,0,0,0">
+            <Button Content="Begin Print" Command="{Binding StartPrintCommand}" IsEnabled="{Binding BeginPrintEnabled}" Width="150" Height="60" Margin="20,0,0,0" FontSize="20"/>
+            <Label Content="{Binding SelectedFile}" Margin="20,0,0,0" FontSize="14" VerticalAlignment="Center" Height="60" Width="609"/>
         </StackPanel>
         <Grid Visibility="{Binding ShowPrintProgress}" Grid.Row="2">
             <Grid.RowDefinitions>
@@ -42,13 +42,13 @@
             <TextBlock Grid.Row="1" Grid.Column="0" Margin="150 0 0 0" Text="{Binding CurrentLine}" Visibility="{Binding ShowFileProgress}"/>
             <TextBlock Grid.Row="1" Grid.Column="1" Margin="150 0 0 0" Text="{Binding TotalLines}" Visibility="{Binding ShowFileProgress}"/>
             <ProgressBar Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Value="{Binding Percentage}" Visibility="{Binding ShowFileProgress}"/>
-            
+
         </Grid>
-        <Grid Grid.Row="2" Visibility="{Binding ShowPauseSecction}" VerticalAlignment="Top" Margin="5 130 5 5">
-            <StackPanel Orientation="Horizontal"  Margin="0">
-                <Button Margin="5" Visibility="{Binding ShowPause}"  Style="{StaticResource MaterialDesignFlatSecondaryDarkBgButton}" Command="{Binding PausePrintCommand}">Pause</Button>
-                <Button Margin="5" Visibility="{Binding ShowCancelAndResume}"  Background="DarkRed" Command="{Binding CancelPrintCommand}">Cancel</Button>
-                <Button Margin="5" Visibility="{Binding ShowCancelAndResume}" Command="{Binding ResumePrintCommand}">Resume</Button>
+        <Grid Grid.Row="2" Visibility="{Binding ShowPauseSecction}" VerticalAlignment="Top" Margin="5,130,5,0" Height="42">
+            <StackPanel Orientation="Horizontal"  Margin="0,0,0,-30">
+                <Button Margin="5" Visibility="{Binding ShowPause}"  Style="{StaticResource MaterialDesignFlatSecondaryDarkBgButton}" Command="{Binding PausePrintCommand}" FontSize="20" Height="60" Width="150">Pause</Button>
+                <Button Margin="5" Visibility="{Binding ShowCancelAndResume}"  Background="DarkRed" Command="{Binding CancelPrintCommand}" FontSize="20" Height="60" Width="150">Cancel</Button>
+                <Button Margin="5" Visibility="{Binding ShowCancelAndResume}" Command="{Binding ResumePrintCommand}" FontSize="20" Height="60" Width="150">Resume</Button>
             </StackPanel>
         </Grid>
     </Grid>

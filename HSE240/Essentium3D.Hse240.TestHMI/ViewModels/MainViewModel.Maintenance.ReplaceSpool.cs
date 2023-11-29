@@ -1,6 +1,7 @@
 ﻿using Essentium3D.DesktopApps.Domain;
 using Essentium3D.Hse240.API.gRPC;
 using Essentium3D.Hse240.TestHMI.ViewModels.PrinterConfiguration;
+using Essentium3D.Hse240.TestHMI.Views;
 using Essentium3D.Hse240.TestHMI.Views.Maintenance;
 using Grpc.Core;
 using System;
@@ -59,7 +60,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _StopCanister = new DelegateCommand(async p => await StopCanisterlMethod(p), (object o) => true);
             _PurgeToolHead = new DelegateCommand(async p => await PurgeMaterial(p), (object o) => true);
             _CancelLoadUnload = new DelegateCommand(async p => CancelLoadUnloadMethod(), (object o) => true);
+
+            
         }
+
 
         public ICommand GoToReplaceSpool => _GoToReplaceSpool;
         private DelegateCommand _GoToReplaceSpool;
@@ -160,6 +164,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             ReplaceSpoolTransationIndex = 0;
 
         }
+
 
         public async Task ReplaceloadMaterial(object obj)
         {

@@ -6,7 +6,7 @@
         <StackPanel Margin="16">
             <TextBlock Height="30"
                                Margin="0 4"
-                               Text="We dont Found any Material Specification please select one"
+                               Text="There is no material specification in the file. Please select one"
                                TextWrapping="Wrap" />
             <StackPanel Orientation="Vertical">
                 <GroupBox Header="Nozzle 1(T0)" Width="430">

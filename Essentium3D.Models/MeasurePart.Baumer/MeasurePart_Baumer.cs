@@ -81,20 +81,57 @@ namespace MeasurePart.BaumerOM20
 
         private void MeasurePartPrepareHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            Sensor.TurnOnLaser();
+            if (!Sensor.IsLaserOn())
+            {
+                Sensor.TurnOnLaser();
+                Thread.Sleep(400);                                      // Allow laser to turn on, allow to gantry to settle
+            }
         }
 
         private void MeasurePartResetHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
         }
 
+        private const int Points = 40;
+        private const double R = 0.75;                              // radius of measurment circle
         private void MeasurePartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
-            Sensor.TurnOnLaser();
-            Thread.Sleep(100);                                      // Allow laser to turn on
-            PartHeight = Sensor.GetDistance();
-            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PartHeight, new DoubleArgs() { D = Args.D - PartHeight + Settings.PartHeightSensorZOffset }));
-            Sensor.TurnOffLaser();
+            var Measurements = new List<double>();
+            var LastX = 0.0;
+            var LastY = 0.0;
+            var XArgs = new MovementArgs(AxisID.X, 0, 0, true);     // Relative move to 3:00 position
+            var YArgs =  new MovementArgs(AxisID.Y, 0, 0, true);
+            for (int i = 0; i <= Points; i++)
+            {
+                if (!IsAborted)
+                {
+                    var tmp = Sensor.GetDistance();
+                    Measurements.Add(Args.D - tmp + Settings.PartHeightSensorZOffset);
+                    var NewAngle = 2 * 3.14159 / ((double)Points) * i;
+                    var X = R * Math.Cos(NewAngle);                 // Relative movements from last point around the measurement circle
+                    var Y = R * Math.Sin(NewAngle);
+                    XArgs.Position = X - LastX;
+                    YArgs.Position = Y - LastY;
+                    LastX = X;
+                    LastY = Y;
+                    if (i == Points)                                // On last move, move back to center of circle (original point)
+                    {
+                        XArgs.Position -= R;
+                    }
+                    CommonEvents.Processor.DoTask(new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, XArgs,
+                                                  new TaskEvent<MovementArgs>(this, CommonEvents.StartMove, YArgs,
+                                                  new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, XArgs,
+                                                  new TaskEvent<MovementArgs>(this, CommonEvents.WaitForMove, YArgs)))));
+                }
+            }
+            PartHeight = Measurements.Max();
+            string s = "";
+            foreach(var d in Measurements)
+            {
+                s += $"{d:F3}, ";
+            }
+            Logger.WriteDebug($"PartHeight Distances. Max: {PartHeight}, Sequence: {s.Substring(0, s.Length - 2)}");
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.PartHeight, new DoubleArgs() { D = PartHeight }));
         }
 
         private void MeasurePartDoneHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)

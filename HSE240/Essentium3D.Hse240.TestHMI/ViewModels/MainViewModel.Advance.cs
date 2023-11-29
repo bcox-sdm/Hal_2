@@ -1,9 +1,18 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
+using CommonApp.Events;
 using Essentium3D.DesktopApps.Domain;
+using Svg;
 using System;
+using System.Data.SqlTypes;
+using System.Drawing;
+using System.Drawing.Imaging;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using PixelFormat = System.Drawing.Imaging.PixelFormat;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -60,7 +69,17 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _VacuumSetDuty = new DelegateCommand(async p => await VacuumSetDutyMethod(p), (object o) => true);
 
             _LightOnOff = new DelegateCommand(async p => await LightOnOffMethod(), (object o) => true);
+
+            _SwapToolHead = new DelegateCommand(async p => await SwapToolHeadMethod(true), (object o) => true);
+            _SwapToolHeadTouchMode = new DelegateCommand(async p => await SwapToolHeadMethod(false), (object o) => true);
         }
+
+
+        public ICommand SwapToolHead => _SwapToolHead;
+        private DelegateCommand _SwapToolHead;
+
+        public ICommand SwapToolHeadTouchMode => _SwapToolHeadTouchMode;
+        private DelegateCommand _SwapToolHeadTouchMode;
 
         public ICommand JogXPlus => _JogXPlus;
         private DelegateCommand _JogXPlus;
@@ -193,14 +212,62 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
             GatedEventBase.Subscribe(CommonEvents.TriagedEvent, TriageEventHandlerVacuumAlarm);
             GatedEventBase.Subscribe(CommonEvents.VacuumPressure, VacuumPressureHandler);
-            
+
             GatedEventBase.Subscribe(CommonEvents.PwmFan1Enabled, T0HeatBreakFanOnOffHandler);
             GatedEventBase.Subscribe(CommonEvents.PwmFan1DutyCycle, T0HeatBreakFanDutyHandler);
             GatedEventBase.Subscribe(CommonEvents.PwmFan3Enabled, T1HeatBreakFanOnOffHandler);
             GatedEventBase.Subscribe(CommonEvents.PwmFan3DutyCycle, T1HeatBreakFanDutyHandler);
 
             GatedEventBase.Subscribe(CommonEvents.PwmLight1Enabled, LightOnOffHandler);
+
+
+            GatedEventBase.Subscribe(AppEvents.ActiveToolHeadId, ActiveToolHeadIdHandler);
+            GatedEventBase.Subscribe(AppEvents.ActiveToolHeadMode, ActiveToolHeadModeHandler);
+
+            GatedEventBase.Subscribe(CommonEvents.TouchSensed, TouchSensedHandler);
+            GatedEventBase.Subscribe(CommonEvents.TouchSensed1, TouchSensed1Handler);
         }
+
+
+        private void TouchSensedHandler(IDescribe Sender, GatedEventBase Event, BoolArgs args)
+        {
+            if (ActiveToolHeadID == 1)
+                return;
+            IsSensorToolHeadTouch = ValidateTouchSensed(0, args.B);
+        }
+
+        private void TouchSensed1Handler(IDescribe Sender, GatedEventBase Event, BoolArgs args)
+        {
+            if (ActiveToolHeadID == 0)
+                return;
+            IsSensorToolHeadTouch = ValidateTouchSensed(1, args.B);
+        }
+
+        private bool ValidateTouchSensed(int ToolHead,bool isTouch ) {
+            return ToolHead == ActiveToolHeadID && IsTouchModeToolHead && isTouch;
+        }
+
+
+        private int ActiveToolHeadID;
+
+        private void ActiveToolHeadModeHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
+        {
+            bool isTocuhMode = args.I == 1 ? false : true;
+            IsTouchModeToolHead = isTocuhMode;
+        }
+
+        private void ActiveToolHeadIdHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
+        {
+            ActiveToolHeadID = args.I;
+            var T0isEnable = args.I == 0;
+            Dispatcher.CurrentDispatcher.Invoke(() =>
+            {
+                TOImage = GenerateToolHeadIcon(T0isEnable);
+                T1Image = GenerateToolHeadIcon(!T0isEnable);
+            });
+
+        }
+
 
         private void LightOnOffHandler(IDescribe Sender, GatedEventBase Event, BoolArgs args)
         {
@@ -212,14 +279,16 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             VacuumPressure = args.D;
 
-          
+
         }
 
         private void TriageEventHandlerVacuumAlarm(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
-            if (args.ErrorCode == (int)HseEvents.VACUUM_BED_PRESSURE && args.Model == ModelNames.Controller0) {
-                VacuumAlarm = true; 
-                if (args.Severity == ErrorSeverity.ResolveError) {
+            if (args.ErrorCode == (int)HseEvents.VACUUM_BED_PRESSURE && args.Model == ModelNames.Controller0)
+            {
+                VacuumAlarm = true;
+                if (args.Severity == ErrorSeverity.ResolveError)
+                {
                     VacuumAlarm = false;
                 }
             }
@@ -488,7 +557,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             Retracting = null;
         }
 
-        private void IncreaseNewZPos() {
+        private void IncreaseNewZPos()
+        {
             NewZPosition = NewZPosition + _ZPosIncreaseAmmount;
         }
 
@@ -602,6 +672,55 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             }
             catch { }
         }
+
+        private async Task SwapToolHeadMethod(bool SwapToolHead)
+        {
+            try
+            {
+                IsProcessingSwapToolHead = true;
+                int switchToolHead = ActiveToolHeadID == 0 ? 1 : 0;
+                if (!SwapToolHead) {
+                    switchToolHead = ActiveToolHeadID;
+                }
+
+                await _advanceServiceClient.SwapToolHeadAsync(new API.gRPC.SwapToolHeadMessage() { ActiveToolhead = switchToolHead, TouchMode = IsTouchModeToolHead });
+
+            }
+            catch { }
+            IsProcessingSwapToolHead = false;
+        }
+
+
+        private ImageSource GenerateToolHeadIcon(bool Enable)
+        {
+            var fillColor = Enable ? "#30B1DA" : "#A2B6BC";
+            var s = SvgDocument.FromSvg<SvgDocument>($"<svg width=\"100\" height=\"124\" viewBox=\"0 0 100 124\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\r\n<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M11.1111 0H88.8889C91.8357 0 94.6619 1.18766 96.7456 3.30171C98.8294 5.41575 100 8.28301 100 11.2727V84.1509C100 88.04 98 91.4782 95.0556 93.5073L50 124L4.88889 93.5073C1.94445 91.4782 0 88.04 0 84.1509V11.2727C0 5.01636 4.94444 0 11.1111 0ZM61.6867 49.6534L70.0474 57.153C74.7376 61.3942 74.8905 64.3423 71.2199 69.0489L56.4867 87.979C55.4162 89.272 54.2436 90.1513 52.9691 90.6168C51.5417 91.0823 50.0633 91.0823 48.6868 90.6168C47.3613 90.1513 46.1888 89.272 45.1692 87.979L30.436 69.0489C26.7654 64.2906 26.7654 61.1873 31.6085 57.153L39.9692 49.6534H61.6867ZM44.3025 28.9648H57.5063C62.5024 28.9648 65.8161 32.5853 64.7965 36.9816L63.2161 44.1709C62.8592 45.6191 61.6357 46.6018 60.2083 46.6018H41.6006C40.9008 46.6068 40.2204 46.3683 39.6731 45.9259C39.1257 45.4835 38.7444 44.8641 38.5928 44.1709L37.0124 36.9816C36.0948 32.8439 39.6124 28.9648 44.3025 28.9648Z\" fill=\"{fillColor}\"/>\r\n</svg>");
+            var bitmap = s.Draw();
+
+            var rect = new Rectangle(0, 0, bitmap.Width, bitmap.Height);
+
+            var bitmapData = bitmap.LockBits(
+                rect,
+                ImageLockMode.ReadWrite,
+                PixelFormat.Format32bppArgb);
+            var size = (rect.Width * rect.Height) * 4;
+
+            var source = BitmapSource.Create(
+                          bitmap.Width,
+                          bitmap.Height,
+                          bitmap.HorizontalResolution,
+                          bitmap.VerticalResolution,
+                          PixelFormats.Bgra32,
+                                  null,
+                                  bitmapData.Scan0,
+                          size,
+                          bitmapData.Stride);
+            source.Freeze();
+
+            return source;
+
+        }
+
         #endregion
 
         #region Notify Properties
@@ -680,7 +799,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _T0AmmountThickerThinnerAmmountMessage, value);
         }
 
-        private string _T1AmmountThickerThinnerAmmountMessage ="0 mm";
+        private string _T1AmmountThickerThinnerAmmountMessage = "0 mm";
         public string T1AmmountThickerThinnerAmmountMessage
         {
             get => _T1AmmountThickerThinnerAmmountMessage;
@@ -803,6 +922,41 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             get => _LightEnable;
             set => SetProperty(ref _LightEnable, value);
+        }
+
+        private bool _IsProcessingSwapToolHead = false;
+        public bool IsProcessingSwapToolHead
+        {
+            get => _IsProcessingSwapToolHead;
+            set => SetProperty(ref _IsProcessingSwapToolHead, value);
+        }
+
+        private bool _IsTouchModeToolHead = false;
+        public bool IsTouchModeToolHead
+        {
+            get => _IsTouchModeToolHead;
+            set => SetProperty(ref _IsTouchModeToolHead, value);
+        }
+
+        private bool _IsSensorToolHeadTouch = false;
+        public bool IsSensorToolHeadTouch
+        {
+            get => _IsSensorToolHeadTouch;
+            set => SetProperty(ref _IsSensorToolHeadTouch, value);
+        }
+
+        private ImageSource _TOImage;
+        public ImageSource TOImage
+        {
+            get => _TOImage;
+            set => SetProperty(ref _TOImage, value);
+        }
+
+        private ImageSource _T1Image;
+        public ImageSource T1Image
+        {
+            get => _T1Image;
+            set => SetProperty(ref _T1Image, value);
         }
         #endregion
     }

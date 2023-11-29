@@ -228,7 +228,7 @@ namespace Essentium3D.Hse240.Services
                 });
             }
             // Reset CNC controls
-            _controller.StepMode = ON_OFF.OFF;
+            _controller.StepMode = false;
             _controller.FeedrateOverride = 100;
 
             // Make sure Event Handler is activated
@@ -416,7 +416,7 @@ namespace Essentium3D.Hse240.Services
 
         public async Task StartPrintingRoutine() {
 
-            while (!_controller.IsPrinting)
+            while (!_controller.IsCnCRunning)
             {
                 await Task.Delay(200);
                 //Logger.WriteInfo($"Waiting IsPrinting");
@@ -456,7 +456,7 @@ namespace Essentium3D.Hse240.Services
                 return false;
             }
             
-            return _controller.IsPrinting;
+            return _controller.IsCnCRunning;
         }
 
         public async Task Abort()

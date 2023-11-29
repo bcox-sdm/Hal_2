@@ -99,12 +99,13 @@ namespace Essentium3D.SmartFeeder.Models
                     builder.AddNLog();  // Add NLog to the logging pipeline
                 });
 
-                NLog.LogManager.Setup().LoadConfiguration(builder =>
-                {
-                    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Info).WriteToConsole();
-                    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Debug).WriteToFile(fileName: "SmartFeederLogger.txt");
-                    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Trace).WriteToFile(fileName: "SmartFeederLogTrace.txt");
-                });
+                //Now We configure the logs in a upper level not here
+                //NLog.LogManager.Setup().LoadConfiguration(builder =>
+                //{
+                //    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Info).WriteToConsole();
+                //    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Debug).WriteToFile(fileName: "SmartFeederLogger.txt");
+                //    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Trace).WriteToFile(fileName: "SmartFeederLogTrace.txt");
+                //});
 
                 // Set the logger factory as the default logger factory
                 Log = loggerFactory.CreateLogger<ClearCoreSmartFeeder>();
@@ -215,11 +216,14 @@ namespace Essentium3D.SmartFeeder.Models
                                 // Add Torque values while loading. Get Average for a Canister.
                                 if (_canisterSM[responseMsg.ModuleId].State == CanisterState.Loading)
                                     TorqueAverageList[responseMsg.ModuleId].Add(Torques[responseMsg.ModuleId]);
+
+                                CommonEvents.Processor.AddTask(new TaskEvent<IntDoubleArgs>(this, CommonEvents.CanisterTorque, new IntDoubleArgs() { I = responseMsg.ModuleId,  D= Torques[responseMsg.ModuleId] }));
                                 break;
                             case Response.STATUS:
                                 for (int i = 0; i < NumberOfCanisters; i++)
                                 {
                                     MotorStatus[i] = responseMsg.Parameters[i];
+                                    CommonEvents.Processor.AddTask(new TaskEvent<IntIntArgs>(this, CommonEvents.CanisterVendorState, new IntIntArgs() { I = i, I2 = MotorStatus[i] }));
                                 }
                                 ResetTimer = 0;
                                 break;
@@ -237,7 +241,7 @@ namespace Essentium3D.SmartFeeder.Models
                                     Stop(responseMsg.ModuleId);
                                 }
                                 ToolheadSensors[responseMsg.ModuleId / 2] = true;
-
+                                CommonEvents.Processor.AddTask(new TaskEvent<IntBoolArgs>(this, CommonEvents.CanisterHeadStatus, new IntBoolArgs() { I = responseMsg.ModuleId / 2, B = ToolheadSensors[responseMsg.ModuleId / 2] }));
                                 Log.LogInformation($"HeadSwitch Pressed: {responseMsg.ModuleId}");
                                 break;
                             case Response.RUNOUT:
@@ -313,6 +317,7 @@ namespace Essentium3D.SmartFeeder.Models
                                 break;
                             case Response.HEADSWITCH:
                                 ToolheadSensors[responseMsg.ModuleId / 2] = responseMsg.Parameters[0] != 0;
+                                CommonEvents.Processor.AddTask(new TaskEvent<IntBoolArgs>(this, CommonEvents.CanisterHeadStatus, new IntBoolArgs() { I = responseMsg.ModuleId / 2, B = ToolheadSensors[responseMsg.ModuleId / 2] }));
                                 break;
                             case Response.JOGGING:
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Jog);
@@ -353,11 +358,11 @@ namespace Essentium3D.SmartFeeder.Models
             {
                 var args = new HseEventArgs(ErrorSeverity.Critical, (uint)EventLocalCodes.SMARTFEEDER_CLEARCORE_DISCONNECTED,
                             ModelNames.SmartFeeder,
-                            $"ClearCore Disconnected. Please check if the Ethernet cable is connected and Clearcore is Powered on");
+                            $"ClearCore Disconnected.Please check if the Ethernet cable is connected and Clearcore is Powered on. Try Restarting the HMI");
                 CommonEvents.Processor.AddTask(HseEventArgs.Task(this, args));
+                Disconnect();
 
             }
-
 
         }
         /// <summary>
