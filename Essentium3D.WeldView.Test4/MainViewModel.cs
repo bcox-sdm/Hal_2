@@ -21,7 +21,6 @@ namespace Essentium3D.WeldView.Test
 
         public MainViewModel()
         {
-            GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(AppEvents.LeftCameraEnable, LeftCameraEnableHandler);
             GatedEventBase.Subscribe(AppEvents.RightCameraEnable, RightCameraEnableHandler);
             GatedEventBase.Subscribe(AppEvents.FrameRateLimitEnable, FrameRateLimitEnableHandler);
@@ -37,6 +36,10 @@ namespace Essentium3D.WeldView.Test
             GatedEventBase.Subscribe(AppEvents.BlobImageType, BlobImageTypeHandler);
             GatedEventBase.Subscribe(AppEvents.LowerThreshold, LowerThresholdHandler);
             GatedEventBase.Subscribe(AppEvents.HigherThreshold, HigherThresholdHandler);
+
+            GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
+            GatedEventBase.Subscribe(AppEvents.DesiredDiameter, DesiredDiameterHandler);
+            GatedEventBase.Subscribe(AppEvents.CorrectionFactor, CorrectionFactorHandler);
             GatedEventBase.Subscribe(AppEvents.BlobFound, BlobFoundHandler);
 
             ThisDispatcher = Application.Current.Dispatcher;        // Save dispatcher for UI thread
@@ -453,6 +456,38 @@ namespace Essentium3D.WeldView.Test
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.SendCameraImages, new BoolArgs() { B = true }));
+        }
+
+        private double _DesiredDiameter;
+        public double DesiredDiameter
+        {
+            get { return _DesiredDiameter; }
+            set
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.DesiredDiameter, new DoubleArgs() { D = value }));
+            }
+        }
+
+        private void DesiredDiameterHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _DesiredDiameter = Args.D;
+            OnPropertyChanged(nameof(DesiredDiameter));
+        }
+
+        private double _CorrectionFactor;
+        public double CorrectionFactor
+        {
+            get { return _CorrectionFactor; }
+            set
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.CorrectionFactor, new DoubleArgs() { D = value }));
+            }
+        }
+
+        private void CorrectionFactorHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            _CorrectionFactor = Args.D;
+            OnPropertyChanged(nameof(CorrectionFactor));
         }
 
         private bool Processing = false;

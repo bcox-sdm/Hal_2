@@ -56,5 +56,11 @@ namespace CommonApp.Events
         public static GatedEventWithArgs<BoolArgs>          SendCameraImages;       // True if to video information to be shown on a gui
         public static GatedEventWithArgs<BoolArgs>          LeftCameraEnable;       // True if to enable left camera
         public static GatedEventWithArgs<BoolArgs>          RightCameraEnable;      // True if to enable right camera
+
+        // XirisCameraLaserControl Events
+
+        public static GatedEventWithArgs<DoubleArgs>        DesiredDiameter;        // Desired melt pool diameter, mm
+        public static GatedEventWithArgs<DoubleArgs>        CorrectionFactor;       // Proportional control constant, V/mm^2
+
     }
 }

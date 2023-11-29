@@ -228,6 +228,18 @@
                         </GroupBox>
                     </StackPanel>
                 </TabItem>
+                <TabItem Header="Control" >
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Desired Diameter" Margin="0,5,5,5"/>
+                            <TextBox Text="{Binding DesiredDiameter, StringFormat=N4}" DockPanel.Dock="Right" TextAlignment="Right" Width="40" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Higher Threshold" Margin="0,5,5,5"/>
+                            <TextBox Text="{Binding CorrectionFactor, StringFormat=N2}" DockPanel.Dock="Right" TextAlignment="Right" Width="40" />
+                        </StackPanel>
+                    </StackPanel>
+                </TabItem>
             </TabControl>
             <Button Content="Save All Settings" Margin ="5" Width="120" Click="SaveSettings_Click" />
         </StackPanel>

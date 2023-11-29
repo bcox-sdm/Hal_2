@@ -1242,8 +1242,8 @@ namespace Essentium3D.DeD.Models
         private void BlobFoundHandler(IDescribe Sender, GatedEventBase ThisEvent, BlobArgs Args)
         {
             var msg = $"{Registers.Controller101.MELT_POOL_AREA}={Args.Area};" +
-                      $"{Registers.Controller101.MELT_POOL_FORMFACTOR}={Args.FormFactor * 1000:F3};" +
-                      $"{Registers.Controller101.MELT_POOL_ECCENTRICITY}={Args.Eccentricity * 1000:F3};" +
+                      $"{Registers.Controller101.MELT_POOL_FORMFACTOR}={Args.FormFactor * 1000:F0};" +
+                      $"{Registers.Controller101.MELT_POOL_ECCENTRICITY}={Args.Eccentricity * 1000:F0};" +
                       $"{Registers.Controller101.MELT_POOL_DIAMETER0}={Args.FeritDiameter0:F3};" +
                       $"{Registers.Controller101.MELT_POOL_DIAMETER90}={Args.FeritDiameter90:F3};" +
                       $"{Registers.Controller101.MELT_POOL_CENTROID_X}={Args.CentroidX:F3};" +

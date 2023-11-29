@@ -169,6 +169,10 @@
       <Project>{4da75be8-8d44-4cf7-b0f3-e63676d66d62}</Project>
       <Name>CommonApp</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Ded\XirisCameraLaserControl\XirisCameraLaserControl.csproj">
+      <Project>{199ea187-9e5c-4d21-a827-4e2d61c6fc38}</Project>
+      <Name>XirisCameraLaserControl</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Essentium3D.WeldView4\Essentium3D.WeldView4.csproj">
       <Project>{ccd2e352-6d67-4a60-ac5b-a9487e42b030}</Project>
       <Name>Essentium3D.WeldView4</Name>

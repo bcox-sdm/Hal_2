@@ -1,0 +1,119 @@
+﻿using Common;
+using Common.Events;
+using Common.GatedEvents;
+using CommonApp;
+using CommonApp.Events;
+using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain.Configuration;
+using Newtonsoft.Json;
+using System;
+using System.IO;
+
+namespace Essentium3D.XirisCameraLaserControl
+{
+    public class LaserControl : ModelBase, IDescribe
+    {
+        private DoubleMethod AdjustLaserPower;
+
+        private string MessengerSettings;
+
+        /// <summary>
+        /// Messenger component for Agito controller #0
+        /// </summary>
+        protected Messenger Messenger101;
+
+        /// <summary>
+        /// In percentage * 10, default = 1000, max = 2000, min = 10.  No effect at 1000
+        /// </summary>
+        public uint MeltPoolCorrectionFactor
+        {
+            get => Messenger101.GetRegister<uint>(Registers.Controller101.MELT_POOL_LASER_FACTOR);
+            set
+            {
+                var factor = Math.Min(2000, value);
+                factor = Math.Max(10, factor);
+                Messenger101.SetRegister<uint>(Registers.Controller101.MELT_POOL_LASER_FACTOR, factor);
+            }
+        }
+
+        public LaserControl(string MessengerSettings) : base("LaserControl")
+        {
+            this.MessengerSettings = MessengerSettings;
+            GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
+            GatedEventBase.Subscribe(AppEvents.DesiredDiameter, DesiredDiameterHandler);
+            GatedEventBase.Subscribe(AppEvents.CorrectionFactor, CorrectionFactorHandler);
+            GatedEventBase.Subscribe(AppEvents.BlobFound, BlobFoundHandler);
+
+            GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
+
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleMethodArgs>(this, AppEvents.LaserPowerControlMethod, new DoubleMethodArgs(AdjustMeltPoolFactor)));
+        }
+
+        private void ConnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            var configuration = JsonConvert.DeserializeObject<MessagingConfiguration>(File.ReadAllText(MessengerSettings));
+
+            Messenger101 = new Messenger(configuration);
+        }
+
+        private double DesiredArea;
+        public void DesiredDiameterHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            DesiredArea = 3.1416 * Args.D * Args.D;
+        }
+
+        private double CorrectionFactor;                            // units: V/pixels2^2
+
+        /// <summary>
+        /// Handle incoming CorrectionFactor in units of V/mm^2
+        /// </summary>
+        /// <param name="Sender"></param>
+        /// <param name="ThisEvent"></param>
+        /// <param name="Args"></param>
+        private void CorrectionFactorHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {   
+            CorrectionFactor = Args.D;
+        }
+
+        private void BlobFoundHandler(IDescribe Sender, GatedEventBase ThisEvent, BlobArgs Args)
+        {
+            var msg = $"{Registers.Controller101.MELT_POOL_AREA}={Args.Area};" +
+                      $"{Registers.Controller101.MELT_POOL_FORMFACTOR}={Args.FormFactor * 1000:F0};" +
+                      $"{Registers.Controller101.MELT_POOL_ECCENTRICITY}={Args.Eccentricity * 1000:F0};" +
+                      $"{Registers.Controller101.MELT_POOL_DIAMETER0}={Args.FeritDiameter0:F3};" +
+                      $"{Registers.Controller101.MELT_POOL_DIAMETER90}={Args.FeritDiameter90:F3};" +
+                      $"{Registers.Controller101.MELT_POOL_CENTROID_X}={Args.CentroidX:F3};" +
+                      $"{Registers.Controller101.MELT_POOL_CENTROID_Y}={Args.CentroidY:F3};";
+            Logger.WriteDebug(msg);
+            Messenger101.SendBulkMessage(msg);
+        }
+
+        private void DisconnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            Disconnect();
+        }
+
+        /// <summary>
+        /// Adjust laser power based on melt pool Area
+        /// </summary>
+        /// <param name="Area">Area of melt pool, specified in mm2</param>
+        private void AdjustMeltPoolFactor(double Area)
+        {
+            MeltPoolCorrectionFactor = (uint)Math.Round(CorrectionFactor * (DesiredArea - Area) + 1000);
+        }
+
+        /// <summary>
+        /// A function to handle cleanup when the form closes.
+        /// </summary>
+        /// <param name="sender">The form which is being closed.</param>
+        /// <param name="e">Arguments describing the form closing event.</param>
+        public void Disconnect()
+        {
+        }
+
+        protected override void Dispose(bool Disposing)
+        {
+            Disconnect();
+        }
+    }
+}

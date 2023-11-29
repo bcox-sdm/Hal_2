@@ -34,7 +34,7 @@ namespace Essentium3D.WeldView
         private ArduinoController arduinoController;
         private CameraSettings Settings;
 
-        public WeldView4(CameraSettings settings)
+        public WeldView4(CameraSettings settings) : base("WeldView")
         {
             Settings = settings;
             GatedEventBase.Subscribe(AppEvents.LaserPowerControlMethod, LaserPowerControlMethodHandler);
@@ -175,6 +175,24 @@ namespace Essentium3D.WeldView
             RightCamera?.HigherThreshold();
         }
 
+        public void DesiredDiameterHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            Settings.DesiredDiameter = Args.D;
+        }
+
+        private double CorrectionFactor;                            // units: V/pixels2^2
+
+        /// <summary>
+        /// Handle incoming CorrectionFactor in units of V/mm^2
+        /// </summary>
+        /// <param name="Sender"></param>
+        /// <param name="ThisEvent"></param>
+        /// <param name="Args"></param>
+        private void CorrectionFactorHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            Settings.CorrectionFactor = Args.D;
+        }
+
         private void SaveCameraSettingsHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             Settings.Save();
@@ -276,8 +294,10 @@ namespace Essentium3D.WeldView
                                           new TaskEvent<AOIArgs>(this, AppEvents.RightAOI, Settings.RightAOI,
                                           new TaskEvent<BlobImageTypeArgs>(this, AppEvents.BlobImageType, new BlobImageTypeArgs(Settings.BlobImageType),
                                           new TaskEvent<DoubleArgs>(this, AppEvents.LowerThreshold, new DoubleArgs() { D = Settings.LowerThreshold },
-                                          new TaskEvent<DoubleArgs>(this, AppEvents.HigherThreshold, new DoubleArgs() { D = Settings.HigherThreshold }
-                                          ))))))))))));
+                                          new TaskEvent<DoubleArgs>(this, AppEvents.HigherThreshold, new DoubleArgs() { D = Settings.HigherThreshold },
+                                          new TaskEvent<DoubleArgs>(this, AppEvents.DesiredDiameter, new DoubleArgs() { D = Settings.DesiredDiameter },
+                                          new TaskEvent<DoubleArgs>(this, AppEvents.CorrectionFactor, new DoubleArgs() { D = Settings.CorrectionFactor }
+                                          ))))))))))))));
         }
 
         private bool Processing = true;
@@ -319,7 +339,8 @@ namespace Essentium3D.WeldView
                 }
 
                 if (AdjustLaserPower != null)
-                    AdjustLaserPower(result);
+                    AdjustLaserPower(result / Settings.PixelsPermm / Settings.PixelsPermm);
+                                                                    // Convert to mm^2 from pixels^2
             }
         }
 
@@ -451,12 +472,6 @@ namespace Essentium3D.WeldView
         {
             AdjustLaserPower = Args.ThisDoubleMethod;
         }
-
-        #region IDescribe
-
-        public string Describe(string Preface = "") { return "WeldView"; }
-
-        #endregion
 
         protected override void Dispose(bool Disposing)
         {

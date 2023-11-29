@@ -3,9 +3,11 @@ using Common.GatedEvents;
 using Common.Events;
 using CommonApp;
 using CommonApp.Events;
+using Essentium3D.XirisCameraLaserControl;
 using System;
 using System.Windows;
 using System.Collections.Generic;
+
 
 namespace Essentium3D.WeldView.Test
 {
@@ -21,6 +23,7 @@ namespace Essentium3D.WeldView.Test
 
         private MainViewModel _viewModel;
         private WeldView4 WView;
+        private LaserControl LaserControl;
 
         public MainWindow()
         {
@@ -35,6 +38,8 @@ namespace Essentium3D.WeldView.Test
 
                 var CameraConfig = CameraSettings.Load($"{_featuresPath}{FileNames.CAMERA_CONFIG}");
                 WView = new WeldView4(CameraConfig);
+
+                LaserControl = new LaserControl($"{_configFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.MESSENGER_101}");
 
                 DataContext = _viewModel;
                 
