@@ -1,13 +1,10 @@
-﻿using Common.Events;
-using Common.GatedEvents;
+﻿using Common;
 using CommonApp.Events;
-using CommonApp;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using XirisWeldSDK;
 using XirisWeldSDK.MV;
-using System.Web.UI.WebControls;
 
 namespace Essentium3D.WeldView
 {
@@ -44,15 +41,11 @@ namespace Essentium3D.WeldView
 
                 Cam.CameraReady += Camera_CameraReady;           // Assign function to the Xiris event handler
 
-                if (Cam.Connect(e.CameraIPAddress, e.CameraType))
-                {
-                    Cam.BufferReady += Camera_BufferReady;       // Assign function to the Xiris event handler
-                }
-
+                Cam.Connect(e.CameraIPAddress, e.CameraType);
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Initialization error: {0}", ex.Message);
+                Logger.WriteError($"Initialization error: {ex.Message}");
             }
         }
 
@@ -72,23 +65,11 @@ namespace Essentium3D.WeldView
 
         private void InitCamera()
         {
-            Console.WriteLine("Initializing camera {0}", Cam.MACAddress);
+            Logger.WriteDebug($"Initializing camera {Cam.MACAddress}");
 
             Cam.TriggerPolarity = Camera.TriggerPolarities.Positive;
-            //Cam.AutoGainMode = AutoControlModes.Off;
-            //Cam.AutoExposureMode = AutoControlModes.Off;
-            //Cam.ToneMapAveragingLength = 1;
-            //Cam.RollingFrameRate = 27.5;
             Cam.Flip = Camera.FlipModes.FlipBoth;
             
-            ShutterMode();
-            ExposureTimeGlobal();
-            GSFrameRateLimitEnabled(); 
-            GSFrameRateLimit();
-            PixelDepth();
-            TriggerMode();
-            ImageToProcess();
-
             // Config Blob Detection
             CameraMVSet = Cam.MachineVision as MachineVisionSet;
 
@@ -105,9 +86,9 @@ namespace Essentium3D.WeldView
             CameraBlobParameters.IncludeBorderBlobs = true;
             //CameraBlobParameters.DrawAll = true;
 
-            LowerThreshold();
-            HigherThreshold();
-            Console.WriteLine("Done initializing");
+            Cam.BufferReady += Camera_BufferReady;       // Assign function to the Xiris event handler
+
+            Logger.WriteDebug("Done initializing");
         }
 
         /// <summary>
@@ -140,7 +121,9 @@ namespace Essentium3D.WeldView
                     }
                 }
             }
-            BlobFound(BlobSelected, e.Image);
+
+            if (BlobFound != null)
+                BlobFound(BlobSelected, e.Image);
         }
 
         public void TriggerNow()

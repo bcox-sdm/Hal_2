@@ -9,7 +9,6 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Web.UI.WebControls;
 using XirisWeldSDK;
 using XirisWeldSDK.MV;
 
@@ -288,23 +287,29 @@ namespace Essentium3D.WeldView
         private int RightArea = 0;
         private void ProcessBlobs()
         {
+            bool LeftResult = false;
+            bool RightResult = false;
+
             Processing = true;
             while (Processing)
             {
-                LeftBlobWait.WaitOne(200);
-                RightBlobWait.WaitOne(200);
+                if (Settings.LeftCameraEnable)
+                    LeftResult = LeftBlobWait.WaitOne(200);
+
+                if (Settings.RightCameraEnable)
+                    RightResult = RightBlobWait.WaitOne(200);
 
                 Double result;
-                if (LeftArea > 0 && Settings.LeftCameraEnable)
+                if (LeftResult)
                 {
-                    if (RightArea > 0 && Settings.RightCameraEnable)
+                    if (RightResult)
                     {
                         result = (LeftArea + RightArea) / 2.0;
                     }
                     else
                         result = LeftArea;
                 }
-                else if (RightArea > 0 && Settings.RightCameraEnable)
+                else if (RightResult)
                 {
                     result = RightArea;
                 }

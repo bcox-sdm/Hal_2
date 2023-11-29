@@ -490,14 +490,14 @@ namespace Essentium3D.WeldView.Test
                     if (Args.IsLeftCamera)
                     {
                         LeftBlob = Args.Blob;
-                        LeftBlobCenter = $"{Args.Blob.Cx}, {Args.Blob.Cy}";
+                        LeftBlobCenter = $"{Args.CentroidX:F3}, {Args.CentroidY:F3}";
                         LeftImage = bitmapSource;
                         LeftBlobImage = blobSource;
                     }
                     else
                     {
                         RightBlob = Args.Blob;
-                        RightBlobCenter = $"{Args.Blob.Cx}, {Args.Blob.Cy}";
+                        RightBlobCenter = $"{Args.CentroidX:F3}, {Args.CentroidY:F3}";
                         RightImage = bitmapSource;
                         RightBlobImage = blobSource;
                     }
