@@ -1019,22 +1019,20 @@ namespace Essentium3D.DeD.Models
                         MeasureOneHeight(samplePoint);
                         SampleHeights.Add(PartHeight);
                     }
-                    var average = SampleHeights.Average();
-                    double Outlier = SampleHeights[0];
+                    double SelectedValue = SampleHeights[0];
+                    double TargetHeight = SaveZ + 0.6;
                     if (SampleHeights.Count > 2)
                     {
                         string s = "";
                         foreach (double value in SampleHeights)
                         {
                             s += $"{value:F4}, ";
-                            if (value - average > Outlier - average)
-                                Outlier = value;
+                            if (Math.Abs(value - TargetHeight) < Math.Abs(SelectedValue - TargetHeight))
+                                SelectedValue = value;
                         }
-                        SampleHeights.Remove(Outlier);
-                        average = SampleHeights.Average();
-                        Logger.WriteDebug($"Final PartHeight: {average}, Outlier: {Outlier}, Sequence: {s.Substring(0, s.Length - 2)}");
+                        Logger.WriteDebug($"Final PartHeight: {SelectedValue}, Sequence: {s.Substring(0, s.Length - 2)}");
                     }
-                    PartHeight = average;                  
+                    PartHeight = SelectedValue;                  
                 }
 
                 if (IsAborted)
