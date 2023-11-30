@@ -114,8 +114,5 @@
     <None Update="MachineConfiguration\SmartFeeder\CanisterMotorConfig_2.1.0.mtr">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="MachineConfiguration\SmartFeeder\SmartFeeder_v2.0.12.bin">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
   </ItemGroup>
 </Project>
