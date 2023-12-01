@@ -301,6 +301,8 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
+
+
         #endregion IOBoard
 
         #region Smart Feeder v2
@@ -356,30 +358,9 @@ namespace Essentium3D.Hse240.Models
                 catch { }
             }
 
-            private string CanisterMap(int id)
-            {
-                switch (id)
-                {
-                    case 5:
-                        return "T0-A";
-
-                    case 4:
-                        return "T0-B";
-
-                    case 3:
-                        return "T1-A";
-
-                    case 2:
-                        return "T1-B";
-                    default:
-                        return "Not Identified";
-
-                }
-            }
-
             private void OnCanisterOpen(Canister canister)
             {
-                _hse.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.CANISTER_OPEN, ModelNames.SmartFeeder, $"Canister {CanisterMap(canister.ID)} Open"));
+                _hse.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.CANISTER_OPEN, ModelNames.SmartFeeder, $"Canister {CanisterHseIOToTag(canister.ID)} Open"));
 
                 CanisterOpen?.Invoke(this, canister);
             }
@@ -387,23 +368,55 @@ namespace Essentium3D.Hse240.Models
             #endregion Methods
         }
 
-        private string CanisterHse240Map(int id)
+        /// <summary>
+        /// Hardware IO mapping to Canister Tag on HSE 240
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        private static string CanisterHseIOToTag(int id)
         {
             switch (id)
             {
-                case 0:
+                case 6:
                     return "T0-A";
 
-                case 1:
+                case 5:
                     return "T0-B";
 
-                case 2:
+                case 4:
                     return "T1-A";
 
                 case 3:
                     return "T1-B";
                 default:
                     return "Not Identified";
+
+            }
+        }
+
+
+        /// <summary>
+        /// Hardware IO mapping to CAnister Id on HSE 240
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        private static int CanisterIOidToCanisterId(int id)
+        {
+            switch (id)
+            {
+                case 6:
+                    return 0;
+
+                case 5:
+                    return 1;
+
+                case 4:
+                    return 2;
+
+                case 3:
+                    return 3;
+                default:
+                    return -1;
 
             }
         }
