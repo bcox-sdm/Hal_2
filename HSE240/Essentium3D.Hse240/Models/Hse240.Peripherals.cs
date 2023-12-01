@@ -22,6 +22,7 @@ using Essentium3D.Agito.Domain;
 using System.ComponentModel;
 using Essentium3D.Support.Models;
 using System.Threading;
+using System.Net.NetworkInformation;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -268,6 +269,26 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
+        private bool InitializeIOBoard()
+        {
+            bool connected = Hardware.Data.DataManager.Instance.ConnectIoBoard();
+            if (connected)
+            {
+                var version = new Version(DataManager.Instance.IoBoard.GetVersion());
+                if (Versions.IOBoard > version)
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR, ModelNames.Ioboard,
+                                                   $"Expected Version: {Versions.IOBoard}\n IOboard Version: {version}"));
+
+                CanisterClosedHandler();
+            }
+            return connected;
+        }
+
+        private void DisconnectIOBoard()
+        {
+            Hardware.Data.DataManager.Instance.DisconnectIoBoard();
+        }
+
         /// <summary>
         /// Returns the status of IOBoard heaters
         /// </summary>
@@ -402,7 +423,46 @@ namespace Essentium3D.Hse240.Models
         #region Smart Feeder v2
         public int CanisterJogSpeed { get; set; } = 4000; // TODO: Replace with mm/s once the ratio has been stablished
         public ISmartFeeder SmartFeeder { get; set; }
+        private bool InitializeSmartFeeder()
+        {
+            Ping myPing = new Ping();
+            PingReply reply = myPing.Send(SmartFeeder.IpAddress);
+            if (reply != null && reply.Status == IPStatus.Success)
+            {
+                Logger.WriteDebug("Smart Feeder Server found attempting to connect...");
+            }
+            else
+            {
+                Logger.WriteDebug("Attempting to run smart feeder without connection using server simulator");
+                SmartFeeder = new ClearCoreSmartFeeder("127.0.0.1",
+                                                       SmartFeeder.Port,
+                                                       SmartFeeder.NumberOfCanisters,
+                                                       SmartFeeder.IgnoreHeadSwitch);
 
+            }
+            try
+            {
+                SmartFeeder.Connect();
+                Logger.WriteDebug($"Smart Feeder connected to {SmartFeeder.IpAddress}:{SmartFeeder.Port}");
+                if (SmartFeeder.IpAddress.ToString() != "127.0.0.1")
+                {
+                    var version = SmartFeeder.GetVersion();
+                    if (Versions.SmartFeeder > version)
+                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR, ModelNames.SmartFeeder,
+                                                       $"Expected Version: {Versions.SmartFeeder}\n Smart Feeder Version: {version}"));
+                }
+                return true;
+            }
+            catch (Exception)
+            {
+                Logger.WriteError($"Not possible to connect to Smart Feeder {SmartFeeder.IpAddress}:{SmartFeeder.Port}");
+                return false;
+            }
+        }
+
+        #endregion Smart Feeder v2
+
+        #region Canisters
 
         public class CanisterWatchdogClient : MonitorClientBase
         {
@@ -515,7 +575,7 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        #endregion Smart Feeder v2
+        #endregion Canisters
 
         #region Software Enable
 
