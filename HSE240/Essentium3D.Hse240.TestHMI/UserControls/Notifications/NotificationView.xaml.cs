@@ -62,7 +62,7 @@ namespace Essentium3D.Hse240.TestHMI.UserControls.Notifications
             {
                 this.Notification.ActionTaken = true;
                 btn_Action.Visibility = Visibility.Collapsed;
-                if (this.Notification.Action is not null && this.Notification.Resolved != true)
+                if (this.Notification.Action is not null)
                 {
                     this.Notification.Action();
                 }
