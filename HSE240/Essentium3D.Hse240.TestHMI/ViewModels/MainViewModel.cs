@@ -211,13 +211,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             bool TryRecover = args.ErrorCode != (1 << 1);
             bool AtLeastOneNotificationActive = false;
             var foundNotifications = Notifications.FindAll(x => x.Args.Model == args.Model && x.Args.ErrorCode == args.ErrorCode);
-            var notAciontStates = new List<MainState>() {
-                                                            MainState.PRINTING,
-                                                            MainState.DISCONNECTED,
-                                                            MainState.CALIBRATING,
-                                                            MainState.HOMING,
-                                                            MainState.RESUMING,
-                                                            MainState.PAUSING
+            var doActionStates = new List<MainState>() {
+                                                            MainState.STANDBY,
+                                                            MainState.MAINTENANCE,
+                                                            MainState.RECOVERING
                                                         };
 
 
@@ -241,22 +238,21 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                             Action = async () =>
                             {
                                 removeNotification(id);
-                                if (notAciontStates.Contains( PrinterState ))
+                                if (doActionStates.Contains(PrinterState))
                                 {
-                                    return;
+                                    if (TryRecover)
+                                    {
+                                        await TryToRecoverSmallMethod(null);
+                                    }
+                                    await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
                                 }
-                                if (TryRecover)
-                                {
-                                    await TryToRecoverSmallMethod(null);
-                                }
-                                await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
                             }
                         });
                     }
                     HseEventCritical = args.Message;
                     SelectedIndex = (int)Tabs.Recovery;
                     break;
-                default: 
+                default:
                     foreach (Notification thisNotification in foundNotifications)
                         AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
                     if (!AtLeastOneNotificationActive)
@@ -268,11 +264,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                             Action = async () =>
                             {
                                 removeNotification(id);
-                                if (notAciontStates.Contains(PrinterState))
+                                if (doActionStates.Contains(PrinterState))
                                 {
-                                    return;
+                                    await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
                                 }
-                                await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
                             }
                         });
                     }
