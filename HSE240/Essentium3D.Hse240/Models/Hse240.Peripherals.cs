@@ -19,6 +19,9 @@ using System.Collections.Generic;
 using System.Linq;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Agito.Domain;
+using System.ComponentModel;
+using Essentium3D.Support.Models;
+using System.Threading;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -49,6 +52,11 @@ namespace Essentium3D.Hse240.Models
         /// Swap Axis model
         /// </summary>
         protected ISwapAxis SwapAxis { get; set; }
+
+        BackgroundWorker dryerWorker;
+        private int _dryerFanOnTime;
+        private bool dryerRestartCountdown = false;
+        private readonly object dryerLockObject = new object();
 
         #endregion Members
 
@@ -113,6 +121,15 @@ namespace Essentium3D.Hse240.Models
                 new BuildVolumeTemperatureClient(this, BuildVolumeBlowerSettings.ControlPeriod),
                 new CanisterWatchdogClient(this, TimeSpan.FromSeconds(smartFeederConfig.CanisterOpenAlarmTime)),
             });
+
+            // Subscribe to canister event and check for open canister event and start a timer, if canister close then close the timer
+            // Subscribe to canister event and check for close canister and call dryerHandler, and cancel the timer for open canister
+
+
+            // Initialize dryer worker
+            dryerWorker = new BackgroundWorker();
+            dryerWorker.DoWork += DryerWorker_DoWork;
+            dryerWorker.RunWorkerCompleted += DryerWorker_RunWorkerCompleted;
 
         }
 
@@ -302,6 +319,85 @@ namespace Essentium3D.Hse240.Models
 
 
         #endregion IOBoard
+
+        #region Canister Dryer   
+
+        /// <summary>
+        /// Enables or disables the dryer
+        /// </summary>
+        /// <param name="state"></param>
+        private void TurnOnOffDryer1(bool state)
+        {
+            var dryer = HardwareDevices.Single<Dryer1>();
+            dryer.SetState(DigitalHardwareBase.FromLogicalState(state));
+        }
+
+        /// <summary>
+        /// Enable or disable the fans on the canister to activate the drying
+        /// </summary>
+        /// <param name="state"></param>
+        internal void TurnOnOffDryer2(bool state)
+        {
+            var dryer = HardwareDevices.Single<Dryer2>();
+            dryer.SetState(DigitalHardwareBase.FromLogicalState(state));
+        }
+
+        /// <summary>
+        /// After time elapsed call dryer worker complete to shutdown dryer fan
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void DryerWorker_DoWork(object sender, DoWorkEventArgs e)
+        {
+            TurnOnOffDryer2(true);
+            int counter = _dryerFanOnTime;
+            while (counter > 0)
+            {
+                Thread.Sleep(1000); // Wait for 1 second
+                counter--;
+
+                lock (dryerLockObject)
+                {
+                    if (dryerRestartCountdown)
+                    {
+                        counter = _dryerFanOnTime;
+                        dryerRestartCountdown = false;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// After time elapsed call dryer worker complete to shutdown dryer fan
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void DryerWorker_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
+        {
+            TurnOnOffDryer2(false);
+        }
+
+        /// <summary>
+        /// handles the close event by starting or restarting the dryer worker
+        /// </summary>
+        private void CanisterClosedHandler()
+        {
+            lock (dryerLockObject)
+            {
+                if (!dryerWorker.IsBusy)
+                {
+                    dryerWorker.RunWorkerAsync();
+                }
+                else
+                {
+                    // Restart the countdown
+                    dryerRestartCountdown = true;
+                }
+            }
+        }
+
+
+        #endregion dryer
 
         #region Smart Feeder v2
         public int CanisterJogSpeed { get; set; } = 4000; // TODO: Replace with mm/s once the ratio has been stablished

@@ -3966,12 +3966,6 @@ namespace Essentium3D.Hse240.Models
 
         }
 
-        private void TurnOnOffDryer1(bool state)
-        {
-            var dryer = HardwareDevices.Single<Dryer1>();
-            dryer.SetState(DigitalHardwareBase.FromLogicalState(state));
-        }
-
         public void StartDither()
         {
             (SwapAxis as SwapAxis).StartDither();
@@ -4276,7 +4270,6 @@ namespace Essentium3D.Hse240.Models
 
         #region Private
 
-
         private bool InitializeSmartFeeder()
         {
             Ping myPing = new Ping();
@@ -4322,6 +4315,8 @@ namespace Essentium3D.Hse240.Models
                 if (Versions.IOBoard > version)
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR, ModelNames.Ioboard,
                                                    $"Expected Version: {Versions.IOBoard}\n IOboard Version: {version}"));
+
+                CanisterClosedHandler();
             }
             return connected;
         }
