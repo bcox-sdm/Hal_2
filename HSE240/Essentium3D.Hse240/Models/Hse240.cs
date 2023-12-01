@@ -4375,23 +4375,6 @@ namespace Essentium3D.Hse240.Models
             ToolHeads[toolhead].Extruder.Stop();
         }
 
-
-        private double GetBuildVolumeMaxTemperature()
-        {
-            var bvHeater1 = HardwareDevices.Single<OuterBedHeater>();
-            var bvHeater2 = HardwareDevices.Single<InfraredHeater1>();
-            var bvHeater3 = HardwareDevices.Single<InfraredHeater2>();
-            var heaters = new List<IHeater>(3)
-            {
-                bvHeater1,
-                bvHeater2,
-                bvHeater3,
-            };
-
-            return heaters.Max(t => t.Temperature);
-        }
-
-
         /// <summary>
         /// Subroutine to sample specific coordinate on the bed
         /// </summary>

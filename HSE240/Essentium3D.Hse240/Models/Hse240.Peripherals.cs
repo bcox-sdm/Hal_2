@@ -16,7 +16,6 @@ using Essentium3D.SmartFeeder.Models;
 using Essentium3D.Support.Extensions;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Agito.Domain;
@@ -111,7 +110,6 @@ namespace Essentium3D.Hse240.Models
             // This is useful to create monitors for different devices with different monitoring rates
             _peripheralsMonitor = new PeripheralsMonitor(new List<IMonitorClient>()
             {
-                //new UdpSocketClient(this, TimeSpan.FromMilliseconds(1000)),
                 new BuildVolumeTemperatureClient(this, BuildVolumeBlowerSettings.ControlPeriod),
                 new CanisterWatchdogClient(this, TimeSpan.FromSeconds(smartFeederConfig.CanisterOpenAlarmTime)),
             });
@@ -569,138 +567,6 @@ namespace Essentium3D.Hse240.Models
             }
 
             Logger.WriteInfo($"Build Volume Lights {(lightsChecked ? "Enabled" : "Disabled")}");
-        }
-
-        /// <summary>
-        /// Basic temperature control of the build volume. 
-        /// </summary>
-        public class BuildVolumeTemperatureClient : MonitorClientBase
-        {
-            #region Description
-            /*
-             *	Description:
-             *		[None]
-             *	
-             *	Application:
-             *		[None]
-             *		
-             *	Developer:
-             *		This controller is created/started during the build process under createStatus() 
-             *		and stopped upon disconnect() or stopRefreshData().
-             *		
-             */
-            #endregion Description
-
-            #region Members
-
-            private ControlState _state = ControlState.Unknown;
-            private Stopwatch _sw = new Stopwatch();
-            private bool _unhandledState;
-            private Hse240 _hse;
-
-            #endregion Members
-
-            #region Constructor
-
-            public BuildVolumeTemperatureClient(Hse240 hse, TimeSpan period) : base(period)
-            {
-                _hse = hse ?? throw new Exception("Settings cannot be null");
-                _state = ControlState.Off;
-
-                Callback = StateController;
-                Stop = Stopped;
-            }
-
-            #endregion Constructor
-
-            #region Methods
-
-            protected void Stopped()
-            {
-                _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
-                _state = ControlState.Unknown;
-                _sw.Reset();
-            }
-
-            private void StateController()
-            {
-                try
-                {
-                    var settings = _hse.BuildVolumeBlowerSettings;
-
-                    if (_state != ControlState.Idle)
-                    {
-                        if (settings.DisableTemperatureMonitoring)
-                        {
-                            _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
-                            _state = ControlState.Idle;
-                            _sw.Restart();
-                        }
-                    }
-
-                    switch (_state)
-                    {
-                        case ControlState.Idle:
-                            {
-                                if (!settings.DisableTemperatureMonitoring)
-                                {
-                                    _state = ControlState.Off;
-                                }
-
-                                break;
-                            }
-                        case ControlState.Off:
-                            {
-                                var temperature = _hse.GetBuildVolumeMaxTemperature();
-
-                                if (temperature > settings.AutoOnTemperature)
-                                {
-                                    var speed = Math.Max(settings.AutoOnSpeed, settings.OverrideSpeed);
-
-                                    _hse.SetAllBuildVolumeBlowerFans(speed);
-                                    _state = ControlState.On;
-                                    _sw.Restart();
-                                }
-
-                                break;
-                            }
-                        case ControlState.On:
-                            {
-                                if (_sw.Elapsed.TotalMinutes > settings.AutoOnTimeMinutes)
-                                {
-                                    _hse.SetAllBuildVolumeBlowerFans(int.MinValue);
-                                    _state = ControlState.Off;
-                                    _sw.Reset();
-                                }
-
-                                break;
-                            }
-                        default:
-                            {
-                                Console.WriteLine($"Encountered an unhandled state {_state} in {nameof(BuildVolumeTemperatureClient)}.");
-
-                                break;
-                            }
-                    }
-
-                    Period = _hse.BuildVolumeBlowerSettings.ControlPeriod;
-                }
-                catch (Exception ex) { }
-            }
-
-            #endregion Methods
-
-            #region Nested
-
-            private enum ControlState
-            {
-                Unknown,
-                Idle,
-                On,
-                Off,
-            }
-
-            #endregion Nested
         }
 
         #endregion Build Volume
