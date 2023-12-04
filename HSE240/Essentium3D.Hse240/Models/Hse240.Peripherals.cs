@@ -456,8 +456,6 @@ namespace Essentium3D.Hse240.Models
 
         #region Canisters
 
-        //TODO: Create close open variables
-        //TODO: Call the Open canister 
 
         /// <summary>
         /// Hardware IO mapping to Canister Tag on HSE 240
