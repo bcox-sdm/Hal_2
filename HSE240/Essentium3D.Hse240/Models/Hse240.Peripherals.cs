@@ -64,8 +64,8 @@ namespace Essentium3D.Hse240.Models
         private readonly object _dryerLockObject = new object();
 
         private System.Timers.Timer[] _canisterOpenTimers;
-        private const eDigitalState CanisterClosed = eDigitalState.False;
-        private const eDigitalState CanisterOpen = eDigitalState.True;
+        private const eDigitalState CanisterClosed = eDigitalState.True;
+        private const eDigitalState CanisterOpen = eDigitalState.False;
 
         #endregion Members
 
