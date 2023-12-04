@@ -25,7 +25,6 @@ namespace Essentium3D.Hse240.Settings
         public bool EnableTorqueDataLog { get; set; } = false;
         public double CanisterOpenAlarmTime { get; set; } = 3000;
         public double TorquePreload { get; set; } = 2.0;
-        public int CanisterCloseMonitorPeriod { get; set; } = 2;
         public int DryerFanOnTime { get; set; } = 30;
     }
 }

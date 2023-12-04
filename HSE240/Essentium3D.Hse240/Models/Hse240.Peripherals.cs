@@ -134,7 +134,7 @@ namespace Essentium3D.Hse240.Models
             // Initialize timers for each canister
             for (int i = 0; i < _canisterOpenTimers.Length; i++)
             {
-                _canisterOpenTimers[i] = new System.Timers.Timer(10000); // Set the interval to 10 seconds
+                _canisterOpenTimers[i] = new System.Timers.Timer(smartFeederConfig.CanisterOpenAlarmTime*1000); // Set the interval to 10 seconds
                 _canisterOpenTimers[i].Elapsed += (sender, e) => OnCanisterOpenTimerElapsed(sender, e, i);
                 _canisterOpenTimers[i].AutoReset = false; // So it only ticks once
             }
@@ -146,6 +146,7 @@ namespace Essentium3D.Hse240.Models
             GatedEventBase.Subscribe(CommonEvents.Canister2Closed, Canister2CloseHandler);
 
             // Initialize dryer worker
+            _dryerFanOnTime = smartFeederConfig.DryerFanOnTime;
             dryerWorker = new BackgroundWorker();
             dryerWorker.DoWork += DryerWorker_DoWork;
             dryerWorker.RunWorkerCompleted += DryerWorker_RunWorkerCompleted;
