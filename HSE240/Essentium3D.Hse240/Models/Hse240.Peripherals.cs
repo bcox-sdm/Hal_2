@@ -467,13 +467,13 @@ namespace Essentium3D.Hse240.Models
         {
             switch (id)
             {
-                case 6:
+                case 0:
                     return "T0-A";
 
-                case 5:
+                case 1:
                     return "T0-B";
 
-                case 4:
+                case 2:
                     return "T1-A";
 
                 case 3:
