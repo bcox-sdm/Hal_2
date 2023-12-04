@@ -3766,7 +3766,7 @@ namespace Essentium3D.Hse240.Models
 
                         if (ct.IsCancellationRequested)
                         {
-                            var error = $"Canister {CanisterHseIOToTag(canisterNum)} Load Cancelled";
+                            var error = $"Canister {CanisterIdToTag(canisterNum)} Load Cancelled";
                             RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_LOAD_ERROR, ModelNameConversions.Canister(canisterNum), error));
                             SmartFeeder.Stop(canisterNum );
                             Logger.WriteDebug(error);
@@ -3853,7 +3853,7 @@ namespace Essentium3D.Hse240.Models
                     if (ct.IsCancellationRequested)
                     {
 
-                        var error = $"Canister {CanisterHseIOToTag(canisterNum)} Unload Cancelled";
+                        var error = $"Canister {CanisterIdToTag(canisterNum)} Unload Cancelled";
                         RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_UNLOAD_ERROR, ModelNameConversions.Canister(canisterNum), error));
                         Logger.WriteDebug(error);
                         SmartFeeder.Stop(canisterNum);

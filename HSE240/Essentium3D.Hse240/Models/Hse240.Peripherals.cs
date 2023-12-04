@@ -1,12 +1,14 @@
 ﻿using Common.Events;
+using Common.GatedEvents;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hardware.Interfaces;
 using Essentium3D.Hardware.Models;
-using Essentium3D.Hse240.Data;
-using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Settings;
+using Essentium3D.Hse240.Data;
+using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.ModelLibrary.Printer.Client;
@@ -14,15 +16,15 @@ using Essentium3D.Peripherals.LL.SerialFan;
 using Essentium3D.SmartFeeder.Interfaces;
 using Essentium3D.SmartFeeder.Models;
 using Essentium3D.Support.Extensions;
+using Essentium3D.Support.Interfaces;
+using Essentium3D.Support.Models;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using Essentium3D.Support.Interfaces;
-using Essentium3D.Agito.Domain;
 using System.ComponentModel;
-using Essentium3D.Support.Models;
-using System.Threading;
+using System.Linq;
 using System.Net.NetworkInformation;
+using System.Threading;
+using System.Timers;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -54,13 +56,18 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         protected ISwapAxis SwapAxis { get; set; }
 
+        AgitoStatusItem<LoggerState> _loggerState;
+
         BackgroundWorker dryerWorker;
         private int _dryerFanOnTime;
-        private bool dryerRestartCountdown = false;
-        private readonly object dryerLockObject = new object();
+        private bool _dryerRestartCountdown = false;
+        private readonly object _dryerLockObject = new object();
+
+        private System.Timers.Timer[] _canisterOpenTimers;
+        private const eDigitalState CanisterClosed = eDigitalState.False;
+        private const eDigitalState CanisterOpen = eDigitalState.True;
 
         #endregion Members
-
 
         public bool DataLoggerState
         {
@@ -79,8 +86,6 @@ namespace Essentium3D.Hse240.Models
                 }
             }
         }
-
-        AgitoStatusItem<LoggerState> _loggerState;
 
         /// <summary>
         /// Builds HSE 240 Peripherals
@@ -120,12 +125,25 @@ namespace Essentium3D.Hse240.Models
             _peripheralsMonitor = new PeripheralsMonitor(new List<IMonitorClient>()
             {
                 new BuildVolumeTemperatureClient(this, BuildVolumeBlowerSettings.ControlPeriod),
-                new CanisterWatchdogClient(this, TimeSpan.FromSeconds(smartFeederConfig.CanisterOpenAlarmTime)),
-            });
+                });
+
 
             // Subscribe to canister event and check for open canister event and start a timer, if canister close then close the timer
             // Subscribe to canister event and check for close canister and call dryerHandler, and cancel the timer for open canister
+            _canisterOpenTimers = new System.Timers.Timer[smartFeederConfig.NumberOfCanisters];
+            // Initialize timers for each canister
+            for (int i = 0; i < _canisterOpenTimers.Length; i++)
+            {
+                _canisterOpenTimers[i] = new System.Timers.Timer(10000); // Set the interval to 10 seconds
+                _canisterOpenTimers[i].Elapsed += (sender, e) => OnCanisterOpenTimerElapsed(sender, e, i);
+                _canisterOpenTimers[i].AutoReset = false; // So it only ticks once
+            }
 
+            // It will be convenient to change the canister event to IntDigitalStateArg
+            GatedEventBase.Subscribe(CommonEvents.Canister5Closed, Canister5CloseHandler);
+            GatedEventBase.Subscribe(CommonEvents.Canister4Closed, Canister4CloseHandler);
+            GatedEventBase.Subscribe(CommonEvents.Canister3Closed, Canister3CloseHandler);
+            GatedEventBase.Subscribe(CommonEvents.Canister2Closed, Canister2CloseHandler);
 
             // Initialize dryer worker
             dryerWorker = new BackgroundWorker();
@@ -313,35 +331,9 @@ namespace Essentium3D.Hse240.Models
         public SafetyStatus SafetyStatus => IoBoardV1.Instance.GetSafetyFlags();
         
 
-        //TODO: Check if IOboard Client needs to be used to monitor variables
-        /// <summary>
-        /// Monitor Client for IOBoard device
-        /// </summary>
-        public class IoBoardClient : MonitorClientBase
-        {
-            private Hse240 _hse;
-
-            public IoBoardClient(Hse240 hse, TimeSpan interval) : base(interval)
-            {
-                _hse = hse ?? throw new Exception("Hse object cannot be null");
-
-                Stop = new Action(() => { });
-                Callback = StateController;
-                Period = interval;
-            }
-
-            public void StateController()
-            {
-                // SD-1369 update status
-                //var status = _hse.DataManager.GetHardwareStateMap();
-            }
-        }
-
-
-
         #endregion IOBoard
 
-        #region Canister Dryer   
+        #region Dryer   
 
         /// <summary>
         /// Enables or disables the dryer
@@ -377,12 +369,12 @@ namespace Essentium3D.Hse240.Models
                 Thread.Sleep(1000); // Wait for 1 second
                 counter--;
 
-                lock (dryerLockObject)
+                lock (_dryerLockObject)
                 {
-                    if (dryerRestartCountdown)
+                    if (_dryerRestartCountdown)
                     {
                         counter = _dryerFanOnTime;
-                        dryerRestartCountdown = false;
+                        _dryerRestartCountdown = false;
                     }
                 }
             }
@@ -403,7 +395,7 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         private void CanisterClosedHandler()
         {
-            lock (dryerLockObject)
+            lock (_dryerLockObject)
             {
                 if (!dryerWorker.IsBusy)
                 {
@@ -412,13 +404,13 @@ namespace Essentium3D.Hse240.Models
                 else
                 {
                     // Restart the countdown
-                    dryerRestartCountdown = true;
+                    _dryerRestartCountdown = true;
                 }
             }
         }
 
 
-        #endregion dryer
+        #endregion Dryer
 
         #region Smart Feeder v2
         public int CanisterJogSpeed { get; set; } = 4000; // TODO: Replace with mm/s once the ratio has been stablished
@@ -464,70 +456,15 @@ namespace Essentium3D.Hse240.Models
 
         #region Canisters
 
-        public class CanisterWatchdogClient : MonitorClientBase
-        {
-            #region Members
-
-            public event EventHandler<Canister> CanisterOpen;
-
-            private static Support.Enumerations.DigitalState Closed = Support.Enumerations.DigitalState.Low;
-            private static Support.Enumerations.DigitalState Open = Support.Enumerations.DigitalState.High;
-            private Dictionary<Canister, Support.Enumerations.DigitalState> _canisters;
-            private Hse240Base _hse;
-
-            #endregion Members
-
-            #region Constructor
-
-            public CanisterWatchdogClient(Hse240Base hse, TimeSpan interval) : base(interval)
-            {
-                _canisters = hse.HardwareDevices.All<Canister>().ToDictionary(t => t, t => t.State);
-                _hse = hse ?? throw new Exception("Hse object cannot be null");
-
-                Stop = new Action(() => { });
-                Callback = StateController;
-                Period = interval;
-            }
-
-            #endregion Constructor
-
-            #region Methods
-
-            private void StateController()
-            {
-                try
-                {
-                    var openCanister = _canisters.FirstOrDefault(t => t.Key.State == Open && t.Value == Open).Key;
-
-                    foreach (var canister in _canisters.Keys)
-                    {
-                        _canisters[canister] = canister.State;
-                    }
-
-                    if (openCanister != null)
-                    {
-                        OnCanisterOpen(openCanister);
-                    }
-                }
-                catch { }
-            }
-
-            private void OnCanisterOpen(Canister canister)
-            {
-                _hse.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.CANISTER_OPEN, ModelNames.SmartFeeder, $"Canister {CanisterHseIOToTag(canister.ID)} Open"));
-
-                CanisterOpen?.Invoke(this, canister);
-            }
-
-            #endregion Methods
-        }
+        //TODO: Create close open variables
+        //TODO: Call the Open canister 
 
         /// <summary>
         /// Hardware IO mapping to Canister Tag on HSE 240
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        private static string CanisterHseIOToTag(int id)
+        private static string CanisterIdToTag(int id)
         {
             switch (id)
             {
@@ -548,7 +485,6 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-
         /// <summary>
         /// Hardware IO mapping to CAnister Id on HSE 240
         /// </summary>
@@ -558,21 +494,98 @@ namespace Essentium3D.Hse240.Models
         {
             switch (id)
             {
-                case 6:
+                case 5:
                     return 0;
 
-                case 5:
+                case 4:
                     return 1;
 
-                case 4:
+                case 3:
                     return 2;
 
-                case 3:
+                case 2:
                     return 3;
                 default:
                     return -1;
 
             }
+        }
+
+
+
+        private void Canister5CloseHandler(IDescribe sender, GatedEventBase thisEvent, DigitalStateArgs args)
+        {
+            if (args.State == CanisterClosed)
+            {
+                CanisterClosedHandler();
+                StopOpenCanisterTimer(CanisterIOidToCanisterId(5));
+            }
+            if (args.State == CanisterOpen)
+            {
+                StartOpenCanisterTimer(CanisterIOidToCanisterId(5));
+            }
+        }
+
+        private void Canister4CloseHandler(IDescribe sender, GatedEventBase thisEvent, DigitalStateArgs args)
+        {
+            if (args.State == CanisterClosed)
+            {
+                CanisterClosedHandler();
+                StopOpenCanisterTimer(CanisterIOidToCanisterId(4));
+            }
+            if (args.State == CanisterOpen)
+            {
+                StartOpenCanisterTimer(CanisterIOidToCanisterId(4));
+            }
+        }
+
+        private void Canister3CloseHandler(IDescribe sender, GatedEventBase thisEvent, DigitalStateArgs args)
+        {
+            if (args.State == CanisterClosed)
+            {
+                CanisterClosedHandler();
+                StopOpenCanisterTimer(CanisterIOidToCanisterId(3));
+            }
+            if (args.State == eDigitalState.True)
+            {
+                StartOpenCanisterTimer(CanisterIOidToCanisterId(3));
+            }
+        }
+
+        private void Canister2CloseHandler(IDescribe sender, GatedEventBase thisEvent, DigitalStateArgs args)
+        {
+            if (args.State == CanisterClosed)
+            {
+                CanisterClosedHandler();
+                StopOpenCanisterTimer(CanisterIOidToCanisterId(2));
+            }
+            if (args.State == eDigitalState.True)
+            {
+                StartOpenCanisterTimer(CanisterIOidToCanisterId(2));
+            }
+        }
+
+        public void StartOpenCanisterTimer(int canisterId)
+        {
+            // Start the timer for the specified canister
+            if (canisterId >= 0 && canisterId < _canisterOpenTimers.Length)
+            {
+                _canisterOpenTimers[canisterId].Start();
+            }
+        }
+
+        public void StopOpenCanisterTimer(int canisterId)
+        {
+            // Stop the timer for the specified canister
+            if (canisterId >= 0 && canisterId < _canisterOpenTimers.Length)
+            {
+                _canisterOpenTimers[canisterId].Stop();
+            }
+        }
+
+        private void OnCanisterOpenTimerElapsed(object sender, ElapsedEventArgs e, int canisterId)
+        {
+            RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.CANISTER_OPEN, ModelNames.SmartFeeder, $"Canister {CanisterIdToTag(canisterId)} Open"));
         }
 
         #endregion Canisters
