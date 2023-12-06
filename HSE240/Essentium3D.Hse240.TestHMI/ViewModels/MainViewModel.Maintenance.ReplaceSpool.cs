@@ -117,12 +117,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 return;
             }
 
-            //ReplaceSpoolTransationIndex = 1;
-            //MaterialAction = "Loading Material";
-            //await CallReplaceSpoolMethod();
             var canister = PrinterMaterialSetupConfiguration.Canisters.Where(C => C.NameIdentification == SelectedCanisterSwap.NameIdentification).FirstOrDefault();
             canister.Material = NewMaterialSelection;
-            // await CallStorePrinterMaterialSetupConfigurationAsync();
             await SavePrinterMaterialSetupConfiguration(null);
             ReplaceSpoolTransationIndex = 0;
 
@@ -170,11 +166,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 _dialogCoordinator.ShowError("Error message", $"Plese Select a canister");
                 return;
             }
-            /*
-            ReplaceSpoolTransationIndex = 1;
-            MaterialAction = "Unloading Material";
-            await CallUnloadMaterialMethod();
-            */
             ReplaceSpoolTransationIndex = 2;
 
         }
