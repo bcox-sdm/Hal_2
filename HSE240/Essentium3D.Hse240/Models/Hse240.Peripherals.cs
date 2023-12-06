@@ -546,7 +546,7 @@ namespace Essentium3D.Hse240.Models
                 CanisterClosedHandler();
                 StopOpenCanisterTimer(CanisterIOidToCanisterId(3));
             }
-            if (args.State == eDigitalState.True)
+            if (args.State == CanisterOpen)
             {
                 StartOpenCanisterTimer(CanisterIOidToCanisterId(3));
             }
@@ -559,7 +559,7 @@ namespace Essentium3D.Hse240.Models
                 CanisterClosedHandler();
                 StopOpenCanisterTimer(CanisterIOidToCanisterId(2));
             }
-            if (args.State == eDigitalState.True)
+            if (args.State == CanisterOpen)
             {
                 StartOpenCanisterTimer(CanisterIOidToCanisterId(2));
             }
