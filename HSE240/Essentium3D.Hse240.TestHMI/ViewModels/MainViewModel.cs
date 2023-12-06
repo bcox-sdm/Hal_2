@@ -237,7 +237,6 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                             Args = args,
                             Action = async () =>
                             {
-                                removeNotification(id);
                                 if (doActionStates.Contains(PrinterState))
                                 {
                                     if (TryRecover)
@@ -246,7 +245,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                                     }
                                     await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
                                 }
-                            }
+                            },
+                            Dismiss = () => { removeNotification(id); }
                         });
                     }
                     HseEventCritical = args.Message;
@@ -263,12 +263,12 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                             Args = args,
                             Action = async () =>
                             {
-                                removeNotification(id);
                                 if (doActionStates.Contains(PrinterState))
                                 {
                                     await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
                                 }
-                            }
+                            },
+                            Dismiss = () => { removeNotification(id); }
                         });
                     }
                     break;
