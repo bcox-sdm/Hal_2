@@ -3766,7 +3766,7 @@ namespace Essentium3D.Hse240.Models
 
                         if (ct.IsCancellationRequested)
                         {
-                            var error = $"Canister {CanisterHse240Map(canisterNum)} Load Cancelled";
+                            var error = $"Canister {CanisterIdToTag(canisterNum)} Load Cancelled";
                             RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_LOAD_ERROR, ModelNameConversions.Canister(canisterNum), error));
                             SmartFeeder.Stop(canisterNum );
                             Logger.WriteDebug(error);
@@ -3853,7 +3853,7 @@ namespace Essentium3D.Hse240.Models
                     if (ct.IsCancellationRequested)
                     {
 
-                        var error = $"Canister {CanisterHse240Map(canisterNum)} Unload Cancelled";
+                        var error = $"Canister {CanisterIdToTag(canisterNum)} Unload Cancelled";
                         RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_UNLOAD_ERROR, ModelNameConversions.Canister(canisterNum), error));
                         Logger.WriteDebug(error);
                         SmartFeeder.Stop(canisterNum);
@@ -3964,12 +3964,6 @@ namespace Essentium3D.Hse240.Models
             CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadId, new IntArgs() { I = ActiveToolHeadId }));
             CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadMode, new IntArgs() { I = (int) ActiveToolHeadMode }));
 
-        }
-
-        private void TurnOnOffDryer1(bool state)
-        {
-            var dryer = HardwareDevices.Single<Dryer1>();
-            dryer.SetState(DigitalHardwareBase.FromLogicalState(state));
         }
 
         public void StartDither()
@@ -4276,61 +4270,6 @@ namespace Essentium3D.Hse240.Models
 
         #region Private
 
-
-        private bool InitializeSmartFeeder()
-        {
-            Ping myPing = new Ping();
-            PingReply reply = myPing.Send(SmartFeeder.IpAddress);
-            if (reply != null && reply.Status == IPStatus.Success)
-            {
-                Logger.WriteDebug("Smart Feeder Server found attempting to connect...");
-            }
-            else
-            {
-                Logger.WriteDebug("Attempting to run smart feeder without connection using server simulator");
-                SmartFeeder = new ClearCoreSmartFeeder("127.0.0.1",
-                                                       SmartFeeder.Port,
-                                                       SmartFeeder.NumberOfCanisters,
-                                                       SmartFeeder.IgnoreHeadSwitch);
-
-            }
-            try
-            {
-                SmartFeeder.Connect();
-                Logger.WriteDebug($"Smart Feeder connected to {SmartFeeder.IpAddress}:{SmartFeeder.Port}");
-                if (SmartFeeder.IpAddress.ToString() != "127.0.0.1")
-                {
-                    var version = SmartFeeder.GetVersion();
-                    if (Versions.SmartFeeder > version)
-                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR, ModelNames.SmartFeeder,
-                                                       $"Expected Version: {Versions.SmartFeeder}\n Smart Feeder Version: {version}"));
-                }
-                return true;
-            }
-            catch (Exception)
-            {
-                Logger.WriteError($"Not possible to connect to Smart Feeder {SmartFeeder.IpAddress}:{SmartFeeder.Port}");
-                return false;
-            }
-        }
-        private bool InitializeIOBoard()
-        {
-            bool connected = Hardware.Data.DataManager.Instance.ConnectIoBoard();
-            if(connected)
-            {
-                var version = new Version(DataManager.Instance.IoBoard.GetVersion());
-                if (Versions.IOBoard > version)
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SOFTWARE_ERROR, ModelNames.Ioboard,
-                                                   $"Expected Version: {Versions.IOBoard}\n IOboard Version: {version}"));
-            }
-            return connected;
-        }
-
-        private void DisconnectIOBoard()
-        {
-            Hardware.Data.DataManager.Instance.DisconnectIoBoard();
-        }
-
         private void Disconnect(bool disconnecting)
         {
             if (disconnecting)
@@ -4374,23 +4313,6 @@ namespace Essentium3D.Hse240.Models
             ToolHeads[toolhead].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()]);
             ToolHeads[toolhead].Extruder.Stop();
         }
-
-
-        private double GetBuildVolumeMaxTemperature()
-        {
-            var bvHeater1 = HardwareDevices.Single<OuterBedHeater>();
-            var bvHeater2 = HardwareDevices.Single<InfraredHeater1>();
-            var bvHeater3 = HardwareDevices.Single<InfraredHeater2>();
-            var heaters = new List<IHeater>(3)
-            {
-                bvHeater1,
-                bvHeater2,
-                bvHeater3,
-            };
-
-            return heaters.Max(t => t.Temperature);
-        }
-
 
         /// <summary>
         /// Subroutine to sample specific coordinate on the bed

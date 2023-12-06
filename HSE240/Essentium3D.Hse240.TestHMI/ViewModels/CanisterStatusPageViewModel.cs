@@ -58,7 +58,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         }
         private void CanisterHeadStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, IntBoolArgs Args)
         {
-            CanisterStatus[Args.I].HeadSensor = Args.B;
+            CanisterStatus[Args.I*2].HeadSensor = Args.B;
+            CanisterStatus[(Args.I * 2)+1].HeadSensor = Args.B;
         }
 
         private void CanisterStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, IntIntArgs Args)
