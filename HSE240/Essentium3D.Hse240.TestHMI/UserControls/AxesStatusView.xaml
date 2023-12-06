@@ -191,15 +191,15 @@
                     <CheckBox HorizontalAlignment="Center" IsChecked="{Binding InfraredHeater1Enabled}" Grid.Column="1" Grid.Row="3" IsHitTestVisible="False" Focusable="False"/>
                     <CheckBox HorizontalAlignment="Center" IsChecked="{Binding InfraredHeater2Enabled}" Grid.Column="1" Grid.Row="4" IsHitTestVisible="False" Focusable="False"/>
                     <Label Grid.Row="0" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" >Setpoint</Label>
-                    <TextBox Text="{Binding InnerBedHeaterSetpoint}" Grid.Column="2" Grid.Row="1" HorizontalAlignment="Center" />
-                    <TextBox Text="{Binding OuterBedHeaterSetpoint}" Grid.Column="2" Grid.Row="2" HorizontalAlignment="Center" />
-                    <TextBox Text="{Binding InfraredHeater1Setpoint}" Grid.Column="2" Grid.Row="3" HorizontalAlignment="Center" />
-                    <TextBox Text="{Binding InfraredHeater2Setpoint}" Grid.Column="2" Grid.Row="4" HorizontalAlignment="Center" />
+                    <TextBox Text="{Binding InnerBedHeaterSetpoint}" Grid.Column="2" Grid.Row="1" HorizontalAlignment="Center" Focusable="False"/>
+                    <TextBox Text="{Binding OuterBedHeaterSetpoint}" Grid.Column="2" Grid.Row="2" HorizontalAlignment="Center" Focusable="False"/>
+                    <TextBox Text="{Binding InfraredHeater1Setpoint}" Grid.Column="2" Grid.Row="3" HorizontalAlignment="Center" Focusable="False"/>
+                    <TextBox Text="{Binding InfraredHeater2Setpoint}" Grid.Column="2" Grid.Row="4" HorizontalAlignment="Center" Focusable="False"/>
                     <Label Grid.Row="0" Grid.Column="3" FontWeight="Bold" HorizontalAlignment="Center" >Current Temperature</Label>
-                    <TextBox Text="{Binding InnerBedHeaterTemperature, Mode=OneWay}" Grid.Column="3" Grid.Row="1" HorizontalAlignment="Center" />
-                    <TextBox Text="{Binding OuterBedHeaterTemperature, Mode=OneWay}" Grid.Column="3" Grid.Row="2" HorizontalAlignment="Center" />
-                    <TextBox Text="{Binding InfraredHeater1Temperature, Mode=OneWay}" Grid.Column="3" Grid.Row="3" HorizontalAlignment="Center" />
-                    <TextBox Text="{Binding InfraredHeater2Temperature, Mode=OneWay}" Grid.Column="3" Grid.Row="4" HorizontalAlignment="Center" />
+                    <TextBox Text="{Binding InnerBedHeaterTemperature, Mode=OneWay}" Grid.Column="3" Grid.Row="1" HorizontalAlignment="Center" Focusable="False"/>
+                    <TextBox Text="{Binding OuterBedHeaterTemperature, Mode=OneWay}" Grid.Column="3" Grid.Row="2" HorizontalAlignment="Center" Focusable="False"/>
+                    <TextBox Text="{Binding InfraredHeater1Temperature, Mode=OneWay}" Grid.Column="3" Grid.Row="3" HorizontalAlignment="Center" Focusable="False"/>
+                    <TextBox Text="{Binding InfraredHeater2Temperature, Mode=OneWay}" Grid.Column="3" Grid.Row="4" HorizontalAlignment="Center" Focusable="False"/>
                 </Grid>
             </GroupBox>
             <GroupBox Header="Lights" IsEnabled="{Binding IOBoardConnected}" >
