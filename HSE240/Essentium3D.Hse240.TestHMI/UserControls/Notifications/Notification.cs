@@ -43,5 +43,7 @@ namespace Essentium3D.Hse240.TestHMI.UserControls.Notifications
         public string Text => this.Args.Message;
 
         public Action Action { get; set; }
+
+        public Action Dismiss { get; set; }
     }
 }
