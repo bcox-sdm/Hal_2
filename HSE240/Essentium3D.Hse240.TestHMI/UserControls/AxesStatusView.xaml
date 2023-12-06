@@ -244,6 +244,8 @@
                     </Grid.ColumnDefinitions>
                     <Label VerticalAlignment="Center" Grid.Column="0" HorizontalAlignment="Right">Dryer 1</Label>
                     <ToggleButton IsChecked="{Binding Dryer1On, Converter={StaticResource DigitalStateToBool}}" Grid.Column="1" ></ToggleButton>
+                    <Label VerticalAlignment="Center" Grid.Column="2" HorizontalAlignment="Right">Dryer 2</Label>
+                    <ToggleButton IsChecked="{Binding Dryer2On, Converter={StaticResource DigitalStateToBool}}" Grid.Column="3" ></ToggleButton>
                 </Grid>
             </GroupBox>
         </StackPanel>
