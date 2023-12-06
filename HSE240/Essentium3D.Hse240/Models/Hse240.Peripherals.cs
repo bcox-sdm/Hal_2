@@ -135,7 +135,8 @@ namespace Essentium3D.Hse240.Models
             for (int i = 0; i < _canisterOpenTimers.Length; i++)
             {
                 _canisterOpenTimers[i] = new System.Timers.Timer(smartFeederConfig.CanisterOpenAlarmTime*1000); // Set the interval to 10 seconds
-                _canisterOpenTimers[i].Elapsed += (sender, e) => OnCanisterOpenTimerElapsed(sender, e, i);
+                var localIndex = i;
+                _canisterOpenTimers[i].Elapsed += (sender, e) => OnCanisterOpenTimerElapsed(sender, e, localIndex);
                 _canisterOpenTimers[i].AutoReset = false; // So it only ticks once
             }
 
