@@ -59,8 +59,8 @@
             <Separator/>
             <StackPanel Orientation="Horizontal">
                 <StackPanel Orientation="Vertical">
-                    <Label Content="Safety Status" HorizontalAlignment="Center"/>
-                    <Label Content="{Binding IOBoardVM.SafetyStatusStr}" HorizontalAlignment="Center"/>
+                    <Label Content="Safety Status" HorizontalAlignment="Center" Height="60" FontSize="20" />
+                    <Label Content="{Binding IOBoardVM.SafetyStatusStr}" HorizontalAlignment="Center" Height="60" FontSize="20"/>
                 </StackPanel>
             </StackPanel>
             <Separator/>
