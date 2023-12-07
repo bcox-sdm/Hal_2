@@ -196,5 +196,11 @@ namespace Essentium3D.Hse240.API.Services
             await _advanceService.SwapToolhead(request.ActiveToolhead,request.TouchMode);
             return new Empty();
         }
+
+        public override async Task<Empty> Park(Empty request, ServerCallContext context)
+        {
+            await _advanceService.Park();
+            return new Empty();
+        }
     }
 }
