@@ -42,5 +42,6 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
         Task TurnLightOnOff(bool OnOff);
 
         Task SwapToolhead(int ToolHead, bool TouchMode);
+        Task Park();
     }
 }

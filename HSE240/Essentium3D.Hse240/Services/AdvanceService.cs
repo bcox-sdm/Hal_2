@@ -292,6 +292,11 @@ namespace Essentium3D.Hse240.Services
             _controller.SwapToolhead(toolHeadID, TouchModeEnum);
 
         }
-       
+
+        public async Task Park()
+        {
+            _controller.Park();
+
+        }
     }
 }
