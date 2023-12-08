@@ -1169,7 +1169,7 @@ namespace Essentium3D.DeD.Models
 
                 Thread.Sleep(10);
                 int i = 0;
-                while (Controller101.GetRegister<bool>(Registers.Controller101.START_TOUCH_ROUTINE_T0))
+                while (Controller101.GetRegister<bool>(Registers.Controller101.START_TOUCH_ROUTINE_T0) && !IsAborted)
                 {
                     Thread.Sleep(100);
                     CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartReset));
@@ -1182,7 +1182,7 @@ namespace Essentium3D.DeD.Models
             }
 
             double result;
-            if (valid)
+            if (valid && !IsAborted)
             {
                 result = Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Registers.Controller101.SAMPLE_T0)) + _currentToolhead.TriggerDistance;
             }
