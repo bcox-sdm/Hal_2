@@ -30,6 +30,7 @@
             <RowDefinition />
             <RowDefinition />
             <RowDefinition />
+            <RowDefinition />
         </Grid.RowDefinitions>
         <TextBlock Grid.Row="0" Text="{Binding Description}" FontWeight="Bold" HorizontalAlignment="Center"/>
         <TextBlock Grid.Row="1" Text="{Binding Position, StringFormat=F1}" HorizontalAlignment="Center"/>
@@ -51,5 +52,6 @@
             <Label Content="/" />
             <CheckBox IsChecked="{Binding SaturationChecked, Mode=OneWay}" ToolTip="{Binding SaturationStr}" Focusable="False" Content="" IsHitTestVisible="False"/>
         </StackPanel>
+        <TextBlock Grid.Row="12" Text="{Binding HomingStatStr}" ToolTip="{Binding HomingStatDesc}" HorizontalAlignment="Center"/>
     </Grid>
 </UserControl>
