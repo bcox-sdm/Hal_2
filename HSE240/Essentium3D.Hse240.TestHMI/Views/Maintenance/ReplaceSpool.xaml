@@ -15,7 +15,7 @@
         <Label Content="{Binding PrinterStateStr}" Grid.Row="0" FontSize="48" />
         <materialDesign:PackIcon Grid.Column="1" Grid.Row="0" Width="48" Height="48" Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                                        Margin="0,10,10,0" HorizontalAlignment="Right" Kind="SwapHorizontal" />
-        <StackPanel Grid.Row="1" Orientation="Horizontal">
+        <StackPanel Orientation="Horizontal" Margin="0,71,0,0" Grid.RowSpan="2">
             <ItemsControl  ItemsSource="{Binding PrinterMaterialSetupConfiguration.ToolHeads}" HorizontalContentAlignment="Stretch">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -30,8 +30,8 @@
                                         <DataTemplate>
                                             <Grid>
                                                 <Grid.RowDefinitions>
-                                                    <RowDefinition  Height="25"></RowDefinition>
-                                                    <RowDefinition  Height="25"></RowDefinition>
+                                                    <RowDefinition  Height="40"></RowDefinition>
+                                                    <RowDefinition  Height="40"></RowDefinition>
                                                 </Grid.RowDefinitions>
                                                 <Label Content="Material :"  Grid.Row="0"   />
                                                 <Label Content="{Binding Material}"  Grid.Row="0" Margin="150 0 0 0"  />
@@ -46,18 +46,19 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <materialDesign:Transitioner SelectedIndex="{Binding ReplaceSpoolTransationIndex}" Margin="15 0 15 10" >
+            <materialDesign:Transitioner SelectedIndex="{Binding ReplaceSpoolTransationIndex}" Margin="15 0 15 10" Width="392" >
                 <Grid x:Name="BeginReplaceSpoon">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="40"></RowDefinition>
                         <RowDefinition Height="40"></RowDefinition>
-                        <RowDefinition Height="240"></RowDefinition>
+                        <RowDefinition Height="300"></RowDefinition>
                     </Grid.RowDefinitions>
-                    <Label Content="Select the Canister to replace" Grid.Row="0" FontSize ="20"></Label>
+                    <Label Content="Select the Canister to replace" Grid.Row="0" Height="60" FontSize ="20"></Label>
                     <ComboBox  IsEditable="False" Margin="5,0,0,0" Width="270" FontSize ="20" ItemsSource="{Binding PrinterMaterialSetupConfiguration.Canisters}"  Grid.Row="1"
                                     DisplayMemberPath="NameIdentification" SelectedItem="{Binding SelectedCanisterSwap}" Text="Select Canister">
                     </ComboBox>
                     <StackPanel Grid.Row="2" Margin="0,20,0,0">
+                        <Button Content="Change Material" Margin="5" Command="{Binding ReplaceSpool}" Height="60" FontSize="20"></Button>
                         <Button Content="Load ToolHead" Margin="5" Command="{Binding LoadToolHead}" Height="60" FontSize="20"></Button>
                         <Button Content="Purge ToolHead" Margin="5" Command="{Binding PurgeToolHead}" Height="60" FontSize="20"></Button>
                         <Button Content="Unload Material" Margin="5" Command="{Binding UnloadCanister}" Height="60" FontSize="20"></Button>
@@ -68,22 +69,26 @@
                     <StackPanel>
                         <Label Content="{Binding MaterialAction}"/>
                         <ProgressBar Height="10" IsIndeterminate="True" />
-                        <Button  Content="Cancel" Command="{Binding CancelLoadUnload}" Margin="150 ,10,150,10" > </Button>
+                        <Button  Content="Cancel" Command="{Binding CancelLoadUnload}" Margin="150 ,10,150,10" ></Button>
                     </StackPanel>
                 </Grid>
                 <Grid x:Name="SwapNozzleConfirmation">
                     <StackPanel>
-                        <Label Content="The Canister is ready to change, after complete this task plese seletect the new Material"></Label>
+                        <Label Content="Please select the new material" Margin="5,0,10,0" Height="60" FontSize="20" ></Label>
                         <ComboBox   IsEditable="False" 
-                                    Margin="5,0,0,0" 
+                                    Margin="5,0,10,0" 
                                     Width="270" 
                                     ItemsSource="{Binding AllMaterialsList}" 
                                     DisplayMemberPath="Description" 
                                     SelectedValuePath="Name" 
                                     SelectedValue="{Binding NewMaterialSelection}"
-                                    Text="Select Material">
+                                    Text="Select Material"
+                                    Height="60"
+                                    FontSize="20"
+                                    HorizontalContentAlignment="Left"
+                                    VerticalContentAlignment="Center">
                         </ComboBox>
-                        <Button Content="Continue Loading" Command="{Binding ContinueReplaceSpool}"></Button>
+                        <Button Content="Change material" Command="{Binding ContinueReplaceSpool}" Margin="5,10,10,0"  Height="60" FontSize="20"></Button>
                     </StackPanel>
                 </Grid>
             </materialDesign:Transitioner>

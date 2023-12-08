@@ -38,14 +38,14 @@
         <TextBlock Grid.Row="4" Text="{Binding MotorOnStr}" HorizontalAlignment="Center"/>
         <TextBlock Grid.Row="5" Text="{Binding FaultStr}" ToolTip="{Binding FaultLongStr}" HorizontalAlignment="Center"/>
         <StackPanel Grid.Row="6" Orientation="Horizontal" Margin="0" HorizontalAlignment="Center">
-            <CheckBox IsChecked="{Binding LimitsChecked, Mode=OneWay}" ToolTip="{Binding LimitsStr}" Focusable="False" Content=""/>
+            <CheckBox IsChecked="{Binding LimitsChecked, Mode=OneWay}" ToolTip="{Binding LimitsStr}" Focusable="False" Content="" IsHitTestVisible="False"/>
             <Label Content="/" />
-            <CheckBox IsChecked= "{Binding I2LimitChecked, Mode=OneWay}" Focusable="False" Content=""/>
+            <CheckBox IsChecked= "{Binding I2LimitChecked, Mode=OneWay}" Focusable="False" Content="" IsHitTestVisible="False"/>
         </StackPanel>
         <StackPanel Grid.Row="7" Orientation="Horizontal" Margin="0" HorizontalAlignment="Center">
-            <CheckBox IsChecked="{Binding WarningsChecked, Mode=OneWay}" Focusable="False" Content=""/>
+            <CheckBox IsChecked="{Binding WarningsChecked, Mode=OneWay}" Focusable="False" Content="" IsHitTestVisible="False"/>
             <Label Content="/" />
-            <CheckBox IsChecked="{Binding SaturationChecked, Mode=OneWay}" ToolTip="{Binding SaturationStr}" Focusable="False" Content=""/>
+            <CheckBox IsChecked="{Binding SaturationChecked, Mode=OneWay}" ToolTip="{Binding SaturationStr}" Focusable="False" Content="" IsHitTestVisible="False"/>
         </StackPanel>
         <TextBlock Grid.Row="9" Text="{Binding Description}" FontWeight="Bold" HorizontalAlignment="Center"/>
         <TextBlock Grid.Row="10" Text="{Binding PartFanEnableStr}" HorizontalAlignment="Center"/>
