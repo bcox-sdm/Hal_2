@@ -302,6 +302,33 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         }
 
+        private void HomingStatXHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
+        {
+            if (_PrinterMaterialSetupConfiguration is null)
+            {
+                return;
+            }
+            Axes[0].HomingStat = (HomingStatType)args.I;
+        }
+
+        private void HomingStatYHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
+        {
+            if (_PrinterMaterialSetupConfiguration is null)
+            {
+                return;
+            }
+            Axes[1].HomingStat = (HomingStatType)args.I;
+        }
+
+        private void HomingStatZHandler(IDescribe Sender, GatedEventBase Event, IntArgs args)
+        {
+            if (_PrinterMaterialSetupConfiguration is null)
+            {
+                return;
+            }
+            Axes[2].HomingStat = (HomingStatType)args.I;
+        }
+
         private void PositionHandler(IDescribe Sender, GatedEventBase Event, IntDoubleArgs args)
         {
             if (args.I >= 0 && args.I < Axes.Length)
@@ -509,6 +536,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                 GatedEventBase.Subscribe(CommonEvents.SelectTab, SelectTabHandler);
                 GatedEventBase.Subscribe(CommonEvents.ToolHeadRelayOn, ToolHeadRelayOnHandler);
                 GatedEventBase.Subscribe(CommonEvents.CanisterStatus, CanisterStatusHandler);
+                GatedEventBase.Subscribe(CommonEvents.HomingStatX, HomingStatXHandler);
+                GatedEventBase.Subscribe(CommonEvents.HomingStatY, HomingStatYHandler);
+                GatedEventBase.Subscribe(CommonEvents.HomingStatZ, HomingStatZHandler);
                 SubscribeAdvanceDataEvents();
             }
 

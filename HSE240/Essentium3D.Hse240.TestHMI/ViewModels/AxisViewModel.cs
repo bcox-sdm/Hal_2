@@ -1,4 +1,5 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using EnumsNET;
+using Essentium3D.Agito.Domain;
 using Essentium3D.DesktopApps.Domain;
 using System;
 using System.Collections.Generic;
@@ -30,6 +31,28 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             get => _Position;
             set => SetProperty(ref _Position, value);
+        }
+
+        public string HomingStatStr => HomingStat == HomingStatType.HomeSuccessful ? "Homed" : HomingStat.ToString();
+        public string HomingStatDesc => HomingStat.AsString(EnumFormat.Description);
+
+        private HomingStatType _HomingStat;
+        public HomingStatType HomingStat
+        {
+            get => _HomingStat;
+            set
+            {
+                SetProperty(ref _HomingStat, value);
+                NotifyPropertyChanged(nameof(HomingStatStr));
+                NotifyPropertyChanged(nameof(HomingStatDesc));
+            }
+        }
+
+        private int _CommStat;
+        public int CommStat
+        {
+            get => _CommStat;
+            set => SetProperty(ref _CommStat, value);
         }
 
         public string IsErrorMappedStr => (_IsErrorMapped ? "On" : "Off");

@@ -15,6 +15,9 @@ namespace Essentium3D.Hse240.TestHMI.Views
             mainViewModel = ViewModel;
             DataContext = ViewModel;
             InitializeComponent();
+            this.WindowStartupLocation = WindowStartupLocation.Manual;
+            this.Top = 0;
+            this.Left = System.Windows.SystemParameters.PrimaryScreenWidth/2 + 100;
         }
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
