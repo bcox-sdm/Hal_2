@@ -127,7 +127,15 @@
             public string LASER_POWER { get; }                            = "GUserParam[20]";   //From file: controller101.lasercontrol.pup2
 
             public string MELT_POOL_LASER_FACTOR { get; }                 = "GUserParam[22]";   //From file: Essentium.c
-                                                                                                //Up through 25 free
+
+            // Blob parameters written only so they can be logged
+            public string MELT_POOL_AREA { get; }                         = "GUserParam[23]";
+            public string MELT_POOL_FORMFACTOR { get; }                   = "GUserParam[24]";
+            public string MELT_POOL_ECCENTRICITY { get; }                 = "GUserParam[25]";
+            public string MELT_POOL_DIAMETER0 { get; }                    = "GUserParam[26]";
+            public string MELT_POOL_DIAMETER90 { get; }                   = "GUserParam[27]";
+            public string MELT_POOL_CENTROID_X { get; }                   = "GUserParam[28]";
+            public string MELT_POOL_CENTROID_Y { get; }                   = "GUserParam[29]";
 
             // TODO: Remove this unused variables after refactoring HSE_Base Create MCodes
             public string PART_FAN_T0_ENABLE { get; } = "HUserParam[100]";

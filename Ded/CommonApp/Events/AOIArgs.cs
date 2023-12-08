@@ -1,4 +1,5 @@
 ﻿using Common.Events;
+using System;
 
 namespace CommonApp.Events
 {
@@ -14,7 +15,7 @@ namespace CommonApp.Events
             this.Top = top;
             this.Right = right;
             this.Bottom = bottom;
-            this.Left = left;
+            Left = (int)Math.Ceiling(left / 2.0) * 2;               // Rounding up to the nearest multiple of 2 due to SDK requirements when handling 12-bit depths
         }
 
         public override string Describe(string Preface = "") { return Preface + $"AOI: T: {Top}, R: {Right}, B: {Bottom}, L: {Left}"; }

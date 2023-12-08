@@ -35,25 +35,32 @@ namespace CommonApp.Events
 
         // WeldView Events
 
+        public static GatedEvent                            SaveCameraSettings;     // Save current camera settings in settings file
         public static GatedEventWithArgs<DoubleMethodArgs>  LaserPowerControlMethod;
-        public static GatedEventWithArgs<BoolArgs>          ShutterMode;
+        public static GatedEventWithArgs<ShutterModeArgs>   ShutterMode;
         public static GatedEventWithArgs<DoubleArgs>        ExposureTime;
         public static GatedEventWithArgs<BoolArgs>          FrameRateLimitEnable;
         public static GatedEventWithArgs<IntArgs>           FrameRateLimit;
-        public static GatedEventWithArgs<BoolArgs>          BitDepth;
-        public static GatedEventWithArgs<BoolArgs>          TriggerMode;
-        public static GatedEventWithArgs<BoolArgs>          FrameRateEnable;
-        public static GatedEventWithArgs<IntArgs>           HardwareTriggerFPS;
-        public static GatedEventWithArgs<BoolArgs>          HardwareTriggerStart;
-        public static GatedEventWithArgs<BoolArgs>          HardwareTriggerSingle;
+        public static GatedEventWithArgs<PixelDepthArgs>    PixelDepth;
+        public static GatedEventWithArgs<BoolArgs>          TriggerType;            // true == hardware trigger, false = software trigger
+        public static GatedEventWithArgs<TriggerModeArgs>   TriggerMode;
+        public static GatedEventWithArgs<IntArgs>           TriggerFPS;
+        public static GatedEventWithArgs<BoolArgs>          TriggerStart;
+        public static GatedEventWithArgs<BoolArgs>          TriggerSingle;
         public static GatedEventWithArgs<AOIArgs>           LeftAOI;
         public static GatedEventWithArgs<AOIArgs>           RightAOI;
-        public static GatedEventWithArgs<BoolArgs>          BlobProcessAsType;
+        public static GatedEventWithArgs<BlobImageTypeArgs> BlobImageType;
         public static GatedEventWithArgs<DoubleArgs>        LowerThreshold;
         public static GatedEventWithArgs<DoubleArgs>        HigherThreshold;
         public static GatedEventWithArgs<BlobArgs>          BlobFound;
         public static GatedEventWithArgs<BoolArgs>          SendCameraImages;       // True if to video information to be shown on a gui
         public static GatedEventWithArgs<BoolArgs>          LeftCameraEnable;       // True if to enable left camera
         public static GatedEventWithArgs<BoolArgs>          RightCameraEnable;      // True if to enable right camera
+
+        // XirisCameraLaserControl Events
+
+        public static GatedEventWithArgs<DoubleArgs>        DesiredDiameter;        // Desired melt pool diameter, mm
+        public static GatedEventWithArgs<DoubleArgs>        CorrectionFactor;       // Proportional control constant, V/mm^2
+
     }
 }

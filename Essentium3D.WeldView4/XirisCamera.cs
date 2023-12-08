@@ -1,5 +1,4 @@
-﻿using Common.Events;
-using Common.GatedEvents;
+﻿using Common;
 using CommonApp.Events;
 using System;
 using System.Collections.Generic;
@@ -18,10 +17,11 @@ namespace Essentium3D.WeldView
         private BlobDetectorParameters CameraBlobParameters;
 
         private Camera Cam;
+        private CameraSettings Settings;
 
         public bool IsConnected => Cam.IsConnected;
 
-        /// <summary>
+       /// <summary>
         /// Return Blob found
         /// </summary>
         /// <param name="blob">blob found or null if no blob found</param>
@@ -29,8 +29,10 @@ namespace Essentium3D.WeldView
 
         event BlobFoundMethod BlobFound;
 
-        public XirisCamera(BlobFoundMethod BlobFound, CameraDetector.CameraEventArgs e)
+        public XirisCamera(BlobFoundMethod BlobFound, CameraDetector.CameraEventArgs e, CameraSettings Settings)
         {
+            this.Settings = Settings;
+
             try
             {
                 this.BlobFound = BlobFound;
@@ -39,24 +41,11 @@ namespace Essentium3D.WeldView
 
                 Cam.CameraReady += Camera_CameraReady;           // Assign function to the Xiris event handler
 
-                if (Cam.Connect(e.CameraIPAddress, e.CameraType))
-                {
-                    Cam.BufferReady += Camera_BufferReady;       // Assign function to the Xiris event handler
-                }
-
-                GatedEventBase.Subscribe(AppEvents.ShutterMode, ShutterModeHandler);
-                GatedEventBase.Subscribe(AppEvents.ExposureTime, ExposureTimeHandler);
-                GatedEventBase.Subscribe(AppEvents.FrameRateLimitEnable, FrameRateLimitEnableHandler);
-                GatedEventBase.Subscribe(AppEvents.FrameRateLimit, FrameRateLimitHandler);
-                GatedEventBase.Subscribe(AppEvents.BitDepth, BitDepthHandler);
-                GatedEventBase.Subscribe(AppEvents.TriggerMode, TriggerModeHandler);
-                GatedEventBase.Subscribe(AppEvents.BlobProcessAsType, BlobProcessAsTypeHandler);
-                GatedEventBase.Subscribe(AppEvents.LowerThreshold, LowerThresholdSliderHandler);
-                GatedEventBase.Subscribe(AppEvents.HigherThreshold, HigherThresholdSliderHandler);
+                Cam.Connect(e.CameraIPAddress, e.CameraType);
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Initialization error: {0}", ex.Message);
+                Logger.WriteError($"Initialization error: {ex.Message}");
             }
         }
 
@@ -71,19 +60,16 @@ namespace Essentium3D.WeldView
             {
                 Cam = sender as Camera;
                 InitCamera();
-                Cam.Start();
             }
         }
 
         private void InitCamera()
         {
-            Console.WriteLine("Initializing camera {0}", Cam.MACAddress);
-            Cam.ShutterMode = Camera.ShutterModes.Global;
-            Cam.ExposureTimeGlobal = 5000;
-            Cam.TriggerMode = Camera.TriggerModes.FixedExposure;
-            Cam.TriggerPolarity = Camera.TriggerPolarities.Positive;
-            Cam.PixelDepth = Camera.PixelDepths.Bpp8;
+            Logger.WriteDebug($"Initializing camera {Cam.MACAddress}");
 
+            Cam.TriggerPolarity = Camera.TriggerPolarities.Positive;
+            Cam.Flip = Camera.FlipModes.FlipBoth;
+            
             // Config Blob Detection
             CameraMVSet = Cam.MachineVision as MachineVisionSet;
 
@@ -95,12 +81,14 @@ namespace Essentium3D.WeldView
             if (CameraBlobParameters == null)
                 return;
 
-            // Operate over the full image
-            CameraBlobParameters.AOI = new System.Drawing.Rectangle(0, 0, Cam.AOI.Width, Cam.AOI.Height);
+            CameraBlobParameters.ThresholdMode = ThresholdMethod.FixedAboveLower;
+            CameraBlobParameters.BlobFillArea = false;
+            CameraBlobParameters.IncludeBorderBlobs = true;
+            //CameraBlobParameters.DrawAll = true;
 
-            // Look for a bright object from 25% of full-scale to 100% of full scale
-            CameraBlobParameters.LowerThreshold = 0.25;
-            CameraBlobParameters.HigherThreshold = 1.0;
+            Cam.BufferReady += Camera_BufferReady;       // Assign function to the Xiris event handler
+
+            Logger.WriteDebug("Done initializing");
         }
 
         /// <summary>
@@ -133,99 +121,103 @@ namespace Essentium3D.WeldView
                     }
                 }
             }
-            BlobFound(BlobSelected, e.Image);
+
+            if (BlobFound != null)
+                BlobFound(BlobSelected, e.Image);
         }
 
-        private void ShutterModeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        public void TriggerNow()
+        {
+            Cam.SoftTriggerNow();
+        }
+
+        public void ShutterMode()
         {
             if (Cam != null && Cam.IsConnected)
             {
-                if (Args.B)
-                {
-                    Cam.ShutterMode = Camera.ShutterModes.Rolling;
-                }
-                else
-                {
-                    Cam.ShutterMode = Camera.ShutterModes.Global;
-                }
+                Cam.ShutterMode = Settings.ShutterMode;
             }
         }
 
-        private void ExposureTimeHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        public void ExposureTimeGlobal()
         {
             if (Cam != null && Cam.IsConnected)
             {
-                Cam.ExposureTimeGlobal = (float)Args.D;
+                Cam.ExposureTimeGlobal = Settings.ExposureTimeGlobal;
             }
         }
 
-        private void FrameRateLimitEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        public void GSFrameRateLimitEnabled()
         {
             if (Cam != null && Cam.IsConnected)
             {
-                Cam.GSFrameRateLimitEnabled = Args.B;
+                Cam.GSFrameRateLimitEnabled = Settings.GSFrameRateLimitEnabled;
             }
         }
 
-        private void FrameRateLimitHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        public void GSFrameRateLimit()
         {
             if (Cam != null && Cam.IsConnected)
             {
-                Cam.GSFrameRateLimit = Args.I;
+                Cam.GSFrameRateLimit = Settings.GSFrameRateLimit;
             }
         }
 
-        private void BitDepthHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        public void PixelDepth()
         {
             if (Cam != null && Cam.IsConnected)
             {
-                Cam.PixelDepth = Args.B ? Camera.PixelDepths.Bpp8 : Camera.PixelDepths.Bpp12;
+                Cam.PixelDepth = Settings.PixelDepth;
             }
         }
 
-        private void TriggerModeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        public void TriggerMode()
         {
             if (Cam != null && Cam.IsConnected)
             {
-                Cam.TriggerMode = Args.B ? Camera.TriggerModes.FreeRunning : Camera.TriggerModes.FixedExposure;
+                Cam.TriggerMode = Settings.TriggerMode;
             }
         }
 
-        public void ApplyAOI(int top, int right, int bottom, int left)
+        public void ApplyAOI(AOIArgs AOI)
         {
+            if (AOI.Bottom <= 0)                                    // Default to operate over the full image if not set
+            {
+                AOI.Bottom = Cam.AOI.Height;
+                AOI.Right = Cam.AOI.Width;
+            }
+
             if (Cam != null && Cam.IsConnected)
             {
-                Cam.Stop(); // Stop the camera before changing AOI per API recommendations
+                Cam.Stop();                                         // Stop the camera before changing AOI per API recommendations
 
-                left = (int)Math.Ceiling(left / 2.0) * 2;
+                Cam.AOI = new System.Drawing.Rectangle(AOI.Left, AOI.Top, AOI.Right - AOI.Left, AOI.Bottom - AOI.Top);
 
-                Cam.AOI = new System.Drawing.Rectangle(left, top, right - left, bottom - top);
-
-                Cam.Start(); // Start the camera again
+                Cam.Start();                                        // Start the camera again
             }
         }
 
-        private void BlobProcessAsTypeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        public void ImageToProcess()
         {
             if (CameraBlobParameters != null)
             {
-                CameraBlobParameters.ImageToProcess = Args.B ? MVImageType.Unpacked : MVImageType.ToneMapped;
+                CameraBlobParameters.ImageToProcess = Settings.BlobImageType;
             }
         }
 
-        private void LowerThresholdSliderHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        public void LowerThreshold()
         {
             if (CameraBlobParameters != null)
             {
-                CameraBlobParameters.LowerThreshold = Args.D;
+                CameraBlobParameters.LowerThreshold = Settings.LowerThreshold;
             }
         }
 
-        private void HigherThresholdSliderHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        public void HigherThreshold()
         {
             if (CameraBlobParameters != null)
             {
-                CameraBlobParameters.HigherThreshold = Args.D;
+                CameraBlobParameters.HigherThreshold = Settings.HigherThreshold;
             }
         }
 
@@ -246,6 +238,7 @@ namespace Essentium3D.WeldView
                 // MetadataSample project.
                 Cam.Stop();
                 Cam.Disconnect();
+                Cam = null;
             }
         }
     }

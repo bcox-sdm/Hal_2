@@ -3,34 +3,43 @@ using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
+using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using XirisWeldSDK;
 using XirisWeldSDK.MV;
 
 namespace Essentium3D.WeldView.Test
 {
     public class MainViewModel : DeviceBase, IDescribe, INotifyPropertyChanged
     {
-        WeldView4 WView;
         Dispatcher ThisDispatcher;
 
         public MainViewModel()
         {
-            GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
-            GatedEventBase.Subscribe(AppEvents.FrameRateEnable, FrameRateEnableHandler);
+            GatedEventBase.Subscribe(AppEvents.LeftCameraEnable, LeftCameraEnableHandler);
+            GatedEventBase.Subscribe(AppEvents.RightCameraEnable, RightCameraEnableHandler);
+            GatedEventBase.Subscribe(AppEvents.FrameRateLimitEnable, FrameRateLimitEnableHandler);
             GatedEventBase.Subscribe(AppEvents.ShutterMode, ShutterModeHandler);
             GatedEventBase.Subscribe(AppEvents.ExposureTime, ExposureTimeHandler);
             GatedEventBase.Subscribe(AppEvents.FrameRateLimit, FrameRateLimitHandler);
-            GatedEventBase.Subscribe(AppEvents.BitDepth, BitDepthHandler);
+            GatedEventBase.Subscribe(AppEvents.PixelDepth, PixelDepthHandler);
+            GatedEventBase.Subscribe(AppEvents.TriggerType, TriggerTypeHandler);
             GatedEventBase.Subscribe(AppEvents.TriggerMode, TriggerModeHandler);
-            GatedEventBase.Subscribe(AppEvents.HardwareTriggerFPS, HardwareTriggerFPSHandler);
-            GatedEventBase.Subscribe(AppEvents.BlobProcessAsType, BlobProcessAsTypeHandler);
+            GatedEventBase.Subscribe(AppEvents.LeftAOI, LeftAOIHandler);
+            GatedEventBase.Subscribe(AppEvents.RightAOI, RightAOIHandler);
+            GatedEventBase.Subscribe(AppEvents.TriggerFPS, TriggerFPSHandler);
+            GatedEventBase.Subscribe(AppEvents.BlobImageType, BlobImageTypeHandler);
             GatedEventBase.Subscribe(AppEvents.LowerThreshold, LowerThresholdHandler);
             GatedEventBase.Subscribe(AppEvents.HigherThreshold, HigherThresholdHandler);
+
+            GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
+            GatedEventBase.Subscribe(AppEvents.DesiredDiameter, DesiredDiameterHandler);
+            GatedEventBase.Subscribe(AppEvents.CorrectionFactor, CorrectionFactorHandler);
             GatedEventBase.Subscribe(AppEvents.BlobFound, BlobFoundHandler);
 
             ThisDispatcher = Application.Current.Dispatcher;        // Save dispatcher for UI thread
@@ -38,32 +47,59 @@ namespace Essentium3D.WeldView.Test
 
         #region Properties
 
-        private bool _ShutterMode;
-        public bool ShutterMode
+        private bool _LeftCameraEnable;
+        public bool LeftCameraEnable
         {
-            get
-            {
-                return _ShutterMode;
-            }
+            get { return _LeftCameraEnable; }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.ShutterMode, new BoolArgs() {B = value}));
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LeftCameraEnable, new BoolArgs() { B = value }));
             }
         }
 
-        private void ShutterModeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private void LeftCameraEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            _ShutterMode = Args.B;
+            _LeftCameraEnable = Args.B;
+            OnPropertyChanged(nameof(LeftCameraEnable));
+        }
+
+        private bool _RightCameraEnable;
+        public bool RightCameraEnable
+        {
+            get { return _RightCameraEnable; }
+            set
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.RightCameraEnable, new BoolArgs() { B = value }));
+            }
+        }
+
+        private void RightCameraEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        {
+            _RightCameraEnable = Args.B;
+            OnPropertyChanged(nameof(RightCameraEnable));
+        }
+
+        private Camera.ShutterModes _ShutterMode;
+        public bool ShutterMode
+        {
+            get { return _ShutterMode == Camera.ShutterModes.Rolling; }
+            set
+            {
+                var NewMode = value ? Camera.ShutterModes.Rolling : Camera.ShutterModes.Global;
+                CommonEvents.Processor.AddTask(new TaskEvent<ShutterModeArgs>(this, AppEvents.ShutterMode, new ShutterModeArgs(NewMode)));
+            }
+        }
+
+        private void ShutterModeHandler(IDescribe Sender, GatedEventBase ThisEvent, ShutterModeArgs Args)
+        {
+            _ShutterMode = Args.ShutterMode;
             OnPropertyChanged(nameof(ShutterMode));
         }
 
         private double _ExposureTime;
         public double ExposureTime
         {
-            get
-            {
-                return _ExposureTime;
-            }
+            get { return _ExposureTime; }
             set
             {
                 CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.ExposureTime, new DoubleArgs() { D = value }));
@@ -76,32 +112,26 @@ namespace Essentium3D.WeldView.Test
             OnPropertyChanged(nameof(ExposureTime));
         }
 
-        private bool _FrameRateEnable;
-        public bool FrameRateEnable
+        private bool _FrameRateLimitEnable;
+        public bool FrameRateLimitEnable
         {
-            get
-            {
-                return _FrameRateEnable;
-            }
+            get { return _FrameRateLimitEnable; }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.FrameRateEnable, new BoolArgs() { B = value }));
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.FrameRateLimitEnable, new BoolArgs() { B = value }));
             }
         }
 
-        private void FrameRateEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private void FrameRateLimitEnableHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            _FrameRateEnable = Args.B;
-            OnPropertyChanged(nameof(FrameRateEnable));
+            _FrameRateLimitEnable = Args.B;
+            OnPropertyChanged(nameof(FrameRateLimitEnable));
         }
 
         private int _FrameRateLimit;
         public int FrameRateLimit
         {
-            get
-            {
-                return _FrameRateLimit;
-            }
+            get { return _FrameRateLimit; }
             set
             {
                 CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.FrameRateLimit, new IntArgs() { I = value }));
@@ -114,79 +144,183 @@ namespace Essentium3D.WeldView.Test
             OnPropertyChanged(nameof(FrameRateLimit));
         }
 
-        private bool _BitDepth;
+        private Camera.PixelDepths _BitDepth;
         public bool BitDepth
         {
-            get
-            {
-                return _BitDepth;
-            }
+            get { return _BitDepth == Camera.PixelDepths.Bpp8; }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.BitDepth, new BoolArgs() { B = value }));
+                var NewValue = value ? Camera.PixelDepths.Bpp8 : Camera.PixelDepths.Bpp12;
+                CommonEvents.Processor.AddTask(new TaskEvent<PixelDepthArgs>(this, AppEvents.PixelDepth, new PixelDepthArgs(NewValue)));
             }
         }
 
-        private void BitDepthHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private void PixelDepthHandler(IDescribe Sender, GatedEventBase ThisEvent, PixelDepthArgs Args)
         {
-            _BitDepth = Args.B;
+            _BitDepth = Args.PixelDepth;
             OnPropertyChanged(nameof(BitDepth));
         }
 
-        private bool _TriggerMode;
-        public bool TriggerMode
+        private bool _TriggerType;
+        public bool TriggerType
         {
-            get
-            {
-                return _TriggerMode;
-            }
+            get { return _TriggerType; }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.TriggerMode, new BoolArgs() { B = value }));
+                if (value != _TriggerType)
+                    CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.TriggerType, new BoolArgs() { B = value }));
             }
         }
 
-        private void TriggerModeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private void TriggerTypeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
-            _TriggerMode = Args.B;
+            _TriggerType = Args.B;
+            OnPropertyChanged(nameof(TriggerType));
+        }
+
+        private Camera.TriggerModes _TriggerMode;
+        public bool TriggerMode
+        {
+            get { return _TriggerMode == Camera.TriggerModes.FreeRunning; }
+            set
+            {
+                var NewValue = value ? Camera.TriggerModes.FreeRunning : Camera.TriggerModes.FixedExposure;
+                CommonEvents.Processor.AddTask(new TaskEvent<TriggerModeArgs>(this, AppEvents.TriggerMode, new TriggerModeArgs(NewValue)));
+            }
+        }
+
+        private void TriggerModeHandler(IDescribe Sender, GatedEventBase ThisEvent, TriggerModeArgs Args)
+        {
+            _TriggerMode = Args.TriggerMode;
             OnPropertyChanged(nameof(TriggerMode));
         }
 
-        private int _HardwareTriggerFPS;
-        public int HardwareTriggerFPS
-        {
-            get
-            {
-                return _HardwareTriggerFPS;
-            }
+        private AOIArgs LeftAOI = new AOIArgs(0, 0, 0, 0);
+        public int LeftCamAOITop 
+        { 
+            get { return LeftAOI.Top; }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.HardwareTriggerFPS, new IntArgs() { I = value }));
+                LeftAOI.Top = value;
+                CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.LeftAOI, LeftAOI));
+            }
+        }
+        public int LeftCamAOIRight
+        {
+            get { return LeftAOI.Right; }
+            set 
+            { 
+                LeftAOI.Right = value; 
+                CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.LeftAOI, LeftAOI));
             }
         }
 
-        private void HardwareTriggerFPSHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
-        {
-            _HardwareTriggerFPS = Args.I;
-            OnPropertyChanged(nameof(HardwareTriggerFPS));
+        public int LeftCamAOIBottom 
+        {  
+            get { return LeftAOI.Bottom; } 
+            set 
+            { 
+                LeftAOI.Bottom = value; 
+                CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.LeftAOI, LeftAOI));
+            }
+        }
+        public int LeftCamAOILeft 
+        {  
+            get { return LeftAOI.Left; } 
+            set 
+            {
+                LeftAOI.Left = value;
+                CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.LeftAOI, LeftAOI));
+            }
         }
 
-        private bool _BlobProcessAsType;
+        private void LeftAOIHandler(IDescribe Sender, GatedEventBase ThisEvent, AOIArgs Args)
+        {
+            LeftAOI = Args;
+            OnPropertyChanged(nameof(LeftCamAOITop));
+            OnPropertyChanged(nameof(LeftCamAOIRight));
+            OnPropertyChanged(nameof(LeftCamAOIBottom));
+            OnPropertyChanged(nameof(LeftCamAOILeft));
+        }
+
+        private AOIArgs RightAOI = new AOIArgs(0, 0, 0, 0);
+        public int RightCamAOITop
+        {
+            get { return RightAOI.Top; }
+            set
+            {
+                RightAOI.Top = value;
+                CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.RightAOI, RightAOI));
+            }
+        }
+        public int RightCamAOIRight
+        {
+            get { return RightAOI.Right; }
+            set
+            {
+                RightAOI.Right = value;
+                CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.RightAOI, RightAOI));
+            }
+        }
+
+        public int RightCamAOIBottom
+        {
+            get { return RightAOI.Bottom; }
+            set
+            {
+                RightAOI.Bottom = value;
+                CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.RightAOI, RightAOI));
+            }
+        }
+        public int RightCamAOILeft
+        {
+            get { return RightAOI.Left; }
+            set
+            {
+                RightAOI.Left = value;
+                CommonEvents.Processor.AddTask(new TaskEvent<AOIArgs>(this, AppEvents.RightAOI, RightAOI));
+            }
+        }
+
+        private void RightAOIHandler(IDescribe Sender, GatedEventBase ThisEvent, AOIArgs Args)
+        {
+            RightAOI = Args;
+            OnPropertyChanged(nameof(RightCamAOITop));
+            OnPropertyChanged(nameof(RightCamAOIRight));
+            OnPropertyChanged(nameof(RightCamAOIBottom));
+            OnPropertyChanged(nameof(RightCamAOILeft));
+        }
+
+        private int _TriggerFPS;
+        public int TriggerFPS
+        {
+            get { return _TriggerFPS; }
+            set
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.TriggerFPS, new IntArgs() { I = value }));
+            }
+        }
+
+        private void TriggerFPSHandler(IDescribe Sender, GatedEventBase ThisEvent, IntArgs Args)
+        {
+            _TriggerFPS = Args.I;
+            OnPropertyChanged(nameof(TriggerFPS));
+        }
+
+        private MVImageType _BlobProcessAsType;
         public bool BlobProcessAsType
         {
-            get
-            {
-                return _BlobProcessAsType;
-            }
+            get { return _BlobProcessAsType == MVImageType.Unpacked; }
             set
             {
-                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.BlobProcessAsType, new BoolArgs() { B = value }));
+                var NewValue = value ? MVImageType.Unpacked : MVImageType.ToneMapped;
+                CommonEvents.Processor.AddTask(new TaskEvent<BlobImageTypeArgs>(this, AppEvents.BlobImageType, new BlobImageTypeArgs(NewValue)));
             }
         }
 
-        private void BlobProcessAsTypeHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
+        private void BlobImageTypeHandler(IDescribe Sender, GatedEventBase ThisEvent, BlobImageTypeArgs Args)
         {
-            _BlobProcessAsType = Args.B;
+            _BlobProcessAsType = Args.ImageType;
             OnPropertyChanged(nameof(BlobProcessAsType));
         }
 
@@ -321,12 +455,45 @@ namespace Essentium3D.WeldView.Test
         private readonly string _featuresPath = $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FilePathCommon.FEATURES_FOLDER}";
         private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            var CameraConfig = CameraSettings.Load($"{_featuresPath}{FileNames.CAMERA_CONFIG}");
-            WView = new WeldView4(CameraConfig);
-
             CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.SendCameraImages, new BoolArgs() { B = true }));
-            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.LeftCameraEnable, new BoolArgs() { B = true }));
-            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, AppEvents.RightCameraEnable, new BoolArgs() { B = false }));
+        }
+
+        private double _DesiredDiameter;
+        public double DesiredDiameter
+        {
+            get { return _DesiredDiameter; }
+            set
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.DesiredDiameter, new DoubleArgs() { D = value }));
+            }
+        }
+
+        private void DesiredDiameterHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            ThisDispatcher.Invoke(() =>
+            {
+                _DesiredDiameter = Args.D;
+                OnPropertyChanged(nameof(DesiredDiameter));
+            });
+        }
+
+        private double _CorrectionFactor;
+        public double CorrectionFactor
+        {
+            get { return _CorrectionFactor; }
+            set
+            {
+                CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.CorrectionFactor, new DoubleArgs() { D = value }));
+            }
+        }
+
+        private void CorrectionFactorHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
+        {
+            ThisDispatcher.Invoke(() =>
+            {
+                _CorrectionFactor = Args.D;
+                OnPropertyChanged(nameof(CorrectionFactor));
+            });
         }
 
         private bool Processing = false;
@@ -349,9 +516,6 @@ namespace Essentium3D.WeldView.Test
                 // Update UI using Dispatcher.Invoke()
             ThisDispatcher.Invoke(() =>
             {
-                BitmapSource bitmapSource = ImageHelpers.ConvertBitmapToBitmapSource(Args.bitmap);
-                // Convert the image to be compatible with a WPF Image control
-
                 if (Args.Blob != null)
                 {
                     var blobSource = ImageHelpers.ConvertBitmapToBitmapSource((Bitmap)(Args.Blob.Contour));
@@ -361,17 +525,20 @@ namespace Essentium3D.WeldView.Test
                     System.Drawing.Pen pen = new System.Drawing.Pen(Args.IsLeftCamera ? System.Drawing.Color.Red : System.Drawing.Color.Blue, 2);
                     g.DrawRectangle(pen, rect);
 
+                    BitmapSource bitmapSource = ImageHelpers.ConvertBitmapToBitmapSource(Args.bitmap);
+                                                                    // Convert the image to be compatible with a WPF Image control
+
                     if (Args.IsLeftCamera)
                     {
                         LeftBlob = Args.Blob;
-                        LeftBlobCenter = $"{Args.Blob.Cx}, {Args.Blob.Cy}";
+                        LeftBlobCenter = $"{Args.CentroidX:F3}, {Args.CentroidY:F3}";
                         LeftImage = bitmapSource;
                         LeftBlobImage = blobSource;
                     }
                     else
                     {
                         RightBlob = Args.Blob;
-                        RightBlobCenter = $"{Args.Blob.Cx}, {Args.Blob.Cy}";
+                        RightBlobCenter = $"{Args.CentroidX:F3}, {Args.CentroidY:F3}";
                         RightImage = bitmapSource;
                         RightBlobImage = blobSource;
                     }
@@ -380,6 +547,8 @@ namespace Essentium3D.WeldView.Test
                 }
                 else
                 {
+                    BitmapSource bitmapSource = ImageHelpers.ConvertBitmapToBitmapSource(Args.bitmap);
+                                                                    // Convert the image to be compatible with a WPF Image control
                     if (Args.IsLeftCamera)
                     {
                         LeftImage = bitmapSource;

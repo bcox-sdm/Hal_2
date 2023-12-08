@@ -16,7 +16,6 @@ using Essentium3D.Agito.Core;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary;
 using Essentium3D.DeD.Interfaces;
-using Essentium3D.WeldView;
 using Common.Events;
 
 namespace Essentium3D.DeD.Models
@@ -61,8 +60,6 @@ namespace Essentium3D.DeD.Models
         public IStatusItem<bool> LaserStatus { get; protected set; }
         public IStatusItem<bool> LaserWarningSignal { get; protected set; }
         public IStatusItem<bool> LaserErrorSignal { get; protected set; }
-
-        public WeldView4 WView;
 
         #endregion
 
