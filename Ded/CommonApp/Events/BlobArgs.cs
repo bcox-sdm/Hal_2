@@ -10,7 +10,7 @@ namespace CommonApp
         public MBlob Blob;              // blob found
         public Bitmap bitmap;           // Camera view bitmap
 
-        public bool HasBolb => Blob != null;
+        public bool HasBlob => Blob != null;
         public int Area => Blob.Area;
         public double FormFactor => Blob.FormFactor;
         public double Eccentricity => Blob.Eccentricity;

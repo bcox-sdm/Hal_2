@@ -29,6 +29,5 @@
     <ProjectReference Include="..\Essentium3D.BLTouch\Essentium3D.BLTouch.csproj" />
     <ProjectReference Include="..\Essentium3D.Hardware\Essentium3D.Hardware.csproj" />
     <ProjectReference Include="..\Essentium3D.Hse\Essentium3D.Hse.csproj" />
-    <ProjectReference Include="..\Essentium3D.WeldView4\Essentium3D.WeldView4.csproj" />
   </ItemGroup>
 </Project>

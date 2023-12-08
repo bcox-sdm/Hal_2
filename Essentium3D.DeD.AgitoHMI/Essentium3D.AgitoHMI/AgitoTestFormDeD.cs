@@ -11,7 +11,6 @@ using Essentium3D.Hardware.Enums;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
-using Essentium3D.WeldView;
 using MeasurePart.BaumerOM20;
 using MeasurePart.BaumerOm20.Settings;
 using MeasurePart.BLTouch;
@@ -51,7 +50,6 @@ namespace Essentium3D.AgitoHMI
         private bool _helpOpen;
         private MeasurePart_BLTouch BLTouch;
         private MeasurePart_Baumer Baumer;
-        private WeldView4 WView;
 
         public class FormTextWriter : TextWriter
         {
@@ -125,9 +123,6 @@ namespace Essentium3D.AgitoHMI
                     default:
                         throw new NotImplementedException("Product height sensor specified not recognized");
                 }
-
-                var CameraConfig = CameraSettings.Load($"{_featuresPath}{FileNames.CAMERA_CONFIG}");
-                WView = new WeldView4(CameraConfig);
 
                 GatedEventBase.Subscribe(CommonEvents.HseEvent, HseEventHandler);
                 GatedEventBase.Subscribe(AppEvents.LaserEnable, LaserEnableHandler);
