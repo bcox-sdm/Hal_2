@@ -30,6 +30,7 @@
             <RowDefinition />
             <RowDefinition />
             <RowDefinition />
+            <RowDefinition />
         </Grid.RowDefinitions>
         <TextBlock Grid.Row="0" Text="{Binding Description}" FontWeight="Bold" HorizontalAlignment="Center"/>
         <TextBlock Grid.Row="1" Text="{Binding Position, StringFormat=F1}" HorizontalAlignment="Center"/>
@@ -42,14 +43,15 @@
         <TextBlock Grid.Row="8" Text="{Binding FaultStr}" ToolTip="{Binding FaultLongStr}" HorizontalAlignment="Center"/>
         <TextBlock Grid.Row="9" Text="{Binding MotionReasonStr}" ToolTip="{Binding MotionReasonLongStr}" HorizontalAlignment="Center"/>
         <StackPanel Grid.Row="10" Orientation="Horizontal" Margin="0" HorizontalAlignment="Center">
-            <CheckBox IsChecked="{Binding LimitsChecked, Mode=OneWay}" ToolTip="{Binding LimitsStr}" Focusable="False" Content=""/>
+            <CheckBox IsChecked="{Binding LimitsChecked, Mode=OneWay}" ToolTip="{Binding LimitsStr}" Focusable="False" Content="" IsHitTestVisible="False"/>
             <Label Content="/" />
-            <CheckBox IsChecked= "{Binding I2LimitChecked, Mode=OneWay}" Focusable="False" Content=""/>
+            <CheckBox IsChecked= "{Binding I2LimitChecked, Mode=OneWay}" Focusable="False" Content="" IsHitTestVisible="False"/>
         </StackPanel>
         <StackPanel Grid.Row="11" Orientation="Horizontal" Margin="0" HorizontalAlignment="Center">
-            <CheckBox IsChecked="{Binding WarningsChecked, Mode=OneWay}" Focusable="False" Content=""/>
+            <CheckBox IsChecked="{Binding WarningsChecked, Mode=OneWay}" Focusable="False" Content="" IsHitTestVisible="False"/>
             <Label Content="/" />
-            <CheckBox IsChecked="{Binding SaturationChecked, Mode=OneWay}" ToolTip="{Binding SaturationStr}" Focusable="False" Content=""/>
+            <CheckBox IsChecked="{Binding SaturationChecked, Mode=OneWay}" ToolTip="{Binding SaturationStr}" Focusable="False" Content="" IsHitTestVisible="False"/>
         </StackPanel>
+        <TextBlock Grid.Row="12" Text="{Binding HomingStatStr}" ToolTip="{Binding HomingStatDesc}" HorizontalAlignment="Center"/>
     </Grid>
 </UserControl>

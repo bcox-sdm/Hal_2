@@ -38,8 +38,6 @@ namespace Essentium3D.DeD.Models
             _settings = settings;
             _IOPort = new IOModule(_port, messenger);
 
-            CommonEvents.Processor.AddTask(new TaskEvent<DoubleMethodArgs>(this, AppEvents.LaserPowerControlMethod, new DoubleMethodArgs(AdjustMeltPoolFactor)));
-
             GatedEventBase.Subscribe(AppEvents.EStopPressed, EStopPressedHandler);
             GatedEventBase.Subscribe(AppEvents.LaserEnable, LaserEnableHandler);
             GatedEventBase.Subscribe(AppEvents.LaserAiming, LaserAimingHandler);
@@ -155,15 +153,6 @@ namespace Essentium3D.DeD.Models
         public override void Abort()
         {
             Disable();
-        }
-
-        /// <summary>
-        /// Adjust laser power based on melt pool Area, specified in mm2
-        /// </summary>
-        /// <param name="Area">Area of melt pool, specified in mm2</param>
-        private void AdjustMeltPoolFactor(double Area)
-        {
-            MeltPoolCorrectionFactor = (uint) Math.Round(_settings.CorrectionFactor * (_settings.DesiredArea - Area) + 1000);
         }
 
         public void SaveMeltPoolConstants(double desiredArea, double correctionFactor)

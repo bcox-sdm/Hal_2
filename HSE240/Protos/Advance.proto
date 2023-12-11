@@ -19,6 +19,7 @@ service AdvanceService{
     rpc UpdateT1YOffset(UpdateOffset) returns (google.protobuf.Empty);
     rpc UpdateT1XOffset(UpdateOffset) returns (google.protobuf.Empty);
     rpc ForceZPosition(ForceZPositionMessage) returns (google.protobuf.Empty);
+    rpc Park(google.protobuf.Empty) returns (google.protobuf.Empty);
     
     rpc TurnT0HeaterOnOff(TunrHeaterOnOff) returns (google.protobuf.Empty);
     rpc TurnT1HeaterOnOff(TunrHeaterOnOff) returns (google.protobuf.Empty);
