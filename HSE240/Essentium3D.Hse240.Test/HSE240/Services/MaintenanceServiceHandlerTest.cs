@@ -241,7 +241,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _stateMachine.Configure(MainState.MAINTENANCE)
                 .Permit(MainTrigger.EXIT_MAINTENANCE, MainState.PAUSED)
-                .Permit(MainTrigger.ENABLE_HV, MainState.ENABLING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
 
             _mockHse240.Setup(S => S.CloseDoor());
@@ -263,7 +262,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             var currentState = _stateMachine.State;
             _mockHse240.Verify(S => S.CloseDoor(), Times.Once());
             _mockHse240.Verify(S => S.EnableHighVoltage(), Times.Once());
-            _stateMachine.State.Should().Be(MainState.ENABLING);
+            _stateMachine.State.Should().Be(MainState.MAINTENANCE);
 
         }
 
@@ -280,7 +279,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _stateMachine.Configure(MainState.MAINTENANCE)
                 .Permit(MainTrigger.EXIT_MAINTENANCE, MainState.PAUSED)
-                .Permit(MainTrigger.ENABLE_HV, MainState.ENABLING)
                 .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY);
 
             _mockHse240.Setup(S => S.CloseDoor());
@@ -301,7 +299,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             var currentState = _stateMachine.State;
             _mockHse240.Verify(S => S.CloseDoor(), Times.Once());
             _mockHse240.Verify(S => S.EnableHighVoltage(), Times.Once());
-            _stateMachine.State.Should().Be(MainState.ENABLING);
+            _stateMachine.State.Should().Be(MainState.MAINTENANCE);
 
         }
 
