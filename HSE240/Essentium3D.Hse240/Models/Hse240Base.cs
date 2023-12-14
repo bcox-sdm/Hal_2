@@ -437,12 +437,24 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
+        public bool IsHVEnabled
+        {
+            get
+            {
+                var xOk = !(T0.X as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
+                var yOk = !(T0.Y as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
+                var zOk = !(T0.Z as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
+                return xOk && yOk && zOk;
+
+            }
+        }
+
         /// <summary>
         /// Pulses digital output to enable machine. (this is a substitute for the hardware enable button).
         /// </summary>
         public bool SoftwarePowerEnable()
         {
-            if (!AreHWProtectBitsHigh())
+            if (IsHVEnabled)
             {
                 // Dont wast time enabling if alreading enabled. 
 
@@ -450,7 +462,7 @@ namespace Essentium3D.Hse240.Models
             }
             else
             {
-                var stabalizeSeconds = 4;
+                var stabalizeSeconds = 8;
                 var sleepIntervalSeconds = 100;
                 var purgeStopWatch = new Stopwatch();
 
@@ -467,10 +479,10 @@ namespace Essentium3D.Hse240.Models
                     // Can take about 2-4 seconds for the HWPortection bits to
                     // ract to an estop, so we have to keep checking for that time. 
 
-                    if (!AreHWProtectBitsHigh())
+                    if (IsHVEnabled)
                     {
                         // Succeeded in enable power to machine. 
-
+                       
                         return true;
                     }
 
@@ -483,18 +495,6 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        /// <summary>
-        /// True means the X and Y drives are enabled. False means disabled. 
-        /// </summary>
-        /// <returns></returns>
-        public bool AreHWProtectBitsHigh()
-        {
-            var noErrorX = ((ToolHeads[0].X as Axis).HWProtectBits & HWProtectBits.STO_2) == HWProtectBits.NO_ERROR;
-            var noErrorY = ((ToolHeads[0].Y as Axis).HWProtectBits & HWProtectBits.STO_2) == HWProtectBits.NO_ERROR;
-            var noError = noErrorX && noErrorY;
-
-            return !noError;
-        }
 
         /// <summary>
         /// Return true if succesfully commutated or false if not.
@@ -505,7 +505,7 @@ namespace Essentium3D.Hse240.Models
             // Give time for power to settle before commutating
             // JJF -- potential infinite loop. Is there a hardware timeout?
 
-            if (AreHWProtectBitsHigh())
+            if (IsHVEnabled)
             {
                 Logger.WriteError("Commutation can not run while power to motor drives is disabled.");
 

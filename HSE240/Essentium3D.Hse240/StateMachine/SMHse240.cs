@@ -7,10 +7,8 @@ namespace Essentium3D.Hse240.StateMachine
 {
     public static class SMHse240
     {
-        static IHse240 _hse240;
-        public static StateMachine<MainState, MainTrigger> Create(Hse240Product hse240) {
+        public static StateMachine<MainState, MainTrigger> Create() {
 
-            _hse240 = hse240;
             StateMachine<MainState, MainTrigger> stateMachine = new StateMachine<MainState, MainTrigger>(MainState.INITIALIZING);
 
             stateMachine.ConfigShuttingDown();
@@ -94,8 +92,8 @@ namespace Essentium3D.Hse240.StateMachine
         private static void ConfigMaintenance(this StateMachine<MainState, MainTrigger> machine)
         {
             machine.Configure(MainState.MAINTENANCE)
-                   .PermitIf(MainTrigger.EXIT_MAINTENANCE, MainState.PAUSED, () => _hse240.IsPaused)
-                   .PermitIf(MainTrigger.EXIT_MAINTENANCE, MainState.STANDBY, () => !_hse240.IsPaused)
+                   .Permit(MainTrigger.EXIT_MAINTENANCE, MainState.PAUSED)
+                   .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY)
                    .Permit(MainTrigger.GO_TO_RECOVERY, MainState.RECOVERING);
         }
 

@@ -152,13 +152,8 @@ namespace Essentium3D.Hse240.Services
         /// <exception cref="EssentiumHSE240Exception"></exception>
         public async Task Exit(CancellationToken canToken)
         {
-            if (!CanTriggerState(MainTrigger.EXIT_MAINTENANCE))
+            if (!CanTriggerState(MainTrigger.EXIT_MAINTENANCE) || !CanTriggerState(MainTrigger.GO_TO_STANDBY))
                 throw new EssentiumHSE240Exception(70001);
-
-            /*
-            if (!CanTriggerState(MainTrigger.ENABLE_HV))
-                throw new EssentiumHSE240Exception(70001);
-            */
 
             _productBase.ToolHeads.ForEach(th =>
             {
@@ -195,15 +190,19 @@ namespace Essentium3D.Hse240.Services
                 var hse = (_productBase as IHse240);
                 if (_productBase.EnableHighVoltage())
                 {
-                    HseBase.DisableEvents = HseBase.DisableEvents.RemoveFlags(HseEvents.AXES_CRITICAL_ERRORS);
-                    HseBase.DisableEvents = HseBase.DisableEvents.RemoveFlags(HseEvents.SAFETY_SYSTEM);
                     if (hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
                     {
-                        TriggerState(MainTrigger.EXIT_MAINTENANCE);
+                        if (hse.IsPaused)
+                            TriggerState(MainTrigger.EXIT_MAINTENANCE);
+                        else
+                            TriggerState(MainTrigger.GO_TO_STANDBY);
+
+                        HseBase.DisableEvents = HseBase.DisableEvents.RemoveFlags(HseEvents.AXES_CRITICAL_ERRORS);
+                        HseBase.DisableEvents = HseBase.DisableEvents.RemoveFlags(HseEvents.SAFETY_SYSTEM);
                         return;
                     }
                 }
-
+                
                 //TODO: Service should return that is not possible to enable
 
                 return;
