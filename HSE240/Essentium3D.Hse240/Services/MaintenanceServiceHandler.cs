@@ -155,8 +155,10 @@ namespace Essentium3D.Hse240.Services
             if (!CanTriggerState(MainTrigger.EXIT_MAINTENANCE))
                 throw new EssentiumHSE240Exception(70001);
 
+            /*
             if (!CanTriggerState(MainTrigger.ENABLE_HV))
                 throw new EssentiumHSE240Exception(70001);
+            */
 
             _productBase.ToolHeads.ForEach(th =>
             {
@@ -195,22 +197,15 @@ namespace Essentium3D.Hse240.Services
                 {
                     HseBase.DisableEvents = HseBase.DisableEvents.RemoveFlags(HseEvents.AXES_CRITICAL_ERRORS);
                     HseBase.DisableEvents = HseBase.DisableEvents.RemoveFlags(HseEvents.SAFETY_SYSTEM);
-                    if (hse.IsPaused && hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
+                    if (hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
                     {
                         TriggerState(MainTrigger.EXIT_MAINTENANCE);
                         return;
                     }
-
-                    if (hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
-                    {
-                        TriggerState(MainTrigger.GO_TO_STANDBY);
-                        return;
-                    }
                 }
 
-                HseBase.DisableEvents = HseBase.DisableEvents.RemoveFlags(HseEvents.AXES_CRITICAL_ERRORS);
-                HseBase.DisableEvents = HseBase.DisableEvents.RemoveFlags(HseEvents.SAFETY_SYSTEM);
-                TriggerState(MainTrigger.ENABLE_HV);
+                //TODO: Service should return that is not possible to enable
+
                 return;
 
             }
