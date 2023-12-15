@@ -2188,7 +2188,8 @@ namespace Essentium3D.AgitoHMI
 
             Text = $"{VersionLabel}, Session ID: {_formTextWriter.SessionID}";
             BackColor = Color.White;
-            Size = MinimumSize;
+            Size = new Size(1300, 700);
+
 
             foreach (var tab in tabControl2.TabPages.Cast<TabPage>())
             {
