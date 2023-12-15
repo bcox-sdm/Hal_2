@@ -250,7 +250,6 @@
             panelTabControlLeft = new System.Windows.Forms.Panel();
             tabControl2 = new System.Windows.Forms.TabControl();
             tabPage6 = new System.Windows.Forms.TabPage();
-            label64 = new System.Windows.Forms.Label();
             panel6 = new System.Windows.Forms.Panel();
             btnWipeBoth = new System.Windows.Forms.Button();
             btnWipeBrush = new System.Windows.Forms.Button();
@@ -423,6 +422,7 @@
             X1Val = new System.Windows.Forms.Label();
             statusStripWorker = new System.ComponentModel.BackgroundWorker();
             btnWipe = new System.Windows.Forms.Button();
+            label64 = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)ToolheadXLimit).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numUDfirstLayer).BeginInit();
             ((System.ComponentModel.ISupportInitialize)udBuildVolumeTempManual).BeginInit();
@@ -3121,7 +3121,6 @@
             // 
             // tabPage6
             // 
-            tabPage6.Controls.Add(label64);
             tabPage6.Controls.Add(panel6);
             tabPage6.Location = new System.Drawing.Point(10, 58);
             tabPage6.Margin = new System.Windows.Forms.Padding(10, 8, 10, 8);
@@ -3132,20 +3131,11 @@
             tabPage6.Text = "tabPage6";
             tabPage6.UseVisualStyleBackColor = true;
             // 
-            // label64
-            // 
-            label64.AutoSize = true;
-            label64.Location = new System.Drawing.Point(2096, 601);
-            label64.Margin = new System.Windows.Forms.Padding(10, 0, 10, 0);
-            label64.Name = "label64";
-            label64.Size = new System.Drawing.Size(63, 41);
-            label64.TabIndex = 119;
-            label64.Text = "mA";
-            // 
             // panel6
             // 
             panel6.BackColor = System.Drawing.Color.White;
             panel6.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            panel6.Controls.Add(label64);
             panel6.Controls.Add(btnWipe);
             panel6.Controls.Add(btnWipeBoth);
             panel6.Controls.Add(btnWipeBrush);
@@ -5114,6 +5104,16 @@
             btnWipe.Text = "Wipe Blade";
             btnWipe.UseVisualStyleBackColor = true;
             // 
+            // label64
+            // 
+            label64.AutoSize = true;
+            label64.Location = new System.Drawing.Point(1798, 576);
+            label64.Margin = new System.Windows.Forms.Padding(10, 0, 10, 0);
+            label64.Name = "label64";
+            label64.Size = new System.Drawing.Size(63, 41);
+            label64.TabIndex = 124;
+            label64.Text = "mA";
+            // 
             // AgitoTestFormHse240
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(17F, 41F);
@@ -5183,7 +5183,6 @@
             splitContainer1.ResumeLayout(false);
             tabControl2.ResumeLayout(false);
             tabPage6.ResumeLayout(false);
-            tabPage6.PerformLayout();
             panel6.ResumeLayout(false);
             panel6.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)nudExtruderCurrent).EndInit();
@@ -5598,7 +5597,6 @@
         private System.Windows.Forms.Label label60;
         private System.Windows.Forms.NumericUpDown numericUpDownBlowerAutoSpeed;
         private System.Windows.Forms.Button buttonBlowerAutoFanSpeedSet;
-        private System.Windows.Forms.Label label64;
         private System.Windows.Forms.Label label62;
         private System.Windows.Forms.NumericUpDown nudExtruderCurrent;
         private System.Windows.Forms.Button btnFindAxesMaxLimit;
@@ -5649,6 +5647,7 @@
         private System.Windows.Forms.Button btnWipeBrush;
         private System.Windows.Forms.Button btnWipeBoth;
         private System.Windows.Forms.Button btnWipe;
+        private System.Windows.Forms.Label label64;
     }
 }
 
