@@ -5103,6 +5103,7 @@
             btnWipe.TabIndex = 123;
             btnWipe.Text = "Wipe Blade";
             btnWipe.UseVisualStyleBackColor = true;
+            btnWipe.Click += btnWipe_Click_1;
             // 
             // label64
             // 

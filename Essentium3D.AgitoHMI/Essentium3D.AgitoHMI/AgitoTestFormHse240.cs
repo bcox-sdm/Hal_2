@@ -3058,6 +3058,11 @@ namespace Essentium3D.AgitoHMI
         {
             _product.Wipe(_product.ActiveToolHeadId, null, null, WipeOptions.Both);
         }
+
+        private void btnWipe_Click_1(object sender, EventArgs e)
+        {
+            _product.Wipe(_product.ActiveToolHeadId, null, null, WipeOptions.Blade);
+        }
     }
 }
 
