@@ -59,6 +59,10 @@ namespace Common.Events
                                                                                 // Trigger AutoResetEvent specified when event processed
         public static GatedEventWithArgs<CallBackArgs>      CallBack;           // Execute call back function when event processed
 
+        // EventBridge Model
+
+        public static GatedEventWithArgs<BridgeInfoArgs>    BridgeInfo;         // Information to set up event bridge
+
         // Printer Model
 
         public static GatedEvent                            Connect;            // Connect to machine and all devices

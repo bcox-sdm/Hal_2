@@ -102,6 +102,7 @@
     <Compile Include="Config\SerializableSettingsBase.cs" />
     <Compile Include="DeviceBase.cs" />
     <Compile Include="Events\BaseArgs.cs" />
+    <Compile Include="Events\BridgeInfoArgs.cs" />
     <Compile Include="Events\CallBackArgs.cs" />
     <Compile Include="Events\CommonEvents.cs" />
     <Compile Include="Events\ErrorEvent.cs" />

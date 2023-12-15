@@ -486,14 +486,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         private readonly IMapper _mapper;
         private readonly RecoveryServiceClient _recoveryserviceClient;
 
-#if DEBUG
-        private static string configPath = $"{Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)}\\Essentium\\"; // Use Main repository during debugging.  Config files are in repository
-#else
-        private static string configPath = @"..\MachineConfiguration\"; 
-#endif
-
         private bool _IsPrinterMaterialSetupConfigurationConfigured = false;
-
 
         public MainViewModel(IDialogHostEncapsulate dialogCoordinator, ResourceDictionary resourceDictionary
                             , IMapper mapper
@@ -598,8 +591,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
        
 
             //Get FilePath and Versions
-            if (Directory.Exists(configPath))
-                AddDirectoryItems(configPath, ConfigItems);
+            if (Directory.Exists(FilePathCommon.CONFIG_BASE_PATH))
+                AddDirectoryItems(FilePathCommon.CONFIG_BASE_PATH, ConfigItems);
 
             UpdateVersions();
 

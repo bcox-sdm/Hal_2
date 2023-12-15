@@ -1,6 +1,8 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
+using CommonApp.Events;
+using Device_Comms_NetMQ;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -21,13 +23,50 @@ namespace Model_gRPC_Event_Bridge
 
         public GatedEventBase[] EventsList;                         // List of events used to subscribe to events that will come from the controller
                                                                     //  Also used to dispatch incoming messages from the GUI, ie. convert to events to send to the controller
+        private CommsNetMQ Comms = null;
 
-        public gRPCEventBridge(string Name, List<Type> EventContainers, Type EventIDsType) : base(Name)
+        private EventBridgeSettings Settings;
+
+        public gRPCEventBridge(String Name) : base (Name) 
+        {
+            Settings = EventBridgeSettings.Load($"{FilePathCommon.CONFIG_BASE_PATH}{Name}");
+
+            GatedEventBase.Subscribe(CommonEvents.BridgeInfo, BridgeInfoHandler);
+            GatedEventBase.Subscribe(CommonEvents.TerminateComplete, TerminateCompleteHandler);
+        }
+
+        public gRPCEventBridge(string Name, List<Type> EventContainers, Type EventIDsType) : this(Name)
         {
             CreateAndSubscribeEvents(EventContainers, EventIDsType);// Subscribe to events specified by EventIDsType.  Events not specified here will not be sent across the bridge
                                                                     //  Actual events are in EventContainers
+        }
 
-            GatedEventBase.Subscribe(CommonEvents.TerminateComplete, TerminateCompleteHandler);
+        private void BridgeInfoHandler(IDescribe Sender, GatedEventBase ThisEvent, BridgeInfoArgs Args)
+        {
+            if (Args.Name == Name)                                  // Event may be used for multiple bridges in the future
+            { 
+                if (EventsList.Length > 0)
+                {
+                    throw new NotImplementedException($"{ThisEvent.Name} is only implemented for one use per Event Bridge instance");
+                }
+                CreateAndSubscribeEvents(Args.EventsContainers, Args.EventsEnum);
+                                                                    // Subscribe to events specified by EventIDsType.  Events not specified here will not be sent across the bridge
+                                                                    //  Actual events are in EventContainers
+            }
+        }
+
+        private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            if (Settings.UseCommsNetMQ)
+            {
+                Comms = new CommsNetMQ(this, Process, EventQueue);
+                Comms.ErrorEvent += ErrorEventHandler;
+
+                if (Settings.IsServer)
+                    Comms.SetupOneToMany(Settings.ClientEndpoint, Settings.ServerEndpoint);
+                else
+                    Comms.SetupOneToMany(Settings.ClientEndpoint, Settings.ServerEndpoint);
+            }
         }
 
         #region Handle Incoming Messages
@@ -114,9 +153,9 @@ namespace Model_gRPC_Event_Bridge
 
         #region Event Subscription Setup
 
-        private string[] EventNames;
         private void CreateAndSubscribeEvents(List<Type> EventContainers, Type EventIDsType)
         {
+            string[] EventNames;
             int[] values = (int[])Enum.GetValues(EventIDsType);
             int max = values.Max();
             
@@ -132,7 +171,7 @@ namespace Model_gRPC_Event_Bridge
 
             foreach (var EventContainer in EventContainers)
             {
-                SubscribeToEvents(EventContainer);
+                SubscribeToEvents(EventNames, EventContainer);
             }
 
             for (int i = 1; i < EventsList.Length; i++)
@@ -148,7 +187,7 @@ namespace Model_gRPC_Event_Bridge
             }
         }
 
-        private void SubscribeToEvents(System.Type EventContainer)
+        private void SubscribeToEvents(string[] EventNames, System.Type EventContainer)
         {
             FieldInfo[] Fields = EventContainer.GetFields();
             foreach (FieldInfo Field in Fields)

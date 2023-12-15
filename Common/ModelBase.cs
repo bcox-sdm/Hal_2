@@ -25,13 +25,12 @@ namespace Common
                return Name;
         }
 
-        protected virtual void ErrorEventHandler(ErrorEventArgs e)
+        protected virtual void ErrorEventHandler(HseEventArgs e)
         {
-            e.Model = Name;
-            CommonEvents.Processor.AddTask(new TaskEvent<ErrorEventArgs>(this, CommonEvents.Error, e));
+            CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.HseEvent, e));
             lock (this)
             {
-                if ((e.State == MachineStates.Fault) && CommonEvents.AllowNormalFaultProcessing)
+                if ((e.Severity == ErrorSeverity.Critical) && CommonEvents.AllowNormalFaultProcessing)
                     EnterFaultState();
             }
         }
