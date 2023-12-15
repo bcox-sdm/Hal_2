@@ -56,7 +56,7 @@ namespace Essentium3D.Hse240.Settings
 
         public override double TriggerDistance { get; set; } = .3;
 
-        public override double[] CalibrationStartPoints { get; set; } = { 145.0, 365.0, 8.00 };// { 152.25, 372.25, 4.65 }; Commented out only for Alpha machine, I think these are right for betas.
+        public override double[] CalibrationStartPoints { get; set; } = { 147.0, 366.0, 8.8 };// { 152.25, 372.25, 4.65 }; Commented out only for Alpha machine, I think these are right for betas.
 
         public virtual double LoadToruqeThreshold { get; set; } = .3;
 
@@ -64,9 +64,14 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<WipeOptions, List<double[]>>()
             {
-                [WipeOptions.Blade] = new List<double[]> { new double[] { 43, 0 }, new double[] { 43, -30 } },
-                [WipeOptions.Brush] = new List<double[]> { new double[] { 43, 0 }, new double[] { 43, -30 } },
-                [WipeOptions.Both] = new List<double[]> { new double[] { 43, 0 }, new double[] { 43, -30 } }
+                [WipeOptions.Blade] = new List<double[]> {
+                    new double[] { 0, 5 }, new double[] { 0, -5 }, new double[] { -20, -5 }, new double[] { -20, 5 } },
+                [WipeOptions.Brush] = new List<double[]> {
+                    new double[] { -10, 0 }, new double[] { 10, 0 }, new double[] { -10, 0 }, new double[] { 10, 0 }, new double[] { -10, 0 }, new double[] { 10, 0 }  },
+                [WipeOptions.Both]  = new List<double[]> {
+                    new double[] { 0, 5 }, new double[] { 0, -5 }, new double[] { -20, -5 }, new double[] { -20, 5 },
+                    new double[] { -68, 13 }, new double[] { -48, 13 }, new double[] { -68, 13 }, new double[] { -48, 13 }, new double[] { -68, 13 }, new double[] { -48, 13 }  },
+                
             };
         }
 
@@ -84,9 +89,9 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<WipeOptions, double[]>()
             {
-                [WipeOptions.Blade] = new double[] { 242, 383 },
-                [WipeOptions.Brush] = new double[] { 215, 383 },
-                [WipeOptions.Both] = new double[] { 242, 383 }
+                [WipeOptions.Blade] = new double[] { 260, 367 },
+                [WipeOptions.Brush] = new double[] { 202, 380 },
+                [WipeOptions.Both]  = new double[] { 260, 367 }
             };
         }
 
@@ -94,8 +99,8 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<ParkOptions, double[]>()
             {
-                [ParkOptions.G27_M125] = new double[] { 220, 370, 0, 5, 500, 30, 30 },
-                [ParkOptions.Purge] = new double[] { 220, 380, 0, 5, 500, 50, 30 },
+                [ParkOptions.G27_M125] = new double[] { 225, 370, 0, 5, 500, 30, 30 },
+                [ParkOptions.Purge] = new double[] { 225, 380, 0, 5, 500, 50, 30 },
                 [ParkOptions.Door] = new double[] { 250, 250, 250, 5, 500, 50, 30 },
                 [ParkOptions.Bellows] = new double[] { 250, 250, 250, 0, 500, 30, 30 }
             };
