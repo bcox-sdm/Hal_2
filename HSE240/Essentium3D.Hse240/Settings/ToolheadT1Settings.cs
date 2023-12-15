@@ -67,9 +67,14 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<WipeOptions, List<double[]>>()
             {
-                [WipeOptions.Blade] = new List<double[]> { new double[] { -43, 0 }, new double[] { -43, -30 } },
-                [WipeOptions.Brush] = new List<double[]> { new double[] { -43, 0 }, new double[] { -43, -30 } },
-                [WipeOptions.Both] = new List<double[]> { new double[] { -43, 0 }, new double[] { -43, -30 } }
+                [WipeOptions.Blade] = new List<double[]> {
+                    new double[] { 0, 5 }, new double[] { 0, -5 }, new double[] { 20, -5 }, new double[] { 20, 5 } },
+                [WipeOptions.Brush] = new List<double[]> {
+                    new double[] { 10, 0 }, new double[] { -10, 0 }, new double[] { 10, 0 }, new double[] { -10, 0 }, new double[] { 10, 0 }, new double[] { -10, 0 }  },
+                [WipeOptions.Both] = new List<double[]> {
+                    new double[] { 0, 5 }, new double[] { 0, -5 }, new double[] { 20, -5 }, new double[] { 20, 5 },
+                    new double[] { 68, 13 }, new double[] { 48, 13 }, new double[] { 68, 13 }, new double[] { 48, 13 }, new double[] { 68, 13 }, new double[] { 48, 13 }  },
+
             };
         }
 
@@ -87,9 +92,9 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<WipeOptions, double[]>()
             {
-                [WipeOptions.Blade] = new double[] { 222, 383 },
-                [WipeOptions.Brush] = new double[] { 290, 383 },
-                [WipeOptions.Both] = new double[] { 222, 383 }
+                [WipeOptions.Blade] = new double[] { 250, 368 },
+                [WipeOptions.Brush] = new double[] { 307, 380 },
+                [WipeOptions.Both] = new double[] { 250, 368 },
             };
         }
 
@@ -97,8 +102,8 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<ParkOptions, double[]>()
             {
-                [ParkOptions.G27_M125] = new double[] { 274, 370, 0, 5, 500, 30, 30 },
-                [ParkOptions.Purge] = new double[] { 274, 383, 0, 5, 500, 50, 30 },
+                [ParkOptions.G27_M125] = new double[] { 282, 370, 0, 5, 500, 30, 30 },
+                [ParkOptions.Purge] = new double[] { 282, 383, 0, 5, 500, 50, 30 },
                 [ParkOptions.Door] = new double[] { 250, 250, 250, 5, 500, 50, 30 },
                 [ParkOptions.Bellows] = new double[] { 250, 250, 250, 0, 500, 30, 30 }
             };
