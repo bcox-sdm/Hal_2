@@ -3046,7 +3046,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnWipe_Click(object sender, EventArgs e)
         {
-            _product.Wipe(_product.ActiveToolHeadId, null, null);
+            _product.Wipe(_product.ActiveToolHeadId, null, null, WipeOptions.Blade);
         }
 
         private void btnWipeBrush_Click(object sender, EventArgs e)
