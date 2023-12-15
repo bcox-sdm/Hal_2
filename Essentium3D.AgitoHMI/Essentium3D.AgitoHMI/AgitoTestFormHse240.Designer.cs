@@ -253,6 +253,7 @@
             btnWipe = new System.Windows.Forms.Button();
             label64 = new System.Windows.Forms.Label();
             panel6 = new System.Windows.Forms.Panel();
+            btnWipeBrush = new System.Windows.Forms.Button();
             label62 = new System.Windows.Forms.Label();
             nudExtruderCurrent = new System.Windows.Forms.NumericUpDown();
             panel36 = new System.Windows.Forms.Panel();
@@ -421,6 +422,7 @@
             label47 = new System.Windows.Forms.Label();
             X1Val = new System.Windows.Forms.Label();
             statusStripWorker = new System.ComponentModel.BackgroundWorker();
+            btnWipeBoth = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)ToolheadXLimit).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numUDfirstLayer).BeginInit();
             ((System.ComponentModel.ISupportInitialize)udBuildVolumeTempManual).BeginInit();
@@ -3136,9 +3138,9 @@
             btnWipe.Location = new System.Drawing.Point(2249, 38);
             btnWipe.Margin = new System.Windows.Forms.Padding(10, 8, 10, 8);
             btnWipe.Name = "btnWipe";
-            btnWipe.Size = new System.Drawing.Size(253, 142);
+            btnWipe.Size = new System.Drawing.Size(253, 140);
             btnWipe.TabIndex = 119;
-            btnWipe.Text = "Wipe";
+            btnWipe.Text = "Wipe Blade";
             btnWipe.UseVisualStyleBackColor = true;
             btnWipe.Click += btnWipe_Click;
             // 
@@ -3156,6 +3158,8 @@
             // 
             panel6.BackColor = System.Drawing.Color.White;
             panel6.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            panel6.Controls.Add(btnWipeBoth);
+            panel6.Controls.Add(btnWipeBrush);
             panel6.Controls.Add(label62);
             panel6.Controls.Add(nudExtruderCurrent);
             panel6.Controls.Add(panel36);
@@ -3196,6 +3200,17 @@
             panel6.Size = new System.Drawing.Size(2229, 663);
             panel6.TabIndex = 111;
             panel6.Tag = "center";
+            // 
+            // btnWipeBrush
+            // 
+            btnWipeBrush.Location = new System.Drawing.Point(1952, 178);
+            btnWipeBrush.Margin = new System.Windows.Forms.Padding(10, 8, 10, 8);
+            btnWipeBrush.Name = "btnWipeBrush";
+            btnWipeBrush.Size = new System.Drawing.Size(253, 140);
+            btnWipeBrush.TabIndex = 120;
+            btnWipeBrush.Text = "Wipe Brush";
+            btnWipeBrush.UseVisualStyleBackColor = true;
+            btnWipeBrush.Click += btnWipeBrush_Click;
             // 
             // label62
             // 
@@ -5089,6 +5104,17 @@
             statusStripWorker.WorkerReportsProgress = true;
             statusStripWorker.DoWork += MonProc;
             // 
+            // btnWipeBoth
+            // 
+            btnWipeBoth.Location = new System.Drawing.Point(1952, 342);
+            btnWipeBoth.Margin = new System.Windows.Forms.Padding(10, 8, 10, 8);
+            btnWipeBoth.Name = "btnWipeBoth";
+            btnWipeBoth.Size = new System.Drawing.Size(253, 140);
+            btnWipeBoth.TabIndex = 122;
+            btnWipeBoth.Text = "Wipe Both";
+            btnWipeBoth.UseVisualStyleBackColor = true;
+            btnWipeBoth.Click += btnWipeBoth_Click;
+            // 
             // AgitoTestFormHse240
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(17F, 41F);
@@ -5621,6 +5647,8 @@
         private global::System.Windows.Forms.Button btnExtrudeCanister;
         private global::System.Windows.Forms.Button btnResetCanister;
         private System.Windows.Forms.Button btnWipe;
+        private System.Windows.Forms.Button btnWipeBrush;
+        private System.Windows.Forms.Button btnWipeBoth;
     }
 }
 
