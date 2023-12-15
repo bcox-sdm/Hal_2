@@ -379,16 +379,16 @@ namespace Essentium3D.Hse.Models
 
         public void TerminateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            System.Diagnostics.Debug.WriteLine($"HseBase TerminateHandler, Sender: {Sender.Describe()}");
+            Logger.WriteDebug($"HseBase TerminateHandler, Sender: {Sender.Describe()}");
             Disconnect();
-            System.Diagnostics.Debug.WriteLine($"HseBase TerminateHandler Finished Disconnect");
+            Logger.WriteDebug($"HseBase TerminateHandler Finished Disconnect");
         }
 
         public void TerminateMachineHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            System.Diagnostics.Debug.WriteLine($"HseBase TerminateMachineHandler, Sender: {Sender.Describe()}");
+            Logger.WriteDebug($"HseBase TerminateMachineHandler, Sender: {Sender.Describe()}");
             MachineMaker.Shutdown(false);
-            System.Diagnostics.Debug.WriteLine($"HseBase TerminateMachineHandler Finished");
+            Logger.WriteDebug($"HseBase TerminateMachineHandler Finished");
         }
 
         /// <summary>
@@ -400,7 +400,7 @@ namespace Essentium3D.Hse.Models
             _alarmsMonitor?.Stop();
 
             base.Disconnect();
-            System.Diagnostics.Debug.WriteLine("HseBase disconnect");
+            Logger.WriteDebug("HseBase disconnect");
         }
 
         public bool IsHeaterAtTemp(double percentThreshold = 5, int toolhead = -1, bool waitCheckCooldown = false)

@@ -22,6 +22,7 @@ namespace Common.GatedEvents
 
         private void HardInit(List<Type> EventContainers)
         {
+            Logger.WriteDebug("HardInit");
             foreach (var EventContainer in EventContainers)
             {
                 CommonEvents.InitializeEvents(EventContainer);
@@ -51,6 +52,7 @@ namespace Common.GatedEvents
         /// Note that control event processor is shut down in an orderly fashion to close all models gracefully.  Data event processor just needs to be disposed.
         /// 
         /// </summary>
+        /// <param name="ShutDownMachine">True if to shutdown machine (called from gui), false if called from machine</param>
         public void Shutdown(bool ShutDownMachine)
         {
             Logger.WriteDebug("Shutdown");

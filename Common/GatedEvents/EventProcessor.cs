@@ -55,6 +55,7 @@ namespace Common.GatedEvents
         {
             lock(LockObject)
             {
+                Logger.WriteDebug($"EventProcessor, EventsInitialized: {EventsInitialized}");
                 if (!EventsInitialized)
                 {
                     EventsInitialized = true;

@@ -120,6 +120,8 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Model_gRPC_Event_Bridge", "Essentium3D.Models\Model_gPRC_Event_Bridge\Model_gRPC_Event_Bridge.csproj", "{769BAB52-6DCC-40D5-BB16-B54DB24EE605}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "XirisCameraLaserControl", "Ded\XirisCameraLaserControl\XirisCameraLaserControl.csproj", "{199EA187-9E5C-4D21-A827-4E2D61C6FC38}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.DeD.API", "Ded\Essentium3D.DeD.API\Essentium3D.DeD.API.csproj", "{D4F84476-8FA3-444E-AF96-3FC11F33D32D}"
+EndProject
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

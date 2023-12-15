@@ -37,8 +37,10 @@ namespace Model_gRPC_Event_Bridge
 
         public gRPCEventBridge(string Name, List<Type> EventContainers, Type EventIDsType) : this(Name)
         {
+            Logger.WriteDebug("gRPCEventBridge");
             CreateAndSubscribeEvents(EventContainers, EventIDsType);// Subscribe to events specified by EventIDsType.  Events not specified here will not be sent across the bridge
                                                                     //  Actual events are in EventContainers
+            Logger.WriteDebug("gRPCEventBridge, done");
         }
 
         private void BridgeInfoHandler(IDescribe Sender, GatedEventBase ThisEvent, BridgeInfoArgs Args)
