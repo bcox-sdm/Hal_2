@@ -3224,8 +3224,7 @@ namespace Essentium3D.Hse240.Models
             ToolHeads.ForEach(t => t.Heater.Disable());
 
             Logger.WriteDebug("Home Successful");
-            if (IsHomeSuccessful)
-                Park();
+            Park();
             return IsHomeSuccessful;
         }
 
