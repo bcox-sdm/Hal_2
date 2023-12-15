@@ -644,7 +644,7 @@ namespace Essentium3D.AgitoHMI
                 {
                     ToolheadDropdown.Enabled = false;
                 });
-                _product.BedHomeRoughTouch(null, null , new CancellationTokenSource().Token);
+                _product.BedHomeRoughTouch(null, null, new CancellationTokenSource().Token);
                 ToolheadDropdown.TryInvoke(() =>
                 {
                     ToolheadDropdown.Enabled = true;
@@ -1565,7 +1565,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterLoad(0,new CancellationTokenSource().Token);
+                    var result = _product.CanisterLoad(0, new CancellationTokenSource().Token);
                 });
             }
             finally
@@ -2188,7 +2188,8 @@ namespace Essentium3D.AgitoHMI
 
             Text = $"{VersionLabel}, Session ID: {_formTextWriter.SessionID}";
             BackColor = Color.White;
-            Size = MinimumSize;
+            Size = new Size(1300, 700);
+
 
             foreach (var tab in tabControl2.TabPages.Cast<TabPage>())
             {
@@ -3046,7 +3047,22 @@ namespace Essentium3D.AgitoHMI
 
         private void btnWipe_Click(object sender, EventArgs e)
         {
-            _product.Wipe(_product.ActiveToolHeadId, null, null);
+            _product.Wipe(_product.ActiveToolHeadId, null, null, WipeOptions.Blade);
+        }
+
+        private void btnWipeBrush_Click(object sender, EventArgs e)
+        {
+            _product.Wipe(_product.ActiveToolHeadId, null, null, WipeOptions.Brush);
+        }
+
+        private void btnWipeBoth_Click(object sender, EventArgs e)
+        {
+            _product.Wipe(_product.ActiveToolHeadId, null, null, WipeOptions.Both);
+        }
+
+        private void btnWipe_Click_1(object sender, EventArgs e)
+        {
+            _product.Wipe(_product.ActiveToolHeadId, null, null, WipeOptions.Blade);
         }
     }
 }

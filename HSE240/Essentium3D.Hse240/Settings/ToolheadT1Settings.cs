@@ -24,9 +24,9 @@ namespace Essentium3D.Hse240.Settings
 
         public override int HozzleSafetyOpenOutputNum { get; set; } = 2;
 
-        public override int[] OffsetRTD { get; set; } = { -144 };
+        public override int[] OffsetRTD { get; set; } = { -100 };
 
-        public override double[] GainRTD { get; set; } = { 1000 };
+        public override double[] GainRTD { get; set; } = { 61.0 };
 
         public override int HozzleKp { get; set; } = 250;
 
@@ -42,7 +42,7 @@ namespace Essentium3D.Hse240.Settings
 
         public override Dictionary<WipeOptions, List<double[]>> WipeMovements { get; set; } = GetWipeMovements();
 
-        public override double MappingXStart { get; set; } = 8;
+        public override double MappingXStart { get; set; } = 28;
 
         public override double MaxExtruderErrorMMDefault { get; set; } = 130;
 
@@ -61,15 +61,20 @@ namespace Essentium3D.Hse240.Settings
         /// <summary>
         /// Starting point per toolhead defined in X,Y,Z coordiantes
         /// </summary>
-        public override double[] CalibrationStartPoints { get; set; } = { 75.0, 360.0, 8.0 };//{ 99.75, 372.2, 4.7 }; Commented out only for Alpha machine, I think these are right for betas.
+        public override double[] CalibrationStartPoints { get; set; } = { 95.0, 366.0, 8.8 };//{ 99.75, 372.2, 4.7 }; Commented out only for Alpha machine, I think these are right for betas.
 
         private static Dictionary<WipeOptions, List<double[]>> GetWipeMovements()
         {
             return new Dictionary<WipeOptions, List<double[]>>()
             {
-                [WipeOptions.Blade] = new List<double[]> { new double[] { -43, 0 }, new double[] { -43, -30 } },
-                [WipeOptions.Brush] = new List<double[]> { new double[] { -43, 0 }, new double[] { -43, -30 } },
-                [WipeOptions.Both] = new List<double[]> { new double[] { -43, 0 }, new double[] { -43, -30 } }
+                [WipeOptions.Blade] = new List<double[]> {
+                    new double[] { 0, 5 }, new double[] { 0, -5 }, new double[] { 20, -5 }, new double[] { 20, 5 } },
+                [WipeOptions.Brush] = new List<double[]> {
+                    new double[] { 10, 0 }, new double[] { -10, 0 }, new double[] { 10, 0 }, new double[] { -10, 0 }, new double[] { 10, 0 }, new double[] { -10, 0 }  },
+                [WipeOptions.Both] = new List<double[]> {
+                    new double[] { 0, 5 }, new double[] { 0, -5 }, new double[] { 20, -5 }, new double[] { 20, 5 },
+                    new double[] { 68, 13 }, new double[] { 48, 13 }, new double[] { 68, 13 }, new double[] { 48, 13 }, new double[] { 68, 13 }, new double[] { 48, 13 }  },
+
             };
         }
 
@@ -87,9 +92,9 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<WipeOptions, double[]>()
             {
-                [WipeOptions.Blade] = new double[] { 212, 383 },
-                [WipeOptions.Brush] = new double[] { 270, 383 },
-                [WipeOptions.Both] = new double[] { 212, 383 }
+                [WipeOptions.Blade] = new double[] { 250, 368 },
+                [WipeOptions.Brush] = new double[] { 307, 380 },
+                [WipeOptions.Both] = new double[] { 250, 368 },
             };
         }
 
@@ -97,10 +102,10 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<ParkOptions, double[]>()
             {
-                [ParkOptions.G27_M125] = new double[] { 254, 370, 0, 5, 500, 30, 30 },
-                [ParkOptions.Purge] = new double[] { 254, 383, 0, 5, 500, 50, 30 },
-                [ParkOptions.Door] = new double[] { 230, 250, 250, 5, 500, 50, 30 },
-                [ParkOptions.Bellows] = new double[] { 230, 250, 250, 0, 500, 30, 30 }
+                [ParkOptions.G27_M125] = new double[] { 282, 370, 0, 5, 500, 30, 30 },
+                [ParkOptions.Purge] = new double[] { 282, 383, 0, 5, 500, 50, 30 },
+                [ParkOptions.Door] = new double[] { 250, 250, 250, 5, 500, 50, 30 },
+                [ParkOptions.Bellows] = new double[] { 250, 250, 250, 0, 500, 30, 30 }
             };
         }
     }

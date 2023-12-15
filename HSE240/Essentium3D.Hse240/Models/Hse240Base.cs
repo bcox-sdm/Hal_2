@@ -594,7 +594,7 @@ namespace Essentium3D.Hse240.Models
 
             _toolHeads.ForEach(th => th.ConfigureRTD());
 
-            Logger.WriteDebug("Resetting Hozzle Safetty Relay...");
+            Logger.WriteDebug("Resetting Hozzle Safety Relay...");
 
             _toolHeads.ForEach(t =>
             {
