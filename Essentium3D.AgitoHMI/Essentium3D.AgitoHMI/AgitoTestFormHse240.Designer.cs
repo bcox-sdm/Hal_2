@@ -5129,6 +5129,7 @@
             Margin = new System.Windows.Forms.Padding(10, 8, 10, 8);
             MinimumSize = new System.Drawing.Size(1895, 952);
             Name = "AgitoTestFormHse240";
+            StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             Text = "Agito HAL HMI Version: 0.0.0";
             FormClosed += AgitoTestFormHse240_FormClosed;
             Load += Form1_Load;
