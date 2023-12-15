@@ -644,7 +644,7 @@ namespace Essentium3D.AgitoHMI
                 {
                     ToolheadDropdown.Enabled = false;
                 });
-                _product.BedHomeRoughTouch(null, null , new CancellationTokenSource().Token);
+                _product.BedHomeRoughTouch(null, null, new CancellationTokenSource().Token);
                 ToolheadDropdown.TryInvoke(() =>
                 {
                     ToolheadDropdown.Enabled = true;
@@ -1565,7 +1565,7 @@ namespace Essentium3D.AgitoHMI
 
                 await Task.Run(() =>
                 {
-                    var result = _product.CanisterLoad(0,new CancellationTokenSource().Token);
+                    var result = _product.CanisterLoad(0, new CancellationTokenSource().Token);
                 });
             }
             finally
