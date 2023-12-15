@@ -24,9 +24,9 @@ namespace Essentium3D.Hse240.Settings
 
         public override int HozzleSafetyOpenOutputNum { get; set; } = 2;
 
-        public override int[] OffsetRTD { get; set; } = { -144 };
+        public override int[] OffsetRTD { get; set; } = { -100 };
 
-        public override double[] GainRTD { get; set; } = { 1000 };
+        public override double[] GainRTD { get; set; } = { 61.0 };
 
         public override int HozzleKp { get; set; } = 250;
 
