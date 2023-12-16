@@ -99,8 +99,8 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<ParkOptions, double[]>()
             {
-                [ParkOptions.G27_M125] = new double[] { 225, 370, 0, 5, 500, 30, 30 },
-                [ParkOptions.Purge] = new double[] { 225, 370, 0, 5, 500, 50, 30 },
+                [ParkOptions.G27_M125] = new double[] { 225, 380, 0, 5, 500, 30, 30 },
+                [ParkOptions.Purge] = new double[] { 225, 380, 0, 5, 500, 50, 30 },
                 [ParkOptions.Door] = new double[] { 250, 250, 250, 5, 500, 50, 30 },
                 [ParkOptions.Bellows] = new double[] { 250, 250, 250, 0, 500, 30, 30 }
             };
