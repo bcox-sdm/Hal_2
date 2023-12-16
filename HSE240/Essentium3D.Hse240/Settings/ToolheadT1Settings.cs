@@ -61,7 +61,7 @@ namespace Essentium3D.Hse240.Settings
         /// <summary>
         /// Starting point per toolhead defined in X,Y,Z coordiantes
         /// </summary>
-        public override double[] CalibrationStartPoints { get; set; } = { 95.0, 366.0, 8.8 };//{ 99.75, 372.2, 4.7 }; Commented out only for Alpha machine, I think these are right for betas.
+        public override double[] CalibrationStartPoints { get; set; } = { 95.0, 366.5, 8.8 };//{ 99.75, 372.2, 4.7 }; Commented out only for Alpha machine, I think these are right for betas.
 
         private static Dictionary<WipeOptions, List<double[]>> GetWipeMovements()
         {
@@ -102,8 +102,8 @@ namespace Essentium3D.Hse240.Settings
         {
             return new Dictionary<ParkOptions, double[]>()
             {
-                [ParkOptions.G27_M125] = new double[] { 282, 370, 0, 5, 500, 30, 30 },
-                [ParkOptions.Purge] = new double[] { 282, 383, 0, 5, 500, 50, 30 },
+                [ParkOptions.G27_M125] = new double[] { 282, 380, 0, 5, 500, 30, 30 },
+                [ParkOptions.Purge] = new double[] { 282, 380, 0, 5, 500, 50, 30 },
                 [ParkOptions.Door] = new double[] { 250, 250, 250, 5, 500, 50, 30 },
                 [ParkOptions.Bellows] = new double[] { 250, 250, 250, 0, 500, 30, 30 }
             };
