@@ -69,6 +69,11 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             int prevState = (int)_stateMachine.State;
 
             _stateMachine.Fire(MainTrigger.GO_TO_RECOVERY);
+            if (CommonEvents.PrinterState != null)
+            {
+                System.Diagnostics.Debug.WriteLine($"New State: {_stateMachine.State}");
+                CommonEvents.Processor.DoTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(_stateMachine.State)));
+            }
 
             _observableStatus.OnNext(new StatusUpdate
             {
