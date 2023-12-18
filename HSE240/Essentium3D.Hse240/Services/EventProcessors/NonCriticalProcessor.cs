@@ -108,6 +108,11 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
                 int prevState = (int)_stateMachine.State;
                 _stateMachine.Fire(MainTrigger.RECOVER_RUNOUT);
+                if (CommonEvents.PrinterState != null)
+                {
+                    System.Diagnostics.Debug.WriteLine($"New State: {_stateMachine.State}");
+                    CommonEvents.Processor.DoTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(_stateMachine.State)));
+                }
                 _observableStatus.OnNext(new StatusUpdate
                 {
                     PreviousState = prevState,
@@ -150,6 +155,11 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
                 prevState = (int)_stateMachine.State;
                 _stateMachine.Fire(MainTrigger.CANTRECOVER_RUNOUT);
+                if (CommonEvents.PrinterState != null)
+                {
+                    System.Diagnostics.Debug.WriteLine($"New State: {_stateMachine.State}");
+                    CommonEvents.Processor.DoTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(_stateMachine.State)));
+                }
                 _observableStatus.OnNext(new StatusUpdate
                 {
                     PreviousState = prevState,
@@ -164,6 +174,11 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 if (status == SmartFeeder.Enums.CanisterState.Preloaded && otherCanisterObj.Material == canisterObj.Material && statusActualCanister == SmartFeeder.Enums.CanisterState.Empty)
                 {
                     _stateMachine.Fire(MainTrigger.RECOVER_RUNOUT);
+                    if (CommonEvents.PrinterState != null)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"New State: {_stateMachine.State}");
+                        CommonEvents.Processor.DoTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(_stateMachine.State)));
+                    }
                     _observableStatus.OnNext(new StatusUpdate
                     {
                         PreviousState = prevState,
@@ -175,6 +190,11 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
                     prevState = (int)_stateMachine.State;
                     _stateMachine.Fire(MainTrigger.CANTRECOVER_RUNOUT);
+                    if (CommonEvents.PrinterState != null)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"New State: {_stateMachine.State}");
+                        CommonEvents.Processor.DoTask(new TaskEvent<PrinterStateArgs>(this, CommonEvents.PrinterState, new PrinterStateArgs(_stateMachine.State)));
+                    }
                     _observableStatus.OnNext(new StatusUpdate
                     {
                         PreviousState = prevState,

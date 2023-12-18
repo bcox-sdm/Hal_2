@@ -441,9 +441,13 @@ namespace Essentium3D.Hse240.Models
         {
             get
             {
-                var xOk = !(T0.X as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
-                var yOk = !(T0.Y as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
-                var zOk = !(T0.Z as Axis).HWProtectBits.HasFlag(HWProtectBits.STO_2);
+                var xHWProtectBits = (T0.X as Axis).HWProtectBits;
+                var yHWProtectBits = (T0.Y as Axis).HWProtectBits;
+                var zHWProtectBits = (T0.Z as Axis).HWProtectBits;
+
+                var xOk = !xHWProtectBits.HasFlag(HWProtectBits.STO_2);
+                var yOk = !yHWProtectBits.HasFlag(HWProtectBits.STO_2);
+                var zOk = !zHWProtectBits.HasFlag(HWProtectBits.STO_2);
                 return xOk && yOk && zOk;
 
             }
@@ -505,7 +509,7 @@ namespace Essentium3D.Hse240.Models
             // Give time for power to settle before commutating
             // JJF -- potential infinite loop. Is there a hardware timeout?
 
-            if (IsHVEnabled)
+            if (!IsHVEnabled)
             {
                 Logger.WriteError("Commutation can not run while power to motor drives is disabled.");
 
