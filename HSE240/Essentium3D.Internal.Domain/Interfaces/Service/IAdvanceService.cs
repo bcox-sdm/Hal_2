@@ -43,5 +43,6 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
 
         Task SwapToolhead(int ToolHead, bool TouchMode);
         Task Park();
+        Task Wipe(int mode);
     }
 }

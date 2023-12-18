@@ -5,12 +5,20 @@ using CommonApp.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Service;
+using Essentium3D.Internal.Domain.Interfaces.Storage;
+using Essentium3D.Storage.Model.MaterialManagment;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
+using Canister = Essentium3D.Hardware.Models.Canister;
+using DB = Essentium3D.Storage.Model.MaterialManagment;
 
 namespace Essentium3D.Hse240.Services
 {
@@ -18,10 +26,14 @@ namespace Essentium3D.Hse240.Services
     {
         private readonly IHse240 _controller;
         private readonly IServiceProvider _serviceProvider;
+        private readonly IMaterialConfigurationService _materialConfigurationService;
+        private readonly IRepository<DB.PrinterModel> _repositoryPrinterModel;
 
-        public AdvanceService(IHse240 controller, IServiceProvider serviceProvider)
+        public AdvanceService(IHse240 controller, IServiceProvider serviceProvider, IMaterialConfigurationService materialConfigurationService, IRepository<DB.PrinterModel> repositoryPrinterModel)
         {
             _controller = controller;
+            _materialConfigurationService= materialConfigurationService;
+            _repositoryPrinterModel= repositoryPrinterModel;
         }
 
         public async Task Extrude(double Velocity, double Distance, int toolHeadID)
@@ -297,6 +309,25 @@ namespace Essentium3D.Hse240.Services
         {
             _controller.Park();
 
+        }
+
+        public async Task Wipe(int mode) {
+
+            var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
+
+            var toolHead = printer.ToolHeads.Where(D => D.Index == _controller.ActiveToolHeadId).FirstOrDefault();
+
+            var canister = toolHead.Canisters.Where(D => !string.IsNullOrEmpty(D.MaterialId)).OrderBy(D => D.Index).FirstOrDefault();
+
+
+            if (canister is null )
+            {
+                canister = new Essentium3D.Storage.Model.MaterialManagment.Canister() { MaterialId = "PLA" };
+            }
+
+            double wipeTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "WipeTemp");
+            double standByTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "StandbyTemp");
+            _controller.Wipe(_controller.ActiveToolHeadId, wipeTemp, standByTemp, (WipeOptions)mode);
         }
     }
 }

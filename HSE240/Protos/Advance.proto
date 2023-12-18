@@ -47,6 +47,7 @@ service AdvanceService{
     rpc TurnLightOnOff(TunrHeaterOnOff) returns (google.protobuf.Empty);
 
     rpc SwapToolHead(SwapToolHeadMessage) returns (google.protobuf.Empty);
+    rpc Wipe(WipeMessage) returns (google.protobuf.Empty);
 }
 
 enum JogDirectionEnum{
@@ -56,6 +57,12 @@ enum JogDirectionEnum{
         YLess = 3;
         ZPlus = 4;
         ZLess = 5;
+}
+
+enum WipeOptionsEnum{
+        Blade = 0;
+        Brush = 1;
+        Both = 2;
 }
 
 enum HomeAxis{
@@ -115,4 +122,8 @@ message  SetDuty{
 message  SwapToolHeadMessage{
     int32 ActiveToolhead = 1;
     bool TouchMode = 2;
+}
+
+message  WipeMessage{
+    WipeOptionsEnum Mode = 1;
 }
