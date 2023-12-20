@@ -202,5 +202,11 @@ namespace Essentium3D.Hse240.API.Services
             await _advanceService.Park();
             return new Empty();
         }
+
+        public override async Task<Empty> Wipe(WipeMessage request, ServerCallContext context)
+        {
+            await _advanceService.Wipe((int)request.Mode);
+            return new Empty();
+        }
     }
 }

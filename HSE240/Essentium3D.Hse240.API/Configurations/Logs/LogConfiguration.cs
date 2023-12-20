@@ -136,8 +136,8 @@ namespace Essentium3D.Hse240.API.Configurations.Logs
                         Layout = "${message}"
                     });
 
-                    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Debug)
-                    .FilterDynamicIgnore(EvInfo => !EvInfo.CallerClassName?.Contains("Essentium3D.Hse.Models.HseBase") == true || EvInfo.CallerMemberName != "FillBuffer")
+                    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Trace)
+                    .FilterDynamicIgnore(EvInfo => !EvInfo.CallerClassName?.Contains("Essentium3D.Hse.Models.HseBase") == true && EvInfo.CallerMemberName != "FillBuffer")
                     .WriteTo(new FileTarget("Segmentlogfile")
                     {
                         FileName = "Logs\\DebugSegmentagitoLog.txt",
