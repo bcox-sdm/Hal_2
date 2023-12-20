@@ -457,7 +457,7 @@ namespace Essentium3D.Hse240.Services
                 Logger.WriteInfo($"PRinting is Aborted: {_controller.IsAborted} ");
                 return false;
             }
-            Logger.WriteInfo($"PRinting is IsCnCRunning: {_controller.IsCnCRunning} ");
+            //Logger.WriteInfo($"PRinting is IsCnCRunning: {_controller.IsCnCRunning} ");
             return _controller.IsCnCRunning;
         }
 
