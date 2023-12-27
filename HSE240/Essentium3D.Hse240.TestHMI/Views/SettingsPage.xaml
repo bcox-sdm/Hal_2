@@ -341,13 +341,21 @@
                     </Grid>
                 </TabItem>
                 <TabItem Header="Feeder">
-                    <Grid Margin="5,0,5,0"    VerticalAlignment="Top">
+                    <Grid Margin="5,0,5,0" >
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition />
-                            <ColumnDefinition />
-                            <ColumnDefinition />
-                            <ColumnDefinition  />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition  Width="*" />
                         </Grid.ColumnDefinitions>
+                        <local:CanisterControlView Grid.Column="0" VerticalAlignment="Top"/>
+                        <local:CanisterControlView Grid.Column="1" VerticalAlignment="Top"/>
+                        <local:CanisterControlView Grid.Column="2" VerticalAlignment="Top"/>
+                        <local:CanisterControlView Grid.Column="3" VerticalAlignment="Top"/>
+
                     </Grid>
                 </TabItem>
                 <TabItem Header="Others">
