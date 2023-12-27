@@ -146,11 +146,6 @@ namespace Essentium3D.Hse.Interfaces
         /// </summary>
         void Recover();
         /// <summary>
-        /// Get initial IPrinterImage to pass to IPrinterMethods
-        /// for completion
-        /// </summary>
-        object GetStatus();
-        /// <summary>
         /// Reset the latched axes error flag
         /// </summary>
         void ResetLatchedErrors();

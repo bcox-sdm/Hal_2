@@ -256,11 +256,6 @@ namespace Essentium3D.DeD.Models
             return base.GetHashCode();
         }
 
-        public override dynamic GetStatus()
-        {
-            throw new NotImplementedException();
-        }
-
         public override void OpenLatestDataLog()
         {
             throw new NotImplementedException();

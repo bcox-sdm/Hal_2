@@ -256,57 +256,11 @@ namespace Essentium3D.Hse240.Models
 
         #region Public
 
+        #region Event Bridge
+        public new string Describe(string Preface = "") { return Preface + typeof(Hse240).Name; }
+        #endregion Event Bridge
 
-      
-        /// <summary>
-        /// Returns versions dictionary
-        /// </summary>
-        /// <returns></returns>
-        public override Dictionary<string, Version> GetVersions()
-        {
-
-            var versions = new Dictionary<string, Version>();
-            if (IsConnected)
-            {
-                versions.Add("Controller", Controller101.FirmwareVersion);
-                versions.Add("EssentiumFunction", GetEssentiumFirmwareVersion());
-                versions.Add("UserPrograms", Controller101.UPManager.GetVersion());
-            }
-            if (DataManager.Instance.IoBoard.IsConnected())
-            {
-                //TODO : Update with IOBoardVersion After FirmWare Update
-                var ioVersion = DataManager.Instance.IoBoard.GetVersion();
-                try
-                {
-                    versions.Add("IOBoard", new Version(ioVersion));
-                }
-                catch
-                {
-
-                }
-            }
-            if (SmartFeeder.IsConnected)
-            {
-                versions.Add("FilamentFeed", SmartFeeder.GetVersion());
-            }
-
-
-            if (Hardware.Data.DataManager.Instance.IsPwmBoardConnected())
-            {
-                try
-                {
-                    int mayor = InterfaceBoard?.GetFirmwareRevisionInfo() ?? 0;
-                    versions.Add("InterfaceBoard", new Version($"{mayor}.0.0"));
-                }
-                catch (Exception)
-                {
-
-                }
-            }
-
-            return versions;
-
-        }
+        #region Build Methods
 
         public override void CreateCommunicationPorts()
         {
@@ -597,7 +551,120 @@ namespace Essentium3D.Hse240.Models
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
         }
+        #endregion Build Methods
 
+        #region Machine Methods
+
+        /// <summary>
+        /// Returns versions dictionary
+        /// </summary>
+        /// <returns></returns>
+        public override Dictionary<string, Version> GetVersions()
+        {
+
+            var versions = new Dictionary<string, Version>();
+            if (IsConnected)
+            {
+                versions.Add("Controller", Controller101.FirmwareVersion);
+                versions.Add("EssentiumFunction", GetEssentiumFirmwareVersion());
+                versions.Add("UserPrograms", Controller101.UPManager.GetVersion());
+            }
+            if (DataManager.Instance.IoBoard.IsConnected())
+            {
+                //TODO : Update with IOBoardVersion After FirmWare Update
+                var ioVersion = DataManager.Instance.IoBoard.GetVersion();
+                try
+                {
+                    versions.Add("IOBoard", new Version(ioVersion));
+                }
+                catch
+                {
+
+                }
+            }
+            if (SmartFeeder.IsConnected)
+            {
+                versions.Add("FilamentFeed", SmartFeeder.GetVersion());
+            }
+
+
+            if (Hardware.Data.DataManager.Instance.IsPwmBoardConnected())
+            {
+                try
+                {
+                    int mayor = InterfaceBoard?.GetFirmwareRevisionInfo() ?? 0;
+                    versions.Add("InterfaceBoard", new Version($"{mayor}.0.0"));
+                }
+                catch (Exception)
+                {
+
+                }
+            }
+
+            return versions;
+
+        }
+        public override void Connect()
+        {
+            base.Connect();
+
+            if (!InitializeSmartFeeder())
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, ModelNames.SmartFeeder, "Smart Feeder connection error"));
+            if (!InitializeIOBoard())
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, ModelNames.Ioboard, "IO Board connection error"));
+            if (!InitializePwmBoard())
+                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, ModelNames.InterfaceBoard, "Interface Board connection error"));
+
+
+
+            // This monitor uses architecture of MonitorClientBase
+            // This monitor is useful to monitor devices at different rates
+            _peripheralsMonitor.Start(true);
+
+
+            // This monitors use architecture of GeneralMonitor
+            // This monitor is used for Event Driven architecture
+            _statusMonitor.OnCycleEnded -= Monitor.DoMonitorActions;
+            _statusMonitor.OnCycleEnded += Monitor.DoMonitorActions;
+            _alarmsMonitor.OnCycleEnded -= AlarmMonitor.DoMonitorActions;
+            _alarmsMonitor.OnCycleEnded += AlarmMonitor.DoMonitorActions;
+
+            TurnOnOffDryer1(true);
+
+            //Send Current Values 
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T1ZOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[2] }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T1XOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[0] }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T1YOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[1] }));
+            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T0ZOffset, new DoubleArgs() { D = this.DynamicZOffset }));
+
+            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadId, new IntArgs() { I = ActiveToolHeadId }));
+            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadMode, new IntArgs() { I = (int)ActiveToolHeadMode }));
+
+        }
+
+        public override void Disconnect()
+        {
+            base.Disconnect();
+
+            Disconnect(true);
+        }
+
+        /// <summary>
+        /// Download parameters to controllers and peripherals
+        /// </summary>
+        /// <returns></returns>
+        public override bool DownloadConfigurations()
+        {
+            base.DownloadConfigurations();
+            SetSwapAxisParameters();
+            SetSmartFeederParameters();
+            SetVacuumBedParameters();
+
+            return true;
+        }
+        #endregion Machine Methods
+
+        #region Calibration Methods
         public override void AbortCalibrationRoutine()
         {
             base.AbortCalibrationRoutine();
@@ -613,11 +680,76 @@ namespace Essentium3D.Hse240.Models
             Controller101.SetRegister(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Z, false);
 
         }
-        public override void StartStatusMonitor()
+
+        public override void CalibrateAxesMaxLimit()
         {
-            base.StartStatusMonitor();
-            Messenger101.SetRegister(Registers240.Controller101.WATCHDOG_COUNTER, 0);
-            Messenger101.SetRegister(Registers240.Controller101.WATCHDOG_ALARM, 0);
+            _mre.Set();
+
+            // Iterate through X, Y and Z axis max limit calibration routine
+            foreach (var axis in MainAxes)
+            {
+                // Initialize axis name
+                string axisName = null;
+                if (axis == X0) axisName = "X";
+                if (axis == Y0) axisName = "Y";
+                if (axis == Z0) axisName = "Z";
+
+                // Start user program max limit routine
+                Logger.WriteDebug($"Starting {axisName} Axis Max Limit Calibration");
+                axis.StartMaxLimitRoutine();
+                Thread.Sleep(100);
+                Console.WriteLine("Calibrating");
+
+                // Monitor if max limit routine finishes within desired time span
+                Task task = Task.Run(() =>
+                {
+                    while (axis.GetMaxLimitRoutineStatus)
+                    {
+                        if (!_mre.WaitOne(100)) return;
+                    }
+                });
+
+                // Error out if max limit routine has timed out
+                if (!task.Wait((int)EventSettings.TimeOut_AxisCalibration))
+                {
+                    AbortAll();
+                    string location = $"{axisName} Axis";
+                    string message = "Max limit routine has timed out";
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_CALIBRATION_ERROR, ModelNameConversions.CNC(axis.CNCName), message));
+                    return;
+                }
+
+                // Retrieve sampled max limit position
+                double sample = axis.GetMaxLimitSample;
+
+                axis.MoveAbsolute(sample - 1, axisName == "Z" ? ZSpeed : XYSpeed);
+                axis.MaxPositionLimit = sample;
+
+                // Save sampled position to json file
+                string file = $"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FilePathCommon.AXES_FOLDER}{axisName}.json";
+                switch (axisName)
+                {
+                    case "X":
+                        X0 xSettings = Settings.X0.Load(file);
+                        xSettings.MaxPositionLimit = sample;
+                        xSettings.Save();
+                        break;
+
+                    case "Y":
+                        Y0 ySettings = Settings.Y0.Load(file);
+                        ySettings.MaxPositionLimit = sample;
+                        ySettings.Save();
+                        break;
+
+                    case "Z":
+                        Z1 zSettings = Settings.Z1.Load(file);
+                        zSettings.MaxPositionLimit = sample;
+                        zSettings.Save();
+                        break;
+                }
+
+                Console.WriteLine($"Axis {axisName} Max Limit  = {sample}");
+            }
         }
 
         /// <summary>
@@ -627,7 +759,7 @@ namespace Essentium3D.Hse240.Models
         /// <param name="toolHead"></param>
         /// <param name="isCalibration"></param>
         /// <returns></returns>
-        public TouchRoutineResult StartTouchRoutine(CancellationToken canToken,int toolHead = -1, bool isCalibration = false)
+        public TouchRoutineResult StartTouchRoutine(CancellationToken canToken, int toolHead = -1, bool isCalibration = false)
         {
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             var touchRoutine_Reg = isCalibration ? Registers240.Controller101.START_TOUCH_ROUTINE_CAL : currentToolhead.Reg_StartTouchRoutine.ToString();
@@ -664,13 +796,14 @@ namespace Essentium3D.Hse240.Models
 
             });
 
-          
+
             if (!task.Wait((int)EventSettings.TimeOut_TouchSensor))
             {
                 Logger.WriteInfo("Probe Timeout");
                 return TouchRoutineResult.TimeoutError;
             }
-            if (canToken.IsCancellationRequested) {
+            if (canToken.IsCancellationRequested)
+            {
                 // if we have the cancellation request while we are running the user program we go to stop and park when they end.
                 StopAll();
                 Park();
@@ -999,7 +1132,7 @@ namespace Essentium3D.Hse240.Models
             var prefix = $"BedMapRaw";
             Z0.MinPositionLimit = minZ; // Touch Routine stops in Reverse Limit + 500 counts
             // Start grid point aquisition.
-            var gpResults = GridProbe( startCord: (startX, startY, startZ), increments: (xInc, yInc), nxn: (xN, yN), canToken, nSamples: 1
+            var gpResults = GridProbe(startCord: (startX, startY, startZ), increments: (xInc, yInc), nxn: (xN, yN), canToken, nSamples: 1
                                                     , toolHead: toolHead0,
                                                     dumpToCsv: enableLog, filenamePrefix: prefix, isBedMapping: true);
 
@@ -1089,9 +1222,9 @@ namespace Essentium3D.Hse240.Models
                     {
                         double sample = gpResults.ProbeMatrix[i, j] + _toolHeads[0].TriggerDistance + _toolHeads[0].Settings.ToolOffset;
                         // Sample should be inverted to compensate on Error Map
-                        var tempPntT0 = new double[] { xVal, yVal, - sample };
+                        var tempPntT0 = new double[] { xVal, yVal, -sample };
                         bmResultsT0.Add(tempPntT0);
-                        var tempPntT1 = new double[] { xVal + _toolHeads[toolHead1].Offsets[0], yVal + _toolHeads[toolHead1].Offsets[1], - sample}; // Offset[2] = ZOffset is added on Gcode Conversion
+                        var tempPntT1 = new double[] { xVal + _toolHeads[toolHead1].Offsets[0], yVal + _toolHeads[toolHead1].Offsets[1], -sample }; // Offset[2] = ZOffset is added on Gcode Conversion
                         bmResultsT1.Add(tempPntT1);
 
                         xVal += xInc;
@@ -1171,7 +1304,7 @@ namespace Essentium3D.Hse240.Models
 
             ErrMapInptsXAxis.PortID = (_toolHeads[toolHead].X as AgitoMainAxis).PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsXAxis.StartPos =  _toolHeads[toolHead].X.ConvertToCounts(_toolHeads[toolHead].MappingXStart);
+            ErrMapInptsXAxis.StartPos = _toolHeads[toolHead].X.ConvertToCounts(_toolHeads[toolHead].MappingXStart);
             ErrMapInptsXAxis.NumberOfRows = BedMapSettings.GridNxM[0];
             ErrMapInptsXAxis.Increment = _toolHeads[toolHead].X.ConvertToCounts(BedMapSettings.IncrementX);
 
@@ -1188,7 +1321,7 @@ namespace Essentium3D.Hse240.Models
             ErrMapInptsZAxis.Increment = _toolHeads[toolHead].Z.ConvertToCounts(BedMapSettings.ZTopoDisipationPosition);
 
             // This is to make room for the extra row of zeros. Unique solution for HSE 240
-            ErrMapInptsYAxis.NumberOfRows ++;
+            ErrMapInptsYAxis.NumberOfRows++;
 
             // Get the count of the full data table. Used to offset data index for Zeros tables.
             int mapCount = ErrMapInptsXAxis.NumberOfRows * ErrMapInptsYAxis.NumberOfRows * ErrMapInptsZAxis.NumberOfRows;
@@ -1445,7 +1578,7 @@ namespace Essentium3D.Hse240.Models
 
                 // Run T0 XYZ Calibration
                 Console.WriteLine("Starting ToolHeadFlatAutoCalibration for T0");
-                (xT0, yT0, zT0) = OffsetSamplingRoutine(canToken,0);
+                (xT0, yT0, zT0) = OffsetSamplingRoutine(canToken, 0);
                 if ((xT0, yT0, zT0) == (-1, -1, -1)) return (-1, -1, -1);
                 Console.WriteLine($"Done Calibrating T0 {xT0} {yT0} {zT0}");
 
@@ -1492,7 +1625,7 @@ namespace Essentium3D.Hse240.Models
 
                 // Run T1 XYZ Calibration.
                 Console.WriteLine($"Starting ToolHeadFlatAutoCalibration for T1");
-                (xT1, yT1, zT1) = OffsetSamplingRoutine(canToken,1);
+                (xT1, yT1, zT1) = OffsetSamplingRoutine(canToken, 1);
                 if ((xT1, yT1, zT1) == (-1, -1, -1)) return (-1, -1, -1);
                 Console.WriteLine($"Done Calibrating T1 {xT1} {yT1} {zT1}");
 
@@ -1826,7 +1959,7 @@ namespace Essentium3D.Hse240.Models
                 }
 
             }
-            
+
 
             Logger.WriteDebug($"Starting At: {startX} {startY}");
 
@@ -2044,7 +2177,7 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
         /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
-        public (double, double, double) OffsetSamplingRoutine( CancellationToken canToken,int toolHead = -1)
+        public (double, double, double) OffsetSamplingRoutine(CancellationToken canToken, int toolHead = -1)
         {
             int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
 
@@ -2661,15 +2794,20 @@ namespace Essentium3D.Hse240.Models
             settings.Save();
         }
 
-      
+        public void ReloadOffsets()
+        {
+            var settings = ToolheadT1Settings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_1}");
+
+            _toolHeads[1].Offsets = settings.Offsets;
+        }
 
         public void SaveCalStartPoints(int toolhead, double x, double y)
         {
-            
+
             switch (toolhead)
             {
                 case 0:
-                    var file0 = $"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{( FileNames.TOOLHEAD_0)}";
+                    var file0 = $"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{(FileNames.TOOLHEAD_0)}";
                     var settings0 = ToolheadT0Settings.Load(file0);
                     settings0.CalibrationStartPoints[0] = x;
                     settings0.CalibrationStartPoints[1] = y;
@@ -2687,6 +2825,25 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
+        #endregion Calibration Methods
+
+        #region Monitoring
+        public override void StartStatusMonitor()
+        {
+            base.StartStatusMonitor();
+            Messenger101.SetRegister(Registers240.Controller101.WATCHDOG_COUNTER, 0);
+            Messenger101.SetRegister(Registers240.Controller101.WATCHDOG_ALARM, 0);
+        }
+        public override void StopStatusMonitor()
+        {
+            Disconnect(false);
+
+            base.StopStatusMonitor();
+        }
+
+        #endregion Monitoring
+
+        #region Print CNC Methods
         public override void StartCNC()
         {
             SwapToolhead(_currentToolhead.ID, SwapToolheadMode.PRINT_MODE);
@@ -2707,33 +2864,15 @@ namespace Essentium3D.Hse240.Models
 
             Logger.WriteDebug($"Downloading Segments...");
             var canFill = FillBuffer(CncSettings.ComputerBufferSize);
-           /* if (!canFill) {
-                return; 
-            }
-           */
+            /* if (!canFill) {
+                 return; 
+             }
+            */
             Logger.WriteDebug($"After Preload Buffer size: {CNCFreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
 
             _toolHeads.ForEach(t => (t.Extruder as Axis).RptWait = SwapAxis.DitherWait);
 
             Controller101.CNCA.Start();
-        }
-
-        public bool ValidateCanistersReadyToPrint(List<int> involvedToolheads)
-        {
-            bool allOk = true;
-            foreach (var th in involvedToolheads)
-            {
-                for (int i = 0; i < 2; i++)  // 2 canisters per toolhead
-                {
-                    if (SmartFeeder.GetState(th * 2 + i) == CanisterState.Loaded)
-                        SmartFeeder.StartAutoFeed(th * 2 + i);
-                }
-
-                allOk &= SmartFeeder.GetState(th * 2) == CanisterState.AutoMode || SmartFeeder.GetState(th * 2 + 1) == CanisterState.AutoMode;
-            }
-
-            return allOk;
-
         }
 
         public void StopCNC()
@@ -2755,7 +2894,8 @@ namespace Essentium3D.Hse240.Models
         public override void RestartCNC()
         {
 
-            if (CurrentToolHead.ID != activeToolHeadOnPause) {
+            if (CurrentToolHead.ID != activeToolHeadOnPause)
+            {
                 SwapToolhead(activeToolHeadOnPause, SwapToolheadMode.PRINT_MODE);
             }
 
@@ -2777,13 +2917,6 @@ namespace Essentium3D.Hse240.Models
             Thread.Sleep(200);
 
             ResumeCNC();
-        }
-
-        public void ReloadOffsets()
-        {
-            var settings = ToolheadT1Settings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_1}");
-
-            _toolHeads[1].Offsets = settings.Offsets;
         }
 
         public void PopPrintState()
@@ -2828,7 +2961,7 @@ namespace Essentium3D.Hse240.Models
             SpinWait.SpinUntil(() => !Z0.IsInMotion, 60 * 1000);
         }
 
-        private ToolHeadId activeToolHeadOnPause; 
+        private ToolHeadId activeToolHeadOnPause;
         public void PushPrintState()
         {
             activeToolHeadOnPause = CurrentToolHead.ID;
@@ -2848,296 +2981,9 @@ namespace Essentium3D.Hse240.Models
             // Save bed position
             _axesPrintPositions.Enqueue(Z0.Position);
         }
+        #endregion Print CNC Methods
 
-        public override void Disconnect()
-        {
-            base.Disconnect();
-
-            Disconnect(true);
-        }
-
-        public override void StopStatusMonitor()
-        {
-            Disconnect(false);
-
-            base.StopStatusMonitor();
-        }
-
-        public override dynamic GetStatus()
-        {
-            var statusToolHead = ToolHeadStatusList[ActiveToolHeadId] as IHSEToolStatus;
-            var statusCNC = CNCStatus;
-
-            // start stopwatch on first poll
-            if (!trendStopWatch.IsRunning)
-            {
-                trendStopWatch.Start();
-            }
-
-            var ts = trendStopWatch.ElapsedTicks;
-            var prtinterStatus = new PrinterStatus()
-            {
-                lightOnOff = false,
-                AbIndex = 0,
-                AblTouchSensor = statusToolHead.TouchSensor.Value,
-                //SwapAxisStatus.TouchSensors[ActiveToolHeadId].Value,
-                ActiveAblDone = false, // TODO: need to pull out abl completion via z offsets or flag
-                ActiveTouchDone = true, // TODO: so we don't have to wait, needs to be implemented as it's own method or state
-                AutoBedLevelIterations = null,
-                AutoBedLevelPoints = null,
-                Axe1Warnings = 0,
-                Axe2Warnings = 0,
-                Axe3Warnings = 0,
-                Axe4Warnings = 0,
-                Axe5Warnings = 0,
-                Axe6Warnings = 0,
-                Axe7Warnings = 0,
-                AxeEStatus = 0,
-                AxeHStatus = 0,
-                AxeXStatus = 0,
-                AxeYStatus = 0,
-                AxeZ1Status = 0,
-                AxeZ2Status = 0,
-                AxeZ3Status = 0,
-                BedPlanarizationPoints = null,
-                BedPlanarizationResult = null,
-                BedRequest = false,
-                BedTarget = 0,
-                BlPointsFn = "",
-                CoolDownTime = 6, // S model cooldown
-                //DecayHeight = 0,
-                DemandPathVelocity = 0,
-                DoorPolarity = false,
-                //ElapsedPrintingTime = 0,
-                Enable = false, // should likely get filled by state machine
-                EnableTopo = false,
-                Error = new ErrorInformation(), // no errors
-                FanDuty = 0,
-                //FirstLayerOffset = 0,
-                Hozzle = statusToolHead.HEnable.Value == ON_OFF.ON,
-                //HozzleCTE = 0,
-                HozzleCte = 0,
-                HozzleTargetTemperature = statusToolHead.HTargetTemperature.Value,
-                HozzleTemperature = statusToolHead.HTemperature.Value,
-                HozzleTemperatureRef = statusToolHead.HTargetTemperature.Value,
-                InPhaseX = true, // we aren't out of phase
-                IOBoardStatus = null,
-                Ir1Request = false,
-                Ir1Target = 0,
-                Ir2Request = false,
-                Ir2Target = 0,
-                IR2Valid = false,
-                JogDistanceE = EDistance,
-                JogDistanceXY = XYDistance,
-                JogDistanceZ = ZDistance,
-                JogMaxVelocityE = 250, // TODO: load from config
-                JogMaxVelocityXY = 100, // TODO: load from config
-                JogMaxVelocityZ = 100, // TODO: load from config
-                JogVelocityE = ESpeed,
-                JogVelocityXY = XYSpeed,
-                JogVelocityZ = ZSpeed,
-                MidasVersion = "Agito",
-                Model = ModelLibrary.Printer.Enums.ModelsEnum.HT,
-                OffSet = _currentToolhead.TriggerDistance,
-                Override = FeedrateOverride,
-                PartFan = false,
-                Pause = IsPaused,
-                PositionE = statusToolHead.PositionE.Value,
-                PositionLimits = new List<LimitValues>(new LimitValues[] {
-                    new LimitValues {
-                        Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.X,
-                        MaxMeasuredValue = _currentToolhead.X.MaxPositionLimit,
-                        MinMeasuredValue = _currentToolhead.X.MinPositionLimit,
-                        MaxTargetValue = _currentToolhead.X.MaxPositionLimit,
-                        MinTargetValue = _currentToolhead.X.MinPositionLimit
-                    },
-                    new LimitValues {
-                        Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.Y,
-                        MaxMeasuredValue = _currentToolhead.Y.MaxPositionLimit,
-                        MinMeasuredValue = _currentToolhead.Y.MinPositionLimit,
-                        MaxTargetValue = _currentToolhead.Y.MaxPositionLimit,
-                        MinTargetValue = _currentToolhead.Y.MinPositionLimit
-                    },
-                    new LimitValues {
-                        Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.Z,
-                        MaxMeasuredValue = _currentToolhead.Z.MaxPositionLimit,
-                        MinMeasuredValue = _currentToolhead.Z.MinPositionLimit,
-                        MaxTargetValue = _currentToolhead.Z.MaxPositionLimit,
-                        MinTargetValue = _currentToolhead.Z.MinPositionLimit
-                    }
-                }),
-
-                PositionX = statusToolHead.PositionX.Value,
-                PositionY = statusToolHead.PositionY.Value,
-                PositionZ1 = statusToolHead.PositionZ.Value,
-                PrinterParameters = new ParametersConfiguration() // possibly fill this in from IProcess
-                {
-                    ExtrucionCompensation = 1,
-                    LayerCorrectionAmount = 0,
-                    ParkPositionE = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.E],
-                    ParkPositionX = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X],
-                    ParkPositionY = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y],
-                    ParkPositionZ = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z],
-                    StandByTempetureBed = 60,
-                    StandByTempetureH1 = UserSettings.ToolheadStandbyTemps[ActiveToolHeadId],
-                    StandByTempetureIR1 = 20,
-                    StandByTempetureIR2 = 20,
-                    UtilityPositionX = _currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.X],
-                    UtilityPositionY = _currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.Y],
-                    UtilityPositionZ = _currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.Z]
-                },
-                PrintFile = "",
-                ProbeDistance = 0,
-                Progress = 0,
-                SafetyDoor = false, // ?
-                SpeedMode = false, // ?
-                Status = 0,
-                SubStatus = 0, // also needs to be set in process, may not be applicable
-                TrendCurrentExtruder = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.ECurrent.Value },
-                TrendCurrentHozzle = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HCurrent.Value },
-                TrendHozzleSetTemperature = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HTargetTemperature.Value },
-                TrendHozzleTemperature = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HTemperature.Value },
-                TrendPositionZ = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.PositionZ.Value },
-                TrendVelocity = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelZ.Value },
-                TrendVelocityE = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelE.Value },
-                TrendVelocityX = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelX.Value },
-                TrendVelocityY = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelY.Value },
-                VacuumError = false,
-                VacuumOnOff = false,
-                Warnings = false,
-                ZHomeLearnedDone = true // Not sure if agito needs this anymore with the new bed level
-            };
-
-            return prtinterStatus;
-        }
-
-        /// <summary>
-        /// Download parameters to controllers and peripherals
-        /// </summary>
-        /// <returns></returns>
-        public override bool DownloadConfigurations()
-        {
-            base.DownloadConfigurations();
-            SetSwapAxisParameters();
-            SetSmartFeederParameters();
-            SetVacuumBedParameters();
-
-            return true;
-        }
-
-        private void SetVacuumBedParameters()
-        {
-            VacuumBedPWMSettings config;
-            try
-            {
-                config = VacuumBedPWMSettings.Load($"{_featuresPath}{FileNames.VACUUM_BED_PARAMS}").Save();
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Vacuum Bed Parameters loading error", ex);
-            }
-
-            _vacuumBed.Frequency = config.Frequency;
-
-            // Configure parameters for vacuum pressure reading 
-            PressureSensor.Gain = VacuumBedPWMSettings.Gain;
-            PressureSensor.Offset = VacuumBedPWMSettings.Offset;
-        }
-
-        public void SetSmartFeederParameters()
-        {
-            SmartFeederSettings config;
-            try
-            {
-                config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Smart Feeder Parameters loading error", ex);
-            }
-
-            if (SmartFeeder is ITorqueControl)
-            {
-                (SmartFeeder as ITorqueControl).AntiWindupThreashold = config.AntiWindupThreashold;
-                (SmartFeeder as ITorqueControl).Ki = config.Ki;
-                (SmartFeeder as ITorqueControl).MaxIntegral = config.MaxIntegral;
-                (SmartFeeder as ITorqueControl).TorqueSetPoint = config.TorqueSetPoint;
-                (SmartFeeder as ITorqueControl).EnableDataLogger = config.EnableTorqueDataLog;
-                (SmartFeeder as ITorqueControl).TorquePreload = config.TorquePreload;
-
-            }
-            SmartFeeder.FeedSpeed = config.FeedSpeed;
-            SmartFeeder.PulsesPerMM_Denominator = config.PulsesPerMM_Denominator;
-            SmartFeeder.PulsesPerMM_Numerator = config.PulsesPerMM_Numerator;
-            SmartFeeder.TorqueThreshold = config.TorqueThreshold;
-
-
-        }
-
-        public void SetSwapAxisParameters()
-        {
-            SwapSettings _swapSettings;
-            try
-            {
-                _swapSettings = SwapSettings.Load($"{_featuresPath}{FileNames.SWAP_PARAMS}").Backup().Save();
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Swap Parameters loading error", ex);
-            }
-
-            // Set the swap axis registers from configs: TODO: Move this somehwhere more legit. 
-            for (int i = 0; i < SwapAxis.SwapToolHeadList.Count; i++)
-            {
-                SwapAxis.SwapToolHeadList[i].PreloadAngle = _swapSettings.PreloadSteps[i];
-                SwapAxis.SwapToolHeadList[i].PrintAngle = _swapSettings.PrintSteps[i];
-                SwapAxis.SwapToolHeadList[i].JamRecoverDistance = _swapSettings.JamRecoverDistance[i];
-            }
-
-            SwapAxis.SwapSpeed = _swapSettings.SwapSpeed;
-            SwapAxis.DitherRate = _swapSettings.DitherRate;
-            SwapAxis.DitherAmplitude = _swapSettings.DitherAmplitude;
-            SwapAxis.DitherWait = _swapSettings.DitherWait;
-            SwapAxis.SwapMaxTries = _swapSettings.SwapMaxTries;
-            SwapAxis.FastHome = _swapSettings.FastHome;
-            SwapAxis.SlowHome = _swapSettings.SlowHome;
-            SwapAxis.BacklashCompensation = _swapSettings.BacklashCompensation;
-            SwapAxis.JamRecoverSpeed = _swapSettings.JamRecoverSpeed;
-            SwapAxis.SlowFlagLift = _swapSettings.SlowFlagLift;
-        }
-
-        public void SwapToolhead(ToolHeadId toolHeadID, SwapToolheadMode mode)
-        {
-            int currentTool = SwapAxis.ActiveHead;
-            Logger.WriteDebug($"Changing toolhead from {currentTool} to {toolHeadID}, {mode}");
-
-            switch (mode)
-            {
-                case SwapToolheadMode.PRINT_MODE:
-                    SwapAxis.SwapToolHeadList[(int)toolHeadID].SetPrintMode();
-                    SwapAxis.ActiveHead = (int)toolHeadID; // do we need this? Yes this writes to the user program and is used there.
-                    break;
-                case SwapToolheadMode.TOUCH_MODE:
-                    SwapAxis.SwapToolHeadList[(int)toolHeadID].SetTouchMode();
-                    SwapAxis.ActiveHead = (int)toolHeadID;
-                    break;
-                default:
-                    break;
-            }
-            ActiveToolHeadId = (int)toolHeadID;
-            ActiveToolHeadMode = mode;
-            while (ToolHeadToggling)
-            {
-                Thread.Sleep(1000);
-                Logger.WriteDebug("Waiting for swap to finish.");
-            }
-            CurrentToolHead.Extruder.Stop();
-            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadId, new IntArgs() { I = ActiveToolHeadId }));
-            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadMode, new IntArgs() { I = (int)mode }));
-
-            Logger.WriteDebug("Tool Swap Complete!");
-        }
-
+        #region Main Axes
         public async Task HomeAxis(List<AxisId> axisList)
         {
             foreach (AxisId axisId in axisList)
@@ -3332,21 +3178,9 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        public string ReportExtruderRegisters(int extruderId = 0)
-        {
-            StringBuilder sb = new StringBuilder();
+        #endregion Main Axes
 
-            sb.Append($"UserMode: {Extruders[extruderId].UserMode} | ");
-            sb.Append($"IsInMotion: {Extruders[extruderId].IsInMotion} | ");
-            sb.Append($"MotionMode: {Extruders[extruderId].MotionMode} | ");
-            sb.Append($"Sync_Enabled: {Controller101.GetRegister<int>(Extruders[extruderId].CncSynchronizationEnabled.ToString())} | ");
-            sb.Append($"Ratio: {Controller101.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
-            sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
-            sb.Append($"Speed: {Extruders[extruderId].Velocity} |");
-            sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(Registers240.Controller101.PREVIOUS_CNC_VELOCITY_E0)}");
-            return sb.ToString();
-        }
-
+        #region Axis Data Logging
         public override void StartDataLogging()
         {
             // NOTE: ANY CHANGE ON LOG FILE FORMAT PLEASE CHANGE VERSION
@@ -3382,13 +3216,86 @@ namespace Essentium3D.Hse240.Models
             Controller101.DataLogger.StopUploadTimer();
         }
 
-        #region SmartFeeder
+        #endregion Axis Data Logging
 
+        #region Dex Head Methods
 
-        private void SmartFeeder_FilamentRunout(object sender, int canister)
+        public string ReportExtruderRegisters(int extruderId = 0)
         {
-            RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_RUNOUT, ModelNameConversions.Canister(canister),
-                                           $"Filament Runout on Canister {canister}"));
+            StringBuilder sb = new StringBuilder();
+
+            sb.Append($"UserMode: {Extruders[extruderId].UserMode} | ");
+            sb.Append($"IsInMotion: {Extruders[extruderId].IsInMotion} | ");
+            sb.Append($"MotionMode: {Extruders[extruderId].MotionMode} | ");
+            sb.Append($"Sync_Enabled: {Controller101.GetRegister<int>(Extruders[extruderId].CncSynchronizationEnabled.ToString())} | ");
+            sb.Append($"Ratio: {Controller101.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
+            sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
+            sb.Append($"Speed: {Extruders[extruderId].Velocity} |");
+            sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(Registers240.Controller101.PREVIOUS_CNC_VELOCITY_E0)}");
+            return sb.ToString();
+        }
+        public void SetSwapAxisParameters()
+        {
+            SwapSettings _swapSettings;
+            try
+            {
+                _swapSettings = SwapSettings.Load($"{_featuresPath}{FileNames.SWAP_PARAMS}").Backup().Save();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Swap Parameters loading error", ex);
+            }
+
+            // Set the swap axis registers from configs: TODO: Move this somehwhere more legit. 
+            for (int i = 0; i < SwapAxis.SwapToolHeadList.Count; i++)
+            {
+                SwapAxis.SwapToolHeadList[i].PreloadAngle = _swapSettings.PreloadSteps[i];
+                SwapAxis.SwapToolHeadList[i].PrintAngle = _swapSettings.PrintSteps[i];
+                SwapAxis.SwapToolHeadList[i].JamRecoverDistance = _swapSettings.JamRecoverDistance[i];
+            }
+
+            SwapAxis.SwapSpeed = _swapSettings.SwapSpeed;
+            SwapAxis.DitherRate = _swapSettings.DitherRate;
+            SwapAxis.DitherAmplitude = _swapSettings.DitherAmplitude;
+            SwapAxis.DitherWait = _swapSettings.DitherWait;
+            SwapAxis.SwapMaxTries = _swapSettings.SwapMaxTries;
+            SwapAxis.FastHome = _swapSettings.FastHome;
+            SwapAxis.SlowHome = _swapSettings.SlowHome;
+            SwapAxis.BacklashCompensation = _swapSettings.BacklashCompensation;
+            SwapAxis.JamRecoverSpeed = _swapSettings.JamRecoverSpeed;
+            SwapAxis.SlowFlagLift = _swapSettings.SlowFlagLift;
+        }
+
+        public void SwapToolhead(ToolHeadId toolHeadID, SwapToolheadMode mode)
+        {
+            int currentTool = SwapAxis.ActiveHead;
+            Logger.WriteDebug($"Changing toolhead from {currentTool} to {toolHeadID}, {mode}");
+
+            switch (mode)
+            {
+                case SwapToolheadMode.PRINT_MODE:
+                    SwapAxis.SwapToolHeadList[(int)toolHeadID].SetPrintMode();
+                    SwapAxis.ActiveHead = (int)toolHeadID; // do we need this? Yes this writes to the user program and is used there.
+                    break;
+                case SwapToolheadMode.TOUCH_MODE:
+                    SwapAxis.SwapToolHeadList[(int)toolHeadID].SetTouchMode();
+                    SwapAxis.ActiveHead = (int)toolHeadID;
+                    break;
+                default:
+                    break;
+            }
+            ActiveToolHeadId = (int)toolHeadID;
+            ActiveToolHeadMode = mode;
+            while (ToolHeadToggling)
+            {
+                Thread.Sleep(1000);
+                Logger.WriteDebug("Waiting for swap to finish.");
+            }
+            CurrentToolHead.Extruder.Stop();
+            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadId, new IntArgs() { I = ActiveToolHeadId }));
+            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadMode, new IntArgs() { I = (int)mode }));
+
+            Logger.WriteDebug("Tool Swap Complete!");
         }
 
         public void JogDexExtruder(double velocity, Directions direction)
@@ -3435,528 +3342,6 @@ namespace Essentium3D.Hse240.Models
 
         }
 
-        /// <summary>
-        /// Finds which canister ran out. Waits for print motion 
-        /// to stop and then starts swap.
-        /// </summary>
-        /// <param name="runOutSensorReleased"></param>
-        /// <returns></returns>
-        public bool InPrintSwap(int canisterNum)
-        {
-            _mre.Set();
-
-            return false;
-            /*
-            Feeder canRunout;
-            if (runOutSensorReleased == "LSR_0")
-                canRunout = Feeder.ONE;
-            else if (runOutSensorReleased == "LSR_1")
-                canRunout = Feeder.TWO;
-            else if (runOutSensorReleased == "LSR_2")
-                canRunout = Feeder.THREE;
-            else if (runOutSensorReleased == "LSR_3")
-                canRunout = Feeder.FOUR;
-            else
-            {
-                Logger.WriteError("Invalid canister read from clear core.");
-                return false;
-            }
-            Console.WriteLine("At 1");
-            while (CurrentToolHead.IsInMotion)
-            {
-                Console.WriteLine("In motion: " + CurrentToolHead.IsInMotion);
-                if (!_mre.WaitOne(100))
-                    return false;
-            }
-            Console.WriteLine("At 2");
-            bool isSwapSuccessful = CanisterSwap(canRunout);
-            // Add wipe
-            Console.WriteLine("At 6");
-
-            return isSwapSuccessful;
-            */
-        }
-
-
-
-        public override bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length)
-        {
-            int i = 0;
-            Logger.WriteInfo($"Unload T{toolheadId}, {tempRef}, {speed}, {length}");
-            int timeout = 30000;
-            int threashold = 5;
-            var tokenSource2 = new CancellationTokenSource();
-            CancellationToken ct = tokenSource2.Token;
-
-            this.EnableHeaterAndWaitTemperature(toolheadId, tempRef);
-
-            Logger.WriteInfo("Starting Extruder Unload");
-            MoveDexExtruder(speed, Directions.NEGATIVE, length);
-
-            Logger.WriteInfo("Unloading...");
-            var task = Task.Run(() =>
-            {
-                while (ToolHeads[toolheadId].Extruder.IsInMotion)
-                {
-                    if (ct.IsCancellationRequested)
-                        break;
-                    Task.Delay(500).Wait();
-
-                };
-                Logger.WriteError($"Extruder {toolheadId} motion ended: {(ToolHeads[toolheadId].Extruder as Axis).MotionReason}");
-            }, ct);
-
-
-            if (!task.Wait(TimeSpan.FromMilliseconds(1500 * Math.Abs(length) / Math.Abs(speed))))
-            {
-                ToolHeads[toolheadId].Heater.Disable();
-                Logger.WriteError($"Extruder didn't finish move correctly on Unload Routine");
-                tokenSource2.Cancel();
-                return false;
-            }
-
-            Logger.WriteInfo("Disabling Heater");
-            ToolHeads[toolheadId].Heater.Disable();
-            return true;
-        }
-
-        /// <summary>
-        /// Initialize Routine to update canister state
-        /// </summary>
-        public void InitializeCanisters()
-        {
-            /*
-           
-            */
-            SmartFeeder.InitializeCanisters();
-
-            Recover(); // Temp fix to start with all axes enabled need to move to upper layer
-        }
-
-
-        public override bool LoadToolhead(int toolheadId, double tempRef, double speed, double length)
-        {
-            int i = 0;
-            Logger.WriteInfo($"Load T{toolheadId}, {tempRef}, {speed}, {length}");
-            int timeout = 30000;
-            int threashold = 5;
-            var tokenSource2 = new CancellationTokenSource();
-            CancellationToken ct = tokenSource2.Token;
-
-            this.EnableHeaterAndWaitTemperature(toolheadId, tempRef);
-
-
-            Logger.WriteInfo("Starting Extruder load");
-
-            MoveDexExtruder(speed, Directions.POSITIVE, length);
-
-
-            Logger.WriteInfo("loading...");
-            var task = Task.Run(() =>
-            {
-                while (ToolHeads[toolheadId].Extruder.IsInMotion)
-                {
-                    if (ct.IsCancellationRequested)
-                        break;
-                    Task.Delay(500).Wait();
-
-                };
-                Logger.WriteError($"Extruder {toolheadId} motion ended: {(ToolHeads[toolheadId].Extruder as Axis).MotionReason}");
-            }, ct);
-
-
-            if (!task.Wait(TimeSpan.FromMilliseconds(1500 * Math.Abs(length) / Math.Abs(speed))))
-            {
-                ToolHeads[toolheadId].Heater.Disable();
-                Logger.WriteError($"Extruder didn't finish move correctly on Unload Routine");
-                tokenSource2.Cancel();
-                return false;
-            }
-
-            Logger.WriteInfo("Disabling Heater");
-            ToolHeads[toolheadId].Heater.Disable();
-            return true;
-        }
-
-        public bool CanisterSwap(int toolheadId)
-        {
-            throw new NotImplementedException();
-            /*
-            Feeder activeCanister;
-            if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.PrintReady)
-                activeCanister = Feeder.ONE;
-            else if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.PrintReady)
-                activeCanister = Feeder.TWO;
-            else
-            {
-                Logger.WriteError("No loaded filament in T0 head.");
-                return;
-            }
-
-            
-            Feeder loadFeeder;
-            string loadingMaterial;
-            string unLoadingMaterial;
-            if (activeCanBeforeSwap == Feeder.ONE)
-            {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.Preloaded)
-                {
-                    loadFeeder = Feeder.TWO;
-                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE];
-                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO];
-                }
-                else
-                {
-                    Logger.WriteError("The canister to load from is not in the preload state");
-                    return false;
-                }
-            }
-            else if (activeCanBeforeSwap == Feeder.TWO)
-            {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.Preloaded)
-                {
-                    loadFeeder = Feeder.ONE;
-                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO];
-                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE];
-                }
-                else
-                {
-                    Logger.WriteError("The canister to load from is not in the preload state");
-                    return false;
-                }
-            }
-            else if (activeCanBeforeSwap == Feeder.THREE)
-            {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.FOUR] == FeederState.Preloaded)
-                {
-                    loadFeeder = Feeder.FOUR;
-                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE];
-                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR];
-                }
-                else
-                {
-                    Logger.WriteError("The canister to load from is not in the preload state");
-                    return false;
-                }
-            }
-            else if (activeCanBeforeSwap == Feeder.FOUR)
-            {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.THREE] == FeederState.Preloaded)
-                {
-                    loadFeeder = Feeder.THREE;
-                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR];
-                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE];
-                }
-                else
-                {
-                    Logger.WriteError("The canister to load from is not in the preload state");
-                    return false;
-                }
-            }
-            else
-            {
-                Logger.WriteError("Invalid canister passed into to swap filament function.");
-                return false;
-            }
-
-            bool isCanUnloaded = CanisterUnload(activeCanBeforeSwap, loadingMaterial);
-            if (isCanUnloaded)
-            {
-                bool isCanLoaded = CanisterLoad(loadFeeder, unLoadingMaterial);
-                if (isCanLoaded)
-                    return true;
-            }
-            else
-            {
-                Logger.WriteError("Swap Aborted. Unload was not succesful.");
-                return false;
-            }
-            return false;
-            */
-        }
-
-        public void InitiateTorqueErrorRecovery(object sender, int canister)
-        {
-            SmartFeeder.CanRecover = true;
-        }
-
-        /// <summary>
-        /// Returns true if Load was successful
-        /// </summary>
-        /// <param name="canisterNum"></param>
-        /// <returns></returns>
-        public bool CanisterLoad(int canisterNum, CancellationToken cancellationToken)
-        {
-            SmartFeeder.TorqueErrorDetected += InitiateTorqueErrorRecovery;
-
-            // Initiate new instance of cancellation token in each loop cycle
-            ctSourceCanister[canisterNum] = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-
-            var ct = ctSourceCanister[canisterNum].Token;
-
-            var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}").Save();
-            //int thID = GetToolheadFromCanister(canisterNum); // Currently not used in CanisterLoad
-            SmartFeeder.RecoveryCount[canisterNum] = 0;
-            SmartFeeder.CanHandleTorqueError = true;
-            SmartFeeder.CanRecover = false;
-
-            SmartFeeder.Jog(canisterNum, 1);
-            SmartFeeder.Stop(canisterNum);
-            Thread.Sleep(500);
-            SmartFeeder.Stop(canisterNum);
-            //Wait Until joggin end
-            while (GetCanisterState(canisterNum) == CanisterState.Jogging)
-            {
-                Thread.Sleep(200);
-            }
-
-            if (GetCanisterState(canisterNum) == CanisterState.Loaded)
-            {
-                Logger.WriteInfo($"Canister {canisterNum} is already loaded");
-                return true;
-            }
-
-            while (SmartFeeder.RecoveryCount[canisterNum] < SmartFeeder.RecoveryMax & GetCanisterState(canisterNum) != CanisterState.Loaded)
-            {
-                // Try to Load canister
-                if (!SmartFeeder.Load(canisterNum, CanisterJogSpeed))
-                {
-                    var error = CanisterGenericError(canisterNum, "Canister could not Load");
-                    Logger.WriteError(error);
-                    return false;
-                }
-
-                // Wait for canister to load
-                var task = Task.Run(async () =>
-                {
-
-                    List<CanisterState> canisterStatesToExitWait = new List<CanisterState>() {
-                    CanisterState.Loaded,
-                    CanisterState.RunOutError
-                    };
-                    while (!canisterStatesToExitWait.Contains(GetCanisterState(canisterNum)))
-                    {
-                        if (SmartFeeder.CanRecover)
-                        {
-
-                            SmartFeeder.CanRecover = false;
-
-                            Thread.Sleep(400); // This delay is needed and 400 ms seems to be the samllest value that works
-
-                            SmartFeeder.Jog(canisterNum, -1 * SmartFeeder.RecoverySpeed);
-
-                            while (SmartFeeder.Torques[canisterNum] >= SmartFeeder.TorqueThreshold) Thread.Sleep(100);
-                            SmartFeeder.Stop(canisterNum);
-
-                            Logger.WriteDebug($"Canister {canisterNum} Load Re-try Initiated");
-
-                            SmartFeeder.RecoveryCount[canisterNum]++;
-                            SmartFeeder.CanHandleTorqueError = true;
-                            break;
-                        }
-
-                        if (ct.IsCancellationRequested)
-                        {
-                            var error = $"Canister {CanisterIdToTag(canisterNum)} Load Cancelled";
-                            RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_LOAD_ERROR, ModelNameConversions.Canister(canisterNum), error));
-                            SmartFeeder.Stop(canisterNum );
-                            Logger.WriteDebug(error);
-                            break;
-                        }
-
-                        await Task.Delay(500);
-                    }
-                }, ct);
-
-                // Alarm out when loading times out
-                if (!task.Wait(config.LoadTimeOut * 1000))
-                {
-                    CanisterStop(canisterNum);
-                    var error = CanisterGenericError(canisterNum, "Load Timeout");
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, ModelNameConversions.Canister(canisterNum), error));
-                    return false;
-                }
-
-                Thread.Sleep(700); // This delay is needed and 700 ms seems to be the samllest value that works
-
-                if (GetCanisterState(canisterNum) == CanisterState.Loaded)
-                {
-                    config.TorqueSetPoint = (SmartFeeder as ITorqueControl).TorqueSetPoint;
-                    config.Save();
-                    return true;
-                }
-
-                return false;
-            }
-
-
-
-            // Release resources used by current instance of Task
-            ctSourceCanister[canisterNum].Dispose();
-            ctSourceCanister[canisterNum] = null;
-
-            // Error out when recovery has exceeded attempt limit
-            if (SmartFeeder.RecoveryCount[canisterNum] >= SmartFeeder.RecoveryMax)
-            {
-                var error = CanisterGenericError(canisterNum, $"Canister {canisterNum} Has Exceeded Torque Error Recovery Max Try");
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.SMARTFEEDER_TORQUE_ERROR, ModelNameConversions.Canister(canisterNum), error));
-                return false;
-            }
-
-
-
-
-            SmartFeeder.StartAutoFeed(canisterNum);
-            return true;
-        }
-
-        /// <summary>
-        /// Returns true if Unload was successful
-        /// </summary>
-        /// <param name="canisterNum"></param>
-        /// <returns></returns>
-        public bool CanisterUnload(int canisterNum, CancellationToken cancellationToken)
-        {
-            ctSourceCanister[canisterNum] = CancellationTokenSource.CreateLinkedTokenSource(  cancellationToken);
-            
-            var ct = ctSourceCanister[canisterNum] .Token;
-
-            SmartFeeder.TorqueErrorDetected += InitiateTorqueErrorRecovery;
-
-            var config = SmartFeederSettings.Load($"{_featuresPath}{FileNames.SMART_FEEDER_PARAMS}");
-
-            int thID = GetToolheadFromCanister(canisterNum);
-
-
-            // Try to Load canister
-            if (!SmartFeeder.Unload(canisterNum, CanisterJogSpeed))
-            {
-                var error = CanisterGenericError(canisterNum, "Canister could not Unload");
-                Logger.WriteError(error);
-                return false;
-            }
-
-            // Wait for canister to unload
-            var task = Task.Run(async () =>
-            {
-                while (GetCanisterState(canisterNum) != CanisterState.Empty)
-                {
-                    if (ct.IsCancellationRequested)
-                    {
-
-                        var error = $"Canister {CanisterIdToTag(canisterNum)} Unload Cancelled";
-                        RaiseHseEvent(new HseEventArgs(ErrorSeverity.Information, (uint)HseEvents.FILAMENT_UNLOAD_ERROR, ModelNameConversions.Canister(canisterNum), error));
-                        Logger.WriteDebug(error);
-                        SmartFeeder.Stop(canisterNum);
-                        return;
-                    }
-                    await Task.Delay(500);
-                }
-            }, ct);
-
-            if (!task.Wait(config.UnLoadTimeOut * 1000))
-            {
-                SmartFeeder.Stop(canisterNum);
-                var error = CanisterGenericError(canisterNum, "Unload Timeout");
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_LOAD_TIMEOUT, ModelNameConversions.Canister(canisterNum), error));
-                return false;
-            }
-
-            ctSourceCanister[canisterNum]?.Dispose();
-            ctSourceCanister[canisterNum] = null;
-            return true;
-        }
-
-        public void CanisterJog(int canisterNum, Directions direction)
-        {
-            switch (direction)
-            {
-                case Directions.POSITIVE:
-                    SmartFeeder.Jog(canisterNum, CanisterJogSpeed);
-                    break;
-                case Directions.NEGATIVE:
-                    SmartFeeder.Jog(canisterNum, -CanisterJogSpeed);
-                    break;
-            }
-        }
-
-        public void CanisterStop(int canisterNum)
-        {
-
-            if (!(ctSourceCanister[canisterNum] is null))
-            {
-                try
-                {
-                    ctSourceCanister[canisterNum]?.Cancel();
-                }
-                catch (Exception ex)
-                {
-
-                }
-            }
-            SmartFeeder.Stop(canisterNum);
-        }
-
-        public CanisterState GetCanisterState(int canisterNum)
-        {
-
-            return SmartFeeder.GetState(canisterNum);
-        }
-
-        public bool CanisterSetAuto(int canisterNum)
-        {
-            return SmartFeeder.StartAutoFeed(canisterNum);
-        }
-
-        public void RecoverCanisters(int Canister)
-        {
-            SmartFeeder.ResetMotor(Canister);
-        }
-
-        public int GetCanisterNumber()
-        {
-            return SmartFeeder.NumberOfCanisters;
-        }
-        #endregion SmartFeeder
-
-        public override void Connect()
-        {
-            base.Connect();
-
-            if (!InitializeSmartFeeder())
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, ModelNames.SmartFeeder, "Smart Feeder connection error"));
-            if (!InitializeIOBoard())
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, ModelNames.Ioboard, "IO Board connection error"));
-            if (!InitializePwmBoard())
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION, ModelNames.InterfaceBoard, "Interface Board connection error"));
-
-
-
-            // This monitor uses architecture of MonitorClientBase
-            // This monitor is useful to monitor devices at different rates
-            _peripheralsMonitor.Start(true);
-
-
-            // This monitors use architecture of GeneralMonitor
-            // This monitor is used for Event Driven architecture
-            _statusMonitor.OnCycleEnded -= Monitor.DoMonitorActions;
-            _statusMonitor.OnCycleEnded += Monitor.DoMonitorActions;
-            _alarmsMonitor.OnCycleEnded -= AlarmMonitor.DoMonitorActions;
-            _alarmsMonitor.OnCycleEnded += AlarmMonitor.DoMonitorActions;
-
-            TurnOnOffDryer1(true);
-
-            //Send Current Values 
-            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T1ZOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[2] }));
-            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T1XOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[0] }));
-            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T1YOffset, new DoubleArgs() { D = _toolHeads[1].Offsets[1] }));
-            CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T0ZOffset, new DoubleArgs() { D = this.DynamicZOffset }));
-
-            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadId, new IntArgs() { I = ActiveToolHeadId }));
-            CommonEvents.Processor.AddTask(new TaskEvent<IntArgs>(this, AppEvents.ActiveToolHeadMode, new IntArgs() { I = (int) ActiveToolHeadMode }));
-
-        }
-
         public void StartDither()
         {
             (SwapAxis as SwapAxis).StartDither();
@@ -3966,80 +3351,7 @@ namespace Essentium3D.Hse240.Models
         {
             CurrentToolHead.Extruder.Stop();
         }
-
-        public override void CalibrateAxesMaxLimit()
-        {
-            _mre.Set();
-
-            // Iterate through X, Y and Z axis max limit calibration routine
-            foreach (var axis in MainAxes)
-            {
-                // Initialize axis name
-                string axisName = null;
-                if (axis == X0) axisName = "X";
-                if (axis == Y0) axisName = "Y";
-                if (axis == Z0) axisName = "Z";
-
-                // Start user program max limit routine
-                Logger.WriteDebug($"Starting {axisName} Axis Max Limit Calibration");
-                axis.StartMaxLimitRoutine();
-                Thread.Sleep(100);
-                Console.WriteLine("Calibrating");
-
-                // Monitor if max limit routine finishes within desired time span
-                Task task = Task.Run(() =>
-                {
-                    while (axis.GetMaxLimitRoutineStatus)
-                    {
-                        if (!_mre.WaitOne(100)) return;
-                    }
-                });
-
-                // Error out if max limit routine has timed out
-                if (!task.Wait((int)EventSettings.TimeOut_AxisCalibration))
-                {
-                    AbortAll();
-                    string location = $"{axisName} Axis";
-                    string message = "Max limit routine has timed out";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_CALIBRATION_ERROR, ModelNameConversions.CNC(axis.CNCName), message));
-                    return;
-                }
-
-                // Retrieve sampled max limit position
-                double sample = axis.GetMaxLimitSample;
-
-                axis.MoveAbsolute(sample - 1, axisName == "Z" ? ZSpeed : XYSpeed);
-                axis.MaxPositionLimit = sample;
-
-                // Save sampled position to json file
-                string file = $"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FilePathCommon.AXES_FOLDER}{axisName}.json";
-                switch (axisName)
-                {
-                    case "X":
-                        X0 xSettings = Settings.X0.Load(file);
-                        xSettings.MaxPositionLimit = sample;
-                        xSettings.Save();
-                        break;
-
-                    case "Y":
-                        Y0 ySettings = Settings.Y0.Load(file);
-                        ySettings.MaxPositionLimit = sample;
-                        ySettings.Save();
-                        break;
-
-                    case "Z":
-                        Z1 zSettings = Settings.Z1.Load(file);
-                        zSettings.MaxPositionLimit = sample;
-                        zSettings.Save();
-                        break;
-                }
-
-                Console.WriteLine($"Axis {axisName} Max Limit  = {sample}");
-            }
-        }
-
-        public new string Describe(string Preface = "") { return Preface + typeof(Hse240).Name; }
-
+        #endregion Dex Head Methods
 
         #endregion Public
 
