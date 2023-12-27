@@ -24,6 +24,12 @@ namespace Essentium3D.Hse240.Services
             _controller = controller;
         }
 
+        public string Describe(string Preface = "")
+        {
+            return $"{Preface}_Advance Service";
+        }
+
+        #region Jog
         public async Task Extrude(double Velocity, double Distance, int toolHeadID)
         {
             var hse240 = _controller as IHse240;
@@ -123,7 +129,9 @@ namespace Essentium3D.Hse240.Services
                 await Task.Delay(500);
             }
         }
+        #endregion Jog
 
+        #region Offset
         public async Task UpdateT0Offset(double ammount, bool isIncrement)
         {
             var offset = _controller.DynamicZOffset;
@@ -171,11 +179,9 @@ namespace Essentium3D.Hse240.Services
             }
         }
 
-        public string Describe(string Preface = "")
-        {
-            return $"{Preface}_Advance Service";
-        }
+        #endregion Offset
 
+        #region Temperatures
         public async Task TurnT0HeaterOnOff(bool TunrHeaterOnOff)
         {
             if (TunrHeaterOnOff)
@@ -250,6 +256,10 @@ namespace Essentium3D.Hse240.Services
             heater.Setpoint = SetTemperature;
         }
 
+        #endregion Temperatures
+
+        #region Fans
+
         public async Task TurnToolHeadFanOnOff(int ToolHead, bool OnOff)
         {
             _controller.ToolHeads[ToolHead].PartFan.Enable = OnOff;
@@ -259,6 +269,10 @@ namespace Essentium3D.Hse240.Services
         {
             _controller.ToolHeads[ToolHead].PartFan.DutyCycle = Duty;
         }
+
+        #endregion Fans
+
+        #region Others
 
         public async Task TurnVacuumOnOff( bool OnOff)
         {
@@ -286,6 +300,10 @@ namespace Essentium3D.Hse240.Services
             Light2.DutyCycle = duty;
         }
 
+        #endregion Others
+
+        #region Swap Toolhead
+
         public async Task SwapToolhead(int ToolHead, bool TouchMode) {
             var TouchModeEnum = TouchMode ? SwapToolheadMode.TOUCH_MODE : SwapToolheadMode.PRINT_MODE;
             var toolHeadID = ToolHead == 0 ? ToolHeadId.T0 : ToolHeadId.T1;
@@ -298,5 +316,12 @@ namespace Essentium3D.Hse240.Services
             _controller.Park();
 
         }
+
+        #endregion Swap Toolhead
+
+        #region Feeder
+
+
+        #endregion
     }
 }
