@@ -12,6 +12,7 @@ using Model_gRPC_Event_Bridge;
 using System;
 using System.Collections.Generic;
 using System.Windows;
+using System.IO;
 
 namespace Essentium3D.DeD.API
 {
@@ -44,9 +45,10 @@ namespace Essentium3D.DeD.API
 
                 _product = new DeDProduct();                        // Note that this currently initializes the event processor.
                                                                     // Since this is really a model, it should not do this; it should be done here.
-                                                                    // However, we need to change the base classes of 240, 280 to change this, so wait on this.
-
-                Bridge = new gRPCEventBridge("Ded", EventContainers, typeof(EventIDs));               
+                                                                    // However, we need to change the base classes of 240 and 280 to change this, so wait for now.
+                var ConfigFile = Path.Combine(FilePaths.CONFIG_BASE_PATH, FilePaths.CONFIG_FOLDER, "EventBridge-DedAPI.json");
+               
+                Bridge = new gRPCEventBridge("DedAPI", EventContainers, typeof(EventIDs), ConfigFile);               
 
                 ProductSettings ProductDef = ProductSettings.Load($"{_configFilePath}{FileNames.PRODUCT_SETTINGS}").Backup().Save();
 
@@ -67,6 +69,7 @@ namespace Essentium3D.DeD.API
                 }
 
                 _product.MachineMaker.DoSoftInit();
+                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(Bridge, CommonEvents.PwmBlower2Enabled, new BoolArgs() { B = true }));  // bdc test
                 Application.Current.Exit += OnApplicationExit;
             }
             catch (Exception ex)

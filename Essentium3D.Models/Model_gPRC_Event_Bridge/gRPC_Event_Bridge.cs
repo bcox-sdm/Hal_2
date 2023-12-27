@@ -1,7 +1,6 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
-using CommonApp.Events;
 using Device_Comms_NetMQ;
 using System;
 using System.Collections.Concurrent;
@@ -27,15 +26,19 @@ namespace Model_gRPC_Event_Bridge
 
         private EventBridgeSettings Settings;
 
-        public gRPCEventBridge(String Name) : base (Name) 
+        public gRPCEventBridge(String Name, String ConfigFile) : base (Name) 
         {
-            Settings = EventBridgeSettings.Load($"{FilePathCommon.CONFIG_BASE_PATH}{Name}");
+            if (ConfigFile == "")                                   // For compatibility with gRPC solution in 240.  Ideally, it would also have a config file that should specify this.
+                Settings = new EventBridgeSettings() { UseCommsNetMQ = false };
+            else
+                Settings = EventBridgeSettings.Load(ConfigFile).Save();
 
+            GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(CommonEvents.BridgeInfo, BridgeInfoHandler);
             GatedEventBase.Subscribe(CommonEvents.TerminateComplete, TerminateCompleteHandler);
         }
 
-        public gRPCEventBridge(string Name, List<Type> EventContainers, Type EventIDsType) : this(Name)
+        public gRPCEventBridge(string Name, List<Type> EventContainers, Type EventIDsType, string ConfigFile = "") : this(Name, ConfigFile)
         {
             Logger.WriteDebug("gRPCEventBridge");
             CreateAndSubscribeEvents(EventContainers, EventIDsType);// Subscribe to events specified by EventIDsType.  Events not specified here will not be sent across the bridge
@@ -53,7 +56,7 @@ namespace Model_gRPC_Event_Bridge
                 }
                 CreateAndSubscribeEvents(Args.EventsContainers, Args.EventsEnum);
                                                                     // Subscribe to events specified by EventIDsType.  Events not specified here will not be sent across the bridge
-                                                                    //  Actual events are in EventContainers
+                                                                    // Actual events are in EventContainers
             }
         }
 
@@ -65,9 +68,13 @@ namespace Model_gRPC_Event_Bridge
                 Comms.ErrorEvent += ErrorEventHandler;
 
                 if (Settings.IsServer)
+                {
                     Comms.SetupOneToMany(Settings.ClientEndpoint, Settings.ServerEndpoint);
+                }
                 else
-                    Comms.SetupOneToMany(Settings.ClientEndpoint, Settings.ServerEndpoint);
+                {
+                    Comms.SetupManyToOne(Settings.ClientEndpoint, Settings.ServerEndpoint);
+                }
             }
         }
 
