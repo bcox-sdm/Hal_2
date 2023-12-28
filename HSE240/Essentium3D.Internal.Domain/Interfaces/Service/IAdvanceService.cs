@@ -51,5 +51,6 @@ namespace Essentium3D.Internal.Domain.Interfaces.Service
         Task CanisterReset(int canisterId);
         Task CanisterRefresh(int canisterId);
         Task CanisterDebug();
+        Task Wipe(int mode);
     }
 }

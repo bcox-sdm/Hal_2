@@ -269,5 +269,11 @@ namespace Essentium3D.Hse240.API.Services
         }
 
         #endregion
+
+        public override async Task<Empty> Wipe(WipeMessage request, ServerCallContext context)
+        {
+            await _advanceService.Wipe((int)request.Mode);
+            return new Empty();
+        }
     }
 }
