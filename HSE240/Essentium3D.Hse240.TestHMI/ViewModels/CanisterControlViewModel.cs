@@ -10,6 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using static Essentium3D.Hse240.API.gRPC.AdvanceService;
+using static Essentium3D.Hse240.API.gRPC.MaintenanceService;
 
 namespace Essentium3D.Hse240.TestHMI.ViewModels
 {
@@ -43,8 +44,118 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             _client = client;
             _id = id;
+
+            switch (id)
+            {
+                case 0:
+                    Description = "T0-A";
+                    break;
+                case 1:
+                    Description = "T0-B";
+                    break;
+                case 2:
+                    Description = "T1-A";
+                    break;
+                case 3:
+                    Description = "T1-B";
+                    break;
+                default:
+                    Description = "Unidentified";
+                    break;
+            }
+
+            _JogUp = new DelegateCommand(async p => await JogUpHandler(), (object o) => true);
+            _JogDown = new DelegateCommand(async p => await JogDownHandler(), (object o) => true);
+            _Stop = new DelegateCommand(async p => await StopHandler(), (object o) => true);
+            _MoveSteps = new DelegateCommand(async p => await MoveStepsHandler(), (object o) => true);
+            _EnableAuto = new DelegateCommand(async p => await EnableAutoHandler(), (object o) => true);
+            _DisableAuto = new DelegateCommand(async p => await DisableAutoHandler(), (object o) => true);
+            _Reset = new DelegateCommand(async p => await ResetHandler(), (object o) => true);
+            _Update = new DelegateCommand(async p => await UpdateHandler(), (object o) => true);
+            _Debug = new DelegateCommand(async p => await DebugHandler(), (object o) => true);
         }
 
+        private async Task DebugHandler()
+        {
+            try
+            {
+                _client.CanisterDebug(new API.gRPC.CanisterRequest() { Id = _id});
+                }
+            catch { }
+        }
+
+        private async Task UpdateHandler()
+        {
+            try
+            {
+                _client.CanisterRefresh(new API.gRPC.CanisterRequest() { Id = _id });
+            }
+            catch { }
+        }
+
+        private async Task ResetHandler()
+        {
+            try
+            {
+                _client.CanisterReset(new API.gRPC.CanisterRequest() { Id = _id });
+            }
+            catch { }
+        }
+
+        private async Task DisableAutoHandler()
+        {
+            try
+            {
+                _client.CanisterAutoMode(new API.gRPC.CanisterRequest() { Id = _id , BoolParam = false});
+            }
+            catch { }
+        }
+
+        private async Task EnableAutoHandler()
+        {
+            try
+            {
+                _client.CanisterAutoMode(new API.gRPC.CanisterRequest() { Id = _id, BoolParam = true });
+            }
+            catch { }
+        }
+
+        private async Task MoveStepsHandler()
+        {
+            try
+            {
+                _client.CanisterMoveSteps(new API.gRPC.CanisterRequest() { Id = _id, IntParam = Steps });
+            }
+            catch { }
+        }
+
+        private async Task StopHandler()
+        {
+            try
+            {
+                _client.CanisterStop(new API.gRPC.CanisterRequest() { Id = _id });
+            }
+            catch { }
+        }
+
+        private async Task JogDownHandler()
+        {
+
+            try
+            {
+                _client.CanisterJog(new API.gRPC.CanisterRequest() { Id = _id, BoolParam = false });
+            }
+            catch { }
+        }
+
+        private async Task JogUpHandler()
+        {
+            try
+            {
+                _client.CanisterJog(new API.gRPC.CanisterRequest() { Id = _id, BoolParam = true });
+            }
+            catch { }
+        }
 
         private string _Description;
         public string Description
@@ -97,6 +208,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         {
             get => _TorqueAvg;
             set => SetProperty(ref _TorqueAvg, value);
+        }
+
+
+        private int _Steps;
+        public int Steps
+        {
+            get => _Steps;
+            set => SetProperty(ref _Steps, value);
         }
 
 
