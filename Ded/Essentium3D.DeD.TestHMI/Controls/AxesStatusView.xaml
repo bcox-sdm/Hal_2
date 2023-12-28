@@ -90,14 +90,6 @@
                         <RowDefinition />
                         <RowDefinition />
                     </Grid.RowDefinitions>
-                    <Label Grid.Row="0" Content="Heater" FontWeight="Bold" />
-                    <Label Grid.Row="1" Content="Temperature" />
-                    <Label Grid.Row="2" Content="Target Temperature" />
-                    <Label Grid.Row="3" Content="Current (A)" />
-                    <Label Grid.Row="4" Content="Heater Enable" />
-                    <Label Grid.Row="5" Content="Fault" />
-                    <Label Grid.Row="6" Content="Limits/I²T Limits" />
-                    <Label Grid.Row="7" Content="Warnings/Saturations" />
                     <Label Grid.Row="9" Content="Part Fan" FontWeight="Bold" />
                     <Label Grid.Row="10" Content="Enable" />
                     <Label Grid.Row="11" Content="Duty Cycle" />
@@ -144,65 +136,21 @@
                             <RowDefinition />
                         </Grid.RowDefinitions>
                         <Label Grid.Column="0" Grid.Row="0" FontWeight="Bold" >Miscellenous Inputs</Label>
-                        <Label Grid.Column="0" Grid.Row="1" >Canisters Closed</Label>
                         <Label Grid.Column="0" Grid.Row="2" >Button Pressed</Label>
                         <Label Grid.Row="0" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center">1</Label>
-                        <CheckBox IsChecked="{Binding Canister0Closed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="1" Grid.Row="1" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
                         <CheckBox IsChecked="{Binding Button1Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="1" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
                         <Label Grid.Row="0" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center">2</Label>
-                        <CheckBox IsChecked="{Binding Canister1Closed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="2" Grid.Row="1" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
                         <CheckBox IsChecked="{Binding Button2Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="2" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
                         <Label Grid.Row="0" Grid.Column="3" FontWeight="Bold" HorizontalAlignment="Center">3</Label>
-                        <CheckBox IsChecked="{Binding Canister2Closed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="3" Grid.Row="1" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
                         <CheckBox IsChecked="{Binding Button3Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="3" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
                         <Label Grid.Row="0" Grid.Column="4" FontWeight="Bold" HorizontalAlignment="Center">4</Label>
-                        <CheckBox IsChecked="{Binding Canister3Closed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="4" Grid.Row="1" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
                         <CheckBox IsChecked="{Binding Button4Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="4" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
                         <Label Grid.Row="0" Grid.Column="5" FontWeight="Bold" HorizontalAlignment="Center">5</Label>
-                        <CheckBox IsChecked="{Binding Canister4Closed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="5" Grid.Row="1" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
                         <CheckBox IsChecked="{Binding Button5Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="5" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
                         <Label Grid.Row="0" Grid.Column="6" FontWeight="Bold" HorizontalAlignment="Center">6</Label>
-                        <CheckBox IsChecked="{Binding Canister5Closed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="6" Grid.Row="1" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
                         <CheckBox IsChecked="{Binding Button6Pressed, Converter={StaticResource DigitalStateToBool}}" Grid.Column="6" Grid.Row="2" HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False" />
                     </Grid>
                 </StackPanel>
-            </GroupBox>
-            <GroupBox Header="Heaters" IsEnabled="{Binding IOBoardConnected}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition />
-                        <RowDefinition />
-                        <RowDefinition />
-                        <RowDefinition />
-                        <RowDefinition />
-                    </Grid.RowDefinitions>
-                    <Label Grid.Column="0" Grid.Row="0" FontWeight="Bold" HorizontalAlignment="Center">Heater</Label>
-                    <Label Grid.Column="0" Grid.Row="1" HorizontalAlignment="Center">Bed</Label>
-                    <Label Grid.Column="0" Grid.Row="2" HorizontalAlignment="Center">Chamber 1</Label>
-                    <Label Grid.Column="0" Grid.Row="3" HorizontalAlignment="Center">Chamber 2</Label>
-                    <Label Grid.Column="0" Grid.Row="4" HorizontalAlignment="Center">Chamber 3</Label>
-                    <Label Grid.Row="0" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center" >Enabled</Label>
-                    <CheckBox HorizontalAlignment="Center" IsChecked="{Binding InnerBedHeaterEnabled}" Grid.Column="1" Grid.Row="1" IsHitTestVisible="False" Focusable="False"/>
-                    <CheckBox HorizontalAlignment="Center" IsChecked="{Binding OuterBedHeaterEnabled}" Grid.Column="1" Grid.Row="2" IsHitTestVisible="False" Focusable="False"/>
-                    <CheckBox HorizontalAlignment="Center" IsChecked="{Binding InfraredHeater1Enabled}" Grid.Column="1" Grid.Row="3" IsHitTestVisible="False" Focusable="False"/>
-                    <CheckBox HorizontalAlignment="Center" IsChecked="{Binding InfraredHeater2Enabled}" Grid.Column="1" Grid.Row="4" IsHitTestVisible="False" Focusable="False"/>
-                    <Label Grid.Row="0" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" >Setpoint</Label>
-                    <TextBox Text="{Binding InnerBedHeaterSetpoint}" Grid.Column="2" Grid.Row="1" HorizontalAlignment="Center" Focusable="False"/>
-                    <TextBox Text="{Binding OuterBedHeaterSetpoint}" Grid.Column="2" Grid.Row="2" HorizontalAlignment="Center" Focusable="False"/>
-                    <TextBox Text="{Binding InfraredHeater1Setpoint}" Grid.Column="2" Grid.Row="3" HorizontalAlignment="Center" Focusable="False"/>
-                    <TextBox Text="{Binding InfraredHeater2Setpoint}" Grid.Column="2" Grid.Row="4" HorizontalAlignment="Center" Focusable="False"/>
-                    <Label Grid.Row="0" Grid.Column="3" FontWeight="Bold" HorizontalAlignment="Center" >Current Temperature</Label>
-                    <TextBox Text="{Binding InnerBedHeaterTemperature, Mode=OneWay}" Grid.Column="3" Grid.Row="1" HorizontalAlignment="Center" Focusable="False"/>
-                    <TextBox Text="{Binding OuterBedHeaterTemperature, Mode=OneWay}" Grid.Column="3" Grid.Row="2" HorizontalAlignment="Center" Focusable="False"/>
-                    <TextBox Text="{Binding InfraredHeater1Temperature, Mode=OneWay}" Grid.Column="3" Grid.Row="3" HorizontalAlignment="Center" Focusable="False"/>
-                    <TextBox Text="{Binding InfraredHeater2Temperature, Mode=OneWay}" Grid.Column="3" Grid.Row="4" HorizontalAlignment="Center" Focusable="False"/>
-                </Grid>
             </GroupBox>
             <GroupBox Header="Lights" IsEnabled="{Binding IOBoardConnected}" >
                 <Grid>
@@ -228,26 +176,6 @@
                     <ToggleButton IsChecked="{Binding Alarm1LightOn, Converter={StaticResource DigitalStateToBool}}" Grid.Column="7" ></ToggleButton>
                     <Label VerticalAlignment="Center" Grid.Column="8"  HorizontalAlignment="Right">Alarm2</Label>
                     <ToggleButton IsChecked="{Binding Alarm2LightOn, Converter={StaticResource DigitalStateToBool}}"  Grid.Column="9" ></ToggleButton>
-                </Grid>
-            </GroupBox>
-            <GroupBox Header="Dryers" >
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                    </Grid.ColumnDefinitions>
-                    <Label VerticalAlignment="Center" Grid.Column="0" HorizontalAlignment="Right">Dryer 1</Label>
-                    <ToggleButton IsChecked="{Binding Dryer1On, Converter={StaticResource DigitalStateToBool}}" Grid.Column="1" ></ToggleButton>
-                    <Label VerticalAlignment="Center" Grid.Column="2" HorizontalAlignment="Right">Dryer 2</Label>
-                    <ToggleButton IsChecked="{Binding Dryer2On, Converter={StaticResource DigitalStateToBool}}" Grid.Column="3" ></ToggleButton>
                 </Grid>
             </GroupBox>
         </StackPanel>
