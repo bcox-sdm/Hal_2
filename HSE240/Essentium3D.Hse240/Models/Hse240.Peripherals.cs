@@ -981,12 +981,18 @@ namespace Essentium3D.Hse240.Models
             else
                 return SmartFeeder.StopAutoFeed(canisterNum);
         }
-
-        public void RecoverCanisters(int Canister)
+        
+        public void CanisterReset(int canisterNum)
         {
-            SmartFeeder.ResetMotor(Canister);
+            SmartFeeder.ResetMotor(canisterNum);
         }
 
+        public void CanisterRefresh(int canisterNum)
+        {
+            SmartFeeder.GetHeadSwitch(canisterNum);
+            SmartFeeder.GetPreloadSensor(canisterNum);
+        }
+        
         public int GetCanisterNumber()
         {
             return SmartFeeder.NumberOfCanisters;

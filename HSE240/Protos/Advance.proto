@@ -47,6 +47,15 @@ service AdvanceService{
     rpc TurnLightOnOff(TunrHeaterOnOff) returns (google.protobuf.Empty);
 
     rpc SwapToolHead(SwapToolHeadMessage) returns (google.protobuf.Empty);
+
+    
+	rpc CanisterJog(CanisterRequest) returns (google.protobuf.Empty);
+    rpc CanisterStop(CanisterRequest) returns (google.protobuf.Empty);
+    rpc CanisterMoveSteps(CanisterRequest) returns (google.protobuf.Empty);
+    rpc CanisterAutoMode(CanisterRequest) returns (google.protobuf.Empty);
+    rpc CanisterReset(CanisterRequest) returns (google.protobuf.Empty);
+    rpc CanisterRefresh(CanisterRequest) returns (google.protobuf.Empty);
+    rpc CanisterDebug(CanisterRequest) returns (google.protobuf.Empty);
 }
 
 enum JogDirectionEnum{
@@ -75,6 +84,12 @@ message HomeRequest{
 message JogRequest{
     JogDirectionEnum direction = 1;
     double Distance = 2;
+}
+
+message CanisterRequest{
+    int32 Id = 1;
+    bool boolParam = 2;
+    int32 intParam = 3;
 }
 
 message JogExtruderRequest{

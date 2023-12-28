@@ -19,11 +19,11 @@ namespace Essentium3D.Hse240.Interfaces
         bool CanisterUnload(int canisterNum, CancellationToken cancellationToken);
         bool CanisterSwap(int toolheadId);
         bool InPrintSwap(int canisterNum);
+        void CanisterReset(int canisterNum);
         bool CanisterSetAuto(int canisterNum, bool state = true);
         CanisterState GetCanisterState(int canisterNum);
         bool ValidateCanistersReadyToPrint(List<int> involvedToolheads);
         void InitializeCanisters();
-        void RecoverCanisters(int Canister);
         int GetCanisterNumber();
         void SetSmartFeederParameters();
     }

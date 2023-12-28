@@ -224,8 +224,50 @@ namespace Essentium3D.Hse240.API.Services
 
         #endregion
 
-        #region Feeder
 
-        #endregion Feeder
+        #region Feeder
+        public override async Task<Empty> CanisterJog(CanisterRequest request, ServerCallContext context)
+        {
+            await _advanceService.CanisterJog(request.Id, request.BoolParam);
+            return new Empty();
+        }
+
+        public override async Task<Empty> CanisterStop(CanisterRequest request, ServerCallContext context)
+        {
+            await _advanceService.CanisterStop(request.Id);
+            return new Empty();
+        }
+
+        public override async Task<Empty> CanisterMoveSteps(CanisterRequest request, ServerCallContext context)
+        {
+            await _advanceService.CanisterMoveSteps(request.Id, request.IntParam);
+            return new Empty();
+        }
+
+        public override async Task<Empty> CanisterAutoMode(CanisterRequest request, ServerCallContext context)
+        {
+            await _advanceService.CanisterAutoMode(request.Id, request.BoolParam);
+            return new Empty();
+        }
+
+        public override async Task<Empty> CanisterReset(CanisterRequest request, ServerCallContext context)
+        {
+            await _advanceService.CanisterReset(request.Id);
+            return new Empty();
+        }
+
+        public override async Task<Empty> CanisterRefresh(CanisterRequest request, ServerCallContext context)
+        {
+            await _advanceService.CanisterRefresh(request.Id);
+            return new Empty();
+        }
+
+        public override async Task<Empty> CanisterDebug(CanisterRequest request, ServerCallContext context)
+        {
+            await _advanceService.CanisterRefresh(request.Id);
+            return new Empty();
+        }
+
+        #endregion
     }
 }

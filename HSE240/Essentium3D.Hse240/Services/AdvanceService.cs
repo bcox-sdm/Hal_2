@@ -1,13 +1,14 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
-using CommonApp.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse240.Models;
 using Essentium3D.Internal.Domain.Enums;
 using Essentium3D.Internal.Domain.Interfaces.Service;
+using Essentium3D.SmartFeeder.Models;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -320,7 +321,68 @@ namespace Essentium3D.Hse240.Services
         #endregion Swap Toolhead
 
         #region Feeder
+        public async Task CanisterJog(int canisterId, bool isForward)
+        {
+            if (isForward)
+                _controller.CanisterJog(canisterId, Agito.Domain.Directions.POSITIVE);
+            else
+                _controller.CanisterJog(canisterId, Agito.Domain.Directions.NEGATIVE);
+            
+         }
 
+        public async Task CanisterStop(int canisterId)
+        {
+            _controller.CanisterStop(canisterId);
+        }
+
+        public async Task CanisterMoveSteps(int canisterId, int steps)
+        {
+            _controller.CanisterMoveSteps(canisterId, steps);
+        }
+
+        public async Task CanisterAutoMode(int canisterId, bool state)
+        {
+            _controller.CanisterSetAuto(canisterId, state);
+        }
+
+        public async Task CanisterReset(int canisterId)
+        {
+            _controller.CanisterReset(canisterId);
+        }
+
+        public async Task CanisterRefresh(int canisterId)
+        {
+            GetSmartFeeder()?.GetHeadSwitch(canisterId);
+            GetSmartFeeder()?.GetPreloadSensor(canisterId);
+                
+        }
+
+        public async Task CanisterDebug()
+        {
+            GetSmartFeeder()?.EnableDebug();
+        }
+
+        #endregion
+
+        #region Private Methods
+
+        private ClearCoreSmartFeeder GetSmartFeeder()
+        {
+            if (_controller is Models.Hse240)
+            {
+                var feeder = (_controller as Models.Hse240).SmartFeeder;
+                if (feeder is ClearCoreSmartFeeder)
+                {
+                    var smartFeeder = feeder as ClearCoreSmartFeeder;
+                    if (smartFeeder != null)
+                    {
+                        return smartFeeder;
+                    }
+                }
+
+            }
+            return null;
+        }
 
         #endregion
     }
