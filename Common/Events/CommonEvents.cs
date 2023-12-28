@@ -188,7 +188,10 @@ namespace Common.Events
 
         public static GatedEventWithArgs<IntIntArgs>        CanisterStatus;             // IntIntArgs
         public static GatedEventWithArgs<IntBoolArgs>       CanisterHeadStatus;         // IntBoolArgs
+        public static GatedEventWithArgs<IntBoolArgs>       CanisterUpperSensor;         // IntBoolArgs
         public static GatedEventWithArgs<IntDoubleArgs>     CanisterTorque;             // IntDoubleArgs
+        public static GatedEventWithArgs<IntDoubleArgs>     CanisterTorqueSetpoint;             // IntDoubleArgs
+        public static GatedEventWithArgs<IntDoubleArgs>     CanisterTorqueAverage;             // IntDoubleArgs
         public static GatedEventWithArgs<IntIntArgs>        CanisterVendorState;        // IntIntArgs
 
         public static GatedEventWithArgs<DoubleArgs>        T0ZOffset;                  // DoubleArgs

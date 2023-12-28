@@ -351,10 +351,10 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition  Width="*" />
                         </Grid.ColumnDefinitions>
-                        <local:CanisterControlView Grid.Column="0" VerticalAlignment="Top"/>
-                        <local:CanisterControlView Grid.Column="1" VerticalAlignment="Top"/>
-                        <local:CanisterControlView Grid.Column="2" VerticalAlignment="Top"/>
-                        <local:CanisterControlView Grid.Column="3" VerticalAlignment="Top"/>
+                        <local:CanisterControlView Grid.Column="0" VerticalAlignment="Top" DataContext="{Binding  CanisterControlPageVM.CanisterControl[0]}"/>
+                        <local:CanisterControlView Grid.Column="1" VerticalAlignment="Top" DataContext="{Binding  CanisterControlPageVM.CanisterControl[1]}"/>
+                        <local:CanisterControlView Grid.Column="2" VerticalAlignment="Top" DataContext="{Binding  CanisterControlPageVM.CanisterControl[2]}"/>
+                        <local:CanisterControlView Grid.Column="3" VerticalAlignment="Top" DataContext="{Binding  CanisterControlPageVM.CanisterControl[3]}"/>
 
                     </Grid>
                 </TabItem>

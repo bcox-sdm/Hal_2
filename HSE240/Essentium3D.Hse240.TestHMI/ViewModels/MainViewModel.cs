@@ -45,6 +45,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
         public IOBoardViewModel IOBoardVM { get; set; }
 
         public CanisterStatusPageViewModel CanisterStateVM { get; set; } 
+        public CanisterControlPageViewModel CanisterControlPageVM { get; set; }
 
         #endregion SubViewModels
 
@@ -586,7 +587,14 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
                 _bridge = bridge;
                 _printer = new Hse240gRPC(_startupPrinterServiceClient, _bridge);
+
+                if(bridge != null)
+                {
+                    CanisterControlPageVM = new CanisterControlPageViewModel(_advanceServiceClient);
+                }
             }
+
+           
 
             ConfigItems = new TreeView().Items;
             ConfigItems.Clear();

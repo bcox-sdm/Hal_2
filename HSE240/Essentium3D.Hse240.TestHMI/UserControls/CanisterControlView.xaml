@@ -97,7 +97,7 @@
             <CheckBox  Grid.Row="1" Grid.Column="1" IsChecked="{Binding PreloadSensor, Mode=OneWay}" Focusable="False" Content="" IsHitTestVisible="False" HorizontalAlignment="Center" Width="22"/>
             <!-- Head Sensor-->
             <Label Grid.Row="2" Grid.Column="0" Content="Head Sensor" />
-            <CheckBox  Grid.Row="2" Grid.Column="1" IsChecked="{Binding HeadSensor, Mode=OneWay}" Focusable="False" Content="" IsHitTestVisible="False" HorizontalAlignment="Center" Width="22"/>
+            <CheckBox  Grid.Row="2" Grid.Column="1" IsChecked="{Binding UpperSensor, Mode=OneWay}" Focusable="False" Content="" IsHitTestVisible="False" HorizontalAlignment="Center" Width="22"/>
             <!-- Torque-->
             <Label Grid.Row="3" Grid.Column="0" Content="Torque" />
             <TextBlock Grid.Row="3"  Grid.Column="1"  Text="{Binding Torque, StringFormat=F2}" HorizontalAlignment="Center" Width="0"/>

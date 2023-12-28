@@ -38,8 +38,13 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         #endregion
 
+        #region Private members
         int _id; 
         private readonly AdvanceServiceClient _client;
+
+        #endregion
+
+        #region Ctor
         public CanisterControlViewModel(AdvanceServiceClient client, int id)
         {
             _client = client;
@@ -64,6 +69,8 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     break;
             }
 
+            Steps = 100;
+
             _JogUp = new DelegateCommand(async p => await JogUpHandler(), (object o) => true);
             _JogDown = new DelegateCommand(async p => await JogDownHandler(), (object o) => true);
             _Stop = new DelegateCommand(async p => await StopHandler(), (object o) => true);
@@ -74,6 +81,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             _Update = new DelegateCommand(async p => await UpdateHandler(), (object o) => true);
             _Debug = new DelegateCommand(async p => await DebugHandler(), (object o) => true);
         }
+
+        #endregion
+
+        #region Handler Methods
 
         private async Task DebugHandler()
         {
@@ -157,14 +168,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             catch { }
         }
 
-        private string _Description;
+        #endregion
+
+        #region Notify Properties
+
+        private string _Description ="Unidentified";
         public string Description
         {
             get => _Description;
             set => SetProperty(ref _Description, value);
         }
 
-        private string _State;
+        private string _State = "";
         public string State
         {
             get => _State;
@@ -180,7 +195,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
 
         private bool _PreloadSensor;
-        public bool PreloadSensor
+        public bool UpperSensor
         {
             get => _PreloadSensor;
             set => SetProperty(ref _PreloadSensor, value);
@@ -218,7 +233,9 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             set => SetProperty(ref _Steps, value);
         }
 
+        #endregion
 
+        #region Commands
 
         public ICommand JogUp => _JogUp;
         private DelegateCommand _JogUp;
@@ -249,5 +266,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public ICommand Debug => _Debug;
         private DelegateCommand _Debug;
+
+        #endregion 
     }
 }

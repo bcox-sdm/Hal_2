@@ -145,9 +145,12 @@ enum EventIDs {
     ActiveToolHeadId=105;
     ActiveToolHeadMode=106;
 
-    CanisterHeadStatus=107;
-    CanisterTorque=108;
-    CanisterVendorState=109;
+    CanisterHeadStatus= 107;
+    CanisterTorque= 108;
+    CanisterVendorState= 109;
+    CanisterTorqueSetpoint= 110;
+    CanisterTorqueAverage= 111;
+    CanisterUpperSensor = 112;
 
 }
 

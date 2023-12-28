@@ -40,34 +40,34 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
 
         public CanisterControlPageViewModel(AdvanceServiceClient client) 
         {
-            CanisterControl = new CanisterControlViewModel[4];
+            // Initialize Canisters Controls
+            _CanisterControl = new CanisterControlViewModel[4];
             CanisterControl[0] = new CanisterControlViewModel(client, 0);
             CanisterControl[1] = new CanisterControlViewModel(client, 1);
             CanisterControl[2] = new CanisterControlViewModel(client, 2);
             CanisterControl[3] = new CanisterControlViewModel(client, 3);
 
-            GatedEventBase.Subscribe(CommonEvents.CanisterStatus, CanisterStatusHandler);
+            // Status Events Subscriptions
+            GatedEventBase.Subscribe(CommonEvents.CanisterStatus, (s,e,Args) => CanisterControl[Args.I].State = ((CanisterState)Args.I2).ToString());
             GatedEventBase.Subscribe(CommonEvents.CanisterHeadStatus, CanisterHeadStatusHandler);
-            GatedEventBase.Subscribe(CommonEvents.CanisterTorque, CanisterTorqueHandler);
-
+            GatedEventBase.Subscribe(CommonEvents.CanisterTorque, (s, e, Args) => CanisterControl[Args.I].Torque = Args.D);
+            GatedEventBase.Subscribe(CommonEvents.CanisterUpperSensor, (s,e,Args) => CanisterControl[Args.I].UpperSensor = Args.B);
+            GatedEventBase.Subscribe(CommonEvents.CanisterTorqueSetpoint, (s, e, Args) => CanisterControl[Args.I].TorqueSetpoint = Args.D);
+            GatedEventBase.Subscribe(CommonEvents.CanisterTorqueAverage, (s,e,Args) => CanisterControl[Args.I].TorqueAvg = Args.D);
 
         }
 
+        #region Event Handlers
 
-        private void CanisterTorqueHandler(IDescribe Sender, GatedEventBase ThisEvent, IntDoubleArgs Args)
-        {
-            CanisterControl[Args.I].Torque = Args.D;
-        }
+
         private void CanisterHeadStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, IntBoolArgs Args)
         {
             CanisterControl[Args.I*2].HeadSensor = Args.B;
             CanisterControl[(Args.I * 2)+1].HeadSensor = Args.B;
         }
 
-        private void CanisterStatusHandler(IDescribe Sender, GatedEventBase ThisEvent, IntIntArgs Args)
-        {
-            CanisterControl[Args.I].State = ((CanisterState)Args.I2).ToString();
-        }
+
+        #endregion
 
         private CanisterControlViewModel[] _CanisterControl;
         public CanisterControlViewModel[] CanisterControl
