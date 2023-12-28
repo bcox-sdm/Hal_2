@@ -212,7 +212,7 @@ namespace Common.Events
         private static bool _UpdateEventUI = false;
         public static bool UpdateEventUI { get { return _UpdateEventUI; } set { _UpdateEventUI = value; } }
 
-        private static bool _IsDebugLogging = false;
+        private static bool _IsDebugLogging = true;
         public static bool IsDebugLogging { get { return _IsDebugLogging; } set { _IsDebugLogging = value; } }
 
         private static bool _AllowNormalFaultProcessing = true;

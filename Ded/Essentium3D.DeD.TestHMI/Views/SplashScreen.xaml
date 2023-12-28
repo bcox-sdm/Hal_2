@@ -1,0 +1,35 @@
+﻿<Window x:Class="Essentium3D.DeD.TestHMI.Views.SplashScreen"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Essentium3D.DeD.TestHMI.Views" xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        mc:Ignorable="d"
+        Title="SplashScreen" Height="650" Width="800"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="{x:Null}" ContentRendered="Window_ContentRendered"
+        >
+    <Grid>
+        <materialDesign:Card UniformCornerRadius="15" Background="{DynamicResource MaterialDesignLightBackground}" materialDesign:ShadowAssist.ShadowDepth="Depth4" Margin="25" >
+            <StackPanel HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Orientation="Vertical">
+                <TextBlock Margin="24"
+                   HorizontalAlignment="Center"
+                   FontSize="48"
+                   FontWeight="Bold"
+                   Text="DeD" />
+                <Image Source="/Views/DeD.JPG" Height="351" Width="435"  />
+                <ProgressBar Margin="0 5 0 5" IsIndeterminate="True"></ProgressBar>
+                <TextBlock Margin="24"
+                   HorizontalAlignment="Center"
+                   FontSize="48"
+                   FontWeight="Bold"
+                   Text="Test HMI" />
+               
+            </StackPanel>
+        </materialDesign:Card>
+    </Grid>
+</Window>

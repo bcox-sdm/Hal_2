@@ -1,0 +1,47 @@
+﻿<Page x:Class="Essentium3D.DeD.TestHMI.Views.InitializingPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+      xmlns:local="clr-namespace:Essentium3D.DeD.TestHMI.Views"
+      xmlns:viewModels="clr-namespace:Essentium3D.DeD.TestHMI.ViewModels" 
+      xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+      mc:Ignorable="d" 
+      FontFamily="{StaticResource Roboto}"
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="InitializingPage">
+    <Grid>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="73*"/>
+            <RowDefinition Height="377*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="0*"/>
+        </Grid.ColumnDefinitions>
+        <Label Content="{Binding PrinterStateStr}" Grid.RowSpan="2" FontSize="48" />
+        <iconPacks:PackIconOcticons Width="48"
+                                       Height="48"
+                                       Margin="0,10,10,0"
+                                       HorizontalAlignment="Right"
+                                       Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
+                                       Kind="Dashboard" Grid.Row="0"/>
+
+        <StackPanel Orientation="Vertical" Grid.ColumnSpan="1" Grid.RowSpan="1" Grid.Row="1">
+            <Button HorizontalAlignment="Left" Command="{Binding ContinueConnectingOnErrorCommand}" Content="Restart Initialization" Height="68" Width="270" FontSize="20" Click="Button_Click"/>
+
+            <Separator Grid.ColumnSpan="2"/>
+
+            <Button Content="Open Door" Command="{Binding OpenDoor}" Margin="0,50,0,0" Width="221" Height="68" FontSize="20"/>
+            <Button Content="Close Door" Command="{Binding CloseDoor }" Margin="0,10,0,0" Width="221" Height="68" FontSize="20"/>
+
+            <StackPanel Orientation="Horizontal">
+                <Label Content="Safety Status:" HorizontalAlignment="Left" FontSize="20"/>
+                <Label Content="{Binding IOBoardVM.SafetyStatusStr}" HorizontalAlignment="Left" FontSize="20"/>
+            </StackPanel>
+        </StackPanel>
+
+    </Grid>
+</Page>
