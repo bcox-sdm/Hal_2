@@ -23,7 +23,7 @@ namespace Device_Comms_NetMQ
 
         //public Dictionary<string, Type> MsgTypes { get; set; }
 
-        public const bool LogCommsNetMQTraffic = true;
+        public const bool LogCommsNetMQTraffic = false;
 
         public event Common.Events.ErrorEventHandler ErrorEvent;
 
@@ -50,7 +50,16 @@ namespace Device_Comms_NetMQ
             //InitializeProcessorFunctions(MessageIdEnum, Desc);
         }
 
-        public void SetupOneToMany(string PullEndpoint, string PublisherEndpoint)
+        /// <summary>
+        /// Setup for Machine Side (Server)
+        /// 
+        /// The machine controller is a server in that it fields requests from one or more "watchers" or guis.
+        /// Requests are received on the PullEndpoint.  
+        /// Current status is broadcast to all subscribers ("watchers" or guis) on the PublisherEndpoint
+        /// </summary>
+        /// <param name="PullEndpoint">EndPoint to receive requests from Client</param>
+        /// <param name="PublisherEndpoint">EndPoint to publish status</param>
+        public void SetupMachineSide(string PullEndpoint, string PublisherEndpoint)
         {
             var ReceiveSocket = new PullSocket(PullEndpoint);
 
@@ -60,7 +69,16 @@ namespace Device_Comms_NetMQ
             StartUpThreads(ReceiveSocket, TransmitSocket);
         }
 
-        public void SetupManyToOne(string PushEndpoint, string SubscriberEndpoint)
+        /// <summary>
+        /// Setup for GUI Side (client)
+        /// 
+        /// The gui is a client that sends requests to the machine controller
+        /// Requests are sent on the PushEndpoint.  
+        /// Current status is received from the machine controller on the SubscriberEndpoint
+        /// </summary>
+        /// <param name="PushEndpoint">EndPoint to send requests</param>
+        /// <param name="SubscriberEndpoint">EndPoint to receive status</param>
+        public void SetupGuiSide(string PushEndpoint, string SubscriberEndpoint)
         {
             var ReceiveSocket = new SubscriberSocket();
             ReceiveSocket.Connect(SubscriberEndpoint);
@@ -132,7 +150,8 @@ namespace Device_Comms_NetMQ
                         try
                         {
                             byte[] test = ((IMessage)Message).ToByteArray();
-                            //Logger.WriteDebug("Sending msg: " + Message.LogString());
+                            if (LogCommsNetMQTraffic)
+                                Logger.WriteDebug("Sending msg: " + Message.ToString());
                             Transmitter.SendFrame(((IMessage)Message).ToByteArray());
                         }
                         catch (Exception e)

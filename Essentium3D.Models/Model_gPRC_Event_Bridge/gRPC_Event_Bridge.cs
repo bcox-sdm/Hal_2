@@ -69,11 +69,11 @@ namespace Model_gRPC_Event_Bridge
 
                 if (Settings.IsServer)
                 {
-                    Comms.SetupOneToMany(Settings.ClientEndpoint, Settings.ServerEndpoint);
+                    Comms.SetupMachineSide(Settings.ClientEndpoint, Settings.ServerEndpoint);
                 }
                 else
                 {
-                    Comms.SetupManyToOne(Settings.ClientEndpoint, Settings.ServerEndpoint);
+                    Comms.SetupGuiSide(Settings.ClientEndpoint, Settings.ServerEndpoint);
                 }
             }
         }

@@ -13,13 +13,14 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.IO;
+using System.Threading;
 
 namespace Essentium3D.DeD.API
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
-    public partial class MainWindow : Window
+    public partial class MainWindow : Window, IDescribe
     {
         public readonly string _configFilePath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}";
         private readonly string _featuresPath = $"{FilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FilePathCommon.FEATURES_FOLDER}";
@@ -68,8 +69,10 @@ namespace Essentium3D.DeD.API
                         throw new NotImplementedException("Product height sensor specified not recognized");
                 }
 
+                GatedEventBase.Subscribe(CommonEvents.SoftInitComplete, SoftInitCompleteHandler);
+
                 _product.MachineMaker.DoSoftInit();
-                CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(Bridge, CommonEvents.PwmBlower2Enabled, new BoolArgs() { B = true }));  // bdc test
+                
                 Application.Current.Exit += OnApplicationExit;
             }
             catch (Exception ex)
@@ -78,10 +81,21 @@ namespace Essentium3D.DeD.API
             }
         }
 
+        private void SoftInitCompleteHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            Thread.Sleep(1000);
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.PwmBlower2Enabled, new BoolArgs() { B = true }));  // bdc test
+        }
+
         private void OnApplicationExit(object sender, EventArgs e)
         {
             _product.MachineMaker.Shutdown(true);
             Application.Current.Exit -= OnApplicationExit;          // Handling is static, must remove handler or it will continue to consume memory
+        }
+
+        public string Describe(string Preface = "")					// Describes this model for use in a log file
+        {
+            return "DeDHMI";
         }
     }
 }

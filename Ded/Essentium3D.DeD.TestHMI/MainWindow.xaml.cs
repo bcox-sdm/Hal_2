@@ -11,12 +11,12 @@ namespace Essentium3D.DeD.TestHMI
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
-    public partial class MainWindow : Window
+    public partial class MainWindow : Window, IDescribe
     {
         // TestHMI Main window
 
-        private InitEventProcessor MachineMaker;                    // todo convert to service instead of referencing directly here
-        public gRPCEventBridge Bridge;                              // todo convert to service instead of referencing directly here
+        private InitEventProcessor MachineMaker;
+        public gRPCEventBridge Bridge;
 
         public MainWindow()
         {
@@ -29,11 +29,21 @@ namespace Essentium3D.DeD.TestHMI
             var ConfigFile = Path.Combine(FilePaths.CONFIG_BASE_PATH, FilePaths.CONFIG_FOLDER, "EventBridge-TestHMI.json");
             Bridge = new gRPCEventBridge("TestHMI", EventContainers, typeof(EventIDs), ConfigFile);
 
+            GatedEventBase.Subscribe(CommonEvents.SoftInitComplete, SoftInitCompleteHandler);
             //DataContext = MainViewModel;
 
             MachineMaker.DoSoftInit();
-            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(Bridge, CommonEvents.PwmBlower1Enabled, new BoolArgs() { B = true }));  // bdc test
             Application.Current.Exit += OnApplicationExit;
+        }
+
+        private void SoftInitCompleteHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.PwmBlower1Enabled, new BoolArgs() { B = true }));  // bdc test
+        }
+
+        public string Describe(string Preface = "")					// Describes this model for use in a log file
+        {
+            return "TestHMI";
         }
 
         private void OnApplicationExit(object sender, EventArgs e)
