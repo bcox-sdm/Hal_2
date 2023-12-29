@@ -91,22 +91,22 @@
             <!-- State-->
 
             <Label Grid.Row="0" Grid.Column="0" Content="State" />
-            <TextBlock Grid.Row="0"  Grid.Column="1"  Text="{Binding State, StringFormat=F2}" HorizontalAlignment="Center" Width="0"/>
+            <TextBlock Grid.Row="0"  Grid.Column="1"  Text="Test" HorizontalAlignment="Center" />
             <!-- Upper Sensor-->
             <Label Grid.Row="1" Grid.Column="0" Content="Upper Sensor" />
-            <CheckBox  Grid.Row="1" Grid.Column="1" IsChecked="{Binding PreloadSensor, Mode=OneWay}" Focusable="False" Content="" IsHitTestVisible="False" HorizontalAlignment="Center" Width="22"/>
+            <CheckBox  Grid.Row="1" Grid.Column="1" IsChecked="{Binding UpperSensor, Mode=OneWay}" Focusable="False" Content="" IsHitTestVisible="False" HorizontalAlignment="Center" Width="22"/>
             <!-- Head Sensor-->
             <Label Grid.Row="2" Grid.Column="0" Content="Head Sensor" />
-            <CheckBox  Grid.Row="2" Grid.Column="1" IsChecked="{Binding UpperSensor, Mode=OneWay}" Focusable="False" Content="" IsHitTestVisible="False" HorizontalAlignment="Center" Width="22"/>
+            <CheckBox  Grid.Row="2" Grid.Column="1" IsChecked="{Binding HeadSensor, Mode=OneWay}" Focusable="False" Content="" IsHitTestVisible="False" HorizontalAlignment="Center" Width="22"/>
             <!-- Torque-->
             <Label Grid.Row="3" Grid.Column="0" Content="Torque" />
-            <TextBlock Grid.Row="3"  Grid.Column="1"  Text="{Binding Torque, StringFormat=F2}" HorizontalAlignment="Center" Width="0"/>
+            <TextBlock Grid.Row="3"  Grid.Column="1"  Text="{Binding Torque, StringFormat=F2}" HorizontalAlignment="Center" />
             <!-- Torque SetPoint-->
             <Label Grid.Row="4" Grid.Column="0" Content="Torque Setpoint" />
-            <TextBlock Grid.Row="4"  Grid.Column="1"  Text="{Binding TorqueSetpoint, StringFormat=F2}" HorizontalAlignment="Center" Width="0"/>
+            <TextBlock Grid.Row="4"  Grid.Column="1"  Text="{Binding TorqueSetpoint, StringFormat=F2}" HorizontalAlignment="Center" />
             <!-- Torque Avg-->
             <Label Grid.Row="5" Grid.Column="0" Content="Torque Avg." />
-            <TextBlock Grid.Row="5"  Grid.Column="1"  Text="{Binding TorqueAvg, StringFormat=F2}" HorizontalAlignment="Center" Width="0"/>
+            <TextBlock Grid.Row="5"  Grid.Column="1"  Text="{Binding TorqueAvg, StringFormat=F2}" HorizontalAlignment="Center"/>
         </Grid>
     </Grid>
 </UserControl>

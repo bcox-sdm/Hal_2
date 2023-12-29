@@ -264,7 +264,7 @@ namespace Essentium3D.Hse240.API.Services
 
         public override async Task<Empty> CanisterDebug(CanisterRequest request, ServerCallContext context)
         {
-            await _advanceService.CanisterRefresh(request.Id);
+            await _advanceService.CanisterDebug();
             return new Empty();
         }
 

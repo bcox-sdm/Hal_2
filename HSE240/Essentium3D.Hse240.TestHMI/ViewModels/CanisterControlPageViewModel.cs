@@ -48,13 +48,18 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             CanisterControl[3] = new CanisterControlViewModel(client, 3);
 
             // Status Events Subscriptions
-            GatedEventBase.Subscribe(CommonEvents.CanisterStatus, (s,e,Args) => CanisterControl[Args.I].State = ((CanisterState)Args.I2).ToString());
+            GatedEventBase.Subscribe(CommonEvents.CanisterStatus, CanisterStatusHandler);
             GatedEventBase.Subscribe(CommonEvents.CanisterHeadStatus, CanisterHeadStatusHandler);
             GatedEventBase.Subscribe(CommonEvents.CanisterTorque, (s, e, Args) => CanisterControl[Args.I].Torque = Args.D);
             GatedEventBase.Subscribe(CommonEvents.CanisterUpperSensor, (s,e,Args) => CanisterControl[Args.I].UpperSensor = Args.B);
             GatedEventBase.Subscribe(CommonEvents.CanisterTorqueSetpoint, (s, e, Args) => CanisterControl[Args.I].TorqueSetpoint = Args.D);
             GatedEventBase.Subscribe(CommonEvents.CanisterTorqueAverage, (s,e,Args) => CanisterControl[Args.I].TorqueAvg = Args.D);
 
+        }
+
+        private void CanisterStatusHandler(IDescribe sender, GatedEventWithArgs<IntIntArgs> ThisEvent, IntIntArgs Args)
+        {
+            CanisterControl[Args.I].State = ((CanisterState)Args.I2).ToString();
         }
 
         #region Event Handlers

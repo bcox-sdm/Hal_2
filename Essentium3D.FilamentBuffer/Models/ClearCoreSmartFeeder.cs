@@ -633,16 +633,7 @@ namespace Essentium3D.SmartFeeder.Models
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
-            ;
-            if (_canisterSM[canisterNum].State != CanisterState.AutoMode)
-            {
-                Log.LogError($"Canister {canisterNum} is not in Auto Feed Mode");
-                return false;
-            }
-
-
-            // Calculate Distance to Steps
-
+            
             int steps = (int)(distance);
             // Command Steps
             SendCommand(CommandFactory.MoveSteps(canisterNum, steps, speed));
