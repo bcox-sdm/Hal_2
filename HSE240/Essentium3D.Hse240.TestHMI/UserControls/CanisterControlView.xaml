@@ -91,7 +91,7 @@
             <!-- State-->
 
             <Label Grid.Row="0" Grid.Column="0" Content="State" />
-            <TextBlock Grid.Row="0"  Grid.Column="1"  Text="Test" HorizontalAlignment="Center" />
+            <TextBlock Grid.Row="0"  Grid.Column="1"  Text="{Binding State}" HorizontalAlignment="Center" />
             <!-- Upper Sensor-->
             <Label Grid.Row="1" Grid.Column="0" Content="Upper Sensor" />
             <CheckBox  Grid.Row="1" Grid.Column="1" IsChecked="{Binding UpperSensor, Mode=OneWay}" Focusable="False" Content="" IsHitTestVisible="False" HorizontalAlignment="Center" Width="22"/>
