@@ -9,8 +9,6 @@ namespace Essentium3D.DeD.Models
 {
     public class GcodeSegmentStreamer : GcodeSegmentStreamerBase
     {
-        public delegate bool RecipeComparison(Gnode.Gnode candidate, Gnode.Gnode d);
-
         // Longest line
         //    if (gnode.Length > TopLines[i].Length)
         // Least Y (6:00 position)

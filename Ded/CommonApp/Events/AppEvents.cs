@@ -9,12 +9,22 @@ namespace CommonApp.Events
 
         public static GatedEventWithArgs<BoolArgs>          EStopPressed;           // True if estop pressed
 
+        // BuildControl Events
+
+        public static GatedEvent                            Print;
+        public static GatedEvent                            PausePrint;
+        public static GatedEvent                            CancelPrint;
+        public static GatedEvent                            ResumePrint;
+
         // Laser Events
         public static GatedEventWithArgs<BoolArgs>          LaserEnable;            // True if laser enabled
         public static GatedEventWithArgs<BoolArgs>          LaserAiming;            // True if aiming laser enabled
 
         // Inputs
         public static GatedEventWithArgs<BoolArgs>          BLTouchDepressed;        // True if depressed, false if extended
+
+        // Outputs
+        public static GatedEventWithArgs<BoolArgs>          ArgonValveOpen;         // True if valve open
 
         // MeasurePart events
         

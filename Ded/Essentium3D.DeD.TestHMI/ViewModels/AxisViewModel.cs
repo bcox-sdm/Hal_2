@@ -1,6 +1,7 @@
-﻿using EnumsNET;
+﻿using Common;
+using EnumsNET;
 using Essentium3D.Agito.Domain;
-using Essentium3D.DesktopApps.Domain;
+//using Essentium3D.DesktopApps.Domain;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -8,7 +9,7 @@ using System.Runtime.CompilerServices;
 
 namespace Essentium3D.DeD.TestHMI.ViewModels  
 {
-    public class AxisViewModel :  INotifyPropertyChanged
+    public class AxisViewModel :  ViewModelBase
     {
         public AxisViewModel(string axisDescription)
         {
@@ -233,35 +234,5 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         }
 
         #endregion Heater Properties
-
-        #region INotifyPropertyChanged Members
-        protected bool SetProperty<T>(ref T field, T newValue, [CallerMemberName] string propertyName = null)
-        {
-            if (!EqualityComparer<T>.Default.Equals(field, newValue))
-            {
-                field = newValue;
-                this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-                return true;
-            }
-
-            return false;
-        }
-
-        /// <summary>
-        /// Raised when a property on this object has a new value.
-        /// </summary>
-        public new event PropertyChangedEventHandler? PropertyChanged;
-
-        /// <summary>
-        /// Raises this object's PropertyChanged event.
-        /// </summary>
-        /// <param name="propertyName">The property that has a new value.</param>
-        protected virtual void NotifyPropertyChanged([CallerMemberName] string propertyName = null)
-        {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
-
-        #endregion // INotifyPropertyChanged Members
-
     }
 }

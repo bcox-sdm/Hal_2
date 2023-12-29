@@ -1,16 +1,14 @@
 ﻿using Common;
 using Common.GatedEvents;
 using Essentium3D.Agito.Domain;
-using Essentium3D.DesktopApps.Domain;
+//using Essentium3D.DesktopApps.Domain;
 using Essentium3D.DeD.TestHMI.Views;
 using Essentium3D.Internal.Domain.Enums;
 using Common.Events;
 using MahApps.Metro.IconPacks;
 using MaterialDesignThemes.Wpf;
-using Model_gRPC_Event_Bridge;
 using System;
 using System.Collections.ObjectModel;
-using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
@@ -21,11 +19,12 @@ using System.Runtime.CompilerServices;
 
 namespace Essentium3D.DeD.TestHMI.ViewModels
 {
-    public partial class MainViewModel : DeviceBase, IDescribe, IDisposable, INotifyPropertyChanged
+    public partial class MainViewModel : ViewModelBase, IDescribe, IDisposable, INotifyPropertyChanged
     {
         #region SubViewModels
 
         public AxisViewModel[] Axes { get; set; }
+        public PrintingPageViewModel PrintingPageVM { get; set; }
 
         #endregion SubViewModels
 
@@ -55,7 +54,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
         {
             PrinterState = Args.PrinterState;
-            System.Diagnostics.Debug.WriteLine($"New State: {PrinterState} VM");
+            Logger.WriteDebug($"New State: {PrinterState} VM");
             PrinterStateStr = Args.PrinterState.ToString().Replace('_', ' ');
         }
 
@@ -322,6 +321,8 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             Axes = new AxisViewModel[AxisNames.Length];
             for (int i = 0; i < AxisNames.Length; i++)
                 Axes[i] = new AxisViewModel(AxisNames[i]);
+
+            PrintingPageVM = new PrintingPageViewModel(RunTask);
 
 
             if (RunTask)                                     // Will be null if instantiated for unit tests

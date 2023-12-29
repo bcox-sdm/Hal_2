@@ -82,6 +82,7 @@ namespace Essentium3D.DeD.TestHMI
             }
             _allowDirectNavigation = false;
         }
+
         public string Describe(string Preface = "")					// Describes this model for use in a log file
         {
             return "TestHMI";

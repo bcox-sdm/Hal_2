@@ -5,6 +5,8 @@ namespace Essentium3D.DeD.Models
 {
     public class SamplingRecipe
     {
+        public delegate bool RecipeComparison(Gnode.Gnode candidate, Gnode.Gnode d);
+
         public RecipeComparison Comparison;
         public double LastZ = 0;
         private const int MaxSamples = 10;

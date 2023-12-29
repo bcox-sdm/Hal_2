@@ -19,7 +19,7 @@
             <materialDesign:PackIcon Width="48" Height="48" Margin="0,10,10,0" HorizontalAlignment="Right"  Kind="Printer3dNozzle" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Grid.Row="1" Margin="0,0,0,0">
-            <Button Content="Begin Print" Command="{Binding StartPrintCommand}" IsEnabled="{Binding BeginPrintEnabled}" Width="150" Height="60" Margin="20,0,0,0" FontSize="20"/>
+            <Button Content="Begin Print" Click="Print_Click" IsEnabled="{Binding BeginPrintEnabled}" Width="150" Height="60" Margin="20,0,0,0" FontSize="20"/>
             <Label Content="{Binding SelectedFile}" Margin="20,0,0,0" FontSize="14" VerticalAlignment="Center" Height="60" Width="609"/>
         </StackPanel>
         <Grid Visibility="{Binding ShowPrintProgress}" Grid.Row="2">
@@ -46,9 +46,9 @@
         </Grid>
         <Grid Grid.Row="2" Visibility="{Binding ShowPauseSecction}" VerticalAlignment="Top" Margin="5,130,5,0" Height="42">
             <StackPanel Orientation="Horizontal"  Margin="0,0,0,-30">
-                <Button Margin="5" Visibility="{Binding ShowPause}"  Style="{StaticResource MaterialDesignFlatSecondaryDarkBgButton}" Command="{Binding PausePrintCommand}" FontSize="20" Height="60" Width="150">Pause</Button>
-                <Button Margin="5" Visibility="{Binding ShowCancelAndResume}"  Background="DarkRed" Command="{Binding CancelPrintCommand}" FontSize="20" Height="60" Width="150">Cancel</Button>
-                <Button Margin="5" Visibility="{Binding ShowCancelAndResume}" Command="{Binding ResumePrintCommand}" FontSize="20" Height="60" Width="150">Resume</Button>
+                <Button Margin="5" Visibility="{Binding ShowPause}"  Style="{StaticResource MaterialDesignFlatSecondaryDarkBgButton}" Click="Pause_Click" FontSize="20" Height="60" Width="150">Pause</Button>
+                <Button Margin="5" Visibility="{Binding ShowCancelAndResume}"  Background="DarkRed" Click="Cancel_Click" FontSize="20" Height="60" Width="150">Cancel</Button>
+                <Button Margin="5" Visibility="{Binding ShowCancelAndResume}" Click="Cancel_Click" FontSize="20" Height="60" Width="150">Resume</Button>
             </StackPanel>
         </Grid>
     </Grid>
