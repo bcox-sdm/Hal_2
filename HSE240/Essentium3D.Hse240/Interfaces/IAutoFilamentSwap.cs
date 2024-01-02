@@ -14,21 +14,17 @@ namespace Essentium3D.Hse240.Interfaces
         int CanisterJogSpeed { get; set; }
         void CanisterJog(int canisterNum, Directions direction);
         void CanisterStop(int canisterNum);
+        bool CanisterMoveSteps(int canisterNum, int steps);
         bool CanisterLoad(int canisterNum, CancellationToken cancellationToken);
         bool CanisterUnload(int canisterNum, CancellationToken cancellationToken);
         bool CanisterSwap(int toolheadId);
         bool InPrintSwap(int canisterNum);
-
-        bool CanisterSetAuto(int canisterNum);
+        void CanisterReset(int canisterNum);
+        bool CanisterSetAuto(int canisterNum, bool state = true);
         CanisterState GetCanisterState(int canisterNum);
-
         bool ValidateCanistersReadyToPrint(List<int> involvedToolheads);
         void InitializeCanisters();
-
-        void RecoverCanisters(int Canister);
-
         int GetCanisterNumber();
-
         void SetSmartFeederParameters();
     }
 }

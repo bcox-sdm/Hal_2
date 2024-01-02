@@ -354,8 +354,6 @@ namespace Essentium3D.Hse.Models
 
         public abstract void Recover();
 
-        public abstract dynamic GetStatus();
-
         public abstract void ResetLatchedErrors();
 
         private double GetFeedRate()

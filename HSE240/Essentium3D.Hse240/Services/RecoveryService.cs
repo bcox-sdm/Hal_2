@@ -81,7 +81,7 @@ namespace Essentium3D.Hse240.Services
             var index = 0;
             for (index = 0; index < autoFilamentSwap.GetCanisterNumber(); index++)
             {
-                autoFilamentSwap.RecoverCanisters(index);
+                autoFilamentSwap.CanisterReset(index);
             }
 
              (_controller as ISafetyDoor).CloseDoor();

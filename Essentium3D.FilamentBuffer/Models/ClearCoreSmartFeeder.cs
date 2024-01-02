@@ -8,6 +8,8 @@ using System.Net;
 using Microsoft.Extensions.Logging;
 using NLog.Extensions.Logging;
 using NLog;
+using Google.Protobuf.WellKnownTypes;
+using System;
 
 namespace Essentium3D.SmartFeeder.Models
 {
@@ -53,13 +55,13 @@ namespace Essentium3D.SmartFeeder.Models
         public double PulsesPerMM_Numerator { get; set; } = 800;
         public double PulsesPerMM_Denominator { get; set; } = 25.73;
         public virtual Version FirmwareVersion { get; set; } = new Version("0.0.0");
-        public virtual double[] Torques { get; set; }
-        public List<double>[] TorqueAverageList { get; set; }
-        public virtual int[] MotorStatus { get; set; }
+        public virtual double[] Torques { get; private set; }
+        public List<double>[] TorqueAverageList { get; private set; }
+        public virtual int[] MotorStatus { get; private set; }
 
         // public virtual CanisterState[] CanisterStates { get; set; }
-        public virtual bool[] PreloadSensors { get; set; }
-        public virtual bool[] ToolheadSensors { get; set; }
+        public virtual bool[] PreloadSensors { get; private set; }
+        public virtual bool[] ToolheadSensors { get; private set; }
 
         public double TorqueThreshold { get; set; } = 8; // In percentage of max torque around TorqueSetpoint
         public int RecoverySpeed { get; set; } = 1000;
@@ -193,7 +195,9 @@ namespace Essentium3D.SmartFeeder.Models
                                 FirmwareVersion = new Version(responseMsg.Parameters[0], responseMsg.Parameters[1], responseMsg.Parameters[2]);
                                 break;
                             case Response.TORQUE:
-                                Torques[responseMsg.ModuleId] = (double)(responseMsg.Parameters[0] / 100.0);
+                                SetTorquesValue(responseMsg.ModuleId, (double)(responseMsg.Parameters[0] / 100.0));
+
+                                // Check Torque Error
                                 if (Math.Abs(Torques[responseMsg.ModuleId] - TorqueSetPoint[responseMsg.ModuleId]) >= TorqueThreshold & CanHandleTorqueError)
                                 {
                                     CanHandleTorqueError = false;
@@ -215,9 +219,11 @@ namespace Essentium3D.SmartFeeder.Models
 
                                 // Add Torque values while loading. Get Average for a Canister.
                                 if (_canisterSM[responseMsg.ModuleId].State == CanisterState.Loading)
+                                {
                                     TorqueAverageList[responseMsg.ModuleId].Add(Torques[responseMsg.ModuleId]);
+                                    UpdateTorqueAverage(responseMsg.ModuleId);
+                                }
 
-                                CommonEvents.Processor.AddTask(new TaskEvent<IntDoubleArgs>(this, CommonEvents.CanisterTorque, new IntDoubleArgs() { I = responseMsg.ModuleId,  D= Torques[responseMsg.ModuleId] }));
                                 break;
                             case Response.STATUS:
                                 for (int i = 0; i < NumberOfCanisters; i++)
@@ -232,7 +238,7 @@ namespace Essentium3D.SmartFeeder.Models
                                 {
                                     _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Preload);
                                 }
-                                PreloadSensors[responseMsg.ModuleId] = true;
+                                SetPreloadSensorValue(responseMsg.ModuleId, true);
                                 break;
                             case Response.HEADSWITCH_PRESSED:
                                 if (_canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.LoadDone))
@@ -240,8 +246,7 @@ namespace Essentium3D.SmartFeeder.Models
                                     _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.LoadDone);
                                     Stop(responseMsg.ModuleId);
                                 }
-                                ToolheadSensors[responseMsg.ModuleId / 2] = true;
-                                CommonEvents.Processor.AddTask(new TaskEvent<IntBoolArgs>(this, CommonEvents.CanisterHeadStatus, new IntBoolArgs() { I = responseMsg.ModuleId / 2, B = ToolheadSensors[responseMsg.ModuleId / 2] }));
+                                SetHeadSensorValue(responseMsg.ModuleId / 2, true);
                                 Log.LogInformation($"HeadSwitch Pressed: {responseMsg.ModuleId}");
                                 break;
                             case Response.RUNOUT:
@@ -250,7 +255,7 @@ namespace Essentium3D.SmartFeeder.Models
                                                             $"Filament Runout on Canister {responseMsg.ModuleId}");
                                 CommonEvents.Processor.AddTask(HseEventArgs.Task(this, args));
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Runout);
-                                PreloadSensors[responseMsg.ModuleId] = false;
+                                SetPreloadSensorValue(responseMsg.ModuleId, false);
                                 Task.Run(() =>
                                 {
                                     Stop(responseMsg.ModuleId);
@@ -286,7 +291,7 @@ namespace Essentium3D.SmartFeeder.Models
                                     });
 
                                 }
-                                PreloadSensors[canisterNum] = false;
+                                SetPreloadSensorValue(responseMsg.ModuleId, false);
                                 break;
                             case Response.INVALID_UNLOAD:
                                 Log.LogError($"Invalid Unload command to canister: {responseMsg.ModuleId}");
@@ -308,7 +313,7 @@ namespace Essentium3D.SmartFeeder.Models
                                 Log.LogError($"Unload Timeout on canister: {responseMsg.ModuleId}");
                                 break;
                             case Response.PRELOAD_SENSOR:
-                                PreloadSensors[responseMsg.ModuleId] = responseMsg.Parameters[0] > 0;
+                                SetPreloadSensorValue(responseMsg.ModuleId, responseMsg.Parameters[0] > 0);
                                 var state = _canisterSM[responseMsg.ModuleId].State;
                                 if (PreloadSensors[responseMsg.ModuleId] && _canisterSM[responseMsg.ModuleId].CanFire(CanisterTriggers.Preload))
                                 {
@@ -316,8 +321,7 @@ namespace Essentium3D.SmartFeeder.Models
                                 }
                                 break;
                             case Response.HEADSWITCH:
-                                ToolheadSensors[responseMsg.ModuleId / 2] = responseMsg.Parameters[0] != 0;
-                                CommonEvents.Processor.AddTask(new TaskEvent<IntBoolArgs>(this, CommonEvents.CanisterHeadStatus, new IntBoolArgs() { I = responseMsg.ModuleId / 2, B = ToolheadSensors[responseMsg.ModuleId / 2] }));
+                                SetHeadSensorValue(responseMsg.ModuleId / 2, responseMsg.Parameters[0] != 0);
                                 break;
                             case Response.JOGGING:
                                 _canisterSM[responseMsg.ModuleId].Fire(CanisterTriggers.Jog);
@@ -347,58 +351,6 @@ namespace Essentium3D.SmartFeeder.Models
             });
 
 
-        }
-
-
-        private void OnTimedEvent(Object source, System.Timers.ElapsedEventArgs e)
-        {
-            // Code to be executed at the end of Timer 
-            ResetTimer++;
-            if (ResetTimer > 2)
-            {
-                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)EventLocalCodes.SMARTFEEDER_CLEARCORE_DISCONNECTED,
-                            ModelNames.SmartFeeder,
-                            $"ClearCore Disconnected.Please check if the Ethernet cable is connected and Clearcore is Powered on. Try Restarting the HMI");
-                CommonEvents.Processor.AddTask(HseEventArgs.Task(this, args));
-                Disconnect();
-
-            }
-
-        }
-        /// <summary>
-        /// Update the TorqueSetPoint using the Torque average measured during load
-        /// </summary>
-        /// <param name="canisterNum"></param>
-        private void UpdateTorqueSetPoint(int canisterNum)
-        {
-
-            //Update Torque SetPoint with Average
-            if (TorqueAverageList[canisterNum].Count() > 0)
-            {
-                double torqueAverage = Math.Round(TorqueAverageList[canisterNum].Average(), 2) + TorquePreload;
-                TorqueSetPoint[canisterNum] = torqueAverage > 0 ? torqueAverage : TorqueSetPoint[canisterNum];
-            }
-        }
-
-        private ModelNames ModelNameFromCanisterNumber(int canisterNumber)
-        {
-            ModelNames Response = ModelNames.NoName;
-            switch (canisterNumber)
-            {
-                case 0:
-                    Response = ModelNames.Canister0;
-                    break;
-                case 1:
-                    Response = ModelNames.Canister1;
-                    break;
-                case 2:
-                    Response = ModelNames.Canister2;
-                    break;
-                case 3:
-                    Response = ModelNames.Canister3;
-                    break;
-            }
-            return Response;
         }
 
         #endregion
@@ -681,16 +633,7 @@ namespace Essentium3D.SmartFeeder.Models
         {
             if (!ValidateCanisterInput(canisterNum))
                 throw new ArgumentOutOfRangeException();
-            ;
-            if (_canisterSM[canisterNum].State != CanisterState.AutoMode)
-            {
-                Log.LogError($"Canister {canisterNum} is not in Auto Feed Mode");
-                return false;
-            }
-
-
-            // Calculate Distance to Steps
-
+            
             int steps = (int)(distance);
             // Command Steps
             SendCommand(CommandFactory.MoveSteps(canisterNum, steps, speed));
@@ -793,6 +736,85 @@ namespace Essentium3D.SmartFeeder.Models
 
         #region Private
 
+        private void OnTimedEvent(Object source, System.Timers.ElapsedEventArgs e)
+        {
+            // Code to be executed at the end of Timer 
+            ResetTimer++;
+            if (ResetTimer > 2)
+            {
+                var args = new HseEventArgs(ErrorSeverity.Critical, (uint)EventLocalCodes.SMARTFEEDER_CLEARCORE_DISCONNECTED,
+                            ModelNames.SmartFeeder,
+                            $"ClearCore Disconnected.Please check if the Ethernet cable is connected and Clearcore is Powered on. Try Restarting the HMI");
+                CommonEvents.Processor.AddTask(HseEventArgs.Task(this, args));
+                Disconnect();
+
+            }
+
+        }
+
+        /// <summary>
+        /// Update the TorqueSetPoint using the Torque average measured during load
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        private void UpdateTorqueSetPoint(int canisterNum)
+        {
+            //Update Torque SetPoint with Average
+            if (TorqueAverageList[canisterNum].Count() > 0)
+            {
+                double torqueAverage = Math.Round(TorqueAverageList[canisterNum].Average(), 2) + TorquePreload;
+                TorqueSetPoint[canisterNum] = torqueAverage > 0 ? torqueAverage : TorqueSetPoint[canisterNum];
+                CommonEvents.Processor.AddTask(new TaskEvent<IntDoubleArgs>(this, CommonEvents.CanisterTorqueSetpoint, new IntDoubleArgs() { I = canisterNum, D = TorqueSetPoint[canisterNum] }));
+            }
+        }
+
+        /// <summary>
+        /// Setter for array property PreloadSensor
+        /// </summary>
+        /// <param name="index"></param>
+        /// <param name="value"></param>
+        /// <exception cref="IndexOutOfRangeException"></exception>
+        public void SetTorquesValue(int index, double value)
+        {
+            if (index < 0 || index >= Torques.Length)
+            {
+                throw new IndexOutOfRangeException("Index is out of range.");
+            }
+
+            Torques[index] = value;
+
+            CommonEvents.Processor.AddTask(new TaskEvent<IntDoubleArgs>(this, CommonEvents.CanisterTorque, new IntDoubleArgs() { I = index, D = value }));
+        }
+
+        private void UpdateTorqueAverage(int canisterNum)
+        {
+            if (TorqueAverageList[canisterNum].Count() > 0)
+            {
+                double torqueAverage = Math.Round(TorqueAverageList[canisterNum].Average(), 2);
+                CommonEvents.Processor.AddTask(new TaskEvent<IntDoubleArgs>(this, CommonEvents.CanisterTorqueAverage, new IntDoubleArgs() { I = canisterNum, D = torqueAverage }));
+            }
+        }
+
+        private ModelNames ModelNameFromCanisterNumber(int canisterNumber)
+        {
+            ModelNames Response = ModelNames.NoName;
+            switch (canisterNumber)
+            {
+                case 0:
+                    Response = ModelNames.Canister0;
+                    break;
+                case 1:
+                    Response = ModelNames.Canister1;
+                    break;
+                case 2:
+                    Response = ModelNames.Canister2;
+                    break;
+                case 3:
+                    Response = ModelNames.Canister3;
+                    break;
+            }
+            return Response;
+        }
+
         /// <summary>
         /// Request update to firmware version
         /// </summary>
@@ -803,7 +825,6 @@ namespace Essentium3D.SmartFeeder.Models
 
             Thread.Sleep(100);
         }
-
 
         /// <summary>
         /// Updates Preload Sensor State
@@ -852,7 +873,7 @@ namespace Essentium3D.SmartFeeder.Models
         /// </summary>
         /// <param name="moduleId"></param>
         /// <returns></returns>
-        private bool ValidateModuleId(int moduleId) => ValidateCanisterInput(moduleId) || Enum.IsDefined(typeof(ModuleIds), moduleId);
+        private bool ValidateModuleId(int moduleId) => ValidateCanisterInput(moduleId) || System.Enum.IsDefined(typeof(ModuleIds), moduleId);
 
         /// <summary>
         /// Wraps Send method from clearcore device to use <paramref name="command"/>
@@ -886,6 +907,43 @@ namespace Essentium3D.SmartFeeder.Models
         /// <param name="millimeters"></param>
         /// <returns></returns>
         private int ConvertToPulses(double millimeters) => (int)(millimeters * _stepsPerMilimeter);
+
+        /// <summary>
+        /// Setter for array property HeadSensor
+        /// </summary>
+        /// <param name="index"></param>
+        /// <param name="value"></param>
+        /// <exception cref="IndexOutOfRangeException"></exception>
+        public void SetHeadSensorValue(int index, bool value)
+        {
+            if (index < 0 || index >=ToolheadSensors.Length)
+            {
+                throw new IndexOutOfRangeException("Index is out of range.");
+            }
+
+            ToolheadSensors[index] = value;
+
+            CommonEvents.Processor.AddTask(new TaskEvent<IntBoolArgs>(this, CommonEvents.CanisterHeadStatus, new IntBoolArgs() { I = index, B = value }));
+
+        }
+
+        /// <summary>
+        /// Setter for array property PreloadSensor
+        /// </summary>
+        /// <param name="index"></param>
+        /// <param name="value"></param>
+        /// <exception cref="IndexOutOfRangeException"></exception>
+        public void SetPreloadSensorValue(int index, bool value)
+        {
+            if (index < 0 || index >= PreloadSensors.Length)
+            {
+                throw new IndexOutOfRangeException("Index is out of range.");
+            }
+
+            PreloadSensors[index] = value;
+
+            CommonEvents.Processor.AddTask(new TaskEvent<IntBoolArgs>(this, CommonEvents.CanisterUpperSensor, new IntBoolArgs() { I = index, B  = value }));
+        }
 
 
         #endregion

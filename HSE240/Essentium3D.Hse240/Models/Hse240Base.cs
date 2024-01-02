@@ -340,11 +340,6 @@ namespace Essentium3D.Hse240.Models
             throw new BaseNotImplementedException();
         }
 
-        public override dynamic GetStatus()
-        {
-            throw new BaseNotImplementedException();
-        }
-
         public override void SetHomePositions()
         {
             throw new BaseNotImplementedException();
