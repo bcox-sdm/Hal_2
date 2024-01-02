@@ -224,7 +224,10 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             {
                 case ErrorSeverity.ResolveError:
                     foreach (Notification thisNotification in foundNotifications)
+                    {
                         thisNotification.Resolved = true;
+                    }
+                        
                     HseEventCritical = "";
                     break;
                 case ErrorSeverity.Critical:
@@ -253,7 +256,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                     HseEventCritical = args.Message;
                     SelectedIndex = (int)Tabs.Recovery;
                     break;
-                default:
+                case ErrorSeverity.NonCritical:
                     foreach (Notification thisNotification in foundNotifications)
                         AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
                     if (!AtLeastOneNotificationActive)
@@ -273,6 +276,25 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         });
                     }
                     break;
+                default:
+                    foreach (Notification thisNotification in foundNotifications)
+                        AtLeastOneNotificationActive |= !thisNotification.ActionTaken;
+                    if (!AtLeastOneNotificationActive)
+                    {
+                        Notifications.Add(new Notification()
+                        {
+                            Id = id,
+                            Args = args,
+                            Action = () =>
+                            {
+                                
+                            },
+                            Dismiss = () => { removeNotification(id); }
+                        });
+                    }
+                    HseEventCritical = args.Message;
+                    break;
+
             }
             var aux = Notifications.Select(D => D).ToList();
             Notifications = null; // force update
