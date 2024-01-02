@@ -28,12 +28,9 @@ namespace Essentium3D.Hse.Models
         public abstract void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken);
         public abstract void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp, CancellationToken canToken);
         public abstract List<double> CreateBedMapDataTable(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, List<double> bedMapData, bool decayThirdDim = true);
-        public abstract void CloseSafetyRelay();
-        public abstract void OpenSafetyRelay();
         public abstract void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false);
 
         #endregion Methods
-
 
         #region Events
 

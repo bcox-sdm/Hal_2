@@ -983,7 +983,7 @@ namespace Essentium3D.Hse240.Services
             });
             canToken.ThrowIfCancellationRequested();
 
-            hse.OpenSafetyRelay();
+            (hse as ISafetyRelay)?.OpenSafetyRelay();
 
             hse.SwapToolhead((ToolHeadId)otherToolHeadIndex, SwapToolheadMode.PRINT_MODE);
 
@@ -1013,7 +1013,7 @@ namespace Essentium3D.Hse240.Services
             hse.IsCalibrated = false;
             canToken.ThrowIfCancellationRequested();
             hse.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
-            hse.CloseSafetyRelay();
+            (hse as ISafetyRelay)?.CloseSafetyRelay();
             int timeOut = 5000;
 
             await Task.Delay(timeOut);

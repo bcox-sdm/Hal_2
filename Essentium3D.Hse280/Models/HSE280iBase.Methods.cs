@@ -32,14 +32,14 @@ namespace Essentium3D.Hse280.Models
     {
         #region Public
 
-        public override void CloseSafetyRelay()
+        public void CloseSafetyRelay()
         {
             _currentToolhead.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
             Thread.Sleep(100);
             _currentToolhead.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
         }
 
-        public override void OpenSafetyRelay()
+        public void OpenSafetyRelay()
         {
             _currentToolhead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
             Thread.Sleep(100);
