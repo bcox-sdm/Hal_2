@@ -201,8 +201,10 @@ namespace Essentium3D.Hse240.Services
                         HseBase.DisableEvents = HseBase.DisableEvents.RemoveFlags(HseEvents.SAFETY_SYSTEM);
                         return;
                     }
+
+                    TriggerState(MainTrigger.ENABLE_HV);
                 }
-                
+               
                 //TODO: Service should return that is not possible to enable
 
                 return;
