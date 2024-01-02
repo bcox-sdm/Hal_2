@@ -94,6 +94,7 @@ namespace Essentium3D.Hse240.StateMachine
             machine.Configure(MainState.MAINTENANCE)
                    .Permit(MainTrigger.EXIT_MAINTENANCE, MainState.PAUSED)
                    .Permit(MainTrigger.GO_TO_STANDBY, MainState.STANDBY)
+                   .Permit(MainTrigger.ENABLE_HV, MainState.ENABLING)
                    .Permit(MainTrigger.GO_TO_RECOVERY, MainState.RECOVERING);
         }
 

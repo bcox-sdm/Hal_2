@@ -26,7 +26,7 @@ namespace Essentium3D.Hse240.API.Configurations.Logs
             NLog.LogManager.Setup().LoadConfiguration(builder =>
             {
 #if DEBUG
-                builder.ForLogger().FilterMinLevel(NLog.LogLevel.Trace).WriteToConsole();
+                builder.ForLogger().FilterMinLevel(NLog.LogLevel.Info).WriteToConsole();
 #endif
                 //Log All without Events
                 builder.ForLogger().FilterMinLevel(NLog.LogLevel.Info)
