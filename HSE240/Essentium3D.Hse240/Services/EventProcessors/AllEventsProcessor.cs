@@ -125,8 +125,15 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             // for taking action go to the process method of Critical and Non Critical
             lock (this)
             {
+                // INFORMATION RULES
+                if(args.Severity == ErrorSeverity.Information)
+                {
+                    // RULE: Ignore Axis critical errors converted to informational during initialization
+                    if (args.ErrorCode == (uint)HseEvents.AXES_CRITICAL_ERRORS && _stateMachine.State <= MainState.ENABLING)
+                        return;
+                }
+
                 // RESOLVED RULES:
-               
                 if (args.Severity == ErrorSeverity.ResolveError)    // Resolve error
                 {
                     // RULE: If resolved and Hozzle relay during initialization ignore
