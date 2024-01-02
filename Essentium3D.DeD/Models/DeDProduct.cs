@@ -1038,7 +1038,8 @@ namespace Essentium3D.DeD.Models
                         SampleHeights.Add(PartHeight);
                     }
                     double SelectedValue = SampleHeights[0];
-                    double TargetHeight = SaveZ + 0.6;
+                    double TargetHeight = SaveZ + 0.6;                  // 0.6mm is the intended layer thickness
+                                                                        // Should not be hardcoded, but this is only a temporary workaround until we figure out the sensor issue
                     if (SampleHeights.Count > 2)
                     {
                         string s = "";
