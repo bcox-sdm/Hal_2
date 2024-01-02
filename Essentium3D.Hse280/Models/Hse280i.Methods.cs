@@ -6,6 +6,7 @@ using Essentium3D.Hse280.Settings;
 using Essentium3D.Hse.Models;
 using System;
 using System.Threading;
+using Essentium3D.Support.Extensions;
 
 namespace Essentium3D.Hse280.Models
 {

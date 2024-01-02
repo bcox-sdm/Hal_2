@@ -103,7 +103,7 @@ namespace Essentium3D.Hse240.Services
         }
         private void AutomaticConnectionRutines(AutomaticConnectionStep startIn,bool goToStandBy= false ) {
 
-            _controller.CloseSafetyRelay();
+            (_controller as ISafetyRelay)?.CloseSafetyRelay();
             _controller.CloseDoor();
 
             if ( startIn <= AutomaticConnectionStep.EnableHV ) 

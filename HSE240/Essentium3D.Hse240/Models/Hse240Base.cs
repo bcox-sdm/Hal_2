@@ -360,30 +360,6 @@ namespace Essentium3D.Hse240.Models
             throw new BaseNotImplementedException();
         }
 
-        /// <summary>
-        /// Close all safety relays
-        /// </summary>
-        public sealed override void CloseSafetyRelay()
-        {
-            foreach (var th in _toolHeads)
-            {
-                th.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
-                Thread.Sleep(100);
-                th.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
-            }
-            
-        }
-
-        /// <summary>
-        /// Open current toolhead safety relay
-        /// </summary>
-        public sealed override void OpenSafetyRelay()
-        {
-            _currentToolhead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
-            Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayOpen.SetState(false.ToDigitalState());
-        }
-
         public sealed override void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false)
         {
             MainAxes.ForEach(x => x.Enable());
