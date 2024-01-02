@@ -74,7 +74,7 @@ namespace Essentium3D.Hse240.Models
 
             if (Hozzle0Safety.Value)
             {
-                DoOneEvent(HseEvents.HOZZLE_SAFETY_BOARD, ModelNames.ToolHead0, "Hozzle Temperature read is out of limits or disconnected", ref Task, ref ReportedEvents0);
+                DoOneEvent(HseEvents.HOZZLE_SAFETY_BOARD, ModelNames.ToolHead0, "Hozzle Safety Relay Open", ref Task, ref ReportedEvents0);
             }
             else if ((ReportedEvents0 & HseEvents.HOZZLE_SAFETY_BOARD) != 0)
             {
@@ -85,7 +85,7 @@ namespace Essentium3D.Hse240.Models
  
             if (Hozzle1Safety.Value)
             {
-                DoOneEvent(HseEvents.HOZZLE_SAFETY_BOARD, ModelNames.ToolHead1, "Hozzle Temperature read is out of limits or disconnected", ref Task, ref ReportedEvents1);
+                DoOneEvent(HseEvents.HOZZLE_SAFETY_BOARD, ModelNames.ToolHead1, "Hozzle Safety Relay Open", ref Task, ref ReportedEvents1);
             }
             else if ((ReportedEvents1 & HseEvents.HOZZLE_SAFETY_BOARD) != 0)
             {
