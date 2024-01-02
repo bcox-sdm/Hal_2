@@ -1037,22 +1037,21 @@ namespace Essentium3D.DeD.Models
                         MeasureOneHeight(samplePoint);
                         SampleHeights.Add(PartHeight);
                     }
-                    var average = SampleHeights.Average();
-                    double Outlier = SampleHeights[0];
+                    double SelectedValue = SampleHeights[0];
+                    double TargetHeight = SaveZ + 0.6;                  // 0.6mm is the intended layer thickness
+                                                                        // Should not be hardcoded, but this is only a temporary workaround until we figure out the sensor issue
                     if (SampleHeights.Count > 2)
                     {
                         string s = "";
                         foreach (double value in SampleHeights)
                         {
                             s += $"{value:F4}, ";
-                            if (value - average > Outlier - average)
-                                Outlier = value;
+                            if (Math.Abs(value - TargetHeight) < Math.Abs(SelectedValue - TargetHeight))
+                                SelectedValue = value;
                         }
-                        SampleHeights.Remove(Outlier);
-                        average = SampleHeights.Average();
-                        Logger.WriteDebug($"Final PartHeight: {average}, Outlier: {Outlier}, Sequence: {s.Substring(0, s.Length - 2)}");
+                        Logger.WriteDebug($"Final PartHeight: {SelectedValue}, Sequence: {s.Substring(0, s.Length - 2)}");
                     }
-                    PartHeight = average;                  
+                    PartHeight = SelectedValue;                  
                 }
 
                 if (IsAborted)
@@ -1169,7 +1168,7 @@ namespace Essentium3D.DeD.Models
 
                 Thread.Sleep(10);
                 int i = 0;
-                while (Controller101.GetRegister<bool>(Registers.Controller101.START_TOUCH_ROUTINE_T0))
+                while (Controller101.GetRegister<bool>(Registers.Controller101.START_TOUCH_ROUTINE_T0) && !IsAborted)
                 {
                     Thread.Sleep(100);
                     CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartReset));
@@ -1182,7 +1181,7 @@ namespace Essentium3D.DeD.Models
             }
 
             double result;
-            if (valid)
+            if (valid && !IsAborted)
             {
                 result = Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Registers.Controller101.SAMPLE_T0)) + _currentToolhead.TriggerDistance;
             }
