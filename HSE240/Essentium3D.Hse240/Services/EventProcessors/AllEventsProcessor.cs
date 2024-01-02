@@ -129,6 +129,12 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                
                 if (args.Severity == ErrorSeverity.ResolveError)    // Resolve error
                 {
+                    // RULE: If resolved and Hozzle relay during initialization ignore
+                    if ((args.Model == ModelNames.ToolHead0 || args.Model== ModelNames.ToolHead1 ) && args.ErrorCode == (uint)HseEvents.HOZZLE_SAFETY_BOARD && _stateMachine.State < MainState.HOMING)
+                    {
+                        return;
+                    }
+
                     // RULE: If Resolve level send directly to Triaged
                     CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, args));
                     return;
@@ -147,8 +153,8 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
                 }
 
-                // RULE: Ignore Hozzle safety if state is connecting, on  HseEvents.cs,  HOZZLE_SAFETY_BOARD = (1 << 5)
-                if (args.Model == ModelNames.ToolHead0 && args.ErrorCode == (uint)HseEvents.HOZZLE_SAFETY_BOARD && _stateMachine.State == MainState.CONNECTING)
+                // RULE: Ignore Hozzle safety if state during initialization
+                if ((args.Model == ModelNames.ToolHead0 || args.Model == ModelNames.ToolHead1) && args.ErrorCode == (uint)HseEvents.HOZZLE_SAFETY_BOARD && _stateMachine.State < MainState.HOMING)
                 {
                     return;
                 }
