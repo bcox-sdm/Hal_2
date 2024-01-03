@@ -628,7 +628,7 @@ namespace Essentium3D.Hse240.Models
 
         public sealed override void Recover()
         {
-            if(Controller101.UserProgramError)
+            if(Controller101.UPManager.ProgStateAll != ProgStat.RUNNING)
             {
                 Logger.WriteDebug("User Program Error Detected. Resetting User Program Error...");
 
