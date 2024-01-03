@@ -127,5 +127,10 @@ namespace Essentium3D.DeD.TestHMI
                     frm_MainViewNavigator.BeginAnimation(HeightProperty, animation0);
                 });
         }
+
+        private void Abort_Click(object sender, RoutedEventArgs e)
+        {
+            CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, CommonEvents.Abort));
+        }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using Common;
 using Common.Events;
 using Common.GatedEvents;
+using CommonApp.Events;
 using Essentium3D.Internal.Domain.Enums;
 using System.Windows;
 
@@ -13,6 +14,7 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             if (RunTask)                                     // Will be null if instantiated for unit tests
             {
                 GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
+                GatedEventBase.Subscribe(AppEvents.SelectFileResponse, SelectFileResponseHandler);
             }
         }
 
@@ -51,6 +53,13 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
         {
             get => _TotalLines;
             set => SetProperty(ref _TotalLines, value);
+        }
+
+        private string _SelectedFile;
+        public string SelectedFile
+        {
+            get => _SelectedFile;
+            set => SetProperty(ref _SelectedFile, value);
         }
 
         private DateTime? _StartPrintTime;
@@ -146,6 +155,15 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
             }
 
             BeginPrintEnabled = Args.PrinterState == MainState.STANDBY;
+        }
+
+        public void SelectFileResponseHandler(IDescribe Sender, GatedEventBase ThisEvent, Int2String2Args Args)
+        {
+            if (Args.S != "")
+            {
+                SelectedFile = Args.S;
+                TotalLines = Args.I;
+            }
         }
 
         public string Describe(string Preface) { return $"{Preface}PrintingPage"; }

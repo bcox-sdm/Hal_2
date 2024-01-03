@@ -5,9 +5,7 @@ namespace CommonApp.Events
 {
     public static class AppEvents
     {
-        // Ded Specific events
-
-        public static GatedEventWithArgs<BoolArgs>          EStopPressed;           // True if estop pressed
+        // DeD Specific events
 
         // BuildControl Events
 
@@ -15,6 +13,9 @@ namespace CommonApp.Events
         public static GatedEvent                            PausePrint;
         public static GatedEvent                            CancelPrint;
         public static GatedEvent                            ResumePrint;
+        public static GatedEventWithArgs<StringArgs>        SelectFile;             // S = complete path of build file selected
+        public static GatedEventWithArgs<Int2String2Args>   SelectFileResponse;     // S = complete path of build file selected or "" if error with file,
+                                                                                    // I = number of layers in the file, S2, I2 not used
 
         // Laser Events
         public static GatedEventWithArgs<BoolArgs>          LaserEnable;            // True if laser enabled
@@ -22,6 +23,7 @@ namespace CommonApp.Events
 
         // Inputs
         public static GatedEventWithArgs<BoolArgs>          BLTouchDepressed;        // True if depressed, false if extended
+        public static GatedEventWithArgs<BoolArgs>          EStopPressed;           // True if estop pressed
 
         // Outputs
         public static GatedEventWithArgs<BoolArgs>          ArgonValveOpen;         // True if valve open

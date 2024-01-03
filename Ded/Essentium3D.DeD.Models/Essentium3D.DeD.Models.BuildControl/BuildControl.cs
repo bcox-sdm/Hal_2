@@ -3,6 +3,7 @@ using Common.Events;
 using Common.GatedEvents;
 using CommonApp;
 using CommonApp.Events;
+using Essentium3D.DeD.Models;
 
 namespace Essentium3D.DeD.Models.BuildControl
 {
@@ -12,10 +13,7 @@ namespace Essentium3D.DeD.Models.BuildControl
 
         #region ControllerProperties
 
-        public bool IsCnCRunning => Controller101.CNCA.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION;
-        public bool IsPaused { get => Messenger101.GetRegister<bool>(Registers.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(Registers.Controller101.PRINT_PAUSED, value); }
-        public bool StepMode { get { return Controller101.CNCA.StepMode == ON_OFF.ON; } set { Controller101.CNCA.StepMode = value ? ON_OFF.ON : ON_OFF.OFF; } }
-        public int FeedrateOverride { get { return Controller101.CNCA.Percents; } set { Controller101.CNCA.Percents = value; } }
+        private DeDProduct _product;
 
         #endregion ControllerProperties
 
@@ -23,12 +21,13 @@ namespace Essentium3D.DeD.Models.BuildControl
         {
             Settings = BuildControlSettings.Load(ConfigFile);
 
+            GatedEventBase.Subscribe(AppEvents.SelectFile, SelectFileHandler);
             GatedEventBase.Subscribe(AppEvents.Print, PrintHandler);
             GatedEventBase.Subscribe(AppEvents.ArgonValveOpen, ArgonValveOpenHandler);
+            GatedEventBase.Subscribe(CommonEvents.Abort, AbortHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
         }
 
-        private int LayerCount;
         private int CurrentLayer;
         private void PrintHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
@@ -38,8 +37,8 @@ namespace Essentium3D.DeD.Models.BuildControl
             if (!ArgonValveAlreadyOpen)
                 Thread.Sleep(Settings.GasValveOpenDelay);           // Allow flow to start before starting a print
 
-            StepMode = false;
-            FeedrateOverride = 100;
+            _product.StepMode = false;
+            _product.FeedrateOverride = 100;
 
             _product.ActiveToolHeadId = 0;
             CurrentLayer = 1;
@@ -56,7 +55,7 @@ namespace Essentium3D.DeD.Models.BuildControl
                     if (cbAutoStartStop.Checked)
                         _product.StartDataLogging();
 
-                    if (IsPaused)
+                    if (_product.IsPaused)
                     {
                         RestartCNC();
                     }
@@ -65,7 +64,7 @@ namespace Essentium3D.DeD.Models.BuildControl
                         StartCNC();
                     }
                     bool segmentsRemain = true;
-                    bool isprinting = IsCnCRunning;
+                    bool isprinting = _product.IsCnCRunning;
                     int i = 0;
                     while (isprinting)
                     {
@@ -89,7 +88,7 @@ namespace Essentium3D.DeD.Models.BuildControl
                                               //{
                                               //    Logger.WriteInfo($"{_product.ReportPrintProgress()}");
                                               //}
-                            isprinting = IsCnCRunning;
+                            isprinting = _product.IsCnCRunning;
 
 
                             Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
@@ -144,20 +143,86 @@ namespace Essentium3D.DeD.Models.BuildControl
             });
         }
 
-        private string FileSourceNoExtension;
-        public int ProcessFile(string filePath)
+        public string LayerFileName(int layer) { return $"{FileSourceNoExtension}, Layer {layer}.gcode"; }
+
+        private bool BeforeCommandsDone = false;
+        private bool AfterCommandsDone = false;
+        private List<string> FirstTrace;
+        private List<string> BeforeTrace;
+        private List<string> AfterTrace;
+
+        private void ReadSpecialCommands(int layer)
         {
+            if (layer == 1)
+            {
+                string filename = Path.Combine(_product.ConfigFilePath, $"Commands before first trace.gcode");
+                FirstTrace = new List<string>();
+                if (File.Exists(filename))
+                {
+                    StreamReader In = new StreamReader(filename);
+                    while (!In.EndOfStream)
+                    {
+                        FirstTrace.Add(In.ReadLine());
+                    }
+                    In.Close();
+                }
+            }
+
+            if (!BeforeCommandsDone)
+            {
+                string filename = Path.Combine(_product.ConfigFilePath, $"Layer {layer} commands before each trace.gcode");
+                if (File.Exists(filename))
+                {
+                    BeforeTrace = new List<string>();
+                    StreamReader In = new StreamReader(filename);
+                    while (!In.EndOfStream)
+                    {
+                        BeforeTrace.Add(In.ReadLine());
+                    }
+                    In.Close();
+                }
+                else
+                {
+                    BeforeCommandsDone = true;
+                }
+            }
+
+            if (!AfterCommandsDone)
+            {
+                string filename = Path.Combine(_product.ConfigFilePath, $"Layer {layer} commands after each trace.gcode");
+                if (File.Exists(filename))
+                {
+                    AfterTrace = new List<string>();
+                    StreamReader In = new StreamReader(filename);
+                    while (!In.EndOfStream)
+                    {
+                        AfterTrace.Add(In.ReadLine());
+                    }
+                    In.Close();
+                }
+                else
+                {
+                    AfterCommandsDone = true;
+                }
+            }
+        }
+
+        private int LayerCount;
+        private string FileSourceNoExtension;
+        public void SelectFileHandler(IDescribe Sender, GatedEventBase ThisEvent, StringArgs Args)
+        {
+            var filePath = Args.S;
             var delimiters = new char[] { ' ', ',' };
             var file = Path.GetFileName(filePath);
             FileSourceNoExtension = Path.GetFileNameWithoutExtension(filePath);
             StreamReader In = new StreamReader(filePath);
 
             // Create destination folder for layer files
-            FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), $"{FileSourceNoExtension}_{DateTime.Now.ToString("yyyy-MM-dd_HH-mm")}");
-            if (Directory.Exists(FileDirectory))
-                Directory.Delete(FileDirectory, true); // Delete old files to avoid confusion
+            _product.FileDirectory = Path.Combine(Path.GetDirectoryName(filePath), $"{FileSourceNoExtension}_{DateTime.Now.ToString("yyyy-MM-dd_HH-mm")}");
+            if (Directory.Exists(_product.FileDirectory))
+                Directory.Delete(_product.FileDirectory, true); // Delete old files to avoid confusion
             Thread.Sleep(200);
-            Directory.CreateDirectory(FileDirectory);
+            Directory.CreateDirectory(_product.FileDirectory);
 
             // Create separate layer files
             bool FoundFirstLayer = false;
@@ -167,7 +232,7 @@ namespace Essentium3D.DeD.Models.BuildControl
             AfterCommandsDone = false;
             LayerCount = 1;
             ReadSpecialCommands(LayerCount);
-            var OutfileName = Path.Combine(FileDirectory, LayerFileName(LayerCount));
+            var OutfileName = Path.Combine(_product.FileDirectory, LayerFileName(LayerCount));
             StreamWriter Out = new StreamWriter(OutfileName, false);
             while (!In.EndOfStream)
             {
@@ -209,7 +274,7 @@ namespace Essentium3D.DeD.Models.BuildControl
                                 if (Feedrate < 2000)                // Finishing a weld
                                 {
                                     int i = s.IndexOf('F');
-                                    Out.WriteLine($"{s.Substring(0, i)}E-{CncSettings.TraceEndWireRetraction:F2} {s.Substring(i, s.Length - i)}");
+                                    Out.WriteLine($"{s.Substring(0, i)}E-{Settings.TraceEndWireRetraction:F2} {s.Substring(i, s.Length - i)}");
                                     foreach (var item in AfterTrace)
                                     {
                                         Out.WriteLine(item);
@@ -231,7 +296,7 @@ namespace Essentium3D.DeD.Models.BuildControl
                         if (FoundFirstLayer)                        // Ignore first layer label to put header in first layer file
                         {
                             Out.Close();
-                            Out = new StreamWriter(Path.Combine(FileDirectory, LayerFileName(++LayerCount)), false);
+                            Out = new StreamWriter(Path.Combine(_product.FileDirectory, LayerFileName(++LayerCount)), false);
                             ReadSpecialCommands(LayerCount);
                         }
                         else
@@ -242,7 +307,7 @@ namespace Essentium3D.DeD.Models.BuildControl
             }
             In.Close();
             Out.Close();
-            return LayerCount;                                      // Must be at least one layer
+            CommonEvents.Processor.AddTask(new TaskEvent<Int2String2Args>(this, AppEvents.SelectFileResponse, new Int2String2Args() { I = LayerCount, S = filePath }));
         }
 
         public void StartCNC()
@@ -327,11 +392,17 @@ namespace Essentium3D.DeD.Models.BuildControl
             Controller101.CNCA.StopCNC();
         }
 
-
         private bool ArgonValveOpen = false;
         private void ArgonValveOpenHandler(IDescribe Sender, GatedEventBase ThisEvent, BoolArgs Args)
         {
             ArgonValveOpen = Args.B;
+        }
+
+        private void AbortHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            _product.AbortAll();
+            Logger.WriteInfo("Aborted");
+            CommonEvents.Processor.AddTask(new TaskEvent<BoolArgs>(this, CommonEvents.IsAborted, new BoolArgs() { B = true }));
         }
 
         private bool IsAborted = false;

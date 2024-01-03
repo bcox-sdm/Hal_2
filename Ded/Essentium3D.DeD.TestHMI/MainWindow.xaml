@@ -243,7 +243,7 @@
                     <Frame Width="880" x:Uid="frm_MainViewNavigator" Name="frm_MainViewNavigator"  Navigating="frm_MainViewNavigator_Navigating" NavigationUIVisibility="Hidden" Height="881"></Frame>
                     <Grid>
                         <StackPanel>
-                            <Button Content="ABORT" VerticalAlignment="Top" Margin="15, 10, 0, 0" Width="200" FontSize="20" Height="80" Background="Red" Command="{Binding AbortCommand}"></Button>
+                            <Button Content="ABORT" VerticalAlignment="Top" Margin="15, 10, 0, 0" Width="200" FontSize="20" Height="80" Background="Red" Click="Abort_Click" ></Button>
                             <StackPanel Orientation="Horizontal" Margin="0,20,0,0" >
                                 <Label VerticalAlignment="Center" Margin="15, 0, 0, 0" FontSize="20">Show Status:</Label>
                                 <ToggleButton IsChecked="{Binding ShowStatusWindow}" VerticalAlignment="Top"  Margin="42, 0, 0, 0" Height="30" Width="62" ></ToggleButton>

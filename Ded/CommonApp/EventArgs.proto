@@ -132,9 +132,14 @@ enum EventIDs {
 	SafetyStatus = 97;
 	PrinterState = 98;
 
-	//99 unused
-
+    Abort = 99;
 	TerminateMachine = 100;
+    SelectFile = 101;
+    Print = 102;
+    PausePrint = 103;
+    CancelPrint = 104;
+    ResumePrint = 105;
+    SelectFileResponse = 106;
 }
 
 

@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Common\Common.csproj" />
+    <ProjectReference Include="..\..\..\Essentium3D.DeD\Essentium3D.DeD.csproj" />
     <ProjectReference Include="..\..\..\Essentium3D.Hse\Essentium3D.Hse.csproj" />
     <ProjectReference Include="..\..\CommonApp\CommonApp.csproj" />
   </ItemGroup>

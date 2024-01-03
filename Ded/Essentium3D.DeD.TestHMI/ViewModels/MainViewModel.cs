@@ -303,9 +303,6 @@ namespace Essentium3D.DeD.TestHMI.ViewModels
 
         #region Commands
 
-        public ICommand AbortCommand => _AbortCommand;
-        private DelegateCommand _AbortCommand;
-
         #endregion
 
         private readonly ResourceDictionary _resourceDictionary;
