@@ -37,6 +37,12 @@ namespace Essentium3D.Hse.Models
 
         public IStatusItem<bool> TouchSensor { get; private set; }
 
+        public IStatusItem<double> XCurrent { get; private set; }
+
+        public IStatusItem<double> YCurrent { get; private set; }
+
+        public IStatusItem<double> ZCurrent { get; private set; }
+
         public IStatusItem<double> ECurrent { get; private set; }
 
         public IStatusItem<double> HCurrent { get; private set; }
@@ -94,8 +100,13 @@ namespace Essentium3D.Hse.Models
             HTemperature = new AgitoStatusItem<double>((_toolHead.X as AgitoMainAxis).Messenger, (_toolHead.Heater as AgitoHeater).Reg_Temperature.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => new TaskEvent<DoubleArgs>(_toolHead, CommonEvents.H0Temperature, new DoubleArgs() { D = x }));
             HTargetTemperature = new AgitoStatusItem<double>((_toolHead.X as AgitoMainAxis).Messenger, (_toolHead.Heater as AgitoHeater).Reg_TemperatureReference.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER, x => new TaskEvent<DoubleArgs>(_toolHead, CommonEvents.H0TargetTemperature, new DoubleArgs() { D = x }));
             TouchSensor = new AgitoStatusItem<bool>(touchSensor.IOSource, "DInPort", x => (x & 1 << touchSensor.InputNum - 1) != 0, x => new TaskEvent<BoolArgs>(_toolHead, CommonEvents.TouchSensed, new BoolArgs() { B = x }));
+            
+            XCurrent = new AgitoStatusItem<double>(_toolHead.X as AgitoMainAxis, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => new TaskEvent<IntDoubleArgs>(_toolHead, CommonEvents.Current, new IntDoubleArgs() { I = (int)AxisID.X, D = x }));
+            YCurrent = new AgitoStatusItem<double>(_toolHead.Y as AgitoMainAxis, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => new TaskEvent<IntDoubleArgs>(_toolHead, CommonEvents.Current, new IntDoubleArgs() { I = (int)AxisID.Y, D = x }));
+            ZCurrent = new AgitoStatusItem<double>(_toolHead.Z as AgitoMainAxis, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => new TaskEvent<IntDoubleArgs>(_toolHead, CommonEvents.Current, new IntDoubleArgs() { I = (int)AxisID.Z, D = x }));
             ECurrent = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => new TaskEvent<IntDoubleArgs>(_toolHead, CommonEvents.Current, new IntDoubleArgs() { I = (int)AxisID.E, D = x }));
             HCurrent = new AgitoStatusItem<double>(_toolHead.Heater as AgitoHeater, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER, x => new TaskEvent<IntDoubleArgs>(_toolHead, CommonEvents.Current, new IntDoubleArgs() { I = (int)AxisID.H0, D = x }));
+            
             HomingStatX = new AgitoStatusItem<HomingStatType>(_toolHead.X as AgitoMainAxis, "HomingStat", x => (HomingStatType)x, x => new TaskEvent<IntArgs>(_toolHead, CommonEvents.HomingStatX, new IntArgs() { I = (int)x }));
             HomingStatY = new AgitoStatusItem<HomingStatType>(_toolHead.Y as AgitoMainAxis, "HomingStat", x => (HomingStatType)x, x => new TaskEvent<IntArgs>(_toolHead, CommonEvents.HomingStatY, new IntArgs() { I = (int)x }));
             HomingStatZ = new AgitoStatusItem<HomingStatType>(_toolHead.Z as AgitoMainAxis, "HomingStat", x => (HomingStatType)x, x => new TaskEvent<IntArgs>(_toolHead, CommonEvents.HomingStatZ, new IntArgs() { I = (int)x }));
@@ -152,6 +163,9 @@ namespace Essentium3D.Hse.Models
                 MotionReasonZ,
                 MotionReasonE,
                 MapTypeX, MapTypeY, MapTypeZ,
+                XCurrent,
+                YCurrent,
+                ZCurrent,
             };
             return statusItems;
         }
