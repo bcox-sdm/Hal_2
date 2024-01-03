@@ -152,5 +152,6 @@ enum EventIDs {
     CanisterTorqueAverage= 111;
     CanisterUpperSensor = 112;
 
+	MapType = 113;
 }
 

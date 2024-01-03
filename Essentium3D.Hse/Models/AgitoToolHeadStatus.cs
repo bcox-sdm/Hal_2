@@ -47,6 +47,12 @@ namespace Essentium3D.Hse.Models
 
         public IStatusItem<HomingStatType> HomingStatZ { get; private set; }
 
+        public IStatusItem<MapType> MapTypeX { get; private set; }
+
+        public IStatusItem<MapType> MapTypeY { get; private set; }
+
+        public IStatusItem<MapType> MapTypeZ { get; private set; }
+
         public IStatusItem<double> Speed => new AgitoStatusItem<double>((_toolHead.X as AgitoMainAxis), "Vel[1]", x => Math.Sqrt(Math.Pow(VelX.Value, 2) + Math.Pow(VelY.Value, 2)));
 
         public IStatusItem<double> KValue { get; private set; }
@@ -104,6 +110,10 @@ namespace Essentium3D.Hse.Models
             MotionReasonY = new AgitoStatusItem<MotionReasonType>(_toolHead.Y as AgitoMainAxis, "MotionReason", x => (MotionReasonType)(x), x => new TaskEvent<Int2String2Args>(_toolHead, CommonEvents.MotionReason, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)x }));
             MotionReasonZ = new AgitoStatusItem<MotionReasonType>(_toolHead.Z as AgitoMainAxis, "MotionReason", x => (MotionReasonType)(x), x => new TaskEvent<Int2String2Args>(_toolHead, CommonEvents.MotionReason, new Int2String2Args(x) { I = (int)AxisID.Z, I2 = (int)x }));
             MotionReasonE = new AgitoStatusItem<MotionReasonType>(_toolHead.Extruder as AgitoExtruder, "MotionReason", x => (MotionReasonType)(x), x => new TaskEvent<Int2String2Args>(_toolHead, CommonEvents.MotionReason, new Int2String2Args(x) { I = (int)AxisID.E, I2 = (int)x }));
+        
+            MapTypeX =  new AgitoStatusItem<MapType>(_toolHead.X as AgitoMainAxis, "MapType", x => (MapType)(x), x => new TaskEvent<IntIntArgs>(_toolHead, CommonEvents.MapType, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x }));
+            MapTypeY =  new AgitoStatusItem<MapType>(_toolHead.Y as AgitoMainAxis, "MapType", x => (MapType)(x), x => new TaskEvent<IntIntArgs>(_toolHead, CommonEvents.MapType, new IntIntArgs() { I = (int)AxisID.Y, I2 = (int)x }));
+            MapTypeZ =  new AgitoStatusItem<MapType>(_toolHead.Z as AgitoMainAxis, "MapType", x => (MapType)(x), x => new TaskEvent<IntIntArgs>(_toolHead, CommonEvents.MapType, new IntIntArgs() { I = (int)AxisID.Z, I2 = (int)x }));
         }
 
         public List<IStatusItem> CreateStatusList()
@@ -141,6 +151,7 @@ namespace Essentium3D.Hse.Models
                 MotionReasonY,
                 MotionReasonZ,
                 MotionReasonE,
+                MapTypeX, MapTypeY, MapTypeZ,
             };
             return statusItems;
         }

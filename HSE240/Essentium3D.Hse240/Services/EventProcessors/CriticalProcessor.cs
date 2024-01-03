@@ -100,9 +100,6 @@ namespace Essentium3D.Hse240.Services.EventProcessors
             GoToRecoveryState(args);
         }
 
-  
-
-
         private void GoToRecoveryState(HseEventArgs args)
         {
             if (!_stateMachine.CanFire(MainTrigger.GO_TO_RECOVERY))
