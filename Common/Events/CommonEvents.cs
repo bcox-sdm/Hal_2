@@ -101,6 +101,7 @@ namespace Common.Events
         public static GatedEventWithArgs<IntArgs>           JammingCounter;     // IntArgs
         public static GatedEventWithArgs<Int2String2Args>   MotionReason;       // Int2String2Args, 
         public static GatedEventWithArgs<Int2String2Args>   MotionStatus;       // Int2String2Args, 
+        public static GatedEventWithArgs<IntIntArgs>        MapType;            // IntIntArgs, 
         public static GatedEventWithArgs<SelectTabArgs>     SelectTab;          // SelectTabArgs
         public static GatedEventWithArgs<BoolArgs>          DisplayStatusWindow;// Display Status window if true, Hide otherwise
 
