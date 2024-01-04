@@ -137,7 +137,7 @@ namespace Essentium3D.Hse240.Services
         private void DownloadConfigurations() {
             if (_workflowFlags.IsControlConfigured)
             {
-                _controller.SetSmartFeederParameters();
+                _controller.SetFilamentFeederParameters();
                 return;
             }
             _controller.DownloadConfigurations();
@@ -172,7 +172,7 @@ namespace Essentium3D.Hse240.Services
                 return;
             }*/
 
-            IAutoFilamentSwap autoFilamentSwap = (_controller as IAutoFilamentSwap);
+            IFilamentFeeder autoFilamentSwap = (_controller as IFilamentFeeder);
 
            
             var index = 0;

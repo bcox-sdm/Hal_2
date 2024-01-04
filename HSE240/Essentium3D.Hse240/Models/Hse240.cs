@@ -657,7 +657,7 @@ namespace Essentium3D.Hse240.Models
         {
             base.DownloadConfigurations();
             SetSwapAxisParameters();
-            SetSmartFeederParameters();
+            SetFilamentFeederParameters();
             SetVacuumBedParameters();
 
             return true;
