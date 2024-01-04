@@ -74,7 +74,7 @@ namespace Essentium3D.Hse240.Services
             if (GetCurrentState() != MainState.RECOVERING && Complete)
                 throw new EssentiumHSE240Exception(70001);
 
-            IAutoFilamentSwap autoFilamentSwap = (_controller as IAutoFilamentSwap);
+            IFilamentFeeder autoFilamentSwap = (_controller as IFilamentFeeder);
 
 
             _controller.Recover();

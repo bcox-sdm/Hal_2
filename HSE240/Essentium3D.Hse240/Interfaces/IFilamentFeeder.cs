@@ -8,7 +8,7 @@ using System.Threading;
 
 namespace Essentium3D.Hse240.Interfaces
 {
-    public interface IAutoFilamentSwap
+    public interface IFilamentFeeder
     {
 
         int CanisterJogSpeed { get; set; }
@@ -17,14 +17,12 @@ namespace Essentium3D.Hse240.Interfaces
         bool CanisterMoveSteps(int canisterNum, int steps);
         bool CanisterLoad(int canisterNum, CancellationToken cancellationToken);
         bool CanisterUnload(int canisterNum, CancellationToken cancellationToken);
-        bool CanisterSwap(int toolheadId);
-        bool InPrintSwap(int canisterNum);
         void CanisterReset(int canisterNum);
         bool CanisterSetAuto(int canisterNum, bool state = true);
         CanisterState GetCanisterState(int canisterNum);
         bool ValidateCanistersReadyToPrint(List<int> involvedToolheads);
         void InitializeCanisters();
         int GetCanisterNumber();
-        void SetSmartFeederParameters();
+        void SetFilamentFeederParameters();
     }
 }

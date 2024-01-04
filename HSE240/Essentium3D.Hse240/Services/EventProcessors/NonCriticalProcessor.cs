@@ -147,7 +147,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 var toolHeadOBj = printer.ToolHeads.Where(th => th.Index == toolHead).FirstOrDefault();
                 var canisterObj = toolHeadOBj.Canisters.Where(cn => cn.Index == canisterId).FirstOrDefault();
                 var otherCanisterObj = toolHeadOBj.Canisters.Where(cn => cn.Index == otherCanisterIdWithOutToolHead).FirstOrDefault();
-                IAutoFilamentSwap autoFilamentSwap = (_controller as IAutoFilamentSwap);
+                IFilamentFeeder autoFilamentSwap = (_controller as IFilamentFeeder);
 
 
                 CancellationTokenSource tokenSource = _cancellationTokenSource.TokenSource;

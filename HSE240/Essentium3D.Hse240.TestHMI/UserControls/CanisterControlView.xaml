@@ -25,7 +25,7 @@
             <RowDefinition  MinHeight="40" />  <!-- Jog Down-->
             <RowDefinition  MinHeight="80" />  <!-- Move Steps-->
             <RowDefinition  MinHeight="130" /> <!-- Auto Mode-->
-            <RowDefinition  MinHeight="160" /> <!-- Utilities-->
+            <RowDefinition  MinHeight="130" /> <!-- Utilities-->
             <RowDefinition  MinHeight="160" /> <!-- Status -->
         </Grid.RowDefinitions>
 
@@ -72,8 +72,7 @@
         <StackPanel Grid.Row="6" Orientation="Vertical" Margin="0,5,0,5">
             <Label Grid.Row="6" Content="Utilities" HorizontalAlignment="Center"/>
             <Button Content="Reset" Margin="10,10,10,5" Command="{Binding Reset}"/>
-            <Button Content="Update" Margin="10,5,10,5" Command="{Binding Update}"/>
-            <Button Content="Debug" Margin="10,5,10,10" Command="{Binding Debug}"/>
+            <Button Content="Update Sensors" Margin="10,5,10,5" Command="{Binding Update}"/>
         </StackPanel>
         <Grid Grid.Row="7" Margin="0,5,0,5">
             <Grid.RowDefinitions>

@@ -1,6 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
@@ -549,7 +548,7 @@ namespace Essentium3D.AgitoHMI
                         {
                             _swapFilament = false;
                             Pause();
-                            bool isSwapSuccessful = _product.InPrintSwap(_swapCanisterNum);
+                            bool isSwapSuccessful = false; // Deprecated low level function
                             if (!isSwapSuccessful)
                             {
                                 if (cbAutoStartStop.Checked)
@@ -1541,18 +1540,12 @@ namespace Essentium3D.AgitoHMI
 
         private void btnSwapLaneT0_Click(object sender, EventArgs e)
         {
-            Task.Run(() =>
-            {
-                _product.CanisterSwap(0);
-            });
+            MessageBox.Show("Deprecated Low level function");
         }
 
         private void btnSwapLaneT1_Click(object sender, EventArgs e)
         {
-            Task.Run(() =>
-            {
-                _product.CanisterSwap(1);
-            });
+            MessageBox.Show("Deprecated Low level function");
         }
 
         private async void btnLoadCan1_Click(object sender, EventArgs e)

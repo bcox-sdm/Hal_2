@@ -212,11 +212,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
             bool TryRecover = args.ErrorCode != (1 << 1);
             bool AtLeastOneNotificationActive = false;
             var foundNotifications = Notifications.FindAll(x => x.Args.Model == args.Model && x.Args.ErrorCode == args.ErrorCode);
-            var doActionStates = new List<MainState>() {
-                                                            MainState.STANDBY,
-                                                            MainState.MAINTENANCE,
-                                                            MainState.RECOVERING
-                                                        };
+            var doActionStates = MainState.STANDBY | MainState.MAINTENANCE | MainState.RECOVERING;
 
 
             HandleCanisterInitialization(args);
@@ -241,7 +237,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                             Args = args,
                             Action = async () =>
                             {
-                                if (doActionStates.Contains(PrinterState))
+                                if (doActionStates.HasFlag(PrinterState))
                                 {
                                     if (TryRecover)
                                     {
@@ -267,7 +263,7 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                             Args = args,
                             Action = async () =>
                             {
-                                if (doActionStates.Contains(PrinterState))
+                                if (doActionStates.HasFlag(PrinterState))
                                 {
                                     await _recoveryserviceClient.ResetAxesAsync(new Google.Protobuf.WellKnownTypes.Empty());
                                 }
