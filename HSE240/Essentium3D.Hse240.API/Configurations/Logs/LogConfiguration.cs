@@ -30,7 +30,8 @@ namespace Essentium3D.Hse240.API.Configurations.Logs
 #endif
                 //Log All without Events
                 builder.ForLogger().FilterMinLevel(NLog.LogLevel.Info)
-                                   .FilterDynamicIgnore(EvInfo => EvInfo.CallerClassName?.Contains("Model_gRPC_Event_Bridge") == true
+                                   .FilterDynamicIgnore(EvInfo => EvInfo.CallerClassName is not null 
+                                                                        || EvInfo.CallerClassName?.Contains("Model_gRPC_Event_Bridge") == true
                                                                         || EvInfo.CallerClassName?.Contains("CommonApp.Events") == true
                                                                         || EvInfo.CallerClassName?.Contains("Common.Events") == true
                                                                         || EvInfo.CallerClassName?.Contains("Common.GatedEvent") == true

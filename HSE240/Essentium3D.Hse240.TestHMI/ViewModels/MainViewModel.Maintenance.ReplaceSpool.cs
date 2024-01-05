@@ -304,8 +304,11 @@ namespace Essentium3D.Hse240.TestHMI.ViewModels
                         case 70014:
                             _dialogCoordinator.ShowError("Error message", $"The canister don't have material configured");
                             break;
+                        case 70104:
+                            _dialogCoordinator.ShowError("Error message", $"The canister is empty");
+                            break;
                         default:
-                            _dialogCoordinator.ShowError("Error message", $"Error on Unload Material:\n {ex.Message}");
+                            _dialogCoordinator.ShowError("Error message", $"Error on Load Material:\n {ex.Message}");
                             break;
                     }
                 }
