@@ -15,15 +15,6 @@ namespace Essentium3D.Hse.Models
     public class GCodeUtilities
     {
         /// <summary>
-        /// Returns an int from a string, such as 3 from "DUserParam[3]"
-        /// </summary>
-        /// <param name="register"></param>
-        /// <returns></returns>
-        public int GetRegisterIntFromString(string register)
-        {
-            return int.Parse(Regex.Match(register, @"\d+").Value);
-        }
-        /// <summary>
         /// Returns involved toolheads depending of the current Print Mode 
         /// </summary>
         /// <param name="node"></param>

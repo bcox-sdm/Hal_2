@@ -15,9 +15,11 @@ namespace Essentium3D.DeD.Models
             var gcu = new GCodeUtilities();
 
             int activeHead = node.Code;
-            int activeHeadReg = gcu.GetRegisterIntFromString(Registers.Controller101.ACTIVE_TOOL_HEAD);
+
             List<CNCSegment> result = new List<CNCSegment>();
-            T9WriteToArray activeHeadtoCNC = new T9WriteToArray(ArrayType.GenData, activeHeadReg, activeHead); // Set flag for Error map swap active.
+
+            var activeHeadReg = new Register(Registers.Controller101.ACTIVE_TOOL_HEAD);
+            T9WriteToArray activeHeadtoCNC = new T9WriteToArray(activeHeadReg.ArrayType, activeHeadReg.Index, activeHead); // Set flag for Error map swap active.
             result.Add(activeHeadtoCNC.GetSegment());
 
 

@@ -24,8 +24,8 @@ namespace Essentium3D.Hse240.Models
             // Safely park the toolhead before initiating the swap
             result.AddRange(GetParkSegmentsForToolhead(activeHead, toolHeads, cs));
 
-            int activeHeadReg = gcu.GetRegisterIntFromString(Registers240.Controller101.ACTIVE_TOOL_HEAD);
-            T9WriteToArray activeHeadtoCNC = new T9WriteToArray(ArrayType.GenData, activeHeadReg, activeHead); // Set flag for Error map swap active.
+            var activeHeadReg = new Register(Registers240.Controller101.ACTIVE_TOOL_HEAD);
+            T9WriteToArray activeHeadtoCNC = new T9WriteToArray(activeHeadReg.ArrayType, activeHeadReg.Index, activeHead); // Set flag for Error map swap active.
             result.Add(activeHeadtoCNC.GetSegment());
 
             //--------------------------- Head swap code -----------------------//
