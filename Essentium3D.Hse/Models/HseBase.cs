@@ -518,6 +518,12 @@ namespace Essentium3D.Hse.Models
                         continue;
 
                     //TODO: Parse to support N number of toolheads
+
+                    if (s.Contains(';'))
+                    {
+                        s = s.Split(";")[0];
+                    }
+
                     if (s.StartsWith("T0"))
                     {
                         currentToolhead = 0;
