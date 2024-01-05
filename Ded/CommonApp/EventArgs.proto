@@ -125,7 +125,7 @@ enum EventIDs {
 	HomingStatY = 93;
 	HomingStatZ = 94;
 
-	//95 unused
+	ZOffset = 95;
 
 	CanisterStatus= 96;
 	

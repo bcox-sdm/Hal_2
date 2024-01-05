@@ -5,7 +5,11 @@ namespace CommonApp.Events
 {
     public static class AppEvents
     {
-        // DeD Specific events
+        // AgitoController events
+
+        public static GatedEventWithArgs<DoubleArgs>        ZOffset;                // Current ZOffset
+        public static GatedEventWithArgs<StringArgs>        StartCNC;               // Start CNC mode with the indicated complete file path
+        public static GatedEventWithArgs<WaitForEventArgs>  WaitForCNC;             // Start CNC mode with the indicated complete file path
 
         // BuildControl Events
 

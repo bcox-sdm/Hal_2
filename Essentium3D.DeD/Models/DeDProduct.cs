@@ -114,7 +114,6 @@ namespace Essentium3D.DeD.Models
             GatedEventBase.Subscribe(AppEvents.PartHeight, PartHeightHandler);
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorXOffset, PartHeightSensorXOffsetHandler);
             GatedEventBase.Subscribe(AppEvents.PartHeightSensorYOffset, PartHeightSensorYOffsetHandler);
-            GatedEventBase.Subscribe(AppEvents.PartHeightSensorZOffset, PartHeightSensorZOffsetHandler);
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
             GatedEventBase.Subscribe(CommonEvents.StartMove, StartMoveHandler);
@@ -286,7 +285,6 @@ namespace Essentium3D.DeD.Models
 
             // ----------- Peripheral Mcode register dictionary -----------// 
         }
-        #endregion Build
 
 
         /// <summary>
@@ -363,6 +361,11 @@ namespace Essentium3D.DeD.Models
             _statusMonitor.agitoStatusItems.Add(LaserErrorSignal);
 
         }
+
+        #endregion Build
+
+        #region Logging
+
         public string ReportExtruderRegisters(int extruderId = 0)
         {
             StringBuilder sb = new StringBuilder();
@@ -444,6 +447,8 @@ namespace Essentium3D.DeD.Models
         {
             Controller101.DataLogger.StopUploadTimer();
         }
+
+        #endregion Logging
 
         public override void OpenLatestDataLog()
         {
@@ -1081,6 +1086,7 @@ namespace Essentium3D.DeD.Models
                     t.Settings.ToolOffset = ToolOffset;
                     t.Offsets[2] = PartHeight + t.Settings.ToolOffset;
                     Logger.WriteInfo($"Setting initial offset: {t.Offsets[2]:F3}, ToolOffset:{t.Settings.ToolOffset}, PartHeight: {PartHeight}");
+                    CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, AppEvents.ZOffset, new DoubleArgs() { D = t.Offsets[2] }));
 
                     if (IsAborted)
                         return;
@@ -1210,12 +1216,6 @@ namespace Essentium3D.DeD.Models
         private void PartHeightSensorYOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             PartHeightSensorYOffset = Args.D;
-        }
-
-        private double PartHeightSensorZOffset;
-        private void PartHeightSensorZOffsetHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
-        {
-            PartHeightSensorZOffset = Args.D;
         }
 
         private void ConnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)

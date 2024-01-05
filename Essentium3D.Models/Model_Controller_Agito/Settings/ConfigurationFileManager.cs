@@ -1,0 +1,23 @@
+﻿using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.Agito.Domain.Utilities;
+
+namespace Model_Controller_Agito
+{
+    public static class ConfigurationFileManager
+    {
+        public static T LoadConfigurationFile<T>(string fileName) where T : IConfigParameters, new()
+        {
+            // if we don't have any existing config create default config and return it
+            if (!File.Exists(fileName)) return ConfigUpdater.CreateDefaultFile<T>(fileName);
+
+            try
+            {
+                return ConfigUpdater.LoadAndUpdate<T>(fileName);
+            }
+            catch (Exception ex)
+            {
+                throw new HseException($"On File:{fileName}", ex);
+            }
+        }
+    }
+}
