@@ -449,12 +449,12 @@ namespace Essentium3D.Hse240.Services
             {
                 segmentsRemain = _controller.FillBuffer(1000);
                 //Logger.WriteInfo($"Printing SegmentsRemaining {segmentsRemain}");
-                Logger.WriteInfo($"Remaning Segments: {segmentsRemain} ");
+               // Logger.WriteInfo($"Remaning Segments: {segmentsRemain} ");
             }
             Thread.Sleep(_controller.CncSettings.PrintLoopPeriod ?? 100);
             if (_controller.IsAborted)
             {
-                Logger.WriteInfo($"PRinting is Aborted: {_controller.IsAborted} ");
+                Logger.WriteInfo($"Printing is Aborted: {_controller.IsAborted} ");
                 return false;
             }
             //Logger.WriteInfo($"PRinting is IsCnCRunning: {_controller.IsCnCRunning} ");
