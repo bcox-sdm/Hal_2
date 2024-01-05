@@ -501,6 +501,8 @@ namespace Essentium3D.Hse.Models
         {
             var involvedToolheads = new List<int>();
 
+            int currentToolhead = 0;
+
             if (!File.Exists(gcode))
                 return involvedToolheads;
 
@@ -514,20 +516,27 @@ namespace Essentium3D.Hse.Models
                     s = s.Trim();
                     if (s.StartsWith(";"))
                         continue;
-                    if (s.StartsWith("T0") && !involvedToolheads.Contains(0))
+
+                    //TODO: Parse to support N number of toolheads
+                    if (s.StartsWith("T0"))
                     {
-                        if (!involvedToolheads.Contains(0))
+                        currentToolhead = 0;
+                    }
+
+                    if (s.StartsWith("T1"))
+                    {
+                        currentToolhead = 1;
+                    }
+
+                    if (s.StartsWith("G") && s.Contains('E') && !involvedToolheads.Contains(currentToolhead))
+                    {
+                        if (!involvedToolheads.Contains(currentToolhead))
                         {
-                            involvedToolheads.Add(0);
+                            involvedToolheads.Add(currentToolhead);
                         }
                     }
-                    if (s.StartsWith("T1") && !involvedToolheads.Contains(1))
-                    {
-                        if (!involvedToolheads.Contains(1))
-                        {
-                            involvedToolheads.Add(1);
-                        }
-                    }
+
+                    
                 }
             }
             return involvedToolheads;
