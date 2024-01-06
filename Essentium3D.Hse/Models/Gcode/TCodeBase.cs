@@ -25,7 +25,7 @@ namespace Essentium3D.Hse.Models
             {
                 AgitoExtruder eAxis = (AgitoExtruder)t.Extruder;
                 Register registerExtRatio = eAxis.CncRatio;
-                ConversionUtilities.SetERatio(result, registerExtRatio, 0, (int)t.ID, cs);
+                cs.SetERatio(result, registerExtRatio, 0, (int)t.ID);
             }
 
             ParkOptions parkOption = ParkOptions.G27_M125;

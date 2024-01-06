@@ -48,7 +48,7 @@ namespace Essentium3D.Hse280.Models
 
                 AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                 Register registerExtRatio = eAxis.CncRatio;
-                ConversionUtilities.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, cs);
+                conversionState.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
 
                 foreach (double[] move in wp.wipeMoves)
                 {
@@ -79,7 +79,7 @@ namespace Essentium3D.Hse280.Models
 
                         AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                         Register registerExtRatio = eAxis.CncRatio;
-                        ConversionUtilities.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, cs);
+                        conversionState.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
                         var xAxis = toolHead.X;
                         var yAxis = toolHead.Y;
 

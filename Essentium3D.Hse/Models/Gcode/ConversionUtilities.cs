@@ -62,26 +62,6 @@ namespace Essentium3D.Hse.Models
 
             return involvedToolHeads;
         }
-        /// <summary>
-        /// Handles E ratio on Segments and internal ConversionState
-        /// </summary>
-        /// <param name="result"></param>
-        /// <param name="registerExtRatio"></param>
-        /// <param name="eRatio"></param>
-        /// <param name="toolHeadId"></param>
-        public static void SetERatio(List<CNCSegment> result, Register registerExtRatio, int eRatio, int toolHeadId, IConversionState conversionState)
-        {
-            if (conversionState.LastEratio[toolHeadId] != eRatio) //Check if E ratio is different from 0
-            {
-                result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
-                       registerExtRatio.ArrayType,
-                       registerExtRatio.Index,
-                       eRatio,
-                       registerExtRatio.PortId));
-
-            }
-            conversionState.LastEratio[toolHeadId] = eRatio;
-        }
         public static List<CNCSegment> GenerateParkSegments(ParkOptions park, IToolhead toolHead, int? feedrateOverride = null)
         {
             List<CNCSegment> result = new List<CNCSegment>();

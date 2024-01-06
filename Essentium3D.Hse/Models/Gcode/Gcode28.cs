@@ -36,7 +36,7 @@ namespace Essentium3D.Hse.Models
                 axisMotions.Add(new AxisMove() { Port = (xAxis as AgitoMainAxis).PortId, TargetPosition = xAxis.ConvertToCounts(xAxis.HomePosition) });
                 axisMotions.Add(new AxisMove() { Port = (yAxis as AgitoMainAxis).PortId, TargetPosition = yAxis.ConvertToCounts(yAxis.HomePosition) });
 
-                ConversionUtilities.SetERatio(result, eAxis.CncRatio, 0, (int)toolHead.ID, cs);
+                conversionState.SetERatio(result, eAxis.CncRatio, 0, (int)toolHead.ID);
             }
 
 

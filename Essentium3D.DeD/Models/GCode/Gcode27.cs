@@ -31,7 +31,7 @@ namespace Essentium3D.DeD.Models
             {
                 AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                 Register registerExtRatio = eAxis.CncRatio;
-                ConversionUtilities.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, cs);
+                conversionState.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
             }
 
             Axis zAxis = (Axis)toolHeads[0].Z;

@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Agito.Core.Segments;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Settings;
@@ -16,6 +17,16 @@ namespace Essentium3D.Hse.Models
         double[] LastEratio { get; set; }
         int LastBedPositionInCounts { get; set; }
         PrintModeHse PrintMode { get; set; }
+
+        /// <summary>
+        /// Handles E ratio on Segments and internal ConversionState
+        /// </summary>
+        /// <param name="result"></param>
+        /// <param name="registerExtRatio"></param>
+        /// <param name="eRatio"></param>
+        /// <param name="toolHeadId"></param>
+        void SetERatio(List<CNCSegment> result, Register registerExtRatio, int eRatio, int toolHeadId);
+
 
         void InitializeParameters(CncSettingsCommon cncParameters, IBedSettings bedParameters);
         void UpdatePositions(List<CNCSegment> segmentList);

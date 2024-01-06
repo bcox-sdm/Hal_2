@@ -82,7 +82,7 @@ namespace Essentium3D.Hse280.Models
 
                 if (node.Arguments.ContainsKey('Z'))  //Assuming we only have Z only motions
                 {
-                    ConversionUtilities.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState280);
+                    conversionState.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
                     if (!isZadded)
                     {
                         // local function for unit conversion
@@ -123,7 +123,7 @@ namespace Essentium3D.Hse280.Models
                                     new int[] { distance, feedRate, 1, (int)ExtruderMotionModeType.PTP },
                                     cncAxisId: registerExtTarget.PortId);
 
-                        ConversionUtilities.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState280);
+                        conversionState.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
                         result.Add(eOnlyMotion);
 
                         if (!node.Arguments.ContainsKey('S'))
@@ -142,12 +142,12 @@ namespace Essentium3D.Hse280.Models
                     {
 
                         double eRatio = node.ERatio * feedRateFactor;
-                        ConversionUtilities.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * (xAxis as AgitoMainAxis).UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID, conversionState280);
+                        conversionState.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * (xAxis as AgitoMainAxis).UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID);
                     }
                 }
                 else
                 {
-                    ConversionUtilities.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState280);
+                    conversionState.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
                 }
 
             }

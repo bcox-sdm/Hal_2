@@ -23,6 +23,7 @@ namespace Essentium3D.Hse.Models
 
         }
 
+        // TODO: Move to Constructor
         public void InitializeParameters(CncSettingsCommon cncParameters, IBedSettings bedParameters)
         {
             PrintMode = PrintModeHse.SEQUENTIAL_MODE;
@@ -31,6 +32,27 @@ namespace Essentium3D.Hse.Models
             BedParameters = bedParameters;
             IsLastMotionBlocking = true;
             IsLastZMotion = false;
+        }
+
+        /// <summary>
+        /// Handles E ratio on Segments and internal ConversionState
+        /// </summary>
+        /// <param name="result"></param>
+        /// <param name="registerExtRatio"></param>
+        /// <param name="eRatio"></param>
+        /// <param name="toolHeadId"></param>
+        public void SetERatio(List<CNCSegment> result, Register registerExtRatio, int eRatio, int toolHeadId)
+        {
+            if (LastEratio[toolHeadId] != eRatio) //Check if E ratio is different from 0
+            {
+                result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
+                       registerExtRatio.ArrayType,
+                       registerExtRatio.Index,
+                       eRatio,
+                       registerExtRatio.PortId));
+
+            }
+            LastEratio[toolHeadId] = eRatio;
         }
 
         public void UpdatePositions(List<CNCSegment> segmentList)

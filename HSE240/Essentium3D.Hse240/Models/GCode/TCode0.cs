@@ -33,7 +33,7 @@ namespace Essentium3D.Hse240.Models
             Register registerExtRatio = (toolHeads[activeHead].Extruder as AgitoExtruder).CncRatio;
 
             // Set Eratio to 0 to avoid unwanted motion
-            ConversionUtilities.SetERatio(result, registerExtRatio, 0, activeHead, cs); // ask jorge Keep?
+            conversionState.SetERatio(result, registerExtRatio, 0, activeHead); 
 
             Register StartPrintMode_Register;
             switch (activeHead)

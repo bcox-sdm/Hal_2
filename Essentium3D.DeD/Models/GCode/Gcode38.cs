@@ -73,7 +73,7 @@ namespace Essentium3D.DeD.Models
             {
                 var offsets = toolHead.Offsets;
 
-                ConversionUtilities.SetERatio(result, eAxis.CncRatio, 0, (int)toolHead.ID, conversionState);
+                conversionState.SetERatio(result, eAxis.CncRatio, 0, (int)toolHead.ID);
                                                                     // Always a move, not a weld.  Do not feed wire during move to probe place
                 if (node.Arguments.ContainsKey('X'))
                 {
