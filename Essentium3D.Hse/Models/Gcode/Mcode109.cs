@@ -53,10 +53,10 @@ namespace Essentium3D.Hse.Models
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             var cs = conversionState as ConversionStateBase;
-            var gcu = new GCodeUtilities();
+             
             var result = new List<CNCSegment>();
             var postCommands = new List<CNCSegment>();
-            var involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, cs);
+            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, cs);
 
             int aboveOrBelowTempFlag;
             if (node.Arguments.ContainsKey('S'))

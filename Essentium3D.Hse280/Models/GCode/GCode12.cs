@@ -21,7 +21,7 @@ namespace Essentium3D.Hse280.Models
         {
             var cs = conversionState as ConversionStateBase;
             List<CNCSegment> result = new List<CNCSegment>();
-            GCodeUtilities gCodeUtilites = new GCodeUtilities();
+            
 
             int wipeID = (int)(node.Arguments.ContainsKey('S') ? node.Arguments['S'] : 0);
 
@@ -48,7 +48,7 @@ namespace Essentium3D.Hse280.Models
 
                 AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                 Register registerExtRatio = eAxis.CncRatio;
-                gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, cs);
+                ConversionUtilities.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, cs);
 
                 foreach (double[] move in wp.wipeMoves)
                 {
@@ -79,7 +79,7 @@ namespace Essentium3D.Hse280.Models
 
                         AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                         Register registerExtRatio = eAxis.CncRatio;
-                        gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, cs);
+                        ConversionUtilities.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, cs);
                         var xAxis = toolHead.X;
                         var yAxis = toolHead.Y;
 

@@ -27,9 +27,9 @@ namespace Essentium3D.DeD.Models
                 power = node.Arguments['S'].Value;
 
 
-            GCodeUtilities gcu = new GCodeUtilities();
+            
             List<CNCSegment> result = new List<CNCSegment>();
-            List<AgitoToolheadBase> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, cs);
+            List<AgitoToolheadBase> involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, cs);
 
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
             {

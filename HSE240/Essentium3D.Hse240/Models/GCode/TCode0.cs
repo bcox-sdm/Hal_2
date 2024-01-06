@@ -14,7 +14,7 @@ namespace Essentium3D.Hse240.Models
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             var cs = conversionState as ConversionStateBase;
-            var gcu = new GCodeUtilities();
+             
 
             int activeHead = node.Code;
             List<CNCSegment> result = new List<CNCSegment>();
@@ -33,7 +33,7 @@ namespace Essentium3D.Hse240.Models
             Register registerExtRatio = (toolHeads[activeHead].Extruder as AgitoExtruder).CncRatio;
 
             // Set Eratio to 0 to avoid unwanted motion
-            gcu.SetERatio(result, registerExtRatio, 0, activeHead, cs); // ask jorge Keep?
+            ConversionUtilities.SetERatio(result, registerExtRatio, 0, activeHead, cs); // ask jorge Keep?
 
             Register StartPrintMode_Register;
             switch (activeHead)

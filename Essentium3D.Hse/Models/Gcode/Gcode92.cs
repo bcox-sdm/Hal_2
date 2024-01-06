@@ -19,9 +19,9 @@ namespace Essentium3D.Hse.Models
             var result = new List<CNCSegment>();
             var axis = new List<AxisMove>();
             var postCommands = new List<CNCSegment>();
-            var gCodeUtilites = new GCodeUtilities();
+            
             var isZadded = false;
-            var involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, cs);
+            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, cs);
 
             // Buffer Motions
             foreach (var toolHead in involvedToolHeads)

@@ -19,10 +19,10 @@ namespace Essentium3D.Hse.Models
             // Local list to buffer motions
             List<CNCSegment> result = new List<CNCSegment>();
             List<AxisMove> axisMotions = new List<AxisMove>();
-            GCodeUtilities gCodeUtilites = new GCodeUtilities();
+            
 
             // Get involved Tool Heads depending of Print Mode
-            List<AgitoToolheadBase> involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, cs);
+            List<AgitoToolheadBase> involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, cs);
 
             // Buffer Motions
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
@@ -36,7 +36,7 @@ namespace Essentium3D.Hse.Models
                 axisMotions.Add(new AxisMove() { Port = (xAxis as AgitoMainAxis).PortId, TargetPosition = xAxis.ConvertToCounts(xAxis.HomePosition) });
                 axisMotions.Add(new AxisMove() { Port = (yAxis as AgitoMainAxis).PortId, TargetPosition = yAxis.ConvertToCounts(yAxis.HomePosition) });
 
-                gCodeUtilites.SetERatio(result, eAxis.CncRatio, 0, (int)toolHead.ID, cs);
+                ConversionUtilities.SetERatio(result, eAxis.CncRatio, 0, (int)toolHead.ID, cs);
             }
 
 

@@ -20,13 +20,12 @@ namespace Essentium3D.Hse.Models
         protected List<CNCSegment> GetParkSegmentsForToolhead(int toolheadID, List<AgitoToolheadBase> toolHeads, ConversionStateBase cs)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-            GCodeUtilities gCodeUtilites = new GCodeUtilities();
 
             foreach (AgitoToolheadBase t in toolHeads)
             {
                 AgitoExtruder eAxis = (AgitoExtruder)t.Extruder;
                 Register registerExtRatio = eAxis.CncRatio;
-                gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)t.ID, cs);
+                ConversionUtilities.SetERatio(result, registerExtRatio, 0, (int)t.ID, cs);
             }
 
             ParkOptions parkOption = ParkOptions.G27_M125;
@@ -74,7 +73,7 @@ namespace Essentium3D.Hse.Models
                 cs.IsLastZMotion = false;
             }
 
-            result.AddRange(gCodeUtilites.GenerateParkSegments(parkOption, toolHeads[toolheadID]));
+            result.AddRange(ConversionUtilities.GenerateParkSegments(parkOption, toolHeads[toolheadID]));
 
             return result;
         }

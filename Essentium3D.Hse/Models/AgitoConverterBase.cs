@@ -37,11 +37,28 @@ namespace Essentium3D.Hse.Models
         public List<CNCSegment> CreateInitialConfigurations()
         {
             List<CNCSegment> configuration = new List<CNCSegment>();
-            configuration.AddRange(GCodeUtilities.GetPathVectorParameters(ToolHeads[0], _conversionState.CNCParameters));
+
+            // Initialize Path Vector Parameters
+            configuration.AddRange(ConversionUtilities.GetPathVectorParameters(ToolHeads[0], _conversionState.CNCParameters));
 
             if (_conversionState.CNCParameters.ApplyJumpVelocity)
             {
-                configuration.AddRange(GCodeUtilities.GetJumpVelocityParameters(ToolHeads[0]));
+                List<AxisMove> auxMoves = new List<AxisMove>();
+                var toolHead = ToolHeads[0];
+
+                // Get Jump Velocities from the Axis information
+                Axis axis = (Axis)toolHead.X;
+                auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+                axis = (Axis)toolHead.Y;
+                auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+                axis = (Axis)toolHead.Z;
+                auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+
+                //Create Segment and return
+                T15SetMaximalVelocityJumpParams jumpVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
+                CNCSegment jumpVelocitySegment = jumpVelocityConfiguration.GetSegment();
+                jumpVelocitySegment.GcodeSource = "; Jump Velocity ";
+                configuration.Add(jumpVelocitySegment);
             }
 
             return configuration;

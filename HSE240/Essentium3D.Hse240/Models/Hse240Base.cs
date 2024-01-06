@@ -226,19 +226,17 @@ namespace Essentium3D.Hse240.Models
                 }
             }
 
-            var gCodeUtilites = new GCodeUtilities();
-
             try
             {
                 Controller101.CNCB.InvolvedAxes = new List<Axis>() { X0, Y0, Z0 };
 
 
-                var initialParkSegments = gCodeUtilites.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId], 100);
-                List<CNCSegment> wipeSegments = gCodeUtilites.GenerateWipeSegments(wipeOptions, new List<AgitoToolheadBase> { _toolHeads[toolHeadId] });
-                List<CNCSegment> parkSegments = gCodeUtilites.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId]);
+                var initialParkSegments = ConversionUtilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId], 100);
+                List<CNCSegment> wipeSegments = ConversionUtilities.GenerateWipeSegments(wipeOptions, new List<AgitoToolheadBase> { _toolHeads[toolHeadId] });
+                List<CNCSegment> parkSegments = ConversionUtilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId]);
 
                 Controller101.CNCB.PushMultipleSegments(initialParkSegments);
-                Controller101.CNCB.PushMultipleSegments(GCodeUtilities.GetPathVectorParameters(_toolHeads[toolHeadId], CncSettings));
+                Controller101.CNCB.PushMultipleSegments(ConversionUtilities.GetPathVectorParameters(_toolHeads[toolHeadId], CncSettings));
 
                 // Jump Velocity 0
                 List<CNCSegment> configuration = new List<CNCSegment>();

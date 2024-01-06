@@ -11,7 +11,6 @@ namespace Essentium3D.Hse280.Models
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             var registers = new Registers();
-            var gcu = new GCodeUtilities();
 
             int activeHead = node.Code;
             var activeHeadReg = new Register(registers.Controller101.ACTIVE_TOOL_HEAD);

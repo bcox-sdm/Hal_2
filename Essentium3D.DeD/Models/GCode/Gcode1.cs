@@ -20,7 +20,6 @@ namespace Essentium3D.DeD.Models
             var result = new List<CNCSegment>();
             var axis = new List<AxisMove>();
             var postCommands = new List<CNCSegment>();
-            var gCodeUtilites = new GCodeUtilities();
 
             //For Shared Z Axis
             var zAxis = (Axis)toolHeads[0].Z;
@@ -33,7 +32,7 @@ namespace Essentium3D.DeD.Models
             }
             
             // Get involved Tool Heads depending of Print Mode
-            var involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, conversionState);
+            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, conversionState);
             var feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);
 
             // Precalculate feedrate
@@ -121,7 +120,7 @@ namespace Essentium3D.DeD.Models
                                     new int[] { distance, feedRate, 1, (int)ExtruderMotionModeType.PTP },
                                     cncAxisId: registerExtTarget.PortId);
 
-                        gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState);
+                        ConversionUtilities.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState);
                         result.Add(eOnlyMotion);
 
                         if (!node.Arguments.ContainsKey('S'))
@@ -140,12 +139,12 @@ namespace Essentium3D.DeD.Models
                     {
                         double eRatio = node.ERatio * feedRateFactor;
 
-                        gCodeUtilites.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * vectorUnitsPerCount * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID, conversionState);
+                        ConversionUtilities.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * vectorUnitsPerCount * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID, conversionState);
                     }
                 }
                 else
                 {
-                    gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState);
+                    ConversionUtilities.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState);
                 }
 
             }

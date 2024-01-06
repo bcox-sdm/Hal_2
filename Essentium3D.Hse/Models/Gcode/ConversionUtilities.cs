@@ -9,13 +9,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Essentium3D.Agito.Core.Keywords;
 
 namespace Essentium3D.Hse.Models
 {
     /// <summary>
     /// 
     /// </summary>
-    public class GCodeUtilities
+    public static class ConversionUtilities
     {
         /// <summary>
         /// Returns involved toolheads depending of the current Print Mode 
@@ -23,7 +24,7 @@ namespace Essentium3D.Hse.Models
         /// <param name="node"></param>
         /// <param name="toolHeads"></param>
         /// <returns></returns>
-        public List<AgitoToolheadBase> GetInvolvedToolHeads(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState) //ConversionStateBase
+        public static List<AgitoToolheadBase> GetInvolvedToolHeads(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState) //ConversionStateBase
         {
             List<AgitoToolheadBase> involvedToolHeads = new List<AgitoToolheadBase>();
             switch (conversionState.PrintMode)
@@ -51,7 +52,7 @@ namespace Essentium3D.Hse.Models
         /// <param name="registerExtRatio"></param>
         /// <param name="eRatio"></param>
         /// <param name="toolHeadId"></param>
-        public void SetERatio(List<CNCSegment> result, Register registerExtRatio, int eRatio, int toolHeadId, IConversionState conversionState)
+        public static void SetERatio(List<CNCSegment> result, Register registerExtRatio, int eRatio, int toolHeadId, IConversionState conversionState)
         {
             if (conversionState.LastEratio[toolHeadId] != eRatio) //Check if E ratio is different from 0
             {
@@ -64,7 +65,7 @@ namespace Essentium3D.Hse.Models
             }
             conversionState.LastEratio[toolHeadId] = eRatio;
         }
-        public List<CNCSegment> GenerateParkSegments(ParkOptions park, IToolhead toolHead, int? feedrateOverride = null)
+        public static List<CNCSegment> GenerateParkSegments(ParkOptions park, IToolhead toolHead, int? feedrateOverride = null)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
@@ -81,12 +82,7 @@ namespace Essentium3D.Hse.Models
 
             return result;
         }
-
-
-
-
-
-        public List<CNCSegment> GenerateWipeSegments(WipeOptions wipeOptions, List<AgitoToolheadBase> toolHeads)
+        public static List<CNCSegment> GenerateWipeSegments(WipeOptions wipeOptions, List<AgitoToolheadBase> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
@@ -156,35 +152,6 @@ namespace Essentium3D.Hse.Models
             CNCSegment vectorParamsSegments = vectorConfiguration.GetSegment();
             vectorParamsSegments.GcodeSource = "; Path Vector Params";
             configuration.Add(vectorParamsSegments);
-            return configuration;
-        }
-
-
-        /// <summary>
-        /// Returns list of segments containing the configuration for jump Velocity
-        /// </summary>
-        /// <param name="toolHead"></param>
-        /// <returns></returns>
-        public static List<CNCSegment> GetJumpVelocityParameters(AgitoToolheadBase toolHead)
-        {
-            // Initialize auxiliary lists
-            List<CNCSegment> configuration = new List<CNCSegment>();
-            List<AxisMove> auxMoves = new List<AxisMove>();
-
-            // Get Jump Velocities from the Axis information
-            Axis axis = (Axis)toolHead.X;
-            auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
-            axis = (Axis)toolHead.Y;
-            auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
-            axis = (Axis)toolHead.Z;
-            auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
-
-            //Create Segment and return
-            T15SetMaximalVelocityJumpParams jumpVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
-            CNCSegment jumpVelocitySegment = jumpVelocityConfiguration.GetSegment();
-            jumpVelocitySegment.GcodeSource = "; Jump Velocity ";
-            configuration.Add(jumpVelocitySegment);
-
             return configuration;
         }
     }

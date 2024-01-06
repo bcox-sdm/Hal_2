@@ -31,8 +31,8 @@ namespace Essentium3D.Hse.Models
         protected virtual List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-            GCodeUtilities gcu = new GCodeUtilities();
-            List<AgitoToolheadBase> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, conversionState);
+            
+            List<AgitoToolheadBase> involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, conversionState);
 
             if(HeadSpecificMcode)
             {
@@ -75,8 +75,8 @@ namespace Essentium3D.Hse.Models
             List<CNCSegment> result = _convert(node, toolHeads, conversionState);
 
             #region Add Waiting Segments Blocking Mcode Arguments
-            GCodeUtilities gcu = new GCodeUtilities();
-            List<AgitoToolheadBase> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, conversionState);
+            
+            List<AgitoToolheadBase> involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, conversionState);
 
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
             {

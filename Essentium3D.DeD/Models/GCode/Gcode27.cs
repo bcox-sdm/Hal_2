@@ -17,7 +17,6 @@ namespace Essentium3D.DeD.Models
     /// </summary>
     class Gcode27 : Gcode
     {
-        private readonly GnodeFactory _gnodeFactory = new GnodeFactory();
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             // Create dictionary of Tcodes that can be iterated over so we can switch to the wiping head.  
@@ -27,13 +26,12 @@ namespace Essentium3D.DeD.Models
 
             var cs = conversionState as ConversionState;
             List<CNCSegment> result = new List<CNCSegment>();
-            GCodeUtilities gCodeUtilites = new GCodeUtilities();
 
             foreach (AgitoToolheadBase toolHead in toolHeads)
             {
                 AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                 Register registerExtRatio = eAxis.CncRatio;
-                gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, cs);
+                ConversionUtilities.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, cs);
             }
 
             Axis zAxis = (Axis)toolHeads[0].Z;

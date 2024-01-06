@@ -841,13 +841,13 @@ namespace Essentium3D.Hse280.Models
         {
             var _converter = new AgitoConverter(_toolHeads, CncSettings, BedSettings, Codes);
 
-            GCodeUtilities gcu = new GCodeUtilities();
+            
 
-            var initialParkSegments = gcu.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolhead], 100);
-            initialParkSegments.AddRange(gcu.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolhead], 100));
-            var wipeSegments = gcu.GenerateWipeSegments(WipeOptions.Both, new List<AgitoToolheadBase> { _toolHeads[toolhead] });
-            var parkSegments = gcu.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolhead]);
-            parkSegments.AddRange(gcu.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolhead]));
+            var initialParkSegments = ConversionUtilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolhead], 100);
+            initialParkSegments.AddRange(ConversionUtilities.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolhead], 100));
+            var wipeSegments = ConversionUtilities.GenerateWipeSegments(WipeOptions.Both, new List<AgitoToolheadBase> { _toolHeads[toolhead] });
+            var parkSegments = ConversionUtilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolhead]);
+            parkSegments.AddRange(ConversionUtilities.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolhead]));
 
             Controller101.CNCB.PushMultipleSegments(initialParkSegments);
             Controller101.CNCB.PushMultipleSegments(_converter.CreateInitialConfigurations());

@@ -28,14 +28,14 @@ namespace Essentium3D.DeD.Models
             var result = new List<CNCSegment>();
             var axis = new List<AxisMove>();
             var postCommands = new List<CNCSegment>();
-            var gCodeUtilites = new GCodeUtilities();
+            
 
             //For Shared Z, extruder Axis
             var zAxis = (Axis)toolHeads[0].Z;
             var eAxis = (AgitoExtruder)toolHeads[0].Extruder;
 
             // Get involved Tool Heads depending of Print Mode
-            var involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, conversionState);
+            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, conversionState);
             var feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);
 
             // Precalculate feedrate
@@ -73,7 +73,7 @@ namespace Essentium3D.DeD.Models
             {
                 var offsets = toolHead.Offsets;
 
-                gCodeUtilites.SetERatio(result, eAxis.CncRatio, 0, (int)toolHead.ID, conversionState);
+                ConversionUtilities.SetERatio(result, eAxis.CncRatio, 0, (int)toolHead.ID, conversionState);
                                                                     // Always a move, not a weld.  Do not feed wire during move to probe place
                 if (node.Arguments.ContainsKey('X'))
                 {

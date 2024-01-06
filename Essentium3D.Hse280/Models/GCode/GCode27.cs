@@ -19,13 +19,13 @@ namespace Essentium3D.Hse280.Models
         {
             var cs = conversionState as ConversionState;
             List<CNCSegment> result = new List<CNCSegment>();
-            GCodeUtilities gCodeUtilites = new GCodeUtilities();
+            
 
             foreach (AgitoToolheadBase toolHead in toolHeads)
             {
                 AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                 Register registerExtRatio = eAxis.CncRatio;
-                gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, cs);
+                ConversionUtilities.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, cs);
             }
 
             Axis zAxis = (Axis)toolHeads[0].Z;

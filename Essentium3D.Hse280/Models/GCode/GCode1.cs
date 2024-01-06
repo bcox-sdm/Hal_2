@@ -22,14 +22,14 @@ namespace Essentium3D.Hse280.Models
             var result = new List<CNCSegment>();
             var axis = new List<AxisMove>();
             var postCommands = new List<CNCSegment>();
-            var gCodeUtilites = new GCodeUtilities();
+            
 
             //For Shared Z Axis
             var zAxis = (Axis)toolHeads[0].Z;
             var isZadded = false;
 
             // Get involved Tool Heads depending of Print Mode
-            var involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, conversionState280);
+            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, conversionState280);
             var feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);
 
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
@@ -82,7 +82,7 @@ namespace Essentium3D.Hse280.Models
 
                 if (node.Arguments.ContainsKey('Z'))  //Assuming we only have Z only motions
                 {
-                    gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState280);
+                    ConversionUtilities.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState280);
                     if (!isZadded)
                     {
                         // local function for unit conversion
@@ -123,7 +123,7 @@ namespace Essentium3D.Hse280.Models
                                     new int[] { distance, feedRate, 1, (int)ExtruderMotionModeType.PTP },
                                     cncAxisId: registerExtTarget.PortId);
 
-                        gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState280);
+                        ConversionUtilities.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState280);
                         result.Add(eOnlyMotion);
 
                         if (!node.Arguments.ContainsKey('S'))
@@ -142,12 +142,12 @@ namespace Essentium3D.Hse280.Models
                     {
 
                         double eRatio = node.ERatio * feedRateFactor;
-                        gCodeUtilites.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * (xAxis as AgitoMainAxis).UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID, conversionState280);
+                        ConversionUtilities.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * (xAxis as AgitoMainAxis).UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID, conversionState280);
                     }
                 }
                 else
                 {
-                    gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState280);
+                    ConversionUtilities.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState280);
                 }
 
             }
