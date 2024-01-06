@@ -845,7 +845,7 @@ namespace Essentium3D.Hse280.Models
 
             var initialParkSegments = gcu.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolhead], 100);
             initialParkSegments.AddRange(gcu.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolhead], 100));
-            var wipeSegments = gcu.GenerateWipeSegments(2, new List<AgitoToolheadBase> { _toolHeads[toolhead] });
+            var wipeSegments = gcu.GenerateWipeSegments(WipeOptions.Both, new List<AgitoToolheadBase> { _toolHeads[toolhead] });
             var parkSegments = gcu.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolhead]);
             parkSegments.AddRange(gcu.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolhead]));
 

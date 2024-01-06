@@ -234,7 +234,7 @@ namespace Essentium3D.Hse240.Models
 
 
                 var initialParkSegments = gCodeUtilites.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId], 100);
-                List<CNCSegment> wipeSegments = gCodeUtilites.GenerateWipeSegments((int)wipeOptions, new List<AgitoToolheadBase> { _toolHeads[toolHeadId] });
+                List<CNCSegment> wipeSegments = gCodeUtilites.GenerateWipeSegments(wipeOptions, new List<AgitoToolheadBase> { _toolHeads[toolHeadId] });
                 List<CNCSegment> parkSegments = gCodeUtilites.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId]);
 
                 Controller101.CNCB.PushMultipleSegments(initialParkSegments);

@@ -12,6 +12,9 @@ using System.Text.RegularExpressions;
 
 namespace Essentium3D.Hse.Models
 {
+    /// <summary>
+    /// 
+    /// </summary>
     public class GCodeUtilities
     {
         /// <summary>
@@ -79,75 +82,51 @@ namespace Essentium3D.Hse.Models
             return result;
         }
 
-        public class WipeParameters
-        {
-            public double[] wipePosition;
-            public double wipeFeedrate;
-            public List<double[]> wipeMoves;
-        }
 
-        public static WipeParameters GetWipeParameters(int wipeID, AgitoToolheadBase toolHead)
-        {
-            WipeParameters wp = new WipeParameters();
 
-            switch (wipeID)
-            {
-                case 0:
-                    wp.wipePosition = toolHead.WipePosition[WipeOptions.Blade];
-                    wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Blade];
-                    wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Blade];
-                    break;
-                case 1:
-                    wp.wipePosition = toolHead.WipePosition[WipeOptions.Brush];
-                    wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Brush];
-                    wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Brush];
-                    break;
-                case 2:
-                    wp.wipePosition = toolHead.WipePosition[WipeOptions.Both];
-                    wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Both];
-                    wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Both];
-                    break;
-                default:
-                    wp.wipePosition = toolHead.WipePosition[WipeOptions.Blade];
-                    wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Blade];
-                    wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Blade];
-                    break;
-            }
 
-            return wp;
-        }
 
-        public List<CNCSegment> GenerateWipeSegments(int wipeID, List<AgitoToolheadBase> toolHeads)
+        public List<CNCSegment> GenerateWipeSegments(WipeOptions wipeOptions, List<AgitoToolheadBase> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
-            List<AgitoToolheadBase> tools = (from toolhead in toolHeads select toolhead).ToList();
+            //List<AgitoToolheadBase> tools = (from toolhead in toolHeads select toolhead).ToList();
 
-            WipeParameters wp_test = GetWipeParameters(wipeID, tools[0]);
-            double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
-            int wipeFeedrateCounts = tools[0].X.ConvertToCounts(wp_test.wipeFeedrate * feedrateMultiplier);
+            // Scale feedrate to match multiple toolheads motion
+            double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / toolHeads.Count);
 
-            for (int i = 0; i < tools[0].WipeMoves[(WipeOptions)wipeID].Count; ++i)
+            // Iterate over each of the motions
+            for (int i = 0; i < toolHeads[0].WipeMoves[wipeOptions].Count; ++i)
             {
                 List<AxisMove> axisMotions = new List<AxisMove>();
 
-                foreach (AgitoToolheadBase toolHead in tools)
-                {
-                    WipeParameters wp = GetWipeParameters(wipeID, toolHead);
+                WipeParameters wp = new WipeParameters();
 
-                    AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
-                    Register registerExtRatio = eAxis.CncRatio;
-                    //SetERatio(result, registerExtRatio, 0, toolHead.getId());
+                // Iterate through all toolheads for parallel motion
+                foreach (AgitoToolheadBase toolHead in toolHeads)
+                {
+                    wp = new WipeParameters()
+                    {
+                        wipePosition = toolHead.WipePosition[wipeOptions],
+                        wipeFeedrate = toolHead.WipeFeedrate[wipeOptions],
+                        wipeMoves = toolHead.WipeMoves[wipeOptions]
+                    };
+
+
                     Axis xAxis = (Axis)toolHead.X;
                     Axis yAxis = (Axis)toolHead.Y;
 
+                    // Get Wipe origin
                     double[] wipePosition = wp.wipePosition;
+
+                    // Get Wipe Moves around origin
                     double[] wipeMove = wp.wipeMoves[i];
 
                     axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wipePosition[0] + wipeMove[0]) });
                     axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wipePosition[1] + wipeMove[1]) });
                 }
 
+                int wipeFeedrateCounts = toolHeads[0].X.ConvertToCounts(wp.wipeFeedrate * feedrateMultiplier);
                 T1LinearMove newSegment = new T1LinearMove(axisMotions, wipeFeedrateCounts, wipeFeedrateCounts);
                 result.Add(newSegment.GetSegment());
             }
@@ -159,7 +138,6 @@ namespace Essentium3D.Hse.Models
 
             return result;
         }
-
         /// <summary>
         /// Returns list of segments containing the configuration for path vector parameters
         /// </summary>
