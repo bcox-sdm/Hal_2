@@ -236,7 +236,7 @@ namespace Essentium3D.Hse240.Models
                 List<CNCSegment> parkSegments = ConversionUtilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId]);
 
                 Controller101.CNCB.PushMultipleSegments(initialParkSegments);
-                Controller101.CNCB.PushMultipleSegments(ConversionUtilities.GetPathVectorParameters(_toolHeads[toolHeadId], CncSettings));
+                Controller101.CNCB.PushMultipleSegments(ConversionUtilities.GetPathVectorParameters(CncSettings.PathAcceleration, CncSettings.PathDeceleration));
 
                 // Jump Velocity 0
                 List<CNCSegment> configuration = new List<CNCSegment>();

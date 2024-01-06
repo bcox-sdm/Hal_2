@@ -187,6 +187,9 @@ namespace Essentium3D.DeD.Models
 
             //Initialize CNC Axes
             Controller101.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
+
+            ConversionUtilities.ConfigurePathUnitsConversion(X0.InitialConfiguration.UserUnitsDenominator / X0.InitialConfiguration.UserUnitsNumerator);
+            ConversionUtilities.ConfigurePathUnitsConversion(Z0.InitialConfiguration.UserUnitsDenominator / Z0.InitialConfiguration.UserUnitsNumerator);
         }
         public override void CreatePeripherals()
         {

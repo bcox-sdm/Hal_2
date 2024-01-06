@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Essentium3D.Agito.Core.Keywords;
+using Microsoft.AspNetCore.Http;
 
 namespace Essentium3D.Hse.Models
 {
@@ -18,6 +19,22 @@ namespace Essentium3D.Hse.Models
     /// </summary>
     public static class ConversionUtilities
     {
+        private static double _pathCountsPerUnitsRatio = 1.0;
+        private static double _verticalCountsPerUnitsRatio = 1.0;
+
+        public static int PathUnitsToCounts(double units) => (int)(units * _pathCountsPerUnitsRatio);
+        public static int VerticalUnitsToCounts(double units) => (int)(units * _verticalCountsPerUnitsRatio);
+
+        public static void ConfigurePathUnitsConversion(double countsPerUnitRatio)
+        {
+            _pathCountsPerUnitsRatio = countsPerUnitRatio;
+        }
+
+        public static void ConfigureVerticalUnitsConversion(double countsPerUnitRatio)
+        {
+            _verticalCountsPerUnitsRatio = countsPerUnitRatio;
+        }
+
         /// <summary>
         /// Returns involved toolheads depending of the current Print Mode 
         /// </summary>
@@ -139,16 +156,14 @@ namespace Essentium3D.Hse.Models
         /// </summary>
         /// <param name="toolHead"></param>
         /// <returns></returns>
-        public static List<CNCSegment> GetPathVectorParameters(AgitoToolheadBase toolHead, CncSettingsCommon cncParameters)
+        public static List<CNCSegment> GetPathVectorParameters(double accel, double decel, int feedrateOverride = 100, JerkType jerk = JerkType.No_Jerk)
         {
             List<CNCSegment> configuration = new List<CNCSegment>();
-            var axis = toolHead.X as Axis;
 
-            int pathVectorUnitsToCounts(double x) => axis.ConvertToCounts(x);
-            T5SetVectorParams vectorConfiguration = new T5SetVectorParams(cncParameters.AgitoInternalFeedRateOverride,
-                                                                        pathVectorUnitsToCounts(cncParameters.PathAcceleration),
-                                                                        pathVectorUnitsToCounts(cncParameters.PathDeceleration),
-                                                                        (int)cncParameters.PathJerk);
+            T5SetVectorParams vectorConfiguration = new T5SetVectorParams(feedrateOverride,
+                                                                        PathUnitsToCounts(accel),
+                                                                        PathUnitsToCounts(decel),
+                                                                        (int)jerk);
             CNCSegment vectorParamsSegments = vectorConfiguration.GetSegment();
             vectorParamsSegments.GcodeSource = "; Path Vector Params";
             configuration.Add(vectorParamsSegments);

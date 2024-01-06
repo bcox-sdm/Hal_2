@@ -39,7 +39,7 @@ namespace Essentium3D.Hse.Models
             List<CNCSegment> configuration = new List<CNCSegment>();
 
             // Initialize Path Vector Parameters
-            configuration.AddRange(ConversionUtilities.GetPathVectorParameters(ToolHeads[0], _conversionState.CNCParameters));
+            configuration.AddRange(ConversionUtilities.GetPathVectorParameters(_conversionState.CNCParameters.PathAcceleration, _conversionState.CNCParameters.PathDeceleration));
 
             if (_conversionState.CNCParameters.ApplyJumpVelocity)
             {
