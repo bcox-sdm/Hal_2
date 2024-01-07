@@ -37,9 +37,7 @@ namespace Essentium3D.Hse.Models
         {
             var configuration = JsonConvert.DeserializeObject<AxisConfiguration>(File.ReadAllText(configurationPropertiesFile));
 
-            Enum.TryParse(configuration.CNCName, out HeaterId id);
-
-            return new AgitoHeater(configuration, axisMessenger, cncMessenger, id);
+            return new AgitoHeater(configuration, axisMessenger, cncMessenger);
         }
     }
 }

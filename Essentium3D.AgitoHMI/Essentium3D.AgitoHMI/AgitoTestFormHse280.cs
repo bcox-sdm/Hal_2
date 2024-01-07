@@ -1075,7 +1075,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                Logger.WriteInfo($"Closing Relay {_product.CurrentToolHead.Heater.HeaterID}");
+                Logger.WriteInfo($"Closing Relay H{_product.CurrentToolHead.ID}");
                 _product.CloseSafetyRelay();
             }
             catch (Exception ex)
@@ -1088,7 +1088,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                Logger.WriteInfo($"Opening Relay {_product.CurrentToolHead.Heater.HeaterID}");
+                Logger.WriteInfo($"Opening Relay H{_product.CurrentToolHead.ID}");
                 _product.OpenSafetyRelay();
             }
             catch (Exception ex)

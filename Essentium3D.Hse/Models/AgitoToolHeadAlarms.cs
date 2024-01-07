@@ -218,7 +218,7 @@ namespace Essentium3D.Hse.Models
             {
                 var error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegH.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_H.Value);
 
-                errorReport += $"Heater {_toolHead.Heater.HeaterID}: ";
+                errorReport += $"Heater H{_toolHead.ID}: ";
 
                 if (ConFltH.Value != ConFlt.NO_FAULT)
                 {
