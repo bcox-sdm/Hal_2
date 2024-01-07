@@ -30,7 +30,7 @@ namespace Essentium3D.Hse.Models
                 RequestSetParameters requestSetParameters = new RequestSetParameters();
 
                 requestSetParameters.CodeChar = 'S';
-                requestSetParameters.ToolheadId = toolHead.ID;
+                requestSetParameters.ToolheadId = (int)toolHead.ID;
                 switch (toolHead.ID)
                 {
                     case ToolHeadId.T0:
@@ -87,8 +87,8 @@ namespace Essentium3D.Hse.Models
             foreach (var toolHeadId in involvedToolHeads)
             {
                 // Update request setpoint for S argument, per head, with new request and setpoint values. 
-                ArgumentsRequestSetParams('S', (ToolHeadId)toolHeadId).RequestValue = 1;
-                ArgumentsRequestSetParams('S', (ToolHeadId)toolHeadId).SetpointValue = fanSpeed * 100 / 255; // Convert to 0 - 100
+                ArgumentsRequestSetParams('S', toolHeadId).RequestValue = 1;
+                ArgumentsRequestSetParams('S', toolHeadId).SetpointValue = fanSpeed * 100 / 255; // Convert to 0 - 100
             }
 
             // Generates segments based on defined registers and values from above. 

@@ -25,7 +25,7 @@ namespace Essentium3D.Hse.Models
 
                 requestSetParameters.CodeChar = 'S';
                 requestSetParameters.Blocking = true;
-                requestSetParameters.ToolheadId = toolHead.ID;
+                requestSetParameters.ToolheadId = (int)toolHead.ID;
                 requestSetParameters.RequestRegister = eAxis.CncMotionMode;
 
                 RequestSetParameterList.Add(requestSetParameters);
@@ -51,7 +51,7 @@ namespace Essentium3D.Hse.Models
             foreach (var toolHeadId in involvedToolHeads)
             {
                 // Only set the Request register and value because this is a pure blocking mcode with no setpoint arguments.
-                ArgumentsRequestSetParams('S', (ToolHeadId)toolHeadId).RequestValue = 1;
+                ArgumentsRequestSetParams('S', toolHeadId).RequestValue = 1;
             }
 
             // Do NOT call base._convert() here because we only want to generate the wating segment (not the request/set segments),

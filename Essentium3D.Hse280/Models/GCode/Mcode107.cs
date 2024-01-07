@@ -29,7 +29,7 @@ namespace Essentium3D.Hse.Models
                 RequestSetParameters requestSetParameters = new RequestSetParameters();
 
                 requestSetParameters.CodeChar = 'S';
-                requestSetParameters.ToolheadId = toolHead.ID;
+                requestSetParameters.ToolheadId = (int)toolHead.ID;
                 requestSetParameters.RequestRegister = partFan.getRegEnable();
                 requestSetParameters.SetpointRegister = partFan.getRegDutyCycle();
 
@@ -58,8 +58,8 @@ namespace Essentium3D.Hse.Models
             {
                 var toolHead = toolHeads[toolHeadId];
                 // Update request setpoint for S argument, per head, with new request and setpoint values. 
-                ArgumentsRequestSetParams('S', (ToolHeadId)toolHeadId).RequestValue = 1;
-                ArgumentsRequestSetParams('S', (ToolHeadId)toolHeadId).SetpointValue = (int)ON_OFF.OFF;
+                ArgumentsRequestSetParams('S', toolHeadId).RequestValue = 1;
+                ArgumentsRequestSetParams('S', toolHeadId).SetpointValue = (int)ON_OFF.OFF;
             }
 
             // Generates segments based on defined registers and values from above. 

@@ -29,7 +29,7 @@ namespace Essentium3D.Hse.Models
                 RequestSetParameters requestSetParameters = new RequestSetParameters();
 
                 requestSetParameters.CodeChar = 'S';
-                requestSetParameters.ToolheadId = toolHead.ID;
+                requestSetParameters.ToolheadId = (int)toolHead.ID;
 
                 switch (toolHead.ID)
                 {
@@ -80,7 +80,7 @@ namespace Essentium3D.Hse.Models
             {
                 var toolHead = toolHeads[toolHeadId];
                 // Update request setpoint for S argument, per head, with new request and setpoint values. 
-                ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = 1;
+                ArgumentsRequestSetParams('S', toolHeadId).RequestValue = 1;
 
             }
 

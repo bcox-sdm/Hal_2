@@ -11,7 +11,7 @@ namespace Essentium3D.Hse.Models
 {
     public class RequestSetParameters
     {
-        public ToolHeadId ToolheadId { get; set; } = ToolHeadId.T0; //TODO: Change to Int
+        public int ToolheadId { get; set; } = 0; 
         public char CodeChar { get; set; }
         public bool Blocking { get; set; } = false;
         public Register RequestRegister { get; set; }

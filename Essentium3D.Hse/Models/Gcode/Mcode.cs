@@ -39,11 +39,11 @@ namespace Essentium3D.Hse.Models
                 foreach (var toolHeadId in involvedToolHeads)
                 {
                     // Update request setpoint for S argument, per head, with new request and setpoint values. 
-                    RequestSetParameters requestSetPointArgS = ArgumentsRequestSetParams('S', (ToolHeadId)toolHeadId);
+                    RequestSetParameters requestSetPointArgS = ArgumentsRequestSetParams('S', toolHeadId);
                     result = GenerateUpdatedRequestSetSegments(requestSetPointArgS, result);  // Adds S argument segments to list of cnc segments 
 
                     // Update request setpoint for L argument, per head, with new request and setpoint values. 
-                    RequestSetParameters requestSetPointArgL = ArgumentsRequestSetParams('L', (ToolHeadId)toolHeadId);
+                    RequestSetParameters requestSetPointArgL = ArgumentsRequestSetParams('L', toolHeadId);
                     result = GenerateUpdatedRequestSetSegments(requestSetPointArgL, result);  // Adds L argument segments to list of cnc segments 
                 }
             }
@@ -81,7 +81,7 @@ namespace Essentium3D.Hse.Models
             foreach (var toolHeadId in involvedToolHeads)
             {
                 // Grab only the blocking rec/sets for the involved toolheads
-                List<RequestSetParameters> toolheadsBlockingRecSetList = RequestSetParameterList.FindAll(x => x.Blocking == true && x.ToolheadId == (ToolHeadId)toolHeadId);
+                List<RequestSetParameters> toolheadsBlockingRecSetList = RequestSetParameterList.FindAll(x => x.Blocking == true && x.ToolheadId == toolHeadId);
 
                 // Add the blocking (waiting) segment. 
                 foreach (var blockingRequestSetPoint in toolheadsBlockingRecSetList)
@@ -99,7 +99,7 @@ namespace Essentium3D.Hse.Models
             return result;
         }
 
-        public RequestSetParameters ArgumentsRequestSetParams(char arg, ToolHeadId toolHeadId = ToolHeadId.T0)
+        public RequestSetParameters ArgumentsRequestSetParams(char arg, int toolHeadId = 0)
         {
             return RequestSetParameterList.Find(x => x.CodeChar == arg && x.ToolheadId == toolHeadId);
         }

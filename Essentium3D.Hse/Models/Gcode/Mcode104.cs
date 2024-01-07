@@ -26,7 +26,7 @@ namespace Essentium3D.Hse.Models
                 RequestSetParameters requestSetParameters = new RequestSetParameters();
 
                 requestSetParameters.CodeChar = 'S';
-                requestSetParameters.ToolheadId = toolHead.ID;
+                requestSetParameters.ToolheadId = (int)toolHead.ID;
                 requestSetParameters.RequestRegister = heaterAxis.Reg_TemperatureSetFlag;
                 requestSetParameters.SetpointRegister = heaterAxis.Reg_TemperatureReference;
 
@@ -53,8 +53,8 @@ namespace Essentium3D.Hse.Models
             {
                 var toolHead = toolHeads[toolHeadId];
                 // Update request setpoint for S argument, per head, with new request and setpoint values. 
-                ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = 1;
-                ArgumentsRequestSetParams('S', toolHead.ID).SetpointValue = (int)((node.Machine.ExtruderTemp + toolHead.Offsets[3]) * AuxiliaryConstants.C_TO_MILLI_C_MULTIPLIER);
+                ArgumentsRequestSetParams('S', toolHeadId).RequestValue = 1;
+                ArgumentsRequestSetParams('S', toolHeadId).SetpointValue = (int)((node.Machine.ExtruderTemp + toolHead.Offsets[3]) * AuxiliaryConstants.C_TO_MILLI_C_MULTIPLIER);
             }
 
             // Generates segments based on defined registers and values from above. 
