@@ -13,7 +13,7 @@ namespace Essentium3D.Hse.Models
 {
     public abstract class AgitoToolheadBase : BaseArgs, IToolhead, IDescribe
     {
-        public ToolHeadId ID { get; }
+        public int ID { get; }
         public IAgitoHeater Heater => _heater;
         public IExtruder Extruder => _extruder;
         public IMainAxis X => _x;
@@ -75,7 +75,7 @@ namespace Essentium3D.Hse.Models
             _extruder = extruder;
             _heater = heater;
             RTD_101 = new AnalogInput(_extruder, 1);
-            ID = (ToolHeadId)settings.Id;
+            ID = settings.Id;
             TouchSensor = new AgitoDigitalInput(axes.First(axis => axis.PortIdChar == settings.TouchSensorPort), settings.TouchSensorInputNum);
             HozzleSafetyRelayClose = new AgitoDigitalOutput(_heater, settings.HozzleSafetyCloseOutputNum);
             HozzleSafetyRelayOpen = new AgitoDigitalOutput(_heater, settings.HozzleSafetyOpenOutputNum);

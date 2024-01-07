@@ -207,7 +207,7 @@ namespace Essentium3D.Hse280.Models
             foreach (var toolHead in _toolHeads)
             {
                 //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
-                var toolHeadAlarms = new AgitoToolheadAlarms(toolHead, toolHead.ID == ToolHeadId.T0);
+                var toolHeadAlarms = new AgitoToolheadAlarms(toolHead, toolHead.ID == 0);
 
                 ToolHeadAlarmsList.Add(toolHeadAlarms);
 

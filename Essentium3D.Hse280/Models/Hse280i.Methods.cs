@@ -357,7 +357,7 @@ namespace Essentium3D.Hse280.Models
             {
                 switch (toolhead.ID)
                 {
-                    case ToolHeadId.T0:
+                    case 0:
                         {
                             var settings = ToolheadT0Settings.Load($"{ConfigFilePath}{FilePaths.AGITO_FOLDER}T{(int)toolhead.ID}.json");
 
@@ -365,7 +365,7 @@ namespace Essentium3D.Hse280.Models
 
                             break;
                         }
-                    case ToolHeadId.T1:
+                    case 1:
                         {
                             var settings = ToolheadT1Settings.Load($"{ConfigFilePath}{FilePaths.AGITO_FOLDER}T{(int)toolhead.ID}.json");
 

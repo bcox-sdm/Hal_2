@@ -33,17 +33,14 @@ namespace Essentium3D.Hse.Models
 
                 switch (toolHead.ID)
                 {
-                    case ToolHeadId.T0:
+                    case 0:
                         requestSetParameters.RequestRegister = new Register(registers.Controller101.PART_FAN_T0_M107_REQUEST);
                         requestSetParameters.SetpointRegister = new Register(registers.Controller101.PART_FAN_T0_M107_SETPOINT);
 
                         break;
-                    case ToolHeadId.T1:
-
+                    case 1:
                         requestSetParameters.RequestRegister = new Register(registers.Controller101.PART_FAN_T1_M107_REQUEST); 
                         requestSetParameters.SetpointRegister = new Register(registers.Controller101.PART_FAN_T1_M107_SETPOINT); 
-                        break;
-                    case ToolHeadId.NoHead:
                         break;
                     default:
                         break;

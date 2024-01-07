@@ -19,7 +19,7 @@ namespace Essentium3D.Hse240.Models
     {
         private Axis Axis;
 
-        public ToolHeadId ID { get; }
+        public int ID { get; }
         public ModelNames ModelName { get; }
 
         public AxisErrorCodes X_Errors { get; }                     // Difficult to remove IToolAlarm without affecting 280, ded at lot.  Opted to just add unused values here to satisfy interface.

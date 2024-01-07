@@ -912,7 +912,7 @@ namespace Essentium3D.Hse240.Models
             Park();
             ActiveToolHeadId = 0;
             canToken.ThrowIfCancellationRequested();
-            SwapToolhead((ToolHeadId)ActiveToolHeadId, SwapToolheadMode.TOUCH_MODE);
+            SwapToolhead(ActiveToolHeadId, SwapToolheadMode.TOUCH_MODE);
 
             Logger.WriteDebug($"Tool now in touch mode");
 
@@ -1042,8 +1042,8 @@ namespace Essentium3D.Hse240.Models
             // Park before entering
             Park();
 
-            var toolHead0 = (int)ToolHeadId.T0;
-            var toolHead1 = (int)ToolHeadId.T1;
+            var toolHead0 = (int)0;
+            var toolHead1 = (int)1;
 
             var refTemp = UserSettings.ToolheadStandbyTemps[toolHead0];
             if (CalibrationTemp is not null)
@@ -1079,7 +1079,7 @@ namespace Essentium3D.Hse240.Models
                 return;
             }
 
-            this.SwapToolhead(ToolHeadId.T0, SwapToolheadMode.TOUCH_MODE);
+            this.SwapToolhead(0, SwapToolheadMode.TOUCH_MODE);
 
             TopoEnable = TopoEnable == TopoState.Disabled ? TopoState.Disabled : TopoState.DisableHead;
 
@@ -1572,7 +1572,7 @@ namespace Essentium3D.Hse240.Models
 
                 // Set T0 to touch mode 
                 Console.WriteLine($"Setting T0 to TOUCH MODE");
-                SwapToolhead(ToolHeadId.T0, SwapToolheadMode.TOUCH_MODE);
+                SwapToolhead(0, SwapToolheadMode.TOUCH_MODE);
 
                 // Wait for T0 to reach temp
                 while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0].Heater.GetSetPoint()) > 10.0)
@@ -1618,7 +1618,7 @@ namespace Essentium3D.Hse240.Models
 
                 // Set T1 to touch mode 
                 Console.WriteLine($"Setting T1 to TOUCH MODE");
-                SwapToolhead(ToolHeadId.T1, SwapToolheadMode.TOUCH_MODE);
+                SwapToolhead(1, SwapToolheadMode.TOUCH_MODE);
 
                 // Wait for T1 to reach temp
                 while (Math.Abs(_toolHeads[1].Heater.GetTemp() - _toolHeads[1].Heater.GetSetPoint()) > 10.0)
@@ -2530,7 +2530,7 @@ namespace Essentium3D.Hse240.Models
             {
                 SwapAxis.SwapToolHeadList[toolHead].StartFlagLift = false;
                 SwapAxis.SwapToolHeadList[toolHead].FlagLifted = false; // Reset flag state
-                string message = $"Trigger Distance Calibration, Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                string message = $"Trigger Distance Calibration, Touch sensor T{currentToolhead.ID} is stuck";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
                 return false;
             }
@@ -2576,7 +2576,7 @@ namespace Essentium3D.Hse240.Models
             // Verify active touch sensor state
             if (SwapAxis.SwapToolHeadList[toolHead].TouchSensor.GetState().ToLogicalState())
             {
-                string message = $"Trigger Distance Calibration, Touch sensor {(currentToolhead.ID == (ToolHeadId)0 ? "T0" : "T1")} is stuck";
+                string message = $"Trigger Distance Calibration, Touch sensor T{currentToolhead.ID} is stuck";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
                 return false;
             }
@@ -2766,7 +2766,7 @@ namespace Essentium3D.Hse240.Models
             var _toolHead = toolHead;
 
             if (_toolHead < 0)
-                _toolHead = _currentToolhead.ID == ToolHeadId.T0 ? 0 : 1;
+                _toolHead = _currentToolhead.ID == 0 ? 0 : 1;
 
             var startX = _toolHeads[toolHead].Settings.CalibrationStartPoints[0];
             var startY = _toolHeads[toolHead].Settings.CalibrationStartPoints[1];
@@ -2780,7 +2780,7 @@ namespace Essentium3D.Hse240.Models
             var _toolHead = toolHead;
 
             if (_toolHead < 0)
-                _toolHead = _currentToolhead.ID == ToolHeadId.T0 ? 0 : 1;
+                _toolHead = _currentToolhead.ID == 0 ? 0 : 1;
 
             var startX = _toolHeads[toolHead].Settings.CalibrationStartPoints[0];
             var startY = _toolHeads[toolHead].Settings.CalibrationStartPoints[1];
@@ -2965,7 +2965,7 @@ namespace Essentium3D.Hse240.Models
             SpinWait.SpinUntil(() => !Z0.IsInMotion, 60 * 1000);
         }
 
-        private ToolHeadId activeToolHeadOnPause;
+        private int activeToolHeadOnPause;
         public void PushPrintState()
         {
             activeToolHeadOnPause = CurrentToolHead.ID;
@@ -3270,7 +3270,7 @@ namespace Essentium3D.Hse240.Models
             SwapAxis.SlowFlagLift = _swapSettings.SlowFlagLift;
         }
 
-        public void SwapToolhead(ToolHeadId toolHeadID, SwapToolheadMode mode)
+        public void SwapToolhead(int toolHeadID, SwapToolheadMode mode)
         {
             int currentTool = SwapAxis.ActiveHead;
             Logger.WriteDebug($"Changing toolhead from {currentTool} to {toolHeadID}, {mode}");
@@ -3647,7 +3647,7 @@ namespace Essentium3D.Hse240.Models
             }
 
             Logger.WriteDebug($"Switching to TOUCH MODE");
-            SwapToolhead((ToolHeadId)ActiveToolHeadId, SwapToolheadMode.TOUCH_MODE);
+            SwapToolhead(ActiveToolHeadId, SwapToolheadMode.TOUCH_MODE);
             _toolHeads[ActiveToolHeadId].Extruder.Disable();
             Logger.WriteDebug($"Tool now in TOUCH MODE");
 

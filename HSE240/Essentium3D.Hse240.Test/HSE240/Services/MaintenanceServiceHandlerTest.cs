@@ -494,8 +494,8 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             //Assert
             _stateMachine.State.Should().Be(MainState.STANDBY);
             _mockHse240.VerifySet(s => s.IsCalibrated = true);
-            _mockHse240.Verify(s => s.SwapToolhead(ToolHeadId.T0, SwapToolheadMode.PRINT_MODE), Times.Once());
-            _mockHse240.Verify(s => s.SwapToolhead(ToolHeadId.T1, SwapToolheadMode.PRINT_MODE), Times.Once());
+            _mockHse240.Verify(s => s.SwapToolhead(0, SwapToolheadMode.PRINT_MODE), Times.Once());
+            _mockHse240.Verify(s => s.SwapToolhead(1, SwapToolheadMode.PRINT_MODE), Times.Once());
             _mockHse240.Verify(s => s.Wipe(0, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade), Times.Once());
             _mockHse240.Verify(s => s.Wipe(0, It.IsAny<double?>(), It.IsAny<double?>(), WipeOptions.Blade), Times.Once());
             _mockHse240.Verify(s => s.BedHomeRoughTouch(It.IsAny<double?>(), It.IsAny<double?>(), It.IsAny<CancellationToken>()), Times.Once());

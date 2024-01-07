@@ -13,7 +13,7 @@ namespace Essentium3D.Hse.Models
     {
         AxisErrorCodes _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR;
         AxisErrorCodes _noncriticalAxisErrors => ~AxisErrorCodes.NO_ERROR & ~_criticalAxisErrors;
-        public ToolHeadId ID => _toolHead.ID;
+        public int ID => _toolHead.ID;
         public ModelNames ModelName { get { return ModelNameFromToolhead(ID); } }
 
         public AxisErrorCodes X_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltX.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegX.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_X.Value);
@@ -122,13 +122,13 @@ namespace Essentium3D.Hse.Models
             return axisList;
         }
 
-        public ModelNames ModelNameFromToolhead(ToolHeadId toolhead)
+        public ModelNames ModelNameFromToolhead(int toolhead)
         {
             switch (toolhead)
             {
-                case ToolHeadId.T0:
+                case 0:
                     return ModelNames.ToolHead0;
-                case ToolHeadId.T1:
+                case 1:
                     return ModelNames.ToolHead1;
                 default:
                     throw new NotImplementedException("Toolhead number does not exist");

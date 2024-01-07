@@ -96,7 +96,7 @@ namespace Essentium3D.Hse240.Models
                             distance = 1;
                         
                         // Change direction of extrusion if its T1 head. 
-                        if(toolHead.ID == Hse.Enumerations.ToolHeadId.T1)
+                        if(toolHead.ID == 1)
                         {
                             distance *= -1;
                         }
@@ -127,7 +127,7 @@ namespace Essentium3D.Hse240.Models
                         double eRatio = node.ERatio * feedRateFactor;
 
                         // Change direction of extrusion if its T1 head. 
-                        if (toolHead.ID == Hse.Enumerations.ToolHeadId.T1)
+                        if (toolHead.ID == 1)
                         {
                             eRatio *= -1;
                         }

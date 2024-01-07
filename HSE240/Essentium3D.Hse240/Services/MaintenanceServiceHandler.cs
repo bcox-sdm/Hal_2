@@ -394,7 +394,7 @@ namespace Essentium3D.Hse240.Services
             // Swap toolhead
             if (hse is IDexToolhead)
             {
-                hse.SwapToolhead(ToolHeadId.T0, SwapToolheadMode.PRINT_MODE);
+                hse.SwapToolhead(0, SwapToolheadMode.PRINT_MODE);
                 if (hse.IsAborted)
                 {
                     TriggerState(MainTrigger.GO_TO_STANDBY);
@@ -472,7 +472,7 @@ namespace Essentium3D.Hse240.Services
             // Swap toolhead
             if (hse is IDexToolhead)
             {
-                hse.SwapToolhead(ToolHeadId.T1, SwapToolheadMode.PRINT_MODE);
+                hse.SwapToolhead(1, SwapToolheadMode.PRINT_MODE);
                 if (hse.IsAborted)
                 {
                     TriggerState(MainTrigger.GO_TO_STANDBY);
@@ -701,7 +701,7 @@ namespace Essentium3D.Hse240.Services
             var hse240 = _productBase as IHse240;
 
 
-            hse240.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
+            hse240.SwapToolhead(toolHeadID, SwapToolheadMode.PRINT_MODE);
             var status = autoFilamentSwap.GetCanisterState(canisterID);
             var complete = true;
 
@@ -866,7 +866,7 @@ namespace Essentium3D.Hse240.Services
             var toolHeadID = GetToolHeadID(canister.Id);
             double StandbyTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "StandbyTemp");
             (_productBase as IHse)?.EnableHeaterWithoutWaitToReachTemperature(toolHeadID, StandbyTemp);
-            (_productBase as IDexToolhead)?.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
+            (_productBase as IDexToolhead)?.SwapToolhead(toolHeadID, SwapToolheadMode.PRINT_MODE);
 
             // Check if filament feeder is being used to proceed to load Material
             bool validToStartLoad = true;
@@ -1002,7 +1002,7 @@ namespace Essentium3D.Hse240.Services
             });
 
             canToken.ThrowIfCancellationRequested();
-            hse.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
+            hse.SwapToolhead(toolHeadID, SwapToolheadMode.PRINT_MODE);
 
 
             _productBase.ToolHeads[toolHeadID].Heater.Disable();
@@ -1017,7 +1017,7 @@ namespace Essentium3D.Hse240.Services
 
             (hse as ISafetyRelay)?.OpenSafetyRelay();
 
-            hse.SwapToolhead((ToolHeadId)otherToolHeadIndex, SwapToolheadMode.PRINT_MODE);
+            hse.SwapToolhead(otherToolHeadIndex, SwapToolheadMode.PRINT_MODE);
 
             _observerSwapToolHeadStatus.OnNext(new SwapToolHeadStatus()
             {
@@ -1044,7 +1044,7 @@ namespace Essentium3D.Hse240.Services
 
             hse.IsCalibrated = false;
             canToken.ThrowIfCancellationRequested();
-            hse.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
+            hse.SwapToolhead(toolHeadID, SwapToolheadMode.PRINT_MODE);
             (hse as ISafetyRelay)?.CloseSafetyRelay();
             int timeOut = 5000;
 

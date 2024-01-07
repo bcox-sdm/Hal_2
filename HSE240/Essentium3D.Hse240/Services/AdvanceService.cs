@@ -49,7 +49,7 @@ namespace Essentium3D.Hse240.Services
 
             if (_controller.ActiveToolHeadId != toolHeadID)
             {
-                hse240.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
+                hse240.SwapToolhead(toolHeadID, SwapToolheadMode.PRINT_MODE);
             }
             _controller.MoveDexExtruder(Velocity, Directions.POSITIVE, Distance);
             while (_controller.ToolHeads[toolHeadID].Extruder.IsInMotion)
@@ -134,7 +134,7 @@ namespace Essentium3D.Hse240.Services
             var hse240 = _controller as IHse240;
             if (_controller.ActiveToolHeadId != toolHeadID)
             {
-                hse240.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
+                hse240.SwapToolhead(toolHeadID, SwapToolheadMode.PRINT_MODE);
             }
             _controller.MoveDexExtruder(Velocity, Directions.NEGATIVE, Distance);
             while (_controller.ToolHeads[toolHeadID].Extruder.IsInMotion)
@@ -319,7 +319,7 @@ namespace Essentium3D.Hse240.Services
 
         public async Task SwapToolhead(int ToolHead, bool TouchMode) {
             var TouchModeEnum = TouchMode ? SwapToolheadMode.TOUCH_MODE : SwapToolheadMode.PRINT_MODE;
-            var toolHeadID = ToolHead == 0 ? ToolHeadId.T0 : ToolHeadId.T1;
+            var toolHeadID = ToolHead;
             _controller.SwapToolhead(toolHeadID, TouchModeEnum);
 
         }

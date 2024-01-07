@@ -1410,14 +1410,14 @@ namespace Essentium3D.AgitoHMI
                     {
                         thMode = SwapToolheadMode.PRINT_MODE;
                     }
-                    ToolHeadId thSelected = ToolHeadId.T0;
+                    int thSelected = 0;
                     if (rbT0.Checked)
                     {
-                        thSelected = ToolHeadId.T0;
+                        thSelected = 0;
                     }
                     if (rbT1.Checked)
                     {
-                        thSelected = ToolHeadId.T1;
+                        thSelected = 1;
                     }
                     (_product).SwapToolhead(thSelected, thMode);
 
@@ -1514,8 +1514,8 @@ namespace Essentium3D.AgitoHMI
                 try
                 {
                     var print = SwapToolheadMode.PRINT_MODE;
-                    var t0 = ToolHeadId.T0;
-                    var t1 = ToolHeadId.T1;
+                    var t0 = 0;
+                    var t1 = 1;
                     var iterations = int.Parse(textBoxLoopIterations.Text);
 
                     for (var i = 0; i < iterations; i++)

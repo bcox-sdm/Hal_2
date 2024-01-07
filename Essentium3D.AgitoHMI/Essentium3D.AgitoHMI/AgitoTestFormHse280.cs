@@ -947,10 +947,10 @@ namespace Essentium3D.AgitoHMI
                     {
                         switch (_product.CurrentToolHead.ID)
                         {
-                            case ToolHeadId.T0:
+                            case 0:
                                 lbKValue.Text = $@"{statusT0.KValue.Value}";
                                 break;
-                            case ToolHeadId.T1:
+                            case 1:
                                 lbKValue.Text = $@"{statusT1.KValue.Value}";
                                 break;
                             default:

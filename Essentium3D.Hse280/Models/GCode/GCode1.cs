@@ -62,10 +62,10 @@ namespace Essentium3D.Hse280.Models
                         case PrintModeHse.MIRROR_MODE:
                             switch (toolHead.ID)
                             {
-                                case ToolHeadId.T0:
+                                case 0:
                                     xPosition = conversionState280.MirrorModeCenter - (conversionState280.CNCParameters as CncSettings).ToolHeadSafeDistance / 2.0 - xPosition;
                                     break;
-                                case ToolHeadId.T1:
+                                case 1:
                                     xPosition = conversionState280.MirrorModeCenter + (conversionState280.CNCParameters as CncSettings).ToolHeadSafeDistance / 2.0 + xPosition;
                                     break;
                                 default:

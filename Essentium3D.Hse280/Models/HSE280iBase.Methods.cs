@@ -679,11 +679,11 @@ namespace Essentium3D.Hse280.Models
                     Register temp = null;
                     switch (toolhead.ID)
                     {
-                        case ToolHeadId.T0:
+                        case 0:
                             tempRef = new Register(registers.Controller101.TEMPERATURE_REFERENCE_H0);
                             temp = new Register(registers.Controller101.TEMPERATURE_H0);
                             break;
-                        case ToolHeadId.T1:
+                        case 1:
                             tempRef = new Register(registers.Controller101.TEMPERATURE_REFERENCE_H1);
                             temp = new Register(registers.Controller101.TEMPERATURE_H1);
                             break;

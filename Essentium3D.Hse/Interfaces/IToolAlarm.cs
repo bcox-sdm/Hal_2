@@ -6,7 +6,7 @@ namespace Essentium3D.Hse.Interfaces
 {
     public interface IToolAlarm : IStatus, IAlarm
     {
-        ToolHeadId ID { get; }
+        int ID { get; }
         ModelNames ModelName { get; }
         AxisErrorCodes X_Errors { get; }
         AxisErrorCodes Y_Errors { get; }

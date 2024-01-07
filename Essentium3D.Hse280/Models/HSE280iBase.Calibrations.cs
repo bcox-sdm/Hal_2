@@ -2224,7 +2224,7 @@ namespace Essentium3D.Hse280.Models
 
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
-            if (currentToolhead.ID == ToolHeadId.T0)
+            if (currentToolhead.ID == 0)
             {
                 currentToolhead.X.SetPositionLimits(currentToolhead.X.MinPositionLimit, startX + 50);
             }
@@ -2397,7 +2397,7 @@ namespace Essentium3D.Hse280.Models
             int _toolHead = toolHead;
 
             if (_toolHead < 0)
-                _toolHead = _currentToolhead.ID == ToolHeadId.T0 ? 0 : 1;
+                _toolHead = _currentToolhead.ID;
 
             double startX = _toolHeads[_toolHead].Settings.CalibrationStartPoints[0];
             double startY = _toolHeads[_toolHead].Settings.CalibrationStartPoints[1];

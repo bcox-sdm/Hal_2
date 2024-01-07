@@ -12,7 +12,7 @@ namespace Essentium3D.Hse.Models
 {
     public class AgitoToolheadAlarms : IHSEToolAlarms
     {
-        public ToolHeadId ID => _toolHead.ID;
+        public int ID => _toolHead.ID;
         public ModelNames ModelName { get { return ModelNameFromToolhead(ID); } }
 
         protected AxisErrorCodes _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR;
@@ -153,13 +153,13 @@ namespace Essentium3D.Hse.Models
             return axisList;
         }
 
-        public ModelNames ModelNameFromToolhead(ToolHeadId toolhead)
+        public ModelNames ModelNameFromToolhead(int toolhead)
         {
             switch (toolhead)
             {
-                case ToolHeadId.T0:
+                case 0:
                     return ModelNames.ToolHead0;
-                case ToolHeadId.T1:
+                case 1:
                     return ModelNames.ToolHead1;
                 default:
                     throw new NotImplementedException("Toolhead number does not exist");
