@@ -1,5 +1,5 @@
 ﻿using Essentium3D.Framework.ModelLibrary.Printer.Interface;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Features;
 using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.ModelLibrary.Printer.Client;

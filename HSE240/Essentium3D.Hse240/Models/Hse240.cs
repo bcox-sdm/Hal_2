@@ -35,6 +35,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Net.NetworkInformation;
 using Essentium3D.Storage.Model.MaterialManagment;
+using Essentium3D.Hse.Interfaces.Monitors;
 
 namespace Essentium3D.Hse240.Models
 {

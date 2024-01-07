@@ -1,5 +1,5 @@
 ﻿using Essentium3D.Agito.Core.Segments;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Cnc;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Models

@@ -2,7 +2,7 @@
 using Common.Events;
 using Common.GatedEvents;
 using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Settings;
 using System.Collections.Generic;

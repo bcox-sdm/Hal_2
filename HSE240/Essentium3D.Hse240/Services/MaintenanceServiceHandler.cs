@@ -30,6 +30,7 @@ using Essentium3D.Support.Enumerations;
 using Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Internal.Domain.Error;
 using Acore = Essentium3D.Agito.Core;
+using Essentium3D.Hse.Interfaces.Features;
 
 namespace Essentium3D.Hse240.Services
 {

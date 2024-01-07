@@ -3,6 +3,8 @@ using Common.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Cnc;
+using Essentium3D.Hse.Interfaces.Features;
 using Essentium3D.Support.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;

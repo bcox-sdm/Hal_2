@@ -7,7 +7,7 @@ namespace Essentium3D.Hse.Interfaces
     {
         AxisId ID { get; }
         bool IsInMotion { get; }
-        public InTargetStatType InTargetStat { get; }
+        public InTargetStatType InTargetStat { get; } //TODO: This is an Agito property not expected to be on all suppliers, need to remove or change
         double Position { get; }
         double Velocity { get; }
 

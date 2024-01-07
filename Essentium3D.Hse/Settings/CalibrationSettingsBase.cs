@@ -1,5 +1,5 @@
 ﻿using Common.Config;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Settings;
 
 namespace Essentium3D.Hse.Settings
 {

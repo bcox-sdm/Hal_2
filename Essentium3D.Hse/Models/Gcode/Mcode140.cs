@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using Essentium3D.Agito.Core.Segments;
 using System;
 using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces.Cnc;
 
 namespace Essentium3D.Hse.Models
 {

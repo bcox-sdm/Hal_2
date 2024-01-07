@@ -10,13 +10,13 @@ using System.Collections.Generic;
 using System.Linq;
 using Essentium3D.DeD.Settings;
 using System.Threading;
-using Essentium3D.Hse.Interfaces;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Agito.Core;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary;
 using Essentium3D.DeD.Interfaces;
 using Common.Events;
+using Essentium3D.Hse.Interfaces.Monitors;
 
 namespace Essentium3D.DeD.Models
 {

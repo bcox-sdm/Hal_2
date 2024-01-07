@@ -2,7 +2,7 @@
 using Common.GatedEvents;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Settings;
 using Essentium3D.Hse280.Enumerations;

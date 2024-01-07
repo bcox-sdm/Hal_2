@@ -1,5 +1,5 @@
 ﻿using Essentium3D.Agito.Core;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Settings;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Interfaces;
 using System.Collections.Generic;

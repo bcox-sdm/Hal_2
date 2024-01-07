@@ -1,5 +1,5 @@
 ﻿using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Monitors;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse280.Interfaces

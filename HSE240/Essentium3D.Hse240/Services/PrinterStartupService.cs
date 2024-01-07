@@ -1,7 +1,7 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;

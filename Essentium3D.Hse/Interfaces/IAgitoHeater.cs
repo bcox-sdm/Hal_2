@@ -6,7 +6,7 @@ namespace Essentium3D.Hse.Interfaces
     // JJF -- These methods can be consolidated into properties. i.e. Enable() and Disable() can become Enable {get; set;}
     public interface IAgitoHeater // : IHeater
     {
-        // JJF -- The ID makes this an agito specific implementation. 
+        // JJF -- The ID makes this an hse specific implementation. 
         HeaterId HeaterID { get; }
         void Enable();
         void Disable();

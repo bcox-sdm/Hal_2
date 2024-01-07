@@ -1,6 +1,6 @@
 ﻿using Common.Config;
 using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Settings;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Settings

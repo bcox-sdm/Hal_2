@@ -1,4 +1,6 @@
 ﻿using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces.Monitors;
+using Essentium3D.Hse.Interfaces.Settings;
 using Essentium3D.Hse.Models;
 using System;
 using System.Collections.Generic;

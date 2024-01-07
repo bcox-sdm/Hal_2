@@ -2,6 +2,7 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Settings;
 using System.Collections.Generic;
 using System.Threading;
 

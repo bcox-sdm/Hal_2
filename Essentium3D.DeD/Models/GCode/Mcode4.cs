@@ -4,6 +4,7 @@ using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.DeD.Data;
 using Essentium3D.DeD.Enumerations;
+using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Models;
 using Essentium3D.Support.Extensions;
 using System.Collections.Generic;

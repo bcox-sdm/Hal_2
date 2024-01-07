@@ -1,5 +1,6 @@
 ﻿using Bogus;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
