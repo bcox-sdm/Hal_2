@@ -39,7 +39,7 @@ namespace Essentium3D.Hse.Models
             var cs = conversionState as ConversionStateBase;
             
             List<CNCSegment> result = new List<CNCSegment>();
-            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, cs);
+            var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
 
             // Buffer Motions
             foreach (var toolHeadId in involvedToolHeads)

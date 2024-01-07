@@ -35,36 +35,6 @@ namespace Essentium3D.Hse.Models
             _verticalCountsPerUnitsRatio = countsPerUnitRatio;
         }
 
-        /// <summary>
-        /// Returns involved toolheads depending of the current Print Mode 
-        /// </summary>
-        /// <param name="node"></param>
-        /// <param name="toolHeads"></param>
-        /// <returns></returns>
-        public static List<int> GetInvolvedToolHeads(Gnode.Gnode node, IConversionState conversionState) //ConversionStateBase
-        {
-            List<int> involvedToolHeads = new List<int>();
-            switch (conversionState.PrintMode)
-            {
-                case PrintModeHse.SEQUENTIAL_MODE:
-                case PrintModeHse.INDEPENDENT_MODE:
-                    involvedToolHeads.Add(node.Machine.ActiveTool);
-                    break;
-                case PrintModeHse.COPY_MODE:
-                    involvedToolHeads.Add(0);
-                    involvedToolHeads.Add(1);
-                    break;
-                case PrintModeHse.MIRROR_MODE:
-                    involvedToolHeads.Add(0);
-                    involvedToolHeads.Add(1);
-                    break;
-                default:
-                    break;
-            }
-
-            return involvedToolHeads;
-        }
-
         public static List<CNCSegment> GenerateParkSegments(ParkOptions park, IToolhead toolHead, int? feedrateOverride = null)
         {
             List<CNCSegment> result = new List<CNCSegment>();

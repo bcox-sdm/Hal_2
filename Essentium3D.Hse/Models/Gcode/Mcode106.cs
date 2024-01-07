@@ -66,7 +66,7 @@ namespace Essentium3D.Hse.Models
 
             int fanSpeed = 255;
 
-            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, conversionState);
+            var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
 
             if (node.Arguments.ContainsKey('S'))
             {

@@ -56,7 +56,7 @@ namespace Essentium3D.Hse.Models
              
             var result = new List<CNCSegment>();
             var postCommands = new List<CNCSegment>();
-            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, conversionState);
+            var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
 
             int aboveOrBelowTempFlag;
             if (node.Arguments.ContainsKey('S'))

@@ -30,5 +30,14 @@ namespace Essentium3D.Hse.Models
 
         void InitializeParameters(CncSettingsCommon cncParameters, IBedSettings bedParameters);
         void UpdatePositions(List<CNCSegment> segmentList);
+
+        /// <summary>
+        /// Returns involved toolheads depending of the current Print Mode 
+        /// </summary>
+        /// <param name="node"></param>
+        /// <param name="toolHeads"></param>
+        /// <returns></returns>
+        public List<int> GetInvolvedToolHeads(Gnode.Gnode node);
+
     }
 }

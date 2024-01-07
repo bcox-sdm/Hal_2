@@ -35,7 +35,7 @@ namespace Essentium3D.DeD.Models
             var eAxis = (AgitoExtruder)toolHeads[0].Extruder;
 
             // Get involved Tool Heads depending of Print Mode
-            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, conversionState);
+            var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
             var feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);
 
             // Precalculate feedrate

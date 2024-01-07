@@ -32,7 +32,7 @@ namespace Essentium3D.Hse.Models
         {
             List<CNCSegment> result = new List<CNCSegment>();
             
-            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, conversionState);
+            var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
 
             if(HeadSpecificMcode)
             {
@@ -76,7 +76,7 @@ namespace Essentium3D.Hse.Models
 
             #region Add Waiting Segments Blocking Mcode Arguments
             
-            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, conversionState);
+            var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
 
             foreach (var toolHeadId in involvedToolHeads)
             {

@@ -22,7 +22,7 @@ namespace Essentium3D.Hse.Models
             
 
             // Get involved Tool Heads depending of Print Mode
-            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, cs);
+            var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
 
             // Buffer Motions
             foreach (var toolHeadId in involvedToolHeads)

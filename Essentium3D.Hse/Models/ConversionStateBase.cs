@@ -16,7 +16,7 @@ namespace Essentium3D.Hse.Models
         public bool IsLastZMotion { get; set; } = false;
         public double BedMaxLimit { get; set; } = 600;
         public CncSettingsCommon CNCParameters { get; protected set; }
-        public IBedSettings BedParameters { get; protected set; }
+        public IBedSettings BedParameters { get; protected set; } //TODO: Remove if not needed
 
         public ConversionStateBase()
         {
@@ -79,6 +79,36 @@ namespace Essentium3D.Hse.Models
                         break;
                 }
             }
+        }
+
+        /// <summary>
+        /// Returns involved toolheads depending of the current Print Mode 
+        /// </summary>
+        /// <param name="node"></param>
+        /// <param name="toolHeads"></param>
+        /// <returns></returns>
+        public List<int> GetInvolvedToolHeads(Gnode.Gnode node)
+        {
+            List<int> involvedToolHeads = new List<int>();
+            switch (PrintMode)
+            {
+                case PrintModeHse.SEQUENTIAL_MODE:
+                case PrintModeHse.INDEPENDENT_MODE:
+                    involvedToolHeads.Add(node.Machine.ActiveTool);
+                    break;
+                case PrintModeHse.COPY_MODE:
+                    involvedToolHeads.Add(0);
+                    involvedToolHeads.Add(1);
+                    break;
+                case PrintModeHse.MIRROR_MODE:
+                    involvedToolHeads.Add(0);
+                    involvedToolHeads.Add(1);
+                    break;
+                default:
+                    break;
+            }
+
+            return involvedToolHeads;
         }
     }
 }

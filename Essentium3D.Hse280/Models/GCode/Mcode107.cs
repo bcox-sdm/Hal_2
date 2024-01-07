@@ -51,7 +51,7 @@ namespace Essentium3D.Hse.Models
             
             List<CNCSegment> result;
             // Get involved Tool Heads depending of Print Mode
-            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, conversionState);
+            var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
 
             // Buffer Motions
             foreach (var toolHeadId in involvedToolHeads)
