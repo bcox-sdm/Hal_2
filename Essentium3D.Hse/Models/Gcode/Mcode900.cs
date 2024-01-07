@@ -17,10 +17,12 @@ namespace Essentium3D.Hse.Models
             var cs = conversionState as ConversionStateBase;
             
             List<CNCSegment> result = new List<CNCSegment>();
-            List<AgitoToolheadBase> involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, cs);
+            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, cs);
 
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            // Buffer Motions
+            foreach (var toolHeadId in involvedToolHeads)
             {
+                var toolHead = toolHeads[toolHeadId];
                 AgitoExtruder extruder = (AgitoExtruder)toolHead.Extruder;
                 Register kValue = extruder.CncKValue;
 

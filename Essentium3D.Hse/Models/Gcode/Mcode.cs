@@ -32,18 +32,18 @@ namespace Essentium3D.Hse.Models
         {
             List<CNCSegment> result = new List<CNCSegment>();
             
-            List<AgitoToolheadBase> involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, conversionState);
+            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, conversionState);
 
             if(HeadSpecificMcode)
             {
-                foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+                foreach (var toolHeadId in involvedToolHeads)
                 {
                     // Update request setpoint for S argument, per head, with new request and setpoint values. 
-                    RequestSetParameters requestSetPointArgS = ArgumentsRequestSetParams('S', toolHead.ID);
+                    RequestSetParameters requestSetPointArgS = ArgumentsRequestSetParams('S', (ToolHeadId)toolHeadId);
                     result = GenerateUpdatedRequestSetSegments(requestSetPointArgS, result);  // Adds S argument segments to list of cnc segments 
 
                     // Update request setpoint for L argument, per head, with new request and setpoint values. 
-                    RequestSetParameters requestSetPointArgL = ArgumentsRequestSetParams('L', toolHead.ID);
+                    RequestSetParameters requestSetPointArgL = ArgumentsRequestSetParams('L', (ToolHeadId)toolHeadId);
                     result = GenerateUpdatedRequestSetSegments(requestSetPointArgL, result);  // Adds L argument segments to list of cnc segments 
                 }
             }
@@ -76,12 +76,12 @@ namespace Essentium3D.Hse.Models
 
             #region Add Waiting Segments Blocking Mcode Arguments
             
-            List<AgitoToolheadBase> involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, conversionState);
+            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, conversionState);
 
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            foreach (var toolHeadId in involvedToolHeads)
             {
                 // Grab only the blocking rec/sets for the involved toolheads
-                List<RequestSetParameters> toolheadsBlockingRecSetList = RequestSetParameterList.FindAll(x => x.Blocking == true && x.ToolheadId == toolHead.ID);
+                List<RequestSetParameters> toolheadsBlockingRecSetList = RequestSetParameterList.FindAll(x => x.Blocking == true && x.ToolheadId == (ToolHeadId)toolHeadId);
 
                 // Add the blocking (waiting) segment. 
                 foreach (var blockingRequestSetPoint in toolheadsBlockingRecSetList)

@@ -25,17 +25,13 @@ namespace Essentium3D.DeD.Models
 
             
             List<CNCSegment> result = new List<CNCSegment>();
-            List<AgitoToolheadBase> involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, cs);
 
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
-            {
-                Register reg = new Register(Registers.Controller101.LASER_ARGON);
+            Register reg = new Register(Registers.Controller101.LASER_ARGON);
 
-                T9WriteToArray command = new T9WriteToArray(reg.ArrayType, reg.Index, 0, reg.PortId);
-                result.Add(command.GetSegment());
-                var delay = CNCSegmentTypes.Get_T4_DelaySegment(1);
-                result.Add(delay);
-            }
+            T9WriteToArray command = new T9WriteToArray(reg.ArrayType, reg.Index, 0, reg.PortId);
+            result.Add(command.GetSegment());
+            var delay = CNCSegmentTypes.Get_T4_DelaySegment(1);
+            result.Add(delay);
 
             // Do NOT call base._convert() here because there is no way to only call the setpoint without defining a request register too.
             // So we must fully override the _convert() method. 

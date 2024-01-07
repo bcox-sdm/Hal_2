@@ -22,11 +22,12 @@ namespace Essentium3D.Hse.Models
             
 
             // Get involved Tool Heads depending of Print Mode
-            List<AgitoToolheadBase> involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, cs);
+            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, cs);
 
             // Buffer Motions
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            foreach (var toolHeadId in involvedToolHeads)
             {
+                var toolHead = toolHeads[toolHeadId];
                 double[] offsets = toolHead.Offsets;
                 var xAxis = toolHead.X;
                 var yAxis = toolHead.Y;

@@ -29,11 +29,14 @@ namespace Essentium3D.Hse280.Models
             var isZadded = false;
 
             // Get involved Tool Heads depending of Print Mode
-            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, conversionState280);
+            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, conversionState);
+
             var feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);
 
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            // Buffer Motions
+            foreach (var toolHeadId in involvedToolHeads)
             {
+                var toolHead = toolHeads[toolHeadId];
                 var offsets = toolHead.Offsets;
                 var xAxis = toolHead.X;
                 var yAxis = toolHead.Y;

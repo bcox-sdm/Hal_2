@@ -22,7 +22,6 @@ namespace Essentium3D.Hse240.Models.GCode
             var cs = conversionState as ConversionStateBase;
             
             List<CNCSegment> result = new List<CNCSegment>();
-            List<AgitoToolheadBase> involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, cs);
 
             // Validate minimum parameters
             if (!node.Arguments.ContainsKey('K'))

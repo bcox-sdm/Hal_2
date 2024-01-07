@@ -65,9 +65,10 @@ namespace Essentium3D.Hse.Models
             var cs = conversionState as ConversionStateBase;
             
             List<CNCSegment> result;
-            List<AgitoToolheadBase> involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, cs);
 
             int fanSpeed = 255;
+
+            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, conversionState);
 
             if (node.Arguments.ContainsKey('S'))
             {
@@ -79,14 +80,15 @@ namespace Essentium3D.Hse.Models
             if (node.Arguments.ContainsKey('P'))
             {
                 involvedToolHeads.Clear();
-                involvedToolHeads.Add(toolHeads[(int)node.Arguments['P']]);
+                involvedToolHeads.Add((int)node.Arguments['P']);
             }
 
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+
+            foreach (var toolHeadId in involvedToolHeads)
             {
                 // Update request setpoint for S argument, per head, with new request and setpoint values. 
-                ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = 1;
-                ArgumentsRequestSetParams('S', toolHead.ID).SetpointValue = fanSpeed * 100 / 255; // Convert to 0 - 100
+                ArgumentsRequestSetParams('S', (ToolHeadId)toolHeadId).RequestValue = 1;
+                ArgumentsRequestSetParams('S', (ToolHeadId)toolHeadId).SetpointValue = fanSpeed * 100 / 255; // Convert to 0 - 100
             }
 
             // Generates segments based on defined registers and values from above. 

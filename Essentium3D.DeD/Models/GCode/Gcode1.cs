@@ -32,7 +32,7 @@ namespace Essentium3D.DeD.Models
             }
             
             // Get involved Tool Heads depending of Print Mode
-            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, conversionState);
+            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, conversionState);
             var feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);
 
             // Precalculate feedrate
@@ -66,8 +66,9 @@ namespace Essentium3D.DeD.Models
             int feedRateInCounts = (int)Math.Sqrt(s); // vector counts/s
             var vectorUnitsPerCount = node.Machine.Feedrate / feedRateInCounts; // mm/s / counts/s
 
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            foreach (var toolHeadId in involvedToolHeads)
             {
+                var toolHead = toolHeads[toolHeadId];
                 var offsets = toolHead.Offsets;
                 var xAxis = toolHead.X;
                 var yAxis = toolHead.Y;

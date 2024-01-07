@@ -30,23 +30,13 @@ namespace Essentium3D.DeD.Models
 
             
             List<CNCSegment> result = new List<CNCSegment>();
-            List<AgitoToolheadBase> involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, cs);
 
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
-            {
+            Register lmReg = new Register(Registers.Controller101.LASER_MODE);
 
-                /*
-                AgitoExtruder extruder = (AgitoExtruder)toolHead.Extruder;
-                */
-                PortId portId = cs.LaserSettings.Port.ParseEnum<PortId>();
-
-                Register lmReg = new Register(Registers.Controller101.LASER_MODE);
-
-                CNCSegment lmSegment = CNCSegmentTypes.Get_T9_WriteToUserArray(lmReg.ArrayType, lmReg.Index, (int)laserMode, lmReg.PortId);
-                result.Add(lmSegment);
-                var delay = CNCSegmentTypes.Get_T4_DelaySegment(1);
-                result.Add(delay);
-            }
+            CNCSegment lmSegment = CNCSegmentTypes.Get_T9_WriteToUserArray(lmReg.ArrayType, lmReg.Index, (int)laserMode, lmReg.PortId);
+            result.Add(lmSegment);
+            var delay = CNCSegmentTypes.Get_T4_DelaySegment(1);
+            result.Add(delay);
 
 
             cs.LaserMode = laserMode;

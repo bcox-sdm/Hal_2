@@ -41,20 +41,22 @@ namespace Essentium3D.Hse.Models
         /// <param name="node"></param>
         /// <param name="toolHeads"></param>
         /// <returns></returns>
-        public static List<AgitoToolheadBase> GetInvolvedToolHeads(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState) //ConversionStateBase
+        public static List<int> GetInvolvedToolHeads(Gnode.Gnode node, IConversionState conversionState) //ConversionStateBase
         {
-            List<AgitoToolheadBase> involvedToolHeads = new List<AgitoToolheadBase>();
+            List<int> involvedToolHeads = new List<int>();
             switch (conversionState.PrintMode)
             {
                 case PrintModeHse.SEQUENTIAL_MODE:
                 case PrintModeHse.INDEPENDENT_MODE:
-                    involvedToolHeads.Add(toolHeads[node.Machine.ActiveTool]);
+                    involvedToolHeads.Add(node.Machine.ActiveTool);
                     break;
                 case PrintModeHse.COPY_MODE:
-                    toolHeads.ForEach(th => involvedToolHeads.Add(th));
+                    involvedToolHeads.Add(0);
+                    involvedToolHeads.Add(1);
                     break;
                 case PrintModeHse.MIRROR_MODE:
-                    toolHeads.ForEach(th => involvedToolHeads.Add(th));
+                    involvedToolHeads.Add(0);
+                    involvedToolHeads.Add(1);
                     break;
                 default:
                     break;
@@ -62,6 +64,7 @@ namespace Essentium3D.Hse.Models
 
             return involvedToolHeads;
         }
+
         public static List<CNCSegment> GenerateParkSegments(ParkOptions park, IToolhead toolHead, int? feedrateOverride = null)
         {
             List<CNCSegment> result = new List<CNCSegment>();

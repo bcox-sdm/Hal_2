@@ -26,31 +26,20 @@ namespace Essentium3D.DeD.Models
 
             
             List<CNCSegment> result = new List<CNCSegment>();
-            List<AgitoToolheadBase> involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, cs);
 
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            if (node.Arguments.ContainsKey('S'))
             {
-
-                /*
-                AgitoExtruder extruder = (AgitoExtruder)toolHead.Extruder;
-                */
-
-                if (node.Arguments.ContainsKey('S'))
-                {
-                    scale = node.Arguments['S'].Value;
-                    Register reg = new Register(Registers.Controller101.LASER_SCALE);
-                    T9WriteToArray command = new T9WriteToArray(reg.ArrayType, reg.Index, (int)(scale * DEDAuxiliaryConstants.LASER_SCALE_MULTIPLIER), reg.PortId);
-                    result.Add(command.GetSegment());
-                }
-                if (node.Arguments.ContainsKey('O'))
-                {
-                    offset = (int)Math.Round(node.Arguments['O'].Value, 0);
-                    Register reg = new Register(Registers.Controller101.LASER_OFFSET);
-                    T9WriteToArray command = new T9WriteToArray(reg.ArrayType, reg.Index, offset, reg.PortId);
-                    result.Add(command.GetSegment());
-                }
-
-
+                scale = node.Arguments['S'].Value;
+                Register reg = new Register(Registers.Controller101.LASER_SCALE);
+                T9WriteToArray command = new T9WriteToArray(reg.ArrayType, reg.Index, (int)(scale * DEDAuxiliaryConstants.LASER_SCALE_MULTIPLIER), reg.PortId);
+                result.Add(command.GetSegment());
+            }
+            if (node.Arguments.ContainsKey('O'))
+            {
+                offset = (int)Math.Round(node.Arguments['O'].Value, 0);
+                Register reg = new Register(Registers.Controller101.LASER_OFFSET);
+                T9WriteToArray command = new T9WriteToArray(reg.ArrayType, reg.Index, offset, reg.PortId);
+                result.Add(command.GetSegment());
             }
 
             // Do NOT call base._convert() here because there is no way to only call the setpoint without defining a request register too.

@@ -66,18 +66,19 @@ namespace Essentium3D.Hse.Models
             var cs = conversionState as ConversionStateBase;
             
             List<CNCSegment> result;
-            List<AgitoToolheadBase> involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, cs);
+            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, cs);
 
             if (node.Arguments.ContainsKey('P'))
             {
                 involvedToolHeads.Clear();
-                involvedToolHeads.Add(toolHeads[(int)node.Arguments['P']]);
+                involvedToolHeads.Add((int)node.Arguments['P']);
             }
 
 
-
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            // Buffer Motions
+            foreach (var toolHeadId in involvedToolHeads)
             {
+                var toolHead = toolHeads[toolHeadId];
                 // Update request setpoint for S argument, per head, with new request and setpoint values. 
                 ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = 1;
 

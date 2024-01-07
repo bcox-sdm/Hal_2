@@ -39,11 +39,12 @@ namespace Essentium3D.Hse.Models
             var cs = conversionState as ConversionStateBase;
             
             List<CNCSegment> result = new List<CNCSegment>();
-            List<AgitoToolheadBase> involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, cs);
+            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, cs);
 
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            // Buffer Motions
+            foreach (var toolHeadId in involvedToolHeads)
             {
-
+                var toolHead = toolHeads[toolHeadId];
                 Axis xAxis = (Axis)toolHead.X;
                 Axis yAxis = (Axis)toolHead.Y;
                 Axis zAxis = (Axis)toolHead.Z;

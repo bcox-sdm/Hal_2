@@ -56,7 +56,7 @@ namespace Essentium3D.Hse.Models
              
             var result = new List<CNCSegment>();
             var postCommands = new List<CNCSegment>();
-            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, cs);
+            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, conversionState);
 
             int aboveOrBelowTempFlag;
             if (node.Arguments.ContainsKey('S'))
@@ -73,8 +73,11 @@ namespace Essentium3D.Hse.Models
                 return result;
             }
 
-            foreach (var toolHead in involvedToolHeads)
+
+
+            foreach (var toolHeadId in involvedToolHeads)
             {
+                var toolHead = toolHeads[toolHeadId];
                 var heaterAxis = (AgitoHeater)toolHead.Heater;
                 var tempRefRegister = heaterAxis.Reg_TemperatureReference;
                 var setFlagRegister = heaterAxis.Reg_TemperatureSetFlag;

@@ -1,6 +1,8 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Enumerations;
+using System;
 using System.Collections.Generic;
 
 
@@ -48,13 +50,16 @@ namespace Essentium3D.Hse.Models
             var cs = conversionState as ConversionStateBase;
             
             List<CNCSegment> result;
-            List<AgitoToolheadBase> involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, toolHeads, cs);
+            // Get involved Tool Heads depending of Print Mode
+            var involvedToolHeads = ConversionUtilities.GetInvolvedToolHeads(node, conversionState);
 
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            // Buffer Motions
+            foreach (var toolHeadId in involvedToolHeads)
             {
+                var toolHead = toolHeads[toolHeadId];
                 // Update request setpoint for S argument, per head, with new request and setpoint values. 
-                ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = 1;
-                ArgumentsRequestSetParams('S', toolHead.ID).SetpointValue = (int)ON_OFF.OFF;
+                ArgumentsRequestSetParams('S', (ToolHeadId)toolHeadId).RequestValue = 1;
+                ArgumentsRequestSetParams('S', (ToolHeadId)toolHeadId).SetpointValue = (int)ON_OFF.OFF;
             }
 
             // Generates segments based on defined registers and values from above. 
