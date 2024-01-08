@@ -1,5 +1,6 @@
 ﻿using Common;
 using Common.Events;
+using CommonNet6;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
@@ -231,9 +232,9 @@ namespace Essentium3D.Hse240.Models
                 Controller101.CNCB.InvolvedAxes = new List<Axis>() { X0, Y0, Z0 };
 
 
-                var initialParkSegments = ConversionUtilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId], 100);
-                List<CNCSegment> wipeSegments = ConversionUtilities.GenerateWipeSegments(wipeOptions, new List<AgitoToolheadBase> { _toolHeads[toolHeadId] });
-                List<CNCSegment> parkSegments = ConversionUtilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId]);
+                var initialParkSegments = ParkUtilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId], 100);
+                List<CNCSegment> wipeSegments = WipeUtilities.GenerateWipeSegments(wipeOptions, new List<AgitoToolheadBase> { _toolHeads[toolHeadId] });
+                List<CNCSegment> parkSegments = ParkUtilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId]);
 
                 Controller101.CNCB.PushMultipleSegments(initialParkSegments);
                 Controller101.CNCB.PushMultipleSegments(ConversionUtilities.GetPathVectorParameters(CncSettings.PathAcceleration, CncSettings.PathDeceleration));

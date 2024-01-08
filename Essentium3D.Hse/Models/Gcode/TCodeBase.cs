@@ -73,7 +73,7 @@ namespace Essentium3D.Hse.Models
                 cs.IsLastZMotion = false;
             }
 
-            result.AddRange(ConversionUtilities.GenerateParkSegments(parkOption, toolHeads[toolheadID]));
+            result.AddRange(ParkUtilities.GenerateParkSegments(parkOption, toolHeads[toolheadID]));
 
             return result;
         }
