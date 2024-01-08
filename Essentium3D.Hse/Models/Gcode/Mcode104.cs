@@ -11,17 +11,17 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// Sets Hozzle temp.
     /// </summary>
-    public class Mcode104 : Mcode
+    public class Mcode104 : McodeBase
     {
         override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
 
-        public Mcode104(List<AgitoToolheadBase> toolHeads)
+        public Mcode104(List<HseToolheadBase> toolHeads)
         {
             // Instantiate this Mcodes RequestSetParameterList
             RequestSetParameterList = new List<RequestSetParameters>();
 
             // Populate the RequestSetParameterList with this MCodes possible request sets. One per argument per head. 
-            foreach (AgitoToolheadBase toolHead in toolHeads)
+            foreach (HseToolheadBase toolHead in toolHeads)
             {
                 AgitoHeater heaterAxis = (AgitoHeater)toolHead.Heater;
 
@@ -44,8 +44,9 @@ namespace Essentium3D.Hse.Models
         /// <param name="toolHeads"></param>
         /// <param name="conversionState"></param>
         /// <returns></returns>
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
+            var toolHeads = conversionState.ToolHeads;
             List<CNCSegment> result;
             var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
 
@@ -58,7 +59,7 @@ namespace Essentium3D.Hse.Models
             }
 
             // Generates segments based on defined registers and values from above. 
-            result = base._convert(node, toolHeads, conversionState);
+            result = base._convert(node, conversionState);
 
             return result;
         }

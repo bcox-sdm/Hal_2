@@ -25,8 +25,9 @@ namespace Essentium3D.DeD.Models
     /// </summary>
     public class Gcode38 : GcodeBase
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
+            var toolHeads = conversionState.ToolHeads;
             // Local list to collect all commands
             var result = new List<CNCSegment>();
             var axis = new List<AxisMove>();
@@ -102,7 +103,7 @@ namespace Essentium3D.DeD.Models
                 //For XY Vector Parameters Conversions
                 int pathVectorUnitsToCounts(double x) => toolHeads[0].X.ConvertToCounts(x);
 
-                if (conversionState.IsLastZMotion) //Check if last is Z Motion
+                if (conversionState.IsLastVerticalMotion) //Check if last is Z Motion
                 {
                     //Recover Path Vector Parameters
                     result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
@@ -110,7 +111,7 @@ namespace Essentium3D.DeD.Models
                                                                     pathVectorUnitsToCounts(conversionState.CNCParameters.PathDeceleration),
                                                                     (JerkType)conversionState.CNCParameters.PathJerk));
 
-                    conversionState.IsLastZMotion = false;
+                    conversionState.IsLastVerticalMotion = false;
                 }
                 int feedRate = pathVectorUnitsToCounts(node.Machine.Feedrate / feedRateFactor);
                 T1LinearMove newSegment = new T1LinearMove(axis, feedRate, feedRate);

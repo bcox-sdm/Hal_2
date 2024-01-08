@@ -1,8 +1,10 @@
 ﻿using CommonNet6.Settings;
+using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.Settings;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Interfaces.Cnc
@@ -12,10 +14,11 @@ namespace Essentium3D.Hse.Interfaces.Cnc
         double BedMaxLimit { get; set; }
         CncSettingsCommon CNCParameters { get; }
         bool IsLastMotionBlocking { get; set; }
-        bool IsLastZMotion { get; set; }
+        bool IsLastVerticalMotion { get; set; }
         double[] LastEratio { get; set; }
         int LastBedPositionInCounts { get; set; }
         PrintModeHse PrintMode { get; set; }
+        public List<IToolhead> ToolHeads { get; set; }
 
         /// <summary>
         /// Handles E ratio on Segments and internal ConversionState
@@ -25,7 +28,6 @@ namespace Essentium3D.Hse.Interfaces.Cnc
         /// <param name="eRatio"></param>
         /// <param name="toolHeadId"></param>
         void SetERatio(List<CNCSegment> result, Register registerExtRatio, int eRatio, int toolHeadId);
-
 
         void InitializeParameters(CncSettingsCommon cncParameters);
         void UpdatePositions(List<CNCSegment> segmentList);

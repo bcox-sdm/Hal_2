@@ -367,7 +367,7 @@ namespace Essentium3D.Hse240.Models
             Codes.Add("G12", G12);
             Codes.Add("G27", G27);
             // Create instances of machine specific mcode classes  
-            Mcode107 M107 = new Mcode107(_toolHeads);
+            Mcode107 M107 = new Mcode107(ToolHeads);
 
 
             // Add machine specific mcodes to dictionary
@@ -772,7 +772,7 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public TouchRoutineResult StartTouchRoutine(CancellationToken canToken, int toolHead = -1, bool isCalibration = false)
         {
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             var touchRoutine_Reg = isCalibration ? Registers240.Controller101.START_TOUCH_ROUTINE_CAL : currentToolhead.Reg_StartTouchRoutine.ToString();
 
             // Verify active touch sensor state before touch sequence starts
@@ -844,14 +844,14 @@ namespace Essentium3D.Hse240.Models
 
         public bool GetIsTouchActive(int toolHead = -1)
         {
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             return Controller101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString());
         }
 
         public double GetCalibrationTouchSample(int toolHead = -1, bool isCalibration = false)
         {
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             var touchSample = isCalibration ? Registers240.Controller101.SAMPLE_CAL : currentToolhead.Reg_TouchSample.ToString();
 
             return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(touchSample));
@@ -2219,7 +2219,7 @@ namespace Essentium3D.Hse240.Models
 
             (double startX, double startY, double startZ) = startCord;
 
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // Move XY to default button center
             Console.WriteLine($"Moving to center of button");
@@ -2406,7 +2406,7 @@ namespace Essentium3D.Hse240.Models
 
             CalibrationMinZ = minZ; // Open up minimal limit on AGenData[524] minZ_Cal during user program StartCalibrationTouchRoutine //Possible issue. Calibration MinZ will be equal to the startZ
 
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // Heat hozzle to reference temperature
             Console.WriteLine($"Heating T{(int)currentToolhead.ID}");
@@ -2864,7 +2864,7 @@ namespace Essentium3D.Hse240.Models
             Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
             _gcodeSegmentStreamer?.Close();
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, Codes);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, ToolHeads, CncSettings, Codes);
 
 
             // Buffer Preparation
@@ -2920,7 +2920,7 @@ namespace Essentium3D.Hse240.Models
             _toolHeads.ForEach(t => t.Extruder.Enable());
             Controller101.CNCA.Start();
 
-            foreach (AgitoToolheadBase t in _toolHeads)
+            foreach (HseToolheadBase t in _toolHeads)
             {
                 t.Extruder.PopRegisters(usePTP: false);
             }
@@ -2941,7 +2941,7 @@ namespace Essentium3D.Hse240.Models
             SpinWait.SpinUntil(() => !ToolHeads[0].Z.IsInMotion, 10 * 1000);
 
             // Do XY motions first
-            foreach (AgitoToolheadBase t in _toolHeads)
+            foreach (HseToolheadBase t in _toolHeads)
             {
                 double xPos = _axesPrintPositions.Dequeue();
                 double yPos = _axesPrintPositions.Dequeue();
@@ -2961,7 +2961,7 @@ namespace Essentium3D.Hse240.Models
 
 
             // Wait for everything
-            foreach (AgitoToolheadBase t in _toolHeads)
+            foreach (HseToolheadBase t in _toolHeads)
             {
                 SpinWait.SpinUntil(() => !t.IsInMotion, 60 * 1000);
                 SpinWait.SpinUntil(() => IsHeaterAtTemp(5, t.GetId()), 60 * 1000);
@@ -3636,7 +3636,7 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         private double SampleBedPoint(double[] startXY, int toolHead = -1)
         {
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             _toolHeads[ActiveToolHeadId].Extruder.Disable();
 

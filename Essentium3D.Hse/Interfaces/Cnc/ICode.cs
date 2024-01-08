@@ -6,6 +6,6 @@ namespace Essentium3D.Hse.Interfaces.Cnc
 {
     public interface ICode
     {
-        List<CNCSegment> Convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState);
+        List<CNCSegment> Convert(Gnode.Gnode node, IConversionState conversionState);
     }
 }

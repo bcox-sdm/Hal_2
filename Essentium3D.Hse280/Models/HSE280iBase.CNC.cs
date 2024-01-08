@@ -20,7 +20,7 @@ namespace Essentium3D.Hse280.Models
             // File Conversion
             Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads.ToList<AgitoToolheadBase>(), CncSettings, Codes); // JJF -- TAG-MCODE_TEST Codes is null error. CreateGcodes() not called yet in ProductBase
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, ToolHeads, CncSettings, Codes); // JJF -- TAG-MCODE_TEST Codes is null error. CreateGcodes() not called yet in ProductBase
 
             // Buffer Preparation
             Controller101.CNCA.Clear();
@@ -50,7 +50,7 @@ namespace Essentium3D.Hse280.Models
             _toolHeads.ForEach(t => (t.Extruder as AgitoExtruder).ResetJamCounter());
             Controller101.CNCA.Start();
 
-            foreach (AgitoToolheadBase t in _toolHeads)
+            foreach (HseToolheadBase t in _toolHeads)
             {
                 t.Extruder.PopRegisters(usePTP: false);
             }
@@ -87,7 +87,7 @@ namespace Essentium3D.Hse280.Models
         public void PopPrintState()
         {
             // Do XY motions first
-            foreach (AgitoToolheadBase t in _toolHeads)
+            foreach (HseToolheadBase t in _toolHeads)
             {
                 double xPos = _axesPrintPositions.Dequeue();
                 double yPos = _axesPrintPositions.Dequeue();
@@ -105,7 +105,7 @@ namespace Essentium3D.Hse280.Models
             }
 
             // Wait for everything
-            foreach (AgitoToolheadBase t in _toolHeads)
+            foreach (HseToolheadBase t in _toolHeads)
             {
                 SpinWait.SpinUntil(() => !t.IsInMotion, 60 * 1000);
                 SpinWait.SpinUntil(() => IsHeaterAtTemp(5, (int)t.ID, (UserSettings as UserSettings).WaitForCooldownOnResume), 60 * 1000);

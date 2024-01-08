@@ -7,11 +7,11 @@ namespace Essentium3D.Hse.Models.Gcode
 {
     public abstract class GcodeBase : ICode
     {
-        protected abstract List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState);
+        protected abstract List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState);
 
-        public List<CNCSegment> Convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        public List<CNCSegment> Convert(Gnode.Gnode node, IConversionState conversionState)
         {
-            return _convert(node, toolHeads, conversionState);
+            return _convert(node, conversionState);
         }
     }
 }

@@ -10,7 +10,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.DeD.Models
 {
-    public class AgitoDedToolhead : AgitoToolheadBase
+    public class AgitoDedToolhead : HseToolheadBase
     {
         public new IToolheadDeDSettings Settings { get; protected set; }
         public Register Reg_MoveToTouch { get; set; }

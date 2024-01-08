@@ -9,7 +9,7 @@ using Essentium3D.Hse.Models.Agito;
 
 namespace Essentium3D.Hse.Models
 {
-    public abstract class Mcode : ICode
+    public abstract class McodeBase : ICode
     {
         #region Members
 
@@ -29,8 +29,9 @@ namespace Essentium3D.Hse.Models
         /// <param name="toolHeads"></param>
         /// <param name="conversionState"></param>
         /// <returns></returns>
-        protected virtual List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected virtual List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
+            var toolHeads = conversionState.ToolHeads;
             List<CNCSegment> result = new List<CNCSegment>();
             
             var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
@@ -70,10 +71,10 @@ namespace Essentium3D.Hse.Models
         /// <param name="toolHeads"></param>
         /// <param name="conversionState"></param>
         /// <returns></returns>
-        public List<CNCSegment> Convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        public List<CNCSegment> Convert(Gnode.Gnode node, IConversionState conversionState)
         {
             // Generates segments for mcode
-            List<CNCSegment> result = _convert(node, toolHeads, conversionState);
+            List<CNCSegment> result = _convert(node, conversionState);
 
             #region Add Waiting Segments Blocking Mcode Arguments
             

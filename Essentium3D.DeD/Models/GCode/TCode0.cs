@@ -11,7 +11,7 @@ namespace Essentium3D.DeD.Models
 {
     public class TCode0 : TCodeBase
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
             int activeHead = node.Code;
 

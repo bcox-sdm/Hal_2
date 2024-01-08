@@ -10,17 +10,17 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// Finish Moves
     /// </summary>
-    public class Mcode400 : Mcode
+    public class Mcode400 : McodeBase
     {
         override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
 
-        public Mcode400(List<AgitoToolheadBase> toolHeads)
+        public Mcode400(List<HseToolheadBase> toolHeads)
         {
             // Instantiate this Mcodes RequestSetParameterList
             RequestSetParameterList = new List<RequestSetParameters>();
 
             // Populate the RequestSetParameterList with this MCodes possible request sets. One per argument per head. 
-            foreach (AgitoToolheadBase toolHead in toolHeads)
+            foreach (HseToolheadBase toolHead in toolHeads)
             {
                 AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                 RequestSetParameters requestSetParameters = new RequestSetParameters();
@@ -42,7 +42,7 @@ namespace Essentium3D.Hse.Models
         /// <param name="toolHeads"></param>
         /// <param name="conversionState"></param>
         /// <returns></returns>
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
             List<CNCSegment> result = new List<CNCSegment>();
             var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);

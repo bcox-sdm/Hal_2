@@ -2,6 +2,7 @@
 using Essentium3D.DeD.Settings;
 using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Interfaces.Settings;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Models.Gcode;
 using System;
@@ -20,11 +21,11 @@ namespace Essentium3D.DeD.Models.GCode
 
         private SamplingRecipe[] Recipes = new SamplingRecipe[4];
 
-        public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters
+        public GcodeSegmentStreamer(string gcodeFileName, List<IToolhead> toolheads, CncSettingsCommon cncParameters
                                     , LaserSettings laserSettings, Dictionary<string, ICode> codes, bool attachToPrint = false)
                                         : base(gcodeFileName, toolheads, cncParameters, codes, attachToPrint)
         {
-            _converter = new AgitoConverter(toolheads, cncParameters, laserSettings, codes);
+            _converter = new DeDAgitoConverter(toolheads, cncParameters, laserSettings, codes);
 
             Recipes[0] = new SamplingRecipe((Gnode.Gnode Candidate, Gnode.Gnode Existing) => { return Candidate.X > Existing.X; });    // 3:00 position
             Recipes[1] = new SamplingRecipe((Gnode.Gnode Candidate, Gnode.Gnode Existing) => { return Candidate.Y > Existing.Y; });    // 12:00

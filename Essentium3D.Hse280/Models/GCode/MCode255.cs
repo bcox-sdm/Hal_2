@@ -10,11 +10,11 @@ namespace Essentium3D.Hse280.Models
     /// <summary>
     /// Sets Flash Fuse power.
     /// </summary>
-    public class MCode255 : Mcode
+    public class MCode255 : McodeBase
     {
         override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
 
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
             List<CNCSegment> result;
 
@@ -41,7 +41,7 @@ namespace Essentium3D.Hse280.Models
             #endregion
 
             // Generates segments based on defined registers and values from above. 
-            return result = base._convert(node, toolHeads, conversionState);
+            return result = base._convert(node, conversionState);
 
         }
     }

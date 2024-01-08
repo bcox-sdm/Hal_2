@@ -10,7 +10,7 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// Sets IR2 Temp
     /// </summary>
-    public class Mcode142 : Mcode
+    public class Mcode142 : McodeBase
     {
         readonly RegistersCommon101 registers = new RegistersCommon101();
         override protected bool HeadSpecificMcode { get; set; } = false; // Used in the base Mcode class
@@ -39,7 +39,7 @@ namespace Essentium3D.Hse.Models
         /// <param name="toolHeads"></param>
         /// <param name="conversionState"></param>
         /// <returns></returns>
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
             List<CNCSegment> result;
 
@@ -48,7 +48,7 @@ namespace Essentium3D.Hse.Models
             ArgumentsRequestSetParams('S').SetpointValue = (int)node.Arguments['S'].Value;
 
             // Generates segments based on defined registers and values from above. 
-            return result = base._convert(node, toolHeads, conversionState);
+            return result = base._convert(node, conversionState);
         }
     }
 }

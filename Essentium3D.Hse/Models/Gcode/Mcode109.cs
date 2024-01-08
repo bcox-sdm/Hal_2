@@ -12,11 +12,11 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// Sets Hozzle temp.
     /// </summary>
-    public class Mcode109 : Mcode
+    public class Mcode109 : McodeBase
     {
         override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
 
-        public Mcode109(List<AgitoToolheadBase> toolHeads)
+        public Mcode109(List<HseToolheadBase> toolHeads)
         {
             // Instantiate this Mcodes RequestSetParameterList
             RequestSetParameterList = new List<RequestSetParameters>();
@@ -52,8 +52,9 @@ namespace Essentium3D.Hse.Models
         /// <param name="toolHeads"></param>
         /// <param name="conversionState"></param>
         /// <returns></returns>
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
+            var toolHeads = conversionState.ToolHeads;
             var result = new List<CNCSegment>();
             var postCommands = new List<CNCSegment>();
             var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);

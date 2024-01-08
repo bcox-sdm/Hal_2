@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class AgitoToolhead : AgitoToolheadBase
+    public class AgitoToolhead : HseToolheadBase
     {
         public new IToolhead240Settings Settings { get; protected set; }
 

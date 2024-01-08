@@ -15,18 +15,18 @@ namespace Essentium3D.Hse.Models
     /// Turn on one of the fans and set its speed.
     /// M106 [S<speed>]
     /// </summary>
-    public class Mcode106 : Mcode
+    public class Mcode106 : McodeBase
     {
         readonly RegistersCommon101 registers = new RegistersCommon101();
         override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
 
-        public Mcode106(List<AgitoToolheadBase> toolHeads)
+        public Mcode106(List<HseToolheadBase> toolHeads)
         {
             // Instantiate this Mcodes RequestSetParameterList
             RequestSetParameterList = new List<RequestSetParameters>();
 
             // Populate the RequestSetParameterList with this MCodes possible request sets. One per argument per head. 
-            foreach (AgitoToolheadBase toolHead in toolHeads)
+            foreach (HseToolheadBase toolHead in toolHeads)
             {
                 RequestSetParameters requestSetParameters = new RequestSetParameters();
 
@@ -59,7 +59,7 @@ namespace Essentium3D.Hse.Models
         /// <param name="toolHeads"></param>
         /// <param name="conversionState"></param>
         /// <returns></returns>
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
             List<CNCSegment> result;
 
@@ -89,7 +89,7 @@ namespace Essentium3D.Hse.Models
             }
 
             // Generates segments based on defined registers and values from above. 
-            result = base._convert(node, toolHeads, conversionState);
+            result = base._convert(node, conversionState);
 
             return result;
         }

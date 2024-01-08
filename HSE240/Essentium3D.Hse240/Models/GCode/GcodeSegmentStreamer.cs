@@ -3,6 +3,7 @@ using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Interfaces.Settings;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Models.Gcode;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -18,9 +19,9 @@ namespace Essentium3D.Hse240.Models.GCode
     {
         public Registers Registers240 { get; } = new Registers();
 
-        public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, Dictionary<string, ICode> codes, bool attachToPrint = false) : base(gcodeFileName, toolheads, cncParameters, codes, attachToPrint)
+        public GcodeSegmentStreamer(string gcodeFileName, List<IToolhead> toolheads, CncSettingsCommon cncParameters, Dictionary<string, ICode> codes, bool attachToPrint = false) : base(gcodeFileName, toolheads, cncParameters, codes, attachToPrint)
         {
-            _converter = new AgitoConverter(toolheads, cncParameters, codes);
+            _converter = new Hse240AgitoConverter(toolheads, cncParameters, codes);
 
             CreateInitialPrintSegments();
 

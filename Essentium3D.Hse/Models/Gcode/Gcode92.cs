@@ -15,8 +15,9 @@ namespace Essentium3D.Hse.Models
     /// </summary>
     public class Gcode92 : GcodeBase
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
+            var toolHeads = conversionState.ToolHeads;
             var result = new List<CNCSegment>();
             var axis = new List<AxisMove>();
             var postCommands = new List<CNCSegment>();

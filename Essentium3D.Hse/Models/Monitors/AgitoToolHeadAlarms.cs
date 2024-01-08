@@ -66,9 +66,9 @@ namespace Essentium3D.Hse.Models.Monitors
 
         public bool IsJammed { get => _jamCounterActivated || E_Errors.HasFlag(AxisErrorCodes.POSITION_ERROR); }
 
-        private readonly AgitoToolheadBase _toolHead;
+        private readonly HseToolheadBase _toolHead;
 
-        public AgitoToolheadAlarms(AgitoToolheadBase toolhead, bool enableZMonitor = true)
+        public AgitoToolheadAlarms(HseToolheadBase toolhead, bool enableZMonitor = true)
         {
             _toolHead = toolhead;
             EnableZMonitor = enableZMonitor;

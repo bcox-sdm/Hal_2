@@ -245,7 +245,7 @@ namespace Essentium3D.Hse280.Models
             Codes.Add("G27", G27);
 
             // Create instances of machine specific mcode classes  
-            Mcode107 M107 = new Mcode107(_toolHeads);
+            Mcode107 M107 = new Mcode107(ToolHeads);
             Mcode142 M142 = new Mcode142();
             Mcode192 M192 = new Mcode192();
             MCode255 M255 = new MCode255();

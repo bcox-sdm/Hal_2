@@ -43,11 +43,11 @@ namespace Essentium3D.Hse.Models
 
         #region Members
 
-        protected List<AgitoToolheadBase> _toolHeads = new List<AgitoToolheadBase>();
+        protected List<HseToolheadBase> _toolHeads = new List<HseToolheadBase>();
         protected Register _enableDynamicJogLimits;
         protected Register _safeToolHeadDistance;
         protected readonly Queue<double> _axesPrintPositions = new Queue<double>();
-        protected AgitoToolheadBase _currentToolhead => _toolHeads[ActiveToolHeadId];
+        protected HseToolheadBase _currentToolhead => _toolHeads[ActiveToolHeadId];
 
         #endregion Members
 
@@ -122,7 +122,7 @@ namespace Essentium3D.Hse.Models
         /// <summary>
         /// T0 Heater
         /// </summary>
-        protected AgitoToolheadBase T0 { get; set; }
+        protected HseToolheadBase T0 { get; set; }
         /// <summary>
         /// Agito Controller #0
         /// </summary>

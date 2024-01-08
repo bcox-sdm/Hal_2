@@ -629,7 +629,7 @@ namespace Essentium3D.DeD.Models
             // File Conversion
             Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, LaserSettings, Codes);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, ToolHeads, CncSettings, LaserSettings, Codes);
 
 
             // Buffer Preparation
@@ -657,7 +657,7 @@ namespace Essentium3D.DeD.Models
             _toolHeads.ForEach(t => t.Extruder.Enable());
             Controller101.CNCA.Start();
 
-            foreach (AgitoToolheadBase t in _toolHeads)
+            foreach (HseToolheadBase t in _toolHeads)
             {
                 t.Extruder.PopRegisters(usePTP: false);
             }
@@ -670,7 +670,7 @@ namespace Essentium3D.DeD.Models
         public void PopPrintState()
         {
             // Do XY motions first
-            foreach (AgitoToolheadBase t in _toolHeads)
+            foreach (HseToolheadBase t in _toolHeads)
             {
                 double xPos = _axesPrintPositions.Dequeue();
                 double yPos = _axesPrintPositions.Dequeue();
@@ -685,7 +685,7 @@ namespace Essentium3D.DeD.Models
             }
 
             // Wait for everything
-            foreach (AgitoToolheadBase t in _toolHeads)
+            foreach (HseToolheadBase t in _toolHeads)
             {
                 SpinWait.SpinUntil(() => !t.IsInMotion, 60 * 1000);
                 SpinWait.SpinUntil(() => IsHeaterAtTemp(5, t.GetId()), 60 * 1000);
@@ -1082,7 +1082,7 @@ namespace Essentium3D.DeD.Models
                 LastPartHeight = PartHeight;
 
                 // Set new z offset for each toolhead
-                foreach (AgitoToolheadBase t in ToolHeads)
+                foreach (HseToolheadBase t in ToolHeads)
                 {
                     t.Settings.ToolOffset = ToolOffset;
                     t.Offsets[2] = PartHeight + t.Settings.ToolOffset;

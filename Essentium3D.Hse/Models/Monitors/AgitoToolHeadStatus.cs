@@ -74,9 +74,9 @@ namespace Essentium3D.Hse.Models.Monitors
         public IStatusItem<MotionStatType> MotionStatusZ { get; private set; }
         public IStatusItem<MotionStatType> MotionStatusE { get; private set; }
 
-        protected readonly AgitoToolheadBase _toolHead;
+        protected readonly HseToolheadBase _toolHead;
 
-        public AgitoToolheadStatus(AgitoToolheadBase toolhead)
+        public AgitoToolheadStatus(HseToolheadBase toolhead)
         {
             _toolHead = toolhead;
 

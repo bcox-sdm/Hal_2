@@ -15,10 +15,9 @@ namespace Essentium3D.DeD.Models
 {
     public class Gcode1 : GcodeBase
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
-            //var conversionState240 = conversionState  as conversionState240;
-
+            var toolHeads = conversionState.ToolHeads;
             // Local list to collect all commands
             var result = new List<CNCSegment>();
             var axis = new List<AxisMove>();
@@ -161,7 +160,7 @@ namespace Essentium3D.DeD.Models
             {
                 //For  Vector Parameters Conversions
 
-                if (conversionState.IsLastZMotion) //Check if last is Z Motion
+                if (conversionState.IsLastVerticalMotion) //Check if last is Z Motion
                 {
                     var accel = XYVectorUnitsToCounts(conversionState.CNCParameters.PathAcceleration);
                     var decel = XYVectorUnitsToCounts(conversionState.CNCParameters.PathDeceleration);
@@ -184,7 +183,7 @@ namespace Essentium3D.DeD.Models
                                                                     decel,
                                                                     (JerkType)conversionState.CNCParameters.PathJerk));
 
-                    conversionState.IsLastZMotion = false;
+                    conversionState.IsLastVerticalMotion = false;
                 }
 
                 T1LinearMove newSegment = new T1LinearMove(axis, feedRateInCounts, feedRateInCounts);

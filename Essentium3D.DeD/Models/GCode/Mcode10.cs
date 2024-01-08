@@ -13,12 +13,13 @@ namespace Essentium3D.DeD.Models
     /// <summary>
     /// Open Argon Valve
     /// </summary>
-    public class Mcode10 : Mcode
+    public class Mcode10 : McodeBase
     {
         override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
 
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
+            var toolHeads = conversionState.ToolHeads;
             var cs = conversionState as Essentium3D.DeD.Models.DedConversionState;
 
             //If mode is different from Direct Mode, ignore this Mcode

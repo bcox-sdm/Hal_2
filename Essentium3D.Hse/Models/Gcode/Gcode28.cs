@@ -15,8 +15,9 @@ namespace Essentium3D.Hse.Models
     /// </summary>
     class Gcode28 : GcodeBase
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
+            var toolHeads = conversionState.ToolHeads;
             // Local list to buffer motions
             List<CNCSegment> result = new List<CNCSegment>();
             List<AxisMove> axisMotions = new List<AxisMove>();
@@ -58,7 +59,7 @@ namespace Essentium3D.Hse.Models
             result.Add(newSegment.GetSegment());
 
             // Update Conversion State
-            conversionState.IsLastZMotion = false;
+            conversionState.IsLastVerticalMotion = false;
             return result;
         }
     }

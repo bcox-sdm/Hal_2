@@ -17,7 +17,7 @@ namespace Essentium3D.Hse.Models
     /// </summary>
     public static class WipeUtilities
     {
-        public static List<CNCSegment> GenerateWipeSegments(WipeOptions wipeOption, List<AgitoToolheadBase> toolHeads)
+        public static List<CNCSegment> GenerateWipeSegments(WipeOptions wipeOption, List<HseToolheadBase> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
@@ -34,7 +34,7 @@ namespace Essentium3D.Hse.Models
                 WipeParameters wp = new WipeParameters();
 
                 // Iterate through all toolheads for parallel motion
-                foreach (AgitoToolheadBase toolHead in toolHeads)
+                foreach (HseToolheadBase toolHead in toolHeads)
                 {
                     wp = new WipeParameters()
                     {

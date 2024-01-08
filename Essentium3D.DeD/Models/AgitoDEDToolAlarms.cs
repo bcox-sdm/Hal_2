@@ -54,9 +54,9 @@ namespace Essentium3D.Hse.Models
         public IStatusItem<CiStatus_1> CiStatus_1_E { get; private set; }
 
 
-        private readonly AgitoToolheadBase _toolHead;
+        private readonly HseToolheadBase _toolHead;
 
-        public AgitoDEDToolAlarms(AgitoToolheadBase toolhead)
+        public AgitoDEDToolAlarms(HseToolheadBase toolhead)
         {
             _toolHead = toolhead;
             _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR | AxisErrorCodes.POSITION_ERROR; 

@@ -87,7 +87,7 @@ namespace Essentium3D.Hse.Models
         public string Location { get; set; }
         public string EventMessage { get; set; }
         public Dictionary<string, ICode> Codes { get; set; }
-        public Dictionary<int, Mcode> PeripheralMCode { get; set; } = new Dictionary<int, Mcode>();
+        public Dictionary<int, McodeBase> PeripheralMCode { get; set; } = new Dictionary<int, McodeBase>();
         public Dictionary<int, PeripheralRegister> PeripheralMcodeRegisters { get; set; } // DEPRICATED, replaced by PeripheralMCode used in the HAL. TODO: delete references.
         public Version MinFirmwareVersion { get; set; }
         public Version MinUserProgramVersion { get; set; }
@@ -648,7 +648,7 @@ namespace Essentium3D.Hse.Models
             _axesPrintPositions.Clear();
 
             // Save toolhead position
-            foreach (AgitoToolheadBase t in _toolHeads)
+            foreach (HseToolheadBase t in _toolHeads)
             {
                 _axesPrintPositions.Enqueue(t.X.Position);
                 _axesPrintPositions.Enqueue(t.Y.Position);
@@ -663,13 +663,13 @@ namespace Essentium3D.Hse.Models
 
         public virtual double GetTouchSample(int toolHead = -1)
         {
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString())) + currentToolhead.TriggerDistance;
         }
 
         public virtual double GetTouchSampleWithoutTriggerDist(int toolHead = -1)
         {
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString()));
         }
 

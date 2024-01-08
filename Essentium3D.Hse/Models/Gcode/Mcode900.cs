@@ -10,12 +10,13 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// Sets Kfactor
     /// </summary>
-    public class Mcode900 : Mcode
+    public class Mcode900 : McodeBase
     {
         override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
 
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
+            var toolHeads = conversionState.ToolHeads;
             List<CNCSegment> result = new List<CNCSegment>();
             var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
 

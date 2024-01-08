@@ -66,7 +66,7 @@ namespace Essentium3D.Hse240.Models
 
         protected AgitoHeater H1 { get; set; }
 
-        protected AgitoToolheadBase T1 { get; set; }
+        protected HseToolheadBase T1 { get; set; }
         public override bool StepMode { get { return Controller101.CNCA.StepMode == ON_OFF.ON; } set { Controller101.CNCA.StepMode = value ? ON_OFF.ON : ON_OFF.OFF; } }
 
 
@@ -234,7 +234,7 @@ namespace Essentium3D.Hse240.Models
 
                 // CNCB Motion
                 Controller101.CNCB.InvolvedAxes = new List<Axis>() { X0, Y0, Z0 };
-                List<CNCSegment> wipeSegments = WipeUtilities.GenerateWipeSegments(wipeOptions, new List<AgitoToolheadBase> { _toolHeads[toolHeadId] });
+                List<CNCSegment> wipeSegments = WipeUtilities.GenerateWipeSegments(wipeOptions, new List<HseToolheadBase> { _toolHeads[toolHeadId] });
 
                 Controller101.CNCB.PushMultipleSegments(ConversionUtilities.GetPathVectorParameters(CncSettings.PathAcceleration, CncSettings.PathDeceleration));
 
@@ -677,9 +677,9 @@ namespace Essentium3D.Hse240.Models
         {
             foreach (var code in Codes)
             {
-                if (code.Value is Mcode)
+                if (code.Value is McodeBase)
                 {
-                    foreach (var RequestSetParameter in (code.Value as Mcode).RequestSetParameterList)
+                    foreach (var RequestSetParameter in (code.Value as McodeBase).RequestSetParameterList)
                     {
                         // Write the request register flag back to 0. 
                         Controller101.SetRegister<int>(RequestSetParameter.RequestRegister.ToString(), 0);

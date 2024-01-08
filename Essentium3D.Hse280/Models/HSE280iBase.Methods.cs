@@ -339,7 +339,7 @@ namespace Essentium3D.Hse280.Models
             //Set Limits
             SetDefaultLimits();
 
-            foreach (AgitoToolheadBase th in _toolHeads)
+            foreach (HseToolheadBase th in _toolHeads)
             {
                 th.X.Disable();
                 th.Y.Disable();
@@ -675,7 +675,7 @@ namespace Essentium3D.Hse280.Models
             {
                 for (int i = 0; i < _toolHeads.Count; i++)
                 {
-                    AgitoToolheadBase toolhead = _toolHeads[i];
+                    HseToolheadBase toolhead = _toolHeads[i];
                     Register tempRef = null;
                     Register temp = null;
                     switch (toolhead.ID)
@@ -719,7 +719,7 @@ namespace Essentium3D.Hse280.Models
         public bool CommutateMainAxes(ComtMode mode)
         {
             HseBase.DisableEvents |= HseEvents.AXES_CRITICAL_ERRORS;
-            foreach (AgitoToolheadBase th in _toolHeads)
+            foreach (HseToolheadBase th in _toolHeads)
             {
                 (th.X as AgitoMainAxis).CommutationMode = mode;
                 (th.X as AgitoMainAxis).StartCommutation();
@@ -842,9 +842,9 @@ namespace Essentium3D.Hse280.Models
         {
 
             Park();
-            var _converter = new AgitoConverter(_toolHeads, CncSettings, Codes);
+            var _converter = new Hse280AgitoConverter(ToolHeads, CncSettings, Codes);
 
-            var wipeSegments = WipeUtilities.GenerateWipeSegments(WipeOptions.Both, new List<AgitoToolheadBase> { _toolHeads[toolhead] });
+            var wipeSegments = WipeUtilities.GenerateWipeSegments(WipeOptions.Both, new List<HseToolheadBase> { _toolHeads[toolhead] });
 
             Controller101.CNCB.PushMultipleSegments(_converter.CreateInitialConfigurations());
             Controller101.CNCB.PushMultipleSegments(wipeSegments);

@@ -36,7 +36,7 @@ namespace Essentium3D.Hse240.Models
         public IStatusItem<double> VacuumPressure { get; private set; }
         private VacuumBedPWMSettings VacuumBedSettings;
 
-        public Hse240ToolheadAlarms(List<AgitoToolheadBase> toolheads, VacuumBedPWMSettings vacuumBedSettings, bool enableZMonitor = true)
+        public Hse240ToolheadAlarms(List<HseToolheadBase> toolheads, VacuumBedPWMSettings vacuumBedSettings, bool enableZMonitor = true)
         {
             VacuumBedSettings = vacuumBedSettings;
             var toolhead = toolheads[0];

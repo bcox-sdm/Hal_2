@@ -24,11 +24,11 @@ namespace Essentium3D.Hse.Models.Gcode
         protected IConversionState _conversionState;
         private Dictionary<string, ICode> _codes = new Dictionary<string, ICode>();
 
-        public List<AgitoToolheadBase> ToolHeads { get; }
+        public List<IToolhead> ToolHeads { get; }
 
         public int ComputerBufferSize { get; set; } = 10000;
 
-        public AgitoConverterBase(List<AgitoToolheadBase> toolHeads, CncSettingsCommon cncParameters, Dictionary<string, ICode> codes) 
+        public AgitoConverterBase(List<IToolhead> toolHeads, CncSettingsCommon cncParameters, Dictionary<string, ICode> codes) 
         {
             ToolHeads = toolHeads;
             _codes = codes;  // Change the pass in to be all inclusive Codes dictionary. Alexi
@@ -126,7 +126,7 @@ namespace Essentium3D.Hse.Models.Gcode
             // New way
             if (_codes.ContainsKey(node.Command.ToString() + node.Code.ToString()))
             {
-                List<CNCSegment> gcodeSegments = _codes[node.Command.ToString() + node.Code.ToString()].Convert(node, ToolHeads, _conversionState);
+                List<CNCSegment> gcodeSegments = _codes[node.Command.ToString() + node.Code.ToString()].Convert(node, _conversionState);
                 _conversionState.UpdatePositions(gcodeSegments);
 
                 return gcodeSegments;

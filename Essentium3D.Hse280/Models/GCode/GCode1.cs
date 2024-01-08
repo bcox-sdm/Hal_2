@@ -16,8 +16,9 @@ namespace Essentium3D.Hse280.Models
 
     public class GCode1 : GcodeBase
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
+            var toolHeads = conversionState.ToolHeads;
             // I think this will come out as null on runtime. 
             var conversionState280 = conversionState as Hse280ConversionState;
 
@@ -95,7 +96,7 @@ namespace Essentium3D.Hse280.Models
                         int verticalVectorUnitsToCounts(double x) => zAxis.ConvertToCounts(x);
 
                         // Add Vertical Vector Params if needed
-                        if (!conversionState280.IsLastZMotion) //Check if first Z Motion
+                        if (!conversionState280.IsLastVerticalMotion) //Check if first Z Motion
                         {
                             postCommands.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState280.CNCParameters.AgitoInternalFeedRateOverride,
                                                                            verticalVectorUnitsToCounts(conversionState280.CNCParameters.VerticalAcceleration),
@@ -106,7 +107,7 @@ namespace Essentium3D.Hse280.Models
                         // Add Z Motion
                         int feedRate = verticalVectorUnitsToCounts(node.Machine.Feedrate);
                         postCommands.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { zAxis.PortId }, new int[] { verticalVectorUnitsToCounts(node.Z + offsets[2]) }, feedRate, endSpeed: 0)); // Adds the Z offset to the Z command per hozzle. 
-                        conversionState.IsLastZMotion = true;
+                        conversionState.IsLastVerticalMotion = true;
                         isZadded = true;
                     }
                 }
@@ -168,7 +169,7 @@ namespace Essentium3D.Hse280.Models
                 //For XY Vector Parameters Conversions
                 int pathVectorUnitsToCounts(double x) => toolHeads[0].X.ConvertToCounts(x);
 
-                if (conversionState.IsLastZMotion) //Check if last is Z Motion
+                if (conversionState.IsLastVerticalMotion) //Check if last is Z Motion
                 {
                     //Recover Path Vector Parameters
                     result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
@@ -176,7 +177,7 @@ namespace Essentium3D.Hse280.Models
                                                                     pathVectorUnitsToCounts(conversionState.CNCParameters.PathDeceleration),
                                                                     (JerkType)conversionState.CNCParameters.PathJerk));
 
-                    conversionState.IsLastZMotion = false;
+                    conversionState.IsLastVerticalMotion = false;
                 }
                 int feedRate = pathVectorUnitsToCounts(node.Machine.Feedrate / feedRateFactor);
                 T1LinearMove newSegment = new T1LinearMove(axis, feedRate, feedRate);

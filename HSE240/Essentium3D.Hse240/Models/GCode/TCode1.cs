@@ -12,17 +12,19 @@ using System.Collections.Generic;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class TCode1 : TCodeBase
+    public class TCode1 : TCodeBaseHse240
     {
         public Registers Registers240 { get; } = new Registers();
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
+
+            var toolHeads = conversionState.ToolHeads;
 
             int activeHead = node.Code;
             List<CNCSegment> result = new List<CNCSegment>();
 
             // Safely park the toolhead before initiating the swap
-            result.AddRange(GetParkSegmentsForToolhead(activeHead, toolHeads, conversionState));
+            result.AddRange(GetParkSegmentsForToolhead(activeHead, conversionState));
 
             var activeHeadReg = new Register(Registers240.Controller101.ACTIVE_TOOL_HEAD);
             T9WriteToArray activeHeadtoCNC = new T9WriteToArray(activeHeadReg.ArrayType, activeHeadReg.Index, activeHead); // Set flag for Error map swap active.

@@ -2,6 +2,7 @@
 using Essentium3D.DeD.Settings;
 using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Interfaces.Settings;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Agito;
 using 
     Essentium3D.Hse.Models.Gcode;
@@ -13,11 +14,11 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.DeD.Models
 {
-    public class AgitoConverter : AgitoConverterBase
+    public class DeDAgitoConverter : AgitoConverterBase
     {
-        public AgitoConverter(List<AgitoToolheadBase> toolHeads, CncSettingsCommon cncParameters, LaserSettings laserSettings, Dictionary<string, ICode> codes) : base(toolHeads, cncParameters, codes)
+        public DeDAgitoConverter(List<IToolhead> toolHeads, CncSettingsCommon cncParameters, LaserSettings laserSettings, Dictionary<string, ICode> codes) : base(toolHeads, cncParameters, codes)
         {
-            _conversionState = new DedConversionState(cncParameters)
+            _conversionState = new DedConversionState(cncParameters, toolHeads)
             {
                 LaserSettings = laserSettings,
                 LaserMode = Enumerations.LaserMode.DISABLED

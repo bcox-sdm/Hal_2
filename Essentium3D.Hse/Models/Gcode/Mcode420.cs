@@ -11,7 +11,7 @@ namespace Essentium3D.Hse.Models
     /// Swaps between Error maps. 
     /// L argument represents the head of the error map we swap to.
     /// </summary>
-    public class Mcode420 : Mcode
+    public class Mcode420 : McodeBase
     {
         readonly RegistersCommon101 registers = new RegistersCommon101();
         override protected bool HeadSpecificMcode { get; set; } = false; // Set false for M420 because the L code specifies the head it wants to act on, not based on the active head. 
@@ -41,7 +41,7 @@ namespace Essentium3D.Hse.Models
         /// <param name="toolHeads"></param>
         /// <param name="conversionState"></param>
         /// <returns></returns>
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
             List<CNCSegment> result;
 
@@ -50,7 +50,7 @@ namespace Essentium3D.Hse.Models
             ArgumentsRequestSetParams('L').SetpointValue = (int)node.Arguments['L'].Value;
 
             // Generates segments based on defined registers and values from above. 
-            return result = base._convert(node, toolHeads, conversionState);
+            return result = base._convert(node, conversionState);
         }
     }
 }

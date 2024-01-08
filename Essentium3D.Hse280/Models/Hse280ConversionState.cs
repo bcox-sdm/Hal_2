@@ -1,13 +1,15 @@
 ﻿using CommonNet6.Settings;
 using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse280.Settings;
+using System.Collections.Generic;
 
 namespace Essentium3D.Hse280.Models
 {
     public sealed class Hse280ConversionState : ConversionStateBase
     {
-        public Hse280ConversionState(CncSettingsCommon cncParameters) : base(cncParameters)
+        public Hse280ConversionState(CncSettingsCommon cncParameters, List<IToolhead> toolHeads) : base(cncParameters, toolHeads)
         {
 
         }
@@ -23,7 +25,7 @@ namespace Essentium3D.Hse280.Models
             CNCParameters = cncParameters.Copy();
             LastEratio = new double[] { 0, 0 };
             IsLastMotionBlocking = true;
-            IsLastZMotion = false;
+            IsLastVerticalMotion = false;
         }
     }
 }

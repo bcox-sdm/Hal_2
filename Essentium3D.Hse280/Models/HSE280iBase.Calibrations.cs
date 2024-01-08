@@ -90,7 +90,7 @@ namespace Essentium3D.Hse280.Models
         public TouchRoutineResult StartTouchRoutine(CancellationToken canToken, int toolHead = -1, bool isCalibration = false)
         {
 
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             var touchRoutine_Reg = isCalibration ? registers.Controller101.START_TOUCH_ROUTINE_CAL : currentToolhead.Reg_StartTouchRoutine.ToString();
 
             // Verify active touch sensor state before touch routine starts
@@ -152,13 +152,13 @@ namespace Essentium3D.Hse280.Models
         public bool GetIsTouchActive(int toolHead = -1)
         {
 
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             return Messenger101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString());
         }
 
         public double GetCalibrationTouchSample(int toolHead = -1, bool isCalibration = false) //=> Z0.ConvertToUserUnits(Controller101.GetRegister<int>(registers.Controller101.SAMPLE_CAL));
         {
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             var touchSample = isCalibration ? registers.Controller101.SAMPLE_CAL : currentToolhead.Reg_TouchSample.ToString();
 
             return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(touchSample));
@@ -1475,7 +1475,7 @@ namespace Essentium3D.Hse280.Models
 
             Matrix<double> samples = new DenseMatrix(numY, numX);
 
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             if (!IsSynchronized)
             {
@@ -1761,7 +1761,7 @@ namespace Essentium3D.Hse280.Models
         {
             (double startX, double startY, double startZ) = startCord;
 
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             _totalCalibrationStages = 2;
 
@@ -1938,7 +1938,7 @@ namespace Essentium3D.Hse280.Models
                 }
 
                 Console.WriteLine("Parking Heads");
-                foreach (AgitoToolheadBase t in _toolHeads)
+                foreach (HseToolheadBase t in _toolHeads)
                 {
                     t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X], CalibrationParameters.RoutineXYSpeed);
                     t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y], CalibrationParameters.RoutineXYSpeed);
@@ -2224,7 +2224,7 @@ namespace Essentium3D.Hse280.Models
 
             CalibrationMinZ = startZ - minZ;
 
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             if (currentToolhead.ID == 0)
             {
@@ -2246,7 +2246,7 @@ namespace Essentium3D.Hse280.Models
             }
 
             Console.WriteLine("Parking Heads");
-            foreach (AgitoToolheadBase t in _toolHeads)
+            foreach (HseToolheadBase t in _toolHeads)
             {
                 t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X], CalibrationParameters.RoutineXYSpeed);
                 t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y], CalibrationParameters.RoutineXYSpeed);
@@ -2364,7 +2364,7 @@ namespace Essentium3D.Hse280.Models
             }
 
             Console.WriteLine("Parking Heads");
-            foreach (AgitoToolheadBase t in _toolHeads)
+            foreach (HseToolheadBase t in _toolHeads)
             {
                 t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X], CalibrationParameters.RoutineXYSpeed);
                 t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y], CalibrationParameters.RoutineXYSpeed);

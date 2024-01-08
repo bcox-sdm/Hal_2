@@ -3,6 +3,7 @@ using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.Cnc;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Agito;
 using System;
 using System.Collections.Generic;
@@ -14,17 +15,18 @@ namespace Essentium3D.Hse.Models
     /// Turn off the part fans.
     /// (Must be machine specific Mcode because the registers are different.) 
     /// </summary>
-    public class Mcode107 : Mcode
+    public class Mcode107 : McodeBase
     {
         override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
 
-        public Mcode107(List<AgitoToolheadBase> toolHeads)
+        public Mcode107(List<IToolhead> toolHeads)
         {
+
             // Instantiate this Mcodes RequestSetParameterList
             RequestSetParameterList = new List<RequestSetParameters>();
 
             // Populate the RequestSetParameterList with this MCodes possible request sets. One per argument per head. 
-            foreach (AgitoToolheadBase toolHead in toolHeads)
+            foreach (HseToolheadBase toolHead in toolHeads)
             {
                 AgitoSlowPwm partFan = (AgitoSlowPwm)toolHead.PartFan;
 
@@ -47,8 +49,9 @@ namespace Essentium3D.Hse.Models
         /// <param name="toolHeads"></param>
         /// <param name="conversionState"></param>
         /// <returns></returns>
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
+            var toolHeads = conversionState.ToolHeads;
             List<CNCSegment> result;
             // Get involved Tool Heads depending of Print Mode
             var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
@@ -63,7 +66,7 @@ namespace Essentium3D.Hse.Models
             }
 
             // Generates segments based on defined registers and values from above. 
-            result = base._convert(node, toolHeads, conversionState);
+            result = base._convert(node, conversionState);
 
             return result;
         }

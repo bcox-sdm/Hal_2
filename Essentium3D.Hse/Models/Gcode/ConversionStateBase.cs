@@ -4,6 +4,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Interfaces.Settings;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Models
@@ -14,12 +15,14 @@ namespace Essentium3D.Hse.Models
         public double[] LastEratio { get; set; } = new double[] { 0, 0 };
         public int LastBedPositionInCounts { get; set; }
         public bool IsLastMotionBlocking { get; set; } = true;
-        public bool IsLastZMotion { get; set; } = false;
+        public bool IsLastVerticalMotion { get; set; } = false;
         public double BedMaxLimit { get; set; } = 600;
+        public List<IToolhead> ToolHeads { get; set; }   
         public CncSettingsCommon CNCParameters { get; protected set; }
 
-        public ConversionStateBase(CncSettingsCommon cncParameters)
+        public ConversionStateBase(CncSettingsCommon cncParameters, List<IToolhead> toolHeads)
         {
+            ToolHeads = toolHeads;
             InitializeParameters(cncParameters);
         }
 
@@ -29,7 +32,7 @@ namespace Essentium3D.Hse.Models
             CNCParameters = cncParameters.Copy();
             LastEratio = new double[] { 0, 0 };
             IsLastMotionBlocking = true;
-            IsLastZMotion = false;
+            IsLastVerticalMotion = false;
         }
 
         /// <summary>

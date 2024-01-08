@@ -13,11 +13,11 @@ namespace Essentium3D.DeD.Models
     /// <summary>
     /// Laser Pulse set to Low
     /// </summary>
-    public class Mcode7 : Mcode
+    public class Mcode7 : McodeBase
     {
         override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
 
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
             var cs = conversionState as Essentium3D.DeD.Models.DedConversionState;
 

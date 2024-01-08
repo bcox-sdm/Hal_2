@@ -25,9 +25,9 @@ namespace Essentium3D.Hse240.Models
         public IStatusItem<bool> TouchSensor1 { get; private set; }
 
 
-        private readonly AgitoToolheadBase _toolHead1;
+        private readonly HseToolheadBase _toolHead1;
 
-        public Hse240ToolheadStatus(List<AgitoToolheadBase> toolhead) : base(toolhead[0])
+        public Hse240ToolheadStatus(List<HseToolheadBase> toolhead) : base(toolhead[0])
         {
             _toolHead1 = toolhead[1];
         }
