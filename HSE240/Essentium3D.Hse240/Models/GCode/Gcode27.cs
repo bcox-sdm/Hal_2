@@ -6,6 +6,7 @@ using Essentium3D.Gnode;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Interfaces.Cnc;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Models.Gcode;
@@ -24,7 +25,6 @@ namespace Essentium3D.Hse240.Models
         private readonly GnodeFactory _gnodeFactory = new GnodeFactory();
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionState;
             List<CNCSegment> result = new List<CNCSegment>();
             
 
@@ -43,21 +43,21 @@ namespace Essentium3D.Hse240.Models
                 switch (zAction)
                 {
                     case 0:
-                        _G27_P0(node, toolHeads, zAxis, result, cs);
+                        _G27_P0(node, toolHeads, zAxis, result, conversionState);
                         break;
                     case 1:
                         break;
                     case 2:
-                        _G27_P2(node, toolHeads, zAxis, result, cs);
+                        _G27_P2(node, toolHeads, zAxis, result, conversionState);
                         break;
                     default:
-                        _G27_P2(node, toolHeads, zAxis, result, cs);
+                        _G27_P2(node, toolHeads, zAxis, result, conversionState);
                         break;
                 }
 
             }
             else
-                _G27_P2(node, toolHeads, zAxis, result, cs);
+                _G27_P2(node, toolHeads, zAxis, result, conversionState);
 
 
             int pathVectorUnitsToCounts(double x) => ((Axis)toolHeads[0].X).ConvertToCounts(x);
@@ -82,27 +82,18 @@ namespace Essentium3D.Hse240.Models
 
         private void _G27_XY_Move(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, List<CNCSegment> result)
         {
-            ParkOptions prkOptions = ParkOptions_Scode(node);
+            ParkOptions parkOptions = ParkOptions_Scode(node);
 
             // Initialize head ID to 0 so case of no Tcommand with act on T0.
             int toolHeadID = node.Arguments.ContainsKey('T') ? (int)node.Arguments['T'] : 0;
 
-            AgitoToolheadBase toolHead = toolHeads[toolHeadID];
+            var toolHead = toolHeads[toolHeadID];
 
-            var xAxis = toolHead.X;
-            var yAxis = toolHead.Y;
-            int feedrate = xAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.XYSpeed]);
-
-            List<AxisMove> axisMotions = new List<AxisMove>();
-            axisMotions.Add(new AxisMove() { Port = (xAxis as AgitoMainAxis).PortId, TargetPosition = xAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.X]) });
-            axisMotions.Add(new AxisMove() { Port = (yAxis as AgitoMainAxis).PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.Y]) });
-            T1LinearMove newSegment = new T1LinearMove(axisMotions, feedrate, 0);
-            result.Add(newSegment.GetSegment());
+            result.AddRange(ParkUtilities.GenerateParkXYSegments(parkOptions, new List<IToolhead> { toolHead }));
         }
 
-        private void _G27_P0(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionState conversionState)
+        private void _G27_P0(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionState cs)
         {
-            var cs = conversionState as ConversionState;
             ParkOptions prkOptions = ParkOptions_Scode(gnode);
 
             int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
@@ -132,9 +123,8 @@ namespace Essentium3D.Hse240.Models
             cs.IsLastZMotion = true;
         }
 
-        private void _G27_P1(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionState conversionState)
+        private void _G27_P1(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionState cs)
         {
-            var cs = conversionState as ConversionState;
 
             ParkOptions prkOptions = ParkOptions_Scode(gnode);
 
@@ -162,9 +152,8 @@ namespace Essentium3D.Hse240.Models
             cs.IsLastZMotion = true;
         }
 
-        private void _G27_P2(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionState conversionState)
+        private void _G27_P2(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionState cs)
         {
-            var cs = conversionState as ConversionState;
 
             ParkOptions prkOptions = ParkOptions_Scode(gnode);
 

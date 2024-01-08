@@ -18,12 +18,11 @@ namespace Essentium3D.Hse.Models
         public double BedMaxLimit { get; set; } = 600;
         public CncSettingsCommon CNCParameters { get; protected set; }
 
-        public ConversionStateBase()
+        public ConversionStateBase(CncSettingsCommon cncParameters)
         {
-
+            InitializeParameters(cncParameters);
         }
 
-        // TODO: Move to Constructor
         public void InitializeParameters(CncSettingsCommon cncParameters)
         {
             PrintMode = PrintModeHse.SEQUENTIAL_MODE;

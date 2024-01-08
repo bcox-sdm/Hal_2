@@ -17,12 +17,11 @@ namespace Essentium3D.DeD.Models
     {
         public AgitoConverter(List<AgitoToolheadBase> toolHeads, CncSettingsCommon cncParameters, LaserSettings laserSettings, Dictionary<string, ICode> codes) : base(toolHeads, cncParameters, codes)
         {
-            _conversionState = new ConversionState()
+            _conversionState = new DedConversionState(cncParameters)
             {
                 LaserSettings = laserSettings,
                 LaserMode = Enumerations.LaserMode.DISABLED
             };
-            _conversionState.InitializeParameters(cncParameters);
         }
     }
 }

@@ -20,7 +20,7 @@ namespace Essentium3D.DeD.Models
 
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
-            var cs = conversionState as Essentium3D.DeD.Models.ConversionState;
+            var cs = conversionState as Essentium3D.DeD.Models.DedConversionState;
 
             // Check for S parameters, default to 0 for safety
             double scale = 0;

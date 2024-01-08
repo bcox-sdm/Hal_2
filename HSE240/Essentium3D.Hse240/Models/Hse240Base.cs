@@ -230,14 +230,12 @@ namespace Essentium3D.Hse240.Models
 
             try
             {
+                Park();
+
+                // CNCB Motion
                 Controller101.CNCB.InvolvedAxes = new List<Axis>() { X0, Y0, Z0 };
-
-
-                var initialParkSegments = ParkUtilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId], 100);
                 List<CNCSegment> wipeSegments = WipeUtilities.GenerateWipeSegments(wipeOptions, new List<AgitoToolheadBase> { _toolHeads[toolHeadId] });
-                List<CNCSegment> parkSegments = ParkUtilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolHeadId]);
 
-                Controller101.CNCB.PushMultipleSegments(initialParkSegments);
                 Controller101.CNCB.PushMultipleSegments(ConversionUtilities.GetPathVectorParameters(CncSettings.PathAcceleration, CncSettings.PathDeceleration));
 
                 // Jump Velocity 0
@@ -253,7 +251,6 @@ namespace Essentium3D.Hse240.Models
                 T15SetMaximalVelocityJumpParams jumpVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
                 Controller101.CNCB.PushMultipleSegments(new List<CNCSegment>() { jumpVelocityConfiguration.GetSegment() });
                 Controller101.CNCB.PushMultipleSegments(wipeSegments);
-                Controller101.CNCB.PushMultipleSegments(parkSegments);
 
                 Controller101.CNCB.Start();
 
@@ -261,6 +258,8 @@ namespace Essentium3D.Hse240.Models
                 {
                     Thread.Sleep(100);
                 }
+
+                Park();
 
                 if (StandByTemperature is not null)
                 {

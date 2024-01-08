@@ -13,9 +13,6 @@ namespace Essentium3D.DeD.Models
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionStateBase;
-             
-
             int activeHead = node.Code;
 
             List<CNCSegment> result = new List<CNCSegment>();

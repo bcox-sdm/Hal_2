@@ -49,8 +49,6 @@ namespace Essentium3D.Hse.Models
         /// <returns></returns>
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionStateBase;
-            
             List<CNCSegment> result;
             // Get involved Tool Heads depending of Print Mode
             var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);

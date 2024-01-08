@@ -840,21 +840,23 @@ namespace Essentium3D.Hse280.Models
 
         public void Wipe(int toolhead)
         {
+
+            Park();
             var _converter = new AgitoConverter(_toolHeads, CncSettings, Codes);
 
-            
-
-            var initialParkSegments = ParkUtilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolhead], 100);
-            initialParkSegments.AddRange(ParkUtilities.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolhead], 100));
             var wipeSegments = WipeUtilities.GenerateWipeSegments(WipeOptions.Both, new List<AgitoToolheadBase> { _toolHeads[toolhead] });
-            var parkSegments = ParkUtilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolhead]);
-            parkSegments.AddRange(ParkUtilities.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolhead]));
 
-            Controller101.CNCB.PushMultipleSegments(initialParkSegments);
             Controller101.CNCB.PushMultipleSegments(_converter.CreateInitialConfigurations());
             Controller101.CNCB.PushMultipleSegments(wipeSegments);
-            Controller101.CNCB.PushMultipleSegments(parkSegments);
             Controller101.CNCB.Start();
+
+
+            while (Controller101.CNCB.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION)
+            {
+                Thread.Sleep(100);
+            }
+
+            Park();
         }
 
         #endregion Public

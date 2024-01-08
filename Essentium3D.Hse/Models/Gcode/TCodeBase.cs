@@ -1,9 +1,11 @@
-﻿using Essentium3D.Agito.Core;
+﻿using CommonNet6;
+using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.Cnc;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Agito;
 using System.Collections.Generic;
 
@@ -18,7 +20,7 @@ namespace Essentium3D.Hse.Models
             return _convert(node, toolHeads, conversionState);
         }
 
-        protected List<CNCSegment> GetParkSegmentsForToolhead(int toolheadID, List<AgitoToolheadBase> toolHeads, ConversionStateBase cs)
+        protected List<CNCSegment> GetParkSegmentsForToolhead(int toolheadID, List<AgitoToolheadBase> toolHeads, IConversionState cs)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
@@ -30,31 +32,30 @@ namespace Essentium3D.Hse.Models
             }
 
             ParkOptions parkOption = ParkOptions.G27_M125;
-            Axis zAxis = (Axis)toolHeads[0].Z;
+            var zAxis = toolHeads[0].Z;
 
-            int verticalVectorUnitsToCounts(double x) => zAxis.ConvertToCounts(x);
-
-            bool skipZMotion = cs.LastBedPositionInCounts > verticalVectorUnitsToCounts(toolHeads[0].ParkParameters[parkOption][(int)ParkArgs.Z]);
+            bool skipZMotion = cs.LastBedPositionInCounts > ConversionUtilities.VerticalUnitsToCounts(toolHeads[0].ParkParameters[parkOption][(int)ParkArgs.Z]);
 
             // Return early if the new Z position is above the previous position or below the position limits
-            int newZPositionCnts = verticalVectorUnitsToCounts(toolHeads[0].G27_P0_1_Z);
+            int newZPositionCnts = ConversionUtilities.VerticalUnitsToCounts(toolHeads[0].G27_P0_1_Z);
 
-            skipZMotion &= newZPositionCnts < cs.LastBedPositionInCounts || verticalVectorUnitsToCounts(zAxis.MaxPositionLimit) <= newZPositionCnts;
+            skipZMotion &= newZPositionCnts < cs.LastBedPositionInCounts || ConversionUtilities.VerticalUnitsToCounts(zAxis.MaxPositionLimit) <= newZPositionCnts;
 
             if (!skipZMotion)
             {
                 // Add Vertical Vector Params if needed
                 if (!cs.IsLastZMotion) //Check if first Z Motion
                 {
-                    result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(cs.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                   verticalVectorUnitsToCounts(cs.CNCParameters.VerticalAcceleration),
-                                                                   verticalVectorUnitsToCounts(cs.CNCParameters.VerticalDeceleration),
+                    result.AddRange(ConversionUtilities.GetVerticalVectorParameters(
+                                                                   cs.CNCParameters.VerticalAcceleration,
+                                                                   cs.CNCParameters.VerticalDeceleration,
+                                                                   cs.CNCParameters.AgitoInternalFeedRateOverride,
                                                                    (JerkType)cs.CNCParameters.VerticalJerk));
                 }
 
                 // Add Z Motion
-                int feedRate = verticalVectorUnitsToCounts(toolHeads[0].ParkParameters[parkOption][(int)ParkArgs.ZSpeed]);
-                result.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { zAxis.PortId },
+                int feedRate = ConversionUtilities.VerticalUnitsToCounts(toolHeads[0].ParkParameters[parkOption][(int)ParkArgs.ZSpeed]);
+                result.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { (zAxis as Axis).PortId },
                     new int[] { newZPositionCnts },
                     feedRate, endSpeed: 0));
                 cs.IsLastZMotion = true;
@@ -62,19 +63,18 @@ namespace Essentium3D.Hse.Models
 
             /////////////
 
-            int pathVectorUnitsToCounts(double x) => ((Axis)toolHeads[0].X).ConvertToCounts(x);
             if (cs.IsLastZMotion) //Check if last is Z Motion
             {
                 //Recover Path Vector Parameters
-                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(cs.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                pathVectorUnitsToCounts(cs.CNCParameters.PathAcceleration),
-                                                                pathVectorUnitsToCounts(cs.CNCParameters.PathDeceleration),
-                                                                (JerkType)cs.CNCParameters.PathJerk));
+                result.AddRange(ConversionUtilities.GetPathVectorParameters(cs.CNCParameters.PathAcceleration,
+                                                                       cs.CNCParameters.PathDeceleration,
+                                                                       cs.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                       (JerkType)cs.CNCParameters.PathJerk));
 
                 cs.IsLastZMotion = false;
             }
 
-            result.AddRange(ParkUtilities.GenerateParkSegments(parkOption, toolHeads[toolheadID]));
+            result.AddRange(ParkUtilities.GenerateParkXYSegments(parkOption, new List<IToolhead> { toolHeads[toolheadID] }));
 
             return result;
         }

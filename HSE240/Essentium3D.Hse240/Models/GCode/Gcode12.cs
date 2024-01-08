@@ -26,7 +26,6 @@ namespace Essentium3D.Hse240.Models
 
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionStateBase;
             List<CNCSegment> result = new List<CNCSegment>();
             
 

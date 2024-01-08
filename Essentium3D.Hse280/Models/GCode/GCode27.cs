@@ -19,7 +19,7 @@ namespace Essentium3D.Hse280.Models
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionState;
+            var cs = conversionState as Hse280ConversionState;
             List<CNCSegment> result = new List<CNCSegment>();
             
 
@@ -117,7 +117,7 @@ namespace Essentium3D.Hse280.Models
 
         private void _G27_P0(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionState;
+            var cs = conversionState as Hse280ConversionState;
 
             ParkOptions prkOptions = ParkOptions_Scode(gnode);
 
@@ -145,7 +145,7 @@ namespace Essentium3D.Hse280.Models
 
         private void _G27_P1(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionState;
+            var cs = conversionState as Hse280ConversionState;
 
             ParkOptions prkOptions = ParkOptions_Scode(gnode);
 
@@ -171,7 +171,7 @@ namespace Essentium3D.Hse280.Models
 
         private void _G27_P2(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionState;
+            var cs = conversionState as Hse280ConversionState;
 
             ParkOptions prkOptions = ParkOptions_Scode(gnode);
 

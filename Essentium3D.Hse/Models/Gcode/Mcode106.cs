@@ -61,8 +61,6 @@ namespace Essentium3D.Hse.Models
         /// <returns></returns>
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionStateBase;
-            
             List<CNCSegment> result;
 
             int fanSpeed = 255;
