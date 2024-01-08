@@ -16,6 +16,7 @@ using Essentium3D.Storage.Context;
 using Essentium3D.Storage.Model;
 using Essentium3D.Storage.Model.PrinterStatus;
 using Essentium3D.Storage.Repository;
+using Essentium3D.Support.Interfaces;
 using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Moq;
@@ -931,7 +932,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             int toolhead = 0;
 
             var _toolhead = new Mock<IToolhead>();
-            _toolhead.Setup(t => t.Heater.SetTemp(temp));
+            _toolhead.SetupGet(S => S.Heater.Setpoint).Returns(0);
             _mockHse240.Setup(S => S.ToolHeads).Returns(new List<IToolhead>() { _toolhead.Object, _toolhead.Object});
 
             obj = CreateMaintenanceServiceHandler();
@@ -939,7 +940,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             obj.SetNozzleTemperature(temp, toolhead);
             //Assert
 
-            _toolhead.Verify(t => t.Heater.SetTemp(temp), Times.Once());
+            _toolhead.VerifySet(t => t.Heater.Setpoint = temp, Times.Once());
         }
 
         [Fact]
@@ -955,7 +956,6 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             int toolhead = 0;
 
             var _toolhead = new Mock<IToolhead>();
-            _toolhead.Setup(t => t.Heater.SetTemp(temp));
             _mockHse240.Setup(S => S.ToolHeads).Returns(new List<IToolhead>() { _toolhead.Object, _toolhead.Object });
 
             obj = CreateMaintenanceServiceHandler();

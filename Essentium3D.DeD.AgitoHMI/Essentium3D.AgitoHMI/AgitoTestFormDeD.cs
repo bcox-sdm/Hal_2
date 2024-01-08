@@ -253,7 +253,7 @@ namespace Essentium3D.AgitoHMI
         {
             if (heaterEnabled[ToolheadDropdown.SelectedIndex])
             {
-                _product.ToolHeads[ToolheadDropdown.SelectedIndex].Heater.Disable();
+                _product.ToolHeads[ToolheadDropdown.SelectedIndex].Heater.Enable = false;
 
                 btnSetHeaterTemp.Enabled = false;
                 heaterEnabled[ToolheadDropdown.SelectedIndex] = false;
@@ -261,7 +261,7 @@ namespace Essentium3D.AgitoHMI
             }
             else
             {
-                _product.ToolHeads[ToolheadDropdown.SelectedIndex].Heater.Enable();
+                _product.ToolHeads[ToolheadDropdown.SelectedIndex].Heater.Enable = true;
                 btnSetHeaterTemp.Enabled = true;
                 heaterEnabled[ToolheadDropdown.SelectedIndex] = true;
                 btnEnableHeater.Text = "Disable";
@@ -270,7 +270,7 @@ namespace Essentium3D.AgitoHMI
 
         private void SetHeaterTemp_Click(object sender, EventArgs e)
         {
-            _product.CurrentToolHead.Heater.SetTemp((double)HozzleSetTemp.Value);
+            _product.CurrentToolHead.Heater.Setpoint = ((double)HozzleSetTemp.Value);
             heaterTemps[ToolheadDropdown.SelectedIndex] = (int)HozzleSetTemp.Value;
         }
 
@@ -692,7 +692,7 @@ namespace Essentium3D.AgitoHMI
             var currentActiveToolhead = _product.ActiveToolHeadId;
 
             _product.ActiveToolHeadId = 0;
-            _product.ToolHeads[currentActiveToolhead].Heater.Disable();
+            _product.ToolHeads[currentActiveToolhead].Heater.Enable = false;
             _product.ActiveToolHeadId = currentActiveToolhead;
 
             heaterEnabled[0] = false;

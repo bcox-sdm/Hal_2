@@ -539,14 +539,14 @@ namespace Essentium3D.Hse240.Models
 
             if (!task.Wait(TimeSpan.FromMilliseconds(1500 * Math.Abs(length) / Math.Abs(speed))))
             {
-                ToolHeads[toolheadId].Heater.Disable();
+                ToolHeads[toolheadId].Heater.Enable = false;
                 Logger.WriteError($"Extruder didn't finish move correctly on Unload Routine");
                 tokenSource2.Cancel();
                 return false;
             }
 
             Logger.WriteInfo("Disabling Heater");
-            ToolHeads[toolheadId].Heater.Disable();
+            ToolHeads[toolheadId].Heater.Enable = false;
             return true;
         }
 
@@ -596,14 +596,14 @@ namespace Essentium3D.Hse240.Models
 
             if (!task.Wait(TimeSpan.FromMilliseconds(1500 * Math.Abs(length) / Math.Abs(speed))))
             {
-                ToolHeads[toolheadId].Heater.Disable();
+                ToolHeads[toolheadId].Heater.Enable = false;
                 Logger.WriteError($"Extruder didn't finish move correctly on Unload Routine");
                 tokenSource2.Cancel();
                 return false;
             }
 
             Logger.WriteInfo("Disabling Heater");
-            ToolHeads[toolheadId].Heater.Disable();
+            ToolHeads[toolheadId].Heater.Enable = false;
             return true;
         }
 

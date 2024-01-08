@@ -198,17 +198,17 @@ namespace Essentium3D.Hse240.Services
         public async Task TurnT0HeaterOnOff(bool TunrHeaterOnOff)
         {
             if (TunrHeaterOnOff)
-                _controller.ToolHeads[0].Heater.Enable();
+                _controller.ToolHeads[0].Heater.Enable = true;
             else
-                _controller.ToolHeads[0].Heater.Disable();
+                _controller.ToolHeads[0].Heater.Enable = false;
         }
 
         public async Task TurnT1HeaterOnOff(bool TunrHeaterOnOff)
         {
             if (TunrHeaterOnOff)
-                _controller.ToolHeads[1].Heater.Enable();
+                _controller.ToolHeads[1].Heater.Enable = true;
             else
-                _controller.ToolHeads[1].Heater.Disable();
+                _controller.ToolHeads[1].Heater.Enable = false;
         }
 
         public async Task TurnInnerBedHeaterOnOff(bool TunrHeaterOnOff)
@@ -237,12 +237,12 @@ namespace Essentium3D.Hse240.Services
 
         public async Task setT0Temperature(double SetTemperature)
         {
-            _controller.ToolHeads[0].Heater.SetTemp(SetTemperature);
+            _controller.ToolHeads[0].Heater.Setpoint = (SetTemperature);
         }
 
         public async Task setT1Temperature(double SetTemperature)
         {
-            _controller.ToolHeads[1].Heater.SetTemp(SetTemperature);
+            _controller.ToolHeads[1].Heater.Setpoint = (SetTemperature);
         }
 
         public async Task setInnerBedTemperature(double SetTemperature)

@@ -581,7 +581,7 @@ namespace Essentium3D.Hse240.Services
             if (GetCurrentState() == MainState.DISCONNECTED)
                 throw new EssentiumHSE240Exception(70001);
 
-            (_productBase as IHse).ToolHeads[toolheadId].Heater.SetTemp(temperature);
+            (_productBase as IHse).ToolHeads[toolheadId].Heater.Setpoint = (temperature);
         }
 
         public int GetCurrentStatus()
@@ -1006,7 +1006,7 @@ namespace Essentium3D.Hse240.Services
             hse.SwapToolhead(toolHeadID, SwapToolheadMode.PRINT_MODE);
 
 
-            _productBase.ToolHeads[toolHeadID].Heater.Disable();
+            _productBase.ToolHeads[toolHeadID].Heater.Enable = false;
 
             _observerSwapToolHeadStatus.OnNext(new SwapToolHeadStatus()
             {

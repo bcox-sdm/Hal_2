@@ -94,8 +94,8 @@ namespace Essentium3D.Hse280.Models
                 double hSet = _axesPrintPositions.Dequeue();
 
                 // Heat up
-                t.Heater.Enable();
-                t.Heater.SetTemp(hSet);
+                t.Heater.Enable = true;
+                t.Heater.Setpoint = (hSet);
 
                 // Move
                 t.X.MoveAbsolute(xPos, XYSpeed);

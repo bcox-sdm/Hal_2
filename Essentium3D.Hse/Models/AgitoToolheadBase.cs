@@ -16,7 +16,7 @@ namespace Essentium3D.Hse.Models
     public abstract class AgitoToolheadBase : BaseArgs, IToolhead, IDescribe
     {
         public int ID { get; }
-        public IAgitoHeater Heater => _heater;
+        public IHeater Heater => _heater;
         public IExtruder Extruder => _extruder;
         public IMainAxis X => _x;
         public IMainAxis Y => _y;

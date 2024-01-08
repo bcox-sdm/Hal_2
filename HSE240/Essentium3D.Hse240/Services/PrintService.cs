@@ -242,11 +242,11 @@ namespace Essentium3D.Hse240.Services
             HseBase.DisableEvents = 0;
 
             // Enable heaters
-            // Heater.Enable() is unreliable so we need to wait and call it again to ensure that the heaters are enabled.
+            // Heater.Enable = true is unreliable so we need to wait and call it again to ensure that the heaters are enabled.
             // This is a bandaid, the underlying method needs to be fixed or altered
-            _controller.ToolHeads.ForEach(t => t.Heater.Enable());
+            _controller.ToolHeads.ForEach(t => t.Heater.Enable = true);
             await Task.Delay(500);
-            _controller.ToolHeads.ForEach(t => t.Heater.Enable());
+            _controller.ToolHeads.ForEach(t => t.Heater.Enable = true);
 
             DateTime startTime = DateTime.UtcNow;
 
@@ -325,11 +325,11 @@ namespace Essentium3D.Hse240.Services
 
             TriggerState(MainTrigger.RESUME);
 
-            // Heater.Enable() is unreliable so we need to wait and call it again to ensure that the heaters are enabled.
+            // Heater.Enable = true is unreliable so we need to wait and call it again to ensure that the heaters are enabled.
             // This is a bandaid, the underlying method needs to be fixed or altered
-            _controller.ToolHeads.ForEach(t => t.Heater.Enable());
+            _controller.ToolHeads.ForEach(t => t.Heater.Enable = true);
             await Task.Delay(500);
-            _controller.ToolHeads.ForEach(t => t.Heater.Enable());
+            _controller.ToolHeads.ForEach(t => t.Heater.Enable = true);
 
             try
             {
@@ -559,7 +559,7 @@ namespace Essentium3D.Hse240.Services
                 }
                 double standbyTemp = materialSpecification.HeadSetup.Parameters.Where(D => D.Parameter == "StandbyTemp").Select(D => D.Value).FirstOrDefault();
 
-                _controller.ToolHeads[toolHead.Index].Heater.SetTemp(standbyTemp);
+                _controller.ToolHeads[toolHead.Index].Heater.Setpoint = (standbyTemp);
             }
 
             Logger.WriteDebug("Standby Temp Set");

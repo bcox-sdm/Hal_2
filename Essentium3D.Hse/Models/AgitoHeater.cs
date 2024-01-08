@@ -4,31 +4,56 @@ using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Support.Extensions;
+using Essentium3D.Support.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace Essentium3D.Hse.Models
 {
-    public class AgitoHeater : Axis, IAgitoHeater
+    public class AgitoHeater : Axis, IHeater
     {
-        public List<Register> Registers { get; set; }
         public Messenger CncMessenger { get; set; }
 
+        #region Registers
+
+        public List<Register> Registers { get; set; }
         public Register Reg_TemperatureReference { get; set; }
         public Register Reg_Temperature { get; set; }
         public Register Reg_AboveTemperature { get; set; }
-
         public Register Reg_MaxLimit { get; set; }
-
         public Register Reg_MinLimit { get; set; }
         public Register Reg_Kp { get; set; }
         public Register Reg_Ki { get; set; }
         public Register Reg_Kd { get; set; }
         public Register Reg_FFW { get; set; }
         public Register Reg_TemperatureSetFlag { get; set; }
-        public double HomePosition { get; set; }
+        #endregion Registers
 
+        public new bool Enable
+        {
+            get => base.IsEnabled;
+            set
+            {
+                if (value)
+                    Enable();
+                else
+                    Disable();
+            }
+        }
+
+        public double Setpoint
+        {
+            get => CncMessenger.GetRegister<int>(Reg_TemperatureReference.ToString()) * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER;
+            set
+            {
+                CncMessenger.SetRegister(Reg_TemperatureReference.ToString(),
+                    (int)(value * AuxiliaryConstants.C_TO_MILLI_C_MULTIPLIER));
+                CncMessenger.SetRegister(Reg_TemperatureSetFlag.ToString(), 1);
+            }
+        }
+
+        public double Temperature => CncMessenger.GetRegister<int>(Reg_Temperature.ToString()) * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER;
 
         public void SetRegisters()
         {
@@ -62,21 +87,5 @@ namespace Essentium3D.Hse.Models
             CncMessenger = cncMessenger;
         }
 
-        public void SetTemp(double temp)
-        {
-            CncMessenger.SetRegister(Reg_TemperatureReference.ToString(),
-                (int)(temp * AuxiliaryConstants.C_TO_MILLI_C_MULTIPLIER));
-            CncMessenger.SetRegister(Reg_TemperatureSetFlag.ToString(), 1);
-        }
-
-        public double GetTemp()
-        {
-            return CncMessenger.GetRegister<int>(Reg_Temperature.ToString()) * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER;
-        }
-
-        public double GetSetPoint()
-        {
-            return CncMessenger.GetRegister<int>(Reg_TemperatureReference.ToString()) * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER;
-        }
     }
 }

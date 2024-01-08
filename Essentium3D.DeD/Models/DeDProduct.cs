@@ -673,7 +673,7 @@ namespace Essentium3D.DeD.Models
                 double hSet = _axesPrintPositions.Dequeue();
 
                 // Heat up
-                t.Heater.SetTemp(hSet);
+                t.Heater.Setpoint = (hSet);
 
                 // Move
                 t.X.MoveAbsolute(xPos, XYSpeed);

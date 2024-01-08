@@ -230,7 +230,7 @@ namespace Essentium3D.AgitoHMI
         {
             if (_heaterEnabled[ToolheadDropdown.SelectedIndex])
             {
-                _product.ToolHeads[ToolheadDropdown.SelectedIndex].Heater.Disable();
+                _product.ToolHeads[ToolheadDropdown.SelectedIndex].Heater.Enable = false;
 
                 btnSetHeaterTemp.Enabled = false;
                 _heaterEnabled[ToolheadDropdown.SelectedIndex] = false;
@@ -238,7 +238,7 @@ namespace Essentium3D.AgitoHMI
             }
             else
             {
-                _product.ToolHeads[ToolheadDropdown.SelectedIndex].Heater.Enable();
+                _product.ToolHeads[ToolheadDropdown.SelectedIndex].Heater.Enable = true;
                 btnSetHeaterTemp.Enabled = true;
                 _heaterEnabled[ToolheadDropdown.SelectedIndex] = true;
                 btnEnableHeater.Text = "Disable";
@@ -247,7 +247,7 @@ namespace Essentium3D.AgitoHMI
 
         private void SetHeaterTemp_Click(object sender, EventArgs e)
         {
-            _product.CurrentToolHead.Heater.SetTemp((double)HozzleSetTemp.Value);
+            _product.CurrentToolHead.Heater.Setpoint = ((double)HozzleSetTemp.Value);
             _heaterTemps[ToolheadDropdown.SelectedIndex] = (int)HozzleSetTemp.Value;
         }
 
@@ -492,9 +492,9 @@ namespace Essentium3D.AgitoHMI
 
                 int currentActiveToolhead = _product.ActiveToolHeadId;
                 _product.ActiveToolHeadId = 0;
-                _product.ToolHeads[_product.ActiveToolHeadId].Heater.Enable();
+                _product.ToolHeads[_product.ActiveToolHeadId].Heater.Enable = true;
                 _product.ActiveToolHeadId = 1;
-                _product.ToolHeads[_product.ActiveToolHeadId].Heater.Enable();
+                _product.ToolHeads[_product.ActiveToolHeadId].Heater.Enable = true;
                 _product.ActiveToolHeadId = currentActiveToolhead;
 
                 Task.Run(() =>
@@ -584,9 +584,9 @@ namespace Essentium3D.AgitoHMI
             var currentActiveToolhead = _product.ActiveToolHeadId;
 
             _product.ActiveToolHeadId = 0;
-            _product.ToolHeads[currentActiveToolhead].Heater.Disable();
+            _product.ToolHeads[currentActiveToolhead].Heater.Enable = false;
             _product.ActiveToolHeadId = 1;
-            _product.ToolHeads[currentActiveToolhead].Heater.Disable();
+            _product.ToolHeads[currentActiveToolhead].Heater.Enable = false;
             _product.ActiveToolHeadId = currentActiveToolhead;
 
             _heaterEnabled[0] = false;
@@ -1266,12 +1266,12 @@ namespace Essentium3D.AgitoHMI
                 var refTemp = _product.UserSettings.ToolheadStandbyTemps[_product.ActiveToolHeadId];
 
                 // heat hozzle to reference temp to account for thermal expansion
-                _product.CurrentToolHead.Heater.SetTemp(refTemp);
-                _product.CurrentToolHead.Heater.Enable();
+                _product.CurrentToolHead.Heater.Setpoint = (refTemp);
+                _product.CurrentToolHead.Heater.Enable = true;
                 _product.CurrentToolHead.Extruder.Disable();
 
                 // wait for hozzle heat up or cool down
-                while (Math.Abs(_product.CurrentToolHead.Heater.GetTemp() - _product.CurrentToolHead.Heater.GetSetPoint()) > 10.0)
+                while (Math.Abs(_product.CurrentToolHead.Heater.Temperature - _product.CurrentToolHead.Heater.Setpoint) > 10.0)
                 {
                     if (!_mreEvent.WaitOne(100))
                         return;
@@ -1490,12 +1490,12 @@ namespace Essentium3D.AgitoHMI
                 var refTemp = _product.UserSettings.ToolheadStandbyTemps[_product.ActiveToolHeadId];
 
                 // heat hozzle to reference temp to account for thermal expansion
-                _product.CurrentToolHead.Heater.SetTemp(refTemp);
-                _product.CurrentToolHead.Heater.Enable();
+                _product.CurrentToolHead.Heater.Setpoint = (refTemp);
+                _product.CurrentToolHead.Heater.Enable = true;
                 _product.CurrentToolHead.Extruder.Disable();
 
                 // wait for hozzle heat up or cool down
-                while (Math.Abs(_product.CurrentToolHead.Heater.GetTemp() - _product.CurrentToolHead.Heater.GetSetPoint()) > 10.0)
+                while (Math.Abs(_product.CurrentToolHead.Heater.Temperature - _product.CurrentToolHead.Heater.Setpoint) > 10.0)
                 {
                     if (!_mreEvent.WaitOne(100))
                         return;
@@ -2609,8 +2609,8 @@ namespace Essentium3D.AgitoHMI
             Thread.Sleep(500);
 
             // Lower temps last so we don't cool down then drag the print with a stuck hozzle
-            _product.ToolHeads[0].Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[0]);
-            _product.ToolHeads[1].Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[1]);
+            _product.ToolHeads[0].Heater.Setpoint = (_product.UserSettings.ToolheadStandbyTemps[0]);
+            _product.ToolHeads[1].Heater.Setpoint = (_product.UserSettings.ToolheadStandbyTemps[1]);
         }
 
         private void InitializeScreen()

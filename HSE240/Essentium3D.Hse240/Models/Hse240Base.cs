@@ -119,17 +119,17 @@ namespace Essentium3D.Hse240.Models
 
 
             var tool = ToolHeads[toolheadId];
-            tool.Heater.SetTemp(tempRef);
-            tool.Heater.Enable();
+            tool.Heater.Setpoint = tempRef;
+            tool.Heater.Enable = true;
             var task = Task.Run(() =>
             {
-                while (Math.Abs(tempRef - tool.Heater.GetTemp()) > threashold)
+                while (Math.Abs(tempRef - tool.Heater.Temperature) > threashold)
                 {
                     if (ct.IsCancellationRequested)
                         break;
 
                     // Turn on fan if cooling is needed
-                    if (tempRef - tool.Heater.GetTemp() > 0) // Does it needs to heat up?
+                    if (tempRef - tool.Heater.Temperature > 0) // Does it needs to heat up?
                     {
                         tool.PartFan.Enable = false;
                     }
@@ -142,7 +142,7 @@ namespace Essentium3D.Hse240.Models
                     i = (i + 1) % 5;
                     if (i == 0)
                     {
-                        Logger.WriteInfo($"TempError = {Math.Abs(tempRef - tool.Heater.GetTemp())}, Threashold = {threashold}");
+                        Logger.WriteInfo($"TempError = {Math.Abs(tempRef - tool.Heater.Temperature)}, Threashold = {threashold}");
                     }
                     Task.Delay(1000).Wait();
 
@@ -152,8 +152,8 @@ namespace Essentium3D.Hse240.Models
 
             if (!task.Wait(TimeSpan.FromMilliseconds(timeout)))
             {
-                tool.Heater.Disable();
-                Logger.WriteError($"Thermal - runaway detected on EnableHeaterAndWaitTemperature: TempRef={tempRef}, Temp={tool.Heater.GetTemp()}, Timeout={(double)timeout / 1000}");
+                tool.Heater.Enable = false;
+                Logger.WriteError($"Thermal - runaway detected on EnableHeaterAndWaitTemperature: TempRef={tempRef}, Temp={tool.Heater.Temperature}, Timeout={(double)timeout / 1000}");
                 string message = $"Thermal - runaway detected on EnableHeaterAndWaitTemperature";
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.THERMAL_RUNAWAY, (toolheadId == 0 ? ModelNames.Heater0 : ModelNames.Heater1), message));
                 tokenSource2.Cancel();
@@ -174,17 +174,17 @@ namespace Essentium3D.Hse240.Models
 
 
             var tool = ToolHeads[toolheadId];
-            tool.Heater.SetTemp(tempRef);
-            tool.Heater.Enable();
+            tool.Heater.Setpoint = (tempRef);
+            tool.Heater.Enable = true;
             var task = Task.Run(() =>
             {
-                while (Math.Abs(tempRef - tool.Heater.GetTemp()) > threashold)
+                while (Math.Abs(tempRef - tool.Heater.Temperature) > threashold)
                 {
                     if (ct.IsCancellationRequested)
                         break;
 
                     // Turn on fan if cooling is needed
-                    if (tempRef - tool.Heater.GetTemp() > 0) // Does it needs to heat up?
+                    if (tempRef - tool.Heater.Temperature > 0) // Does it needs to heat up?
                     {
                         tool.PartFan.Enable = false;
                     }
@@ -197,7 +197,7 @@ namespace Essentium3D.Hse240.Models
                     i = (i + 1) % 5;
                     if (i == 0)
                     {
-                        Logger.WriteInfo($"TempError = {Math.Abs(tempRef - tool.Heater.GetTemp())}, Threashold = {threashold}");
+                        Logger.WriteInfo($"TempError = {Math.Abs(tempRef - tool.Heater.Temperature)}, Threashold = {threashold}");
                     }
                     Task.Delay(1000).Wait();
 
@@ -262,7 +262,7 @@ namespace Essentium3D.Hse240.Models
 
                 if (StandByTemperature is not null)
                 {
-                    ToolHeads[toolHeadId].Heater.SetTemp(StandByTemperature.Value);
+                    ToolHeads[toolHeadId].Heater.Setpoint = (StandByTemperature.Value);
                 }
                 return true;
             }

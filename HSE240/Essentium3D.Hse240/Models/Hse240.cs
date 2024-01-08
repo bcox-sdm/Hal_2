@@ -1019,14 +1019,14 @@ namespace Essentium3D.Hse240.Models
                 {
                     if (StandByTemp is not null)
                     {
-                        ToolHeads[ActiveToolHeadId].Heater.SetTemp(StandByTemp.Value);
+                        ToolHeads[ActiveToolHeadId].Heater.Setpoint= StandByTemp.Value;
                     }
                     return;
                 }
             }
             if (StandByTemp is not null)
             {
-                this.ToolHeads[ActiveToolHeadId].Heater.SetTemp(StandByTemp.Value);
+                this.ToolHeads[ActiveToolHeadId].Heater.Setpoint = StandByTemp.Value;
             }
             if (!_mre.WaitOne(100)) return;
         }
@@ -1075,7 +1075,7 @@ namespace Essentium3D.Hse240.Models
                 RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.ROUTINE_ERROR, ModelNames.Calibrations, message));
                 if (StandByTemp is not null)
                 {
-                    ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
+                    ToolHeads[toolHead0].Heater.Setpoint = StandByTemp.Value;
                 }
                 return;
             }
@@ -1093,7 +1093,7 @@ namespace Essentium3D.Hse240.Models
                     canToken.ThrowIfCancellationRequested();
                     if (StandByTemp is not null)
                     {
-                        ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
+                        ToolHeads[toolHead0].Heater.Setpoint = StandByTemp.Value;
                     }
                     return;
                 }
@@ -1102,7 +1102,7 @@ namespace Essentium3D.Hse240.Models
             {
                 if (StandByTemp is not null)
                 {
-                    ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
+                    ToolHeads[toolHead0].Heater.Setpoint = StandByTemp.Value;
                 }
                 return;
             }
@@ -1116,7 +1116,7 @@ namespace Essentium3D.Hse240.Models
                 {
                     if (StandByTemp is not null)
                     {
-                        ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
+                        ToolHeads[toolHead0].Heater.Setpoint = StandByTemp.Value;
                     }
                     return;
                 }
@@ -1127,7 +1127,7 @@ namespace Essentium3D.Hse240.Models
                 canToken.ThrowIfCancellationRequested();
                 if (StandByTemp is not null)
                 {
-                    ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
+                    ToolHeads[toolHead0].Heater.Setpoint = StandByTemp.Value;
                 }
                 return;
             }
@@ -1150,7 +1150,7 @@ namespace Essentium3D.Hse240.Models
                 {
                     if (StandByTemp is not null)
                     {
-                        ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
+                        ToolHeads[toolHead0].Heater.Setpoint = StandByTemp.Value;
                     }
                     return;
                 }
@@ -1159,7 +1159,7 @@ namespace Essentium3D.Hse240.Models
             {
                 if (StandByTemp is not null)
                 {
-                    ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
+                    ToolHeads[toolHead0].Heater.Setpoint = StandByTemp.Value;
                 }
                 return;
             }
@@ -1174,7 +1174,7 @@ namespace Essentium3D.Hse240.Models
                 {
                     if (StandByTemp is not null)
                     {
-                        ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
+                        ToolHeads[toolHead0].Heater.Setpoint = StandByTemp.Value;
                     }
                     return;
                 }
@@ -1184,7 +1184,7 @@ namespace Essentium3D.Hse240.Models
             {
                 if (StandByTemp is not null)
                 {
-                    ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
+                    ToolHeads[toolHead0].Heater.Setpoint = StandByTemp.Value;
                 }
                 return;
             }
@@ -1254,7 +1254,7 @@ namespace Essentium3D.Hse240.Models
             }
             if (StandByTemp is not null)
             {
-                ToolHeads[toolHead0].Heater.SetTemp(StandByTemp.Value);
+                ToolHeads[toolHead0].Heater.Setpoint = StandByTemp.Value;
             }
         }
 
@@ -1576,7 +1576,7 @@ namespace Essentium3D.Hse240.Models
                 SwapToolhead(0, SwapToolheadMode.TOUCH_MODE);
 
                 // Wait for T0 to reach temp
-                while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0].Heater.GetSetPoint()) > 10.0)
+                while (Math.Abs(_toolHeads[0].Heater.Temperature - _toolHeads[0].Heater.Setpoint) > 10.0)
                 {
                     if (!_mre.WaitOne(100)) return (-1, -1, -1);
                 }
@@ -1588,7 +1588,7 @@ namespace Essentium3D.Hse240.Models
                 Console.WriteLine($"Done Calibrating T0 {xT0} {yT0} {zT0}");
 
                 // Disable T0 heater to avoid degredation of material
-                _toolHeads[0].Heater.Disable();
+                _toolHeads[0].Heater.Enable = false;
 
                 // Wait for T0 to cool before moving to T1
                 if (!_mre.WaitOne(100))
@@ -1622,7 +1622,7 @@ namespace Essentium3D.Hse240.Models
                 SwapToolhead(1, SwapToolheadMode.TOUCH_MODE);
 
                 // Wait for T1 to reach temp
-                while (Math.Abs(_toolHeads[1].Heater.GetTemp() - _toolHeads[1].Heater.GetSetPoint()) > 10.0)
+                while (Math.Abs(_toolHeads[1].Heater.Temperature - _toolHeads[1].Heater.Setpoint) > 10.0)
                 {
                     canToken.ThrowIfCancellationRequested();
                     if (!_mre.WaitOne(100)) return (-1, -1, -1);
@@ -1635,7 +1635,7 @@ namespace Essentium3D.Hse240.Models
                 Console.WriteLine($"Done Calibrating T1 {xT1} {yT1} {zT1}");
 
                 // Disable T1 heater to avoid degredation of material.
-                _toolHeads[1].Heater.Disable();
+                _toolHeads[1].Heater.Enable = false;
 
                 // Wait for heater to cool.
                 if (!_mre.WaitOne(100))
@@ -1703,7 +1703,7 @@ namespace Essentium3D.Hse240.Models
 
                 if (StandByTemp is not null)
                 {
-                    ToolHeads[ActiveToolHeadId].Heater.SetTemp(StandByTemp.Value);
+                    ToolHeads[ActiveToolHeadId].Heater.Setpoint = StandByTemp.Value;
                 }
 
                 canToken.ThrowIfCancellationRequested();
@@ -2404,11 +2404,11 @@ namespace Essentium3D.Hse240.Models
 
             // Heat hozzle to reference temperature
             Console.WriteLine($"Heating T{(int)currentToolhead.ID}");
-            currentToolhead.Heater.SetTemp(UserSettings.ToolheadStandbyTemps[currentToolhead.GetId()]);
-            currentToolhead.Heater.Enable();
+            currentToolhead.Heater.Setpoint = UserSettings.ToolheadStandbyTemps[currentToolhead.GetId()];
+            currentToolhead.Heater.Enable = true;
 
             // Wait for hozzle to heat up
-            while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead.Heater.GetSetPoint()) > 10.0)
+            while (Math.Abs(currentToolhead.Heater.Temperature - currentToolhead.Heater.Setpoint) > 10.0)
             {
                 if (!_mre.WaitOne(100)) return false;
             }
@@ -2639,11 +2639,11 @@ namespace Essentium3D.Hse240.Models
 
             // heat hozzle to reference temp to account for thermal expansion
             Console.WriteLine($"Heating T{(int)currentToolhead.ID}");
-            currentToolhead.Heater.SetTemp(UserSettings.ToolheadStandbyTemps[currentToolhead.GetId()]);
-            currentToolhead.Heater.Enable();
+            currentToolhead.Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[currentToolhead.GetId()]);
+            currentToolhead.Heater.Enable = true;
 
             // wait for hozzle heat up or cool down
-            while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead.Heater.GetSetPoint()) > 10.0)
+            while (Math.Abs(currentToolhead.Heater.Temperature - currentToolhead.Heater.Setpoint) > 10.0)
             {
                 if (!_mre.WaitOne(100))
                     return double.NaN;
@@ -2942,7 +2942,7 @@ namespace Essentium3D.Hse240.Models
                 double hSet = _axesPrintPositions.Dequeue();
 
                 // Heat up
-                t.Heater.SetTemp(hSet);
+                t.Heater.Setpoint = hSet;
 
                 // Move
                 if (t.ID == 0)
@@ -2978,9 +2978,9 @@ namespace Essentium3D.Hse240.Models
             {
                 _axesPrintPositions.Enqueue(t.X.Position);
                 _axesPrintPositions.Enqueue(t.Y.Position);
-                _axesPrintPositions.Enqueue(GetHeaterSetPoint((int)t.ID));
+                _axesPrintPositions.Enqueue(t.Heater.Setpoint);
                 t.Extruder.PushRegisters();
-                Logger.WriteInfo($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z0.Position} H{GetHeaterSetPoint((int)t.ID)}");
+                Logger.WriteInfo($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z0.Position} H{t.Heater.Setpoint}");
             }
 
             // Save bed position
@@ -3062,7 +3062,7 @@ namespace Essentium3D.Hse240.Models
             SetHomePositions(); //Home and SetOffsets
 
             EnableAll();
-            ToolHeads.ForEach(t => t.Heater.Disable());
+            ToolHeads.ForEach(t => t.Heater.Enable = false);
 
             Logger.WriteDebug("Home Successful");
             Park();
@@ -3618,7 +3618,7 @@ namespace Essentium3D.Hse240.Models
             SmartFeeder.Stop(toolhead);
             SmartFeeder.Stop(toolhead + 1);
 
-            ToolHeads[toolhead].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()]);
+            ToolHeads[toolhead].Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()]);
             ToolHeads[toolhead].Extruder.Stop();
         }
 
@@ -3656,10 +3656,10 @@ namespace Essentium3D.Hse240.Models
             Logger.WriteDebug($"Tool heating up to reference temp");
 
             var refTemp = UserSettings.ToolheadStandbyTemps[toolHead];
-            _toolHeads[ActiveToolHeadId].Heater.SetTemp(refTemp);
-            _toolHeads[ActiveToolHeadId].Heater.Enable();
+            _toolHeads[ActiveToolHeadId].Heater.Setpoint = refTemp;
+            _toolHeads[ActiveToolHeadId].Heater.Enable = true;
 
-            while (Math.Abs(_toolHeads[ActiveToolHeadId].Heater.GetTemp() - _toolHeads[ActiveToolHeadId].Heater.GetSetPoint()) > 10.0)
+            while (Math.Abs(_toolHeads[ActiveToolHeadId].Heater.Temperature - _toolHeads[ActiveToolHeadId].Heater.Setpoint) > 10.0)
             {
                 if (!_mre.WaitOne(100))
                 {

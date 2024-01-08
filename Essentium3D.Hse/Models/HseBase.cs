@@ -411,8 +411,8 @@ namespace Essentium3D.Hse.Models
             toolhead = toolhead == -1 ? (int)_currentToolhead.ID : toolhead;
             double standbyTemp = UserSettings.ToolheadStandbyTemps[toolhead];
 
-            double temp = ToolHeads[toolhead].Heater.GetTemp();
-            double setpoint = ToolHeads[toolhead].Heater.GetSetPoint();
+            double temp = ToolHeads[toolhead].Heater.Temperature;
+            double setpoint = ToolHeads[toolhead].Heater.Setpoint;
 
             if (waitCheckCooldown)
             {
@@ -650,9 +650,9 @@ namespace Essentium3D.Hse.Models
             {
                 _axesPrintPositions.Enqueue(t.X.Position);
                 _axesPrintPositions.Enqueue(t.Y.Position);
-                _axesPrintPositions.Enqueue(GetHeaterSetPoint(t.GetId()));
+                _axesPrintPositions.Enqueue(t.Heater.Setpoint);
                 t.Extruder.PushRegisters();
-                Logger.WriteInfo($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z0.Position} H{GetHeaterSetPoint((int)t.ID)}");
+                Logger.WriteInfo($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z0.Position} H{t.Heater.Setpoint}");
             }
 
             // Save bed position
@@ -777,17 +777,6 @@ namespace Essentium3D.Hse.Models
                     }
                 }
             }
-        }
-
-        protected double GetHeaterSetPoint(int toolHead)
-        {
-            if (_toolHeads.Count > toolHead)
-            {
-                return _toolHeads[toolHead].Heater.GetSetPoint();
-
-            }
-
-            return 0;
         }
 
         #endregion Protected

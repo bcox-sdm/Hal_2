@@ -519,7 +519,7 @@ namespace Essentium3D.Hse.Models
             {
                 if (!b)
                 {
-                    agitoHeater.Disable();
+                    agitoHeater.Enable = false;
                 }
             }
         }

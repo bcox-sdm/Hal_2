@@ -498,7 +498,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(s => s.FillBuffer(It.IsAny<int>())).Returns(true);
             _mockHse240.Setup(s => s.ValidateCanistersReadyToPrint(It.IsAny<List<int>>())).Returns(true);
             var mockToolHead = new Mock<IToolhead>();
-            var mockHeater = new Mock<IAgitoHeater>();
+            var mockHeater = new Mock<IHeater>();
             var mockExtruder = new Mock<IExtruder>();
             mockToolHead.SetupGet(s => s.Heater).Returns(mockHeater.Object);
             mockToolHead.SetupGet(s => s.Extruder).Returns(mockExtruder.Object);

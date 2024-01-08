@@ -185,12 +185,12 @@ namespace Essentium3D.Hse280.Models
             Z0.Enable();
 
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[0].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[0]);
-            _toolHeads[0].Heater.Enable();
+            _toolHeads[0].Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[0]);
+            _toolHeads[0].Heater.Enable = true;
             _toolHeads[0].Extruder.Disable();
 
             // wait for hozzle heat up or cool down
-            while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0].Heater.GetSetPoint()) > 10.0)
+            while (Math.Abs(_toolHeads[0].Heater.Temperature - _toolHeads[0].Heater.Setpoint) > 10.0)
             {
                 if (!_mre.WaitOne(100))
                     return;
@@ -280,12 +280,12 @@ namespace Essentium3D.Hse280.Models
             Z0.Enable();
 
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[0].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[0]);
-            _toolHeads[0].Heater.Enable();
+            _toolHeads[0].Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[0]);
+            _toolHeads[0].Heater.Enable = true;
             _toolHeads[0].Extruder.Disable();
 
             // wait for hozzle heat up or cool down
-            while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0].Heater.GetSetPoint()) > 10.0)
+            while (Math.Abs(_toolHeads[0].Heater.Temperature - _toolHeads[0].Heater.Setpoint) > 10.0)
             {
                 if (!_mre.WaitOne(100))
                     return;
@@ -517,12 +517,12 @@ namespace Essentium3D.Hse280.Models
             Y0.Enable();
             Z0.Enable();
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[0].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[0]);
-            _toolHeads[0].Heater.Enable();
+            _toolHeads[0].Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[0]);
+            _toolHeads[0].Heater.Enable = true;
             _toolHeads[0].Extruder.Disable();
 
             // wait for hozzle heat up or cool down
-            while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0].Heater.GetSetPoint()) > 10.0)
+            while (Math.Abs(_toolHeads[0].Heater.Temperature - _toolHeads[0].Heater.Setpoint) > 10.0)
             {
                 if (!_mre.WaitOne(100))
                     return;
@@ -826,12 +826,12 @@ namespace Essentium3D.Hse280.Models
             double refTemp = UserSettings.ToolheadStandbyTemps[toolHead];
 
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[toolHead].Heater.SetTemp(refTemp);
-            _toolHeads[toolHead].Heater.Enable();
+            _toolHeads[toolHead].Heater.Setpoint = (refTemp);
+            _toolHeads[toolHead].Heater.Enable = true;
             _toolHeads[toolHead].Extruder.Disable();
 
             // wait for hozzle heat up or cool down
-            while (Math.Abs(_toolHeads[toolHead].Heater.GetTemp() - _toolHeads[toolHead].Heater.GetSetPoint()) > 10.0)
+            while (Math.Abs(_toolHeads[toolHead].Heater.Temperature - _toolHeads[toolHead].Heater.Setpoint) > 10.0)
             {
                 if (!_mre.WaitOne(100))
                     return;
@@ -1135,12 +1135,12 @@ namespace Essentium3D.Hse280.Models
 
 
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[toolHead].Heater.SetTemp(refTemp);
-            _toolHeads[toolHead].Heater.Enable();
+            _toolHeads[toolHead].Heater.Setpoint = (refTemp);
+            _toolHeads[toolHead].Heater.Enable = true;
             _toolHeads[toolHead].Extruder.Disable();
 
             // wait for hozzle heat up or cool down
-            while (Math.Abs(_toolHeads[toolHead].Heater.GetTemp() - _toolHeads[toolHead].Heater.GetSetPoint()) > 10.0)
+            while (Math.Abs(_toolHeads[toolHead].Heater.Temperature - _toolHeads[toolHead].Heater.Setpoint) > 10.0)
             {
                 if (!_mre.WaitOne(100))
                     return;
@@ -1951,12 +1951,12 @@ namespace Essentium3D.Hse280.Models
                 Console.WriteLine("Heating T0");
 
                 // heat hozzle to reference temp to account for thermal expansion
-                _toolHeads[0].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[0]);
-                _toolHeads[0].Heater.Enable();
+                _toolHeads[0].Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[0]);
+                _toolHeads[0].Heater.Enable = true;
                 _toolHeads[0].Extruder.Disable();
 
                 // wait for hozzle heat up or cool down
-                while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0].Heater.GetSetPoint()) > 10.0)
+                while (Math.Abs(_toolHeads[0].Heater.Temperature - _toolHeads[0].Heater.Setpoint) > 10.0)
                 {
                     if (!_mre.WaitOne(100))
                         return (-1, -1, -1);
@@ -1984,7 +1984,7 @@ namespace Essentium3D.Hse280.Models
                     SaveStartingCenter(0, (xT0, yT0, zT0));
                 }
 
-                _toolHeads[0].Heater.Disable();
+                _toolHeads[0].Heater.Enable = false;
 
                 Console.WriteLine("Setting Position Limits 2");
                 // restore limits
@@ -2005,12 +2005,12 @@ namespace Essentium3D.Hse280.Models
                 Console.WriteLine("Heating T1");
 
                 // heat hozzle to reference temp to account for thermal expansion
-                _toolHeads[1].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[1]);
-                _toolHeads[1].Heater.Enable();
+                _toolHeads[1].Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[1]);
+                _toolHeads[1].Heater.Enable = true;
                 _toolHeads[1].Extruder.Disable();
 
                 // wait for hozzle heat up or cool down
-                while (Math.Abs(_toolHeads[1].Heater.GetTemp() - _toolHeads[1].Heater.GetSetPoint()) > 10.0)
+                while (Math.Abs(_toolHeads[1].Heater.Temperature - _toolHeads[1].Heater.Setpoint) > 10.0)
                 {
                     if (!_mre.WaitOne(100))
                         return (-1, -1, -1);
@@ -2033,7 +2033,7 @@ namespace Essentium3D.Hse280.Models
                     SaveStartingCenter(1, (xT1, yT1, zT1));
                 }
 
-                _toolHeads[1].Heater.Disable();
+                _toolHeads[1].Heater.Enable = false;
 
                 // restore limits
                 SetDefaultLimits();
@@ -2259,11 +2259,11 @@ namespace Essentium3D.Hse280.Models
             Console.WriteLine($"Heating T{(int)currentToolhead.ID}");
 
             // heat hozzle to reference temp to account for thermal expansion
-            currentToolhead.Heater.SetTemp(UserSettings.ToolheadStandbyTemps[(int)currentToolhead.ID]);
-            currentToolhead.Heater.Enable();
+            currentToolhead.Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[(int)currentToolhead.ID]);
+            currentToolhead.Heater.Enable = true;
 
             // wait for hozzle heat up or cool down
-            while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead.Heater.GetSetPoint()) > 10.0)
+            while (Math.Abs(currentToolhead.Heater.Temperature - currentToolhead.Heater.Setpoint) > 10.0)
             {
                 if (!_mre.WaitOne(100))
                     return double.NaN;
