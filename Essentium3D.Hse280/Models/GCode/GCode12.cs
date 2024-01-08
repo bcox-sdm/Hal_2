@@ -5,6 +5,8 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Gcode;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,7 +18,7 @@ namespace Essentium3D.Hse280.Models
     /// G12: Both heads perform cleaning routine
     /// G12 T[0-9]: Selected T[0-9] performs cleaning routine
     /// </summary>
-    class GCode12 : Gcode
+    class GCode12 : GcodeBase
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {

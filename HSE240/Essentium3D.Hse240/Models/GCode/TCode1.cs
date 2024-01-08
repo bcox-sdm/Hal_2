@@ -6,6 +6,7 @@ using Essentium3D.Gnode;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
 using Microsoft.AspNetCore.Http;
 using System.Collections.Generic;
 

@@ -1,7 +1,7 @@
-﻿using Essentium3D.Hse.Interfaces.Settings;
+﻿using CommonNet6.Settings;
+using Essentium3D.Hse.Interfaces.Settings;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
-using Essentium3D.Hse.Settings;
 using System.Collections.Generic;
 
 

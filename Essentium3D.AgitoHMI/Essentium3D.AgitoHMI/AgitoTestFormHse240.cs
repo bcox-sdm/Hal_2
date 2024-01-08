@@ -9,6 +9,7 @@ using Essentium3D.Hardware.Models;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Features;
 using Essentium3D.Hse240.Data;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models;

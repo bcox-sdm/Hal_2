@@ -7,6 +7,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CommonNet6;
+using Essentium3D.Hse.Models.Agito;
+using CommonNet6.Models.Peripherals;
 
 namespace Essentium3D.Hse.Models
 {

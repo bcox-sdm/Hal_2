@@ -17,6 +17,7 @@ using Essentium3D.ModelLibrary;
 using Essentium3D.DeD.Interfaces;
 using Common.Events;
 using Essentium3D.Hse.Interfaces.Monitors;
+using Essentium3D.Hse.Models.Agito;
 
 namespace Essentium3D.DeD.Models
 {

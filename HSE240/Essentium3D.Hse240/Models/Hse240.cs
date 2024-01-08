@@ -11,7 +11,6 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.Hse.Models;
-using Essentium3D.Hse.Settings;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.Hse240.Data;
@@ -37,6 +36,12 @@ using System.Net.NetworkInformation;
 using Essentium3D.Storage.Model.MaterialManagment;
 using Essentium3D.Hse.Interfaces.Monitors;
 using CommonNet6;
+using Essentium3D.Hse.Models.Peripherals;
+using Essentium3D.Hse.Models.Features;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Settings.Peripherals;
+using CommonNet6.Settings;
+using Essentium3D.Hse240.Models.GCode;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -2859,7 +2864,7 @@ namespace Essentium3D.Hse240.Models
             Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
             _gcodeSegmentStreamer?.Close();
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, Codes);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, Codes);
 
 
             // Buffer Preparation
@@ -3610,7 +3615,7 @@ namespace Essentium3D.Hse240.Models
             if (axis == null)
                 axis = Extruders.FirstOrDefault(a => a.ID == axisId);
             if (axis == null)
-                throw new HseException($"{axisId} is not declared in product");
+                throw new Exception($"{axisId} is not declared in product");
             return axis;
         }
 

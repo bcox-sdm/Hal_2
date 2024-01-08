@@ -6,6 +6,7 @@ using Essentium3D.DeD.Data;
 using Essentium3D.DeD.Enumerations;
 using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Support.Extensions;
 using System.Collections.Generic;
 

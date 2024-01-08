@@ -1,4 +1,5 @@
 ﻿using Common.Events;
+using CommonNet6.Settings;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
@@ -6,7 +7,7 @@ using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
-using Essentium3D.Hse.Settings;
+using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse280.Interfaces;
 using Essentium3D.Hse280.Settings;
 using Essentium3D.ModelLibrary.Printer.Client;
@@ -839,7 +840,7 @@ namespace Essentium3D.Hse280.Models
 
         public void Wipe(int toolhead)
         {
-            var _converter = new AgitoConverter(_toolHeads, CncSettings, BedSettings, Codes);
+            var _converter = new AgitoConverter(_toolHeads, CncSettings, Codes);
 
             
 
@@ -868,7 +869,7 @@ namespace Essentium3D.Hse280.Models
             if (axis == null)
                 axis = Extruders.FirstOrDefault(a => a.ID == axisId);
             if (axis == null)
-                throw new HseException($"{axisId} is not declared in product");
+                throw new Exception($"{axisId} is not declared in product");
             return axis;
         }
 

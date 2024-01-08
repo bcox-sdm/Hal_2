@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse280.Models;
 using Essentium3D.Hse280.Settings;
 using System;

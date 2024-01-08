@@ -9,6 +9,7 @@ using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Features;
 using Essentium3D.Hse280.Interfaces;
 using Essentium3D.Hse280.Models;
 using Essentium3D.Support.Extensions;

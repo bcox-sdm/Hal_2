@@ -4,6 +4,8 @@ using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Gcode;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,7 +23,7 @@ namespace Essentium3D.DeD.Models
     ///     If contact not made before maximum movement, servo control for wire will be turned off to generate an error
     /// 
     /// </summary>
-    public class Gcode38 : Gcode
+    public class Gcode38 : GcodeBase
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {

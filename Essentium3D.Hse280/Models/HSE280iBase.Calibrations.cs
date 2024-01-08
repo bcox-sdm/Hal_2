@@ -15,10 +15,12 @@ using System.Linq;
 using System.Numerics;
 using System.Threading;
 using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Models;
 using Essentium3D.Hse280.Settings;
 using Essentium3D.Support.Extensions;
 using System.Threading.Tasks;
+using Essentium3D.Hse.Models.Peripherals;
+using Essentium3D.Hse.Models.Features;
+using Essentium3D.Hse.Models.Agito;
 
 namespace Essentium3D.Hse280.Models
 {

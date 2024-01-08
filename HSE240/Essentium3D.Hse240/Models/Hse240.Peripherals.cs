@@ -7,7 +7,7 @@ using Essentium3D.Hardware.Interfaces;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.Hse.Models;
-using Essentium3D.Hse.Settings;
+using Essentium3D.Hse.Settings.Peripherals;
 using Essentium3D.Hse240.Data;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Settings;

@@ -7,6 +7,8 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Gcode;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,7 +20,7 @@ namespace Essentium3D.Hse240.Models
     /// G12: Both heads perform cleaning routine
     /// G12 T[0-9]: Selected T[0-9] performs cleaning routine
     /// </summary>
-    public class Gcode12 : Gcode
+    public class Gcode12 : GcodeBase
     {
         private readonly GnodeFactory _gnodeFactory = new GnodeFactory();
 

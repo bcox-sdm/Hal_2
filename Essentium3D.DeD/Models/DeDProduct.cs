@@ -9,7 +9,6 @@ using Essentium3D.DeD.Settings;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
-using Essentium3D.Hse.Settings;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.Support.Models;
@@ -26,6 +25,10 @@ using System.Threading.Tasks;
 using Common.GatedEvents;
 using CommonApp.Events;
 using CommonNet6;
+using Essentium3D.Hse.Models.Features;
+using Essentium3D.Hse.Models.Agito;
+using CommonNet6.Settings;
+using Essentium3D.DeD.Models.GCode;
 
 namespace Essentium3D.DeD.Models
 {
@@ -626,7 +629,7 @@ namespace Essentium3D.DeD.Models
             // File Conversion
             Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, LaserSettings, Codes);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, LaserSettings, Codes);
 
 
             // Buffer Preparation

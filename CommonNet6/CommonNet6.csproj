@@ -10,4 +10,8 @@
     <PackageReference Include="Essentium3D.Agito.Core.Segments" Version="1.3.4" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Common\Common.csproj" />
+  </ItemGroup>
+
 </Project>

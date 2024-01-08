@@ -1,7 +1,8 @@
-﻿using Essentium3D.Hse.Interfaces.Cnc;
+﻿using CommonNet6.Settings;
+using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Interfaces.Settings;
-using Essentium3D.Hse.Models;
-using Essentium3D.Hse.Settings;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Gcode;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,10 +13,10 @@ namespace Essentium3D.Hse280.Models
 {
     public class AgitoConverter : AgitoConverterBase
     {
-        public AgitoConverter(List<AgitoToolheadBase> toolHeads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes) : base(toolHeads, cncParameters, bedParameters, codes)
+        public AgitoConverter(List<AgitoToolheadBase> toolHeads, CncSettingsCommon cncParameters, Dictionary<string, ICode> codes) : base(toolHeads, cncParameters, codes)
         {
             _conversionState = new ConversionState();
-            _conversionState.InitializeParameters(cncParameters, bedParameters);
+            _conversionState.InitializeParameters(cncParameters);
         }
     }
 }

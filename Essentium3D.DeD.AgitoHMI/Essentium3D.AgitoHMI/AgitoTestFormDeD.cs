@@ -30,6 +30,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Interfaces.Monitors;
+using Essentium3D.Hse.Models.Features;
 
 namespace Essentium3D.AgitoHMI
 {

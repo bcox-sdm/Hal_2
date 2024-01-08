@@ -1,7 +1,8 @@
-﻿using Essentium3D.Hse.Interfaces.Cnc;
+﻿using CommonNet6.Settings;
+using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Interfaces.Settings;
-using Essentium3D.Hse.Models;
-using Essentium3D.Hse.Settings;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Gcode;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,9 +13,9 @@ namespace Essentium3D.Hse280.Models
 {
     public class GcodeSegmentStreamer : GcodeSegmentStreamerBase
     {
-        public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false) : base(gcodeFileName, toolheads, cncParameters, bedParameters, codes, attachToPrint)
+        public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, Dictionary<string, ICode> codes, bool attachToPrint = false) : base(gcodeFileName, toolheads, cncParameters, codes, attachToPrint)
         {
-            _converter = new AgitoConverter(toolheads, cncParameters, bedParameters, codes);
+            _converter = new AgitoConverter(toolheads, cncParameters, codes);
             
             CreateInitialPrintSegments();
         }

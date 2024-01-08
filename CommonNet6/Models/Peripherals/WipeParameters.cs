@@ -1,4 +1,4 @@
-﻿namespace Essentium3D.Hse.Models
+﻿namespace CommonNet6.Models.Peripherals
 {
     public class WipeParameters
     {

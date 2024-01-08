@@ -4,6 +4,8 @@ using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.Cnc;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Gcode;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Models
@@ -11,7 +13,7 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// Set Position
     /// </summary>
-    public class Gcode92 : Gcode
+    public class Gcode92 : GcodeBase
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {

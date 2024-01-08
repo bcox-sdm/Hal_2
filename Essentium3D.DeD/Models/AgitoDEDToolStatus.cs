@@ -4,6 +4,7 @@ using CommonApp.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
 using System;
 using System.Collections.Generic;
 
