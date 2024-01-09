@@ -1,6 +1,8 @@
 ﻿using CommonNet6.Settings;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Models;
 using System.Collections.Generic;
+using static Essentium3D.Hse.Models.HseBase;
 
 namespace Essentium3D.Hse.Interfaces.Cnc
 {
@@ -9,6 +11,11 @@ namespace Essentium3D.Hse.Interfaces.Cnc
     /// </summary>
     public interface ICnc
     {
+
+
+        Dictionary<string, ICode> Codes { get; set; }
+        Dictionary<int, McodeBase> PeripheralMCode { get; set; } 
+
         /// <summary>
         /// Return the feedrate of the machine
         /// </summary>
@@ -56,6 +63,10 @@ namespace Essentium3D.Hse.Interfaces.Cnc
         long PrintTotalLines { get; }
         long PrintCurrentLine { get; }
 
+        /// <summary>
+        /// Handles closing gcode streamer
+        /// </summary>
+        void CloseGCodeStream();
         /// <summary>
         /// Returns String with the report of the print progress (In Agito Segments)
         /// </summary>

@@ -432,9 +432,9 @@ namespace Essentium3D.Hse280.Models
             return fuseError;
         }
 
-        public override void ClearLatchedErrors()
+        public override void ResetLatchedErrors()
         {
-            base.ClearLatchedErrors();
+            base.ResetLatchedErrors();
             ToolHeadAlarmsList.ForEach(t => ((AgitoToolheadAlarms)t)._jamCounterActivated = false);
         }
         #endregion Public

@@ -822,7 +822,7 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
-                Process.Start(_product.UserSettings.DefaultTextEditor, $"{_product.Controller101.DataLogger.LogFilePath}{_product.Controller101.DataLogger.LogFileName}");
+                _product.OpenLatestDataLog();
 
             }
             catch (Exception ex)

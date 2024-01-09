@@ -28,6 +28,9 @@ using LogManager = NLog.LogManager;
 
 namespace Essentium3D.Hse.Models
 {
+    /// <summary>
+    /// 
+    /// </summary>
     public abstract class HseBase : ProductBase, IBuilder, IHse, ICnc, IMachine, IAgitoProduct, IDescribe
     {
 
@@ -76,7 +79,33 @@ namespace Essentium3D.Hse.Models
 
         #endregion Members
 
-        #region Builder
+        #region Constructor
+
+        public HseBase()
+        {
+            var EventContainers = new List<Type>() { typeof(CommonEvents) };
+            MachineMaker = new InitEventProcessor("HseBase", EventContainers);
+
+            GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
+            GatedEventBase.Subscribe(CommonEvents.ResetEventLatch, ResetEventLatchHandler);
+            GatedEventBase.Subscribe(CommonEvents.Terminate, TerminateHandler);
+            GatedEventBase.Subscribe(CommonEvents.TerminateMachine, TerminateMachineHandler);
+        }
+
+        #endregion Constructor
+
+        #region EventsCommunication
+
+        protected MainState PrinterState = MainState.INITIALIZING;
+
+        private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
+        {
+            PrinterState = Args.PrinterState;
+        }
+
+        #endregion EventsCommunication
+
+        #region IBuilder
         /// <summary>
         /// Calls the build sequence to configure the product from the configuration files
         /// </summary>
@@ -101,7 +130,6 @@ namespace Essentium3D.Hse.Models
                 throw ex;
             }
         }
-
         /// <summary>
         /// Method to load the Messenger modules
         /// </summary>
@@ -131,22 +159,17 @@ namespace Essentium3D.Hse.Models
         /// Create Toolhead using Axis and CNCAxes
         /// </summary>
         public abstract void CreateToolHead();
-
         /// <summary>
         /// Create peripherals.
         /// </summary>
         public abstract void CreatePeripherals();
-
         /// <summary>
         /// Method to load high level configurations (cnc, machine, product, calibration, etc)
         /// </summary>
         public abstract void CreateParameters();
-
-
-        public void CreateGcodes()
+        public virtual void CreateGcodes()
         {
             Codes = new Dictionary<string, ICode>();
-            PeripheralMcodeRegisters = new Dictionary<int, PeripheralRegister>();
 
             // ------- Create Gcodes --------------//
             // Create insances of base gcode classes
@@ -191,8 +214,7 @@ namespace Essentium3D.Hse.Models
             PeripheralMCode.Add(190, M190);
             PeripheralMCode.Add(191, M191);
         }
-
-        public void CreateStatus()
+        public virtual void CreateStatus()
         {
             // Load Configuration 
             // Instiate
@@ -226,9 +248,13 @@ namespace Essentium3D.Hse.Models
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
         }
-        #endregion Builder
+        /// <summary>
+        /// Create the peripheral status, intended to be called inside CreateStatus before updating the monitors
+        /// </summary>
+        protected abstract void CreatePeripheralStatus();
+        #endregion 
 
-        #region Hse
+        #region IHse
         public int ActiveToolHeadId { get; set; }
         public List<IHsehead> ToolHeads { get; private set; }
         new public IHsehead CurrentToolHead => _currentToolhead; //TODO: Remove Local
@@ -236,7 +262,7 @@ namespace Essentium3D.Hse.Models
         /// Contains all parameters related to bed control
         /// </summary>
         public IBedSettings BedSettings { get; set; }
-
+        public List<IToolAlarm> ToolHeadAlarmsList { get; } = new List<IToolAlarm>();
         public abstract bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length);
         public abstract bool LoadToolhead(int toolheadId, double tempRef, double speed, double length);
         public abstract bool EnableHeaterAndWaitTemperature(int toolheadId, double tempRef);
@@ -254,11 +280,18 @@ namespace Essentium3D.Hse.Models
         /// </summary>
         public List<IToolStatus> ToolHeadStatusList { get; protected set; } = new List<IToolStatus>();
 
-
         #endregion
 
         #region Cnc
+        public Dictionary<string, ICode> Codes { get; set; }
+        public Dictionary<int, McodeBase> PeripheralMCode { get; set; } = new Dictionary<int, McodeBase>();
+
         public double Feedrate => GetFeedRate();
+        /// <summary>
+        /// Pause flag stored on controller registers. Used to control the end of pause and resume routines
+        /// To check if CNC module is paused use isCNCPause, 
+        /// </summary>
+        public abstract bool IsPaused { get; set; }
         /// <summary>
         /// CNCStatus
         /// </summary>
@@ -333,6 +366,11 @@ namespace Essentium3D.Hse.Models
         public bool IsCNCPaused => Controller101.CNCA.IsPaused;
         public abstract bool StepMode { get; set; }
         public abstract int FeedrateOverride { get; set; }
+
+        public void CloseGCodeStream()
+        {
+            _gcodeSegmentStreamer?.Close();
+        }
 
         public virtual void AbortCNC()
         {
@@ -471,7 +509,19 @@ namespace Essentium3D.Hse.Models
         }
         #endregion Cnc
 
-        #region Machine.Properties
+        #region IDescribe
+
+        public string Describe(string Preface = "")
+        {
+            return GetType().ToString();
+        }
+
+        #endregion IDescribe
+
+        // Machine could potentially be integrated with Agito Machine
+        #region IMachine.Properties  
+
+        public abstract HardwareCollection HardwareDevices { get; }
         public bool IsConnected
         {
             get
@@ -514,21 +564,17 @@ namespace Essentium3D.Hse.Models
             }
         }
         public double XYDistance { get => UserSettings.XYDistance; set => UserSettings.XYDistance = value; }
-
         public double ZDistance { get => UserSettings.ZDistance; set => UserSettings.ZDistance = value; }
-
         public double EDistance { get => UserSettings.EDistance; set => UserSettings.EDistance = value; }
-
         public double XYSpeed { get => UserSettings.XYSpeed; set => UserSettings.XYSpeed = value; }
-
         public double ZSpeed { get => UserSettings.ZSpeed; set => UserSettings.ZSpeed = value; }
-
         public double ESpeed { get => UserSettings.ESpeed; set => UserSettings.ESpeed = value; }
-
-
+        public bool IsChecking { get; protected set; }
+        public virtual bool IsHomeSuccessful => _toolHeads.All(t => t.IsHomeSuccessful);
         #endregion
 
-        #region Machine.Methods
+        #region IMachine.Methods
+        public abstract string ReportVendorSpecificError();
         public void GroupMoveRelative(MoveRelativeCommand distances)
         {
             _currentToolhead.X.MoveRelative(distances.X < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.X, distances.XYSpeed == 0 ? XYSpeed : distances.XYSpeed);
@@ -540,21 +586,79 @@ namespace Essentium3D.Hse.Models
         /// <summary>
         /// Routine that checks commutation and Errors
         /// </summary>
-        public abstract void CheckSystem();
+        public void CheckSystem()
+        {
+            IsChecking = true;
+            foreach (var axis in from Controller cntrl in Controllers
+                                 from Axis axis in cntrl.AxesList
+                                 select axis)
+            {
+                if (!axis.IsCommutated)
+                {
+                    axis.StartCommutation();
+                    Thread.Sleep(1000);
+                }
+                if (!axis.IsCommutated)
+                {
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNameConversions.CNC(axis.CNCName), "Missing Commutation"));
+                }
+            }
+
+            ResetAxes();
+            foreach (var axis in from Controller cntrl in Controllers
+                                 from Axis axis in cntrl.AxesList
+                                 select axis)
+            {
+                if (!axis.NoFault)
+                {
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNameConversions.CNC(axis.CNCName), $"{AgitoErrorMapper.ConFltToHSEAxisErrors(axis.ConFlt)}"));
+                }
+            }
+            IsChecking = false;
+        }
         /// <summary>
         /// Connect to control system
         /// </summary>
-        public abstract void Connect();
+        public void Connect()
+        {
+            bool successful = true;
+            for (int i = 0; i < Controllers.Count; i++)
+            {
+                successful = successful ? Controllers[i].Connect() : false;
+                if (!successful)
+                {
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION,
+                                                Common.Events.ModelNameConversions.Controller(i),
+                                                "Not possible to Connect, Check connection and configuration"));
+                }
+            }
+            if (successful)
+            {
+                if (EventSettings.EnableVersionCheck)
+                {
+                    Logger.WriteInfo("\n***** Checking Versions ****");
+                    ValidateVersions();
+                }
+                StartStatusMonitor();
+            }
+            else
+            {
+                Disconnect();
+                throw new Exception("Not possible to Connect, Check connection and configuration");
+            }
+        }
         /// <summary>
-        /// Disconnect control system
+        /// Disconnect machine
         /// </summary>
         public virtual void Disconnect()
         {
+            StopStatusMonitor();
             foreach (Controller controller in Controllers.Where(controller => controller.IsConnected))
             {
                 controller.Disconnect();
             }
         }
+
         public abstract bool HomeAll();
         public virtual void DisableAll()
         {
@@ -649,17 +753,43 @@ namespace Essentium3D.Hse.Models
         public bool CheckAxesErrors() => Controllers.Any(c => c.AxesError);
 
         public abstract void Recover();
-        public abstract void ResetLatchedErrors();
+
+
+        /// <summary>
+        /// Assuming Z is the vertical axis this allows to change the limits depending if is printing or on standby operation
+        /// Printing allows to go closer while standby protects the tool from user 
+        /// Calibrations routines should handle limits to allow probing
+        /// </summary>
+        /// <param name="inCnc"></param>
+        public virtual void SetZLimits(bool inCnc = false)
+        {
+            double zBedMinPosition = 0;
+
+
+            if (inCnc)
+            {
+                zBedMinPosition = BedSettings.MinPositionOnPrint;
+            }
+            else
+            {
+                zBedMinPosition = BedSettings.MinPositionOnNonPrint;
+            }
+
+            //Z0.Disable();
+            Z0.SetPositionLimits(zBedMinPosition, ToolHeads[0].Z.HomePosition);
+            //Z0.Enable();
+        }
+
         #endregion
 
-        #region Machine.MachineStatus
+        #region IMachine.MachineStatus
         /// <summary>
         /// Stop Timer that refresh machine data
         /// </summary>
         public void StopStatusMonitor()
         {
-            _statusMonitor.Stop();
-            _alarmsMonitor.Stop();
+            _statusMonitor?.Stop();
+            _alarmsMonitor?.Stop();
         }
 
         /// <summary>
@@ -671,16 +801,30 @@ namespace Essentium3D.Hse.Models
             _statusMonitor.Start();
             _alarmsMonitor.Start();
         }
-        #endregion MachineStatus
+        #endregion
 
-        #region Machine.EventHandler
+        #region IMachine.EventHandler
         public string Location { get; set; }
         public string EventMessage { get; set; }
+        public EventSettingsCommon EventSettings { get; set; }
+        public static HseEvents DisableEvents { get; set; }
         public virtual void RaiseHseEvent(HseEventArgs Args)
         {
             CommonEvents.Processor.AddTask(HseEventArgs.Task(this, Args));
         }
-        #endregion EventHandler
+        public virtual void ResetLatchedErrors()
+        {
+            IsAborted = false;
+            _latchNonCriticalError = null;
+            _latchCriticalError = null;
+            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, CommonEvents.ResetEventLatch));
+        }
+
+        #endregion
+
+
+
+        //TODO: Agito Machine could potentially reduce the code load on HSEBase and allow other machines to leverage the Base Class
 
         #region AgitoProduct
 
@@ -688,6 +832,9 @@ namespace Essentium3D.Hse.Models
         /// AgitoParameters
         /// </summary>
         public AgitoSettings AgitoSettings { get; set; }
+        public Version MinFirmwareVersion { get; set; }
+        public Version MinUserProgramVersion { get; set; }
+        public List<IControllerAlarm> ControllerAlarmList { get; } = new List<IControllerAlarm>();
         public virtual string ReportExtruderRegisters(int extruderId = 0)
         {
             StringBuilder sb = new StringBuilder();
@@ -729,7 +876,7 @@ namespace Essentium3D.Hse.Models
         public virtual void ConnectAxes()
         {
             List<Axis> axes = new List<Axis>();
-            Controllers.ForEach(c => {axes.AddRange(c.AxesList) });
+            Controllers.ForEach(c => axes.AddRange(c.AxesList) );
             foreach (Axis axis in axes)
             {
                 if (axis.ConnectionStatus != CiStatus_1.CONNECTED)
@@ -739,20 +886,27 @@ namespace Essentium3D.Hse.Models
             }
         }
         public abstract bool CommutateMainAxes();
+        public abstract bool CommutateMainAxes(ComtMode comtMode);
         #endregion
 
+        #region AgitoProduct.DataLogger 
+        public abstract void StartDataLogging();
 
-        //TODO: Arreglar lo que sigue
+        public virtual void StopDataLogging()
+        {
+            Controller101.DataLogger.StopUploadTimer();
+        }
 
-        #region Methods ProductBase
-        public abstract void AbortCalibrationRoutine();
-        public abstract void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken);
-        public abstract void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp, CancellationToken canToken);
-        public abstract List<double> CreateBedMapDataTable(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, List<double> bedMapData, bool decayThirdDim = true);
+        public virtual void OpenLatestDataLog()
+        {
+            Process.Start(UserSettings.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
+        }
 
-        #endregion Methods
+        #endregion
 
-        #region Private HseCommon
+        #region TouchRoutines
+        // Touch routines should be out of interface since only needed on Controller testing but not for HMI
+
         /// <summary>
         /// Returns true if error is found on routine result
         /// </summary>
@@ -773,59 +927,32 @@ namespace Essentium3D.Hse.Models
                     return true;
             }
         }
-
-        #endregion Private
-
-        #region Public HseCommon
-        /// <summary>
-        /// Essentium Firmware version is hardcoded on three registers, this function is in charge of the Extrusion synchronization
-        /// </summary>
-        /// <returns></returns>
-        public Version GetEssentiumFirmwareVersion()
+        public virtual double GetTouchSample(int toolHead = -1)
         {
-            var major = Messenger101.GetRegister<int>(RegistersCommon.MAJOR);
-            var minor = Messenger101.GetRegister<int>(RegistersCommon.MINOR);
-            var patch = Messenger101.GetRegister<int>(RegistersCommon.PATCH);
-            return new Version(major, minor, patch);
+            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString())) + currentToolhead.TriggerDistance;
+        }
+        public virtual double GetTouchSampleWithoutTriggerDist(int toolHead = -1)
+        {
+            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString()));
         }
 
-        public void CloseGCodeStream()
-        {
-            _gcodeSegmentStreamer?.Close();
-        }
+        #endregion TouchRoutines
 
-        public abstract TopoState GetTopoState();
-
-        public abstract void SetTopoState(TopoState state);
-
-        #endregion Public
-
-        #region Properties HseCommon
-        public override TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
-        public abstract HardwareCollection HardwareDevices { get; }
-
-
-        #endregion Properties
-
-        #region Properties HSEProductBase
+        #region Properties
 
         public IBedMapSettings BedMapSettings { get; set; }
         public IBedMapResultSettings BedMapResults { get; set; }
 
-        public abstract TopoState TopoEnable { get; set; }
-        public abstract double DynamicZOffset { get; set; }
-        public abstract double TopoDisipationDistance { get; set; }
         #endregion Properties
 
-        #region Properties ProductBase
+        #region Protected
 
         /// <summary>
         /// Agito controllers used for single head product
         /// </summary>
         protected List<Controller> Controllers { get; set; }
-
-
-
 
         /// <summary>
         /// Main T0 Gantry Axes
@@ -856,11 +983,6 @@ namespace Essentium3D.Hse.Models
         /// T0 Heater
         /// </summary>
         protected HseToolheadBase T0 { get; set; }
-        /// <summary>
-        /// Agito Controller #0
-        /// </summary>
-
-        public Controller Controller101 { get; set; }
 
         /// <summary>
         /// Controller #0 contains the main axes of T0 and the lead Z axis
@@ -872,10 +994,6 @@ namespace Essentium3D.Hse.Models
         /// </summary>
         protected Messenger Messenger101 { get; set; }
 
-        /// <summary>
-        /// List of axes for axis calibration
-        /// </summary>
-        protected List<AgitoMainAxis> CalibrationAxes { get; set; }
 
         /// <summary>
         /// Main Axes
@@ -892,158 +1010,23 @@ namespace Essentium3D.Hse.Models
         /// </summary>
         protected List<AgitoExtruder> Extruders { get; set; }
 
-
-
-
-
-        public bool IsChecking { get; protected set; }
-
-        public virtual bool IsHomeSuccessful => _toolHeads.All(t => t.IsHomeSuccessful);
-        //{
-        //    get
-        //    {
-        //        var isHomeSuccessful = true;
-        //        _toolHeads.ForEach(t => isHomeSuccessful &= t.IsHomeSuccessful);
-
-        //        return isHomeSuccessful;
-        //    }
-        //}
-
-        #endregion Properties
-
-        #region ProductBase Methods
-
-
-
-
-
-        private double GetFeedRate()
-        {
-            if (IsCnCRunning)
-            {
-                return Controller101.CNCA.CNC_FIFO_Involved_Axes == CNCMemberAxes.C ? 0 : X0.ConvertToUserUnits(Controller101.CNCA.DPosRef);
-            }
-
-            return _currentToolhead.Speed;
-        }
-
-
+        /// <summary>
+        /// Agito Controller #0
+        /// </summary>
+        protected Controller Controller101 { get; set; }
 
 
         /// <summary>
-        /// Set all axes back to default axis limits
-        /// restricted XY travel to prevent crossover and machine parameter Z1 values
+        /// Essentium Firmware version is hardcoded on three registers, this function is in charge of the Extrusion synchronization
         /// </summary>
-        protected void SetDefaultLimits()
+        /// <returns></returns>
+        protected Version GetEssentiumFirmwareVersion()
         {
-            // Alexie - Need to make a change to .MinPositionLimit (and max) those properties read/write from the controller
-            //          They do not actually return the config values. 
-
-            foreach (var th in _toolHeads)
-            {
-                if (th.ID == 0)
-                {
-                    th.X.SetPositionLimits((th.X as AgitoMainAxis).InitialConfiguration.MinPositionLimit, (th.X as AgitoMainAxis).InitialConfiguration.MaxPositionLimit);
-                    th.Y.SetPositionLimits((th.Y as AgitoMainAxis).InitialConfiguration.MinPositionLimit, (th.Y as AgitoMainAxis).InitialConfiguration.MaxPositionLimit);
-                }
-            }
-            SetZLimits(false);
+            var major = Messenger101.GetRegister<int>(RegistersCommon.MAJOR);
+            var minor = Messenger101.GetRegister<int>(RegistersCommon.MINOR);
+            var patch = Messenger101.GetRegister<int>(RegistersCommon.PATCH);
+            return new Version(major, minor, patch);
         }
-
-        /// <summary>
-        /// Set z limits to hozzle with max offset if in print, this way both heads print.
-        /// Set z limits to hozzle with min offset otherwise, this way you can not jog into either hozzle.
-        /// </summary>
-        /// <param name="inPrint"></param>
-        public virtual void SetZLimits(bool inPrint = false)
-        {
-            double zLimitOffset = 0;
-            double zBedMinPosition = 0;
-            List<double> thZOffsets = new List<double>();
-
-            // Get list of toolhead Z offsets. 
-            ToolHeads.ForEach(th => thZOffsets.Add(th.Offsets[2]));
-
-            if (inPrint)
-            {
-
-                zLimitOffset = thZOffsets.Min();
-                zBedMinPosition = BedSettings.MinPositionOnPrint;
-            }
-            else
-            {
-
-                zLimitOffset = thZOffsets.Max();
-                zBedMinPosition = BedSettings.MinPositionOnNonPrint;
-            }
-
-            //Z0.Disable();
-            Z0.SetPositionLimits(zBedMinPosition + zLimitOffset, ToolHeads[0].Z.HomePosition + zLimitOffset);
-            //Z0.Enable();
-        }
-
-
-
-
-        
-
-
-
-        
-
-
-
-
-
-        #endregion
-
-
-
-        #region Properties
-
-        new public List<IHsehead> Toolheads { get; set; }
-        public virtual bool IsPaused { get; set; }
-        public List<IToolAlarm> ToolHeadAlarmsList { get; } = new List<IToolAlarm>();
-        public List<IControllerAlarm> ControllerAlarmList { get; } = new List<IControllerAlarm>();
-        public EventSettingsCommon EventSettings { get; set; }
-        public static HseEvents DisableEvents { get; set; }
-
-        public Dictionary<string, ICode> Codes { get; set; }
-        public Dictionary<int, McodeBase> PeripheralMCode { get; set; } = new Dictionary<int, McodeBase>();
-        public Dictionary<int, PeripheralRegister> PeripheralMcodeRegisters { get; set; } // DEPRICATED, replaced by PeripheralMCode used in the HAL. TODO: delete references.
-        public Version MinFirmwareVersion { get; set; }
-        public Version MinUserProgramVersion { get; set; }
-
-
-        #endregion Properties
-
-        #region Constructor
-
-        public HseBase()
-        {
-            var EventContainers = new List<Type>() { typeof(CommonEvents) };
-            MachineMaker = new InitEventProcessor("HseBase", EventContainers);
-
-            GatedEventBase.Subscribe(CommonEvents.PrinterState, PrinterStateHandler);
-            GatedEventBase.Subscribe(CommonEvents.ResetEventLatch, ResetEventLatchHandler);
-            GatedEventBase.Subscribe(CommonEvents.Terminate, TerminateHandler);
-            GatedEventBase.Subscribe(CommonEvents.TerminateMachine, TerminateMachineHandler);
-        }
-
-        #endregion Constructor
-
-        #region Events
-
-
-
-        #endregion Events
-
-        #region Methods
-
-        #region Public
-
-
-        protected HseEvents ReportedEvents = HseEvents.NO_EVENT;
 
         /// <summary>
         /// Main function to validate system and create Alarms
@@ -1086,6 +1069,8 @@ namespace Essentium3D.Hse.Models
             }
         }
 
+
+        protected HseEvents ReportedEvents = HseEvents.NO_EVENT;
         protected void DoOneEvent(HseEvents EventToDo, ModelNames Model, string Message, ref TaskEventBase Task)
         {
             if (!DisableEvents.HasFlag(EventToDo))               // Not ignoring this event
@@ -1108,139 +1093,7 @@ namespace Essentium3D.Hse.Models
 
         }
 
-        protected abstract void CreatePeripheralStatus();
-
-
-        public override void Connect()
-        {
-            bool successful = true;
-            for (int i = 0; i < Controllers.Count; i++)
-            {
-                successful = successful ? Controllers[i].Connect() : false;
-                if (!successful)
-                {
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.COMMUNICATION,
-                                                Common.Events.ModelNameConversions.Controller(i),
-                                                "Not possible to Connect, Check connection and configuration"));
-                }
-            }
-            if (successful)
-            {
-                if (EventSettings.EnableVersionCheck)
-                {
-                    Logger.WriteInfo("\n***** Checking Versions ****");
-                    ValidateVersions();
-                }
-                StartStatusMonitor();
-            }
-            else
-            {
-                Disconnect();
-                throw new Exception("Not possible to Connect, Check connection and configuration");
-            }
-        }
-
-        /// <summary>
-        /// Routine that checks commutation and Errors
-        /// </summary>
-        public override void CheckSystem()
-        {
-            IsChecking = true;
-            foreach (var axis in from Controller cntrl in Controllers
-                                 from Axis axis in cntrl.AxesList
-                                 select axis)
-            {
-                if (!axis.IsCommutated)
-                {
-                    axis.StartCommutation();
-                    Thread.Sleep(1000);
-                }
-                if (!axis.IsCommutated)
-                {
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNameConversions.CNC(axis.CNCName), "Missing Commutation"));
-                }
-            }
-
-            ResetAxes();
-            foreach (var axis in from Controller cntrl in Controllers
-                                 from Axis axis in cntrl.AxesList
-                                 select axis)
-            {
-                if (!axis.NoFault)
-                {
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.AXES_CRITICAL_ERRORS, ModelNameConversions.CNC(axis.CNCName), $"{AgitoErrorMapper.ConFltToHSEAxisErrors(axis.ConFlt)}"));
-                }
-            }
-            IsChecking = false;
-        }
-
-        public abstract string ReportVendorSpecificError();
-
-        public override void ResetLatchedErrors()
-        {
-            IsAborted = false;
-            ClearLatchedErrors();
-            CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, CommonEvents.ResetEventLatch));
-        }
-
-
-        public void HseEventHandler(IDescribe Sender, GatedEventBase ThisEvent, HseEventArgs Args)
-        {
-            lock (this)
-            {
-                // Triage error, modify args and post or ignore event
-                if (Args.Severity == ErrorSeverity.Critical)
-                {
-                    if (_latchCriticalError == null)
-                    {
-                        _latchCriticalError = Args;
-                    }
-                    else
-                        return;                                     // swallow errors if already latched
-                }
-                //else if (Args.Severity == ErrorSeverity.NonCritical)
-                //{
-                //    if (_latchNonCriticalError == null)
-                //    {
-                //        _latchNonCriticalError = Args;
-                //    }
-                //}
-            }
-            CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, Args));
-        }
-
-        public void ResetEventLatchHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            ReportedEvents = HseEvents.NO_EVENT;
-        }
-
-        public void TerminateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            System.Diagnostics.Debug.WriteLine($"HseBase TerminateHandler, Sender: {Sender.Describe()}");
-            Disconnect();
-            System.Diagnostics.Debug.WriteLine($"HseBase TerminateHandler Finished Disconnect");
-        }
-
-        public void TerminateMachineHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            System.Diagnostics.Debug.WriteLine($"HseBase TerminateMachineHandler, Sender: {Sender.Describe()}");
-            MachineMaker.Shutdown(false);
-            System.Diagnostics.Debug.WriteLine($"HseBase TerminateMachineHandler Finished");
-        }
-
-        /// <summary>
-        /// Disconnect control system
-        /// </summary>
-        public override void Disconnect()
-        {
-            _statusMonitor?.Stop();
-            _alarmsMonitor?.Stop();
-
-            base.Disconnect();
-            System.Diagnostics.Debug.WriteLine("HseBase disconnect");
-        }
-
-        public bool IsHeaterAtTemp(double percentThreshold = 5, int toolhead = -1, bool waitCheckCooldown = false)
+        protected bool IsHeaterAtTemp(double percentThreshold = 5, int toolhead = -1, bool waitCheckCooldown = false)
         {
             // default to active toolhead
             toolhead = toolhead == -1 ? (int)_currentToolhead.ID : toolhead;
@@ -1265,71 +1118,44 @@ namespace Essentium3D.Hse.Models
             }
         }
 
-        public virtual void StartDataLogging()
-        {
 
+        /// <summary>
+        /// Set all axes back to default axis limits
+        /// restricted XY travel to prevent crossover and machine parameter Z1 values
+        /// </summary>
+        protected void SetDefaultLimits()
+        {
+            // Alexie - Need to make a change to .MinPositionLimit (and max) those properties read/write from the controller
+            //          They do not actually return the config values. 
+
+            foreach (var th in _toolHeads)
+            {
+                if (th.ID == 0)
+                {
+                    th.X.SetPositionLimits((th.X as AgitoMainAxis).InitialConfiguration.MinPositionLimit, (th.X as AgitoMainAxis).InitialConfiguration.MaxPositionLimit);
+                    th.Y.SetPositionLimits((th.Y as AgitoMainAxis).InitialConfiguration.MinPositionLimit, (th.Y as AgitoMainAxis).InitialConfiguration.MaxPositionLimit);
+                }
+            }
+            SetZLimits(false);
+        }
+        protected void ResetEventLatchHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            ReportedEvents = HseEvents.NO_EVENT;
         }
 
-        public virtual void StopDataLogging()
+        protected void TerminateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            Controller101.DataLogger.StopUploadTimer();
+            System.Diagnostics.Debug.WriteLine($"HseBase TerminateHandler, Sender: {Sender.Describe()}");
+            Disconnect();
+            System.Diagnostics.Debug.WriteLine($"HseBase TerminateHandler Finished Disconnect");
         }
 
-        public virtual void OpenLatestDataLog()
+        protected void TerminateMachineHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
-            Process.Start(UserSettings.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
+            System.Diagnostics.Debug.WriteLine($"HseBase TerminateMachineHandler, Sender: {Sender.Describe()}");
+            MachineMaker.Shutdown(false);
+            System.Diagnostics.Debug.WriteLine($"HseBase TerminateMachineHandler Finished");
         }
-
-       
-
-
-
-
-        public virtual double GetTouchSample(int toolHead = -1)
-        {
-            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString())) + currentToolhead.TriggerDistance;
-        }
-
-        public virtual double GetTouchSampleWithoutTriggerDist(int toolHead = -1)
-        {
-            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString()));
-        }
-
-
-        public abstract void CalibrateAxesMaxLimit();
-
-         #endregion Public
-
-        #region IDescribe
-
-        public string Describe(string Preface = "")
-        {
-            return GetType().ToString();
-        }
-
-        #endregion IDescribe
-
-        #region Protected
-
-        public virtual void ClearLatchedErrors()
-        {
-            _latchNonCriticalError = null;
-            _latchCriticalError = null;
-        }
-
-        #endregion Public
-
-        #region Protected
-
-        protected MainState PrinterState = MainState.INITIALIZING;
-
-        private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
-        {
-            PrinterState = Args.PrinterState;
-        }
-
         /// <summary>
         /// Routine to validate FW and User Programs versions
         /// </summary>
@@ -1376,20 +1202,26 @@ namespace Essentium3D.Hse.Models
                 }
             }
         }
-
         #endregion Protected
 
-        #endregion Methods
+        #region Private
 
-        #region Nested
-
-        public class PeripheralRegister
+        private double GetFeedRate()
         {
-            public int requestReg;
-            public Dictionary<char, int> setPointReg;
+            if (IsCnCRunning)
+            {
+                return Controller101.CNCA.CNC_FIFO_Involved_Axes == CNCMemberAxes.C ? 0 : X0.ConvertToUserUnits(Controller101.CNCA.DPosRef);
+            }
+
+            return _currentToolhead.Speed;
         }
 
+        #endregion
 
-        #endregion Nested
+
+
+
+
+
     }
 }

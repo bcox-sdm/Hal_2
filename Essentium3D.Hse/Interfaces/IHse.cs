@@ -13,7 +13,7 @@ using Essentium3D.Hse.Models.Features;
 namespace Essentium3D.Hse.Interfaces
 {
     /// <remarks> This is FFF printing</remarks>
-    public interface IHse 
+    public interface IHse
     {
         /// <summary>
         /// Returns the index of the current active toolhead
@@ -31,21 +31,20 @@ namespace Essentium3D.Hse.Interfaces
         /// Contains all parameters related to bed control
         /// </summary>
         IBedSettings BedSettings { get; set; }
-
-        bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length);
-        bool LoadToolhead(int toolheadId, double tempRef, double speed, double length);
-        public bool EnableHeaterAndWaitTemperature(int toolheadId, double tempRef);
-        public bool EnableHeaterWithoutWaitToReachTemperature(int toolheadId, double tempRef);
-
+        List<IToolStatus> ToolHeadStatusList { get; }
+        List<IToolAlarm> ToolHeadAlarmsList { get; }
         /// <summary>
         /// UserParameters
         /// </summary>
         UserSettingsCommon UserSettings { get; set; }
-
+        bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length);
+        bool LoadToolhead(int toolheadId, double tempRef, double speed, double length);
+        public bool EnableHeaterAndWaitTemperature(int toolheadId, double tempRef);
+        public bool EnableHeaterWithoutWaitToReachTemperature(int toolheadId, double tempRef);
         /// <summary>
         /// Execute Park routine using the specified park position
         /// </summary>
         void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false);
 
-        List<IToolStatus> ToolHeadStatusList { get; }
+    }
 }

@@ -8,6 +8,7 @@ using Essentium3D.Hse.Interfaces.Features;
 using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Features;
+using Essentium3D.Support.Models;
 
 namespace Essentium3D.Hse.Interfaces
 {
@@ -55,7 +56,13 @@ namespace Essentium3D.Hse.Interfaces
         /// Stores the default speed to move on E
         /// </summary>
         double ESpeed { get; set; }
+        HardwareCollection HardwareDevices { get; }
 
+        /// <summary>
+        /// Creates report from vendor errors that could communicate with the machine
+        /// </summary>
+        /// <returns></returns>
+        string ReportVendorSpecificError();
         /// <summary>
         /// Routine to move to relative using a <paramref name="distances"/> command
         /// </summary>

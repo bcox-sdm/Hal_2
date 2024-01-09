@@ -123,7 +123,7 @@ namespace Essentium3D.Hse240.Models
 
         public int CNCFreeSpace => Controller101.CNCA.FreeSpace;
 
-        public override double DynamicZOffset
+        public double DynamicZOffset
         {
             get => Z0.ConvertToUserUnits(Messenger101.GetRegister<int>(Registers240.Controller101.USER_Z_OFFSET) * (-1));
             set 
@@ -132,6 +132,8 @@ namespace Essentium3D.Hse240.Models
                 CommonEvents.Processor.AddTask(new TaskEvent<DoubleArgs>(this, CommonEvents.T0ZOffset, new DoubleArgs() { D = value }));
             }
         }
+
+        public TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
 
         public bool IsSynchronized => true;
 
@@ -700,7 +702,7 @@ namespace Essentium3D.Hse240.Models
 
         }
 
-        public override void CalibrateAxesMaxLimit()
+        public void CalibrateAxesMaxLimit()
         {
             _mre.Set();
 
@@ -3234,6 +3236,8 @@ namespace Essentium3D.Hse240.Models
         {
             Controller101.DataLogger.StopUploadTimer();
         }
+
+        public void
 
         #endregion Axis Data Logging
 
