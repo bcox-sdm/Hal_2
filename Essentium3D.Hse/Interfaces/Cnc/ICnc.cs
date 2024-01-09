@@ -109,7 +109,6 @@ namespace Essentium3D.Hse.Interfaces.Cnc
         /// Executes a single buffered command on CNC motion
         /// </summary>
         void DoStepCNC();
-        List<int> GetInvolvedToolheadsOnGcode(string gcode);
 
     }
 }

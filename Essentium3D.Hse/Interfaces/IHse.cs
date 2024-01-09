@@ -37,6 +37,7 @@ namespace Essentium3D.Hse.Interfaces
         /// UserParameters
         /// </summary>
         UserSettingsCommon UserSettings { get; set; }
+        List<int> GetInvolvedToolheadsOnGcode(string gcode);
         bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length);
         bool LoadToolhead(int toolheadId, double tempRef, double speed, double length);
         public bool EnableHeaterAndWaitTemperature(int toolheadId, double tempRef);

@@ -31,7 +31,7 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// 
     /// </summary>
-    public abstract class HseBase : AgitoMachineBase, IBuilder, IHse, ICnc
+    public abstract class HseBase : AgitoCncMachineBase, IBuilder, IHse
     {
         #region Members
 
@@ -39,14 +39,12 @@ namespace Essentium3D.Hse.Models
         protected List<HseToolheadBase> _toolHeads = new List<HseToolheadBase>(); //TODOL Replace with unbox of ToolHeads as HseToolHeadBase
         protected Register _enableDynamicJogLimits;
         protected Register _safeToolHeadDistance;
-        protected readonly Queue<double> _axesPrintPositions = new Queue<double>();
+
         protected HseToolheadBase _currentToolhead => _toolHeads[ActiveToolHeadId];
 
         // Original from HSEBase
         protected double[] _jamTimerStart = new double[] { 0, 0 };
         protected ManualResetEvent _mre = new ManualResetEvent(true);
-        protected GcodeSegmentStreamerBase _gcodeSegmentStreamer;
-        protected int _gcodeTotal = 0;
 
         #endregion Members
 
@@ -235,6 +233,63 @@ namespace Essentium3D.Hse.Models
         /// </summary>
         public IBedSettings BedSettings { get; set; }
         public List<IToolAlarm> ToolHeadAlarmsList { get; } = new List<IToolAlarm>();
+
+        /// <summary>
+        /// Returns involved toolheads on a gcode file
+        /// </summary>
+        /// <param name="fileName"></param>
+        /// <returns></returns>
+        public List<int> GetInvolvedToolheadsOnGcode(string gcode)
+        {
+            var involvedToolheads = new List<int>();
+
+            int currentToolhead = 0;
+
+            if (!File.Exists(gcode))
+                return involvedToolheads;
+
+            using (FileStream fs = File.Open(gcode, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            using (BufferedStream bs = new BufferedStream(fs))
+            using (StreamReader sr = new StreamReader(bs))
+            {
+                string s;
+                while ((s = sr.ReadLine()) != null)
+                {
+                    s = s.Trim();
+                    if (s.StartsWith(";"))
+                        continue;
+
+                    //TODO: Parse to support N number of toolheads
+
+                    if (s.Contains(';'))
+                    {
+                        s = s.Split(";")[0];
+                    }
+
+                    if (s.StartsWith("T0"))
+                    {
+                        currentToolhead = 0;
+                    }
+
+                    if (s.StartsWith("T1"))
+                    {
+                        currentToolhead = 1;
+                    }
+
+                    if (s.StartsWith("G") && s.Contains('E') && !involvedToolheads.Contains(currentToolhead))
+                    {
+                        if (!involvedToolheads.Contains(currentToolhead))
+                        {
+                            involvedToolheads.Add(currentToolhead);
+                        }
+                    }
+
+
+                }
+            }
+            return involvedToolheads;
+
+        }
         public abstract bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length);
         public abstract bool LoadToolhead(int toolheadId, double tempRef, double speed, double length);
         public abstract bool EnableHeaterAndWaitTemperature(int toolheadId, double tempRef);
@@ -251,6 +306,36 @@ namespace Essentium3D.Hse.Models
         /// </summary>
         public List<IToolStatus> ToolHeadStatusList { get; protected set; } = new List<IToolStatus>();
 
+        #endregion
+
+        #region Cnc
+        protected override double GetFeedRate()
+        {
+            if (IsCnCRunning)
+            {
+                return Controller101.CNCA.CNC_FIFO_Involved_Axes == CNCMemberAxes.C ? 0 : X0.ConvertToUserUnits(Controller101.CNCA.DPosRef);
+            }
+
+            return _currentToolhead.Speed;
+        }
+        public override void PushPrintState()
+        {
+            //Clear queue so we're the only print state saved
+            _axesPrintPositions.Clear();
+
+            // Save toolhead position
+            foreach (HseToolheadBase t in _toolHeads)
+            {
+                _axesPrintPositions.Enqueue(t.X.Position);
+                _axesPrintPositions.Enqueue(t.Y.Position);
+                _axesPrintPositions.Enqueue(t.Heater.Setpoint);
+                t.Extruder.PushRegisters();
+                Logger.WriteInfo($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z0.Position} H{t.Heater.Setpoint}");
+            }
+
+            // Save bed position
+            _axesPrintPositions.Enqueue(Z0.Position);
+        }
         #endregion
 
         #region IMachine.Properties
@@ -372,233 +457,6 @@ namespace Essentium3D.Hse.Models
             //Z0.Enable();
         }
 
-        #endregion
-
-        #region ICnc
-
-        /// <summary>
-        /// Returns involved toolheads on a gcode file
-        /// </summary>
-        /// <param name="fileName"></param>
-        /// <returns></returns>
-        public List<int> GetInvolvedToolheadsOnGcode(string gcode)
-        {
-            var involvedToolheads = new List<int>();
-
-            int currentToolhead = 0;
-
-            if (!File.Exists(gcode))
-                return involvedToolheads;
-
-            using (FileStream fs = File.Open(gcode, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-            using (BufferedStream bs = new BufferedStream(fs))
-            using (StreamReader sr = new StreamReader(bs))
-            {
-                string s;
-                while ((s = sr.ReadLine()) != null)
-                {
-                    s = s.Trim();
-                    if (s.StartsWith(";"))
-                        continue;
-
-                    //TODO: Parse to support N number of toolheads
-
-                    if (s.Contains(';'))
-                    {
-                        s = s.Split(";")[0];
-                    }
-
-                    if (s.StartsWith("T0"))
-                    {
-                        currentToolhead = 0;
-                    }
-
-                    if (s.StartsWith("T1"))
-                    {
-                        currentToolhead = 1;
-                    }
-
-                    if (s.StartsWith("G") && s.Contains('E') && !involvedToolheads.Contains(currentToolhead))
-                    {
-                        if (!involvedToolheads.Contains(currentToolhead))
-                        {
-                            involvedToolheads.Add(currentToolhead);
-                        }
-                    }
-
-
-                }
-            }
-            return involvedToolheads;
-
-        }
-        public Dictionary<string, ICode> Codes { get; set; }
-        public Dictionary<int, McodeBase> PeripheralMCode { get; set; } = new Dictionary<int, McodeBase>();
-        public double Feedrate => GetFeedRate();
-        /// <summary>
-        /// Pause flag stored on controller registers. Used to control the end of pause and resume routines
-        /// To check if CNC module is paused use isCNCPause, 
-        /// </summary>
-        public abstract bool IsPaused { get; set; }
-        /// <summary>
-        /// CNCStatus
-        /// </summary>
-        public ICncStatus CNCStatus { get; protected set; }
-        /// <summary>
-        /// Contains the initial CNC configuration that will be used to convert Gcode to Agito CNCSegments
-        /// </summary>
-        public CncSettingsCommon CncSettings { get; set; }
-        public virtual string ConfigFilePath { get; }
-        public string FileDirectory { get; set; }
-        public string FileName { get; set; }
-        public abstract double PrintProgress { get; }
-        public abstract long PrintTotalLines { get; }
-        public abstract long PrintCurrentLine { get; }
-        public bool IsCnCRunning => Controller101.CNCA.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION;
-        public bool IsCNCPaused => Controller101.CNCA.IsPaused;
-        public abstract bool StepMode { get; set; }
-        public abstract int FeedrateOverride { get; set; }
-
-        public void CloseGCodeStream()
-        {
-            _gcodeSegmentStreamer?.Close();
-        }
-
-        public virtual void AbortCNC()
-        {
-            Controller101.CNCA.Abort();
-        }
-
-        public virtual void StopCNC()
-        {
-            Controller101.CNCA.StopCNC();
-        }
-
-        public virtual void PauseCNC()
-        {
-            Controller101.CNCA.Pause();
-        }
-
-        public virtual void ResumeCNC()
-        {
-            Controller101.CNCA.Unpause();
-        }
-
-        public virtual void DoStepCNC()
-        {
-            Controller101.CNCA.DoStep();
-        }
-
-        public abstract void StartCNC();
-
-        public abstract void RestartCNC();
-        /// <summary>
-        /// Fills buffer at maximum. Returns true if there are missing Gcodes to send.
-        /// </summary>
-        public virtual bool FillBuffer(int initialLoadCount = 0)
-        {
-            if (_gcodeSegmentStreamer.SegmentAvailable())
-            {
-                var logger = LogManager.GetCurrentClassLogger();
-                try
-                {
-                    int counter = 0;
-                    //TODO: Move Constants to AgitoParameters
-                    List<CNCSegment> subSegments = new List<CNCSegment>();
-                    int freeMemory = Controller101.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
-                    int nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count + +AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
-                    int initialFreeMemory = initialLoadCount > 0 ? freeMemory : 0;
-
-                    initialLoadCount = Math.Min(initialLoadCount, initialFreeMemory);
-
-                    while (freeMemory > (initialFreeMemory - initialLoadCount + nextMemory) && _gcodeSegmentStreamer.SegmentAvailable())
-                    {
-                        if (IsAborted || IsPaused)
-                            break;
-                        int usedMemory = 0;
-                        while (usedMemory < (freeMemory - nextMemory) &&
-                               ((usedMemory + nextMemory) < AuxiliaryConstants.BULK_MESSAGE_LIMIT) &&
-                               _gcodeSegmentStreamer.SegmentAvailable())
-                        {
-                            CNCSegment seg = _gcodeSegmentStreamer.GetSegment();
-                            subSegments.Add(seg);
-                            usedMemory += seg.Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
-                            if (_gcodeSegmentStreamer.SegmentAvailable())
-                                nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count +
-                                             AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
-                        }
-
-                        if (subSegments.Count > 0)
-                        {
-                            foreach (CNCSegment subSegment in subSegments)
-                            {
-
-                                logger.WithProperties(new[] { new KeyValuePair<string, object>("Segmentid", subSegment.SegmentID), new KeyValuePair<string, object>("CodeLine", subSegment.GcodeLine), new KeyValuePair<string, object>("File", FileName) }).Trace(string.Format(subSegment.Description));
-                            }
-                            Controller101.CNCA.PushMultipleSegments(subSegments, AgitoSettings.DisableBulkSegments);
-                            subSegments.Clear();
-                        }
-
-                        if (_gcodeSegmentStreamer.SegmentAvailable())
-                            nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count +
-                                         AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
-                        freeMemory = Controller101.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
-                        if (counter++ > 100)
-                        {
-                            counter = 0;
-                            Logger.WriteInfo(
-                                $"Buffer Free Memory: {freeMemory}, Remaining GCode Lines:{_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
-                        }
-                        Thread.Sleep(5);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SOFTWARE_ERROR,
-                                              Common.Events.ModelNameConversions.Controller(0),
-                                              "Error procesing the file please review it"));
-                    Logger.WriteError($"Error downloading segments: \n{ex.Message}");
-                }
-            }
-
-            return _gcodeSegmentStreamer.SegmentAvailable();
-        }
-
-        public virtual string ReportPrintProgress()
-        {
-            try
-            {
-                return $"Printing Segment: {CNCStatus.InMotionId.RawValue} / " +
-                       $"Last Loaded Segment {CNCStatus.LastInBufferId.RawValue} :: " +
-                       $"Printing Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.RawValue)} / " +
-                       $"Last Load Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.LastInBufferId.RawValue)} / " +
-                       $"Total Gcode {_gcodeTotal}";
-            }
-            catch (Exception ex)
-            {
-                Logger.WriteError("Exception on Report Print Progress: " + ex.Message);
-                return "Error on Print Progress";
-            }
-        }
-
-        public virtual void PushPrintState()
-        {
-            //Clear queue so we're the only print state saved
-            _axesPrintPositions.Clear();
-
-            // Save toolhead position
-            foreach (HseToolheadBase t in _toolHeads)
-            {
-                _axesPrintPositions.Enqueue(t.X.Position);
-                _axesPrintPositions.Enqueue(t.Y.Position);
-                _axesPrintPositions.Enqueue(t.Heater.Setpoint);
-                t.Extruder.PushRegisters();
-                Logger.WriteInfo($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z0.Position} H{t.Heater.Setpoint}");
-            }
-
-            // Save bed position
-            _axesPrintPositions.Enqueue(Z0.Position);
-        }
         #endregion
 
         #region IDescribe
@@ -822,22 +680,6 @@ namespace Essentium3D.Hse.Models
             }
         }
         #endregion Protected
-
-        #region Private
-
-        private double GetFeedRate()
-        {
-            if (IsCnCRunning)
-            {
-                return Controller101.CNCA.CNC_FIFO_Involved_Axes == CNCMemberAxes.C ? 0 : X0.ConvertToUserUnits(Controller101.CNCA.DPosRef);
-            }
-
-            return _currentToolhead.Speed;
-        }
-
-        #endregion
-
-
 
 
 

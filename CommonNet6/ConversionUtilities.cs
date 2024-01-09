@@ -13,7 +13,9 @@ namespace CommonNet6
         private static double _verticalCountsPerUnitsRatio = 1.0;
 
         public static int PathUnitsToCounts(double units) => (int)(units * _pathCountsPerUnitsRatio);
+        public static int PathCountsToUnits(double units) => (int)(units / _pathCountsPerUnitsRatio);
         public static int VerticalUnitsToCounts(double units) => (int)(units * _verticalCountsPerUnitsRatio);
+        public static int VerticalCountsToUnits(double units) => (int)(units / _verticalCountsPerUnitsRatio);
 
         public static void ConfigurePathUnitsConversion(double countsPerUnitRatio)
         {
