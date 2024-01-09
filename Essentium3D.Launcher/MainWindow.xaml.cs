@@ -40,18 +40,20 @@ namespace Essentium3D.Launcher
             folderPath240API = Environment.GetEnvironmentVariable("Essentium3D_HSE240_API");
             folderPath240HMI = Environment.GetEnvironmentVariable("Essentium3D_HSE240_HMI_2");
             folderPathOldHMI = Environment.GetEnvironmentVariable("Essentium3D_HSE240_HMI_1");
-#if DEBUG
-            string path = System.IO.Path.GetDirectoryName(typeof(MainWindow).Assembly.Location) + "\\..\\..\\..\\..";
-            folderPath240API = $"{path}\\HSE240\\Essentium3D.Hse240.API\\bin\\Debug\\net6.0\\";
-            folderPath240HMI = $"{path}\\HSE240\\Essentium3D.Hse240.TestHMI\\bin\\Debug\\net6.0-windows\\";
-            folderPathOldHMI = $"{path}\\Essentium3D.AgitoHMI\\Essentium3D.AgitoHMI\\bin\\Debug\\net6.0-windows\\";
-#endif
+//#if DEBUG
+//            string path = System.IO.Path.GetDirectoryName(typeof(MainWindow).Assembly.Location) + "\\..\\..\\..\\..";
+//            folderPath240API = $"{path}\\HSE240\\Essentium3D.Hse240.API\\bin\\Debug\\net6.0\\";
+//            folderPath240HMI = $"{path}\\HSE240\\Essentium3D.Hse240.TestHMI\\bin\\Debug\\net6.0-windows\\";
+//            folderPathOldHMI = $"{path}\\Essentium3D.AgitoHMI\\Essentium3D.AgitoHMI\\bin\\Debug\\net6.0-windows\\";
+//#endif
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
             ProcessStartInfo processStartInfoAPI = new ProcessStartInfo();
             processStartInfoAPI.FileName = $"{folderPath240API}\\Essentium3D.Hse240.API.exe";
+            processStartInfoAPI.UseShellExecute = true;
+            
             processStartInfoAPI.WorkingDirectory = folderPath240API;
             Process.Start(processStartInfoAPI);
 
