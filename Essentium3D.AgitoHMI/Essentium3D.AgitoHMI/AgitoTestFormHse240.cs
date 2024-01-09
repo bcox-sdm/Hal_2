@@ -723,7 +723,7 @@ namespace Essentium3D.AgitoHMI
             Logger.WriteInfo("Reseting User Programs");
             Task.Run(() =>
             {
-                _product.ResetControllerPrograms();
+                (_product as IAgitoProduct)?.ResetControllerPrograms();
             });
         }
 
@@ -1311,7 +1311,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                _product.ConnectAxes(); // This is Hse280iBase.Methods but should be put in a lower class. Alexie
+                (_product as IAgitoProduct)?.ConnectAxes(); 
                 Logger.WriteInfo($"Connecting All Axes...");
             }
             catch (Exception ex)

@@ -668,7 +668,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnResetUP_Click(object sender, EventArgs e)
         {
-            _product.ResetControllerPrograms();
+            (_product as IAgitoProduct)?.ResetControllerPrograms();
             Logger.WriteInfo("Reseting User Programs");
 
         }

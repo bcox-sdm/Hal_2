@@ -252,27 +252,13 @@ namespace Essentium3D.AgitoHMI
 
         private void EnableHeater_Click(object sender, EventArgs e)
         {
-            if (heaterEnabled[ToolheadDropdown.SelectedIndex])
-            {
-                _product.ToolHeads[ToolheadDropdown.SelectedIndex].Heater.Enable = false;
-
-                btnSetHeaterTemp.Enabled = false;
-                heaterEnabled[ToolheadDropdown.SelectedIndex] = false;
-                btnEnableHeater.Text = "Enable";
-            }
-            else
-            {
-                _product.ToolHeads[ToolheadDropdown.SelectedIndex].Heater.Enable = true;
-                btnSetHeaterTemp.Enabled = true;
-                heaterEnabled[ToolheadDropdown.SelectedIndex] = true;
-                btnEnableHeater.Text = "Disable";
-            }
+            MessageBox.Show("No heaters available on this product");
         }
 
         private void SetHeaterTemp_Click(object sender, EventArgs e)
         {
-            _product.CurrentToolHead.Heater.Setpoint = ((double)HozzleSetTemp.Value);
-            heaterTemps[ToolheadDropdown.SelectedIndex] = (int)HozzleSetTemp.Value;
+
+            MessageBox.Show("No heaters available on this product");
         }
 
         private void ToolheadXLimit_Scroll(object sender, EventArgs e)
@@ -562,7 +548,7 @@ namespace Essentium3D.AgitoHMI
 
                                 if ((i & 1) == 1)
                                 {
-                                    Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
+                                    Logger.WriteDebug($"{(_product as IAgitoProduct)?.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
                                     Logger.WriteInfo(_product.ReportPrintProgress());
                                 }
                                 i = (i + 1) % 60; //Log every minute
@@ -588,7 +574,7 @@ namespace Essentium3D.AgitoHMI
                             tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
                         }));
 
-                        Logger.WriteDebug($"{_product.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
+                        Logger.WriteDebug($"{(_product as IAgitoProduct).ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
 
                         _product.StopCNC();
 
@@ -690,16 +676,7 @@ namespace Essentium3D.AgitoHMI
 
         private void DisableAllHozzles()
         {
-            var currentActiveToolhead = _product.ActiveToolHeadId;
-
-            _product.ActiveToolHeadId = 0;
-            _product.ToolHeads[currentActiveToolhead].Heater.Enable = false;
-            _product.ActiveToolHeadId = currentActiveToolhead;
-
-            heaterEnabled[0] = false;
-            btnEnableHeater.Text = "Enable";
-            btnSetHeaterTemp.Enabled = false;
-            ToolheadDropdown.Enabled = true;
+            MessageBox.Show("No heaters available on this product");
         }
 
         private void EnableUIButtons(bool enableDisable)
@@ -835,7 +812,7 @@ namespace Essentium3D.AgitoHMI
             Logger.WriteInfo("Reseting User Programs");
             Task.Run(() =>
             {
-                _product.ResetControllerPrograms();
+                (_product as IAgitoProduct)?.ResetControllerPrograms();
             });
         }
 

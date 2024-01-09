@@ -1,4 +1,6 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using CommonNet6.Settings;
+using Essentium3D.Agito.Domain;
+using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Interfaces.Cnc
 {
@@ -7,6 +9,15 @@ namespace Essentium3D.Hse.Interfaces.Cnc
     /// </summary>
     public interface ICnc
     {
+        /// <summary>
+        /// Return the feedrate of the machine
+        /// </summary>
+        double Feedrate { get; }
+        ICncStatus CNCStatus { get; }
+        /// <summary>
+        /// Contains the initial CNC configuration that will be used to convert Gcode to Agito CNCSegments
+        /// </summary>
+        CncSettingsCommon CncSettings { get; set; }
         /// <summary>
         /// Returns true if CNC is running
         /// </summary>
@@ -26,6 +37,39 @@ namespace Essentium3D.Hse.Interfaces.Cnc
         /// A value of 50 (%), for example, means that the CNC will be performed at twice the time that was needed to perform the nominal CNC motion as defined in the CNC FIFO.
         /// </summary>
         int FeedrateOverride { get; set; }
+
+        string ConfigFilePath { get; }
+
+        /// <summary>
+        /// Stores the File Directory that will be used to construct the File Path together with FileName
+        /// </summary>
+        string FileDirectory { get; set; }
+        /// <summary>
+        /// Stores the File name that will be used to construct to File Path together with FileDirectory
+        /// </summary>
+        string FileName { get; set; }
+        /// <summary>
+        /// Get the current percentage progress through a print
+        /// </summary>
+        double PrintProgress { get; }
+
+        long PrintTotalLines { get; }
+        long PrintCurrentLine { get; }
+
+        /// <summary>
+        /// Returns String with the report of the print progress (In Agito Segments)
+        /// </summary>
+        /// <returns></returns>
+        string ReportPrintProgress();
+        /// <summary>
+        /// Fills buffer at maximum. Returns true if there are missing Gcodes to send.
+        /// </summary>
+        /// <param name="initialLoadCount">Number of segments to initially load before exiting to allow print to start</param>
+        bool FillBuffer(int initialLoadCount = 0);
+        /// <summary>
+        /// Save the print state
+        /// </summary>
+        void PushPrintState();
         /// <summary>
         /// Starts the printing from CNC
         /// </summary>
@@ -54,5 +98,7 @@ namespace Essentium3D.Hse.Interfaces.Cnc
         /// Executes a single buffered command on CNC motion
         /// </summary>
         void DoStepCNC();
+        List<int> GetInvolvedToolheadsOnGcode(string gcode);
+
     }
 }

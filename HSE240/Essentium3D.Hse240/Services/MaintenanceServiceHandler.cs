@@ -155,8 +155,8 @@ namespace Essentium3D.Hse240.Services
         {
             if (!CanTriggerState(MainTrigger.EXIT_MAINTENANCE) || !CanTriggerState(MainTrigger.GO_TO_STANDBY))
                 throw new EssentiumHSE240Exception(70001);
-
-            _productBase.ToolHeads.ForEach(th =>
+            var hse = _productBase as IHse240;
+            hse.ToolHeads.ForEach(th =>
             {
                 if (th.HozzleSafetyStatus.GetState() == DigitalState.High)
                 {
@@ -187,8 +187,6 @@ namespace Essentium3D.Hse240.Services
                 }, canToken);
                 await task;
 
-
-                var hse = (_productBase as IHse240);
                 if (_productBase.EnableHighVoltage())
                 {
                     if (hse.IsHVEnabled && hse.IsHomed && hse.IsCommutated)
@@ -1006,7 +1004,7 @@ namespace Essentium3D.Hse240.Services
             hse.SwapToolhead(toolHeadID, SwapToolheadMode.PRINT_MODE);
 
 
-            _productBase.ToolHeads[toolHeadID].Heater.Enable = false;
+            hse.ToolHeads[toolHeadID].Heater.Enable = false;
 
             _observerSwapToolHeadStatus.OnNext(new SwapToolHeadStatus()
             {
@@ -1051,7 +1049,7 @@ namespace Essentium3D.Hse240.Services
 
             await Task.Delay(timeOut);
             canToken.ThrowIfCancellationRequested();
-            var HozzleState = _productBase.CurrentToolHead.HozzleSafetyStatus.GetState();
+            var HozzleState = hse.CurrentToolHead.HozzleSafetyStatus.GetState();
             if (HozzleState == DigitalState.High)
             {
                 throw new EssentiumHSE240Exception(70019);

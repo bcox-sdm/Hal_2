@@ -1,81 +1,74 @@
-﻿using CommonNet6.Settings;
-using Essentium3D.Hse.Interfaces.Settings;
-using Essentium3D.Hse.Interfaces.ToolHeads;
-using Essentium3D.Hse.Models;
+﻿// JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
+
 using System.Collections.Generic;
+using CommonNet6.Settings;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces.Cnc;
+using Essentium3D.Hse.Interfaces.Features;
+using Essentium3D.Hse.Interfaces.Monitors;
+using Essentium3D.Hse.Interfaces.ToolHeads;
+using Essentium3D.Hse.Models.Features;
 
-
-// JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
 namespace Essentium3D.Hse.Interfaces
 {
-    /// <summary>
-    /// The absolute most basic/fundamental parameters common to all machines. 
-    /// </summary>
-    public interface IProductBase
+    /// <remarks> This is Generic Machine</remarks>
+    public interface IMachine : IEventHandling, IMachineStatus
     {
-        /// <summary>
-        /// Returns true if any of the axis is in motion
-        /// </summary>
-        bool IsMoving { get; }
-
-        /// <summary>
-        /// Returns true if any of the axis is homing
-        /// </summary>
-        bool IsHoming { get; }
-
         /// <summary>
         /// Returns true if all controllers are connected
         /// </summary>
         bool IsConnected { get; }
-
         /// <summary>
         /// Returns true if printer aborted and not recovered
         /// </summary>
         bool IsAborted { get; }
 
         /// <summary>
-        /// Contains the initial CNC configuration that will be used to convert Gcode to Agito CNCSegments
+        /// Returns true if any of the axis is in motion
         /// </summary>
-        CncSettingsCommon CncSettings { get; set; }
+        bool IsMoving { get; }
+        /// <summary>
+        /// Returns true if any of the axis is homing
+        /// </summary>
+        bool IsHoming { get; }
+        /// <summary>
+        /// Stores the default distance to move on a relative motion of X and Y
+        /// </summary>
+        double XYDistance { get; set; }
+        /// <summary>
+        /// Stores the default distance to move on a relative motion of Z
+        /// </summary>
+        double ZDistance { get; set; }
+        /// <summary>
+        /// Stores the default distance to move on a relative motion of E
+        /// </summary>
+        double EDistance { get; set; }
+        /// <summary>
+        /// Stores the default speed to move on X and Y
+        /// </summary>
+        double XYSpeed { get; set; }
+        /// <summary>
+        /// Stores the default speed to move on Z
+        /// </summary>
+        double ZSpeed { get; set; }
+        /// <summary>
+        /// Stores the default speed to move on E
+        /// </summary>
+        double ESpeed { get; set; }
 
         /// <summary>
-        /// AgitoParameters
+        /// Routine to move to relative using a <paramref name="distances"/> command
         /// </summary>
-        AgitoSettings AgitoSettings { get; }
-
+        /// <param name="distances"></param>
+        void GroupMoveRelative(MoveRelativeCommand distances);
         /// <summary>
-        /// UserParameters
+        /// Download Configuration to machine
         /// </summary>
-        UserSettingsCommon UserSettings { get; set; }
-
-        /// <summary>
-        /// Contains all parameters related to bed control
-        /// </summary>
-        IBedSettings BedSettings { get; set; }
-
-        /// <summary>
-        /// Returns the index of the current active toolhead
-        /// JJF -- do we need id and current tool head obj? Whats the difference between active and current? 
-        /// </summary>
-        int ActiveToolHeadId { get; set; }
-        /// <summary>
-        /// List that contains all the toolheads of the product
-        /// </summary>
-        List<IToolhead> ToolHeads { get; }
-        /// <summary>
-        /// Returns current activated ToolHead
-        /// </summary>
-        IToolhead CurrentToolHead { get; }
-        /// <summary>
-        /// Return the feedrate of the machine
-        /// </summary>
-        double Feedrate { get; }
-
+        bool DownloadConfigurations();
         /// <summary>
         /// Trigger signal to enable High Votlage
         /// </summary>
         bool EnableHighVoltage();
-
         /// <summary>
         /// Performs a system validation and throws an exception in the case of an error
         /// </summary>
@@ -151,10 +144,6 @@ namespace Essentium3D.Hse.Interfaces
         /// Reset the latched axes error flag
         /// </summary>
         void ResetLatchedErrors();
-        /// <summary>
-        /// Download Configuration to the controller
-        
-        /// </summary>
-        bool DownloadConfigurations();
+
     }
 }

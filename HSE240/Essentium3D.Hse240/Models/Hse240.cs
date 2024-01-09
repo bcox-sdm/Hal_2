@@ -42,10 +42,11 @@ using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Settings.Peripherals;
 using CommonNet6.Settings;
 using Essentium3D.Hse240.Models.GCode;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 
 namespace Essentium3D.Hse240.Models
 {
-    public partial class Hse240 : Hse240Base, IHse240, IDescribe
+    public partial class Hse240 : Hse240Base, IHse240
     {
         #region Description
         /*
@@ -60,6 +61,16 @@ namespace Essentium3D.Hse240.Models
          *		
          */
         #endregion Description
+
+        #region Events
+
+        public static void Messenger101_MessageErrorEvent(object sender, string error)
+        {
+            Logger.WriteError($"MessageErrorEvent_101: {error}");
+            Logger.WriteError("-----------------------------");
+        }
+
+        #endregion Events
 
         #region Members
 
@@ -98,7 +109,7 @@ namespace Essentium3D.Hse240.Models
         #endregion Members
 
         #region Properties
-
+        public new List<IHsehead> ToolHeads { get; set; }
 
         // HSE 240 Properties
 
@@ -208,9 +219,6 @@ namespace Essentium3D.Hse240.Models
                 return _IsPowerFail;
             }
         }
-
-
-
         public bool IsCommutated
         {
             get
@@ -445,7 +453,7 @@ namespace Essentium3D.Hse240.Models
             };
 
 
-            T0 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis as Axis }, E0, H0, settingsT0);
+            T0 = new Hse240AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis as Axis }, E0, H0, settingsT0);
             T0.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T0);
             T0.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T0);
@@ -454,7 +462,7 @@ namespace Essentium3D.Hse240.Models
             T0.Reg_RefTemp = new Register(Registers240.Controller101.HOZZLE_REF_TEMP_T0);
 
 
-            T1 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis as Axis }, E0, H1, settingsT1);
+            T1 = new Hse240AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis as Axis }, E0, H1, settingsT1);
             T1.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T1);
             T1.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T1);
             T1.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T1);
@@ -2864,7 +2872,7 @@ namespace Essentium3D.Hse240.Models
             Logger.WriteDebug("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
             _gcodeSegmentStreamer?.Close();
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, ToolHeads, CncSettings, Codes);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, ToolHeads.ToList<IToolhead>(), CncSettings, Codes);
 
 
             // Buffer Preparation
@@ -2980,7 +2988,7 @@ namespace Essentium3D.Hse240.Models
             _axesPrintPositions.Clear();
 
             // Save toolhead position
-            foreach (AgitoToolhead t in _toolHeads)
+            foreach (Hse240AgitoToolhead t in _toolHeads)
             {
                 _axesPrintPositions.Enqueue(t.X.Position);
                 _axesPrintPositions.Enqueue(t.Y.Position);
@@ -3231,17 +3239,10 @@ namespace Essentium3D.Hse240.Models
 
         #region Dex Head Methods
 
-        public string ReportExtruderRegisters(int extruderId = 0)
+        public override string ReportExtruderRegisters(int extruderId = 0)
         {
             StringBuilder sb = new StringBuilder();
-
-            sb.Append($"UserMode: {Extruders[extruderId].UserMode} | ");
-            sb.Append($"IsInMotion: {Extruders[extruderId].IsInMotion} | ");
-            sb.Append($"MotionMode: {Extruders[extruderId].MotionMode} | ");
-            sb.Append($"Sync_Enabled: {Controller101.GetRegister<int>(Extruders[extruderId].CncSynchronizationEnabled.ToString())} | ");
-            sb.Append($"Ratio: {Controller101.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
-            sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
-            sb.Append($"Speed: {Extruders[extruderId].Velocity} |");
+            sb.Append(base.ReportExtruderRegisters(extruderId));
             sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(Registers240.Controller101.PREVIOUS_CNC_VELOCITY_E0)}");
             return sb.ToString();
         }

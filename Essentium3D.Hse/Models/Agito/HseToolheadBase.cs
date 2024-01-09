@@ -13,7 +13,7 @@ using System.Linq;
 
 namespace Essentium3D.Hse.Models.Agito
 {
-    public abstract class HseToolheadBase : BaseArgs, IToolhead, IDescribe
+    public abstract class HseToolheadBase : BaseArgs, IHsehead, IDescribe
     {
         public int ID { get; }
         public IHeater Heater => _heater;
@@ -61,9 +61,9 @@ namespace Essentium3D.Hse.Models.Agito
         public double MappingXStart { get; set; }
         public double MaxExtruderErrorMMDefault { get; set; }
         public double MaxExtruderErrorMMPrinting { get; set; }
-        public IToolheadSettings Settings { get; }
+        public IHseToolheadSettings Settings { get; }
 
-        public HseToolheadBase(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IToolheadSettings settings)
+        public HseToolheadBase(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IHseToolheadSettings settings)
         {
             Settings = settings ?? throw new Exception($@"Settings cannot be null");
 

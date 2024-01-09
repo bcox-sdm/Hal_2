@@ -6,11 +6,11 @@ using System.Collections.Generic;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class AgitoToolhead : HseToolheadBase
+    public class Hse240AgitoToolhead : HseToolheadBase
     {
         public new IToolhead240Settings Settings { get; protected set; }
 
-        public AgitoToolhead(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IToolheadSettings toolHeadConfig) : base(axes, extruder, heater, toolHeadConfig)
+        public Hse240AgitoToolhead(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IHseToolheadSettings toolHeadConfig) : base(axes, extruder, heater, toolHeadConfig)
         {
             Settings = base.Settings as IToolhead240Settings;
         }

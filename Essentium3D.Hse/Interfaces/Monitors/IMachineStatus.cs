@@ -4,19 +4,20 @@ using Essentium3D.Hse.Interfaces.Cnc;
 namespace Essentium3D.Hse.Interfaces.Monitors
 {
     /// <summary>
-    /// Represents the state schema of the machine. <seealso cref="IHSE280_StatusMonitor"/>.
+    /// Implement basic structure to perform status monitoring
     /// </summary>
-    /// <remarks>JJF -- Remove product-specific peripherals.</remarks>
     public interface IMachineStatus
     {
-        List<IToolStatus> ToolHeadStatusList { get; }
-        ICncStatus CNCStatus { get; }
-
+        /// <summary>
+        /// Starts the status monitoring
+        /// </summary>
+        void StartStatusMonitor();
 
         /// <summary>
         /// Stops the status monitoring
         /// </summary>
         void StopStatusMonitor();
+
     }
 }
 

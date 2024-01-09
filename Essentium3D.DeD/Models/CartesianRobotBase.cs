@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.DeD.Models
 {
-    public abstract class CartesianRobotBase : HseCommon
+    public abstract class CartesianRobotBase : HseBase
     {
     }
 }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Interfaces.Settings
 {
-    public interface IToolheadSettings
+    public interface IHseToolheadSettings
     {
         double[] CalibrationStartPoints { get; set; }
         double G27_P0_1_Z { get; set; }

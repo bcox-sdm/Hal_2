@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.Hse280.Interfaces
 {
-    public interface IToolHeadSettings280 : IToolheadSettings
+    public interface IToolHeadSettings280 : IHseToolheadSettings
     {
 
     }

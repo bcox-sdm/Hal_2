@@ -79,7 +79,7 @@ namespace Essentium3D.Hse.Models
             foreach (var toolHeadId in involvedToolHeads)
             {
                 var toolHead = toolHeads[toolHeadId];
-                var heaterAxis = (AgitoHeater)toolHead.Heater;
+                var heaterAxis = (AgitoHeater)(toolHead as HseToolheadBase).Heater;
                 var tempRefRegister = heaterAxis.Reg_TemperatureReference;
                 var setFlagRegister = heaterAxis.Reg_TemperatureSetFlag;
                 var registerTemp = heaterAxis.Reg_Temperature;

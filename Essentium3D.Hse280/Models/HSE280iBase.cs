@@ -1,4 +1,5 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
 using CommonNet6.Settings;
 using Essentium3D.Agito.Domain;
@@ -19,7 +20,7 @@ namespace Essentium3D.Hse280.Models
     /// <summary>
     /// Base single head implementation. 
     /// </summary>
-    public abstract partial class HSE280iBase : HseCommon, IHse280Peripherals
+    public abstract partial class HSE280iBase : HseBase, IHse280Peripherals
     {
         #region Description
         /*
@@ -439,5 +440,11 @@ namespace Essentium3D.Hse280.Models
         #endregion Public
 
         #endregion Methods
+
+        public void Messenger103_MessageErrorEvent(object sender, string error)
+        {
+            Logger.WriteError($"MessageErrorEvent_101: {error}");
+            Logger.WriteError("-----------------------------");
+        }
     }
 }

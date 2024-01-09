@@ -24,7 +24,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Models
 {
-    public abstract class Hse240Base : HseCommon
+    public abstract class Hse240Base : HseBase
     {
         #region Description
         /*
@@ -82,6 +82,8 @@ namespace Essentium3D.Hse240.Models
         public override double TopoDisipationDistance { get; set; }
 
         public double CalibrationProgress => GetCalibrationStatus();
+
+        public SwapToolheadMode ActiveToolHeadMode { get; set; }
 
         /// <summary>
         /// Variables used to live monitor the bed sampling

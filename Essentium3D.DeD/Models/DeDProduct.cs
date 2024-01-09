@@ -370,19 +370,7 @@ namespace Essentium3D.DeD.Models
             _statusMonitor.agitoStatusItems.Add(LaserErrorSignal);
 
         }
-        public string ReportExtruderRegisters(int extruderId = 0)
-        {
-            StringBuilder sb = new StringBuilder();
 
-            sb.Append($"UserMode: {Extruders[extruderId].UserMode} | ");
-            sb.Append($"IsInMotion: {Extruders[extruderId].IsInMotion} | ");
-            sb.Append($"MotionMode: {Extruders[extruderId].MotionMode} | ");
-            sb.Append($"Sync_Enabled: {Controller101.GetRegister<int>(Extruders[extruderId].CncSynchronizationEnabled.ToString())} | ");
-            sb.Append($"Ratio: {Controller101.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
-            sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
-            sb.Append($"Speed: {Extruders[extruderId].Velocity} |");
-            return sb.ToString();
-        }
         public override void StartDataLogging()
         {
             // NOTE: ANY CHANGE ON LOG FILE FORMAT PLEASE CHANGE VERSION
@@ -1183,7 +1171,7 @@ namespace Essentium3D.DeD.Models
                     if (i++ % 10 == 0)
                         Logger.WriteDebug($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
                 }
-                Logger.WriteDebug($"Sensor Value: {CurrentToolHead.TouchSensor.GetState()}");
+                Logger.WriteDebug($"Sensor Value: {(CurrentToolHead as AgitoDedToolhead).TouchSensor.GetState()}");
                 valid = Controller101.GetRegister<bool>(Registers.Controller101.VALID_SAMPLE);
             }
 
@@ -1404,19 +1392,7 @@ namespace Essentium3D.DeD.Models
             // Event will be null if there are no subscribers
             raiseEvent?.Invoke(this, CalibrationProgress);
         }
-        public void ConnectAxes()
-        {
-            List<Axis> axes = new List<Axis>();
-            axes.AddRange(Controller101Axes);
 
-            foreach (Axis axis in axes)
-            {
-                if (axis.ConnectionStatus != CiStatus_1.CONNECTED)
-                {
-                    axis.Connect();
-                }
-            }
-        }
 
         public bool StartTouchRoutine(double ToolOffset)
         {

@@ -4,12 +4,13 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Interfaces.ToolHeads;
+using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse240.Models;
 using System.Collections.Generic;
 
 
-namespace Essentium3D.Hse.Models
+namespace Essentium3D.Hse240.Models.GCode
 {
     /// <summary>
     /// Turn off the part fans.
@@ -20,7 +21,7 @@ namespace Essentium3D.Hse.Models
         readonly Registers registers = new Registers();
         override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
 
-        public Mcode107(List<IToolhead> toolHeads)
+        public Mcode107(List<IHsehead> toolHeads)
         {
             // Instantiate this Mcodes RequestSetParameterList
             RequestSetParameterList = new List<RequestSetParameters>();
@@ -42,8 +43,8 @@ namespace Essentium3D.Hse.Models
 
                         break;
                     case 1:
-                        requestSetParameters.RequestRegister = new Register(registers.Controller101.PART_FAN_T1_M107_REQUEST); 
-                        requestSetParameters.SetpointRegister = new Register(registers.Controller101.PART_FAN_T1_M107_SETPOINT); 
+                        requestSetParameters.RequestRegister = new Register(registers.Controller101.PART_FAN_T1_M107_REQUEST);
+                        requestSetParameters.SetpointRegister = new Register(registers.Controller101.PART_FAN_T1_M107_SETPOINT);
                         break;
                     default:
                         break;

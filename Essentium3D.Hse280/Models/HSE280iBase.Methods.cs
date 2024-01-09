@@ -583,17 +583,11 @@ namespace Essentium3D.Hse280.Models
         }
 
 
-        public string ReportExtruderRegisters(int extruderId = 0)
+        public override string ReportExtruderRegisters(int extruderId = 0)
         {
             StringBuilder sb = new StringBuilder();
 
-            sb.Append($"UserMode: {Extruders[extruderId].UserMode} | ");
-            sb.Append($"IsInMotion: {Extruders[extruderId].IsInMotion} | ");
-            sb.Append($"MotionMode: {(MotionModeType)Extruders[extruderId].MotionMode} | ");
-            sb.Append($"Sync_Enabled: {Controller101.GetRegister<int>(Extruders[extruderId].CncSynchronizationEnabled.ToString())} | ");
-            sb.Append($"Ratio: {Controller101.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
-            sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
-            sb.Append($"Speed: {Extruders[extruderId].Velocity} |");
+            sb.Append(base.ReportExtruderRegisters(extruderId));
             if (extruderId == 0)
                 sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(registers.Controller101.PREVIOUS_CNC_VELOCITY_E0)}");
             else
@@ -699,20 +693,6 @@ namespace Essentium3D.Hse280.Models
                 }
                 // ADD CNC Segment ID
                 controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0].X as AgitoMainAxis, $"CNCAStatus", isArray: true, index: 9, group: 8, 5);
-            }
-        }
-
-        public void ConnectAxes()
-        {
-            List<Axis> axes = new List<Axis>();
-            axes.AddRange(Controller101Axes);
-            axes.AddRange(Controller103Axes);
-            foreach (Axis axis in axes)
-            {
-                if (axis.ConnectionStatus != CiStatus_1.CONNECTED)
-                {
-                    axis.Connect();
-                }
             }
         }
 
