@@ -154,7 +154,6 @@ namespace Essentium3D.Hse.Models
 
         #endregion
 
-        // Machine could potentially be integrated with Agito Machine
         #region IMachine.Properties  
 
         public abstract HardwareCollection HardwareDevices { get; }
@@ -191,7 +190,6 @@ namespace Essentium3D.Hse.Models
         public bool IsChecking { get; protected set; }
         public abstract bool IsHomeSuccessful { get; }
         #endregion
-
 
         #region IMachine.MachineStatus
         /// <summary>
@@ -232,7 +230,6 @@ namespace Essentium3D.Hse.Models
         }
 
         #endregion
-
 
         #region IMachine.Methods
         public abstract string ReportVendorSpecificError();
@@ -384,8 +381,6 @@ namespace Essentium3D.Hse.Models
         public abstract void SetZLimits(bool inCnc = false);
 
         #endregion
-
-        //TODO: Agito Machine could potentially reduce the code load on HSEBase and allow other machines to leverage the Base Class
 
         #region AgitoProduct
 

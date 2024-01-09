@@ -33,7 +33,6 @@ namespace Essentium3D.Hse.Models
     /// </summary>
     public abstract class HseBase : AgitoMachineBase, IBuilder, IHse, ICnc
     {
-
         #region Members
 
         /// Imported from ProductBase
@@ -224,9 +223,10 @@ namespace Essentium3D.Hse.Models
         /// Create the peripheral status, intended to be called inside CreateStatus before updating the monitors
         /// </summary>
         protected abstract void CreatePeripheralStatus();
-        #endregion 
+        #endregion
 
         #region IHse
+
         public int ActiveToolHeadId { get; set; }
         public List<IHsehead> ToolHeads { get; private set; }
         public IHsehead CurrentToolHead => _currentToolhead; //TODO: Remove Local
@@ -374,20 +374,8 @@ namespace Essentium3D.Hse.Models
 
         #endregion
 
-        #region Cnc
-        public Dictionary<string, ICode> Codes { get; set; }
-        public Dictionary<int, McodeBase> PeripheralMCode { get; set; } = new Dictionary<int, McodeBase>();
+        #region ICnc
 
-        public double Feedrate => GetFeedRate();
-        /// <summary>
-        /// Pause flag stored on controller registers. Used to control the end of pause and resume routines
-        /// To check if CNC module is paused use isCNCPause, 
-        /// </summary>
-        public abstract bool IsPaused { get; set; }
-        /// <summary>
-        /// CNCStatus
-        /// </summary>
-        public ICncStatus CNCStatus { get; protected set; }
         /// <summary>
         /// Returns involved toolheads on a gcode file
         /// </summary>
@@ -444,6 +432,18 @@ namespace Essentium3D.Hse.Models
             return involvedToolheads;
 
         }
+        public Dictionary<string, ICode> Codes { get; set; }
+        public Dictionary<int, McodeBase> PeripheralMCode { get; set; } = new Dictionary<int, McodeBase>();
+        public double Feedrate => GetFeedRate();
+        /// <summary>
+        /// Pause flag stored on controller registers. Used to control the end of pause and resume routines
+        /// To check if CNC module is paused use isCNCPause, 
+        /// </summary>
+        public abstract bool IsPaused { get; set; }
+        /// <summary>
+        /// CNCStatus
+        /// </summary>
+        public ICncStatus CNCStatus { get; protected set; }
         /// <summary>
         /// Contains the initial CNC configuration that will be used to convert Gcode to Agito CNCSegments
         /// </summary>
@@ -599,7 +599,7 @@ namespace Essentium3D.Hse.Models
             // Save bed position
             _axesPrintPositions.Enqueue(Z0.Position);
         }
-        #endregion Cnc
+        #endregion
 
         #region IDescribe
 
