@@ -1,6 +1,7 @@
 ﻿using CommonNet6.Settings;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Interfaces.Monitors;
+using Essentium3D.Hse.Models.Agito;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -25,7 +26,7 @@ namespace Essentium3D.Hse.Interfaces
         /// </summary>
         /// <param name="extruderId"></param>
         /// <returns></returns>
-        string ReportExtruderRegisters(int extruderId = 0);
+        string ReportExtruderRegisters(AgitoExtruder extruder);
         /// <summary>
         /// Reset the programs running inside the controllers
         /// </summary>

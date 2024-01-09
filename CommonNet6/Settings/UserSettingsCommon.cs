@@ -8,7 +8,7 @@ namespace CommonNet6.Settings
     /// </summary>
     public class UserSettingsCommon : HseSerializableSettings<UserSettingsCommon>
     {
-        //TODO: Maybe add Toolhead Offsets
+        //TODO: Move to Inherited HseUserSettings
         /// <summary>
         /// Standby Temperature for H0
         /// </summary>

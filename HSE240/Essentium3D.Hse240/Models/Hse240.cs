@@ -3237,8 +3237,6 @@ namespace Essentium3D.Hse240.Models
             Controller101.DataLogger.StopUploadTimer();
         }
 
-        public void
-
         #endregion Axis Data Logging
 
         #region Dex Head Methods
@@ -3250,6 +3248,7 @@ namespace Essentium3D.Hse240.Models
             sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(Registers240.Controller101.PREVIOUS_CNC_VELOCITY_E0)}");
             return sb.ToString();
         }
+
         public void SetSwapAxisParameters()
         {
             SwapSettings _swapSettings;

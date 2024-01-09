@@ -31,6 +31,7 @@ using System.Windows.Forms;
 using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Models.Features;
+using Essentium3D.Hse.Models.Agito;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -548,7 +549,7 @@ namespace Essentium3D.AgitoHMI
 
                                 if ((i & 1) == 1)
                                 {
-                                    Logger.WriteDebug($"{(_product as IAgitoProduct)?.ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
+                                    Logger.WriteDebug($"{(_product as IAgitoProduct)?.ReportExtruderRegisters(_product.ToolHeads[0].Extruder as AgitoExtruder)}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
                                     Logger.WriteInfo(_product.ReportPrintProgress());
                                 }
                                 i = (i + 1) % 60; //Log every minute
@@ -574,7 +575,7 @@ namespace Essentium3D.AgitoHMI
                             tbarLaserOverride.Value = (int)_product.Laser.PowerOverride;
                         }));
 
-                        Logger.WriteDebug($"{(_product as IAgitoProduct).ReportExtruderRegisters()}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
+                        Logger.WriteDebug($"{(_product as IAgitoProduct).ReportExtruderRegisters(_product.ToolHeads[0].Extruder as AgitoExtruder)}, LE: {_laser.IsEnabled}, PE: {_laser.IsPulseEnabled}");
 
                         _product.StopCNC();
 
