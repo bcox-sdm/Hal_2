@@ -7,6 +7,12 @@ using Essentium3D.Internal.Domain.Enums;
 
 namespace Model_Controller_Agito
 {
+    public enum ErrorCodes
+    {
+        PlaceHolder = 1000,
+        MonitorNameNotFound = 1001,
+    }
+
     public class ControllerAgito : ModelBase
     {
         public static Version MinFirmwareVersion = new Version("1.5.0.915");
@@ -15,7 +21,6 @@ namespace Model_Controller_Agito
         private string ConfigFile;
         private ControllerAgitoSettings ModelSettings;
         private List<ControllerComplete> Controllers;
-        private List<MessengerComplete> Messengers;
 
         public ControllerAgito(String Name, String ConfigFile) : base(Name)
         {
@@ -29,22 +34,22 @@ namespace Model_Controller_Agito
 
         public void CreateControllers()
         {
-            var ConfigFilePath = Path.GetDirectoryName(ConfigFile);
-            Messengers = new List<MessengerComplete>();
-            foreach (var controller in ModelSettings.controllerListSettings)
+            List<IController> IControllerList = new List<IController>();
+            foreach (var thisControllerSettings in ModelSettings.controllerListSettings)
             {
-                var ThisMessenger = MessengerComplete.Create(controller.Name, controller.messengerSettings);
-                Messengers.Add(ThisMessenger);
-                ThisMessenger.MessageErrorEvent -= Messenger101_MessageErrorEvent;
-                ThisMessenger.MessageErrorEvent += Messenger101_MessageErrorEvent;
-
-                var ThisController = ControllerComplete.Create(controller, ThisMessenger);
-                Controllers.Add(ThisController);
+                var ThisController = ControllerComplete.Create(thisControllerSettings);
+                IControllerList.Add(ThisController);                // Add to list to send to other models
+                Controllers.Add(ThisController);                    // Add to list with all properties for this model
             }
-            //bdc Messenger is not a global, common structure common to all, so it can't go in Common (what if we used a non-agito controller?)
-            //One way around this would be to make a copy of ControllerAgito for each machine.  This would also allow different
-            // version numbers for each machine instead of the one version number above.  Another way would be to pass as MessengerInfoArgs as BaseArgs and unbox at the receiving end, 
-            //CommonEvents.Processor.AddTask(new TaskEvent<MessengerArgs>(this, AppEvents.MessengerInfo, new MessengerInfoArgs(Messengers)));
+
+            CommonEvents.Processor.AddTask(new TaskEvent<ControllerInfoArgs>(this, CommonEvents.ControllerInfo, new ControllerInfoArgs(IControllerList)));
+                                                                    // Send controller info to other models which need it
+        }
+
+        public void Messenger101_MessageErrorEvent(object sender, string error)
+        {
+            Logger.WriteError($"MessageErrorEvent_101: {error}");
+            Logger.WriteError("-----------------------------");
         }
 
         //public void CreateStatus()
@@ -221,12 +226,6 @@ namespace Model_Controller_Agito
         private void PrinterStateHandler(IDescribe Sender, GatedEventBase ThisEvent, PrinterStateArgs Args)
         {
             PrinterState = Args.PrinterState;
-        }
-
-        public void Messenger101_MessageErrorEvent(object sender, string error)
-        {
-            Logger.WriteError($"MessageErrorEvent_101: {error}");
-            Logger.WriteError("-----------------------------");
         }
 
         #region IDescribe

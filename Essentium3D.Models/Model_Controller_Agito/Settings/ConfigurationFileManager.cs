@@ -16,7 +16,7 @@ namespace Model_Controller_Agito
             }
             catch (Exception ex)
             {
-                throw new HseException($"On File:{fileName}", ex);
+                throw new Exception($"On File:{fileName}", ex);
             }
         }
     }

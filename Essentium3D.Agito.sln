@@ -129,6 +129,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Essendium3D.DeD.Models", "E
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.DeD.Models.BuildControl", "Ded\Essentium3D.DeD.Models\Essentium3D.DeD.Models.BuildControl\Essentium3D.DeD.Models.BuildControl.csproj", "{9E78DFD5-8A59-47C3-A826-17E68DB2F0CE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.DeD.Models.AgitoController", "Ded\Essentium3D.DeD.Models\Essentium3D.DeD.Models.AgitoController\Essentium3D.DeD.Models.AgitoController.csproj", "{CD6702AF-B9D1-4CEE-A1B4-F40F7A3AEEBD}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Model_Controller_Agito", "Essentium3D.Models\Model_Controller_Agito\Model_Controller_Agito.csproj", "{F01551DE-180B-4EE7-A892-3191F0F1CFBB}"
 EndProject
 Global

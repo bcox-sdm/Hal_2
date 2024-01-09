@@ -1,9 +1,4 @@
 ﻿using Essentium3D.Agito.Domain.Configuration;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Model_Controller_Agito.Settings
 {
@@ -13,5 +8,6 @@ namespace Model_Controller_Agito.Settings
         public ControllerConfiguration controllerSettings { get; set; } = new ControllerConfiguration();
         public MessagingConfiguration messengerSettings { get; set; } = new MessagingConfiguration();
         public bool EnableVersionCheck { get; set; } = true;
+        public List<MonitorSettings> MonitorsSettings { get; set; } = new List<MonitorSettings>();
     }
 }

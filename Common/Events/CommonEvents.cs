@@ -9,6 +9,11 @@ namespace Common.Events
     {
         // Event Declarations
 
+        // ControllerAgito Events
+
+        public static GatedEventWithArgs<MonitorItemArgs>   MonitorItem;                // Received. Register an item to be monitored
+        public static GatedEventWithArgs<ControllerInfoArgs> ControllerInfo;            // Sent with list of initialized controllers
+
         // Hardware Events
 
         public static GatedEventWithArgs<MonitorActionArgs> MonitorAction;              // Register something to be monitored

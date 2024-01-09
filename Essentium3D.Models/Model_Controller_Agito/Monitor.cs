@@ -1,165 +1,119 @@
-﻿using Essentium3D.Agito.Core;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using Common;
+using Common.Events;
+using Essentium3D.Agito.Core;
 using System.Text;
-using System.Threading;
-using Essentium3D.Agito.Domain.Utilities;
+using Common.GatedEvents;
+using Model_Controller_Agito.Settings;
 
 namespace Model_Controller_Agito
 {
-    public class Monitor
+    public class Monitor : IDescribe
     {
-        // IMonitor Properties
-        public int RefreshTime { get; set; }                        // milliseconds
+        private Messenger Messenger;
+        private MonitorSettings Settings;
+        public string Name => Settings.Name;
 
-        public event Action OnCycleEnded;
+        private List<MonitorItemBase> ItemList = new List<MonitorItemBase>();
 
-        // Monitor variables
-        private readonly System.Timers.Timer _Timer;
-        private bool _Stopped;
-
-        // Bulk Message variables
-        public readonly List<Messenger> _messengers;
-        public List<IStatusItem> agitoStatusItems = new List<IStatusItem>();
-        List<List<IStatusItem>> _messengersItemsList = new List<List<IStatusItem>>();
-        List<string> _BulkMessageList = new List<string>();
-
-        public Monitor(List<Messenger> messengers, int refreshTime)
+        internal Monitor(Messenger messenger, MonitorSettings Settings)
         {
-            _messengers = messengers;
-            RefreshTime = refreshTime;
-            _Timer = new Timer(RefreshTime);
-            _Timer.Elapsed += Timer_Elapsed;
+            this.Messenger = messenger;
+            this.Settings = Settings;
         }
 
+        public void Add(MonitorItemBase item)
+        {
+            ItemList.Add(item);
+        }
+
+        private bool _Stopped;
+        Timer SampleTimer; 
         public void Start()
         {
+            CreateBulkMessage();
             _Stopped = false;
-            _Timer.Start();
+            SampleTimer = new Timer(Timer_Elapsed, null, Settings.Time, Settings.Time);
         }
 
         public void Stop()
         {
             _Stopped = true;
+            SampleTimer.Dispose();
         }
 
-        private void Timer_Elapsed(object sender, ElapsedEventArgs e)
+        private void Timer_Elapsed(object sender)
         {
-            _Timer.Stop();
-
-            if (_Stopped || _messengers.Any(m => !m.IsConnected))
+            if (_Stopped || !Messenger.IsConnected)
             {
                 return;
             }
 
             //CheckAACommConnectionStatus();
             UpdateStatusItems();
-            if (OnCycleEnded != null)
-                OnCycleEnded();
-
-            _Timer.Start();
-
-            // new Task(OnCycleEnded).Start();
         }
 
-        private void CheckAACommConnectionStatus()
-        {
-            // Note that messenger.RestartAACommServer() takes 20 seconds to execute per thread. 
+        //private void CheckAACommConnectionStatus()
+        //{
+        //    // Note that messenger.RestartAACommServer() takes 20 seconds to execute per thread. 
 
-            if (_messengers.All(t => t.IsServerRunning))
-            {
-                return;
-            }
+        //    if (Controllers.All(t => t.IsServerRunning))
+        //    {
+        //        return;
+        //    }
 
-            Console.WriteLine($"Failed to connect to AAComServer.");
+        //    Console.WriteLine($"Failed to connect to AAComServer.");
 
-            var messengers = _messengers.Where(t => !t.IsServerRunning);
-            var disconnected = true;
-            var limit = 5;
-            var count = 0;
+        //    var messengers = Controllers.Where(t => !t.IsServerRunning);
+        //    var disconnected = true;
+        //    var limit = 5;
+        //    var count = 0;
 
-            do
-            {
-                foreach (var messenger in messengers)
-                {
-                    var failed = !messenger.RestartAACommServer();
+        //    do
+        //    {
+        //        foreach (var messenger in messengers)
+        //        {
+        //            var failed = !messenger.RestartAACommServer();
 
-                    if (failed)
-                    {
-                        Console.WriteLine($"Failed to reconnect to AAComServer {messenger}.");
-                    }
-                }
+        //            if (failed)
+        //            {
+        //                Console.WriteLine($"Failed to reconnect to AAComServer {messenger}.");
+        //            }
+        //        }
 
-                disconnected = !_messengers.All(t => t.IsServerRunning);
-            }
-            while (disconnected && count++ < limit);
-        }
+        //        disconnected = !Controllers.All(t => t.IsServerRunning);
+        //    }
+        //    while (disconnected && count++ < limit);
+        //}
 
-        internal void Build()
-        {
-            //CreateAgitoStatusItems();
-            SplitListInMessengers();
-            CreateBulkMessage();
-        }
-
-        // JJF -- Move to concrete implementation in product then remove status handler. 
-        //internal abstract void CreateAgitoStatusItems();
-
-        private void SplitListInMessengers()
-        {
-            _messengersItemsList = new List<List<IStatusItem>>();
-
-            for (int i = 0; i < _messengers.Count; i++)
-            {
-                _messengersItemsList.Add(agitoStatusItems.Where(items => ((IAgitoStatusItem)items).Messenger == _messengers[i]).ToList());
-            }
-        }
-
-        public void UpdateBulkMessage()
-        {
-            Build();
-        }
-
+        private string BulkMessage;
         private void CreateBulkMessage()
         {
-            _BulkMessageList = new List<string>();
-
-            foreach (List<IStatusItem> itemList in _messengersItemsList)
-            {
-                StringBuilder sb = new StringBuilder();
-                itemList.ForEach(item => sb.Append(((IAgitoStatusItem)item).Message + ";"));
-                _BulkMessageList.Add(sb.ToString());
-            }
+            StringBuilder sb = new StringBuilder();
+            ItemList.ForEach(item => sb.Append(item.Message + ";"));
+            BulkMessage = sb.ToString();
         }
 
         private void UpdateStatusItems()
         {
             try
             {
-                Parallel.For(0, _messengers.Count, i =>
-                {
-                    try
-                    {
-                        string response = _messengers[i].SendBulkMessage(_BulkMessageList[i]);
-                        string[] results = response.Split('>');
-                        List<IStatusItem> items = _messengersItemsList[i];
+                string response = Messenger.SendBulkMessage(BulkMessage);
+                string[] results = response.Split('>');
 
-                        for (int j = 0; j < results.Length; j++)
-                        {
-                            items[j].Update(int.Parse(results[j]));
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        Logger.WriteError("Error on Update Status: " + ex.Message);
-                    }
-                });
+                for (int j = 0; j < results.Length; j++)
+                {
+                    ItemList[j].Update(int.Parse(results[j]));
+                }
             }
             catch (Exception ex)
             {
                 Logger.WriteError("Error on Update Status: " + ex.Message);
             }
+        }
+
+        public string Describe(string Preface = "")
+        {
+            return Preface + Settings.Name;
         }
     }
 }

@@ -22,11 +22,11 @@ namespace Essentium3D.DeD.Models.BuildControl
             Settings = BuildControlSettings.Load(ConfigFile);
 
             GatedEventBase.Subscribe(AppEvents.SelectFile, SelectFileHandler);
-            GatedEventBase.Subscribe(AppEvents.Print, PrintHandler);
+            //bdc GatedEventBase.Subscribe(AppEvents.Print, PrintHandler);
             GatedEventBase.Subscribe(AppEvents.ArgonValveOpen, ArgonValveOpenHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
         }
-
+        /* 
         private int CurrentLayer;
         private void PrintHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
@@ -142,7 +142,7 @@ namespace Essentium3D.DeD.Models.BuildControl
             if (!IsSynchronized)
             {
                 var message = $"AdjustZOffset: Z axis not synchronized.";
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
+                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SYNC_AXES_ERROR, ModelNames.BlTouch, message));
                 return;
             }
             if (ToolOffset == double.MaxValue)
@@ -241,7 +241,7 @@ namespace Essentium3D.DeD.Models.BuildControl
                 Logger.WriteError(s);
                 var message = $"Touch Routine T{ActiveToolHeadId} {s}";
                 IsAborted = true;
-                RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
+                RaiseErrorEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.TOUCHSENSOR_ERROR, ModelNames.BlTouch, message));
             }
             finally
             {
@@ -287,6 +287,7 @@ namespace Essentium3D.DeD.Models.BuildControl
             return true;
         }
 
+        */
         public string LayerFileName(int layer) { return $"{FileSourceNoExtension}, Layer {layer}.gcode"; }
 
         private bool BeforeCommandsDone = false;
@@ -459,7 +460,7 @@ namespace Essentium3D.DeD.Models.BuildControl
         private void PartHeightHandler(IDescribe Sender, GatedEventBase ThisEvent, DoubleArgs Args)
         {
             PartHeight = Args.D;
-            WaitForMeasurement.Set();
+            //bdc WaitForMeasurement.Set();
         }
 
         private double PartHeightSensorXOffset;
