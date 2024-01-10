@@ -3,6 +3,7 @@ using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Interfaces.Cnc;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Agito;
 using System.Collections.Generic;
 
@@ -16,32 +17,10 @@ namespace Essentium3D.Hse.Models
     {
         override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
 
-        public Mcode109(List<HseToolheadBase> toolHeads)
+        public Mcode109()
         {
             // Instantiate this Mcodes RequestSetParameterList
             RequestSetParameterList = new List<RequestSetParameters>();
-
-            // Populate the RequestSetParameterList with this MCodes possible request sets. One per argument per head. 
-            //foreach (var toolHead in toolHeads)
-            //{
-            //    var heaterAxis = (AgitoHeater)toolHead.Heater;
-
-            //    var requestSetParametersS = new RequestSetParameters();
-            //    requestSetParametersS.CodeChar = 'S';
-            //    requestSetParametersS.ToolheadId = toolHead.ID;
-            //    requestSetParametersS.Blocking = true;
-            //    requestSetParametersS.RequestRegister = heaterAxis.Reg_TemperatureSetFlag;
-            //    requestSetParametersS.SetpointRegister = heaterAxis.Reg_TemperatureReference;
-            //    RequestSetParameterList.Add(requestSetParametersS);
-
-            //    var requestSetParametersR = new RequestSetParameters();
-            //    requestSetParametersR.CodeChar = 'R';
-            //    requestSetParametersR.ToolheadId = toolHead.ID;
-            //    requestSetParametersR.Blocking = true;
-            //    requestSetParametersR.RequestRegister = heaterAxis.Reg_TemperatureSetFlag;
-            //    requestSetParametersR.SetpointRegister = heaterAxis.Reg_TemperatureReference;
-            //    RequestSetParameterList.Add(requestSetParametersR);
-            //}
         }
 
         /// <summary>

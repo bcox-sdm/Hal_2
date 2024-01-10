@@ -1,8 +1,9 @@
 ﻿using Essentium3D.Agito.Core.Segments;
-using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Interfaces.Cnc;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Agito;
+using System;
 using System.Collections.Generic;
 
 
@@ -15,13 +16,13 @@ namespace Essentium3D.Hse.Models
     {
         override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
 
-        public Mcode104(List<HseToolheadBase> toolHeads)
+        public Mcode104(List<IHsehead> toolHeads)
         {
             // Instantiate this Mcodes RequestSetParameterList
             RequestSetParameterList = new List<RequestSetParameters>();
 
             // Populate the RequestSetParameterList with this MCodes possible request sets. One per argument per head. 
-            foreach (HseToolheadBase toolHead in toolHeads)
+            foreach (var toolHead in toolHeads)
             {
                 AgitoHeater heaterAxis = (AgitoHeater)toolHead.Heater;
 

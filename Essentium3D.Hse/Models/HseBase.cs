@@ -38,17 +38,9 @@ namespace Essentium3D.Hse.Models
         //TODO: Is Possible IMachineCalibration is needed on this class to share on Hse280 and Hse240, need to check methods for redundant code
 
         #region Members
-
-        /// Imported from ProductBase
-        protected List<HseToolheadBase> _toolHeads = new List<HseToolheadBase>(); //TODOL Replace with unbox of ToolHeads as HseToolHeadBase
-        protected Register _enableDynamicJogLimits;
-        protected Register _safeToolHeadDistance;
-
-        protected HseToolheadBase _currentToolhead => _toolHeads[ActiveToolHeadId];
-
-        // Original from HSEBase
-        protected double[] _jamTimerStart = new double[] { 0, 0 };
+        //protected HseToolheadBase CurrentToolHead => ToolHeads[ActiveToolHeadId];
         protected ManualResetEvent _mre = new ManualResetEvent(true);
+        protected List<HseToolheadBase> _toolHeads = new List<HseToolheadBase>(); //TODOL Replace with unbox of ToolHeads as HseToolHeadBase
 
         #endregion Members
 
@@ -156,15 +148,15 @@ namespace Essentium3D.Hse.Models
 
             // ------- Create Mcodes --------------//
             // Create insances of base mcode classes
-            var M104 = new Mcode104(_toolHeads);
-            var M106 = new Mcode106(_toolHeads);
-            var M109 = new Mcode109(_toolHeads);
+            var M104 = new Mcode104(ToolHeads);
+            var M106 = new Mcode106(ToolHeads);
+            var M109 = new Mcode109();
             var M140 = new Mcode140();
             var M141 = new Mcode141();
             var M190 = new Mcode190();
             var M191 = new Mcode191();
             var M205 = new Mcode205();
-            var M400 = new Mcode400(_toolHeads);
+            var M400 = new Mcode400(ToolHeads.ToList<IToolhead>());
             var M420 = new Mcode420();
             var M900 = new Mcode900();
             // Add base mcodes to dictionary
@@ -231,7 +223,7 @@ namespace Essentium3D.Hse.Models
 
         public int ActiveToolHeadId { get; set; }
         public List<IHsehead> ToolHeads { get; private set; }
-        public IHsehead CurrentToolHead => _currentToolhead; //TODO: Remove Local
+        public IHsehead CurrentToolHead => ToolHeads[ActiveToolHeadId];
         /// <summary>
         /// Contains all parameters related to bed control
         /// </summary>
@@ -320,7 +312,7 @@ namespace Essentium3D.Hse.Models
                 return Controller101.CNCA.CNC_FIFO_Involved_Axes == CNCMemberAxes.C ? 0 : X0.ConvertToUserUnits(Controller101.CNCA.DPosRef);
             }
 
-            return _currentToolhead.Speed;
+            return CurrentToolHead.Speed;
         }
         public override void PushPrintState()
         {
@@ -328,7 +320,7 @@ namespace Essentium3D.Hse.Models
             _axesPrintPositions.Clear();
 
             // Save toolhead position
-            foreach (HseToolheadBase t in _toolHeads)
+            foreach (HseToolheadBase t in ToolHeads)
             {
                 _axesPrintPositions.Enqueue(t.X.Position);
                 _axesPrintPositions.Enqueue(t.Y.Position);
@@ -372,9 +364,9 @@ namespace Essentium3D.Hse.Models
         #region IMachine.Methods
         public override void GroupMoveRelative(MoveRelativeCommand distances)
         {
-            _currentToolhead.X.MoveRelative(distances.X < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.X, distances.XYSpeed == 0 ? XYSpeed : distances.XYSpeed);
-            _currentToolhead.Y.MoveRelative(distances.Y < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Y, distances.XYSpeed == 0 ? XYSpeed : distances.XYSpeed);
-            _currentToolhead.Z.MoveRelative(distances.Z < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Z, distances.ZSpeed == 0 ? ZSpeed : distances.ZSpeed);
+            CurrentToolHead.X.MoveRelative(distances.X < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.X, distances.XYSpeed == 0 ? XYSpeed : distances.XYSpeed);
+            CurrentToolHead.Y.MoveRelative(distances.Y < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Y, distances.XYSpeed == 0 ? XYSpeed : distances.XYSpeed);
+            CurrentToolHead.Z.MoveRelative(distances.Z < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Z, distances.ZSpeed == 0 ? ZSpeed : distances.ZSpeed);
         }
         /// <summary>
         /// Reset all axes
@@ -420,8 +412,8 @@ namespace Essentium3D.Hse.Models
 
         public override void MoveToPoint(double x, double y, double z, bool safeZFirst = false)
         {
-            _currentToolhead.Z.MoveAbsolute(z, ZSpeed);
-            while (safeZFirst & _currentToolhead.Z.IsInMotion)
+            CurrentToolHead.Z.MoveAbsolute(z, ZSpeed);
+            while (safeZFirst & CurrentToolHead.Z.IsInMotion)
             {
                 Thread.Sleep(50);
                 if (IsAborted)
@@ -433,8 +425,8 @@ namespace Essentium3D.Hse.Models
             {
                 return;
             }
-            _currentToolhead.X.MoveAbsolute(x, XYSpeed);
-            _currentToolhead.Y.MoveAbsolute(y, XYSpeed);
+            CurrentToolHead.X.MoveAbsolute(x, XYSpeed);
+            CurrentToolHead.Y.MoveAbsolute(y, XYSpeed);
         }
         /// <summary>
         /// Assuming Z is the vertical axis this allows to change the limits depending if is printing or on standby operation
@@ -497,12 +489,12 @@ namespace Essentium3D.Hse.Models
         }
         public virtual double GetTouchSample(int toolHead = -1)
         {
-            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            var currentToolhead = (toolHead < 0 ? CurrentToolHead : ToolHeads[toolHead]) as HseToolheadBase;
             return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString())) + currentToolhead.TriggerDistance;
         }
         public virtual double GetTouchSampleWithoutTriggerDist(int toolHead = -1)
         {
-            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            var currentToolhead = (toolHead < 0 ? CurrentToolHead : ToolHeads[toolHead]) as HseToolheadBase;
             return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString()));
         }
 
@@ -568,7 +560,7 @@ namespace Essentium3D.Hse.Models
         protected bool IsHeaterAtTemp(double percentThreshold = 5, int toolhead = -1, bool waitCheckCooldown = false)
         {
             // default to active toolhead
-            toolhead = toolhead == -1 ? (int)_currentToolhead.ID : toolhead;
+            toolhead = toolhead == -1 ? (int)CurrentToolHead.ID : toolhead;
             double standbyTemp = UserSettings.ToolheadStandbyTemps[toolhead];
 
             double temp = (ToolHeads[toolhead] as HseToolheadBase).Heater.Temperature;
@@ -598,7 +590,7 @@ namespace Essentium3D.Hse.Models
             // Alexie - Need to make a change to .MinPositionLimit (and max) those properties read/write from the controller
             //          They do not actually return the config values. 
 
-            foreach (var th in _toolHeads)
+            foreach (var th in ToolHeads)
             {
                 if (th.ID == 0)
                 {

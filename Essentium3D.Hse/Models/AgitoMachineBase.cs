@@ -7,6 +7,7 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Interfaces.Settings;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Models.Features;
 using Essentium3D.Internal.Domain.Enums;
@@ -161,7 +162,6 @@ namespace Essentium3D.Hse.Models
         #endregion
 
         #region IMachine.Properties  
-
         public abstract HardwareCollection HardwareDevices { get; }
         public bool IsConnected
         {
