@@ -8,6 +8,7 @@ using Essentium3D.Hardware.Enums;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Settings;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Features;
 using Essentium3D.Hse240.Data;
@@ -1045,12 +1046,16 @@ namespace Essentium3D.AgitoHMI
             {
                 _product.TopoEnable = TopoState.Disabled;
 
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[0] = double.Parse(tbAutoT1X.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[1] = double.Parse(tbAutoT1Y.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[2] = double.Parse(tbAutoT1Z.Text);
+
+                var settingsT0 = _product.ToolHeads[0].Settings as IHseToolheadSettings;
+                var settingsT1 = _product.ToolHeads[1].Settings as IHseToolheadSettings;
+
+                settingsT0.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
+                settingsT0.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
+                settingsT0.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
+                settingsT1.CalibrationStartPoints[0] = double.Parse(tbAutoT1X.Text);
+                settingsT1.CalibrationStartPoints[1] = double.Parse(tbAutoT1Y.Text);
+                settingsT1.CalibrationStartPoints[2] = double.Parse(tbAutoT1Z.Text);
 
                 // Commented out will figure out when we actually work with the UI. AlexiE
                 //_product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
@@ -1084,6 +1089,9 @@ namespace Essentium3D.AgitoHMI
             Task t = Task.Run(() =>
             {
                 var results = _product.OffsetsAutoCalibrationRoutine(null, null, new CancellationTokenSource().Token);
+
+                var settingsT0 = _product.ToolHeads[0].Settings as IHseToolheadSettings;
+                var settingsT1 = _product.ToolHeads[1].Settings as IHseToolheadSettings;
                 if (!(results.Item1 == double.NaN || results.Item2 == double.NaN || results.Item3 == double.NaN))
                 {
                     tbXoffsetT1.TryInvoke(
@@ -1096,16 +1104,16 @@ namespace Essentium3D.AgitoHMI
                         () => tbZoffsetT1.Text = $"{results.Item3}"
                         );
                     tbAutoT0X.TryInvoke(
-                        () => tbAutoT0X.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[0]}"
+                        () => tbAutoT0X.Text = $"{settingsT0.CalibrationStartPoints[0]}"
                                 );
                     tbAutoT0Y.TryInvoke(
-                        () => tbAutoT0Y.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[1]}"
+                        () => tbAutoT0Y.Text = $"{settingsT0.CalibrationStartPoints[1]}"
                                 );
                     tbAutoT1X.TryInvoke(
-                        () => tbAutoT1X.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[0]}"
+                        () => tbAutoT1X.Text = $"{settingsT1.CalibrationStartPoints[0]}"
                         );
                     tbAutoT1Y.TryInvoke(
-                        () => tbAutoT1Y.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[1]}"
+                        () => tbAutoT1Y.Text = $"{settingsT1.CalibrationStartPoints[1]}"
                         );
                 }
             });
@@ -1148,12 +1156,15 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[0] = double.Parse(tbAutoT1X.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[1] = double.Parse(tbAutoT1Y.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[2] = double.Parse(tbAutoT1Z.Text);
+
+                var settingsT0 = _product.ToolHeads[0].Settings as IHseToolheadSettings;
+                var settingsT1 = _product.ToolHeads[1].Settings as IHseToolheadSettings;
+                settingsT0.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
+                settingsT0.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
+                settingsT0.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
+                settingsT1.CalibrationStartPoints[0] = double.Parse(tbAutoT1X.Text);
+                settingsT1.CalibrationStartPoints[1] = double.Parse(tbAutoT1Y.Text);
+                settingsT1.CalibrationStartPoints[2] = double.Parse(tbAutoT1Z.Text);
 
                 // Commented out will figure out when we actually work with the UI. AlexiE
                 //_product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
@@ -1444,12 +1455,15 @@ namespace Essentium3D.AgitoHMI
                 // Disable topo
                 _product.TopoEnable = TopoState.Disabled;
 
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[0] = double.Parse(tbAutoT1X.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[1] = double.Parse(tbAutoT1Y.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[2] = double.Parse(tbAutoT1Z.Text);
+                var settingsT0 = _product.ToolHeads[0].Settings as IHseToolheadSettings;
+                var settingsT1 = _product.ToolHeads[1].Settings as IHseToolheadSettings;
+
+                settingsT0.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
+                settingsT0.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
+                settingsT0.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
+                settingsT1.CalibrationStartPoints[0] = double.Parse(tbAutoT1X.Text);
+                settingsT1.CalibrationStartPoints[1] = double.Parse(tbAutoT1Y.Text);
+                settingsT1.CalibrationStartPoints[2] = double.Parse(tbAutoT1Z.Text);
 
                 //_product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
                 //_product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
@@ -2629,13 +2643,17 @@ namespace Essentium3D.AgitoHMI
             tbHoffsetT1.Text = $"{_product.ToolHeads[1].Offsets[3]}";
             extruderUpDown.Value = (decimal)_product.UserSettings.ESpeed;
 
-            tbAutoT0X.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[0]:F2}";
-            tbAutoT0Y.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[1]:F2}";
-            tbAutoT0Z.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[2]:F2}";
 
-            tbAutoT1X.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[0]:F2}";
-            tbAutoT1Y.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[1]:F2}";
-            tbAutoT1Z.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[2]:F2}";
+            var settingsT0 = _product.ToolHeads[0].Settings as IHseToolheadSettings;
+            var settingsT1 = _product.ToolHeads[1].Settings as IHseToolheadSettings;
+
+            tbAutoT0X.Text = $"{settingsT0.CalibrationStartPoints[0]:F2}";
+            tbAutoT0Y.Text = $"{settingsT0.CalibrationStartPoints[1]:F2}";
+            tbAutoT0Z.Text = $"{settingsT0.CalibrationStartPoints[2]:F2}";
+
+            tbAutoT1X.Text = $"{settingsT1.CalibrationStartPoints[0]:F2}";
+            tbAutoT1Y.Text = $"{settingsT1.CalibrationStartPoints[1]:F2}";
+            tbAutoT1Z.Text = $"{settingsT1.CalibrationStartPoints[2]:F2}";
 
             // Commented out will figure out when we actually work with the UI. AlexiE
             //tbACIncCoarse.Text = $"{_product.CalibrationParameters.CoarseIncrement}";

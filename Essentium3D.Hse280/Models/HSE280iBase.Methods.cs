@@ -6,6 +6,7 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Settings;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Agito;
@@ -531,8 +532,8 @@ namespace Essentium3D.Hse280.Models
 
                 ToolHeads.ForEach(t =>
                 {
-                    Controller101.SetRegister<int>((t as HseToolheadBase).Reg_HozzleCTE_Num.ToString(), Z0.ConvertToCounts(t.Settings.Hozzle_CTE_Num)); // Convert only the numerator to counts.
-                    Controller101.SetRegister<int>((t as HseToolheadBase).Reg_HozzleCTE_Den.ToString(), (t.Settings.Hozzle_CTE_Den));
+                    Controller101.SetRegister<int>((t as HseToolheadBase).Reg_HozzleCTE_Num.ToString(), Z0.ConvertToCounts((t as HseToolheadBase).HozzleCTE_Num)); // Convert only the numerator to counts.
+                    Controller101.SetRegister<int>((t as HseToolheadBase).Reg_HozzleCTE_Den.ToString(), ((t as HseToolheadBase).HozzleCTE_Num));
                 });
                 // Close all relays
                 Logger.WriteDebug("Recovering Standby Machine Status...");

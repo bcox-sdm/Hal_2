@@ -7,6 +7,7 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Interfaces.Monitors;
+using Essentium3D.Hse.Interfaces.Settings;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Features;
@@ -1240,10 +1241,12 @@ namespace Essentium3D.AgitoHMI
 
             Task t = Task.Run(()=> {
                 _product.OffsetsAutoCalibrationRoutine(null, null, new CancellationTokenSource().Token);
-                tbAutoT0X.Text = $"{ _product.ToolHeads[0].Settings.CalibrationStartPoints[0]}";
-                tbAutoT0Y.Text = $"{ _product.ToolHeads[0].Settings.CalibrationStartPoints[1]}";
-                tbAutoT1X.Text = $"{ _product.ToolHeads[1].Settings.CalibrationStartPoints[0]}";
-                tbAutoT1Y.Text = $"{ _product.ToolHeads[1].Settings.CalibrationStartPoints[1]}";
+                var settingsT0 = _product.ToolHeads[0].Settings as IHseToolheadSettings;
+                var settingsT1 = _product.ToolHeads[1].Settings as IHseToolheadSettings;
+                tbAutoT0X.Text = $"{ settingsT0.CalibrationStartPoints[0]}";
+                tbAutoT0Y.Text = $"{ settingsT0.CalibrationStartPoints[1]}";
+                tbAutoT1X.Text = $"{ settingsT1.CalibrationStartPoints[0]}";
+                tbAutoT1Y.Text = $"{ settingsT1.CalibrationStartPoints[1]}";
                 }
             );
         }

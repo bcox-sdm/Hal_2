@@ -22,6 +22,8 @@ using Essentium3D.Hse.Models.Peripherals;
 using Essentium3D.Hse.Models.Features;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Interfaces.Features;
+using Essentium3D.Hse.Interfaces.Settings;
+using Essentium3D.Hse.Interfaces;
 
 namespace Essentium3D.Hse280.Models
 {
@@ -1736,9 +1738,10 @@ namespace Essentium3D.Hse280.Models
         public (double, double, double) ToolHeadFlatAutoCalibration(int toolHead = -1)
         {
             var useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
-            var startX = ToolHeads[useToolHead].Settings.CalibrationStartPoints[0];
-            var startY = ToolHeads[useToolHead].Settings.CalibrationStartPoints[1];
-            var startZ = ToolHeads[useToolHead].Settings.CalibrationStartPoints[2];
+            var settings = ToolHeads[useToolHead].Settings as IHseToolheadSettings;
+            var startX = settings.CalibrationStartPoints[0];
+            var startY = settings.CalibrationStartPoints[1];
+            var startZ = settings.CalibrationStartPoints[2];
             var inc = CalibrationParameters.FlatIncrement;
             var n = CalibrationParameters.FlatNumberOfPoints;
             var minZ = CalibrationParameters.MinZ;
@@ -1909,8 +1912,12 @@ namespace Essentium3D.Hse280.Models
             try
             {
                 // Load X starts for limits
-                double startX0 = ToolHeads[0].Settings.CalibrationStartPoints[0];
-                double startX1 = ToolHeads[1].Settings.CalibrationStartPoints[0];
+
+                var settingsT0 = ToolHeads[0].Settings as IHseToolheadSettings;
+                var settingsT1 = ToolHeads[1].Settings as IHseToolheadSettings;
+
+                double startX0 = settingsT0.CalibrationStartPoints[0];
+                double startX1 = settingsT1.CalibrationStartPoints[0];
 
                 double xT0, yT0, zT0;
                 double xT1, yT1, zT1;
@@ -2402,9 +2409,12 @@ namespace Essentium3D.Hse280.Models
             if (_toolHead < 0)
                 _toolHead = CurrentToolHead.ID;
 
-            double startX = ToolHeads[_toolHead].Settings.CalibrationStartPoints[0];
-            double startY = ToolHeads[_toolHead].Settings.CalibrationStartPoints[1];
-            double startZ = ToolHeads[_toolHead].Settings.CalibrationStartPoints[2];
+
+            var settings = ToolHeads[_toolHead].Settings as IHseToolheadSettings;
+
+            double startX = settings.CalibrationStartPoints[0];
+            double startY = settings.CalibrationStartPoints[1];
+            double startZ = settings.CalibrationStartPoints[2];
 
             return TriggerDistanceCalibration((startX, startY, startZ), CalibrationParameters.MinZ, _toolHead);
         }
