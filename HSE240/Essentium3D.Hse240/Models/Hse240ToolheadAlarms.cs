@@ -3,6 +3,7 @@ using Common.Events;
 using Common.GatedEvents;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.Monitors;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse240.Settings;
@@ -36,14 +37,14 @@ namespace Essentium3D.Hse240.Models
         public IStatusItem<double> VacuumPressure { get; private set; }
         private VacuumBedPWMSettings VacuumBedSettings;
 
-        public Hse240ToolheadAlarms(List<HseToolheadBase> toolheads, VacuumBedPWMSettings vacuumBedSettings, bool enableZMonitor = true)
+        public Hse240ToolheadAlarms(List<IHsehead> toolheads, VacuumBedPWMSettings vacuumBedSettings, bool enableZMonitor = true)
         {
             VacuumBedSettings = vacuumBedSettings;
-            var toolhead = toolheads[0];
+            var toolhead = toolheads[0] as HseToolheadBase;
             var hozzleSafety = toolhead.HozzleSafetyStatus as AgitoDigitalInput;
             Hozzle0Safety = new AgitoStatusItem<bool>(hozzleSafety.IOSource, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent<IntBoolArgs>(toolhead, CommonEvents.ToolHeadRelayOn, new IntBoolArgs() {I = 0, B = x }));
 
-            toolhead = toolheads[1];
+            toolhead = toolheads[1] as HseToolheadBase;
             hozzleSafety = toolhead.HozzleSafetyStatus as AgitoDigitalInput;
             Hozzle1Safety = new AgitoStatusItem<bool>(hozzleSafety.IOSource, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0, x => new TaskEvent<IntBoolArgs>(toolhead, CommonEvents.ToolHeadRelayOn, new IntBoolArgs() { I = 1, B = x }));
 

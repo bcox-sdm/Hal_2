@@ -1040,7 +1040,7 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         public void CloseSafetyRelay()
         {
-            foreach (var th in _toolHeads)
+            foreach (var th in ToolHeads)
             {
                 th.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
                 Thread.Sleep(100);
@@ -1054,9 +1054,9 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         public void OpenSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
+            CurrentToolHead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayOpen.SetState(false.ToDigitalState());
+            CurrentToolHead.HozzleSafetyRelayOpen.SetState(false.ToDigitalState());
         }
         #endregion
 

@@ -141,12 +141,6 @@ namespace Essentium3D.Hse.Models.Agito
         /// </summary>
         public abstract void ConfigureRTD();
 
-
-        public int GetId()
-        {
-            return ID;
-        }
-
         #region IDescribe
 
         /// <summary>

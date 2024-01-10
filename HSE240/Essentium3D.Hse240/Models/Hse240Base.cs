@@ -374,7 +374,7 @@ namespace Essentium3D.Hse240.Models
 
                 // CNCB Motion
                 Controller101.CNCB.InvolvedAxes = new List<Axis>() { X0, Y0, Z0 };
-                List<CNCSegment> wipeSegments = WipeUtilities.GenerateWipeSegments(wipeOptions, new List<HseToolheadBase> { _toolHeads[toolHeadId] });
+                List<CNCSegment> wipeSegments = WipeUtilities.GenerateWipeSegments(wipeOptions, new List<HseToolheadBase> { ToolHeads[toolHeadId] as HseToolheadBase });
 
                 Controller101.CNCB.PushMultipleSegments(ConversionUtilities.GetPathVectorParameters(CncSettings.PathAcceleration, CncSettings.PathDeceleration));
 
@@ -433,17 +433,17 @@ namespace Essentium3D.Hse240.Models
         {
             MainAxes.ForEach(x => x.Enable());
 
-            var parkX = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.X];
-            var parkY = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Y];
-            var parkZ = _currentToolhead.G27_P0_1_Z;
+            var parkX = CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.X];
+            var parkY = CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.Y];
+            var parkZ = (CurrentToolHead as HseToolheadBase).G27_P0_1_Z;
 
-            _currentToolhead.X.Enable();
-            _currentToolhead.Y.Enable();
-            _currentToolhead.Z.Enable();
+            CurrentToolHead.X.Enable();
+            CurrentToolHead.Y.Enable();
+            CurrentToolHead.Z.Enable();
 
             if (retractExtruder)
             {
-                var eSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.ESpeed];
+                var eSpeed = CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.ESpeed];
 
                 CurrentToolHead.Extruder.MoveRelative(Directions.NEGATIVE, CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.E], eSpeed);
             }
@@ -451,14 +451,14 @@ namespace Essentium3D.Hse240.Models
             var prevXYSpeed = XYSpeed;
             var prevZSpeed = ZSpeed;
 
-            XYSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.XYSpeed];
-            ZSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.ZSpeed];
+            XYSpeed = CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.XYSpeed];
+            ZSpeed = CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.ZSpeed];
 
 
             if (CurrentToolHead.Z.Position < parkZ)
             {
-                _currentToolhead.Z.MoveAbsolute(parkZ, ZSpeed);
-                while (_currentToolhead.Z.IsInMotion)
+                CurrentToolHead.Z.MoveAbsolute(parkZ, ZSpeed);
+                while (CurrentToolHead.Z.IsInMotion)
                 {
                     Thread.Sleep(50);
                     if (IsAborted)
@@ -472,7 +472,7 @@ namespace Essentium3D.Hse240.Models
             XYSpeed = prevXYSpeed;
             ZSpeed = prevZSpeed;
 
-            while(_currentToolhead.IsInMotion)
+            while(CurrentToolHead.IsInMotion)
             {
             }
         }
@@ -637,11 +637,11 @@ namespace Essentium3D.Hse240.Models
             Extruders.ForEach(a => a.MaxPositionLimit = a.ConvertToUserUnits(Int32.MaxValue - 1)); // Set Extruders to max pos limits, the number 1 is to avoid rounding issues
             Extruders.ForEach(a => a.MinPositionLimit = a.ConvertToUserUnits(Int32.MinValue + 1)); // Set Extruders to min pos limits, the number 1 is to avoid rounding issues
 
-            _toolHeads.ForEach(th => th.ConfigureRTD());
+            ToolHeads.ForEach(th => (th as HseToolheadBase).ConfigureRTD());
 
             Logger.WriteDebug("Resetting Hozzle Safety Relay...");
 
-            _toolHeads.ForEach(t =>
+            ToolHeads.ForEach(t =>
             {
                 t.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
 
@@ -650,9 +650,9 @@ namespace Essentium3D.Hse240.Models
                 t.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
 
                 //send the hozzle CTE ratio to the user programs. 
-                Controller101.SetRegister(t.Reg_HozzleCTE_Num.ToString(), t.Settings.Hozzle_CTE_Num);
-                Controller101.SetRegister(t.Reg_HozzleCTE_Den.ToString(), t.Settings.Hozzle_CTE_Den);
-                Controller101.SetRegister(t.Reg_RefTemp.ToString(), (int)UserSettings.ToolheadStandbyTemps[t.GetId()]);
+                Controller101.SetRegister((t as HseToolheadBase).Reg_HozzleCTE_Num.ToString(), t.Settings.Hozzle_CTE_Num);
+                Controller101.SetRegister((t as HseToolheadBase).Reg_HozzleCTE_Den.ToString(), t.Settings.Hozzle_CTE_Den);
+                Controller101.SetRegister((t as HseToolheadBase).Reg_RefTemp.ToString(), (int)UserSettings.ToolheadStandbyTemps[t.ID]);
             });
 
             return true;
@@ -733,7 +733,7 @@ namespace Essentium3D.Hse240.Models
             if (inPrint)
                 zLimitOffset = thZOffsets.Min();
             else
-                zLimitOffset = _toolHeads[ActiveToolHeadId].Offsets[2];
+                zLimitOffset = ToolHeads[ActiveToolHeadId].Offsets[2];
 
             Z0.SetPositionLimits(ToolHeads[0].Z.MinPositionLimit + zLimitOffset, ToolHeads[0].Z.MaxPositionLimit);
         }

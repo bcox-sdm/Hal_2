@@ -2,6 +2,7 @@
 using Common.GatedEvents;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Interfaces.Monitors;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Agito;
 using System;
 using System.Collections.Generic;
@@ -76,9 +77,9 @@ namespace Essentium3D.Hse.Models.Monitors
 
         protected readonly HseToolheadBase _toolHead;
 
-        public AgitoToolheadStatus(HseToolheadBase toolhead)
+        public AgitoToolheadStatus(IHsehead toolhead)
         {
-            _toolHead = toolhead;
+            _toolHead = toolhead as HseToolheadBase;
 
             AgitoDigitalInput touchSensor = _toolHead.TouchSensor as AgitoDigitalInput;
 

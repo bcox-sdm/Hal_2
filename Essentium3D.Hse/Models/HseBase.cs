@@ -1,8 +1,5 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
-using CommonNet6.Settings;
-using Essentium3D.Agito.Core;
-using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
@@ -12,19 +9,13 @@ using Essentium3D.Hse.Interfaces.Settings;
 using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Models.Features;
-using Essentium3D.Hse.Models.Gcode;
 using Essentium3D.Internal.Domain.Enums;
-using Essentium3D.Support.Models;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
 using Logger = Essentium3D.Agito.Domain.Utilities.Logger;
-using LogManager = NLog.LogManager;
 
 namespace Essentium3D.Hse.Models
 {
@@ -40,7 +31,7 @@ namespace Essentium3D.Hse.Models
         #region Members
         //protected HseToolheadBase CurrentToolHead => ToolHeads[ActiveToolHeadId];
         protected ManualResetEvent _mre = new ManualResetEvent(true);
-        protected List<HseToolheadBase> _toolHeads = new List<HseToolheadBase>(); //TODOL Replace with unbox of ToolHeads as HseToolHeadBase
+        //protected List<HseToolheadBase> _toolHeads = new List<HseToolheadBase>(); //TODOL Replace with unbox of ToolHeads as HseToolHeadBase
 
         #endregion Members
 
