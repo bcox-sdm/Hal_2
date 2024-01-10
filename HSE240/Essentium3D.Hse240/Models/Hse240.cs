@@ -263,7 +263,381 @@ namespace Essentium3D.Hse240.Models
 
         #region Methods
 
-        #region Public
+        #region Protected
+
+        protected override void StatusMonitor_OnCycleEnded()
+        {
+            if (_statusMonitor == null)
+            {
+                return;
+            }
+
+            //Reset Watchdog
+            Messenger101.SetRegister<int>(Registers240.Controller101.WATCHDOG_COUNTER, 0);
+
+            // Check Connectivity
+
+            var bvHeater1 = HardwareDevices.Single<OuterBedHeater>(); // Left RTD and left 3 heater bank
+            var bvHeater2 = HardwareDevices.Single<InfraredHeater1>(); // Right RTD and right 3 heater bank
+            var bvHeater3 = HardwareDevices.Single<InfraredHeater2>(); // Back RTD and back heater
+
+            if (InterfaceConnected)
+            {
+                var toolStatus = ToolHeadStatusList[0] as Hse240ToolheadStatus;
+                ControlHeatbreakFan(toolStatus.HTemperature.Value, toolStatus.H1Temperature.Value);
+            }
+
+            foreach (var mCode in PeripheralMCode)
+            {
+                // Find the request/setpoint parameters only S arguments and iterate through those. 
+                var sArgRequestSetList = mCode.Value.RequestSetParameterList.Where(x => x.CodeChar == 'S');
+
+                foreach (var requestSetParam in sArgRequestSetList)
+                {
+                    // Check if the request has been set for this argument and head for this MCode.
+                    if (!requestSetParam.RequestMonitor.Value)
+                    {
+                        continue;
+                    }
+
+                    var mcodeSetpoint = requestSetParam.SetpointMonitor.Value;
+                    var mCodeSArgumentRequestRegister = requestSetParam.RequestRegister.ToString();
+
+                    if (mCode.Key == 106)
+                    {
+                        ToolHeads[(int)requestSetParam.ToolheadId].PartFan.Enable = true;
+                        ToolHeads[(int)requestSetParam.ToolheadId].PartFan.DutyCycle = (int)mcodeSetpoint;
+
+                        Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                    }
+                    else if (mCode.Key == 107)
+                    {
+
+                        ToolHeads[(int)requestSetParam.ToolheadId].PartFan.DutyCycle = 0;
+                        ToolHeads[(int)requestSetParam.ToolheadId].PartFan.Enable = false;
+
+                        Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                    }
+                    else if (mCode.Key == 140 || mCode.Key == 141)
+                    {
+                        var maxHeaterTemp = 200;
+
+                        mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
+
+                        if (mCode.Key == 140)
+                        {
+                            if (IOBoardConnected)
+                            {
+                                // Get bed heater object.
+                                var bedHeater = HardwareDevices.Single<InnerBedHeater>();
+
+                                // Set and enable commanded bed temp.
+                                bedHeater.Setpoint = mcodeSetpoint;
+                                bedHeater.Enable = true;
+
+                            }
+                        }
+                        else if (mCode.Key == 141)
+                        {
+                            // Multiply by predefined scaler 
+                            mcodeSetpoint *= BuildVolumeHeaterSettings.BuildVolumeTempScaler;
+
+                            // Set each build volume heater with its offset stored in configs.
+                            bvHeater1.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH1Offset;
+                            bvHeater2.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH2Offset;
+                            bvHeater3.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH3Offset;
+
+                            // Enable
+                            bvHeater1.Enable = true;
+                            bvHeater2.Enable = true;
+                            bvHeater3.Enable = true;
+
+                            SetAllBuildVolumeBlowerFans(BuildVolumeBlowerSettings.AutoOnSpeed);
+                        }
+
+                        // Write the request register flag back to 0. 
+                        Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                    }
+                    else if (mCode.Key == 190 || mCode.Key == 191)
+                    {
+                        var maxDeviationFromSetTemp = 2.0;
+                        var maxHeaterTemp = 200;
+
+                        mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
+
+                        if (mCode.Key == 190)
+                        {
+                            if (IOBoardConnected)
+                            {
+                                var bedHeater = HardwareDevices.Single<InnerBedHeater>();
+
+                                bedHeater.Setpoint = mcodeSetpoint;
+                                bedHeater.Enable = true;
+                                // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
+                                if (Math.Abs(bedHeater.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
+                                {
+                                    Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                                }
+
+                            }
+                            else
+                            {
+                                Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                            }
+
+                        }
+                        else if (mCode.Key == 191)
+                        {
+                            // Multiply by predefined scaler 
+                            mcodeSetpoint *= BuildVolumeHeaterSettings.BuildVolumeTempScaler;
+
+                            // Set each build volume heater with its offset stored in configs.
+                            bvHeater1.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH1Offset;
+                            bvHeater2.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH2Offset;
+                            bvHeater3.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH3Offset;
+
+                            // Enable
+                            bvHeater1.Enable = true;
+                            bvHeater2.Enable = true;
+                            bvHeater3.Enable = true;
+
+                            SetAllBuildVolumeBlowerFans(BuildVolumeBlowerSettings.AutoOnSpeed);
+
+                            // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
+                            if (Math.Abs(bvHeater1.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
+                                Math.Abs(bvHeater2.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
+                                Math.Abs(bvHeater3.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
+                            {
+                                Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        protected void ConfigureLogger(Controller controller)
+        {
+            int check = controller.InitialConfiguration.DataLoggerGap;
+            controller.DataLogger.Gap = check;
+            controller.DataLogger.LogMode = controller.InitialConfiguration.DataLoggerMode;
+            controller.DataLogger.UploadRefreshPeriod = controller.InitialConfiguration.UploadRefreshPeriod;
+            controller.AxesList.RemoveAll(s => s.PortId == H0.PortId || s.PortId == H1.PortId); // Remove Heaters from axis list so they can be manually added below. 
+            controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
+
+            //// Port     A B C D E  F  G      H
+            //// Group    1 2 3 4 5  6  7      8
+            //// Axis     X Y Z E H0 H1 Swap  Misc
+
+            // H0
+            Register tempRef = new Register(Registers240.Controller101.TEMPERATURE_REFERENCE_H0);
+            Register temp = new Register(Registers240.Controller101.TEMPERATURE_H0);
+            Register partFanDuty = new Register(Registers240.Controller101.PART_FAN_T0_DUTY);
+            Register partFanEnable = new Register(Registers240.Controller101.PART_FAN_T0_ENABLE);
+            Axis fanAxis = new Axis(partFanDuty.PortId, Messenger101);
+            int group = (int)Heaters[0].PortId + 1;
+            controller.DataLogger.ConfigureLogDataEntry(Heaters[0], $"{tempRef.ArrayType}", isArray: true, tempRef.Index, group, 1);
+            controller.DataLogger.ConfigureLogDataEntry(Heaters[0], $"{temp.ArrayType}", isArray: true, temp.Index, group, 2);
+            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanDuty.ArrayType}", isArray: true, partFanDuty.Index, group, 3);
+            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanEnable.ArrayType}", isArray: true, partFanEnable.Index, group, 4);
+            controller.DataLogger.ConfigureLogDataEntry(Heaters[0], $"MotorCurr", isArray: false, 0, group, 5);
+
+            // H1
+            tempRef = new Register(Registers240.Controller101.TEMPERATURE_REFERENCE_H1);
+            temp = new Register(Registers240.Controller101.TEMPERATURE_H1);
+            partFanDuty = new Register(Registers240.Controller101.PART_FAN_T1_DUTY);
+            partFanEnable = new Register(Registers240.Controller101.PART_FAN_T1_ENABLE);
+            fanAxis = new Axis(partFanDuty.PortId, Messenger101);
+            group = (int)Heaters[1].PortId + 1;
+            controller.DataLogger.ConfigureLogDataEntry(Heaters[1], $"{tempRef.ArrayType}", isArray: true, tempRef.Index, group, 1);
+            controller.DataLogger.ConfigureLogDataEntry(Heaters[1], $"{temp.ArrayType}", isArray: true, temp.Index, group, 2);
+            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanDuty.ArrayType}", isArray: true, partFanDuty.Index, group, 3);
+            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanEnable.ArrayType}", isArray: true, partFanEnable.Index, group, 4);
+            controller.DataLogger.ConfigureLogDataEntry(Heaters[1], $"MotorCurr", isArray: false, 0, group, 5);
+
+
+            // Swap Axis
+            var swapAxis = SwapAxis as Axis;
+            group = (int)swapAxis.PortId + 1;
+            controller.DataLogger.ConfigureLogDataEntry(swapAxis, "PosRef", false, 0, group, entryNum: 1);
+            controller.DataLogger.ConfigureLogDataEntry(swapAxis, "Pos", false, 0, group, entryNum: 2);
+            controller.DataLogger.ConfigureLogDataEntry(swapAxis, "dPosRef", false, 0, group, entryNum: 3);
+            controller.DataLogger.ConfigureLogDataEntry(swapAxis, "Vel", true, 3, group, entryNum: 4);
+            controller.DataLogger.ConfigureLogDataEntry(swapAxis, "MotorCurr", false, 0, group, entryNum: 5);
+
+            // ADD CNC Segment ID
+            Register activeHeadReg = new Register(Registers240.Controller101.ACTIVE_TOOL_HEAD);
+            group = 8;
+            controller.DataLogger.ConfigureLogDataEntry((ToolHeads[0].X as Axis), $"CNCAStatus", isArray: true, index: 9, group: group, 1);
+            controller.DataLogger.ConfigureLogDataEntry((ToolHeads[0].X as Axis), $"{activeHeadReg.ArrayType}", isArray: true, activeHeadReg.Index, group, 2);
+            controller.DataLogger.ConfigureLogDataEntry((ToolHeads[0].Z as Axis), $"PosBeforeMap", isArray: false, 0, group, 3);
+            controller.DataLogger.ConfigureLogDataEntry((ToolHeads[0].Z as Axis), $"MapErrOffset", isArray: false, 0, group, 4);
+
+            // controller.DataLogger.ConfigureLogDataEntry(SwapAxis, $"UserParam", isArray: true, index: 35, group: group, 2);
+        }
+
+
+        #endregion Protected
+
+        #region Private
+
+        private void Disconnect(bool disconnecting)
+        {
+            if (disconnecting)
+            {
+                Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
+                DisconnectIOBoard();
+            }
+
+            _statusMonitor.OnCycleEnded -= Monitor.DoMonitorActions;
+            _alarmsMonitor.OnCycleEnded -= AlarmMonitor.DoMonitorActions;
+
+            Thread.Sleep(_statusMonitor.RefreshTime);               // Allow last cycle to complete before disconnect
+
+            SmartFeeder.Disconnect();
+            _peripheralsMonitor?.Stop(true);
+        }
+
+
+        private void ReloadBedParameters()
+        {
+            BedSettings = Settings.BedSettings.Load(File.ReadAllText($"{base.ConfigFilePath}{FileNames.BED_PARAMS}"));
+        }
+
+        private Axis GetAxisByAxisId(AxisId axisId)
+        {
+            // Modifying to be
+
+            Axis axis = MainAxes.FirstOrDefault(a => a.ID == axisId);
+            if (axis == null)
+                axis = Extruders.FirstOrDefault(a => a.ID == axisId);
+            if (axis == null)
+                throw new Exception($"{axisId} is not declared in product");
+            return axis;
+        }
+
+        private void LoadUnloadAbort(int toolhead)
+        {
+            SmartFeeder.Stop(toolhead);
+            SmartFeeder.Stop(toolhead + 1);
+
+            ToolHeads[toolhead].Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[CurrentToolHead.ID]);
+            ToolHeads[toolhead].Extruder.Stop();
+        }
+
+        /// <summary>
+        /// Subroutine to sample specific coordinate on the bed
+        /// </summary>
+        /// <param name="startXY"></param>
+        /// <param name="toolHead"></param>
+        /// <returns></returns>
+        private double SampleBedPoint(double[] startXY, int toolHead = -1)
+        {
+            var currentToolhead = toolHead < 0 ? CurrentToolHead : ToolHeads[toolHead];
+
+            ToolHeads[ActiveToolHeadId].Extruder.Disable();
+
+            TopoEnable = TopoState.Disabled;
+            _mre.Set();
+
+            CurrentToolHead.Z.MoveAbsolute(position: BedSettings.RoughTouchPosition[2], speed: UserSettings.ZSpeed);
+
+            while (CurrentToolHead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                {
+                    return double.NaN;
+                }
+            }
+
+            Logger.WriteDebug($"Switching to TOUCH MODE");
+            SwapToolhead(ActiveToolHeadId, SwapToolheadMode.TOUCH_MODE);
+            ToolHeads[ActiveToolHeadId].Extruder.Disable();
+            Logger.WriteDebug($"Tool now in TOUCH MODE");
+
+            // Keep nozzle at constant temp
+            Logger.WriteDebug($"Tool heating up to reference temp");
+
+            var refTemp = UserSettings.ToolheadStandbyTemps[toolHead];
+            ToolHeads[ActiveToolHeadId].Heater.Setpoint = refTemp;
+            ToolHeads[ActiveToolHeadId].Heater.Enable = true;
+
+            while (Math.Abs(ToolHeads[ActiveToolHeadId].Heater.Temperature - ToolHeads[ActiveToolHeadId].Heater.Setpoint) > 10.0)
+            {
+                if (!_mre.WaitOne(100))
+                {
+                    return double.NaN;
+                }
+            }
+
+            // Open up negative position limit on Z axis during probe.
+            CurrentToolHead.Z.SetPositionLimits(BedSettings.MinZ, CurrentToolHead.Z.MaxPositionLimit);
+
+            CurrentToolHead.X.MoveAbsolute(position: startXY[0], speed: BedSettings.RoutineXYSpeed);
+            CurrentToolHead.Y.MoveAbsolute(position: startXY[1], speed: BedSettings.RoutineXYSpeed);
+
+            while (CurrentToolHead.X.IsInMotion || CurrentToolHead.Y.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                {
+                    return double.NaN;
+                }
+            }
+
+            Logger.WriteDebug($"Starting Touch Routine at ({startXY[0]},{startXY[1]})");
+            Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
+            Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
+            Controller101.SetRegister((currentToolhead as HseToolheadBase).Reg_StartTouchRoutine.ToString(), true);
+            Thread.Sleep(100);
+
+            while (Controller101.GetRegister<bool>((CurrentToolHead as HseToolheadBase).Reg_StartTouchRoutine.ToString()))
+            {
+                if (!_mre.WaitOne(100))
+                {
+                    return double.NaN;
+                }
+
+                Logger.WriteDebug($"Sensor Value: {ActiveToolHeadTrigger}");
+            }
+
+            if (!_mre.WaitOne(100))
+            {
+                return double.NaN;
+            }
+
+            CurrentToolHead.Z.MoveAbsolute(position: BedSettings.RoughTouchPosition[2], speed: UserSettings.ZSpeed);
+
+            while (CurrentToolHead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                {
+                    return double.NaN;
+                }
+            }
+
+            return GetTouchSample();
+        }
+
+        /// <summary>
+        /// Returns toolhead index 
+        /// 0/2 = 0, 1/2 = 0, 2/2 = 1, 3/2 = 1
+        /// </summary>
+        /// <param name="canisterNum"></param>
+        /// <returns></returns>
+        private static int GetToolheadFromCanister(int canisterNum)
+        {
+            return canisterNum / 2;
+        }
+
+        private string CanisterGenericError(int canisterNum, string invalidAction)
+        {
+            bool hsSensor = SmartFeeder.ToolheadSensors[GetToolheadFromCanister(canisterNum)];
+            bool pSensor = SmartFeeder.PreloadSensors[canisterNum];
+            return $"Canister {canisterNum}, {invalidAction}, current state: {SmartFeeder.GetState(canisterNum).ToString()}, HS_Sensor[{hsSensor}], preloadSensor[{pSensor}]";
+        }
+
+
+        #endregion Private
 
         #region Event Bridge
         public new string Describe(string Preface = "") { return Preface + typeof(Hse240).Name; }
@@ -353,6 +727,7 @@ namespace Essentium3D.Hse240.Models
             //Configure ConversionUtilities
             ConversionUtilities.ConfigurePathUnitsConversion(X0.InitialConfiguration.UserUnitsDenominator / X0.InitialConfiguration.UserUnitsNumerator);
             ConversionUtilities.ConfigurePathUnitsConversion(Z0.InitialConfiguration.UserUnitsDenominator / Z0.InitialConfiguration.UserUnitsNumerator);
+
         }
 
         public override void CreateGcodes()
@@ -985,7 +1360,7 @@ namespace Essentium3D.Hse240.Models
                 {
                     if (StandByTemp is not null)
                     {
-                        ToolHeads[ActiveToolHeadId].Heater.Setpoint= StandByTemp.Value;
+                        ToolHeads[ActiveToolHeadId].Heater.Setpoint = StandByTemp.Value;
                     }
                     return;
                 }
@@ -2886,7 +3261,8 @@ namespace Essentium3D.Hse240.Models
             {
                 foreach (var axis in MainAxes)
                 {
-                    if (axis.ID == axisId) {
+                    if (axis.ID == axisId)
+                    {
                         axis.Home();
                     }
                 }
@@ -2900,7 +3276,8 @@ namespace Essentium3D.Hse240.Models
             });
         }
 
-        public bool AxisOnMotion(List<AxisId> axisList) {
+        public bool AxisOnMotion(List<AxisId> axisList)
+        {
 
             foreach (AxisId axisId in axisList)
             {
@@ -2908,13 +3285,14 @@ namespace Essentium3D.Hse240.Models
                 {
                     if (axis.ID == axisId)
                     {
-                        if (axis.IsInMotion) {
+                        if (axis.IsInMotion)
+                        {
                             return true;
                         }
                     }
                 }
             }
-            return false; 
+            return false;
         }
 
         public override bool HomeAll()
@@ -3242,384 +3620,6 @@ namespace Essentium3D.Hse240.Models
             CurrentToolHead.Extruder.Stop();
         }
         #endregion Dex Head Methods
-
-        #endregion Public
-
-        #region Protected
-
-        protected override void StatusMonitor_OnCycleEnded()
-        {
-            if (_statusMonitor == null)
-            {
-                return;
-            }
-
-            //Reset Watchdog
-            Messenger101.SetRegister<int>(Registers240.Controller101.WATCHDOG_COUNTER, 0);
-
-            // Check Connectivity
-
-            var bvHeater1 = HardwareDevices.Single<OuterBedHeater>(); // Left RTD and left 3 heater bank
-            var bvHeater2 = HardwareDevices.Single<InfraredHeater1>(); // Right RTD and right 3 heater bank
-            var bvHeater3 = HardwareDevices.Single<InfraredHeater2>(); // Back RTD and back heater
-
-            if (InterfaceConnected)
-            {
-                var toolStatus = ToolHeadStatusList[0] as Hse240ToolheadStatus;
-                ControlHeatbreakFan(toolStatus.HTemperature.Value, toolStatus.H1Temperature.Value);
-            }
-
-            foreach (var mCode in PeripheralMCode)
-            {
-                // Find the request/setpoint parameters only S arguments and iterate through those. 
-                var sArgRequestSetList = mCode.Value.RequestSetParameterList.Where(x => x.CodeChar == 'S');
-
-                foreach (var requestSetParam in sArgRequestSetList)
-                {
-                    // Check if the request has been set for this argument and head for this MCode.
-                    if (!requestSetParam.RequestMonitor.Value)
-                    {
-                        continue;
-                    }
-
-                    var mcodeSetpoint = requestSetParam.SetpointMonitor.Value;
-                    var mCodeSArgumentRequestRegister = requestSetParam.RequestRegister.ToString();
-
-                    if (mCode.Key == 106)
-                    {
-                        ToolHeads[(int)requestSetParam.ToolheadId].PartFan.Enable = true;
-                        ToolHeads[(int)requestSetParam.ToolheadId].PartFan.DutyCycle = (int)mcodeSetpoint;
-
-                        Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
-                    }
-                    else if (mCode.Key == 107)
-                    {
-
-                        ToolHeads[(int)requestSetParam.ToolheadId].PartFan.DutyCycle = 0;
-                        ToolHeads[(int)requestSetParam.ToolheadId].PartFan.Enable = false;
-
-                        Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
-                    }
-                    else if (mCode.Key == 140 || mCode.Key == 141)
-                    {
-                        var maxHeaterTemp = 200;
-
-                        mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
-
-                        if (mCode.Key == 140)
-                        {
-                            if (IOBoardConnected)
-                            {
-                                // Get bed heater object.
-                                var bedHeater = HardwareDevices.Single<InnerBedHeater>();
-
-                                // Set and enable commanded bed temp.
-                                bedHeater.Setpoint = mcodeSetpoint;
-                                bedHeater.Enable = true;
-
-                            }
-                        }
-                        else if (mCode.Key == 141)
-                        {
-                            // Multiply by predefined scaler 
-                            mcodeSetpoint *= BuildVolumeHeaterSettings.BuildVolumeTempScaler;
-
-                            // Set each build volume heater with its offset stored in configs.
-                            bvHeater1.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH1Offset;
-                            bvHeater2.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH2Offset;
-                            bvHeater3.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH3Offset;
-
-                            // Enable
-                            bvHeater1.Enable = true;
-                            bvHeater2.Enable = true;
-                            bvHeater3.Enable = true;
-
-                            SetAllBuildVolumeBlowerFans(BuildVolumeBlowerSettings.AutoOnSpeed);
-                        }
-
-                        // Write the request register flag back to 0. 
-                        Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
-                    }
-                    else if (mCode.Key == 190 || mCode.Key == 191)
-                    {
-                        var maxDeviationFromSetTemp = 2.0;
-                        var maxHeaterTemp = 200;
-
-                        mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
-
-                        if (mCode.Key == 190)
-                        {
-                            if (IOBoardConnected)
-                            {
-                                var bedHeater = HardwareDevices.Single<InnerBedHeater>();
-
-                                bedHeater.Setpoint = mcodeSetpoint;
-                                bedHeater.Enable = true;
-                                // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
-                                if (Math.Abs(bedHeater.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
-                                {
-                                    Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
-                                }
-
-                            }
-                            else
-                            {
-                                Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
-                            }
-
-                        }
-                        else if (mCode.Key == 191)
-                        {
-                            // Multiply by predefined scaler 
-                            mcodeSetpoint *= BuildVolumeHeaterSettings.BuildVolumeTempScaler;
-
-                            // Set each build volume heater with its offset stored in configs.
-                            bvHeater1.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH1Offset;
-                            bvHeater2.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH2Offset;
-                            bvHeater3.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH3Offset;
-
-                            // Enable
-                            bvHeater1.Enable = true;
-                            bvHeater2.Enable = true;
-                            bvHeater3.Enable = true;
-
-                            SetAllBuildVolumeBlowerFans(BuildVolumeBlowerSettings.AutoOnSpeed);
-
-                            // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
-                            if (Math.Abs(bvHeater1.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
-                                Math.Abs(bvHeater2.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
-                                Math.Abs(bvHeater3.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
-                            {
-                                Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        protected void ConfigureLogger(Controller controller)
-        {
-            int check = controller.InitialConfiguration.DataLoggerGap;
-            controller.DataLogger.Gap = check;
-            controller.DataLogger.LogMode = controller.InitialConfiguration.DataLoggerMode;
-            controller.DataLogger.UploadRefreshPeriod = controller.InitialConfiguration.UploadRefreshPeriod;
-            controller.AxesList.RemoveAll(s => s.PortId == H0.PortId || s.PortId == H1.PortId); // Remove Heaters from axis list so they can be manually added below. 
-            controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
-
-            //// Port     A B C D E  F  G      H
-            //// Group    1 2 3 4 5  6  7      8
-            //// Axis     X Y Z E H0 H1 Swap  Misc
-
-            // H0
-            Register tempRef = new Register(Registers240.Controller101.TEMPERATURE_REFERENCE_H0);
-            Register temp = new Register(Registers240.Controller101.TEMPERATURE_H0);
-            Register partFanDuty = new Register(Registers240.Controller101.PART_FAN_T0_DUTY);
-            Register partFanEnable = new Register(Registers240.Controller101.PART_FAN_T0_ENABLE);
-            Axis fanAxis = new Axis(partFanDuty.PortId, Messenger101);
-            int group = (int)Heaters[0].PortId + 1;
-            controller.DataLogger.ConfigureLogDataEntry(Heaters[0], $"{tempRef.ArrayType}", isArray: true, tempRef.Index, group, 1);
-            controller.DataLogger.ConfigureLogDataEntry(Heaters[0], $"{temp.ArrayType}", isArray: true, temp.Index, group, 2);
-            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanDuty.ArrayType}", isArray: true, partFanDuty.Index, group, 3);
-            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanEnable.ArrayType}", isArray: true, partFanEnable.Index, group, 4);
-            controller.DataLogger.ConfigureLogDataEntry(Heaters[0], $"MotorCurr", isArray: false, 0, group, 5);
-
-            // H1
-            tempRef = new Register(Registers240.Controller101.TEMPERATURE_REFERENCE_H1);
-            temp = new Register(Registers240.Controller101.TEMPERATURE_H1);
-            partFanDuty = new Register(Registers240.Controller101.PART_FAN_T1_DUTY);
-            partFanEnable = new Register(Registers240.Controller101.PART_FAN_T1_ENABLE);
-            fanAxis = new Axis(partFanDuty.PortId, Messenger101);
-            group = (int)Heaters[1].PortId + 1;
-            controller.DataLogger.ConfigureLogDataEntry(Heaters[1], $"{tempRef.ArrayType}", isArray: true, tempRef.Index, group, 1);
-            controller.DataLogger.ConfigureLogDataEntry(Heaters[1], $"{temp.ArrayType}", isArray: true, temp.Index, group, 2);
-            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanDuty.ArrayType}", isArray: true, partFanDuty.Index, group, 3);
-            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanEnable.ArrayType}", isArray: true, partFanEnable.Index, group, 4);
-            controller.DataLogger.ConfigureLogDataEntry(Heaters[1], $"MotorCurr", isArray: false, 0, group, 5);
-
-
-            // Swap Axis
-            var swapAxis = SwapAxis as Axis;
-            group = (int)swapAxis.PortId + 1;
-            controller.DataLogger.ConfigureLogDataEntry(swapAxis, "PosRef", false, 0, group, entryNum: 1);
-            controller.DataLogger.ConfigureLogDataEntry(swapAxis, "Pos", false, 0, group, entryNum: 2);
-            controller.DataLogger.ConfigureLogDataEntry(swapAxis, "dPosRef", false, 0, group, entryNum: 3);
-            controller.DataLogger.ConfigureLogDataEntry(swapAxis, "Vel", true, 3, group, entryNum: 4);
-            controller.DataLogger.ConfigureLogDataEntry(swapAxis, "MotorCurr", false, 0, group, entryNum: 5);
-
-            // ADD CNC Segment ID
-            Register activeHeadReg = new Register(Registers240.Controller101.ACTIVE_TOOL_HEAD);
-            group = 8;
-            controller.DataLogger.ConfigureLogDataEntry((ToolHeads[0].X as Axis), $"CNCAStatus", isArray: true, index: 9, group: group, 1);
-            controller.DataLogger.ConfigureLogDataEntry((ToolHeads[0].X as Axis), $"{activeHeadReg.ArrayType}", isArray: true, activeHeadReg.Index, group, 2);
-            controller.DataLogger.ConfigureLogDataEntry((ToolHeads[0].Z as Axis), $"PosBeforeMap", isArray: false, 0, group, 3);
-            controller.DataLogger.ConfigureLogDataEntry((ToolHeads[0].Z as Axis), $"MapErrOffset", isArray: false, 0, group, 4);
-
-            // controller.DataLogger.ConfigureLogDataEntry(SwapAxis, $"UserParam", isArray: true, index: 35, group: group, 2);
-        }
-
-
-        #endregion Protected
-
-        #region Private
-
-        private void Disconnect(bool disconnecting)
-        {
-            if (disconnecting)
-            {
-                Hardware.Data.DataManager.Instance.DisconnectPwmBoard();
-                DisconnectIOBoard();
-            }
-
-            _statusMonitor.OnCycleEnded -= Monitor.DoMonitorActions;
-            _alarmsMonitor.OnCycleEnded -= AlarmMonitor.DoMonitorActions;
-
-            Thread.Sleep(_statusMonitor.RefreshTime);               // Allow last cycle to complete before disconnect
-
-            SmartFeeder.Disconnect();
-            _peripheralsMonitor?.Stop(true);
-        }
-
-
-        private void ReloadBedParameters()
-        {
-            BedSettings = Settings.BedSettings.Load(File.ReadAllText($"{base.ConfigFilePath}{FileNames.BED_PARAMS}"));
-        }
-
-        private Axis GetAxisByAxisId(AxisId axisId)
-        {
-            // Modifying to be
-
-            Axis axis = MainAxes.FirstOrDefault(a => a.ID == axisId);
-            if (axis == null)
-                axis = Extruders.FirstOrDefault(a => a.ID == axisId);
-            if (axis == null)
-                throw new Exception($"{axisId} is not declared in product");
-            return axis;
-        }
-
-        private void LoadUnloadAbort(int toolhead)
-        {
-            SmartFeeder.Stop(toolhead);
-            SmartFeeder.Stop(toolhead + 1);
-
-            ToolHeads[toolhead].Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[CurrentToolHead.ID]);
-            ToolHeads[toolhead].Extruder.Stop();
-        }
-
-        /// <summary>
-        /// Subroutine to sample specific coordinate on the bed
-        /// </summary>
-        /// <param name="startXY"></param>
-        /// <param name="toolHead"></param>
-        /// <returns></returns>
-        private double SampleBedPoint(double[] startXY, int toolHead = -1)
-        {
-            var currentToolhead = toolHead < 0 ? CurrentToolHead : ToolHeads[toolHead];
-
-            ToolHeads[ActiveToolHeadId].Extruder.Disable();
-
-            TopoEnable = TopoState.Disabled;
-            _mre.Set();
-
-            CurrentToolHead.Z.MoveAbsolute(position: BedSettings.RoughTouchPosition[2], speed: UserSettings.ZSpeed);
-
-            while (CurrentToolHead.Z.IsInMotion)
-            {
-                if (!_mre.WaitOne(100))
-                {
-                    return double.NaN;
-                }
-            }
-
-            Logger.WriteDebug($"Switching to TOUCH MODE");
-            SwapToolhead(ActiveToolHeadId, SwapToolheadMode.TOUCH_MODE);
-            ToolHeads[ActiveToolHeadId].Extruder.Disable();
-            Logger.WriteDebug($"Tool now in TOUCH MODE");
-
-            // Keep nozzle at constant temp
-            Logger.WriteDebug($"Tool heating up to reference temp");
-
-            var refTemp = UserSettings.ToolheadStandbyTemps[toolHead];
-            ToolHeads[ActiveToolHeadId].Heater.Setpoint = refTemp;
-            ToolHeads[ActiveToolHeadId].Heater.Enable = true;
-
-            while (Math.Abs(ToolHeads[ActiveToolHeadId].Heater.Temperature - ToolHeads[ActiveToolHeadId].Heater.Setpoint) > 10.0)
-            {
-                if (!_mre.WaitOne(100))
-                {
-                    return double.NaN;
-                }
-            }
-
-            // Open up negative position limit on Z axis during probe.
-            CurrentToolHead.Z.SetPositionLimits(BedSettings.MinZ, CurrentToolHead.Z.MaxPositionLimit);
-
-            CurrentToolHead.X.MoveAbsolute(position: startXY[0], speed: BedSettings.RoutineXYSpeed);
-            CurrentToolHead.Y.MoveAbsolute(position: startXY[1], speed: BedSettings.RoutineXYSpeed);
-
-            while (CurrentToolHead.X.IsInMotion || CurrentToolHead.Y.IsInMotion)
-            {
-                if (!_mre.WaitOne(100))
-                {
-                    return double.NaN;
-                }
-            }
-
-            Logger.WriteDebug($"Starting Touch Routine at ({startXY[0]},{startXY[1]})");
-            Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
-            Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
-            Controller101.SetRegister((currentToolhead as HseToolheadBase).Reg_StartTouchRoutine.ToString(), true);
-            Thread.Sleep(100);
-
-            while (Controller101.GetRegister<bool>((CurrentToolHead as HseToolheadBase).Reg_StartTouchRoutine.ToString()))
-            {
-                if (!_mre.WaitOne(100))
-                {
-                    return double.NaN;
-                }
-
-                Logger.WriteDebug($"Sensor Value: {ActiveToolHeadTrigger}");
-            }
-
-            if (!_mre.WaitOne(100))
-            {
-                return double.NaN;
-            }
-
-            CurrentToolHead.Z.MoveAbsolute(position: BedSettings.RoughTouchPosition[2], speed: UserSettings.ZSpeed);
-
-            while (CurrentToolHead.Z.IsInMotion)
-            {
-                if (!_mre.WaitOne(100))
-                {
-                    return double.NaN;
-                }
-            }
-
-            return GetTouchSample();
-        }
-
-        /// <summary>
-        /// Returns toolhead index 
-        /// 0/2 = 0, 1/2 = 0, 2/2 = 1, 3/2 = 1
-        /// </summary>
-        /// <param name="canisterNum"></param>
-        /// <returns></returns>
-        private static int GetToolheadFromCanister(int canisterNum)
-        {
-            return canisterNum / 2;
-        }
-
-        private string CanisterGenericError(int canisterNum, string invalidAction)
-        {
-            bool hsSensor = SmartFeeder.ToolheadSensors[GetToolheadFromCanister(canisterNum)];
-            bool pSensor = SmartFeeder.PreloadSensors[canisterNum];
-            return $"Canister {canisterNum}, {invalidAction}, current state: {SmartFeeder.GetState(canisterNum).ToString()}, HS_Sensor[{hsSensor}], preloadSensor[{pSensor}]";
-        }
-
-
-        #endregion Private
 
         #endregion Methods
 

@@ -13,7 +13,7 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// Auto Home
     /// </summary>
-    class Gcode28 : GcodeBase
+    public class Gcode28 : GcodeBase
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {

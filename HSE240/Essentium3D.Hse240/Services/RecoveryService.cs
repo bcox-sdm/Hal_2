@@ -98,8 +98,6 @@ namespace Essentium3D.Hse240.Services
             }
 
             await Task.Delay(1000);
-            var result = _controller.GetAxesFault();
-           
 
             if (_controller.GetAxesFault())
             {

@@ -10,7 +10,7 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// Wait
     /// </summary>
-    class Gcode4 : GcodeBase
+    public class Gcode4 : GcodeBase
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {

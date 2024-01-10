@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Interfaces.Settings
 {
-    public interface IHseToolheadSettings
+    public interface IHseToolheadSettings: IToolheadSettings
     {
         double[] CalibrationStartPoints { get; set; }
         double G27_P0_1_Z { get; set; }
@@ -19,14 +19,9 @@ namespace Essentium3D.Hse.Interfaces.Settings
         int HozzleSafetyOpenOutputNum { get; set; }
         int Id { get; set; }
         double MappingXStart { get; set; }
-        double MaxExtruderErrorMMDefault { get; set; }
-        double MaxExtruderErrorMMPrinting { get; set; }
         int[] OffsetRTD { get; set; }
-        double[] Offsets { get; set; }
-        Dictionary<ParkOptions, double[]> ParkParameters { get; set; }
         int TouchSensorInputNum { get; set; }
         char TouchSensorPort { get; set; }
-        double ToolOffset { get; set; }
         double TriggerDistance { get; set; }
         Dictionary<WipeOptions, double> WipeFeedrates { get; set; }
         Dictionary<WipeOptions, List<double[]>> WipeMovements { get; set; }

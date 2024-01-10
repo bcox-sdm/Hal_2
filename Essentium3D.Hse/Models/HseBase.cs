@@ -212,7 +212,8 @@ namespace Essentium3D.Hse.Models
 
         #region IHse
 
-        public int ActiveToolHeadId { get; set; }
+        internal sealed override List<IToolhead> BasicToolHeads => ToolHeads.ToList<IToolhead>();
+
         public List<IHsehead> ToolHeads { get; private set; }
         public IHsehead CurrentToolHead => ToolHeads[ActiveToolHeadId];
         /// <summary>
@@ -327,38 +328,12 @@ namespace Essentium3D.Hse.Models
 
         #region IMachine.Properties
 
-        public override bool IsHomeSuccessful => ToolHeads.All(t => t.IsHomeSuccessful);
 
-        public override bool IsMoving
-        {
-            get
-            {
-                var flag = false;
-                ToolHeads.ForEach(t => flag |= t.IsInMotion);
-                return flag;
-            }
-
-        }
-        public override bool IsHoming
-        {
-            get
-            {
-                var isHoming = false;
-                ToolHeads.ForEach(t => isHoming |= t.IsHoming);
-
-                return isHoming;
-            }
-        }
 
         #endregion
 
         #region IMachine.Methods
-        public override void GroupMoveRelative(MoveRelativeCommand distances)
-        {
-            CurrentToolHead.X.MoveRelative(distances.X < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.X, distances.XYSpeed == 0 ? XYSpeed : distances.XYSpeed);
-            CurrentToolHead.Y.MoveRelative(distances.Y < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Y, distances.XYSpeed == 0 ? XYSpeed : distances.XYSpeed);
-            CurrentToolHead.Z.MoveRelative(distances.Z < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Z, distances.ZSpeed == 0 ? ZSpeed : distances.ZSpeed);
-        }
+
         /// <summary>
         /// Reset all axes
         /// </summary>
@@ -377,15 +352,6 @@ namespace Essentium3D.Hse.Models
             }
         }
 
-        public virtual bool GetAxisFault()
-        {
-
-            bool axisFault = MainAxes.Any(a => !a.NoFault);
-            bool heaterFault = Heaters.Any(a => !a.NoFault);
-
-            return axisFault || heaterFault;
-        }
-
         public override void AbortAll()
         {
             MainAxes.ForEach(a => a.Abort());
@@ -399,25 +365,6 @@ namespace Essentium3D.Hse.Models
         {
             base.StopAll();
             Extruders.ForEach(e => e.Stop());
-        }
-
-        public override void MoveToPoint(double x, double y, double z, bool safeZFirst = false)
-        {
-            CurrentToolHead.Z.MoveAbsolute(z, ZSpeed);
-            while (safeZFirst & CurrentToolHead.Z.IsInMotion)
-            {
-                Thread.Sleep(50);
-                if (IsAborted)
-                {
-                    return;
-                }
-            }
-            if (IsAborted)
-            {
-                return;
-            }
-            CurrentToolHead.X.MoveAbsolute(x, XYSpeed);
-            CurrentToolHead.Y.MoveAbsolute(y, XYSpeed);
         }
         /// <summary>
         /// Assuming Z is the vertical axis this allows to change the limits depending if is printing or on standby operation
@@ -500,7 +447,6 @@ namespace Essentium3D.Hse.Models
 
         #region Protected
 
-
         /// <summary>
         /// Main T0 Gantry Axes
         /// </summary>
@@ -530,9 +476,6 @@ namespace Essentium3D.Hse.Models
         /// T0 Heater
         /// </summary>
         protected HseToolheadBase T0 { get; set; }
-
-
-
 
         /// <summary>
         /// Heaters
@@ -667,9 +610,6 @@ namespace Essentium3D.Hse.Models
             }
         }
         #endregion Protected
-
-
-
 
     }
 }

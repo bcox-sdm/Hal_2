@@ -341,6 +341,7 @@ namespace Essentium3D.Hse.Models
                 var commutated = CommutateMainAxes();
             }
         }
+
         public virtual void EnableAll()
         {
             _controllers.ForEach(c => c.AxesList.ForEach(a => a.Enable()));

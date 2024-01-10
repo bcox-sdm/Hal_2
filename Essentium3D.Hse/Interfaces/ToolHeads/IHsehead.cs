@@ -7,7 +7,6 @@ namespace Essentium3D.Hse.Interfaces.ToolHeads
 {
     public interface IHsehead : IToolhead
     {
-        int ID { get; }
         IHeater Heater { get; }
         IPulseWidthModulation PartFan { get; set; }
         double TriggerDistance { get; set; }
@@ -18,7 +17,5 @@ namespace Essentium3D.Hse.Interfaces.ToolHeads
         double MappingXStart { get; set; }
         double MaxExtruderErrorMMDefault { get; set; }
         double MaxExtruderErrorMMPrinting { get; set; }
-        //double[] BedXLimits { get; set; }
-        //double[] BedYLimits { get; set; }
     }
 }

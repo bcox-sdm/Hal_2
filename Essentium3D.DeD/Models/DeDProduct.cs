@@ -159,15 +159,13 @@ namespace Essentium3D.DeD.Models
             Z2 = AxisFactory.Instance.Create($"{_axisFilePath}{FileNames.Z2}", Messenger101); //Z2 xml configuration file
             Z3 = AxisFactory.Instance.Create($"{_axisFilePath}{FileNames.Z3}", Messenger101); //Z3 xml configuration file
             E0 = new AgitoExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Backup().Save().Cast(), Messenger101);
-            H0 = new AgitoHeater(Settings.H0.Load($"{_axisFilePath}{FileNames.H0}").Backup().Save().Cast(), Messenger101);
         }
 
         public override void CreateAxesList()
         {
             Controller101Axes = new List<Axis> { X0, Y0, Z0, E0 }; //H0 - Need to figure out H0, this is not a driver but an IO module and does not have the same available commands.
             MainAxes = new List<AgitoMainAxis> { X0, Y0, Z0 };
-            SynchronizedAxes = new List<Axis> { Z2, Z3 };
-            Heaters = new List<AgitoHeater> { H0 };  // Make an AgitoLaser class and make this a list of those. 
+            SynchronizedAxes = new List<Axis> { Z2, Z3 }; 
             Extruders = new List<AgitoExtruder> { E0 };
         }
 
@@ -217,7 +215,7 @@ namespace Essentium3D.DeD.Models
         {
             var settingsT0 = ToolheadT0Settings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_0}").Backup().Save();
 
-            T0 = new AgitoDedToolhead(new List<Axis> { X0, Y0, Z0, E0 }, E0, H0, settingsT0);
+            T0 = new AgitoDedToolhead(new List<Axis> { X0, Y0, Z0, E0 }, E0, settingsT0);
             T0.Reg_StartTouchRoutine = new Register(Registers.Controller101.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(Registers.Controller101.TOUCH_DONE_T0);
             T0.Reg_TouchSample = new Register(Registers.Controller101.SAMPLE_T0);
@@ -699,7 +697,7 @@ namespace Essentium3D.DeD.Models
             (var incX, var incY) = increments;
             (var numX, var numY) = nxn;
 
-            var currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            var currentToolhead = toolHead < 0 ? CurrentToolHead : _toolHeads[toolHead];
             var rawSamples = new List<(double, double, double, TriggerSourceType)>();
             var avgSamples = new List<(double, double, double, TriggerSourceType)>();
             var samples = new DenseMatrix(numY, numX);
@@ -1059,7 +1057,7 @@ namespace Essentium3D.DeD.Models
                 if (MotionResult(eMotionAxis.X | eMotionAxis.Y))
                     throw new Exception("Error moving back to original position");
 
-                if (GetAxisFault() || PartHeight > 500 || PartHeight <= 0 || Double.IsNaN(PartHeight) || IsAborted)
+                if (GetAxesFault() || PartHeight > 500 || PartHeight <= 0 || Double.IsNaN(PartHeight) || IsAborted)
                     throw new Exception("Error measuring part surface");
 
                 if (!ManualMeasurement && (Math.Abs(LastPartHeight - PartHeight) > 2))
@@ -1097,7 +1095,6 @@ namespace Essentium3D.DeD.Models
                 CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartDone));
             }
         }
-
         private bool MeasureOneHeight(double[] SamplePoint)
         {
             if (IsAborted)
@@ -1128,14 +1125,13 @@ namespace Essentium3D.DeD.Models
 
             Logger.WriteDebug("Done");
 
-            if (GetAxisFault() || IsAborted)
+            if (GetAxesFault() || IsAborted)
                 throw new Exception("Error measuring part surface");
 
             Logger.WriteInfo($"Sample @ ({SamplePoint[0]:F3}, {SamplePoint[1]:F3}): {PartHeight:F3}");
 
             return true;
         }
-
         public void SetOrigin()
         {
             ToolHeads[0].Offsets[0] = ToolHeads[0].X.Position;
@@ -1169,7 +1165,7 @@ namespace Essentium3D.DeD.Models
                     CommonEvents.Processor.DoTask(new TaskEvent<BaseArgs>(this, AppEvents.MeasurePartReset));
                     // The BLTouch sensor can get locked in a state.  This is a poor way to get around this
                     if (i++ % 10 == 0)
-                        Logger.WriteDebug($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
+                        Logger.WriteDebug($"Sensor Value: {CurrentToolHead.TouchSensor.GetState()}");
                 }
                 Logger.WriteDebug($"Sensor Value: {(CurrentToolHead as AgitoDedToolhead).TouchSensor.GetState()}");
                 valid = Controller101.GetRegister<bool>(Registers.Controller101.VALID_SAMPLE);
@@ -1178,7 +1174,7 @@ namespace Essentium3D.DeD.Models
             double result;
             if (valid && !IsAborted)
             {
-                result = Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Registers.Controller101.SAMPLE_T0)) + _currentToolhead.TriggerDistance;
+                result = Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Registers.Controller101.SAMPLE_T0)) + CurrentToolHead.TriggerDistance;
             }
             else
             {
@@ -1376,7 +1372,7 @@ namespace Essentium3D.DeD.Models
             return (StatusX != InTargetStatType.TARGET_REACHED && (axes & eMotionAxis.X) != 0) || 
                    (StatusY != InTargetStatType.TARGET_REACHED && (axes & eMotionAxis.Y) != 0) ||
                    (StatusZ != InTargetStatType.TARGET_REACHED && (axes & eMotionAxis.Z) != 0) || 
-                   GetAxisFault();
+                   GetAxesFault();
         }
 
         /// <summary>
@@ -1516,9 +1512,9 @@ namespace Essentium3D.DeD.Models
                     Thread.Sleep(100); // Extra sleep for safety
 
                     Logger.WriteDebug($"Moving to X:{point.X}, Y{point.Y}");
-                    _currentToolhead.X.MoveAbsolute(position: point.X, speed: SyncBedParameters.RoutineXYSpeed);
-                    _currentToolhead.Y.MoveAbsolute(position: point.Y, speed: SyncBedParameters.RoutineXYSpeed);
-                    while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+                    CurrentToolHead.X.MoveAbsolute(position: point.X, speed: SyncBedParameters.RoutineXYSpeed);
+                    CurrentToolHead.Y.MoveAbsolute(position: point.Y, speed: SyncBedParameters.RoutineXYSpeed);
+                    while (CurrentToolHead.X.IsInMotion || CurrentToolHead.Y.IsInMotion)
                     {
                         if (_mre.WaitOne(100) == false)
                             return;
@@ -2207,5 +2203,6 @@ namespace Essentium3D.DeD.Models
         {
             throw new NotImplementedException();
         }
+
     }
 }

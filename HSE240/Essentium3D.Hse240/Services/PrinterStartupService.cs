@@ -193,7 +193,6 @@ namespace Essentium3D.Hse240.Services
             CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, CommonEvents.ResetEventLatch));
 
             Thread.Sleep(1000);
-            var result = _controller.GetAxesFault();
 
             if (_controller.GetAxesFault())
             {

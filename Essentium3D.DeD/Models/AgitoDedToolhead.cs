@@ -10,7 +10,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.DeD.Models
 {
-    public class AgitoDedToolhead : HseToolheadBase
+    public class AgitoDedToolhead : ToolheadBase
     {
         public new IToolheadDeDSettings Settings { get; protected set; }
         public Register Reg_MoveToTouch { get; set; }
@@ -19,7 +19,7 @@ namespace Essentium3D.DeD.Models
         public IDigitalInput WireInContact { get; set; }
         public IDigitalInput EStopPressed { get; set; }
 
-        public AgitoDedToolhead(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IToolheadDeDSettings toolHeadConfig) : base(axes, extruder, heater, toolHeadConfig)
+        public AgitoDedToolhead(List<Axis> axes, AgitoExtruder extruder, IToolheadDeDSettings toolHeadConfig) : base(axes, extruder, heater, toolHeadConfig)
         {
             PortId portID = toolHeadConfig.WireContactInputPort.ParseEnum<PortId>();
             IOModule IOSource = new IOModule(portID, axes[0].Messenger);
@@ -31,10 +31,5 @@ namespace Essentium3D.DeD.Models
             EStopPressed = new AgitoDigitalInput(IOSource, toolHeadConfig.EStopPressedInputNum);
         }
 
-        public override void ConfigureRTD()
-        {
-            RTD_101.Gain = Settings.GainRTD[0];
-            RTD_101.Offset = Settings.OffsetRTD[0];
-        }
     }
 }

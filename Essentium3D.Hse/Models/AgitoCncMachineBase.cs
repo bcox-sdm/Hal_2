@@ -31,12 +31,33 @@ namespace Essentium3D.Hse.Models
 {
     /// <summary>
     /// This is an CNC machine based on Agito Control System
+    /// The machine is assumed to have toolheads
     /// </summary>
     public abstract class AgitoCncMachineBase : AgitoMachineBase, ICnc
     {
+        #region Protected
         protected readonly Queue<double> _axesPrintPositions = new Queue<double>();
         protected GcodeSegmentStreamerBase _gcodeSegmentStreamer;
         protected int _gcodeTotal = 0;
+        protected virtual double GetFeedRate()
+        {
+            return ConversionUtilities.PathCountsToUnits(Controller101.CNCA.DPosRef);
+        }
+
+        #endregion
+
+        #region Toolheads
+        /// <summary>
+        /// Used to maintain state of the current toolhead to be used on routines
+        /// </summary>
+        public int ActiveToolHeadId { get; set; }
+        /// <summary>
+        /// Basic current toolhead intended only for base clases
+        /// </summary>
+        private IToolhead _activeToolHead => BasicToolHeads[ActiveToolHeadId];
+        internal abstract List<IToolhead> BasicToolHeads { get; }
+
+        #endregion
 
         #region ICnc
 
@@ -192,20 +213,70 @@ namespace Essentium3D.Hse.Models
         public abstract void PushPrintState();
         #endregion
 
+        #region IMachine
 
-        #region Private
+        /// <summary>
+        /// Returns true if all toolheads in the machine is homed succesfully
+        /// </summary>
+        public override bool IsHomeSuccessful => BasicToolHeads.All(t => t.IsHomeSuccessful);
 
-        protected virtual double GetFeedRate()
+        /// <summary>
+        /// Returns true if any of the toolhedas are moving
+        /// </summary>
+        public override bool IsMoving
         {
-            return ConversionUtilities.PathCountsToUnits(Controller101.CNCA.DPosRef);
+            get
+            {
+                var flag = false;
+                BasicToolHeads.ForEach(t => flag |= t.IsInMotion);
+                return flag;
+            }
+
         }
 
+        /// <summary>
+        /// Returns true if any of the toolheads is moving
+        /// </summary>
+        public override bool IsHoming
+        {
+            get
+            {
+                var isHoming = false;
+                BasicToolHeads.ForEach(t => isHoming |= t.IsHoming);
+
+                return isHoming;
+            }
+        }
+
+        public override void GroupMoveRelative(MoveRelativeCommand distances)
+        {
+            _activeToolHead.X.MoveRelative(distances.X < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.X, distances.XYSpeed == 0 ? XYSpeed : distances.XYSpeed);
+            _activeToolHead.Y.MoveRelative(distances.Y < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Y, distances.XYSpeed == 0 ? XYSpeed : distances.XYSpeed);
+            _activeToolHead.Z.MoveRelative(distances.Z < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Z, distances.ZSpeed == 0 ? ZSpeed : distances.ZSpeed);
+        }
+
+        public override void MoveToPoint(double x, double y, double z, bool safeZFirst = false)
+        {
+            _activeToolHead.Z.MoveAbsolute(z, ZSpeed);
+            while (safeZFirst & _activeToolHead.Z.IsInMotion)
+            {
+                Thread.Sleep(50);
+                if (IsAborted)
+                {
+                    return;
+                }
+            }
+            if (IsAborted)
+            {
+                return;
+            }
+            _activeToolHead.X.MoveAbsolute(x, XYSpeed);
+            _activeToolHead.Y.MoveAbsolute(y, XYSpeed);
+        }
+
+
+
         #endregion
-
-
-
-
-
 
     }
 }

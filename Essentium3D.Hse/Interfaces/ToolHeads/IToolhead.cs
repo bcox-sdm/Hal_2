@@ -7,7 +7,7 @@ namespace Essentium3D.Hse.Interfaces.ToolHeads
 {
     public interface IToolhead
     {
-        IHseToolheadSettings Settings { get; }
+        IToolheadSettings Settings { get; }
         int ID { get; }
         IMainAxis X { get; }
         IMainAxis Y { get; }
