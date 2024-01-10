@@ -152,6 +152,12 @@ namespace Essentium3D.Hse.Models
             return new Version(major, minor, patch);
         }
 
+        protected void Messenger101_MessageErrorEvent(object sender, string error)
+        {
+            Logger.WriteError($"MessageErrorEvent_101: {error}");
+            Logger.WriteError("-----------------------------");
+        }
+
         #endregion
 
         #region IMachine.Properties  

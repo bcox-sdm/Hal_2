@@ -21,13 +21,14 @@ using System.Threading.Tasks;
 using Essentium3D.Hse.Models.Peripherals;
 using Essentium3D.Hse.Models.Features;
 using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Interfaces.Features;
 
 namespace Essentium3D.Hse280.Models
 {
     /// <summary>
     /// Base single head implementation. 
     /// </summary>
-    public abstract partial class HSE280iBase
+    public abstract partial class HSE280iBase : IBedCalibration, IMapCalibration
     {
         #region Private Members
         private double _totalProbeSamples = 1;
@@ -68,7 +69,7 @@ namespace Essentium3D.Hse280.Models
 
         #endregion Events
 
-        public override void AbortCalibrationRoutine()
+        public void AbortCalibrationRoutine()
         {
             _mre.Reset();
 
@@ -169,7 +170,7 @@ namespace Essentium3D.Hse280.Models
         /// <summary>
         /// Triggers ZhomeRoughTouch routine. Single sample in center of bed to compensate the offset from homing
         /// </summary>
-        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
+        public void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
             if (!IsSynchronized)
             {
@@ -1120,7 +1121,7 @@ namespace Essentium3D.Hse280.Models
         /// Bed map for given tool head in a grid based on config parameters.
         /// </summary>
         /// <param name="toolHead"></param>
-        public override void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
+        public void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
             if (!IsSynchronized)
             {
@@ -1425,7 +1426,7 @@ namespace Essentium3D.Hse280.Models
         /// <param name="bedMapData"></param>
         /// <param name="decayThirdDim"></param>
         /// <returns></returns>
-        public override List<double> CreateBedMapDataTable(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, List<double> bedMapData, bool decayThirdDim = true)
+        protected List<double> CreateBedMapDataTable(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, List<double> bedMapData, bool decayThirdDim = true)
         {
             // Insert zeros on X axis edges so that during an err map swap there are no discontinuities. 
             List<double> errMapList = bedMapData.ToList();

@@ -4,6 +4,7 @@ using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.Monitors;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse.Models.Monitors;
@@ -245,7 +246,7 @@ namespace Essentium3D.Hse280.Models
             Codes.Add("G27", G27);
 
             // Create instances of machine specific mcode classes  
-            Mcode107 M107 = new Mcode107(ToolHeads);
+            Mcode107 M107 = new Mcode107(ToolHeads.Cast<IToolhead>().ToList());
             Mcode142 M142 = new Mcode142();
             Mcode192 M192 = new Mcode192();
             MCode255 M255 = new MCode255();

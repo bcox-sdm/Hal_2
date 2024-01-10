@@ -7,10 +7,11 @@ using Essentium3D.Hse.Models;
 using System;
 using System.Threading;
 using Essentium3D.Support.Extensions;
+using Essentium3D.Hse.Interfaces.Features;
 
 namespace Essentium3D.Hse280.Models
 {
-    public partial class Hse280iProduct
+    public partial class Hse280iProduct: IBedCalibration
     {
 
         public override void Park(ParkOptions parkOption = ParkOptions.Purge, bool retractExtruder = false)
@@ -135,7 +136,7 @@ namespace Essentium3D.Hse280.Models
             }
         }
 
-        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
+        public void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
             if (!IsSynchronized)
             {
@@ -239,7 +240,7 @@ namespace Essentium3D.Hse280.Models
             EnableDynamicJogLimits = true;
         }
 
-        public override void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
+        public void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
             if (!IsSynchronized)
             {

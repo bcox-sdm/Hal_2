@@ -98,7 +98,7 @@ namespace Essentium3D.Hse280.Models
 
         public bool up103Done { get; internal set; }
 
-        public override double TopoDisipationDistance { get => BedMapSettings.ZTopoDisipationPosition; set => BedMapSettings.ZTopoDisipationPosition = value; }
+        public double TopoDisipationDistance { get => BedMapSettings.ZTopoDisipationPosition; set => BedMapSettings.ZTopoDisipationPosition = value; }
 
         public override bool IsHoming
         {
@@ -207,7 +207,6 @@ namespace Essentium3D.Hse280.Models
 
         }
 
-
         /// <summary>
         /// Gets/Sets the active head to the user program. 
         /// Register is only used in TCommand so far. Used for hozzle CTE
@@ -218,13 +217,13 @@ namespace Essentium3D.Hse280.Models
             set => Controller101.SetRegister<int>(registers.Controller101.ACTIVE_TOOL_HEAD, value);
         }
 
-        public override double DynamicZOffset
+        public double DynamicZOffset
         {
             get => _currentToolhead.Z.ConvertToUserUnits(Controller101.GetRegister<int>(registers.Controller101.USER_Z_OFFSET));
             set => Controller101.SetRegister<int>(registers.Controller101.USER_Z_OFFSET, _currentToolhead.Z.ConvertToCounts(value));
         }
 
-        public override TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
+        public TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
 
         public double CalibrationMinZ
         {
