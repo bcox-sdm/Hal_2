@@ -55,7 +55,7 @@ namespace Essentium3D.Hse.Models
         /// Basic current toolhead intended only for base clases
         /// </summary>
         private IToolhead _activeToolHead => BasicToolHeads[ActiveToolHeadId];
-        internal abstract List<IToolhead> BasicToolHeads { get; }
+        protected abstract List<IToolhead> BasicToolHeads { get; }
 
         #endregion
 
@@ -248,6 +248,25 @@ namespace Essentium3D.Hse.Models
             }
         }
 
+
+        AgitoStatusItem<LoggerState> _loggerState;
+        public override bool DataLoggerState
+        {
+            get
+            {
+                if (_loggerState == null)
+                    return false;
+                switch (_loggerState.Value)
+                {
+                    case LoggerState.LOGGING:
+                        return true;
+                    case LoggerState.NOT_LOGGING:
+                    case LoggerState.TEMPORARY_PAUSED:
+                    default:
+                        return false;
+                }
+            }
+        }
         public override void GroupMoveRelative(MoveRelativeCommand distances)
         {
             _activeToolHead.X.MoveRelative(distances.X < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.X, distances.XYSpeed == 0 ? XYSpeed : distances.XYSpeed);

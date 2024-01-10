@@ -9,6 +9,7 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Interfaces.Features;
 using Essentium3D.Hse.Interfaces.Monitors;
+using Essentium3D.Hse.Interfaces.Settings;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.ModelLibrary;
@@ -650,8 +651,8 @@ namespace Essentium3D.Hse240.Models
                 t.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
 
                 //send the hozzle CTE ratio to the user programs. 
-                Controller101.SetRegister((t as HseToolheadBase).Reg_HozzleCTE_Num.ToString(), t.Settings.Hozzle_CTE_Num);
-                Controller101.SetRegister((t as HseToolheadBase).Reg_HozzleCTE_Den.ToString(), t.Settings.Hozzle_CTE_Den);
+                Controller101.SetRegister((t as HseToolheadBase).Reg_HozzleCTE_Num.ToString(), (t.Settings as IHseToolheadSettings).Hozzle_CTE_Num);
+                Controller101.SetRegister((t as HseToolheadBase).Reg_HozzleCTE_Den.ToString(), (t.Settings as IHseToolheadSettings).Hozzle_CTE_Den);
                 Controller101.SetRegister((t as HseToolheadBase).Reg_RefTemp.ToString(), (int)UserSettings.ToolheadStandbyTemps[t.ID]);
             });
 

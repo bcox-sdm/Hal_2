@@ -269,9 +269,9 @@ namespace Essentium3D.DeD.Models
         #endregion
 
         #region DED.Toolhead
-        internal List<IToolhead> BasicToolHeads => ToolHeads;  // Used on base clases
-        public List<IToolhead> ToolHeads { get; private set; }
-        public IToolhead CurrentToolHead => ToolHeads[ActiveToolHeadId];
+        protected sealed override List<IToolhead> BasicToolHeads => ToolHeads.ToList<IToolhead>();  // Used on base clases
+        public List<AgitoDedToolhead> ToolHeads { get; private set; }
+        public AgitoDedToolhead CurrentToolHead => ToolHeads[ActiveToolHeadId];
         /// <summary>
         /// Contains all parameters related to bed control
         /// </summary>
@@ -306,7 +306,7 @@ namespace Essentium3D.DeD.Models
         /// <summary>
         /// T0 Heater
         /// </summary>
-        protected IToolhead T0 { get; set; }
+        protected AgitoDedToolhead T0 { get; set; }
 
         /// <summary>
         /// Returns involved toolheads on a gcode file
@@ -417,7 +417,7 @@ namespace Essentium3D.DeD.Models
             }
 
             // Save bed position
-            _axesPrintPositions.Enqueue(Z.Position);
+            _axesPrintPositions.Enqueue(Z0.Position);
         }
 
         public override void MoveToPoint(double x, double y, double z, bool safeZFirst = false) //TODO: 
@@ -446,14 +446,11 @@ namespace Essentium3D.DeD.Models
             get
             {
                 var isHoming = false;
-                _toolHeads.ForEach(t => isHoming |= t.IsHoming);
+                ToolHeads.ForEach(t => isHoming |= t.IsHoming);
 
                 return isHoming;
             }
         }
-
-        public override bool IsHomeSuccessful => base.IsHomeSuccessful;
-        public override double PrintProgress => throw new NotImplementedException();
         public override bool IsPaused { get => Messenger101.GetRegister<bool>(Registers.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(Registers.Controller101.PRINT_PAUSED, value); }
         public override string ConfigFilePath => $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}";
         public bool IsSynchronized => Messenger101.GetRegister<bool>(Registers.Controller101.AXES_SYNCHRONIZE_Z);
@@ -461,7 +458,6 @@ namespace Essentium3D.DeD.Models
         public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(Registers.Controller101.TOUCH_DONE_CAL);
         public override bool StepMode { get { return Controller101.CNCA.StepMode == ON_OFF.ON; } set { Controller101.CNCA.StepMode = value? ON_OFF.ON: ON_OFF.OFF; } }
         public override int FeedrateOverride { get { return Controller101.CNCA.Percents; } set { Controller101.CNCA.Percents = value; } }
-        public bool IsTouchActive => Messenger101.GetRegister<bool>(CurrentToolHead.Reg_StartTouchRoutine.ToString());
         public CalibrationSettings CalibrationSettings { get; set; }
         public double CalibrationMinZ { get => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Registers.Controller101.MIN_Z_CAL)); set => Controller101.SetRegister(Registers.Controller101.MIN_Z_CAL, Z0.ConvertToCounts(value)); }
         public double CalibrationProgress => GetCalibrationStatus();

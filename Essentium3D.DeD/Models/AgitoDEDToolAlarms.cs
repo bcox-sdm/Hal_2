@@ -1,6 +1,7 @@
 ﻿using Common.Events;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
+using Essentium3D.DeD.Models;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Models.Agito;
@@ -54,9 +55,9 @@ namespace Essentium3D.Hse.Models
         public IStatusItem<CiStatus_1> CiStatus_1_E { get; private set; }
 
 
-        private readonly HseToolheadBase _toolHead;
+        private readonly AgitoDedToolhead _toolHead;
 
-        public AgitoDEDToolAlarms(HseToolheadBase toolhead)
+        public AgitoDEDToolAlarms(AgitoDedToolhead toolhead)
         {
             _toolHead = toolhead;
             _criticalAxisErrors = AxisErrorCodes.CRITICAL_ERROR | AxisErrorCodes.POSITION_ERROR; 

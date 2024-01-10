@@ -35,6 +35,7 @@ using Essentium3D.Hse.Settings.Peripherals;
 using CommonNet6.Settings;
 using Essentium3D.Hse240.Models.GCode;
 using Essentium3D.Hse.Interfaces.ToolHeads;
+using Essentium3D.Hse.Interfaces.Settings;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -844,8 +845,8 @@ namespace Essentium3D.Hse240.Models
             T0.PartFan = HardwareDevices.Single<PwmFan2>();
             T1.PartFan = HardwareDevices.Single<PwmFan4>();
 
-            SwapAxis.SwapToolHeadList[0].TouchSensor = new AgitoDigitalInput(new Axis((PortId)Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum);
-            SwapAxis.SwapToolHeadList[1].TouchSensor = new AgitoDigitalInput(new Axis((PortId)Enum.Parse(typeof(PortId), T1.Settings.TouchSensorPort.ToString()), Messenger101), T1.Settings.TouchSensorInputNum);
+            SwapAxis.SwapToolHeadList[0].TouchSensor = (T0.TouchSensor as AgitoDigitalInput);
+            SwapAxis.SwapToolHeadList[1].TouchSensor = (T1.TouchSensor as AgitoDigitalInput);
 
             ToolHeads.Add(T0);
             ToolHeads.Add(T1);
@@ -2452,9 +2453,9 @@ namespace Essentium3D.Hse240.Models
         {
             int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
 
-            var startX = ToolHeads[useToolHead].Settings.CalibrationStartPoints[0];
-            var startY = ToolHeads[useToolHead].Settings.CalibrationStartPoints[1];
-            var startZ = ToolHeads[useToolHead].Settings.CalibrationStartPoints[2];
+            var startX = (ToolHeads[useToolHead].Settings as IHseToolheadSettings).CalibrationStartPoints[0];
+            var startY = (ToolHeads[useToolHead].Settings as IHseToolheadSettings).CalibrationStartPoints[1];
+            var startZ = (ToolHeads[useToolHead].Settings as IHseToolheadSettings).CalibrationStartPoints[2];
             var inc = CalibrationSettings.FlatIncrement;
             var n = CalibrationSettings.FlatNumberOfPoints;
             var minZ = CalibrationSettings.MinZ;
@@ -3035,9 +3036,9 @@ namespace Essentium3D.Hse240.Models
             if (_toolHead < 0)
                 _toolHead = CurrentToolHead.ID == 0 ? 0 : 1;
 
-            var startX = ToolHeads[toolHead].Settings.CalibrationStartPoints[0];
-            var startY = ToolHeads[toolHead].Settings.CalibrationStartPoints[1];
-            var startZ = ToolHeads[toolHead].Settings.CalibrationStartPoints[2];
+            var startX = (ToolHeads[_toolHead].Settings as IHseToolheadSettings).CalibrationStartPoints[0];
+            var startY = (ToolHeads[_toolHead].Settings as IHseToolheadSettings).CalibrationStartPoints[1];
+            var startZ = (ToolHeads[_toolHead].Settings as IHseToolheadSettings).CalibrationStartPoints[2];
 
             return TriggerDistanceCalibration((startX, startY, startZ), CalibrationSettings.MinZ, _toolHead);
         }
@@ -3049,9 +3050,11 @@ namespace Essentium3D.Hse240.Models
             if (_toolHead < 0)
                 _toolHead = CurrentToolHead.ID == 0 ? 0 : 1;
 
-            var startX = ToolHeads[toolHead].Settings.CalibrationStartPoints[0];
-            var startY = ToolHeads[toolHead].Settings.CalibrationStartPoints[1];
-            var startZ = ToolHeads[toolHead].Settings.CalibrationStartPoints[2];
+            var settings = (ToolHeads[_toolHead].Settings as IHseToolheadSettings);
+
+            var startX = settings.CalibrationStartPoints[0];
+            var startY = settings.CalibrationStartPoints[1];
+            var startZ = settings.CalibrationStartPoints[2];
 
             return LockDistanceCalibration((startX, startY, startZ), CalibrationSettings.MinZ, _toolHead);
         }

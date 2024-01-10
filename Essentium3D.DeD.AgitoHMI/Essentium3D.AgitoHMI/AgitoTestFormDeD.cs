@@ -346,27 +346,13 @@ namespace Essentium3D.AgitoHMI
 
         void CheckTopoState()
         {
-            //TODO: Add TopoCheck to StatusHandler
-            if (_product.IsConnected)
-            {
-                TopoState currentTopo = _product.TopoEnable;
-                if (currentTopo == TopoState.Disabled)
-                {
-                    rbtnDisableTopo.Checked = true;
-                }
-                else if (currentTopo == TopoState.Enabled)
-                {
-                    rbtnEnable_Topo.Checked = true;
-                }
-                else
-                    Logger.WriteError("Error Reading Topo State.");
-            }
+            MessageBox.Show("Topo map is not implemented on DED");
         }
 
         private async void btnHome_Click(object sender, EventArgs e)
         {
             Logger.WriteDebug("Home_Click");
-            _product.TopoEnable = TopoState.Disabled;
+            //_product.TopoEnable = TopoState.Disabled;
 
             EnableUIButtons(false);
 
@@ -1048,7 +1034,7 @@ namespace Essentium3D.AgitoHMI
             catch (ArgumentOutOfRangeException)
             {
             }
-            catch (Exception ex)
+            catch (Exception)
             {
             }
         }
@@ -1142,7 +1128,7 @@ namespace Essentium3D.AgitoHMI
                 try
                 {
                     // Disable Topo
-                    _product.TopoEnable = TopoState.Disabled;
+                    //product.TopoEnable = TopoState.Disabled;
 
                     double startX = double.Parse(tbCalStartX.Text);
                     double startY = double.Parse(tbCalStartY.Text);
@@ -1237,20 +1223,25 @@ namespace Essentium3D.AgitoHMI
 
         private void rbtnDisableTopo_CheckedChanged(object sender, EventArgs e)
         {
-            if (rbtnDisableTopo.Checked)
-                _product.TopoEnable = TopoState.Disabled;
+            MessageBox.Show("Topo not implemented on this product");
+            //if (rbtnDisableTopo.Checked)
+                //_product.TopoEnable = TopoState.Disabled;
         }
 
         private void rbtnEnable_Topo_CheckedChanged(object sender, EventArgs e)
         {
-            if (rbtnEnable_Topo.Checked)
-                _product.TopoEnable = TopoState.Enabled;
+
+            MessageBox.Show("Topo not implemented on this product");
+            //if (rbtnEnable_Topo.Checked)
+            //_product.TopoEnable = TopoState.Enabled;
         }
 
         private void rbtnEnableT0_Topo_CheckedChanged(object sender, EventArgs e)
         {
-            if (rbtnEnableT0_Topo.Checked)
-                _product.TopoEnable = TopoState.SetToT0;
+
+            MessageBox.Show("Topo not implemented on this product");
+            //if (rbtnEnableT0_Topo.Checked)
+                //_product.TopoEnable = TopoState.SetToT0;
         }
 
         private void cbBVLights_CheckedChanged(object sender, EventArgs e)
@@ -1552,7 +1543,7 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private async void btnFind0Bed_Click(object sender, EventArgs e)
+        private void btnFind0Bed_Click(object sender, EventArgs e)
         {
             CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, AppEvents.FindBed));
         }

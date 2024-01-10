@@ -395,7 +395,7 @@ namespace Essentium3D.Hse.Models
         #endregion
 
         #region AgitoProduct
-        public bool DataLoggerState { get; }
+        public abstract bool DataLoggerState { get; }
         /// <summary>
         /// AgitoParameters
         /// </summary>

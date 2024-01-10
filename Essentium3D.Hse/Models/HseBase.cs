@@ -212,7 +212,7 @@ namespace Essentium3D.Hse.Models
 
         #region IHse
 
-        internal sealed override List<IToolhead> BasicToolHeads => ToolHeads.ToList<IToolhead>();
+        protected sealed override List<IToolhead> BasicToolHeads => ToolHeads.ToList<IToolhead>();
 
         public List<IHsehead> ToolHeads { get; private set; }
         public IHsehead CurrentToolHead => ToolHeads[ActiveToolHeadId];
