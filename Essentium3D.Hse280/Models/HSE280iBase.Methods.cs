@@ -6,6 +6,7 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse280.Interfaces;
@@ -822,7 +823,7 @@ namespace Essentium3D.Hse280.Models
         {
 
             Park();
-            var _converter = new Hse280AgitoConverter(ToolHeads, CncSettings, Codes);
+            var _converter = new Hse280AgitoConverter(ToolHeads.ToList<IToolhead>(), CncSettings, Codes);
 
             var wipeSegments = WipeUtilities.GenerateWipeSegments(WipeOptions.Both, new List<HseToolheadBase> { _toolHeads[toolhead] });
 
