@@ -11,7 +11,7 @@ namespace Essentium3D.Hse280.Models
         public HseToolheadBase T1 { get; set; }
 
 
-        public bool IsTouchActive => Messenger101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString());
+        public bool IsTouchActive => Messenger101.GetRegister<bool>((CurrentToolHead as HseToolheadBase).Reg_StartTouchRoutine.ToString());
 
         public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(registers.Controller101.TOUCH_DONE_CAL);
     }

@@ -91,8 +91,8 @@ namespace Essentium3D.Hse280.Models
         public TouchRoutineResult StartTouchRoutine(CancellationToken canToken, int toolHead = -1, bool isCalibration = false)
         {
 
-            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-            var touchRoutine_Reg = isCalibration ? registers.Controller101.START_TOUCH_ROUTINE_CAL : currentToolhead.Reg_StartTouchRoutine.ToString();
+            var currentToolhead = toolHead < 0 ? CurrentToolHead : ToolHeads[toolHead];
+            var touchRoutine_Reg = isCalibration ? registers.Controller101.START_TOUCH_ROUTINE_CAL : (currentToolhead as HseToolheadBase).Reg_StartTouchRoutine.ToString();
 
             // Verify active touch sensor state before touch routine starts
             if (currentToolhead.TouchSensor.GetState().ToLogicalState())
@@ -100,7 +100,7 @@ namespace Essentium3D.Hse280.Models
                 return TouchRoutineResult.SensorStuckError;
             }
 
-            _toolHeads[ActiveToolHeadId].Extruder.Disable();
+            ToolHeads[ActiveToolHeadId].Extruder.Disable();
 
             Logger.WriteInfo($"Starting {(isCalibration ? "Calibration" : "Toolhead" + currentToolhead.ID.ToString() + " Touch")} Routine");
             Z0.Enable();
@@ -153,13 +153,13 @@ namespace Essentium3D.Hse280.Models
         public bool GetIsTouchActive(int toolHead = -1)
         {
 
-            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            var currentToolhead = (toolHead < 0 ? CurrentToolHead : ToolHeads[toolHead]) as HseToolheadBase;
             return Messenger101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString());
         }
 
         public double GetCalibrationTouchSample(int toolHead = -1, bool isCalibration = false) //=> Z0.ConvertToUserUnits(Controller101.GetRegister<int>(registers.Controller101.SAMPLE_CAL));
         {
-            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            var currentToolhead = (toolHead < 0 ? CurrentToolHead : ToolHeads[toolHead]) as HseToolheadBase;
             var touchSample = isCalibration ? registers.Controller101.SAMPLE_CAL : currentToolhead.Reg_TouchSample.ToString();
 
             return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(touchSample));
@@ -188,12 +188,12 @@ namespace Essentium3D.Hse280.Models
             Z0.Enable();
 
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[0].Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[0]);
-            _toolHeads[0].Heater.Enable = true;
-            _toolHeads[0].Extruder.Disable();
+            ToolHeads[0].Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[0]);
+            ToolHeads[0].Heater.Enable = true;
+            ToolHeads[0].Extruder.Disable();
 
             // wait for hozzle heat up or cool down
-            while (Math.Abs(_toolHeads[0].Heater.Temperature - _toolHeads[0].Heater.Setpoint) > 10.0)
+            while (Math.Abs(ToolHeads[0].Heater.Temperature - ToolHeads[0].Heater.Setpoint) > 10.0)
             {
                 if (!_mre.WaitOne(100))
                     return;
@@ -206,8 +206,8 @@ namespace Essentium3D.Hse280.Models
             Z0.MinPositionLimit = BedSettings.MinZ;
 
             // Move to Z start postion
-            _currentToolhead.Z.MoveAbsolute(position: BedSettings.RoughTouchPosition[2], speed: BedSettings.RoutineZSpeed);
-            while (_currentToolhead.Z.IsInMotion)
+            CurrentToolHead.Z.MoveAbsolute(position: BedSettings.RoughTouchPosition[2], speed: BedSettings.RoutineZSpeed);
+            while (CurrentToolHead.Z.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
                     return;
@@ -216,10 +216,10 @@ namespace Essentium3D.Hse280.Models
                 return;
 
             // Move to XY start postion
-            _currentToolhead.X.MoveAbsolute(position: BedSettings.RoughTouchPosition[0], speed: BedSettings.RoutineXYSpeed);
-            _currentToolhead.Y.MoveAbsolute(position: BedSettings.RoughTouchPosition[1], speed: BedSettings.RoutineXYSpeed);
+            CurrentToolHead.X.MoveAbsolute(position: BedSettings.RoughTouchPosition[0], speed: BedSettings.RoutineXYSpeed);
+            CurrentToolHead.Y.MoveAbsolute(position: BedSettings.RoughTouchPosition[1], speed: BedSettings.RoutineXYSpeed);
 
-            while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+            while (CurrentToolHead.X.IsInMotion || CurrentToolHead.Y.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
                     return;
@@ -283,12 +283,12 @@ namespace Essentium3D.Hse280.Models
             Z0.Enable();
 
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[0].Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[0]);
-            _toolHeads[0].Heater.Enable = true;
-            _toolHeads[0].Extruder.Disable();
+            ToolHeads[0].Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[0]);
+            ToolHeads[0].Heater.Enable = true;
+            ToolHeads[0].Extruder.Disable();
 
             // wait for hozzle heat up or cool down
-            while (Math.Abs(_toolHeads[0].Heater.Temperature - _toolHeads[0].Heater.Setpoint) > 10.0)
+            while (Math.Abs(ToolHeads[0].Heater.Temperature - ToolHeads[0].Heater.Setpoint) > 10.0)
             {
                 if (!_mre.WaitOne(100))
                     return;
@@ -373,9 +373,9 @@ namespace Essentium3D.Hse280.Models
                     Thread.Sleep(100); // Extra sleep for safety
 
                     Logger.WriteDebug($"Moving to X:{point.X}, Y{point.Y}");
-                    _currentToolhead.X.MoveAbsolute(position: point.X, speed: SyncBedParameters.RoutineXYSpeed);
-                    _currentToolhead.Y.MoveAbsolute(position: point.Y, speed: SyncBedParameters.RoutineXYSpeed);
-                    while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+                    CurrentToolHead.X.MoveAbsolute(position: point.X, speed: SyncBedParameters.RoutineXYSpeed);
+                    CurrentToolHead.Y.MoveAbsolute(position: point.Y, speed: SyncBedParameters.RoutineXYSpeed);
+                    while (CurrentToolHead.X.IsInMotion || CurrentToolHead.Y.IsInMotion)
                     {
                         if (_mre.WaitOne(100) == false)
                             return;
@@ -520,12 +520,12 @@ namespace Essentium3D.Hse280.Models
             Y0.Enable();
             Z0.Enable();
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[0].Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[0]);
-            _toolHeads[0].Heater.Enable = true;
-            _toolHeads[0].Extruder.Disable();
+            ToolHeads[0].Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[0]);
+            ToolHeads[0].Heater.Enable = true;
+            ToolHeads[0].Extruder.Disable();
 
             // wait for hozzle heat up or cool down
-            while (Math.Abs(_toolHeads[0].Heater.Temperature - _toolHeads[0].Heater.Setpoint) > 10.0)
+            while (Math.Abs(ToolHeads[0].Heater.Temperature - ToolHeads[0].Heater.Setpoint) > 10.0)
             {
                 if (!_mre.WaitOne(100))
                     return;
@@ -628,9 +628,9 @@ namespace Essentium3D.Hse280.Models
                     Thread.Sleep(100); // Extra sleep for safety
 
                     Logger.WriteDebug($"Moving to X:{point[0]}, Y{point[1]}");
-                    _currentToolhead.X.MoveAbsolute(position: point[0], speed: SyncBedParameters.RoutineXYSpeed);
-                    _currentToolhead.Y.MoveAbsolute(position: point[1], speed: SyncBedParameters.RoutineXYSpeed);
-                    while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+                    CurrentToolHead.X.MoveAbsolute(position: point[0], speed: SyncBedParameters.RoutineXYSpeed);
+                    CurrentToolHead.Y.MoveAbsolute(position: point[1], speed: SyncBedParameters.RoutineXYSpeed);
+                    while (CurrentToolHead.X.IsInMotion || CurrentToolHead.Y.IsInMotion)
                     {
                         if (_mre.WaitOne(100) == false)
                             return;
@@ -829,12 +829,12 @@ namespace Essentium3D.Hse280.Models
             double refTemp = UserSettings.ToolheadStandbyTemps[toolHead];
 
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[toolHead].Heater.Setpoint = (refTemp);
-            _toolHeads[toolHead].Heater.Enable = true;
-            _toolHeads[toolHead].Extruder.Disable();
+            ToolHeads[toolHead].Heater.Setpoint = (refTemp);
+            ToolHeads[toolHead].Heater.Enable = true;
+            ToolHeads[toolHead].Extruder.Disable();
 
             // wait for hozzle heat up or cool down
-            while (Math.Abs(_toolHeads[toolHead].Heater.Temperature - _toolHeads[toolHead].Heater.Setpoint) > 10.0)
+            while (Math.Abs(ToolHeads[toolHead].Heater.Temperature - ToolHeads[toolHead].Heater.Setpoint) > 10.0)
             {
                 if (!_mre.WaitOne(100))
                     return;
@@ -863,7 +863,7 @@ namespace Essentium3D.Hse280.Models
             startY,
             BedMapSettings.SafeDistance, false);
 
-            while (_currentToolhead.IsInMotion)
+            while (CurrentToolHead.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
                     return;
@@ -894,7 +894,7 @@ namespace Essentium3D.Hse280.Models
                 xVal = startX;
                 for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
                 {
-                    double[] tempPntDouble = { xVal, yVal, (gpResults.ProbeMatrix[i, j] + _currentToolhead.TriggerDistance) };
+                    double[] tempPntDouble = { xVal, yVal, (gpResults.ProbeMatrix[i, j] + CurrentToolHead.TriggerDistance) };
                     bmResults_B4Trans.Add(tempPntDouble);
 
                     xVal += xInc;
@@ -903,12 +903,12 @@ namespace Essentium3D.Hse280.Models
             }
 
             // Move back to home position before exiting.
-            //double xPos = _currentToolhead._x.HomePosition;
-            //double yPos = _currentToolhead._y.HomePosition;
+            //double xPos = CurrentToolHead._x.HomePosition;
+            //double yPos = CurrentToolHead._y.HomePosition;
             //Logger.WriteDebug($"Moving to X:{xPos}, Y{yPos}");
-            //_currentToolhead.X.MoveAbsolute(position: xPos, speed: BedFindParameters.BedLevelingXYSpeed);
-            //_currentToolhead.Y.MoveAbsolute(position: yPos, speed: BedFindParameters.BedLevelingXYSpeed);
-            //while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+            //CurrentToolHead.X.MoveAbsolute(position: xPos, speed: BedFindParameters.BedLevelingXYSpeed);
+            //CurrentToolHead.Y.MoveAbsolute(position: yPos, speed: BedFindParameters.BedLevelingXYSpeed);
+            //while (CurrentToolHead.X.IsInMotion || CurrentToolHead.Y.IsInMotion)
             //{
             //    if (_mre.WaitOne(100) == false)
             //        return;
@@ -1138,12 +1138,12 @@ namespace Essentium3D.Hse280.Models
 
 
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[toolHead].Heater.Setpoint = (refTemp);
-            _toolHeads[toolHead].Heater.Enable = true;
-            _toolHeads[toolHead].Extruder.Disable();
+            ToolHeads[toolHead].Heater.Setpoint = (refTemp);
+            ToolHeads[toolHead].Heater.Enable = true;
+            ToolHeads[toolHead].Extruder.Disable();
 
             // wait for hozzle heat up or cool down
-            while (Math.Abs(_toolHeads[toolHead].Heater.Temperature - _toolHeads[toolHead].Heater.Setpoint) > 10.0)
+            while (Math.Abs(ToolHeads[toolHead].Heater.Temperature - ToolHeads[toolHead].Heater.Setpoint) > 10.0)
             {
                 if (!_mre.WaitOne(100))
                     return;
@@ -1171,7 +1171,7 @@ namespace Essentium3D.Hse280.Models
             startY,
            BedMapSettings.SafeDistance, false);
 
-            while (_currentToolhead.IsInMotion)
+            while (CurrentToolHead.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
                     return;
@@ -1228,7 +1228,7 @@ namespace Essentium3D.Hse280.Models
                 xVal = startX;
                 for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
                 {
-                    double[] tempPnt = { xVal, yVal, (gpResults.ProbeMatrix[i, j] + _currentToolhead.TriggerDistance) };
+                    double[] tempPnt = { xVal, yVal, (gpResults.ProbeMatrix[i, j] + CurrentToolHead.TriggerDistance) };
 
                     bmResults.Add(tempPnt);
                     xVal += xInc;
@@ -1268,23 +1268,23 @@ namespace Essentium3D.Hse280.Models
             // Deserialize Json to read any updated map values.
             var currentBedMapValues = JsonConvert.DeserializeObject<BedMapResultSettings>(File.ReadAllText($"{ConfigFilePath}{FileNames.BED_MAP_RESULTS}"));
 
-            ErrMapInptsXAxis.PortID = (_toolHeads[toolHead].X as AgitoMainAxis).PortId;
+            ErrMapInptsXAxis.PortID = (ToolHeads[toolHead].X as AgitoMainAxis).PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsXAxis.StartPos = _toolHeads[toolHead].X.ConvertToCounts(_toolHeads[toolHead].MappingXStart);
+            ErrMapInptsXAxis.StartPos = ToolHeads[toolHead].X.ConvertToCounts(ToolHeads[toolHead].MappingXStart);
             ErrMapInptsXAxis.NumberOfRows = BedMapSettings.GridNxM[0];
-            ErrMapInptsXAxis.Increment = _toolHeads[toolHead].X.ConvertToCounts(BedMapSettings.IncrementX);
+            ErrMapInptsXAxis.Increment = ToolHeads[toolHead].X.ConvertToCounts(BedMapSettings.IncrementX);
 
-            ErrMapInptsYAxis.PortID = (_toolHeads[toolHead].Y as AgitoMainAxis).PortId;
+            ErrMapInptsYAxis.PortID = (ToolHeads[toolHead].Y as AgitoMainAxis).PortId;
             ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsYAxis.StartPos = _toolHeads[toolHead].Y.ConvertToCounts(BedMapSettings.MappingGridStartY);
+            ErrMapInptsYAxis.StartPos = ToolHeads[toolHead].Y.ConvertToCounts(BedMapSettings.MappingGridStartY);
             ErrMapInptsYAxis.NumberOfRows = BedMapSettings.GridNxM[1];
-            ErrMapInptsYAxis.Increment = _toolHeads[toolHead].Y.ConvertToCounts(BedMapSettings.IncrementY);
+            ErrMapInptsYAxis.Increment = ToolHeads[toolHead].Y.ConvertToCounts(BedMapSettings.IncrementY);
 
-            ErrMapInptsZAxis.PortID = (_toolHeads[toolHead].Z as AgitoMainAxis).PortId;
+            ErrMapInptsZAxis.PortID = (ToolHeads[toolHead].Z as AgitoMainAxis).PortId;
             ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
             ErrMapInptsZAxis.StartPos = 0;
             ErrMapInptsZAxis.NumberOfRows = 2;
-            ErrMapInptsZAxis.Increment = _toolHeads[toolHead].Z.ConvertToCounts(BedMapSettings.ZTopoDisipationPosition);
+            ErrMapInptsZAxis.Increment = ToolHeads[toolHead].Z.ConvertToCounts(BedMapSettings.ZTopoDisipationPosition);
 
             // AlexiE - took this out off AgitoCore Error Map when working on the 240 integration and wanted to take a stab at putting it in the 280.
             // This is so we can make room for padding the X rows with zeros.
@@ -1298,9 +1298,9 @@ namespace Essentium3D.Hse280.Models
 
             if (toolHead == 0)
             {
-                Controller101.SetRegister<int>(registers.Controller101.MAP0_ENCODER_1, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
-                Controller101.SetRegister<int>(registers.Controller101.MAP0_ENCODER_2, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
-                Controller101.SetRegister<int>(registers.Controller101.MAP0_ENCODER_3, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(registers.Controller101.MAP0_ENCODER_1, (int)(CurrentToolHead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(registers.Controller101.MAP0_ENCODER_2, (int)(CurrentToolHead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(registers.Controller101.MAP0_ENCODER_3, (int)(CurrentToolHead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
 
                 Controller101.SetRegister<int>(registers.Controller101.MAP0_START_POS_1, ErrMapInptsXAxis.StartPos);
                 Controller101.SetRegister<int>(registers.Controller101.MAP0_START_POS_2, ErrMapInptsYAxis.StartPos);
@@ -1321,9 +1321,9 @@ namespace Essentium3D.Hse280.Models
             }
             else if (toolHead == 1)
             {
-                Controller101.SetRegister<int>(registers.Controller101.MAP1_ENCODER_1, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
-                Controller101.SetRegister<int>(registers.Controller101.MAP1_ENCODER_2, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
-                Controller101.SetRegister<int>(registers.Controller101.MAP1_ENCODER_3, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(registers.Controller101.MAP1_ENCODER_1, (int)(CurrentToolHead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(registers.Controller101.MAP1_ENCODER_2, (int)(CurrentToolHead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(registers.Controller101.MAP1_ENCODER_3, (int)(CurrentToolHead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
 
                 Controller101.SetRegister<int>(registers.Controller101.MAP1_START_POS_1, ErrMapInptsXAxis.StartPos);
                 Controller101.SetRegister<int>(registers.Controller101.MAP1_START_POS_2, ErrMapInptsYAxis.StartPos);
@@ -1365,7 +1365,7 @@ namespace Essentium3D.Hse280.Models
             }
 
             // Send data to controller
-            int errMapZerosWriteState = (_currentToolhead.Z as AgitoMainAxis).ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, fullBedMapDataTable, tableStartIndex);
+            int errMapZerosWriteState = (CurrentToolHead.Z as AgitoMainAxis).ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, fullBedMapDataTable, tableStartIndex);
 
             if (errMapZerosWriteState == 0)
                 Logger.WriteError("In Writing Zeros Error Map data table: number of elements of error map grid do not match the set number of rows and columns for the grid");
@@ -1402,13 +1402,13 @@ namespace Essentium3D.Hse280.Models
                 bedMapGrid.Add(-point[2]); // Must be a negative to get correct comp direction. 
             }
 
-            (_currentToolhead.Z as AgitoMainAxis).ErrorMap.currentHead = toolHead;
+            (CurrentToolHead.Z as AgitoMainAxis).ErrorMap.currentHead = toolHead;
 
             // Create the full data set including row of padded zeros on both ends of the table in the X direction. As well as a second layer of zeros for decay. 
             fullBedMapDataTable = CreateBedMapDataTable(ErrMapInptsXAxis, ErrMapInptsYAxis, bedMapGrid);
 
             // Send the grid values to the controller. 
-            int errMapWriteState = (_currentToolhead.Z as AgitoMainAxis).ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, fullBedMapDataTable, tableStartIndex);
+            int errMapWriteState = (CurrentToolHead.Z as AgitoMainAxis).ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, fullBedMapDataTable, tableStartIndex);
             if (errMapWriteState == 0)
                 Logger.WriteError("In Writing Error Map data table: Number of elements of error map grid do not match the set number of rows and columns for the grid");
             if (errMapWriteState == 1)
@@ -1476,7 +1476,7 @@ namespace Essentium3D.Hse280.Models
 
             Matrix<double> samples = new DenseMatrix(numY, numX);
 
-            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            var currentToolhead = toolHead < 0 ? CurrentToolHead : ToolHeads[toolHead];
 
             if (!IsSynchronized)
             {
@@ -1736,9 +1736,9 @@ namespace Essentium3D.Hse280.Models
         public (double, double, double) ToolHeadFlatAutoCalibration(int toolHead = -1)
         {
             var useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
-            var startX = _toolHeads[useToolHead].Settings.CalibrationStartPoints[0];
-            var startY = _toolHeads[useToolHead].Settings.CalibrationStartPoints[1];
-            var startZ = _toolHeads[useToolHead].Settings.CalibrationStartPoints[2];
+            var startX = ToolHeads[useToolHead].Settings.CalibrationStartPoints[0];
+            var startY = ToolHeads[useToolHead].Settings.CalibrationStartPoints[1];
+            var startZ = ToolHeads[useToolHead].Settings.CalibrationStartPoints[2];
             var inc = CalibrationParameters.FlatIncrement;
             var n = CalibrationParameters.FlatNumberOfPoints;
             var minZ = CalibrationParameters.MinZ;
@@ -1762,7 +1762,7 @@ namespace Essentium3D.Hse280.Models
         {
             (double startX, double startY, double startZ) = startCord;
 
-            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            var currentToolhead = toolHead < 0 ? CurrentToolHead : ToolHeads[toolHead];
 
             _totalCalibrationStages = 2;
 
@@ -1909,8 +1909,8 @@ namespace Essentium3D.Hse280.Models
             try
             {
                 // Load X starts for limits
-                double startX0 = _toolHeads[0].Settings.CalibrationStartPoints[0];
-                double startX1 = _toolHeads[1].Settings.CalibrationStartPoints[0];
+                double startX0 = ToolHeads[0].Settings.CalibrationStartPoints[0];
+                double startX1 = ToolHeads[1].Settings.CalibrationStartPoints[0];
 
                 double xT0, yT0, zT0;
                 double xT1, yT1, zT1;
@@ -1939,13 +1939,13 @@ namespace Essentium3D.Hse280.Models
                 }
 
                 Console.WriteLine("Parking Heads");
-                foreach (HseToolheadBase t in _toolHeads)
+                foreach (HseToolheadBase t in ToolHeads)
                 {
                     t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X], CalibrationParameters.RoutineXYSpeed);
                     t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y], CalibrationParameters.RoutineXYSpeed);
                 }
 
-                while (_toolHeads.All(t => t.IsInMotion))
+                while (ToolHeads.All(t => t.IsInMotion))
                 {
                     if (!_mre.WaitOne(100))
                         return (-1, -1, -1);
@@ -1954,12 +1954,12 @@ namespace Essentium3D.Hse280.Models
                 Console.WriteLine("Heating T0");
 
                 // heat hozzle to reference temp to account for thermal expansion
-                _toolHeads[0].Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[0]);
-                _toolHeads[0].Heater.Enable = true;
-                _toolHeads[0].Extruder.Disable();
+                ToolHeads[0].Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[0]);
+                ToolHeads[0].Heater.Enable = true;
+                ToolHeads[0].Extruder.Disable();
 
                 // wait for hozzle heat up or cool down
-                while (Math.Abs(_toolHeads[0].Heater.Temperature - _toolHeads[0].Heater.Setpoint) > 10.0)
+                while (Math.Abs(ToolHeads[0].Heater.Temperature - ToolHeads[0].Heater.Setpoint) > 10.0)
                 {
                     if (!_mre.WaitOne(100))
                         return (-1, -1, -1);
@@ -1980,14 +1980,14 @@ namespace Essentium3D.Hse280.Models
                     if (T0TriggerDistance > 0 && !double.IsNaN(T0TriggerDistance))
                     {
                         Logger.WriteDebug($"Saving T0 Trigger Distance {T0TriggerDistance:F3}");
-                        _toolHeads[0].TriggerDistance = T0TriggerDistance;
+                        ToolHeads[0].TriggerDistance = T0TriggerDistance;
                         SaveTriggerDistance(0, T0TriggerDistance);
                     }
 
                     SaveStartingCenter(0, (xT0, yT0, zT0));
                 }
 
-                _toolHeads[0].Heater.Enable = false;
+                ToolHeads[0].Heater.Enable = false;
 
                 Console.WriteLine("Setting Position Limits 2");
                 // restore limits
@@ -2001,19 +2001,19 @@ namespace Essentium3D.Hse280.Models
 
                 Console.WriteLine("Setting Position Limits 3");
                 // setup limits to allow free movement to button
-                _toolHeads[1].X.SetPositionLimits(startX1 - 50, _toolHeads[1].X.MaxPositionLimit);
+                ToolHeads[1].X.SetPositionLimits(startX1 - 50, ToolHeads[1].X.MaxPositionLimit);
 
                 _currentHeadCalibrating = 1;
 
                 Console.WriteLine("Heating T1");
 
                 // heat hozzle to reference temp to account for thermal expansion
-                _toolHeads[1].Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[1]);
-                _toolHeads[1].Heater.Enable = true;
-                _toolHeads[1].Extruder.Disable();
+                ToolHeads[1].Heater.Setpoint = (UserSettings.ToolheadStandbyTemps[1]);
+                ToolHeads[1].Heater.Enable = true;
+                ToolHeads[1].Extruder.Disable();
 
                 // wait for hozzle heat up or cool down
-                while (Math.Abs(_toolHeads[1].Heater.Temperature - _toolHeads[1].Heater.Setpoint) > 10.0)
+                while (Math.Abs(ToolHeads[1].Heater.Temperature - ToolHeads[1].Heater.Setpoint) > 10.0)
                 {
                     if (!_mre.WaitOne(100))
                         return (-1, -1, -1);
@@ -2029,14 +2029,14 @@ namespace Essentium3D.Hse280.Models
                     if (T1TriggerDistance > 0 && !double.IsNaN(T1TriggerDistance))
                     {
                         Logger.WriteDebug($"Saving T1 Trigger Distance {T1TriggerDistance:F3}");
-                        _toolHeads[0].TriggerDistance = T1TriggerDistance;
+                        ToolHeads[0].TriggerDistance = T1TriggerDistance;
                         SaveTriggerDistance(1, T1TriggerDistance);
                     }
 
                     SaveStartingCenter(1, (xT1, yT1, zT1));
                 }
 
-                _toolHeads[1].Heater.Enable = false;
+                ToolHeads[1].Heater.Enable = false;
 
                 // restore limits
                 SetDefaultLimits();
@@ -2111,7 +2111,7 @@ namespace Essentium3D.Hse280.Models
         {
             var toolHeadConfig = ToolheadT1Settings.Load($"{ConfigFilePath}{FilePaths.AGITO_FOLDER}{FileNames.TOOLHEAD_1}"); // HseSerializableSettings.Load<ToolHeadSettingsBase>($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.TOOLHEAD_1}");
 
-            _toolHeads[1].Offsets = toolHeadConfig.Offsets;
+            ToolHeads[1].Offsets = toolHeadConfig.Offsets;
         }
 
         /// <summary>
@@ -2225,7 +2225,7 @@ namespace Essentium3D.Hse280.Models
 
             CalibrationMinZ = startZ - minZ;
 
-            HseToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            var currentToolhead = toolHead < 0 ? CurrentToolHead : ToolHeads[toolHead];
 
             if (currentToolhead.ID == 0)
             {
@@ -2247,13 +2247,13 @@ namespace Essentium3D.Hse280.Models
             }
 
             Console.WriteLine("Parking Heads");
-            foreach (HseToolheadBase t in _toolHeads)
+            foreach (HseToolheadBase t in ToolHeads)
             {
                 t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X], CalibrationParameters.RoutineXYSpeed);
                 t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y], CalibrationParameters.RoutineXYSpeed);
             }
 
-            while (_toolHeads.Any(t => t.IsInMotion))
+            while (ToolHeads.Any(t => t.IsInMotion))
             {
                 if (!_mre.WaitOne(100))
                     return double.NaN;
@@ -2311,7 +2311,7 @@ namespace Essentium3D.Hse280.Models
             double calSample = GetCalibrationTouchSample(toolHead, isCalibration: true);
             var source = GetCalibrationTouchSource();
 
-            _currentToolhead.TriggerDistance = 0;
+            CurrentToolHead.TriggerDistance = 0;
 
             Console.WriteLine($"Moving Z to start {startZ:F3}");
             Z0.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
@@ -2365,13 +2365,13 @@ namespace Essentium3D.Hse280.Models
             }
 
             Console.WriteLine("Parking Heads");
-            foreach (HseToolheadBase t in _toolHeads)
+            foreach (HseToolheadBase t in ToolHeads)
             {
                 t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X], CalibrationParameters.RoutineXYSpeed);
                 t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y], CalibrationParameters.RoutineXYSpeed);
             }
 
-            while (_toolHeads.Any(t => t.IsInMotion))
+            while (ToolHeads.Any(t => t.IsInMotion))
             {
                 if (!_mre.WaitOne(100))
                     return double.NaN;
@@ -2400,11 +2400,11 @@ namespace Essentium3D.Hse280.Models
             int _toolHead = toolHead;
 
             if (_toolHead < 0)
-                _toolHead = _currentToolhead.ID;
+                _toolHead = CurrentToolHead.ID;
 
-            double startX = _toolHeads[_toolHead].Settings.CalibrationStartPoints[0];
-            double startY = _toolHeads[_toolHead].Settings.CalibrationStartPoints[1];
-            double startZ = _toolHeads[_toolHead].Settings.CalibrationStartPoints[2];
+            double startX = ToolHeads[_toolHead].Settings.CalibrationStartPoints[0];
+            double startY = ToolHeads[_toolHead].Settings.CalibrationStartPoints[1];
+            double startZ = ToolHeads[_toolHead].Settings.CalibrationStartPoints[2];
 
             return TriggerDistanceCalibration((startX, startY, startZ), CalibrationParameters.MinZ, _toolHead);
         }

@@ -41,6 +41,9 @@ namespace Essentium3D.Hse280.Models
         protected Stopwatch _trendStopWatch = new Stopwatch();
         protected Registers registers = new Registers();
 
+        protected Register _enableDynamicJogLimits;
+        protected double[] _jamTimerStart = new double[] { 0, 0 };
+        protected Register _safeToolHeadDistance;
         #endregion Members
 
         #region Constructor
@@ -140,7 +143,7 @@ namespace Essentium3D.Hse280.Models
                         //Restart Timer
                         _jamTimerStart[(int)thAlarm.ID] = 0;
                         //Restart Jam Counter On Controller
-                        (_toolHeads[(int)thAlarm.ID].Extruder as AgitoExtruder).ResetJamCounter();
+                        (ToolHeads[(int)thAlarm.ID].Extruder as AgitoExtruder).ResetJamCounter();
                     }
                 }
             }

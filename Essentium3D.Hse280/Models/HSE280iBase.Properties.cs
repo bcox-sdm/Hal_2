@@ -5,7 +5,7 @@ using Essentium3D.Support.Interfaces;
 using System.Collections.Generic;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse280.Settings;
-
+using Essentium3D.Hse.Models.Agito;
 
 namespace Essentium3D.Hse280.Models
 {
@@ -105,7 +105,7 @@ namespace Essentium3D.Hse280.Models
             get
             {
                 bool isHoming = false;
-                _toolHeads.ForEach(t => isHoming |= t.IsHoming);
+                ToolHeads.ForEach(t => isHoming |= t.IsHoming);
                 SynchronizedAxes.ForEach(a => isHoming |= a.IsHomeInProgress);
                 return isHoming;
             }
@@ -116,7 +116,7 @@ namespace Essentium3D.Hse280.Models
             get
             {
                 bool isHomeSuccessful = true;
-                _toolHeads.ForEach(t => isHomeSuccessful &= t.IsHomeSuccessful);
+                ToolHeads.ForEach(t => isHomeSuccessful &= t.IsHomeSuccessful);
                 SynchronizedAxes.ForEach(a => isHomeSuccessful &= a.IsHomeSuccessful);
                 return isHomeSuccessful;
             }
@@ -157,7 +157,7 @@ namespace Essentium3D.Hse280.Models
             get
             {
                 bool isCommutating = false;
-                _toolHeads.ForEach(t => isCommutating |= t.IsCommutating);
+                ToolHeads.ForEach(t => isCommutating |= (t as HseToolheadBase).IsCommutating);
                 SynchronizedAxes.ForEach(a => isCommutating |= a.IsCommutating);
                 return isCommutating;
             }
@@ -219,8 +219,8 @@ namespace Essentium3D.Hse280.Models
 
         public double DynamicZOffset
         {
-            get => _currentToolhead.Z.ConvertToUserUnits(Controller101.GetRegister<int>(registers.Controller101.USER_Z_OFFSET));
-            set => Controller101.SetRegister<int>(registers.Controller101.USER_Z_OFFSET, _currentToolhead.Z.ConvertToCounts(value));
+            get => CurrentToolHead.Z.ConvertToUserUnits(Controller101.GetRegister<int>(registers.Controller101.USER_Z_OFFSET));
+            set => Controller101.SetRegister<int>(registers.Controller101.USER_Z_OFFSET, CurrentToolHead.Z.ConvertToCounts(value));
         }
 
         public TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }

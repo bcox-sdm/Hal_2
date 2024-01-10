@@ -18,10 +18,13 @@ using Essentium3D.DeD.Interfaces;
 using Common.Events;
 using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Interfaces.Settings;
+using Essentium3D.Hse.Interfaces.ToolHeads;
+using System.IO;
 
 namespace Essentium3D.DeD.Models
 {
-    public abstract class DeDProductBase : DeDRobotBase
+    public abstract class DeDProductBase : AgitoCncMachineBase
     {
         #region Members
         protected double _totalProbeSamples = 1;
@@ -31,10 +34,169 @@ namespace Essentium3D.DeD.Models
         protected double _totalHeadsCalibrating = 1;
         protected double _currentHeadCalibrating = 0;
         protected string _resultsDir = "";
+
+
+        protected IToolhead _currentToolhead => _toolHeads[ActiveToolHeadId];   //TODO: Remove Local
+        protected ManualResetEvent _mre = new ManualResetEvent(true);
+        protected List<IToolhead> _toolHeads = new List<IToolhead>(); 
+        #endregion
+
+
+        #region DED.Toolhead
+
+        public int ActiveToolHeadId { get; set; }
+        public List<IToolhead> ToolHeads { get; private set; }
+        public IToolhead CurrentToolHead => _currentToolhead;
+        /// <summary>
+        /// Contains all parameters related to bed control
+        /// </summary>
+        public IBedSettings BedSettings { get; set; }
+        public List<IToolAlarm> ToolHeadAlarmsList { get; } = new List<IToolAlarm>();
+
+        /// <summary>
+        /// Returns involved toolheads on a gcode file
+        /// </summary>
+        /// <param name="fileName"></param>
+        /// <returns></returns>
+        public List<int> GetInvolvedToolheadsOnGcode(string gcode)
+        {
+            var involvedToolheads = new List<int>();
+
+            int currentToolhead = 0;
+
+            if (!File.Exists(gcode))
+                return involvedToolheads;
+
+            using (FileStream fs = File.Open(gcode, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            using (BufferedStream bs = new BufferedStream(fs))
+            using (StreamReader sr = new StreamReader(bs))
+            {
+                string s;
+                while ((s = sr.ReadLine()) != null)
+                {
+                    s = s.Trim();
+                    if (s.StartsWith(";"))
+                        continue;
+
+                    //TODO: Parse to support N number of toolheads
+
+                    if (s.Contains(';'))
+                    {
+                        s = s.Split(";")[0];
+                    }
+
+                    if (s.StartsWith("T0"))
+                    {
+                        currentToolhead = 0;
+                    }
+
+                    if (s.StartsWith("T1"))
+                    {
+                        currentToolhead = 1;
+                    }
+
+                    if (s.StartsWith("G") && s.Contains('E') && !involvedToolheads.Contains(currentToolhead))
+                    {
+                        if (!involvedToolheads.Contains(currentToolhead))
+                        {
+                            involvedToolheads.Add(currentToolhead);
+                        }
+                    }
+
+
+                }
+            }
+            return involvedToolheads;
+
+        }
+        public abstract bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length);
+        public abstract bool LoadToolhead(int toolheadId, double tempRef, double speed, double length);
+        public abstract bool EnableHeaterAndWaitTemperature(int toolheadId, double tempRef);
+        public abstract bool EnableHeaterWithoutWaitToReachTemperature(int toolheadId, double tempRef);
+
+        /// <summary>
+        /// UserParameters
+        /// </summary>
+        public void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false)
+        {
+            var X = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.X];
+            var Y = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Y];
+            var Z = _currentToolhead.Z.Position + _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Z];
+
+            if (retractExtruder)
+            {
+                var eSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.ESpeed];
+
+                CurrentToolHead.Extruder.MoveRelative(Directions.NEGATIVE, CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.E], eSpeed);
+            }
+
+            var prevXYSpeed = XYSpeed;
+            var prevZSpeed = ZSpeed;
+
+            XYSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.XYSpeed];
+            ZSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.ZSpeed];
+
+            MoveToPoint(X, Y, Z, true);
+
+            XYSpeed = prevXYSpeed;
+            ZSpeed = prevZSpeed;
+        }
+
+        /// <summary>
+        /// ToolHeadStatusList
+        /// </summary>
+        public List<IToolStatus> ToolHeadStatusList { get; protected set; } = new List<IToolStatus>();
+
+        public override void PushPrintState()
+        {
+            //Clear queue so we're the only print state saved
+            _axesPrintPositions.Clear();
+
+            // Save toolhead position
+            foreach (var t in ToolHeads)
+            {
+                _axesPrintPositions.Enqueue(t.X.Position);
+                _axesPrintPositions.Enqueue(t.Y.Position);
+                t.Extruder.PushRegisters();
+                Logger.WriteInfo($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{t.Z.Position}");
+            }
+
+            // Save bed position
+            _axesPrintPositions.Enqueue(Z.Position);
+        }
+
+        public override void MoveToPoint(double x, double y, double z, bool safeZFirst = false) //TODO: 
+        {
+            CurrentToolHead.Z.MoveAbsolute(z, ZSpeed);
+            while (safeZFirst & CurrentToolHead.Z.IsInMotion)
+            {
+                Thread.Sleep(50);
+                if (IsAborted)
+                {
+                    return;
+                }
+            }
+            if (IsAborted)
+            {
+                return;
+            }
+            CurrentToolHead.X.MoveAbsolute(x, XYSpeed);
+            CurrentToolHead.Y.MoveAbsolute(y, XYSpeed);
+        }
         #endregion
 
         #region Properties
-        public override bool IsHoming => base.IsHoming;
+        public override bool IsHoming
+        {
+            get
+            {
+                var isHoming = false;
+                _toolHeads.ForEach(t => isHoming |= t.IsHoming);
+
+                return isHoming;
+            }
+        }
+
         public override bool IsHomeSuccessful => base.IsHomeSuccessful;
         public override double PrintProgress => throw new NotImplementedException();
         public override bool IsPaused { get => Messenger101.GetRegister<bool>(Registers.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(Registers.Controller101.PRINT_PAUSED, value); }

@@ -36,16 +36,16 @@ namespace Essentium3D.Hse280.Models
 
         public void CloseSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
+            CurrentToolHead.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
+            CurrentToolHead.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
         }
 
         public void OpenSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
+            CurrentToolHead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayOpen.SetState(false.ToDigitalState());
+            CurrentToolHead.HozzleSafetyRelayOpen.SetState(false.ToDigitalState());
         }
 
         /// <summary>
@@ -340,7 +340,7 @@ namespace Essentium3D.Hse280.Models
             //Set Limits
             SetDefaultLimits();
 
-            foreach (HseToolheadBase th in _toolHeads)
+            foreach (HseToolheadBase th in ToolHeads)
             {
                 th.X.Disable();
                 th.Y.Disable();
@@ -385,9 +385,9 @@ namespace Essentium3D.Hse280.Models
         {
             double zLimitOffset;
             if (inPrint)
-                zLimitOffset = Math.Min(_toolHeads[0].Offsets[2], _toolHeads[1].Offsets[2]);
+                zLimitOffset = Math.Min(ToolHeads[0].Offsets[2], ToolHeads[1].Offsets[2]);
             else
-                zLimitOffset = Math.Max(_toolHeads[0].Offsets[2], _toolHeads[1].Offsets[2]);
+                zLimitOffset = Math.Max(ToolHeads[0].Offsets[2], ToolHeads[1].Offsets[2]);
 
             Z0.Disable();
             Z0.SetPositionLimits(Z0.MinPositionLimit + zLimitOffset, Z0.MaxPositionLimit);
@@ -454,21 +454,21 @@ namespace Essentium3D.Hse280.Models
 
         public override void Park(ParkOptions parkOption = ParkOptions.Purge, bool retractExtruder = false)
         {
-            double X = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.X];
-            double Y = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.Y];
-            double Z = _currentToolhead.Z.Position + _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.Z];
+            double X = CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.X];
+            double Y = CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.Y];
+            double Z = CurrentToolHead.Z.Position + CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.Z];
 
             if (retractExtruder)
             {
-                double eSpeed = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.ESpeed];
+                double eSpeed = CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.ESpeed];
                 CurrentToolHead.Extruder.MoveRelative(Directions.NEGATIVE,
                     CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.E], eSpeed);
             }
 
             double prevXYSpeed = XYSpeed;
             double prevZSpeed = ZSpeed;
-            XYSpeed = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.XYSpeed];
-            ZSpeed = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.ZSpeed];
+            XYSpeed = CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.XYSpeed];
+            ZSpeed = CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.ZSpeed];
             MoveToPoint(X, Y, Z, true);
             XYSpeed = prevXYSpeed;
             ZSpeed = prevZSpeed;
@@ -508,7 +508,7 @@ namespace Essentium3D.Hse280.Models
                 {
                     return false;
                 }
-                _toolHeads.ForEach(th => th.ConfigureRTD());
+                ToolHeads.ForEach(th => (th as HseToolheadBase).ConfigureRTD());
                 SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
                 SynchronizedAxes.ForEach(a =>
                 {
@@ -522,17 +522,17 @@ namespace Essentium3D.Hse280.Models
                 EnableDynamicJogLimits = true;
                 // Close all relays
                 Logger.WriteDebug("Resetting Hozzle Safety Relay...");
-                _toolHeads.ForEach(t =>
+                ToolHeads.ForEach(t =>
                 {
                     t.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
                     Thread.Sleep(100);
                     t.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
                 });
 
-                _toolHeads.ForEach(t =>
+                ToolHeads.ForEach(t =>
                 {
-                    Controller101.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), Z0.ConvertToCounts(t.Settings.Hozzle_CTE_Num)); // Convert only the numerator to counts.
-                    Controller101.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), (t.Settings.Hozzle_CTE_Den));
+                    Controller101.SetRegister<int>((t as HseToolheadBase).Reg_HozzleCTE_Num.ToString(), Z0.ConvertToCounts(t.Settings.Hozzle_CTE_Num)); // Convert only the numerator to counts.
+                    Controller101.SetRegister<int>((t as HseToolheadBase).Reg_HozzleCTE_Den.ToString(), (t.Settings.Hozzle_CTE_Den));
                 });
                 // Close all relays
                 Logger.WriteDebug("Recovering Standby Machine Status...");
@@ -668,9 +668,9 @@ namespace Essentium3D.Hse280.Models
             //TODO: Make logging configuration more interactive or configurable
             if (isMainCNC)
             {
-                for (int i = 0; i < _toolHeads.Count; i++)
+                for (int i = 0; i < ToolHeads.Count; i++)
                 {
-                    HseToolheadBase toolhead = _toolHeads[i];
+                    var toolhead = ToolHeads[i];
                     Register tempRef = null;
                     Register temp = null;
                     switch (toolhead.ID)
@@ -693,14 +693,14 @@ namespace Essentium3D.Hse280.Models
                     }
                 }
                 // ADD CNC Segment ID
-                controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0].X as AgitoMainAxis, $"CNCAStatus", isArray: true, index: 9, group: 8, 5);
+                controller.DataLogger.ConfigureLogDataEntry(ToolHeads[0].X as AgitoMainAxis, $"CNCAStatus", isArray: true, index: 9, group: 8, 5);
             }
         }
 
         public override bool CommutateMainAxes(ComtMode mode)
         {
             HseBase.DisableEvents |= HseEvents.AXES_CRITICAL_ERRORS;
-            foreach (HseToolheadBase th in _toolHeads)
+            foreach (HseToolheadBase th in ToolHeads)
             {
                 (th.X as AgitoMainAxis).CommutationMode = mode;
                 (th.X as AgitoMainAxis).StartCommutation();
@@ -774,7 +774,7 @@ namespace Essentium3D.Hse280.Models
 
         public void SaveStandbyTemp(double temp, int toolhead = -1)
         {
-            int id = (toolhead == -1) ? (int)_currentToolhead.ID : toolhead;
+            int id = (toolhead == -1) ? (int)CurrentToolHead.ID : toolhead;
 
             // serialize JSON directly to a file
             string configPath = $"{ConfigFilePath}{FileNames.USER_PARAMS}";
@@ -788,7 +788,7 @@ namespace Essentium3D.Hse280.Models
 
         public void SavePark(int toolhead = -1)
         {
-            var id = (toolhead == -1) ? (int)_currentToolhead.ID : toolhead;
+            var id = (toolhead == -1) ? (int)CurrentToolHead.ID : toolhead;
 
             switch (id)
             {
@@ -797,7 +797,7 @@ namespace Essentium3D.Hse280.Models
                         var file = $"{ConfigFilePath}{FilePaths.AGITO_FOLDER}{FileNames.TOOLHEAD_0}";
                         var settings = ToolheadT0Settings.Load(file);
 
-                        settings.ParkParameters = _toolHeads[id].ParkParameters;
+                        settings.ParkParameters = ToolHeads[id].ParkParameters;
                         settings.Save();
 
                         break;
@@ -807,7 +807,7 @@ namespace Essentium3D.Hse280.Models
                         var file = $"{ConfigFilePath}{FilePaths.AGITO_FOLDER}{FileNames.TOOLHEAD_1}";
                         var settings = ToolheadT1Settings.Load(file);
 
-                        settings.ParkParameters = _toolHeads[id].ParkParameters;
+                        settings.ParkParameters = ToolHeads[id].ParkParameters;
                         settings.Save();
 
                         break;
@@ -825,7 +825,7 @@ namespace Essentium3D.Hse280.Models
             Park();
             var _converter = new Hse280AgitoConverter(ToolHeads.ToList<IToolhead>(), CncSettings, Codes);
 
-            var wipeSegments = WipeUtilities.GenerateWipeSegments(WipeOptions.Both, new List<HseToolheadBase> { _toolHeads[toolhead] });
+            var wipeSegments = WipeUtilities.GenerateWipeSegments(WipeOptions.Both, new List<HseToolheadBase> { ToolHeads[toolhead] as HseToolheadBase });
 
             Controller101.CNCB.PushMultipleSegments(_converter.CreateInitialConfigurations());
             Controller101.CNCB.PushMultipleSegments(wipeSegments);

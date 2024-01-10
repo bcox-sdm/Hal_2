@@ -139,7 +139,7 @@ namespace Essentium3D.Hse280.Models
 
             _enableDynamicJogLimits = new Register(registers.Controller101.ENABLE_DYNAMIC_JOG_LIMITS);
             _safeToolHeadDistance = new Register(registers.Controller101.SAFE_TOOLHEAD_DISTANCE);
-            _toolHeads.Add(T0);
+            ToolHeads.Add(T0);
         }
 
         /// <summary>
@@ -200,7 +200,7 @@ namespace Essentium3D.Hse280.Models
             // Instiate
             ToolHeadStatusList = new List<IToolStatus>();
 
-            foreach (var toolHead in _toolHeads)
+            foreach (var toolHead in ToolHeads)
             {
                 var toolHeadStatus = new AgitoToolheadStatus(toolHead);
 
@@ -208,10 +208,10 @@ namespace Essentium3D.Hse280.Models
                 _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
             }
 
-            foreach (var toolHead in _toolHeads)
+            foreach (var toolHead in ToolHeads)
             {
                 //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
-                var toolHeadAlarms = new AgitoToolheadAlarms(toolHead, toolHead.ID == 0);
+                var toolHeadAlarms = new AgitoToolheadAlarms(toolHead as HseToolheadBase, toolHead.ID == 0);
 
                 ToolHeadAlarmsList.Add(toolHeadAlarms);
 
