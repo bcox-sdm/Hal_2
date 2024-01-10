@@ -167,7 +167,7 @@ namespace Essentium3D.Hse240.Services
         private void TryRecover() {
             
             _controller.Recover();
-            /*if (!_controller.GetAxisFault())
+            /*if (!_controller.GetAxesFault())
             {
                 return;
             }*/
@@ -193,9 +193,9 @@ namespace Essentium3D.Hse240.Services
             CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, CommonEvents.ResetEventLatch));
 
             Thread.Sleep(1000);
-            var result = _controller.GetAxisFault();
+            var result = _controller.GetAxesFault();
 
-            if (_controller.GetAxisFault())
+            if (_controller.GetAxesFault())
             {
                 throw new EssentiumHSE240Exception(80002);
             }

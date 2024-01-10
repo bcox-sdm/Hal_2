@@ -30,7 +30,7 @@ using LogManager = NLog.LogManager;
 namespace Essentium3D.Hse.Models
 {
     /// <summary>
-    /// 
+    /// This is an CNC machine based on Agito Control System
     /// </summary>
     public abstract class AgitoCncMachineBase : AgitoMachineBase, ICnc
     {

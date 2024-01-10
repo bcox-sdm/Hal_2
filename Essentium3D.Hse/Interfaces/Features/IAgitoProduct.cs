@@ -1,5 +1,6 @@
 ﻿using CommonNet6.Settings;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Interfaces.Features;
 using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Models.Agito;
 using System;
@@ -8,7 +9,7 @@ using System.Diagnostics;
 
 namespace Essentium3D.Hse.Interfaces
 {
-    public interface IAgitoProduct
+    public interface IAgitoProduct: IDataLogger
     {
 
         /// <summary>
@@ -40,8 +41,6 @@ namespace Essentium3D.Hse.Interfaces
         /// </summary>
         bool CommutateMainAxes(ComtMode comtMode);  //TODO: Check if possible to combine the two methods 
         bool CommutateMainAxes();
-        void StartDataLogging();
-        void StopDataLogging();
         void OpenLatestDataLog();
     }
 }

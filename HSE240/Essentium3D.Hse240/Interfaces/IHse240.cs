@@ -14,15 +14,15 @@ namespace Essentium3D.Hse240.Interfaces
     /// <summary>
     /// Machine parameters specific to the 240. 
     /// </summary>
-    public interface IHse240 : IHse, IWorkflowFlags, IHse240Peripherals, IToolheadCalibration, IMachineCalibration
+    public interface IHse240 : IHseBase, IWorkflowFlags, IHse240Peripherals,
+                               IToolheadCalibration, IMachineCalibration, IBedCalibration, IMapCalibration
     {
         ModelNames ModelName { get; }
-        HardwareCollection HardwareDevices { get; }
 
-        bool CommutateMainAxes(ComtMode comtMode);
-        bool FillBuffer(int initialLoadCount = 0);
-        void PushPrintState();
-        void SaveOffsets((double, double, double) offsets);
+        //bool CommutateMainAxes(ComtMode comtMode);
+        //bool FillBuffer(int initialLoadCount = 0);
+       // void PushPrintState();
+        //void SaveOffsets((double, double, double) offsets);
         Task HomeAxis(List<AxisId> axisList);
         Task JogDistance(AxisId id, Directions direction,double distance);
     }

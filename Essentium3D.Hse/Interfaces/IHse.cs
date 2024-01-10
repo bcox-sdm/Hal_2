@@ -1,6 +1,7 @@
 ﻿// JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
 
 using System.Collections.Generic;
+using Common.GatedEvents;
 using CommonNet6.Settings;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces.Cnc;
@@ -13,7 +14,7 @@ using Essentium3D.Hse.Models.Features;
 namespace Essentium3D.Hse.Interfaces
 {
     /// <remarks> This is FFF printing</remarks>
-    public interface IHse
+    public interface IHse 
     {
         /// <summary>
         /// Returns the index of the current active toolhead

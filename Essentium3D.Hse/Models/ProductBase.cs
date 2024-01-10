@@ -22,7 +22,7 @@ using Logger = Common.Logger;
 namespace Essentium3D.Hse.Models
 {
     /// <summary>
-    /// Base implementation commont to both single and dual head hse products. i.e. dualHeadHse should also derive from hseBase
+    /// This should be used in all products
     /// </summary>
     public abstract class ProductBase : DeviceBase , IProduct
     {

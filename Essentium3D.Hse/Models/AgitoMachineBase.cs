@@ -23,7 +23,7 @@ using Logger = Essentium3D.Agito.Domain.Utilities.Logger;
 namespace Essentium3D.Hse.Models
 {
     /// <summary>
-    /// 
+    /// This is a generic machine based on agito control system
     /// </summary>
     public abstract class AgitoMachineBase : ProductBase, IMachine, IAgitoProduct, IDescribe
     {
@@ -195,7 +195,7 @@ namespace Essentium3D.Hse.Models
         /// <summary>
         /// Stop Timer that refresh machine data
         /// </summary>
-        public void StopStatusMonitor()
+        public virtual void StopStatusMonitor()
         {
             _statusMonitor?.Stop();
             _alarmsMonitor?.Stop();
@@ -205,7 +205,7 @@ namespace Essentium3D.Hse.Models
         /// Starts Timer that refresh machine data
         /// </summary>
         /// <param name="refreshRate"> In milliseconds </param>
-        public void StartStatusMonitor()
+        public virtual void StartStatusMonitor()
         {
             _statusMonitor.Start();
             _alarmsMonitor.Start();
@@ -232,6 +232,11 @@ namespace Essentium3D.Hse.Models
         #endregion
 
         #region IMachine.Methods
+        public virtual bool GetAxesFault()
+        {
+            return _controllers.Any(c => c.AxesList.Any(a => !a.NoFault));
+        }
+
         public abstract string ReportVendorSpecificError();
         public abstract void GroupMoveRelative(MoveRelativeCommand distances);
         public abstract bool DownloadConfigurations();
@@ -272,7 +277,7 @@ namespace Essentium3D.Hse.Models
         /// <summary>
         /// Connect to control system
         /// </summary>
-        public void Connect()
+        public virtual void Connect()
         {
             bool successful = true;
             for (int i = 0; i < Controllers.Count; i++)
@@ -383,7 +388,7 @@ namespace Essentium3D.Hse.Models
         #endregion
 
         #region AgitoProduct
-
+        public bool DataLoggerState { get; }
         /// <summary>
         /// AgitoParameters
         /// </summary>

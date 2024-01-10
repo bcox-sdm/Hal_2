@@ -29,10 +29,14 @@ using LogManager = NLog.LogManager;
 namespace Essentium3D.Hse.Models
 {
     /// <summary>
-    /// 
+    /// This a basic HSE machine, singe head
+    /// The machine is based on an AgitoCNCMachine and implements IHse
+    /// Builder Pattern is used to create an hse product
     /// </summary>
-    public abstract class HseBase : AgitoCncMachineBase, IBuilder, IHse
+    public abstract class HseBase : AgitoCncMachineBase, IBuilder, IHseBase
     {
+        //TODO: Is Possible IMachineCalibration is needed on this class to share on Hse280 and Hse240, need to check methods for redundant code
+
         #region Members
 
         /// Imported from ProductBase

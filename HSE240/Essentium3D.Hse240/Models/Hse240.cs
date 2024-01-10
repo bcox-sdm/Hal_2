@@ -123,7 +123,7 @@ namespace Essentium3D.Hse240.Models
 
         public int CNCFreeSpace => Controller101.CNCA.FreeSpace;
 
-        public double DynamicZOffset
+        public override double DynamicZOffset
         {
             get => Z0.ConvertToUserUnits(Messenger101.GetRegister<int>(Registers240.Controller101.USER_Z_OFFSET) * (-1));
             set 
@@ -178,7 +178,7 @@ namespace Essentium3D.Hse240.Models
             set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsCalibrated, value);
         }
 
-        public bool IsPaused
+        public override bool IsPaused
         {
             get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPaused) && _axesPrintPositions.Count > 0;
 
@@ -686,6 +686,36 @@ namespace Essentium3D.Hse240.Models
         #endregion Machine Methods
 
         #region Calibration Methods
+        /// <summary>
+        /// Creates the full data set for bed mapping including row of padded zeros on the +Y end of map near the perge bucket.  
+        /// As well as a second layer of zeros for decay, if chosen.
+        /// </summary>
+        /// <param name="ErrMapEncoder1"></param>
+        /// <param name="ErrMapEncoder2"></param>
+        /// <param name="bedMapData"></param>
+        /// <param name="decayThirdDim"></param>
+        /// <returns></returns>
+        private List<double> CreateBedMapDataTable(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, List<double> bedMapData, bool decayThirdDim = true)
+        {
+            // Insert zeros on +Y axis edges so that during an err map swap there are no discontinuities. 
+            List<double> zeroEdge = new List<double>(ErrMapEncoder1.NumberOfRows); // Create row of zeros same length as the number of X rows
+            // Tak this on the current map.
+            // Map was stored in list in such a way that this ends up being a row of zeros in the back +Y of the bed. 
+            bedMapData.AddRange(zeroEdge);
+
+            if (decayThirdDim)
+            {
+                // Currently, this assumes there is only two layers of the 3D map.
+                //  - First layer is the main 2D map.
+                //  - Second layer is all zeros.
+                //  - Any layer more than that will also be initialized t zeros.
+                bedMapData.AddRange(Enumerable.Repeat(0.0, bedMapData.Count));
+            }
+
+            return bedMapData;
+        }
+
+
         public override void AbortCalibrationRoutine()
         {
             base.AbortCalibrationRoutine();
@@ -702,76 +732,6 @@ namespace Essentium3D.Hse240.Models
 
         }
 
-        public void CalibrateAxesMaxLimit()
-        {
-            _mre.Set();
-
-            // Iterate through X, Y and Z axis max limit calibration routine
-            foreach (var axis in MainAxes)
-            {
-                // Initialize axis name
-                string axisName = null;
-                if (axis == X0) axisName = "X";
-                if (axis == Y0) axisName = "Y";
-                if (axis == Z0) axisName = "Z";
-
-                // Start user program max limit routine
-                Logger.WriteDebug($"Starting {axisName} Axis Max Limit Calibration");
-                axis.StartMaxLimitRoutine();
-                Thread.Sleep(100);
-                Console.WriteLine("Calibrating");
-
-                // Monitor if max limit routine finishes within desired time span
-                Task task = Task.Run(() =>
-                {
-                    while (axis.GetMaxLimitRoutineStatus)
-                    {
-                        if (!_mre.WaitOne(100)) return;
-                    }
-                });
-
-                // Error out if max limit routine has timed out
-                if (!task.Wait((int)EventSettings.TimeOut_AxisCalibration))
-                {
-                    AbortAll();
-                    string location = $"{axisName} Axis";
-                    string message = "Max limit routine has timed out";
-                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_CALIBRATION_ERROR, ModelNameConversions.CNC(axis.CNCName), message));
-                    return;
-                }
-
-                // Retrieve sampled max limit position
-                double sample = axis.GetMaxLimitSample;
-
-                axis.MoveAbsolute(sample - 1, axisName == "Z" ? ZSpeed : XYSpeed);
-                axis.MaxPositionLimit = sample;
-
-                // Save sampled position to json file
-                string file = $"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FilePathCommon.AXES_FOLDER}{axisName}.json";
-                switch (axisName)
-                {
-                    case "X":
-                        X0 xSettings = Settings.X0.Load(file);
-                        xSettings.MaxPositionLimit = sample;
-                        xSettings.Save();
-                        break;
-
-                    case "Y":
-                        Y0 ySettings = Settings.Y0.Load(file);
-                        ySettings.MaxPositionLimit = sample;
-                        ySettings.Save();
-                        break;
-
-                    case "Z":
-                        Z1 zSettings = Settings.Z1.Load(file);
-                        zSettings.MaxPositionLimit = sample;
-                        zSettings.Save();
-                        break;
-                }
-
-                Console.WriteLine($"Axis {axisName} Max Limit  = {sample}");
-            }
-        }
 
         /// <summary>
         /// Routine to sample using the <paramref name="toolHead"/> sensors or the calibration sensor depending of <paramref name="isCalibration"/>
@@ -912,10 +872,8 @@ namespace Essentium3D.Hse240.Models
         /// <summary>
         /// Does a single touch in center of bed to update Z zero, home position and limits.
         /// </summary>
-        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
+        public void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
-            //TODO:  BedHomeRoughTouch is too different between HSE 280 and HSE 240, I added this not implemented as a reminder to check which is the best of the two -- JM
-            //throw new NotImplementedException();
             if (zWasManuallyZeroed)
             {
                 Logger.WriteDebug("You must home before performing Find Z Zero because you manually zeroed the bed.");
@@ -1052,7 +1010,7 @@ namespace Essentium3D.Hse240.Models
         /// Routine details could be found here: https://essentium3d.atlassian.net/l/cp/DZ6FRic1
         /// </summary>
         /// <param name="toolHead"></param>
-        public override void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
+        public void BedMapping(int toolHead, double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
         {
             _mre.Set();
 
@@ -1274,41 +1232,6 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        public override void SetTopoState(TopoState state)
-        {
-            if (state == TopoState.Disabled)
-            {
-                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 0);
-
-                Thread.Sleep(50);
-
-                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
-            }
-            else if (state == TopoState.DisableHead)
-            {
-                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
-            }
-            else if (state == TopoState.Enabled)
-            {
-                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
-            }
-            else if (state == TopoState.SetToT0)
-            {
-                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1); // Controller101.Routines.pup2::topoEnable
-
-                Thread.Sleep(50);
-
-                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 0); // Controller101.Routines.pup2::headErrMap
-            }
-            else if (state == TopoState.SetToT1)
-            {
-                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
-
-                Thread.Sleep(50);
-
-                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 1);
-            }
-        }
 
         /// <summary>
         /// Reads bed map data from config file and writes to allocated memory on controller, if writeToErrMap is true it will directly write data to the err map too.
@@ -1480,46 +1403,6 @@ namespace Essentium3D.Hse240.Models
 
         }
 
-        /// <summary>
-        /// Creates the full data set for bed mapping including row of padded zeros on the +Y end of map near the perge bucket.  
-        /// As well as a second layer of zeros for decay, if chosen.
-        /// </summary>
-        /// <param name="ErrMapEncoder1"></param>
-        /// <param name="ErrMapEncoder2"></param>
-        /// <param name="bedMapData"></param>
-        /// <param name="decayThirdDim"></param>
-        /// <returns></returns>
-        public override List<double> CreateBedMapDataTable(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, List<double> bedMapData, bool decayThirdDim = true)
-        {
-            // Insert zeros on +Y axis edges so that during an err map swap there are no discontinuities. 
-            List<double> zeroEdge = new List<double>(ErrMapEncoder1.NumberOfRows); // Create row of zeros same length as the number of X rows
-            // Tak this on the current map.
-            // Map was stored in list in such a way that this ends up being a row of zeros in the back +Y of the bed. 
-            bedMapData.AddRange(zeroEdge);
-
-            if (decayThirdDim)
-            {
-                // Currently, this assumes there is only two layers of the 3D map.
-                //  - First layer is the main 2D map.
-                //  - Second layer is all zeros.
-                //  - Any layer more than that will also be initialized t zeros.
-                bedMapData.AddRange(Enumerable.Repeat(0.0, bedMapData.Count));
-            }
-
-            return bedMapData;
-        }
-
-        public override TopoState GetTopoState()
-        {
-            int isTopoEnabled = Controller101.GetRegister<int>(Registers240.Controller101.ENABLE_TOPO);
-
-            if (isTopoEnabled == 0) return TopoState.Disabled;
-            if (isTopoEnabled == 1) return TopoState.Enabled;
-
-            Logger.WriteError("The error map is reading something other than disabled or 3D map.");
-            TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
-            return TopoState.Disabled;
-        }
 
         /// <summary>
         /// Notes for entire routine are here:
@@ -3241,10 +3124,10 @@ namespace Essentium3D.Hse240.Models
 
         #region Dex Head Methods
 
-        public override string ReportExtruderRegisters(int extruderId = 0)
+        public override string ReportExtruderRegisters(AgitoExtruder extruder)
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append(base.ReportExtruderRegisters(extruderId));
+            sb.Append(base.ReportExtruderRegisters(extruder));
             sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(Registers240.Controller101.PREVIOUS_CNC_VELOCITY_E0)}");
             return sb.ToString();
         }

@@ -583,12 +583,12 @@ namespace Essentium3D.Hse280.Models
         }
 
 
-        public override string ReportExtruderRegisters(int extruderId = 0)
+        public override string ReportExtruderRegisters(AgitoExtruder extruder)
         {
             StringBuilder sb = new StringBuilder();
 
-            sb.Append(base.ReportExtruderRegisters(extruderId));
-            if (extruderId == 0)
+            sb.Append(base.ReportExtruderRegisters(extruder));
+            if (extruder.ID == 0)
                 sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(registers.Controller101.PREVIOUS_CNC_VELOCITY_E0)}");
             else
                 sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(registers.Controller101.PREVIOUS_CNC_VELOCITY_E1)}");
@@ -696,7 +696,7 @@ namespace Essentium3D.Hse280.Models
             }
         }
 
-        public bool CommutateMainAxes(ComtMode mode)
+        public override bool CommutateMainAxes(ComtMode mode)
         {
             HseBase.DisableEvents |= HseEvents.AXES_CRITICAL_ERRORS;
             foreach (HseToolheadBase th in _toolHeads)
@@ -855,7 +855,7 @@ namespace Essentium3D.Hse280.Models
             return axis;
         }
 
-        public override TopoState GetTopoState()
+        public TopoState GetTopoState()
         {
             int isTopoEnabled = Controller101.GetRegister<int>(registers.Controller101.ENABLE_TOPO);
 
@@ -867,7 +867,7 @@ namespace Essentium3D.Hse280.Models
             return TopoState.Disabled;
         }
 
-        public override void SetTopoState(TopoState state)
+        public void SetTopoState(TopoState state)
         {
             if (state == TopoState.Disabled)
             {

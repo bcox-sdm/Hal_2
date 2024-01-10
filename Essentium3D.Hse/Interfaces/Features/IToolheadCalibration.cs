@@ -1,11 +1,12 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using Common;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using System.Threading;
 
 // JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
 namespace Essentium3D.Hse.Interfaces.Features
 {
-    public interface IToolheadCalibration
+    public interface IToolheadCalibration : ICalibrate
     {
         /// <summary>
         /// Contains the Calibration parameters
@@ -39,6 +40,11 @@ namespace Essentium3D.Hse.Interfaces.Features
         /// </summary>
         /// <returns></returns>
         (double, double, double) OffsetsAutoCalibrationRoutine(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken);  // TODO: Move to HSE240 and HSE280 individually.
+
+        public void SaveOffsets((double, double, double) offsets);
+
+        public void ReloadOffsets();
+
         /// <summary>
         /// Returns true if the touch routine is active
         /// </summary>

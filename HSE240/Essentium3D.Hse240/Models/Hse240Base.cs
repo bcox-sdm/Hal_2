@@ -6,6 +6,8 @@ using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Features;
 using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Models.Agito;
@@ -24,8 +26,14 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Models
 {
-    public abstract class Hse240Base : HseBase
+    /// <summary>
+    /// This base class is used to implement all the control system logic with no peripherals
+    /// Peripherals should be implemented in Hse240 class to decouple the control system from the peripherals
+    /// </summary>
+    public abstract class Hse240Base : HseBase, IHseBase, IMachineCalibration, IMapCalibration
     {
+        //TODO: Organize methods in sections/regions based on functionality
+
         #region Description
         /*
          *	Description:
@@ -79,7 +87,7 @@ namespace Essentium3D.Hse240.Models
 
         public override long PrintCurrentLine { get => _gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.Value); }
 
-        public override double TopoDisipationDistance { get; set; }
+        public double TopoDisipationDistance { get; set; }
 
         public double CalibrationProgress => GetCalibrationStatus();
 
@@ -109,9 +117,141 @@ namespace Essentium3D.Hse240.Models
 
         #endregion Constructor
 
+        #region IMachineCalibration
+
+        /// <summary>
+        /// Finds max limits
+        /// </summary>
+        public void CalibrateAxesMaxLimit()
+        {
+            _mre.Set();
+
+            // Iterate through X, Y and Z axis max limit calibration routine
+            foreach (var axis in MainAxes)
+            {
+                // Initialize axis name
+                string axisName = null;
+                if (axis == X0) axisName = "X";
+                if (axis == Y0) axisName = "Y";
+                if (axis == Z0) axisName = "Z";
+
+                // Start user program max limit routine
+                Logger.WriteDebug($"Starting {axisName} Axis Max Limit Calibration");
+                axis.StartMaxLimitRoutine();
+                Thread.Sleep(100);
+                Console.WriteLine("Calibrating");
+
+                // Monitor if max limit routine finishes within desired time span
+                Task task = Task.Run(() =>
+                {
+                    while (axis.GetMaxLimitRoutineStatus)
+                    {
+                        if (!_mre.WaitOne(100)) return;
+                    }
+                });
+
+                // Error out if max limit routine has timed out
+                if (!task.Wait((int)EventSettings.TimeOut_AxisCalibration))
+                {
+                    AbortAll();
+                    string location = $"{axisName} Axis";
+                    string message = "Max limit routine has timed out";
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.AXES_CALIBRATION_ERROR, ModelNameConversions.CNC(axis.CNCName), message));
+                    return;
+                }
+
+                // Retrieve sampled max limit position
+                double sample = axis.GetMaxLimitSample;
+
+                axis.MoveAbsolute(sample - 1, axisName == "Z" ? ZSpeed : XYSpeed);
+                axis.MaxPositionLimit = sample;
+
+                // Save sampled position to json file
+                string file = $"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FilePathCommon.AXES_FOLDER}{axisName}.json";
+                switch (axisName)
+                {
+                    case "X":
+                        var xSettings = Settings.X0.Load(file);
+                        xSettings.MaxPositionLimit = sample;
+                        xSettings.Save();
+                        break;
+
+                    case "Y":
+                        var ySettings = Settings.Y0.Load(file);
+                        ySettings.MaxPositionLimit = sample;
+                        ySettings.Save();
+                        break;
+
+                    case "Z":
+                        var zSettings = Settings.Z1.Load(file);
+                        zSettings.MaxPositionLimit = sample;
+                        zSettings.Save();
+                        break;
+                }
+
+                Console.WriteLine($"Axis {axisName} Max Limit  = {sample}");
+            }
+        }
+
+        #endregion
+
+        #region IMapCalibration
+        public TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
+        public abstract double DynamicZOffset { get; set; }
+
+        public void SetTopoState(TopoState state)
+        {
+            if (state == TopoState.Disabled)
+            {
+                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 0);
+
+                Thread.Sleep(50);
+
+                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
+            }
+            else if (state == TopoState.DisableHead)
+            {
+                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
+            }
+            else if (state == TopoState.Enabled)
+            {
+                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
+            }
+            else if (state == TopoState.SetToT0)
+            {
+                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1); // Controller101.Routines.pup2::topoEnable
+
+                Thread.Sleep(50);
+
+                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 0); // Controller101.Routines.pup2::headErrMap
+            }
+            else if (state == TopoState.SetToT1)
+            {
+                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
+
+                Thread.Sleep(50);
+
+                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 1);
+            }
+        }
+
+        public TopoState GetTopoState()
+        {
+            int isTopoEnabled = Controller101.GetRegister<int>(Registers240.Controller101.ENABLE_TOPO);
+
+            if (isTopoEnabled == 0) return TopoState.Disabled;
+            if (isTopoEnabled == 1) return TopoState.Enabled;
+
+            Logger.WriteError("The error map is reading something other than disabled or 3D map.");
+            TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
+            return TopoState.Disabled;
+        }
+        #endregion
+
         #region Methods
 
         #region Public
+
 
         public override bool EnableHeaterAndWaitTemperature(int toolheadId, double tempRef)
         {
@@ -165,8 +305,6 @@ namespace Essentium3D.Hse240.Models
             }
             return true;
         }
-
-
 
         public override bool EnableHeaterWithoutWaitToReachTemperature(int toolheadId, double tempRef)
         {
@@ -276,7 +414,7 @@ namespace Essentium3D.Hse240.Models
 
         }
 
-        public override void AbortCalibrationRoutine()
+        public virtual void AbortCalibrationRoutine()
         {
             _mre.Reset();
         }
@@ -289,76 +427,6 @@ namespace Essentium3D.Hse240.Models
             base.AbortAll();
             TopoEnable = TopoState.DisableHead;
             ResetMcodeRequests();
-        }
-
-        public override void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
-        {
-            throw new BaseNotImplementedException();
-        }
-
-        public override void BedMapping(int toolHead , double? CalibrationTemp, double? StandByTemp, CancellationToken canToken)
-        {
-            throw new BaseNotImplementedException();
-        }
-
-        public override void CreateAxes()
-        {
-            throw new BaseNotImplementedException();
-        }
-
-        public override void CreateAxesList()
-        {
-            throw new BaseNotImplementedException();
-        }
-
-        public override void CreateCncAxes()
-        {
-            throw new BaseNotImplementedException();
-        }
-
-        public override void CreateCommunicationPorts()
-        {
-            throw new BaseNotImplementedException();
-        }
-
-        public override void CreateControllers()
-        {
-            throw new BaseNotImplementedException();
-        }
-
-        public override void CreateParameters()
-        {
-            throw new BaseNotImplementedException();
-        }
-
-        public override void CreatePeripherals()
-        {
-            throw new BaseNotImplementedException();
-        }
-
-        public override void CreateToolHead()
-        {
-            throw new BaseNotImplementedException();
-        }
-
-        public override void SetHomePositions()
-        {
-            throw new BaseNotImplementedException();
-        }
-
-        public override bool HomeAll()
-        {
-            throw new BaseNotImplementedException();
-        }
-
-        public override TopoState GetTopoState()
-        {
-            throw new BaseNotImplementedException();
-        }
-
-        public override void SetTopoState(TopoState topoState)
-        {
-            throw new BaseNotImplementedException();
         }
 
         public sealed override void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false)
@@ -471,11 +539,10 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-
         /// <summary>
         /// Return true if succesfully commutated or false if not.
         /// </summary>
-        public bool CommutateMainAxes(ComtMode comtMode)
+        public override bool CommutateMainAxes(ComtMode comtMode)
         {
             // Only need to do for T0 because T1 shares the same xy axes. 
             // Give time for power to settle before commutating
@@ -717,16 +784,5 @@ namespace Essentium3D.Hse240.Models
 
         #endregion Methods
 
-        #region Nested
-
-        public class BaseNotImplementedException : NotImplementedException
-        {
-            public BaseNotImplementedException() : base("Implemented in derived class.")
-            {
-
-            }
-        }
-
-        #endregion Nested
     }
 }

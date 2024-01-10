@@ -57,7 +57,11 @@ namespace Essentium3D.Hse.Interfaces
         /// </summary>
         double ESpeed { get; set; }
         HardwareCollection HardwareDevices { get; }
-
+        /// <summary>
+        /// Returns true if any of the axis in the machine is in fault state
+        /// </summary>
+        /// <returns></returns>
+        bool GetAxesFault();
         /// <summary>
         /// Creates report from vendor errors that could communicate with the machine
         /// </summary>
