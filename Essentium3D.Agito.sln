@@ -130,8 +130,10 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.DeD.Models.BuildControl", "Ded\Essentium3D.DeD.Models\Essentium3D.DeD.Models.BuildControl\Essentium3D.DeD.Models.BuildControl.csproj", "{9E78DFD5-8A59-47C3-A826-17E68DB2F0CE}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.DeD.Models.AgitoController", "Ded\Essentium3D.DeD.Models\Essentium3D.DeD.Models.AgitoController\Essentium3D.DeD.Models.AgitoController.csproj", "{CD6702AF-B9D1-4CEE-A1B4-F40F7A3AEEBD}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Model_Controller_Agito", "Essentium3D.Models\Model_Controller_Agito\Model_Controller_Agito.csproj", "{F01551DE-180B-4EE7-A892-3191F0F1CFBB}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Model_Controller_Agito", "Essentium3D.Models\Model_Controller_Agito\Model_Controller_Agito.csproj", "{F01551DE-180B-4EE7-A892-3191F0F1CFBB}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.DeD.Model_Gantry", "Ded\Essentium3D.DeD.Models\Essentium3D.DeD.Model_Gantry\Essentium3D.DeD.Model_Gantry.csproj", "{59817225-DB41-404A-9741-75AECBF8FF9F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

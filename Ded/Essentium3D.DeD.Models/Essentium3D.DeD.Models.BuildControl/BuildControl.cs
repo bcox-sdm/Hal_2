@@ -26,6 +26,7 @@ namespace Essentium3D.DeD.Models.BuildControl
             GatedEventBase.Subscribe(AppEvents.ArgonValveOpen, ArgonValveOpenHandler);
             GatedEventBase.Subscribe(CommonEvents.IsAborted, IsAbortedHandler);
         }
+
         /* 
         private int CurrentLayer;
         private void PrintHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)

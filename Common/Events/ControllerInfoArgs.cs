@@ -1,11 +1,12 @@
 ﻿using Common.GatedEvents;
+using System;
 using System.Collections.Generic;
 
 namespace Common.Events
 {
     public interface IController
     {
-        string Name { get; set; }
+        Enum Name { get; set; }
     }
 
     public class ControllerInfoArgs : BaseArgs, IDescribe

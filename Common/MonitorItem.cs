@@ -1,6 +1,8 @@
-﻿using Common.GatedEvents;
+﻿using System;
+using Common.Events;
+using Common.GatedEvents;
 
-namespace Common.Events
+namespace Common
 {
     public class MonitorItem<T> : MonitorItemBase
     {
@@ -10,24 +12,22 @@ namespace Common.Events
 
         private readonly CreateTaskEventDelegate CreateTaskEvent;  // Function to create a TaskEvent to submit to the event processor to update all models
 
-        public MonitorItem(string controllerName, string MonitorName, string message, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
+        public MonitorItem(Enum controllerName, Enum MonitorName, string message, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
         {
             ControllerName = controllerName;
             Name = MonitorName;
             Message = message;
             ConvertValue = convertFunc;
             CreateTaskEvent = createTaskEvent;
-            Update(0);
         }
 
-        public MonitorItem(string controllerName, string MonitorName, string Port, string message, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
+        public MonitorItem(Enum controllerName, Enum MonitorName, string Port, string message, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
         {
             ControllerName = controllerName;
             Name = MonitorName;
             Message = Port + message;
             ConvertValue = convertFunc;
             CreateTaskEvent = createTaskEvent;
-            Update(0);
         }
 
         public override void Update(int value)

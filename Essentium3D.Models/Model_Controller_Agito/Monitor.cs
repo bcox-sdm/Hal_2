@@ -4,6 +4,7 @@ using Essentium3D.Agito.Core;
 using System.Text;
 using Common.GatedEvents;
 using Model_Controller_Agito.Settings;
+using System.Collections.Generic;
 
 namespace Model_Controller_Agito
 {
@@ -11,7 +12,7 @@ namespace Model_Controller_Agito
     {
         private Messenger Messenger;
         private MonitorSettings Settings;
-        public string Name => Settings.Name;
+        public Enum Name => Settings.Name;
 
         private List<MonitorItemBase> ItemList = new List<MonitorItemBase>();
 
@@ -23,7 +24,8 @@ namespace Model_Controller_Agito
 
         public void Add(MonitorItemBase item)
         {
-            ItemList.Add(item);
+            if (item.AddToMonitor(ItemList))
+                ItemList.Add(item);
         }
 
         private bool _Stopped;

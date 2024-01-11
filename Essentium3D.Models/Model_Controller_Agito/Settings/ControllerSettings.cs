@@ -4,7 +4,7 @@ namespace Model_Controller_Agito.Settings
 {
     public class ControllerSettings
     {
-        public string Name { get; set; } = "Controller101";
+        public Enum Name { get; set; }
         public ControllerConfiguration controllerSettings { get; set; } = new ControllerConfiguration();
         public MessagingConfiguration messengerSettings { get; set; } = new MessagingConfiguration();
         public bool EnableVersionCheck { get; set; } = true;

@@ -2,14 +2,13 @@
 using Common.Events;
 using Common.GatedEvents;
 using Essentium3D.Agito.Core;
-using Essentium3D.Agito.Domain.Configuration;
 using Model_Controller_Agito.Settings;
 
 namespace Model_Controller_Agito
 {
     public class ControllerComplete : Controller, IController, IDescribe
     {
-        public string Name { get; set; }
+        public Enum Name { get; set; }
         public ControllerSettings Settings;
         public List<Monitor> Monitors = new List<Monitor>();
 
