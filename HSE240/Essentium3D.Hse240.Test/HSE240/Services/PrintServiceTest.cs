@@ -315,7 +315,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             bool segmentsRemain = true;
             //Act 
-            obj.ProcessSegmentsAndContinuePrinting(ref segmentsRemain);
+            obj.ProcessSegments();
 
             //Assert
             segmentsRemain.Should().Be(RemainingSegment);
@@ -341,7 +341,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             bool segmentsRemain = RemainingSegment;
             //Act 
-            obj.ProcessSegmentsAndContinuePrinting(ref segmentsRemain);
+            obj.ProcessSegments();
 
             //Assert
             _mockHse240.Verify(s => s.FillBuffer(It.IsAny<int>()), Times.Exactly(!RemainingSegment ? 0 : 1));
@@ -366,7 +366,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             bool segmentsRemain = false;
             //Act 
-            bool result = obj.ProcessSegmentsAndContinuePrinting(ref segmentsRemain);
+            bool result = obj.ProcessSegments(ref segmentsRemain);
 
             //Assert
             result.Should().BeFalse();
@@ -396,7 +396,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             bool segmentsRemain = false;
             //Act 
-            bool result = obj.ProcessSegmentsAndContinuePrinting(ref segmentsRemain);
+            bool result = obj.ProcessSegments();
 
             //Assert
             result.Should().Be(isPrinting);
