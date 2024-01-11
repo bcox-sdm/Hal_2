@@ -102,7 +102,6 @@ namespace Essentium3D.Hse240.Models
         #endregion Members
 
         #region Properties
-        public new List<IHsehead> ToolHeads { get; set; }
 
         // HSE 240 Properties
 
@@ -261,6 +260,306 @@ namespace Essentium3D.Hse240.Models
         }
 
         #endregion Constructor
+
+
+        #region Build Methods
+
+        public override void CreateCommunicationPorts()
+        {
+            Messenger101 = MessagingFactory.Instance.Create($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.MESSENGER_101}");
+            Messenger101.MessageErrorEvent -= Messenger101_MessageErrorEvent;
+            Messenger101.MessageErrorEvent += Messenger101_MessageErrorEvent;
+
+            _messengers = new List<Messenger> { Messenger101 };
+        }
+
+        public override void CreateAxes()
+        {
+            X0 = new AgitoMainAxis(Settings.X0.Load($"{_axisFilePath}{FileNames.X}").Backup().Save().Cast(), Messenger101);
+            Y0 = new AgitoMainAxis(Settings.Y0.Load($"{_axisFilePath}{FileNames.Y}").Backup().Save().Cast(), Messenger101);
+            Z0 = new AgitoMainAxis(Z1.Load($"{_axisFilePath}{FileNames.Z}").Backup().Save().Cast(), Messenger101);
+            E0 = new AgitoExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Backup().Save().Cast(), Messenger101);
+            H0 = new AgitoHeater(Settings.H0.Load($"{_axisFilePath}{FileNames.H0}").Backup().Save().Cast(), Messenger101);
+            H1 = new AgitoHeater(Settings.H1.Load($"{_axisFilePath}{FileNames.H1}").Backup().Save().Cast(), Messenger101);
+
+            // Create Calibration Axes
+            X0.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_X);
+            Y0.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Y);
+            Z0.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Z);
+            X0.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_X);
+            Y0.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_Y);
+            Z0.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_Z);
+        }
+
+        public override void CreateAxesList()
+        {
+            Controller101Axes = new List<Axis> { X0, Y0, Z0, E0, H0, H1 };
+            MainAxes = new List<AgitoMainAxis> { X0, Y0, Z0 };
+            Heaters = new List<AgitoHeater> { H0, H1 };
+            Extruders = new List<AgitoExtruder> { E0 };
+        }
+
+        public override void CreateControllers()
+        {
+            Controller101 = ControllerFactory.Instance.Create($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.CONTROLLER_101}", Controller101Axes, Messenger101);
+            Controllers = new List<Controller> { Controller101 };
+        }
+
+        public override void CreateCncAxes()
+        {
+            E0.CncTarget = new Register(Registers240.Controller101.EXTRUDER_TARGET_E0);
+            E0.CncKValue = new Register(Registers240.Controller101.EXTRUDER_KVALUE_E0); // NOT VALID FOR 240
+            E0.CncMotionMode = new Register(Registers240.Controller101.EXTRUDER_MOTION_MODE_E0);
+            E0.CncRatio = new Register(Registers240.Controller101.EXTRUDER_RATIO_E0);
+            E0.CncSpeed = new Register(Registers240.Controller101.EXTRUDER_SPEED_E0);
+            E0.CncSynchronizationEnabled = new Register(Registers240.Controller101.EXTRUDER_SYNCHRONIZATION_ENABLED_E0);
+            E0.JamDetectionCounter = new Register(Registers240.Controller101.JAM_DETECTION_COUNTER_E0);
+            E0.SetRegisters();
+
+            H0.Reg_AboveTemperature = new Register(Registers240.Controller101.ABOVE_TEMPERATURE_H0);
+            H0.Reg_MaxLimit = new Register(Registers240.Controller101.TEMPERATURE_MAX_LIMIT_H0);
+            H0.Reg_MinLimit = new Register(Registers240.Controller101.TEMPERATURE_MIN_LIMIT_H0);
+            H0.Reg_Temperature = new Register(Registers240.Controller101.TEMPERATURE_H0);
+            H0.Reg_TemperatureReference = new Register(Registers240.Controller101.TEMPERATURE_REFERENCE_H0);
+            H0.Reg_TemperatureSetFlag = new Register(Registers240.Controller101.TEMPERATURE_SET_FLAG_H0);
+            H0.Reg_Kp = new Register(Registers240.Controller101.KP_H0);
+            H0.Reg_Ki = new Register(Registers240.Controller101.KI_H0);
+            H0.Reg_Kd = new Register(Registers240.Controller101.KD_H0);
+            H0.Reg_FFW = new Register(Registers240.Controller101.FEED_FORWARD_COMPENSATION_H0);
+            H0.SetRegisters();
+
+            H1.Reg_AboveTemperature = new Register(Registers240.Controller101.ABOVE_TEMPERATURE_H1);
+            H1.Reg_MaxLimit = new Register(Registers240.Controller101.TEMPERATURE_MAX_LIMIT_H1);
+            H1.Reg_MinLimit = new Register(Registers240.Controller101.TEMPERATURE_MIN_LIMIT_H1);
+            H1.Reg_Temperature = new Register(Registers240.Controller101.TEMPERATURE_H1);
+            H1.Reg_TemperatureReference = new Register(Registers240.Controller101.TEMPERATURE_REFERENCE_H1);
+            H1.Reg_TemperatureSetFlag = new Register(Registers240.Controller101.TEMPERATURE_SET_FLAG_H1);
+            H1.Reg_Kp = new Register(Registers240.Controller101.KP_H1);
+            H1.Reg_Ki = new Register(Registers240.Controller101.KI_H1);
+            H1.Reg_Kd = new Register(Registers240.Controller101.KD_H1);
+            H1.Reg_FFW = new Register(Registers240.Controller101.FEED_FORWARD_COMPENSATION_H1);
+            H1.SetRegisters();
+
+            //Initialize CNC Axes
+            Controller101.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
+
+            //Configure ConversionUtilities
+            ConversionUtilities.ConfigurePathUnitsConversion(X0.InitialConfiguration.UserUnitsDenominator / X0.InitialConfiguration.UserUnitsNumerator);
+            ConversionUtilities.ConfigurePathUnitsConversion(Z0.InitialConfiguration.UserUnitsDenominator / Z0.InitialConfiguration.UserUnitsNumerator);
+
+        }
+
+        public override void CreateGcodes()
+        {
+            // Create base G/M/Tcodes
+            base.CreateGcodes();
+
+            // Create insances of machine specific gcode classes
+            Gcode1 G1 = new Gcode1();
+            Gcode12 G12 = new Gcode12();
+            Gcode27 G27 = new Gcode27();
+            // Add machine specific gcodes to dictionary
+            Codes.Add("G1", G1);
+            Codes.Add("G12", G12);
+            Codes.Add("G27", G27);
+            // Create instances of machine specific mcode classes  
+            Mcode107 M107 = new Mcode107(ToolHeads);
+
+
+            // Add machine specific mcodes to dictionary
+            Codes.Add("M107", M107);
+
+
+            // Replace Gcodes
+            Codes["M900"] = new Essentium3D.Hse240.Models.GCode.Mcode900();
+
+            // Remove Unsupported MCodes
+            Codes.Remove("M400");
+
+            // ------- Create Tcodes --------------//
+            // Create insances of machine specific tcode classes
+            TCode0 T0 = new TCode0();
+            TCode1 T1 = new TCode1();
+            // Add machine specific mcodes to dictionary
+            Codes.Add("T0", T0);
+            Codes.Add("T1", T1);
+
+
+            // ----------- Peripheral Mcode register dictionary -----------// 
+            PeripheralMCode.Add(107, M107);
+        }
+
+        public override void CreateToolHead()
+        {
+            var settingsT0 = ToolheadT0Settings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_0}").Backup().Save();
+            var settingsT1 = ToolheadT1Settings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_1}").Backup().Save();
+
+            var swapT0 = new SwapToolhead(Messenger101)
+            {
+                PrintAngle_Reg = new Register(Registers240.Controller101.T0_PrintAngle),
+                StartHome_Reg = new Register(Registers240.Controller101.T0_StartHome),
+                StartPrintMode_Reg = new Register(Registers240.Controller101.T0_StartPrintMode),
+                StartTouchMode_Reg = new Register(Registers240.Controller101.T0_StartTouchMode),
+                PreloadAngle_Reg = new Register(Registers240.Controller101.T0_PreloadAngle),
+                JamRecover_Reg = new Register(Registers240.Controller101.T0_JamRecover),
+                JamRecoverDistance_Reg = new Register(Registers240.Controller101.T0_JamRecoverDistance),
+                FlagLifted_Reg = new Register(Registers240.Controller101.T0_FlagLifted),
+                StartFlagLift_Reg = new Register(Registers240.Controller101.T0_StartFlagLift)
+                //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
+            };
+
+            var swapT1 = new SwapToolhead(Messenger101)
+            {
+                PrintAngle_Reg = new Register(Registers240.Controller101.T1_PrintAngle),
+                StartHome_Reg = new Register(Registers240.Controller101.T1_StartHome),
+                StartPrintMode_Reg = new Register(Registers240.Controller101.T1_StartPrintMode),
+                StartTouchMode_Reg = new Register(Registers240.Controller101.T1_StartTouchMode),
+                PreloadAngle_Reg = new Register(Registers240.Controller101.T1_PreloadAngle),
+                JamRecover_Reg = new Register(Registers240.Controller101.T1_JamRecover),
+                JamRecoverDistance_Reg = new Register(Registers240.Controller101.T1_JamRecoverDistance),
+                FlagLifted_Reg = new Register(Registers240.Controller101.T1_FlagLifted),
+                StartFlagLift_Reg = new Register(Registers240.Controller101.T1_StartFlagLift)
+                //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Settings.TouchSensorPort.ToString()), Messenger101), T1.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
+            };
+
+            SwapAxis = new SwapAxis(PortId.G, Messenger101, new List<ISwapToolhead> { swapT0, swapT1 })
+            {
+                FastHome_Reg = new Register(Registers240.Controller101.FastHome),
+                SlowHome_Reg = new Register(Registers240.Controller101.SlowHome),
+                SwapSpeed_Reg = new Register(Registers240.Controller101.SwapSpeed),
+                BackLashCompensation_Reg = new Register(Registers240.Controller101.SwapBacklashCompensation),
+                ActiveHead_Reg = new Register(Registers240.Controller101.ACTIVE_TOOL_HEAD),
+                JamRecoverSpeed_Reg = new Register(Registers240.Controller101.JamRecoverSpeed),
+                T0_JamRecoverDistance_Reg = new Register(Registers240.Controller101.T0_JamRecoverDistance),
+                T1_JamRecoverDistance_Reg = new Register(Registers240.Controller101.T1_JamRecoverDistance),
+                DitherSpeed_Reg = new Register(Registers240.Controller101.DitherSpeed),
+                DitherAmplitude_Reg = new Register(Registers240.Controller101.DitherAmplitude),
+                DitherWait_Reg = new Register(Registers240.Controller101.DitherWait),
+                SwapMaxTries_Reg = new Register(Registers240.Controller101.SwapMaxTries),
+                Dither_Reg = new Register(Registers240.Controller101.Dither),
+                SlowFlagLift_Reg = new Register(Registers240.Controller101.SlowFlagLift),
+            };
+
+
+            T0 = new Hse240AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis as Axis }, E0, H0, settingsT0);
+            T0.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T0);
+            T0.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T0);
+            T0.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T0);
+            T0.Reg_HozzleCTE_Num = new Register(Registers240.Controller101.HOZZLE_CTE_NUM_T0);
+            T0.Reg_HozzleCTE_Den = new Register(Registers240.Controller101.HOZZLE_CTE_DEN_T0);
+            T0.Reg_RefTemp = new Register(Registers240.Controller101.HOZZLE_REF_TEMP_T0);
+
+
+            T1 = new Hse240AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis as Axis }, E0, H1, settingsT1);
+            T1.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T1);
+            T1.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T1);
+            T1.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T1);
+            T1.Reg_HozzleCTE_Num = new Register(Registers240.Controller101.HOZZLE_CTE_NUM_T1);
+            T1.Reg_HozzleCTE_Den = new Register(Registers240.Controller101.HOZZLE_CTE_DEN_T1);
+            T1.Reg_RefTemp = new Register(Registers240.Controller101.HOZZLE_REF_TEMP_T1);
+
+
+            // Aggregate PartFan to Toolhead
+            T0.PartFan = HardwareDevices.Single<PwmFan2>();
+            T1.PartFan = HardwareDevices.Single<PwmFan4>();
+
+            SwapAxis.SwapToolHeadList[0].TouchSensor = (T0.TouchSensor as AgitoDigitalInput);
+            SwapAxis.SwapToolHeadList[1].TouchSensor = (T1.TouchSensor as AgitoDigitalInput);
+
+            ToolHeads = new List<IHsehead>();
+            ToolHeads.Add(T0);
+            ToolHeads.Add(T1);
+        }
+
+
+        public override void CreateParameters()
+        {
+            AgitoSettings = AgitoSettings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.AGITO_PARAMS}").Backup().Save();
+            BedMapResults = BedMapResultSettings.Load($"{ConfigFilePath}{FileNames.BED_MAP_RESULTS}").Backup().Save();
+            BedMapSettings = Settings.BedMapSettings.Load($"{base.ConfigFilePath}{FileNames.BED_MAPPING_PARAMS}").Backup().Save();
+            EventSettings = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}").Backup().Save();
+            UserSettings = UserSettingsCommon.Load($"{ConfigFilePath}{FileNames.USER_PARAMS}").Backup().Save();
+            BedSettings = Settings.BedSettings.Load($"{base.ConfigFilePath}{FileNames.BED_PARAMS}").Backup().Save();
+            CncSettings = CncSettingsCommon.Load($"{ConfigFilePath}{FileNames.CNC_PARAMS}").Backup().Save();
+            SoftEnableSettings = SoftEnableSettings.Load($"{_featuresPath}{FileNames.MACHINE_SOFT_ENABLE_CONFIG}").Backup().Save();
+            CalibrationSettings = CalibrationSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_PARAMS}").Backup().Save();
+            BuildVolumeHeaterSettings = BuildVolumeHeaterSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_HEATER_CONFIG}").Backup().Save();
+            BuildVolumeBlowerSettings = BuildVolumeBlowerSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_BLOWER_CONFIG}").Backup().Save();
+        }
+
+        public override void CreateStatus()
+        {
+            // Load Configuration 
+            // Instantiate
+            ToolHeadStatusList = new List<IToolStatus>();
+
+            // create a monitor
+            _statusMonitor = new AgitoMonitor(_messengers, _statusSettings.StatusRefreshPeriod);
+            _statusMonitor.OnCycleEnded -= StatusMonitor_OnCycleEnded;
+            _statusMonitor.OnCycleEnded += StatusMonitor_OnCycleEnded;
+
+            _alarmsMonitor = new AgitoMonitor(_messengers, _eventSettingsCommon.EventRefreshPeriod);
+
+            var controllerWareVersions = new Dictionary<ControllerWareVersions, Version>
+            {
+                {ControllerWareVersions.Firmware, MinFirmwareVersion },
+                {ControllerWareVersions.UserProgram, MinUserProgramVersion }
+            };
+
+            // Controller Alarms
+            for (int i = 0; i < Controllers.Count; i++)
+            {
+                var controllerAlarm = new Hse240ControllerAlarms(Common.Events.ModelNameConversions.Controller(i), Controllers[i], controllerWareVersions);
+
+                ControllerAlarmList.Add(controllerAlarm);
+
+                _alarmsMonitor.agitoStatusItems.AddRange(controllerAlarm.CreateStatusList());
+
+                // Axes Alarms
+                AxisAlarms.EventSettings = EventSettings;
+
+                XAlarms = new AxisAlarms(ModelNames.AxisX, X0, new AgitoStatusItem<int>(Controllers[i].Messenger, "ABoardTemp", x => x));
+                YAlarms = new AxisAlarms(ModelNames.AxisY, Y0, new AgitoStatusItem<int>(Controllers[i].Messenger, "BBoardTemp", x => x));
+                ZAlarms = new AxisAlarms(ModelNames.AxisZ, Z0, new AgitoStatusItem<int>(Controllers[i].Messenger, "CBoardTemp", x => x));
+                ExtruderAlarms = new AxisAlarmsExtruder(ModelNames.Extruder, E0, new AgitoStatusItem<int>(Controllers[i].Messenger, "DBoardTemp", x => x));
+                H0Alarms = new AxisAlarmsHeater(ModelNames.Heater0, H0, new AgitoStatusItem<int>(Controllers[i].Messenger, "EBoardTemp", x => x));
+                H1Alarms = new AxisAlarmsHeater(ModelNames.Heater1, H1, new AgitoStatusItem<int>(Controllers[i].Messenger, "FBoardTemp", x => x));
+                SwapAxisAlarms = new AxisAlarms(ModelNames.SwapAxis, SwapAxis as Axis, new AgitoStatusItem<int>(Controllers[i].Messenger, "GBoardTemp", x => x));
+
+                AxisAlarmsList = new List<AxisAlarms>() { XAlarms, YAlarms, ZAlarms, ExtruderAlarms, H0Alarms, H1Alarms, SwapAxisAlarms };
+                foreach (AxisAlarms ThisAxisStatus in AxisAlarmsList)
+                {
+                    _alarmsMonitor.agitoStatusItems.AddRange(ThisAxisStatus.CreateStatusList());
+                    _alarmsMonitor.agitoStatusItems.Add(ThisAxisStatus.BoardTemp);
+                }
+            }
+
+            // Toolhead status
+            var toolHeadStatus = new Hse240ToolheadStatus(ToolHeads);
+
+            ToolHeadStatusList.Add(toolHeadStatus);
+            _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
+
+            // Toolhead Alarms
+            //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
+            var toolHeadAlarms = new Hse240ToolheadAlarms(ToolHeads, VacuumBedPWMSettings);
+
+            ToolHeadAlarmsList.Add(toolHeadAlarms);
+            _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
+
+            // Add all product specific MotorStatus
+            CNCStatus = new AgitoCncStatus(Controller101);
+            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCncStatus).CreateStatusList());
+
+            //SwapAxisStatus = new AgitoSwapAxisStatus(SwapAxis);
+            //_statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());
+
+            CreatePeripheralStatus();
+
+            _statusMonitor.UpdateBulkMessage();
+            _alarmsMonitor.UpdateBulkMessage();
+        }
+        #endregion Build Methods
 
         #region Methods
 
@@ -644,303 +943,6 @@ namespace Essentium3D.Hse240.Models
         public new string Describe(string Preface = "") { return Preface + typeof(Hse240).Name; }
         #endregion Event Bridge
 
-        #region Build Methods
-
-        public override void CreateCommunicationPorts()
-        {
-            Messenger101 = MessagingFactory.Instance.Create($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.MESSENGER_101}");
-            Messenger101.MessageErrorEvent -= Messenger101_MessageErrorEvent;
-            Messenger101.MessageErrorEvent += Messenger101_MessageErrorEvent;
-
-            _messengers = new List<Messenger> { Messenger101 };
-        }
-
-        public override void CreateAxes()
-        {
-            X0 = new AgitoMainAxis(Settings.X0.Load($"{_axisFilePath}{FileNames.X}").Backup().Save().Cast(), Messenger101);
-            Y0 = new AgitoMainAxis(Settings.Y0.Load($"{_axisFilePath}{FileNames.Y}").Backup().Save().Cast(), Messenger101);
-            Z0 = new AgitoMainAxis(Z1.Load($"{_axisFilePath}{FileNames.Z}").Backup().Save().Cast(), Messenger101);
-            E0 = new AgitoExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Backup().Save().Cast(), Messenger101);
-            H0 = new AgitoHeater(Settings.H0.Load($"{_axisFilePath}{FileNames.H0}").Backup().Save().Cast(), Messenger101);
-            H1 = new AgitoHeater(Settings.H1.Load($"{_axisFilePath}{FileNames.H1}").Backup().Save().Cast(), Messenger101);
-
-            // Create Calibration Axes
-            X0.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_X);
-            Y0.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Y);
-            Z0.Reg_StartMaxLimitRoutine = new Register(Registers240.Controller101.START_MAX_LIMIT_ROUTINE_Z);
-            X0.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_X);
-            Y0.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_Y);
-            Z0.Reg_SampleMaxLimit = new Register(Registers240.Controller101.SAMPLE_MAX_LIMIT_Z);
-        }
-
-        public override void CreateAxesList()
-        {
-            Controller101Axes = new List<Axis> { X0, Y0, Z0, E0, H0, H1 };
-            MainAxes = new List<AgitoMainAxis> { X0, Y0, Z0 };
-            Heaters = new List<AgitoHeater> { H0, H1 };
-            Extruders = new List<AgitoExtruder> { E0 };
-        }
-
-        public override void CreateControllers()
-        {
-            Controller101 = ControllerFactory.Instance.Create($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.CONTROLLER_101}", Controller101Axes, Messenger101);
-            Controllers = new List<Controller> { Controller101 };
-        }
-
-        public override void CreateCncAxes()
-        {
-            E0.CncTarget = new Register(Registers240.Controller101.EXTRUDER_TARGET_E0);
-            E0.CncKValue = new Register(Registers240.Controller101.EXTRUDER_KVALUE_E0); // NOT VALID FOR 240
-            E0.CncMotionMode = new Register(Registers240.Controller101.EXTRUDER_MOTION_MODE_E0);
-            E0.CncRatio = new Register(Registers240.Controller101.EXTRUDER_RATIO_E0);
-            E0.CncSpeed = new Register(Registers240.Controller101.EXTRUDER_SPEED_E0);
-            E0.CncSynchronizationEnabled = new Register(Registers240.Controller101.EXTRUDER_SYNCHRONIZATION_ENABLED_E0);
-            E0.JamDetectionCounter = new Register(Registers240.Controller101.JAM_DETECTION_COUNTER_E0);
-            E0.SetRegisters();
-
-            H0.Reg_AboveTemperature = new Register(Registers240.Controller101.ABOVE_TEMPERATURE_H0);
-            H0.Reg_MaxLimit = new Register(Registers240.Controller101.TEMPERATURE_MAX_LIMIT_H0);
-            H0.Reg_MinLimit = new Register(Registers240.Controller101.TEMPERATURE_MIN_LIMIT_H0);
-            H0.Reg_Temperature = new Register(Registers240.Controller101.TEMPERATURE_H0);
-            H0.Reg_TemperatureReference = new Register(Registers240.Controller101.TEMPERATURE_REFERENCE_H0);
-            H0.Reg_TemperatureSetFlag = new Register(Registers240.Controller101.TEMPERATURE_SET_FLAG_H0);
-            H0.Reg_Kp = new Register(Registers240.Controller101.KP_H0);
-            H0.Reg_Ki = new Register(Registers240.Controller101.KI_H0);
-            H0.Reg_Kd = new Register(Registers240.Controller101.KD_H0);
-            H0.Reg_FFW = new Register(Registers240.Controller101.FEED_FORWARD_COMPENSATION_H0);
-            H0.SetRegisters();
-
-            H1.Reg_AboveTemperature = new Register(Registers240.Controller101.ABOVE_TEMPERATURE_H1);
-            H1.Reg_MaxLimit = new Register(Registers240.Controller101.TEMPERATURE_MAX_LIMIT_H1);
-            H1.Reg_MinLimit = new Register(Registers240.Controller101.TEMPERATURE_MIN_LIMIT_H1);
-            H1.Reg_Temperature = new Register(Registers240.Controller101.TEMPERATURE_H1);
-            H1.Reg_TemperatureReference = new Register(Registers240.Controller101.TEMPERATURE_REFERENCE_H1);
-            H1.Reg_TemperatureSetFlag = new Register(Registers240.Controller101.TEMPERATURE_SET_FLAG_H1);
-            H1.Reg_Kp = new Register(Registers240.Controller101.KP_H1);
-            H1.Reg_Ki = new Register(Registers240.Controller101.KI_H1);
-            H1.Reg_Kd = new Register(Registers240.Controller101.KD_H1);
-            H1.Reg_FFW = new Register(Registers240.Controller101.FEED_FORWARD_COMPENSATION_H1);
-            H1.SetRegisters();
-
-            //Initialize CNC Axes
-            Controller101.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
-
-            //Configure ConversionUtilities
-            ConversionUtilities.ConfigurePathUnitsConversion(X0.InitialConfiguration.UserUnitsDenominator / X0.InitialConfiguration.UserUnitsNumerator);
-            ConversionUtilities.ConfigurePathUnitsConversion(Z0.InitialConfiguration.UserUnitsDenominator / Z0.InitialConfiguration.UserUnitsNumerator);
-
-        }
-
-        public override void CreateGcodes()
-        {
-            // Create base G/M/Tcodes
-            base.CreateGcodes();
-
-            // Create insances of machine specific gcode classes
-            Gcode1 G1 = new Gcode1();
-            Gcode12 G12 = new Gcode12();
-            Gcode27 G27 = new Gcode27();
-            // Add machine specific gcodes to dictionary
-            Codes.Add("G1", G1);
-            Codes.Add("G12", G12);
-            Codes.Add("G27", G27);
-            // Create instances of machine specific mcode classes  
-            Mcode107 M107 = new Mcode107(ToolHeads);
-
-
-            // Add machine specific mcodes to dictionary
-            Codes.Add("M107", M107);
-
-
-            // Replace Gcodes
-            Codes["M900"] = new Essentium3D.Hse240.Models.GCode.Mcode900();
-
-            // Remove Unsupported MCodes
-            Codes.Remove("M400");
-
-            // ------- Create Tcodes --------------//
-            // Create insances of machine specific tcode classes
-            TCode0 T0 = new TCode0();
-            TCode1 T1 = new TCode1();
-            // Add machine specific mcodes to dictionary
-            Codes.Add("T0", T0);
-            Codes.Add("T1", T1);
-
-
-            // ----------- Peripheral Mcode register dictionary -----------// 
-            PeripheralMCode.Add(107, M107);
-        }
-
-        public override void CreateToolHead()
-        {
-            var settingsT0 = ToolheadT0Settings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_0}").Backup().Save();
-            var settingsT1 = ToolheadT1Settings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_1}").Backup().Save();
-
-            var swapT0 = new SwapToolhead(Messenger101)
-            {
-                PrintAngle_Reg = new Register(Registers240.Controller101.T0_PrintAngle),
-                StartHome_Reg = new Register(Registers240.Controller101.T0_StartHome),
-                StartPrintMode_Reg = new Register(Registers240.Controller101.T0_StartPrintMode),
-                StartTouchMode_Reg = new Register(Registers240.Controller101.T0_StartTouchMode),
-                PreloadAngle_Reg = new Register(Registers240.Controller101.T0_PreloadAngle),
-                JamRecover_Reg = new Register(Registers240.Controller101.T0_JamRecover),
-                JamRecoverDistance_Reg = new Register(Registers240.Controller101.T0_JamRecoverDistance),
-                FlagLifted_Reg = new Register(Registers240.Controller101.T0_FlagLifted),
-                StartFlagLift_Reg = new Register(Registers240.Controller101.T0_StartFlagLift)
-                //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
-            };
-
-            var swapT1 = new SwapToolhead(Messenger101)
-            {
-                PrintAngle_Reg = new Register(Registers240.Controller101.T1_PrintAngle),
-                StartHome_Reg = new Register(Registers240.Controller101.T1_StartHome),
-                StartPrintMode_Reg = new Register(Registers240.Controller101.T1_StartPrintMode),
-                StartTouchMode_Reg = new Register(Registers240.Controller101.T1_StartTouchMode),
-                PreloadAngle_Reg = new Register(Registers240.Controller101.T1_PreloadAngle),
-                JamRecover_Reg = new Register(Registers240.Controller101.T1_JamRecover),
-                JamRecoverDistance_Reg = new Register(Registers240.Controller101.T1_JamRecoverDistance),
-                FlagLifted_Reg = new Register(Registers240.Controller101.T1_FlagLifted),
-                StartFlagLift_Reg = new Register(Registers240.Controller101.T1_StartFlagLift)
-                //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Settings.TouchSensorPort.ToString()), Messenger101), T1.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
-            };
-
-            SwapAxis = new SwapAxis(PortId.G, Messenger101, new List<ISwapToolhead> { swapT0, swapT1 })
-            {
-                FastHome_Reg = new Register(Registers240.Controller101.FastHome),
-                SlowHome_Reg = new Register(Registers240.Controller101.SlowHome),
-                SwapSpeed_Reg = new Register(Registers240.Controller101.SwapSpeed),
-                BackLashCompensation_Reg = new Register(Registers240.Controller101.SwapBacklashCompensation),
-                ActiveHead_Reg = new Register(Registers240.Controller101.ACTIVE_TOOL_HEAD),
-                JamRecoverSpeed_Reg = new Register(Registers240.Controller101.JamRecoverSpeed),
-                T0_JamRecoverDistance_Reg = new Register(Registers240.Controller101.T0_JamRecoverDistance),
-                T1_JamRecoverDistance_Reg = new Register(Registers240.Controller101.T1_JamRecoverDistance),
-                DitherSpeed_Reg = new Register(Registers240.Controller101.DitherSpeed),
-                DitherAmplitude_Reg = new Register(Registers240.Controller101.DitherAmplitude),
-                DitherWait_Reg = new Register(Registers240.Controller101.DitherWait),
-                SwapMaxTries_Reg = new Register(Registers240.Controller101.SwapMaxTries),
-                Dither_Reg = new Register(Registers240.Controller101.Dither),
-                SlowFlagLift_Reg = new Register(Registers240.Controller101.SlowFlagLift),
-            };
-
-
-            T0 = new Hse240AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis as Axis }, E0, H0, settingsT0);
-            T0.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T0);
-            T0.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T0);
-            T0.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T0);
-            T0.Reg_HozzleCTE_Num = new Register(Registers240.Controller101.HOZZLE_CTE_NUM_T0);
-            T0.Reg_HozzleCTE_Den = new Register(Registers240.Controller101.HOZZLE_CTE_DEN_T0);
-            T0.Reg_RefTemp = new Register(Registers240.Controller101.HOZZLE_REF_TEMP_T0);
-
-
-            T1 = new Hse240AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis as Axis }, E0, H1, settingsT1);
-            T1.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T1);
-            T1.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T1);
-            T1.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T1);
-            T1.Reg_HozzleCTE_Num = new Register(Registers240.Controller101.HOZZLE_CTE_NUM_T1);
-            T1.Reg_HozzleCTE_Den = new Register(Registers240.Controller101.HOZZLE_CTE_DEN_T1);
-            T1.Reg_RefTemp = new Register(Registers240.Controller101.HOZZLE_REF_TEMP_T1);
-
-
-            // Aggregate PartFan to Toolhead
-            T0.PartFan = HardwareDevices.Single<PwmFan2>();
-            T1.PartFan = HardwareDevices.Single<PwmFan4>();
-
-            SwapAxis.SwapToolHeadList[0].TouchSensor = (T0.TouchSensor as AgitoDigitalInput);
-            SwapAxis.SwapToolHeadList[1].TouchSensor = (T1.TouchSensor as AgitoDigitalInput);
-
-            ToolHeads.Add(T0);
-            ToolHeads.Add(T1);
-        }
-
-
-        public override void CreateParameters()
-        {
-            AgitoSettings = AgitoSettings.Load($"{ConfigFilePath}{FilePathCommon.AGITO_FOLDER}{FileNames.AGITO_PARAMS}").Backup().Save();
-            BedMapResults = BedMapResultSettings.Load($"{ConfigFilePath}{FileNames.BED_MAP_RESULTS}").Backup().Save();
-            BedMapSettings = Settings.BedMapSettings.Load($"{base.ConfigFilePath}{FileNames.BED_MAPPING_PARAMS}").Backup().Save();
-            EventSettings = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}").Backup().Save();
-            UserSettings = UserSettingsCommon.Load($"{ConfigFilePath}{FileNames.USER_PARAMS}").Backup().Save();
-            BedSettings = Settings.BedSettings.Load($"{base.ConfigFilePath}{FileNames.BED_PARAMS}").Backup().Save();
-            CncSettings = CncSettingsCommon.Load($"{ConfigFilePath}{FileNames.CNC_PARAMS}").Backup().Save();
-            SoftEnableSettings = SoftEnableSettings.Load($"{_featuresPath}{FileNames.MACHINE_SOFT_ENABLE_CONFIG}").Backup().Save();
-            CalibrationSettings = CalibrationSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_PARAMS}").Backup().Save();
-            BuildVolumeHeaterSettings = BuildVolumeHeaterSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_HEATER_CONFIG}").Backup().Save();
-            BuildVolumeBlowerSettings = BuildVolumeBlowerSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_BLOWER_CONFIG}").Backup().Save();
-        }
-
-        public override void CreateStatus()
-        {
-            // Load Configuration 
-            // Instantiate
-            ToolHeadStatusList = new List<IToolStatus>();
-
-            // create a monitor
-            _statusMonitor = new AgitoMonitor(_messengers, _statusSettings.StatusRefreshPeriod);
-            _statusMonitor.OnCycleEnded -= StatusMonitor_OnCycleEnded;
-            _statusMonitor.OnCycleEnded += StatusMonitor_OnCycleEnded;
-
-            _alarmsMonitor = new AgitoMonitor(_messengers, _eventSettingsCommon.EventRefreshPeriod);
-
-            var controllerWareVersions = new Dictionary<ControllerWareVersions, Version>
-            {
-                {ControllerWareVersions.Firmware, MinFirmwareVersion },
-                {ControllerWareVersions.UserProgram, MinUserProgramVersion }
-            };
-
-            // Controller Alarms
-            for (int i = 0; i < Controllers.Count; i++)
-            {
-                var controllerAlarm = new Hse240ControllerAlarms(Common.Events.ModelNameConversions.Controller(i), Controllers[i], controllerWareVersions);
-
-                ControllerAlarmList.Add(controllerAlarm);
-
-                _alarmsMonitor.agitoStatusItems.AddRange(controllerAlarm.CreateStatusList());
-
-                // Axes Alarms
-                AxisAlarms.EventSettings = EventSettings;
-
-                XAlarms = new AxisAlarms(ModelNames.AxisX, X0, new AgitoStatusItem<int>(Controllers[i].Messenger, "ABoardTemp", x => x));
-                YAlarms = new AxisAlarms(ModelNames.AxisY, Y0, new AgitoStatusItem<int>(Controllers[i].Messenger, "BBoardTemp", x => x));
-                ZAlarms = new AxisAlarms(ModelNames.AxisZ, Z0, new AgitoStatusItem<int>(Controllers[i].Messenger, "CBoardTemp", x => x));
-                ExtruderAlarms = new AxisAlarmsExtruder(ModelNames.Extruder, E0, new AgitoStatusItem<int>(Controllers[i].Messenger, "DBoardTemp", x => x));
-                H0Alarms = new AxisAlarmsHeater(ModelNames.Heater0, H0, new AgitoStatusItem<int>(Controllers[i].Messenger, "EBoardTemp", x => x));
-                H1Alarms = new AxisAlarmsHeater(ModelNames.Heater1, H1, new AgitoStatusItem<int>(Controllers[i].Messenger, "FBoardTemp", x => x));
-                SwapAxisAlarms = new AxisAlarms(ModelNames.SwapAxis, SwapAxis as Axis, new AgitoStatusItem<int>(Controllers[i].Messenger, "GBoardTemp", x => x));
-
-                AxisAlarmsList = new List<AxisAlarms>() { XAlarms, YAlarms, ZAlarms, ExtruderAlarms, H0Alarms, H1Alarms, SwapAxisAlarms };
-                foreach (AxisAlarms ThisAxisStatus in AxisAlarmsList)
-                {
-                    _alarmsMonitor.agitoStatusItems.AddRange(ThisAxisStatus.CreateStatusList());
-                    _alarmsMonitor.agitoStatusItems.Add(ThisAxisStatus.BoardTemp);
-                }
-            }
-
-            // Toolhead status
-            var toolHeadStatus = new Hse240ToolheadStatus(ToolHeads);
-
-            ToolHeadStatusList.Add(toolHeadStatus);
-            _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
-
-            // Toolhead Alarms
-            //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
-            var toolHeadAlarms = new Hse240ToolheadAlarms(ToolHeads, VacuumBedPWMSettings);
-
-            ToolHeadAlarmsList.Add(toolHeadAlarms);
-            _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
-
-            // Add all product specific MotorStatus
-            CNCStatus = new AgitoCncStatus(Controller101);
-            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCncStatus).CreateStatusList());
-
-            //SwapAxisStatus = new AgitoSwapAxisStatus(SwapAxis);
-            //_statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());
-
-            CreatePeripheralStatus();
-
-            _statusMonitor.UpdateBulkMessage();
-            _alarmsMonitor.UpdateBulkMessage();
-        }
-        #endregion Build Methods
 
         #region Machine Methods
 

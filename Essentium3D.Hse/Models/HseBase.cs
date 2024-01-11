@@ -214,7 +214,7 @@ namespace Essentium3D.Hse.Models
 
         protected sealed override List<IToolhead> BasicToolHeads => ToolHeads.ToList<IToolhead>();
 
-        public List<IHsehead> ToolHeads { get; private set; }
+        public List<IHsehead> ToolHeads { get; protected set; }
         public IHsehead CurrentToolHead => ToolHeads[ActiveToolHeadId];
         /// <summary>
         /// Contains all parameters related to bed control

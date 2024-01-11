@@ -270,7 +270,7 @@ namespace Essentium3D.DeD.Models
 
         #region DED.Toolhead
         protected sealed override List<IToolhead> BasicToolHeads => ToolHeads.ToList<IToolhead>();  // Used on base clases
-        public List<AgitoDedToolhead> ToolHeads { get; private set; }
+        public List<AgitoDedToolhead> ToolHeads { get; private set; } =  new List<AgitoDedToolhead>();
         public AgitoDedToolhead CurrentToolHead => ToolHeads[ActiveToolHeadId];
         /// <summary>
         /// Contains all parameters related to bed control
