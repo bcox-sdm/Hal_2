@@ -352,8 +352,11 @@ namespace Essentium3D.Hse.Models
                     _segmentBuffer.RemoveAt(0);
                     _currentSegment += 1;
                     seg.SegmentID= _currentSegment;
-                    _debugStream.WriteLine(
-                        SegmentsUserProgram.ConvertToUserProgram(new List<CNCSegment>() { seg }, _currentSegment), 0);
+                    if (_debugStream.BaseStream != null)
+                    {
+                        _debugStream.WriteLine(
+                            SegmentsUserProgram.ConvertToUserProgram(new List<CNCSegment>() { seg }, _currentSegment), 0);
+                    }
 
                     if (_segmentBuffer.Count <= 0 || seg.GcodeLine != _segmentBuffer[0].GcodeLine)
                     {
@@ -395,7 +398,12 @@ namespace Essentium3D.Hse.Models
 
         public void Close()
         {
-            _debugStream.Close();
+            try
+            {
+                _debugStream?.Close();
+                _debugStream?.Dispose();
+            }
+            catch { }
             closeStream(_innerfileStream);
             _closed = true;
         }

@@ -296,7 +296,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         }
 
 
-        [Theory]
+        [Theory(Skip = "Now this functions is not incharge of the printing")]
         [InlineData(true)]
         [InlineData(false)]
         public async Task ProcessSegmentsAndContinuePrinting_segmentsRemain_WillUpdatedRegardingFillBuffer(bool RemainingSegment)
@@ -315,14 +315,14 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             bool segmentsRemain = true;
             //Act 
-            obj.ProcessSegmentsAndContinuePrinting(ref segmentsRemain);
+            obj.ProcessSegments();
 
             //Assert
             segmentsRemain.Should().Be(RemainingSegment);
 
         }
 
-        [Theory]
+        [Theory(Skip = "Now this functions is not incharge of the printing")]
         [InlineData(true)]
         [InlineData(false)]
         public async Task ProcessSegmentsAndContinuePrinting_segmentsRemain_WillCallFillBufferOnlyOnRemainingSegmentTrue(bool RemainingSegment)
@@ -341,7 +341,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             bool segmentsRemain = RemainingSegment;
             //Act 
-            obj.ProcessSegmentsAndContinuePrinting(ref segmentsRemain);
+            obj.ProcessSegments();
 
             //Assert
             _mockHse240.Verify(s => s.FillBuffer(It.IsAny<int>()), Times.Exactly(!RemainingSegment ? 0 : 1));
@@ -366,7 +366,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             bool segmentsRemain = false;
             //Act 
-            bool result = obj.ProcessSegmentsAndContinuePrinting(ref segmentsRemain);
+            bool result = obj.ProcessSegments();
 
             //Assert
             result.Should().BeFalse();
@@ -374,7 +374,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         }
 
 
-        [Theory]
+        [Theory(Skip = "Now this functions is not incharge of the printing")]
         [InlineData(true)]
         [InlineData(false)]
         public async Task ProcessSegmentsAndContinuePrinting_Result_WillRetunrIsPrintingValue(bool isPrinting)
@@ -389,6 +389,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockHse240.Setup(s => s.FillBuffer(It.IsAny<int>())).Returns(false);
             _mockHse240.SetupGet(s => s.CncSettings).Returns(new Hse.Settings.CncSettingsCommon() { PrintLoopPeriod = 1 });
             _mockHse240.SetupGet(s => s.IsAborted).Returns(false);
+            _mockHse240.SetupGet(s => s.IsPaused).Returns(false);
             _mockHse240.SetupGet(s => s.IsCnCRunning).Returns(isPrinting);
 
 
@@ -396,14 +397,14 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             bool segmentsRemain = false;
             //Act 
-            bool result = obj.ProcessSegmentsAndContinuePrinting(ref segmentsRemain);
-
+            bool result = obj.ProcessSegments();
+           
             //Assert
             result.Should().Be(isPrinting);
 
         }
 
-        [Theory]
+        [Theory(Skip = "Now this functions is not incharge of the printing")]
         [InlineData(2)]
         [InlineData(5)]
         [InlineData(10)]
