@@ -52,6 +52,7 @@ namespace Essentium3D.Launcher
         {
             ProcessStartInfo processStartInfoAPI = new ProcessStartInfo();
             processStartInfoAPI.FileName = $"{folderPath240API}\\Essentium3D.Hse240.API.exe";
+            processStartInfoAPI.UseShellExecute = true;
             processStartInfoAPI.WorkingDirectory = folderPath240API;
             Process.Start(processStartInfoAPI);
 
