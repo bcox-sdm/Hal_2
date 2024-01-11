@@ -35,7 +35,6 @@ namespace Essentium3D.Hse.Models
         private HseEventArgs _latchCriticalError;    //TODO: Check if still used
 
         protected List<Messenger> _messengers;
-        protected List<Controller> _controllers;
         #endregion
 
         #region Public
@@ -240,7 +239,7 @@ namespace Essentium3D.Hse.Models
         #region IMachine.Methods
         public virtual bool GetAxesFault()
         {
-            return _controllers.Any(c => c.AxesList.Any(a => !a.NoFault));
+            return Controllers.Any(c => c.AxesList.Any(a => !a.NoFault));
         }
 
         public abstract string ReportVendorSpecificError();
@@ -326,7 +325,7 @@ namespace Essentium3D.Hse.Models
         public abstract bool HomeAll();
         public virtual void DisableAll()
         {
-            _controllers.ForEach(c => c.AxesList.ForEach(a => a.Disable()));
+            Controllers.ForEach(c => c.AxesList.ForEach(a => a.Disable()));
         }
         /// <summary>
         /// Download Configurations, Enable High Voltage, then Commutates Axes
@@ -344,14 +343,14 @@ namespace Essentium3D.Hse.Models
 
         public virtual void EnableAll()
         {
-            _controllers.ForEach(c => c.AxesList.ForEach(a => a.Enable()));
+            Controllers.ForEach(c => c.AxesList.ForEach(a => a.Enable()));
         }
         /// <summary>
         /// Reset all axes
         /// </summary>
         public virtual void ResetAxes()
         {
-            _controllers.ForEach(c => c.AxesList.ForEach(a =>
+            Controllers.ForEach(c => c.AxesList.ForEach(a =>
             {
                 if(a.IsEnabled)
                     a.Reset();
@@ -360,7 +359,7 @@ namespace Essentium3D.Hse.Models
         
         public virtual void AbortAll()
         {
-            _controllers.ForEach(c => c.AxesList.ForEach(a =>
+            Controllers.ForEach(c => c.AxesList.ForEach(a =>
             {
                 a.Abort();
                 a.Disable();
