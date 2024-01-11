@@ -27,7 +27,7 @@ using Essentium3D.Hse.Interfaces;
 
 namespace Essentium3D.Hse240.Services
 {
-    public class PrintService :  ServiceValidator, IPrintService
+    public class PrintService : ServiceValidator, IPrintService
     {
         private readonly IRepository<PreHeatRanges> _repository;
         private readonly IObserver<PreHeatStatus> _observer;
@@ -39,7 +39,7 @@ namespace Essentium3D.Hse240.Services
         private readonly IObserver<PreHeatStatus> _observerPrinterStatus;
         private readonly IMaterialManagmentService _materialManagmentService;
         private readonly IRepository<DB.PrinterModel> _repositoryPrinterModel;
-        private readonly  IRepository<PrintJob> _repositoryPrintJob;
+        private readonly IRepository<PrintJob> _repositoryPrintJob;
         private readonly OverrideFlows _overrideFlows;
 
         public PrintService(IRepository<PreHeatRanges> repository,
@@ -65,7 +65,7 @@ namespace Essentium3D.Hse240.Services
             _materialManagmentService = materialManagmentService;
             _repositoryPrinterModel = repositoryPrinterModel;
             _repositoryPrintJob = repositoryPrintJob;
-            _overrideFlows= overrideFlows;
+            _overrideFlows = overrideFlows;
         }
 
 
@@ -75,7 +75,7 @@ namespace Essentium3D.Hse240.Services
             _workflowFlags.IsPreHeated = false;
             double openDoorMultiplier = preHeatRange.OpenDoorMultiplier;
             double preHeatTime = preHeatRange.PreHeatTime;
-            
+
             if (preHeatRange == null)
                 throw new EssentiumHSE240Exception(70004);
 
@@ -138,18 +138,19 @@ namespace Essentium3D.Hse240.Services
             if (TargetTemperature < 0)
                 throw new EssentiumHSE240Exception(70005);
 
-        
+
         }
 
-        public int PreHeat_CalculateMissingMinutes(double preHeatTime, double openDoorMultiplier, DateTimeOffset LastStartTime, int PreviousElapsedTime, int OpenDoorTime) {
-            
+        public int PreHeat_CalculateMissingMinutes(double preHeatTime, double openDoorMultiplier, DateTimeOffset LastStartTime, int PreviousElapsedTime, int OpenDoorTime)
+        {
+
 
             int MissingTime = 0;
 
             DateTimeOffset current = DateTime.UtcNow;
-            
+
             TimeSpan diference = current.Subtract(LastStartTime);
-            int MinutesDiference = (int)diference.TotalMinutes + PreviousElapsedTime - (int)(OpenDoorTime* openDoorMultiplier) - OpenDoorTime;
+            int MinutesDiference = (int)diference.TotalMinutes + PreviousElapsedTime - (int)(OpenDoorTime * openDoorMultiplier) - OpenDoorTime;
 
             if (diference.Seconds > 0)
                 MinutesDiference++;
@@ -165,35 +166,40 @@ namespace Essentium3D.Hse240.Services
 
         public void IsMaterialOk(bool value)
         {
-            _workflowFlags.IsMaterialOk= value;
+            _workflowFlags.IsMaterialOk = value;
         }
 
         public void IsNozzlesOk(bool value)
         {
-            _workflowFlags.IsNozzlesOk= value;
+            _workflowFlags.IsNozzlesOk = value;
         }
 
         public void IsBedOk(bool value)
         {
-            _workflowFlags.IsBedOk= value;
+            _workflowFlags.IsBedOk = value;
         }
 
-        public async Task StartPrinting(string selectedFile) {
+        public async Task StartPrinting(string selectedFile)
+        {
 
-            if (GetCurrentState() == MainState.PRINTING) {
+            if (GetCurrentState() == MainState.PRINTING)
+            {
                 await WaitUnitlPrintEnd();
                 return;
             }
-           
-            if (!File.Exists(selectedFile)) {
+
+            if (!File.Exists(selectedFile))
+            {
                 throw new EssentiumHSE240Exception(70101);
             }
 
-            if (!CanTriggerState(MainTrigger.PRINT)) {
+            if (!CanTriggerState(MainTrigger.PRINT))
+            {
                 throw new EssentiumHSE240Exception(70001);
             }
 
-            if (!_workflowFlags.IsHomed) {
+            if (!_workflowFlags.IsHomed)
+            {
                 throw new EssentiumHSE240Exception(70102);
             }
 
@@ -242,8 +248,8 @@ namespace Essentium3D.Hse240.Services
             await Task.Delay(500);
             _controller.ToolHeads.ForEach(t => t.Heater.Enable());
 
-            DateTime startTime = DateTime.UtcNow; 
-           
+            DateTime startTime = DateTime.UtcNow;
+
 
             //Event to simulate RunOut
             //var args = new HseEventArgs(ErrorSeverity.Critical, (uint)(1 << 21),
@@ -267,12 +273,12 @@ namespace Essentium3D.Hse240.Services
             CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
             _controller.IsPaused = false;
             _controller.FileDirectory = file.DirectoryName;
-            _controller.FileName= file.Name;
+            _controller.FileName = file.Name;
             StartPrintSetup();
             _controller.StartCNC();
             Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token, startTime, selectedFile));
             await StartPrintingRoutine();
-            await WaitUnitlPrintEnd();
+            await WaitUnitlPrintEnd(true);
             await Task.Delay(2000);
             var pause = _controller.IsPaused;
             var abort = _controller.IsAborted;
@@ -285,7 +291,7 @@ namespace Essentium3D.Hse240.Services
                 _controller.ResetLatchedErrors();
                 if (!_controller.CheckAxesErrors())
                 {
-                    var lastexecution =await  _repositoryPrintJob.All().Where(D => D.EndTime == null).OrderByDescending(D => D.StartTime).FirstOrDefaultAsync();
+                    var lastexecution = await _repositoryPrintJob.All().Where(D => D.EndTime == null).OrderByDescending(D => D.StartTime).FirstOrDefaultAsync();
                     if (lastexecution is not null)
                     {
                         lastexecution.EndTime = DateTime.UtcNow;
@@ -338,7 +344,7 @@ namespace Essentium3D.Hse240.Services
                 return;
             }
 
-           
+
             DateTime startTime = DateTime.UtcNow;
             CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
 
@@ -350,7 +356,7 @@ namespace Essentium3D.Hse240.Services
             Task.Run(async () => await PushPrintStatus(cancellationTokenSource.Token, startTime, selectedFile));
 
             await StartPrintingRoutine();
-            await WaitUnitlPrintEnd();
+            await WaitUnitlPrintEnd(true);
             await Task.Delay(2000);
             var pause = _controller.IsPaused;
             var abort = _controller.IsAborted;
@@ -397,24 +403,27 @@ namespace Essentium3D.Hse240.Services
             _controller.StopDataLogging();
         }
 
-        private async Task  PushPrintStatus(CancellationToken cancellationToken,DateTime startTime,string SelectedFile) {
+        private async Task PushPrintStatus(CancellationToken cancellationToken, DateTime startTime, string SelectedFile)
+        {
 
             while (!cancellationToken.IsCancellationRequested)
             {
-                _observerPrintStatus.OnNext(new PrintStatus() { 
-                    StartTime= startTime,
-                    ElapsedTime= DateTime.UtcNow- startTime,
-                    CurrentLine= _controller.PrintCurrentLine, 
+                _observerPrintStatus.OnNext(new PrintStatus()
+                {
+                    StartTime = startTime,
+                    ElapsedTime = DateTime.UtcNow - startTime,
+                    CurrentLine = _controller.PrintCurrentLine,
                     File = SelectedFile,
                     Percentage = _controller.PrintProgress,
-                    TotalLines= _controller.PrintTotalLines,
+                    TotalLines = _controller.PrintTotalLines,
                 });
                 await Task.Delay(1000);
             }
-        
+
         }
 
-        public async Task StartPrintingRoutine() {
+        public async Task StartPrintingRoutine()
+        {
 
             while (!_controller.IsCnCRunning)
             {
@@ -426,16 +435,27 @@ namespace Essentium3D.Hse240.Services
             _controller.ResetLatchedErrors();
         }
 
-        public async Task WaitUnitlPrintEnd() {
+        public async Task WaitUnitlPrintEnd(bool IsMainThread= false)
+        {
 
             bool isPrinting = true;
             bool segmentsRemain = true;
-            while ( isPrinting)
+            while (isPrinting)
             {
                 //Logger.WriteInfo($"Printing WaitUnitlPrintEnd IsPrinting");
                 try
                 {
-                    isPrinting = ProcessSegmentsAndContinuePrinting(ref segmentsRemain);
+                    if (IsMainThread && segmentsRemain)
+                    {
+                        segmentsRemain = ProcessSegments();
+                    }
+                    await Task.Delay(_controller.CncSettings.PrintLoopPeriod ?? 100);
+                    if (_controller.IsAborted)
+                    {
+                        Logger.WriteInfo($"PRinting is Aborted: {_controller.IsAborted} ");
+                        return ;
+                    }
+                    isPrinting = _controller.IsCnCRunning && !_controller.IsPaused;
                 }
                 catch (Exception ex)
                 {
@@ -444,27 +464,19 @@ namespace Essentium3D.Hse240.Services
             }
         }
 
-        public bool ProcessSegmentsAndContinuePrinting(ref bool segmentsRemain) {
-            if (segmentsRemain)
-            {
-                segmentsRemain = _controller.FillBuffer(1000);
-                //Logger.WriteInfo($"Printing SegmentsRemaining {segmentsRemain}");
-                Logger.WriteInfo($"Remaning Segments: {segmentsRemain} ");
-            }
-            Thread.Sleep(_controller.CncSettings.PrintLoopPeriod ?? 100);
-            if (_controller.IsAborted)
-            {
-                Logger.WriteInfo($"PRinting is Aborted: {_controller.IsAborted} ");
-                return false;
-            }
-            //Logger.WriteInfo($"PRinting is IsCnCRunning: {_controller.IsCnCRunning} ");
-            return _controller.IsCnCRunning;
+        public bool ProcessSegments()
+        {
+            bool remainSegments = false;
+            remainSegments = _controller.FillBuffer(1000);
+            //Logger.WriteInfo($"Printing SegmentsRemaining {segmentsRemain}");
+            Logger.WriteInfo($"Remaning Segments: {remainSegments} ");
+            return remainSegments;
         }
 
         public async Task Abort()
         {
-            _controller.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint) HseEvents.USER_ABORT, _controller.ModelName,"User Aborted"));
-           
+            _controller.RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.USER_ABORT, _controller.ModelName, "User Aborted"));
+
         }
 
         public async Task Pause()
@@ -476,7 +488,7 @@ namespace Essentium3D.Hse240.Services
             _controller.IsPaused = true;
             _controller.StopCNC();
 
-            
+
             TriggerState(MainTrigger.PAUSE);
             bool timedOut = SpinWait.SpinUntil(() => _controller.ToolHeads.All(t => !t.IsInMotion), 30 * 1000);
             _controller.PushPrintState();
@@ -536,10 +548,11 @@ namespace Essentium3D.Hse240.Services
 
             // Lower temps last so we don't cool down then drag the print with a stuck hozzle
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
-            foreach (DB.ToolHead toolHead in printer.ToolHeads) {
+            foreach (DB.ToolHead toolHead in printer.ToolHeads)
+            {
                 var canister = toolHead.Canisters.FirstOrDefault();
                 var materialSpecification = await _materialManagmentService.GetMaterialSpecification(toolHead.NozzleId, canister.MaterialId);
-                if ( materialSpecification == null)
+                if (materialSpecification == null)
                 {
                     continue;
                 }
@@ -554,7 +567,8 @@ namespace Essentium3D.Hse240.Services
             TriggerState(MainTrigger.PAUSE_DONE);
         }
 
-        public async Task Cancel() {
+        public async Task Cancel()
+        {
             var machine = _controller as Essentium3D.Hse240.Models.Hse240;
             machine.CloseStream();
             _workflowFlags.IsPrintDisconnected = false;
