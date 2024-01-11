@@ -107,52 +107,52 @@ namespace Essentium3D.Hse240.API.Configurations.Logs
 
 
                 //Log Segments
-                if (logSegments)
-                {
-                    var layout = new CsvLayout();
-                    layout.WithHeader = true;
-                    layout.Columns.Add(new CsvColumn()
-                    {
-                        Name = "Date",
-                        Layout = "${longdate}"
-                    });
-                    layout.Columns.Add(new CsvColumn()
-                    {
-                        Name = "File",
-                        Layout = "${event-properties:File}"
-                    });
-                    layout.Columns.Add(new CsvColumn()
-                    {
-                        Name = "SegmentId",
-                        Layout = "${event-properties:Segmentid}"
-                    });
-                    layout.Columns.Add(new CsvColumn()
-                    {
-                        Name = "CodeLine",
-                        Layout = "${event-properties:CodeLine}"
-                    });
-                    layout.Columns.Add(new CsvColumn()
-                    {
-                        Name = "Message",
-                        Layout = "${message}"
-                    });
+                //if (logSegments)
+                //{
+                //    var layout = new CsvLayout();
+                //    layout.WithHeader = true;
+                //    layout.Columns.Add(new CsvColumn()
+                //    {
+                //        Name = "Date",
+                //        Layout = "${longdate}"
+                //    });
+                //    layout.Columns.Add(new CsvColumn()
+                //    {
+                //        Name = "File",
+                //        Layout = "${event-properties:File}"
+                //    });
+                //    layout.Columns.Add(new CsvColumn()
+                //    {
+                //        Name = "SegmentId",
+                //        Layout = "${event-properties:Segmentid}"
+                //    });
+                //    layout.Columns.Add(new CsvColumn()
+                //    {
+                //        Name = "CodeLine",
+                //        Layout = "${event-properties:CodeLine}"
+                //    });
+                //    layout.Columns.Add(new CsvColumn()
+                //    {
+                //        Name = "Message",
+                //        Layout = "${message}"
+                //    });
 
-                    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Trace)
-                    .FilterDynamicIgnore(EvInfo => !EvInfo.CallerClassName?.Contains("Essentium3D.Hse.Models.HseBase") == true && EvInfo.CallerMemberName != "FillBuffer")
-                    .WriteTo(new FileTarget("Segmentlogfile")
-                    {
-                        FileName = "Logs\\DebugSegmentagitoLog.txt",
-                        ConcurrentWrites = true,
-                        KeepFileOpen = false,
-                        ArchiveAboveSize = 157286400L,
-                        ArchiveNumbering = ArchiveNumberingMode.DateAndSequence,
-                        ArchiveEvery = FileArchivePeriod.Day,
-                        ArchiveOldFileOnStartup = true,
-                        ArchiveDateFormat = "yyyy-M-d--hh-mm",
-                        ArchiveFileName = "Logs\\old_{#}_DebugSegmentagitoLog.txt",
-                        Layout = layout,
-                    });
-                }
+                //    builder.ForLogger().FilterMinLevel(NLog.LogLevel.Trace)
+                //    .FilterDynamicIgnore(EvInfo => !EvInfo.CallerClassName?.Contains("Essentium3D.Hse.Models.HseBase") == true && EvInfo.CallerMemberName != "FillBuffer")
+                //    .WriteTo(new FileTarget("Segmentlogfile")
+                //    {
+                //        FileName = "Logs\\DebugSegmentagitoLog.txt",
+                //        ConcurrentWrites = true,
+                //        KeepFileOpen = false,
+                //        ArchiveAboveSize = 157286400L,
+                //        ArchiveNumbering = ArchiveNumberingMode.DateAndSequence,
+                //        ArchiveEvery = FileArchivePeriod.Day,
+                //        ArchiveOldFileOnStartup = true,
+                //        ArchiveDateFormat = "yyyy-M-d--hh-mm",
+                //        ArchiveFileName = "Logs\\old_{#}_DebugSegmentagitoLog.txt",
+                //        Layout = layout,
+                //    });
+                //}
             });
 
         }
