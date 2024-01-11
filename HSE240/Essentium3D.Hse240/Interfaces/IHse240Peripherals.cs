@@ -8,8 +8,8 @@ using Essentium3D.Support.Interfaces;
 
 namespace Essentium3D.Hse240.Interfaces
 {
-    public interface IHse240Peripherals : IDataLogger, ICalibrationSensor, IAutoFilamentSwap, IDexToolhead,
-                                          ISafetyDoor, IWipeStation, IHeatedChamber, IHeatedBed, IVacuumBedPWM//, IIOBoardHandler
+    public interface IHse240Peripherals : IDataLogger, ICalibrationSensor, IFilamentFeeder, IDexToolhead,
+                                          ISafetyDoor, IWipeStation, IHeatedChamber, IHeatedBed, IVacuumBedPWM, ISafetyRelay
     {
 
         // Move to IOBoard Interface

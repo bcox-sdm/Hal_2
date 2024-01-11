@@ -419,7 +419,7 @@ namespace Essentium3D.Hse240.Models
 
         #region Feeder
 
-        public void SetSmartFeederParameters()
+        public void SetFilamentFeederParameters()
         {
             SmartFeederSettings config;
             try
@@ -507,48 +507,6 @@ namespace Essentium3D.Hse240.Models
         {
             RaiseHseEvent(new HseEventArgs(ErrorSeverity.NonCritical, (uint)HseEvents.FILAMENT_RUNOUT, ModelNameConversions.Canister(canister),
                                            $"Filament Runout on Canister {canister}"));
-        }
-
-        /// <summary>
-        /// Finds which canister ran out. Waits for print motion 
-        /// to stop and then starts swap.
-        /// </summary>
-        /// <param name="runOutSensorReleased"></param>
-        /// <returns></returns>
-        public bool InPrintSwap(int canisterNum)
-        {
-            _mre.Set();
-
-            return false;
-            /*
-            Feeder canRunout;
-            if (runOutSensorReleased == "LSR_0")
-                canRunout = Feeder.ONE;
-            else if (runOutSensorReleased == "LSR_1")
-                canRunout = Feeder.TWO;
-            else if (runOutSensorReleased == "LSR_2")
-                canRunout = Feeder.THREE;
-            else if (runOutSensorReleased == "LSR_3")
-                canRunout = Feeder.FOUR;
-            else
-            {
-                Logger.WriteError("Invalid canister read from clear core.");
-                return false;
-            }
-            Console.WriteLine("At 1");
-            while (CurrentToolHead.IsInMotion)
-            {
-                Console.WriteLine("In motion: " + CurrentToolHead.IsInMotion);
-                if (!_mre.WaitOne(100))
-                    return false;
-            }
-            Console.WriteLine("At 2");
-            bool isSwapSuccessful = CanisterSwap(canRunout);
-            // Add wipe
-            Console.WriteLine("At 6");
-
-            return isSwapSuccessful;
-            */
         }
 
         public override bool UnloadToolhead(int toolheadId, double tempRef, double speed, double length)
@@ -647,103 +605,6 @@ namespace Essentium3D.Hse240.Models
             Logger.WriteInfo("Disabling Heater");
             ToolHeads[toolheadId].Heater.Disable();
             return true;
-        }
-
-        public bool CanisterSwap(int toolheadId)
-        {
-            throw new NotImplementedException();
-            /*
-            Feeder activeCanister;
-            if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.PrintReady)
-                activeCanister = Feeder.ONE;
-            else if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.PrintReady)
-                activeCanister = Feeder.TWO;
-            else
-            {
-                Logger.WriteError("No loaded filament in T0 head.");
-                return;
-            }
-
-            
-            Feeder loadFeeder;
-            string loadingMaterial;
-            string unLoadingMaterial;
-            if (activeCanBeforeSwap == Feeder.ONE)
-            {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.Preloaded)
-                {
-                    loadFeeder = Feeder.TWO;
-                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE];
-                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO];
-                }
-                else
-                {
-                    Logger.WriteError("The canister to load from is not in the preload state");
-                    return false;
-                }
-            }
-            else if (activeCanBeforeSwap == Feeder.TWO)
-            {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.Preloaded)
-                {
-                    loadFeeder = Feeder.ONE;
-                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO];
-                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE];
-                }
-                else
-                {
-                    Logger.WriteError("The canister to load from is not in the preload state");
-                    return false;
-                }
-            }
-            else if (activeCanBeforeSwap == Feeder.THREE)
-            {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.FOUR] == FeederState.Preloaded)
-                {
-                    loadFeeder = Feeder.FOUR;
-                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE];
-                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR];
-                }
-                else
-                {
-                    Logger.WriteError("The canister to load from is not in the preload state");
-                    return false;
-                }
-            }
-            else if (activeCanBeforeSwap == Feeder.FOUR)
-            {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.THREE] == FeederState.Preloaded)
-                {
-                    loadFeeder = Feeder.THREE;
-                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR];
-                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE];
-                }
-                else
-                {
-                    Logger.WriteError("The canister to load from is not in the preload state");
-                    return false;
-                }
-            }
-            else
-            {
-                Logger.WriteError("Invalid canister passed into to swap filament function.");
-                return false;
-            }
-
-            bool isCanUnloaded = CanisterUnload(activeCanBeforeSwap, loadingMaterial);
-            if (isCanUnloaded)
-            {
-                bool isCanLoaded = CanisterLoad(loadFeeder, unLoadingMaterial);
-                if (isCanLoaded)
-                    return true;
-            }
-            else
-            {
-                Logger.WriteError("Swap Aborted. Unload was not succesful.");
-                return false;
-            }
-            return false;
-            */
         }
 
         public void InitiateTorqueErrorRecovery(object sender, int canister)
@@ -1171,6 +1032,33 @@ namespace Essentium3D.Hse240.Models
         }
 
         #endregion Safety Door
+
+        #region Safety Hozzle Relay
+
+        /// <summary>
+        /// Close all safety relays
+        /// </summary>
+        public void CloseSafetyRelay()
+        {
+            foreach (var th in _toolHeads)
+            {
+                th.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
+                Thread.Sleep(100);
+                th.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
+            }
+
+        }
+
+        /// <summary>
+        /// Open current toolhead safety relay
+        /// </summary>
+        public void OpenSafetyRelay()
+        {
+            _currentToolhead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
+            Thread.Sleep(100);
+            _currentToolhead.HozzleSafetyRelayOpen.SetState(false.ToDigitalState());
+        }
+        #endregion
 
         #region VacuumBed
 

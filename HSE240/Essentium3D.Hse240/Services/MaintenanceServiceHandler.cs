@@ -592,7 +592,7 @@ namespace Essentium3D.Hse240.Services
         public async Task PushCanisterStatus()
         {
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
-            IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
+            IFilamentFeeder autoFilamentSwap = (_productBase as IFilamentFeeder);
             printer.ToolHeads.ToList().ForEach(toolHead =>
             {
                 toolHead.Canisters.ToList().ForEach(cn =>
@@ -616,7 +616,7 @@ namespace Essentium3D.Hse240.Services
             var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
             var canister = toolHead.Canisters.Where(cn => cn.NameIdentification == Canister).FirstOrDefault();
             canister.MaterialId = Material;
-            IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
+            IFilamentFeeder autoFilamentSwap = (_productBase as IFilamentFeeder);
             await _repositoryPrinterModel.Update(printer);
 
             bool needToLoad = true;
@@ -647,7 +647,7 @@ namespace Essentium3D.Hse240.Services
                 throw new EssentiumHSE240Exception(70001);
             }
 
-            IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
+            IFilamentFeeder autoFilamentSwap = (_productBase as IFilamentFeeder);
             IHse hse = (_productBase as IHse);
 
 
@@ -696,7 +696,7 @@ namespace Essentium3D.Hse240.Services
             int canisterID = GetCanisterID(canister.Id);
             var toolHeadID = GetToolHeadID(canister.Id);
 
-            IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
+            IFilamentFeeder autoFilamentSwap = (_productBase as IFilamentFeeder);
             IHse hse = (_productBase as IHse);
             var hse240 = _productBase as IHse240;
 
@@ -749,7 +749,7 @@ namespace Essentium3D.Hse240.Services
         public async Task ConfigureControllerWithPrinterConfiguration()
         {
 
-            IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
+            IFilamentFeeder autoFilamentSwap = (_productBase as IFilamentFeeder);
 
 
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
@@ -790,105 +790,135 @@ namespace Essentium3D.Hse240.Services
 
         public async Task LoadRoutine(string Canister, CancellationToken canToken, bool Purge = false, bool wipe = true)
         {
+
             if (GetCurrentState() == MainState.PRINTING)
             {
                 throw new EssentiumHSE240Exception(70001);
             }
 
+            // Get Toolhead and Canister parameters from DB
             var printer = _repositoryPrinterModel.All().Include(D => D.ToolHeads).ThenInclude(D => D.Canisters).FirstOrDefault();
             var toolHead = printer.ToolHeads.Where(th => th.Canisters.Any(D => D.NameIdentification == Canister)).FirstOrDefault();
             var canister = toolHead.Canisters.Where(cn => cn.NameIdentification == Canister).FirstOrDefault();
             int canisterID = GetCanisterID(canister.Id);
-            IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
-            IHse hse = (_productBase as IHse);
-            var hse240 = _productBase as IHse240;
+
+            // Set flags
             var complete = false;
 
-            var status = autoFilamentSwap.GetCanisterState(canisterID);
-
-            toolHead.Canisters.ToList().ForEach(cn =>
+            // Check if filament feeder is being used
+            var filamentFeeder = _productBase as IFilamentFeeder;
+            if (filamentFeeder != null)
             {
-                if (canister.Id == cn.Id && Purge)
+                // Get Canister status
+                var status = filamentFeeder.GetCanisterState(canisterID);
+
+                // Check if canister is empty 
+                if (status == SmartFeeder.Enums.CanisterState.Empty)
                 {
+                    throw new EssentiumHSE240Exception(70104);
+                }
+
+                // Check if toolhead is already loaded
+                // Case 1: Selected canister is loaded and purge is not requested, service will return error 70018
+                // Case 2: Other canister is loaded, service will return error 70018
+                // Case 3: Selected canister is loaded and purge is requested, if Loaded|AutoMode|RunOutError iteration will stop and continue to proceed with purge
+                // Case 4: Selected canister is loaded and purge is requested, if RunOutError iteration will stop and continue on further section service will return with no error
+                // Case 5: Selected canister is loaded and purge is requested, if NOT Loaded|AutoMode|RunOutError service will return error 70021
+                toolHead.Canisters.ToList().ForEach(cn =>
+                {
+                    // Check if selected canister is already loaded and purge is requested
+                    if (canister.Id == cn.Id && Purge)
+                    {
+                        canToken.ThrowIfCancellationRequested();
+                        int validationCanisterIDin = GetCanisterID(cn.Id);
+                        var statusin = filamentFeeder.GetCanisterState(validationCanisterIDin);
+                        if (statusin == SmartFeeder.Enums.CanisterState.Loaded || statusin == SmartFeeder.Enums.CanisterState.AutoMode || statusin == SmartFeeder.Enums.CanisterState.RunOutError)
+                        {
+                            return;
+                        }
+                        else
+                        {
+                            throw new EssentiumHSE240Exception(70021);
+                        }
+
+                    }
                     canToken.ThrowIfCancellationRequested();
-                    int validationCanisterIDin = GetCanisterID(cn.Id);
-                    var statusin = autoFilamentSwap.GetCanisterState(validationCanisterIDin);
-                    if (statusin == SmartFeeder.Enums.CanisterState.Loaded || statusin == SmartFeeder.Enums.CanisterState.AutoMode || statusin == SmartFeeder.Enums.CanisterState.RunOutError)
+                    int validationCanisterID = GetCanisterID(cn.Id);
+                    var status = filamentFeeder.GetCanisterState(validationCanisterID);
+                    if (status == SmartFeeder.Enums.CanisterState.Loaded || status == SmartFeeder.Enums.CanisterState.AutoMode)
                     {
-                        return;
+                        throw new EssentiumHSE240Exception(70018);
                     }
-                    else
-                    {
-                        throw new EssentiumHSE240Exception(70021);
-                    }
+                });
 
-                }
-                canToken.ThrowIfCancellationRequested();
-                int validationCanisterID = GetCanisterID(cn.Id);
-                var status = autoFilamentSwap.GetCanisterState(validationCanisterID);
-                if (status == SmartFeeder.Enums.CanisterState.Loaded || status == SmartFeeder.Enums.CanisterState.AutoMode)
-                {
-                    throw new EssentiumHSE240Exception(70018);
-                }
-            });
-
-            // Return early if the canister is in runout state, otherwise filament will be fully pulled out of the smart feeder.
-            if (status == SmartFeeder.Enums.CanisterState.RunOutError)
-            {
-                return;
-            }
-
-            hse.Park();
-
-            canToken.ThrowIfCancellationRequested();
-            var toolHeadID = GetToolHeadID(canister.Id);
-
-            double StandbyTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "StandbyTemp");
-            hse.EnableHeaterWithoutWaitToReachTemperature(toolHeadID, StandbyTemp);
-            hse240.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
-
-
-            if (status == SmartFeeder.Enums.CanisterState.Preloaded)
-            {
-
-                var result = autoFilamentSwap.CanisterLoad(canisterID, canToken);
-                if (!result)
+                // Return early if the canister is in runout state, otherwise filament will be fully pulled out of the smart feeder.
+                if (status == SmartFeeder.Enums.CanisterState.RunOutError)
                 {
                     return;
                 }
-
             }
 
-            status = autoFilamentSwap.GetCanisterState(canisterID);
-            if (status == SmartFeeder.Enums.CanisterState.Loaded)
+            // Proceed with Routine after validations
+            (_productBase as IHse)?.Park();
+
+            // preheat to stanby temp while Swap toolhead to print mode
+            canToken.ThrowIfCancellationRequested();
+            var toolHeadID = GetToolHeadID(canister.Id);
+            double StandbyTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "StandbyTemp");
+            (_productBase as IHse)?.EnableHeaterWithoutWaitToReachTemperature(toolHeadID, StandbyTemp);
+            (_productBase as IDexToolhead)?.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
+
+            // Check if filament feeder is being used to proceed to load Material
+            bool validToStartLoad = true;
+            if (filamentFeeder != null)
             {
-                autoFilamentSwap.CanisterSetAuto(canisterID);
-                await Task.Delay(500);
-            }
+                var status = filamentFeeder.GetCanisterState(canisterID);
+                // Check if canister needs to load filament, if yes proceed to load
+                if (status == SmartFeeder.Enums.CanisterState.Preloaded)
+                {
+                    var result = filamentFeeder.CanisterLoad(canisterID, canToken);
+                    if (!result) // Check if canister load was successful if not return with no error
+                    {
+                        return;
+                    }
 
-            status = autoFilamentSwap.GetCanisterState(canisterID);
+                }
+
+                // Validate if canister is in load and change to auto mode, proceed if already in automode
+                status = filamentFeeder.GetCanisterState(canisterID);
+                if (status == SmartFeeder.Enums.CanisterState.Loaded)
+                {
+                    filamentFeeder.CanisterSetAuto(canisterID);
+                    await Task.Delay(500);
+                }
+
+                // Validate canister is in auto mode and proceed to load filament or purge
+                status = filamentFeeder.GetCanisterState(canisterID);
+                validToStartLoad = status == SmartFeeder.Enums.CanisterState.AutoMode;
+            }
 
             canToken.ThrowIfCancellationRequested();
-            if (status == SmartFeeder.Enums.CanisterState.AutoMode)
+            if (validToStartLoad)
             {
+                // Check valid material for automatic purge
                 if (canister.MaterialId is null)
                 {
                     throw new EssentiumHSE240Exception(70014);
                 }
-
-
-
+                
+                // Load parameters from DB
                 double PurgeTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "PurgeTemp");
                 double PurgeVelocity = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "PurgeVelocity");
                 double LoadLength = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "LoadLength");
                 double PurgeLength = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "PurgeLength");
 
+                // Check if only purge is requested or full Load
                 if (Purge)
                 {
                     LoadLength = PurgeLength;
                 }
 
-
+                // Change extruder current to loaded material needed current (TPU need lower current to avoid buckling)
                 double extruderContinousCurrent = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "ExtruderContinousCurrent");
                 double extruderPeakCurrent = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "ExtruderPeakCurrent");
 
@@ -896,22 +926,22 @@ namespace Essentium3D.Hse240.Services
                 (_productBase.ToolHeads[toolHeadID].Extruder as Acore.Axis).ContinuousCurrent = (int)(1000 * extruderContinousCurrent);
                 (_productBase.ToolHeads[toolHeadID].Extruder as Acore.Axis).PeakCurrent = (int)(1000 * extruderPeakCurrent);
 
-                complete = hse.LoadToolhead(toolHeadID, PurgeTemp, PurgeVelocity, LoadLength);
+                // Proceed to purge or load material in nozzle
+                complete = (_productBase as IHse240)?.LoadToolhead(toolHeadID, PurgeTemp, PurgeVelocity, LoadLength) ?? true;
 
             }
             canToken.ThrowIfCancellationRequested();
 
-            // only wipe when the load/purge are complete and if high voltage has been enabled
-            if (wipe && complete && (_productBase as IHse240).IsHVEnabled)
+            // only wipe if requested, load/purge are complete and if high voltage has been enabled
+            var canMove = (_productBase as IHse240)?.IsHVEnabled ?? true;
+            if (wipe && complete && canMove)
             {
                 double wipeTemp = await _materialConfigurationService.GetParameterAsync(toolHead.NozzleId, canister.MaterialId, "WipeTemp");
-
-                IWipeStation wipeStation = (_productBase as IWipeStation);
-                wipeStation.Wipe(toolHeadID, wipeTemp, StandbyTemp, WipeOptions.Both);
+                (_productBase as IWipeStation)?.Wipe(toolHeadID, wipeTemp, StandbyTemp, WipeOptions.Both);
             }
             else
             {
-                hse.EnableHeaterWithoutWaitToReachTemperature(toolHeadID, StandbyTemp);
+                (_productBase as IHse)?.EnableHeaterWithoutWaitToReachTemperature(toolHeadID, StandbyTemp);
             }
         }
 
@@ -985,7 +1015,7 @@ namespace Essentium3D.Hse240.Services
             });
             canToken.ThrowIfCancellationRequested();
 
-            hse.OpenSafetyRelay();
+            (hse as ISafetyRelay)?.OpenSafetyRelay();
 
             hse.SwapToolhead((ToolHeadId)otherToolHeadIndex, SwapToolheadMode.PRINT_MODE);
 
@@ -1015,7 +1045,7 @@ namespace Essentium3D.Hse240.Services
             hse.IsCalibrated = false;
             canToken.ThrowIfCancellationRequested();
             hse.SwapToolhead((ToolHeadId)toolHeadID, SwapToolheadMode.PRINT_MODE);
-            hse.CloseSafetyRelay();
+            (hse as ISafetyRelay)?.CloseSafetyRelay();
             int timeOut = 5000;
 
             await Task.Delay(timeOut);
@@ -1030,7 +1060,7 @@ namespace Essentium3D.Hse240.Services
 
         public async Task InitializeCanisters()
         {
-            var swap = _productBase as IAutoFilamentSwap;
+            var swap = _productBase as IFilamentFeeder;
             swap.InitializeCanisters();
         }
         public string Describe(string Preface = "")
@@ -1050,7 +1080,7 @@ namespace Essentium3D.Hse240.Services
             }
 
             int canisterID = GetCanisterID(canister.Id);
-            IAutoFilamentSwap autoFilamentSwap = (_productBase as IAutoFilamentSwap);
+            IFilamentFeeder autoFilamentSwap = (_productBase as IFilamentFeeder);
             autoFilamentSwap.CanisterStop(canisterID);
             _cancellationTokenSource.GetValidToken().Cancel();
         }

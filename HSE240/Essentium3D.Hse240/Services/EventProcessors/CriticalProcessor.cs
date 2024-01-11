@@ -88,18 +88,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
         public async Task ProcessEvent(HseEventArgs args)
         {
-
-
-
-            //if (_stateMachine.State == MainState.PRINTING && GoToPauseOnPrinting.Contains(args.ErrorCode))
-            //{
-
-            //       await _PrinteService.Pause();
-            //        args.Severity = ErrorSeverity.Information;
-            //        CommonEvents.Processor.AddTask(new TaskEvent(this, CommonEvents.TriagedEvent, args));
-            //        return;
-            //}
-
+            // RULE: convert critical errors to informational during initialization: Connection -> Enabling -> Commutating -> Homing
             if (_stateMachine.State < MainState.HOMING && AxisErrors.Contains(args.ErrorCode))
             {
                 args.Severity = ErrorSeverity.Information;
@@ -108,14 +97,8 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 return;
             }
 
-            
-
-
             GoToRecoveryState(args);
         }
-
-  
-
 
         private void GoToRecoveryState(HseEventArgs args)
         {

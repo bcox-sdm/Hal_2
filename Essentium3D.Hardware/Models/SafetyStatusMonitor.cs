@@ -24,8 +24,11 @@ namespace Essentium3D.Hardware.Models
             {SafetyStatus.OpenLid, PrinterStates.OperatingStates },
             {SafetyStatus.OpenEStop, PrinterStates.OperatingStates },
         };
-        List<eSafetyStatus> MaintenanceAllowedErrors = new List<eSafetyStatus>() { eSafetyStatus.OpenLid, eSafetyStatus.OpenFrontDoor };
 
+        /// <summary>
+        /// Set which safety status are allowed errors during maintenance
+        /// </summary>
+        List<eSafetyStatus> MaintenanceAllowedErrors = new List<eSafetyStatus>() { eSafetyStatus.OpenLid, eSafetyStatus.OpenFrontDoor };
 
         public SafetyStatusMonitor()
         {
@@ -50,10 +53,11 @@ namespace Essentium3D.Hardware.Models
 
         private void ReportSafetyStatus()
         {
+            // Get latest safety status
             SafetyStatus NewSafetyStatus = IoBoardV1.Instance.GetSafetyFlags();
 
+            // Map safety status to event Safety state
             eSafetyStatus safetyStatus;
-
             switch (NewSafetyStatus)
             {
                 case SafetyStatus.Normal:
@@ -79,10 +83,12 @@ namespace Essentium3D.Hardware.Models
                     break;
             }
 
+            //Check if safety statys should be critical or non critical
             MainState ApplicableCriticalStates = PrinterStates.AllStates;
             CriticalStates.TryGetValue(NewSafetyStatus, out ApplicableCriticalStates);
             ErrorSeverity Severity = (ApplicableCriticalStates & PrinterState) != 0 ? ErrorSeverity.Critical : ErrorSeverity.NonCritical;
 
+            // Check if in Maintenance to bypass door or lid open
             if (PrinterState == MainState.MAINTENANCE)
             {
                 if (MaintenanceAllowedErrors.Contains(safetyStatus))
@@ -91,6 +97,7 @@ namespace Essentium3D.Hardware.Models
                 }
             }
 
+            // Report Status 
             if (safetyStatus != LastStatus)
             {
                 TaskEventBase Task = new TaskEvent<SafetyStatusArgs>(this, CommonEvents.SafetyStatus, new SafetyStatusArgs() { SafetyStatus = safetyStatus });

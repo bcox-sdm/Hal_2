@@ -34,7 +34,7 @@
         </Grid.RowDefinitions>
         <TextBlock Grid.Row="0" Text="{Binding Description}" FontWeight="Bold" HorizontalAlignment="Center"/>
         <TextBlock Grid.Row="1" Text="{Binding Position, StringFormat=F1}" HorizontalAlignment="Center"/>
-        <TextBlock Grid.Row="2" Text="{Binding IsErrorMappedStr}" HorizontalAlignment="Center"/>
+        <TextBlock Grid.Row="2" Text="{Binding ErrorMapStr}" HorizontalAlignment="Center"/>
         <TextBlock Grid.Row="3" Text="{Binding PositionError, StringFormat=F3}" HorizontalAlignment="Center"/>
         <TextBlock Grid.Row="4" Text="{Binding Velocity, StringFormat=F1}" HorizontalAlignment="Center"/>
         <TextBlock Grid.Row="5" Text="{Binding Current}" HorizontalAlignment="Center"/>

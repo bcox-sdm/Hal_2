@@ -108,6 +108,7 @@ namespace Essentium3D.Hse240.Services.EventProcessors
 
         public void Process(IDescribe sender, GatedEventBase ThisEvent, HseEventArgs args)
         {
+            #region Check direct to critical
             if (args.Severity == ErrorSeverity.Critical && DirectToRecovery.Contains(args.ErrorCode))
             {
                 GoToRecoveryState(args);
@@ -117,27 +118,61 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                 CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, aux));
                 return;
             }
+            #endregion
 
-            // Pass all messages while missing the Triage business rules
-
+            #region Triage Event
+            // Triage Rules, Use this section mainly to ignore events based on states and statuses, change priority and change the report to triaged
+            // for taking action go to the process method of Critical and Non Critical
             lock (this)
             {
-                // Triage error, modify args and post or ignore event
-                if (args.Severity == ErrorSeverity.Critical)
+                // INFORMATION RULES
+                if(args.Severity == ErrorSeverity.Information)
                 {
-                    if (_latchCriticalError == null)
-                    {
-                        _latchCriticalError = args;
-                    }
-                    else
-                        return;                                     // swallow errors if already latched
+                    // RULE: Ignore Axis critical errors converted to informational during initialization
+                    if (args.ErrorCode == (uint)HseEvents.AXES_CRITICAL_ERRORS && _stateMachine.State <= MainState.ENABLING)
+                        return;
                 }
+
+                // RESOLVED RULES:
                 if (args.Severity == ErrorSeverity.ResolveError)    // Resolve error
                 {
+                    // RULE: If resolved and Hozzle relay during initialization ignore
+                    if ((args.Model == ModelNames.ToolHead0 || args.Model== ModelNames.ToolHead1 ) && args.ErrorCode == (uint)HseEvents.HOZZLE_SAFETY_BOARD && _stateMachine.State < MainState.HOMING)
+                    {
+                        return;
+                    }
+
+                    // RULE: If Resolve level send directly to Triaged
                     CommonEvents.Processor.AddTask(new TaskEvent<HseEventArgs>(this, CommonEvents.TriagedEvent, args));
+                    return;
                 }
+
+                // CRITICAL RULES: 
+                if (args.Severity == ErrorSeverity.Critical)
+                {
+                    // RULE: Latch critical errors to  avoid multiple change of screen, modify args and post or ignore event
+                    if (_latchCriticalError != null)
+                    {
+                        return;                                     // swallow errors if already latched
+                    }
+
+                    _latchCriticalError = args;
+
+                }
+
+                // RULE: Ignore Hozzle safety if state during initialization
+                if ((args.Model == ModelNames.ToolHead0 || args.Model == ModelNames.ToolHead1) && args.ErrorCode == (uint)HseEvents.HOZZLE_SAFETY_BOARD && _stateMachine.State < MainState.HOMING)
+                {
+                    return;
+                }
+
+
             }
 
+            #endregion
+
+            #region Process Event
+            // Process event automatically based on severity type
             string processorName = "Essentium3D.Hse240.Services.EventProcessors." + args.Severity.ToString() + "Processor";
             Type processorType = Type.GetType(processorName);
 
@@ -161,6 +196,8 @@ namespace Essentium3D.Hse240.Services.EventProcessors
                     }
                 });
             }
+
+            #endregion 
         }
 
         public string Describe(string Preface = "")

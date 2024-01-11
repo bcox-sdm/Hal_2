@@ -1144,28 +1144,12 @@ namespace Essentium3D.AgitoHMI
 
         private void btnCloseRelay_Click(object sender, EventArgs e)
         {
-            try
-            {
-                Logger.WriteInfo($"Closing Relay {_product.CurrentToolHead.Heater.HeaterID}");
-                _product.CloseSafetyRelay();
-            }
-            catch (Exception ex)
-            {
-                Logger.WriteError(ex.ToString());
-            }
+            MessageBox.Show("DED Machine doesn't contain nozzle safety relay, remove this button");
         }
 
         private void btnOpenRelay_Click(object sender, EventArgs e)
         {
-            try
-            {
-                Logger.WriteInfo($"Opening Relay {_product.CurrentToolHead.Heater.HeaterID}");
-                _product.OpenSafetyRelay();
-            }
-            catch (Exception ex)
-            {
-                Logger.WriteError(ex.ToString());
-            }
+            MessageBox.Show("DED Machine doesn't contain nozzle safety relay, remove this button");
         }
 
         private void btnStartGridProbe_Click(object sender, EventArgs e)

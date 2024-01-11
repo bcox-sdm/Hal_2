@@ -360,30 +360,6 @@ namespace Essentium3D.Hse240.Models
             throw new BaseNotImplementedException();
         }
 
-        /// <summary>
-        /// Close all safety relays
-        /// </summary>
-        public sealed override void CloseSafetyRelay()
-        {
-            foreach (var th in _toolHeads)
-            {
-                th.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
-                Thread.Sleep(100);
-                th.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
-            }
-            
-        }
-
-        /// <summary>
-        /// Open current toolhead safety relay
-        /// </summary>
-        public sealed override void OpenSafetyRelay()
-        {
-            _currentToolhead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
-            Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayOpen.SetState(false.ToDigitalState());
-        }
-
         public sealed override void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false)
         {
             MainAxes.ForEach(x => x.Enable());
@@ -590,6 +566,8 @@ namespace Essentium3D.Hse240.Models
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             Extruders.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             Extruders.ForEach(a => a.Jerk = JerkType.No_Jerk); // Need this line because E axis can not operate with Jerk.
+            Extruders.ForEach(a => a.MaxPositionLimit = a.ConvertToUserUnits(Int32.MaxValue - 1)); // Set Extruders to max pos limits, the number 1 is to avoid rounding issues
+            Extruders.ForEach(a => a.MinPositionLimit = a.ConvertToUserUnits(Int32.MinValue + 1)); // Set Extruders to min pos limits, the number 1 is to avoid rounding issues
 
             _toolHeads.ForEach(th => th.ConfigureRTD());
 
@@ -650,7 +628,7 @@ namespace Essentium3D.Hse240.Models
 
         public sealed override void Recover()
         {
-            if(Controller101.UserProgramError)
+            if(Controller101.UPManager.ProgStateAll != ProgStat.RUNNING)
             {
                 Logger.WriteDebug("User Program Error Detected. Resetting User Program Error...");
 

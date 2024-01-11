@@ -117,7 +117,7 @@ namespace Essentium3D.Hse240.Models
                 if (!ReportedEvents.HasFlag(EventToDo))          // Haven't reported yet
                 {
                     ReportedEvents |= EventToDo;
-                    Task = HseEventArgs.Task(this, ErrorSeverity.NonCritical, (uint)EventToDo, Model, Message, Task);
+                    Task = HseEventArgs.Task(this, ErrorSeverity.Critical, (uint)EventToDo, Model, Message, Task);
                 }
             }
         }

@@ -74,14 +74,6 @@ namespace Essentium3D.Hse.Interfaces
         /// </summary>
         void BedHomeRoughTouch(double? CalibrationTemp, double? StandByTemp, CancellationToken canToken);  // Not currently in any HMI for this branch but is in the 240
         /// <summary>
-        /// Close the Relay for the Safety Hozzle
-        /// </summary>
-        void CloseSafetyRelay();  // TODO: Removal/Refactor turn into a direct toolhead call include the 100 ms wait.
-        /// <summary>
-        /// Open the Relay for the Safety Hozzle
-        /// </summary>
-        void OpenSafetyRelay();  // TODO: Removal/Refactor turn into a direct toolhead call include the 100 ms wait.
-        /// <summary>
         /// Routine to move to relative using a <paramref name="distances"/> command
         /// </summary>
         /// <param name="distances"></param>

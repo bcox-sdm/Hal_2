@@ -170,11 +170,6 @@ namespace Essentium3D.DeD.Models
             base.CheckSystem();
         }
 
-        public override void CloseSafetyRelay()
-        {
-            throw new NotImplementedException();
-        }
-
         public override void Connect()
         {
             if (!IsConnected)
@@ -257,11 +252,6 @@ namespace Essentium3D.DeD.Models
         }
 
         public override void OpenLatestDataLog()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void OpenSafetyRelay()
         {
             throw new NotImplementedException();
         }
