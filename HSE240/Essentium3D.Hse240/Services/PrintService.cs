@@ -42,7 +42,7 @@ namespace Essentium3D.Hse240.Services
         private readonly IRepository<DB.PrinterModel> _repositoryPrinterModel;
         private readonly IRepository<PrintJob> _repositoryPrintJob;
         private readonly OverrideFlows _overrideFlows;
-        private readonly TokenHandler _cancellationTokenSource;
+        private readonly CancellationTokenSource _cancellationTokenSource;
 
         public PrintService(IRepository<PreHeatRanges> repository,
                ObserversList observersList,
@@ -69,7 +69,7 @@ namespace Essentium3D.Hse240.Services
             _repositoryPrinterModel = repositoryPrinterModel;
             _repositoryPrintJob = repositoryPrintJob;
             _overrideFlows = overrideFlows;
-            _cancellationTokenSource = cancellationTokenSource;
+            _cancellationTokenSource = cancellationTokenSource.GetValidToken();
         }
 
 
@@ -244,14 +244,14 @@ namespace Essentium3D.Hse240.Services
             // Make sure Event Handler is activated
             _controller.ResetLatchedErrors();
             HseBase.DisableEvents = 0;
-            _cancellationTokenSource.GetValidToken().Token.ThrowIfCancellationRequested();
+            _cancellationTokenSource.Token.ThrowIfCancellationRequested();
             // Enable heaters
             // Heater.Enable() is unreliable so we need to wait and call it again to ensure that the heaters are enabled.
             // This is a bandaid, the underlying method needs to be fixed or altered
             _controller.ToolHeads.ForEach(t => t.Heater.Enable());
             await Task.Delay(500);
             _controller.ToolHeads.ForEach(t => t.Heater.Enable());
-            _cancellationTokenSource.GetValidToken().Token.ThrowIfCancellationRequested();
+            _cancellationTokenSource.Token.ThrowIfCancellationRequested();
             DateTime startTime = DateTime.UtcNow;
 
 
@@ -410,7 +410,7 @@ namespace Essentium3D.Hse240.Services
         private async Task PushPrintStatus(CancellationToken cancellationToken, DateTime startTime, string SelectedFile)
         {
 
-            while (!cancellationToken.IsCancellationRequested && !_cancellationTokenSource.GetValidToken().IsCancellationRequested)
+            while (!cancellationToken.IsCancellationRequested && !_cancellationTokenSource.IsCancellationRequested)
             {
                 _observerPrintStatus.OnNext(new PrintStatus()
                 {
@@ -434,11 +434,11 @@ namespace Essentium3D.Hse240.Services
                 await Task.Delay(200);
                 //Logger.WriteInfo($"Waiting IsPrinting");
             }
-            _cancellationTokenSource.GetValidToken().Token.ThrowIfCancellationRequested();
+            _cancellationTokenSource.Token.ThrowIfCancellationRequested();
             _controller.ResetLatchedErrors();
             await Task.Delay(100);
             _controller.ResetLatchedErrors();
-            _cancellationTokenSource.GetValidToken().Token.ThrowIfCancellationRequested();
+            _cancellationTokenSource.Token.ThrowIfCancellationRequested();
         }
 
         public async Task WaitUnitlPrintEnd(bool IsMainThread= false)
@@ -464,7 +464,7 @@ namespace Essentium3D.Hse240.Services
                         return ;
                     }
                     isPrinting = _controller.IsCnCRunning && !_controller.IsPaused;
-                    _cancellationTokenSource.GetValidToken().Token.ThrowIfCancellationRequested();
+                    _cancellationTokenSource.Token.ThrowIfCancellationRequested();
                 }
                 catch (Exception ex)
                 {

@@ -9,6 +9,7 @@ using Essentium3D.Hse240.Services;
 using Essentium3D.Hse240.StateMachine;
 using Essentium3D.Hse240.Test.Attributes;
 using Essentium3D.Internal.Domain.Enums;
+using Essentium3D.Internal.Domain.Error;
 using Essentium3D.Internal.Domain.Interfaces.Service;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Internal.Domain.Model;
@@ -84,7 +85,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         }
 
         private PrintService CreateObj() {
-            return new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object, _mockMaterialManagmentService.Object, _RepositoryPrinterModel, _RepositorPrintJob, _overrideFlows);
+            return new PrintService(repository, _mockObserversList.Object, _stateMachine, _mockRepository.Object, _mockPeripherals.Object, _mockWorkflowFlags.Object, _mockHse240.Object, _mockMaterialManagmentService.Object, _RepositoryPrinterModel, _RepositorPrintJob, _overrideFlows, new TokenHandler());
         }
 
         private void MockToolHeadProperty()
