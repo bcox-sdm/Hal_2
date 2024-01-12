@@ -4,6 +4,7 @@ using Common.GatedEvents;
 using Essentium3D.Agito.Core;
 using Model_Controller_Agito.Settings;
 using Essentium3D.Internal.Domain.Enums;
+using Essentium3D.Agito.Core.Features;
 
 namespace Model_Controller_Agito
 {
@@ -28,6 +29,8 @@ namespace Model_Controller_Agito
             ModelSettings = ControllerAgitoSettings.Load(ConfigFile).Save();
 
             CreateControllers();
+            ModelSettings.Save(); // bdc
+            GatedEventBase.Subscribe(CommonEvents.SoftInit, SoftInitHandler);
             GatedEventBase.Subscribe(CommonEvents.Connect, ConnectHandler);
             GatedEventBase.Subscribe(CommonEvents.Disconnect, DisconnectHandler);
         }
@@ -88,6 +91,11 @@ namespace Model_Controller_Agito
         //    _alarmsMonitor.UpdateBulkMessage();
         //}
 
+        private void SoftInitHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            ConnectHandler(Sender, ThisEvent, Args);                // Now that the machine is set up, connect
+        }
+
         private void ConnectHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
         {
             bool successful = true;
@@ -112,9 +120,19 @@ namespace Model_Controller_Agito
             }
         }
 
-        public int CheckFirmwareVersion(Controller controller) => controller.GetMaskedAgitoVersion().CompareTo(MinFirmwareVersion);
+        public int CheckFirmwareVersion(Controller controller)
+        {
+            var version = controller.GetMaskedAgitoVersion();
+            Logger.WriteDebug($"Firmware version: {version}");
+            return version.CompareTo(MinFirmwareVersion);
+        }
 
-        public int CheckUserProgramVersion(Controller controller) => controller.UPManager.GetVersion().CompareTo(MinUserProgramVersion);
+        public int CheckUserProgramVersion(Controller controller)
+        {
+            var version = controller.UPManager.GetVersion();
+            Logger.WriteDebug($"User Program version: {version}");
+            return version.CompareTo(MinUserProgramVersion);
+        }
 
         /// <summary>
         /// Routine to validate FW and User Programs versions
@@ -198,8 +216,8 @@ namespace Model_Controller_Agito
         /// <param name="refreshRate"> In milliseconds </param>
         public void StartStatusMonitor()
         {
-            //_statusMonitor.Start();
-            //_alarmsMonitor.Start();
+            foreach(var ThisController in Controllers)
+                ThisController.StartMonitors();
         }
 
         /// <summary>
@@ -207,8 +225,8 @@ namespace Model_Controller_Agito
         /// </summary>
         public void StopStatusMonitor()
         {
-            //_statusMonitor.Stop();
-            //_alarmsMonitor.Stop();
+            foreach (var ThisController in Controllers)
+                ThisController.StopMonitors();
         }
 
         public virtual void StartDataLogging()

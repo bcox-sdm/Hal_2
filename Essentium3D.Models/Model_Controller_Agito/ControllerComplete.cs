@@ -8,7 +8,7 @@ namespace Model_Controller_Agito
 {
     public class ControllerComplete : Controller, IController, IDescribe
     {
-        public Enum Name { get; set; }
+        public string Name { get; set; }
         public ControllerSettings Settings;
         public List<Monitor> Monitors = new List<Monitor>();
 
@@ -51,6 +51,22 @@ namespace Model_Controller_Agito
                 {
                     ThisMonitor.Add(Args.Item);
                 }
+            }
+        }
+
+        public void StartMonitors()
+        {
+            foreach(var ThisMonitor in Monitors)
+            {
+                ThisMonitor.Start();
+            }
+        }
+
+        public void StopMonitors()
+        {
+            foreach(var ThisMonitor in Monitors)
+            {
+                ThisMonitor.Stop();
             }
         }
 

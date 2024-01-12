@@ -127,7 +127,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.DeD.API", "Ded\
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.DeD.TestHMI", "Ded\Essentium3D.DeD.TestHMI\Essentium3D.DeD.TestHMI.csproj", "{7D04ABB4-D930-4896-AE78-D8C4727CD79F}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Essendium3D.DeD.Models", "Essendium3D.DeD.Models", "{BFCBE1F2-1BC9-4A1E-B092-9B35208A6D3A}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Essendium3D.DeD", "Essendium3D.DeD", "{BFCBE1F2-1BC9-4A1E-B092-9B35208A6D3A}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.DeD.Models.BuildControl", "Ded\Essentium3D.DeD.Models\Essentium3D.DeD.Models.BuildControl\Essentium3D.DeD.Models.BuildControl.csproj", "{9E78DFD5-8A59-47C3-A826-17E68DB2F0CE}"
 EndProject

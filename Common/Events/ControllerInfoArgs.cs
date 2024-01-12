@@ -6,7 +6,7 @@ namespace Common.Events
 {
     public interface IController
     {
-        Enum Name { get; set; }
+        string Name { get; set; }
     }
 
     public class ControllerInfoArgs : BaseArgs, IDescribe

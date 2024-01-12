@@ -12,7 +12,7 @@ namespace Model_Controller_Agito
     {
         private Messenger Messenger;
         private MonitorSettings Settings;
-        public Enum Name => Settings.Name;
+        public string Name => Settings.Name;
 
         private List<MonitorItemBase> ItemList = new List<MonitorItemBase>();
 
@@ -33,8 +33,11 @@ namespace Model_Controller_Agito
         public void Start()
         {
             CreateBulkMessage();
-            _Stopped = false;
-            SampleTimer = new Timer(Timer_Elapsed, null, Settings.Time, Settings.Time);
+            if (BulkMessage != "")
+            {
+                _Stopped = false;
+                SampleTimer = new Timer(Timer_Elapsed, null, Settings.Time, Settings.Time);
+            }
         }
 
         public void Stop()

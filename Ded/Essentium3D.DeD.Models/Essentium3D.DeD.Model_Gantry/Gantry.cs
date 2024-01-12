@@ -10,7 +10,7 @@ namespace Essentium3D.DeD.Model_Gantry
     {
         private bool GantrySetupDone = false;
 
-        public Gantry()
+        public Gantry(string Name, string ConfigFile) : base(Name)
         {
             CommonEvents.SoftInit.RegisterEventGate(this, SoftInitGateHandler);
 
@@ -23,35 +23,34 @@ namespace Essentium3D.DeD.Model_Gantry
         private const string Port_Z = "C";      // bdc temp
         private const string Port_E = "D";      // bdc temp
 
+        private const string Controller101 = "Controller101";
+        private const string StatusMon = "Status";
+
         private void SetupGantry()
         {
-            //var Task = new TaskEvent(this, CommonEvents.MonitorItem, new MonitorItemArgs(new MonitorItem<ConFlt>("Controller101", "Fast", AxisID.X.ToString(), "ConFlt", x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x }))));
-
             List<MonitorItemBase> list = new List<MonitorItemBase>()
             {
-                new MonitorItem<ConFlt>(Names.C101, Names.Status, "ConFlt", Port_X, x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x })),
-                new MonitorItem<ConFlt>(Names.C101, Names.Status, "ConFlt", Port_Y, x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)x })),
-                new MonitorItem<ConFlt>(Names.C101, Names.Status, "ConFlt", Port_Z, x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)x })),
-                new MonitorItem<ConFlt>(Names.C101, Names.Status, "ConFlt", Port_E, x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.Z, I2 = (int)x })),
+                new MonitorItem<ConFlt>(Controller101, StatusMon, Port_X, "ConFlt", x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.X, I2 = (int)x })),
+                new MonitorItem<ConFlt>(Controller101, StatusMon, Port_Y, "ConFlt", x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)x })),
+                new MonitorItem<ConFlt>(Controller101, StatusMon, Port_Z, "ConFlt", x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.Y, I2 = (int)x })),
+                new MonitorItem<ConFlt>(Controller101, StatusMon, Port_E, "ConFlt", x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.Z, I2 = (int)x })),
 
-                new MonitorItem<ConFlt>(Names.C101, Names.Status, "ConFlt", x => (ConFlt)x, x => new TaskEvent<Int2String2Args>(this, CommonEvents.ControllerFault, new Int2String2Args(x) { I = (int)AxisID.E, I2 = (int)x })),
+                new MonitorItem<HWProtectBits>(Controller101, StatusMon, Port_X, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x })),
+                new MonitorItem<HWProtectBits>(Controller101, StatusMon, Port_Y, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.Y, I2 = (int)x })),
+                new MonitorItem<HWProtectBits>(Controller101, StatusMon, Port_Z, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.Z, I2 = (int)x })),
+                new MonitorItem<HWProtectBits>(Controller101, StatusMon, Port_E, "HWProtectBits", x => (HWProtectBits)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.E, I2 = (int)x })),
 
-                new MonitorItem<HWProtectBits>(Names.C101, Names.Status, "HWProtectBits", Port_X, x => (HWProtectBits)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x })),
-                new MonitorItem<HWProtectBits>(Names.C101, Names.Status, "HWProtectBits", Port_Y, x => (HWProtectBits)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.Y, I2 = (int)x })),
-                new MonitorItem<HWProtectBits>(Names.C101, Names.Status, "HWProtectBits", Port_Z, x => (HWProtectBits)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.Z, I2 = (int)x })),
-                new MonitorItem<HWProtectBits>(Names.C101, Names.Status, "HWProtectBits", Port_E, x => (HWProtectBits)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.HWProtectBits, new IntIntArgs() { I = (int)AxisID.E, I2 = (int)x })),
+                new MonitorItem<StatReg>(Controller101, StatusMon, Port_X, "StatReg", x => (StatReg)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x })),
+                new MonitorItem<StatReg>(Controller101, StatusMon, Port_Y, "StatReg", x => (StatReg)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.Y, I2 = (int)x })),
+                new MonitorItem<StatReg>(Controller101, StatusMon, Port_Z, "StatReg", x => (StatReg)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.Z, I2 = (int)x })),
+                new MonitorItem<StatReg>(Controller101, StatusMon, Port_E, "StatReg", x => (StatReg)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.E, I2 = (int)x })),
 
-                new MonitorItem<StatReg>(Names.C101, Names.Status, "StatReg", Port_X, x => (StatReg)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x })),
-                new MonitorItem<StatReg>(Names.C101, Names.Status, "StatReg", Port_Y, x => (StatReg)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.Y, I2 = (int)x })),
-                new MonitorItem<StatReg>(Names.C101, Names.Status, "StatReg", Port_Z, x => (StatReg)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.Z, I2 = (int)x })),
-                new MonitorItem<StatReg>(Names.C101, Names.Status, "StatReg", Port_E, x => (StatReg)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.StatusRegister, new IntIntArgs() { I = (int)AxisID.E, I2 = (int)x })),
+                new MonitorItem<CiStatus_1>(Controller101, StatusMon, Port_X, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x })),
+                new MonitorItem<CiStatus_1>(Controller101, StatusMon, Port_Y, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.Y, I2 = (int)x })),
+                new MonitorItem<CiStatus_1>(Controller101, StatusMon, Port_Z, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.Z, I2 = (int)x })),
+                new MonitorItem<CiStatus_1>(Controller101, StatusMon, Port_E, "CIStatus[1]", x => (CiStatus_1)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.E, I2 = (int)x })),
 
-                new MonitorItem<CiStatus_1>(Names.C101, Names.Status, "CIStatus[1]", Port_X, x => (CiStatus_1)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.X, I2 = (int)x })),
-                new MonitorItem<CiStatus_1>(Names.C101, Names.Status, "CIStatus[1]", Port_Y, x => (CiStatus_1)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.Y, I2 = (int)x })),
-                new MonitorItem<CiStatus_1>(Names.C101, Names.Status, "CIStatus[1]", Port_Z, x => (CiStatus_1)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.Z, I2 = (int)x })),
-                new MonitorItem<CiStatus_1>(Names.C101, Names.Status, "CIStatus[1]", Port_E, x => (CiStatus_1)x, x => new TaskEvent<IntIntArgs>(this, CommonEvents.CiStatus1, new IntIntArgs() { I = (int)AxisID.E, I2 = (int)x })),
-
-               // new MonitorItem<int>(Names.C101, Names.Status, (this.Extruder as AgitoExtruder).JamDetectionCounter.Mnemonic, x => x, x => new TaskEvent<IntArgs>(this, CommonEvents.JammingCounter, new IntArgs() { I = x })),
+               // new MonitorItem<int>(Controller101, StatusMon, (this.Extruder as AgitoExtruder).JamDetectionCounter.Mnemonic, x => x, x => new TaskEvent<IntArgs>(this, CommonEvents.JammingCounter, new IntArgs() { I = x })),
             };
 
             TaskEventBase Task = new TaskEvent<CallBackArgs>(this, CommonEvents.CallBack, new CallBackArgs(SetupCompleteHandler));

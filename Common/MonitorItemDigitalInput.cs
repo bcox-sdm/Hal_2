@@ -19,7 +19,7 @@ namespace Common
         /// <param name="message"></param>
         /// <param name="bit"></param>
         /// <param name="createTaskEvent">Function to create a TaskEvent to submit to the event processor to update all models</param>
-        public MonitorItemDI(Enum controllerName, Enum MonitorName, string message, int bit, CreateTaskEventDelegate createTaskEvent = null)
+        public MonitorItemDI(string controllerName, string MonitorName, string message, int bit, CreateTaskEventDelegate createTaskEvent = null)
         {
             ControllerName = controllerName;
             Name = MonitorName;
@@ -36,7 +36,7 @@ namespace Common
         /// <param name="message"></param>
         /// <param name="bit"></param>
         /// <param name="createTaskEvent">Function to create a TaskEvent to submit to the event processor to update all models</param>
-        public MonitorItemDI(Enum controllerName, Enum MonitorName, string Port, string message, int bit, CreateTaskEventDelegate createTaskEvent = null)
+        public MonitorItemDI(string controllerName, string MonitorName, string Port, string message, int bit, CreateTaskEventDelegate createTaskEvent = null)
         {
             ControllerName = controllerName;
             Name = MonitorName;

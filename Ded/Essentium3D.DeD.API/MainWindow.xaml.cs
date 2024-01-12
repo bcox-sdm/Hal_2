@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using System.Windows;
 using System.IO;
 using System.Threading;
+using Essentium3D.DeD.Model_Gantry;
 
 namespace Essentium3D.DeD.API
 {
@@ -32,6 +33,7 @@ namespace Essentium3D.DeD.API
         private MeasurePart_BLTouch BLTouch;
         private MeasurePart_Baumer Baumer;
         private ControllerAgito Controller;
+        private Gantry Gantry;
 
         public MainWindow()
         {
@@ -71,15 +73,17 @@ namespace Essentium3D.DeD.API
                         throw new NotImplementedException("Product height sensor specified not recognized");
                 }
                 Controller = new ControllerAgito("Controller101", $"{_configFilePath}Controller101.json");
+                Gantry = new Gantry("Gantry", $"{_configFilePath}Gantry.json");
 
                 GatedEventBase.Subscribe(CommonEvents.SoftInitComplete, SoftInitCompleteHandler);
 
-                _product.MachineMaker.DoSoftInit();
+                MachineMaker.DoSoftInit();
                 
                 Application.Current.Exit += OnApplicationExit;
             }
             catch (Exception ex)
             {
+                Logger.WriteError($"Initialization error: {ex.Message}");
                 Console.WriteLine("Initialization error: {0}", ex.Message);
             }
         }

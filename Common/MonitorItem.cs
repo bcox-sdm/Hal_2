@@ -12,7 +12,7 @@ namespace Common
 
         private readonly CreateTaskEventDelegate CreateTaskEvent;  // Function to create a TaskEvent to submit to the event processor to update all models
 
-        public MonitorItem(Enum controllerName, Enum MonitorName, string message, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
+        public MonitorItem(string controllerName, string MonitorName, string message, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
         {
             ControllerName = controllerName;
             Name = MonitorName;
@@ -21,7 +21,7 @@ namespace Common
             CreateTaskEvent = createTaskEvent;
         }
 
-        public MonitorItem(Enum controllerName, Enum MonitorName, string Port, string message, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
+        public MonitorItem(string controllerName, string MonitorName, string Port, string message, ConversionDelegate convertFunc, CreateTaskEventDelegate createTaskEvent = null)
         {
             ControllerName = controllerName;
             Name = MonitorName;
