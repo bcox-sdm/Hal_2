@@ -12,7 +12,7 @@ namespace Essentium3D.Hse240.Error
     {
         public static Dictionary<int, string> Errors = new Dictionary<int, string> {
 
-
+            // Calibration Errors
             { 60000,"Calibration Failed on Swap Toolhead"},
             { 60001,"Calibration Failed on Wipe Toolhead"},
             { 60002,"Calibration Failed on Find Z Zero"},
@@ -20,6 +20,7 @@ namespace Essentium3D.Hse240.Error
             { 60004,"Calibration Failed due Invalid Offsets"},
             { 60005,"Calibration Failed on BedMapping"},
 
+            // Workflow errors
             { 70000,"Connection Error, not possible to connect to controller" },
             { 70001,"Invalid action for the current state" },
             { 70002,"Previous session end not properly" },
@@ -42,23 +43,28 @@ namespace Essentium3D.Hse240.Error
             { 70019,"ToolHead Safety error" },
             { 70020,"Unable to unload toolhead" },
             { 70021,"ToolHead is not loaded" },
+            { 70022,"Axes have error"  },
 
+            // Print Setup Errors
             { 70101,"The file dont exist." },
             { 70102,"Machine needs to be homed before print" },
             { 70103,"Machine needs to be Calibrated before print" },
             { 70104,"Canisters are not loaded" },
+
+            // Materials Errors
             { 71001,"The combination Nozzle,Material already exist."},
             
-
+            // Initialization Errors
             { 80001,"Commutate fail max try number reached" },
             { 80002,"Error Enabling HV" },
             { 80003,"Error Homming" },
             { 80004,"Safety system is preventing enable the printer" },
 
+            // File error
             { 90001,"File path is not valid" },
             { 90002,"File name is not valid" },
 
-
+            // General Errors
             { 99998,"Task Canceled" },
             { 99999,"Unknown Error" },
         };
