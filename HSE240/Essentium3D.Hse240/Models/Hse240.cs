@@ -359,6 +359,7 @@ namespace Essentium3D.Hse240.Models
             Gcode12 G12 = new Gcode12();
             Gcode27 G27 = new Gcode27();
             // Add machine specific gcodes to dictionary
+            Codes.Add("G0", G1);
             Codes.Add("G1", G1);
             Codes.Add("G12", G12);
             Codes.Add("G27", G27);
