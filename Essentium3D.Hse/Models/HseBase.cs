@@ -3,6 +3,7 @@ using Common.GatedEvents;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Settings;
@@ -609,6 +610,13 @@ namespace Essentium3D.Hse.Models
                         Thread.Sleep(5);
                     }
                 }
+                catch (AgitoCNCBulkException ex)
+                {
+                    RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SOFTWARE_ERROR,
+                                              Common.Events.ModelNameConversions.Controller(0),
+                                              "Error procesing the file please review it"));
+                    Logger.WriteError($"Error downloading segments: \n{ex.ErrorCode} \n Description \n{ex.ErrorDescription} \n ");
+                }
                 catch (Exception ex)
                 {
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SOFTWARE_ERROR,
@@ -616,6 +624,7 @@ namespace Essentium3D.Hse.Models
                                               "Error procesing the file please review it"));
                     Logger.WriteError($"Error downloading segments: \n{ex.Message}");
                 }
+                
             }
 
             return _gcodeSegmentStreamer.SegmentAvailable();

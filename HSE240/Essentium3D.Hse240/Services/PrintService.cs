@@ -440,6 +440,7 @@ namespace Essentium3D.Hse240.Services
 
             bool isPrinting = true;
             bool segmentsRemain = true;
+            int IdThread = new Random().Next();
             while (isPrinting)
             {
                 //Logger.WriteInfo($"Printing WaitUnitlPrintEnd IsPrinting");
@@ -447,6 +448,7 @@ namespace Essentium3D.Hse240.Services
                 {
                     if (IsMainThread && segmentsRemain)
                     {
+                        Logger.WriteInfo($"Call send Segment with threadID: {IdThread} ");
                         segmentsRemain = ProcessSegments();
                     }
                     await Task.Delay(_controller.CncSettings.PrintLoopPeriod ?? 100);
