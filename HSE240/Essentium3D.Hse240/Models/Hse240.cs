@@ -158,7 +158,7 @@ namespace Essentium3D.Hse240.Models
             set => Messenger101.SetRegister<bool>(Registers240.Controller101.IsCalibrated, value);
         }
 
-        public bool IsPaused
+        public override bool IsPaused
         {
             get => Messenger101.GetRegister<bool>(Registers240.Controller101.IsPaused) && _axesPrintPositions.Count > 0;
 
