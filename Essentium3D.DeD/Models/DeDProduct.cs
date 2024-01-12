@@ -1731,8 +1731,10 @@ namespace Essentium3D.DeD.Models
                 IsChecking = true;
                 MainAxes.ForEach(a => a.Disable());
                 MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
-                Extruders.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
-                Extruders.ForEach(a => a.Jerk = JerkType.No_Jerk); // Need this line because E axis can not operate with Jerk. 
+                Extruders.ForEach(a => a.DownloadParameters(a.InitialConfiguration)); Extruders.ForEach(a => a.Jerk = JerkType.No_Jerk); // Need this line because E axis can not operate with Jerk.
+                Extruders.ForEach(a => a.MaxPositionLimit = a.ConvertToUserUnits(Int32.MaxValue - 1)); // Set Extruders to max pos limits, the number 1 is to avoid rounding issues
+                Extruders.ForEach(a => a.MinPositionLimit = a.ConvertToUserUnits(Int32.MinValue + 1)); // Set Extruders to min pos limits, the number 1 is to avoid rounding issues
+
 
                 DisableEvents |= HseEvents.SYNC_AXES_ERROR;
                 SyncAxes_Abort();
