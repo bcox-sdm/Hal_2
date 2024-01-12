@@ -6,7 +6,6 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Algorithms.BedLeveling;
 using Essentium3D.DeD.Data;
 using Essentium3D.DeD.Settings;
-using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.ModelLibrary;

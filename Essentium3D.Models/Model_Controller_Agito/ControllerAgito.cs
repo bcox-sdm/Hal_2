@@ -34,6 +34,7 @@ namespace Model_Controller_Agito
 
         public void CreateControllers()
         {
+            Controllers = new List<ControllerComplete>();
             List<IController> IControllerList = new List<IController>();
             foreach (var thisControllerSettings in ModelSettings.controllerListSettings)
             {
