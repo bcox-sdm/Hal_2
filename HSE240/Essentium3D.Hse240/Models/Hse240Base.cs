@@ -497,7 +497,7 @@ namespace Essentium3D.Hse240.Models
         /// <summary>
         /// Pulses digital output to enable machine. (this is a substitute for the hardware enable button).
         /// </summary>
-        public bool SoftwarePowerEnable()
+        private bool SoftwarePowerEnable()
         {
             if (IsHVEnabled)
             {

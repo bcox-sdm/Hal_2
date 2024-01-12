@@ -359,6 +359,7 @@ namespace Essentium3D.Hse240.Models
             Gcode12 G12 = new Gcode12();
             Gcode27 G27 = new Gcode27();
             // Add machine specific gcodes to dictionary
+            Codes.Add("G0", G1);
             Codes.Add("G1", G1);
             Codes.Add("G12", G12);
             Codes.Add("G27", G27);
@@ -673,8 +674,8 @@ namespace Essentium3D.Hse240.Models
 
                                 bedHeater.Setpoint = mcodeSetpoint;
                                 bedHeater.Enable = true;
-                                // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
-                                if (Math.Abs(bedHeater.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
+                                // If we are above temp, write the request register flag back to 0, which unblocks the MCode. 
+                                if (bedHeater.Temperature > mcodeSetpoint - maxDeviationFromSetTemp)
                                 {
                                     Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                                 }
@@ -703,10 +704,10 @@ namespace Essentium3D.Hse240.Models
 
                             SetAllBuildVolumeBlowerFans(BuildVolumeBlowerSettings.AutoOnSpeed);
 
-                            // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
-                            if (Math.Abs(bvHeater1.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
-                                Math.Abs(bvHeater2.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
-                                Math.Abs(bvHeater3.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
+                            // If we are above temp, write the request register flag back to 0, which unblocks the MCode. 
+                            if (bvHeater1.Temperature > bvHeater1.Setpoint - maxDeviationFromSetTemp &&
+                                bvHeater2.Temperature > bvHeater2.Setpoint - maxDeviationFromSetTemp &&
+                                bvHeater3.Temperature > bvHeater3.Setpoint - maxDeviationFromSetTemp)
                             {
                                 Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                             }
