@@ -23,6 +23,7 @@ namespace Essentium3D.DeD.Models
 
         public AgitoDedToolhead(List<Axis> axes, AgitoExtruder extruder, IToolheadDeDSettings toolHeadConfig) : base(axes, extruder, toolHeadConfig)
         {
+            Settings = toolHeadConfig;
             PortId portID = toolHeadConfig.WireContactInputPort.ParseEnum<PortId>();
             IOModule IOSource = new IOModule(portID, axes[0].Messenger);
                                                                     // Note that this assumes that the wire contact port will be on the same messenger as axis 0.  True for DED.

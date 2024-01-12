@@ -59,6 +59,24 @@ namespace Essentium3D.Hse.Models
             PrinterState = Args.PrinterState;
         }
 
+        protected void ResetEventLatchHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            ReportedEvents = HseEvents.NO_EVENT;
+        }
+        protected void TerminateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            System.Diagnostics.Debug.WriteLine($"HseBase TerminateHandler, Sender: {Sender.Describe()}");
+            Disconnect();
+            System.Diagnostics.Debug.WriteLine($"HseBase TerminateHandler Finished Disconnect");
+        }
+        protected void TerminateMachineHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
+        {
+            System.Diagnostics.Debug.WriteLine($"HseBase TerminateMachineHandler, Sender: {Sender.Describe()}");
+            MachineMaker.Shutdown(false);
+            System.Diagnostics.Debug.WriteLine($"HseBase TerminateMachineHandler Finished");
+        }
+
+
         #endregion EventsCommunication
 
         #region IBuilder
@@ -534,22 +552,7 @@ namespace Essentium3D.Hse.Models
             }
             SetZLimits(false);
         }
-        protected void ResetEventLatchHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            ReportedEvents = HseEvents.NO_EVENT;
-        }
-        protected void TerminateHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            System.Diagnostics.Debug.WriteLine($"HseBase TerminateHandler, Sender: {Sender.Describe()}");
-            Disconnect();
-            System.Diagnostics.Debug.WriteLine($"HseBase TerminateHandler Finished Disconnect");
-        }
-        protected void TerminateMachineHandler(IDescribe Sender, GatedEventBase ThisEvent, BaseArgs Args)
-        {
-            System.Diagnostics.Debug.WriteLine($"HseBase TerminateMachineHandler, Sender: {Sender.Describe()}");
-            MachineMaker.Shutdown(false);
-            System.Diagnostics.Debug.WriteLine($"HseBase TerminateMachineHandler Finished");
-        }
+        
         /// <summary>
         /// Main function to validate system and create Alarms
         /// </summary>
