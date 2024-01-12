@@ -615,14 +615,14 @@ namespace Essentium3D.Hse.Models
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SOFTWARE_ERROR,
                                               Common.Events.ModelNameConversions.Controller(0),
                                               "Error procesing the file please review it"));
-                    Logger.WriteError($"Error downloading segments: \n{ex.ErrorCode} \n Description \n{ex.ErrorDescription} \n ");
+                    Logger.WriteError($"Error downloading segments: \n{ex.ErrorCode} \n Description \n{ex.ErrorDescription} \nTrace{{ex.StackTrace}}\" ");
                 }
                 catch (Exception ex)
                 {
                     RaiseHseEvent(new HseEventArgs(ErrorSeverity.Critical, (uint)HseEvents.SOFTWARE_ERROR,
                                               Common.Events.ModelNameConversions.Controller(0),
                                               "Error procesing the file please review it"));
-                    Logger.WriteError($"Error downloading segments: \n{ex.Message}");
+                    Logger.WriteError($"Error downloading segments: \n{ex.Message} \nTrace{ex.StackTrace}");
                 }
                 
             }
