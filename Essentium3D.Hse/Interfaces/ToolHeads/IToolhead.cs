@@ -15,6 +15,7 @@ namespace Essentium3D.Hse.Interfaces.ToolHeads
         IExtruder Extruder { get; }
         double Speed { get; }
         Dictionary<ParkOptions, double[]> ParkParameters { get; set; }
+        public double G27_P0_1_Z { get; set; }
         double[] Offsets { get; set; }
         bool IsInMotion { get; }
         bool IsHoming { get; }

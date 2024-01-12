@@ -139,7 +139,7 @@ namespace Essentium3D.Hse280.Models
 
             // Add Z Motion
             int feedRate = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.ZSpeed]);
-            double newZPosition = (ths[0] as HseToolheadBase).G27_P0_1_Z;
+            double newZPosition = ths[0].G27_P0_1_Z;
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
                 new int[] { verticalVectorUnitsToCounts(newZPosition) },
                 feedRate, endSpeed: 0));
@@ -165,7 +165,7 @@ namespace Essentium3D.Hse280.Models
 
             // Add Z Motion
             int feedRate = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.ZSpeed]);
-            double newZPosition = (ths[0] as HseToolheadBase).G27_P0_1_Z;
+            double newZPosition = ths[0].G27_P0_1_Z;
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
                 new int[] { verticalVectorUnitsToCounts(newZPosition) },
                 feedRate, endSpeed: 0));

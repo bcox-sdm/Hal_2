@@ -16,7 +16,6 @@ namespace Essentium3D.Hse.Interfaces.Settings
         int HozzleSafetyCloseOutputNum { get; set; }
         int HozzleSafetyInputNum { get; set; }
         int HozzleSafetyOpenOutputNum { get; set; }
-        int Id { get; set; }
         double MappingXStart { get; set; }
         int[] OffsetRTD { get; set; }
         int TouchSensorInputNum { get; set; }

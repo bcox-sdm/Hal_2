@@ -436,7 +436,7 @@ namespace Essentium3D.Hse240.Models
 
             var parkX = CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.X];
             var parkY = CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.Y];
-            var parkZ = (CurrentToolHead as HseToolheadBase).G27_P0_1_Z;
+            var parkZ = CurrentToolHead.G27_P0_1_Z;
 
             CurrentToolHead.X.Enable();
             CurrentToolHead.Y.Enable();

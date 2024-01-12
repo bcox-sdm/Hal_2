@@ -103,7 +103,7 @@ namespace Essentium3D.Hse240.Models
                 return;
 
             // Return early if the new Z position is above the previous position or below the position limits
-            int newZPositionCnts = verticalVectorUnitsToCounts((ths[0] as HseToolheadBase).G27_P0_1_Z);
+            int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].G27_P0_1_Z);
             if (newZPositionCnts < cs.LastBedPositionInCounts || verticalVectorUnitsToCounts(z.MaxPositionLimit) <= newZPositionCnts)
                 return;
 
@@ -132,7 +132,7 @@ namespace Essentium3D.Hse240.Models
             int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
 
             // Return early if the new Z position is above the previous position or below the position limits
-            int newZPositionCnts = verticalVectorUnitsToCounts((ths[0] as HseToolheadBase).G27_P0_1_Z);
+            int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].G27_P0_1_Z);
             if (newZPositionCnts < cs.LastBedPositionInCounts || verticalVectorUnitsToCounts(z.MaxPositionLimit) <= newZPositionCnts)
                 return;
 
