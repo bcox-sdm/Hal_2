@@ -2,10 +2,10 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse280.Interfaces;
 using System.Collections.Generic;
 using System.Linq;
+using Essentium3D.Hse.Interfaces.Monitors;
 
 namespace Essentium3D.Hse280.Models
 {

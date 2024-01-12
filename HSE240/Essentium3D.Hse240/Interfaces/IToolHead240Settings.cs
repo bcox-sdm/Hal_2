@@ -1,9 +1,9 @@
-﻿using Essentium3D.Hse.Interfaces;
+﻿using Essentium3D.Hse.Interfaces.Settings;
 
 namespace Essentium3D.Hse240.Interfaces
 {
-    public interface IToolhead240Settings : IToolheadSettings
+    public interface IToolhead240Settings : IHseToolheadSettings
     {
-        double LoadToruqeThreshold { get; set; }
+        double LoadTorqueThreshold { get; set; }
     }
 }

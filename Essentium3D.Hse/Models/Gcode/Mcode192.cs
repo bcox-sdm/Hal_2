@@ -1,5 +1,7 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Interfaces.Cnc;
+using Essentium3D.Hse.Models.Agito;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Models
@@ -7,7 +9,7 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// Sets IR2 temp and waits until it reaches temp
     /// </summary>
-    public class Mcode192 : Mcode
+    public class Mcode192 : McodeBase
     {
         readonly RegistersCommon101 registers = new RegistersCommon101();
         override protected bool HeadSpecificMcode { get; set; } = false; // Used in the base Mcode class
@@ -37,7 +39,7 @@ namespace Essentium3D.Hse.Models
         /// <param name="toolHeads"></param>
         /// <param name="conversionState"></param>
         /// <returns></returns>
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
             List<CNCSegment> result;
 
@@ -46,7 +48,7 @@ namespace Essentium3D.Hse.Models
             ArgumentsRequestSetParams('S').SetpointValue = (int)node.Arguments['S'].Value;
 
             // Generates segments based on defined registers and values from above. 
-            return result = base._convert(node, toolHeads, conversionState);
+            return result = base._convert(node, conversionState);
         }
     }
 }

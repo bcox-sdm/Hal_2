@@ -3,7 +3,10 @@ using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Gcode;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,17 +18,17 @@ namespace Essentium3D.Hse280.Models
     /// G12: Both heads perform cleaning routine
     /// G12 T[0-9]: Selected T[0-9] performs cleaning routine
     /// </summary>
-    class GCode12 : Gcode
+    class GCode12 : GcodeBase
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionStateBase;
+            var toolHeads = conversionState.ToolHeads;
             List<CNCSegment> result = new List<CNCSegment>();
-            GCodeUtilities gCodeUtilites = new GCodeUtilities();
+            
 
             int wipeID = (int)(node.Arguments.ContainsKey('S') ? node.Arguments['S'] : 0);
 
-            if (conversionState.IsLastZMotion) //Check if last is Z Motion
+            if (conversionState.IsLastVerticalMotion) //Check if last is Z Motion
             {
                 //Recover Path Vector Parameters
                 result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
@@ -33,22 +36,22 @@ namespace Essentium3D.Hse280.Models
                                                                 toolHeads[0].X.ConvertToCounts(conversionState.CNCParameters.PathDeceleration),
                                                                 (JerkType)conversionState.CNCParameters.PathJerk));
 
-                conversionState.IsLastZMotion = false;
+                conversionState.IsLastVerticalMotion = false;
             }
 
 
             if (node.Arguments.ContainsKey('T')) // Specific head is selected
             {
-                AgitoToolheadBase toolHead = toolHeads[(int)node.Arguments['T']];
+                var toolHead = toolHeads[(int)node.Arguments['T']];
 
                 var xAxis = toolHead.X;
                 var yAxis = toolHead.Y;
 
-                WipeParameters wp = GetWipeParameters(wipeID, toolHead);
+                WipeParameters wp = GetWipeParameters(wipeID, toolHead as HseToolheadBase);
 
                 AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                 Register registerExtRatio = eAxis.CncRatio;
-                gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, cs);
+                conversionState.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
 
                 foreach (double[] move in wp.wipeMoves)
                 {
@@ -62,8 +65,8 @@ namespace Essentium3D.Hse280.Models
             }
             else // All Heads move
             {
-                List<AgitoToolheadBase> tools = (from toolhead in toolHeads
-                                                 select toolhead as AgitoToolheadBase).ToList();
+                List<HseToolheadBase> tools = (from toolhead in toolHeads
+                                                 select toolhead as HseToolheadBase).ToList();
 
                 WipeParameters wp_test = GetWipeParameters(wipeID, tools[0]);
                 double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
@@ -73,13 +76,13 @@ namespace Essentium3D.Hse280.Models
                 {
                     List<AxisMove> axisMotions = new List<AxisMove>();
 
-                    foreach (AgitoToolheadBase toolHead in tools)
+                    foreach (HseToolheadBase toolHead in tools)
                     {
                         WipeParameters wp = GetWipeParameters(wipeID, toolHead);
 
                         AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                         Register registerExtRatio = eAxis.CncRatio;
-                        gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, cs);
+                        conversionState.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
                         var xAxis = toolHead.X;
                         var yAxis = toolHead.Y;
 
@@ -108,7 +111,7 @@ namespace Essentium3D.Hse280.Models
             public List<double[]> wipeMoves;
         }
 
-        public WipeParameters GetWipeParameters(int wipeID, AgitoToolheadBase toolHead)
+        public WipeParameters GetWipeParameters(int wipeID, HseToolheadBase toolHead)
         {
             WipeParameters wp = new WipeParameters();
 
@@ -139,11 +142,11 @@ namespace Essentium3D.Hse280.Models
             return wp;
         }
 
-        public List<CNCSegment> GenerateWipeSegments(int wipeID, List<AgitoToolheadBase> toolHeads)
+        public List<CNCSegment> GenerateWipeSegments(int wipeID, List<HseToolheadBase> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
-            List<AgitoToolheadBase> tools = (from toolhead in toolHeads select toolhead).ToList();
+            List<HseToolheadBase> tools = (from toolhead in toolHeads select toolhead).ToList();
 
             WipeParameters wp_test = GetWipeParameters(wipeID, tools[0]);
             double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
@@ -153,7 +156,7 @@ namespace Essentium3D.Hse280.Models
             {
                 List<AxisMove> axisMotions = new List<AxisMove>();
 
-                foreach (AgitoToolheadBase toolHead in tools)
+                foreach (HseToolheadBase toolHead in tools)
                 {
                     WipeParameters wp = GetWipeParameters(wipeID, toolHead);
 

@@ -4,28 +4,30 @@ using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Gnode;
 using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
 using Microsoft.AspNetCore.Http;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class TCode1 : TCodeBase
+    public class TCode1 : TCodeBaseHse240
     {
         public Registers Registers240 { get; } = new Registers();
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionStateBase;
-            var gcu = new GCodeUtilities();
+
+            var toolHeads = conversionState.ToolHeads;
 
             int activeHead = node.Code;
             List<CNCSegment> result = new List<CNCSegment>();
 
             // Safely park the toolhead before initiating the swap
-            result.AddRange(GetParkSegmentsForToolhead(activeHead, toolHeads, cs));
+            result.AddRange(GetParkSegmentsForToolhead(activeHead, conversionState));
 
-            int activeHeadReg = gcu.GetRegisterIntFromString(Registers240.Controller101.ACTIVE_TOOL_HEAD);
-            T9WriteToArray activeHeadtoCNC = new T9WriteToArray(ArrayType.GenData, activeHeadReg, activeHead); // Set flag for Error map swap active.
+            var activeHeadReg = new Register(Registers240.Controller101.ACTIVE_TOOL_HEAD);
+            T9WriteToArray activeHeadtoCNC = new T9WriteToArray(activeHeadReg.ArrayType, activeHeadReg.Index, activeHead); // Set flag for Error map swap active.
             result.Add(activeHeadtoCNC.GetSegment());
 
             //--------------------------- Head swap code -----------------------//
@@ -34,7 +36,7 @@ namespace Essentium3D.Hse240.Models
             Register registerExtRatio = (toolHeads[activeHead].Extruder as AgitoExtruder).CncRatio;
 
             // Set Eratio to 0 to avoid unwanted motion
-            gcu.SetERatio(result, registerExtRatio, 0, activeHead, cs); // ask jorge Keep?
+            conversionState.SetERatio(result, registerExtRatio, 0, activeHead); 
 
             Register StartPrintMode_Register;
             switch (activeHead)

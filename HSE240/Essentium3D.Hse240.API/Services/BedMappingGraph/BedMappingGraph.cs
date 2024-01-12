@@ -1,5 +1,7 @@
 ﻿using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.API.Services.BedMappingGraph.Interpolations;
+using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse240.Models;
 using Essentium3D.Internal.Domain.Interfaces.Storage;
 using Essentium3D.Storage.Model;
 using Microsoft.EntityFrameworkCore;
@@ -14,11 +16,11 @@ namespace Essentium3D.Hse240.API.Services.BedMappingGraph
 {
     public class BedMappingGraph : IBedMappingGraph
     {
-        private readonly IProductBase _productBase;
+        private readonly IHseBase _hseBase;
         private readonly IRepository<BedPlanarizationRanges> _repository;
-        public BedMappingGraph(IProductBase productBase, IRepository<BedPlanarizationRanges> repository)
+        public BedMappingGraph(IHseBase hseBase, IRepository<BedPlanarizationRanges> repository)
         {
-            _productBase = productBase;
+            _hseBase = hseBase;
             _repository = repository;
         }
 
@@ -26,7 +28,7 @@ namespace Essentium3D.Hse240.API.Services.BedMappingGraph
         private const int PlotHeight = 680;
         public async Task GenerateSvg(int ToolHeadId, Stream stream)
         {
-            IProduct product = _productBase as IProduct;
+            var product = _hseBase as Hse240.Models.Hse240;
 
             List<double[]> results = ToolHeadId == 0 ? product.BedMapResults.BedMapResultsT0 : product.BedMapResults.BedMapResultsT1;
 

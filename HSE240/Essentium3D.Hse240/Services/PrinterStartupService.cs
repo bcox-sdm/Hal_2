@@ -1,7 +1,7 @@
 ﻿using Common.Events;
 using Common.GatedEvents;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
@@ -167,7 +167,7 @@ namespace Essentium3D.Hse240.Services
         private void TryRecover() {
             
             _controller.Recover();
-            /*if (!_controller.GetAxisFault())
+            /*if (!_controller.GetAxesFault())
             {
                 return;
             }*/
@@ -193,9 +193,8 @@ namespace Essentium3D.Hse240.Services
             CommonEvents.Processor.AddTask(new TaskEvent<BaseArgs>(this, CommonEvents.ResetEventLatch));
 
             Thread.Sleep(1000);
-            var result = _controller.GetAxisFault();
 
-            if (_controller.GetAxisFault())
+            if (_controller.GetAxesFault())
             {
                 throw new EssentiumHSE240Exception(80002);
             }

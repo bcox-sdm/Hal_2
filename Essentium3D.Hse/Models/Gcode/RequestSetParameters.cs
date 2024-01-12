@@ -1,6 +1,6 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Monitors;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,7 +11,7 @@ namespace Essentium3D.Hse.Models
 {
     public class RequestSetParameters
     {
-        public ToolHeadId ToolheadId { get; set; } = ToolHeadId.T0;
+        public int ToolheadId { get; set; } = 0; 
         public char CodeChar { get; set; }
         public bool Blocking { get; set; } = false;
         public Register RequestRegister { get; set; }

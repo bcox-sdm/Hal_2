@@ -1,7 +1,9 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Storage.Model.MaterialManagment;
 using System.Collections.Generic;
 
@@ -10,19 +12,18 @@ namespace Essentium3D.Hse240.Models.GCode
     /// <summary>
     /// Sets Kfactor
     /// </summary>
-    public class Mcode900 : Mcode
+    public class Mcode900 : McodeBase
     {
 
         public Registers Registers240 { get; } = new Registers();
 
         override protected bool HeadSpecificMcode { get; set; } = false; // Used in the base Mcode class
 
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionStateBase;
-            GCodeUtilities gcu = new GCodeUtilities();
+
+            var toolHeads = conversionState.ToolHeads;
             List<CNCSegment> result = new List<CNCSegment>();
-            List<AgitoToolheadBase> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, cs);
 
             // Validate minimum parameters
             if (!node.Arguments.ContainsKey('K'))

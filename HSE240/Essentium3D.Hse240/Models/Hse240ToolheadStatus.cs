@@ -2,8 +2,11 @@
 using Common.GatedEvents;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Models;
-using Essentium3D.Hse.Interfaces;
 using System.Collections.Generic;
+using Essentium3D.Hse.Interfaces.Monitors;
+using Essentium3D.Hse.Models.Monitors;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -23,11 +26,11 @@ namespace Essentium3D.Hse240.Models
         public IStatusItem<bool> TouchSensor1 { get; private set; }
 
 
-        private readonly AgitoToolheadBase _toolHead1;
+        private readonly HseToolheadBase _toolHead1;
 
-        public Hse240ToolheadStatus(List<AgitoToolheadBase> toolhead) : base(toolhead[0])
+        public Hse240ToolheadStatus(List<IHsehead> toolhead) : base(toolhead[0])
         {
-            _toolHead1 = toolhead[1];
+            _toolHead1 = toolhead[1] as HseToolheadBase;
         }
 
         public List<IStatusItem> CreateStatusList()

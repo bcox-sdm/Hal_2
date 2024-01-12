@@ -1,10 +1,13 @@
-﻿using Common.Events;
+﻿using Common;
+using Common.Events;
 using Common.GatedEvents;
+using CommonNet6.Settings;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Monitors;
 using Essentium3D.Hse.Models;
-using Essentium3D.Hse.Settings;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Monitors;
 using Essentium3D.Hse280.Enumerations;
 using Essentium3D.Hse280.Interfaces;
 using System;
@@ -17,7 +20,7 @@ namespace Essentium3D.Hse280.Models
     /// <summary>
     /// Base single head implementation. 
     /// </summary>
-    public abstract partial class HSE280iBase : HseCommon, IHse280Peripherals
+    public abstract partial class HSE280iBase : HseBase, IHse280Peripherals
     {
         #region Description
         /*
@@ -38,6 +41,9 @@ namespace Essentium3D.Hse280.Models
         protected Stopwatch _trendStopWatch = new Stopwatch();
         protected Registers registers = new Registers();
 
+        protected Register _enableDynamicJogLimits;
+        protected double[] _jamTimerStart = new double[] { 0, 0 };
+        protected Register _safeToolHeadDistance;
         #endregion Members
 
         #region Constructor
@@ -137,7 +143,7 @@ namespace Essentium3D.Hse280.Models
                         //Restart Timer
                         _jamTimerStart[(int)thAlarm.ID] = 0;
                         //Restart Jam Counter On Controller
-                        (_toolHeads[(int)thAlarm.ID].Extruder as AgitoExtruder).ResetJamCounter();
+                        (ToolHeads[(int)thAlarm.ID].Extruder as AgitoExtruder).ResetJamCounter();
                     }
                 }
             }
@@ -429,13 +435,19 @@ namespace Essentium3D.Hse280.Models
             return fuseError;
         }
 
-        public override void ClearLatchedErrors()
+        public override void ResetLatchedErrors()
         {
-            base.ClearLatchedErrors();
+            base.ResetLatchedErrors();
             ToolHeadAlarmsList.ForEach(t => ((AgitoToolheadAlarms)t)._jamCounterActivated = false);
         }
         #endregion Public
 
         #endregion Methods
+
+        public void Messenger103_MessageErrorEvent(object sender, string error)
+        {
+            Logger.WriteError($"MessageErrorEvent_101: {error}");
+            Logger.WriteError("-----------------------------");
+        }
     }
 }

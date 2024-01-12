@@ -3,7 +3,11 @@ using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Interfaces.Cnc;
+using Essentium3D.Hse.Interfaces.ToolHeads;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Gcode;
+using Essentium3D.Hse280.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,19 +17,20 @@ namespace Essentium3D.Hse280.Models
     /// <summary>
     /// Park the nozzle at a predefined XYZ position
     /// </summary>
-    class GCode27 : Gcode
+    class GCode27 : GcodeBase
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionState;
+            var toolHeads = conversionState.ToolHeads;
+            var cs = conversionState as Hse280ConversionState;
             List<CNCSegment> result = new List<CNCSegment>();
-            GCodeUtilities gCodeUtilites = new GCodeUtilities();
+            
 
-            foreach (AgitoToolheadBase toolHead in toolHeads)
+            foreach (HseToolheadBase toolHead in toolHeads)
             {
                 AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                 Register registerExtRatio = eAxis.CncRatio;
-                gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, cs);
+                conversionState.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
             }
 
             Axis zAxis = (Axis)toolHeads[0].Z;
@@ -54,7 +59,7 @@ namespace Essentium3D.Hse280.Models
 
 
             int pathVectorUnitsToCounts(double x) => ((Axis)toolHeads[0].X).ConvertToCounts(x);
-            if (conversionState.IsLastZMotion) //Check if last is Z Motion
+            if (conversionState.IsLastVerticalMotion) //Check if last is Z Motion
             {
                 //Recover Path Vector Parameters
                 result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
@@ -62,7 +67,7 @@ namespace Essentium3D.Hse280.Models
                                                                 pathVectorUnitsToCounts(conversionState.CNCParameters.PathDeceleration),
                                                                 (JerkType)conversionState.CNCParameters.PathJerk));
 
-                conversionState.IsLastZMotion = false;
+                conversionState.IsLastVerticalMotion = false;
             }
 
             _G27_XY_Move(node, toolHeads, result);
@@ -70,13 +75,13 @@ namespace Essentium3D.Hse280.Models
             return result;
         }
 
-        private void _G27_XY_Move(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, List<CNCSegment> result)
+        private void _G27_XY_Move(Gnode.Gnode node, List<IToolhead> toolHeads, List<CNCSegment> result)
         {
             ParkOptions prkOptions = ParkOptions_Scode(node);
 
             if (node.Arguments.ContainsKey('T')) // Specific head is selected
             {
-                AgitoToolheadBase toolHead = toolHeads[(int)node.Arguments['T']];
+                var toolHead = toolHeads[(int)node.Arguments['T']];
 
                 var xAxis = toolHead.X;
                 var yAxis = toolHead.Y;
@@ -90,8 +95,8 @@ namespace Essentium3D.Hse280.Models
             }
             else // All Heads move
             {
-                List<AgitoToolheadBase> tools = (from toolhead in toolHeads
-                                                 select toolhead as AgitoToolheadBase).ToList();
+                List<HseToolheadBase> tools = (from toolhead in toolHeads
+                                                 select toolhead as HseToolheadBase).ToList();
 
                 double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
                 double parkSpeed = tools[0].ParkParameters[prkOptions][(int)ParkArgs.XYSpeed];
@@ -99,7 +104,7 @@ namespace Essentium3D.Hse280.Models
 
                 List<AxisMove> axisMotions = new List<AxisMove>();
 
-                foreach (AgitoToolheadBase toolHead in tools)
+                foreach (HseToolheadBase toolHead in tools)
                 {
                     var xAxis = toolHead.X;
                     var yAxis = toolHead.Y;
@@ -113,9 +118,9 @@ namespace Essentium3D.Hse280.Models
             }
         }
 
-        private void _G27_P0(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionState conversionState)
+        private void _G27_P0(Gnode.Gnode gnode, List<IToolhead> ths, Axis z, List<CNCSegment> results, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionState;
+            var cs = conversionState as Hse280ConversionState;
 
             ParkOptions prkOptions = ParkOptions_Scode(gnode);
 
@@ -124,7 +129,7 @@ namespace Essentium3D.Hse280.Models
                 return;
 
             // Add Vertical Vector Params if needed
-            if (!cs.IsLastZMotion) //Check if first Z Motion
+            if (!cs.IsLastVerticalMotion) //Check if first Z Motion
             {
                 results.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(cs.CNCParameters.AgitoInternalFeedRateOverride,
                                                                verticalVectorUnitsToCounts(cs.CNCParameters.VerticalAcceleration),
@@ -138,19 +143,19 @@ namespace Essentium3D.Hse280.Models
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
                 new int[] { verticalVectorUnitsToCounts(newZPosition) },
                 feedRate, endSpeed: 0));
-            cs.IsLastZMotion = true;
+            cs.IsLastVerticalMotion = true;
         }
 
-        private void _G27_P1(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionState conversionState)
+        private void _G27_P1(Gnode.Gnode gnode, List<IToolhead> ths, Axis z, List<CNCSegment> results, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionState;
+            var cs = conversionState as Hse280ConversionState;
 
             ParkOptions prkOptions = ParkOptions_Scode(gnode);
 
             int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
 
             // Add Vertical Vector Params if needed
-            if (!cs.IsLastZMotion) //Check if first Z Motion
+            if (!cs.IsLastVerticalMotion) //Check if first Z Motion
             {
                 results.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(cs.CNCParameters.AgitoInternalFeedRateOverride,
                                                                verticalVectorUnitsToCounts(cs.CNCParameters.VerticalAcceleration),
@@ -164,19 +169,19 @@ namespace Essentium3D.Hse280.Models
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
                 new int[] { verticalVectorUnitsToCounts(newZPosition) },
                 feedRate, endSpeed: 0));
-            cs.IsLastZMotion = true;
+            cs.IsLastVerticalMotion = true;
         }
 
-        private void _G27_P2(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionState conversionState)
+        private void _G27_P2(Gnode.Gnode gnode, List<IToolhead> ths, Axis z, List<CNCSegment> results, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionState;
+            var cs = conversionState as Hse280ConversionState;
 
             ParkOptions prkOptions = ParkOptions_Scode(gnode);
 
             int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
 
             // Add Vertical Vector Params if needed
-            if (!cs.IsLastZMotion) //Check if first Z Motion
+            if (!cs.IsLastVerticalMotion) //Check if first Z Motion
             {
                 results.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(cs.CNCParameters.AgitoInternalFeedRateOverride,
                                                                verticalVectorUnitsToCounts(cs.CNCParameters.VerticalAcceleration),
@@ -192,7 +197,7 @@ namespace Essentium3D.Hse280.Models
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
                 new int[] { newZPositionCnts },
                 feedRate, endSpeed: 0));
-            cs.IsLastZMotion = true;
+            cs.IsLastVerticalMotion = true;
         }
         private ParkOptions ParkOptions_Scode(Gnode.Gnode node)
         {

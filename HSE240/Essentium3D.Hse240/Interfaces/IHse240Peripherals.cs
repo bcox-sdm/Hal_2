@@ -1,5 +1,5 @@
 ﻿using Essentium3D.Framework.ModelLibrary.Printer.Interface;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Features;
 using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.ModelLibrary.Printer.Client;
@@ -15,6 +15,7 @@ namespace Essentium3D.Hse240.Interfaces
         // Move to IOBoard Interface
         SafetyStatus SafetyStatus { get; } //Safety Board currently connected to IOBoard
         IOBoardStatus IOBoardHeaterStatus { get; } //IOBoard Property needs to move to IOBoard Interface
+
 
         SerialFanDevice InterfaceBoard { get; }
 
