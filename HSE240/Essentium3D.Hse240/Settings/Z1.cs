@@ -1,6 +1,6 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using CommonNet6.Settings;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.Hse.Settings;
 
 namespace Essentium3D.Hse240.Settings
 {

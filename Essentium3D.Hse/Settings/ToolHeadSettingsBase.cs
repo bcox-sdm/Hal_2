@@ -1,11 +1,11 @@
 ﻿using Common.Config;
 using Essentium3D.Hse.Enumerations;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Settings;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Settings
 {
-    public abstract class ToolheadSettingsBase<T> : HseSerializableSettings<T>, IToolheadSettings where T : class, ISerializableSettings, new()
+    public abstract class ToolheadSettingsBase<T> : HseSerializableSettings<T>, IHseToolheadSettings where T : class, ISerializableSettings, new()
     {
         public virtual double[] Offsets { get; set; } = { 0, 0, 0, 0 };
         public abstract int Id { get; set; }

@@ -1,6 +1,5 @@
 ﻿using Essentium3D.Agito.Core;
-using Essentium3D.Hse.Models;
-
+using Essentium3D.Hse.Models.Monitors;
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -1,12 +1,13 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
 using Essentium3D.Hse280.Interfaces;
 using Essentium3D.Support.Interfaces;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse280.Models
 {
-    public class AgitoHse280Toolhead : AgitoToolheadBase
+    public class AgitoHse280Toolhead : HseToolheadBase
     {
         public new IToolHeadSettings280 Settings { get; protected set; }
         internal IAnalogInput RTD_103 { get; private set; }

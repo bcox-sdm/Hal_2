@@ -7,7 +7,7 @@ using Essentium3D.Hardware.Interfaces;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hse.Interfaces.Peripherals;
 using Essentium3D.Hse.Models;
-using Essentium3D.Hse.Settings;
+using Essentium3D.Hse.Settings.Peripherals;
 using Essentium3D.Hse240.Data;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Settings;
@@ -539,14 +539,14 @@ namespace Essentium3D.Hse240.Models
 
             if (!task.Wait(TimeSpan.FromMilliseconds(1500 * Math.Abs(length) / Math.Abs(speed))))
             {
-                ToolHeads[toolheadId].Heater.Disable();
+                ToolHeads[toolheadId].Heater.Enable = false;
                 Logger.WriteError($"Extruder didn't finish move correctly on Unload Routine");
                 tokenSource2.Cancel();
                 return false;
             }
 
             Logger.WriteInfo("Disabling Heater");
-            ToolHeads[toolheadId].Heater.Disable();
+            ToolHeads[toolheadId].Heater.Enable = false;
             return true;
         }
 
@@ -596,14 +596,14 @@ namespace Essentium3D.Hse240.Models
 
             if (!task.Wait(TimeSpan.FromMilliseconds(1500 * Math.Abs(length) / Math.Abs(speed))))
             {
-                ToolHeads[toolheadId].Heater.Disable();
+                ToolHeads[toolheadId].Heater.Enable = false;
                 Logger.WriteError($"Extruder didn't finish move correctly on Unload Routine");
                 tokenSource2.Cancel();
                 return false;
             }
 
             Logger.WriteInfo("Disabling Heater");
-            ToolHeads[toolheadId].Heater.Disable();
+            ToolHeads[toolheadId].Heater.Enable = false;
             return true;
         }
 
@@ -1040,7 +1040,7 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         public void CloseSafetyRelay()
         {
-            foreach (var th in _toolHeads)
+            foreach (var th in ToolHeads)
             {
                 th.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
                 Thread.Sleep(100);
@@ -1054,9 +1054,9 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         public void OpenSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
+            CurrentToolHead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayOpen.SetState(false.ToDigitalState());
+            CurrentToolHead.HozzleSafetyRelayOpen.SetState(false.ToDigitalState());
         }
         #endregion
 

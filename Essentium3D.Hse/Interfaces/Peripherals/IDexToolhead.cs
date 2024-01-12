@@ -11,7 +11,7 @@ namespace Essentium3D.Hse.Interfaces.Peripherals
     public interface IDexToolhead
     {
         void SetSwapAxisParameters();
-        void SwapToolhead(ToolHeadId toolHeadID, SwapToolheadMode mode);
+        void SwapToolhead(int toolHeadID, SwapToolheadMode mode);
         void StartDither();
         void StopDither();
         void JogDexExtruder(double velocity, Directions direction);

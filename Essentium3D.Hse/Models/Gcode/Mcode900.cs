@@ -1,6 +1,8 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Interfaces.Cnc;
+using Essentium3D.Hse.Models.Agito;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Models
@@ -8,19 +10,20 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// Sets Kfactor
     /// </summary>
-    public class Mcode900 : Mcode
+    public class Mcode900 : McodeBase
     {
         override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
 
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionStateBase;
-            GCodeUtilities gcu = new GCodeUtilities();
+            var toolHeads = conversionState.ToolHeads;
             List<CNCSegment> result = new List<CNCSegment>();
-            List<AgitoToolheadBase> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, cs);
+            var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
 
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            // Buffer Motions
+            foreach (var toolHeadId in involvedToolHeads)
             {
+                var toolHead = toolHeads[toolHeadId];
                 AgitoExtruder extruder = (AgitoExtruder)toolHead.Extruder;
                 Register kValue = extruder.CncKValue;
 

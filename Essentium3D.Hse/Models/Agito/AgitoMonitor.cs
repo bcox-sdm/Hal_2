@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Timers;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Monitors;
 
 namespace Essentium3D.Hse.Models
 {

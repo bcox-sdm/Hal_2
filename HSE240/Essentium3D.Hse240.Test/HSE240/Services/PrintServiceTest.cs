@@ -1,5 +1,6 @@
 ﻿using Bogus;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.ToolHeads;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Error;
 using Essentium3D.Hse240.Interfaces;
@@ -90,16 +91,15 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
         private void MockToolHeadProperty()
         {
             var faker = new Faker("en");
-            Mock<IToolhead> mock = new Mock<IToolhead>();
+            Mock<IHsehead> mock = new Mock<IHsehead>();
             Mock<IExtruder> mockExtruder = new Mock<IExtruder>();
             mock.SetupGet(s => s.Offsets).Returns(new double[] { faker.Random.Double(), faker.Random.Double(), faker.Random.Double(), 0 });
 
             mock.SetupGet(s => s.Extruder).Returns(mockExtruder.Object);
 
-            _mockHse240.SetupGet(s => s.ToolHeads).Returns(new List<IToolhead>() { mock.Object, mock.Object });
+            _mockHse240.SetupGet(s => s.ToolHeads).Returns(new List<IHsehead>() { mock.Object, mock.Object });
 
         }
-
 
         private void GoToStandByState()
         {
@@ -496,15 +496,15 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
 
             _mockHse240.Setup(s => s.FillBuffer(It.IsAny<int>())).Returns(true);
             _mockHse240.Setup(s => s.ValidateCanistersReadyToPrint(It.IsAny<List<int>>())).Returns(true);
-            var mockToolHead = new Mock<IToolhead>();
-            var mockHeater = new Mock<IAgitoHeater>();
+            var mockToolHead = new Mock<IHsehead>();
+            var mockHeater = new Mock<IHeater>();
             var mockExtruder = new Mock<IExtruder>();
             mockToolHead.SetupGet(s => s.Heater).Returns(mockHeater.Object);
             mockToolHead.SetupGet(s => s.Extruder).Returns(mockExtruder.Object);
 
 
             mockToolHead.SetupGet(s => s.Offsets).Returns(new double[]{5,5,5, 0 } );
-            var toolheadList = new List<IToolhead>();
+            var toolheadList = new List<IHsehead>();
             toolheadList.Add(mockToolHead.Object);
             toolheadList.Add(mockToolHead.Object);
             _mockHse240.SetupGet(s => s.ToolHeads).Returns(toolheadList);

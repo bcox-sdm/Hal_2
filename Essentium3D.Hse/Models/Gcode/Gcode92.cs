@@ -3,6 +3,9 @@ using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces.Cnc;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Gcode;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Models
@@ -10,22 +13,22 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// Set Position
     /// </summary>
-    public class Gcode92 : Gcode
+    public class Gcode92 : GcodeBase
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionStateBase;
-
+            var toolHeads = conversionState.ToolHeads;
             var result = new List<CNCSegment>();
             var axis = new List<AxisMove>();
             var postCommands = new List<CNCSegment>();
-            var gCodeUtilites = new GCodeUtilities();
+            
             var isZadded = false;
-            var involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, cs);
+            var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
 
             // Buffer Motions
-            foreach (var toolHead in involvedToolHeads)
+            foreach (var toolHeadId in involvedToolHeads)
             {
+                var toolHead = toolHeads[toolHeadId];
                 var xAxis = toolHead.X;
                 var yAxis = toolHead.Y;
                 var zAxis = (Axis)toolHead.Z;

@@ -8,7 +8,9 @@ using Essentium3D.Hardware.Enums;
 using Essentium3D.Hardware.Models;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Settings;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Features;
 using Essentium3D.Hse240.Data;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse240.Models;
@@ -230,7 +232,7 @@ namespace Essentium3D.AgitoHMI
         {
             if (_heaterEnabled[ToolheadDropdown.SelectedIndex])
             {
-                _product.ToolHeads[ToolheadDropdown.SelectedIndex].Heater.Disable();
+                _product.ToolHeads[ToolheadDropdown.SelectedIndex].Heater.Enable = false;
 
                 btnSetHeaterTemp.Enabled = false;
                 _heaterEnabled[ToolheadDropdown.SelectedIndex] = false;
@@ -238,7 +240,7 @@ namespace Essentium3D.AgitoHMI
             }
             else
             {
-                _product.ToolHeads[ToolheadDropdown.SelectedIndex].Heater.Enable();
+                _product.ToolHeads[ToolheadDropdown.SelectedIndex].Heater.Enable = true;
                 btnSetHeaterTemp.Enabled = true;
                 _heaterEnabled[ToolheadDropdown.SelectedIndex] = true;
                 btnEnableHeater.Text = "Disable";
@@ -247,7 +249,7 @@ namespace Essentium3D.AgitoHMI
 
         private void SetHeaterTemp_Click(object sender, EventArgs e)
         {
-            _product.CurrentToolHead.Heater.SetTemp((double)HozzleSetTemp.Value);
+            _product.CurrentToolHead.Heater.Setpoint = ((double)HozzleSetTemp.Value);
             _heaterTemps[ToolheadDropdown.SelectedIndex] = (int)HozzleSetTemp.Value;
         }
 
@@ -492,9 +494,9 @@ namespace Essentium3D.AgitoHMI
 
                 int currentActiveToolhead = _product.ActiveToolHeadId;
                 _product.ActiveToolHeadId = 0;
-                _product.ToolHeads[_product.ActiveToolHeadId].Heater.Enable();
+                _product.ToolHeads[_product.ActiveToolHeadId].Heater.Enable = true;
                 _product.ActiveToolHeadId = 1;
-                _product.ToolHeads[_product.ActiveToolHeadId].Heater.Enable();
+                _product.ToolHeads[_product.ActiveToolHeadId].Heater.Enable = true;
                 _product.ActiveToolHeadId = currentActiveToolhead;
 
                 Task.Run(() =>
@@ -584,9 +586,9 @@ namespace Essentium3D.AgitoHMI
             var currentActiveToolhead = _product.ActiveToolHeadId;
 
             _product.ActiveToolHeadId = 0;
-            _product.ToolHeads[currentActiveToolhead].Heater.Disable();
+            _product.ToolHeads[currentActiveToolhead].Heater.Enable = false;
             _product.ActiveToolHeadId = 1;
-            _product.ToolHeads[currentActiveToolhead].Heater.Disable();
+            _product.ToolHeads[currentActiveToolhead].Heater.Enable = false;
             _product.ActiveToolHeadId = currentActiveToolhead;
 
             _heaterEnabled[0] = false;
@@ -722,7 +724,7 @@ namespace Essentium3D.AgitoHMI
             Logger.WriteInfo("Reseting User Programs");
             Task.Run(() =>
             {
-                _product.ResetControllerPrograms();
+                (_product as IAgitoProduct)?.ResetControllerPrograms();
             });
         }
 
@@ -821,7 +823,7 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
-                Process.Start(_product.UserSettings.DefaultTextEditor, $"{_product.Controller101.DataLogger.LogFilePath}{_product.Controller101.DataLogger.LogFileName}");
+                _product.OpenLatestDataLog();
 
             }
             catch (Exception ex)
@@ -955,7 +957,7 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
-                Logger.WriteInfo($"Closing Relay {_product.CurrentToolHead.Heater.HeaterID}");
+                Logger.WriteInfo($"Closing Relay H{_product.CurrentToolHead.ID}");
                 _product.CloseSafetyRelay();
             }
             catch (Exception ex)
@@ -968,7 +970,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                Logger.WriteInfo($"Opening Relay {_product.CurrentToolHead.Heater.HeaterID}");
+                Logger.WriteInfo($"Opening Relay H{_product.CurrentToolHead.ID}");
                 _product.OpenSafetyRelay();
             }
             catch (Exception ex)
@@ -1044,12 +1046,16 @@ namespace Essentium3D.AgitoHMI
             {
                 _product.TopoEnable = TopoState.Disabled;
 
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[0] = double.Parse(tbAutoT1X.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[1] = double.Parse(tbAutoT1Y.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[2] = double.Parse(tbAutoT1Z.Text);
+
+                var settingsT0 = _product.ToolHeads[0].Settings as IHseToolheadSettings;
+                var settingsT1 = _product.ToolHeads[1].Settings as IHseToolheadSettings;
+
+                settingsT0.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
+                settingsT0.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
+                settingsT0.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
+                settingsT1.CalibrationStartPoints[0] = double.Parse(tbAutoT1X.Text);
+                settingsT1.CalibrationStartPoints[1] = double.Parse(tbAutoT1Y.Text);
+                settingsT1.CalibrationStartPoints[2] = double.Parse(tbAutoT1Z.Text);
 
                 // Commented out will figure out when we actually work with the UI. AlexiE
                 //_product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
@@ -1083,6 +1089,9 @@ namespace Essentium3D.AgitoHMI
             Task t = Task.Run(() =>
             {
                 var results = _product.OffsetsAutoCalibrationRoutine(null, null, new CancellationTokenSource().Token);
+
+                var settingsT0 = _product.ToolHeads[0].Settings as IHseToolheadSettings;
+                var settingsT1 = _product.ToolHeads[1].Settings as IHseToolheadSettings;
                 if (!(results.Item1 == double.NaN || results.Item2 == double.NaN || results.Item3 == double.NaN))
                 {
                     tbXoffsetT1.TryInvoke(
@@ -1095,16 +1104,16 @@ namespace Essentium3D.AgitoHMI
                         () => tbZoffsetT1.Text = $"{results.Item3}"
                         );
                     tbAutoT0X.TryInvoke(
-                        () => tbAutoT0X.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[0]}"
+                        () => tbAutoT0X.Text = $"{settingsT0.CalibrationStartPoints[0]}"
                                 );
                     tbAutoT0Y.TryInvoke(
-                        () => tbAutoT0Y.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[1]}"
+                        () => tbAutoT0Y.Text = $"{settingsT0.CalibrationStartPoints[1]}"
                                 );
                     tbAutoT1X.TryInvoke(
-                        () => tbAutoT1X.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[0]}"
+                        () => tbAutoT1X.Text = $"{settingsT1.CalibrationStartPoints[0]}"
                         );
                     tbAutoT1Y.TryInvoke(
-                        () => tbAutoT1Y.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[1]}"
+                        () => tbAutoT1Y.Text = $"{settingsT1.CalibrationStartPoints[1]}"
                         );
                 }
             });
@@ -1147,12 +1156,15 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[0] = double.Parse(tbAutoT1X.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[1] = double.Parse(tbAutoT1Y.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[2] = double.Parse(tbAutoT1Z.Text);
+
+                var settingsT0 = _product.ToolHeads[0].Settings as IHseToolheadSettings;
+                var settingsT1 = _product.ToolHeads[1].Settings as IHseToolheadSettings;
+                settingsT0.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
+                settingsT0.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
+                settingsT0.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
+                settingsT1.CalibrationStartPoints[0] = double.Parse(tbAutoT1X.Text);
+                settingsT1.CalibrationStartPoints[1] = double.Parse(tbAutoT1Y.Text);
+                settingsT1.CalibrationStartPoints[2] = double.Parse(tbAutoT1Z.Text);
 
                 // Commented out will figure out when we actually work with the UI. AlexiE
                 //_product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
@@ -1266,12 +1278,12 @@ namespace Essentium3D.AgitoHMI
                 var refTemp = _product.UserSettings.ToolheadStandbyTemps[_product.ActiveToolHeadId];
 
                 // heat hozzle to reference temp to account for thermal expansion
-                _product.CurrentToolHead.Heater.SetTemp(refTemp);
-                _product.CurrentToolHead.Heater.Enable();
+                _product.CurrentToolHead.Heater.Setpoint = (refTemp);
+                _product.CurrentToolHead.Heater.Enable = true;
                 _product.CurrentToolHead.Extruder.Disable();
 
                 // wait for hozzle heat up or cool down
-                while (Math.Abs(_product.CurrentToolHead.Heater.GetTemp() - _product.CurrentToolHead.Heater.GetSetPoint()) > 10.0)
+                while (Math.Abs(_product.CurrentToolHead.Heater.Temperature - _product.CurrentToolHead.Heater.Setpoint) > 10.0)
                 {
                     if (!_mreEvent.WaitOne(100))
                         return;
@@ -1310,7 +1322,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                _product.ConnectAxes(); // This is Hse280iBase.Methods but should be put in a lower class. Alexie
+                (_product as IAgitoProduct)?.ConnectAxes(); 
                 Logger.WriteInfo($"Connecting All Axes...");
             }
             catch (Exception ex)
@@ -1410,14 +1422,14 @@ namespace Essentium3D.AgitoHMI
                     {
                         thMode = SwapToolheadMode.PRINT_MODE;
                     }
-                    ToolHeadId thSelected = ToolHeadId.T0;
+                    int thSelected = 0;
                     if (rbT0.Checked)
                     {
-                        thSelected = ToolHeadId.T0;
+                        thSelected = 0;
                     }
                     if (rbT1.Checked)
                     {
-                        thSelected = ToolHeadId.T1;
+                        thSelected = 1;
                     }
                     (_product).SwapToolhead(thSelected, thMode);
 
@@ -1443,12 +1455,15 @@ namespace Essentium3D.AgitoHMI
                 // Disable topo
                 _product.TopoEnable = TopoState.Disabled;
 
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
-                _product.ToolHeads[0].Settings.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[0] = double.Parse(tbAutoT1X.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[1] = double.Parse(tbAutoT1Y.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[2] = double.Parse(tbAutoT1Z.Text);
+                var settingsT0 = _product.ToolHeads[0].Settings as IHseToolheadSettings;
+                var settingsT1 = _product.ToolHeads[1].Settings as IHseToolheadSettings;
+
+                settingsT0.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
+                settingsT0.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
+                settingsT0.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
+                settingsT1.CalibrationStartPoints[0] = double.Parse(tbAutoT1X.Text);
+                settingsT1.CalibrationStartPoints[1] = double.Parse(tbAutoT1Y.Text);
+                settingsT1.CalibrationStartPoints[2] = double.Parse(tbAutoT1Z.Text);
 
                 //_product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
                 //_product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
@@ -1490,12 +1505,12 @@ namespace Essentium3D.AgitoHMI
                 var refTemp = _product.UserSettings.ToolheadStandbyTemps[_product.ActiveToolHeadId];
 
                 // heat hozzle to reference temp to account for thermal expansion
-                _product.CurrentToolHead.Heater.SetTemp(refTemp);
-                _product.CurrentToolHead.Heater.Enable();
+                _product.CurrentToolHead.Heater.Setpoint = (refTemp);
+                _product.CurrentToolHead.Heater.Enable = true;
                 _product.CurrentToolHead.Extruder.Disable();
 
                 // wait for hozzle heat up or cool down
-                while (Math.Abs(_product.CurrentToolHead.Heater.GetTemp() - _product.CurrentToolHead.Heater.GetSetPoint()) > 10.0)
+                while (Math.Abs(_product.CurrentToolHead.Heater.Temperature - _product.CurrentToolHead.Heater.Setpoint) > 10.0)
                 {
                     if (!_mreEvent.WaitOne(100))
                         return;
@@ -1514,8 +1529,8 @@ namespace Essentium3D.AgitoHMI
                 try
                 {
                     var print = SwapToolheadMode.PRINT_MODE;
-                    var t0 = ToolHeadId.T0;
-                    var t1 = ToolHeadId.T1;
+                    var t0 = 0;
+                    var t1 = 1;
                     var iterations = int.Parse(textBoxLoopIterations.Text);
 
                     for (var i = 0; i < iterations; i++)
@@ -2609,8 +2624,8 @@ namespace Essentium3D.AgitoHMI
             Thread.Sleep(500);
 
             // Lower temps last so we don't cool down then drag the print with a stuck hozzle
-            _product.ToolHeads[0].Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[0]);
-            _product.ToolHeads[1].Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[1]);
+            _product.ToolHeads[0].Heater.Setpoint = (_product.UserSettings.ToolheadStandbyTemps[0]);
+            _product.ToolHeads[1].Heater.Setpoint = (_product.UserSettings.ToolheadStandbyTemps[1]);
         }
 
         private void InitializeScreen()
@@ -2628,13 +2643,17 @@ namespace Essentium3D.AgitoHMI
             tbHoffsetT1.Text = $"{_product.ToolHeads[1].Offsets[3]}";
             extruderUpDown.Value = (decimal)_product.UserSettings.ESpeed;
 
-            tbAutoT0X.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[0]:F2}";
-            tbAutoT0Y.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[1]:F2}";
-            tbAutoT0Z.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[2]:F2}";
 
-            tbAutoT1X.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[0]:F2}";
-            tbAutoT1Y.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[1]:F2}";
-            tbAutoT1Z.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[2]:F2}";
+            var settingsT0 = _product.ToolHeads[0].Settings as IHseToolheadSettings;
+            var settingsT1 = _product.ToolHeads[1].Settings as IHseToolheadSettings;
+
+            tbAutoT0X.Text = $"{settingsT0.CalibrationStartPoints[0]:F2}";
+            tbAutoT0Y.Text = $"{settingsT0.CalibrationStartPoints[1]:F2}";
+            tbAutoT0Z.Text = $"{settingsT0.CalibrationStartPoints[2]:F2}";
+
+            tbAutoT1X.Text = $"{settingsT1.CalibrationStartPoints[0]:F2}";
+            tbAutoT1Y.Text = $"{settingsT1.CalibrationStartPoints[1]:F2}";
+            tbAutoT1Z.Text = $"{settingsT1.CalibrationStartPoints[2]:F2}";
 
             // Commented out will figure out when we actually work with the UI. AlexiE
             //tbACIncCoarse.Text = $"{_product.CalibrationParameters.CoarseIncrement}";

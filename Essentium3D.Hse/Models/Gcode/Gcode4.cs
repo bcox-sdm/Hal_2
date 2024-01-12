@@ -1,5 +1,8 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Interfaces.Cnc;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Gcode;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Models
@@ -7,10 +10,11 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// Wait
     /// </summary>
-    class Gcode4 : Gcode
+    public class Gcode4 : GcodeBase
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
+            var toolHeads = conversionState.ToolHeads;
             List<CNCSegment> result = new List<CNCSegment>();
             int msTime = 0;
             if (node.Arguments.ContainsKey('S') && node.Arguments['S'] != null) //Check Seconds Command

@@ -5,6 +5,7 @@ using System.IO;
 using System;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models.Agito;
 
 namespace Essentium3D.Hse.Models
 {
@@ -37,9 +38,7 @@ namespace Essentium3D.Hse.Models
         {
             var configuration = JsonConvert.DeserializeObject<AxisConfiguration>(File.ReadAllText(configurationPropertiesFile));
 
-            Enum.TryParse(configuration.CNCName, out HeaterId id);
-
-            return new AgitoHeater(configuration, axisMessenger, cncMessenger, id);
+            return new AgitoHeater(configuration, axisMessenger, cncMessenger);
         }
     }
 }

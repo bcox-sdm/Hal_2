@@ -604,7 +604,7 @@ namespace Essentium3D.Hse240.Test.HSE240.Services
             _mockProductBase.Setup(S => S.Connect());
             _mockProductBase.Setup(S => S.HomeAll());
             _mockProductBase.Setup(S => S.EnableHighVoltage()).Returns(false);
-            _mockProductBase.Setup(s => s.GetAxisFault()).Returns(() => { onlyOneTrue = !onlyOneTrue; return onlyOneTrue; });
+            _mockProductBase.Setup(s => s.GetAxesFault()).Returns(() => { onlyOneTrue = !onlyOneTrue; return onlyOneTrue; });
             _mockProductBase.Setup(S => S.CommutateMainAxes(Agito.Domain.ComtMode.JUMP_TO_ZERO_PHASE)).Returns(false);
             _mockProductBase.SetupGet(s => s.IsConnected).Returns(true);
             _mockProductBase.SetupGet(s => s.SafetyStatus).Returns(IOBoard.IOBoardLib.Enums.SafetyStatus.Normal);

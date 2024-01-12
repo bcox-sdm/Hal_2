@@ -3,6 +3,8 @@ using Common.Events;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Interfaces.Cnc;
+using Essentium3D.Hse.Interfaces.Features;
 using Essentium3D.Support.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -12,14 +14,15 @@ namespace Essentium3D.Hse240.Interfaces
     /// <summary>
     /// Machine parameters specific to the 240. 
     /// </summary>
-    public interface IHse240 : IHse, ICnc,IWorkflowFlags, IHse240Peripherals, IToolheadCalibration//, IProductCnc, IToolheadCalibration, IAgitoProduct, IProductDepricated
+    public interface IHse240 : IHseBase, IWorkflowFlags, IHse240Peripherals,
+                               IToolheadCalibration, IMachineCalibration, IBedCalibration, IMapCalibration
     {
         ModelNames ModelName { get; }
-        HardwareCollection HardwareDevices { get; }
-        bool CommutateMainAxes(ComtMode comtMode);
-        bool FillBuffer(int initialLoadCount = 0);
-        void PushPrintState();
-        void SaveOffsets((double, double, double) offsets);
+
+        //bool CommutateMainAxes(ComtMode comtMode);
+        //bool FillBuffer(int initialLoadCount = 0);
+       // void PushPrintState();
+        //void SaveOffsets((double, double, double) offsets);
         Task HomeAxis(List<AxisId> axisList);
         Task JogDistance(AxisId id, Directions direction,double distance);
     }

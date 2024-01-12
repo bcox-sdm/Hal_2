@@ -26,7 +26,7 @@ namespace Essentium3D.Hse240.Models
          *  HseCommon       - Represents common FDM behavior
          *  HseBase         - Represents the most basic FDM behaviors
          *  HseProduct      - Represents a basic FDM robot
-         *  ProductBase     - Represents the most basic FDM robot. 
+         *  hseBase     - Represents the most basic FDM robot. 
          */
 
         #endregion Description

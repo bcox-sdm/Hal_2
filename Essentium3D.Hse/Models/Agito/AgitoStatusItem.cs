@@ -1,8 +1,8 @@
 ﻿using Essentium3D.Agito.Core;
-using Essentium3D.Hse.Interfaces;
 using Common.Events;
 using Common.GatedEvents;
 using System.Collections.Generic;
+using Essentium3D.Hse.Interfaces.Monitors;
 
 namespace Essentium3D.Hse.Models
 {

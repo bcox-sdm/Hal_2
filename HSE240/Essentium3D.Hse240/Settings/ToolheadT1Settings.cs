@@ -56,7 +56,7 @@ namespace Essentium3D.Hse240.Settings
 
         public override double TriggerDistance { get; set; } = .3;
 
-        public virtual double LoadToruqeThreshold { get; set; } = .3;
+        public virtual double LoadTorqueThreshold { get; set; } = .3;
 
         /// <summary>
         /// Starting point per toolhead defined in X,Y,Z coordiantes

@@ -3,24 +3,25 @@ using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces.Cnc;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Models.Agito;
+using Essentium3D.Hse.Models.Gcode;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace Essentium3D.DeD.Models
 {
-    public class Gcode1 : Gcode
+    public class Gcode1 : GcodeBase
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, IConversionState conversionState)
         {
-            //var conversionState240 = conversionState  as conversionState240;
-
+            var toolHeads = conversionState.ToolHeads;
             // Local list to collect all commands
             var result = new List<CNCSegment>();
             var axis = new List<AxisMove>();
             var postCommands = new List<CNCSegment>();
-            var gCodeUtilites = new GCodeUtilities();
 
             //For Shared Z Axis
             var zAxis = (Axis)toolHeads[0].Z;
@@ -33,7 +34,7 @@ namespace Essentium3D.DeD.Models
             }
             
             // Get involved Tool Heads depending of Print Mode
-            var involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, conversionState);
+            var involvedToolHeads = conversionState.GetInvolvedToolHeads(node);
             var feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);
 
             // Precalculate feedrate
@@ -67,8 +68,9 @@ namespace Essentium3D.DeD.Models
             int feedRateInCounts = (int)Math.Sqrt(s); // vector counts/s
             var vectorUnitsPerCount = node.Machine.Feedrate / feedRateInCounts; // mm/s / counts/s
 
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            foreach (var toolHeadId in involvedToolHeads)
             {
+                var toolHead = toolHeads[toolHeadId];
                 var offsets = toolHead.Offsets;
                 var xAxis = toolHead.X;
                 var yAxis = toolHead.Y;
@@ -121,7 +123,7 @@ namespace Essentium3D.DeD.Models
                                     new int[] { distance, feedRate, 1, (int)ExtruderMotionModeType.PTP },
                                     cncAxisId: registerExtTarget.PortId);
 
-                        gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState);
+                        conversionState.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
                         result.Add(eOnlyMotion);
 
                         if (!node.Arguments.ContainsKey('S'))
@@ -140,12 +142,12 @@ namespace Essentium3D.DeD.Models
                     {
                         double eRatio = node.ERatio * feedRateFactor;
 
-                        gCodeUtilites.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * vectorUnitsPerCount * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID, conversionState);
+                        conversionState.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * vectorUnitsPerCount * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID);
                     }
                 }
                 else
                 {
-                    gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState);
+                    conversionState.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
                 }
 
             }
@@ -158,7 +160,7 @@ namespace Essentium3D.DeD.Models
             {
                 //For  Vector Parameters Conversions
 
-                if (conversionState.IsLastZMotion) //Check if last is Z Motion
+                if (conversionState.IsLastVerticalMotion) //Check if last is Z Motion
                 {
                     var accel = XYVectorUnitsToCounts(conversionState.CNCParameters.PathAcceleration);
                     var decel = XYVectorUnitsToCounts(conversionState.CNCParameters.PathDeceleration);
@@ -181,7 +183,7 @@ namespace Essentium3D.DeD.Models
                                                                     decel,
                                                                     (JerkType)conversionState.CNCParameters.PathJerk));
 
-                    conversionState.IsLastZMotion = false;
+                    conversionState.IsLastVerticalMotion = false;
                 }
 
                 T1LinearMove newSegment = new T1LinearMove(axis, feedRateInCounts, feedRateInCounts);
